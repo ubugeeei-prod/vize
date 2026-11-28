@@ -20,8 +20,10 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { componentPropDefaults } from "../../npm/ui/scripts/reference-docs/component-defaults.ts";
-import { frescoSfcDefaults } from "./fresco-public-defaults/contracts.ts";
+import {
+  frescoGenericDefaultContracts,
+  frescoPublicDefaults,
+} from "./fresco-public-defaults/contracts.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 const evidence = resolve(root, "docs-render-evidence/fresco-public-defaults");
@@ -74,30 +76,11 @@ assert.equal(
   "",
   "Package build inputs must match the recorded revision",
 );
-const names = ["Select", "List", "Menu", "Tabs", "Tree"] as const;
-const contracts = Object.fromEntries(
-  names.map((name) => {
-    const filename = `npm/fresco/src/components/${name}.ts`;
-    const records = componentPropDefaults(
-      filename,
-      readFileSync(join(root, filename), "utf8"),
-      `${name}Props`,
-      name,
-    );
-    for (const record of records)
-      assert.equal(
-        record.documented,
-        record.runtime,
-        `${name}.${record.name}: authored implementation contract`,
-      );
-    return [name, records];
-  }),
-);
+const contracts = frescoPublicDefaults();
 assert.equal(
-  Object.values(contracts).reduce((count, records) => count + records.length, 0),
+  frescoGenericDefaultContracts.reduce((count, { name }) => count + contracts[name]!.length, 0),
   51,
 );
-Object.assign(contracts, frescoSfcDefaults());
 assert.equal(
   Object.values(contracts).reduce((count, records) => count + records.length, 0),
   127,

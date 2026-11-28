@@ -3,6 +3,15 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { sfcComponentPropDefaults } from "../../../npm/ui/scripts/reference-docs/sfc-component-defaults.ts";
+import { componentPropDefaults } from "../../../npm/ui/scripts/reference-docs/component-defaults.ts";
+
+export const frescoGenericDefaultContracts = [
+  { name: "Select", count: 11 },
+  { name: "List", count: 9 },
+  { name: "Menu", count: 9 },
+  { name: "Tabs", count: 10 },
+  { name: "Tree", count: 12 },
+] as const;
 
 export const frescoSfcDefaultContracts = [
   { name: "Divider", count: 5, contract: "layout-primitive-types.ts" },
@@ -38,4 +47,45 @@ export function frescoSfcDefaults() {
       ];
     }),
   );
+}
+
+/** Public implementation and interface source paths shared by metadata and runtime admission. */
+export function frescoPublicPropSources() {
+  const prefix = "npm/fresco/src/components/";
+  return [
+    ...frescoGenericDefaultContracts.map(({ name, count }) => ({
+      name,
+      count,
+      source: `${prefix}Fresco${name}.vue`,
+      contract: `${prefix}${name}.ts`,
+    })),
+    ...frescoSfcDefaultContracts.map((entry) => ({
+      name: entry.name,
+      count: entry.count,
+      source: `${prefix}${"file" in entry ? entry.file : `Fresco${entry.name}.vue`}`,
+      contract: `${prefix}${entry.contract}`,
+    })),
+  ];
+}
+
+/** Read all source-owned defaults enrolled by the fresh packed public consumer. */
+export function frescoPublicDefaults() {
+  const root = resolve(import.meta.dirname, "../../..");
+  return {
+    ...Object.fromEntries(
+      frescoGenericDefaultContracts.map(({ name }) => {
+        const filename = `npm/fresco/src/components/${name}.ts`;
+        return [
+          name,
+          componentPropDefaults(
+            filename,
+            readFileSync(resolve(root, filename), "utf8"),
+            `${name}Props`,
+            name,
+          ),
+        ];
+      }),
+    ),
+    ...frescoSfcDefaults(),
+  };
 }

@@ -71,6 +71,8 @@ const evidence = {
     "tests/_fixtures/docs/fresco-public-defaults/consumer.ts",
     "docs/scripts/fresco-public-defaults/contracts.ts",
     "npm/ui/scripts/reference-docs/sfc-component-defaults.ts",
+    "docs/scripts/fresco-public-defaults/metadata.ts",
+    "tests/tooling/fresco-prop-metadata.test.ts",
   ],
   patina: [
     "docs/scripts/generate-patina-rules-page.ts",
@@ -174,6 +176,7 @@ export function documentationContractMetadata() {
         installation: npmInstallation(fresco.name),
         stability: fresco.metadata?.vize?.stability ?? "unknown",
         publicSubpaths: publicSubpaths("npm/fresco/package.json"),
+        completionItemsEndpoint: "/fresco-props-metadata.json",
         evidence: evidence.fresco,
       },
       {
@@ -267,10 +270,19 @@ export function documentationReleaseNote(): string {
   ].join("\n");
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const output = resolve(root, "docs/public/vize-docs-metadata.json");
   writeFileSync(output, renderDocumentationContractMetadata());
   process.stdout.write(`wrote ${output}\n`);
+  // Source parsers belong to docs generation. Release notes import the small
+  // catalog above from a clean source tree without these docs-only providers.
+  const { writeFrescoPropDocumentationMetadata } =
+    await import("./fresco-public-defaults/metadata.ts");
+  writeFrescoPropDocumentationMetadata();
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  main().catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+  });

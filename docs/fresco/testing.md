@@ -50,6 +50,12 @@ direction-dependent glyph, are documented separately. The retained
 `docs-render-evidence/fresco-public-defaults` artifact includes complete mounted trees
 and native protocol projections from Vue development and production consumers.
 
+The [Fresco prop catalog](https://vizejs.dev/fresco-props-metadata.json) exposes the same
+enrolled component names, prop types, descriptions, required fields, and default text
+for hover and completion tools. Its coverage records the bounded component set and
+source hashes; slots, emitted events, and other component contracts remain outside
+that catalog.
+
 ## Tree and layout inspection
 
 Use [`inspectFrescoTree`](./devtools.md#layout-assertions-without-a-terminal) to join a mounted host
