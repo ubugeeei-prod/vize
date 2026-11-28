@@ -27,7 +27,7 @@ surfaces and are not routine CI-refactor targets.
 
 | Group | Area                                                                                   | Workflows |
 | ----- | -------------------------------------------------------------------------------------- | --------- |
-| 01    | [Pull request orchestration](#01-pull-request-orchestration)                           | 16        |
+| 01    | [Pull request orchestration](#01-pull-request-orchestration)                           | 17        |
 | 02    | [Release and public acceptance](#02-release-and-public-acceptance)                     | 13        |
 | 03    | [Benchmarks and profiling](#03-benchmarks-and-profiling)                               | 19        |
 | 04    | [Type checking and content mapping](#04-type-checking-and-content-mapping)             | 5         |
@@ -47,22 +47,23 @@ Start here for required checks, change planning, merge queues, and full qualific
 
 | ID    | Workflow                          | File                                                                             |
 | ----- | --------------------------------- | -------------------------------------------------------------------------------- |
-| 01.01 | Rust feature tests                | [`01-rust-feature-tests.yml`](./01-rust-feature-tests.yml)                       |
-| 01.02 | Check                             | [`check.yml`](./check.yml)                                                       |
-| 01.03 | Full qualification                | [`full-qualification.yml`](./full-qualification.yml)                             |
-| 01.04 | Full source CLI producer          | [`full-source-cli.yml`](./full-source-cli.yml)                                   |
-| 01.05 | Full tooling plan                 | [`full-tooling-plan.yml`](./full-tooling-plan.yml)                               |
-| 01.06 | PR JS package checks              | [`pr-js-checks.yml`](./pr-js-checks.yml)                                         |
-| 01.07 | PR performance observation        | [`pr-performance-observation.yml`](./pr-performance-observation.yml)             |
-| 01.08 | Rust source checks                | [`pr-rust-checks.yml`](./pr-rust-checks.yml)                                     |
-| 01.09 | Required Rust differential checks | [`pr-rust-differential.yml`](./pr-rust-differential.yml)                         |
-| 01.10 | Rust product checks               | [`pr-rust-products.yml`](./pr-rust-products.yml)                                 |
-| 01.11 | PR source checks                  | [`pr-source-checks.yml`](./pr-source-checks.yml)                                 |
-| 01.12 | Real Project Matrix differential  | [`real-project-matrix-differential.yml`](./real-project-matrix-differential.yml) |
-| 01.13 | Real Project Matrix               | [`real-project-matrix.yml`](./real-project-matrix.yml)                           |
-| 01.14 | Seed PR Rust target               | [`rust-pr-target-seed.yml`](./rust-pr-target-seed.yml)                           |
-| 01.15 | Title Policy                      | [`title-policy.yml`](./title-policy.yml)                                         |
-| 01.16 | V1 qualification manifest         | [`v1-supported-matrix.yml`](./v1-supported-matrix.yml)                           |
+| 01.01 | Patina mixed document phase       | [`01-patina-document-phase.yml`](./01-patina-document-phase.yml)                 |
+| 01.02 | Rust feature tests                | [`01-rust-feature-tests.yml`](./01-rust-feature-tests.yml)                       |
+| 01.03 | Check                             | [`check.yml`](./check.yml)                                                       |
+| 01.04 | Full qualification                | [`full-qualification.yml`](./full-qualification.yml)                             |
+| 01.05 | Full source CLI producer          | [`full-source-cli.yml`](./full-source-cli.yml)                                   |
+| 01.06 | Full tooling plan                 | [`full-tooling-plan.yml`](./full-tooling-plan.yml)                               |
+| 01.07 | PR JS package checks              | [`pr-js-checks.yml`](./pr-js-checks.yml)                                         |
+| 01.08 | PR performance observation        | [`pr-performance-observation.yml`](./pr-performance-observation.yml)             |
+| 01.09 | Rust source checks                | [`pr-rust-checks.yml`](./pr-rust-checks.yml)                                     |
+| 01.10 | Required Rust differential checks | [`pr-rust-differential.yml`](./pr-rust-differential.yml)                         |
+| 01.11 | Rust product checks               | [`pr-rust-products.yml`](./pr-rust-products.yml)                                 |
+| 01.12 | PR source checks                  | [`pr-source-checks.yml`](./pr-source-checks.yml)                                 |
+| 01.13 | Real Project Matrix differential  | [`real-project-matrix-differential.yml`](./real-project-matrix-differential.yml) |
+| 01.14 | Real Project Matrix               | [`real-project-matrix.yml`](./real-project-matrix.yml)                           |
+| 01.15 | Seed PR Rust target               | [`rust-pr-target-seed.yml`](./rust-pr-target-seed.yml)                           |
+| 01.16 | Title Policy                      | [`title-policy.yml`](./title-policy.yml)                                         |
+| 01.17 | V1 qualification manifest         | [`v1-supported-matrix.yml`](./v1-supported-matrix.yml)                           |
 
 ## 02 Release and public acceptance
 

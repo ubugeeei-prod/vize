@@ -96,6 +96,10 @@ function workflowRunnerLabels(
       (row) => row.workflow === `.github/workflows/${file}` && row.job === id,
     );
     if (sourceRunner && sourceRunner.after === value["runs-on"]) return [];
+    if (file === "01-patina-document-phase.yml" && id === "mixed-document") {
+      assert.equal(value["runs-on"], "blacksmith-16vcpu-ubuntu-2404");
+      return [];
+    }
     if (file === "03-vite-client-resolution.yml" && id === "measure") {
       assert.equal(value["runs-on"], "${{ matrix.runner }}");
       assert.ok(isRecord(value.strategy));
@@ -241,6 +245,22 @@ test("the diagnostic client-resolution matrix keeps every pinned runtime and wor
     source.replace("fail-fast: false", "fail-fast: true"),
   ])
     assert.throws(() => workflowRunnerLabels(changed, [], file));
+});
+
+void test("the document-phase audit owns only its exact reviewed 16-vCPU job", () => {
+  const file = "01-patina-document-phase.yml";
+  const source = readRepoFile(`.github/workflows/${file}`);
+  assert.deepEqual(workflowRunnerLabels(source, [], file), []);
+  assert.throws(() => assert.deepEqual(workflowRunnerLabels(source, [], "other.yml"), []));
+  assert.throws(() =>
+    assert.deepEqual(
+      workflowRunnerLabels(source.replace("mixed-document:", "other:"), [], file),
+      [],
+    ),
+  );
+  assert.throws(() =>
+    workflowRunnerLabels(source.replace("blacksmith-16vcpu-ubuntu-2404", "unreviewed"), [], file),
+  );
 });
 
 test("release measurement retains its default and restricts the explicit worker choice", () => {

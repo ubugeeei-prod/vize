@@ -16,6 +16,10 @@ use vize_l0::{Allocator, config::ConfigLintRuleOptions};
 mod original;
 mod original_contract;
 
+pub(super) fn mixed_order_policies() -> (Box<dyn Rule>, Box<dyn Rule>) {
+    original_contract::policies(&["legacy"])
+}
+
 fn family() -> Vec<Box<dyn Rule>> {
     let parsed: ConfigLintRuleOptions = serde_json::from_value(serde_json::json!({
         "vue/max-template-depth": { "maxDepth": 1 },
