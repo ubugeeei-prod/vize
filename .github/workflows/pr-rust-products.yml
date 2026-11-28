@@ -182,7 +182,7 @@ jobs:
   rust-feature-tests:
     name: Rust feature tests (${{ matrix.rows }})
     if: ${{ inputs.run-rust && fromJSON(inputs.rust-plan).featureTests }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
