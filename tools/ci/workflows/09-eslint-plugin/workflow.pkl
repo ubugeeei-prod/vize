@@ -31,7 +31,7 @@ concurrency {
 
 jobs {
   consumer {
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxValidation
     `timeout-minutes` = 30
     env {
 
@@ -127,7 +127,7 @@ jobs {
   `supported-consumer` {
     name = "ESLint packed consumer (Node ${{ matrix.node }}, TS ${{ matrix.typescript }})"
     needs = "consumer"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxValidation
     `timeout-minutes` = 10
     strategy {
       `fail-fast` = false
