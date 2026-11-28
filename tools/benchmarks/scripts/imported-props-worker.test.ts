@@ -8,12 +8,19 @@ import {
   freshness,
   measureNative,
   prototypeIsolation,
-} from "./imported-props-worker.mjs";
-import { separateDependencies } from "./imported-props-fixture.mjs";
-import { measuredStacks } from "./imported-props-profile.mjs";
+} from "./imported-props-worker.ts";
+import { separateDependencies } from "./imported-props-fixture.ts";
+import { measuredStacks } from "./imported-props-profile.ts";
+import type {
+  BatchOptions,
+  FileInput,
+  FreshnessApi,
+  FreshnessRow,
+} from "./imported-props-types.ts";
 
 await test("sample attribution keeps only cold and warm compile intervals", () => {
-  const block = (time, frame) => `node 10/11 ${time}: cycles:\n 123 ${frame} (head.node)\n`;
+  const block = (time: string, frame: string) =>
+    `node 10/11 ${time}: cycles:\n 123 ${frame} (head.node)\n`;
   const script = [
     block("0.1", "startup"),
     block("1.25", "cold"),
@@ -26,8 +33,8 @@ await test("sample attribution keeps only cold and warm compile intervals", () =
     warm: { startNs: "3000000000", endNs: "4000000000" },
   });
   assert.equal(selected.length, 2);
-  assert(selected[0].includes("cold"));
-  assert(selected[1].includes("warm"));
+  assert(selected.at(0)?.includes("cold"));
+  assert(selected.at(1)?.includes("warm"));
 });
 
 await test("array controls reject shared mutable dependency arrays", () => {
@@ -44,7 +51,7 @@ await test("prototype controls reject inherited setters and restore the prototyp
   const unsafeBoundary = {
     compileSfcBatchWithResults() {
       const holder = {};
-      holder.packet = {};
+      Reflect.set(holder, "packet", {});
     },
     compileSfcBatchForTargets() {},
   };
@@ -79,7 +86,10 @@ await test("the dependency miss control retains distinct complete module lists",
       ))
         assert(fs.statSync(dependency).isFile());
     }
-    assert.equal(entries[0][1].filter((name) => entries[1][1].includes(name)).length, 3);
+    const left = entries.at(0)?.[1],
+      right = entries.at(1)?.[1];
+    assert(left && right);
+    assert.equal(left.filter((name) => right.includes(name)).length, 3);
   } finally {
     fs.rmSync(root, { force: true, recursive: true });
   }
@@ -94,7 +104,7 @@ await test("measurements compile every input for all three targets inside one cl
     let open = false;
     let opened = 0;
     let closed = 0;
-    const seen = [];
+    const seen: [string, boolean | null | undefined][] = [];
     const native = {
       beginTypeResolutionBatch() {
         assert.equal(open, false);
@@ -107,10 +117,12 @@ await test("measurements compile every input for all three targets inside one cl
           },
         };
       },
-      compileSfcBatchWithResults(batch, options) {
+      compileSfcBatchWithResults(batch: FileInput[], options: BatchOptions) {
         assert.equal(open, true);
         assert.equal(options.threads, undefined, "use the process-global pool");
-        seen.push(...batch.map((file) => [file.path, options.ssr]));
+        seen.push(
+          ...batch.map((file): [string, boolean | null | undefined] => [file.path, options.ssr]),
+        );
         return { failedCount: 0, successCount: batch.length, results: batch, timeMs: 2 };
       },
     };
@@ -150,7 +162,7 @@ await test("failed compilation closes the stability window", () => {
   assert.equal(closed, true);
 });
 
-function freshnessFixture(check) {
+function freshnessFixture(check: (root: string, file: string, source: string) => void): void {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-imported-props-control-"));
   fs.mkdirSync(path.join(root, "src/models"), { recursive: true });
   const file = path.join(root, "src/models/Model0.ts");
@@ -163,8 +175,8 @@ function freshnessFixture(check) {
   }
 }
 
-function fakeNative(file, metadataOnly) {
-  let previous;
+function fakeNative(file: string, metadataOnly: boolean): FreshnessApi {
+  let previous: { key: string; result: { results: FreshnessRow[] } } | undefined;
   return {
     beginTypeResolutionBatch() {
       return { close() {} };
@@ -173,7 +185,11 @@ function fakeNative(file, metadataOnly) {
       const stamp = fs.statSync(file, { bigint: true });
       const key = `${stamp.mtimeNs}:${stamp.size}`;
       if (metadataOnly && previous?.key === key) return previous.result;
-      const type = fs.readFileSync(file, "utf8").match(/field0: (string|number|boolean)/u)[1];
+      const type = fs
+        .readFileSync(file, "utf8")
+        .match(/field0: (string|number|boolean)/u)
+        ?.at(1);
+      assert(type === "string" || type === "number" || type === "boolean");
       const constructor = { string: "String", number: "Number", boolean: "Boolean" }[type];
       const result = { results: [{ errors: [], code: `field0: { type: ${constructor} }` }] };
       previous = { key, result };

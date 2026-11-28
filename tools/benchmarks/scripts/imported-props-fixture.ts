@@ -3,9 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** Each component traverses a distinct barrel, exercising dependency-string misses. */
-export function separateDependencies(root, modules) {
+export function separateDependencies(root: string, modules: number): Record<string, string[]> {
   const components = path.join(root, "src/components");
-  const expected = {};
+  const expected: Record<string, string[]> = {};
   for (const name of fs.readdirSync(components).sort()) {
     assert(name.endsWith(".vue"));
     const old = path.join(components, name);

@@ -6,17 +6,28 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { separateDependencies } from "./imported-props-fixture.mjs";
-import { profileNative } from "./imported-props-profile.mjs";
+import { separateDependencies } from "./imported-props-fixture.ts";
+import { profileNative } from "./imported-props-profile.ts";
+import type { BinaryLike } from "node:crypto";
+import type {
+  Report,
+  SourceRole,
+  SourceBuild,
+  NativeReceipt,
+  VueReceipt,
+  PropsMode,
+} from "./imported-props-types.ts";
 
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const hash = (bytes: BinaryLike): string => createHash("sha256").update(bytes).digest("hex");
 const here = path.dirname(fileURLToPath(import.meta.url));
-const worker = path.join(here, "imported-props-worker.mjs");
+const worker = path.join(here, "imported-props-worker.ts");
 const generator = new URL(
   "../fixtures/client-vue-resolution-13795/generate.mjs.txt",
   import.meta.url,
 );
-const manifest = JSON.parse(fs.readFileSync(new URL("inputs.json", generator), "utf8"));
+const manifest = JSON.parse(fs.readFileSync(new URL("inputs.json", generator), "utf8")) as {
+  files: Record<string, { bytes: number; sha256: string }>;
+};
 const generatorBytes = fs.readFileSync(generator);
 assert.deepEqual(
   { bytes: generatorBytes.length, sha256: hash(generatorBytes) },
@@ -27,7 +38,7 @@ assert(baseInput && headInput && outInput);
 const out = path.resolve(outInput);
 assert(!fs.existsSync(out), "comparison output must be a fresh directory");
 fs.mkdirSync(out, { recursive: true });
-const report = {
+const report: Report = {
   schema: "vize.importedPropsComparison.v1",
   status: "attempt",
   node: process.version,
@@ -60,7 +71,13 @@ const report = {
 const retain = () =>
   fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
 retain();
-function run(program, args, cwd, name, extra = {}) {
+function run(
+  program: string,
+  args: string[],
+  cwd: string,
+  name: string,
+  extra: Record<string, string> = {},
+): string {
   const result = spawnSync(program, args, {
     cwd,
     env: { ...process.env, ...extra },
@@ -72,9 +89,10 @@ function run(program, args, cwd, name, extra = {}) {
   assert.equal(result.status, 0, `${name}: ${result.stderr?.slice(-3000)}`);
   return result.stdout;
 }
-function build(input, role, expected) {
+function build(input: string, role: Exclude<SourceRole, "aa">, expected?: string): string {
   const root = fs.realpathSync(path.resolve(input));
-  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  const git = (...args: string[]): string =>
+    execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
   const sha = git("rev-parse", "HEAD");
   assert.match(sha, /^[0-9a-f]{40}$/u);
   if (expected) assert.equal(sha, expected);
@@ -91,7 +109,7 @@ function build(input, role, expected) {
     "--features",
     "napi,legacy",
   ];
-  const source = {
+  const source: SourceBuild = {
     root,
     sha,
     tree: git("rev-parse", "HEAD^{tree}"),
@@ -115,7 +133,7 @@ function build(input, role, expected) {
     .trim()
     .split("\n")
     .map((line) => {
-      const definition = JSON.parse(line);
+      const definition = JSON.parse(line) as Record<string, unknown>;
       delete definition.original_name;
       return definition;
     })
@@ -134,18 +152,21 @@ function build(input, role, expected) {
   retain();
   return image;
 }
-const images = {
-  base: build(baseInput, "base", process.env.IMPORTED_PROPS_BASE_SHA),
-  head: build(headInput, "head", process.env.IMPORTED_PROPS_HEAD_SHA),
-};
+const baseImage = build(baseInput, "base", process.env.IMPORTED_PROPS_BASE_SHA);
+const headImage = build(headInput, "head", process.env.IMPORTED_PROPS_HEAD_SHA);
+const images: Record<SourceRole, string> = { base: baseImage, head: headImage, aa: baseImage };
+function sourceFor(role: SourceRole): SourceBuild {
+  const source = report.sources[role];
+  assert(source);
+  return source;
+}
 // The A/A role uses the very same baseline image and token. Its fresh-process
 // samples quantify host/runtime variation without another compiler build.
-images.aa = images.base;
-report.sources.aa = { ...report.sources.base };
-assert.equal(report.sources.base.lockSha256, report.sources.head.lockSha256);
+report.sources.aa = { ...sourceFor("base") };
+assert.equal(sourceFor("base").lockSha256, sourceFor("head").lockSha256);
 assert.deepEqual(
-  report.sources.head.declarations,
-  report.sources.base.declarations,
+  sourceFor("head").declarations,
+  sourceFor("base").declarations,
   "the complete generated JavaScript declarations must remain unchanged",
 );
 const provider = path.join(out, "provider");
@@ -175,8 +196,8 @@ const fixturePath = path.join(out, "fixture");
 fs.mkdirSync(fixturePath);
 const fixture = fs.realpathSync(fixturePath);
 fs.writeFileSync(path.join(out, "generate.mjs"), generatorBytes);
-const outputs = new Map();
-for (const [mode, modules] of [
+const outputs = new Map<string, string>();
+const cases: [PropsMode, number][] = [
   ["inline", 1],
   ["local", 1],
   ["barrel", 200],
@@ -184,7 +205,8 @@ for (const [mode, modules] of [
   ["unique", 1],
   ["separate", 20],
   ["pug", 1],
-]) {
+];
+for (const [mode, modules] of cases) {
   const shape = `${mode}-${modules}`;
   run(
     process.execPath,
@@ -223,7 +245,8 @@ for (const [mode, modules] of [
       const source = fs.readFileSync(file, "utf8");
       const start = source.indexOf("<template>");
       assert(start >= 0);
-      const index = name.match(/Item(\d+)\.vue/u)[1];
+      const index = name.match(/Item(\d+)\.vue/u)?.at(1);
+      assert(index !== undefined);
       fs.writeFileSync(
         file,
         source.slice(0, start) +
@@ -278,7 +301,7 @@ for (const [mode, modules] of [
       mode,
       modules,
       round,
-      ...JSON.parse(fs.readFileSync(oracleReceipt, "utf8")),
+      ...(JSON.parse(fs.readFileSync(oracleReceipt, "utf8")) as VueReceipt),
     });
     for (const threads of round % 2 ? [16, 4, 1] : [1, 4, 16]) {
       for (const chunk of round % 2 ? [1000, 128, 32] : [32, 128, 1000]) {
@@ -297,9 +320,9 @@ for (const [mode, modules] of [
             name,
             { RAYON_NUM_THREADS: String(threads) },
           );
-          const sample = JSON.parse(fs.readFileSync(receipt, "utf8"));
-          assert.equal(sample.bindingSha256, report.sources[side].imageSha256);
-          assert.equal(sample.buildToken, report.sources[side].token);
+          const sample = JSON.parse(fs.readFileSync(receipt, "utf8")) as NativeReceipt;
+          assert.equal(sample.bindingSha256, sourceFor(side).imageSha256);
+          assert.equal(sample.buildToken, sourceFor(side).token);
           const expected = outputs.get(shape) ?? sample.cold.output.sha256;
           assert.equal(
             sample.cold.output.sha256,
@@ -357,7 +380,11 @@ const lines = [
   "| props | threads | chunk | source | cold wall ms | cold CPU ms | warm wall ms | warm CPU ms |",
   "| :-- | --: | --: | :-- | --: | --: | --: | --: |",
 ];
-const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+const median = (values: number[]): number => {
+  const value = [...values].sort((a, b) => a - b).at(Math.floor(values.length / 2));
+  assert(value !== undefined);
+  return value;
+};
 for (const mode of ["inline", "local", "barrel", "unique", "separate", "pug"]) {
   for (const modules of mode === "barrel" ? [200, 800] : mode === "separate" ? [20] : [1]) {
     for (const threads of report.recipe.threads) {
@@ -372,7 +399,7 @@ for (const mode of ["inline", "local", "barrel", "unique", "separate", "pug"]) {
               row.side === side,
           );
           lines.push(
-            `| ${mode}-${modules} | ${threads} | ${chunk} | ${side} | ${["cold", "warm"].flatMap((phase) => ["wallMs", "cpuMs"].map((metric) => median(rows.map((row) => row[phase][metric])).toFixed(1))).join(" | ")} |`,
+            `| ${mode}-${modules} | ${threads} | ${chunk} | ${side} | ${(["cold", "warm"] as const).flatMap((phase) => (["wallMs", "cpuMs"] as const).map((metric) => median(rows.map((row) => row[phase][metric])).toFixed(1))).join(" | ")} |`,
           );
         }
       }
