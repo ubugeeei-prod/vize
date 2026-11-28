@@ -17,10 +17,10 @@ pub(super) fn read(script: Option<&SfcScriptBlock<'_>>) -> Option<BTreeSet<Compa
     let parsed = Parser::new(
         &allocator,
         &script.content,
-        if matches!(script.lang.as_deref(), Some("jsx" | "tsx")) {
-            SourceType::tsx()
-        } else {
-            SourceType::ts()
+        match script.lang.as_deref() {
+            Some("tsx") => SourceType::tsx(),
+            Some("jsx") => SourceType::jsx(),
+            _ => SourceType::ts(),
         },
     )
     .parse();

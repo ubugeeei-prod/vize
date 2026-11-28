@@ -328,7 +328,12 @@ pub(crate) fn append_builtin_script_rules_for_source(
         .then(|| {
             profile!(
                 "patina.script_rule.parse",
-                Parser::new(&allocator, source, script_source_type().with_jsx(jsx_file)).parse()
+                Parser::new(
+                    &allocator,
+                    source,
+                    script_file_source_type(result.filename.as_str(), jsx_file)
+                )
+                .parse()
             )
         });
 
@@ -354,4 +359,14 @@ pub(crate) fn append_builtin_script_rules_for_source(
             result,
         );
     }
+}
+
+/// A `.jsx` module is JSX without TypeScript; other script files keep the
+/// TypeScript dialect, with JSX for `.tsx`.
+fn script_file_source_type(filename: &str, jsx_file: bool) -> oxc_span::SourceType {
+    if filename.ends_with(".jsx") {
+        return oxc_span::SourceType::from_path("component.jsx")
+            .unwrap_or_else(|_| oxc_span::SourceType::jsx());
+    }
+    script_source_type().with_jsx(jsx_file)
 }

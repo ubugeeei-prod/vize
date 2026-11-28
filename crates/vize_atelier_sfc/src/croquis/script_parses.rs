@@ -67,12 +67,12 @@ impl<'a, 'p> SfcScriptParses<'a, 'p> {
     }
 
     /// The language Vue compiles a script block as: JSX only under
-    /// `lang="jsx"` or `lang="tsx"`.
+    /// `lang="jsx"` or `lang="tsx"`, and JSX without TypeScript under `lang="jsx"`.
     pub fn compile_language(lang: Option<&str>) -> SourceType {
-        let path = if matches!(lang.map(str::trim), Some("tsx" | "jsx")) {
-            "script.tsx"
-        } else {
-            "script.ts"
+        let path = match lang.map(str::trim) {
+            Some("tsx") => "script.tsx",
+            Some("jsx") => "script.jsx",
+            _ => "script.ts",
         };
         SourceType::from_path(path).unwrap_or_default()
     }

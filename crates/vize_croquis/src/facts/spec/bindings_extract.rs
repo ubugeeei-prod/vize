@@ -105,9 +105,13 @@ pub const SKIP_VUE_ALIAS: &str = "vue-import-alias";
 /// # Errors
 ///
 /// A skip reason when the source is outside the spec's scope.
-pub fn extract(source: &str, tsx: bool) -> Result<Vec<Decl>, &'static str> {
+pub fn extract(source: &str, lang: Option<&str>) -> Result<Vec<Decl>, &'static str> {
     let allocator = Allocator::default();
-    let path = if tsx { "script.tsx" } else { "script.ts" };
+    let path = match lang {
+        Some("tsx") => "script.tsx",
+        Some("jsx") => "script.jsx",
+        _ => "script.ts",
+    };
     let source_type = SourceType::from_path(path).unwrap_or_default();
     let parsed = Parser::new(&allocator, source, source_type).parse();
     if parsed.fatal_error || !parsed.diagnostics.is_empty() {

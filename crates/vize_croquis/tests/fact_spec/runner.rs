@@ -147,7 +147,7 @@ pub fn run_source(name: &str, source: &str, planes: &mut Planes) {
         planes.bindings.skip("jsx-script");
     } else {
         let decls = match setup {
-            Some(block) => bindings_extract::extract(&block.content, false),
+            Some(block) => bindings_extract::extract(&block.content, None),
             None => Ok(Vec::new()),
         };
         match decls {

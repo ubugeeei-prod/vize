@@ -169,7 +169,8 @@ fn source_type_for_path(path: &str) -> SourceType {
         .rsplit_once('.')
         .map(|(_, extension)| extension)
     {
-        Some("tsx" | "jsx") => SourceType::tsx().with_module(true),
+        Some("tsx") => SourceType::tsx().with_module(true),
+        Some("jsx") => SourceType::jsx().with_module(true),
         Some("js" | "mjs" | "cjs") => SourceType::from_path("module.js")
             .unwrap_or_else(|_| SourceType::default())
             .with_module(true),
@@ -179,7 +180,8 @@ fn source_type_for_path(path: &str) -> SourceType {
 
 fn source_type_for_script_lang(lang: Option<&str>) -> SourceType {
     match lang {
-        Some("tsx" | "jsx") => SourceType::tsx().with_module(true),
+        Some("tsx") => SourceType::tsx().with_module(true),
+        Some("jsx") => SourceType::jsx().with_module(true),
         Some("js" | "mjs" | "cjs") => SourceType::from_path("module.js")
             .unwrap_or_else(|_| SourceType::default())
             .with_module(true),

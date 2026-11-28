@@ -21,10 +21,10 @@ pub(super) fn async_component_names(script: &SfcScriptBlock<'_>) -> Vec<CompactS
     }
 
     let allocator = Allocator::default();
-    let path = if matches!(script.lang.as_deref(), Some("tsx" | "jsx")) {
-        "script.tsx"
-    } else {
-        "script.ts"
+    let path = match script.lang.as_deref() {
+        Some("tsx") => "script.tsx",
+        Some("jsx") => "script.jsx",
+        _ => "script.ts",
     };
     let source_type = SourceType::from_path(path).unwrap_or_else(|_| SourceType::ts());
     let parsed = Parser::new(&allocator, source, source_type).parse();

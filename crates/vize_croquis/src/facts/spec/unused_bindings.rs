@@ -69,8 +69,7 @@ pub fn evaluate(
     let Some(module_reads) = normal_reads::read(descriptor.script.as_ref()) else {
         return Ok(AnalysisTable::default());
     };
-    let jsx = matches!(setup.lang.as_deref(), Some("jsx" | "tsx"));
-    let decls = bindings_extract::extract(&setup.content, jsx)?;
+    let decls = bindings_extract::extract(&setup.content, setup.lang.as_deref())?;
     // The naive evaluator resolves the complete authored script and type
     // parameters together; it does not read production's free-reference set.
     let generic_scope = setup
@@ -82,10 +81,10 @@ pub fn evaluate(
     let parsed = Parser::new(
         &allocator,
         semantic_source,
-        if jsx {
-            SourceType::tsx()
-        } else {
-            SourceType::ts()
+        match setup.lang.as_deref() {
+            Some("tsx") => SourceType::tsx(),
+            Some("jsx") => SourceType::jsx(),
+            _ => SourceType::ts(),
         },
     )
     .parse();

@@ -15,12 +15,14 @@ use vize_atelier_sfc::croquis::SfcScriptParses;
 /// The descriptor's script parses, in the lint language.
 pub(crate) type SfcScripts<'a> = SfcScriptParses<'a, 'a>;
 
-/// Lint reads JSX in every block except `lang="ts"` (#9222).
+/// Lint reads JSX in every block except `lang="ts"`, and `lang="jsx"` as JSX
+/// without TypeScript, as Vue compiles it.
 fn lint_language(lang: Option<&str>) -> SourceType {
-    crate::rules::script::script_source_type().with_jsx(matches!(
-        lang,
-        None | Some("js" | "javascript" | "jsx" | "tsx")
-    ))
+    if lang == Some("jsx") {
+        return SourceType::from_path("component.jsx").unwrap_or_else(|_| SourceType::jsx());
+    }
+    crate::rules::script::script_source_type()
+        .with_jsx(matches!(lang, None | Some("js" | "javascript" | "tsx")))
 }
 
 /// Each script block of `descriptor`, parsed in its lint language on first read.
