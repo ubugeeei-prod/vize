@@ -1,5 +1,6 @@
 use super::CapturedProject;
 use std::path::{Path, PathBuf};
+use vize_atelier_sfc::script::SfcTypeProject;
 use vize_canon::{TsconfigOwnershipSnapshot, TsconfigSourceKind};
 use vize_l0::cstr;
 
@@ -123,8 +124,16 @@ fn remounting_source_ancestors_preserves_the_single_candidate_fallback() {
 }
 
 #[test]
-fn missing_and_malformed_configs_preserve_strict_errors() {
-    for source in [None, Some("{"), Some(r#"{"extends":"./absent-base.json"}"#)] {
+fn config_loading_preserves_full_errors_defaults_and_diagnostics() {
+    for (case, source) in [
+        ("missing", None),
+        ("malformed", Some("{")),
+        ("unresolved", Some(r#"{"extends":"./absent-base.json"}"#)),
+        (
+            "invalid-conditions",
+            Some(r#"{"compilerOptions":{"customConditions":1}}"#),
+        ),
+    ] {
         let temporary = tempfile::tempdir().expect("project");
         let root = physical_root(&temporary);
         let config = root.join("tsconfig.json");
@@ -134,21 +143,68 @@ fn missing_and_malformed_configs_preserve_strict_errors() {
         let reference = TsconfigOwnershipSnapshot::capture(&config);
         let captured = CapturedProject::get(&config);
         match (reference, captured) {
-            (Err(before), Err(after)) => assert!(after.contains(before.to_string().as_str())),
+            (Err(before), Err(after)) => {
+                assert_eq!(
+                    after,
+                    cstr!(
+                        "cannot select TypeScript project {}: {before}",
+                        config.display()
+                    )
+                );
+                assert_ne!(
+                    case, "unresolved",
+                    "unresolved extends remains a diagnostic"
+                );
+                if case == "invalid-conditions" {
+                    assert!(after.contains("customConditions"));
+                }
+            }
             (Ok(reference), Ok(captured)) => {
                 let source = root.join("missing/virtual.vue");
                 let expected = reference.select(&source, TsconfigSourceKind::Typed);
                 let selected = captured.select(&source, TsconfigSourceKind::Typed);
                 assert_eq!(selected, expected);
+                // Missing roots can use defaults, and unresolved extends
+                // carry diagnostics. Compare the complete old loading path
+                // instead of assuming that every unsuccessful read is fatal.
                 let before = reference
                     .compiler_options(&expected)
-                    .err()
-                    .expect("strict config error");
-                let after = captured
-                    .project(&selected)
-                    .err()
-                    .expect("strict config error");
-                assert!(after.contains(before.to_string().as_str()));
+                    .map_err(|error| {
+                        cstr!(
+                            "cannot capture TypeScript project {}: {error}",
+                            expected.display()
+                        )
+                    })
+                    .and_then(|options| SfcTypeProject::from_flattened(&expected, options));
+                match (before, captured.project(&selected)) {
+                    (Ok(before), Ok(after)) => {
+                        assert_eq!(after.cache_revision(), before.cache_revision());
+                        assert_eq!(
+                            after.configuration_diagnostics(),
+                            before.configuration_diagnostics()
+                        );
+                        assert_ne!(case, "invalid-conditions", "invalid options remain fatal");
+                        if case == "unresolved" {
+                            assert!(
+                                after
+                                    .configuration_diagnostics()
+                                    .iter()
+                                    .any(|message| message.contains("absent-base.json"))
+                            );
+                        }
+                    }
+                    (Err(before), Err(after)) => {
+                        assert_eq!(after, before);
+                        assert_ne!(
+                            case, "unresolved",
+                            "unresolved extends remains a diagnostic"
+                        );
+                        if case == "invalid-conditions" {
+                            assert!(after.contains("customConditions"));
+                        }
+                    }
+                    _ => panic!("loaded options and all diagnostics must remain equivalent"),
+                }
             }
             _ => panic!("capture success and failure must remain equivalent"),
         }
