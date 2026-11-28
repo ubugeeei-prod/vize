@@ -70,7 +70,7 @@ jobs:
         with:
           node-version: 24.14.0
       - name: Validate unchanged observer controls
-        run: node --test tools/benchmarks/scripts/patina-native-observation/*.test.ts
+        run: node --test tools/benchmarks/scripts/patina-native-observation/controls.test.ts
       - name: Build source-owned binaries and observe every fixed coordinate
         run: node tools/benchmarks/scripts/patina-native-observation.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

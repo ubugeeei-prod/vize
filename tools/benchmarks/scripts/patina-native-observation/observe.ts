@@ -70,7 +70,12 @@ function identity(packet: any, built: Built, instrumented: boolean) {
 }
 
 function callbacks(packet: any[], arm: Arm) {
-  const names = packet.map((callback) => callback.name).sort();
+  const names = packet
+    .map((callback): string => {
+      assert.equal(typeof callback.name, "string");
+      return callback.name;
+    })
+    .sort();
   assert.equal(names.length, new Set(names).size, "duplicate actual callbacks");
   assert.ok(names.length > 0, "empty actual registered workload");
   const expected = expectedNames(arm.family);
@@ -86,7 +91,9 @@ function callbacks(packet: any[], arm: Arm) {
   }
 }
 
-export async function observe(driver: string, out: string, base: Built, head: Built) {
+export async function observe(out: string, base: Built, head: Built) {
+  assert.ok(base.resource, "missing the one external resource observer");
+  const resourceObserver = base.resource;
   const builds = { base, head };
   const inputFiles = new Map<string, string>(),
     packets = new Map<string, Packet>(),
@@ -211,9 +218,8 @@ export async function observe(driver: string, out: string, base: Built, head: Bu
         mode = `${heap ? "heap-" : ""}${phase}`;
       mkdirSync(join(out, "raw", id), { recursive: true });
       logged(
-        "python3",
+        resourceObserver,
         [
-          join(driver, "tools/benchmarks/observers/patina-native-resource.py"),
           `${prefix}.resource.json`,
           `${prefix}.stdout`,
           `${prefix}.stderr`,
@@ -224,19 +230,35 @@ export async function observe(driver: string, out: string, base: Built, head: Bu
           input(arm, count),
         ],
         `${prefix}.observer`,
-        { timeout: 660_000 },
+        { timeout: 600_000, processGroup: true },
       );
       const resource = readJson(`${prefix}.resource.json`),
         packet = readJson(`${prefix}.stdout`);
       assert.equal(resource.returncode, 0);
       assert.equal(resource.launch_error, null);
-      assert.equal(resource.timed_out, false);
+      assert.equal(resource.schema, "vize.patina.child-resource.v1");
+      assert.equal(resource.signal, null);
+      assert.equal(resource.observer, "rust-libc-getrusage");
+      assert.equal(resource.driver_sha256, built.driverHash);
+      assert.equal(resource.dependency_source, base.source);
       assert.equal(resource.platform, "linux");
       assert.equal(resource.before.ru_maxrss, "0");
+      assert.equal(Object.keys(resource.before).length, 16);
+      for (const value of Object.values(resource.before))
+        assert.equal(Number(value), 0, "resource observer has prior reaped children");
+      assert.deepEqual(resource.command, [
+        heap ? built.heap : built.normal,
+        mode,
+        arm.family,
+        arm.route,
+        input(arm, count),
+      ]);
+      assert.notEqual(resource.observer_pid, resource.child_pid);
       assert.ok(
         BigInt(resource.cpu_user_us) + BigInt(resource.cpu_system_us) > 0n,
         "zero CPU observation",
       );
+      assert.ok(BigInt(resource.cpu_user_us) >= 0n && BigInt(resource.cpu_system_us) >= 0n);
       assert.ok(BigInt(resource.rss_kib) > 0n, "zero RSS observation");
       identity(packet.identity, built, heap);
       assert.equal(packet.identity.process_id, resource.child_pid);
@@ -285,6 +307,12 @@ export async function observe(driver: string, out: string, base: Built, head: Bu
   for (const built of [base, head]) {
     assert.equal(await hash(built.normal), built.normalHash, "timed binary changed");
     assert.equal(await hash(built.heap), built.heapHash, "heap binary changed");
+    if (built.resource)
+      assert.equal(
+        await hash(built.resource),
+        readJson(built.receipt).resource.sha256,
+        "resource observer changed",
+      );
   }
   return rows;
 }

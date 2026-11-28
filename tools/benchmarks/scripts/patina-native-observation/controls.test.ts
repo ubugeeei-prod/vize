@@ -18,7 +18,7 @@ import { packetInventory } from "./observe.ts";
 import { comparison } from "./report.ts";
 import { exactSha } from "./shared.ts";
 
-test("the fixed matrix retains every cold, warm, large-batch and old-native coordinate", () => {
+await test("the fixed matrix retains every cold, warm, large-batch and old-native coordinate", () => {
   assert.equal(lanes.length, 15);
   assert.equal(coordinates.length, 75);
   assert.equal(oldNativeNames.length, 15);
@@ -49,14 +49,14 @@ test("the fixed matrix retains every cold, warm, large-batch and old-native coor
   );
 });
 
-test("every triplet retains both baseline identities and the changed arm", () => {
+await test("every triplet retains both baseline identities and the changed arm", () => {
   for (let index = 0; index < sampleCount; index++)
     assert.deepEqual([...tripletOrder(index)].sort(), ["base1", "base2", "head"]);
   assert.notDeepEqual(tripletOrder(0), tripletOrder(1));
   assert.notDeepEqual(tripletOrder(1), tripletOrder(2));
 });
 
-test("the 20k inventory retains unique authored filenames and identical source bytes for both arms", () => {
+await test("the 20k inventory retains unique authored filenames and identical source bytes for both arms", () => {
   const lane = lanes.find((lane) => lane.id === "configured-native")!;
   const base = inputs(lane.base, 20_000),
     head = inputs(lane.head, 20_000);
@@ -75,7 +75,7 @@ test("the 20k inventory retains unique authored filenames and identical source b
 
 const debug =
   'LintResult { filename: "Case.vue", diagnostics: [LintDiagnostic { rule_name: "test/actual", severity: Warning, message: "full", start: 5, end: 11, help: None, labels: [], fix: None }], error_count: 0, warning_count: 1 }';
-test("complete packets retain labels/fixes/ranges and reject projections or parser refusals", async () => {
+await test("complete packets retain labels/fixes/ranges and reject projections or parser refusals", async () => {
   const root = mkdtempSync(join(os.tmpdir(), "patina-observer-packets-"));
   try {
     const packet = (name: string, value: string) => {
@@ -108,7 +108,7 @@ test("complete packets retain labels/fixes/ranges and reject projections or pars
   }
 });
 
-test("missing file work, changed counts and unavailable time cannot become a fast observation", () => {
+await test("missing file work, changed counts and unavailable time cannot become a fast observation", () => {
   const expected = { files: 1_000, findings: 4_000, errors: 0, warnings: 4_000 };
   const actual = { ...expected, elapsed_ns: "123456" };
   validatePacketCounts(actual, expected);
@@ -119,7 +119,7 @@ test("missing file work, changed counts and unavailable time cannot become a fas
   assert.throws(() => exactSha("1234567"));
 });
 
-test("A/A raw spread remains visible and invalid samples do not rank", () => {
+await test("A/A raw spread remains visible and invalid samples do not rank", () => {
   const triplets = [
     { base1: 100, head: 90, base2: 101 },
     { base1: 100, head: 90, base2: 99 },

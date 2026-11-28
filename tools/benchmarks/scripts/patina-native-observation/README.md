@@ -12,6 +12,12 @@ The unchanged observer links to the actual Patina, L0 and serde_json rlibs emitt
 by those builds. Receipts retain compiler, source, lock, manifest, Cargo config,
 flags, feature sets, artifacts, binary hashes and input hashes. There are no
 temporary product manifests or dependency substitutions.
+Dependency lookup follows the actual Cargo JSON library/proc-macro directories,
+including isolated per-package outputs; it does not assume `release/deps` or scan
+unreported target files. Real paths must stay under that side's fresh target.
+One external resource observer links the baseline's already-produced libc and
+serde_json artifacts and is reused unchanged for both arms. No production crate,
+Cargo feature or dependency is added for measurement.
 
 Before any timing, every complete `LintResult` Debug packet must match across
 revisions and across normal and heap binaries. These packets include the authored
@@ -37,10 +43,25 @@ comparisons.
 The API wall window excludes input loading and result formatting. Cold includes
 linter construction and the first lint; warm excludes construction and one
 first-file warmup. Reused-arena rows drop owned results before resetting the arena.
-A fresh Python observer binds each actual child PID and records whole-process
-CPU, peak RSS, wall time and every raw `getrusage` field. Whole-process observations
-include input loading, the requested warmup and the small result summary. The
-Rust observer uses `System`; these results do not characterize the CLI allocator.
+A fresh external Rust process observer binds the actual `Child::id()` before
+waiting for that one owned child. It reads all 16 raw `getrusage(RUSAGE_CHILDREN)`
+fields before and after waiting; every initial field must be zero. User/system CPU
+use integer microseconds without rounding. The child identity in the native
+packet must match this independently owned PID. CPU includes the child and its
+waited descendants; peak RSS follows Linux's largest-child high-water rule, not
+aggregate tree memory or the external observer's own RSS. Each sample starts a new observer,
+so prior samples and the caller's other children cannot enter these counters.
+Field and error semantics follow [Linux getrusage(2)](https://man7.org/linux/man-pages/man2/getrusage.2.html).
+
+The external FFI boundary uses the actual platform libc::rusage type, zeroed
+owned aligned storage, a checked return/errno and no retained output pointer.
+Hosted controls execute actual fresh/repeated, missing-executable, nonzero,
+signalled and stale-receipt paths after the source-owned observer build and before
+any packets or timing. Failed/timed-out measured process groups are terminated;
+their missing/failed resource packet cannot rank. Whole-process observations
+include input loading, the requested warmup and the small result summary. Both
+measurement binaries use `System`; these results do not characterize the CLI
+allocator. Heap tracking remains separate from the external OS observer.
 
 Controls reject incomplete packets, missing file work, changed counts, parser
 refusals, unavailable measurements, wrong source identities and missing native

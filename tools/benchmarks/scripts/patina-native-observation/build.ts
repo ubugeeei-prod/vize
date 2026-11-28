@@ -1,16 +1,23 @@
 import assert from "node:assert/strict";
 import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { exactSha, hash, logged, readJson, text, write } from "./shared.ts";
 
 export const driverFiles = [
   "tools/benchmarks/observers/patina-native.rs",
-  "tools/benchmarks/observers/patina-native-resource.py",
+  "tools/benchmarks/observers/patina-native-resource.rs",
   "tools/benchmarks/scripts/patina-native-observation.ts",
-  ...["build", "observe", "plan", "report", "shared", "controls.test", "child-resource.test"].map(
-    (name) => `tools/benchmarks/scripts/patina-native-observation/${name}.ts`,
-  ),
+  ...[
+    "build",
+    "observe",
+    "plan",
+    "report",
+    "shared",
+    "controls.test",
+    "child-resource.test",
+    "build-layout.test",
+  ].map((name) => `tools/benchmarks/scripts/patina-native-observation/${name}.ts`),
   "tools/config/pkl/workflows/performance/03-patina-native.pkl",
   ".github/workflows/03-patina-native.yml",
 ] as const;
@@ -32,6 +39,7 @@ export type Built = {
   root: string;
   normal: string;
   heap: string;
+  resource: string | null;
   normalHash: string;
   heapHash: string;
   driverHash: string;
@@ -76,6 +84,27 @@ function artifact(messages: any[], name: string, target: string) {
   return { ...item, actual_rlib: path };
 }
 
+export function dependencyDirectories(messages: any[], target: string): string[] {
+  const owned = realpathSync(target);
+  const paths = messages
+    .filter(
+      (message) =>
+        message.reason === "compiler-artifact" &&
+        message.target.kind.some((kind: string) =>
+          ["lib", "rlib", "dylib", "cdylib", "staticlib", "proc-macro"].includes(kind),
+        ),
+    )
+    .flatMap((message) => message.filenames as string[])
+    .filter((file) => /\.(?:rlib|so|dylib|dll)$/u.test(file))
+    .map((file) => {
+      const actual = realpathSync(file);
+      assert.ok(!relative(owned, actual).startsWith(".."), "foreign dependency artifact");
+      return dirname(actual);
+    });
+  assert.ok(paths.length > 0, "missing actual dependency directories");
+  return [...new Set(paths)].sort();
+}
+
 export async function build(
   side: "base" | "head",
   root: string,
@@ -100,7 +129,7 @@ export async function build(
   ])
     assert.ok(!process.env[key], `unreviewed compiler override ${key}`);
   for (const key of Object.keys(process.env))
-    assert.ok(!/^CARGO_PROFILE_/u.test(key), `unreviewed profile override ${key}`);
+    assert.ok(!key.startsWith("CARGO_PROFILE_"), `unreviewed profile override ${key}`);
   const target = resolve(
     process.env.RUNNER_TEMP!,
     `patina-native-${side}-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`,
@@ -138,10 +167,12 @@ export async function build(
   assert.ok(
     messages.some((message) => message.reason === "build-finished" && message.success === true),
   );
-  const artifacts = ["vize_patina", "vize_l0", "serde_json"].map((name) =>
+  const artifacts = ["vize_patina", "vize_l0", "serde_json", "libc"].map((name) =>
     artifact(messages, name, target),
   );
-  const dependencies = join(target, "release/deps");
+  // Cargo owns the layout. Newer Cargo emits per-package output directories;
+  // neither a conventional deps directory nor a guessed target walk is authority.
+  const dependencies = dependencyDirectories(messages, target);
   const native = [
     ...new Set(
       messages
@@ -155,7 +186,7 @@ export async function build(
   const normal = join(directory, "patina-observer"),
     heap = join(directory, "patina-observer-heap");
   const observer = join(driver, "tools/benchmarks/observers/patina-native.rs");
-  const flags = [
+  const commonFlags = [
     "--edition=2024",
     "--crate-name",
     "patina_native_observer",
@@ -171,11 +202,14 @@ export async function build(
     "debug-assertions=no",
     "-C",
     "overflow-checks=no",
-    "-L",
-    `dependency=${dependencies}`,
+    ...dependencies.flatMap((path) => ["-L", `dependency=${path}`]),
     ...native.flatMap((path) => ["-L", path]),
-    ...artifacts.flatMap((entry) => ["--extern", `${entry.target.name}=${entry.actual_rlib}`]),
   ];
+  const externFlags = (names: readonly string[]) =>
+    artifacts
+      .filter((entry) => names.includes(entry.target.name))
+      .flatMap((entry) => ["--extern", `${entry.target.name}=${entry.actual_rlib}`]);
+  const flags = [...commonFlags, ...externFlags(["vize_patina", "vize_l0", "serde_json"])];
   const observerEnv = {
     ...environment,
     PATINA_OBSERVER_SOURCE_SHA: source,
@@ -190,6 +224,23 @@ export async function build(
       env: observerEnv,
     });
     chmodSync(binary, 0o555);
+  }
+  // One unchanged external process observer is used for both product arms.
+  // It links only existing libc/serde_json artifacts from the baseline graph.
+  const resource = side === "base" ? join(directory, "patina-resource-observer") : null;
+  if (resource) {
+    const resourceFlags = [...commonFlags, ...externFlags(["serde_json", "libc"])];
+    const crateName = resourceFlags.indexOf("--crate-name");
+    assert.ok(crateName >= 0);
+    resourceFlags[crateName + 1] = "patina_native_resource";
+    const args = [
+      join(driver, "tools/benchmarks/observers/patina-native-resource.rs"),
+      ...resourceFlags,
+      "-o",
+      resource,
+    ];
+    logged("rustc", args, `${resource}.build`, { cwd: root, env: observerEnv });
+    chmodSync(resource, 0o555);
   }
   assert.equal(
     text("git", ["status", "--porcelain", "--untracked-files=all"], root),
@@ -222,9 +273,13 @@ export async function build(
     cargo_build_jobs: "8",
     target,
     artifacts: artifactReceipts,
+    dependency_search_paths: dependencies,
     native_link_search_paths: native,
     normal: { path: normal, sha256: normalHash, bytes: statSync(normal).size },
     heap: { path: heap, sha256: heapHash, bytes: statSync(heap).size },
+    resource: resource
+      ? { path: resource, sha256: await hash(resource), bytes: statSync(resource).size }
+      : null,
   });
   return {
     side,
@@ -232,6 +287,7 @@ export async function build(
     root,
     normal,
     heap,
+    resource,
     normalHash,
     heapHash,
     driverHash: driverInfo.sha256,

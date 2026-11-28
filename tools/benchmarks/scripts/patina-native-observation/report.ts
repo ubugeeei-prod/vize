@@ -53,7 +53,7 @@ export function publish(out: string, rows: any[], provenance: unknown) {
     scope:
       "public Rust API on the source-owned release graph with System allocator; synthetic direct-API file batches; no CLI discovery, real-project, default switch or stability qualification",
     resource_scope:
-      "API wall excludes input loading, warmup and summary; process CPU/RSS includes them. Heap uses a separate ProfilingAllocator binary and is never a latency observation.",
+      "API wall excludes input loading, warmup and summary; process CPU/RSS includes them. CPU includes waited descendants; RSS follows Linux RUSAGE_CHILDREN largest-child semantics, not tree-summed or observer memory. Heap uses a separate ProfilingAllocator binary and is never a latency observation.",
   };
   write(join(out, "report.json"), result);
   const cell = (value: any, scale = 1) =>

@@ -30,7 +30,6 @@ async function main() {
   assert.equal(driverInfo.revision, exactSha(process.env.DRIVER_SHA!));
   const environment = {
     node: process.version,
-    python: text("python3", ["--version"]),
     kernel: os.release(),
     platform: os.platform(),
     arch: os.arch(),
@@ -50,7 +49,21 @@ async function main() {
   const base = await build("base", baseRoot, baseSha, driver, out, driverInfo, epoch);
   const head = await build("head", headRoot, headSha, driver, out, driverInfo, epoch);
   validateBuildPair(base, head);
-  const rows = await observe(driver, out, base, head);
+  assert.ok(base.resource);
+  logged(
+    process.execPath,
+    [
+      "--test",
+      join(driver, "tools/benchmarks/scripts/patina-native-observation/build-layout.test.ts"),
+      join(driver, "tools/benchmarks/scripts/patina-native-observation/child-resource.test.ts"),
+    ],
+    join(out, "controls/source-owned-resource"),
+    {
+      env: { ...process.env, PATINA_NATIVE_RESOURCE_OBSERVER: base.resource },
+      timeout: 60_000,
+    },
+  );
+  const rows = await observe(out, base, head);
   publish(out, rows, { environment, base, head });
 }
 
