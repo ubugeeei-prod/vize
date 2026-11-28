@@ -1,0 +1,1 @@
+<script lang="ts">import {defineComponent,type DefineComponent} from 'vue';declare const Ancestor:DefineComponent<{owned:string}> & {readonly __vizeRawProps?:{hydrateOnIdle?:boolean}};export default defineComponent({}) as unknown as typeof Ancestor;</script><template><div/></template>

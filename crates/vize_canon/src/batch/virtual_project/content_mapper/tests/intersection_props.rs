@@ -14,6 +14,12 @@ const FIXTURES: &str = concat!(
 );
 const FILES: &[&str] = &[
     "Authored.vue",
+    "OpaqueAuthored.vue",
+    "OpaqueAuthoredSecond.vue",
+    "OpaqueStaticNever.vue",
+    "OpaqueStaticOpen.vue",
+    "OpaqueStaticPattern.vue",
+    "OpaqueStaticLiteral.vue",
     "Exposed.vue",
     "ExposedAny.vue",
     "ExposedUnknown.vue",

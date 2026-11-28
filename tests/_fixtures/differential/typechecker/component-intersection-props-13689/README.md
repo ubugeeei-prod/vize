@@ -24,3 +24,5 @@ The callable self witness carries the actual direct instance raw contract and th
 `RawMethods`, `RawComputed`, and `RawSetup` preserve Options API raw metadata. Aliased, union, open-index, and pattern-index exposed surfaces preserve the original instance-first helper contract; `OptionalSource` checks optional-field inference. Raw metadata always comes from the complete default instance.
 
 `ExposedConflictingProps`, `ExposedConflictingEmit`, and `ExposedConflictingSlots` retain full-instance `never` behavior when an unrelated exposed member conflicts with an owned field.
+
+`OpaqueAuthored*` and `OpaqueStatic*` retain setup-prop ownership from authored component constructors when canonical Props cannot express it. Ordinary, branded, hydration-wrapped, and two-SFC controls preserve the original raw contract while only new wrapper keys are recovered.

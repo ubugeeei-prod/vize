@@ -66184,6 +66184,36 @@
           "role": "regression-reproduction"
         },
         {
+          "path": "component-intersection-props-13689/OpaqueAuthored.vue.txt",
+          "sha256": "194e10b865c86c9c229390d463d2a3210f5a6daa360a01eeb195b212db25a5a0",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/OpaqueAuthoredSecond.vue.txt",
+          "sha256": "6ff93f551477df3aef9021240c383cf640c1acb68686d5bcde938c478db923b0",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/OpaqueStaticLiteral.vue.txt",
+          "sha256": "73e4017b7de10037a5cff9c5a1263e0d4bcead113fa332d6383ddc96c83845ff",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/OpaqueStaticNever.vue.txt",
+          "sha256": "21d6bb0eaf498ecd91626aa63cd9010eeef8e3ff2ed7b05a5e9c8564ddc7bf22",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/OpaqueStaticOpen.vue.txt",
+          "sha256": "9d903c96ef6a43d784a1e71c2153c1e884b75e2e3792eada1136cb4d59a36e82",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/OpaqueStaticPattern.vue.txt",
+          "sha256": "d1a1e65d39b4cb8196f23dd4d2de1ac84159c18cd7434ba1022bf49eb3a6c755",
+          "role": "regression-control"
+        },
+        {
           "path": "component-intersection-props-13689/OptionalSource.vue.txt",
           "sha256": "53e2d10b09724a5441de3a8f69db762c684405a1313f9f43994c8659ea8885e6",
           "role": "regression-reproduction"
@@ -66250,7 +66280,7 @@
         },
         {
           "path": "component-intersection-props-13689/controls.ts.txt",
-          "sha256": "97f6e6bd28686fd49d1fb68a2a2701fe0175ccd09a1739233461dfe076599644",
+          "sha256": "98e0d0927e2c085f630add66f1b2dccd6c2f7a29312e5f9e219461cd465d564a",
           "role": "regression-control"
         },
         {

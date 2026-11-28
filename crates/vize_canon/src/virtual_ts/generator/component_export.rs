@@ -197,11 +197,19 @@ pub(super) fn emit_default_export_declaration(
             } else {
                 "$ComponentInstance extends { readonly __vizeRawProps?: infer __P } ? __P : unknown"
             };
+            // An authored constructor can own setup props that the compiler's
+            // canonical Props alias cannot see. Keep their keys in source
+            // ownership so a wrapper does not reclassify them as new props.
+            let owned_setup_keys = if authored_default == AuthoredDefaultKind::Component {
+                " & ($AuthoredComponent extends { setup?: { (this: void, props: infer A, ...args: any[]): any; (this: void, props: infer B, ...args: any[]): any; (this: void, props: infer D, ...args: any[]): any; (this: void, props: infer E, ...args: any[]): any } } ? { [K in (A extends unknown ? keyof A : never) | (B extends unknown ? keyof B : never) | (D extends unknown ? keyof D : never) | (E extends unknown ? keyof E : never)]: unknown } : {})"
+            } else {
+                ""
+            };
             // Callable identity stays separate for intersected components;
             // covariant fields retain each branch of a generated union.
             append!(
                 component_contract_fields,
-                " readonly __vizeComponentSelf?: (() => typeof __vize_component__) & {{ readonly raw: {raw}; readonly props: {props_ref} }};"
+                " readonly __vizeComponentSelf?: (() => typeof __vize_component__) & {{ readonly raw: {raw}; readonly props: {props_ref}{owned_setup_keys} }};"
             );
         }
     }

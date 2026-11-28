@@ -1,0 +1,1 @@
+<script lang="ts">import {defineComponent,type DefineComponent} from 'vue';declare const Ancestor:DefineComponent<{another:number}>;export default defineComponent({}) as unknown as typeof Ancestor;</script><template><div/></template>

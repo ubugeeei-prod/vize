@@ -160,3 +160,37 @@ import ExposedConflictingEmit from './ExposedConflictingEmit.vue';
 const ExposedConflictingEmitRawPrecedence: Equal<Raw<typeof ExposedConflictingEmit>, Props<typeof ExposedConflictingEmit>> = true;
 import ExposedConflictingSlots from './ExposedConflictingSlots.vue';
 const ExposedConflictingSlotsRawPrecedence: Equal<Raw<typeof ExposedConflictingSlots>, Props<typeof ExposedConflictingSlots>> = true;
+
+// Authored setup keys remain owned even when static branding or wrappers are added.
+type OpaqueHydration = DefineComponent<{ hydrateOnIdle?: number | true }>;
+import Opaque_C0 from './OpaqueAuthored.vue';const Opaque_eq0:Equal<Raw<typeof Opaque_C0>,Props<typeof Opaque_C0>>=true;type Opaque_Brand0=typeof Opaque_C0&{readonly brand:true};const Opaque_brandEq0:Equal<Raw<Opaque_Brand0>,Props<Opaque_Brand0>>=true;const Opaque_ordinary0:Props<typeof Opaque_C0>={};const Opaque_brand0:Props<Opaque_Brand0>={};const Opaque_left0:Props<OpaqueHydration&typeof Opaque_C0>={hydrateOnIdle:true};const Opaque_right0:Props<typeof Opaque_C0&OpaqueHydration>={hydrateOnIdle:100};
+// @ts-expect-error typed wrapper values remain strict
+const Opaque_wrong0:Props<OpaqueHydration&typeof Opaque_C0>={hydrateOnIdle:'bad'};
+// @ts-expect-error pre-existing authored owned key must not become a new wrapper prop
+const Opaque_notNew0:Props<OpaqueHydration&typeof Opaque_C0>={hydrateOnIdle:true,owned:'wrong'};
+import Opaque_C1 from './OpaqueAuthoredSecond.vue';const Opaque_eq1:Equal<Raw<typeof Opaque_C1>,Props<typeof Opaque_C1>>=true;type Opaque_Brand1=typeof Opaque_C1&{readonly brand:true};const Opaque_brandEq1:Equal<Raw<Opaque_Brand1>,Props<Opaque_Brand1>>=true;const Opaque_ordinary1:Props<typeof Opaque_C1>={};const Opaque_brand1:Props<Opaque_Brand1>={};const Opaque_left1:Props<OpaqueHydration&typeof Opaque_C1>={hydrateOnIdle:true};const Opaque_right1:Props<typeof Opaque_C1&OpaqueHydration>={hydrateOnIdle:100};
+// @ts-expect-error typed wrapper values remain strict
+const Opaque_wrong1:Props<OpaqueHydration&typeof Opaque_C1>={hydrateOnIdle:'bad'};
+// @ts-expect-error pre-existing authored owned key must not become a new wrapper prop
+const Opaque_notNew1:Props<OpaqueHydration&typeof Opaque_C1>={hydrateOnIdle:true,owned:'wrong'};
+import Opaque_C2 from './OpaqueStaticNever.vue';const Opaque_eq2:Equal<Raw<typeof Opaque_C2>,Props<typeof Opaque_C2>>=true;type Opaque_Brand2=typeof Opaque_C2&{readonly brand:true};const Opaque_brandEq2:Equal<Raw<Opaque_Brand2>,Props<Opaque_Brand2>>=true;const Opaque_ordinary2:Props<typeof Opaque_C2>={};const Opaque_brand2:Props<Opaque_Brand2>={};const Opaque_left2:Props<OpaqueHydration&typeof Opaque_C2>={hydrateOnIdle:true};const Opaque_right2:Props<typeof Opaque_C2&OpaqueHydration>={hydrateOnIdle:100};
+// @ts-expect-error typed wrapper values remain strict
+const Opaque_wrong2:Props<OpaqueHydration&typeof Opaque_C2>={hydrateOnIdle:'bad'};
+// @ts-expect-error pre-existing authored owned key must not become a new wrapper prop
+const Opaque_notNew2:Props<OpaqueHydration&typeof Opaque_C2>={hydrateOnIdle:true,owned:'wrong'};
+import Opaque_C3 from './OpaqueStaticOpen.vue';const Opaque_eq3:Equal<Raw<typeof Opaque_C3>,Props<typeof Opaque_C3>>=true;type Opaque_Brand3=typeof Opaque_C3&{readonly brand:true};const Opaque_brandEq3:Equal<Raw<Opaque_Brand3>,Props<Opaque_Brand3>>=true;const Opaque_ordinary3:Props<typeof Opaque_C3>={};const Opaque_brand3:Props<Opaque_Brand3>={};const Opaque_left3:Props<OpaqueHydration&typeof Opaque_C3>={hydrateOnIdle:true};const Opaque_right3:Props<typeof Opaque_C3&OpaqueHydration>={hydrateOnIdle:100};
+// @ts-expect-error typed wrapper values remain strict
+const Opaque_wrong3:Props<OpaqueHydration&typeof Opaque_C3>={hydrateOnIdle:'bad'};
+// @ts-expect-error pre-existing authored owned key must not become a new wrapper prop
+const Opaque_notNew3:Props<OpaqueHydration&typeof Opaque_C3>={hydrateOnIdle:true,owned:'wrong'};
+import Opaque_C4 from './OpaqueStaticPattern.vue';const Opaque_eq4:Equal<Raw<typeof Opaque_C4>,Props<typeof Opaque_C4>>=true;type Opaque_Brand4=typeof Opaque_C4&{readonly brand:true};const Opaque_brandEq4:Equal<Raw<Opaque_Brand4>,Props<Opaque_Brand4>>=true;const Opaque_ordinary4:Props<typeof Opaque_C4>={};const Opaque_brand4:Props<Opaque_Brand4>={};const Opaque_left4:Props<OpaqueHydration&typeof Opaque_C4>={hydrateOnIdle:true};const Opaque_right4:Props<typeof Opaque_C4&OpaqueHydration>={hydrateOnIdle:100};
+// @ts-expect-error typed wrapper values remain strict
+const Opaque_wrong4:Props<OpaqueHydration&typeof Opaque_C4>={hydrateOnIdle:'bad'};
+// @ts-expect-error pre-existing authored owned key must not become a new wrapper prop
+const Opaque_notNew4:Props<OpaqueHydration&typeof Opaque_C4>={hydrateOnIdle:true,owned:'wrong'};
+import Opaque_C5 from './OpaqueStaticLiteral.vue';const Opaque_eq5:Equal<Raw<typeof Opaque_C5>,Props<typeof Opaque_C5>>=true;type Opaque_Brand5=typeof Opaque_C5&{readonly brand:true};const Opaque_brandEq5:Equal<Raw<Opaque_Brand5>,Props<Opaque_Brand5>>=true;const Opaque_ordinary5:Props<typeof Opaque_C5>={};const Opaque_brand5:Props<Opaque_Brand5>={};const Opaque_left5:Props<OpaqueHydration&typeof Opaque_C5>={hydrateOnIdle:true};const Opaque_right5:Props<typeof Opaque_C5&OpaqueHydration>={hydrateOnIdle:100};
+// @ts-expect-error typed wrapper values remain strict
+const Opaque_wrong5:Props<OpaqueHydration&typeof Opaque_C5>={hydrateOnIdle:'bad'};
+// @ts-expect-error pre-existing authored owned key must not become a new wrapper prop
+const Opaque_notNew5:Props<OpaqueHydration&typeof Opaque_C5>={hydrateOnIdle:true,owned:'wrong'};
+import Opaque_Second from './Opaque_Second.vue';type Opaque_Pair=typeof Opaque_C0&typeof Opaque_Second;type Opaque_Reverse=typeof Opaque_Second&typeof Opaque_C0;type Opaque_BothAuthored=typeof Opaque_C0&typeof Opaque_C1;const Opaque_pair:Equal<Raw<Opaque_Pair>,Props<Opaque_Pair>>=true;const Opaque_reverse:Equal<Raw<Opaque_Reverse>,Props<Opaque_Reverse>>=true;const Opaque_bothAuthored:Equal<Raw<Opaque_BothAuthored>,Props<Opaque_BothAuthored>>=true;const Opaque_pairGood:Props<Opaque_Pair>={count:1};const Opaque_reverseGood:Props<Opaque_Reverse>={};const Opaque_authoredGood:Props<Opaque_BothAuthored>={};

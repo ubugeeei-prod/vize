@@ -12,6 +12,12 @@ fn intersection_props_match_the_vue_tsc_negative_controls() {
         .join("../../tests/_fixtures/differential/typechecker/component-intersection-props-13689");
     let names = [
         "Authored.vue",
+        "OpaqueAuthored.vue",
+        "OpaqueAuthoredSecond.vue",
+        "OpaqueStaticNever.vue",
+        "OpaqueStaticOpen.vue",
+        "OpaqueStaticPattern.vue",
+        "OpaqueStaticLiteral.vue",
         "Exposed.vue",
         "ExposedAny.vue",
         "ExposedUnknown.vue",
