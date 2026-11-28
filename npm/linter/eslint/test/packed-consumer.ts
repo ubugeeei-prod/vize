@@ -54,25 +54,24 @@ function bridgeProvider(url: string) {
   }
 }
 
-// An ESM eval in the adapter entry's directory uses Node's actual import resolver
-// at the same anchor, including pnpm's physical dependency graph. It loads no addon.
-const lookup = spawnSync(
-  process.execPath,
-  [
-    "--input-type=module",
-    "--eval",
-    'process.stdout.write(import.meta.resolve("oxlint-plugin-vize/eslint"))',
-  ],
-  { cwd: path.dirname(fileURLToPath(pluginEntry)), encoding: "utf8", timeout: 20_000 },
-);
+const resolverSource = "npm/linter/eslint/test/resolve-bridge-provider.mjs";
+const resolverProgram = fileURLToPath(new URL("./resolve-bridge-provider.mjs", import.meta.url));
 const authority = {
   resolver: {
     anchor: pluginEntry,
     node: process.versions.node,
-    status: lookup.status,
-    stdout: lookup.stdout,
-    stderr: lookup.stderr,
-    error: lookup.error?.message,
+    program: {
+      path: resolverProgram,
+      source: resolverSource,
+      sha256: null as string | null,
+      expectedSha256: null as string | null,
+      bytes: null as number | null,
+      sourceBase64: null as string | null,
+    },
+    status: null as number | null,
+    stdout: null as string | null,
+    stderr: null as string | null,
+    error: undefined as string | undefined,
   },
   adapter: null as ReturnType<typeof bridgeProvider> | null,
   direct: null as ReturnType<typeof bridgeProvider> | null,
@@ -82,14 +81,38 @@ const authority = {
 const authorityEvidence = process.env.VIZE_ESLINT_PROVIDER_EVIDENCE;
 assert.ok(authorityEvidence, "the actual installed provider graph must be retained");
 try {
-  assert.ifError(lookup.error);
-  assert.equal(lookup.status, 0, lookup.stderr);
-  authority.adapter = bridgeProvider(lookup.stdout.trim());
-  authority.direct = bridgeProvider(import.meta.resolve("oxlint-plugin-vize/eslint"));
   const sourceAuthority = process.env.VIZE_ESLINT_SOURCE_AUTHORITY;
   assert.ok(sourceAuthority, "the built source bridge must own its installed entry");
   const source = JSON.parse(fs.readFileSync(sourceAuthority, "utf8"));
   assert.equal(source.sha, process.env.SOURCE_SHA);
+  const programBytes = fs.readFileSync(resolverProgram);
+  authority.resolver.program.sha256 = createHash("sha256").update(programBytes).digest("hex");
+  authority.resolver.program.expectedSha256 = source.inputs[resolverSource].sha256;
+  authority.resolver.program.bytes = programBytes.length;
+  authority.resolver.program.sourceBase64 = programBytes.toString("base64");
+  assert.equal(
+    authority.resolver.program.sha256,
+    authority.resolver.program.expectedSha256,
+    "the resolver program must match the captured source",
+  );
+  assert.equal(programBytes.length, source.inputs[resolverSource].bytes);
+  // Node's explicit parent URL retains the installed adapter's actual ESM
+  // resolver, including pnpm's physical graph, without loading an addon.
+  const lookup = spawnSync(
+    process.execPath,
+    ["--experimental-import-meta-resolve", resolverProgram, pluginEntry],
+    { cwd: path.dirname(fileURLToPath(pluginEntry)), encoding: "utf8", timeout: 20_000 },
+  );
+  Object.assign(authority.resolver, {
+    status: lookup.status,
+    stdout: lookup.stdout,
+    stderr: lookup.stderr,
+    error: lookup.error?.message,
+  });
+  assert.ifError(lookup.error);
+  assert.equal(lookup.status, 0, lookup.stderr);
+  authority.adapter = bridgeProvider(lookup.stdout.trim());
+  authority.direct = bridgeProvider(import.meta.resolve("oxlint-plugin-vize/eslint"));
   const expected: string = source.inputs["npm/linter/oxlint/dist/eslint.mjs"].sha256;
   authority.expectedSourceEntrySha256 = expected;
   assert.equal(

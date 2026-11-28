@@ -113,6 +113,10 @@ fs.copyFileSync(
   new URL("./real-projects.ts", import.meta.url),
   path.join(consumer, "real-projects.ts"),
 );
+fs.copyFileSync(
+  new URL("./resolve-bridge-provider.mjs", import.meta.url),
+  path.join(consumer, "resolve-bridge-provider.mjs"),
+);
 const result = run(process.execPath, ["--experimental-strip-types", "consumer.ts"], {
   ...process.env,
   VIZE_PREFER_WORKSPACE_BINDING: "1",
