@@ -5,7 +5,7 @@ use super::{
 };
 use oxc_span::SourceType;
 use vize_canon::{ScriptDiagnosticProfile, SfcTypeDiagnostic};
-use vize_l0::{Allocator, SourceBlock};
+use vize_l0::{Allocator, SourceBlock, SourceRoot};
 use vize_l1::embed::syntax::EmbedSyntax;
 
 impl SourceSnapshot {
@@ -37,6 +37,18 @@ impl SourceSnapshot {
             }
             let checker = ScriptDiagnosticProfile::for_language(block.lang.as_deref());
             let editor = ScriptQueryProducts::script_type(block.lang.as_deref());
+            if editor == checker.source_type() {
+                // Parse this requested grammar once, as the existing reader
+                // does. Native TS Module never substitutes for TS Unambiguous.
+                return out.read_shared_checker_script(root, name, block, editor, |syntax| {
+                    diagnostics.extend(
+                        checker
+                            .diagnostics(syntax)
+                            .map_err(ScriptQueryRefusal::Checker)?,
+                    );
+                    Ok(())
+                });
+            }
             if editor.is_unambiguous() || editor.is_jsx() || !has_original_editor_program(owner) {
                 // Native script Programs use explicit non-JSX Module grammar.
                 // Only a nonempty matching JS read requests the capability
@@ -89,6 +101,32 @@ impl SourceSnapshot {
             Ok(())
         })?;
         Ok(editor.map(|products| (products, diagnostics)))
+    }
+}
+
+impl ScriptQueryProducts {
+    /// The caller selected the exact same original editor/checker grammar.
+    /// Keep the existing observers and arena lifetime without selecting the
+    /// editor profile again or carrying an optional second-parser schedule.
+    fn read_shared_checker_script(
+        &mut self,
+        root: SourceRoot<'_>,
+        name: &'static str,
+        block: &vize_atelier_sfc::SfcScriptBlock<'_>,
+        profile: SourceType,
+        mut observe: impl FnMut(&AuthoredProgram<'_>) -> Result<(), ScriptQueryRefusal>,
+    ) -> Result<(), ScriptQueryRefusal> {
+        let (frame, prefix) = script_frame(root, block)?;
+        let symbol = {
+            let arena = Allocator::default();
+            let syntax = AuthoredProgram::parse(&arena, frame, profile);
+            let symbol = Self::checker_script_symbol(name, block, prefix, &syntax);
+            self.read_selected_specifiers(&syntax);
+            observe(&syntax)?;
+            symbol
+        };
+        self.push_script_symbol(symbol);
+        Ok(())
     }
 }
 
