@@ -32,6 +32,9 @@ type PublicProps = {
   Card: components.CardProps;
   Header: components.HeaderProps;
   Tooltip: components.TooltipProps;
+  ScrollBox: components.ScrollBoxProps;
+  ScrollBar: components.ScrollBarProps;
+  Newline: components.NewlineProps;
 };
 type ComponentName = keyof PublicProps;
 type BooleanProp<Props> = {
@@ -56,6 +59,9 @@ const fixture = {
   Card: {},
   Header: { title: "Header title" },
   Tooltip: { text: "Tooltip body" },
+  ScrollBox: { itemCount: 3, viewportSize: 2 },
+  ScrollBar: { itemCount: 3, viewportSize: 2, offset: 0 },
+  Newline: {},
 } satisfies PublicProps;
 const names = Object.keys(fixture) as ComponentName[];
 const modes = ["omitted", "undefined", "true", "false"] as const;
@@ -77,6 +83,9 @@ const booleanProps: { [Name in ComponentName]: readonly BooleanProp<PublicProps[
   Card: [],
   Header: ["borderBottom"],
   Tooltip: ["visible"],
+  ScrollBox: ["focused", "disabled", "showScrollbar", "followOutput"],
+  ScrollBar: ["disabled"],
+  Newline: [],
 };
 const visibleText: Record<ComponentName, string> = {
   Select: "First",
@@ -95,6 +104,9 @@ const visibleText: Record<ComponentName, string> = {
   Card: "Card body",
   Header: "Header title",
   Tooltip: "Anchor",
+  ScrollBox: "Row 0",
+  ScrollBar: "█",
+  Newline: "",
 };
 const slotText: Partial<Record<ComponentName, string>> = {
   Stack: "Stack content",
@@ -201,6 +213,13 @@ async function observe(name: ComponentName, key: string | null, mode: InputMode)
         assert.ok(instance, `${name}: actual root Vue instance`);
         root.instance = instance;
         instance.appContext.config.warnHandler = (message) => warnings.push(`${name}: ${message}`);
+        if (name === "ScrollBox")
+          return () =>
+            h(component, props, {
+              default: ({ index }: components.ScrollBoxItemSlot) => h("text", null, `Row ${index}`),
+              start: () => h("text", null, "Start"),
+              end: () => h("text", null, "End"),
+            });
         const text = slotText[name];
         return () => h(component, props, text ? () => h("text", null, text) : undefined);
       },
@@ -229,6 +248,22 @@ async function observe(name: ComponentName, key: string | null, mode: InputMode)
     check(frame.output.includes(visibleText[name]), `${name}: visible label`);
     check((frame.tree.children?.length ?? 0) > 0, `${name}: mounted renderer tree`);
     check(frame.protocolNodes.length > 0, `${name}: native protocol projection`);
+    if (name === "Newline")
+      check(
+        frame.protocolNodes.some((node) => node.nodeType === "text" && node.text === "\n"),
+        "Newline: actual default newline reaches native protocol",
+      );
+    if (name === "ScrollBox") {
+      check(
+        frame.output.includes("Start") && frame.output.includes("End"),
+        "ScrollBox: public start/end slots render",
+      );
+      check(
+        frame.protocolNodes.some((node) => node.nodeType === "text" && node.text === "█") ===
+          (runtimeProps.showScrollbar === "true"),
+        `ScrollBox/${mode}: visible indicator`,
+      );
+    }
     if (name === "Link") {
       const label = frame.protocolNodes.find(
         (node) => node.nodeType === "text" && node.text === "Link label",
@@ -314,8 +349,8 @@ for (const name of names) {
   for (const key of booleanProps[name]) for (const mode of modes) await observe(name, key, mode);
 }
 check(
-  rows.length === 76,
-  "all sixteen public components and fifteen four-way Boolean probes must execute",
+  rows.length === 99,
+  "all nineteen public components and twenty four-way Boolean probes must execute",
 );
 check(warnings.length === 0, `Vue warnings: ${warnings.join("; ")}`);
 const nativeAddons = Object.keys(createRequire(import.meta.url).cache).filter((filename) =>

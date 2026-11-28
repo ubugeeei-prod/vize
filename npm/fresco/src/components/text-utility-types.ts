@@ -1,6 +1,6 @@
 /** Public props for the Newline component. */
 export interface NewlineProps {
-  /** Number of newline characters to insert. Defaults to 1. */
+  /** Number of newline characters to insert. @default 1 */
   count?: number;
 }
 

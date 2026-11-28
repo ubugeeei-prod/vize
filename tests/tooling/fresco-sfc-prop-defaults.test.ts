@@ -55,6 +55,31 @@ void test("literal SFC defaults and their documentation cannot drift independent
   );
 });
 
+void test("scroll component defaults remain bound to their own Vue source files", () => {
+  const scrollFile = resolve(directory, "ScrollBox.vue");
+  const scrollText = readFileSync(scrollFile, "utf8");
+  const scrollContract = {
+    filename: resolve(directory, "scroll-types.ts"),
+    text: readFileSync(resolve(directory, "scroll-types.ts"), "utf8"),
+  };
+  for (const [before, after, name, runtime] of [
+    ['scrollbarThumb = "█"', 'scrollbarThumb = "▓"', "scrollbarThumb", '"▓"'],
+    ["focused = false", "focused = void 0", "focused", "undefined"],
+  ]) {
+    const mutation = scrollText.replace(before, after);
+    assert.notEqual(mutation, scrollText);
+    const changes = sfcComponentPropDefaults(
+      scrollFile,
+      mutation,
+      "ScrollBoxProps",
+      scrollContract,
+    ).filter((record) => record.documented !== record.runtime);
+    assert.equal(changes.length, 1);
+    assert.equal(changes[0]?.name, name);
+    assert.equal(changes[0]?.runtime, runtime);
+  }
+});
+
 void test("SFC prop contracts reject ambiguous interfaces, imports, and macro shapes", () => {
   for (const mutation of [
     text.replace('from "./layout-primitive-types.js"', 'from "./other-types.js"'),

@@ -100,7 +100,7 @@ assert.equal(
 Object.assign(contracts, frescoSfcDefaults());
 assert.equal(
   Object.values(contracts).reduce((count, records) => count + records.length, 0),
-  110,
+  127,
 );
 for (const [name, records] of Object.entries(contracts))
   for (const record of records)
