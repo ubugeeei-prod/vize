@@ -121,6 +121,20 @@ function replaceExactly(text: string, before: string, after: string, count: numb
   ensure(text.split(before).length - 1 === count, "Driver workflow shape differs");
   return text.replaceAll(before, after);
 }
+const workflowPresentationInverse = [
+  {
+    added:
+      "  Real Project Matrix ${{ inputs.project && 'scoped-diagnostic' || (inputs.core_tools_mode || 'enforce') == 'enforce' && (inputs.typecheck_dependencies_mode || 'enforce') == 'enforce' && (inputs.davinci_dom_corpus_mode || 'enforce') == 'enforce' && ((inputs.lint_divergence_mode || 'enforce') == 'enforce' && (inputs.lsp_mode || 'enforce') == 'enforce' && (inputs.typecheck_divergence_mode || 'enforce') == 'enforce' && 'enforced' || (inputs.lint_divergence_mode || 'enforce') == 'record-only' && (inputs.lsp_mode || 'enforce') == 'record-only' && (inputs.typecheck_divergence_mode || 'enforce') == 'skip' && 'release-gated') || 'observational' }} @ ${{ github.sha }}\n",
+    replaces:
+      "  Real Project Matrix ${{ inputs.project && 'scoped-diagnostic' || (inputs.core_tools_mode || 'enforce') == 'enforce' &&\n  (inputs.typecheck_dependencies_mode || 'enforce') == 'enforce' &&\n  (inputs.davinci_dom_corpus_mode || 'enforce') == 'enforce' &&\n  ((inputs.lint_divergence_mode || 'enforce') == 'enforce' &&\n  (inputs.lsp_mode || 'enforce') == 'enforce' &&\n  (inputs.typecheck_divergence_mode || 'enforce') == 'enforce' &&\n  'enforced' ||\n  (inputs.lint_divergence_mode || 'enforce') == 'record-only' &&\n  (inputs.lsp_mode || 'enforce') == 'record-only' &&\n  (inputs.typecheck_divergence_mode || 'enforce') == 'skip' &&\n  'release-gated') || 'observational' }} @ ${{ github.sha }}\n",
+  },
+  {
+    added:
+      "          cargo test --locked --profile ci -p vize_canon --lib pinned_misskey_preserves_current_and_tuple_diagnostic_boundaries -- --nocapture --test-threads=1\n",
+    replaces:
+      "          cargo test --locked --profile ci -p vize_canon --lib\n          pinned_misskey_preserves_current_and_tuple_diagnostic_boundaries\n          -- --nocapture --test-threads=1\n",
+  },
+] as const;
 /** Restore the complete original workflow, including every command and gate. */
 function verifyWorkflow(
   original: string,
@@ -165,7 +179,11 @@ function verifyWorkflow(
     return normalized.join("\n");
   };
   ensure(content(restored) === content(original), "Original workflow commands or gates changed");
-  return sha256(content(restored));
+  for (const edit of [...workflowPresentationInverse].reverse()) {
+    restored = replaceExactly(restored, edit.added, edit.replaces, 1);
+  }
+  ensure(restored === original, "Original workflow bytes changed");
+  return sha256(restored);
 }
 const pklInverseEdits = [
   {
@@ -881,6 +899,10 @@ try {
     binding.reference,
   );
   const pklInverse = verifyPklSources(binding);
+  ensure(
+    git("ls-tree", binding.reference, "--", helper).trim() === "",
+    "Driver helper unexpectedly exists in the source",
+  );
   const negativeControls = controls(binding, sourceWorkflow, driverWorkflow);
   if (phase === "alias-tests") {
     checkControlAliases(binding);
@@ -902,6 +924,12 @@ try {
     restoredWorkflowSha256,
     negativeControls,
     pklInverse,
+    helperInverse: {
+      path: helper,
+      removedToRestoreSource: true,
+      sourceAbsent: true,
+      driver: file(helper),
+    },
     ...(phase === "windows-paths" ? { windowsPaths: checkWindowsPaths(binding) } : {}),
     inputs: sourceInputs(binding.project),
     run: {
