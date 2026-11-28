@@ -11,6 +11,8 @@ use vize_relief::RootNode;
 
 use super::report_template;
 
+mod native;
+
 static META: RuleMeta = RuleMeta {
     name: "vue/no-restricted-html-elements",
     description: "disallow specific elements",
@@ -55,12 +57,27 @@ impl Rule for NoRestrictedHtmlElements {
         Some(self)
     }
 
+    fn as_native_template_rule(&self) -> Option<&dyn crate::native::template::NativeTemplateRule> {
+        Some(self)
+    }
+
     fn jsx_needs_lowering(&self) -> bool {
         true
     }
 }
 
 impl NoRestrictedHtmlElements {
+    fn message_for(&self, tag: &str) -> Option<String> {
+        let (_, message) = self
+            .restrictions
+            .iter()
+            .find(|(name, _)| name.as_str() == tag)?;
+        Some(match message {
+            Some(message) => message.clone(),
+            None => cstr!("Unexpected use of forbidden element {tag}."),
+        })
+    }
+
     fn check_document(&self, ctx: &mut LintContext<'_>, document: &MarkupDocument<'_>) {
         if self.restrictions.is_empty() {
             return;
@@ -70,22 +87,11 @@ impl NoRestrictedHtmlElements {
             if !element.is_plain() {
                 return;
             }
-            let Some((_, message)) = self
-                .restrictions
-                .iter()
-                .find(|(name, _)| name.as_str() == element.tag())
-            else {
+            let Some(message) = self.message_for(element.tag()) else {
                 return;
             };
             let range = element.range();
-            findings.push((
-                match message {
-                    Some(message) => message.clone(),
-                    None => cstr!("Unexpected use of forbidden element {}.", element.tag()),
-                },
-                range.start,
-                range.end,
-            ));
+            findings.push((message, range.start, range.end));
         });
         report_template(ctx, META.name, findings);
     }

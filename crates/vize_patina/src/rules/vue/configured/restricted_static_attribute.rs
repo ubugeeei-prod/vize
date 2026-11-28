@@ -11,6 +11,8 @@ use vize_relief::RootNode;
 
 use super::{hits, listed, report_template};
 
+mod native;
+
 static META: RuleMeta = RuleMeta {
     name: "vue/no-restricted-static-attribute",
     description: "disallow specific attribute",
@@ -47,12 +49,20 @@ impl Rule for NoRestrictedStaticAttribute {
         Some(self)
     }
 
+    fn as_native_template_rule(&self) -> Option<&dyn crate::native::template::NativeTemplateRule> {
+        Some(self)
+    }
+
     fn jsx_needs_lowering(&self) -> bool {
         true
     }
 }
 
 impl NoRestrictedStaticAttribute {
+    fn message_for(&self, name: &str) -> Option<String> {
+        hits(&self.names, name).then(|| cstr!("Using `{name}` is not allowed."))
+    }
+
     fn check_document(&self, ctx: &mut LintContext<'_>, document: &MarkupDocument<'_>) {
         if self.names.is_empty() {
             return;
@@ -60,20 +70,15 @@ impl NoRestrictedStaticAttribute {
         let mut findings = Vec::new();
         document.walk_lint_headers(&mut |element| {
             element.walk_static_attributes(ctx.source, &mut |attribute| {
-                if !hits(&self.names, attribute.name) {
+                let Some(message) = self.message_for(attribute.name) else {
                     return;
-                }
+                };
                 let span = if attribute.name_range.end > attribute.name_range.start {
                     attribute.name_range
                 } else {
                     attribute.range
                 };
-                let name = attribute.name;
-                findings.push((
-                    cstr!("Using `{name}` is not allowed."),
-                    span.start,
-                    span.end,
-                ));
+                findings.push((message, span.start, span.end));
             });
         });
         report_template(ctx, META.name, findings);

@@ -7,11 +7,12 @@ use super::{
 };
 use crate::{HelpLevel, LintDiagnostic, LintResult, Linter, Severity};
 use vize_carton::i18n::{Locale, t, t_fmt};
-use vize_l0::{Span, String, config::VueVersion};
+use vize_l0::{SmallVec, Span, String, config::VueVersion};
 use vize_l1::markup::ComponentTagAnalysis;
 
 mod event;
 mod formatted_attribute;
+mod plain;
 pub use event::{NativeTemplateEventModifier, NativeTemplateEventModifiers};
 
 /// Normal configured output from the genuine original bare component.
@@ -24,6 +25,9 @@ pub struct NativeTemplateLintContext<'o, 'a> {
     pub(super) current_rule: &'static str,
     pub(super) current_owner_profile: NativeTemplateOwnerProfile,
     pub(super) current_callback: Option<usize>,
+    pub(super) template_callbacks: SmallVec<[usize; 4]>,
+    pub(super) in_template_callback: bool,
+    template_diagnostics: Vec<(usize, LintDiagnostic)>,
     diagnostics: Vec<LintDiagnostic>,
 }
 
@@ -40,6 +44,9 @@ impl<'o, 'a> NativeTemplateLintContext<'o, 'a> {
             current_rule: "",
             current_owner_profile: NativeTemplateOwnerProfile::Strict,
             current_callback: None,
+            template_callbacks: SmallVec::new(),
+            in_template_callback: false,
+            template_diagnostics: Vec::new(),
             diagnostics: Vec::new(),
         }
     }
@@ -343,30 +350,55 @@ impl<'o, 'a> NativeTemplateLintContext<'o, 'a> {
         message: impl Into<String>,
         help: &str,
     ) {
+        self.report_translated(default_severity, range, message, Some(help));
+    }
+
+    fn report_translated(
+        &mut self,
+        default_severity: Severity,
+        range: Span,
+        message: impl Into<String>,
+        help: Option<&str>,
+    ) {
         let mut diagnostic =
             LintDiagnostic::warn(self.current_rule, message, range.start, range.end);
         diagnostic.severity = default_severity;
-        diagnostic.help = self.linter.help_level.process(help);
+        diagnostic.help = help.and_then(|help| self.linter.help_level.process(help));
         if let Some(severity) = self.linter.severity_overrides.get(self.current_rule) {
             diagnostic.severity = *severity;
         }
-        self.diagnostics.push(diagnostic);
+        if !self.template_callbacks.is_empty()
+            && let Some(rank) = self.current_callback
+            && (self.in_template_callback || self.template_callbacks.contains(&rank))
+        {
+            self.template_diagnostics.push((rank, diagnostic));
+        } else {
+            self.diagnostics.push(diagnostic);
+        }
     }
 
-    pub(super) fn finish(self) -> LintResult {
-        let error_count = self
-            .diagnostics
+    pub(super) fn finish(mut self) -> LintResult {
+        let diagnostics = if self.template_diagnostics.is_empty() {
+            self.diagnostics
+        } else {
+            self.template_diagnostics.sort_by_key(|(rank, _)| *rank);
+            self.template_diagnostics
+                .into_iter()
+                .map(|(_, diagnostic)| diagnostic)
+                .chain(self.diagnostics)
+                .collect()
+        };
+        let error_count = diagnostics
             .iter()
             .filter(|d| d.severity == Severity::Error)
             .count();
-        let warning_count = self
-            .diagnostics
+        let warning_count = diagnostics
             .iter()
             .filter(|d| d.severity == Severity::Warning)
             .count();
         LintResult {
             filename: String::new(self.filename),
-            diagnostics: self.diagnostics,
+            diagnostics,
             error_count,
             warning_count,
         }

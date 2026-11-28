@@ -114,6 +114,7 @@ mod attribute_rules;
 mod focus;
 mod html_is;
 mod option;
+mod plain_rules;
 mod select;
 mod textarea;
 mod void;
