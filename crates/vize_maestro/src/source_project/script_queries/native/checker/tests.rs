@@ -190,6 +190,24 @@ fn unavailable_original_programs_keep_complete_existing_reader_packets() {
 }
 
 #[test]
+fn sibling_programs_keep_their_own_complete_editor_and_checker_packets() {
+    let state = ServerState::new();
+    let uri = Url::parse("file:///native/SiblingPrograms.vue").unwrap();
+    let mut counts = Coverage::default();
+    for source in [
+        "<script>import Ordinary from './ordinary'; const value=1;</script><script setup>const broken = ;</script>",
+        "<script>const broken = ;</script><script setup>import Setup from './setup'; const value=1;</script>",
+    ] {
+        compare(&state, &uri, source, source, &mut counts);
+    }
+    assert_eq!(counts.responses, 2);
+    assert_eq!(counts.blocks, 4);
+    assert_eq!(counts.editor_programs_reused, 2);
+    assert_eq!(counts.reused_from_incomplete_files, 2);
+    assert!(counts.diagnostics >= 2);
+}
+
+#[test]
 fn foreign_identical_source_and_equal_version_reopen_do_not_publish() {
     let state = ServerState::new();
     let uri = Url::parse("file:///native/Revision.vue").unwrap();

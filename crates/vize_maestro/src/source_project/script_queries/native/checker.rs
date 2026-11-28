@@ -6,7 +6,7 @@ use super::{
 use oxc_span::SourceType;
 use vize_canon::{ScriptDiagnosticProfile, SfcTypeDiagnostic};
 use vize_l0::{Allocator, SourceBlock, SourceRoot};
-use vize_l1::embed::syntax::EmbedSyntax;
+use vize_l1::{container::vue::ScriptRole, embed::syntax::EmbedSyntax};
 
 impl SourceSnapshot {
     /// Read editor script products and Canon's syntax diagnostics after native
@@ -49,12 +49,15 @@ impl SourceSnapshot {
                     Ok(())
                 });
             }
-            if editor.is_unambiguous() || editor.is_jsx() || !has_original_editor_program(owner) {
+            if editor.is_unambiguous()
+                || editor.is_jsx()
+                || !has_original_program_for_role(owner, block)
+            {
                 // Native script Programs use explicit non-JSX Module grammar.
-                // Only a nonempty matching JS read requests the capability
-                // scan. Empty/TS/JSX reads retain their existing fast paths.
-                // If no original editor Program exists, preserve the combined
-                // reader without per-block retained role/span/frame probes.
+                // A negative probe visits only this original role, avoiding
+                // discovery across unrelated siblings. A positive answer is
+                // still authenticated by read_retained_script's complete
+                // role/span/profile/source checks below.
                 let grammar = (!block.content.is_empty()).then_some(checker.source_type());
                 return out.read_script(root, name, block, grammar, |syntax| {
                     diagnostics.extend(
@@ -130,6 +133,24 @@ impl ScriptQueryProducts {
     }
 }
 
+fn has_original_program_for_role(
+    owner: &NativeSfcObservation<'_>,
+    block: &vize_atelier_sfc::SfcScriptBlock<'_>,
+) -> bool {
+    let role = if block.setup {
+        ScriptRole::Setup
+    } else {
+        ScriptRole::Ordinary
+    };
+    owner
+        .scripts()
+        .iter()
+        .find(|script| script.role() == role)
+        .and_then(|script| script.syntax())
+        .is_some_and(|syntax| syntax.program().is_some())
+}
+
+#[cfg(test)]
 fn has_original_editor_program(owner: &NativeSfcObservation<'_>) -> bool {
     owner.scripts().iter().any(|script| {
         script.syntax().is_some_and(|syntax| {
