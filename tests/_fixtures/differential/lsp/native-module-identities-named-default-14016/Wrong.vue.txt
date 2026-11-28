@@ -1,0 +1,4 @@
+<script setup lang="ts">
+defineProps<{ count: boolean }>();
+</script>
+<template><span /></template>

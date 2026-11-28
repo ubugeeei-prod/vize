@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "lsp/regression/native-module-identities-named-default-14016",
+  "provenance": {
+    "fixCommit": "0babc90819097b1a580f9a58043f94a22790c001",
+    "issue": 12093,
+    "witnessPath": "crates/vize_maestro/src/ide/definition/module_specifier/tests/native_identity.rs",
+    "witnessTest": "complete_module_mapping_keeps_synthetic_materialized_aliases_and_deduplicates_after_mapping",
+    "inputOrigin": "Compatibility input for the complete module-mapping path: a named-default Vue import behind conditional package exports, with a distinct inactive default target and Unicode before the import.",
+    "contractOrigin": "Complete mapping must retain the native-selected authored Vue definition. This public definition case protects the success path; unmapped-identity refusal and synthetic-alias deduplication are established separately by the Rust mapping-contract controls, not reproduced by this input."
+  },
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "files": [
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "src/App.vue",
+      "sha256": "7f0ce3daf4c2176138dc4c76394800cf302977fe4f75afb570386c6404926673"
+    },
+    {
+      "source": "Chosen.vue.txt",
+      "runtimePath": "node_modules/@scope/ui/src/Chosen.vue",
+      "sha256": "9e6b162b9460988479a7e320e987263a5525f3a84d73e63b564ddaa6f672cda0"
+    },
+    {
+      "source": "Wrong.vue.txt",
+      "runtimePath": "node_modules/@scope/ui/src/Wrong.vue",
+      "sha256": "80c8056541fe8fec0fdc0f0911127e14804875daa598ef3fa681eadd89c56b51"
+    },
+    {
+      "source": "package.json.txt",
+      "runtimePath": "package.json",
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8"
+    },
+    {
+      "source": "ui-package.json.txt",
+      "runtimePath": "node_modules/@scope/ui/package.json",
+      "sha256": "00fa7d0b00ba33e03263833b9074caf0e1c4d3727833bde5f03402293fd0edc0"
+    },
+    {
+      "source": "vue.d.ts.txt",
+      "runtimePath": "src/vue.d.ts",
+      "sha256": "6048acfe193fc228d070021ae1c5fe3fb81b6c2a3b4ca111f797fb37ac157a4a"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "e1a635a4440fc370cdb188df3f169933c5032d04a119404744ed8556dce4bf32"
+    }
+  ],
+  "entry": "src/App.vue",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "75486d89309c7bf8cb4d2ebf030a4edf7530aa36607ce90a738be871da0737a5"
+  },
+  "method": "textDocument/definition",
+  "scope": "Complete definition Location for the native-selected Vue source through a named-default package import. This is a positive compatibility input, not a stock-provider reproduction of an unmapped extra identity. Negative identity contracts, hover and performance are qualified separately."
+}

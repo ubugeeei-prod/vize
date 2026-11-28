@@ -1,0 +1,7 @@
+<script setup lang="ts">
+const unicode = '雪🌸';
+import { default as Chosen } from '@scope/ui/Chosen.vue';
+</script>
+<template>
+  <Chosen :count="1" />
+</template>

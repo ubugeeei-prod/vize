@@ -3895,6 +3895,71 @@
       }
     },
     {
+      "id": "lsp/regression/native-module-identities-named-default-14016",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "native-module-identities-named-default-14016",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "7f0ce3daf4c2176138dc4c76394800cf302977fe4f75afb570386c6404926673"
+          },
+          {
+            "path": "Chosen.vue.txt",
+            "sha256": "9e6b162b9460988479a7e320e987263a5525f3a84d73e63b564ddaa6f672cda0"
+          },
+          {
+            "path": "Wrong.vue.txt",
+            "sha256": "80c8056541fe8fec0fdc0f0911127e14804875daa598ef3fa681eadd89c56b51"
+          },
+          {
+            "path": "package.json.txt",
+            "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8"
+          },
+          {
+            "path": "ui-package.json.txt",
+            "sha256": "00fa7d0b00ba33e03263833b9074caf0e1c4d3727833bde5f03402293fd0edc0"
+          },
+          {
+            "path": "vue.d.ts.txt",
+            "sha256": "6048acfe193fc228d070021ae1c5fe3fb81b6c2a3b4ca111f797fb37ac157a4a"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "e1a635a4440fc370cdb188df3f169933c5032d04a119404744ed8556dce4bf32"
+          }
+        ]
+      },
+      "case": {
+        "path": "native-module-identities-named-default-14016/case.json",
+        "sha256": "cc23917e4c77b51492da6efcfb1cce892dd197c3db42847549b142031ea25b2d"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/nested-vite-project-9856",
       "state": "active",
       "targets": [

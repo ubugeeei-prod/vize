@@ -1,0 +1,10 @@
+{
+  "name": "@scope/ui",
+  "type": "module",
+  "exports": {
+    "./Chosen.vue": {
+      "types": "./src/Chosen.vue",
+      "default": "./src/Wrong.vue"
+    }
+  }
+}
