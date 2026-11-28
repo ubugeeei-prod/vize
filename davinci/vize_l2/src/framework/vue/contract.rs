@@ -432,7 +432,7 @@ pub(crate) fn static_key<'a>(
 pub(crate) fn string_key(literal: &StringLiteral<'_>) -> Option<oxc_span::Span> {
     let len = if literal.value.has_lone_surrogate() {
         // The length of the U+FFFD spelling the parser used to give lone surrogates.
-        vize_l0::js_string::legacy_lossy(literal.value).len()
+        vize_l0::legacy_lossy(literal.value).len()
     } else {
         literal.value.len()
     };

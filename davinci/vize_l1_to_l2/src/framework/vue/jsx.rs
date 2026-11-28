@@ -193,7 +193,7 @@ impl<'a> Cx<'a, '_> {
             Some(value) => self.allocator.alloc_str(value),
             None => self
                 .allocator
-                .alloc_str(&vize_l0::js_string::legacy_lossy(literal.value)),
+                .alloc_str(&vize_l0::legacy_lossy(literal.value)),
         }
     }
 

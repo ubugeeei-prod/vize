@@ -287,7 +287,7 @@ impl GenerateContext<'_> {
                         let value = match literal.value.as_str() {
                             Some(value) => value,
                             None => {
-                                legacy = vize_carton::js_string::legacy_lossy(literal.value);
+                                legacy = vize_carton::legacy_lossy(literal.value);
                                 legacy.as_str()
                             }
                         };

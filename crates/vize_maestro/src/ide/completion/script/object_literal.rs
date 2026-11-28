@@ -190,7 +190,7 @@ fn static_property_name<'a>(key: &PropertyKey<'a>, allocator: &'a Allocator) -> 
         PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
             Some(match literal.value.as_str() {
                 Some(name) => name,
-                None => allocator.alloc_str(&vize_l0::js_string::legacy_lossy(literal.value)),
+                None => allocator.alloc_str(&vize_l0::legacy_lossy(literal.value)),
             })
         }
         _ => None,

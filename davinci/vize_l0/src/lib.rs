@@ -62,6 +62,7 @@ pub mod general;
 pub mod hash;
 pub mod interner;
 mod js_str_legacy;
+pub use js_str_legacy::legacy_lossy;
 pub mod js_string;
 pub mod line_index;
 pub mod pool;

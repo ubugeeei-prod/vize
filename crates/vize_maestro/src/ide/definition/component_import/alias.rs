@@ -124,6 +124,6 @@ fn import_specifier<'a>(loader: &'a Expression<'a>, allocator: &'a Allocator) ->
     };
     Some(match source.value.as_str() {
         Some(specifier) => specifier,
-        None => allocator.alloc_str(&vize_l0::js_string::legacy_lossy(source.value)),
+        None => allocator.alloc_str(&vize_l0::legacy_lossy(source.value)),
     })
 }

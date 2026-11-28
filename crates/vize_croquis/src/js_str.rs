@@ -11,7 +11,7 @@ use oxc_ast::{
     StaticPropertyName,
     ast::{ExportSpecifier, ModuleExportName, PropertyKey, StringLiteral, TemplateElement},
 };
-use vize_carton::{CompactString, ToCompactString, js_string::legacy_lossy};
+use vize_carton::{CompactString, ToCompactString, legacy_lossy};
 
 /// A value that only meets known names; a lone surrogate matches none of them.
 pub const UNMATCHED: &str = "\u{FFFD}";

@@ -150,10 +150,10 @@ fn component_custom_property_names(block: &TSModuleBlock<'_>, names: &mut Vec<St
             if let TSSignature::TSPropertySignature(property) = signature
                 && let Some(name) = property.key.static_name()
             {
-                names.push(name.as_str().map_or_else(
-                    || vize_l0::js_string::legacy_lossy(name.as_js_str()),
-                    String::from,
-                ));
+                names.push(
+                    name.as_str()
+                        .map_or_else(|| vize_l0::legacy_lossy(name.as_js_str()), String::from),
+                );
             }
         }
     }

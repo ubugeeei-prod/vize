@@ -1,4 +1,5 @@
 use super::*;
+use crate::legacy_lossy;
 
 #[test]
 fn escapes_js_string_literal_controls() {

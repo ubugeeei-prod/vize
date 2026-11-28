@@ -80,7 +80,7 @@ fn object_slots<'a>(
             PropertyKey::StaticStringLiteral(key) => match key.value.as_str() {
                 Some(name) => name,
                 None => {
-                    legacy = vize_l0::js_string::legacy_lossy(key.value);
+                    legacy = vize_l0::legacy_lossy(key.value);
                     legacy.as_str()
                 }
             },

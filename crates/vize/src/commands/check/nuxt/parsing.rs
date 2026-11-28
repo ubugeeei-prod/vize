@@ -148,7 +148,7 @@ pub(super) fn static_string_value(expression: &Expression<'_>) -> Option<String>
         Expression::TemplateLiteral(template) => template.single_quasi().map(|value| {
             value
                 .as_str()
-                .map_or_else(|| vize_l0::js_string::legacy_lossy(value), String::from)
+                .map_or_else(|| vize_l0::legacy_lossy(value), String::from)
         }),
         _ => None,
     }

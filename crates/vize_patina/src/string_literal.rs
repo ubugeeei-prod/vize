@@ -30,7 +30,7 @@ pub(crate) fn js_owned<'a>(value: impl Into<StaticPropertyName<'a>>) -> String {
     match value.into() {
         StaticPropertyName::Borrowed(value) => match value.as_str() {
             Some(text) => String::from(text),
-            None => vize_l0::js_string::legacy_lossy(value),
+            None => vize_l0::legacy_lossy(value),
         },
         StaticPropertyName::Owned(value) => String::from(value.as_str()),
     }
@@ -46,6 +46,6 @@ pub(crate) fn name_text<'n>(name: &'n StaticPropertyName<'_>) -> &'n str {
 pub(crate) fn with_text<R>(literal: &StringLiteral<'_>, f: impl FnOnce(&str) -> R) -> R {
     match literal.value.as_str() {
         Some(text) => f(text),
-        None => f(&vize_l0::js_string::legacy_lossy(literal.value)),
+        None => f(&vize_l0::legacy_lossy(literal.value)),
     }
 }

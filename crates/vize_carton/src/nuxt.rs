@@ -244,7 +244,7 @@ pub fn optional_path(lookup: Lookup<'_>) -> Option<Option<String>> {
     let path = match value.as_str() {
         Some(path) => path,
         None => {
-            legacy = vize_l0::js_string::legacy_lossy(value);
+            legacy = vize_l0::legacy_lossy(value);
             legacy.as_str()
         }
     };

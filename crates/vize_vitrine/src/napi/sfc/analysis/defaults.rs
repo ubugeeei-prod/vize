@@ -87,7 +87,7 @@ fn static_value(
     match expression {
         Expression::StringLiteral(value) => {
             Some(Value::String(js_text(value.value.as_str(), || {
-                vize_l0::js_string::legacy_lossy(value.value)
+                vize_l0::legacy_lossy(value.value)
             })))
         }
         Expression::TemplateLiteral(value) if value.expressions.is_empty() => {
@@ -96,7 +96,7 @@ fn static_value(
             };
             let cooked = quasi.value.cooked?;
             Some(Value::String(js_text(cooked.as_str(), || {
-                vize_l0::js_string::legacy_lossy(cooked)
+                vize_l0::legacy_lossy(cooked)
             })))
         }
         Expression::NumericLiteral(value) => Number::from_f64(value.value).map(Value::Number),
@@ -138,9 +138,7 @@ fn static_value(
                 let name = match &property.key {
                     PropertyKey::StaticIdentifier(name) => name.name.as_str().to_owned(),
                     PropertyKey::StringLiteral(name) | PropertyKey::StaticStringLiteral(name) => {
-                        js_text(name.value.as_str(), || {
-                            vize_l0::js_string::legacy_lossy(name.value)
-                        })
+                        js_text(name.value.as_str(), || vize_l0::legacy_lossy(name.value))
                     }
                     PropertyKey::NumericLiteral(name) | PropertyKey::StaticNumericLiteral(name) => {
                         name.value.to_string()

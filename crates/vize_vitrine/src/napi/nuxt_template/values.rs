@@ -198,7 +198,7 @@ fn static_key(key: &PropertyKey<'_>) -> Option<String> {
         PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
             Some(match literal.value.as_str() {
                 Some(value) => value.into(),
-                None => vize_l0::js_string::legacy_lossy(literal.value),
+                None => vize_l0::legacy_lossy(literal.value),
             })
         }
         _ => None,

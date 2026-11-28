@@ -2,10 +2,6 @@
 
 use crate::String;
 
-// The Kani harness compiles this file alone, without the OXC string types.
-#[cfg(not(kani))]
-pub use crate::js_str_legacy::legacy_lossy;
-
 /// Append one double-quoted JavaScript string literal.
 pub fn push_js_string_literal(output: &mut String, value: &str) {
     output.push('"');

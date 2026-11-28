@@ -124,7 +124,7 @@ fn literal_component_name(expression: &Expression<'_>) -> Option<CompactString> 
             Some(match quasi.value.cooked {
                 Some(cooked) => match cooked.as_str() {
                     Some(text) => CompactString::new(text),
-                    None => vize_l0::js_string::legacy_lossy(cooked),
+                    None => vize_l0::legacy_lossy(cooked),
                 },
                 None => CompactString::new(quasi.value.raw.as_str()),
             })

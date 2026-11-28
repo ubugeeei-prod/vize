@@ -212,7 +212,7 @@ fn inject_key_from_argument(argument: &Argument<'_>) -> Option<String> {
         Argument::TemplateLiteral(template) => template.single_quasi().map(|value| {
             value
                 .as_str()
-                .map_or_else(|| vize_l0::js_string::legacy_lossy(value), String::from)
+                .map_or_else(|| vize_l0::legacy_lossy(value), String::from)
         }),
         _ => None,
     }

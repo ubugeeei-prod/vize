@@ -285,7 +285,7 @@ fn static_module_name(expression: &Expression<'_>, resolved: &mut NuxtConfigModu
             Some(name) => {
                 match name.as_str() {
                     Some(name) => resolved.insert(name),
-                    None => resolved.insert(&vize_l0::js_string::legacy_lossy(name)),
+                    None => resolved.insert(&vize_l0::legacy_lossy(name)),
                 }
                 true
             }

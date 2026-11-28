@@ -16,7 +16,7 @@ pub(crate) fn text<'a>(literal: &StringLiteral<'a>) -> &'a str {
 pub(crate) fn owned(literal: &StringLiteral<'_>) -> String {
     match literal.value.as_str() {
         Some(text) => String::from(text),
-        None => vize_l0::js_string::legacy_lossy(literal.value),
+        None => vize_l0::legacy_lossy(literal.value),
     }
 }
 
@@ -25,6 +25,6 @@ pub(crate) fn owned(literal: &StringLiteral<'_>) -> String {
 pub(crate) fn with_text<R>(literal: &StringLiteral<'_>, f: impl FnOnce(&str) -> R) -> R {
     match literal.value.as_str() {
         Some(text) => f(text),
-        None => f(&vize_l0::js_string::legacy_lossy(literal.value)),
+        None => f(&vize_l0::legacy_lossy(literal.value)),
     }
 }

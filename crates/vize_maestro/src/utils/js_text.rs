@@ -5,7 +5,7 @@
 //! borrowed as is.
 
 use oxc_ast::ast::{ModuleExportName, PropertyKey, StringLiteral};
-use vize_l0::js_string::legacy_lossy;
+use vize_l0::legacy_lossy;
 use vize_l0::{String, cstr};
 
 /// A string literal's text, borrowed unless it holds a lone surrogate; then

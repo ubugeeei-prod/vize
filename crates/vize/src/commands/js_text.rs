@@ -7,7 +7,7 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{ModuleExportName, StringLiteral};
 use vize_l0::String;
-use vize_l0::js_string::legacy_lossy;
+use vize_l0::legacy_lossy;
 
 /// A string literal's text, borrowed unless it holds a lone surrogate; then
 /// the legacy spelling is written to `legacy` and borrowed from there.

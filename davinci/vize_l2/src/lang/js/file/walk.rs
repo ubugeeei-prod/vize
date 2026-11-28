@@ -352,7 +352,7 @@ fn initializer_kind(expression: &Expression<'_>) -> InitializerKind {
 fn string_value(literal: &oxc_ast::ast::StringLiteral<'_>) -> vize_l0::String {
     match literal.value.as_str() {
         Some(value) => vize_l0::String::from(value),
-        None => vize_l0::js_string::legacy_lossy(literal.value),
+        None => vize_l0::legacy_lossy(literal.value),
     }
 }
 
@@ -366,7 +366,7 @@ fn export_name<'s, 'a: 's>(
         oxc_ast::ast::ModuleExportName::StringLiteral(literal)
             if literal.value.has_lone_surrogate() =>
         {
-            *legacy = vize_l0::js_string::legacy_lossy(literal.value);
+            *legacy = vize_l0::legacy_lossy(literal.value);
             legacy.as_str()
         }
         name => name.name().as_str(),
