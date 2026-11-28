@@ -12,5 +12,5 @@ env -u VIZE_TEST_DISABLE_TSGO \
   VIZE_TEST_REQUIRE_TSGO=1 \
   VIZE_TEST_TSGO_PATH="$GITHUB_WORKSPACE/node_modules/@typescript/typescript-linux-x64/lib/tsc" \
   cargo test -p vize_maestro --lib -- \
-    ide::definition::component_import::native_target::tests:: \
+    ide::definition::component_import::native_target:: \
     server::native_requests::tests::component_targets:: --nocapture

@@ -7,9 +7,12 @@ use vize_canon::CorsaBridge;
 
 use crate::ide::IdeContext;
 
+mod import_binding;
+
 /// The synchronous path intentionally refuses conditional/legacy ambiguity.
-/// Ask the same native module-definition query as the import specifier, then
-/// accept only a selected Vue default export. Barrels need a native symbol
+/// Authenticate the original setup value import at this use, ask the same
+/// native module-definition query as its specifier, then accept only a selected
+/// Vue default export. Barrels need a native symbol
 /// query; following their re-export text here could select a commented export.
 pub(crate) async fn resolve_native_component_file(
     ctx: &IdeContext<'_>,
@@ -19,12 +22,11 @@ pub(crate) async fn resolve_native_component_file(
     if !bridge.is_initialized() {
         return None;
     }
-    let import = super::find_component_import(ctx, component_name)
-        .or_else(|| super::find_registered_component_import(ctx, component_name))?;
+    let specifier_offset = import_binding::default_import_offset(ctx, component_name)?;
     let definition = super::super::module_specifier::definition_at_offset_with_corsa(
         ctx,
         bridge,
-        import.specifier_offset,
+        specifier_offset,
     )
     .await?;
     let locations = match definition {
@@ -36,7 +38,7 @@ pub(crate) async fn resolve_native_component_file(
         .into_iter()
         .filter_map(|location| {
             let module = location.uri.to_file_path().ok()?;
-            (super::is_vue_path(&module) && import.imported_name == "default").then_some(module)
+            super::is_vue_path(&module).then_some(module)
         })
         .collect::<Vec<_>>();
     targets.sort();

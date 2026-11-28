@@ -100,12 +100,11 @@ fn selected_barrels_never_follow_commented_reexports_for_component_contracts() {
             let ctx = IdeContext::new(&state, &workspace.uri, source.rfind("<Child").unwrap() + 2)
                 .unwrap();
             assert_eq!(super::super::resolve_component_file(&ctx, "Child"), None);
-            let import = super::super::find_component_import(&ctx, "Child").unwrap();
             let definition =
                 crate::ide::definition::module_specifier::definition_at_offset_with_corsa(
                     &ctx,
                     &bridge,
-                    import.specifier_offset,
+                    source.find("@scope/ui/Barrel").unwrap() + 1,
                 )
                 .await
                 .unwrap();
@@ -162,6 +161,64 @@ fn native_import_lookup_retains_the_request_snapshot_across_same_length_edits() 
             resolve_native_component_file(&current, "Child", &bridge).await,
             Some(workspace.target("Bravo"))
         );
+        bridge.shutdown().await.unwrap();
+    });
+}
+
+#[test]
+fn native_component_fallback_authenticates_the_original_value_binding_and_usage() {
+    crate::runtime::block_on(async {
+        let Some(runtime) = crate::test_support::tsgo() else {
+            return;
+        };
+        let workspace = Workspace::new(false);
+        let state = ServerState::new();
+        let bridge = workspace.bridge(runtime).await;
+        let sources = [
+            (
+                "import { default as Child } from '@scope/ui/Level11.vue';",
+                "<Child :depth=\"1\" />",
+                true,
+            ),
+            (
+                "import Child from '@scope/ui/Level11.vue'; const choices = [Child];",
+                "<section v-for=\"Child in choices\"><Child :depth=\"1\" /></section>",
+                false,
+            ),
+            (
+                "// import Child\nimport Actual from '@scope/ui/Level11.vue';",
+                "<Child :depth=\"1\" />",
+                false,
+            ),
+            (
+                "import type Child from '@scope/ui/Level11.vue';",
+                "<Child :depth=\"1\" />",
+                false,
+            ),
+            (
+                "import Child from '@scope/ui/Level11.vue';",
+                "<Host v-slot=\"{ Child }\"><Child :depth=\"1\" /></Host>",
+                false,
+            ),
+            (
+                "import Child from '@scope/ui/Level11.vue';",
+                "<Child v-slot=\"{ Child }\" :depth=\"1\"><span /></Child>",
+                true,
+            ),
+        ];
+        for (index, (script, template, expected)) in sources.into_iter().enumerate() {
+            let source = vize_l0::cstr!(
+                "<script setup lang=\"ts\">\n{script}\n</script>\n<template>{template}</template>"
+            );
+            workspace.open(&state, &source, index as i32 + 1);
+            let ctx = IdeContext::new(&state, &workspace.uri, source.rfind("<Child").unwrap() + 2)
+                .unwrap();
+            assert_eq!(
+                resolve_native_component_file(&ctx, "Child", &bridge).await,
+                expected.then(|| workspace.target("Level11")),
+                "{script}\n{template}",
+            );
+        }
         bridge.shutdown().await.unwrap();
     });
 }
