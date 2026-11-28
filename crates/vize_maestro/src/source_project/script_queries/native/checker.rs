@@ -3,6 +3,7 @@ use super::{
     AuthoredProgram, NativeSfcObservation, ScriptQueryProducts, ScriptQueryRefusal, ServerState,
     SourceSnapshot, matching_script, script_frame,
 };
+use oxc_span::SourceType;
 use vize_canon::{ScriptDiagnosticProfile, SfcTypeDiagnostic};
 use vize_l0::{Allocator, SourceBlock};
 use vize_l1::embed::syntax::EmbedSyntax;
@@ -21,6 +22,18 @@ impl SourceSnapshot {
         state: &ServerState,
         owner: &NativeSfcObservation<'_>,
     ) -> Result<Option<(ScriptQueryProducts, Vec<SfcTypeDiagnostic>)>, ScriptQueryRefusal> {
+        if !has_original_editor_program(owner) {
+            // Recovery trees stay private, and native TS Module cannot serve
+            // editor TS Unambiguous. When neither block can supply an editor
+            // Program, use the exact existing combined reader for the file.
+            // Preserve the native entry's source-identity/error precedence.
+            if !core::ptr::eq(self.source(), owner.l1ir().source()) {
+                self.check_current(&state.documents)
+                    .map_err(ScriptQueryRefusal::Host)?;
+                return Err(ScriptQueryRefusal::DescriptorSourceMismatch);
+            }
+            return self.script_query_products_with_diagnostics(state);
+        }
         let mut diagnostics = Vec::new();
         let editor = self.with_native_script_blocks(state, owner, |out, root, name, block| {
             if block.content.is_empty() {
@@ -82,6 +95,14 @@ impl SourceSnapshot {
         })?;
         Ok(editor.map(|products| (products, diagnostics)))
     }
+}
+
+fn has_original_editor_program(owner: &NativeSfcObservation<'_>) -> bool {
+    owner.scripts().iter().any(|script| {
+        script.syntax().is_some_and(|syntax| {
+            syntax.source_type() == SourceType::mjs() && syntax.program().is_some()
+        })
+    })
 }
 
 fn clean_checker_program(
