@@ -3,9 +3,11 @@ use super::{IdentifierUsage, ImportNames, TypeOnlyImportPlan, ValueImportNames};
 use oxc_span::SourceType;
 use vize_carton::{CompactString, FxHashSet, String};
 use vize_croquis::Croquis;
-use vize_l0::SourceBlock;
+use vize_l0::Span;
 use vize_l1::embed::authored_program::AuthoredProgram;
-use vize_l2::query::script::{DeclarationSyntaxError, ScriptDeclarationKind, ScriptDeclarations};
+use vize_l2::query::script::{
+    DeclarationSyntaxError, ScriptDeclarationKind, ScriptDeclarations, ScriptImportStatement,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OriginalImportError {
@@ -15,68 +17,50 @@ pub enum OriginalImportError {
     StatementSelection,
 }
 
-#[derive(Debug)]
-struct Local<'a> {
-    authored: &'a str,
-    type_only: bool,
-}
-
-#[derive(Debug)]
-struct Statement<'a> {
-    span: (u32, u32),
-    locals: Vec<Local<'a>>,
-}
-
 /// Original import declarations with raw local spellings and syntactic type
 /// status. Construction borrows the genuine original L1 Program through L2's
 /// shared declaration query. These facts grant no resolved File admission.
-#[derive(Debug)]
 pub struct OriginalImportFacts<'a> {
-    block: SourceBlock<'a>,
-    statements: Vec<Statement<'a>>,
+    query: ScriptDeclarations<'a, 'a>,
+}
+
+impl core::fmt::Debug for OriginalImportFacts<'_> {
+    fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        formatter
+            .debug_struct("OriginalImportFacts")
+            .field("block", &self.query.block())
+            .finish_non_exhaustive()
+    }
 }
 
 impl<'a> OriginalImportFacts<'a> {
-    pub fn new(original: &AuthoredProgram<'a>) -> Result<Self, OriginalImportError> {
+    pub fn new(original: &'a AuthoredProgram<'a>) -> Result<Self, OriginalImportError> {
         // Every compatibility import slice is parsed with this exact grammar.
         if original.source_type() != SourceType::ts() {
             return Err(OriginalImportError::Grammar);
         }
         let query = ScriptDeclarations::new(original).map_err(OriginalImportError::Syntax)?;
         let block = query.block();
-        let mut statements = Vec::new();
         let mut failed = false;
         query.visit_import_statements(|statement| {
-            let mut locals = Vec::new();
             statement.visit_names(|local| {
-                let ScriptDeclarationKind::Import { type_only } = local.kind else {
+                let ScriptDeclarationKind::Import { .. } = local.kind else {
                     failed = true;
                     return;
                 };
-                if let Some(authored) = block
+                if block
                     .root_source()
                     .get(local.span.start as usize..local.span.end as usize)
+                    .is_none()
                 {
-                    locals.push(Local {
-                        authored,
-                        type_only,
-                    });
-                } else {
                     failed = true;
                 }
-            });
-            statements.push(Statement {
-                span: (
-                    statement.span.start - block.start(),
-                    statement.span.end - block.start(),
-                ),
-                locals,
             });
         });
         if failed {
             return Err(OriginalImportError::Source);
         }
-        Ok(Self { block, statements })
+        Ok(Self { query })
     }
 
     pub(in crate::virtual_ts::generator) fn validate(
@@ -84,7 +68,7 @@ impl<'a> OriginalImportFacts<'a> {
         summary: &Croquis,
         script: Option<&str>,
     ) -> Result<(), OriginalImportError> {
-        if !script.is_some_and(|script| core::ptr::eq(script, self.block.source())) {
+        if !script.is_some_and(|script| core::ptr::eq(script, self.query.block().source())) {
             return Err(OriginalImportError::Source);
         }
         if summary
@@ -97,11 +81,12 @@ impl<'a> OriginalImportFacts<'a> {
         Ok(())
     }
 
-    fn statement(&self, span: (u32, u32)) -> Option<&Statement<'a>> {
-        self.statements
-            .binary_search_by_key(&span, |statement| statement.span)
-            .ok()
-            .and_then(|index| self.statements.get(index))
+    fn statement(&self, span: (u32, u32)) -> Option<ScriptImportStatement<'a, 'a>> {
+        let start = self.query.block().start();
+        self.query.import_statement_at(Span::new(
+            start.checked_add(span.0)?,
+            start.checked_add(span.1)?,
+        ))
     }
 
     fn names<'f>(
@@ -109,13 +94,18 @@ impl<'a> OriginalImportFacts<'a> {
         summary: &'f Croquis,
         type_only: bool,
     ) -> impl Iterator<Item = &'a str> + 'f {
+        let root = self.query.block().root_source();
         summary
             .import_statements
             .iter()
             .filter_map(|import| self.statement((import.start, import.end)))
-            .flat_map(|statement| &statement.locals)
-            .filter(move |local| local.type_only == type_only)
-            .map(|local| local.authored)
+            .flat_map(ScriptImportStatement::names)
+            .filter_map(move |local| match local.kind {
+                ScriptDeclarationKind::Import { type_only: actual } if actual == type_only => {
+                    root.get(local.span.start as usize..local.span.end as usize)
+                }
+                _ => None,
+            })
     }
 
     pub(super) fn value_names<'f>(
