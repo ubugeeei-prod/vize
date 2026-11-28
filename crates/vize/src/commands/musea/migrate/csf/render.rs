@@ -7,10 +7,9 @@ pub(super) fn render_body<'a>(value: &'a Expression<'a>) -> Option<CsfRender<'a>
     match unwrap_expression(value) {
         Expression::ArrowFunctionExpression(arrow) => {
             let args_name = first_param_name(&arrow.params);
-            let body = if arrow.expression {
-                first_expression_statement(&arrow.body.statements)
-            } else {
-                first_return_argument(&arrow.body.statements)
+            let body = match arrow.get_function_body() {
+                Some(body) => first_return_argument(&body.statements),
+                None => arrow.get_expression(),
             }?;
             render_expression(body, args_name)
         }
@@ -54,13 +53,6 @@ fn first_param_name<'a>(params: &'a FormalParameters<'a>) -> Option<&'a str> {
 fn binding_identifier_name<'a>(pattern: &'a BindingPattern<'a>) -> Option<&'a str> {
     match pattern {
         BindingPattern::BindingIdentifier(identifier) => Some(identifier.name.as_str()),
-        _ => None,
-    }
-}
-
-fn first_expression_statement<'a>(statements: &'a [Statement<'a>]) -> Option<&'a Expression<'a>> {
-    match statements.first()? {
-        Statement::ExpressionStatement(stmt) => Some(&stmt.expression),
         _ => None,
     }
 }

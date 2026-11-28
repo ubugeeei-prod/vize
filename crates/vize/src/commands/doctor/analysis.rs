@@ -233,7 +233,7 @@ fn script_parse_error(source: &str, source_type: SourceType) -> Option<String> {
         .map(ToCompactString::to_compact_string)
         .or_else(|| {
             parsed
-                .panicked
+                .fatal_error
                 .then(|| "parser panicked while parsing source".into())
         })
 }

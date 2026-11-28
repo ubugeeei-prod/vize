@@ -2,7 +2,10 @@ use oxc_ast::ast::{
     ArrayExpressionElement, Expression, ObjectExpression, ObjectPropertyKind, PropertyKey,
 };
 
+use vize_l0::String;
+
 use super::super::csf::unwrap_expression;
+use crate::commands::js_text::literal_text;
 
 pub(super) type ModuleBindings<'a> = [(&'a str, &'a Expression<'a>)];
 
@@ -29,10 +32,11 @@ fn args_object_contains_unmigrated_bindings(
         let ObjectPropertyKind::ObjectProperty(prop) = property else {
             return true;
         };
-        if prop.computed {
+        if prop.key.is_computed() {
             return true;
         }
-        let Some(name) = property_key_name(&prop.key) else {
+        let mut legacy = String::default();
+        let Some(name) = property_key_name(&prop.key, &mut legacy) else {
             return true;
         };
         if overrides.is_some_and(|object| args_has_static_property(object, name)) {
@@ -90,14 +94,18 @@ pub(super) fn args_has_static_property(args: &ObjectExpression<'_>, name: &str) 
         let ObjectPropertyKind::ObjectProperty(prop) = property else {
             return false;
         };
-        !prop.computed && property_key_name(&prop.key) == Some(name)
+        !prop.key.is_computed()
+            && property_key_name(&prop.key, &mut String::default()) == Some(name)
     })
 }
 
-fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
+/// A lone-surrogate string key is spelled into `legacy`.
+fn property_key_name<'s>(key: &'s PropertyKey<'_>, legacy: &'s mut String) -> Option<&'s str> {
     match key {
         PropertyKey::StaticIdentifier(ident) => Some(ident.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(literal_text(literal, legacy))
+        }
         _ => None,
     }
 }

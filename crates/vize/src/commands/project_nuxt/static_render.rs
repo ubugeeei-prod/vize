@@ -46,10 +46,10 @@ fn properties<'a>(
         let ObjectPropertyKind::ObjectProperty(entry) = entry else {
             return false;
         };
-        if entry.computed || entry.method {
+        if entry.key.is_computed() || entry.method {
             return false;
         }
-        let Some(key) = static_key(&entry.key, entry.computed) else {
+        let Some(key) = static_key(&entry.key, entry.key.is_computed()) else {
             return false;
         };
         let Some(bit) = property(key, &entry.value) else {

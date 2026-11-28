@@ -16,6 +16,8 @@ use oxc_ast::ast::{
 };
 use vize_l0::String;
 
+use crate::commands::js_text::literal_string;
+
 use self::render::render_body;
 use self::storyfn::collect_stories;
 
@@ -79,9 +81,8 @@ fn collect_module_bindings<'a>(program: &'a Program<'a>) -> Vec<(&'a str, &'a Ex
     for stmt in &program.body {
         let decl = match stmt {
             Statement::VariableDeclaration(decl) => decl,
-            Statement::ExportNamedDeclaration(export) => {
-                let Some(Declaration::VariableDeclaration(decl)) = export.declaration.as_ref()
-                else {
+            Statement::ExportDeclaration(export) => {
+                let Declaration::VariableDeclaration(decl) = &export.declaration else {
                     continue;
                 };
                 decl
@@ -216,7 +217,7 @@ fn find_import_source(program: &Program<'_>, local: &str) -> Option<String> {
                     }
                 };
                 if matches {
-                    return Some(decl.source.value.as_str().into());
+                    return Some(literal_string(&decl.source));
                 }
             }
         }
@@ -264,7 +265,7 @@ pub(super) fn object_property_value<'a>(
 ) -> Option<&'a Expression<'a>> {
     for property in &object.properties {
         if let ObjectPropertyKind::ObjectProperty(prop) = property
-            && !prop.computed
+            && !prop.key.is_computed()
             && property_key_name(&prop.key) == Some(key)
         {
             return Some(&prop.value);
@@ -276,7 +277,10 @@ pub(super) fn object_property_value<'a>(
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(ident) => Some(ident.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        // A lone surrogate matches no looked-up key, as its 0.142 U+FFFD spelling did not.
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            literal.value.as_str()
+        }
         _ => None,
     }
 }
@@ -306,7 +310,7 @@ pub(super) fn unwrap_expression<'a>(expr: &'a Expression<'a>) -> &'a Expression<
 
 fn string_literal_value(expr: &Expression<'_>) -> Option<String> {
     if let Expression::StringLiteral(literal) = unwrap_expression(expr) {
-        Some(literal.value.as_str().into())
+        Some(literal_string(literal))
     } else {
         None
     }

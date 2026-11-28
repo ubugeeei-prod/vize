@@ -16,10 +16,10 @@ pub(super) fn collect_stories<'a>(program: &'a Program<'a>) -> Vec<CsfStory<'a>>
     let mut stories = Vec::new();
 
     for stmt in &program.body {
-        let Statement::ExportNamedDeclaration(decl) = stmt else {
+        let Statement::ExportDeclaration(decl) = stmt else {
             continue;
         };
-        let Some(Declaration::VariableDeclaration(var)) = decl.declaration.as_ref() else {
+        let Declaration::VariableDeclaration(var) = &decl.declaration else {
             continue;
         };
         for declarator in &var.declarations {
@@ -59,9 +59,8 @@ fn collect_object_bindings<'a>(
     for stmt in &program.body {
         let decl = match stmt {
             Statement::VariableDeclaration(decl) => decl,
-            Statement::ExportNamedDeclaration(export) => {
-                let Some(Declaration::VariableDeclaration(decl)) = export.declaration.as_ref()
-                else {
+            Statement::ExportDeclaration(export) => {
+                let Declaration::VariableDeclaration(decl) = &export.declaration else {
                     continue;
                 };
                 decl
@@ -121,7 +120,7 @@ fn classify_story_object_at_depth<'a>(
                 }
             }
             ObjectPropertyKind::ObjectProperty(prop) => {
-                if !prop.computed
+                if !prop.key.is_computed()
                     && property_key_name(&prop.key).is_some_and(is_story_annotation_key)
                 {
                     has_story_shape = true;

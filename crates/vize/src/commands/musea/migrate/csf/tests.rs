@@ -22,7 +22,7 @@ export const Secondary: StoryObj = { args: { color: "secondary", label: "Hi" } }
 "#;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     let module = extract_csf(&parsed.program);
 
     assert_eq!(module.title.as_deref(), Some("Base/AfButton"));
@@ -65,7 +65,7 @@ export const Only = { args: {} };
 "#;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     let module = extract_csf(&parsed.program);
 
     assert_eq!(module.title.as_deref(), Some("Card"));
@@ -113,7 +113,7 @@ export const base = { ...utils.PrimaryStory };
 "#;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     let module = extract_csf(&parsed.program);
 
     assert!(
@@ -195,7 +195,7 @@ export const First = { name: "Custom Name", render: () => <Box /> };
 "#;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     let module = extract_csf(&parsed.program);
 
     assert_eq!(module.title.as_deref(), Some("Box"));
@@ -231,7 +231,7 @@ Checked.args = { checked: true };
 "#;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     let module = extract_csf(&parsed.program);
 
     let stories: Vec<TestStory> = module

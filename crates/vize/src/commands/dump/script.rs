@@ -1,6 +1,6 @@
 //! Explicit native Program inspection; no product compile or syntax reparse.
 
-use oxc_ast::ast::Statement;
+use oxc_ast::ast::{CommentKind, Statement};
 use oxc_span::GetSpan;
 use vize_l0::{Allocator, Span, String, append};
 use vize_l1::embed::syntax::{ProgramGoal, ProgramOptions, parse_program_once};
@@ -56,7 +56,7 @@ pub(super) fn inspect(input: &str, options: ProgramOptions) -> Result<Inspected,
         append!(
             facts,
             "comment {:?} @{:?} {:?}\n",
-            comment.kind(),
+            legacy_comment_kind(comment.kind()),
             comment.authored_span()?,
             comment.text()?
         );
@@ -91,6 +91,14 @@ pub(super) fn inspect(input: &str, options: ProgramOptions) -> Result<Inspected,
     Ok(Inspected { printed, facts })
 }
 
+/// 0.142 lexed `<!--` and `-->` comments as line comments; the dump keeps that name.
+const fn legacy_comment_kind(kind: CommentKind) -> CommentKind {
+    match kind {
+        CommentKind::HtmlOpen | CommentKind::HtmlClose => CommentKind::Line,
+        kind => kind,
+    }
+}
+
 fn statement_kind(statement: &Statement<'_>) -> &'static str {
     match statement {
         Statement::BlockStatement(_) => "BlockStatement",
@@ -117,13 +125,19 @@ fn statement_kind(statement: &Statement<'_>) -> &'static str {
         Statement::TSTypeAliasDeclaration(_) => "TSTypeAliasDeclaration",
         Statement::TSInterfaceDeclaration(_) => "TSInterfaceDeclaration",
         Statement::TSEnumDeclaration(_) => "TSEnumDeclaration",
-        Statement::TSModuleDeclaration(_) => "TSModuleDeclaration",
+        // 0.142 named both module forms TSModuleDeclaration; the dump keeps it.
+        Statement::TSExternalModuleDeclaration(_) | Statement::TSNamespaceDeclaration(_) => {
+            "TSModuleDeclaration"
+        }
         Statement::TSGlobalDeclaration(_) => "TSGlobalDeclaration",
         Statement::TSImportEqualsDeclaration(_) => "TSImportEqualsDeclaration",
         Statement::ImportDeclaration(_) => "ImportDeclaration",
         Statement::ExportAllDeclaration(_) => "ExportAllDeclaration",
         Statement::ExportDefaultDeclaration(_) => "ExportDefaultDeclaration",
-        Statement::ExportNamedDeclaration(_) => "ExportNamedDeclaration",
+        // 0.142 named every `export` with a declaration or specifiers ExportNamedDeclaration.
+        Statement::ExportDeclaration(_)
+        | Statement::ExportNamedDeclaration(_)
+        | Statement::ExportFromDeclaration(_) => "ExportNamedDeclaration",
         Statement::TSExportAssignment(_) => "TSExportAssignment",
         Statement::TSNamespaceExportDeclaration(_) => "TSNamespaceExportDeclaration",
     }

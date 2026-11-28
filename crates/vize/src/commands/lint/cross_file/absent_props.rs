@@ -27,6 +27,8 @@ use oxc_span::SourceType;
 use vize_atelier_sfc::{SfcDescriptor, SfcScriptBlock};
 use vize_l0::{CompactString, FxHashMap, FxHashSet};
 
+use crate::commands::js_text::{literal_string, literal_text_in};
+
 /// The template identifiers that name a prop whose unpassed value is proven
 /// falsy; empty when anything is outside the understood forms.
 pub(super) fn absent_falsy_props(descriptor: &SfcDescriptor<'_>) -> FxHashSet<CompactString> {
@@ -76,11 +78,12 @@ fn scan(descriptor: &SfcDescriptor<'_>) -> Option<FxHashSet<CompactString>> {
         if props.is_some() {
             return None;
         }
-        let mut declared = declared_props(call)?;
+        let mut declared = declared_props(call, &allocator)?;
         match pattern {
             Some(BindingPattern::ObjectPattern(object)) => {
                 for property in &object.properties {
-                    let key = static_key(&property.key).filter(|_| !property.computed)?;
+                    let key = static_key(&property.key, &allocator)
+                        .filter(|_| !property.key.is_computed())?;
                     let (local, default) = match &property.value {
                         BindingPattern::BindingIdentifier(id) => (id.name.as_str(), None),
                         BindingPattern::AssignmentPattern(assign) => match &assign.left {
@@ -133,7 +136,7 @@ fn parse<'a>(allocator: &'a Allocator, block: &SfcScriptBlock<'_>) -> Option<Pro
     };
     let source = allocator.alloc_str(block.content.as_ref());
     let parsed = Parser::new(allocator, source, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     Some(parsed.program)
@@ -151,7 +154,10 @@ fn props_macro<'a>(expression: &'a Expression<'a>) -> Option<&'a CallExpression<
 }
 
 /// Each declared prop with whether its unpassed value is falsy.
-fn declared_props(call: &CallExpression<'_>) -> Option<FxHashMap<CompactString, bool>> {
+fn declared_props<'a>(
+    call: &CallExpression<'a>,
+    allocator: &'a Allocator,
+) -> Option<FxHashMap<CompactString, bool>> {
     let (define, defaults) = match call.callee_name()? {
         "withDefaults" => {
             let [Argument::CallExpression(define), defaults] = call.arguments.as_slice() else {
@@ -172,14 +178,15 @@ fn declared_props(call: &CallExpression<'_>) -> Option<FxHashMap<CompactString, 
                 let TSSignature::TSPropertySignature(signature) = member else {
                     return None;
                 };
-                let key = static_key(&signature.key).filter(|_| !signature.computed)?;
+                let key = static_key(&signature.key, allocator)
+                    .filter(|_| !signature.key.is_computed())?;
                 props.insert(CompactString::new(key), true);
             }
         }
         (None, [Argument::ObjectExpression(object)]) => {
-            for (key, value) in properties(object)? {
+            for (key, value) in properties(object, allocator)? {
                 let falsy = match value {
-                    Expression::ObjectExpression(options) => properties(options)?
+                    Expression::ObjectExpression(options) => properties(options, allocator)?
                         .find(|(key, _)| *key == "default")
                         .is_none_or(|(_, default)| is_falsy_literal(default)),
                     _ => true,
@@ -192,7 +199,7 @@ fn declared_props(call: &CallExpression<'_>) -> Option<FxHashMap<CompactString, 
                 let ArrayExpressionElement::StringLiteral(name) = element else {
                     return None;
                 };
-                props.insert(CompactString::new(name.value.as_str()), true);
+                props.insert(literal_string(name), true);
             }
         }
         (None, []) => {}
@@ -202,7 +209,7 @@ fn declared_props(call: &CallExpression<'_>) -> Option<FxHashMap<CompactString, 
         let Expression::ObjectExpression(object) = defaults.without_parentheses() else {
             return None;
         };
-        for (key, value) in properties(object)? {
+        for (key, value) in properties(object, allocator)? {
             if let Some(falsy) = props.get_mut(key) {
                 *falsy &= is_falsy_literal(value);
             }
@@ -217,24 +224,28 @@ fn declared_props(call: &CallExpression<'_>) -> Option<FxHashMap<CompactString, 
 /// computed key or an accessor.
 fn properties<'a>(
     object: &'a ObjectExpression<'a>,
+    allocator: &'a Allocator,
 ) -> Option<impl Iterator<Item = (&'a str, &'a Expression<'a>)>> {
     let mut out = Vec::with_capacity(object.properties.len());
     for property in &object.properties {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property.kind != PropertyKind::Init {
+        if property.key.is_computed() || property.kind != PropertyKind::Init {
             return None;
         }
-        out.push((static_key(&property.key)?, &property.value));
+        out.push((static_key(&property.key, allocator)?, &property.value));
     }
     Some(out.into_iter())
 }
 
-fn static_key<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
+/// A lone-surrogate string key keeps its 0.142 spelling, copied into `allocator`.
+fn static_key<'a>(key: &'a PropertyKey<'a>, allocator: &'a Allocator) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(literal_text_in(literal, allocator))
+        }
         _ => None,
     }
 }
@@ -275,10 +286,8 @@ fn declared(statement: &Statement<'_>, shadows: &mut FxHashSet<CompactString>) {
                 shadows.insert(CompactString::new(local.name.as_str()));
             }
         }
-        Statement::ExportNamedDeclaration(export) => {
-            if let Some(declaration) = &export.declaration {
-                declaration_names(declaration, shadows);
-            }
+        Statement::ExportDeclaration(export) => {
+            declaration_names(&export.declaration, shadows);
         }
         other => {
             if let Some(declaration) = other.as_declaration() {

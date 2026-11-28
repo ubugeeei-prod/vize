@@ -1,12 +1,15 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    BindingPattern, Declaration, ExportNamedDeclaration, Expression, ModuleExportName, PropertyKey,
-    Statement, TSGlobalDeclaration, TSInterfaceDeclaration, TSModuleBlock, TSModuleDeclaration,
-    TSModuleDeclarationBody, TSSignature, TSTypeAnnotation, VariableDeclaration,
+    BindingPattern, Declaration, ExportFromDeclaration, ModuleExportName, PropertyKey, Statement,
+    TSExternalModuleDeclaration, TSGlobalDeclaration, TSInterfaceDeclaration, TSModuleBlock,
+    TSNamespaceDeclaration, TSNamespaceDeclarationBody, TSSignature, TSTypeAnnotation, TSTypeName,
+    VariableDeclaration,
 };
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_l0::{FxHashMap, String, ToCompactString};
+
+use crate::commands::js_text::literal_string;
 
 #[derive(Default)]
 struct InterfaceInfo {
@@ -57,7 +60,7 @@ pub(super) fn parse_global_component_members_content(content: &str) -> Vec<(Stri
 pub(super) fn parse_declared_globals_content(content: &str) -> DeclaredGlobals {
     let allocator = Allocator::default();
     let ret = Parser::new(&allocator, content, SourceType::d_ts()).parse();
-    if ret.panicked {
+    if ret.fatal_error {
         return DeclaredGlobals::default();
     }
 
@@ -71,7 +74,7 @@ pub(super) fn parse_declared_globals_content(content: &str) -> DeclaredGlobals {
 fn collect_interfaces(content: &str) -> FxHashMap<String, InterfaceInfo> {
     let allocator = Allocator::default();
     let ret = Parser::new(&allocator, content, SourceType::d_ts()).parse();
-    if ret.panicked {
+    if ret.fatal_error {
         return FxHashMap::default();
     }
 
@@ -91,16 +94,17 @@ fn collect_interfaces_from_statement(
         Statement::TSInterfaceDeclaration(interface) => {
             collect_interface(interface, content, interfaces);
         }
-        Statement::TSModuleDeclaration(module) => {
-            collect_interfaces_from_module(module, content, interfaces);
+        Statement::TSExternalModuleDeclaration(module) => {
+            collect_interfaces_from_external_module(module, content, interfaces);
+        }
+        Statement::TSNamespaceDeclaration(module) => {
+            collect_interfaces_from_namespace(module, content, interfaces);
         }
         Statement::TSGlobalDeclaration(global) => {
             collect_interfaces_from_block(&global.body, content, interfaces);
         }
-        Statement::ExportNamedDeclaration(export) => {
-            if let Some(declaration) = &export.declaration {
-                collect_interfaces_from_declaration(declaration, content, interfaces);
-            }
+        Statement::ExportDeclaration(export) => {
+            collect_interfaces_from_declaration(&export.declaration, content, interfaces);
         }
         _ => {}
     }
@@ -115,8 +119,11 @@ fn collect_interfaces_from_declaration(
         Declaration::TSInterfaceDeclaration(interface) => {
             collect_interface(interface, content, interfaces);
         }
-        Declaration::TSModuleDeclaration(module) => {
-            collect_interfaces_from_module(module, content, interfaces);
+        Declaration::TSExternalModuleDeclaration(module) => {
+            collect_interfaces_from_external_module(module, content, interfaces);
+        }
+        Declaration::TSNamespaceDeclaration(module) => {
+            collect_interfaces_from_namespace(module, content, interfaces);
         }
         Declaration::TSGlobalDeclaration(global) => {
             collect_interfaces_from_block(&global.body, content, interfaces);
@@ -125,19 +132,26 @@ fn collect_interfaces_from_declaration(
     }
 }
 
-fn collect_interfaces_from_module(
-    module: &TSModuleDeclaration,
+fn collect_interfaces_from_external_module(
+    module: &TSExternalModuleDeclaration,
     content: &str,
     interfaces: &mut FxHashMap<String, InterfaceInfo>,
 ) {
-    let Some(body) = &module.body else {
-        return;
-    };
-    match body {
-        TSModuleDeclarationBody::TSModuleDeclaration(module) => {
-            collect_interfaces_from_module(module, content, interfaces);
+    if let Some(block) = &module.body {
+        collect_interfaces_from_block(block, content, interfaces);
+    }
+}
+
+fn collect_interfaces_from_namespace(
+    module: &TSNamespaceDeclaration,
+    content: &str,
+    interfaces: &mut FxHashMap<String, InterfaceInfo>,
+) {
+    match &module.body {
+        TSNamespaceDeclarationBody::TSNamespaceDeclaration(module) => {
+            collect_interfaces_from_namespace(module, content, interfaces);
         }
-        TSModuleDeclarationBody::TSModuleBlock(block) => {
+        TSNamespaceDeclarationBody::TSModuleBlock(block) => {
             collect_interfaces_from_block(block, content, interfaces);
         }
     }
@@ -206,19 +220,16 @@ fn interface_member(signature: &TSSignature, content: &str) -> Option<(String, S
     let TSSignature::TSPropertySignature(property) = signature else {
         return None;
     };
-    let name = property_key_name(&property.key, property.computed)?;
+    let name = property_key_name(&property.key, property.key.is_computed())?;
     let type_annotation = property.type_annotation.as_ref()?;
-    Some((
-        name.to_compact_string(),
-        type_annotation_text(type_annotation, content)?,
-    ))
+    Some((name, type_annotation_text(type_annotation, content)?))
 }
 
 fn interface_heritage_name<'a>(
     heritage: &'a oxc_ast::ast::TSInterfaceHeritage<'a>,
 ) -> Option<&'a str> {
-    match &heritage.expression {
-        Expression::Identifier(identifier) => Some(identifier.name.as_str()),
+    match &heritage.type_name {
+        TSTypeName::IdentifierReference(identifier) => Some(identifier.name.as_str()),
         _ => None,
     }
 }
@@ -232,11 +243,16 @@ fn collect_globals_from_statement(
         Statement::TSGlobalDeclaration(global) => {
             collect_globals_from_global(global, content, globals);
         }
-        Statement::TSModuleDeclaration(module) => {
-            collect_globals_from_module(module, content, globals);
+        Statement::TSExternalModuleDeclaration(module) => {
+            if let Some(block) = &module.body {
+                collect_globals_from_block(block, content, globals);
+            }
         }
-        Statement::ExportNamedDeclaration(export) => {
-            if let Some(Declaration::TSGlobalDeclaration(global)) = &export.declaration {
+        Statement::TSNamespaceDeclaration(module) => {
+            collect_globals_from_namespace(module, content, globals);
+        }
+        Statement::ExportDeclaration(export) => {
+            if let Declaration::TSGlobalDeclaration(global) = &export.declaration {
                 collect_globals_from_global(global, content, globals);
             }
         }
@@ -244,23 +260,24 @@ fn collect_globals_from_statement(
     }
 }
 
-fn collect_globals_from_module(
-    module: &TSModuleDeclaration,
+fn collect_globals_from_namespace(
+    module: &TSNamespaceDeclaration,
     content: &str,
     globals: &mut DeclaredGlobals,
 ) {
-    let Some(body) = &module.body else {
-        return;
-    };
-    match body {
-        TSModuleDeclarationBody::TSModuleDeclaration(module) => {
-            collect_globals_from_module(module, content, globals);
+    match &module.body {
+        TSNamespaceDeclarationBody::TSNamespaceDeclaration(module) => {
+            collect_globals_from_namespace(module, content, globals);
         }
-        TSModuleDeclarationBody::TSModuleBlock(block) => {
-            for statement in &block.body {
-                collect_globals_from_statement(statement, content, globals);
-            }
+        TSNamespaceDeclarationBody::TSModuleBlock(block) => {
+            collect_globals_from_block(block, content, globals);
         }
+    }
+}
+
+fn collect_globals_from_block(block: &TSModuleBlock, content: &str, globals: &mut DeclaredGlobals) {
+    for statement in &block.body {
+        collect_globals_from_statement(statement, content, globals);
     }
 }
 
@@ -274,10 +291,12 @@ fn collect_globals_from_global(
             Statement::VariableDeclaration(declaration) => {
                 collect_variable_values(declaration, content, &mut globals.values);
             }
-            Statement::ExportNamedDeclaration(export) => {
-                if let Some(Declaration::VariableDeclaration(declaration)) = &export.declaration {
+            Statement::ExportDeclaration(export) => {
+                if let Declaration::VariableDeclaration(declaration) = &export.declaration {
                     collect_variable_values(declaration, content, &mut globals.values);
                 }
+            }
+            Statement::ExportFromDeclaration(export) => {
                 collect_type_reexports(export, &mut globals.type_reexports);
             }
             _ => {}
@@ -289,13 +308,8 @@ fn collect_globals_from_global(
 /// restating its type parameters, so generators re-export it from inside the
 /// global augmentation instead. Value re-exports are left out: a global value
 /// is always spelled as a `const`.
-fn collect_type_reexports(
-    export: &ExportNamedDeclaration,
-    reexports: &mut Vec<GlobalTypeReexport>,
-) {
-    let Some(source) = &export.source else {
-        return;
-    };
+fn collect_type_reexports(export: &ExportFromDeclaration, reexports: &mut Vec<GlobalTypeReexport>) {
+    let source = &export.source;
     for specifier in &export.specifiers {
         if !export.export_kind.is_type() && !specifier.export_kind.is_type() {
             continue;
@@ -309,7 +323,7 @@ fn collect_type_reexports(
         reexports.push(GlobalTypeReexport {
             local: local.to_compact_string(),
             exported: exported.to_compact_string(),
-            specifier: source.value.as_str().to_compact_string(),
+            specifier: literal_string(source),
         });
     }
 }
@@ -346,13 +360,17 @@ fn collect_variable_values(
     }
 }
 
-fn property_key_name<'a>(key: &'a PropertyKey, computed: bool) -> Option<&'a str> {
+fn property_key_name(key: &PropertyKey, computed: bool) -> Option<String> {
     if computed {
         return None;
     }
     match key {
-        PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StaticIdentifier(identifier) => {
+            Some(identifier.name.as_str().to_compact_string())
+        }
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(literal_string(literal))
+        }
         _ => None,
     }
 }

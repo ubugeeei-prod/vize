@@ -7,6 +7,7 @@ use oxc_span::SourceType;
 use vize_l0::{FxHashMap, String, ToCompactString, cstr};
 
 use super::dts_rewrite::rewrite_relative_specifier;
+use crate::commands::js_text::{export_name_text, literal_text};
 
 #[derive(Default)]
 pub(super) struct ImportTypeAliases {
@@ -27,7 +28,7 @@ pub(super) fn collect_import_type_aliases(content: &str, source_dir: &Path) -> I
     let mut aliases = ImportTypeAliases::default();
     let allocator = Allocator::default();
     let ret = Parser::new(&allocator, content, SourceType::d_ts()).parse();
-    if ret.panicked {
+    if ret.fatal_error {
         return aliases;
     }
 
@@ -106,7 +107,10 @@ fn collect_import_declaration(
     source_dir: &Path,
     aliases: &mut ImportTypeAliases,
 ) {
-    let module = rewrite_relative_specifier(declaration.source.value.as_str(), source_dir);
+    let module = rewrite_relative_specifier(
+        literal_text(&declaration.source, &mut String::default()),
+        source_dir,
+    );
     let Some(specifiers) = &declaration.specifiers else {
         return;
     };
@@ -120,7 +124,8 @@ fn collect_import_declaration(
             ImportDeclarationSpecifier::ImportSpecifier(specifier)
                 if declaration_is_type || specifier.import_kind.is_type() =>
             {
-                let Some(imported) = module_export_name(&specifier.imported) else {
+                let mut legacy = String::default();
+                let Some(imported) = module_export_name(&specifier.imported, &mut legacy) else {
                     continue;
                 };
                 push_named_alias(
@@ -154,8 +159,9 @@ fn collect_value_specifier(
         ImportDeclarationSpecifier::ImportSpecifier(specifier)
             if !specifier.import_kind.is_type() =>
         {
-            let Some(imported) =
-                module_export_name(&specifier.imported).filter(|name| is_identifier(name))
+            let mut legacy = String::default();
+            let Some(imported) = module_export_name(&specifier.imported, &mut legacy)
+                .filter(|name| is_identifier(name))
             else {
                 return;
             };
@@ -290,12 +296,12 @@ fn is_identifier_char(ch: char) -> bool {
     is_identifier_start(ch) || ch.is_ascii_digit()
 }
 
-fn module_export_name<'a>(name: &'a ModuleExportName<'a>) -> Option<&'a str> {
-    match name {
-        ModuleExportName::IdentifierName(identifier) => Some(identifier.name.as_str()),
-        ModuleExportName::IdentifierReference(identifier) => Some(identifier.name.as_str()),
-        ModuleExportName::StringLiteral(literal) => Some(literal.value.as_str()),
-    }
+/// A lone-surrogate string name is spelled into `legacy`.
+fn module_export_name<'s>(
+    name: &'s ModuleExportName<'_>,
+    legacy: &'s mut String,
+) -> Option<&'s str> {
+    Some(export_name_text(name, legacy))
 }
 
 #[cfg(test)]

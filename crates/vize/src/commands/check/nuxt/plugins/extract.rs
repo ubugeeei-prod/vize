@@ -11,6 +11,7 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_l0::String;
 
+use crate::commands::js_text::literal_string;
 use crate::commands::project_nuxt::unwrap_expression;
 
 use self::bindings::{StaticPlugin, resolve_static_plugin_from_export};
@@ -82,10 +83,20 @@ fn collect_plugin_keys_from_arrow_function(
     arrow: &oxc_ast::ast::ArrowFunctionExpression<'_>,
     keys: &mut Vec<String>,
 ) {
+    // An expression body is one expression statement and has no `return`.
+    let Some(body) = arrow.get_function_body() else {
+        if let (Some(inject_name), Some(expression)) = (
+            nuxt2_inject_param_name(&arrow.params),
+            arrow.get_expression(),
+        ) {
+            collect_plugin_key_from_nuxt2_inject_expression(expression, inject_name, keys);
+        }
+        return;
+    };
     if let Some(inject_name) = nuxt2_inject_param_name(&arrow.params) {
-        collect_plugin_keys_from_nuxt2_inject_calls(&arrow.body.statements, inject_name, keys);
+        collect_plugin_keys_from_nuxt2_inject_calls(&body.statements, inject_name, keys);
     }
-    collect_plugin_keys_from_function_body(&arrow.body.statements, keys);
+    collect_plugin_keys_from_function_body(&body.statements, keys);
 }
 
 fn collect_plugin_keys_from_function(function: &Function<'_>, keys: &mut Vec<String>) {
@@ -197,10 +208,12 @@ fn collect_plugin_key_from_nuxt2_inject_expression(
 
 fn inject_key_from_argument(argument: &Argument<'_>) -> Option<String> {
     match argument {
-        Argument::StringLiteral(literal) => Some(literal.value.as_str().into()),
-        Argument::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str().into())
-        }
+        Argument::StringLiteral(literal) => Some(literal_string(literal)),
+        Argument::TemplateLiteral(template) => template.single_quasi().map(|value| {
+            value
+                .as_str()
+                .map_or_else(|| vize_l0::js_string::legacy_lossy(value), String::from)
+        }),
         _ => None,
     }
 }
@@ -232,8 +245,11 @@ fn collect_plugin_keys_from_object(object: &ObjectExpression<'_>, keys: &mut Vec
 
     if let Some(setup_expression) = find_object_property(object, "setup") {
         match unwrap_expression(setup_expression) {
+            // An expression body has no `return`.
             Expression::ArrowFunctionExpression(arrow) => {
-                collect_plugin_keys_from_function_body(&arrow.body.statements, keys);
+                if let Some(body) = arrow.get_function_body() {
+                    collect_plugin_keys_from_function_body(&body.statements, keys);
+                }
             }
             Expression::FunctionExpression(function) => {
                 if let Some(body) = &function.body {

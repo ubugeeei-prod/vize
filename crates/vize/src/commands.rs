@@ -17,6 +17,7 @@ pub mod fmt;
 #[cfg(feature = "maestro")]
 pub mod ide;
 pub mod inspector;
+pub(crate) mod js_text;
 pub mod library;
 pub mod lint;
 #[cfg(feature = "maestro")]

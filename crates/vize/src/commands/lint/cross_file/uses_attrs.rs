@@ -26,7 +26,7 @@ pub(super) fn source_uses_vue_attrs(source: &str, setup: bool, jsx: bool) -> boo
     let path = if jsx { "script.tsx" } else { "script.ts" };
     let source_type = SourceType::from_path(path).unwrap_or_default();
     let parsed = parse_program_for_analysis(&allocator, source, source_type);
-    !parsed.panicked && has_vue_use_attrs_call(&result, &parsed.program, source)
+    !parsed.fatal_error && has_vue_use_attrs_call(&result, &parsed.program, source)
 }
 
 pub(super) fn has_vue_use_attrs_call(

@@ -6,6 +6,7 @@
 //! file by oxc byte spans.
 
 use super::text::escape_attr;
+use crate::commands::js_text::literal_text;
 use oxc_ast::ast::{
     Expression, JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXChild, JSXElement,
     JSXElementName, JSXExpression, JSXFragment, JSXMemberExpression, JSXMemberExpressionObject,
@@ -112,7 +113,11 @@ fn convert_attribute(
                 None => Some(name.into()),
                 Some(JSXAttributeValue::StringLiteral(literal)) => {
                     let mut out = String::default();
-                    append!(out, "{name}=\"{}\"", escape_attr(literal.value.as_str()));
+                    append!(
+                        out,
+                        "{name}=\"{}\"",
+                        escape_attr(literal_text(literal, &mut String::default()))
+                    );
                     Some(out)
                 }
                 Some(JSXAttributeValue::ExpressionContainer(container)) => {
@@ -316,7 +321,7 @@ mod tests {
 
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, &source, SourceType::tsx()).parse();
-        assert!(!parsed.panicked, "fixture should parse: {source}");
+        assert!(!parsed.fatal_error, "fixture should parse: {source}");
 
         let Some(Statement::VariableDeclaration(decl)) = parsed.program.body.first() else {
             panic!("expected variable declaration");

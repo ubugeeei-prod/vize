@@ -25,7 +25,11 @@ struct Props(Vec<Value>);
 
 impl<'a> Visit<'a> for Props {
     fn visit_object_property(&mut self, property: &ObjectProperty<'a>) {
-        if property.key.static_name().as_deref() == Some("props") {
+        if property
+            .key
+            .static_name()
+            .is_some_and(|name| name == "props")
+        {
             let Expression::ObjectExpression(object) = &property.value else {
                 unreachable!("literal props object required")
             };
@@ -48,12 +52,21 @@ impl<'a> Visit<'a> for Props {
                         _ => unreachable!("constructor and required boolean expected"),
                     };
                     fields.insert(
-                        option.key.static_name().expect("option name").into_owned(),
+                        option
+                            .key
+                            .static_name()
+                            .and_then(|name| name.into_cow_str())
+                            .expect("option name")
+                            .into_owned(),
                         value,
                     );
                 }
                 props.insert(
-                    prop.key.static_name().expect("prop name").into_owned(),
+                    prop.key
+                        .static_name()
+                        .and_then(|name| name.into_cow_str())
+                        .expect("prop name")
+                        .into_owned(),
                     Value::Object(fields),
                 );
             }

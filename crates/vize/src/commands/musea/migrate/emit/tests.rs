@@ -9,7 +9,7 @@ use super::emit_art;
 fn emit(source: &str) -> (String, usize, usize) {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
-    assert!(!parsed.panicked, "fixture should parse");
+    assert!(!parsed.fatal_error, "fixture should parse");
     let module = extract_csf(&parsed.program);
     let component_path = module
         .component_path

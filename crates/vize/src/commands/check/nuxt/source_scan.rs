@@ -4,7 +4,10 @@ use std::path::{Path, PathBuf};
 
 use ignore::WalkBuilder;
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{BindingPattern, Declaration, ExportDefaultDeclarationKind, Statement};
+use oxc_ast::ast::{
+    BindingPattern, Declaration, ExportDefaultDeclarationKind, ExportSpecifier, ImportOrExportKind,
+    Statement,
+};
 use oxc_parser::Parser;
 use vize_l0::{FxHashMap, FxHashSet, String, ToCompactString, cstr};
 
@@ -200,25 +203,28 @@ fn collect_source_type_auto_imports(
         }
     };
     for statement in statements {
-        let Statement::ExportNamedDeclaration(export) = statement else {
-            continue;
-        };
-        if let Some(declaration) = &export.declaration {
-            match declaration {
-                Declaration::TSTypeAliasDeclaration(alias) => push(alias.id.name.as_str()),
-                Declaration::TSInterfaceDeclaration(interface) => {
-                    push(interface.id.name.as_str());
+        let (specifiers, export_kind) = match statement {
+            Statement::ExportDeclaration(export) => {
+                match &export.declaration {
+                    Declaration::TSTypeAliasDeclaration(alias) => push(alias.id.name.as_str()),
+                    Declaration::TSInterfaceDeclaration(interface) => {
+                        push(interface.id.name.as_str());
+                    }
+                    _ => {}
                 }
-                _ => {}
-            }
-            continue;
-        }
-
-        for specifier in &export.specifiers {
-            if !export.export_kind.is_type() && !specifier.export_kind.is_type() {
                 continue;
             }
-            if let Some(name) = module_export_name(&specifier.exported)
+            Statement::ExportNamedDeclaration(export) => (&export.specifiers, export.export_kind),
+            Statement::ExportFromDeclaration(export) => (&export.specifiers, export.export_kind),
+            _ => continue,
+        };
+
+        for specifier in specifiers {
+            if !export_kind.is_type() && !specifier.export_kind.is_type() {
+                continue;
+            }
+            let mut legacy = String::default();
+            if let Some(name) = module_export_name(&specifier.exported, &mut legacy)
                 && name != "default"
             {
                 push(name);
@@ -234,29 +240,18 @@ fn collect_source_auto_imports(
 ) {
     for statement in statements {
         match statement {
+            // 0.142 gave a declaration export the type kind when it was
+            // `declare` or a type alias / interface.
+            Statement::ExportDeclaration(export) => {
+                if !export.declaration.declare() && !export.declaration.is_type() {
+                    collect_value_declaration_imports(&export.declaration, imports);
+                }
+            }
             Statement::ExportNamedDeclaration(export) => {
-                if export.export_kind.is_type() {
-                    continue;
-                }
-                if let Some(declaration) = &export.declaration {
-                    collect_value_declaration_imports(declaration, imports);
-                    continue;
-                }
-                for specifier in &export.specifiers {
-                    if specifier.export_kind.is_type() {
-                        continue;
-                    }
-                    if let Some(name) = module_export_name(&specifier.exported)
-                        && name != "default"
-                        && is_ts_identifier(name)
-                    {
-                        push_source_auto_import(
-                            imports,
-                            name,
-                            source_auto_import_kind_for_name(name),
-                        );
-                    }
-                }
+                collect_value_specifier_imports(&export.specifiers, export.export_kind, imports);
+            }
+            Statement::ExportFromDeclaration(export) => {
+                collect_value_specifier_imports(&export.specifiers, export.export_kind, imports);
             }
             Statement::ExportDefaultDeclaration(export) => {
                 if let Some(name) = default_export_name(path, &export.declaration)
@@ -267,6 +262,28 @@ fn collect_source_auto_imports(
                 }
             }
             _ => {}
+        }
+    }
+}
+
+fn collect_value_specifier_imports(
+    specifiers: &[ExportSpecifier<'_>],
+    export_kind: ImportOrExportKind,
+    imports: &mut FxHashMap<String, SourceAutoImportKind>,
+) {
+    if export_kind.is_type() {
+        return;
+    }
+    for specifier in specifiers {
+        if specifier.export_kind.is_type() {
+            continue;
+        }
+        let mut legacy = String::default();
+        if let Some(name) = module_export_name(&specifier.exported, &mut legacy)
+            && name != "default"
+            && is_ts_identifier(name)
+        {
+            push_source_auto_import(imports, name, source_auto_import_kind_for_name(name));
         }
     }
 }

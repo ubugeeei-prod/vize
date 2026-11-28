@@ -11,6 +11,7 @@ use self::static_args::{
 use super::csf::{CsfModule, CsfStory, unwrap_expression};
 use super::jsx::convert_render;
 use super::text::{escape_attr, escape_js_string, quote_directive_expression};
+use crate::commands::js_text::literal_text;
 
 mod static_args;
 const TODO_COMMENT: &str = "<!-- TODO(vize musea migrate): unsupported story; port manually -->";
@@ -195,10 +196,11 @@ fn emit_args_object_attributes(
         let ObjectPropertyKind::ObjectProperty(prop) = property else {
             continue;
         };
-        if prop.computed {
+        if prop.key.is_computed() {
             continue;
         }
-        let Some(name) = property_key_name(&prop.key) else {
+        let mut legacy = String::default();
+        let Some(name) = property_key_name(&prop.key, &mut legacy) else {
             continue;
         };
         if overrides.is_some_and(|object| args_has_static_property(object, name)) {
@@ -254,7 +256,11 @@ fn attribute_from_value(
     let value = static_binding_value(value, module_bindings).unwrap_or(value);
     let mut out = String::default();
     if let Expression::StringLiteral(literal) = unwrap_expression(value) {
-        append!(out, "{name}=\"{}\"", escape_attr(literal.value.as_str()));
+        append!(
+            out,
+            "{name}=\"{}\"",
+            escape_attr(literal_text(literal, &mut String::default()))
+        );
     } else {
         let text = value.span().source_text(source);
         let quoted = quote_directive_expression(text)?;
@@ -263,10 +269,13 @@ fn attribute_from_value(
     Some(out)
 }
 
-fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
+/// A lone-surrogate string key is spelled into `legacy`.
+fn property_key_name<'s>(key: &'s PropertyKey<'_>, legacy: &'s mut String) -> Option<&'s str> {
     match key {
         PropertyKey::StaticIdentifier(ident) => Some(ident.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(literal_text(literal, legacy))
+        }
         _ => None,
     }
 }

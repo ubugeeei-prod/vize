@@ -15,6 +15,7 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_l0::{FxHashSet, String, ToCompactString};
 
+use crate::commands::js_text::literal_text;
 use crate::commands::project_nuxt::unwrap_expression;
 
 use super::parsing::{default_export_config_object, find_object_property, nuxt_config_source};
@@ -217,7 +218,7 @@ pub(super) fn parse_nuxt_config_modules(config_source: &str) -> NuxtConfigModule
         .with_module(true)
         .with_typescript(true);
     let ret = Parser::new(&allocator, config_source, source_type).parse();
-    if ret.panicked {
+    if ret.fatal_error {
         return NuxtConfigModules::unresolved();
     }
 
@@ -277,12 +278,15 @@ fn collect_nuxt_config_module_list(value: &Expression<'_>, resolved: &mut NuxtCo
 fn static_module_name(expression: &Expression<'_>, resolved: &mut NuxtConfigModules) -> bool {
     match expression {
         Expression::StringLiteral(literal) => {
-            resolved.insert(&literal.value);
+            resolved.insert(literal_text(literal, &mut String::default()));
             true
         }
         Expression::TemplateLiteral(template) => match template.single_quasi() {
             Some(name) => {
-                resolved.insert(&name);
+                match name.as_str() {
+                    Some(name) => resolved.insert(name),
+                    None => resolved.insert(&vize_l0::js_string::legacy_lossy(name)),
+                }
                 true
             }
             None => false,

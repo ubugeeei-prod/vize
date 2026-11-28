@@ -9,6 +9,7 @@ use vize_l0::{String, ToCompactString, cstr};
 
 use super::super::dts::rewrite_relative_specifier;
 use super::parsing::module_export_name;
+use crate::commands::js_text::{literal_string, literal_text};
 
 pub(super) struct ImportManifestExport {
     pub(super) local_name: String,
@@ -22,31 +23,34 @@ pub(super) fn parse_import_manifest_exports(
 ) -> Vec<ImportManifestExport> {
     let allocator = Allocator::default();
     let ret = Parser::new(&allocator, content, SourceType::d_ts()).parse();
-    if ret.panicked {
+    if ret.fatal_error {
         return Vec::new();
     }
 
     let mut exports = Vec::new();
     for statement in &ret.program.body {
-        let Statement::ExportNamedDeclaration(export) = statement else {
+        let Statement::ExportFromDeclaration(export) = statement else {
             continue;
         };
         if export.export_kind.is_type() {
             continue;
         }
-        let Some(source) = &export.source else {
-            continue;
-        };
-        let module_specifier = rewrite_relative_specifier(source.value.as_str(), base_dir);
+        let module_specifier = rewrite_relative_specifier(
+            literal_text(&export.source, &mut String::default()),
+            base_dir,
+        );
 
         for specifier in &export.specifiers {
             if specifier.export_kind.is_type() {
                 continue;
             }
-            let Some(local_name) = module_export_name(&specifier.local) else {
+            let mut local_legacy = String::default();
+            let Some(local_name) = module_export_name(&specifier.local, &mut local_legacy) else {
                 continue;
             };
-            let Some(exported_name) = module_export_name(&specifier.exported) else {
+            let mut exported_legacy = String::default();
+            let Some(exported_name) = module_export_name(&specifier.exported, &mut exported_legacy)
+            else {
                 continue;
             };
             exports.push(ImportManifestExport {
@@ -146,7 +150,7 @@ fn collect_import_types(type_annotation: &str) -> Option<Vec<ImportTypeSource>> 
     let wrapped = cstr!("{TYPE_ANNOTATION_PREFIX}{type_annotation};");
     let allocator = Allocator::default();
     let ret = Parser::new(&allocator, wrapped.as_str(), SourceType::d_ts()).parse();
-    if ret.panicked || !ret.diagnostics.is_empty() {
+    if ret.fatal_error || !ret.diagnostics.is_empty() {
         return None;
     }
 
@@ -176,7 +180,7 @@ struct ImportTypeReplacement {
 impl<'a> Visit<'a> for ImportTypeCollector {
     fn visit_ts_import_type(&mut self, it: &TSImportType<'a>) {
         self.imports.push(ImportTypeSource {
-            specifier: it.source.value.as_str().to_compact_string(),
+            specifier: literal_string(&it.source),
             source_start: it.source.span.start as usize,
             source_end: it.source.span.end as usize,
             quote: it

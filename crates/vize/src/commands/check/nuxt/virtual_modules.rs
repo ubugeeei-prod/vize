@@ -18,6 +18,7 @@ use super::parsing::{
 };
 use super::stubs::tracked_read_to_string;
 use crate::commands::check::tsconfig_inputs::parse_jsonc_value;
+use crate::commands::js_text::export_name_text;
 
 pub(super) fn collect_fallback_module_stubs(
     cwd: &Path,
@@ -281,7 +282,8 @@ fn collect_nuxt_virtual_module_imports_from_script(
         let Statement::ImportDeclaration(import) = statement else {
             continue;
         };
-        let module_name = import.source.value.as_str();
+        // A lone surrogate keeps 0.142's U+FFFD spelling, which names no fallback module.
+        let module_name = import.source.value.as_str().unwrap_or("\u{FFFD}");
         if !is_nuxt_fallback_module(module_name) {
             continue;
         }
@@ -292,7 +294,8 @@ fn collect_nuxt_virtual_module_imports_from_script(
         for specifier in specifiers {
             match specifier {
                 ImportDeclarationSpecifier::ImportSpecifier(specifier) => {
-                    let imported = specifier.imported.name().as_str();
+                    let mut legacy = String::default();
+                    let imported = export_name_text(&specifier.imported, &mut legacy);
                     if is_ts_identifier(imported) {
                         entry.named.insert(imported.into());
                     }

@@ -10,6 +10,7 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_l0::{String, ToCompactString};
 
+use crate::commands::js_text::{export_name_text, literal_string, literal_text};
 use crate::commands::project_nuxt::unwrap_expression;
 
 use super::CHECK_CONFIG_NAMES;
@@ -42,12 +43,12 @@ pub(super) fn is_ts_identifier(value: &str) -> bool {
         && chars.all(|ch| ch == '_' || ch == '$' || ch.is_ascii_alphanumeric())
 }
 
-pub(super) fn module_export_name<'a>(name: &'a ModuleExportName<'a>) -> Option<&'a str> {
-    match name {
-        ModuleExportName::IdentifierName(identifier) => Some(identifier.name.as_str()),
-        ModuleExportName::IdentifierReference(identifier) => Some(identifier.name.as_str()),
-        ModuleExportName::StringLiteral(literal) => Some(literal.value.as_str()),
-    }
+/// A lone-surrogate string name is spelled into `legacy`.
+pub(super) fn module_export_name<'s>(
+    name: &'s ModuleExportName<'_>,
+    legacy: &'s mut String,
+) -> Option<&'s str> {
+    Some(export_name_text(name, legacy))
 }
 
 pub(super) fn normalize_component_binding_name(name: &str) -> Option<String> {
@@ -64,10 +65,16 @@ pub(super) fn extract_object_expression<'a>(
     }
 }
 
-pub(super) fn static_property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
+/// A lone-surrogate string key is spelled into `legacy`.
+pub(super) fn static_property_name<'s>(
+    key: &'s PropertyKey<'_>,
+    legacy: &'s mut String,
+) -> Option<&'s str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(literal_text(literal, legacy))
+        }
         _ => None,
     }
 }
@@ -80,7 +87,7 @@ pub(super) fn find_object_property<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if static_property_name(&property.key) == Some(name) {
+        if static_property_name(&property.key, &mut String::default()) == Some(name) {
             Some(&property.value)
         } else {
             None
@@ -127,7 +134,7 @@ pub(super) fn nuxt_config_static_string(cwd: &Path, key: &str) -> Option<String>
     let allocator = Allocator::default();
     let source_type = source_type_for_path(Path::new("nuxt.config.ts"));
     let ret = Parser::new(&allocator, source.as_str(), source_type).parse();
-    if ret.panicked {
+    if ret.fatal_error {
         return None;
     }
 
@@ -137,10 +144,12 @@ pub(super) fn nuxt_config_static_string(cwd: &Path, key: &str) -> Option<String>
 
 pub(super) fn static_string_value(expression: &Expression<'_>) -> Option<String> {
     match unwrap_expression(expression) {
-        Expression::StringLiteral(literal) => Some(literal.value.as_str().to_compact_string()),
-        Expression::TemplateLiteral(template) => template
-            .single_quasi()
-            .map(|value| value.as_str().to_compact_string()),
+        Expression::StringLiteral(literal) => Some(literal_string(literal)),
+        Expression::TemplateLiteral(template) => template.single_quasi().map(|value| {
+            value
+                .as_str()
+                .map_or_else(|| vize_l0::js_string::legacy_lossy(value), String::from)
+        }),
         _ => None,
     }
 }
@@ -150,7 +159,8 @@ pub(super) fn collect_object_keys(object: &ObjectExpression<'_>, keys: &mut Vec<
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        let Some(name) = static_property_name(&property.key) else {
+        let mut legacy = String::default();
+        let Some(name) = static_property_name(&property.key, &mut legacy) else {
             continue;
         };
         keys.push(name.to_compact_string());
