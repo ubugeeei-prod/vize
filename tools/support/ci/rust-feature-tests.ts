@@ -369,6 +369,15 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     ],
   },
   {
+    id: "setup-code-actions",
+    packages: ["vize_l1", "vize_l2", "vize_maestro"],
+    env: largeStack,
+    commands: [
+      "clippy -p vize_maestro --features experimental-setup-actions --lib --no-deps",
+      "test -p vize_maestro --features experimental-setup-actions --lib ide::code_action:: -- --test-threads=1",
+    ],
+  },
+  {
     id: "scss-products",
     packages: [
       "vize_l0",

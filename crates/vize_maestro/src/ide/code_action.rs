@@ -29,6 +29,10 @@ mod ref_value;
 #[cfg(test)]
 mod ref_value_tests;
 mod script_bindings;
+#[cfg(feature = "experimental-setup-actions")]
+mod script_products;
+#[cfg(feature = "experimental-setup-actions")]
+pub use script_products::SetupActionRefusal;
 mod script_lint;
 #[cfg(test)]
 mod script_lint_tests;
@@ -64,6 +68,8 @@ impl CodeActionService {
             diagnostics,
             #[cfg(feature = "native")]
             None,
+            #[cfg(feature = "experimental-setup-actions")]
+            None,
         )
     }
 
@@ -72,6 +78,9 @@ impl CodeActionService {
         range: Range,
         diagnostics: &[Diagnostic],
         #[cfg(feature = "native")] stamp: Option<versioned_lint_edits::LintEditStamp>,
+        #[cfg(feature = "experimental-setup-actions")] products: Option<
+            &script_products::SetupActionProducts<'_, '_>,
+        >,
     ) -> Vec<CodeActionOrCommand> {
         let mut actions = Vec::new();
 
@@ -115,13 +124,23 @@ impl CodeActionService {
 
         // Vue-flavored quick fixes: today this surfaces a "Wrap with `.value`"
         // edit when the cursor sits on a known reactive ref. See #691.
-        actions.extend(Self::collect_wrap_with_value(ctx));
-        actions.extend(Self::collect_unwrap_value(ctx));
+        actions.extend(Self::collect_wrap_with_value(
+            ctx,
+            #[cfg(feature = "experimental-setup-actions")]
+            products,
+        ));
+        actions.extend(Self::collect_unwrap_value(
+            ctx,
+            #[cfg(feature = "experimental-setup-actions")]
+            products,
+        ));
         actions.extend(Self::collect_auto_import(
             ctx,
             range,
             #[cfg(feature = "native")]
             stamp,
+            #[cfg(feature = "experimental-setup-actions")]
+            products,
         ));
 
         actions
@@ -134,6 +153,9 @@ impl CodeActionService {
         ctx: &IdeContext,
         range: Range,
         #[cfg(feature = "native")] stamp: Option<versioned_lint_edits::LintEditStamp>,
+        #[cfg(feature = "experimental-setup-actions")] products: Option<
+            &script_products::SetupActionProducts<'_, '_>,
+        >,
     ) -> Vec<CodeActionOrCommand> {
         let _ = range;
         let Some((_, identifier)) = identifier_at_cursor(&ctx.content, ctx.offset) else {
@@ -154,7 +176,14 @@ impl CodeActionService {
         let Some(descriptor) = ctx.descriptor() else {
             return Vec::new();
         };
-        if sfc_script_declares(descriptor, identifier) {
+        #[cfg(feature = "experimental-setup-actions")]
+        let declared = products.map_or_else(
+            || sfc_script_declares(descriptor, identifier),
+            |products| products.declares(identifier),
+        );
+        #[cfg(not(feature = "experimental-setup-actions"))]
+        let declared = sfc_script_declares(descriptor, identifier);
+        if declared {
             return Vec::new();
         }
 
