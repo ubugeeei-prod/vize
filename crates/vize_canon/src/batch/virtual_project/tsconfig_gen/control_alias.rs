@@ -59,6 +59,7 @@ pub(super) fn protect_control_file_aliases(
                 let capture = wildcard_capture(alias, &exact_alias);
                 let targets = protected_targets(
                     mapped,
+                    targets,
                     capture,
                     project_prefix,
                     project_root,
@@ -102,11 +103,23 @@ fn winning_alias<'a>(paths: &'a Map<String, Value>, specifier: &str) -> Option<&
 
 fn protected_targets(
     targets: &[Value],
+    authored_targets: &[Value],
     capture: Option<&str>,
     project_prefix: &str,
     project_root: &Path,
     shared_helpers: &str,
 ) -> Vec<Value> {
+    let authored = authored_targets
+        .iter()
+        .filter_map(|target| {
+            let target = target.as_str()?;
+            let expanded =
+                capture.map_or_else(|| target.to_owned(), |value| target.replacen('*', value, 1));
+            target_onto_project_root(&expanded, project_root).map(|path| {
+                super::super::tsconfig_paths::normalize_path_lexically(Path::new(path.as_ref()))
+            })
+        })
+        .collect::<FxHashSet<_>>();
     let mut seen = FxHashSet::default();
     targets
         .iter()
@@ -121,12 +134,21 @@ fn protected_targets(
                 .as_deref()
                 .map(Path::new)
                 .map(super::super::tsconfig_paths::normalize_path_lexically);
-            let control_file = normalized.as_deref().filter(|path| {
-                CONTROL_FILES
-                    .iter()
-                    .any(|control| *path == Path::new(control))
-                    || *path == Path::new(shared_helpers)
-            });
+            // A wildcard's synthetic SFC fallback must not expose a control
+            // file with an appended `.vue.ts`. An explicitly authored target
+            // bearing that name still retains its original resolution order.
+            if let Some(path) = normalized.as_deref()
+                && !authored.contains(path)
+                && path
+                    .to_str()
+                    .and_then(|path| path.strip_suffix(".vue.ts"))
+                    .is_some_and(|path| is_control_file(Path::new(path), shared_helpers))
+            {
+                return None;
+            }
+            let control_file = normalized
+                .as_deref()
+                .filter(|path| is_control_file(path, shared_helpers));
             let target = match control_file {
                 Some(path) => cstr!(
                     "{project_prefix}{}",
@@ -138,9 +160,14 @@ fn protected_targets(
             seen.insert(super::super::tsconfig_paths::normalize_path_lexically(
                 Path::new(&target),
             ))
-            .then(|| Value::String(target))
+            .then_some(Value::String(target))
         })
         .collect()
+}
+
+fn is_control_file(path: &Path, shared_helpers: &str) -> bool {
+    CONTROL_FILES.iter().any(|control| path == Path::new(control))
+        || path == Path::new(shared_helpers)
 }
 
 // Mirror expansion also translates absolute in-project targets onto the root.
@@ -278,8 +305,32 @@ mod tests {
                 "./preferred/sub/../package.json",
                 "../../../preferred/sub/../package.json",
                 "../../../package.json",
-                "./preferred/sub/../package.json.vue.ts",
-                "./src/../package.json.vue.ts"
+                "./preferred/sub/../package.json.vue.ts"
+            ])
+        );
+    }
+
+    #[test]
+    fn control_guards_keep_explicit_vue_ts_fallback_targets() {
+        let paths = json!({ "data/*": ["src/*", "package.json.vue.ts"] });
+        let mut remapped = json!({ "data/*": [
+            "./src/*", "../../../src/*",
+            "./package.json.vue.ts", "../../../package.json.vue.ts", "./src/*.vue.ts"
+        ] })
+        .as_object()
+        .unwrap()
+        .clone();
+        protect_control_file_aliases(
+            paths.as_object().unwrap(),
+            &mut remapped,
+            "../../../",
+            Path::new("/source"),
+            "__vize_helpers.d.ts",
+        );
+        assert_eq!(
+            remapped["data/../package.json"],
+            json!([
+                "../../../package.json", "./package.json.vue.ts", "../../../package.json.vue.ts"
             ])
         );
     }
