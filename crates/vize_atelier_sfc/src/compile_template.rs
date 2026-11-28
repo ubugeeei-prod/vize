@@ -199,6 +199,11 @@ pub(crate) fn compile_template_block_with_capture(
         let ssr_context =
             vize_atelier_ssr::SsrSfcContext::new(slotted).with_development(!options.is_prod);
 
+        // A requested map is composed into the component's, which needs links
+        // a template's own map does not carry.
+        let composing = codegen_options
+            .source_map
+            .then(|| vize_atelier_core::codegen::document::Composing::begin(&template.content));
         let (errors, result) = profile!(
             "atelier.sfc.template.ssr",
             if let Some(capture) = capture {
@@ -251,8 +256,15 @@ pub(crate) fn compile_template_block_with_capture(
             });
         }
 
+        let points = composing.and_then(|composing| composing.take_points());
         let output = OutputModule::from_render_chunks(result.preamble, result.code);
-        let map = render_map::render_map(result.map.as_deref(), &output, template, pug_source_map);
+        let map = render_map::render_map(
+            result.map.as_deref(),
+            points.as_deref(),
+            &output,
+            template,
+            pug_source_map,
+        );
         return Ok(TemplateBlockCompileResult {
             render_at: output.function_base_offset(),
             code: output.into_code(),
@@ -348,7 +360,7 @@ pub(crate) fn compile_template_block_with_capture(
             !options.is_prod,
         )
     );
-    drop(composing);
+    let points = composing.and_then(|composing| composing.take_points());
     let finish_preflight = true;
     #[cfg(all(test, feature = "legacy-dom-differential"))]
     let finish_preflight = finish_preflight && !duplicates::original_preflight_requested();
@@ -394,6 +406,7 @@ pub(crate) fn compile_template_block_with_capture(
     let fn_end = fn_base + output_module.functions.len();
     let map = render_map::render_map(
         template_map.as_deref(),
+        points.as_deref(),
         &output_module,
         template,
         pug_source_map,

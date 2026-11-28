@@ -230,3 +230,79 @@ fn columns_on_one_long_line_match_their_utf16_offsets() {
         );
     }
 }
+
+#[test]
+fn points_are_what_the_finished_map_decodes_to() {
+    let code = "aé𝟘b c\nxé y𝟘 z\n\nend";
+    let source = "é<p>{{ a }}</p>\n<i>𝟘 b</i>";
+    let mut builder = SourceMapBuilder::new();
+    // Out of order, a named one, and offsets past either text.
+    for (generated, authored) in [
+        (16, 22),
+        (0, 0),
+        (3, 5),
+        (12, 17),
+        (1, 2),
+        (25, 99),
+        (20, 26),
+    ] {
+        builder.add_raw(generated, authored);
+    }
+    builder.add_named(7, 9, "a");
+    let mut again = SourceMapBuilder::new();
+    again.segments = builder.segments.clone();
+    again.names = builder.names.clone();
+    let points = builder.into_points(code, source);
+
+    let doc: serde_json::Value =
+        serde_json::from_str(&again.finish(code, "a.vue", source)).unwrap();
+    let mappings = doc["mappings"].as_str().unwrap().as_bytes();
+    // Decode v3 back to byte offsets: (line, UTF-16 column) on each side.
+    let offset_of = |text: &str, line: i64, column: i64| {
+        let start = text
+            .split_inclusive('\n')
+            .take(line as usize)
+            .map(str::len)
+            .sum::<usize>();
+        let mut units = 0;
+        let rest = text.get(start..).unwrap_or_default();
+        for (at, ch) in rest.char_indices() {
+            if units >= column {
+                return start + at;
+            }
+            units += ch.len_utf16() as i64;
+        }
+        start + rest.len()
+    };
+    let (mut decoded, mut line, mut column) = (std::vec::Vec::new(), 0i64, 0i64);
+    let (mut source_line, mut source_column) = (0i64, 0i64);
+    let mut at = 0;
+    while at < mappings.len() {
+        match mappings[at] {
+            b';' => {
+                line += 1;
+                column = 0;
+                at += 1;
+            }
+            b',' => at += 1,
+            _ => {
+                let mut fields = [0i64; 5];
+                let mut count = 0;
+                while at < mappings.len() && !matches!(mappings[at], b',' | b';') {
+                    let (value, used) = decode_vlq(&mappings[at..]);
+                    fields[count] = value;
+                    count += 1;
+                    at += used;
+                }
+                column += fields[0];
+                source_line += fields[2];
+                source_column += fields[3];
+                decoded.push((
+                    offset_of(code, line, column),
+                    offset_of(source, source_line, source_column),
+                ));
+            }
+        }
+    }
+    assert_eq!(points, decoded);
+}

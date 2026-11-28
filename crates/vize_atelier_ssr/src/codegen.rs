@@ -26,7 +26,7 @@ mod spans;
 pub(crate) use spans::push_escaped_bound_name;
 
 use crate::options::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
-use vize_atelier_core::codegen::document::{EmitDocument, composing};
+use vize_atelier_core::codegen::document::{EmitDocument, composing, hand_over};
 use vize_atelier_core::{RootNode, RuntimeHelper};
 use vize_l0::{Allocator, FxHashSet, SmallVec, String};
 
@@ -270,14 +270,18 @@ impl<'a> SsrCodegenContext<'a> {
 
         let preamble = self.build_preamble();
 
-        let map = self.out.is_recording().then(|| {
-            let filename = self.source_map_filename.as_str();
-            if composing() {
-                self.out.composed_source_map(filename, self.source)
-            } else {
-                self.out.source_map(filename, self.source)
-            }
-        });
+        // A composing compile hands its links to its scope instead.
+        let map = if !self.out.is_recording() {
+            None
+        } else if composing() {
+            hand_over(self.out.composed_points(self.source));
+            None
+        } else {
+            Some(
+                self.out
+                    .source_map(self.source_map_filename.as_str(), self.source),
+            )
+        };
         let code = self.out.into_string();
 
         SsrCodegenResult {

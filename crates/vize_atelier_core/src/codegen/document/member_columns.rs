@@ -15,6 +15,15 @@ impl EmitDocument {
         builder.finish(self.as_str(), filename, source)
     }
 
+    /// The links of [`Self::composed_source_map`] as byte offsets, for a
+    /// composing compile to hand to its scope without serializing a map.
+    pub fn composed_points(&self, source: &str) -> super::ComposedPoints {
+        let mut builder = SourceMapBuilder::new();
+        self.write_segments(&mut builder);
+        self.write_member_columns(&mut builder, source);
+        builder.into_points(self.as_str(), source)
+    }
+
     /// Add the static properties of expressions whose complete rewrite we
     /// can verify, for a render map composed into a Vue file.
     fn write_member_columns(&self, builder: &mut SourceMapBuilder, source: &str) {

@@ -23,7 +23,9 @@ mod authored;
 mod member_columns;
 mod text;
 
-pub use authored::{Composing, authored_offset, composed_offset, composing};
+pub use authored::{
+    ComposedPoints, Composing, authored_offset, composed_offset, composing, hand_over,
+};
 
 /// One generated↔authored link.
 #[derive(Debug, Clone, PartialEq, Eq)]

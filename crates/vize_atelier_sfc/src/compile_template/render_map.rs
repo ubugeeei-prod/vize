@@ -15,20 +15,30 @@ use crate::module_map::{Runs, source_map_points};
 use crate::types::SfcTemplateBlock;
 
 /// The links of `raw`, a backend map over `module.functions`, as points from
-/// the flattened module into the authored SFC.
+/// the flattened module into the authored SFC. A composing backend hands over
+/// `points` instead, the byte offsets `raw` would decode to.
 ///
 /// `template` places the block in its file; `pug` maps the derived HTML the
 /// backend compiled back to the authored Pug.
 pub(super) fn render_map(
     raw: Option<&str>,
+    points: Option<&[(usize, usize)]>,
     module: &OutputModule,
     template: &SfcTemplateBlock<'_>,
     pug: Option<&PugSourceMap>,
 ) -> Option<Runs> {
-    let function = source_map_points(raw?, &module.functions, &template.content)?;
+    let decoded;
+    let function = match points {
+        Some(points) if !points.is_empty() => points,
+        Some(_) => return None,
+        None => {
+            decoded = source_map_points(raw?, &module.functions, &template.content)?;
+            decoded.points()
+        }
+    };
     let base = module.function_base_offset();
     let mut placed = Runs::default();
-    for &(generated, authored) in function.points() {
+    for &(generated, authored) in function {
         let authored = pug.map_or(authored, |map| map.offset_to_pug(authored as u32) as usize);
         placed.point(base + generated, template.loc.start + authored);
     }

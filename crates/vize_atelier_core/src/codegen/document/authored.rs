@@ -14,16 +14,25 @@ use vize_l0::Span;
 
 use super::EmitDocument;
 
+/// A composed map's links: `(generated, authored)` byte offsets into the
+/// render code and the template, in generated order.
+pub type ComposedPoints = Vec<(usize, usize)>;
+
 std::thread_local! {
     /// The address and length of the template a composing compile maps.
     static COMPOSING: Cell<Option<(usize, usize)>> = const { Cell::new(None) };
+    /// The links the composing compile's map pass handed over.
+    static COMPOSED: Cell<Option<ComposedPoints>> = const { Cell::new(None) };
 }
 
 /// While alive, compiles on this thread compose their recorded maps into a
-/// Vue file's, for the template `source`.
+/// Vue file's, for the template `source`. A composing compile hands its map's
+/// links to the scope ([`Composing::take_points`]) instead of serializing a
+/// map, so the SFC assembly places them without decoding one.
 #[must_use = "a compile composes only while the scope is alive"]
 pub struct Composing {
     previous: Option<(usize, usize)>,
+    previous_points: Option<ComposedPoints>,
 }
 
 impl Composing {
@@ -31,14 +40,28 @@ impl Composing {
         let span = (source.as_ptr() as usize, source.len());
         Self {
             previous: COMPOSING.with(|composing| composing.replace(Some(span))),
+            previous_points: COMPOSED.with(Cell::take),
         }
+    }
+
+    /// The links the last map pass in this scope handed over.
+    pub fn take_points(&self) -> Option<ComposedPoints> {
+        COMPOSED.with(Cell::take)
     }
 }
 
 impl Drop for Composing {
     fn drop(&mut self) {
         COMPOSING.with(|composing| composing.set(self.previous));
+        COMPOSED.with(|composed| composed.set(self.previous_points.take()));
     }
+}
+
+/// Hand a composing compile's map links to its [`Composing`] scope.
+#[cold]
+#[inline(never)]
+pub fn hand_over(points: ComposedPoints) {
+    COMPOSED.with(|composed| composed.set(Some(points)));
 }
 
 /// Whether a compile on this thread composes its recorded map.

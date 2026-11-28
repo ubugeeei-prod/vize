@@ -133,6 +133,27 @@ impl SourceMapBuilder {
     /// document and generated column reset per line). Segments that carry a
     /// source symbol add a 5th field: the name-index delta (relative to the
     /// previous named segment across the whole document).
+    /// The segments as `(generated, source)` byte offsets in the order and at
+    /// the char boundaries [`Self::finish`] resolves them, without encoding a
+    /// map: what decoding the finished map back to byte offsets gives.
+    pub fn into_points(
+        mut self,
+        generated_code: &str,
+        source_content: &str,
+    ) -> Vec<(usize, usize)> {
+        self.segments.sort_by_key(|s| s.generated_offset);
+        let clamp = |text: &str, offset: usize| floor_char_boundary(text, offset.min(text.len()));
+        self.segments
+            .iter()
+            .map(|seg| {
+                (
+                    clamp(generated_code, seg.generated_offset as usize),
+                    clamp(source_content, seg.source_offset as usize),
+                )
+            })
+            .collect()
+    }
+
     pub fn finish(mut self, generated_code: &str, filename: &str, source_content: &str) -> String {
         // Resolve byte offsets to (line, col). Sort by generated offset first so
         // the generated-side scan cursor advances monotonically; the source side
