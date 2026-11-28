@@ -5,7 +5,9 @@ import type { FileInput, FileResult, NativeApi } from "./imported-props-types.ts
 
 function emitter(deferred: boolean) {
   const compile = (files: FileInput[], dependencies: boolean) => {
-    const results: FileResult[] = new Array(files.length);
+    const results: FileResult[] = [];
+    // Sparse slots let inherited numeric setters observe each row insertion.
+    results.length = files.length;
     const pending = new Map<number, FileResult>();
     for (const [index, file] of files.entries()) {
       const row: FileResult = {
