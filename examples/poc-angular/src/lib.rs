@@ -95,10 +95,10 @@ fn decorated(source: &str) -> Result<Decorated<'_>, Error> {
         return Err(Error::new(cstr!("{error}"), Span::new(0, 0)));
     }
     for statement in &parsed.program.body {
-        let Statement::ExportNamedDeclaration(export) = statement else {
+        let Statement::ExportDeclaration(export) = statement else {
             continue;
         };
-        let Some(Declaration::ClassDeclaration(class)) = &export.declaration else {
+        let Declaration::ClassDeclaration(class) = &export.declaration else {
             continue;
         };
         if let Some(found) = component(source, statement.span().start, class)? {
@@ -138,7 +138,11 @@ fn component<'s>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return Err(fail("unsupported @Component option"));
         };
-        match (property.key.static_name().as_deref(), &property.value) {
+        let name = property.key.static_name();
+        match (
+            name.as_ref().and_then(|name| name.as_str()),
+            &property.value,
+        ) {
             (Some("selector"), Expression::StringLiteral(value)) => {
                 selector = source.get(value.span.start as usize + 1..value.span.end as usize - 1);
             }

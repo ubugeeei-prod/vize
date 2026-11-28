@@ -109,7 +109,8 @@ impl<'a> Roots<'a> {
             Some(JSXAttributeValue::StringLiteral(value)) => {
                 attributes.push(Attribute {
                     name,
-                    value: Some(value.value.as_str()),
+                    // JSX attribute strings are raw source text, never a lone surrogate.
+                    value: Some(value.value.as_str().unwrap_or_default()),
                     span,
                 });
                 return Ok(());
