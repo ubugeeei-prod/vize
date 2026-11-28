@@ -35,7 +35,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         {
             return None;
         }
-        let start = self.start_span();
+        let start = self.cur_start();
         self.bump(Kind::LParen);
         let primary = self.context(Context::In, Context::Decorator, Self::parse_primary_expression);
         self.expect(Kind::RParen);
