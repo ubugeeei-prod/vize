@@ -133,6 +133,7 @@ fn restore(path: &str, current: &str, entry: &Value) -> String {
 /// Normalize the exact successor before the unchanged inline-helper inverse.
 /// Older images remain subject to their existing historical authentication.
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::component_self_operand::source_before(path, current);
     match record()["files"]
         .as_array()
         .unwrap()
@@ -154,6 +155,7 @@ fn authenticate_physical_in(root: &Path) {
 
 /// Admit only the actual five physical successor owners, never frozen fallbacks.
 pub(super) fn authenticate_physical() {
+    super::component_self_operand::authenticate_physical();
     authenticate_physical_in(&support::repository());
     for (actual, identity) in [
         (
