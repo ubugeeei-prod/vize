@@ -11,6 +11,7 @@ use crate::batch::virtual_project::CliBuildInfo;
 use vize_carton::{FxHashMap, profile};
 use vize_carton::{String, cstr};
 
+mod build_info_receipt;
 #[cfg(feature = "cache-custody")]
 mod cache_custody_receipt;
 mod checkers;
@@ -30,11 +31,11 @@ mod shard_sizing;
 mod syntax_abort;
 mod union_find;
 
+use build_info_receipt::BuildInfoReceipt;
 use checkers::rejects_checkers_flag;
 pub(super) use checkers::{checker_count, program_concurrency_limit, unsharded_checker_count};
 use diagnostic_paths::CliPathResolver;
 use file_diagnostics::{Decoded, parse_cli_diagnostic_line};
-use global_scope::RecordedBuildInfo;
 
 #[cfg(test)]
 use output::parse_cli_diagnostics;
@@ -84,18 +85,43 @@ fn run_cli_for_config(
         Some(materialized) => materialized.build_info_path(project, config_path)?,
         None => project.cli_build_info_path(config_path),
     };
-    let recorded = RecordedBuildInfo::read(&build_info);
+    let receipt = profile!(
+        "canon.corsa.cli.build_info_receipt",
+        BuildInfoReceipt::prepare(&build_info, config_path, corsa_path, checkers)
+    )?;
     let mut output = run_cli_command(corsa_path, project, config_path, &build_info, checkers)?;
-    if recorded.is_some_and(|recorded| {
-        profile!(
-            "canon.corsa.cli.build_info_global_scope",
-            recorded.global_scope_changed(&build_info)
-        )
-    }) {
-        // Corsa reused diagnostics computed without the new globals.
+    if receipt.starts_cold() {
+        // Nothing was reused: record the program while its output is mapped.
+        return std::thread::scope(|scope| {
+            let recording = scope.spawn(|| {
+                profile!(
+                    "canon.corsa.cli.build_info_record",
+                    receipt.reused_stale_diagnostics(&build_info, project)
+                )
+            });
+            let result = cli_result(&output, project, owns);
+            recording
+                .join()
+                .unwrap_or_else(|_| Err(std::io::Error::other("build info receipt panicked")))?;
+            result
+        });
+    }
+    if profile!(
+        "canon.corsa.cli.build_info_global_scope",
+        receipt.reused_stale_diagnostics(&build_info, project)
+    )? {
+        // Corsa reused diagnostics computed without the new declarations.
         std::fs::remove_file(&build_info)?;
         output = run_cli_command(corsa_path, project, config_path, &build_info, checkers)?;
     }
+    cli_result(&output, project, owns)
+}
+
+fn cli_result(
+    output: &Output,
+    project: &VirtualProject,
+    owns: &dyn Fn(&Path) -> bool,
+) -> CliCheckResult {
     let profiler = vize_carton::profiler::global_profiler();
     if profiler.is_enabled() {
         profiler.record_counter_enabled("canon.corsa.cli.stdout.bytes", output.stdout.len() as u64);
@@ -105,19 +131,19 @@ fn run_cli_for_config(
     // error. Classify the actual reported file bodies before mapping can hide
     // their diagnostics, then require the same-config session to complete the
     // semantic phase. Its CLI degradation must refuse this outcome as well.
-    if syntax_abort::output_aborted_on_syntax(&output, project) {
+    if syntax_abort::output_aborted_on_syntax(output, project) {
         let error = CorsaError::CorsaExecution {
             exit_code: output.status.code().unwrap_or(1),
             message: cstr!(
                 "Corsa CLI semantic diagnostics are incomplete after a syntax error:\n{}",
-                output_message(&output)
+                output_message(output)
             ),
         };
-        return Err(outcome::classify_parser_abort(error, &output));
+        return Err(outcome::classify_parser_abort(error, output));
     }
     let diagnostics = profile!(
         "canon.corsa.cli.parse",
-        parse_output_diagnostics(&output, project, owns)
+        parse_output_diagnostics(output, project, owns)
     );
 
     if !output.status.success() && rejects_checkers_flag(&diagnostics) {
@@ -126,15 +152,15 @@ fn run_cli_for_config(
             message: cstr!(
                 "corsa runtime does not support `--checkers`, which vize requires for \
                  deterministic diagnostics (#3905); upgrade the pinned corsa runtime.\n{}",
-                output_message(&output)
+                output_message(output)
             ),
         }
         .into());
     }
 
     let success = (output.status.success()
-        || patterns::only_pattern_warnings(&output, project)
-        || patterns::only_rewritten_vue_extension_errors(&output, project))
+        || patterns::only_pattern_warnings(output, project)
+        || patterns::only_rewritten_vue_extension_errors(output, project))
         && diagnostics
             .iter()
             .all(|diagnostic| diagnostic.severity != 1);
@@ -147,11 +173,11 @@ fn run_cli_for_config(
     // findings retain this fast path.
     if !output.status.success()
         && diagnostics.is_empty()
-        && !output_contains_diagnostic_lines(&output)
+        && !output_contains_diagnostic_lines(output)
     {
         return Err(CorsaError::CorsaExecution {
             exit_code: output.status.code().unwrap_or(-1),
-            message: output_message(&output),
+            message: output_message(output),
         }
         .into());
     }
