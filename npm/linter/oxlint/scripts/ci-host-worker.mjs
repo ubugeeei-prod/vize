@@ -77,6 +77,17 @@ export function createHostCommandRunner({ temporary, output, version }) {
   };
 }
 
+export function createTsrx181HostDirectory(temporary) {
+  const directory = path.join(temporary, "tsrx-181");
+  fs.mkdirSync(directory);
+  // npm otherwise selects the existing parent host project as its install prefix.
+  fs.writeFileSync(
+    path.join(directory, "package.json"),
+    JSON.stringify({ name: "vize-oxlint-tsrx-181-qualification", private: true }) + "\n",
+  );
+  return directory;
+}
+
 async function runProjectHost({ packageDir, artifacts, binary, version, types, temporary }) {
   const receipt = JSON.parse(fs.readFileSync(path.join(artifacts, "build-receipt.json"), "utf8"));
   assert.equal(process.env.GITHUB_ACTIONS, "true");
@@ -225,8 +236,7 @@ async function runProjectHost({ packageDir, artifacts, binary, version, types, t
     });
     if (version === "1.86.0") {
       timed("tsrx181", () => {
-        const host181 = path.join(temporary, "tsrx-181");
-        fs.mkdirSync(host181);
+        const host181 = createTsrx181HostDirectory(temporary);
         run(
           "npm",
           [
