@@ -1,8 +1,14 @@
 import { classifyVitePluginRequest } from "@vizejs/native";
 import type { VizePluginState } from "./state.ts";
 
-/** Dev imports reuse one exact immutable id; builds keep their allocation path. */
 export function classifyImporterRequest(
+  importer: string | undefined,
+): ReturnType<typeof classifyVitePluginRequest> | null {
+  return importer ? classifyVitePluginRequest(importer) : null;
+}
+
+/** Dev imports reuse one exact immutable id; builds asked directly still classify afresh. */
+export function classifyDevImporterRequest(
   state: VizePluginState,
   importer: string | undefined,
 ): ReturnType<typeof classifyVitePluginRequest> | null {

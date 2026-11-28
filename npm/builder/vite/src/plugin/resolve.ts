@@ -15,8 +15,8 @@ import {
 } from "@vizejs/native";
 
 import { isHeldByBuild, type VizePluginState } from "./state.ts";
-import { isInsidePath, isProjectSourceImporter, normalizeImporterFilePath } from "./importer.ts";
-import { classifyImporterRequest } from "./importer-request.ts";
+import { isInsidePath, isProjectLocalImporter, isProjectSourceImporter } from "./importer.ts";
+import { classifyDevImporterRequest, classifyImporterRequest } from "./importer-request.ts";
 import { resolvePackageJsonImportFromVizeImporter } from "./package-imports.ts";
 import { cleanVueSfcImporter, resolveRelativeVueSfcImport } from "./resolve-relative-vue.ts";
 import { resolvePageMacroRequest } from "./resolve-page-macro.ts";
@@ -29,6 +29,7 @@ import {
   RESOLVED_CSS_MODULE,
   fromPluginVisibleVirtualId,
   isPluginVisibleSsrVirtualId,
+  isPluginVisibleSsrRequest,
   toPluginVisibleVirtualId,
 } from "../virtual.ts";
 import { toNativeCssAliasRule } from "../utils/css.ts";
@@ -404,27 +405,6 @@ function isVuePackageEntry(id: string): boolean {
     normalized.includes("/node_modules/.pnpm/vue@") ||
     normalized.includes("/node_modules/.pnpm/@vue+")
   );
-}
-
-function isProjectLocalImporter(state: Pick<VizePluginState, "root">, importer?: string): boolean {
-  if (!importer) {
-    return false;
-  }
-
-  const importerPath = normalizeImporterFilePath(importer);
-  if (!path.isAbsolute(importerPath)) {
-    return false;
-  }
-
-  if (isInsidePath(state.root, importerPath)) {
-    return true;
-  }
-
-  try {
-    return isInsidePath(fs.realpathSync(state.root), fs.realpathSync(importerPath));
-  } catch {
-    return false;
-  }
 }
 
 function resolveProjectLocalPnpmVueRuntime(
@@ -822,15 +802,18 @@ export async function resolveIdHook(
   if (!isPotentialVizeResolveId(id) && !isPotentialVizeImporter(importer)) {
     return null;
   }
-  const importerRequest = classifyImporterRequest(state, importer);
-
   const isBuild = state.server === null;
+  const importerRequest = isBuild
+    ? classifyImporterRequest(importer)
+    : classifyDevImporterRequest(state, importer);
   const isDependencyScan = !!options?.scan;
   const isSsrRequest =
     !!options?.ssr ||
     (importerRequest?.isVizeSsrVirtual ?? false) ||
     (importer
-      ? isPluginVisibleSsrVirtualId(importer, isBuild ? undefined : (importerRequest ?? undefined))
+      ? isBuild
+        ? isPluginVisibleSsrVirtualId(importer)
+        : isPluginVisibleSsrRequest(importerRequest!)
       : false);
   const request = classifyVitePluginRequest(id);
   const pluginVisibleVirtualPath = fromPluginVisibleVirtualId(id);

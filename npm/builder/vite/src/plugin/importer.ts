@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { classifyVitePluginRequest, splitViteIdQuery } from "@vizejs/native";
+import type { VizePluginState } from "./state.ts";
 
 export function isInsidePath(parent: string, child: string): boolean {
   const relative = path.relative(parent, child);
@@ -64,6 +65,30 @@ export function isProjectSourceImporter(root: string, importer?: string): boolea
 
   try {
     return isInsidePath(fs.realpathSync(root), fs.realpathSync(importerPath));
+  } catch {
+    return false;
+  }
+}
+
+export function isProjectLocalImporter(
+  state: Pick<VizePluginState, "root">,
+  importer?: string,
+): boolean {
+  if (!importer) {
+    return false;
+  }
+
+  const importerPath = normalizeImporterFilePath(importer);
+  if (!path.isAbsolute(importerPath)) {
+    return false;
+  }
+
+  if (isInsidePath(state.root, importerPath)) {
+    return true;
+  }
+
+  try {
+    return isInsidePath(fs.realpathSync(state.root), fs.realpathSync(importerPath));
   } catch {
     return false;
   }

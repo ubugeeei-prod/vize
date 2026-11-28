@@ -108,12 +108,17 @@ function stripPluginVisibleVueVirtualSuffix(path: string): string {
   return path.endsWith(".vue.ts") ? path.slice(0, -3) : path;
 }
 
-/** `classified`, when supplied, must describe this exact `id`. */
-export function isPluginVisibleSsrVirtualId(
-  id: string,
-  classified?: ReturnType<typeof classifyVitePluginRequest>,
+export function isPluginVisibleSsrVirtualId(id: string): boolean {
+  const request = classifyVitePluginRequest(id);
+  return request.querySuffix
+    ? new URLSearchParams(request.querySuffix.slice(1)).has("vize-ssr")
+    : false;
+}
+
+/** Ask the same SSR-query question of facts already classified for this request. */
+export function isPluginVisibleSsrRequest(
+  request: ReturnType<typeof classifyVitePluginRequest>,
 ): boolean {
-  const request = classified ?? classifyVitePluginRequest(id);
   return request.querySuffix
     ? new URLSearchParams(request.querySuffix.slice(1)).has("vize-ssr")
     : false;
