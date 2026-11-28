@@ -116,6 +116,44 @@ fn measure_products(
         new.calls <= old.calls && new.peak_bytes_over_start <= old.peak_bytes_over_start,
         "repeats={repeats}"
     );
+    observe_baseline_controls(family, repeats, || run(false));
+}
+
+// This observation follows the original strict A/B and exact heap gates. It
+// cannot excuse or replace either gate. Both A/A identities call the very same
+// baseline closure over the same prepared owner, descriptor and input bytes.
+fn observe_baseline_controls<R>(family: &str, repeats: usize, mut baseline: impl FnMut() -> R) {
+    let left = alloc::measure(&mut baseline).unwrap();
+    let right = alloc::measure(&mut baseline).unwrap();
+    eprintln!(
+        "template_product_baseline_aa_heap family={family} repeats={repeats} calls={}/{} peak={}/{}",
+        left.calls, right.calls, left.peak_bytes_over_start, right.peak_bytes_over_start
+    );
+    for (iterations, reverse) in [(8, false), (64, true)] {
+        let mut time = || {
+            let start = Instant::now();
+            for _ in 0..iterations {
+                drop(black_box(baseline()));
+            }
+            start.elapsed().as_nanos()
+        };
+        let mut pairs = Vec::with_capacity(31);
+        for round in 0..35 {
+            let first_is_left = (round % 2 == 0) != reverse;
+            let first = time();
+            let second = time();
+            if round >= 4 {
+                pairs.push(if first_is_left {
+                    (first, second)
+                } else {
+                    (second, first)
+                });
+            }
+        }
+        eprintln!(
+            "template_product_baseline_aa_time family={family} repeats={repeats} iterations={iterations} reverse={reverse} batch_ns={pairs:?}"
+        );
+    }
 }
 
 // A one-sided paired sign test: under an equal-cost null, at least 23 slower
