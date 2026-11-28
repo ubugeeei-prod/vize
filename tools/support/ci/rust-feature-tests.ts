@@ -411,8 +411,8 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     packages: ["vize_l1", "vize_l2", "vize_maestro"],
     env: largeStack,
     commands: [
-      "clippy -p vize_maestro --features experimental-setup-actions --lib --no-deps",
-      "test -p vize_maestro --features experimental-setup-actions --lib ide::code_action:: -- --test-threads=1",
+      "clippy -p vize_maestro --features experimental-setup-actions,micro-profiling --lib --no-deps",
+      "test -p vize_maestro --features experimental-setup-actions,micro-profiling --lib ide::code_action:: -- --test-threads=1",
     ],
   },
   {
