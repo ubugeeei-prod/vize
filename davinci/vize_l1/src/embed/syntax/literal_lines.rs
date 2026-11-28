@@ -51,7 +51,7 @@ pub fn literal_line_starts(source: &str, options: LiteralLineOptions) -> Option<
         Ok(expression) => spans.visit_expression(&expression),
         Err(_) if options.statements => {
             let parsed = Parser::new(&allocator, source, source_type).parse();
-            if !parsed.diagnostics.is_empty() || parsed.panicked {
+            if !parsed.diagnostics.is_empty() || parsed.fatal_error {
                 return None;
             }
             spans.visit_program(&parsed.program);

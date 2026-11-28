@@ -145,7 +145,7 @@ impl<'a> TsrxModule<'a> {
     /// Whether the module parsed without errors.
     #[must_use]
     pub fn is_clean(&self) -> bool {
-        !self.parsed.panicked && !self.parsed.diagnostics.has_errors()
+        !self.parsed.fatal_error && !self.parsed.diagnostics.has_errors()
     }
 }
 
