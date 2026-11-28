@@ -1,19 +1,25 @@
-//! Loader for the committed WHATWG fact table (`whatwg.tsv`).
+//! The committed WHATWG fact table (`whatwg.tsv`), compiled into static data.
 //!
 //! The table is the single source of truth: this module owns no element
 //! lists of its own. Every row the checker consults is named by a [`Row`]
 //! variant, and the crate's unit tests fail if the table has a row the
 //! checker does not know, lacks one it needs, or repeats one — so data and
-//! checker cannot drift silently. At run time such a row is skipped.
-
-use std::sync::LazyLock;
-
-use vize_l0::{FxHashMap, SmallVec};
+//! checker cannot drift silently.
+//!
+//! `tables.rs` is the table compiled ahead of time, so the first lint parses
+//! and allocates nothing. The test-only loader (`load.rs`) still parses the
+//! TSV: `render.rs` regenerates `tables.rs` from it and fails when the
+//! committed file is stale, and checks every lookup below against it.
 
 pub use super::rows::Row;
 use super::tri::Tri;
 
-mod load;
+#[cfg(test)]
+pub(super) mod load;
+#[cfg(test)]
+mod render;
+#[rustfmt::skip]
+mod tables;
 
 /// The committed fact table.
 pub const WHATWG_TSV: &str = include_str!("whatwg.tsv");
@@ -73,6 +79,7 @@ pub enum Cond {
 pub struct Bits([u64; 4]);
 
 impl Bits {
+    #[cfg(test)]
     fn insert(&mut self, id: ElemId) {
         if let Some(word) = self.0.get_mut(usize::from(id / 64)) {
             *word |= 1 << (id % 64);
@@ -86,6 +93,7 @@ impl Bits {
             .is_some_and(|word| word & (1 << (id % 64)) != 0)
     }
 
+    #[cfg(test)]
     fn union(&mut self, other: &Self) {
         for (left, right) in self.0.iter_mut().zip(other.0) {
             *left |= right;
@@ -93,14 +101,14 @@ impl Bits {
     }
 }
 
-/// One loaded row: unconditional members, conditional members, and whether
+/// One row: unconditional members, conditional members, and whether
 /// non-whitespace text is a member.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Members {
     /// Unconditional members.
     pub always: Bits,
     /// Conditional members.
-    pub conditional: SmallVec<[(ElemId, Cond); 4]>,
+    pub conditional: &'static [(ElemId, Cond)],
     /// Whether `#text` is a member.
     pub text: bool,
     /// The row's spec anchor.
@@ -108,12 +116,6 @@ pub struct Members {
 }
 
 impl Members {
-    fn absorb(&mut self, other: &Self) {
-        self.always.union(&other.always);
-        self.conditional.extend(other.conditional.iter().copied());
-        self.text |= other.text;
-    }
-
     /// The membership condition for `id`: `None` when never a member.
     pub fn condition(&self, id: ElemId) -> Option<Option<Cond>> {
         if self.always.has(id) {
@@ -126,21 +128,21 @@ impl Members {
     }
 }
 
-/// The loaded fact table.
+/// The fact table: a handle on the static data in `tables.rs`.
 #[derive(Debug)]
 pub struct Facts {
-    names: Vec<(Ns, &'static str)>,
-    ids: FxHashMap<(Ns, &'static str), ElemId>,
-    /// Names with ASCII uppercase (SVG camelCase): the only names a
-    /// lowercase tag can match without matching exactly.
-    cased: Vec<(Ns, &'static str, ElemId)>,
-    rows: Vec<Members>,
-    children: FxHashMap<ElemId, Members>,
-    /// Returned for a row the table failed to provide.
-    empty: Members,
+    _static: (),
 }
 
-static FACTS: LazyLock<Facts> = LazyLock::new(|| Facts::parse(WHATWG_TSV));
+static FACTS: Facts = Facts { _static: () };
+
+/// Returned for a row the table does not provide (the tests prove none).
+static EMPTY: Members = Members {
+    always: Bits([0; 4]),
+    conditional: &[],
+    text: false,
+    anchor: "",
+};
 
 /// The process-wide fact table.
 pub fn facts() -> &'static Facts {
@@ -153,36 +155,26 @@ impl Facts {
     /// matched after the §13.2.6.5 case adjustment, which is also
     /// case-insensitive for every SVG name the table lists.
     pub fn id(&self, ns: Ns, tag: &str) -> Option<ElemId> {
-        if let Some(id) = self.ids.get(&(ns, tag)) {
-            return Some(*id);
+        let [html, svg, math] = ids(tag);
+        match ns {
+            Ns::Html => html,
+            Ns::Svg => svg,
+            Ns::MathMl => math,
         }
-        // A tag without uppercase that missed the exact lookup can only match
-        // a name that has uppercase (the hot path: one short scan).
-        if !tag.bytes().any(|byte| byte.is_ascii_uppercase()) {
-            return self
-                .cased
-                .iter()
-                .find(|(name_ns, name, _)| *name_ns == ns && name.eq_ignore_ascii_case(tag))
-                .map(|(_, _, id)| *id);
-        }
-        self.names
-            .iter()
-            .position(|(name_ns, name)| *name_ns == ns && name.eq_ignore_ascii_case(tag))
-            .map(|index| index as ElemId)
     }
 
     /// The `(namespace, local name)` of an element id.
     pub fn name(&self, id: ElemId) -> (Ns, &'static str) {
-        // Ids only come from `intern`; an unknown one names nothing.
-        self.names
+        // Ids only come from the table; an unknown one names nothing.
+        tables::NAMES
             .get(usize::from(id))
             .copied()
             .unwrap_or((Ns::Html, ""))
     }
 
     /// A row's members.
-    pub fn row(&self, row: Row) -> &Members {
-        self.rows.get(row as usize).unwrap_or(&self.empty)
+    pub fn row(&self, row: Row) -> &'static Members {
+        tables::ROWS.get(row as usize).unwrap_or(&EMPTY)
     }
 
     /// Unconditional membership of `id` in `row` (`None` ids are ordinary
@@ -192,17 +184,37 @@ impl Facts {
     }
 
     /// The content-model row of an HTML element, when the table records one.
-    pub fn children(&self, id: ElemId) -> Option<&Members> {
-        self.children.get(&id)
+    pub fn children(&self, id: ElemId) -> Option<&'static Members> {
+        let slot = tables::CHILD_SLOTS.get(usize::from(id))?;
+        tables::CHILDREN.get(usize::from(*slot))
     }
 
     /// Every element the table names.
-    pub fn universe(&self) -> impl Iterator<Item = (ElemId, Ns, &'static str)> + '_ {
-        self.names
+    pub fn universe(&self) -> impl Iterator<Item = (ElemId, Ns, &'static str)> {
+        tables::NAMES
             .iter()
             .enumerate()
             .map(|(index, (ns, name))| (index as ElemId, *ns, *name))
     }
+}
+
+/// [`Facts::id`] in all three namespaces (`[Html, Svg, MathMl]`) with one
+/// lookup. No two names of one namespace lowercase alike (`render.rs` refuses
+/// such a table), so a tag matches, exactly or ASCII case-insensitively,
+/// exactly the names its lowercase spelling keys.
+#[inline]
+pub(super) fn ids(tag: &str) -> [Option<ElemId>; 3] {
+    let bytes = tag.as_bytes();
+    if !bytes.iter().any(u8::is_ascii_uppercase) {
+        return tables::lower_ids(bytes);
+    }
+    let mut buffer = [0_u8; tables::LONGEST_NAME];
+    let Some(lower) = buffer.get_mut(..bytes.len()) else {
+        return [None; 3];
+    };
+    lower.copy_from_slice(bytes);
+    lower.make_ascii_lowercase();
+    tables::lower_ids(lower)
 }
 
 /// Evaluate a membership condition for an element with the given attribute
