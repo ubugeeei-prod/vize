@@ -1,50 +1,61 @@
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use oxc_ast::ast::AssignmentExpression;
+use oxc_allocator::{Allocator, ArenaVec};
+use oxc_ast::ast::Expression;
 use oxc_span::Span;
 
-use crate::{Context, cursor::ParserCheckpoint, speculation::FailedSubproblems};
+use crate::{cursor::ParserCheckpoint, js::CoverElement, ts::TypeArgumentLookahead};
+
+/// The initializer and diagnostic span of a shorthand property awaiting cover validation.
+pub struct CoverInitializedName<'a> {
+    pub span: Span,
+    pub initializer: Expression<'a>,
+}
 
 pub struct ParserState<'a> {
-    /// Last raw `>` in this parser's immutable source, computed on the first
-    /// expression type-argument probe. Zero also represents no `>`: an opener
-    /// at any source offset cannot be closed by a byte at offset zero.
-    /// This source fact survives speculative rewinds, like failed probes.
-    pub last_type_argument_close: Option<usize>,
+    /// Positions of `(` tokens whose `( … ) : Type =>` continuation was rejected as an arrow
+    /// function, so that enclosing speculation does not try the same return type twice.
+    pub not_parenthesized_arrow: FxHashSet<u32>,
 
-    /// Failed probes survive rewinds. Share the existing arrow-probe table so
-    /// ordinary parses incur no additional table initialization or drop cost.
-    pub failed_speculations: FxHashSet<FailedSpeculation>,
+    /// Elements of the `CoverParenthesizedExpressionAndArrowParameterList`s being parsed.
+    ///
+    /// A stack shared by nested cover lists: each list owns the elements above the length it
+    /// recorded when it started, and removes them once the token after `)` decides whether
+    /// they are arrow function parameters or a parenthesized expression.
+    ///
+    /// Kept in the arena, like `cover_parenthesized`, so that parsing a small file does not
+    /// pay for heap allocations.
+    pub cover_elements: ArenaVec<'a, CoverElement<'a>>,
 
-    /// Dynamic scope of reversible expression type-argument probes. The
-    /// committed parser never consumes memoized failing subproblems.
-    pub type_argument_speculation_depth: usize,
-    /// Keep valid generic fast paths free of memo-table/key work. The first
-    /// failed expression type-argument probe enables sharing for later probes.
-    pub reuse_failed_type_argument_subproblems: bool,
-    /// Keys include grammar/lexer context and persistent effect revisions.
-    /// Both the header and buckets are allocated only for an admitted failure.
-    pub failed_speculative_subproblems: FailedSubproblems<'a>,
-    /// Cover-grammar table mutations survive parser rewind. Fence sharing
-    /// across those changes, including changes which keep table length fixed.
-    pub speculation_effects_revision: u64,
-    #[cfg(test)]
-    pub disable_failed_subproblems: bool,
-    #[cfg(test)]
-    pub subproblem_visits: usize,
-    #[cfg(test)]
-    pub subproblem_reuses: usize,
-    #[cfg(test)]
-    pub memo_entry_calls: usize,
+    /// Whether an identifier named `await` was checked where `await` is not reserved.
+    /// Tells whether the arguments of `async(…)` have to be parsed again as parameters.
+    pub mentions_await: bool,
+
+    /// Number of cover lists whose elements are currently being parsed.
+    pub cover_depth: u32,
+
+    /// Start offsets of the expressions directly inside parentheses that were parsed while an
+    /// enclosing cover list was still undecided, in source order.
+    ///
+    /// `([(a)]) => 0` and `([(a) = 1]) => 0` are Syntax Errors, but the parentheses do not
+    /// survive in the AST: `ParenthesizedExpression` is omitted without `preserve_parens`,
+    /// and assignment targets never keep it.
+    /// Like `cover_elements`, each cover list owns the entries above its recorded length.
+    pub cover_parenthesized: ArenaVec<'a, u32>,
+
+    /// Zero outside speculative expression type arguments; otherwise their nesting depth.
+    pub type_argument_depth: u32,
+
+    /// Allocated only after nested speculation fails or needs delimiter lookahead.
+    pub type_argument_lookahead: Option<Box<TypeArgumentLookahead>>,
 
     /// Temporary storage for `CoverInitializedName` `({ foo = bar })`.
     /// Keyed by `ObjectProperty`'s span.start.
-    pub cover_initialized_name: FxHashMap<u32, AssignmentExpression<'a>>,
+    pub cover_initialized_name: FxHashMap<u32, CoverInitializedName<'a>>,
 
-    /// Trailing comma spans for `ArrayExpression` and `ObjectExpression`.
-    /// Used for error reporting.
-    /// Keyed by start span of `ArrayExpression` / `ObjectExpression`.
-    /// Valued by position of the trailing_comma.
+    /// Trailing comma spans for `ArrayExpression` and `ObjectExpression` ending in a spread.
+    /// Used for error reporting when covering a rest assignment target.
+    /// Keyed by the expression start and consumed when checked.
     pub trailing_commas: FxHashMap<u32, Span>,
 
     /// Statements that may need reparsing when `sourceType` is `unambiguous`.
@@ -62,66 +73,20 @@ pub struct ParserState<'a> {
     pub encountered_await_identifier: bool,
 }
 
-impl ParserState<'_> {
-    pub fn new() -> Self {
+impl<'a> ParserState<'a> {
+    pub fn new(allocator: &'a Allocator) -> Self {
         Self {
-            last_type_argument_close: None,
-            failed_speculations: FxHashSet::default(),
-            type_argument_speculation_depth: 0,
-            reuse_failed_type_argument_subproblems: false,
-            failed_speculative_subproblems: FailedSubproblems::default(),
-            speculation_effects_revision: 0,
-            #[cfg(test)]
-            disable_failed_subproblems: false,
-            #[cfg(test)]
-            subproblem_visits: 0,
-            #[cfg(test)]
-            subproblem_reuses: 0,
-            #[cfg(test)]
-            memo_entry_calls: 0,
+            not_parenthesized_arrow: FxHashSet::default(),
+            cover_elements: ArenaVec::new_in(&allocator),
+            mentions_await: false,
+            cover_depth: 0,
+            cover_parenthesized: ArenaVec::new_in(&allocator),
+            type_argument_depth: 0,
+            type_argument_lookahead: None,
             cover_initialized_name: FxHashMap::default(),
             trailing_commas: FxHashMap::default(),
             potential_await_reparse: Vec::new(),
             encountered_await_identifier: false,
         }
-    }
-}
-
-/// One-word keys keep arrow probes cheap while isolating type-argument probes
-/// and their grammar contexts. Source offsets use only the lower 32 bits.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub(crate) struct FailedSpeculation(u64);
-
-impl FailedSpeculation {
-    #[inline]
-    pub fn parenthesized_arrow(position: u32) -> Self {
-        Self(u64::from(position))
-    }
-
-    #[inline]
-    pub fn type_arguments(position: u32, context: Context) -> Self {
-        Self((1_u64 << 63) | (u64::from(context.bits()) << 32) | u64::from(position))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn failed_probe_kinds_and_grammar_contexts_are_independent() {
-        let mut state = ParserState::new();
-        let key = FailedSpeculation::type_arguments(u32::MAX, Context::In);
-        state.failed_speculations.insert(key);
-        assert!(state.failed_speculations.contains(&key));
-        assert!(
-            !state.failed_speculations.contains(&FailedSpeculation::parenthesized_arrow(u32::MAX))
-        );
-        assert!(
-            !state.failed_speculations.contains(&FailedSpeculation::type_arguments(
-                u32::MAX,
-                Context::In | Context::Yield,
-            ))
-        );
     }
 }

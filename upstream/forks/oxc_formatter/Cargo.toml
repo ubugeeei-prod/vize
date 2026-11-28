@@ -26,8 +26,8 @@ oxc_parser.workspace = true
 oxc_semantic = { workspace = true, optional = true }
 oxc_span.workspace = true
 oxc_syntax.workspace = true
-oxc_jsdoc = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-oxc_str = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
+oxc_jsdoc = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_str = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
 
 cow-utils = "0.1.3"
 fast-glob = "1.1.0"
@@ -35,6 +35,7 @@ markdown = "1.0.0"
 natord = "1.0.9"
 nodejs-built-in-modules = "1.0.0"
 itoa = "1.0.18"
+memchr = "2.8.2"
 phf = { version = "0.14.0", features = ["macros"] }
 rustc-hash = "2"
 smallvec = { version = "1.15.2", features = ["union", "serde"] }

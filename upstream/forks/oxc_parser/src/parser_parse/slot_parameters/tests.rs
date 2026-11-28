@@ -38,7 +38,7 @@ fn direct_goal_preserves_every_original_parameter_part_and_span() {
         panic!("original object pattern");
     };
     let property = &object.properties[0];
-    assert!(property.computed);
+    assert!(property.key.is_computed());
     assert_eq!(property.key.span().source_text(source), "key");
     let BindingPattern::AssignmentPattern(default) = &property.value else {
         panic!("original default");

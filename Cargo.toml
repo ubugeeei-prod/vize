@@ -106,26 +106,26 @@ vize_l4 = { path = "davinci/vize_l4", version = "=0.474.0" }
 
 # OXC dependencies (pinned to a specific upstream revision for reproducibility)
 oxc_parser = { package = "vize_oxc_parser", version = "=0.474.0", path = "upstream/forks/oxc_parser" }
-oxc_ast = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-oxc_ast_visit = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-oxc_estree = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-oxc_span = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-oxc_allocator = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-oxc_syntax = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-oxc_diagnostics = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-oxc_ecmascript = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f", features = [
+oxc_ast = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_ast_visit = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_estree = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_span = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_allocator = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_syntax = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_diagnostics = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_ecmascript = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3", features = [
   "constant_evaluation",
 ] }
-oxc_sourcemap = "=8.1.2"
-oxc_semantic = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-oxc_transformer = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-oxc_codegen = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
+oxc_sourcemap = "=10.0.0"
+oxc_semantic = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_transformer = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_codegen = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
 # oxc_formatter is not yet on crates.io, so vize_glyph is excluded from crates.io publish.
 # `oxc_formatter_core` carries the language-agnostic option types (`IndentStyle`,
 # `IndentWidth`, `LineEnding`, `LineWidth`) that `oxc_formatter` takes but does not
 # re-export; it is `publish = false` upstream for the same reason.
 oxc_formatter = { package = "vize_oxc_formatter", version = "=0.474.0", path = "upstream/forks/oxc_formatter" }
-oxc_formatter_core = { version = "=0.60.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
+oxc_formatter_core = { version = "=0.79.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
 
 # Serialization and schema formats
 serde = { version = "=1.0.229", features = ["derive"] }

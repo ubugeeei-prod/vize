@@ -316,7 +316,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             _ => None,
         };
         let left = if let Some(kind) = declaration_kind {
-            let start = self.start_span();
+            let start = self.cur_start();
             self.bump_any();
             let declaration = self.context_remove(Context::In, |p| {
                 p.parse_variable_declaration(start, kind, VariableDeclarationParent::For, false)
@@ -344,11 +344,12 @@ impl<'a> Parser<'a, NoTokensParserConfig> {
     /// [`crate::ProgramObservation`] admission: its program contains
     /// placeholders that only the grammar's own artifact can interpret.
     pub fn parse_with_markup(self, grammar: &'a dyn MarkupGrammar<'a>) -> ParserReturn<'a> {
-        crate::parse_with_markup(
+        ParserImpl::parse_with_markup(
             self.allocator,
             self.source_text,
             self.source_type,
             self.options,
+            crate::config::MarkupParserConfig,
             grammar,
         )
     }

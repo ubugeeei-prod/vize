@@ -5,8 +5,10 @@ use std::any::Any;
 use oxc_ast::ast::FormalParameters;
 use oxc_diagnostics::Diagnostics;
 
+use oxc_data_structures::brands::{BrandOrigin, BrandScope, Unbranded};
+
 use crate::{
-    Parser, ParserConfig, ParserDiagnostic, ParserImpl, UniquePromise,
+    Parser, ParserConfig, ParserDiagnostic, ParserImpl,
     config::{NoTokensParserConfig, RuntimeParserConfig, TokensParserConfig},
     diagnostics,
     lexer::Kind,
@@ -60,15 +62,14 @@ impl<'a, C: ParserConfig> Parser<'a, C> {
                 allow_elisions,
             )
         } else {
-            ParserImpl::<C>::new(
+            ParserImpl::<C>::parse_template_parameters(
                 self.allocator,
                 self.source_text,
                 self.source_type,
                 self.options,
                 self.config,
-                UniquePromise::new(),
+                allow_elisions,
             )
-            .parse_template_parameters(allow_elisions)
         }
     }
 }
@@ -84,15 +85,14 @@ macro_rules! stock_goal {
             options: crate::ParseOptions,
             allow_elisions: bool,
         ) -> Result<FormalParameters<'a>, Diagnostics> {
-            ParserImpl::<$config>::new(
+            ParserImpl::<$config>::parse_template_parameters(
                 allocator,
                 source,
                 source_type,
                 options,
                 $config,
-                UniquePromise::new(),
+                allow_elisions,
             )
-            .parse_template_parameters(allow_elisions)
         }
     };
 }
@@ -108,23 +108,51 @@ fn parse_runtime<'a>(
     config: RuntimeParserConfig,
     allow_elisions: bool,
 ) -> Result<FormalParameters<'a>, Diagnostics> {
-    ParserImpl::<RuntimeParserConfig>::new(
+    ParserImpl::<RuntimeParserConfig>::parse_template_parameters(
         allocator,
         source,
         source_type,
         options,
         config,
-        UniquePromise::new(),
+        allow_elisions,
     )
-    .parse_template_parameters(allow_elisions)
+}
+
+/// `Result<T, E>` is only [`Unbranded`] if `T` and `E` are; both are from other crates.
+struct TemplateParametersReturn<'a>(Result<FormalParameters<'a>, Diagnostics>);
+
+// SAFETY: `TemplateParametersReturn` meets `Unbranded`'s contract.
+// `FormalParameters` and `Diagnostics` don't name `BrandOrigin` or `Brand`,
+// or any type which does, and they don't contain a `dyn Trait + 'a`.
+// `FormalParameters`'s lifetime is the lifetime of the arena. Nothing uses it as a brand.
+unsafe impl Unbranded for TemplateParametersReturn<'_> {
+    type WithLifetime<'a> = TemplateParametersReturn<'a>;
 }
 
 impl<'a, C: ParserConfig> ParserImpl<'a, C> {
     fn parse_template_parameters(
+        allocator: &'a oxc_allocator::Allocator,
+        source_text: &'a str,
+        source_type: oxc_span::SourceType,
+        options: crate::ParseOptions,
+        config: C,
+        allow_elisions: bool,
+    ) -> Result<FormalParameters<'a>, Diagnostics> {
+        BrandOrigin::scope_within(|brand_origin, brand_scope: BrandScope<'_, 'a>| {
+            let parser =
+                ParserImpl::new(allocator, source_text, source_type, options, config, brand_origin);
+            let ret = parser.parse_template_parameters_impl(allow_elisions);
+            brand_scope
+                .extend_lifetime::<TemplateParametersReturn>(TemplateParametersReturn(ret))
+                .0
+        })
+    }
+
+    fn parse_template_parameters_impl(
         mut self,
         allow_elisions: bool,
     ) -> Result<FormalParameters<'a>, Diagnostics> {
-        self.bump_any();
+        self.token = self.lexer.first_token_without_hashbang();
         let parameters = self.parse_template_parameter_items(allow_elisions);
         if self.fatal_error.is_none() && !self.at(Kind::Eof) {
             self.error(diagnostics::unexpected_token(self.cur_token().span()));

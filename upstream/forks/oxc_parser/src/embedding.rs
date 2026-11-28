@@ -169,7 +169,7 @@ impl<'a> EmbeddingObservation<'a> {
     }
     #[must_use]
     pub fn panicked(&self) -> bool {
-        self.parsed.panicked
+        self.parsed.fatal_error
     }
     #[must_use]
     pub fn is_flow_language(&self) -> bool {
@@ -185,7 +185,7 @@ impl<'a> EmbeddingObservation<'a> {
     #[must_use]
     pub fn handler_body(&self) -> Option<&FunctionBody<'a>> {
         (self.hole.is_none() && self.goal == EmbeddingGoal::HandlerBody)
-            .then(|| shapes::arrow(&self.parsed.program).map(|arrow| &*arrow.body))
+            .then(|| shapes::arrow(&self.parsed.program).and_then(|arrow| arrow.body.as_function_body()))
             .flatten()
     }
     #[must_use]

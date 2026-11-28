@@ -2,7 +2,7 @@
 {
     let hole = if parsed.is_flow_language {
         Some(EmbeddingHole::UnsupportedFlow)
-    } else if parsed.panicked || parsed.diagnostics.has_errors() {
+    } else if parsed.fatal_error || parsed.diagnostics.has_errors() {
         Some(EmbeddingHole::Syntax)
     } else {
         shapes::shape_hole(&parsed.program, self.goal, self.content_span).or_else(|| {
