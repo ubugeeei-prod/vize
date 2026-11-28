@@ -40,6 +40,8 @@ export default defineConfig({
     ],
     format: "esm",
     dts: { vue: true },
+    // Generated SFC declarations must use the declared Vue peer's public facade.
+    outputOptions: { paths: { "@vue/runtime-core": "vue" } },
     plugins: [vue()],
     clean: true,
     deps: {
