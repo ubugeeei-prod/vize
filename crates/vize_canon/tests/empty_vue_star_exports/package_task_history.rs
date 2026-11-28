@@ -3,6 +3,7 @@ use crate::support;
 use serde::Deserialize;
 use std::{collections::BTreeMap, fs, io, sync::OnceLock};
 
+mod docs_source_contracts;
 mod native_host_importer;
 mod parser_free_builders;
 mod vite_resolver_importer;
@@ -48,6 +49,9 @@ pub(crate) fn restore(path: &str, current: String) -> String {
     let current = before_native_host_importer(path, current.as_bytes())
         .map(|body| String::from_utf8(body).expect("UTF-8 native fixture importer predecessor"))
         .unwrap_or(current);
+    let current = docs_source_contracts::before_docs_source_contracts(path, current.as_bytes())
+        .map(|body| String::from_utf8(body).expect("UTF-8 docs source-contract predecessor"))
+        .unwrap_or(current);
     let current = before_parser_free_builders(path, current.as_bytes())
         .map(|body| String::from_utf8(body).expect("UTF-8 parser-free builders predecessor"))
         .unwrap_or(current);
@@ -63,6 +67,8 @@ pub(crate) fn restore(path: &str, current: String) -> String {
 pub(crate) fn before_translation_worker(path: &str, body: &[u8]) -> Option<Vec<u8>> {
     let native_host = before_native_host_importer(path, body);
     let body = native_host.as_deref().unwrap_or(body);
+    let docs = docs_source_contracts::before_docs_source_contracts(path, body);
+    let body = docs.as_deref().unwrap_or(body);
     let parser_free = before_parser_free_builders(path, body);
     let body = parser_free.as_deref().unwrap_or(body);
     let predecessor = before_vite_resolver_importer(path, body);
