@@ -1,25 +1,23 @@
-//! Share failed array elements across overlapping type-argument probes.
+//! Share failed computed property names across overlapping type-argument probes.
 //!
 //! Distinct expression type-argument openers can each descend into the same
-//! remaining nested array element and fail there again. Upstream's per-opener
-//! caches (`ts::type_arguments`) cannot share that work, because the openers
-//! differ. Only elements opening with `[`, `{` or `(` are considered, and only
-//! inside a reversible expression type-argument probe after upstream has
-//! allocated its lookahead cache for pathological nesting. A failure never
-//! substitutes a result in a committed parse; successes are never memoized.
+//! remaining computed key (as in a type literal `{ [x]: T }`) and fail there
+//! again. Upstream's per-opener caches (`ts::type_arguments`) cannot share that
+//! work, because the openers differ. A failure is reused only inside a reversible
+//! expression type-argument probe, after upstream has allocated its lookahead
+//! cache for pathological nesting. It never substitutes a result in a committed
+//! parse; successes are never memoized.
 //!
 //! The key holds the complete grammar and lexer state, and the size or revision
-//! of every table that survives a rewind. An element which writes any of them is
-//! not stored, including upstream's failure caches. Those caches are not part of
-//! the key: like upstream, sharing relies on a failure at one position and
-//! grammar context being independent of when it is reached. Reuse replays the
-//! failure's end state (token, trivia, node-ID count and fatal error) before the
-//! owning probe rewinds.
+//! of every table that survives a rewind. A key which writes any of them is not
+//! stored, including upstream's failure caches. Those caches are not part of the
+//! key: like upstream, sharing relies on a failure at one position and grammar
+//! context being independent of when it is reached. Reuse replays the failure's
+//! end state (token, trivia, node-ID count and fatal error) before the owning
+//! probe rewinds. Outside that cache the only hooks are one branch per computed
+//! key and one per `import()` or `import.meta`.
 
-use std::{
-    hash::{Hash, Hasher},
-    num::NonZeroU32,
-};
+use std::hash::{Hash, Hasher};
 
 use oxc_allocator::{Dummy, GetAllocator};
 use oxc_ast::ast::Expression;
@@ -33,14 +31,17 @@ use crate::{
     ts::TypeArgumentLookaheadRevision,
 };
 
-/// Tables that survive a rewind, and other state an element reads.
+/// Tables that survive a rewind, and other state a key reads.
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct Effects {
-    /// [`FailedSubproblems::revision`].
-    revision: u64,
+    /// [`FailedSubproblems::module_records`].
+    module_records: u64,
+    /// Sharing starts only while both are empty, so equal sizes mean equal tables.
+    cover_initialized_name: usize,
+    trailing_commas: usize,
     cover_elements: usize,
     cover_parenthesized: usize,
-    /// Elements read only whether it is zero, and restore it.
+    /// Keys read only whether it is zero, and restore it.
     in_cover: bool,
     mentions_await: bool,
     encountered_await_identifier: bool,
@@ -86,9 +87,8 @@ struct FailedSubproblem<'a> {
 /// allocate it nor change the parser's layout.
 #[derive(Default)]
 pub struct FailedSubproblems<'a> {
-    /// Writes which rewinds do not undo: `cover_initialized_name`, `trailing_commas`,
-    /// expression module records and applied comment annotations.
-    revision: u64,
+    /// Expression module records, which rewinds do not undo.
+    module_records: u64,
     entries: FxHashMap<FailedSubproblemKey, FailedSubproblem<'a>>,
     /// Entry states of the attempts in progress, innermost last.
     pending: Vec<PendingSubproblem>,
@@ -116,31 +116,23 @@ thread_local! {
 }
 
 impl<'a, C: ParserConfig> ParserImpl<'a, C> {
-    /// Record a write which rewinds do not undo. Free until sharing can start.
+    /// Record `import()` or `import.meta`. Free until sharing can start.
     #[inline]
-    pub(crate) fn note_irreversible_write(&mut self) {
+    pub(crate) fn note_module_record_write(&mut self) {
         if let Some(cache) = self.state.type_argument_lookahead.as_deref_mut() {
-            cache.shared.revision += 1;
+            cache.shared.module_records += 1;
         }
-    }
-
-    pub(crate) fn apply_pure_comments(&mut self, comments: (u32, NonZeroU32)) {
-        self.lexer.trivia_builder.mark_pure_comments_applied(comments);
-        self.note_irreversible_write();
-    }
-
-    pub(crate) fn apply_no_side_effects_comments(&mut self, comments: (u32, NonZeroU32)) {
-        self.lexer.trivia_builder.mark_no_side_effects_comments_applied(comments);
-        self.note_irreversible_write();
     }
 
     fn speculative_effects(&self) -> Effects {
         let state = &self.state;
         Effects {
-            revision: state
+            module_records: state
                 .type_argument_lookahead
                 .as_deref()
-                .map_or(0, |cache| cache.shared.revision),
+                .map_or(0, |cache| cache.shared.module_records),
+            cover_initialized_name: state.cover_initialized_name.len(),
+            trailing_commas: state.trailing_commas.len(),
             cover_elements: state.cover_elements.len(),
             cover_parenthesized: state.cover_parenthesized.len(),
             in_cover: state.cover_depth > 0,
@@ -159,10 +151,10 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
         self.state.type_argument_lookahead.as_deref().map(|cache| cache.revision())
     }
 
-    /// An array element opening with `[`, `{` or `(`, reached only once upstream has
-    /// allocated its type-argument lookahead.
+    /// The expression of a computed key, reached only once upstream has allocated its
+    /// type-argument lookahead.
     #[inline(never)]
-    pub(crate) fn parse_shared_array_element(&mut self) -> Expression<'a> {
+    pub(crate) fn parse_shared_computed_property_name(&mut self) -> Expression<'a> {
         self.share_failed_subproblem(Self::parse_assignment_expression_or_higher)
     }
 
@@ -172,11 +164,14 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
         parse: impl FnOnce(&mut Self) -> T,
     ) -> T {
         // Token collection, markup grammars and committed parses keep the plain path.
+        // Pending cover tables would need their contents in the key.
         if C::MARKUP
             || self.lexer.config.tokens()
             || self.state.type_argument_depth == 0
             || self.fatal_error.is_some()
             || self.state.type_argument_lookahead.is_none()
+            || !self.state.cover_initialized_name.is_empty()
+            || !self.state.trailing_commas.is_empty()
         {
             return parse(self);
         }
@@ -245,7 +240,7 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
         let Some(cache) = self.state.type_argument_lookahead.as_deref_mut() else {
             unreachable!("upstream's lookahead cache is never dropped while parsing")
         };
-        let pending = cache.shared.pending.pop().expect("entries are nested");
+        let pending = cache.shared.pending.pop().expect("attempts are nested");
         let key = pending.key;
         if let Some(fatal) = &self.fatal_error
             && key.context == self.ctx
@@ -257,7 +252,8 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
             // relative to later checkpoints, and every rewind which discards the fatal
             // error truncates them. An earlier one taken into the fatal error is not stored.
             && self.lexer.errors.len() >= key.lexer_errors
-            && let Some(appended_trivia) = self.lexer.trivia_builder.appended_since(key.trivia)
+            && let Some(appended_trivia) =
+                self.lexer.trivia_builder.appended_since(key.trivia, key.lexer_offset)
         {
             let failed = FailedSubproblem {
                 error: fatal.error.clone(),

@@ -225,7 +225,7 @@ fn committed_and_fatal_entries_bypass_sharing() {
                 parser.set_unexpected();
             }
             let ((), visits, _) = observe(true, || {
-                let _ = parser.parse_shared_array_element();
+                let _ = parser.parse_shared_computed_property_name();
             });
             assert_eq!(visits, 0);
             assert_eq!(shared_len(parser), 0);
@@ -235,14 +235,18 @@ fn committed_and_fatal_entries_bypass_sharing() {
 
 #[test]
 fn irreversible_side_effects_are_fenced_even_when_collection_lengths_match() {
-    for writer in 0..10 {
+    for writer in 0..11 {
         with_parser("/* @__PURE__ */ [x]", |parser| {
             enter_probe(parser);
             let _: Expression = parser.share_failed_subproblem(|p| {
                 match writer {
-                    0 => p.note_irreversible_write(),
+                    0 => p.note_module_record_write(),
                     1 => p.module_record_builder.set_module_syntax(),
-                    2 => p.apply_pure_comments((0, 1.try_into().unwrap())),
+                    // Applies the annotation of the entry token.
+                    2 => p
+                        .lexer
+                        .trivia_builder
+                        .mark_pure_comments_applied((0, 1.try_into().unwrap())),
                     3 => p.state.encountered_await_identifier = true,
                     4 => p.ctx.toggle(crate::Context::Decorator),
                     5 => p.state.mentions_await = true,
@@ -251,7 +255,10 @@ fn irreversible_side_effects_are_fenced_even_when_collection_lengths_match() {
                     }
                     7 => p.state.cover_depth += 1,
                     8 => p.lexer.has_legacy_literals = true,
-                    9 => {}
+                    9 => {
+                        p.state.trailing_commas.insert(0, oxc_span::SPAN);
+                    }
+                    10 => {}
                     _ => unreachable!(),
                 }
                 p.set_unexpected();
@@ -259,7 +266,7 @@ fn irreversible_side_effects_are_fenced_even_when_collection_lengths_match() {
             });
             assert!(parser.fatal_error.is_some(), "writer {writer}");
             // The no-effect control must store, so the other cases exercise their fences.
-            assert_eq!(shared_len(parser), usize::from(writer == 9), "{writer}");
+            assert_eq!(shared_len(parser), usize::from(writer == 10), "{writer}");
         });
     }
 }
@@ -271,7 +278,7 @@ fn reuse_replays_the_complete_failed_end_state() {
     let end_state = |parser: &mut ParserImpl<'_, NoTokensParserConfig>| {
         let checkpoint = parser.checkpoint();
         let node_ids = parser.ast.next_node_id_index();
-        let _ = parser.parse_shared_array_element();
+        let _ = parser.parse_shared_computed_property_name();
         let state = format!(
             "{:?} {} {:?} {} {:?}",
             parser.token.span(),

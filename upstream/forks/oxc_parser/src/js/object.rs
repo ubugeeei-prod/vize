@@ -35,7 +35,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 Some(ObjectPropertyKind::SpreadProperty(_))
             )
         {
-            self.note_irreversible_write();
             self.state.trailing_commas.insert(start, self.end_span(comma_start));
         }
         self.expect(Kind::RCurly);
@@ -75,7 +74,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 self.bump_any(); // `=`
                 let initializer = self.parse_assignment_expression_or_higher();
                 let cover = CoverInitializedName { span: self.end_span(start), initializer };
-                self.note_irreversible_write();
                 self.state.cover_initialized_name.insert(start, cover);
             }
             (Expression::new_identifier(span, name, self), false, true)
@@ -159,7 +157,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             if self.eat(Kind::Eq) {
                 let initializer = self.parse_assignment_expression_or_higher();
                 let cover = CoverInitializedName { span: self.end_span(start), initializer };
-                self.note_irreversible_write();
                 self.state.cover_initialized_name.insert(start, cover);
             }
             Expression::new_identifier(identifier_name.span, identifier_name.name, self)
@@ -227,7 +224,12 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     pub(crate) fn parse_computed_property_name(&mut self) -> Expression<'a> {
         self.bump_any(); // advance `[`
 
-        let expression = self.context_add(Context::In, Self::parse_assignment_expression_or_higher);
+        // Pathological nested type-argument speculation only; see `crate::speculation`.
+        let expression = if self.state.type_argument_lookahead.is_some() {
+            self.context_add(Context::In, Self::parse_shared_computed_property_name)
+        } else {
+            self.context_add(Context::In, Self::parse_assignment_expression_or_higher)
+        };
 
         self.expect(Kind::RBrack);
         expression

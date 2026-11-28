@@ -219,7 +219,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         stmt: &mut Statement<'a>,
     ) {
         if Self::set_pure_on_function_stmt(stmt) {
-            self.apply_no_side_effects_comments(comments);
+            self.lexer.trivia_builder.mark_no_side_effects_comments_applied(comments);
         }
     }
 

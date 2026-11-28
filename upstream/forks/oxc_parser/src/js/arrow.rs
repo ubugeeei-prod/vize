@@ -373,7 +373,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         {
             // Discard what `rewind` does not restore, and parse the list as parameters.
             self.state.cover_elements.truncate(base);
-            self.note_irreversible_write();
             self.state.cover_initialized_name.retain(|&start, _| start < lparen);
             self.state.trailing_commas.retain(|&start, _| start < lparen);
             self.deferred_script_errors.truncate(deferred_script_errors_len);

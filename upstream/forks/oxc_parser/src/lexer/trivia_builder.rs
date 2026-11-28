@@ -748,6 +748,10 @@ pub(crate) struct SpeculativeTrivia {
     previous_token: Token,
     annotation_comments: AnnotationComments,
     has_jsdoc_comments: bool,
+    /// One more than the start of the last comment.
+    comments_end: u32,
+    /// Annotations in `annotation_comments` that a call or function can still apply.
+    unapplied_annotations: usize,
 }
 
 /// Trivia lexed by a failed speculative subproblem, replayed when it is shared.
@@ -766,18 +770,48 @@ impl TriviaBuilder<'_> {
             previous_token: self.previous_token,
             annotation_comments: self.annotation_comments,
             has_jsdoc_comments: self.has_jsdoc_comments,
+            comments_end: self.comments.starts_end,
+            unapplied_annotations: self.unapplied_annotations(self.annotation_comments),
         }
+    }
+
+    fn unapplied_annotations(&self, annotations: AnnotationComments) -> usize {
+        let mut unapplied = 0;
+        for (start, end) in annotations.starts.into_iter().zip(annotations.ends) {
+            if let Some(end) = end
+                && let Some(comments) = self.comments.get(start as usize..end.get() as usize)
+            {
+                unapplied += comments
+                    .iter()
+                    .filter(|comment| {
+                        matches!(
+                            comment.content,
+                            CommentContent::PureNotApplied
+                                | CommentContent::NoSideEffectsNotApplied
+                        )
+                    })
+                    .count();
+            }
+        }
+        unapplied
     }
 
     /// The trivia added since `entry`, or `None` if trivia before it may have changed.
     ///
-    /// Checkpoints taken after `entry` cannot truncate below it. Comments before it are
-    /// rewritten only by applied annotations, which the parser fences, or, while they
-    /// are still unprocessed, by the next token.
-    pub(crate) fn appended_since(&self, entry: SpeculativeTrivia) -> Option<AppendedTrivia> {
+    /// Checkpoints taken after `entry` cannot truncate below it. When every earlier
+    /// comment precedes `lexer_offset`, a later token's annotations name only added
+    /// comments; earlier ones change only by applying the entry token's annotations,
+    /// or, while still unprocessed, by the next token.
+    pub(crate) fn appended_since(
+        &self,
+        entry: SpeculativeTrivia,
+        lexer_offset: u32,
+    ) -> Option<AppendedTrivia> {
         if entry.processed != entry.comments_len
+            || entry.comments_end > lexer_offset
             || self.comments.len() < entry.comments_len
             || self.irregular_whitespaces.len() < entry.irregular_whitespaces_len
+            || self.unapplied_annotations(entry.annotation_comments) != entry.unapplied_annotations
         {
             return None;
         }

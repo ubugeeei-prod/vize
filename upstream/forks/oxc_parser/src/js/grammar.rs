@@ -134,7 +134,6 @@ impl<'a, C: Config> CoverGrammar<'a, ArrayExpression<'a>, C> for ArrayAssignment
                         let target = AssignmentTarget::cover(argument, p);
                         rest = Some(AssignmentTargetRest::boxed(span, target, p));
                         if let Some(span) = p.state.trailing_commas.remove(&expr.span.start) {
-                            p.note_irreversible_write();
                             p.error(diagnostics::rest_element_trailing_comma(span));
                         }
                     } else {
@@ -213,7 +212,6 @@ impl<'a, C: Config> CoverGrammar<'a, ObjectExpression<'a>, C> for ObjectAssignme
                             p.error(diagnostics::invalid_rest_assignment_target(argument.span()));
                         }
                         if let Some(span) = p.state.trailing_commas.remove(&expr.span.start) {
-                            p.note_irreversible_write();
                             p.error(diagnostics::rest_element_trailing_comma(span));
                         }
                         let target = AssignmentTarget::cover(argument, p);
@@ -237,10 +235,11 @@ impl<'a, C: Config> CoverGrammar<'a, ObjectProperty<'a>, C> for AssignmentTarget
                 _ => return p.unexpected(),
             };
             // convert `CoverInitializedName`
-            let init = p.state.cover_initialized_name.remove(&property.span.start).map(|cover| {
-                p.note_irreversible_write();
-                cover.initializer
-            });
+            let init = p
+                .state
+                .cover_initialized_name
+                .remove(&property.span.start)
+                .map(|cover| cover.initializer);
             AssignmentTargetProperty::new_assignment_target_property_identifier(
                 property.span,
                 binding,
@@ -483,7 +482,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                                 } else if let Some(cover) =
                                     cover_initialized_name.remove(&span.start)
                                 {
-                                    self.note_irreversible_write();
                                     BindingPattern::new_assignment_pattern(
                                         span,
                                         binding,
@@ -545,11 +543,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         }
         if !self.state.trailing_commas.is_empty()
             && let Some(comma_span) = self.state.trailing_commas.remove(&literal_start)
+            && !self.ctx.has_ambient()
         {
-            self.note_irreversible_write();
-            if !self.ctx.has_ambient() {
-                self.error(diagnostics::rest_element_trailing_comma(comma_span));
-            }
+            self.error(diagnostics::rest_element_trailing_comma(comma_span));
         }
         BindingRestElement::boxed(span, argument, self)
     }
