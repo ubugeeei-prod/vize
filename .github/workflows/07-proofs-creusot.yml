@@ -62,7 +62,7 @@ on:
       - tests/davinci_test_support/src/l3_reference/trace.rs
       - tests/formal/creusot/unicode/creusot.rs
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
       - ".github/workflows/07-proofs-creusot.yml"
       - "tools/nix/creusot/**"
@@ -128,13 +128,6 @@ on:
         description: Reject defects in the actual product kernel; never substitutes for full replay
         type: boolean
         required: false
-      runner:
-        description: Runner size for the unchanged proof and replay commands
-        type: choice
-        required: false
-        options:
-          - blacksmith-32vcpu-ubuntu-2404
-          - blacksmith-16vcpu-ubuntu-2404
 permissions:
   contents: read
 
@@ -144,7 +137,7 @@ env:
 jobs:
   prove:
     name: Creusot proofs
-    runs-on: ${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
+    runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -171,7 +164,7 @@ jobs:
   editor-projection-discovery:
     name: Discover editor projection certificates
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.discover_editor_projection }}
-    runs-on: ${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
+    runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -210,7 +203,7 @@ jobs:
   editor-projection-mutants:
     name: Reject actual editor projection mutants
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.check_editor_projection_mutants }}
-    runs-on: ${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
+    runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
