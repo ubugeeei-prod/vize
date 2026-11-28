@@ -112,7 +112,7 @@ export async function startNativeDevelopment(options: NativeDevelopmentOptions =
   const application = await buildNativeApplication(
     options.compilerPath ? { compilerPath: options.compilerPath } : {},
   );
-  const { vize } = await import("@vizejs/vite-plugin");
+  const { default: vize } = await import("@vizejs/vite-plugin");
   const root = realpathSync(path.resolve(options.root ?? packageRoot));
   const server: ViteDevServer = await createServer({
     configFile: false,

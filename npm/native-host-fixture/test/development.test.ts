@@ -6,13 +6,13 @@ import { test } from "node:test";
 import { startNativeDevelopment } from "../scripts/development.ts";
 import { createNativeRefreshFixture } from "../scripts/refresh-fixture.ts";
 
-test("native development refuses invalid ports before starting a compiler or listener", async () => {
+void test("native development refuses invalid ports before starting a compiler or listener", async () => {
   for (const port of [-1, 65536, NaN, Infinity, 1.5]) {
     await assert.rejects(startNativeDevelopment({ port }), /port must be an integer/);
   }
 });
 
-test("a loopback native development server emits real SFC HMR and refuses non-native styles", async () => {
+void test("a loopback native development server emits real SFC HMR and refuses non-native styles", async () => {
   const output = mkdtempSync(path.join(os.tmpdir(), "vize-native-development-test-"));
   const fixture = await createNativeRefreshFixture(
     output,
