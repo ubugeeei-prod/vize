@@ -61,13 +61,9 @@ fn at_boundary(body: &[u8], at: usize) -> bool {
             byte < 0x80 || byte >= 0xc0
         }
         None => {
-            if at == body.len() {
-                #[cfg(creusot)]
-                let _ = snapshot!(the_end_is_a_boundary(body@, 0));
-                true
-            } else {
-                false
-            }
+            #[cfg(creusot)]
+            let _ = snapshot!(the_end_is_a_boundary(body@, 0));
+            at == body.len()
         }
     }
 }
