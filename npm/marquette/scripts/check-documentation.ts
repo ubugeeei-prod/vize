@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -20,6 +21,7 @@ import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 import { resolvePnpmPackProvider } from "../../../tools/support/compat/package-managers/pnpm-pack-provider.ts";
+import { viteManagedPnpmImage } from "../../../tools/support/compat/package-managers/vite-managed-pnpm.ts";
 import { markdownRecipes } from "../../../tools/support/documentation/markdown-recipes.ts";
 import { verifyRecipeQuality } from "../../../tools/support/documentation/recipe-quality.ts";
 
@@ -84,6 +86,7 @@ try {
     "tools/support/documentation/markdown-recipes.ts",
     "tools/support/documentation/recipe-quality.ts",
     "tools/support/compat/package-managers/pnpm-pack-provider.ts",
+    "tools/support/compat/package-managers/vite-managed-pnpm.ts",
     "tools/config/pkl/package-tasks/npm/marquette/tasks.pkl",
     "package.json",
     "pnpm-lock.yaml",
@@ -159,7 +162,29 @@ try {
 
   const archiveDirectory = join(evidence, "packs");
   mkdirSync(archiveDirectory);
-  const manager = resolvePnpmPackProvider(root, process.env.npm_execpath);
+  let pnpmImage = process.env.npm_execpath;
+  if (pnpmImage === undefined) {
+    const locator = process.env.VP_CLI_BIN;
+    assert.ok(
+      locator && isAbsolute(locator),
+      "Vite+ must expose its global CLI when no lifecycle provider is present",
+    );
+    const cli = realpathSync(locator);
+    assert.ok(lstatSync(cli).isFile(), "The Vite+ locator must be a physical regular file");
+    const cliSha256 = hash(cli);
+    receipt.packageManagerLocator = { requested: locator, physical: cli, sha256: cliSha256 };
+    const environment: unknown = JSON.parse(
+      command("package-manager-environment", cli, ["env", "current", "--json"], root),
+    );
+    receipt.packageManagerEnvironment = environment;
+    assert.equal(hash(cli), cliSha256, "The package-manager locator changed during inspection");
+    pnpmImage = viteManagedPnpmImage(root, environment);
+  }
+  const selection: unknown[] = [];
+  receipt.packageManagerSelection = selection;
+  const manager = resolvePnpmPackProvider(root, pnpmImage, undefined, (value) =>
+    selection.push(value),
+  );
   receipt.packageManager = manager.identity;
   command("pack", manager.command, [
     ...manager.prefix,

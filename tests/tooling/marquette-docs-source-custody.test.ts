@@ -27,6 +27,7 @@ function copiedSource() {
     "tools/support/documentation/markdown-recipes.ts",
     "tools/support/documentation/recipe-quality.ts",
     "tools/support/compat/package-managers/pnpm-pack-provider.ts",
+    "tools/support/compat/package-managers/vite-managed-pnpm.ts",
     schema,
   ];
   for (const file of sourceFiles) {

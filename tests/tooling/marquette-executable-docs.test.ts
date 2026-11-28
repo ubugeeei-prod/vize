@@ -98,6 +98,16 @@ void test("the actual executable README selects Marquette before general prose s
     assert.ok(shared.packages.includes("npm/marquette"));
     assert.ok(shared.packages.includes("tools"));
   }
+  for (const file of ["pnpm-pack-provider.ts", "vite-managed-pnpm.ts"]) {
+    const shared = planAffectedJs(workspace, [`tools/support/compat/package-managers/${file}`]);
+    assert.ok(shared.packages.includes("npm/marquette"));
+    assert.ok(shared.packages.includes("tools"));
+    assert.equal(shared.packages.includes("npm/framework/nuxt"), file === "pnpm-pack-provider.ts");
+  }
+  const adjacent = planAffectedJs(workspace, ["tools/support/compat/package-managers/unknown.ts"]);
+  assert.ok(adjacent.packages.includes("tools"));
+  assert.ok(!adjacent.packages.includes("npm/marquette"));
+  assert.ok(!adjacent.packages.includes("npm/framework/nuxt"));
   const unknown = planAffectedJs(workspace, ["tools/support/documentation/unknown-reader.ts"]);
   assert.ok(unknown.packages.includes("tools"));
   assert.ok(!unknown.packages.includes("npm/marquette"));
