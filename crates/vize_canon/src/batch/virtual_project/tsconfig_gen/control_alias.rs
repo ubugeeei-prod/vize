@@ -423,10 +423,11 @@ mod tests {
         .as_object()
         .unwrap()
         .clone();
+        // Keep the real-tree prefix distinct from the captured parent depth.
         protect_control_file_aliases(
             paths.as_object().unwrap(),
             &mut remapped,
-            "../../../",
+            "../../../../",
             Path::new("/source"),
             "__vize_helpers.d.ts",
         );
@@ -434,8 +435,8 @@ mod tests {
             remapped["data/../../../package.json"],
             json!([
                 "./../../../package.json",
-                "../../../../../../package.json",
-                "../../../package.json",
+                "../../../../../../../package.json",
+                "../../../../package.json",
                 "./../../../package.json.vue.ts"
             ])
         );
