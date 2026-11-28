@@ -15,6 +15,7 @@ pub mod ir;
 #[doc(hidden)]
 pub mod l3;
 pub mod lower;
+mod nesting;
 pub mod steps;
 
 #[cfg(test)]
@@ -47,6 +48,8 @@ mod tests_implicit_default_slot;
 #[cfg(test)]
 mod tests_insertion_state;
 #[cfg(test)]
+mod tests_invalid_nesting;
+#[cfg(test)]
 mod tests_once_components;
 #[cfg(test)]
 mod tests_root_component;
@@ -74,6 +77,10 @@ mod tests_static_style;
 mod tests_svg;
 #[cfg(test)]
 mod tests_template_children;
+#[cfg(test)]
+mod tests_template_refs;
+#[cfg(test)]
+mod tests_v_pre_tags;
 #[cfg(test)]
 mod tests_valueless_attr;
 

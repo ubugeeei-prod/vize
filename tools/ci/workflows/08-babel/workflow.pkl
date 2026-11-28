@@ -9,6 +9,8 @@ on {
   pull_request {
     paths = new Listing {
       "npm/builder/babel/**"
+      "examples/jsx-tsx/src/AccessibleMedia.jsx"
+      "examples/jsx-tsx/package.json"
       "crates/vize_atelier_jsx/**"
       "crates/vize_atelier_sfc/**"
       "crates/vize_atelier_vapor/**"
@@ -48,7 +50,7 @@ jobs {
       new Dynamic {
         uses = ci.setupVp121
         with {
-          version = "latest"
+          version = ci.vpVersion
           `node-version` = "24.14.0"
           `run-install` = false
           cache = true

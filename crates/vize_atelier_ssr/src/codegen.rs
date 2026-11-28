@@ -12,6 +12,7 @@ pub(crate) mod helpers;
 mod module_parts;
 pub(crate) mod scope_prefix;
 mod spans;
+pub(crate) use spans::push_escaped_bound_name;
 
 use crate::options::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 use vize_atelier_core::{RootNode, RuntimeHelper, codegen::document::EmitDocument};
@@ -346,6 +347,7 @@ impl<'a> SsrCodegenContext<'a> {
     }
 
     /// Push raw code to the buffer
+    #[inline(always)]
     pub(crate) fn push(&mut self, s: &str) {
         self.out.push_str(s);
     }

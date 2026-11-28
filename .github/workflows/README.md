@@ -28,12 +28,12 @@ surfaces and are not routine CI-refactor targets.
 | Group | Area                                                                                   | Workflows |
 | ----- | -------------------------------------------------------------------------------------- | --------- |
 | 01    | [Pull request orchestration](#01-pull-request-orchestration)                           | 16        |
-| 02    | [Release and public acceptance](#02-release-and-public-acceptance)                     | 13        |
-| 03    | [Benchmarks and profiling](#03-benchmarks-and-profiling)                               | 18        |
+| 02    | [Release and public acceptance](#02-release-and-public-acceptance)                     | 14        |
+| 03    | [Benchmarks and profiling](#03-benchmarks-and-profiling)                               | 19        |
 | 04    | [Type checking and content mapping](#04-type-checking-and-content-mapping)             | 5         |
-| 05    | [Language services and editors](#05-language-services-and-editors)                     | 7         |
-| 06    | [SFC, JSX, and compiler correctness](#06-sfc-jsx-and-compiler-correctness)             | 5         |
-| 07    | [Davinci, Canon, and Level](#07-davinci-canon-and-level)                               | 16        |
+| 05    | [Language services and editors](#05-language-services-and-editors)                     | 8         |
+| 06    | [SFC, JSX, and compiler correctness](#06-sfc-jsx-and-compiler-correctness)             | 4         |
+| 07    | [Davinci, Canon, and Level](#07-davinci-canon-and-level)                               | 17        |
 | 08    | [Builders and framework integrations](#08-builders-and-framework-integrations)         | 14        |
 | 09    | [Lint, format, and developer tooling](#09-lint-format-and-developer-tooling)           | 4         |
 | 10    | [Applications and UI packages](#10-applications-and-ui-packages)                       | 3         |
@@ -72,19 +72,20 @@ Publication, registry, and installed-consumer evidence. Trusted-publishing workf
 
 | ID    | Workflow                          | File                                                           |
 | ----- | --------------------------------- | -------------------------------------------------------------- |
-| 02.01 | JSR package checks                | [`jsr-package.yml`](./jsr-package.yml)                         |
-| 02.02 | pkg.pr.new                        | [`pkg-pr-new.yml`](./pkg-pr-new.yml)                           |
-| 02.03 | Published fresh project           | [`published-fresh-project.yml`](./published-fresh-project.yml) |
-| 02.04 | Release build cache               | [`release-build-cache.yml`](./release-build-cache.yml)         |
-| 02.05 | Release cadence                   | [`release-cadence.yml`](./release-cadence.yml)                 |
-| 02.06 | Release contracts                 | [`release-contracts.yml`](./release-contracts.yml)             |
-| 02.07 | Release glibc floor               | [`release-glibc-floor.yml`](./release-glibc-floor.yml)         |
-| 02.08 | Release JSR                       | [`release-jsr.yml`](./release-jsr.yml)                         |
-| 02.09 | Prepare npm first-publish handoff | [`release-npm-bootstrap.yml`](./release-npm-bootstrap.yml)     |
-| 02.10 | Release smoke contracts           | [`release-smoke-contracts.yml`](./release-smoke-contracts.yml) |
-| 02.11 | Release verify                    | [`release-verify.yml`](./release-verify.yml)                   |
-| 02.12 | Release Zed host                  | [`release-zed-host.yml`](./release-zed-host.yml)               |
-| 02.13 | Release                           | [`release.yml`](./release.yml)                                 |
+| 02.01 | V1 qualification admission        | [`02-v1-admission.yml`](./02-v1-admission.yml)                 |
+| 02.02 | JSR package checks                | [`jsr-package.yml`](./jsr-package.yml)                         |
+| 02.03 | pkg.pr.new                        | [`pkg-pr-new.yml`](./pkg-pr-new.yml)                           |
+| 02.04 | Published fresh project           | [`published-fresh-project.yml`](./published-fresh-project.yml) |
+| 02.05 | Release build cache               | [`release-build-cache.yml`](./release-build-cache.yml)         |
+| 02.06 | Release cadence                   | [`release-cadence.yml`](./release-cadence.yml)                 |
+| 02.07 | Release contracts                 | [`release-contracts.yml`](./release-contracts.yml)             |
+| 02.08 | Release glibc floor               | [`release-glibc-floor.yml`](./release-glibc-floor.yml)         |
+| 02.09 | Release JSR                       | [`release-jsr.yml`](./release-jsr.yml)                         |
+| 02.10 | Prepare npm first-publish handoff | [`release-npm-bootstrap.yml`](./release-npm-bootstrap.yml)     |
+| 02.11 | Release smoke contracts           | [`release-smoke-contracts.yml`](./release-smoke-contracts.yml) |
+| 02.12 | Release verify                    | [`release-verify.yml`](./release-verify.yml)                   |
+| 02.13 | Release Zed host                  | [`release-zed-host.yml`](./release-zed-host.yml)               |
+| 02.14 | Release                           | [`release.yml`](./release.yml)                                 |
 
 ## 03 Benchmarks and profiling
 
@@ -92,26 +93,27 @@ Wall time, allocation, instruction, memory, scaling, and reproducible benchmark 
 
 [Edit the Pkl sources](../../tools/config/pkl/workflows/performance/)
 
-| ID    | Workflow                            | File                                                             |
-| ----- | ----------------------------------- | ---------------------------------------------------------------- |
-| 03.01 | Benchmark - Type checking gate      | [`03-check-gate.yml`](./03-check-gate.yml)                       |
-| 03.02 | Benchmark - CI wall time            | [`03-ci-walltime.yml`](./03-ci-walltime.yml)                     |
-| 03.03 | Benchmark - SFC compilation         | [`03-compile.yml`](./03-compile.yml)                             |
-| 03.04 | Benchmark - Criterion suites        | [`03-criterion.yml`](./03-criterion.yml)                         |
-| 03.05 | Benchmark - Fresco dimensions       | [`03-fresco-layout.yml`](./03-fresco-layout.yml)                 |
-| 03.06 | Benchmark - Level memory            | [`03-level-memory.yml`](./03-level-memory.yml)                   |
-| 03.07 | Davinci resource budgets            | [`03-lsp-resources.yml`](./03-lsp-resources.yml)                 |
-| 03.08 | Benchmark - Source comparison       | [`03-source-comparison.yml`](./03-source-comparison.yml)         |
-| 03.09 | Benchmark - Tool comparison         | [`03-tool-comparison.yml`](./03-tool-comparison.yml)             |
-| 03.10 | Type-check cold pair                | [`03-typecheck-compare.yml`](./03-typecheck-compare.yml)         |
-| 03.11 | Type-check profile                  | [`03-typecheck-profile.yml`](./03-typecheck-profile.yml)         |
-| 03.12 | Type-check scaling                  | [`03-typecheck-scaling.yml`](./03-typecheck-scaling.yml)         |
-| 03.13 | Typecheck vs vue-tsc                | [`03-typecheck-vs-vue-tsc.yml`](./03-typecheck-vs-vue-tsc.yml)   |
-| 03.14 | Benchmark - VS Code startup         | [`03-vscode-startup.yml`](./03-vscode-startup.yml)               |
-| 03.15 | Vue Benchmarks Replay               | [`03-vue-benchmarks.yml`](./03-vue-benchmarks.yml)               |
-| 03.16 | Davinci Canon distinct-host scaling | [`davinci-canon-scaling.yml`](./davinci-canon-scaling.yml)       |
-| 03.17 | Level instruction counts            | [`level-instruction-counts.yml`](./level-instruction-counts.yml) |
-| 03.18 | Shipped release-profile measure     | [`shipped-profile-measure.yml`](./shipped-profile-measure.yml)   |
+| ID    | Workflow                               | File                                                               |
+| ----- | -------------------------------------- | ------------------------------------------------------------------ |
+| 03.01 | Davinci Canon distinct-host scaling    | [`03-canon-scaling.yml`](./03-canon-scaling.yml)                   |
+| 03.02 | Benchmark - Type checking gate         | [`03-check-gate.yml`](./03-check-gate.yml)                         |
+| 03.03 | Benchmark - CI wall time               | [`03-ci-walltime.yml`](./03-ci-walltime.yml)                       |
+| 03.04 | Benchmark - SFC compilation            | [`03-compile.yml`](./03-compile.yml)                               |
+| 03.05 | Benchmark - Criterion suites           | [`03-criterion.yml`](./03-criterion.yml)                           |
+| 03.06 | Benchmark - Fresco dimensions          | [`03-fresco-layout.yml`](./03-fresco-layout.yml)                   |
+| 03.07 | Benchmark - Level memory               | [`03-level-memory.yml`](./03-level-memory.yml)                     |
+| 03.08 | Davinci resource budgets               | [`03-lsp-resources.yml`](./03-lsp-resources.yml)                   |
+| 03.09 | Benchmark - Source comparison          | [`03-source-comparison.yml`](./03-source-comparison.yml)           |
+| 03.10 | Benchmark - Tool comparison            | [`03-tool-comparison.yml`](./03-tool-comparison.yml)               |
+| 03.11 | Type-check cold pair                   | [`03-typecheck-compare.yml`](./03-typecheck-compare.yml)           |
+| 03.12 | Type-check profile                     | [`03-typecheck-profile.yml`](./03-typecheck-profile.yml)           |
+| 03.13 | Type-check scaling                     | [`03-typecheck-scaling.yml`](./03-typecheck-scaling.yml)           |
+| 03.14 | Typecheck vs vue-tsc                   | [`03-typecheck-vs-vue-tsc.yml`](./03-typecheck-vs-vue-tsc.yml)     |
+| 03.15 | Benchmark - Vite client Vue resolution | [`03-vite-client-resolution.yml`](./03-vite-client-resolution.yml) |
+| 03.16 | Benchmark - VS Code startup            | [`03-vscode-startup.yml`](./03-vscode-startup.yml)                 |
+| 03.17 | Vue Benchmarks Replay                  | [`03-vue-benchmarks.yml`](./03-vue-benchmarks.yml)                 |
+| 03.18 | Level instruction counts               | [`level-instruction-counts.yml`](./level-instruction-counts.yml)   |
+| 03.19 | Shipped release-profile measure        | [`shipped-profile-measure.yml`](./shipped-profile-measure.yml)     |
 
 ## 04 Type checking and content mapping
 
@@ -124,7 +126,7 @@ Typechecker, content-mapper, Corsa, and TypeScript-provider qualification.
 | 04.01 | Content Mapper Cold Start          | [`04-content-mapper-cold-start.yml`](./04-content-mapper-cold-start.yml)   |
 | 04.02 | Content Mapper Conformance         | [`04-content-mapper-conformance.yml`](./04-content-mapper-conformance.yml) |
 | 04.03 | WSL2 type-check qualification      | [`04-typecheck-wsl2.yml`](./04-typecheck-wsl2.yml)                         |
-| 04.04 | Type checker native backend phases | [`typechecker-native-phases.yml`](./typechecker-native-phases.yml)         |
+| 04.04 | Type checker native backend phases | [`04-typechecker-native-phases.yml`](./04-typechecker-native-phases.yml)   |
 | 04.05 | Platform VSIX native projection    | [`typescript-provider-vsix.yml`](./typescript-provider-vsix.yml)           |
 
 ## 05 Language services and editors
@@ -138,10 +140,11 @@ LSP behavior, editor packages, VSIX hosts, overlays, navigation, and hover check
 | 05.01 | Editor conformance                | [`05-editor-conformance.yml`](./05-editor-conformance.yml)           |
 | 05.02 | Current-source LSP baseline       | [`05-lsp-baseline.yml`](./05-lsp-baseline.yml)                       |
 | 05.03 | LSP vs Vue language tools         | [`05-lsp-vs-volar.yml`](./05-lsp-vs-volar.yml)                       |
-| 05.04 | Volar Plugin                      | [`05-volar-plugin.yml`](./05-volar-plugin.yml)                       |
-| 05.05 | VS Code VSIX validation           | [`05-vscode-vsix.yml`](./05-vscode-vsix.yml)                         |
-| 05.06 | VS Code workspace server          | [`05-vscode-workspace-server.yml`](./05-vscode-workspace-server.yml) |
-| 05.07 | TypeScript plugin packed consumer | [`typescript-plugin.yml`](./typescript-plugin.yml)                   |
+| 05.04 | Native beta diagnostic DTO        | [`05-native-diagnostic-dto.yml`](./05-native-diagnostic-dto.yml)     |
+| 05.05 | Volar Plugin                      | [`05-volar-plugin.yml`](./05-volar-plugin.yml)                       |
+| 05.06 | VS Code VSIX validation           | [`05-vscode-vsix.yml`](./05-vscode-vsix.yml)                         |
+| 05.07 | VS Code workspace server          | [`05-vscode-workspace-server.yml`](./05-vscode-workspace-server.yml) |
+| 05.08 | TypeScript plugin packed consumer | [`typescript-plugin.yml`](./typescript-plugin.yml)                   |
 
 ## 06 SFC, JSX, and compiler correctness
 
@@ -149,13 +152,12 @@ SFC compilation, JSX, bindings, templates, Vapor, recovery, and native correctne
 
 [Edit the Pkl sources](../../tools/config/pkl/workflows/compiler/)
 
-| ID    | Workflow                   | File                                                                 |
-| ----- | -------------------------- | -------------------------------------------------------------------- |
-| 06.01 | Level HTML content model   | [`06-browser-oracles.yml`](./06-browser-oracles.yml)                 |
-| 06.02 | Tool codegen equivalence   | [`06-codegen-equivalence.yml`](./06-codegen-equivalence.yml)         |
-| 06.03 | CSS engine forks           | [`06-css-engine-forks.yml`](./06-css-engine-forks.yml)               |
-| 06.04 | Native Smoke               | [`06-native-smoke.yml`](./06-native-smoke.yml)                       |
-| 06.05 | Native beta diagnostic DTO | [`native-beta-diagnostic-dto.yml`](./native-beta-diagnostic-dto.yml) |
+| ID    | Workflow                 | File                                                         |
+| ----- | ------------------------ | ------------------------------------------------------------ |
+| 06.01 | Level HTML content model | [`06-browser-oracles.yml`](./06-browser-oracles.yml)         |
+| 06.02 | Tool codegen equivalence | [`06-codegen-equivalence.yml`](./06-codegen-equivalence.yml) |
+| 06.03 | CSS engine forks         | [`06-css-engine-forks.yml`](./06-css-engine-forks.yml)       |
+| 06.04 | Native Smoke             | [`06-native-smoke.yml`](./06-native-smoke.yml)               |
 
 ## 07 Davinci, Canon, and Level
 
@@ -174,13 +176,14 @@ Davinci migration, Canon ownership, Level lowering, and cross-file graph contrac
 | 07.07 | Davinci IR graph queries               | [`07-ir-graph.yml`](./07-ir-graph.yml)                                       |
 | 07.08 | IR pass composition                    | [`07-ir-pass-composition.yml`](./07-ir-pass-composition.yml)                 |
 | 07.09 | Level dependencies                     | [`07-level-dependencies.yml`](./07-level-dependencies.yml)                   |
-| 07.10 | Davinci Plugin SDK                     | [`07-plugin-sdk.yml`](./07-plugin-sdk.yml)                                   |
-| 07.11 | Davinci Creusot                        | [`07-proofs-creusot.yml`](./07-proofs-creusot.yml)                           |
-| 07.12 | Davinci authored source frames         | [`07-proofs-source-frames.yml`](./07-proofs-source-frames.yml)               |
-| 07.13 | Davinci Kani                           | [`07-proofs.yml`](./07-proofs.yml)                                           |
-| 07.14 | Davinci reference backends             | [`07-reference-backends.yml`](./07-reference-backends.yml)                   |
-| 07.15 | Style module products                  | [`07-style-module-products.yml`](./07-style-module-products.yml)             |
-| 07.16 | Level deletion readiness               | [`level-deletion-readiness.yml`](./level-deletion-readiness.yml)             |
+| 07.10 | Native template products               | [`07-native-template-products.yml`](./07-native-template-products.yml)       |
+| 07.11 | Davinci Plugin SDK                     | [`07-plugin-sdk.yml`](./07-plugin-sdk.yml)                                   |
+| 07.12 | Davinci Creusot                        | [`07-proofs-creusot.yml`](./07-proofs-creusot.yml)                           |
+| 07.13 | Davinci authored source frames         | [`07-proofs-source-frames.yml`](./07-proofs-source-frames.yml)               |
+| 07.14 | Davinci Kani                           | [`07-proofs.yml`](./07-proofs.yml)                                           |
+| 07.15 | Davinci reference backends             | [`07-reference-backends.yml`](./07-reference-backends.yml)                   |
+| 07.16 | Style module products                  | [`07-style-module-products.yml`](./07-style-module-products.yml)             |
+| 07.17 | Level deletion readiness               | [`level-deletion-readiness.yml`](./level-deletion-readiness.yml)             |
 
 ## 08 Builders and framework integrations
 

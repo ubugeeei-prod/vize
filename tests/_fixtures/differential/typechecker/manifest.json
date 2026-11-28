@@ -3516,6 +3516,162 @@
       }
     },
     {
+      "id": "typechecker/check-option-probe-mode-13300/check-mode-valid",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "check-option-probe-mode-13300",
+      "case": "check-mode-valid",
+      "test": "fix_history_cases::check_option_probe_mode_13300::check_option_probe_accepts_ts_extensions_without_authored_no_emit",
+      "regressionCommit": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "sourceRevision": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "packReference": {
+        "path": "check-option-probe-mode-13300/cases.json",
+        "sha256": "d9f9f5505e577e8f69a1d3df803d8d4a3ffbe14746e7d5f333be401f8fa2a59b"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "check-option-probe-mode-13300/tsconfig.json.txt",
+          "sha256": "79fdbf5f3945eb02e9331b88c0cec420fdad9aef748d80f792845954047bd52f"
+        },
+        {
+          "file": "src/helper.ts",
+          "path": "check-option-probe-mode-13300/helper.ts.txt",
+          "sha256": "88903d68a1233cfbb10dafd4f571883f97634c843ebf0402fe2fb2cb20faf64e"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "check-option-probe-mode-13300/valid.vue.txt",
+          "sha256": "17d674523a42920cf3b8423926f6ea218340af83c416e031a2141d24c94489da"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/check-option-probe-mode-13300/check-mode-invalid-consumer",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "check-option-probe-mode-13300",
+      "case": "check-mode-invalid-consumer",
+      "test": "fix_history_cases::check_option_probe_mode_13300::check_option_probe_accepts_ts_extensions_without_authored_no_emit",
+      "regressionCommit": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "sourceRevision": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "packReference": {
+        "path": "check-option-probe-mode-13300/cases.json",
+        "sha256": "d9f9f5505e577e8f69a1d3df803d8d4a3ffbe14746e7d5f333be401f8fa2a59b"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "check-option-probe-mode-13300/tsconfig.json.txt",
+          "sha256": "79fdbf5f3945eb02e9331b88c0cec420fdad9aef748d80f792845954047bd52f"
+        },
+        {
+          "file": "src/helper.ts",
+          "path": "check-option-probe-mode-13300/helper.ts.txt",
+          "sha256": "88903d68a1233cfbb10dafd4f571883f97634c843ebf0402fe2fb2cb20faf64e"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "check-option-probe-mode-13300/invalid.vue.txt",
+          "sha256": "7abb1b04c37fb68aa0d762ca4a8f70c936a5f3631a56f71ecbbc05195c7e7f5f"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/check-option-probe-mode-13300/authored-declaration-options",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "check-option-probe-mode-13300",
+      "case": "authored-declaration-options",
+      "test": "fix_history_cases::check_option_probe_mode_13300::check_option_probe_accepts_ts_extensions_without_authored_no_emit",
+      "regressionCommit": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "sourceRevision": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "packReference": {
+        "path": "check-option-probe-mode-13300/cases.json",
+        "sha256": "d9f9f5505e577e8f69a1d3df803d8d4a3ffbe14746e7d5f333be401f8fa2a59b"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "check-option-probe-mode-13300/declaration-tsconfig.json.txt",
+          "sha256": "ff5dfb6d00eef4a8d1bf8008225d87250453224bac7e7aa0d9692754ba6eeedc"
+        },
+        {
+          "file": "src/helper.ts",
+          "path": "check-option-probe-mode-13300/helper.ts.txt",
+          "sha256": "88903d68a1233cfbb10dafd4f571883f97634c843ebf0402fe2fb2cb20faf64e"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "check-option-probe-mode-13300/valid.vue.txt",
+          "sha256": "17d674523a42920cf3b8423926f6ea218340af83c416e031a2141d24c94489da"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/check-unknown-props-config-4918/vue-tsc-default-config-accepts-unknown-extras",
       "state": "active",
       "targets": [
@@ -13907,6 +14063,256 @@
       }
     },
     {
+      "id": "typechecker/dynamic-component-v-for-scope-strict/is-before-for",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "dynamic-component-v-for-scope-strict",
+      "case": "is-before-for",
+      "test": "fix_history_cases::dynamic_component_v_for_scope_strict::dynamic_is_on_v_for_elements_reads_aliases_through_the_strict_context",
+      "regressionCommit": "7f802b69bf57fc555e65174d33d8319fc4753aa4",
+      "sourceRevision": "7f802b69bf57fc555e65174d33d8319fc4753aa4",
+      "checkerOptions": {
+        "strictInstanceGlobals": true
+      },
+      "packReference": {
+        "path": "dynamic-component-v-for-scope-strict/cases.json",
+        "sha256": "30c0893212337c439a5cebdc9f11ef774acd91a74821b33ede564cbc4e788b74"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "dynamic-component-v-for-scope-strict/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "dynamic-component-v-for-scope-strict/IsBeforeFor.vue.txt",
+          "sha256": "cb721f8d05ffcb1975a76d149be2a8295f253bd6cc97b1fe02eeeb2ed7824dea"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/dynamic-component-v-for-scope-strict/for-before-is",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "dynamic-component-v-for-scope-strict",
+      "case": "for-before-is",
+      "test": "fix_history_cases::dynamic_component_v_for_scope_strict::dynamic_is_on_v_for_elements_reads_aliases_through_the_strict_context",
+      "regressionCommit": "7f802b69bf57fc555e65174d33d8319fc4753aa4",
+      "sourceRevision": "7f802b69bf57fc555e65174d33d8319fc4753aa4",
+      "checkerOptions": {
+        "strictInstanceGlobals": true
+      },
+      "packReference": {
+        "path": "dynamic-component-v-for-scope-strict/cases.json",
+        "sha256": "30c0893212337c439a5cebdc9f11ef774acd91a74821b33ede564cbc4e788b74"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "dynamic-component-v-for-scope-strict/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "dynamic-component-v-for-scope-strict/ForBeforeIs.vue.txt",
+          "sha256": "d84ebf342c66de514730da8c967813a16a2164a5266bed0c021e79bbad663aa4"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/dynamic-component-v-for-scope-strict/is-before-for-property-error",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "dynamic-component-v-for-scope-strict",
+      "case": "is-before-for-property-error",
+      "test": "fix_history_cases::dynamic_component_v_for_scope_strict::dynamic_is_on_v_for_elements_reads_aliases_through_the_strict_context",
+      "regressionCommit": "7f802b69bf57fc555e65174d33d8319fc4753aa4",
+      "sourceRevision": "7f802b69bf57fc555e65174d33d8319fc4753aa4",
+      "checkerOptions": {
+        "strictInstanceGlobals": true
+      },
+      "packReference": {
+        "path": "dynamic-component-v-for-scope-strict/cases.json",
+        "sha256": "30c0893212337c439a5cebdc9f11ef774acd91a74821b33ede564cbc4e788b74"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "dynamic-component-v-for-scope-strict/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "dynamic-component-v-for-scope-strict/IsBeforeFor.invalid.vue.txt",
+          "sha256": "530107c8ff855e0c60adbd3ee077ced805b3198018bd355e9a4b8be890239ad6"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/dynamic-component-v-for-scope-strict/is-before-for-unknown-name",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "dynamic-component-v-for-scope-strict",
+      "case": "is-before-for-unknown-name",
+      "test": "fix_history_cases::dynamic_component_v_for_scope_strict::dynamic_is_on_v_for_elements_reads_aliases_through_the_strict_context",
+      "regressionCommit": "7f802b69bf57fc555e65174d33d8319fc4753aa4",
+      "sourceRevision": "7f802b69bf57fc555e65174d33d8319fc4753aa4",
+      "checkerOptions": {
+        "strictInstanceGlobals": true
+      },
+      "packReference": {
+        "path": "dynamic-component-v-for-scope-strict/cases.json",
+        "sha256": "30c0893212337c439a5cebdc9f11ef774acd91a74821b33ede564cbc4e788b74"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "dynamic-component-v-for-scope-strict/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "dynamic-component-v-for-scope-strict/IsBeforeFor.unknown.vue.txt",
+          "sha256": "5333039f7038cb3446b8f977f3b341bc834dfc5ffbf598cca90fb18c8862b584"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/dynamic-component-v-for-scope-strict/for-before-is-unknown-name",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "dynamic-component-v-for-scope-strict",
+      "case": "for-before-is-unknown-name",
+      "test": "fix_history_cases::dynamic_component_v_for_scope_strict::dynamic_is_on_v_for_elements_reads_aliases_through_the_strict_context",
+      "regressionCommit": "7f802b69bf57fc555e65174d33d8319fc4753aa4",
+      "sourceRevision": "7f802b69bf57fc555e65174d33d8319fc4753aa4",
+      "checkerOptions": {
+        "strictInstanceGlobals": true
+      },
+      "packReference": {
+        "path": "dynamic-component-v-for-scope-strict/cases.json",
+        "sha256": "30c0893212337c439a5cebdc9f11ef774acd91a74821b33ede564cbc4e788b74"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "dynamic-component-v-for-scope-strict/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "dynamic-component-v-for-scope-strict/ForBeforeIs.unknown.vue.txt",
+          "sha256": "c7c0877108d9b7de9b78173df7a60fe11ce77d16ddf73d8a5f2cd6d19cf1b696"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/dynamic-directive-expression-mapping-10182/dynamic-slot-and-prop",
       "state": "active",
       "targets": [
@@ -14035,7 +14441,7 @@
       "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
       "packReference": {
         "path": "dynamic-directive-names-2797/cases.json",
-        "sha256": "21262951cdb8404b74cf6afc600f5394b7f25c7b78e41fdd84ea3e7212d2da63"
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
       },
       "inputs": [
         {
@@ -14087,7 +14493,7 @@
       "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
       "packReference": {
         "path": "dynamic-directive-names-2797/cases.json",
-        "sha256": "21262951cdb8404b74cf6afc600f5394b7f25c7b78e41fdd84ea3e7212d2da63"
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
       },
       "inputs": [
         {
@@ -14139,7 +14545,7 @@
       "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
       "packReference": {
         "path": "dynamic-directive-names-2797/cases.json",
-        "sha256": "21262951cdb8404b74cf6afc600f5394b7f25c7b78e41fdd84ea3e7212d2da63"
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
       },
       "inputs": [
         {
@@ -14191,7 +14597,7 @@
       "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
       "packReference": {
         "path": "dynamic-directive-names-2797/cases.json",
-        "sha256": "21262951cdb8404b74cf6afc600f5394b7f25c7b78e41fdd84ea3e7212d2da63"
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
       },
       "inputs": [
         {
@@ -14243,7 +14649,7 @@
       "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
       "packReference": {
         "path": "dynamic-directive-names-2797/cases.json",
-        "sha256": "21262951cdb8404b74cf6afc600f5394b7f25c7b78e41fdd84ea3e7212d2da63"
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
       },
       "inputs": [
         {
@@ -14295,7 +14701,7 @@
       "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
       "packReference": {
         "path": "dynamic-directive-names-2797/cases.json",
-        "sha256": "21262951cdb8404b74cf6afc600f5394b7f25c7b78e41fdd84ea3e7212d2da63"
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
       },
       "inputs": [
         {
@@ -14347,7 +14753,7 @@
       "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
       "packReference": {
         "path": "dynamic-directive-names-2797/cases.json",
-        "sha256": "21262951cdb8404b74cf6afc600f5394b7f25c7b78e41fdd84ea3e7212d2da63"
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
       },
       "inputs": [
         {
@@ -14399,7 +14805,7 @@
       "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
       "packReference": {
         "path": "dynamic-directive-names-2797/cases.json",
-        "sha256": "21262951cdb8404b74cf6afc600f5394b7f25c7b78e41fdd84ea3e7212d2da63"
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
       },
       "inputs": [
         {
@@ -14451,7 +14857,7 @@
       "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
       "packReference": {
         "path": "dynamic-directive-names-2797/cases.json",
-        "sha256": "21262951cdb8404b74cf6afc600f5394b7f25c7b78e41fdd84ea3e7212d2da63"
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
       },
       "inputs": [
         {
@@ -14463,6 +14869,110 @@
           "file": "src/App.vue",
           "path": "dynamic-directive-names-2797/runtime-name-v-for.App.vue.txt",
           "sha256": "270252946879763ad7f45f8d09bd96fea34439bd6ce28ee9e9c8b1f42e57c952"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "dynamic-directive-names-2797/runtime-name.Child.vue.txt",
+          "sha256": "55160b3732f16d4bece8fd92e792d08b8f640d12a1dcb84058f24f41cbaa0f98"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/dynamic-directive-names-2797/kebab-runtime-prop-name-camelized",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "dynamic-directive-names-2797",
+      "case": "kebab-runtime-prop-name-camelized",
+      "test": "fix_history_cases::dynamic_directive_names_2797::dynamic_directive_names_stay_expressions_not_contract_keys",
+      "regressionCommit": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
+      "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
+      "packReference": {
+        "path": "dynamic-directive-names-2797/cases.json",
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "dynamic-directive-names-2797/tsconfig.json.txt",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "dynamic-directive-names-2797/runtime-kebab-name.App.vue.txt",
+          "sha256": "1c448a031e4c683a69ce403d6ffabc8b7ec156209e4ad8e80d7070c776ef60fe"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "dynamic-directive-names-2797/runtime-name.Child.vue.txt",
+          "sha256": "55160b3732f16d4bece8fd92e792d08b8f640d12a1dcb84058f24f41cbaa0f98"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/dynamic-directive-names-2797/kebab-runtime-prop-name-value-checked",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "dynamic-directive-names-2797",
+      "case": "kebab-runtime-prop-name-value-checked",
+      "test": "fix_history_cases::dynamic_directive_names_2797::dynamic_directive_names_stay_expressions_not_contract_keys",
+      "regressionCommit": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
+      "sourceRevision": "ce3a4f7a9d4718fc8ebbbfbfee00a3cf0e4ff1da",
+      "packReference": {
+        "path": "dynamic-directive-names-2797/cases.json",
+        "sha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "dynamic-directive-names-2797/tsconfig.json.txt",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "dynamic-directive-names-2797/runtime-kebab-name-wrong-value.App.vue.txt",
+          "sha256": "beb356fe74603398321b6b923ac375d80cf67daf6e45663205a3c363c3e27f2c"
         },
         {
           "file": "src/Child.vue",
@@ -33944,7 +34454,7 @@
       },
       "packReference": {
         "path": "options-extends-inherited-names-2134/cases.json",
-        "sha256": "dcf56bcab3c81d039cede1b6cd42fd828a1fcdc50ebbdd9566790ae53a6c066c"
+        "sha256": "94c01300948aa3f2dca62ed71f9faf67999d94454f7cfc5713363de4159a1a1a"
       },
       "inputs": [
         {
@@ -33961,6 +34471,116 @@
           "file": "src/Button.vue",
           "path": "options-extends-inherited-names-2134/Button.vue.txt",
           "sha256": "522883bb7733d8a61e510353e62f155cca9e7e5c4b252a194adc49d6d63d085c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/options-extends-inherited-names-2134/extends-base-method-argument-checked",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "options-extends-inherited-names-2134",
+      "case": "extends-base-method-argument-checked",
+      "test": "fix_history_cases::options_extends_inherited_names_2134::options_api_extends_base_exposes_inherited_template_names",
+      "regressionCommit": "bd113bbccb2be992217f99d60b620f3715e4f1b5",
+      "sourceRevision": "bd113bbccb2be992217f99d60b620f3715e4f1b5",
+      "checkerOptions": {
+        "optionsApi": true
+      },
+      "packReference": {
+        "path": "options-extends-inherited-names-2134/cases.json",
+        "sha256": "94c01300948aa3f2dca62ed71f9faf67999d94454f7cfc5713363de4159a1a1a"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "options-extends-inherited-names-2134/tsconfig.json.txt",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "file": "src/BaseButton.vue",
+          "path": "options-extends-inherited-names-2134/BaseButton.vue.txt",
+          "sha256": "999c1e36d323bc095b65c86d4aa7512d84f6dfa3a3da480fad88733cfafd457e"
+        },
+        {
+          "file": "src/Button.vue",
+          "path": "options-extends-inherited-names-2134/method-argument.Button.vue.txt",
+          "sha256": "df7d3d07d4f422a30205e725d9463d60d55a0babe973f6cc2643f5b57bb50b6c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/options-extends-inherited-names-2134/define-component-extends-base-members-checked",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "options-extends-inherited-names-2134",
+      "case": "define-component-extends-base-members-checked",
+      "test": "fix_history_cases::options_extends_inherited_names_2134::options_api_extends_base_exposes_inherited_template_names",
+      "regressionCommit": "bd113bbccb2be992217f99d60b620f3715e4f1b5",
+      "sourceRevision": "bd113bbccb2be992217f99d60b620f3715e4f1b5",
+      "checkerOptions": {
+        "optionsApi": true
+      },
+      "packReference": {
+        "path": "options-extends-inherited-names-2134/cases.json",
+        "sha256": "94c01300948aa3f2dca62ed71f9faf67999d94454f7cfc5713363de4159a1a1a"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "options-extends-inherited-names-2134/tsconfig.json.txt",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "file": "src/Base.vue",
+          "path": "options-extends-inherited-names-2134/define-component.Base.vue.txt",
+          "sha256": "0c39bd017e02b4c390f0dd57a529131afd6b0dc6a1d3c580283efae5f7ea1603"
+        },
+        {
+          "file": "src/Derived.vue",
+          "path": "options-extends-inherited-names-2134/define-component.Derived.vue.txt",
+          "sha256": "79a7e0ff0c06db874ee1f39053411aa2afc00fc961dfbcb2cb1ca49d35726ecf"
         }
       ],
       "dialectCoverage": {
@@ -62529,6 +63149,51 @@
       }
     },
     {
+      "id": "typechecker/component-function-ref-instance/function-ref-parameters",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::component_function_ref_instance::function_refs_on_components_receive_the_component_instance",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "component-function-ref-instance/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Exposed.vue",
+          "path": "component-function-ref-instance/Exposed.vue.txt",
+          "sha256": "782f678eec26ca5b0c4bfdebc2581e37f23c4f40ce8490fd43cd637ca1899b90"
+        },
+        {
+          "file": "src/Options.vue",
+          "path": "component-function-ref-instance/Options.vue.txt",
+          "sha256": "a568e447b498fd1091720a1e00c3a22de0bc9d0cd818a126f793d7ff3df553b3"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "component-function-ref-instance/App.vue.txt",
+          "sha256": "4b7869126d9b2f4e7e50ad87aa1a663a7322494db8a55e1fe54be8913edbf2a6"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::component_function_ref_instance::function_refs_on_components_receive_the_component_instance; the parameter of a function ref on a component is the instance useTemplateRef gives the same component (the exposed surface of a script-setup child, the public instance of an Options API child) or null, where vue-tsc reports every member of Element | ComponentPublicInstance | null. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/component-value-anchor-reuse",
       "state": "active",
       "targets": [
@@ -62831,6 +63496,96 @@
       }
     },
     {
+      "id": "typechecker/dynamic-component-fallthrough-root-13720/spread",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::fallthrough_builtin_roots::reported_project_keeps_a_dynamic_root_open",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "dynamic-component-fallthrough-root-13720/tsconfig.json.txt",
+          "sha256": "55c67b3897fe903c18ac38bf2109d2523b123c497eb195337287df36e915e221"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "dynamic-component-fallthrough-root-13720/DynamicRoot.vue.txt",
+          "sha256": "e436f220333a7b73768bc05a86c363f2059bdbfc94550089c9522eb3ade3381e"
+        },
+        {
+          "file": "App.vue",
+          "path": "dynamic-component-fallthrough-root-13720/Spread.vue.txt",
+          "sha256": "d5e9d8e3efb2db5b4e9af72df4806ac6b91868d299c8cc94e46b1395ad1c699c"
+        },
+        {
+          "file": "cases.json",
+          "path": "dynamic-component-fallthrough-root-13720/cases.json",
+          "sha256": "9d76127184aa9f152620be860a4257706bcfe6b7b083afb98e382424bd6f4ac2"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::fallthrough_builtin_roots::reported_project_keeps_a_dynamic_root_open; with fallthroughAttributes, a setup binding named component does not type a <component :is> root, so a static attribute beside a v-bind object on the component stays valid. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/dynamic-component-fallthrough-root-13720/wrong-prop",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::fallthrough_builtin_roots::reported_project_keeps_a_dynamic_root_open",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "dynamic-component-fallthrough-root-13720/tsconfig.json.txt",
+          "sha256": "55c67b3897fe903c18ac38bf2109d2523b123c497eb195337287df36e915e221"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "dynamic-component-fallthrough-root-13720/DynamicRoot.vue.txt",
+          "sha256": "e436f220333a7b73768bc05a86c363f2059bdbfc94550089c9522eb3ade3381e"
+        },
+        {
+          "file": "App.vue",
+          "path": "dynamic-component-fallthrough-root-13720/WrongProp.vue.txt",
+          "sha256": "d7f77a4ed79376ec2c75e8da660f3409a18e18e4402c317910bb47e39a36947f"
+        },
+        {
+          "file": "cases.json",
+          "path": "dynamic-component-fallthrough-root-13720/cases.json",
+          "sha256": "9d76127184aa9f152620be860a4257706bcfe6b7b083afb98e382424bd6f4ac2"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::fallthrough_builtin_roots::reported_project_keeps_a_dynamic_root_open; with fallthroughAttributes, a wrong value for the component's own prop beside the dynamic root is TS2322. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/dynamic-listener-member-arity/typed-reference",
       "state": "active",
       "targets": [
@@ -62903,6 +63658,79 @@
               "ts"
             ],
             "selector": "editor mirror storage placement observed from a source-built `vize lsp` typecheck session whose temporary directory holds `vize-canon` as a link; the link is not followed and the storage levels are created 0700 under vize-canon-{uid}. Input-only registration: no batch or native adapter reads editor storage, so there is no parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/editor-referenced-global-components/declared-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::virtual_project::ambient_declarations::tests::referenced_local_declarations_are_read_from_open_buffers_or_disk",
+      "inputs": [
+        {
+          "path": "editor-referenced-global-components/tsconfig.json.txt",
+          "role": "tsconfig.json",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "path": "editor-referenced-global-components/components.d.ts.txt",
+          "role": "src/components.d.ts",
+          "sha256": "923df81dc62303337013a6ddb2c9234659cdd820f080cfc56237b746399647cf"
+        },
+        {
+          "path": "editor-referenced-global-components/GlobalBadge.vue.txt",
+          "role": "src/GlobalBadge.vue",
+          "sha256": "05ad8b37f1ba5796b7a42effabe1fd67e0aa93cddf98368763fbe31c5a0bace3"
+        },
+        {
+          "path": "editor-referenced-global-components/App.vue.txt",
+          "role": "src/App.vue",
+          "sha256": "0638e5cd8b78608921345075779c9e400e234b6ef034c4503b700bec1db21b75"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "The ordinary Rust regression test reads the pinned declaration bytes and checks that an editor revision registers project-local referenced declarations from their open buffer or the disk; the maestro editor tests replay the same project through the shipped diagnostics path. Input-only registration; no batch parity credit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/editor-retained-native-owner-gc-race/stale-marker-observation",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "corsa_bridge::editor_session::retained_tests::stale_sweep_observation_keeps_retention_armed_before_owner_unlock",
+      "inputs": [
+        {
+          "path": "editor-retained-native-owner-gc-race/generated.ts.txt",
+          "role": "generated-input-owned-by-incompletely-retired-native-session",
+          "sha256": "407dd07d7a6f655a0521969d40083553ba4856c803b79e10859717234fb20522"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "The ordinary Rust regression test reads these exact generated input bytes, observes no retention marker, opens the reaper lock, arms and retains the owner, drops it, then resumes the sweep and checks the complete bytes. Input-only lifecycle registration; no batch, native diagnostic parity or historical execution credit."
           }
         ]
       }
@@ -63033,6 +63861,35 @@
           "file": "src/shared.d.ts",
           "path": "explicit-generic-events-3984/src/shared.d.ts.txt",
           "sha256": "ed803283ffa5a32cb466b8f699e97e57db506417692c60452cb24c1062514ce2"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/generated-project-user-storage",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "generated-project-user-storage/Probe.vue.txt",
+          "sha256": "5a4c08be608b1eed1ddbf7a0fc54215240b482fd4ef3631fbdb73afc8bf08b06",
+          "role": "regression-reproduction"
         }
       ],
       "dialectCoverage": {
@@ -63245,6 +64102,46 @@
       }
     },
     {
+      "id": "typechecker/generic-constructor-model-payload/bound-instance-payloads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_constructor_model_payload::generic_constructor_listeners_read_the_props_bound_instance",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-constructor-model-payload/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "generic-constructor-model-payload/App.vue.txt",
+          "sha256": "65266e8fdfb49794e24b0c146f5a0e5adc4a9100d2acabb33517b707d9ac2c2d"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-constructor-model-payload/cases.json",
+          "sha256": "dc9623591d6ea2ee83bcd281332eda7ac704ea68589e7aa8f9e0fbe6eb47c53c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_model_payload::generic_constructor_listeners_read_the_props_bound_instance; an unmarked generic constructor intersection, or a lone generic constructor without $emit, is constructed with the bound props as vue-tsc's new Component(props), so its update:modelValue payload is the bound modelValue type instead of the erased unknown, for both listener spellings and under v-if; a non-generic constructor keeps its declared payload. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/generic-hoisted-alias-forwarding",
       "state": "active",
       "targets": [
@@ -63386,6 +64283,226 @@
       }
     },
     {
+      "id": "typechecker/global-component-fallthrough-root/attribute",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::fallthrough_global_roots::reported_projects_forward_through_a_global_component_root",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "global-component-fallthrough-root/tsconfig-attrs.json.txt",
+          "sha256": "0a57baec65789ff7b46daee65966482fd66a9722f2db8a5ef295129f2ea69737"
+        },
+        {
+          "file": "components.d.ts",
+          "path": "global-component-fallthrough-root/components.d.ts.txt",
+          "sha256": "58b0b9e063fa011a445d1bf6f8f8dedd26ca34880fb59452dd64dd8ba5f72ec2"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "global-component-fallthrough-root/InputRoot.vue.txt",
+          "sha256": "35e538ebb8597deef13594026751fbad6798250cb6e072eedf6943a53249434d"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "global-component-fallthrough-root/GlobalRoot.vue.txt",
+          "sha256": "20f83ef219105d10939f0cbd947d276935f87a414428e72db4e1d47281ee8ea5"
+        },
+        {
+          "file": "App.vue",
+          "path": "global-component-fallthrough-root/Attribute.vue.txt",
+          "sha256": "70f2b4ee3392eb3b5a181c90d17e52def495ff29d374442dc574de07a9a2963f"
+        },
+        {
+          "file": "cases.json",
+          "path": "global-component-fallthrough-root/cases.json",
+          "sha256": "4e2051b05c4a581b773ea5e458664615f3e24ad944e4dbbca7f3f3fc6adf82dd"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::fallthrough_global_roots::reported_projects_forward_through_a_global_component_root; with fallthroughAttributes and strictComponentAttrs, a native attribute of the global root's native root is a known attribute of the component. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/global-component-fallthrough-root/listener",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::fallthrough_global_roots::reported_projects_forward_through_a_global_component_root",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "global-component-fallthrough-root/tsconfig-events.json.txt",
+          "sha256": "f3cf7212e7a67227453a6eeb4f2d4bc12cf71b0f87df4aaf28468168b164f143"
+        },
+        {
+          "file": "components.d.ts",
+          "path": "global-component-fallthrough-root/components.d.ts.txt",
+          "sha256": "58b0b9e063fa011a445d1bf6f8f8dedd26ca34880fb59452dd64dd8ba5f72ec2"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "global-component-fallthrough-root/InputRoot.vue.txt",
+          "sha256": "35e538ebb8597deef13594026751fbad6798250cb6e072eedf6943a53249434d"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "global-component-fallthrough-root/EmitsGlobalRoot.vue.txt",
+          "sha256": "2937523083d66959f640ee7b163a2809febe9b9e2484550344db55e8de56923a"
+        },
+        {
+          "file": "App.vue",
+          "path": "global-component-fallthrough-root/Listener.vue.txt",
+          "sha256": "c6f193e9e894b0a745bce433c92827ed340cb454fdc16b86b94c2d3c761daaf7"
+        },
+        {
+          "file": "cases.json",
+          "path": "global-component-fallthrough-root/cases.json",
+          "sha256": "4e2051b05c4a581b773ea5e458664615f3e24ad944e4dbbca7f3f3fc6adf82dd"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::fallthrough_global_roots::reported_projects_forward_through_a_global_component_root; with fallthroughAttributes and checkUnknownEvents, a native listener that falls through to a root only GlobalComponents declares is a known event of a component with emits. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/global-component-fallthrough-root/listener-payload",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::fallthrough_global_roots::reported_projects_forward_through_a_global_component_root",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "global-component-fallthrough-root/tsconfig-events.json.txt",
+          "sha256": "f3cf7212e7a67227453a6eeb4f2d4bc12cf71b0f87df4aaf28468168b164f143"
+        },
+        {
+          "file": "components.d.ts",
+          "path": "global-component-fallthrough-root/components.d.ts.txt",
+          "sha256": "58b0b9e063fa011a445d1bf6f8f8dedd26ca34880fb59452dd64dd8ba5f72ec2"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "global-component-fallthrough-root/InputRoot.vue.txt",
+          "sha256": "35e538ebb8597deef13594026751fbad6798250cb6e072eedf6943a53249434d"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "global-component-fallthrough-root/EmitsGlobalRoot.vue.txt",
+          "sha256": "2937523083d66959f640ee7b163a2809febe9b9e2484550344db55e8de56923a"
+        },
+        {
+          "file": "App.vue",
+          "path": "global-component-fallthrough-root/ListenerPayload.vue.txt",
+          "sha256": "05a65e4fa250d35386816167f40371f4826a92cdfc2acc7bf0ea1d586c8e665a"
+        },
+        {
+          "file": "cases.json",
+          "path": "global-component-fallthrough-root/cases.json",
+          "sha256": "4e2051b05c4a581b773ea5e458664615f3e24ad944e4dbbca7f3f3fc6adf82dd"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::fallthrough_global_roots::reported_projects_forward_through_a_global_component_root; with fallthroughAttributes and checkUnknownEvents, the listener's payload is typed by the global root's native root (KeyboardEvent), so a missing member is TS2339. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/global-component-fallthrough-root/unknown-attribute",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::fallthrough_global_roots::reported_projects_forward_through_a_global_component_root",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "global-component-fallthrough-root/tsconfig-attrs.json.txt",
+          "sha256": "0a57baec65789ff7b46daee65966482fd66a9722f2db8a5ef295129f2ea69737"
+        },
+        {
+          "file": "components.d.ts",
+          "path": "global-component-fallthrough-root/components.d.ts.txt",
+          "sha256": "58b0b9e063fa011a445d1bf6f8f8dedd26ca34880fb59452dd64dd8ba5f72ec2"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "global-component-fallthrough-root/InputRoot.vue.txt",
+          "sha256": "35e538ebb8597deef13594026751fbad6798250cb6e072eedf6943a53249434d"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "global-component-fallthrough-root/GlobalRoot.vue.txt",
+          "sha256": "20f83ef219105d10939f0cbd947d276935f87a414428e72db4e1d47281ee8ea5"
+        },
+        {
+          "file": "App.vue",
+          "path": "global-component-fallthrough-root/UnknownAttribute.vue.txt",
+          "sha256": "e893bcddf20037266e9e6bbefb12f9c129c342e7cff4ccd805bd1b2ca0d7bf96"
+        },
+        {
+          "file": "cases.json",
+          "path": "global-component-fallthrough-root/cases.json",
+          "sha256": "4e2051b05c4a581b773ea5e458664615f3e24ad944e4dbbca7f3f3fc6adf82dd"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::fallthrough_global_roots::reported_projects_forward_through_a_global_component_root; with fallthroughAttributes and strictComponentAttrs, an attribute the global root does not declare stays TS2353. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/global-component-listener-11373/original-three-components",
       "state": "active",
       "targets": [
@@ -63522,6 +64639,78 @@
       }
     },
     {
+      "id": "typechecker/incremental-module-augmentation/warm-runs",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_incremental_augmentation_cli::warm_runs_follow_module_augmentations_joining_changing_and_leaving_the_program",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "incremental-module-augmentation/App.vue.txt",
+          "role": "unchanged-augmentation-consumer",
+          "sha256": "da1fa0290776666e0826f0a1882616d284ba9de2b9a8e5c75c94d688161ca962"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-plain.ts.txt",
+          "role": "entry-without-augmentation",
+          "sha256": "c8cc3b8229cc1798eb1418e32a71060dc19458c8a183dfd071bc43ec94a798a3"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-plugin.ts.txt",
+          "role": "entry-importing-plugin-augmentation",
+          "sha256": "8b7ba4d17237bbe1505b6e50fd74662b4505fd08772a2ee6317ab312b439a03b"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-augmenting.ts.txt",
+          "role": "entry-declaring-augmentation",
+          "sha256": "b97eb6753c7a87e4cc6a4ed6b31af6303bb64dc7593e04fe94c744a88de3cf0f"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-augmenting-other.ts.txt",
+          "role": "entry-declaring-other-augmentation",
+          "sha256": "60083adedff8ceb2cd9957e6c0fc53cd394ed9fab8c447892e6fc9eb45f7232b"
+        },
+        {
+          "file": "node_modules/dayjs/package.json",
+          "path": "incremental-module-augmentation/dayjs-package.json.txt",
+          "role": "augmented-package-manifest",
+          "sha256": "5899cb8ac4da9d68af2d6b48db5fd6137ac780af4494a1332a0d8e7e14c62fdb"
+        },
+        {
+          "file": "node_modules/dayjs/index.d.ts",
+          "path": "incremental-module-augmentation/dayjs-index.d.ts.txt",
+          "role": "augmented-package-declaration",
+          "sha256": "ded93c298ce444c385342ba02496368ce5026be94d0e67de6147dbf1d77c49d7"
+        },
+        {
+          "file": "node_modules/dayjs/plugin/relativeTime.d.ts",
+          "path": "incremental-module-augmentation/dayjs-relativeTime.d.ts.txt",
+          "role": "plugin-augmentation-declaration",
+          "sha256": "e92150708de7f6be401b946e6067b0bc712706d34f9323e76f1b914d1fa2eb7d"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "warm_runs_follow_module_augmentations_joining_changing_and_leaving_the_program; one vize check per step over the same incremental build info: plain entry, unchanged rerun, plugin augmentation import joins, import removed, local augmentation joins, augmentation member changes, unchanged rerun. Each step reports exactly the cold-run TS2339 set for the unchanged App.vue."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/jsx-child-expression-control-6890",
       "state": "active",
       "targets": [
@@ -63570,6 +64759,40 @@
           "legacy": "Planned batch SFC input; current execution parses the genuine SFC and verifies source-expression projection ranges only. No batch diagnostic adapter or qualification is claimed.",
           "native": "Source-projection control only; no native batch execution or deletion-readiness credit."
         }
+      }
+    },
+    {
+      "id": "typechecker/jsx-map-template-refs/no-template-tsx-render",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::jsx_map_template_refs::jsx_map_refs_type_use_template_ref_as_an_element_array",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "jsx-map-template-refs/tsconfig.json.txt",
+          "sha256": "4105e062544b3ff7ac904577928b543a8935e606ffe0195db1cf00885c26233c"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "jsx-map-template-refs/App.vue.txt",
+          "sha256": "443016e25736b4ee7de07816f341a4ad552ca0dea0bdba04331a69f0ed252371"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "tsx"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::jsx_map_template_refs::jsx_map_refs_type_use_template_ref_as_an_element_array; a component without a template types useTemplateRef from its script's JSX refs: a ref inside an items.map() JSX child holds an element array, as a template v-for ref does, and a key the JSX never registers keeps Vue's untyped result without a key check. Input-only registration; no native parity claim."
+          }
+        ]
       }
     },
     {
@@ -64351,6 +65574,71 @@
       }
     },
     {
+      "id": "typechecker/plugin-augmentation-imports/entry-registered-plugin",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_plugin_augmentation_imports_cli::explicit_check_sees_plugin_augmentations_registered_by_the_entry",
+      "inputs": [
+        {
+          "path": "plugin-augmentation-imports/tsconfig.json.txt",
+          "role": "project-config",
+          "sha256": "5e65fa9277e3b0ba7949df9088e8a33535d8b04970e651297a7a8201ba7dcab0"
+        },
+        {
+          "path": "plugin-augmentation-imports/main.ts.txt",
+          "role": "entry-registering-plugin",
+          "sha256": "70aa2ada8031f7c5decf84ee48bed671c71055081a2222982b57c7f87bbd7919"
+        },
+        {
+          "path": "plugin-augmentation-imports/App.vue.txt",
+          "role": "checked-sfc-using-augmented-member",
+          "sha256": "edfbc64d7b3ed1ef42fb0b5198f0fb167391ef33b8dec508090325dfba934c95"
+        },
+        {
+          "path": "plugin-augmentation-imports/Misuse.vue.txt",
+          "role": "checked-sfc-misusing-augmented-member",
+          "sha256": "9379e9cacc9bae29d6eed6ee9f9b6b2d802afe39b7429e25b9e276a7377d3f64"
+        },
+        {
+          "path": "plugin-augmentation-imports/dayjs-package.json.txt",
+          "role": "host-package-manifest",
+          "sha256": "fc7e8b46730188ac6831a399d759e7e17472b194d2d7e85c0b127c577c102103"
+        },
+        {
+          "path": "plugin-augmentation-imports/dayjs-index.d.ts.txt",
+          "role": "host-package-declaration",
+          "sha256": "e9dd9e1a12ba5c44409045e9eea8a22331443b939ce3f1703363ab8502b37336"
+        },
+        {
+          "path": "plugin-augmentation-imports/dayjs-relativeTime.d.ts.txt",
+          "role": "plugin-augmentation-declaration",
+          "sha256": "de211877c871bfbc36d9a27c176ce2443572c96107cc0e66c15534dd0acfd174"
+        },
+        {
+          "path": "plugin-augmentation-imports/check.observed.json",
+          "role": "complete-current-observation",
+          "sha256": "cb507096e8b80726b0658859dfd52287441a097cb110dc2a9913aa9a6a0d72d7"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "source-built `vize check src/App.vue src/Misuse.vue --tsconfig tsconfig.json` where only src/main.ts imports dayjs/plugin/relativeTime: the entry becomes a program root, so the plugin's `declare module 'dayjs'` augmentation reaches the checked SFCs and the diagnostics equal vue-tsc 3.3.14 -p tsconfig.json (one TS2345, no TS2339)."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/project-session-retirement-11168/crlf-both-repaired",
       "state": "active",
       "targets": [
@@ -64792,6 +66080,58 @@
               "ts"
             ],
             "selector": "check_canon_nuxt_parity_cli::check_auto_imported_use_template_ref_reads_the_template_registry and unknown_checks_tests::ambient_template_ref_ownership_follows_the_effective_composables_list; Nuxt's auto-imported global useTemplateRef is Vue's composable by name under the default vueCompilerOptions.composables.useTemplateRef, so the ref is the registered component's exposed instance; expected rows are vue-tsc 3.3.14's single TS2339."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/auto-imported-type-reexports",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "auto-imported-type-reexports/states.ts.txt",
+          "sha256": "127ee9b12bb6a44a5b29c6a14c1b39ff4bc9eace6201b3980dbaa1d833b172df",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "auto-imported-type-reexports/stub.d.ts.txt",
+          "sha256": "60dff8df486e3d331005047a8019839a77bbd2ca2632892510e79c0e07a820e1",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "auto-imported-type-reexports/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "auto-imported-type-reexports/ui-kit-index.d.ts.txt",
+          "sha256": "dc9acb49292a61d6e9bfe8043d577d605a18cea1d7c5c6ffcf4aa3427370ab06",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "auto-imported-type-reexports/ui-kit-package.json.txt",
+          "sha256": "230115925a9f5552c424b2ccdd5c47ebbfc606b0e9872d0a3c7f58e32d675ab2",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "auto-imported-type-reexports/use.ts.txt",
+          "sha256": "692b6b4b2e61eb221c618bb8ea71425e518209ce0d4dd8c0872e28c41b47eeab",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::auto_imported_type_reexports::auto_imported_type_reexports_are_the_real_types and virtual_project::tests::module_augmentations::type_reexport_stubs_load_mirrored_script_modules; a type auto-imported as a re-export inside a global augmentation (the form Nuxt generates) keeps its type parameters and defaults, answers to a renamed export, resolves a package type through the package, and resolves a project type to the mirrored module a direct import gets; the plain-TypeScript rows are what tsc reports for the same declarations. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -65545,6 +66885,50 @@
               "ts"
             ],
             "selector": "content_mapper_tsgo_cli::shipped_declarations_12968::packaged_sfc_uses_its_declaration_without_hiding_consumer_errors; reported #12968 package whose compiled Badge.vue shadows its adjacent .d.vue.ts unless the mapper projects the shipped declaration. The exact TypeScript host checks named types, bare values, props and slots with skipLibCheck both enabled and disabled. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/declaration-emit-diagnostic-only-options",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "declaration-emit-diagnostic-only-options/Panel.vue.txt",
+          "sha256": "f72d2bc3f37cc1990f8a252f9238914b9a8b2edeb729f7679b5c948aa5452438",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "declaration-emit-diagnostic-only-options/Popover.vue.txt",
+          "sha256": "cc40601f8bbd393f60c83fd422b966de6c10db06e65ec4f4920aed7674aae758",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "declaration-emit-diagnostic-only-options/index.ts.txt",
+          "sha256": "58d36c5ad864c23df3117b0e0d45290f393de7ca6d7b3bfedd7bef5dbb520792",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "declaration-emit-diagnostic-only-options/tsconfig.json.txt",
+          "sha256": "419087fb8da81c5455862deb7951040454b41f6f5429bb0eea7c3d4de566fbe8",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::no_unused::declaration_emit::diagnostic_only_options_never_fail_declaration_emit and batch::virtual_project::tests::tsconfig_native_options::declaration_tsconfig_turns_off_options_that_only_add_diagnostics; a component with a <slot /> outlet, named and scoped slots, a v-for and a v-if checks clean under noUnusedLocals, noUnusedParameters, noImplicitReturns, noFallthroughCasesInSwitch, noPropertyAccessFromIndexSignature, noImplicitOverride and allowUnreachableCode/allowUnusedLabels false, and its declarations then emit (with the shipped helper imports) instead of failing on the generated slot outlet helper (TS6133) and generated unreachable code (TS7027); vue-tsc emits the same sources without a diagnostic. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -70297,6 +71681,46 @@
       }
     },
     {
+      "id": "typechecker/slot-condition-outlet-read/declared-slot-conditions",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::slot_condition_outlet_read::slot_conditions_that_render_their_slot_are_not_uncalled_function_checks",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "slot-condition-outlet-read/tsconfig.json.txt",
+          "sha256": "fa4012f10b56094bc621384332dca40f2741193c43334482675fc73c8b50b8e4"
+        },
+        {
+          "file": "src/SlotGuard.vue",
+          "path": "slot-condition-outlet-read/SlotGuard.vue.txt",
+          "sha256": "a9366c690ead152ac2b16966002fff658d41e2ab0b48eab69d55eeb7ce6cf397"
+        },
+        {
+          "file": "cases.json",
+          "path": "slot-condition-outlet-read/cases.json",
+          "sha256": "1e304cb058cb31e536cfc4e0580a8d1982adfeef0884e3121fee2c10f822aad5"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::slot_condition_outlet_read::slot_conditions_that_render_their_slot_are_not_uncalled_function_checks; a v-if or v-else-if that tests a declared slot and renders it through a <slot> outlet in its branch, or on the outlet itself, reads that slot inside its block, so it is not TS2774; a condition whose branch renders no outlet keeps vue-tsc's TS2774. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/slot-type-message-10902",
       "state": "active",
       "targets": [
@@ -70622,6 +72046,41 @@
       }
     },
     {
+      "id": "typechecker/template-ref-parse-recovery/syntax-error-in-setup",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::template_ref_parse_recovery::template_refs_stay_inferred_while_the_script_has_a_syntax_error",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "template-ref-parse-recovery/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "template-ref-parse-recovery/App.vue.txt",
+          "sha256": "d746ad44a1424d9a6b18de483402786dda18e952dea9e13f342b47b95b5970cf"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::template_ref_parse_recovery::template_refs_stay_inferred_while_the_script_has_a_syntax_error; while <script setup> has a syntax error, useTemplateRef calls of the recovered parse keep their template element types, and no key is checked against the template. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/tsx-script-syntax-projection/typescript-only-syntax",
       "state": "active",
       "targets": [
@@ -70712,6 +72171,51 @@
       }
     },
     {
+      "id": "typechecker/undeclared-listener-index-signature/fallthrough-listeners",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::undeclared_listener_index_signature::undeclared_listeners_stay_clean_under_no_property_access_from_index_signature",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "undeclared-listener-index-signature/tsconfig.json.txt",
+          "sha256": "4bc45e7cfb130cac041c4df2deb3bdf25e8b72b756379157e384f1f4af095d8b"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "undeclared-listener-index-signature/Child.vue.txt",
+          "sha256": "60cd5e578c85995ca4fb8bf05ecca1f4e2edf88aff1f1279f9a36dec08674829"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "undeclared-listener-index-signature/Parent.vue.txt",
+          "sha256": "607e4cfd2a591dca319e2dbd6863d6bca39ae44d42e8b5369b9b5c7ea1a494e8"
+        },
+        {
+          "file": "cases.json",
+          "path": "undeclared-listener-index-signature/cases.json",
+          "sha256": "bf52505ebd6a9332ea82d9a0e43e2f81cac9c8e13c734f77863b6ce92d1d2110"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::undeclared_listener_index_signature::undeclared_listeners_stay_clean_under_no_property_access_from_index_signature; under noPropertyAccessFromIndexSignature a listener for an undeclared event (@click, @blur, kebab @focus-in) reads its navigation key with element access, so it is not TS4111; a declared event keeps its handler check. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/v-slot-parameter-default-13415/semantic-diagnostics-survive",
       "state": "active",
       "targets": [
@@ -70751,6 +72255,66 @@
               "ts"
             ],
             "selector": "defaulted_v_slot_pattern_preserves_the_project_semantic_pass; reported defaulted destructuring stays parseable while a separate semantic error remains visible. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/vapor-sfc-component-type/vapor-default-export",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_default_export_is_a_vapor_component",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "vapor-sfc-component-type/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Plain.vue",
+          "path": "vapor-sfc-component-type/Plain.vue.txt",
+          "sha256": "4a43ec6209f83b4407723632dec45c8656cc31bfde95a4ddc1d82eecb68bbd81"
+        },
+        {
+          "file": "src/Typed.vue",
+          "path": "vapor-sfc-component-type/Typed.vue.txt",
+          "sha256": "3291a2947c66e8a5397111aaaf3fc436f55e60137c01c396eb83ec8c4f388555"
+        },
+        {
+          "file": "src/Slotted.vue",
+          "path": "vapor-sfc-component-type/Slotted.vue.txt",
+          "sha256": "9d9b688dbdd8a09b5e6e4fe16a390a02cf5efbc8d732b3edf61c0dccf66b2121"
+        },
+        {
+          "file": "src/Vdom.vue",
+          "path": "vapor-sfc-component-type/Vdom.vue.txt",
+          "sha256": "525edb826d1b8f00566c8a9632775ead30f9dcf61941c57894d2c71bd7af59b5"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "vapor-sfc-component-type/Parent.vue.txt",
+          "sha256": "c21d51a9e288d5f51601e56ed6bfa3ce48ae29efa8ca33881557455050de9e02"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "vapor-sfc-component-type/main.ts.txt",
+          "sha256": "8fb1fe44470a0e049be970641ac44e45d177fcc3da36e7c053ae840ddb140e4e"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_default_export_is_a_vapor_component; a <script setup vapor> SFC exports the functional component signature vue-tsc 3.3.14 emits for it (language-core reads the vapor attribute as a bare generic), so createVaporApp and VaporComponent accept it with or without props and emits, and a VDOM template still checks its props. A required defineSlots slot and a VDOM SFC stay rejected at the positions vue-tsc reports. Input-only registration; no native parity claim."
           }
         ]
       }

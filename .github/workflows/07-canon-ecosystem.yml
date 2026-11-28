@@ -3,7 +3,7 @@
 name: Canon ecosystem producer qualification
 
 on:
-  # #6830: off the PR tier; main runs it nightly.
+  # Off the PR tier: main runs it nightly.
   schedule:
     - cron: "19 4 * * *"
   workflow_dispatch:
@@ -30,6 +30,7 @@ jobs:
       - uses: ./.github/actions/cache-vp-bootstrap
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
         with:
+          version: 1.8.0
           node-version-file: package.json
           cache: true
           cache-save: false

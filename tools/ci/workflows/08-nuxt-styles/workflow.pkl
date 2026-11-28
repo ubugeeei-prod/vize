@@ -1,7 +1,7 @@
 import "../../lib/Actions.pkl" as ci
 
 name = "Nuxt scoped style build"
-// #6830: off the PR tier; main runs it per commit and nightly.
+// Off the PR tier: main runs it per commit and nightly.
 on {
   push {
     branches = List("main", "davinci")
@@ -24,7 +24,7 @@ env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
 jobs {
   plan {
     name = "Select affected Nuxt integration"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxSmall
     `timeout-minutes` = 3
     outputs { nuxt = "${{ steps.plan.outputs.nuxt }}" }
     env {

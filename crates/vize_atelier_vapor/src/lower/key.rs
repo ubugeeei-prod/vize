@@ -171,6 +171,7 @@ pub(crate) fn transform_element<'a>(
     element(ctx, el, block, true);
 }
 
+#[inline]
 pub(super) fn element<'a>(
     ctx: &mut TransformContext<'a>,
     el: &ElementNode<'a>,
@@ -181,7 +182,7 @@ pub(super) fn element<'a>(
         super::element::transform_slot(ctx, el, block);
         return;
     }
-    let directives = classify(el, ctx.is_key_non_reactive(), own_key);
+    let directives = classify(el, ctx.is_key_non_reactive(), own_key, ctx.split_nesting);
     if let Some(value) = directives.key {
         transform(
             ctx,

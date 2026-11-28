@@ -33,7 +33,7 @@ jobs {
     }
     name = "Rust tests (${{ matrix.name }})"
     `if` = "${{ inputs.run-rust }}"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxValidation
     `timeout-minutes` = 20
     strategy {
       `fail-fast` = false
@@ -71,7 +71,7 @@ jobs {
       new Dynamic {
         uses = ci.setupVp121
         with {
-          version = "latest"
+          version = ci.vpVersion
           `node-version-file` = "package.json"
           cache = true
           `cache-save` = false
@@ -244,10 +244,14 @@ jobs {
   }
 
   // Experimental Cargo features the workspace suites never enable.
-  `rust-feature-tests` = features.job(
+  `rust-feature-tests` = (features.job(
     "${{ fromJSON(inputs.rust-plan).featureMatrix }}",
     "${{ inputs.run-rust && fromJSON(inputs.rust-plan).featureTests }}"
-  )
+  )) {
+    // Keep the row planner's logical labels and commands. Only Linux source
+    // execution maps to the available validation pool; Windows stays exact.
+    `runs-on` = "${{ matrix.runner == '\(ci.linux)' && '\(ci.linuxValidation)' || matrix.runner }}"
+  }
 
   `rust-product-report` {
     name = "Rust product report"
@@ -281,6 +285,7 @@ jobs {
       new Dynamic {
         uses = ci.setupVp
         with {
+          version = ci.vpVersion
           `node-version-file` = "package.json"
           `run-install` = false
         }

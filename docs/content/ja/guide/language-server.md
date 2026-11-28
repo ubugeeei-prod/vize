@@ -25,6 +25,18 @@ description: vize lsp で、VS Code、Zed、Neovim、Vim、Helix、Emacs に Vue
 | 整形           | `.vue` ファイルの [Vize フォーマッター](./formatter.md)                                       |
 | エコシステム   | Vue Router のルート名とパラメーター、Vue I18n のキー、Nuxt、Void Vue の補助                   |
 
+### テンプレート ref のキー
+
+`useTemplateRef("box")` と `ref="box"` の `box` のようなテンプレート ref のキーは、1 つの名前として
+扱われます。`$refs.box` や `$refs["box"]`(スクリプトでは `this.$refs`)、`:ref="'box'"` も同じキーの
+書き方です。どの書き方の上でも、参照の検索はコンポーネント内でそのキーを書いた場所をすべて挙げ、
+リネームはそれらをまとめて書き換えます。呼び出しの結果を代入した変数の名前は変わりません。
+`useTemplateRef` の引数や `$refs` のキーで定義へ移動すると、その ref を登録する要素へ移動します。
+
+キーをリネームするのは、すべての書き方を把握できたときだけです。コンポーネントが計算された `$refs`
+のキー、単純な文字列ではない `:ref` や `useTemplateRef` の引数でも ref を扱っている場合はリネーム
+しないので、書き換え漏れは起きません。`$refs.box` と書かれたキーは、識別子にだけリネームできます。
+
 ## プロファイル
 
 どのエディター連携も、同じサーバーを 3 つのプロファイルのいずれかで起動します。エディターで Vue の
@@ -178,6 +190,19 @@ vize lsp --debug
 
 プロファイルのスイッチ（`lint`、`typecheck`、`editor`、`ecosystem`、または `hover` などの個別機能）は
 `initializationOptions` で渡します。
+
+TCP サーバーは `127.0.0.1` だけで待ち受け、最初に受け付けた接続を使います。Linux では他のアカウントが
+開いた接続も閉じます。起動したクライアントとだけ接続するには、`--token-file <path>`（または環境変数
+`VIZE_LSP_TOKEN`）でトークンを渡し、同じトークンを `initializationOptions.vizeToken` で送ります。最初の
+メッセージがその `initialize` でない接続は閉じられ、サーバーは次の接続を待ちます。
+
+```bash
+vize lsp --port 9527 --token-file /path/to/token
+```
+
+```json
+{ "initializationOptions": { "vizeToken": "<トークンファイルの内容>" } }
+```
 
 ## トラブルシューティング
 
