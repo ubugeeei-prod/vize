@@ -89,9 +89,6 @@ jobs {
       `fail-fast` = false
       matrix { node = List("22", "24") }
     }
-    env {
-      VIZE_NATIVE_TARGET_PRODUCTS = "${{ runner.temp }}/vize-native-target-products/products"
-    }
     steps = new Listing {
       ci.use(ci.checkout)
       new Dynamic {
@@ -107,6 +104,7 @@ jobs {
       }
       new Dynamic {
         name = "Verify installed discovery, ordinary module loads and uninstrumented startup"
+        env { VIZE_NATIVE_TARGET_PRODUCTS = "${{ runner.temp }}/vize-native-target-products/products" }
         run = "node tools/ci/workflows/06-native-target-discovery/scripts/qualify-packed.ts"
       }
       new Dynamic {

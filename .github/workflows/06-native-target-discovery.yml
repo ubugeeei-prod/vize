@@ -74,8 +74,6 @@ jobs:
         node:
           - "22"
           - "24"
-    env:
-      VIZE_NATIVE_TARGET_PRODUCTS: ${{ runner.temp }}/vize-native-target-products/products
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
@@ -86,6 +84,8 @@ jobs:
           name: native-target-products-${{ github.sha }}
           path: ${{ runner.temp }}/vize-native-target-products
       - name: Verify installed discovery, ordinary module loads and uninstrumented startup
+        env:
+          VIZE_NATIVE_TARGET_PRODUCTS: ${{ runner.temp }}/vize-native-target-products/products
         run: node tools/ci/workflows/06-native-target-discovery/scripts/qualify-packed.ts
       - name: Retain installed runtime and raw A/A and A/B evidence
         if: always()
