@@ -223,7 +223,12 @@ pub(crate) fn kebab_case(value: &str) -> vize_l0::String {
             out.push('-');
         }
         previous_is_word = character.is_ascii_alphanumeric();
-        out.extend(character.to_lowercase());
+        // Tag names are ASCII; `char::to_lowercase` is kept for the rest.
+        if character.is_ascii() {
+            out.push(character.to_ascii_lowercase());
+        } else {
+            out.extend(character.to_lowercase());
+        }
     }
     out
 }
