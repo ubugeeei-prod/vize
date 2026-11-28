@@ -51,6 +51,7 @@ const report = {
     threads: [1, 4, 16],
     chunks: [32, 128, 1000],
     rounds: 3,
+    sources: ["base", "head", "aa"],
   },
   sources: {},
   samples: [],
@@ -137,6 +138,10 @@ const images = {
   base: build(baseInput, "base", process.env.IMPORTED_PROPS_BASE_SHA),
   head: build(headInput, "head", process.env.IMPORTED_PROPS_HEAD_SHA),
 };
+// The A/A role uses the very same baseline image and token. Its fresh-process
+// samples quantify host/runtime variation without another compiler build.
+images.aa = images.base;
+report.sources.aa = { ...report.sources.base };
 assert.equal(report.sources.base.lockSha256, report.sources.head.lockSha256);
 assert.deepEqual(
   report.sources.head.declarations,
@@ -277,7 +282,12 @@ for (const [mode, modules] of [
     });
     for (const threads of round % 2 ? [16, 4, 1] : [1, 4, 16]) {
       for (const chunk of round % 2 ? [1000, 128, 32] : [32, 128, 1000]) {
-        for (const side of (round + threads + chunk) % 2 ? ["base", "head"] : ["head", "base"]) {
+        const start = (round + threads + chunk) % report.recipe.sources.length;
+        const sides = [
+          ...report.recipe.sources.slice(start),
+          ...report.recipe.sources.slice(0, start),
+        ];
+        for (const side of sides) {
           const name = `${side}-${shape}-t${threads}-c${chunk}-r${round}`;
           const receipt = path.join(out, name + ".json");
           run(
@@ -352,7 +362,7 @@ for (const mode of ["inline", "local", "barrel", "unique", "separate", "pug"]) {
   for (const modules of mode === "barrel" ? [200, 800] : mode === "separate" ? [20] : [1]) {
     for (const threads of report.recipe.threads) {
       for (const chunk of report.recipe.chunks) {
-        for (const side of ["base", "head"]) {
+        for (const side of report.recipe.sources) {
           const rows = report.samples.filter(
             (row) =>
               row.mode === mode &&
