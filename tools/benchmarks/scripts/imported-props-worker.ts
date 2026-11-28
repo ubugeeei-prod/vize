@@ -306,7 +306,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       path.join(provider, "node_modules/@vue/compiler-sfc"),
     ) as typeof VueCompiler;
     compiler.registerTS(
-      () => require(path.join(provider, "node_modules/typescript")) as typeof import("typescript"),
+      () =>
+        require(path.join(provider, "node_modules/typescript")) as ReturnType<
+          Parameters<typeof VueCompiler.registerTS>[0]
+        >,
     );
     fs.writeFileSync(
       output,
