@@ -138,6 +138,6 @@ export interface MarkdownRenderer {
 export interface MarkdownProps extends MarkdownRenderOptions {
   /** CommonMark source to render. */
   source: string;
-  /** Optional complete renderer replacement. */
+  /** Complete renderer replacement; absence selects the built-in renderer. @default undefined */
   renderer?: MarkdownRenderer;
 }

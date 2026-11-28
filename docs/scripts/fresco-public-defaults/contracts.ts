@@ -35,6 +35,7 @@ export const frescoSfcDefaultContracts = [
     contract: "frame-buffer-types.ts",
     dependencies: ["../protocol.ts"],
   },
+  { name: "Markdown", count: 6, contract: "markdown-types.ts" },
 ] as const;
 
 /** Read each source contract from the checkout, preserving real SFC import binding. */

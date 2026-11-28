@@ -14,6 +14,7 @@ export const documentationSourceContractTests = [
   "tests/tooling/fresco-prop-defaults.test.ts",
   "tests/tooling/fresco-sfc-prop-defaults.test.ts",
   "tests/tooling/fresco-compiled-prop-defaults.test.ts",
+  "tests/tooling/fresco-inherited-prop-defaults.test.ts",
   "tests/tooling/fresco-prop-metadata.test.ts",
   "tests/tooling/patina-rule-documentation-metadata.test.ts",
   "tests/tooling/docs-executable-rust.test.ts",

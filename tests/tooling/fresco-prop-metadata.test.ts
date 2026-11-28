@@ -27,9 +27,9 @@ void test("Fresco hover metadata shares the exact checked public default profile
   assert.equal(metadata.endpoint, "/fresco-props-metadata.json");
   assert.deepEqual(metadata.coverage, {
     status: "partial",
-    componentCount: 21,
-    propCount: 155,
-    optionalPropCount: 137,
+    componentCount: 22,
+    propCount: 162,
+    optionalPropCount: 143,
     scope:
       "Props of the listed public components; other components, slots, and emitted events are not included",
   });
@@ -62,6 +62,10 @@ void test("Fresco hover metadata shares the exact checked public default profile
   const frameBuffer = metadata.components.find(({ name }) => name === "FrameBuffer");
   assert.deepEqual(frameBuffer?.dependencies, ["npm/fresco/src/protocol.ts"]);
   assert.ok(metadata.sourceHashes["npm/fresco/src/protocol.ts"]);
+  const markdown = metadata.components.find(({ name }) => name === "Markdown");
+  assert.equal(markdown?.props.length, 7);
+  assert.equal(markdown?.props.find(({ name }) => name === "headingFg")?.default, "undefined");
+  assert.equal(markdown?.props.find(({ name }) => name === "renderer")?.default, "undefined");
   for (const [filename, digest] of Object.entries(metadata.sourceHashes))
     assert.equal(
       digest,

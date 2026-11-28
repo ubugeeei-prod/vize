@@ -16,6 +16,7 @@ import {
 } from "vue";
 
 import { assertFrameBufferProjection, observeStyledFrameBuffer } from "./frame-buffer.ts";
+import { observeMarkdown } from "./markdown.ts";
 
 type PublicProps = {
   Select: components.SelectProps<string>;
@@ -39,6 +40,7 @@ type PublicProps = {
   Newline: components.NewlineProps;
   Transform: components.TransformProps;
   FrameBuffer: components.FrameBufferProps;
+  Markdown: components.MarkdownProps;
 };
 type ComponentName = keyof PublicProps;
 type BooleanProp<Props> = {
@@ -68,6 +70,7 @@ const fixture = {
   Newline: {},
   Transform: { transform: (line: string, index: number) => `${index}:${line.toUpperCase()}` },
   FrameBuffer: { lines: Object.freeze(["  padded  ", "", "日本語 🐟"]) },
+  Markdown: { source: "# Title" },
 } satisfies PublicProps;
 const names = Object.keys(fixture) as ComponentName[];
 const modes = ["omitted", "undefined", "true", "false"] as const;
@@ -94,6 +97,7 @@ const booleanProps: { [Name in ComponentName]: readonly BooleanProp<PublicProps[
   Newline: [],
   Transform: [],
   FrameBuffer: ["bold", "dim", "italic", "underline", "inverse"],
+  Markdown: [],
 };
 const visibleText: Record<Exclude<ComponentName, "FrameBuffer">, string> = {
   Select: "First",
@@ -116,6 +120,7 @@ const visibleText: Record<Exclude<ComponentName, "FrameBuffer">, string> = {
   ScrollBar: "█",
   Newline: "",
   Transform: "0:FIRST\n1:SECOND",
+  Markdown: "Title",
 };
 const slotText: Partial<Record<ComponentName, string>> = {
   Stack: "Stack content",
@@ -266,6 +271,11 @@ async function observe(name: ComponentName, key: string | null, mode: InputMode)
     else check(frame.output.includes(visibleText[name]), `${name}: visible label`);
     check((frame.tree.children?.length ?? 0) > 0, `${name}: mounted renderer tree`);
     check(frame.protocolNodes.length > 0, `${name}: native protocol projection`);
+    if (name === "Markdown")
+      check(
+        frame.protocolNodes.every((node) => node.appearance?.fg === undefined),
+        "Markdown: omitted color props do not add foreground colors",
+      );
     if (name === "Newline")
       check(
         frame.protocolNodes.some((node) => node.nodeType === "text" && node.text === "\n"),
@@ -425,9 +435,18 @@ try {
   );
 }
 check(styledFrameBuffer !== undefined, "FrameBuffer explicit payload must execute");
+let markdownRows: Awaited<ReturnType<typeof observeMarkdown>> = [];
+try {
+  markdownRows = await observeMarkdown(warnings);
+} catch (error: unknown) {
+  violations.push(
+    `Markdown extension path: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+  );
+}
+check(markdownRows.length === 3, "all three real Markdown extension scenarios must execute");
 check(
-  rows.length === 121,
-  "all twenty-one public components and twenty-five four-way Boolean probes must execute",
+  rows.length === 122,
+  "all twenty-two public components and twenty-five four-way Boolean probes must execute",
 );
 check(warnings.length === 0, `Vue warnings: ${warnings.join("; ")}`);
 const nativeAddons = Object.keys(createRequire(import.meta.url).cache).filter((filename) =>
@@ -442,7 +461,7 @@ const entrypoints = Object.fromEntries(
 );
 writeFileSync(
   output,
-  `${JSON.stringify({ nodeEnv: process.env.NODE_ENV, entrypoints, rows, transformLabelRows, styledFrameBuffer, violations, warnings, nativeAddons }, null, 2)}\n`,
+  `${JSON.stringify({ nodeEnv: process.env.NODE_ENV, entrypoints, rows, transformLabelRows, styledFrameBuffer, markdownRows, violations, warnings, nativeAddons }, null, 2)}\n`,
 );
 for (const violation of violations) console.error(violation);
 process.exitCode = violations.length === 0 ? 0 : 1;

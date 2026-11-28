@@ -9,7 +9,7 @@ import type { ComponentPropContractSource } from "./component-defaults.ts";
 import { memberName } from "./ts-scope.ts";
 
 /** Compile without evaluating application code or reading an unprovided type dependency. */
-export function compiledStandalonePropDefaults(
+export function compiledImplicitPropDefaults(
   descriptor: SFCDescriptor,
   sources: readonly ComponentPropContractSource[],
   members: ReadonlyMap<string, ts.PropertySignature>,
@@ -81,7 +81,7 @@ export function compiledStandalonePropDefaults(
   // Vue caches imported type scopes by path; mutation controls must read the supplied bytes.
   for (const filename of files.keys()) invalidateTypeCache(filename);
   const compiled = compileScript(descriptor, {
-    id: "documentation-standalone-props",
+    id: "documentation-implicit-props",
     fs: {
       fileExists: (filename) => files.has(resolve(filename)),
       readFile(filename) {

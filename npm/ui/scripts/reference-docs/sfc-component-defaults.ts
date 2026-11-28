@@ -10,7 +10,8 @@ import {
   type ComponentPropDefault,
 } from "./component-defaults.ts";
 import { commentText, memberName } from "./ts-scope.ts";
-import { compiledStandalonePropDefaults } from "./compiled-sfc-defaults.ts";
+import { compiledImplicitPropDefaults } from "./compiled-sfc-defaults.ts";
+import { componentPropInterface } from "./component-prop-interface.ts";
 
 function literal(expression: ts.Expression): string {
   if (ts.isStringLiteralLike(expression)) return JSON.stringify(expression.text);
@@ -66,7 +67,7 @@ function booleanType(
 /**
  * Audit exact imported interfaces with literal destructures, const objects, or compiled standalone props.
  *
- * Mixed scripts, generic/inherited/merged interfaces, rest/computed bindings,
+ * Mixed scripts, generic/merged interfaces, unsupported bases, rest/computed bindings,
  * macro shadows, factories, and indirect defaults require their own contract.
  * No application code is evaluated.
  */
@@ -153,19 +154,8 @@ export function sfcComponentPropDefaults(
     )
   )
     throw new Error(`Shadowed SFC prop interface: ${interfaceName}`);
-  const declarations = contracts.statements.filter(
-    (statement): statement is ts.InterfaceDeclaration =>
-      ts.isInterfaceDeclaration(statement) && statement.name.text === interfaceName,
-  );
-  const contract = declarations[0];
-  if (
-    declarations.length !== 1 ||
-    !contract ||
-    contract.heritageClauses?.length ||
-    contract.typeParameters?.length ||
-    !contract.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ||
-    contract.modifiers.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword)
-  )
+  const propContract = componentPropInterface(contracts, interfaceName);
+  if (propContract.contract.typeParameters?.length)
     throw new Error(`Expected complete exported SFC prop interface: ${interfaceName}`);
   const declarationsWithMacro = source.statements
     .filter(ts.isVariableStatement)
@@ -220,7 +210,7 @@ export function sfcComponentPropDefaults(
     defaults.set(name, binding.initializer);
   }
   const members = new Map<string, ts.PropertySignature>();
-  for (const member of contract.members) {
+  for (const member of propContract.members) {
     if (!ts.isPropertySignature(member) || ts.isComputedPropertyName(member.name) || !member.type)
       throw new Error(`Expected named typed SFC props: ${interfaceName}`);
     const name = memberName(member.name);
@@ -231,10 +221,10 @@ export function sfcComponentPropDefaults(
   }
   for (const name of defaults.keys())
     if (!members.has(name)) throw new Error(`Undocumented SFC prop binding: ${name}`);
-  if (!standalone && typeSources.length)
-    throw new Error("Additional type sources require a standalone compiled prop contract");
-  const compiled = standalone
-    ? compiledStandalonePropDefaults(descriptor, [contractSource, ...typeSources], members)
+  if (!bound && typeSources.length)
+    throw new Error("Additional type sources require an implicit compiled prop contract");
+  const compiled = bound
+    ? compiledImplicitPropDefaults(descriptor, [contractSource, ...typeSources], members)
     : undefined;
   return [...members].flatMap(([name, member]) => {
     if (!member.questionToken) return [];

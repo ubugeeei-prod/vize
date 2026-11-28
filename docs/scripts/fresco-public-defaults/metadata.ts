@@ -40,6 +40,7 @@ export function frescoPropDocumentationMetadata() {
       "npm/ui/scripts/reference-docs/sfc-component-defaults.ts",
       "npm/ui/scripts/reference-docs/compiled-sfc-defaults.ts",
       "npm/ui/scripts/reference-docs/component-prop-metadata.ts",
+      "npm/ui/scripts/reference-docs/component-prop-interface.ts",
       "npm/ui/scripts/reference-docs/ts-scope.ts",
       ...components.flatMap(({ source, contract, dependencies }) => [
         source,

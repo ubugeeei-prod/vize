@@ -5,6 +5,7 @@ import ts from "typescript";
 
 import type { ComponentPropDefault } from "./component-defaults.ts";
 import { commentText, memberName, readDoc } from "./ts-scope.ts";
+import { componentPropInterface } from "./component-prop-interface.ts";
 
 /** Refuse missing descriptions, incomplete declarations, and stale default enrollment. */
 export function componentPropDocumentationMetadata(
@@ -14,19 +15,11 @@ export function componentPropDocumentationMetadata(
   defaults: readonly ComponentPropDefault[],
 ) {
   const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true);
-  const contracts = source.statements.filter(
-    (statement): statement is ts.InterfaceDeclaration =>
-      ts.isInterfaceDeclaration(statement) && statement.name.text === `${name}Props`,
-  );
-  const contract = contracts[0];
-  assert.ok(
-    contracts.length === 1 && contract && !contract.heritageClauses?.length,
-    `${name}: complete prop interface required`,
-  );
+  const { contract, members } = componentPropInterface(source, `${name}Props`);
   const records = new Map(defaults.map((record) => [record.name, record]));
   assert.equal(records.size, defaults.length, `${name}: unique default fields`);
   const names = new Set<string>();
-  const props = contract.members.map((member) => {
+  const props = members.map((member) => {
     assert.ok(
       ts.isPropertySignature(member) && !ts.isComputedPropertyName(member.name) && member.type,
       `${name}: named typed prop required`,

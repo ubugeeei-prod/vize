@@ -65,6 +65,7 @@ const sourceInputs = [
   "npm/ui/scripts/reference-docs/component-defaults.ts",
   "npm/ui/scripts/reference-docs/sfc-component-defaults.ts",
   "npm/ui/scripts/reference-docs/compiled-sfc-defaults.ts",
+  "npm/ui/scripts/reference-docs/component-prop-interface.ts",
 ] as const;
 const sourceFiles = command("source-files", "git", ["ls-files", ...sourceInputs])
   .trim()
@@ -84,7 +85,7 @@ assert.equal(
 );
 assert.equal(
   Object.values(contracts).reduce((count, records) => count + records.length, 0),
-  137,
+  143,
 );
 for (const [name, records] of Object.entries(contracts))
   for (const record of records)
@@ -207,6 +208,10 @@ try {
   copyFileSync(
     join(root, "tests/_fixtures/docs/fresco-public-defaults/frame-buffer.ts"),
     join(consumer, "frame-buffer.ts"),
+  );
+  copyFileSync(
+    join(root, "tests/_fixtures/docs/fresco-public-defaults/markdown.ts"),
+    join(consumer, "markdown.ts"),
   );
   writeFileSync(join(consumer, "package.json"), '{"private":true,"type":"module"}\n');
   copyFileSync(join(evidence, "source-contracts.json"), join(consumer, "contracts.json"));
