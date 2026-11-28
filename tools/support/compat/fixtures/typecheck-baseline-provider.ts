@@ -13,7 +13,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { packageManagerRunner, runPackageManager } from "./typecheck-package-manager.ts";
@@ -91,8 +92,27 @@ export function typecheckProvider(value: unknown): TypecheckProvider | null {
   return { ...descriptorValue, descriptorSha256: sha256(bytes) };
 }
 
-function providerRoot(fixtureRoot: string, provider: TypecheckProvider): string {
-  return join(fixtureRoot, ".vize-typecheck-provider", provider.id);
+export function typecheckProviderRoot(fixtureRoot: string, provider: TypecheckProvider): string {
+  const fixture = realpathSync(fixtureRoot);
+  if (existsSync(join(fixture, ".vize-typecheck-provider", provider.id))) {
+    throw new Error("Legacy in-fixture typecheck provider requires fresh fixture hydration");
+  }
+  // Rust's sticky target is mounted/pruned after fixture preparation. Job-temp
+  // storage survives that step and cannot add upstream test inputs to the app.
+  const temporary = realpathSync(process.env.RUNNER_TEMP || tmpdir());
+  const root = join(
+    temporary,
+    "vize-typecheck-providers-v1",
+    sha256(fixture),
+    provider.id,
+    provider.revision,
+  );
+  const candidate = existsSync(root) ? realpathSync(root) : root;
+  const fromFixture = relative(fixture, candidate);
+  if (!isAbsolute(fromFixture) && fromFixture.split(/[/\\]/)[0] !== "..") {
+    throw new Error("Typecheck provider storage must stay outside the application fixture");
+  }
+  return root;
 }
 
 function git(root: string, ...args: string[]): string {
@@ -199,7 +219,7 @@ export async function prepareTypecheckProvider(
 ): Promise<ProviderEvidence | null> {
   const provider = typecheckProvider(value);
   if (provider == null) return null;
-  const root = providerRoot(fixtureRoot, provider);
+  const root = typecheckProviderRoot(fixtureRoot, provider);
   if (!existsSync(root)) {
     mkdirSync(root, { recursive: true });
     git(root, "init");
@@ -256,7 +276,7 @@ export function verifyPreparedTypecheckProvider(
     throw new Error("Typecheck provider evidence must be an object");
   }
   const recorded = evidence as Readonly<Record<string, unknown>>;
-  const root = providerRoot(fixtureRoot, provider);
+  const root = typecheckProviderRoot(fixtureRoot, provider);
   const actual = identity(root, provider);
   for (const [key, value] of Object.entries(actual)) {
     if (JSON.stringify(recorded[key]) !== JSON.stringify(value)) {

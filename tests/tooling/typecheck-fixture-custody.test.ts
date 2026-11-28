@@ -9,11 +9,13 @@ import { fileURLToPath } from "node:url";
 
 import {
   typecheckProvider,
+  typecheckProviderRoot,
   verifyTypecheckProviderSource,
 } from "../../tools/support/compat/fixtures/typecheck-baseline-provider.ts";
 import { typecheckPreparationIdentity } from "../../tools/support/compat/fixtures/typecheck-input-overlays.ts";
 import { readAndValidateDependencyPreparation } from "../../tools/support/compat/fixtures/typecheck-divergence-provenance.mjs";
 import { installArguments } from "../../tools/support/compat/fixtures/typecheck-package-manager.ts";
+import { collectVueInputPaths } from "../../tools/support/compat/fixtures/tool-matrix-inputs.ts";
 
 import { processResultArgs } from "./support/program-path.ts";
 import { retainFixtureCommand } from "./support/typecheck-fixture-custody.ts";
@@ -105,6 +107,43 @@ test("the unpublished oracle is explicit and never substitutes an unknown provid
     "--ignore-scripts",
     "--prefer-offline",
   ]);
+});
+
+test("source-provider checkout stays outside the application's complete Vue corpus", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-provider-corpus-"));
+  const fixture = path.join(root, "fixture");
+  fs.mkdirSync(path.join(fixture, "src"), { recursive: true });
+  const provider = typecheckProvider("vue-language-tools-6371");
+  assert.ok(provider);
+  const storage = typecheckProviderRoot(fixture, provider);
+  try {
+    fs.writeFileSync(
+      path.join(fixture, "src/App.vue"),
+      '<template lang="pug">p application</template>\n',
+    );
+    fs.mkdirSync(path.join(storage, "test-workspace"), { recursive: true });
+    fs.writeFileSync(
+      path.join(storage, "test-workspace/Foreign.vue"),
+      '<template lang="pug">!!! broken provider input</template>\n',
+    );
+    // Use the production recursive collector: tool-owned SFCs must never become
+    // application inputs, even for a complete corpus that includes dotfolders.
+    assert.deepEqual(collectVueInputPaths(fixture, ["**/*.vue"]), ["src/App.vue"]);
+    assert.ok(
+      path.relative(fs.realpathSync(fixture), fs.realpathSync(storage)).startsWith(`..${path.sep}`),
+    );
+    const alias = path.join(root, "fixture-alias");
+    fs.symlinkSync(fixture, alias, process.platform === "win32" ? "junction" : "dir");
+    assert.equal(typecheckProviderRoot(alias, provider), storage);
+    const other = path.join(root, "other-fixture");
+    fs.mkdirSync(other);
+    assert.notEqual(typecheckProviderRoot(other, provider), storage);
+    fs.mkdirSync(path.join(fixture, ".vize-typecheck-provider", provider.id), { recursive: true });
+    assert.throws(() => typecheckProviderRoot(fixture, provider), /fresh fixture hydration/);
+  } finally {
+    fs.rmSync(storage, { recursive: true, force: true });
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("source-provider evidence rejects a changed tree, revision or sealed source blob", () => {
