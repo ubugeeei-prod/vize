@@ -23,7 +23,8 @@ const origin = "http://musea.test";
 function renderAfterSetProps(
   vueVersion: MuseaVueVersion,
   component: unknown,
-  payload: { props?: unknown; attrs?: unknown },
+  payload: { props?: unknown; attrs?: unknown; requestId?: number },
+  feedback?: unknown[],
 ): string {
   const handlers = new Map<string, (event: unknown) => void>();
   const errors: unknown[] = [];
@@ -54,7 +55,7 @@ function renderAfterSetProps(
     {
       window: {
         location: { origin },
-        parent: { postMessage() {} },
+        parent: { postMessage: (data: unknown) => feedback?.push(data) },
         addEventListener: (type: string, handler: (event: unknown) => void) =>
           handlers.set(type, handler),
       },
@@ -71,7 +72,59 @@ function renderAfterSetProps(
   handlers.get("message")!({ origin, data: { type: "musea:set-props", payload } });
   assert.deepEqual(errors, []);
   assert.ok(render);
-  return JSON.stringify(render());
+  const output = JSON.stringify(render());
+  if (feedback) render(); // Repeated rendering must not duplicate one request's feedback.
+  return output;
+}
+
+for (const vueVersion of [2, 3] as const) {
+  void test(`Vue ${vueVersion} feedback uses actual mixin and extends declarations`, () => {
+    const feedback: unknown[] = [];
+    renderAfterSetProps(
+      vueVersion,
+      { mixins: [{ props: ["dotted.name"] }], extends: { props: ["onLabel"] } },
+      {
+        requestId: 7,
+        props: { "dotted.name": "declared", onLabel: "declared", "scope.name": "retained" },
+        attrs: { "^onclick": "retained", "data-state": "visible" },
+      },
+      feedback,
+    );
+    assert.deepEqual(
+      JSON.parse(
+        JSON.stringify(
+          feedback.filter((entry) => (entry as { type?: string }).type === "musea:props-excluded"),
+        ),
+      ),
+      [
+        {
+          type: "musea:props-excluded",
+          payload: {
+            requestId: 7,
+            names: vueVersion === 2 ? ["scope.name", "^onclick"] : ["^onclick", "scope.name"],
+          },
+        },
+      ],
+    );
+  });
+
+  void test(`Vue ${vueVersion} reports undeclared aliases independently of palette controls`, () => {
+    const feedback: unknown[] = [];
+    renderAfterSetProps(
+      vueVersion,
+      {},
+      { requestId: 8, props: { onLabel: "story-only", "data-state": "visible" } },
+      feedback,
+    );
+    assert.deepEqual(
+      JSON.parse(
+        JSON.stringify(
+          feedback.filter((entry) => (entry as { type?: string }).type === "musea:props-excluded"),
+        ),
+      ),
+      [{ type: "musea:props-excluded", payload: { requestId: 8, names: ["onLabel"] } }],
+    );
+  });
 }
 
 const declared = {
