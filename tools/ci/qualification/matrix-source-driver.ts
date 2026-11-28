@@ -2,6 +2,8 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  accessSync,
+  constants,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -336,8 +338,28 @@ function capture(local: boolean): {
     driverWorkflow: git("show", `${driver}:${workflow}`),
   };
 }
+function requireNativeControlEnvironment(env: NodeJS.ProcessEnv): void {
+  ensure(env.VIZE_TEST_REQUIRE_TSGO === "1", "Native controls must require the provider");
+  ensure(env.VIZE_TEST_DISABLE_TSGO == null, "Native controls refuse VIZE_TEST_DISABLE_TSGO");
+}
 function controls(binding: Binding, sourceWorkflow: string, driverWorkflow: string) {
   const checks = [
+    [
+      "disabled native controls",
+      () =>
+        requireNativeControlEnvironment({
+          VIZE_TEST_REQUIRE_TSGO: "1",
+          VIZE_TEST_DISABLE_TSGO: "1",
+        }),
+    ],
+    [
+      "empty disable flag still disables native controls",
+      () =>
+        requireNativeControlEnvironment({
+          VIZE_TEST_REQUIRE_TSGO: "1",
+          VIZE_TEST_DISABLE_TSGO: "",
+        }),
+    ],
     ["source mismatch", () => validateBinding({ ...binding, reference: "0".repeat(40) })],
     [
       "product file cannot be a driver path",
@@ -480,7 +502,62 @@ function checkControlAliases(binding: Binding): void {
   ensure(report != null, "Alias control report directory is missing");
   mkdirSync(report, { recursive: true });
   const native = "node_modules/@typescript/typescript-linux-x64/lib/tsc";
+  const nativeEnvironment: NodeJS.ProcessEnv = {
+    ...process.env,
+    CORSA_PATH: resolve(native),
+    VIZE_TEST_REQUIRE_TSGO: "1",
+  };
+  requireNativeControlEnvironment(nativeEnvironment);
+  ensure(
+    process.platform === "linux" && process.arch === "x64",
+    "Native controls require the actual Linux x64 host",
+  );
   ensure(existsSync(native), "Required native provider is absent");
+  accessSync(native, constants.X_OK);
+  const manifest = "node_modules/@typescript/typescript-linux-x64/package.json";
+  const metadata = JSON.parse(readFileSync(manifest, "utf8")) as {
+    name?: string;
+    version?: string;
+  };
+  ensure(
+    metadata.name === "@typescript/typescript-linux-x64" && metadata.version === "7.0.2",
+    "Native package identity/version differs from the pinned lockfile",
+  );
+  const version = spawnSync(resolve(native), ["--version"], {
+    cwd: process.cwd(),
+    env: nativeEnvironment,
+    encoding: "utf8",
+    timeout: 30_000,
+    maxBuffer: 1024 * 1024,
+  });
+  writeFileSync(join(report, "authored-native-provider-version.stdout.log"), version.stdout ?? "");
+  writeFileSync(join(report, "authored-native-provider-version.stderr.log"), version.stderr ?? "");
+  const provider = {
+    executable: file(native),
+    manifest: file(manifest),
+    expectedVersion: "7.0.2",
+    requireTsgo: nativeEnvironment.VIZE_TEST_REQUIRE_TSGO,
+    disableTsgoPresent: nativeEnvironment.VIZE_TEST_DISABLE_TSGO != null,
+    version: {
+      command: [resolve(native), "--version"],
+      status: version.status,
+      signal: version.signal,
+      error: version.error?.message ?? null,
+      stdoutSha256: sha256(version.stdout ?? ""),
+      stderrSha256: sha256(version.stderr ?? ""),
+    },
+  };
+  writeFileSync(
+    join(report, "authored-native-provider.json"),
+    `${JSON.stringify(provider, null, 2)}\n`,
+  );
+  ensure(
+    version.error == null &&
+      version.signal == null &&
+      version.status === 0 &&
+      version.stdout.trim() === "Version 7.0.2",
+    "Actual required native executable/version check failed",
+  );
   const cases = [
     {
       name: "lexical-parents",
@@ -525,11 +602,7 @@ function checkControlAliases(binding: Binding): void {
     ];
     const result = spawnSync("cargo", args, {
       cwd: process.cwd(),
-      env: {
-        ...process.env,
-        CORSA_PATH: resolve(native),
-        VIZE_TEST_REQUIRE_TSGO: "1",
-      },
+      env: nativeEnvironment,
       encoding: "utf8",
       timeout: 900_000,
       maxBuffer: 256 * 1024 * 1024,
@@ -552,7 +625,7 @@ function checkControlAliases(binding: Binding): void {
         {
           schema: "vize.authoredControlAliasTests",
           binding,
-          provider: file(native),
+          provider,
           observations,
         },
         null,
