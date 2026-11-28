@@ -33,6 +33,22 @@ fn options() -> DescriptorOptions {
     }
 }
 
+#[test]
+#[cfg(not(feature = "plain-script-bridges"))]
+fn original_import_demand_borrows_without_allocating_a_summary() {
+    alloc::mark_installed();
+    let source = "import Value, { type Props, name as local } from 'module';";
+    let block = SourceRoot::new(source).unwrap().block(source, 0).unwrap();
+    let arena = Allocator::new();
+    let original = AuthoredProgram::parse(&arena, block, SourceType::ts());
+    let observed = alloc::measure(|| {
+        std::hint::black_box(OriginalImportFacts::new(std::hint::black_box(&original)).unwrap());
+    })
+    .unwrap();
+    assert_eq!(observed.calls, 0);
+    assert_eq!(observed.peak_bytes_over_start, 0);
+}
+
 fn same(actual: &VirtualTsOutput, expected: &VirtualTsOutput, name: &str) {
     assert_eq!(actual.code, expected.code, "{name}");
     assert_eq!(actual.mapping, expected.mapping, "{name}");

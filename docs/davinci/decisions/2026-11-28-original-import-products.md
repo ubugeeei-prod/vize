@@ -14,6 +14,12 @@ every import statement selected by the existing summary. Resolved value/type
 identity remains a separate project query; these syntax facts do not admit a
 native File.
 
+The demand borrows the actual original Program through generation; it allocates
+no statement or local-name summary. Exact whole-statement lookup searches the
+original top-level body with checked rebasing, rejecting inner, truncated,
+non-import, and unrebased spans. Empty import selections retain the existing
+generation plan after original-buffer validation.
+
 `generate_virtual_ts_with_original_imports` consumes those facts for value
 imports, syntactic type-only imports, and component-name shadowing. It keeps the
 existing binding filter, script value-use filter, generation, and mapping model.
