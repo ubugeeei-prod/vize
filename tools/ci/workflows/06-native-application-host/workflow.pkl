@@ -103,7 +103,7 @@ jobs {
       }
       new Dynamic {
         name = "Compile canonical SFCs and verify native tree interactions"
-        run = "node --test --test-concurrency=1 npm/native-host-fixture/test/application.test.ts npm/native-host-fixture/test/development.test.ts npm/native-host-fixture/test/simulator-overlay.test.ts"
+        run = "node npm/native-host-fixture/scripts/test-application.ts"
       }
       new Dynamic {
         name = "Verify packet admission and real simulator interactions"

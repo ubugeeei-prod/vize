@@ -126,7 +126,10 @@ export async function createNativeRefreshFixture(
   };
 }
 
-/** Streams native test output so source changes follow an observed native state. */
+/**
+ * Streams native test output so source changes follow an observed native state.
+ * @param environment Test-runner environment; defaults to the current process.
+ */
 export async function runNativeRefreshInteractions(
   args: readonly string[],
   output: string,

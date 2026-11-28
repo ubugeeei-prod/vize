@@ -14,16 +14,7 @@ const commands: readonly (readonly [string, readonly string[]])[] = [
   ["vp", ["run", "--filter", "./npm/marquette", "build"]],
   ["vp", ["run", "--filter", "./npm/builder/vite", "build"]],
   ["vp", ["run", "--filter", "./npm/native-host-fixture", "check:types"]],
-  [
-    process.execPath,
-    [
-      "--test",
-      "--test-concurrency=1",
-      "npm/native-host-fixture/test/application.test.ts",
-      "npm/native-host-fixture/test/development.test.ts",
-      "npm/native-host-fixture/test/simulator-overlay.test.ts",
-    ],
-  ],
+  [process.execPath, ["npm/native-host-fixture/scripts/test-application.ts"]],
   [process.execPath, ["npm/native-host-fixture/scripts/qualify-host.ts"]],
 ];
 for (const [program, args] of commands) {
