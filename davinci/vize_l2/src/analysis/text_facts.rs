@@ -130,20 +130,21 @@ pub fn rebuild_source(parts: &[TextPart]) -> String {
     // both representations. The actual original capacity remains the budget:
     // even a wrapped size sum keeps only the former whole-piece prefix and
     // never grows or changes the allocation chosen by with_capacity.
-    let _ = parts
-        .iter()
-        .flat_map(|part| {
-            let (open, close) = delimiters(part);
-            [open, part.text.as_str(), close]
-        })
-        .try_for_each(|piece| {
-            if piece.len() > remaining {
-                return core::ops::ControlFlow::Break(());
-            }
-            remaining -= piece.len();
-            out.push_str(piece);
-            core::ops::ControlFlow::Continue(())
-        });
+    out.extend(
+        parts
+            .iter()
+            .flat_map(|part| {
+                let (open, close) = delimiters(part);
+                [open, part.text.as_str(), close]
+            })
+            .take_while(|piece| {
+                if piece.len() > remaining {
+                    return false;
+                }
+                remaining -= piece.len();
+                true
+            }),
+    );
     out
 }
 
