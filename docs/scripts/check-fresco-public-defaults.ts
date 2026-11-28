@@ -57,7 +57,7 @@ const sourceInputs = [
   "pnpm-workspace.yaml",
   "package.json",
   "docs/scripts/check-fresco-public-defaults.ts",
-  "docs/scripts/fresco-public-defaults/consumer.ts",
+  "tests/_fixtures/docs/fresco-public-defaults",
   "npm/ui/scripts/reference-docs/component-defaults.ts",
 ] as const;
 const sourceFiles = command("source-files", "git", ["ls-files", ...sourceInputs])
@@ -204,7 +204,7 @@ try {
     node: { directory: nodeTypesRoot, manifestSha256: digest(join(nodeTypesRoot, "package.json")) },
   };
   const worker = join(consumer, "consumer.ts");
-  copyFileSync(join(root, "docs/scripts/fresco-public-defaults/consumer.ts"), worker);
+  copyFileSync(join(root, "tests/_fixtures/docs/fresco-public-defaults/consumer.ts"), worker);
   writeFileSync(join(consumer, "package.json"), '{"private":true,"type":"module"}\n');
   copyFileSync(join(evidence, "source-contracts.json"), join(consumer, "contracts.json"));
   command(
@@ -215,6 +215,8 @@ try {
       "--ignoreConfig",
       "--noEmit",
       "--strict",
+      "--verbatimModuleSyntax",
+      "--erasableSyntaxOnly",
       "--target",
       "ES2023",
       "--module",

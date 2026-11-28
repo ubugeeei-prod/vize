@@ -20,6 +20,7 @@ on {
       "npm/fresco/src/**"
       "npm/fresco/package.json"
       "npm/fresco/vite.config.ts"
+      "tests/_fixtures/docs/fresco-public-defaults/**"
       "tools/support/documentation/**"
       "tools/support/release/publish_crates/main.ts"
       "crates/vize_glyph/Cargo.toml"
