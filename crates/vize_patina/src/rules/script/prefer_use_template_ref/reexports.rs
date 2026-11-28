@@ -14,7 +14,7 @@
 //! later decision reads the table.
 
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{ImportDeclarationSpecifier, Program, Statement};
@@ -34,12 +34,21 @@ use crate::rules::script::composition_api::{
 /// the walk is bounded by work rather than by depth alone.
 const MAX_MODULES: usize = 32;
 
+/// One module's table, built once. `None` records a module that could not be
+/// read or parsed.
+type TableCell = OnceLock<Option<ModuleExports>>;
+
 /// The export tables of the modules one run's decisions read, by resolved
-/// path. `None` records a module that could not be read or parsed. A table is
-/// built under the lock, so concurrent files never parse a module twice.
+/// path. The map lock is held only to find a module's cell; the cell parses
+/// the module once, so files reading different modules never wait on each
+/// other and concurrent readers of one module share its single parse.
 #[derive(Default)]
 pub(crate) struct ReexportTables {
-    modules: Mutex<FxHashMap<PathBuf, Option<ModuleExports>>>,
+    #[expect(
+        clippy::disallowed_types,
+        reason = "a cell outlives the map lock so its parse runs unlocked"
+    )]
+    modules: Mutex<FxHashMap<PathBuf, std::sync::Arc<TableCell>>>,
     #[cfg(test)]
     parses: std::sync::atomic::AtomicUsize,
 }
@@ -53,10 +62,15 @@ impl ReexportTables {
 
     /// What `path` says about `export`, parsing the module on first use.
     fn lookup(&self, modules: ModuleReader<'_>, path: &Path, export: &str) -> Lookup {
-        let Ok(mut tables) = self.modules.lock() else {
+        let Some(cell) = self
+            .modules
+            .lock()
+            .ok()
+            .map(|mut tables| tables.entry(path.to_path_buf()).or_default().clone())
+        else {
             return Lookup::Unreadable;
         };
-        let table = tables.entry(path.to_path_buf()).or_insert_with(|| {
+        let table = cell.get_or_init(|| {
             #[cfg(test)]
             self.parses
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);

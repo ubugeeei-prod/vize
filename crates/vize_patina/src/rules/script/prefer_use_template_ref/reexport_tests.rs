@@ -184,3 +184,40 @@ fn each_module_is_parsed_once_per_run() {
         .parses();
     assert_eq!(parses, 2);
 }
+
+#[test]
+fn concurrent_files_share_one_parse_per_module() {
+    let dir = project(&[
+        ("composables/vue.ts", "export * from './reactivity'\n"),
+        ("composables/reactivity.ts", "export { ref } from 'vue'\n"),
+    ]);
+    let linter = Linter::new()
+        .with_enabled_rules(Some(vec![RULE.into()]))
+        .with_run_scoped_type_sources();
+    let sfc = "<script setup lang=\"ts\">\nimport { ref } from './composables/vue'\nconst root = ref(null)\n</script>\n<template><div ref=\"root\" /></template>\n";
+    let reports: Vec<usize> = std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..8)
+            .map(|index| {
+                let linter = &linter;
+                let filename = dir.path().join(format!("Worker{index}.vue"));
+                scope.spawn(move || {
+                    linter
+                        .lint_sfc(sfc, filename.to_str().expect("utf-8 temp path"))
+                        .diagnostics
+                        .len()
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .map(|worker| worker.join().expect("worker"))
+            .collect()
+    });
+    assert_eq!(reports, vec![1; 8]);
+    let parses = linter
+        .run_type_sources()
+        .expect("run-scoped sources")
+        .reexports
+        .parses();
+    assert_eq!(parses, 2);
+}
