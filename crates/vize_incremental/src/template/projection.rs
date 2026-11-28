@@ -50,7 +50,7 @@ pub(super) fn authored(body: &[u8], base: u32, start: u32, end: u32) -> Option<(
         #[cfg(creusot)]
         let _ = snapshot!(boundaries_are_the_lead_bytes(body@, 0, first@));
         if first != 0 {
-            let byte = *body.get(first)?;
+            let byte = body[first];
             if byte >= 0x80 && byte < 0xc0 {
                 return None;
             }
@@ -58,7 +58,7 @@ pub(super) fn authored(body: &[u8], base: u32, start: u32, end: u32) -> Option<(
         if last != body.len() {
             #[cfg(creusot)]
             let _ = snapshot!(boundaries_are_the_lead_bytes(body@, 0, last@));
-            let byte = *body.get(last)?;
+            let byte = body[last];
             if byte >= 0x80 && byte < 0xc0 {
                 return None;
             }
