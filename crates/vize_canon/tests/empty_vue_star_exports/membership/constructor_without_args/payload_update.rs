@@ -9,6 +9,7 @@ mod check_mode_generator;
 mod checker_augmentations;
 mod closed_emit_factory;
 mod component_export_memmem;
+mod component_helper_checked_reads;
 mod component_hover_gaps;
 mod component_intersection_props;
 mod component_self_operand;
@@ -248,6 +249,7 @@ pub(super) fn retain_current(manifest: &mut Value, members: &mut [Value], curren
     emit_member_infer::retain_provenance(manifest);
     entry_package_exports::retain_provenance(manifest);
     props_fallback_segment::retain_provenance(manifest);
+    component_helper_checked_reads::retain_provenance(manifest);
     component_self_operand::retain_provenance(manifest);
     summary_component_helper_hygiene::retain_provenance(manifest);
     inline_component_helper_hygiene::retain_provenance(manifest);
