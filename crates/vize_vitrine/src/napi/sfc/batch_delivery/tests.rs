@@ -1,6 +1,6 @@
 use super::ordered;
 use std::sync::{
-    Arc, Barrier,
+    Barrier,
     atomic::{AtomicUsize, Ordering},
 };
 
@@ -131,12 +131,12 @@ fn simultaneous_batches_on_one_pool_remain_separate() {
     });
 }
 
-struct Tracked {
+struct Tracked<'a> {
     index: usize,
-    drops: Arc<Vec<AtomicUsize>>,
+    drops: &'a [AtomicUsize],
 }
 
-impl Drop for Tracked {
+impl Drop for Tracked<'_> {
     fn drop(&mut self) {
         self.drops[self.index].fetch_add(1, Ordering::Relaxed);
     }
@@ -146,11 +146,11 @@ impl Drop for Tracked {
 fn panic_joins_workers_drops_every_owned_input_and_returns_no_partial_rows() {
     for threads in [1, 4, 16] {
         let pool = pool(threads);
-        let drops = Arc::new((0..128).map(|_| AtomicUsize::new(0)).collect::<Vec<_>>());
+        let drops = (0..128).map(|_| AtomicUsize::new(0)).collect::<Vec<_>>();
         let inputs = (0..128)
             .map(|index| Tracked {
                 index,
-                drops: Arc::clone(&drops),
+                drops: &drops,
             })
             .collect();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

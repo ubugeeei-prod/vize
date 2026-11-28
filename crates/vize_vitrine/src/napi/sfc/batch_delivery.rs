@@ -14,13 +14,13 @@ pub(super) fn ordered<T: Send, R: Send>(
     inputs: Vec<T>,
     operation: impl Fn(T) -> R + Sync,
 ) -> Vec<R> {
+    // Indexed collection also observes the current pool for an empty input.
+    let workers = rayon::current_num_threads();
     if inputs.is_empty() {
         return Vec::new();
     }
     let pending = Mutex::new(inputs.into_iter().enumerate());
-    let mut parts: Vec<Vec<(usize, R)>> = (0..rayon::current_num_threads())
-        .map(|_| Vec::new())
-        .collect();
+    let mut parts: Vec<Vec<(usize, R)>> = (0..workers).map(|_| Vec::new()).collect();
     rayon::scope(|scope| {
         for part in &mut parts {
             let pending = &pending;
