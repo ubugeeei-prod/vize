@@ -82,11 +82,11 @@ export function assertAuthority(plan: Plan): void {
   for (const identity of plan.authorities) assertFileIdentity(identity);
   for (const variant of ["A", "B"] as const)
     assert.deepEqual(
-      tracked(plan.sources[variant]),
+      tracked(plan.sources[variant], path.join(plan.out, "build-provider/node_modules")),
       JSON.parse(readFileSync(plan.sourceManifests[variant], "utf8")) as unknown,
     );
   assert.deepEqual(
-    tracked(plan.driver),
+    tracked(plan.driver, path.join(plan.out, "build-provider/node_modules")),
     JSON.parse(readFileSync(plan.driverManifest, "utf8")) as unknown,
   );
   const expected: unknown = JSON.parse(readFileSync(plan.providerManifest, "utf8"));

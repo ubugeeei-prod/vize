@@ -22,6 +22,7 @@ import { authenticateNative } from "./native.ts";
 import { installed, validateProvider } from "./providers.ts";
 import { nativeSourceClosure } from "./native-source.ts";
 import { GENERATED_SLOTS, verifyProducerSlot } from "./producer-slots.ts";
+import { assertOwnedProviderClean } from "./source-clean.ts";
 
 export const helper = path.dirname(fileURLToPath(import.meta.url));
 function json(file: string, value: unknown): void {
@@ -63,10 +64,11 @@ function command(
 function git(out: string, name: string, cwd: string, ...args: string[]): string {
   return command(out, name, "/usr/bin/git", args, cwd);
 }
-export function tracked(cwd: string): readonly unknown[] {
+export function tracked(cwd: string, ownedProvider?: string): readonly unknown[] {
   const clean = spawnSync("/usr/bin/git", ["status", "--porcelain"], { cwd, encoding: "utf8" });
   assert.equal(clean.status, 0);
-  assert.equal(clean.stdout, "", "tracked source tree or untracked source membership changed");
+  if (ownedProvider) assertOwnedProviderClean(clean.stdout, cwd, ownedProvider);
+  else assert.equal(clean.stdout, "", "tracked source tree or untracked source membership changed");
   const result = spawnSync("/usr/bin/git", ["ls-files", "--stage", "-z"], {
     cwd,
     encoding: "utf8",
@@ -295,9 +297,10 @@ export async function prepare(base: string, head: string, output: string): Promi
       .map((line) => JSON.parse(line) as Record<string, unknown>);
     assert.equal(ledger.length, 1);
     assert.ok(!("denied" in ledger[0]!));
-    assert.equal(
+    assertOwnedProviderClean(
       git(out, `${variant}-after-pack-clean`, sources[variant], "status", "--porcelain"),
-      "",
+      sources[variant],
+      buildModules,
     );
     cpSync(path.join(packages[variant], "dist"), path.join(out, "bundles", variant), {
       recursive: true,
@@ -320,11 +323,11 @@ export async function prepare(base: string, head: string, output: string): Promi
     B: path.join(out, "source-B.json"),
   };
   for (const variant of ["A", "B"] as const)
-    json(sourceManifests[variant], tracked(sources[variant]));
+    json(sourceManifests[variant], tracked(sources[variant], buildModules));
   const providerManifest = path.join(out, "providers.json");
   json(providerManifest, [...installed(build), ...installed(host)]);
   const driverManifest = path.join(out, "driver-source.json");
-  json(driverManifest, tracked(driver));
+  json(driverManifest, tracked(driver, buildModules));
   const engine = realpathSync(path.join(host, "node_modules/oxlint/bin/oxlint"));
   assert.equal(
     command(out, "host-version", process.execPath, [engine, "--version"], out).trim(),
