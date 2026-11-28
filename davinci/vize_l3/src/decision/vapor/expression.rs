@@ -87,7 +87,7 @@ pub(super) fn admit<'owner, 'arena>(
         return Err(VaporUnsupported::ExpressionOrigin);
     }
     if matches!(original.expression(), Expression::StringLiteral(value)
-        if value.lone_surrogates || value.value.as_bytes().iter().any(|byte| matches!(*byte, b'\0' | b'\r')))
+        if value.value.has_lone_surrogate() || value.value.as_bytes().iter().any(|byte| matches!(*byte, b'\0' | b'\r')))
     {
         return Err(VaporUnsupported::StringNormalization);
     }
