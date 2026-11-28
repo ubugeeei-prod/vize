@@ -12,31 +12,56 @@ pub struct ModuleRecordBuilder<'a> {
     allocator: &'a Allocator,
     source_type: SourceType,
     module_record: ModuleRecord<'a>,
-    import_entries: BufferedVec<ArenaVec<'a, ImportEntry<'a>>, 4>,
-    dynamic_imports: BufferedVec<ArenaVec<'a, DynamicImport>, 4>,
-    import_metas: BufferedVec<ArenaVec<'a, Span>, 4>,
-    export_entries: BufferedVec<ArenaVec<'a, ExportEntry<'a>>, 4>,
+    import_entries: Entries<'a, ImportEntry<'a>>,
+    dynamic_imports: Entries<'a, DynamicImport>,
+    import_metas: Entries<'a, Span>,
+    export_entries: Entries<'a, ExportEntry<'a>>,
     exported_bindings_duplicated: ArenaVec<'a, NameSpan<'a>>,
     /// `default` exports of declarations skipped because their module request is not UTF-8.
     /// They still count towards the duplicate default export check.
     skipped_default_exports: ArenaVec<'a, Span>,
 }
 
+/// Module record entries, buffered once the first one is added.
+///
+/// Most parses (template expressions, scripts without imports) add none; leaving the
+/// buffer unconstructed keeps its inline storage out of every parser setup and build.
+struct Entries<'a, T>(Option<Box<BufferedVec<ArenaVec<'a, T>, 4>>>);
+
+impl<'a, T> Entries<'a, T> {
+    const EMPTY: Self = Self(None);
+
+    #[inline]
+    fn get(&mut self, allocator: &'a Allocator) -> &mut BufferedVec<ArenaVec<'a, T>, 4> {
+        self.0.get_or_insert_with(|| Box::new(BufferedVec::new(ArenaVec::new_in(&allocator))))
+    }
+
+    #[inline(always)]
+    fn into_vec(self, allocator: &'a Allocator) -> ArenaVec<'a, T> {
+        match self.0 {
+            Some(buffer) => (*buffer).into_vec(),
+            None => ArenaVec::new_in(&allocator),
+        }
+    }
+}
+
 impl<'a> ModuleRecordBuilder<'a> {
+    #[inline(always)]
     pub fn new(allocator: &'a Allocator, source_type: SourceType) -> Self {
         Self {
             allocator,
             source_type,
             module_record: ModuleRecord::new(allocator),
-            import_entries: BufferedVec::new(ArenaVec::new_in(&allocator)),
-            dynamic_imports: BufferedVec::new(ArenaVec::new_in(&allocator)),
-            import_metas: BufferedVec::new(ArenaVec::new_in(&allocator)),
-            export_entries: BufferedVec::new(ArenaVec::new_in(&allocator)),
+            import_entries: Entries::EMPTY,
+            dynamic_imports: Entries::EMPTY,
+            import_metas: Entries::EMPTY,
+            export_entries: Entries::EMPTY,
             exported_bindings_duplicated: ArenaVec::new_in(&allocator),
             skipped_default_exports: ArenaVec::new_in(&allocator),
         }
     }
 
+    #[inline(always)]
     pub fn build(self) -> (ModuleRecord<'a>, Vec<OxcDiagnostic>) {
         let Self {
             allocator,
@@ -52,16 +77,20 @@ impl<'a> ModuleRecordBuilder<'a> {
 
         // The `ParseModule` algorithm requires `importedBoundNames` (import entries) to be
         // resolved before resolving export entries.
-        module_record.import_entries = import_entries.into_vec();
-        Self::resolve_export_entries(allocator, &mut module_record, export_entries.into_vec());
+        module_record.import_entries = import_entries.into_vec(allocator);
+        Self::resolve_export_entries(
+            allocator,
+            &mut module_record,
+            export_entries.into_vec(allocator),
+        );
         let errors = Self::errors(
             source_type,
             &module_record,
             &exported_bindings_duplicated,
             &skipped_default_exports,
         );
-        module_record.dynamic_imports = dynamic_imports.into_vec();
-        module_record.import_metas = import_metas.into_vec();
+        module_record.dynamic_imports = dynamic_imports.into_vec(allocator);
+        module_record.import_metas = import_metas.into_vec(allocator);
         (module_record, errors)
     }
 
@@ -121,11 +150,11 @@ impl<'a> ModuleRecordBuilder<'a> {
     }
 
     fn add_import_entry(&mut self, entry: ImportEntry<'a>) {
-        self.import_entries.push(entry);
+        self.import_entries.get(self.allocator).push(entry);
     }
 
     fn add_export_entry(&mut self, entry: ExportEntry<'a>) {
-        self.export_entries.push(entry);
+        self.export_entries.get(self.allocator).push(entry);
     }
 
     fn add_export_binding(&mut self, name: Str<'a>, span: Span) {
@@ -212,12 +241,14 @@ impl<'a> ModuleRecordBuilder<'a> {
     }
 
     pub fn visit_import_expression(&mut self, e: &ImportExpression<'a>) {
-        self.dynamic_imports.push(DynamicImport { span: e.span, module_request: e.source.span() });
+        self.dynamic_imports
+            .get(self.allocator)
+            .push(DynamicImport { span: e.span, module_request: e.source.span() });
     }
 
     pub fn visit_import_meta(&mut self, span: Span) {
         self.module_record.has_module_syntax = true;
-        self.import_metas.push(span);
+        self.import_metas.get(self.allocator).push(span);
     }
 
     pub fn visit_import_declaration(&mut self, decl: &ImportDeclaration<'a>) {
@@ -227,7 +258,7 @@ impl<'a> ModuleRecordBuilder<'a> {
         let module_request = NameSpan::new(source.into(), decl.source.span);
 
         if let Some(specifiers) = &decl.specifiers {
-            self.import_entries.reserve(specifiers.len());
+            self.import_entries.get(self.allocator).reserve(specifiers.len());
             for specifier in specifiers {
                 let local = specifier.local();
                 let local_name = NameSpan::new(local.name.into(), local.span);
@@ -365,7 +396,7 @@ impl<'a> ModuleRecordBuilder<'a> {
     }
 
     pub fn visit_export_named_declaration(&mut self, decl: &ExportNamedDeclaration<'a>) {
-        self.export_entries.reserve(decl.specifiers.len());
+        self.export_entries.get(self.allocator).reserve(decl.specifiers.len());
         for specifier in &decl.specifiers {
             let export_name = ExportExportName::Name(NameSpan::new(
                 specifier.exported.name(),
@@ -417,7 +448,7 @@ impl<'a> ModuleRecordBuilder<'a> {
             },
         );
 
-        self.export_entries.reserve(decl.specifiers.len());
+        self.export_entries.get(self.allocator).reserve(decl.specifiers.len());
         for specifier in &decl.specifiers {
             let export_name = ExportExportName::Name(NameSpan::new(
                 specifier.exported.name(),

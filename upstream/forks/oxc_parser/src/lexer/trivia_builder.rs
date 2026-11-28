@@ -21,6 +21,7 @@ pub struct Comments<'a> {
 }
 
 impl<'a> Comments<'a> {
+    #[inline(always)]
     fn new_in(allocator: &'a Allocator) -> Self {
         Self {
             inline: std::array::from_fn(|_| Comment::new(0, 0, CommentKind::Line)),
@@ -152,6 +153,7 @@ pub(super) struct AnnotationComments {
 }
 
 impl<'a> TriviaBuilder<'a> {
+    #[inline(always)]
     pub fn new_in(allocator: &'a Allocator) -> Self {
         let mut previous_token = Token::default();
         previous_token.set_kind(Kind::Undetermined);

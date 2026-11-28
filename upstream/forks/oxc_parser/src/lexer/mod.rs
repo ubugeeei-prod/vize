@@ -141,6 +141,7 @@ impl<'a, C: Config> Lexer<'a, C> {
     /// Create new `Lexer`.
     ///
     /// `brand_origin` is for the `Lexer`'s `Source` (see `Source` docs).
+    #[inline(always)]
     pub(super) fn new(
         allocator: &'a Allocator,
         source_text: &'a str,

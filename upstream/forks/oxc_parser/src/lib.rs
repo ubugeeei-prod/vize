@@ -688,7 +688,7 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
         })
     }
 
-    #[inline]
+    #[inline(always)]
     fn parse_impl(mut self) -> ParserReturn<'a> {
         let mut program = self.parse_program();
         let mut has_fatal_error = false;
@@ -810,6 +810,7 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
         })
     }
 
+    #[inline(always)]
     fn parse_expression_impl(mut self) -> Result<Expression<'a>, Diagnostics> {
         // Initialize by moving onto the first token
         self.token = self.lexer.first_token_without_hashbang();

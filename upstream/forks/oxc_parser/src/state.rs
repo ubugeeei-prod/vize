@@ -74,6 +74,7 @@ pub struct ParserState<'a> {
 }
 
 impl<'a> ParserState<'a> {
+    #[inline(always)]
     pub fn new(allocator: &'a Allocator) -> Self {
         Self {
             not_parenthesized_arrow: FxHashSet::default(),
