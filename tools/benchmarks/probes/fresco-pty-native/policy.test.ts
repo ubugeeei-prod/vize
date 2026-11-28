@@ -54,6 +54,8 @@ test("schedule, missing observations and invalid metrics fail closed", () => {
 test("live heap is a separate review and observer cost remains diagnostic", () => {
   assert.equal(role("process_max_rss_kib"), "comparison");
   assert.equal(role("request_wall_ns"), "comparison");
+  assert.equal(role("controller_wall_ns"), "comparison");
+  assert.equal(role("controller_cpu_user_us"), "diagnostic");
   assert.equal(role("phase:active_lifecycle_batch:live_after"), "retained-storage");
   assert.equal(role("observer_cpu_ns"), "diagnostic");
   assert.equal(role("phase:timer_control:wall_ns"), "diagnostic");

@@ -48,8 +48,10 @@ fresh observer has exactly one child and starts with zero child rusage. After
 that child's exact wait, raw Linux child user/system CPU and maximum RSS cover
 that child and waited descendants. The client creates no descendants. RSS is
 the maximum individual process value in KiB, never a simultaneous sum or a
-subtracted peak; it can include inherited pre-exec pages. Parent drain/request
-wall and observer/controller CPU are retained separately. The reader threads
+subtracted peak; it can include inherited pre-exec pages. The observer-prefix
+request window includes draining but ends before receipt emission. Completed
+controller wall also includes receipt emission and observer exit; both windows
+are compared. Observer/controller CPU are retained separately. The reader threads
 block on I/O; there is no polling spin or inserted waiting in the product batch.
 
 Counting-allocator calls, live bytes before/after and peak bytes over the window
@@ -66,7 +68,7 @@ total CPU, RSS, whole-request wall, and each non-calibration phase's wall, CPU,
 allocation calls and peak bytes. Reproducible same-source control drift (a
 nonzero median and at least seven of eight deltas with the same sign) is also
 HOLD. No A/A outlier is used as a tolerance that can erase a repeatable A/B loss.
-Observer CPU, user/system CPU components and empty timer calibration remain
+Observer/controller CPU, user/system CPU components and empty timer calibration remain
 diagnostic raw metrics; total target CPU is compared directly. Retained live
 storage differences require explicit review and cannot become RSS claims.
 
@@ -81,7 +83,10 @@ investigation. Source CI and all existing gates remain mandatory.
 
 Launch identity is saved before spawn. PTY and stderr are streamed to files.
 The observer uses a native pidfd deadline, kills only its owned target on timeout,
-reaps its exact PID, reads final termios, closes the retained slave and joins both
-readers before producing a receipt. The controller has an outer process-group
-deadline for observer failures. Partial output and explicit failure receipts
-remain diagnostic failures and cannot be accepted as completed observations.
+reaps its exact PID, reads final termios, closes the retained slave and attempts
+bounded completion/join of both readers. A reader timeout leaves a partial failed
+receipt. Controller cancellation first closes a pipe monitored alongside the
+owned pidfd, so the normal cleanup path runs. An outer process-group deadline is
+last-resort failed-run containment; its numeric PGID is not claimed as race-free
+identity after observer death. Exit cancels both deadlines. Partial output and
+failure receipts cannot be accepted as completed observations.

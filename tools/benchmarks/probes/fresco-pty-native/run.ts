@@ -52,7 +52,13 @@ const records: unknown[] = [];
 const comparisons: Record<string, ReturnType<typeof compare>> = {};
 const hashes: Record<string, string> = {};
 let current:
-  | { directory: string; launch: unknown; observer_stdout?: string; observer_stderr?: string }
+  | {
+      directory: string;
+      launch: unknown;
+      observer_stdout?: string;
+      observer_stderr?: string;
+      observer_result?: unknown;
+    }
   | undefined;
 try {
   for (const scenario of scenarios) {
@@ -94,6 +100,7 @@ try {
       const controllerCpu = process.cpuUsage(cpu);
       current.observer_stdout = child.stdout ?? "";
       current.observer_stderr = child.stderr ?? "";
+      current.observer_result = child;
       fs.writeFileSync(`${observation}-observer-stdout.txt`, child.stdout ?? "");
       fs.writeFileSync(`${observation}-observer-stderr.txt`, child.stderr ?? "");
       assert.equal(child.error, null);
@@ -109,6 +116,9 @@ try {
       const transcript = fs.readFileSync(path.join(observation, "pty-transcript.bin"));
       const stderr = fs.readFileSync(path.join(observation, "stderr.txt"));
       const checked = check(raw, launch, scenario, stderr.toString("utf8"), transcript);
+      checked.metrics.controller_wall_ns = controllerWallNs;
+      checked.metrics.controller_cpu_user_us = controllerCpu.user;
+      checked.metrics.controller_cpu_system_us = controllerCpu.system;
       assert.equal(sha(path.join(observation, "pty-transcript.bin")), checked.raw.pty_sha256);
       assert.equal(sha(path.join(observation, "stderr.txt")), checked.raw.stderr_sha256);
       hashes[scenario] ??= sha(path.join(observation, "pty-transcript.bin"));

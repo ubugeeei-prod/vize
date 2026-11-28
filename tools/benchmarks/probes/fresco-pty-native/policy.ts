@@ -11,6 +11,7 @@ export function role(key: string): "comparison" | "retained-storage" | "diagnost
   if (key.endsWith(":live_after") || key.endsWith(":live_before")) return "retained-storage";
   if (
     ["cold_user_ns", "cold_system_ns", "observer_cpu_ns"].includes(key) ||
+    key.startsWith("controller_cpu_") ||
     key.startsWith("phase:timer_control:")
   )
     return "diagnostic";
