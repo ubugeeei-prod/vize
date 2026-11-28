@@ -61,6 +61,7 @@ pub mod flags;
 pub mod general;
 pub mod hash;
 pub mod interner;
+mod js_str_legacy;
 pub mod js_string;
 pub mod line_index;
 pub mod pool;
