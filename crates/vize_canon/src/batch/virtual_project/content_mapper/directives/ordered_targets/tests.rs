@@ -129,7 +129,7 @@ fn admission_keeps_few_directives_and_few_spans_on_the_original_work() {
 
 #[test]
 fn non_power_of_two_admission_charges_the_actual_partition_bound() {
-    for (span_count, directive_count) in [(128, 9), (4096, 17), (7, 33), (3, 129)] {
+    for (span_count, directive_count) in [(128, 9), (4096, 17), (16, 33), (5, 129)] {
         assert!(!worth_checking_order(span_count, directive_count));
         let rows = spans(span_count);
         let directives = directives(directive_count);
@@ -139,7 +139,7 @@ fn non_power_of_two_admission_charges_the_actual_partition_bound() {
             original(&rows, &directives, &[])
         );
     }
-    for (span_count, directive_count) in [(8, 33), (4, 129)] {
+    for (span_count, directive_count) in [(17, 33), (6, 129)] {
         let rows = spans(span_count);
         let directives = directives(directive_count);
         assert_eq!(
@@ -300,12 +300,25 @@ fn unsupported_targets_and_generated_order_use_the_complete_original_fallback() 
         mapped_ranges(&reversed, &base, &[]),
         original(&reversed, &base, &[])
     );
+    let mut late_disorder = rows.clone();
+    late_disorder.last_mut().unwrap().0[0] = 0;
+    assert_eq!(try_ordered_ranges(&late_disorder, &base, &[]), None);
+    assert_eq!(
+        mapped_ranges(&late_disorder, &base, &[]),
+        original(&late_disorder, &base, &[])
+    );
     let mut overflow = rows;
     *overflow.last_mut().unwrap() = ContentMapperSpan([1270, 3, usize::MAX - 1, 10, 0, 1]);
     assert_eq!(try_ordered_ranges(&overflow, &base, &[]), None);
     assert_eq!(
         mapped_ranges(&overflow, &base, &[]),
         original(&overflow, &base, &[])
+    );
+    let mut zero_length = overflow;
+    *zero_length.last_mut().unwrap() = ContentMapperSpan([0, 0, usize::MAX - 1, 10, 0, 1]);
+    assert_eq!(
+        try_ordered_ranges(&zero_length, &base, &[]),
+        Some(original(&zero_length, &base, &[]))
     );
 }
 

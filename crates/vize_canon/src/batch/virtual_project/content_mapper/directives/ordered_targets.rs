@@ -60,16 +60,17 @@ fn worth_checking_order(spans: usize, directives: usize) -> bool {
     let Some(original) = spans.checked_mul(directives) else {
         return false;
     };
-    // Score the fixed route work: three validation checks per directive;
-    // two bounds, generated order, first candidate shape/termination per row;
+    // Score the fixed route work: target visit/shape/range/order (four per
+    // directive); span validation visit/length/two bounds/order (five per row);
+    // mapping visit/length/two ends/first target/termination (six per row);
     // and target presence/end per partition predicate. Additional candidate,
     // echo and union work depends on overlap. This is an admission score in
     // source-work units, not a total operation or wall-time bound.
     directives
-        .checked_mul(3)
+        .checked_mul(4)
         .and_then(|validation| {
             spans
-                .checked_mul(partition_comparison_bound(directives) * 2 + 5)
+                .checked_mul(partition_comparison_bound(directives) * 2 + 11)
                 .and_then(|queries| validation.checked_add(queries))
         })
         .is_some_and(|indexed| indexed < original)
@@ -96,18 +97,29 @@ fn try_ordered_ranges<D: DirectiveTargets>(
         previous_end = target.end;
     }
 
-    let mut mapped: Vec<Vec<Range<usize>>> = vec![Vec::new(); directives.len()];
+    // Refuse unsupported rows before allocating any output. This extra
+    // borrowed pass keeps late disorder/overflow fallback allocation-free.
     let mut previous_generated = 0;
-    for span @ ContentMapperSpan([generated, length, original, original_length, _, _]) in spans {
+    for ContentMapperSpan([generated, length, original, original_length, _, _]) in spans {
         if *length == 0 {
             continue;
         }
-        let end = generated.checked_add(*length)?;
-        let source_end = original.checked_add(*original_length)?;
+        generated.checked_add(*length)?;
+        original.checked_add(*original_length)?;
         if previous_generated > *generated {
             return None;
         }
         previous_generated = *generated;
+    }
+
+    let mut mapped: Vec<Vec<Range<usize>>> = vec![Vec::new(); directives.len()];
+    for span @ ContentMapperSpan([generated, length, original, original_length, _, _]) in spans {
+        if *length == 0 {
+            continue;
+        }
+        // Both ends were checked above on these same immutable rows.
+        let end = generated + length;
+        let source_end = original + original_length;
 
         let first = directives.partition_point(|directive| {
             directive
