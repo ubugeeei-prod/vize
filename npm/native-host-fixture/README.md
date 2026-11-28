@@ -19,7 +19,7 @@ and run one qualification
 command from the repository root:
 
 ```sh
-vp install --filter './npm/native-host-fixture...'
+vp install --filter @vizejs/native-host-fixture... --filter @vizejs/vite-plugin...
 vp run --filter './npm/native-host-fixture' qualify
 ```
 

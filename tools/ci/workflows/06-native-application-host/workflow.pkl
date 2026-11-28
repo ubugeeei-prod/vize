@@ -83,7 +83,7 @@ jobs {
       }
       new Dynamic {
         name = "Install the frozen native application graph"
-        run = "node tools/support/github/vp-install.ts --filter './npm/native-host-fixture...'"
+        run = "node tools/support/github/vp-install.ts --filter @vizejs/native-host-fixture... --filter @vizejs/vite-plugin..."
       }
       new Dynamic {
         name = "Build and identify the actual source compiler"
