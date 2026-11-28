@@ -91,10 +91,7 @@ impl PatternParser<'_> {
                 let Expression::StringLiteral(literal) = parsed else {
                     return Err(self.error("Expected a string literal."));
                 };
-                return Ok((
-                    text.clone(),
-                    string_units(literal.value.as_str(), literal.lone_surrogates),
-                ));
+                return Ok((text.clone(), literal.value.encode_utf16().collect()));
             }
             if c == '\n' || c == '\r' {
                 return Err(self.error("Unterminated string in pattern."));
@@ -222,30 +219,4 @@ impl PatternParser<'_> {
         }
         Ok(expression)
     }
-}
-
-// OXC escapes every replacement character when a string contains lone surrogates.
-fn string_units(value: &str, escaped_surrogates: bool) -> Vec<u16> {
-    if !escaped_surrogates {
-        return value.encode_utf16().collect();
-    }
-    let mut result = Vec::new();
-    let mut chars = value.chars();
-    while let Some(c) = chars.next() {
-        if c == '\u{fffd}' {
-            let mut unit = 0u16;
-            for _ in 0..4 {
-                // Not OXC's surrogate escape after all: count the text as is.
-                let Some(digit) = chars.next().and_then(|c| c.to_digit(16)) else {
-                    return value.encode_utf16().collect();
-                };
-                unit = unit * 16 + digit as u16;
-            }
-            result.push(unit);
-        } else {
-            let mut units = [0; 2];
-            result.extend_from_slice(c.encode_utf16(&mut units));
-        }
-    }
-    result
 }

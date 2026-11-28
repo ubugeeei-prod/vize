@@ -107,7 +107,7 @@ fn typed_defaults_and_rest() {
     let BindingPattern::ObjectPattern(object) = &first.pattern else {
         panic!("object binding");
     };
-    assert!(object.properties[0].computed);
+    assert!(object.properties[0].key.is_computed());
     assert_eq!(object.properties[0].key.span().source_text(pattern), "key");
     let BindingPattern::AssignmentPattern(default) = &object.properties[0].value else {
         panic!("binding default");
