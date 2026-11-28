@@ -9,7 +9,8 @@ use crate::ide::IdeContext;
 
 /// The synchronous path intentionally refuses conditional/legacy ambiguity.
 /// Ask the same native module-definition query as the import specifier, then
-/// inspect only the selected authored module. No manifest candidate is chosen here.
+/// accept only a selected Vue default export. Barrels need a native symbol
+/// query; following their re-export text here could select a commented export.
 pub(crate) async fn resolve_native_component_file(
     ctx: &IdeContext<'_>,
     component_name: &str,
@@ -35,11 +36,7 @@ pub(crate) async fn resolve_native_component_file(
         .into_iter()
         .filter_map(|location| {
             let module = location.uri.to_file_path().ok()?;
-            if super::is_vue_path(&module) {
-                (import.imported_name == "default").then_some(module)
-            } else {
-                super::resolve_exported_component(&module, &import.imported_name, 0)
-            }
+            (super::is_vue_path(&module) && import.imported_name == "default").then_some(module)
         })
         .collect::<Vec<_>>();
     targets.sort();

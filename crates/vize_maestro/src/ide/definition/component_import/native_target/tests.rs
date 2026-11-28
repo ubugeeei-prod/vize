@@ -83,6 +83,55 @@ fn native_selected_package_branch_supplies_tag_definition_and_generic_prop_hover
 }
 
 #[test]
+fn selected_barrels_never_follow_commented_reexports_for_component_contracts() {
+    crate::runtime::block_on(async {
+        let Some(runtime) = crate::test_support::tsgo() else {
+            return;
+        };
+        for clause in ["Child", "{ Child }"] {
+            let workspace = Workspace::new(false);
+            let source = Workspace::source("Level11").replace(
+                "import Child from '@scope/ui/Level11.vue';",
+                vize_l0::cstr!("import {clause} from '@scope/ui/Barrel';").as_str(),
+            );
+            let state = ServerState::new();
+            workspace.open(&state, &source, 1);
+            let bridge = workspace.bridge(runtime.clone()).await;
+            let ctx = IdeContext::new(&state, &workspace.uri, source.rfind("<Child").unwrap() + 2)
+                .unwrap();
+            assert_eq!(super::super::resolve_component_file(&ctx, "Child"), None);
+            let import = super::super::find_component_import(&ctx, "Child").unwrap();
+            let definition =
+                crate::ide::definition::module_specifier::definition_at_offset_with_corsa(
+                    &ctx,
+                    &bridge,
+                    import.specifier_offset,
+                )
+                .await
+                .unwrap();
+            let selected = workspace
+                .directory
+                .path()
+                .join("node_modules/@scope/ui/src/Barrel.ts")
+                .canonicalize()
+                .unwrap();
+            assert_eq!(
+                serde_json::to_value(definition).unwrap(),
+                json!({
+                    "uri": Url::from_file_path(selected).unwrap(),
+                    "range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}
+                })
+            );
+            assert_eq!(
+                resolve_native_component_file(&ctx, "Child", &bridge).await,
+                None
+            );
+            bridge.shutdown().await.unwrap();
+        }
+    });
+}
+
+#[test]
 fn native_import_lookup_retains_the_request_snapshot_across_same_length_edits() {
     crate::runtime::block_on(async {
         let Some(runtime) = crate::test_support::tsgo() else {

@@ -50,9 +50,20 @@ impl Workspace {
             r#"{
   "name":"@scope/ui", "type":"module", "exports": {
     "./Alpha.vue": "./src/Alpha.vue", "./Bravo.vue": "./src/Bravo.vue",
+    "./Barrel": { "types":"./src/Barrel.ts", "default":"./src/Wrong.ts" },
     "./*.vue": { "custom":"./src/Custom.vue", "types":"./src/Level11.vue", "default":"./src/Wrong.vue" }
   }
 }"#,
+        );
+        write(
+            root,
+            "node_modules/@scope/ui/src/Barrel.ts",
+            "// export { default as Child, default } from './Wrong.vue';\nexport { default as Child, default } from './Level11.vue';\n",
+        );
+        write(
+            root,
+            "node_modules/@scope/ui/src/Wrong.ts",
+            "export { default as Child, default } from './Wrong.vue';\n",
         );
         for (name, ty, generic) in [
             ("Level11", "number", true),
