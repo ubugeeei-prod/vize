@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "nod
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as pause } from "node:timers/promises";
-import type { HMRPayload } from "vite-plus";
+import type { HMRPayload, ViteDevServer } from "vite-plus";
 import { startNativeDevelopment } from "./development.ts";
 import { createNativeRefreshProgress } from "./refresh-progress.ts";
 
@@ -26,6 +26,23 @@ export interface NativeRefreshFixture {
   readonly finish: () => void;
 }
 
+/** The caller cannot close a server when fixture setup rejects before returning it. */
+async function releaseFailedFixtureSetup(
+  server: Pick<ViteDevServer, "close">,
+  cause: unknown,
+): Promise<never> {
+  try {
+    await server.close();
+  } catch (cleanupError) {
+    throw new AggregateError(
+      [cause, cleanupError],
+      "Native refresh setup failed and its owned server could not close.",
+      { cause },
+    );
+  }
+  throw cause;
+}
+
 /** Creates a real development server without editing tracked application sources. */
 export async function createNativeRefreshFixture(
   output: string,
@@ -45,85 +62,90 @@ export async function createNativeRefreshFixture(
     root,
     ...(compilerPath ? { compilerPath } : {}),
   });
-  let changed = false;
-  const client = server.environments.client;
-  if (!client) {
-    await server.close();
-    throw new Error("Native development requires a client environment.");
-  }
-  let rerenderObserved = false;
-  let sourceRefusalObserved = false;
-  const progress = createNativeRefreshProgress(
-    output,
-    application,
-    {
+  try {
+    let changed = false;
+    const client = server.environments.client;
+    if (!client) throw new Error("Native development requires a client environment.");
+    let rerenderObserved = false;
+    let sourceRefusalObserved = false;
+    const progress = createNativeRefreshProgress(
+      output,
+      application,
+      {
+        origin,
+        mode: server.config.mode,
+        productionRuntime: server.config.isProduction,
+        nodeEnvironment: process.env.NODE_ENV ?? null,
+      },
+      original,
+      replacement,
+    );
+    const originalSend = client.hot.send.bind(client.hot);
+    client.hot.send = (payload: HMRPayload | string, data?: unknown) => {
+      if (typeof payload === "string") {
+        if (changed && payload === "vize:rerender") {
+          rerenderObserved = true;
+          progress.emitRerender();
+        }
+        originalSend(payload, data);
+      } else {
+        if (changed && payload.type === "custom" && payload.event === "vize:rerender") {
+          rerenderObserved = true;
+          progress.emitRerender();
+        }
+        if (
+          payload.type === "error" &&
+          payload.err.message.includes("canonical SFC sections and empty native styles")
+        ) {
+          sourceRefusalObserved = true;
+        }
+        originalSend(payload);
+      }
+    };
+    let pending = "";
+    return {
       origin,
-      mode: server.config.mode,
-      productionRuntime: server.config.isProduction,
-      nodeEnvironment: process.env.NODE_ENV ?? null,
-    },
-    original,
-    replacement,
-  );
-  const originalSend = client.hot.send.bind(client.hot);
-  client.hot.send = (payload: HMRPayload | string, data?: unknown) => {
-    if (typeof payload === "string") {
-      if (changed && payload === "vize:rerender") {
-        rerenderObserved = true;
-        progress.emitRerender();
-      }
-      originalSend(payload, data);
-    } else {
-      if (changed && payload.type === "custom" && payload.event === "vize:rerender") {
-        rerenderObserved = true;
-        progress.emitRerender();
-      }
-      if (
-        payload.type === "error" &&
-        payload.err.message.includes("canonical SFC sections and empty native styles")
-      ) {
-        sourceRefusalObserved = true;
-      }
-      originalSend(payload);
-    }
-  };
-  let pending = "";
-  return {
-    origin,
-    close: () => server.close(),
-    observe(chunk) {
-      if (changed) return;
-      const observed = `${pending}${chunk}`;
-      pending = observed.slice(-refreshMarker.length);
-      if (!observed.includes(refreshMarker)) return;
-      progress.observeNativeState();
-      writeFileSync(applicationFile, replacement);
-      changed = true;
-      progress.writeTemplate();
-    },
-    async waitForTemplateUpdate() {
-      const deadline = Date.now() + 10000;
-      while (!rerenderObserved) {
-        if (Date.now() >= deadline)
-          throw new Error("Native template refresh did not reach the compiler's HMR boundary.");
-        await pause(20);
-      }
-    },
-    async waitForSourceRefusal() {
-      const deadline = Date.now() + 10000;
-      while (!sourceRefusalObserved) {
-        if (Date.now() >= deadline)
-          throw new Error("Native style save did not produce its HMR admission diagnostic.");
-        await pause(20);
-      }
-    },
-    finish() {
-      if (!changed || !rerenderObserved || readFileSync(applicationFile, "utf8") !== replacement) {
-        throw new Error("The native interaction test did not exercise its template refresh.");
-      }
-      progress.complete();
-    },
-  };
+      close: () => server.close(),
+      observe(chunk) {
+        if (changed) return;
+        const observed = `${pending}${chunk}`;
+        pending = observed.slice(-refreshMarker.length);
+        if (!observed.includes(refreshMarker)) return;
+        progress.observeNativeState();
+        writeFileSync(applicationFile, replacement);
+        changed = true;
+        progress.writeTemplate();
+      },
+      async waitForTemplateUpdate() {
+        const deadline = Date.now() + 10000;
+        while (!rerenderObserved) {
+          if (Date.now() >= deadline)
+            throw new Error("Native template refresh did not reach the compiler's HMR boundary.");
+          await pause(20);
+        }
+      },
+      async waitForSourceRefusal() {
+        const deadline = Date.now() + 10000;
+        while (!sourceRefusalObserved) {
+          if (Date.now() >= deadline)
+            throw new Error("Native style save did not produce its HMR admission diagnostic.");
+          await pause(20);
+        }
+      },
+      finish() {
+        if (
+          !changed ||
+          !rerenderObserved ||
+          readFileSync(applicationFile, "utf8") !== replacement
+        ) {
+          throw new Error("The native interaction test did not exercise its template refresh.");
+        }
+        progress.complete();
+      },
+    };
+  } catch (error) {
+    return releaseFailedFixtureSetup(server, error);
+  }
 }
 
 /**

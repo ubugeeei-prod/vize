@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { startNativeDevelopment } from "../scripts/development.ts";
 import { createNativeRefreshFixture } from "../scripts/refresh-fixture.ts";
 
@@ -24,6 +26,29 @@ void test("native development refuses an inherited production mode before compil
     if (previous === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = previous;
   }
+});
+
+void test("failed progress setup closes the real owned server and preserves its filesystem error", () => {
+  const result = spawnSync(
+    process.execPath,
+    [fileURLToPath(new URL("./fixture-setup-failure.ts", import.meta.url))],
+    {
+      encoding: "utf8",
+      env: process.env,
+      timeout: 30_000,
+      maxBuffer: 1024 * 1024,
+    },
+  );
+  assert.equal(result.error, undefined);
+  assert.equal(result.signal, null);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const packet = JSON.parse(result.stdout.trim().split("\n").at(-1) ?? "null") as {
+    readonly code: string;
+    readonly before: number;
+    readonly after: number;
+  };
+  assert.equal(packet.code, "EISDIR");
+  assert.equal(packet.before, packet.after);
 });
 
 void test("a loopback native development server emits real SFC HMR and refuses non-native styles", async () => {
