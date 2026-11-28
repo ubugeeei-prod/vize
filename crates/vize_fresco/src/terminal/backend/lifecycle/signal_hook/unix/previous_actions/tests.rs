@@ -24,13 +24,35 @@ fn assert_snapshot(snapshot: &[libc::sigaction], generation: usize) {
     }
 }
 
+mod sealing;
+
+fn reader_count(table: &PreviousActions) -> usize {
+    table.state.load(Ordering::SeqCst) / super::READER
+}
+
+fn set_reader_count(table: &PreviousActions, readers: usize) {
+    assert!(readers <= usize::MAX / super::READER);
+    let flags = table.state.load(Ordering::SeqCst) & super::FLAGS;
+    table
+        .state
+        .store(readers * super::READER | flags, Ordering::SeqCst);
+}
+
+#[test]
+fn inline_snapshot_metadata_fits_the_original_native_action_table() {
+    assert!(
+        std::mem::size_of::<PreviousActions>()
+            <= std::mem::size_of::<[Option<libc::sigaction>; SUPERVISED_SIGNALS.len()]>()
+    );
+}
+
 #[test]
 fn unpublished_and_out_of_range_actions_are_absent() {
     let table = PreviousActions::new();
     assert!(table.read(0).is_none());
     table.publish(actions(1));
     assert!(table.read(usize::MAX).is_none());
-    assert_eq!(table.readers.load(Ordering::SeqCst), 0);
+    assert_eq!(reader_count(&table), 0);
 }
 
 #[test]
@@ -55,9 +77,9 @@ fn same_thread_nested_readers_keep_independent_slots() {
     table.publish(actions(1));
     let outer = table.acquire();
     let inner = table.acquire();
-    assert_eq!(table.readers.load(Ordering::SeqCst), 2);
+    assert_eq!(reader_count(&table), 2);
     drop(outer);
-    assert_eq!(table.readers.load(Ordering::SeqCst), 1);
+    assert_eq!(reader_count(&table), 1);
     table.publish(actions(2));
     assert_snapshot(inner.actions(), 1);
     drop(inner);
@@ -113,7 +135,7 @@ fn concurrent_readers_observe_complete_immutable_generations() {
             thread::yield_now();
         }
     });
-    assert_eq!(table.readers.load(Ordering::SeqCst), 0);
+    assert_eq!(reader_count(&table), 0);
 }
 
 #[test]
@@ -137,7 +159,7 @@ fn owned_chaining_values_release_the_reader_before_foreign_dispatch() {
         .expect("the complete default action is retained");
     assert_eq!(default.sa_sigaction, libc::SIG_DFL);
     assert_eq!(default.sa_flags, flags);
-    assert_eq!(table.readers.load(Ordering::SeqCst), 0);
+    assert_eq!(reader_count(&table), 0);
 }
 
 #[test]
@@ -158,7 +180,7 @@ fn custom_actions_preserve_the_handler_address_and_selected_abi() {
         table.read(0),
         Some(PreviousAction::Siginfo(0x1010))
     ));
-    assert_eq!(table.readers.load(Ordering::SeqCst), 0);
+    assert_eq!(reader_count(&table), 0);
 }
 
 #[test]
@@ -169,75 +191,56 @@ fn an_unpublished_reader_never_borrows_a_later_generation() {
     table.publish(actions(2));
     assert!(reader.actions().is_empty());
     assert_snapshot(table.acquire().actions(), 2);
-    assert_eq!(table.readers.load(Ordering::SeqCst), 0);
-}
-
-#[test]
-fn sealing_keeps_reserved_readers_and_removes_later_reader_updates() {
-    let table = PreviousActions::new();
-    table.publish(actions(1));
-    let reserved = table.acquire();
-    table.seal();
-    let sealed = table.acquire();
-    assert_eq!(table.readers.load(Ordering::SeqCst), 1);
-    assert_snapshot(reserved.actions(), 1);
-    assert_snapshot(sealed.actions(), 1);
-    drop(reserved);
-    assert_eq!(table.readers.load(Ordering::SeqCst), 0);
-    assert_snapshot(sealed.actions(), 1);
-}
-
-#[test]
-#[should_panic(expected = "sealed signal actions cannot be republished")]
-fn a_sealed_table_rejects_republication_before_mutation() {
-    let table = PreviousActions::new();
-    table.publish(actions(1));
-    table.seal();
-    let reader = table.acquire();
-    assert_snapshot(reader.actions(), 1);
-    table.publish(actions(2));
+    assert_eq!(reader_count(&table), 0);
 }
 
 #[test]
 fn an_exhausted_reader_counter_rejects_a_reservation_without_wrapping() {
     let table = PreviousActions::new();
     table.publish(actions(1));
-    table.readers.store(usize::MAX, Ordering::SeqCst);
+    set_reader_count(&table, usize::MAX / super::READER);
     let state = table.state.load(Ordering::SeqCst);
     assert!(table.reserve(state).is_none());
-    assert_eq!(table.readers.load(Ordering::SeqCst), usize::MAX);
-    table.readers.store(0, Ordering::SeqCst);
+    assert_eq!(table.state.load(Ordering::SeqCst), state);
+    assert_eq!(reader_count(&table), usize::MAX / super::READER);
+    set_reader_count(&table, 0);
     assert_snapshot(table.acquire().actions(), 1);
 }
 
 #[test]
-fn sealing_drains_old_readers_before_reclaiming_the_inactive_allocation() {
+fn publication_preserves_counted_readers_and_drop_preserves_new_flags() {
     let table = PreviousActions::new();
     table.publish(actions(1));
+    let before = table.state.load(Ordering::SeqCst) & super::FLAGS;
     let retained = table.acquire();
-    let old_state = table.state.load(Ordering::SeqCst);
     table.publish(actions(2));
-    thread::scope(|scope| {
-        let installer = scope.spawn(|| table.seal());
-        while table.state.load(Ordering::SeqCst) & super::SEALED == 0 {
-            thread::yield_now();
-        }
-        assert_snapshot(retained.actions(), 1);
-        assert_snapshot(table.acquire().actions(), 2);
-        assert!(table.reserve(old_state).is_none());
-        drop(retained);
-        installer.join().unwrap();
-    });
-    assert_eq!(table.readers.load(Ordering::SeqCst), 0);
+    let published = table.state.load(Ordering::SeqCst) & super::FLAGS;
+    assert_ne!(before, published);
+    assert_eq!(reader_count(&table), 1);
+    assert_snapshot(retained.actions(), 1);
+    drop(retained);
+    assert_eq!(reader_count(&table), 0);
+    assert_eq!(table.state.load(Ordering::SeqCst) & super::FLAGS, published);
     assert_snapshot(table.acquire().actions(), 2);
-    // The inactive allocation was reclaimed: use the actual checked borrow
-    // with its reserved generation to observe the empty cell after sealing.
-    let inactive = super::Reader {
-        generation: Some(&table.second),
-        readers: &table.readers,
-        reserved: false,
-    };
-    assert!(inactive.actions().is_empty());
+}
+
+#[test]
+fn count_only_churn_does_not_invalidate_the_observed_publication() {
+    let table = PreviousActions::new();
+    table.publish(actions(1));
+    let flags = table.state.load(Ordering::SeqCst) & super::FLAGS;
+    let first = table.reserve(flags).unwrap();
+    let second = table.reserve(flags).unwrap();
+    assert_eq!(reader_count(&table), 2);
+    drop(first);
+    let third = table.reserve(flags).unwrap();
+    assert_eq!(reader_count(&table), 2);
+    assert_snapshot(second.actions(), 1);
+    assert_snapshot(third.actions(), 1);
+    drop(second);
+    drop(third);
+    assert_eq!(reader_count(&table), 0);
+    assert_eq!(table.state.load(Ordering::SeqCst), flags);
 }
 
 #[test]

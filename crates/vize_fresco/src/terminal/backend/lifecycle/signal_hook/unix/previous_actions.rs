@@ -5,13 +5,17 @@
 //! Publications reuse two bounded table allocations. Reusing an older
 //! generation waits for readers to drain before replacing it. A reader
 //! reserves the observed publication and validates it before borrowing any
-//! bytes. Successful installation seals the table permanently, so subsequent
-//! handlers read immutable storage without updating a reader counter. Only
+//! bytes. Successful installation copies the table into permanent inline
+//! storage, drains readers and reclaims both temporary allocations. Subsequent
+//! handlers read that immutable snapshot without updating a reader counter. Only
 //! the installer waits, and no guard crosses a foreign callback.
 
 use std::{
     cell::UnsafeCell,
-    sync::atomic::{AtomicU8, AtomicUsize, Ordering},
+    sync::{
+        OnceLock,
+        atomic::{AtomicUsize, Ordering},
+    },
 };
 
 use super::SUPERVISED_SIGNALS;
@@ -21,10 +25,12 @@ mod tests;
 
 type Actions = [libc::sigaction; SUPERVISED_SIGNALS.len()];
 
-const CURRENT: u8 = 1;
-const FIRST: u8 = 2;
-const SECOND: u8 = 4;
-const SEALED: u8 = 8;
+const CURRENT: usize = 1;
+const FIRST: usize = 2;
+const SECOND: usize = 4;
+const SEALED: usize = 8;
+const FLAGS: usize = CURRENT | FIRST | SECOND | SEALED;
+const READER: usize = FLAGS + 1;
 
 struct Generation {
     actions: UnsafeCell<Option<Box<Actions>>>,
@@ -41,8 +47,10 @@ impl Generation {
 pub(super) struct PreviousActions {
     first: Generation,
     second: Generation,
-    readers: AtomicUsize,
-    state: AtomicU8,
+    // Low four bits are publication flags; remaining bits count reservations.
+    // Updating flags must preserve concurrent reservations in this same word.
+    state: AtomicUsize,
+    sealed: OnceLock<Actions>,
 }
 
 impl PreviousActions {
@@ -50,8 +58,8 @@ impl PreviousActions {
         Self {
             first: Generation::new(),
             second: Generation::new(),
-            readers: AtomicUsize::new(0),
-            state: AtomicU8::new(0),
+            state: AtomicUsize::new(0),
+            sealed: OnceLock::new(),
         }
     }
 
@@ -62,38 +70,63 @@ impl PreviousActions {
     /// Publication and sealing share `SIGNAL_HOOK_INSTALLATION`.
     /// Reuse an inactive allocation; at most two fixed allocations exist.
     pub(super) fn publish(&self, previous: Actions) -> Reader<'_> {
-        let state = self.state.load(Ordering::SeqCst);
+        let state = self.state.load(Ordering::SeqCst) & FLAGS;
         assert_eq!(
             state & SEALED,
             0,
             "sealed signal actions cannot be republished"
         );
-        let initialized = if state & CURRENT == 0 { SECOND } else { FIRST };
-        let previous = match self.replace_inactive(state, None) {
+        let next = state & CURRENT == 0;
+        let initialized = if next { SECOND } else { FIRST };
+        let previous = match self.replace_generation(state, next, None) {
             Some(mut allocation) => {
                 *allocation = previous;
                 allocation
             }
             None => Box::new(previous),
         };
-        drop(self.replace_inactive(state, Some(previous)));
+        drop(self.replace_generation(state, next, Some(previous)));
         self.state
-            .store((state | initialized) ^ CURRENT, Ordering::SeqCst);
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |word| {
+                (word & FLAGS == state)
+                    .then_some((word & !FLAGS) | ((state | initialized) ^ CURRENT))
+            })
+            .expect("publication preserves every concurrent reservation");
         self.acquire()
     }
 
-    /// Seal under the installation mutex, then free the drained older allocation.
+    /// Publish permanent inline storage, then drain and free both retry tables.
     pub(super) fn seal(&self) {
+        let snapshot: Actions = {
+            let current = self.acquire();
+            current
+                .actions()
+                .try_into()
+                .expect("one saved action per supervised signal")
+        };
+        assert!(
+            self.sealed.set(snapshot).is_ok(),
+            "signal actions already sealed"
+        );
         let state = self.state.fetch_or(SEALED, Ordering::SeqCst) | SEALED;
-        drop(self.replace_inactive(state, None));
+        // SEALED acquisitions use the permanent snapshot, including callers
+        // that missed `sealed.get` just before publication. Draining reserved
+        // readers therefore also permits reclaiming the former current table.
+        for second in [false, true] {
+            drop(self.replace_generation(state, second, None));
+        }
     }
 
-    fn replace_inactive(&self, state: u8, previous: Option<Box<Actions>>) -> Option<Box<Actions>> {
-        let next = state & CURRENT == 0;
-        let initialized = if next { SECOND } else { FIRST };
+    fn replace_generation(
+        &self,
+        state: usize,
+        second: bool,
+        previous: Option<Box<Actions>>,
+    ) -> Option<Box<Actions>> {
+        let initialized = if second { SECOND } else { FIRST };
         if state & initialized != 0 {
             let mut spins = 0_u8;
-            while self.readers.load(Ordering::SeqCst) != 0 {
+            while self.state.load(Ordering::SeqCst) & !FLAGS != 0 {
                 if spins < 64 {
                     spins = spins.saturating_add(1);
                     std::hint::spin_loop();
@@ -107,15 +140,17 @@ impl PreviousActions {
         // borrow no generation), or every previously validated reader drained.
         // Late reservations validate the publication again before reading: they
         // reject an inactive generation, or see the complete publication below.
-        // Sealing rejects all future publishers before uncounted readers can
-        // start, and reclaims only the inactive allocation after draining.
-        let generation = self.generation(next);
+        // Sealing rejects all future publishers and redirects acquisitions to
+        // the permanent inline snapshot before reclaiming either allocation.
+        // Only seal may select the former current generation, after publishing
+        // SEALED and draining every previously validated counted reader.
+        let generation = self.generation(second);
         unsafe { std::mem::replace(&mut *generation.actions.get(), previous) }
     }
 
     fn acquire(&self) -> Reader<'_> {
         loop {
-            let state = self.state.load(Ordering::SeqCst);
+            let state = self.state.load(Ordering::SeqCst) & FLAGS;
             if let Some(reader) = self.reserve(state) {
                 return reader;
             }
@@ -123,35 +158,50 @@ impl PreviousActions {
     }
 
     #[inline]
-    fn reserve(&self, state: u8) -> Option<Reader<'_>> {
+    fn reserve(&self, state: usize) -> Option<Reader<'_>> {
+        let state = state & FLAGS;
+        if state & SEALED != 0 {
+            return Some(Reader {
+                generation: None,
+                sealed: Some(
+                    self.sealed
+                        .get()
+                        .expect("SEALED follows inline publication"),
+                ),
+                state: &self.state,
+                reserved: false,
+            });
+        }
         if state & (FIRST | SECOND) == 0 {
             return Some(Reader {
                 generation: None,
-                readers: &self.readers,
+                sealed: None,
+                state: &self.state,
                 reserved: false,
             });
         }
         let generation = Some(self.generation(state & CURRENT != 0));
-        let reserved = state & SEALED == 0;
-        if reserved {
-            self.readers
-                .try_update(Ordering::SeqCst, Ordering::SeqCst, |readers| {
-                    readers.checked_add(1)
-                })
-                .ok()?;
-            if self.state.load(Ordering::SeqCst) != state {
-                self.readers.fetch_sub(1, Ordering::SeqCst);
-                return None;
-            }
+        self.state
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |word| {
+                word.checked_add(READER)
+            })
+            .ok()?;
+        if self.state.load(Ordering::SeqCst) & FLAGS != state {
+            self.state.fetch_sub(READER, Ordering::SeqCst);
+            return None;
         }
         Some(Reader {
             generation,
-            readers: &self.readers,
-            reserved,
+            sealed: None,
+            state: &self.state,
+            reserved: true,
         })
     }
 
     pub(super) fn read(&self, index: usize) -> Option<PreviousAction> {
+        if let Some(actions) = self.sealed.get() {
+            return Some(PreviousAction::from(actions.get(index)?));
+        }
         let reader = self.acquire();
         Some(PreviousAction::from(reader.actions().get(index)?))
     }
@@ -159,27 +209,31 @@ impl PreviousActions {
 
 // SAFETY: serialized publishers mutate an inactive, unpublished or drained
 // generation. Validated readers pin their generation until their slot drops.
-// Sealing forbids future publication before readers stop reserving slots,
-// then reclaims only the inactive allocation after reserved readers drain.
+// Sealing publishes a permanent inline snapshot and forbids future publication
+// before redirecting acquisitions, then reclaims both temporary allocations
+// after reserved readers drain.
 // See `publish` and `acquire`; `sigaction` is plain Send + Sync C data.
 unsafe impl Sync for PreviousActions {}
 
 pub(super) struct Reader<'a> {
     generation: Option<&'a Generation>,
-    readers: &'a AtomicUsize,
+    sealed: Option<&'a Actions>,
+    state: &'a AtomicUsize,
     reserved: bool,
 }
 
 impl Reader<'_> {
     pub(super) fn actions(&self) -> &[libc::sigaction] {
+        if let Some(sealed) = self.sealed {
+            return sealed;
+        }
         let Some(generation) = self.generation else {
             return &[];
         };
         // SAFETY: `acquire` reserved this generation before validating its
         // publication, in the same sequentially consistent order as the
-        // publisher's drain check, or observed a sealed table that forbids
-        // subsequent writes to this current generation. Publication follows
-        // the complete write.
+        // publisher's drain check. Sealed readers use the separate immutable
+        // inline snapshot above. Publication follows the complete write.
         // Reuse waits for reserved readers; the returned borrow ends before
         // Drop releases that slot. Drop holds no reference to the action bytes.
         let actions = unsafe { &*generation.actions.get() };
@@ -190,7 +244,7 @@ impl Reader<'_> {
 impl Drop for Reader<'_> {
     fn drop(&mut self) {
         if self.reserved {
-            self.readers.fetch_sub(1, Ordering::SeqCst);
+            self.state.fetch_sub(READER, Ordering::SeqCst);
         }
     }
 }
