@@ -285,3 +285,11 @@ tests/_fixtures/differential/typechecker/static-template-ref-uninitialized-runti
 
 # Frozen source copies are hashed byte for byte.
 tests/_fixtures/byte-custody/** -text
+
+# Source-bound native runtime SFC witnesses retain identical bytes on every host.
+npm/native-runtime/src/components/NativeButton.vue text eol=lf
+npm/native-runtime/src/components/NativeText.vue text eol=lf
+npm/native-runtime/src/components/NativeView.vue text eol=lf
+tools/fixtures/native-runtime-consumer/src/App.vue text eol=lf
+tools/fixtures/native-runtime-consumer/types/positive.vue text eol=lf
+tools/fixtures/native-runtime-consumer/types/negative.vue text eol=lf
