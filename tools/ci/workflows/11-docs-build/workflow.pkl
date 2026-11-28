@@ -88,7 +88,7 @@ jobs {
       ci.use("./.github/actions/setup-rust-script")
       new Dynamic {
         name = "Install JS dependencies"
-        run = "node tools/support/github/vp-install.ts --filter './docs...' --filter './npm/builder/vite...' --filter './npm/cli...' --filter './npm/native...' --filter './npm/ui...' --filter './npm/compose/core...' --filter './npm/fresco...' --filter './tools...'"
+        run = "node tools/support/github/vp-install.ts --filter 'vize-workspace' --filter './docs...' --filter './npm/builder/vite...' --filter './npm/cli...' --filter './npm/native...' --filter './npm/ui...' --filter './npm/compose/core...' --filter './npm/fresco...' --filter './tools...'"
       }
       new Dynamic {
         name = "Build @vizejs/vite-plugin"

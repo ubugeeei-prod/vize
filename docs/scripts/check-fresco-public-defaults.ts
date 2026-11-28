@@ -17,23 +17,39 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
   frescoGenericDefaultContracts,
   frescoPublicDefaults,
 } from "./fresco-public-defaults/contracts.ts";
+import {
+  materializeFrescoTestingGuide,
+  testingGuide,
+  verifyTestingGuideTap,
+} from "./fresco-public-defaults/testing-guide.ts";
 
-const root = resolve(import.meta.dirname, "../..");
+const root = realpathSync(resolve(import.meta.dirname, "../.."));
 const evidence = resolve(root, "docs-render-evidence/fresco-public-defaults");
 mkdirSync(evidence, { recursive: true });
 
-function command(name: string, executable: string, args: string[], cwd = root): string {
-  const result = spawnSync(executable, args, { cwd, encoding: "utf8", timeout: 240_000 });
+function command(
+  name: string,
+  executable: string,
+  args: string[],
+  cwd = root,
+  env = process.env,
+): string {
+  const result = spawnSync(executable, args, { cwd, env, encoding: "utf8", timeout: 240_000 });
   writeFileSync(join(evidence, `${name}.stdout.log`), result.stdout ?? "");
   writeFileSync(join(evidence, `${name}.stderr.log`), result.stderr ?? "");
+  writeFileSync(
+    join(evidence, `${name}.status.json`),
+    `${JSON.stringify({ executable, args, cwd, nodeEnv: env.NODE_ENV ?? null, status: result.status, signal: result.signal, error: result.error?.message }, null, 2)}\n`,
+  );
   if (result.error) throw result.error;
+  assert.equal(result.signal, null, `${name}: child must not be signalled`);
   assert.equal(result.status, 0, `${name}: ${(result.stderr || result.stdout).slice(-6000)}`);
   return result.stdout;
 }
@@ -62,6 +78,9 @@ const sourceInputs = [
   "docs/scripts/check-fresco-public-defaults.ts",
   "tests/_fixtures/docs/fresco-public-defaults",
   "docs/scripts/fresco-public-defaults",
+  testingGuide,
+  "tools/support/documentation/markdown-recipes.ts",
+  "tools/support/documentation/recipe-quality.ts",
   "npm/ui/scripts/reference-docs/component-defaults.ts",
   "npm/ui/scripts/reference-docs/sfc-component-defaults.ts",
   "npm/ui/scripts/reference-docs/compiled-sfc-defaults.ts",
@@ -95,12 +114,19 @@ for (const [name, records] of Object.entries(contracts))
       `${name}.${record.name}: authored source contract`,
     );
 writeFileSync(join(evidence, "source-contracts.json"), `${JSON.stringify(contracts, null, 2)}\n`);
-const consumer = mkdtempSync(
-  join(process.env.RUNNER_TEMP ?? tmpdir(), "vize-fresco-doc-consumer-"),
-);
-assert.ok(relative(root, consumer).startsWith(".."), "Consumer must be outside the checkout");
-const receipt: Record<string, unknown> = { schemaVersion: 1, sourceSha, sourceHashes, consumer };
+let allocatedConsumer: string | undefined;
+const receipt: Record<string, unknown> = { schemaVersion: 1, sourceSha, sourceHashes };
 try {
+  allocatedConsumer = mkdtempSync(
+    join(process.env.RUNNER_TEMP ?? tmpdir(), "vize-fresco-doc-consumer-"),
+  );
+  const consumer = realpathSync(allocatedConsumer);
+  receipt.consumer = consumer;
+  const location = relative(root, consumer);
+  assert.ok(
+    isAbsolute(location) || location === ".." || location.startsWith(`..${sep}`),
+    "Consumer must be outside the checkout",
+  );
   const frescoRequire = createRequire(join(root, "npm/fresco/package.json"));
   receipt.providers = Object.fromEntries(
     ["vue", "@vue/compiler-sfc", "@vitejs/plugin-vue", "vite-plus", "typescript"].map((name) => {
@@ -219,6 +245,8 @@ try {
   );
   writeFileSync(join(consumer, "package.json"), '{"private":true,"type":"module"}\n');
   copyFileSync(join(evidence, "source-contracts.json"), join(consumer, "contracts.json"));
+  const guide = await materializeFrescoTestingGuide(consumer, evidence);
+  receipt.testingGuide = guide.identities;
   command(
     "consumer-typecheck",
     process.execPath,
@@ -239,12 +267,32 @@ try {
       "--types",
       "node",
       worker,
+      ...guide.modules,
     ],
     consumer,
   );
   const outcomes = [];
   const executedEntries: Record<string, unknown> = {};
   for (const nodeEnv of ["development", "production"]) {
+    const guideOutput = command(
+      `testing-guide-${nodeEnv}`,
+      process.execPath,
+      ["--test", "--test-reporter=tap", "--test-concurrency=1", ...guide.modules],
+      consumer,
+      { ...process.env, NODE_ENV: nodeEnv },
+    );
+    verifyTestingGuideTap(guideOutput);
+    assert.equal(
+      readFileSync(join(evidence, `testing-guide-${nodeEnv}.stderr.log`), "utf8"),
+      "",
+      `${nodeEnv}: displayed examples must execute without warnings`,
+    );
+    for (const { filename, sha256 } of guide.identities)
+      assert.equal(
+        digest(join(consumer, filename)),
+        sha256,
+        `${filename}: executed source changed`,
+      );
     const observations = join(evidence, `observations-${nodeEnv}.json`);
     rmSync(observations, { force: true });
     const result = spawnSync(
@@ -292,5 +340,5 @@ try {
   throw error;
 } finally {
   writeFileSync(join(evidence, "receipt.json"), `${JSON.stringify(receipt, null, 2)}\n`);
-  rmSync(consumer, { recursive: true, force: true });
+  if (allocatedConsumer) rmSync(allocatedConsumer, { recursive: true, force: true });
 }

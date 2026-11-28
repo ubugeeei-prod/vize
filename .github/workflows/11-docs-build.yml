@@ -79,7 +79,7 @@ jobs:
           run-install: false
       - uses: ./.github/actions/setup-rust-script
       - name: Install JS dependencies
-        run: node tools/support/github/vp-install.ts --filter './docs...' --filter './npm/builder/vite...' --filter './npm/cli...' --filter './npm/native...' --filter './npm/ui...' --filter './npm/compose/core...' --filter './npm/fresco...' --filter './tools...'
+        run: node tools/support/github/vp-install.ts --filter 'vize-workspace' --filter './docs...' --filter './npm/builder/vite...' --filter './npm/cli...' --filter './npm/native...' --filter './npm/ui...' --filter './npm/compose/core...' --filter './npm/fresco...' --filter './tools...'
 
       - name: Build @vizejs/vite-plugin
         run: node tools/support/github/run-many.ts vp run --filter './npm/native' build:ci -- vp run --filter './npm/cli' build -- vp run --filter './npm/builder/vite' build
