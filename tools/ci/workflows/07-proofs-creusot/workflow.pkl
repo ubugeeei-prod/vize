@@ -13,6 +13,7 @@ on {
     paths = new Listing {
       ".github/workflows/07-proofs-creusot.yml"
       "tools/nix/creusot/**"
+      "tools/ci/commands/editor-projection-mutants.ts"
       "tests/formal/creusot/**"
       "crates/vize_atelier_core/src/codegen/helpers/creusot.rs"
       "crates/vize_atelier_core/src/codegen/helpers/escape_gate.rs"
@@ -67,6 +68,7 @@ on {
     paths = new Listing {
       ".github/workflows/07-proofs-creusot.yml"
       "tools/nix/creusot/**"
+      "tools/ci/commands/editor-projection-mutants.ts"
       "tests/formal/creusot/**"
       "crates/vize_atelier_core/src/codegen/helpers/creusot.rs"
       "crates/vize_atelier_core/src/codegen/helpers/escape_gate.rs"
@@ -126,6 +128,12 @@ on {
       }
       repair_replay_journals {
         description = "Also regenerate genuine workspace journals for review; grants no replay acceptance"
+        type = "boolean"
+        default = false
+        required = false
+      }
+      check_editor_projection_mutants {
+        description = "Reject defects in the actual product kernel; never substitutes for full replay"
         type = "boolean"
         default = false
         required = false
@@ -240,6 +248,64 @@ jobs {
         with {
           name = "editor-projection-certificates-${{ github.sha }}"
           path = "tests/formal/creusot/verif/vize_incremental_editor_projection_proofs_rlib/\ntests/formal/creusot/verif/**/proof.json"
+          `if-no-files-found` = "error"
+          `retention-days` = 30
+        }
+      }
+    }
+  }
+  `editor-projection-mutants` {
+    name = "Reject actual editor projection mutants"
+    `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.check_editor_projection_mutants }}"
+    `runs-on` = "${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}"
+    `timeout-minutes` = 30
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with { `persist-credentials` = false }
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        with { `node-version-file` = "package.json" }
+      }
+      new Dynamic {
+        uses = "cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3"
+        with {
+          extra_nix_config = """
+          keep-derivations = true
+          keep-outputs = true
+
+          """
+        }
+      }
+      new Dynamic {
+        name = "Cache the Creusot toolchain"
+        uses = "nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569"
+        with {
+          `primary-key` = "creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}"
+          `restore-prefixes-first-match` = "creusot-${{ runner.os }}-${{ runner.arch }}-"
+          `gc-max-store-size-linux` = "8G"
+        }
+      }
+      new Dynamic {
+        name = "Build the pinned toolchain"
+        run = #"nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs"#
+      }
+      new Dynamic {
+        name = "Check fresh proofs and exact product mutants"
+        run = "nix develop 'path:./tools/nix/creusot' --command node tools/ci/commands/editor-projection-mutants.ts"
+      }
+      new Dynamic {
+        name = "Restore the exact checked-out kernel and certificates"
+        `if` = "always()"
+        run = "node tools/ci/commands/editor-projection-mutants.ts --restore"
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always()"
+        with {
+          name = "editor-projection-mutant-evidence-${{ github.sha }}"
+          path = "${{ runner.temp }}/editor-projection-mutants/**\n!${{ runner.temp }}/editor-projection-mutants/*-target/**"
           `if-no-files-found` = "error"
           `retention-days` = 30
         }

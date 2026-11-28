@@ -82,6 +82,7 @@ test("the Creusot workflow replays every proof whenever a proved kernel changes"
   const own = [
     ".github/workflows/07-proofs-creusot.yml",
     "tools/nix/creusot/**",
+    "tools/ci/commands/editor-projection-mutants.ts",
     "tests/formal/creusot/**",
   ];
   const expected = [...own, ...kernels];
@@ -90,7 +91,11 @@ test("the Creusot workflow replays every proof whenever a proved kernel changes"
   assert.deepEqual(workflow.on.push.branches, ["main"]);
   assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
 
-  assert.deepEqual(Object.keys(workflow.jobs).sort(), ["editor-projection-discovery", "prove"]);
+  assert.deepEqual(Object.keys(workflow.jobs).sort(), [
+    "editor-projection-discovery",
+    "editor-projection-mutants",
+    "prove",
+  ]);
   const job = workflow.jobs.prove!;
   assert.equal(job.name, "Creusot proofs");
   assert.equal(job.if, undefined, "full replay always runs, including discovery dispatches");
@@ -145,6 +150,34 @@ test("certificate discovery has a separate manual check and never substitutes fo
         "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -- --locked",
       ],
     ],
+  );
+  assert.equal(workflow.jobs.prove!.if, undefined);
+});
+
+test("mutants use a separate manual check and cannot suppress complete replay", () => {
+  const workflow = parseYaml(fs.readFileSync(workflowFile, "utf8")) as Workflow;
+  const job = workflow.jobs["editor-projection-mutants"]!;
+  assert.equal(
+    job.if,
+    "${{ github.event_name == 'workflow_dispatch' && inputs.check_editor_projection_mutants }}",
+  );
+  assert.ok(job["continue-on-error"] === undefined || job["continue-on-error"] === false);
+  for (const step of job.steps) {
+    assert.ok(step["continue-on-error"] === undefined || step["continue-on-error"] === false);
+    if (step.uses?.startsWith("actions/upload-artifact@")) {
+      assert.equal(step.if, "always()");
+      assert.equal(step.with?.name, "editor-projection-mutant-evidence-${{ github.sha }}");
+      assert.equal(step.with?.["if-no-files-found"], "error");
+    } else if (step.run?.endsWith("editor-projection-mutants.ts --restore")) {
+      assert.equal(step.if, "always()");
+    } else assert.equal(step.if, undefined);
+  }
+  assert.ok(
+    job.steps.some(
+      (step) =>
+        step.run ===
+        "nix develop 'path:./tools/nix/creusot' --command node tools/ci/commands/editor-projection-mutants.ts",
+    ),
   );
   assert.equal(workflow.jobs.prove!.if, undefined);
 });

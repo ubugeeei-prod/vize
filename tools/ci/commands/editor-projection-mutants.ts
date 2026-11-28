@@ -1,0 +1,255 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const packageName = "vize_incremental_editor_projection_proofs";
+const kernelPath = "crates/vize_incremental/src/template/projection.rs";
+const kernelJournal = "projection/authored/proof.json";
+const wrapperJournal = "all_utf8_ranges_match_the_reference_and_fit_the_source_file/proof.json";
+const kernelGoals = [
+  "vc_authored",
+  "vc_branch_Option_ref_u8",
+  "vc_elim_Break",
+  "vc_elim_Continue",
+  "vc_from_residual_Option_tup2_u32_u32",
+  "vc_get_u8",
+  "vc_len_u8",
+];
+const wrapperGoals = [
+  "vc_all_utf8_ranges_match_the_reference_and_fit_the_source_file",
+  "vc_authored",
+];
+
+type Journal = { proofs?: { Coma?: Record<string, unknown> } };
+
+/** An unknown, empty, or partly open proof is never a solved certificate. */
+export function solved(proof: unknown): boolean {
+  if (!proof || typeof proof !== "object") return false;
+  const node = proof as Record<string, unknown>;
+  if (typeof node.prover === "string" && node.prover.length > 0) return true;
+  return (
+    typeof node.tactic === "string" &&
+    Array.isArray(node.children) &&
+    node.children.length > 0 &&
+    node.children.every(solved)
+  );
+}
+
+/** Reject only the intended product postcondition; every unrelated VC must close. */
+export function validateProofs(
+  kernel: Journal,
+  wrapper: Journal,
+  log: string,
+  mutant: boolean,
+): void {
+  const actual = kernel.proofs?.Coma ?? {};
+  const outer = wrapper.proofs?.Coma ?? {};
+  assert.deepEqual(
+    Object.keys(actual)
+      .filter((x) => x !== "vc_authored")
+      .sort(),
+    kernelGoals.slice(1).sort(),
+  );
+  assert.deepEqual(Object.keys(outer).sort(), [...wrapperGoals].sort());
+  for (const goal of kernelGoals.slice(1))
+    assert.ok(solved(actual[goal]), `unrelated kernel goal ${goal}`);
+  for (const goal of wrapperGoals) assert.ok(solved(outer[goal]), `wrapper goal ${goal}`);
+  if (mutant) {
+    assert.ok(!solved(actual.vc_authored), "mutant unexpectedly satisfies its contract");
+    const normalized = log.replace(/\x1b\[[0-9;]*m/gu, "").replaceAll("\\", "/");
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+    const failures = [
+      ...normalized.matchAll(
+        /File "([^"\n]+)",[^\n]*proof failed\r?\n[^\n]*Goal ([\w.]+): [^\n]*✘/gu,
+      ),
+    ];
+    assert.equal(failures.length, 1, "only the intended kernel goal may fail");
+    assert.equal(
+      path.resolve(root, "tests/formal/creusot", failures[0]![1]!),
+      path.join(root, kernelPath),
+    );
+    assert.equal(failures[0]![2], "Coma.vc_authored");
+    assert.equal(
+      [...normalized.matchAll(/Goal [\w.]+: [^\n]*✘/gu)].length,
+      1,
+      "no unpaired failed goals",
+    );
+    assert.doesNotMatch(normalized, /error\[E\d+\]|could not compile|panicked at|out of memory/iu);
+  } else {
+    assert.deepEqual(Object.keys(actual).sort(), [...kernelGoals].sort());
+    assert.ok(solved(actual.vc_authored), "baseline product postcondition");
+  }
+}
+
+function main(): void {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+  if (process.argv[2] === "--restore") {
+    for (const args of [
+      [
+        "restore",
+        "--",
+        kernelPath,
+        "tests/formal/creusot/verif",
+        "tests/formal/creusot/why3find.json",
+      ],
+      ["diff", "--exit-code"],
+    ]) {
+      const result = spawnSync("git", args, { cwd: root, stdio: "inherit" });
+      assert.equal(result.status, 0, "restore exact checkout");
+    }
+    return;
+  }
+  assert.equal(process.argv.length, 2, "unexpected arguments");
+  const workspace = path.join(root, "tests/formal/creusot");
+  const source = path.join(root, kernelPath);
+  const generated = path.join(workspace, "verif", `${packageName}_rlib`);
+  const configuration = path.join(workspace, "why3find.json");
+  const evidence = path.join(process.env.RUNNER_TEMP ?? os.tmpdir(), "editor-projection-mutants");
+  fs.rmSync(evidence, { recursive: true, force: true });
+  fs.mkdirSync(evidence, { recursive: true });
+  const backup = fs.mkdtempSync(path.join(os.tmpdir(), "editor-projection-original-"));
+  const original = fs.readFileSync(source);
+  const config = fs.readFileSync(configuration);
+  fs.cpSync(generated, path.join(backup, "verif"), { recursive: true });
+  const digest = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
+  const journalManifest = (directory: string): Record<string, string> =>
+    Object.fromEntries(
+      fs
+        .readdirSync(directory, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => path.relative(directory, path.join(entry.parentPath, entry.name)))
+        .sort()
+        .map((name) => [name, digest(fs.readFileSync(path.join(directory, name)))]),
+    );
+  const originalJournals = journalManifest(generated);
+  const git = (...args: string[]) => {
+    const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  assert.equal(git("status", "--porcelain", "--untracked-files=all"), "", "clean input source");
+  const sourceSha = git("rev-parse", "HEAD");
+  assert.equal(sourceSha, process.env.GITHUB_SHA, "workflow source identity");
+  const versions: Record<string, string> = {};
+  for (const [name, command, args] of [
+    ["rustc", "rustc", ["--version", "--verbose"]],
+    ["cargo", "cargo", ["--version"]],
+    ["creusot", "cargo", ["creusot", "--version"]],
+    ["why3find", "why3find", ["--version"]],
+  ] as const) {
+    const result = spawnSync(command, [...args], { cwd: workspace, encoding: "utf8" });
+    assert.equal(result.status, 0, `${name}: ${result.stderr}`);
+    versions[name] = `${result.stdout}${result.stderr}`.trim();
+  }
+  const text = original.toString("utf8");
+  const boundary = "if last != body.len() {";
+  const offset = text.indexOf(boundary);
+  assert.ok(offset >= 0 && text.indexOf(boundary, offset + 1) < 0);
+  const suffix = text.slice(offset);
+  assert.equal(suffix.split("byte >= 0x80").length, 2);
+  const lastBoundary = text.slice(0, offset) + suffix.replace("byte >= 0x80", "byte >= 0x81");
+  const returned = "Some((base + start, base + end))";
+  assert.equal(text.split(returned).length, 2);
+  const cases = [
+    { name: "baseline", source: text, mutant: false },
+    { name: "last-continuation-byte", source: lastBoundary, mutant: true },
+    {
+      name: "unshifted-first-endpoint",
+      source: text.replace(returned, "Some((start, base + end))"),
+      mutant: true,
+    },
+  ];
+  const receipts: unknown[] = [];
+  let baselineComa = "";
+  try {
+    for (const item of cases) {
+      fs.writeFileSync(source, item.source);
+      fs.writeFileSync(configuration, config);
+      fs.rmSync(generated, { recursive: true, force: true });
+      const target = path.join(evidence, `${item.name}-target`);
+      fs.rmSync(target, { recursive: true, force: true });
+      const output = path.join(evidence, item.name);
+      fs.mkdirSync(output, { recursive: true });
+      fs.writeFileSync(path.join(output, "projection.rs"), item.source);
+      const args = ["creusot", "-p", packageName, "--", "--locked"];
+      const logPath = path.join(output, "search.log");
+      const descriptor = fs.openSync(logPath, "w");
+      const result = (() => {
+        try {
+          return spawnSync("cargo", args, {
+            cwd: workspace,
+            stdio: ["ignore", descriptor, descriptor],
+            env: { ...process.env, CARGO_TARGET_DIR: target },
+          });
+        } finally {
+          fs.closeSync(descriptor);
+        }
+      })();
+      const log = fs.readFileSync(logPath, "utf8");
+      assert.equal(result.error, undefined, "cargo process completed");
+      assert.equal(result.signal, null, "cargo was not terminated");
+      if (item.mutant) assert.equal(result.status, 1, "normal proof rejection");
+      else assert.equal(result.status, 0, log);
+      fs.cpSync(generated, path.join(output, "verif"), { recursive: true });
+      const kernel = JSON.parse(
+        fs.readFileSync(path.join(generated, kernelJournal), "utf8"),
+      ) as Journal;
+      const wrapper = JSON.parse(
+        fs.readFileSync(path.join(generated, wrapperJournal), "utf8"),
+      ) as Journal;
+      const coma = fs.readFileSync(path.join(generated, "projection/authored.coma"));
+      const comaSha = digest(coma);
+      if (item.mutant) assert.notEqual(comaSha, baselineComa, "fresh changed product VC");
+      else baselineComa = comaSha;
+      validateProofs(kernel, wrapper, log, item.mutant);
+      receipts.push({
+        case: item.name,
+        sourceSha256: digest(item.source),
+        comaSha256: comaSha,
+        logSha256: digest(log),
+        status: result.status,
+        expectedOpenGoal: item.mutant ? "projection/authored:Coma.vc_authored" : null,
+      });
+      fs.rmSync(target, { recursive: true, force: true });
+    }
+  } finally {
+    fs.writeFileSync(source, original);
+    fs.writeFileSync(configuration, config);
+    fs.rmSync(generated, { recursive: true, force: true });
+    fs.cpSync(path.join(backup, "verif"), generated, { recursive: true });
+    fs.rmSync(backup, { recursive: true, force: true });
+    assert.equal(digest(fs.readFileSync(source)), digest(original));
+    assert.equal(digest(fs.readFileSync(configuration)), digest(config));
+    assert.deepEqual(journalManifest(generated), originalJournals, "exact certificate restoration");
+    assert.equal(
+      git("status", "--porcelain", "--untracked-files=all"),
+      "",
+      "restore exact source and certificates",
+    );
+    fs.writeFileSync(
+      path.join(evidence, "receipt.json"),
+      `${JSON.stringify(
+        {
+          sourceSha,
+          kernel: kernelPath,
+          kernelSha256: digest(original),
+          why3findSha256: digest(config),
+          command: ["cargo", "creusot", "-p", packageName, "--", "--locked"],
+          versions,
+          receipts,
+          restored: true,
+          originalJournals,
+          completed: receipts.length === cases.length,
+        },
+        null,
+        2,
+      )}\n`,
+    );
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

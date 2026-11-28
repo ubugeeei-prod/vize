@@ -11,7 +11,7 @@
               { "prover": "z3", "time": 0.006 },
               { "prover": "z3", "time": 0.006 },
               { "prover": "z3", "time": 0.01 },
-              { "prover": "cvc5", "time": 0.241 }
+              { "prover": "cvc5", "time": 0.623 }
             ]
           }
         ]
