@@ -105,11 +105,27 @@ pub(super) fn apply_rewrites(
 // Reuse the DOM emitter's lexer so only real comments change; strings,
 // regex literals and authored template literals retain their exact bytes.
 fn terminate_line_comments(resolved: String) -> String {
-    if resolved.contains("//") {
+    if has_double_slash(resolved.as_bytes()) {
         vize_atelier_core::codegen::convert_line_comments_to_block(&resolved)
     } else {
         resolved
     }
+}
+
+/// Whether `bytes` contains `//`. A `memchr` scan for `/` with a one-byte
+/// check, so the hot rewrite path never reaches the generic substring
+/// searcher, whose inlining varies between builds.
+#[inline]
+fn has_double_slash(bytes: &[u8]) -> bool {
+    let mut rest = bytes;
+    while let Some(index) = memchr::memchr(b'/', rest) {
+        match rest.get(index + 1) {
+            Some(b'/') => return true,
+            Some(_) => rest = rest.get(index + 1..).unwrap_or_default(),
+            None => return false,
+        }
+    }
+    false
 }
 
 pub(super) fn is_literal_expression(expr: &str) -> bool {
