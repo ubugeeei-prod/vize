@@ -16,6 +16,9 @@ pub(crate) struct RunTypeSources {
     /// captures therefore validate their metadata once per run instead of
     /// re-`stat`ing it, under one shared lock, for every import they resolve.
     _batch: TypeResolutionBatchGuard,
+    /// Export tables of the modules a re-exported Vue factory is followed
+    /// through, parsed once per run and shared by every file of it.
+    pub(crate) reexports: crate::rules::script::ReexportTables,
 }
 
 impl RunTypeSources {
@@ -30,6 +33,7 @@ impl RunTypeSources {
             snapshot: TypeSourceSnapshot::default(),
             root,
             _batch: begin_type_resolution_batch(),
+            reexports: crate::rules::script::ReexportTables::default(),
         }
     }
 
@@ -81,12 +85,12 @@ impl ModuleReader<'_> {
     }
 }
 
-/// Run `read` with `filename` as the importer and the run's view, or a fresh
-/// view when the linter holds none.
+/// Run `read` with `filename` as the importer and the run's view and export
+/// tables, or fresh ones when the linter holds none.
 pub(crate) fn with_module_reader<R>(
     sources: Option<&RunTypeSources>,
     filename: &str,
-    read: impl FnOnce(&Path, ModuleReader<'_>) -> R,
+    read: impl FnOnce(&Path, ModuleReader<'_>, &crate::rules::script::ReexportTables) -> R,
 ) -> R {
     match sources {
         Some(sources) => read(
@@ -94,12 +98,14 @@ pub(crate) fn with_module_reader<R>(
             ModuleReader {
                 snapshot: &sources.snapshot,
             },
+            &sources.reexports,
         ),
         None => read(
             Path::new(filename),
             ModuleReader {
                 snapshot: &TypeSourceSnapshot::default(),
             },
+            &crate::rules::script::ReexportTables::default(),
         ),
     }
 }

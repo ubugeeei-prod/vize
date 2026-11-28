@@ -110,6 +110,7 @@ use crate::diagnostic::{LintDiagnostic, Severity};
 pub use exports::*;
 pub(crate) use jsx_uses_vars::jsx_referenced_names;
 pub use no_dupe_keys::NoDupeKeysModuleScript;
+pub(crate) use prefer_use_template_ref::ReexportTables;
 pub use props_emits::EmitsModuleScript;
 pub(crate) use props_emits::collect_options_props;
 pub use sfc_context::SfcScriptContext;

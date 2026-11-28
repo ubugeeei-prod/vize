@@ -8,14 +8,20 @@
 //! until it reaches a module that provides Vue's factories. A module that
 //! cannot be resolved or read, defines the name itself, or exports it through
 //! two different stars is not Vue's: no report rather than a guess.
+//!
+//! Many SFCs of a project import their factories from the same module, so each
+//! module's export table is parsed once per run ([`ReexportTables`]) and every
+//! later decision reads the table.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{ImportDeclarationSpecifier, Program, Statement};
 use oxc_ecmascript::BoundNames;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
+use vize_l0::{CompactString, FxHashMap};
 
 use super::declarations::vue_factory;
 use crate::linter::run_type_sources::{ModuleReader, with_module_reader};
@@ -24,9 +30,169 @@ use crate::rules::script::composition_api::{
     is_composition_api_module, reexports_vue_ref_factories,
 };
 
-/// Modules one decision may read. Barrel files fan out through `export *`, so
+/// Modules one decision may visit. Barrel files fan out through `export *`, so
 /// the walk is bounded by work rather than by depth alone.
 const MAX_MODULES: usize = 32;
+
+/// The export tables of the modules one run's decisions read, by resolved
+/// path. `None` records a module that could not be read or parsed. A table is
+/// built under the lock, so concurrent files never parse a module twice.
+#[derive(Default)]
+pub(crate) struct ReexportTables {
+    modules: Mutex<FxHashMap<PathBuf, Option<ModuleExports>>>,
+    #[cfg(test)]
+    parses: std::sync::atomic::AtomicUsize,
+}
+
+impl ReexportTables {
+    /// Modules parsed so far.
+    #[cfg(test)]
+    pub(crate) fn parses(&self) -> usize {
+        self.parses.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// What `path` says about `export`, parsing the module on first use.
+    fn lookup(&self, modules: ModuleReader<'_>, path: &Path, export: &str) -> Lookup {
+        let Ok(mut tables) = self.modules.lock() else {
+            return Lookup::Unreadable;
+        };
+        let table = tables.entry(path.to_path_buf()).or_insert_with(|| {
+            #[cfg(test)]
+            self.parses
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            ModuleExports::read(modules, path)
+        });
+        match table {
+            None => Lookup::Unreadable,
+            Some(table) if table.replaced => Lookup::Unreadable,
+            Some(table) => match table.named.get(export) {
+                Some(found) => Lookup::Named(found.clone()),
+                None => Lookup::Stars(table.stars.clone()),
+            },
+        }
+    }
+}
+
+/// One module's value exports, as far as a factory's origin needs them.
+struct ModuleExports {
+    named: FxHashMap<CompactString, Export>,
+    /// `export * from` specifiers, in source order.
+    stars: Vec<CompactString>,
+    /// `export =` replaces the module's named exports.
+    replaced: bool,
+}
+
+#[derive(Clone)]
+enum Export {
+    /// `export { name } from 'specifier'`, or a local re-export of a named
+    /// import from `specifier`.
+    Forward {
+        specifier: CompactString,
+        name: CompactString,
+    },
+    /// Defined by the module itself, or bound to a default or namespace import.
+    Own,
+}
+
+enum Lookup {
+    Unreadable,
+    Named(Export),
+    Stars(Vec<CompactString>),
+}
+
+impl ModuleExports {
+    fn read(modules: ModuleReader<'_>, path: &Path) -> Option<Self> {
+        if path.extension().is_some_and(|extension| extension == "vue") {
+            return None;
+        }
+        let source_type = SourceType::from_path(path).ok()?;
+        modules
+            .with_source(path, |source| {
+                let allocator = Allocator::default();
+                let parsed = Parser::new(&allocator, source, source_type).parse();
+                (!parsed.panicked && parsed.diagnostics.is_empty())
+                    .then(|| Self::collect(&parsed.program))
+            })
+            .flatten()
+    }
+
+    fn collect(program: &Program<'_>) -> Self {
+        let mut module = Self {
+            named: FxHashMap::default(),
+            stars: Vec::new(),
+            replaced: false,
+        };
+        for statement in &program.body {
+            match statement {
+                Statement::ExportNamedDeclaration(declaration)
+                    if !declaration.export_kind.is_type() =>
+                {
+                    if let Some(declared) = &declaration.declaration {
+                        declared.bound_names(&mut |binding| {
+                            module
+                                .named
+                                .insert(binding.name.as_str().into(), Export::Own);
+                        });
+                    }
+                    for specifier in &declaration.specifiers {
+                        if specifier.export_kind.is_type() {
+                            continue;
+                        }
+                        let local = specifier.local.name();
+                        let export = match &declaration.source {
+                            Some(source) => Export::Forward {
+                                specifier: source.value.as_str().into(),
+                                name: local.as_str().into(),
+                            },
+                            None => imported_binding(program, local.as_str()),
+                        };
+                        module
+                            .named
+                            .insert(specifier.exported.name().as_str().into(), export);
+                    }
+                }
+                Statement::ExportAllDeclaration(declaration)
+                    if declaration.exported.is_none() && !declaration.export_kind.is_type() =>
+                {
+                    module.stars.push(declaration.source.value.as_str().into());
+                }
+                Statement::TSExportAssignment(_) => module.replaced = true,
+                _ => {}
+            }
+        }
+        module
+    }
+}
+
+/// `export { local }` without a source: a forward when `local` is a named
+/// import, the module's own binding otherwise.
+fn imported_binding(program: &Program<'_>, local: &str) -> Export {
+    for statement in &program.body {
+        let Statement::ImportDeclaration(import) = statement else {
+            continue;
+        };
+        if import.import_kind.is_type() {
+            continue;
+        }
+        for specifier in import.specifiers.iter().flatten() {
+            if specifier.local().name != local {
+                continue;
+            }
+            return match specifier {
+                ImportDeclarationSpecifier::ImportSpecifier(specifier)
+                    if !specifier.import_kind.is_type() =>
+                {
+                    Export::Forward {
+                        specifier: import.source.value.as_str().into(),
+                        name: specifier.imported.name().as_str().into(),
+                    }
+                }
+                _ => Export::Own,
+            };
+        }
+    }
+    Export::Own
+}
 
 /// What `export` resolves to in Vue's ref-factory terms.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -44,9 +210,10 @@ pub(super) fn imported_factory(
     specifier: &str,
     export: &str,
 ) -> Option<&'static str> {
-    with_module_reader(file.sources, file.filename, |importer, modules| {
+    with_module_reader(file.sources, file.filename, |importer, modules, tables| {
         let mut walk = Walk {
             modules,
+            tables,
             budget: MAX_MODULES,
         };
         match walk.origin(importer, specifier, export) {
@@ -58,6 +225,7 @@ pub(super) fn imported_factory(
 
 struct Walk<'s> {
     modules: ModuleReader<'s>,
+    tables: &'s ReexportTables,
     budget: usize,
 }
 
@@ -73,67 +241,21 @@ impl Walk<'_> {
         let Some(path) = self.modules.resolve(importer, specifier) else {
             return Origin::Other;
         };
-        if path.extension().is_some_and(|extension| extension == "vue") {
-            return Origin::Other;
+        match self.tables.lookup(self.modules, &path, export) {
+            Lookup::Unreadable | Lookup::Named(Export::Own) => Origin::Other,
+            Lookup::Named(Export::Forward { specifier, name }) => {
+                self.origin(&path, specifier.as_str(), name.as_str())
+            }
+            Lookup::Stars(stars) => self.star_origin(&path, &stars, export),
         }
-        let Ok(source_type) = SourceType::from_path(&path) else {
-            return Origin::Other;
-        };
-        let modules = self.modules;
-        modules
-            .with_source(&path, |source| {
-                let allocator = Allocator::default();
-                let parsed = Parser::new(&allocator, source, source_type).parse();
-                if parsed.panicked || !parsed.diagnostics.is_empty() {
-                    return Origin::Other;
-                }
-                self.module_export(&path, &parsed.program, export)
-            })
-            .unwrap_or(Origin::Other)
     }
 
-    /// What `program`, read from `path`, exports as `export`.
-    fn module_export(&mut self, path: &Path, program: &Program<'_>, export: &str) -> Origin {
-        let mut stars = Vec::new();
-        for statement in &program.body {
-            match statement {
-                Statement::ExportNamedDeclaration(declaration)
-                    if !declaration.export_kind.is_type() =>
-                {
-                    if let Some(declared) = &declaration.declaration {
-                        let mut defines = false;
-                        declared.bound_names(&mut |binding| defines |= binding.name == export);
-                        if defines {
-                            return Origin::Other;
-                        }
-                        continue;
-                    }
-                    let Some(specifier) = declaration.specifiers.iter().find(|specifier| {
-                        !specifier.export_kind.is_type() && specifier.exported.name() == export
-                    }) else {
-                        continue;
-                    };
-                    let local = specifier.local.name();
-                    return match &declaration.source {
-                        Some(source) => self.origin(path, source.value.as_str(), local.as_str()),
-                        None => self.imported_binding(path, program, local.as_str()),
-                    };
-                }
-                Statement::ExportAllDeclaration(declaration)
-                    if declaration.exported.is_none() && !declaration.export_kind.is_type() =>
-                {
-                    stars.push(declaration.source.value.as_str());
-                }
-                // `export =` replaces the module's named exports.
-                Statement::TSExportAssignment(_) => return Origin::Other,
-                _ => {}
-            }
-        }
-        // An explicit export wins over every star; two stars providing the
-        // name are ambiguous unless they reach the same Vue factory.
+    /// An explicit export wins over every star; two stars providing the name
+    /// are ambiguous unless they reach the same Vue factory.
+    fn star_origin(&mut self, path: &Path, stars: &[CompactString], export: &str) -> Origin {
         let mut found = Origin::Absent;
         for star in stars {
-            match self.origin(path, star, export) {
+            match self.origin(path, star.as_str(), export) {
                 Origin::Absent => {}
                 Origin::Vue(factory) if matches!(found, Origin::Absent) => {
                     found = Origin::Vue(factory);
@@ -143,36 +265,5 @@ impl Walk<'_> {
             }
         }
         found
-    }
-
-    /// `export { local }` without a source: Vue's factory only when `local` is
-    /// itself imported from a module that provides it.
-    fn imported_binding(&mut self, path: &Path, program: &Program<'_>, local: &str) -> Origin {
-        for statement in &program.body {
-            let Statement::ImportDeclaration(import) = statement else {
-                continue;
-            };
-            if import.import_kind.is_type() {
-                continue;
-            }
-            for specifier in import.specifiers.iter().flatten() {
-                if specifier.local().name != local {
-                    continue;
-                }
-                return match specifier {
-                    ImportDeclarationSpecifier::ImportSpecifier(specifier)
-                        if !specifier.import_kind.is_type() =>
-                    {
-                        self.origin(
-                            path,
-                            import.source.value.as_str(),
-                            specifier.imported.name().as_str(),
-                        )
-                    }
-                    _ => Origin::Other,
-                };
-            }
-        }
-        Origin::Other
     }
 }

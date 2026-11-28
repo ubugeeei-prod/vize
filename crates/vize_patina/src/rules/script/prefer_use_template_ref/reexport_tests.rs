@@ -150,3 +150,37 @@ fn a_module_that_defines_or_cannot_prove_the_factory_is_not_vue() {
         assert_eq!(findings(dir.path(), "Own.vue", &sfc), vec![], "{import}");
     }
 }
+
+#[test]
+fn each_module_is_parsed_once_per_run() {
+    let dir = project(&[
+        ("composables/vue.ts", "export * from './reactivity'\n"),
+        (
+            "composables/reactivity.ts",
+            "export { ref, shallowRef } from 'vue'\n",
+        ),
+    ]);
+    let linter = Linter::new()
+        .with_enabled_rules(Some(vec![RULE.into()]))
+        .with_run_scoped_type_sources();
+    let mut reports = Vec::new();
+    for (name, callee) in [("A.vue", "ref"), ("B.vue", "shallowRef"), ("C.vue", "ref")] {
+        let sfc = format!(
+            "<script setup lang=\"ts\">\nimport {{ {callee} }} from './composables/vue'\nconst root = {callee}(null)\n</script>\n<template><div ref=\"root\" /></template>\n"
+        );
+        let filename = dir.path().join(name);
+        reports.push(
+            linter
+                .lint_sfc(&sfc, filename.to_str().expect("utf-8 temp path"))
+                .diagnostics
+                .len(),
+        );
+    }
+    assert_eq!(reports, vec![1, 1, 1]);
+    let parses = linter
+        .run_type_sources()
+        .expect("run-scoped sources")
+        .reexports
+        .parses();
+    assert_eq!(parses, 2);
+}

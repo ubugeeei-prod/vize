@@ -88,6 +88,8 @@ mod native;
 mod reexport_tests;
 mod reexports;
 mod template_refs;
+
+pub(crate) use reexports::ReexportTables;
 #[cfg(test)]
 mod tests;
 
