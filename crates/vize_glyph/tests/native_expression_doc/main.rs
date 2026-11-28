@@ -6,6 +6,8 @@ use vize_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape, prepare_attribute
 mod array;
 mod authored_newlines;
 mod bigint;
+#[path = "../support/bigint_base.rs"]
+mod bigint_base;
 mod call;
 mod conditional;
 mod member;

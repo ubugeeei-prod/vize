@@ -61,7 +61,7 @@ pub(super) fn format_script_content_with_sort_imports(
     if let Some(sort_imports) = sort_imports {
         oxc_options.sort_imports = Some(sort_imports.clone());
     }
-    let formatted = format_program(&oxc_allocator, &parsed.program, oxc_options, None);
+    let formatted = format_program(&oxc_allocator, &parsed.program, oxc_options);
     let printed = formatted
         .print()
         .map_err(|error| FormatError::ScriptFormatError(error.to_compact_string()))?;

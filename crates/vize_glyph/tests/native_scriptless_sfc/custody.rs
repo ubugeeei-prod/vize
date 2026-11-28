@@ -1,6 +1,7 @@
 //! Genuine full-owner custody across ordinary wrapper moves.
 
-use oxc_ast::ast::{BigintBase, Expression};
+use crate::bigint_base::{BigintBase, bigint_base};
+use oxc_ast::ast::Expression;
 use vize_glyph::native_doc::{
     LineEnding, NativeSfcObservation, NativeSfcOptions, NativeSfcRefusal, NativeTemplateRefusal,
     native_template_document, observe_native_sfc_in, print,
@@ -120,7 +121,7 @@ fn full_owner_moves_keep_original_descriptor_component_ordered_ast_maps_comments
     };
     assert_eq!(
         (
-            literal.base,
+            bigint_base(literal),
             literal.value.as_str(),
             literal.raw.unwrap().as_str()
         ),

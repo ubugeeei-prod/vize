@@ -33,17 +33,17 @@ fn actual_descriptor_requires_physical_lf_after_encoded_quote_literal_slashes() 
             match syntax.expression().unwrap() {
                 Expression::ParenthesizedExpression(parentheses) => {
                     assert!(
-                        matches!(&parentheses.expression, Expression::StringLiteral(value) if value.value.as_str() == "//x")
+                        matches!(&parentheses.expression, Expression::StringLiteral(value) if value.value.as_str().unwrap() == "//x")
                     );
                 }
                 Expression::BinaryExpression(binary) => {
                     assert!(
-                        matches!(&binary.left, Expression::StringLiteral(value) if value.value.as_str() == "//x")
+                        matches!(&binary.left, Expression::StringLiteral(value) if value.value.as_str().unwrap() == "//x")
                     );
                 }
                 Expression::ComputedMemberExpression(member) => {
                     assert!(
-                        matches!(&member.expression, Expression::StringLiteral(value) if value.value.as_str() == "//x")
+                        matches!(&member.expression, Expression::StringLiteral(value) if value.value.as_str().unwrap() == "//x")
                     );
                 }
                 _ => panic!("incorrect original fixture shape"),

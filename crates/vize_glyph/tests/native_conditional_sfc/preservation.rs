@@ -184,7 +184,7 @@ fn attribute_ambiguous_references_keep_once_decoded_string_and_exact_authored_va
     let Expression::StringLiteral(literal) = syntax.expression().unwrap() else {
         panic!("actual attribute string")
     };
-    assert_eq!(literal.value.as_str(), "&amp=1 &notit; &lt;");
+    assert_eq!(literal.value.as_str().unwrap(), "&amp=1 &notit; &lt;");
     assert_eq!(literal.span, oxc_span::Span::new(2, 23));
     assert_eq!(syntax.authored_span(literal.span), Ok(Span::new(19, 44)));
 }

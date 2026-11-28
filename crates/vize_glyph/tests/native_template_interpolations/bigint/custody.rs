@@ -1,8 +1,9 @@
 //! Original parser metadata and immutable BigInt storage custody.
 
 use super::{BigIntFingerprint, SCRIPTS, WIDTHS, assert_preserved, format, newline, options};
+use crate::bigint_base::{BigintBase, bigint_base};
 use crate::{operands, preservation::fingerprint, selected};
-use oxc_ast::ast::{BigintBase, Expression};
+use oxc_ast::ast::Expression;
 use vize_glyph::native_doc::{LineEnding, NativeTemplateRefusal, native_template_document, print};
 use vize_l0::Allocator;
 use vize_l1::embed::syntax::EmbedHole;
@@ -34,7 +35,7 @@ fn bigint_base_value_raw_option_and_authored_spelling_remain_independent_on_repa
             let Expression::BigIntLiteral(literal) = syntax.expression().unwrap() else {
                 panic!("actual original BigInt")
             };
-            assert_eq!(literal.base, base);
+            assert_eq!(bigint_base(literal), base);
             assert_eq!(literal.value.as_str(), value);
             assert_eq!(literal.raw.map(|raw| raw.as_str()), Some(raw));
             let authored = syntax.authored_span(literal.span).unwrap().slice(&source);
@@ -130,7 +131,7 @@ fn bigint_document_borrows_original_literal_call_comment_map_and_content_storage
         let value = literal.value.as_str();
         let raw = literal.raw.unwrap().as_str();
         assert_eq!(
-            (literal.base, value, raw),
+            (bigint_base(literal), value, raw),
             (BigintBase::Hex, "42", "0x2_An")
         );
         let authored = syntax.authored_span(span).unwrap();
@@ -190,7 +191,7 @@ fn bigint_document_borrows_original_literal_call_comment_map_and_content_storage
                 );
                 assert_eq!(core::ptr::from_ref(&**literal), literal_root);
                 assert_eq!(literal.span, span);
-                assert_eq!(literal.base, BigintBase::Hex);
+                assert_eq!(bigint_base(literal), BigintBase::Hex);
                 assert!(core::ptr::eq(literal.value.as_str(), value));
                 assert!(core::ptr::eq(literal.raw.unwrap().as_str(), raw));
                 assert_eq!(syntax.authored_span(literal.span), Ok(authored));
@@ -250,7 +251,7 @@ fn genuine_bare_bigint_numeric_run_includes_the_suffix_at_the_4096_byte_guard() 
         };
         assert_eq!(node.value.as_str(), digits);
         assert_eq!(node.raw.unwrap().as_str(), literal);
-        assert_eq!(node.base, BigintBase::Decimal);
+        assert_eq!(bigint_base(node), BigintBase::Decimal);
         let root = core::ptr::from_ref(&**node);
         for width in WIDTHS {
             for ending in [LineEnding::Lf, LineEnding::CrLf] {

@@ -29,7 +29,7 @@ impl<'a> Context<'_, 'a> {
             if property.kind != PropertyKind::Init
                 || property.method
                 || property.shorthand
-                || property.computed
+                || property.key.is_computed()
             {
                 return Err(ExpressionRefusal::UnsupportedNode {
                     span: property_span,
@@ -37,8 +37,9 @@ impl<'a> Context<'_, 'a> {
             }
             match &property.key {
                 PropertyKey::StaticIdentifier(key) if key.name.as_str() != "__proto__" => {}
-                PropertyKey::StringLiteral(key) if key.value.as_str() != "__proto__" => {}
-                PropertyKey::NumericLiteral(_) => {}
+                PropertyKey::StaticStringLiteral(key)
+                    if key.value.as_str() != Some("__proto__") => {}
+                PropertyKey::StaticNumericLiteral(_) => {}
                 _ => {
                     return Err(ExpressionRefusal::UnsupportedNode {
                         span: property_span,

@@ -31,11 +31,15 @@ fn mapped_nonzero_object_keeps_ordered_properties_keys_values_pure_call_and_sour
                 assert_eq!(property.kind, PropertyKind::Init);
                 assert!(!property.method);
                 assert!(!property.shorthand);
-                assert!(!property.computed);
+                assert!(!property.key.is_computed());
                 let key_root = match &property.key {
                     PropertyKey::StaticIdentifier(key) => core::ptr::from_ref(&**key).cast::<()>(),
-                    PropertyKey::StringLiteral(key) => core::ptr::from_ref(&**key).cast::<()>(),
-                    PropertyKey::NumericLiteral(key) => core::ptr::from_ref(&**key).cast::<()>(),
+                    PropertyKey::StaticStringLiteral(key) => {
+                        core::ptr::from_ref(&**key).cast::<()>()
+                    }
+                    PropertyKey::StaticNumericLiteral(key) => {
+                        core::ptr::from_ref(&**key).cast::<()>()
+                    }
                     _ => panic!("original static key"),
                 };
                 (
@@ -48,7 +52,7 @@ fn mapped_nonzero_object_keeps_ordered_properties_keys_values_pure_call_and_sour
                     property.kind,
                     property.method,
                     property.shorthand,
-                    property.computed,
+                    property.key.is_computed(),
                 )
             })
             .collect::<std::vec::Vec<_>>()

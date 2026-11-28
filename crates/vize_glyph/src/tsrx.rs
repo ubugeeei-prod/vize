@@ -8,7 +8,7 @@
 
 mod layout;
 
-use oxc_formatter::{ExternalCallbacks, format_parse_options, format_program};
+use oxc_formatter::{format_parse_options, format_program_with_verbatim_spans};
 use oxc_span::Span;
 use vize_l0::{Allocator, String, ToCompactString};
 use vize_l1::markup::tsrx;
@@ -48,11 +48,11 @@ pub fn format_tsrx(
     if let Some(sort_imports) = sort_imports {
         oxc_options.sort_imports = Some(sort_imports.clone());
     }
-    let formatted = format_program(
+    let formatted = format_program_with_verbatim_spans(
         allocator.as_oxc(),
         laid_out_module.program(),
         oxc_options,
-        Some(ExternalCallbacks::new().with_verbatim_spans(regions)),
+        regions,
     );
     let printed = formatted
         .print()

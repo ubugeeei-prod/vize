@@ -159,7 +159,7 @@ fn attribute_context_entity_ambiguity_and_one_decode_keep_the_complete_string_li
     let Expression::StringLiteral(literal) = syntax.expression().unwrap() else {
         panic!("original string")
     };
-    assert_eq!(literal.value.as_str(), "&amp=1 &notit; &lt;");
+    assert_eq!(literal.value.as_str().unwrap(), "&amp=1 &notit; &lt;");
     assert_eq!(
         literal.raw.as_ref().unwrap().as_str(),
         "\"&amp=1 &notit; &lt;\""

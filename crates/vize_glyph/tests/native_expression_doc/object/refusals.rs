@@ -107,10 +107,10 @@ fn assert_encoded_proto_refusal<'a>(
         panic!("original encoded data property")
     };
     assert_eq!(property.kind, PropertyKind::Init);
-    assert!(!property.method && !property.shorthand && !property.computed);
+    assert!(!property.method && !property.shorthand && !property.key.is_computed());
     let (name, spelling) = match &property.key {
         PropertyKey::StaticIdentifier(key) => (key.name.as_str(), "__proto__"),
-        PropertyKey::StringLiteral(key) => (key.value.as_str(), "'__proto__'"),
+        PropertyKey::StaticStringLiteral(key) => (key.value.as_str().unwrap(), "'__proto__'"),
         _ => panic!("original encoded static key"),
     };
     assert_eq!(name, "__proto__");

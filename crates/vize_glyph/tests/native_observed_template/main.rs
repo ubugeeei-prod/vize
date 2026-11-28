@@ -8,6 +8,8 @@ use vize_l1::container::vue::DescriptorOptions;
 use vize_l1::markup::{ChildrenView, InterpolationOperand, SelectedTemplateComponent};
 use vize_l1::markup::{SurfaceChild, SurfaceParseOptions};
 
+#[path = "../support/bigint_base.rs"]
+mod bigint_base;
 mod budgets;
 mod custody;
 mod directive_values;

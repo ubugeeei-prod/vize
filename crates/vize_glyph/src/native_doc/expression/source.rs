@@ -87,7 +87,9 @@ impl<'p, 'a> Context<'p, 'a> {
             let text = comment.text().map_err(|error| context.projection(error))?;
             if text.as_ptr() != context.decoded(span)?.as_ptr()
                 || match comment.kind() {
-                    CommentKind::Line => !text.starts_with("//"),
+                    CommentKind::Line | CommentKind::HtmlOpen | CommentKind::HtmlClose => {
+                        !text.starts_with("//")
+                    }
                     CommentKind::SingleLineBlock | CommentKind::MultiLineBlock => {
                         !text.starts_with("/*") || !text.ends_with("*/")
                     }

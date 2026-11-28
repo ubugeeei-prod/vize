@@ -1,5 +1,6 @@
 //! Independent immutable expression, wrapper and safety bounds in complete SFCs.
 
+use crate::bigint_base::bigint_base;
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
 use vize_glyph::native_doc::{
@@ -20,7 +21,7 @@ fn fingerprint(expression: &Expression<'_>) -> std::string::String {
     match expression {
         Expression::BigIntLiteral(node) => format!(
             "{:?}:{:?}:{:?}",
-            node.base,
+            bigint_base(node),
             node.value.as_str(),
             node.raw.map(|raw| raw.as_str().to_owned())
         ),

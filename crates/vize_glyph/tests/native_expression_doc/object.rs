@@ -125,7 +125,7 @@ fn original_static_key_kinds_flags_and_property_geometry_are_independent_typed_o
                     assert_eq!(property.kind, PropertyKind::Init);
                     assert!(!property.method);
                     assert!(!property.shorthand);
-                    assert!(!property.computed);
+                    assert!(!property.key.is_computed());
                     let property_span = original.decoded_span(property.span).unwrap();
                     let key = original.decoded_span(property.key.span()).unwrap();
                     let value = original.decoded_span(property.value.span()).unwrap();
@@ -134,8 +134,8 @@ fn original_static_key_kinds_flags_and_property_geometry_are_independent_typed_o
                     assert!(key.end < value.start);
                     let kind = match &property.key {
                         PropertyKey::StaticIdentifier(_) => "identifier",
-                        PropertyKey::StringLiteral(_) => "string",
-                        PropertyKey::NumericLiteral(_) => "number",
+                        PropertyKey::StaticStringLiteral(_) => "string",
+                        PropertyKey::StaticNumericLiteral(_) => "number",
                         _ => panic!("original static key kind"),
                     };
                     (

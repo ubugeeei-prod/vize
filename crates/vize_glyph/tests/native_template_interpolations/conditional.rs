@@ -280,7 +280,7 @@ fn actual_descriptor_requires_physical_lf_after_encoded_quote_conditional_test()
         assert!(syntax.source().decode_map().is_some());
         assert!(
             matches!(syntax.expression().unwrap(), Expression::ConditionalExpression(value)
-            if matches!(&value.test, Expression::StringLiteral(string) if string.value.as_str() == "//x"))
+            if matches!(&value.test, Expression::StringLiteral(string) if string.value.as_str().unwrap() == "//x"))
         );
         for terminator in ["", "\r"] {
             let source = vize_l0::cstr!(

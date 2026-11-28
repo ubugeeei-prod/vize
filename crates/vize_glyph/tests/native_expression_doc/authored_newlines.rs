@@ -130,7 +130,7 @@ fn mapped_identity_gap_preserves_same_original_ast_source_and_decode_map_storage
     let Expression::StringLiteral(string) = &parentheses.expression else {
         panic!("actual decoded string")
     };
-    assert_eq!(string.value.as_str(), "//x");
+    assert_eq!(string.value.as_str().unwrap(), "//x");
     assert_eq!(original.comments().count(), 0);
     let inner = original
         .decoded_span(parentheses.expression.span())
@@ -216,7 +216,7 @@ fn fingerprint(original: &RetainedExpression<'_>, expression: &Expression<'_>) -
         }
         Expression::NumericLiteral(number) => Syntax::Numeric(number.value.to_bits(), spelling),
         Expression::StringLiteral(string) => {
-            Syntax::String(string.value.as_str().to_owned(), spelling)
+            Syntax::String(string.value.as_str().unwrap().to_owned(), spelling)
         }
         Expression::BooleanLiteral(boolean) => Syntax::Boolean(boolean.value, spelling),
         Expression::ParenthesizedExpression(parentheses) => Syntax::Parentheses(

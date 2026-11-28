@@ -1,8 +1,8 @@
 //! Independent typed AST/comment fingerprints across a real second parse.
 
+use crate::bigint_base::{BigintBase, bigint_base};
 use oxc_ast::ast::{
-    ArrayExpressionElement, BigintBase, CommentKind, Expression, ObjectPropertyKind, PropertyKey,
-    PropertyKind,
+    ArrayExpressionElement, CommentKind, Expression, ObjectPropertyKind, PropertyKey, PropertyKind,
 };
 use oxc_span::GetSpan;
 use vize_glyph::native_doc::{LineEnding, PrintOptions};
@@ -78,13 +78,13 @@ fn fingerprint(original: &RetainedExpression<'_>, expression: &Expression<'_>) -
         }
         Expression::NumericLiteral(number) => Syntax::Numeric(number.value.to_bits(), spelling),
         Expression::BigIntLiteral(bigint) => Syntax::BigInt(
-            bigint.base,
+            bigint_base(bigint),
             bigint.value.as_str().to_owned(),
             bigint.raw.as_ref().map(|raw| raw.as_str().to_owned()),
             spelling,
         ),
         Expression::StringLiteral(string) => {
-            Syntax::String(string.value.as_str().to_owned(), spelling)
+            Syntax::String(string.value.as_str().unwrap().to_owned(), spelling)
         }
         Expression::BooleanLiteral(boolean) => Syntax::Boolean(boolean.value, spelling),
         Expression::NullLiteral(_) => Syntax::Null(spelling),
@@ -125,10 +125,10 @@ fn fingerprint(original: &RetainedExpression<'_>, expression: &Expression<'_>) -
                         PropertyKey::StaticIdentifier(key) => {
                             ("IdentifierName", key.name.as_str().to_owned())
                         }
-                        PropertyKey::StringLiteral(key) => {
-                            ("StringLiteral", key.value.as_str().to_owned())
+                        PropertyKey::StaticStringLiteral(key) => {
+                            ("StringLiteral", key.value.as_str().unwrap().to_owned())
                         }
-                        PropertyKey::NumericLiteral(key) => {
+                        PropertyKey::StaticNumericLiteral(key) => {
                             ("NumericLiteral", key.value.to_bits().to_string())
                         }
                         _ => panic!("independent static key fixture"),
@@ -137,7 +137,7 @@ fn fingerprint(original: &RetainedExpression<'_>, expression: &Expression<'_>) -
                         property.kind,
                         property.method,
                         property.shorthand,
-                        property.computed,
+                        property.key.is_computed(),
                         std::boxed::Box::new(Syntax::PropertyKey(kind, value, authored)),
                         std::boxed::Box::new(fingerprint(original, &property.value)),
                     )

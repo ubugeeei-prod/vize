@@ -1,6 +1,7 @@
 //! Same original scalar nodes, values, raw spellings and mapped source custody.
 
-use oxc_ast::ast::{BigintBase, Expression};
+use crate::bigint_base::{BigintBase, bigint_base};
+use oxc_ast::ast::Expression;
 use vize_glyph::native_doc::{ExpressionRefusal, LineEnding, expression_document, print};
 use vize_l0::{Allocator, SourceRoot, Span};
 use vize_l1::embed::Lang;
@@ -34,7 +35,7 @@ fn original_bigint_decimal_values_bases_raw_options_and_spans_survive_document_c
             let Expression::BigIntLiteral(literal) = original.expression().unwrap() else {
                 panic!("original BigInt atom")
             };
-            assert_eq!(literal.base, base);
+            assert_eq!(bigint_base(literal), base);
             assert_eq!(literal.value.as_str(), decimal);
             assert_eq!(literal.raw.as_ref().unwrap().as_str(), spelling);
             assert_eq!(
@@ -62,7 +63,7 @@ fn original_bigint_decimal_values_bases_raw_options_and_spans_survive_document_c
                         panic!("same original BigInt atom")
                     };
                     assert_eq!(core::ptr::from_ref(&**unchanged), root);
-                    assert_eq!(unchanged.base, base);
+                    assert_eq!(bigint_base(unchanged), base);
                     assert_eq!(unchanged.value.as_str(), decimal);
                     assert_eq!(unchanged.value.as_str().as_ptr(), value);
                     assert_eq!(unchanged.raw.as_ref().unwrap().as_str(), spelling);
@@ -88,7 +89,7 @@ fn mapped_nonzero_bigint_keeps_original_node_raw_value_comments_and_source_map_s
     let Expression::BigIntLiteral(literal) = original.expression().unwrap() else {
         panic!("original mapped BigInt")
     };
-    assert_eq!(literal.base, BigintBase::Hex);
+    assert_eq!(bigint_base(literal), BigintBase::Hex);
     assert_eq!(literal.value.as_str(), "175");
     assert_eq!(literal.raw.as_ref().unwrap().as_str(), "0xA_Fn");
     let ast = core::ptr::from_ref(original.expression().unwrap());

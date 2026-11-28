@@ -202,7 +202,7 @@ fn actual_descriptor_requires_literal_lf_after_encoded_quote_sequence_child() {
         assert!(
             matches!(syntax.expression().unwrap(), Expression::SequenceExpression(sequence)
             if matches!(sequence.expressions.first().unwrap(),
-                Expression::StringLiteral(string) if string.value.as_str() == "//x"))
+                Expression::StringLiteral(string) if string.value.as_str().unwrap() == "//x"))
         );
         for terminator in ["", "\r", "&#10;"] {
             let source =

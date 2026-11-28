@@ -11,6 +11,8 @@ use vize_l1::markup::{SurfaceChild, SurfaceParseOptions};
 mod array;
 mod authored_newlines;
 mod bigint;
+#[path = "../support/bigint_base.rs"]
+mod bigint_base;
 mod call;
 mod conditional;
 mod layout;

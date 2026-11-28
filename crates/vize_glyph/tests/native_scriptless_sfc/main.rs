@@ -5,6 +5,8 @@ use vize_glyph::native_doc::{
 };
 use vize_l0::Allocator;
 
+#[path = "../support/bigint_base.rs"]
+mod bigint_base;
 mod budgets;
 mod custody;
 mod directive_values;

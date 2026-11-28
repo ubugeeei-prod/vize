@@ -1,7 +1,8 @@
 //! Original BigInt spelling and metadata through whole selected templates.
 
 use super::{format, preservation::assert_preserved};
-use oxc_ast::ast::{BigIntLiteral, BigintBase, Expression};
+use crate::bigint_base::{BigintBase, bigint_base};
+use oxc_ast::ast::{BigIntLiteral, Expression};
 use vize_glyph::native_doc::{LineEnding, PrintOptions};
 use vize_l0::Allocator;
 
@@ -22,7 +23,7 @@ pub(super) struct BigIntFingerprint {
 impl BigIntFingerprint {
     pub(super) fn from_literal(literal: &BigIntLiteral<'_>, authored: std::string::String) -> Self {
         Self {
-            base: literal.base,
+            base: bigint_base(literal),
             value: literal.value.as_str().to_owned(),
             raw: literal.raw.map(|raw| raw.as_str().to_owned()),
             authored,
@@ -219,7 +220,7 @@ fn original_bigint_sequence_descriptor_and_language_profile_require_actual_physi
             panic!("actual Sequence")
         };
         assert!(
-            matches!(sequence.expressions.first().unwrap(), Expression::BigIntLiteral(literal) if literal.value.as_str() == "1" && literal.base == BigintBase::Decimal)
+            matches!(sequence.expressions.first().unwrap(), Expression::BigIntLiteral(literal) if literal.value.as_str() == "1" && bigint_base(literal) == BigintBase::Decimal)
         );
         for terminator in ["", "\r", "&#10;"] {
             let source = vize_l0::cstr!(

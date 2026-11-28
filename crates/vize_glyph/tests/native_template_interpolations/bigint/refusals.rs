@@ -1,8 +1,9 @@
 //! Whole-input refusals and unchanged independent admission bounds.
 
 use super::{SCRIPTS, assert_preserved, format, options};
+use crate::bigint_base::{BigintBase, bigint_base};
 use crate::{operands, selected};
-use oxc_ast::ast::{BigintBase, Expression};
+use oxc_ast::ast::Expression;
 use vize_glyph::native_doc::{
     ExpressionRefusal, LineEnding, NativeTemplateRefusal, native_template_document,
 };
@@ -265,7 +266,7 @@ fn bigint_leaf_depth_and_whole_wrapper_unit_budgets_remain_independent_and_immut
         };
         assert_eq!(
             (
-                literal.base,
+                bigint_base(literal),
                 literal.value.as_str(),
                 literal.raw.unwrap().as_str()
             ),

@@ -29,11 +29,11 @@ fn assert_unsupported(content: &str, script: &str, prototype_key: bool) {
         else {
             panic!("actual explicit key")
         };
-        assert!(!property.computed && !property.method && !property.shorthand);
+        assert!(!property.key.is_computed() && !property.method && !property.shorthand);
         assert!(
             matches!(&property.key,
             PropertyKey::StaticIdentifier(key) if key.name.as_str() == "__proto__")
-                || matches!(&property.key, PropertyKey::StringLiteral(key) if key.value.as_str() == "__proto__")
+                || matches!(&property.key, PropertyKey::StaticStringLiteral(key) if key.value.as_str().unwrap() == "__proto__")
         );
     }
     let roots = original

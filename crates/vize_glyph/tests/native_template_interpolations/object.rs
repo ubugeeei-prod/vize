@@ -261,9 +261,9 @@ fn actual_descriptor_requires_physical_lf_at_the_original_encoded_object_key_bou
             panic!("actual property")
         };
         assert_eq!(property.kind, PropertyKind::Init);
-        assert!(!property.method && !property.shorthand && !property.computed);
+        assert!(!property.method && !property.shorthand && !property.key.is_computed());
         assert!(
-            matches!(&property.key, PropertyKey::StringLiteral(key) if key.value.as_str() == "//x")
+            matches!(&property.key, PropertyKey::StaticStringLiteral(key) if key.value.as_str().unwrap() == "//x")
         );
         for content in ["{a:b}", "a,{b:1}"] {
             let unsafe_source =

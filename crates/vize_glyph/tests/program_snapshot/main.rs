@@ -113,7 +113,6 @@ fn check(arena: &Allocator, block: SourceBlock<'_>, options: ProgramOptions, cou
                 scratch.as_oxc(),
                 program,
                 settings.to_oxc_format_options(),
-                None,
             )
             .print()
             .unwrap()

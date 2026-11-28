@@ -134,11 +134,11 @@ fn object_document_borrows_original_property_key_value_comment_map_and_content_s
             matches!(&properties[0].key, PropertyKey::StaticIdentifier(key) if key.name.as_str() == "a")
         );
         assert!(
-            matches!(&properties[1].key, PropertyKey::StringLiteral(key) if key.value.as_str() == "c")
+            matches!(&properties[1].key, PropertyKey::StaticStringLiteral(key) if key.value.as_str().unwrap() == "c")
         );
         for property in &properties {
             assert_eq!(property.kind, PropertyKind::Init);
-            assert!(!property.method && !property.shorthand && !property.computed);
+            assert!(!property.method && !property.shorthand && !property.key.is_computed());
         }
         let Expression::CallExpression(call) = &properties[0].value else {
             panic!("actual pure Call")
@@ -208,7 +208,7 @@ fn object_document_borrows_original_property_key_value_comment_map_and_content_s
                     assert_eq!(same.key.span(), key_spans[index]);
                     assert_eq!(same.value.span(), value_spans[index]);
                     assert_eq!(same.kind, PropertyKind::Init);
-                    assert!(!same.method && !same.shorthand && !same.computed);
+                    assert!(!same.method && !same.shorthand && !same.key.is_computed());
                     assert_eq!(
                         syntax
                             .authored_span(same.key.span())

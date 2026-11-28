@@ -73,9 +73,11 @@ pub(super) fn fingerprint(
         Expression::NumericLiteral(number) => {
             Syntax::Atom("number", number.value.to_bits().to_string(), spelling)
         }
-        Expression::StringLiteral(string) => {
-            Syntax::Atom("string", string.value.as_str().to_owned(), spelling)
-        }
+        Expression::StringLiteral(string) => Syntax::Atom(
+            "string",
+            string.value.as_str().unwrap().to_owned(),
+            spelling,
+        ),
         Expression::BigIntLiteral(literal) => {
             Syntax::BigInt(BigIntFingerprint::from_literal(literal, spelling))
         }
@@ -128,10 +130,10 @@ pub(super) fn fingerprint(
                         PropertyKey::StaticIdentifier(key) => {
                             ("IdentifierName", key.name.as_str().to_owned())
                         }
-                        PropertyKey::StringLiteral(key) => {
-                            ("StringLiteral", key.value.as_str().to_owned())
+                        PropertyKey::StaticStringLiteral(key) => {
+                            ("StringLiteral", key.value.as_str().unwrap().to_owned())
                         }
-                        PropertyKey::NumericLiteral(key) => {
+                        PropertyKey::StaticNumericLiteral(key) => {
                             ("NumericLiteral", key.value.to_bits().to_string())
                         }
                         _ => panic!("independent static key fixture"),
@@ -140,7 +142,7 @@ pub(super) fn fingerprint(
                         property.kind,
                         property.method,
                         property.shorthand,
-                        property.computed,
+                        property.key.is_computed(),
                         std::boxed::Box::new(Syntax::PropertyKey(kind, value, authored)),
                         std::boxed::Box::new(fingerprint(original, &property.value)),
                     )

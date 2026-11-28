@@ -324,7 +324,7 @@ fn format_expression_with_layout(
         if let Some(quote_style) = quote_style {
             oxc_options.quote_style = quote_style;
         }
-        let formatted = format_program(oxc_allocator, &parsed.program, oxc_options, None)
+        let formatted = format_program(oxc_allocator, &parsed.program, oxc_options)
             .print()
             .ok()?
             .into_code();

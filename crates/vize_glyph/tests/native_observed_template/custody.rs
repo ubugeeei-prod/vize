@@ -1,6 +1,7 @@
 //! Owned observations remain original across carrier and vector moves.
 
-use oxc_ast::ast::{BigintBase, Expression};
+use crate::bigint_base::{BigintBase, bigint_base};
+use oxc_ast::ast::Expression;
 use vize_glyph::native_doc::{
     LineEnding, NativeTemplateRefusal, native_template_document, observed_native_template_document,
     print,
@@ -72,7 +73,7 @@ fn owned_ordered_ast_comments_maps_spans_and_pure_metadata_survive_carrier_and_v
         };
         assert_eq!(
             (
-                literal.base,
+                bigint_base(literal),
                 literal.value.as_str(),
                 literal.raw.unwrap().as_str()
             ),

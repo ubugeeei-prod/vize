@@ -204,7 +204,7 @@ fn actual_descriptor_requires_literal_lf_for_encoded_quote_array_not_a_decoded_t
         assert!(
             matches!(syntax.expression().unwrap(), Expression::ArrayExpression(array)
             if matches!(array.elements.first().unwrap().as_expression().unwrap(),
-                Expression::StringLiteral(string) if string.value.as_str() == "//x"))
+                Expression::StringLiteral(string) if string.value.as_str().unwrap() == "//x"))
         );
         for terminator in ["", "\r", "&#10;"] {
             let source =
