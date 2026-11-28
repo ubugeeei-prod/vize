@@ -166,9 +166,20 @@ impl ModuleExports {
                     }
                 }
                 Statement::ExportAllDeclaration(declaration)
-                    if declaration.exported.is_none() && !declaration.export_kind.is_type() =>
+                    if !declaration.export_kind.is_type() =>
                 {
-                    module.stars.push(declaration.source.value.as_str().into());
+                    if let Some(exported) = &declaration.exported {
+                        // A namespace object is an explicit value, not a star
+                        // through which another branch may supply a factory.
+                        module
+                            .named
+                            .insert(exported.name().as_str().into(), Export::Own);
+                    } else {
+                        module.stars.push(declaration.source.value.as_str().into());
+                    }
+                }
+                Statement::ExportDefaultDeclaration(_) => {
+                    module.named.insert("default".into(), Export::Own);
                 }
                 Statement::TSExportAssignment(_) => module.replaced = true,
                 _ => {}

@@ -354,3 +354,51 @@ fn packages_follow_runtime_exports_and_nested_dependency_hops() {
         at(sfc, "makeRef(null)")
     );
 }
+
+#[test]
+fn explicit_default_and_namespace_values_do_not_disappear_into_star_aliases() {
+    let dir = project(&[
+        ("local.ts", "export default function wrapper() {}\n"),
+        (
+            "forward.ts",
+            "export { default as makeRef } from './local'\n",
+        ),
+        ("vue.ts", "export { ref as makeRef } from 'vue'\n"),
+        (
+            "ambiguous.ts",
+            "export * from './forward'\nexport * from './vue'\n",
+        ),
+        (
+            "namespace.ts",
+            "export * as makeRef from './local'\nexport * from './vue'\n",
+        ),
+        (
+            "namespace-other.ts",
+            "export * as tools from './local'\nexport * from './vue'\n",
+        ),
+        (
+            "default-other.ts",
+            "export default function wrapper() {}\nexport * from './vue'\n",
+        ),
+    ]);
+    for (module, reports) in [
+        ("ambiguous", false),
+        ("namespace", false),
+        ("namespace-other", true),
+        ("default-other", true),
+    ] {
+        let sfc = format!(
+            "<script setup lang=\"ts\">\nimport {{ makeRef }} from './{module}'\nconst root = makeRef(null)\n</script>\n<template><div ref=\"root\" /></template>\n"
+        );
+        let expected = if reports {
+            at(&sfc, "makeRef(null)")
+        } else {
+            vec![]
+        };
+        assert_eq!(
+            findings(dir.path(), "Explicit.vue", &sfc),
+            expected,
+            "{module}"
+        );
+    }
+}
