@@ -2,6 +2,7 @@
   "scope": "Original same-native synthetic1000SFC application inputs, strict TypeScript harnesses and separately verified edit/restore outputs; source-pair qualification only, not authentic-pnpm/reporter/release acceptance.",
   "origin": "Frozen local0674 corpus and original consumer inputs; prior performance inconclusive. Tooling ported to strict TypeScript and restore transforms added for the genuine b0d8 Actions comparison.",
   "files": {
+    "dependency-ownership.test.ts": "19aa3fcc0501d7d2ccd6e12e7d4ed59fb21954c26f5acd85fad31ab50b1ad341",
     "generate.ts": "74b6b37932921ff7fbdf1b342ec68513c49c985b18fac855172ceced6892811b",
     "qualified-dev-bench.ts": "da087b5ec98d83bc4732f8b4b6e578be4a2e39a2468117bb4c28fa471a6e204a",
     "count-native.ts": "9d35e5d0ab01fe392d694af4b3b102da90ff4a0104a284be6ce15c2a463e5141",

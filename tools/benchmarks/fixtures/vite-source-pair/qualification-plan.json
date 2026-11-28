@@ -21,6 +21,7 @@
   "tooling": {
     "language": "Strict erasable TypeScript run directly by pinned Node; unknown and guards for parsed/imported data; no new executable JavaScript/Python or inline Node automation",
     "project": "tools/benchmarks/scripts/vite-source-pair.tsconfig.json",
+    "astDependencyOwner": "The root workspace declares catalog:typescript, already locked at6.0.3; contextual AST types and runtime preflight cannot depend on incidental local hoisting",
     "policy": [
       "docs/davinci/decisions/2026-10-08-owned-typescript-migration.md",
       "docs/davinci/decisions/2026-10-13-8840-typescript-tooling-migration.md",
@@ -118,6 +119,7 @@
     "postReplay": "Fresh verifier replays all Native fields/path answers and all dev raw/graph/witness/canonical body packets and full argument/file vectors; rechecks frozen source/image/installed execution/glue/AST oracle/lock custody"
   },
   "retentionAndScope": {
+    "preflightFailure": "Exact e142 run46173816163/job141067923032 stopped before preparation at TS2307 because the AST dependency was undeclared at root. No Native build, benchmark child or valid measured rows existed. Preserve original job log; subsequent dependency-only source fix keeps product refs, workload, provider, gates and timeouts unchanged",
     "retain": "Original logs/usage/process JSON, failures/partial packets, warmups/all AA and AB rows, full classifications/raw+canonical paths/dev transforms+graphs+HMR witnesses, observed dist trees, source/toolchain/resource/Native/lock/image manifests, common JS tarballs and separate Native source-image artifact",
     "history": "All0674 contaminated/inconclusive raw and prior C8/473/9d/3060/metadata experiments remain separate; no rerun of unchanged0674 to seek favorable values",
     "limits": "No Windows/Ryzen13795, authentic physical-pnpm opaque metadata, published-package installation, final merged-source release or umbrella acceptance"
