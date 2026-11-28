@@ -1,0 +1,17 @@
+import ExclusiveProps from './ExclusiveProps.vue'
+import OptionalProps from './OptionalProps.vue'
+import RequiredProps from './RequiredProps.vue'
+import UnionProps from './UnionProps.vue'
+
+declare const c: boolean
+
+export const optional = <OptionalProps {...(c ? { a: 1 } : { b: 2 })} />
+export const union = <UnionProps {...(c ? { a: 1 } : { b: 2 })} />
+export const required = <RequiredProps {...(c ? { a: 1 } : { a: 2, b: 'x' })} />
+export const exclusive = <ExclusiveProps {...(c ? { label: 'a' } : { ariaLabel: 'b' })} />
+export const missing = <RequiredProps {...(c ? { a: 1 } : { b: 'x' })} />
+export const mistyped = <OptionalProps {...(c ? { a: 1 } : { b: 'x' })} />
+export const unmatched = <UnionProps {...(c ? { a: 1 } : { c: 1 })} />
+export const conflicting = <ExclusiveProps {...(c ? { label: 'a' } : { label: 'a', ariaLabel: 'b' })} />
+export const bare = <RequiredProps />
+export const extra = <OptionalProps a={1} z={2} />

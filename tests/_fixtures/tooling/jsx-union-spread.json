@@ -1,0 +1,136 @@
+{
+  "schema": "vize.jsxUnionSpreadSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt",
+      "before": {
+        "bytes": 6205,
+        "sha256": "61dc8766da6a30cb3c76f1607109884fc330b62d0c1c5dad2e0bb71d96f4b48b"
+      },
+      "after": {
+        "bytes": 6472,
+        "sha256": "f67c76714b69a8f9fbfc5a026fd2d440309c09a8f55ac36f20433b8e3c08fb85"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof Partial<T> | keyof Partial<$KebabProps<T>> | keyof Declared | keyof $FallthroughAttrs | keyof $PublicComponentInputProps : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx> : never)> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;\n",
+          "after": "// `Src` is the TSX attribute type; each member of a union of spreads may also meet the declared props.\ntype $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, [Src] extends [unknown] ? (Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof Partial<T> | keyof Partial<$KebabProps<T>> | keyof Declared | keyof $FallthroughAttrs | keyof $PublicComponentInputProps : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx> : never)) | (true extends $IsPropKeyUnion<Src> ? T extends unknown ? $ComponentInputProps<T, Declared> & T : never : never) : Src> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/generated/content-mapper-types.d.ts",
+      "before": {
+        "bytes": 12942,
+        "sha256": "e20333cdd467f335b327b588904fe9749d3cc9949bfcf3e4bc31b25d54b30575"
+      },
+      "after": {
+        "bytes": 13495,
+        "sha256": "8f81d99bff97db1d1a31504ac584996ad5347c8b53f4ea3fd20c7bc13541e7ee"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx> =\n",
+          "after": "// `Src` is the TSX attribute type; each member of a union of spreads may also meet the declared props.\ntype $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown> =\n"
+        },
+        {
+          "before": "            Pick<\n              $AuthoredKeyWitness<Jsx>,\n              keyof Jsx &\n                ($IsAny<Declared & $PublicComponentInputProps> extends true\n                  ? never\n                  : T extends unknown\n                    ?\n                        | keyof Partial<T>\n                        | keyof Partial<$KebabProps<T>>\n                        | keyof Declared\n                        | keyof $FallthroughAttrs\n                        | keyof $PublicComponentInputProps\n                    : never)\n            > &\n              (T extends unknown\n                ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx>\n                : never)\n",
+          "after": "            [Src] extends [unknown]\n              ?\n                  | (Pick<\n                      $AuthoredKeyWitness<Jsx>,\n                      keyof Jsx &\n                        ($IsAny<Declared & $PublicComponentInputProps> extends true\n                          ? never\n                          : T extends unknown\n                            ?\n                                | keyof Partial<T>\n                                | keyof Partial<$KebabProps<T>>\n                                | keyof Declared\n                                | keyof $FallthroughAttrs\n                                | keyof $PublicComponentInputProps\n                            : never)\n                    > &\n                      (T extends unknown\n                        ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx>\n                        : never))\n                  | (true extends $IsPropKeyUnion<Src>\n                      ? T extends unknown\n                        ? $ComponentInputProps<T, Declared> & T\n                        : never\n                      : never)\n              : Src\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-globals.d.ts",
+      "before": {
+        "bytes": 21217,
+        "sha256": "d2cc4d1e40b40dac7e6362a3532ba92e9cefc4d7272a345f73f096919aba390e"
+      },
+      "after": {
+        "bytes": 21818,
+        "sha256": "9362b37fabab2e3681024f9b08ed1085964e2b3dd511f98b5c7a22714f22effe"
+      },
+      "hunks": [
+        {
+          "before": "  type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx> =\n",
+          "after": "  // `Src` is the TSX attribute type; each member of a union of spreads may also meet the declared props.\n  type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown> =\n"
+        },
+        {
+          "before": "              Pick<\n                $AuthoredKeyWitness<Jsx>,\n                keyof Jsx &\n                  ($IsAny<Declared & $PublicComponentInputProps> extends true\n                    ? never\n                    : T extends unknown\n                      ?\n                          | keyof Partial<T>\n                          | keyof Partial<$KebabProps<T>>\n                          | keyof Declared\n                          | keyof $FallthroughAttrs\n                          | keyof $PublicComponentInputProps\n                      : never)\n              > &\n                (T extends unknown\n                  ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx>\n                  : never)\n",
+          "after": "              [Src] extends [unknown]\n                ?\n                    | (Pick<\n                        $AuthoredKeyWitness<Jsx>,\n                        keyof Jsx &\n                          ($IsAny<Declared & $PublicComponentInputProps> extends true\n                            ? never\n                            : T extends unknown\n                              ?\n                                  | keyof Partial<T>\n                                  | keyof Partial<$KebabProps<T>>\n                                  | keyof Declared\n                                  | keyof $FallthroughAttrs\n                                  | keyof $PublicComponentInputProps\n                              : never)\n                      > &\n                        (T extends unknown\n                          ? $ComponentInputProps<T, Declared> &\n                              $ComponentInputGuard<T, Declared, Jsx>\n                          : never))\n                    | (true extends $IsPropKeyUnion<Src>\n                        ? T extends unknown\n                          ? $ComponentInputProps<T, Declared> & T\n                          : never\n                        : never)\n                : Src\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+      "before": {
+        "bytes": 12314,
+        "sha256": "5934ed38d238502e54a87a1acf5bc400d658bf4b8baa9ca0e810b285dabe6693"
+      },
+      "after": {
+        "bytes": 12480,
+        "sha256": "16a03c4ef2936ea7d6454630fa1389323b86fa1813307cc8db3170c99bae79f4"
+      },
+      "hunks": [
+        {
+          "before": "        // check; TSX binds `$JsxProps` and stays exact (#11629).\n",
+          "after": "        // check; TSX binds `$JsxProps` and stays exact (#11629), while\n        // `$JsxSource` receives the attribute type itself so that a union of\n        // spreads is checked member by member.\n"
+        },
+        {
+          "before": "            \"type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : {no_infer}<$ComponentInstanceFor<$ComponentInstance, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps>>{public_instance};\\n\"\n",
+          "after": "            \"type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : {no_infer}<$ComponentInstanceFor<$ComponentInstance, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps, $JsxSource>>{public_instance};\\n\"\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 58391,
+        "sha256": "3c64c8f55d8c6bbeb5e39c4fae676c36a8546245b5895ad8df09af9123b412f4"
+      },
+      "after": {
+        "bytes": 58658,
+        "sha256": "f208ea2e4c79d91e826f333f097a6681333166f8840546c83519b9b963f3524a"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof Partial<T> | keyof Partial<$KebabProps<T>> | keyof Declared | keyof $FallthroughAttrs | keyof $PublicComponentInputProps : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx> : never)> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;\n",
+          "after": "// `Src` is the TSX attribute type; each member of a union of spreads may also meet the declared props.\ntype $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, [Src] extends [unknown] ? (Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof Partial<T> | keyof Partial<$KebabProps<T>> | keyof Declared | keyof $FallthroughAttrs | keyof $PublicComponentInputProps : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx> : never)) | (true extends $IsPropKeyUnion<Src> ? T extends unknown ? $ComponentInputProps<T, Declared> & T : never : never) : Src> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 58182,
+        "sha256": "bb0d1e6d191f1acbbbd6ed4503569e5f622628f4588e57aa9f11ccf7e6058ef5"
+      },
+      "after": {
+        "bytes": 58449,
+        "sha256": "584ad85b0dfeb4fb69b23ca23d6fd550b1a74a082eaa438310382f6a8c982209"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof Partial<T> | keyof Partial<$KebabProps<T>> | keyof Declared | keyof $FallthroughAttrs | keyof $PublicComponentInputProps : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx> : never)> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;\n",
+          "after": "// `Src` is the TSX attribute type; each member of a union of spreads may also meet the declared props.\ntype $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, [Src] extends [unknown] ? (Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof Partial<T> | keyof Partial<$KebabProps<T>> | keyof Declared | keyof $FallthroughAttrs | keyof $PublicComponentInputProps : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx> : never)) | (true extends $IsPropKeyUnion<Src> ? T extends unknown ? $ComponentInputProps<T, Declared> & T : never : never) : Src> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;\n"
+        }
+      ]
+    }
+  ],
+  "generatedEdits": [
+    {
+      "before": "new <$AuthoredProps = unknown, $JsxProps = unknown>(",
+      "after": "new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>("
+    },
+    {
+      "before": ", $AuthoredProps, $JsxProps>>",
+      "after": ", $AuthoredProps, $JsxProps, $JsxSource>>"
+    }
+  ]
+}
