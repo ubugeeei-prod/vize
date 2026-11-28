@@ -14,7 +14,7 @@ const {
   activeFg,
   activeBg,
   inactiveFg,
-  underline,
+  underline = true,
 } = defineProps<TabsProps<Value>>();
 
 const emit = defineEmits<{
