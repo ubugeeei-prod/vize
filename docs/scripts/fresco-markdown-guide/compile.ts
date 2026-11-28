@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { vize } from "@vizejs/vite-plugin";
+import vize from "@vizejs/vite-plugin";
 import type { InlineConfig } from "vite";
 
 import {
