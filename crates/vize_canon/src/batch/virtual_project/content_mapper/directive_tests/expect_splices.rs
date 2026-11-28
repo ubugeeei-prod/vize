@@ -3,7 +3,7 @@
 
 use super::super::protocol::DIRECTIVE_POLICY_EXPECT;
 use super::transform;
-use vize_carton::String;
+use vize_l0::String;
 
 const SCRIPT: &str = "<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport Frame from './Frame.vue'\nimport Item from './Item.vue'\nconst items = ref([])\nconst memo = 'x'\nconst onUpdate = (value: string) => console.log(value)\n</script>\n";
 

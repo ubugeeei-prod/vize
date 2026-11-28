@@ -6,7 +6,6 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
-use vize_carton::String;
 
 use super::{
     CompactString, TSGO_ENV, check_project, cstr, install_mapper_manifest, install_vue_package,
@@ -357,7 +356,7 @@ fn giant_listener_owner_stream_keeps_bounded_checker_flow() {
         eprintln!("skipping exact Content Mapper conformance: {TSGO_ENV} is not set");
         return;
     };
-    let mut template = String::default();
+    let mut template = CompactString::default();
     for index in 0..8192 {
         template.push_str(&format!("<p>{{{{ memo + {index} }}}}</p>\n"));
         if (index + 1) % 128 == 0 {
