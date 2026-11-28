@@ -115,8 +115,9 @@ fn should_force_trailing_comma_for_arrow_function(
     }
 
     let source_type = f.context().source_type();
-    source_type.is_jsx()
-        || matches!(source_type.extension(), Some(FileExtension::Mts | FileExtension::Cts))
+    // Vize keeps the comma for every source that is not known to be `.ts`, including one
+    // without an extension, as Prettier does when it is given no file path.
+    !matches!(source_type.extension(), Some(FileExtension::Ts))
 }
 
 #[derive(Default)]

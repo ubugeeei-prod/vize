@@ -78,9 +78,8 @@ fn explicit_public_ts_and_tsx_paths_keep_their_whole_outputs() {
             SourceType::from(FileExtension::Tsx),
             comma.as_str(),
         ),
-        // Since the 0.160 formatter, a TS source with no extension follows its grammar
-        // (no JSX), so the disambiguation comma is not added.
-        (PLAIN, SourceType::ts(), PLAIN),
+        // Unknown-extension public callers retain their original formatter policy.
+        (PLAIN, SourceType::ts(), comma.as_str()),
     ] {
         let actual = format_script_with_source_type(
             source,

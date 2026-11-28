@@ -59,3 +59,12 @@ sorted list lives on `JsFormatContext` (`formatter/context.rs`); the generated
 node dispatch is unchanged and with no spans listed the check is one length
 test. `format_parse_options` exposes the options `parse_for_format` uses, so a
 caller that registers a markup grammar on the parser builds the same AST.
+
+## Generic arrow disambiguation comma
+
+`print/type_parameters.rs` keeps the comma in `<T,>() => ..` for every source
+whose extension is not known to be `.ts`, including a source without an
+extension. Upstream 0.160 decides it from the JSX grammar and `.mts`/`.cts`
+instead, which drops the comma for an extensionless TypeScript source. Prettier
+3.10.1 keeps the comma when it is given no file path, so the earlier policy is
+retained.
