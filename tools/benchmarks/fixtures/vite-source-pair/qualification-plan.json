@@ -1,0 +1,125 @@
+{
+  "schema": "vize.viteSourcePair.strictPlan.v2",
+  "state": "SOURCE REVIEW ONLY; no dispatch, runtime qualification or performance acceptance",
+  "productBase": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+  "productHead": "b0d8e9a104bdfa8954766824728a34b902d9200d",
+  "correctedPriorHead": "0674c4d731a6bacf715b67713474cc3124a8ba73",
+  "rejectedDriver": "ba66eda0b364d03d7f59835e101b260f3e53b2b1; never dispatched; preserved in Git history",
+  "priorDesignPlanSha256": "bb800afb01d9497d548f256e7f2055be2ad83993b7c4b5fd05734b75acd5a816",
+  "workflow": {
+    "path": ".github/workflows/03-vite-client-resolution.yml",
+    "pkl": "tools/ci/workflows/03-vite-client-resolution/workflow.pkl",
+    "ref": "ci/vite-source-pair-20261129",
+    "scope": "Qualification-only ref; original main published0.809 diagnostic remains unchanged. No product-PR head replacement or merge of this workflow scaffold",
+    "runner": "blacksmith-16vcpu-ubuntu-2404",
+    "jobs": 1,
+    "node": "24.14.0",
+    "jobTimeoutMinutes": 90,
+    "cancelInProgress": false,
+    "dispatchOwner": "Root CI owner; source readiness does not authorize consuming a runner"
+  },
+  "tooling": {
+    "language": "Strict erasable TypeScript run directly by pinned Node; unknown and guards for parsed/imported data; no new executable JavaScript/Python or inline Node automation",
+    "project": "tools/benchmarks/scripts/vite-source-pair.tsconfig.json",
+    "policy": [
+      "docs/davinci/decisions/2026-10-08-owned-typescript-migration.md",
+      "docs/davinci/decisions/2026-10-13-8840-typescript-tooling-migration.md",
+      "tests/tooling/retired-tooling-languages.test.ts"
+    ],
+    "authenticStoredInputs": ["vite.config.ts.txt", "index.html.txt", "tsconfig.json.txt"],
+    "fixtureAuthority": "inputs.json hashes actual typed tooling/support/tests and three authentic product inputs before copying. Original generator byte comparison remains a fixed-history oracle"
+  },
+  "preparation": {
+    "native": "ONE clean b0d8 source optimized release image via npm/native/scripts/build-local.mts --release, napi+legacy; fresh target, no profiling flags; direct binding object identity, binary hash and build token checked against source and installed loader",
+    "adapters": "Full65a and b0d8 JS bundles, identical pack dts:false/external Native options; unchanged CLI/unplugin packed once with pnpm workspace/catalog materialization",
+    "consumer": "Fresh flat npm image; same local Native/CLI/unplugin/Vite tarballs; Vite8.4.0,Vue3.5.46,plugin-vue6.0.11,TypeScript6.0.3",
+    "custody": "Clean fixed refs/tree hashes, full adapter manifests, actual installed fixture execution files, whole installed Native loader/glue/binding tree, consumer lock, source Native build recipe and resource/toolchain facts before and after",
+    "frozenExecution": "Frozen scripts/ and fixtures/vite-source-pair/ preserve import edges; explicit node_modules link target is the actual consumer. Whole installed TypeScript package and graph-bound AST oracle are hashed pre/post",
+    "processCleanup": "Build/install/pack/git and measurement use same owned detached process group abstraction with SIGTERM/SIGHUP/SIGINT/timeout cleanup, actual terminal close join and failed/partial raw retention; harmless real-grandchild plus unrelated-sentinel controls"
+  },
+  "environment": {
+    "COMPILER": "vize",
+    "RAYON_NUM_THREADS": "16",
+    "LC_ALL": "C",
+    "effectivePrecompileBatchSize": 128,
+    "cleared": [
+      "BATCH",
+      "NODE_OPTIONS",
+      "TIMINGS_FILE",
+      "DEDUPE_WATCH",
+      "DUMP",
+      "NAPI_RS_NATIVE_LIBRARY_PATH",
+      "NAPI_RS_FORCE_WASI",
+      "P1_REQUEST_RECEIPT",
+      "P1_OBSERVE_DEV",
+      "P1_DEV_VECTORS"
+    ],
+    "explicitObserverReceipt": "Only the current observed child receives its own Native receipt path; every dev child receives its unique full output vector prefix"
+  },
+  "schedule": {
+    "orders": [
+      ["base", "head", "head-control", "base-control"],
+      ["head", "base-control", "base", "head-control"],
+      ["base-control", "head-control", "head", "base"],
+      ["head-control", "base", "base-control", "head"]
+    ],
+    "micro": {
+      "processes": 16,
+      "cells": "direct/absolute/alias/package x client/SSR",
+      "components": 1000,
+      "wavesPerProcess": "2 excluded +4 timed; full1000 answers after each timestamp"
+    },
+    "build": {
+      "fixtures": ["inline1", "local1", "barrel200", "barrel800", "inline-absolute1"],
+      "processes": 110,
+      "observed": 10,
+      "warmupExcluded": 20,
+      "measured": 80
+    },
+    "dev": {
+      "fixtures": ["local1", "barrel200", "barrel800"],
+      "processes": 66,
+      "observed": 6,
+      "warmupExcluded": 12,
+      "measured": 48
+    },
+    "perBuildDevFixture": "2 independent observed children,4 excluded warmup children,4 COMPLETE measured Williams orders with duplicate-image AA labels",
+    "maximumBenchmarkChildren": 192,
+    "additionalGenerationChildren": 8,
+    "benchmarkBudgetMinutes": 25,
+    "perBenchmarkChildTimeoutSeconds": 120
+  },
+  "continuationGates": {
+    "micro": "All8 cells: worst head median <=0.98 * best base median before expensive continuation",
+    "build": "Run all5 fixtures; any CPU/RSS/wall metric where both head label medians exceed both base label medians leaves HOLD and skips whole-app dev",
+    "dev": "All3 fixtures if permitted; retain CPU/RSS/wall/start/clientSSR load/edit/restore/entry/watcher medians and repeated increases",
+    "allStages": "Any source/output/work/freshness/custody mismatch fails; missing cohorts remain explicitly unqualified",
+    "acceptance": "NONE; REVIEW_REQUIRED or HOLD is receipt disposition only, not equivalence, merge or release approval"
+  },
+  "workAndOutputs": {
+    "build": "Each observed fixture:65027 full classification calls,8 compile calls/1000 inputs,2000 Native path calls/1000 unique argument/result vectors;2000 absolute calls only the named absolute fixture; full pair equality and fresh Native replay",
+    "nativePathCustody": "Raw full vector hash+canonical full vector hash+rowcount; independently re-sort raw vectors and reconstruct canonical bytes before fresh Native answer replay",
+    "devPhases": [
+      "firstLoad",
+      "oneComponent",
+      "oneComponentRestore",
+      "sharedType",
+      "sharedTypeRestore"
+    ],
+    "devNativeCalls": [16, 2, 2, 16, 16],
+    "devNativeFiles": [2000, 2, 2, 2000, 2000],
+    "devVectors": "Full per-call Native method/argument JSON/file paths; exact affected component multiset twice (client+SSR),1 for component edit/restore and1000 for type edit/restore",
+    "devAnswers": "Actually transform affected client+SSR modules and both entry modules after EVERY edit AND restore; retain complete raw transform results, full code, URL, marker, hash and graph packets before assertions; normalized exact watched physical path",
+    "restorationOracle": "Restore whole transformed bodies/hashes against phase-specific initial expectation; only exact authenticated template-HMR metadata transition is allowed for component restoration; all other code and SSR/entry answers remain exact",
+    "metadataOwnerCustody": "Six compile-default/HMR/output owner files must be byte-identical between65a andb0; preparation records each SHA and the verifier rehashes both clean source views. The actual emitted HMR kind is preserved and validated, including the unchanged nested fallback bridge",
+    "optimizerOracle": "Authenticate identical optimized Vue bytes, then normalize only the existing optimizer-version import query",
+    "timestampOracle": "PinnedTypeScript6.0.3 AST limits HMR canonicalization to real import/export/dynamic-import string literals. Exactly13-digit timestamp must match the owning environment graph's unique imported dependency URL/id/lastHMRTimestamp. Retain raw code+actual graph+span witnesses, remove only that authenticated query segment; reject unknown/wrong/ambiguous timestamps and preserve every unrelated query/string byte",
+    "buildOutputs": "Full dist byte hashes each child, full independently observed output trees, exact input corpus hashes; generated corpus byte control against fixed ba66 history",
+    "postReplay": "Fresh verifier replays all Native fields/path answers and all dev raw/graph/witness/canonical body packets and full argument/file vectors; rechecks frozen source/image/installed execution/glue/AST oracle/lock custody"
+  },
+  "retentionAndScope": {
+    "retain": "Original logs/usage/process JSON, failures/partial packets, warmups/all AA and AB rows, full classifications/raw+canonical paths/dev transforms+graphs+HMR witnesses, observed dist trees, source/toolchain/resource/Native/lock/image manifests, common JS tarballs and separate Native source-image artifact",
+    "history": "All0674 contaminated/inconclusive raw and prior C8/473/9d/3060/metadata experiments remain separate; no rerun of unchanged0674 to seek favorable values",
+    "limits": "No Windows/Ryzen13795, authentic physical-pnpm opaque metadata, published-package installation, final merged-source release or umbrella acceptance"
+  }
+}

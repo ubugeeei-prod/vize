@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["vite-source-pair-*.ts", "../fixtures/vite-source-pair/*.ts"],
+  "references": []
+}
