@@ -1,5 +1,6 @@
 /** Advance helper custody across the `$PropValueOr` declaration (#12431). */
 import assert from "node:assert/strict";
+import { beforeComponentIntersectionSource } from "./component-intersection-source-transition.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeSharedUsageHelpersSource } from "./shared-usage-helpers-transition.ts";
@@ -54,6 +55,7 @@ export function applyPropValueOrIn(previous: string): string {
 
 /** The exact pre-addition bytes of a recorded helper's current image; others pass through. */
 export function beforePropValueOr(path: string, current: string): string {
+  current = beforeComponentIntersectionSource(path, current);
   current = beforeSharedUsageGates(path, current);
   current = beforeSharedUsageHelpersSource(path, current);
   const file = load().files.find((entry) => entry.path === path);

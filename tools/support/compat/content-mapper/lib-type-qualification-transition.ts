@@ -1,5 +1,6 @@
 /** Invert the lib type qualification of pinned emitters (#12536) before older custody. */
 import assert from "node:assert/strict";
+import { beforeComponentIntersectionSource } from "./component-intersection-source-transition.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeListenerLibTypeQualification } from "./lib-type-qualification-listeners-transition.ts";
@@ -43,6 +44,7 @@ function load(): Transition {
 
 /** The exact pre-qualification bytes of a recorded producer's current image; older images pass through. */
 export function beforeLibTypeQualification(path: string, current: string): string {
+  current = beforeComponentIntersectionSource(path, current);
   current = beforeSharedUsageGates(path, current);
   current = beforeListenerLibTypeQualification(path, current);
   const file = load().files.find((entry) => entry.path === path);

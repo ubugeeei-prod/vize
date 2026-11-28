@@ -6,6 +6,7 @@ import path from "node:path";
 import { instanceInputKeysHelperEdit } from "../../../tools/support/compat/content-mapper/instance-input-keys-transition.ts";
 import { unownedOwnedKeysHelperEdit } from "../../../tools/support/compat/content-mapper/unowned-owned-keys-transition.ts";
 import { beforePropValueOr } from "../../../tools/support/compat/content-mapper/prop-value-or-transition.ts";
+import { beforeComponentIntersectionSource } from "../../../tools/support/compat/content-mapper/component-intersection-source-transition.ts";
 import { beforeListenerContract } from "../../../tools/support/compat/content-mapper/listener-contract-transition.ts";
 import { repoRoot } from "../_helpers/tool-commands.ts";
 import { beforeSharedTemplateRefUnwrapSource } from "../../../tools/support/compat/content-mapper/shared-template-ref-unwrap-transition.ts";
@@ -42,6 +43,7 @@ const identity = (text: string): Identity => ({
 });
 
 export function beforeCanonLeftoversSource(file: string, current: string): string {
+  current = beforeComponentIntersectionSource(file, current);
   current = beforePropValueOr(
     file,
     beforeListenerContract(
