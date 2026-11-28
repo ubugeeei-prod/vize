@@ -1,0 +1,16 @@
+<script lang="ts">
+export const label = 'count'
+</script>
+
+<script vapor lang="ts">
+import { ref } from 'vue'
+
+const props = defineProps<{ step: number }>()
+const count = ref(0)
+</script>
+
+<template>
+  <button type="button" @click="count += props.step">
+    {{ label }} {{ count.toFixed() }} {{ step.toUpperCase() }}
+  </button>
+</template>

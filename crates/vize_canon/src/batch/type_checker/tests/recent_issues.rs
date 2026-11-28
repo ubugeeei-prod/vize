@@ -96,6 +96,7 @@ mod required_default_props;
 mod runtime_prop_null_type_array;
 mod scoped_slot_listener_narrowing;
 mod script_consumed_slots;
+mod script_vapor_setup;
 mod sequence_prop_expressions;
 mod setup_custom_properties;
 mod setup_type_exports;
