@@ -6,15 +6,15 @@
 //! before it generates code. The generator then anchors an alias like any
 //! located expression, and a compile without a map never runs any of this.
 
-use super::document::authored_offset;
-use crate::{ExpressionNode, RootNode, SourceLocation, TemplateChildNode};
+use vize_atelier_core::codegen::document::authored_offset;
+use vize_atelier_core::{ExpressionNode, RootNode, SourceLocation, TemplateChildNode};
 
 /// Give every `v-for` alias that is still the slice of `source` the parser
 /// cut its location. An alias a transform rewrote (an erased annotation, a
 /// prefixed default) is an arena copy and keeps none.
 #[cold]
 #[inline(never)]
-pub fn locate_for_aliases(root: &mut RootNode<'_>, source: &str) {
+pub(super) fn locate_for_aliases(root: &mut RootNode<'_>, source: &str) {
     locate_in(&mut root.children, source);
 }
 
@@ -56,16 +56,16 @@ fn locate_children(children: &mut [TemplateChildNode<'_>], source: &str) {
 #[cfg(test)]
 mod tests {
     use super::locate_for_aliases;
-    use crate::{ExpressionNode, TemplateChildNode};
+    use vize_atelier_core::{ExpressionNode, TemplateChildNode};
 
     #[test]
     fn aliases_are_located_at_the_bytes_they_were_parsed_from() {
         let source =
             r#"<ul><li v-for="(item, key, i) in xs"><b v-for="n in item">{{ n }}</b></li></ul>"#;
         let allocator = vize_l0::Allocator::new();
-        let (mut root, errors) = crate::parser::parse(&allocator, source);
+        let (mut root, errors) = vize_atelier_core::parser::parse(&allocator, source);
         assert!(errors.is_empty());
-        crate::lane::transform(&allocator, &mut root, Default::default(), None);
+        vize_atelier_core::lane::transform(&allocator, &mut root, Default::default(), None);
         locate_for_aliases(&mut root, source);
 
         let mut located = std::vec::Vec::new();

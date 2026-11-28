@@ -177,7 +177,7 @@ impl CodegenContext {
     /// Serialize the document's links as a v3 map, when it records.
     pub(super) fn source_map(&self, filename: &str, source: &str) -> Option<String> {
         self.out.is_recording().then(|| {
-            if self.out.composes() {
+            if super::document::composing() {
                 self.out.composed_source_map(filename, source)
             } else {
                 self.out.source_map(filename, source)

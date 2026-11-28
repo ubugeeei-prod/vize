@@ -3,7 +3,7 @@
 //! `<Transition>` / `<KeepAlive>` wrappers.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_atelier_core::codegen::document::EmitDocument;
+use vize_atelier_core::codegen::document::{EmitDocument, composing};
 use vize_l0::{String, ToCompactString, cstr};
 use vize_l2::op::{self as l2, DynamicName};
 use vize_l4::targets::dom::artifact::{TransformContent, decode_template_entities};
@@ -213,7 +213,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         // The resolved name maps to the authored tag, as the AST walker's does.
         let callee = match binding {
             // A composed map anchors a setup binding read at the tag.
-            Some(binding) if self.ctx.out.composes() => {
+            Some(binding) if self.ctx.out.is_recording() && composing() => {
                 EmitDocument::mapped(&binding, component.span.start + 1)
             }
             Some(binding) => EmitDocument::from(binding),

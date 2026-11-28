@@ -260,8 +260,8 @@ impl<'a> SsrCodegenContext<'a> {
     /// parsed from.
     #[inline(always)]
     fn push_for_alias(&mut self, alias: &vize_atelier_core::ExpressionNode) {
-        if self.out.composes() {
-            self.push_composed_for_alias(alias);
+        if self.out.is_recording() {
+            self.push_recorded_for_alias(alias);
         } else {
             self.push_expression(alias);
         }
@@ -269,14 +269,16 @@ impl<'a> SsrCodegenContext<'a> {
 
     #[cold]
     #[inline(never)]
-    fn push_composed_for_alias(&mut self, alias: &vize_atelier_core::ExpressionNode) {
+    fn push_recorded_for_alias(&mut self, alias: &vize_atelier_core::ExpressionNode) {
         match alias {
-            vize_atelier_core::ExpressionNode::Simple(simple) => {
+            vize_atelier_core::ExpressionNode::Simple(simple)
+                if vize_atelier_core::codegen::document::composing() =>
+            {
                 let content = self.strip_ctx_for_scoped_params(simple.content);
                 self.out
                     .push_authored(&content, simple.content, self.source);
             }
-            vize_atelier_core::ExpressionNode::Compound(_) => self.push_expression(alias),
+            _ => self.push_expression(alias),
         }
     }
 

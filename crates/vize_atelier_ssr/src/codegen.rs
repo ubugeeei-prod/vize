@@ -6,13 +6,12 @@
 /// Write a component's setup binding read. A composed map anchors it at the
 /// authored byte `source`.
 macro_rules! push_setup_binding {
-    ($ctx:expr, $binding:expr, $source:expr) => {
-        if $ctx.out.composes() {
-            $ctx.push_anchored($binding, $source)
-        } else {
-            $ctx.push($binding)
+    ($ctx:expr, $binding:expr, $source:expr) => {{
+        if $ctx.out.is_recording() {
+            $ctx.anchor_if_composing($source);
         }
-    };
+        $ctx.push($binding)
+    }};
 }
 
 mod children;
@@ -27,7 +26,8 @@ mod spans;
 pub(crate) use spans::push_escaped_bound_name;
 
 use crate::options::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
-use vize_atelier_core::{RootNode, RuntimeHelper, codegen::document::EmitDocument};
+use vize_atelier_core::codegen::document::{EmitDocument, composing};
+use vize_atelier_core::{RootNode, RuntimeHelper};
 use vize_l0::{Allocator, FxHashSet, SmallVec, String};
 
 /// SSR codegen result
@@ -58,9 +58,6 @@ pub struct SsrSfcContext {
     pub(crate) slotted: bool,
     pub(crate) development: bool,
     pub(crate) jsx_closure: bool,
-    /// The SFC assembly composes a recorded map into the component's, which
-    /// needs links a template's own map does not carry.
-    pub(crate) composed_map: bool,
 }
 
 impl SsrSfcContext {
@@ -71,7 +68,6 @@ impl SsrSfcContext {
             slotted,
             development: false,
             jsx_closure: false,
-            composed_map: false,
         }
     }
 
@@ -89,13 +85,6 @@ impl SsrSfcContext {
     #[must_use]
     pub const fn with_development(mut self, development: bool) -> Self {
         self.development = development;
-        self
-    }
-
-    /// The SFC assembly composes a recorded map into the component's.
-    #[must_use]
-    pub const fn with_composed_map(mut self, composed_map: bool) -> Self {
-        self.composed_map = composed_map;
         self
     }
 }
@@ -208,9 +197,6 @@ impl<'a> SsrCodegenContext<'a> {
         self.slotted = context.slotted;
         self.development = context.development;
         self.jsx_closure = context.jsx_closure;
-        if context.composed_map {
-            self.out.compose();
-        }
     }
 
     pub(crate) fn conditional_comment_vnode(&self) -> &'static str {
@@ -286,7 +272,7 @@ impl<'a> SsrCodegenContext<'a> {
 
         let map = self.out.is_recording().then(|| {
             let filename = self.source_map_filename.as_str();
-            if self.out.composes() {
+            if composing() {
                 self.out.composed_source_map(filename, self.source)
             } else {
                 self.out.source_map(filename, self.source)

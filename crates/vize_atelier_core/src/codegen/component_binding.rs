@@ -34,6 +34,9 @@ impl CodegenContext {
         let Some(binding) = self.resolve_component_binding(component) else {
             return false;
         };
+        if self.out.is_recording() {
+            self.anchor_composed_component_binding(component);
+        }
 
         if binding.binding_type == BindingType::Props {
             self.push_prop_component_tag(binding);
@@ -70,6 +73,17 @@ impl CodegenContext {
         true
     }
 
+    /// In a composed map, anchor the read of the binding `component` at its
+    /// authored tag name: a resolved asset is anchored where it is resolved,
+    /// but a binding is read in place.
+    #[cold]
+    #[inline(never)]
+    fn anchor_composed_component_binding(&mut self, component: &str) {
+        if let Some(tag) = super::document::composed_offset(component) {
+            self.out.anchor(tag);
+        }
+    }
+
     /// A prop used as a tag reads the props object (`__props` in the inlined
     /// render function, `$props` otherwise) through `_unref`, as Vue does.
     /// Out of line: an ordinary tag never takes this path.
@@ -90,19 +104,6 @@ impl CodegenContext {
             self.push(".");
             self.push(suffix.as_str());
         }
-    }
-
-    /// [`Self::push_component_binding_tag`] for `el` in a composed map, its
-    /// read anchored at the authored tag name: a resolved asset is anchored
-    /// where it is resolved, but a binding is read in place.
-    #[cold]
-    #[inline(never)]
-    pub(super) fn push_composed_component_binding(&mut self, el: &crate::ElementNode<'_>) -> bool {
-        if self.resolve_component_binding(el.tag).is_none() {
-            return false;
-        }
-        self.out.anchor(el.loc.span.start + 1);
-        self.push_component_binding_tag(el.tag)
     }
 
     fn resolve_component_binding(&self, component: &str) -> Option<ComponentBinding> {

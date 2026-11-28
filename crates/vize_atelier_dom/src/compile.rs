@@ -13,6 +13,7 @@ use vize_l0::{Allocator, String};
 
 mod capture_options;
 pub(crate) mod composed_sfc;
+mod for_alias_spans;
 mod inner;
 #[cfg(feature = "legacy-differential")]
 pub(crate) mod legacy;

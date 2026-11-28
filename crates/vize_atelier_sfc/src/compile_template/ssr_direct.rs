@@ -1,5 +1,6 @@
 //! The SSR template compile, through the direct lane when it is switched on.
 
+use vize_atelier_core::codegen::document::Composing;
 use vize_atelier_core::{
     CodegenOptions, CompilerError,
     options::{CustomElementMatcher, TemplateSyntaxMode},
@@ -27,7 +28,9 @@ pub(super) fn compile(
         && vize_atelier_dom::sfc_template_source_is_direct(source, &options.directive_contracts);
     // A requested map is composed into the component's, which needs links a
     // template's own map does not carry.
-    let context = context.with_composed_map(experimental_options.source_map);
+    let _composing = experimental_options
+        .source_map
+        .then(|| Composing::begin(source));
     vize_atelier_ssr::compile_ssr_sfc_template(
         allocator,
         source,
@@ -55,7 +58,9 @@ pub(super) fn compile_captured(
     capture: &mut StageCapture,
 ) -> (Vec<CompilerError>, SsrCodegenResult) {
     // A requested map is composed into the component's.
-    let context = context.with_composed_map(experimental_options.source_map);
+    let _composing = experimental_options
+        .source_map
+        .then(|| Composing::begin(source));
     let (_, errors, result) =
         vize_atelier_ssr::compile_ssr_with_sfc_context_codegen_options_and_capture(
             allocator,

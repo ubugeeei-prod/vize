@@ -134,7 +134,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
             }
         };
         self.ctx.push(", (");
-        if self.ctx.out.composes() {
+        if self.ctx.spans_enabled() && vize_atelier_core::codegen::document::composing() {
             anchor_for_aliases(
                 &mut self.ctx.out,
                 binding,

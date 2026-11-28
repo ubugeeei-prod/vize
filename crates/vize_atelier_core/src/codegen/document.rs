@@ -23,7 +23,7 @@ mod authored;
 mod member_columns;
 mod text;
 
-pub use authored::authored_offset;
+pub use authored::{Composing, authored_offset, composed_offset, composing};
 
 /// One generated↔authored link.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -58,8 +58,6 @@ pub struct EmitDocument {
     text: Text,
     links: Vec<SpanLink>,
     recording: bool,
-    /// Whether the links are composed into a Vue file's map (see `authored`).
-    composes: bool,
 }
 
 impl Default for EmitDocument {
@@ -88,7 +86,6 @@ impl EmitDocument {
             text: Text::with_capacity(capacity),
             links: Vec::new(),
             recording,
-            composes: false,
         }
     }
 
@@ -140,7 +137,6 @@ impl EmitDocument {
             text: Text::Fragment(text),
             links,
             recording: true,
-            composes: false,
         }
     }
 

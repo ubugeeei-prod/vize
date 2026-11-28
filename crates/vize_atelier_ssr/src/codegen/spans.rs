@@ -41,13 +41,14 @@ impl SsrCodegenContext<'_> {
         self.out.push_mapped(text, source);
     }
 
-    /// Write `text` directly, anchored at the authored byte `source`, in a
+    /// Anchor the next written byte at the authored byte `source` in a
     /// composed map.
     #[cold]
     #[inline(never)]
-    pub(crate) fn push_anchored(&mut self, text: &str, source: u32) {
-        self.out.anchor(source);
-        self.push(text);
+    pub(crate) fn anchor_if_composing(&mut self, source: u32) {
+        if vize_atelier_core::codegen::document::composing() {
+            self.out.anchor(source);
+        }
     }
 
     /// Write `text` directly, anchored at `source` when there is one.
