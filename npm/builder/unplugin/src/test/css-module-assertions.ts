@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 const fromPackage = createRequire(new URL("../../package.json", import.meta.url));
 const fromTsdown = createRequire(fromPackage.resolve("tsdown"));
 const fromCssPlugin = createRequire(fromTsdown.resolve("@tsdown/css"));
-const { transform } = fromCssPlugin("lightningcss") as {
+const lightningCss = fromCssPlugin("lightningcss") as {
   transform(options: {
     filename: string;
     code: Uint8Array;
@@ -17,7 +17,7 @@ const { transform } = fromCssPlugin("lightningcss") as {
 export function assertGreenCssModule(css: string, expectedClass: string): void {
   assert.ok(expectedClass.length > 0);
   const rules: unknown[] = [];
-  const result = transform({
+  const result = lightningCss.transform({
     filename: "style.css",
     code: Buffer.from(css),
     errorRecovery: false,
