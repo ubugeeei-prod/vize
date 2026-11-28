@@ -777,7 +777,7 @@ async function resolveAliasedVueImport(
     return null;
   }
 
-  if (isHeldByBuild(state, realPath) || fs.existsSync(realPath)) {
+  if ((!state.server && state.cache.has(realPath)) || fs.existsSync(realPath)) {
     state.logger.log(`resolveId: resolved via Vite fallback ${id} to ${realPath}`);
     // Vite scans raw .vue files for imports before our load hook compiles them.
     return preserveQueryAsPath
@@ -796,12 +796,12 @@ function resolvePackageVueModuleId(
   isSsrRequest: boolean,
   isDependencyScan: boolean,
 ): string | null {
-  const realPath = normalizeResolvedVuePath(resolvedId);
-  if (!realPath || (!isHeldByBuild(state, realPath) && !fs.existsSync(realPath))) return null;
-  if (state.filter && !realPath.includes("node_modules") && !state.filter(realPath)) {
+  const file = normalizeResolvedVuePath(resolvedId);
+  if (!file || !((!state.server && state.cache.has(file)) || fs.existsSync(file))) return null;
+  if (state.filter && !file.includes("node_modules") && !state.filter(file)) {
     return null;
   }
-  return isDependencyScan ? realPath : toPluginVisibleVirtualId(realPath, isSsrRequest);
+  return isDependencyScan ? file : toPluginVisibleVirtualId(file, isSsrRequest);
 }
 
 export async function resolveIdHook(
