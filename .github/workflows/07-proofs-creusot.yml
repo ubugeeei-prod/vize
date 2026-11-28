@@ -118,6 +118,13 @@ on:
         description: Generate candidate editor projection certificates for review; grants no replay acceptance
         type: boolean
         required: false
+      runner:
+        description: Runner size for the unchanged proof and replay commands
+        type: choice
+        required: false
+        options:
+          - blacksmith-32vcpu-ubuntu-2404
+          - blacksmith-16vcpu-ubuntu-2404
 permissions:
   contents: read
 
@@ -127,7 +134,7 @@ env:
 jobs:
   prove:
     name: Creusot proofs
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -154,7 +161,7 @@ jobs:
   editor-projection-discovery:
     name: Discover editor projection certificates
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.discover_editor_projection }}
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

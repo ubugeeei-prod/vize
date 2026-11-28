@@ -124,6 +124,16 @@ on {
         default = false
         required = false
       }
+      runner {
+        description = "Runner size for the unchanged proof and replay commands"
+        type = "choice"
+        default = "blacksmith-32vcpu-ubuntu-2404"
+        required = false
+        options = new Listing {
+          "blacksmith-32vcpu-ubuntu-2404"
+          "blacksmith-16vcpu-ubuntu-2404"
+        }
+      }
     }
   }
 }
@@ -134,7 +144,7 @@ env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
 jobs {
   prove {
     name = "Creusot proofs"
-    `runs-on` = ci.linux
+    `runs-on` = "${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}"
     `timeout-minutes` = 30
     steps = new Listing {
       new Dynamic {
@@ -176,7 +186,7 @@ jobs {
   `editor-projection-discovery` {
     name = "Discover editor projection certificates"
     `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.discover_editor_projection }}"
-    `runs-on` = ci.linux
+    `runs-on` = "${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}"
     `timeout-minutes` = 30
     steps = new Listing {
       new Dynamic {
