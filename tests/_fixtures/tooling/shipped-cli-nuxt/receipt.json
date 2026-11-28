@@ -1,6 +1,6 @@
 {
   "schema": "vize.shipped-cli.nuxt.receipt.v1",
-  "scope": "Linux equivalent of the frozen Darwin Nuxt workload. Actual measured images are 7c868fc0 to bb6a8ac0, built on the supported 16-vCPU producer; end-to-end consumer timing remains the fixed 32-vCPU protocol. Current candidate71f5fd44 has verified identical compiled-product source trees, a separate identity from bb6-built bytes. Final SDK/platform/main/release acceptance remains held.",
+  "scope": "Linux equivalent of the frozen Darwin Nuxt workload. Actual release images are 7c868fc0 to d6e9c05a, built on the supported 16-vCPU producer; consumer timing remains the fixed 32-vCPU protocol. This immutable d6 empty-member optimization is causal diagnostic evidence only. The complete functional head requires fresh qualification; final functional, SDK, platform, main and release acceptance remain held.",
   "capturedAt": "2026-11-28",
   "originalProject": "/private/tmp/vize-p1-nuxt-scale-consumer",
   "originalDependencies": "/private/tmp/vize-p1-nuxt-final-consumer",
@@ -24,14 +24,14 @@
   },
   "producer": {
     "repository": "ubugeeei-prod/vize",
-    "runId": 46140047841,
+    "runId": 46161977895,
     "driverSha": "632dddab5c6e08ccef72110c6b63db7aa71c2714",
     "workflow": ".github/workflows/shipped-profile-measure.yml",
-    "artifactId": 15263312428,
-    "artifactName": "release-measure-46140047841",
-    "artifactSha256": "1aee9a926415e3dc7252f7575b3a68bc91a29441942b4bcd3bbeae416a50df0d",
+    "artifactId": 15274923426,
+    "artifactName": "release-measure-46161977895",
+    "artifactSha256": "cd9cb81191c61eb0b49301596da7d2354c15d65fd79b51c6589d12a7b2b0316f",
     "baseSha": "7c868fc07770f0e552375c4d348e09103a5a2150",
-    "headSha": "bb6a8ac0c22a2eb979300c3b2fc8e1bf52602006",
+    "headSha": "d6e9c05ac8615062ee1176d5574ad6051fbd2c35",
     "sourceDateEpoch": "1795855461",
     "target": "x86_64-unknown-linux-gnu.2.17",
     "cli": {
@@ -40,114 +40,10 @@
         "sizeBytes": 67208024
       },
       "head": {
-        "sha256": "260c7380cff562520716afa1b58e4502e55bf996a7acbe3e7321f6c69adf9761",
+        "sha256": "2863b1b0b3598f1de6c0e8a64e652c4dfdbfff7111e5be54d3990a9a9ede8165",
         "sizeBytes": 67313304
       }
     },
     "runner": "blacksmith-16vcpu-ubuntu-2404"
-  },
-  "currentCandidate": {
-    "source": "71f5fd44fa66104d18b90747f1f67e23ba335c68",
-    "measuredImageSource": "bb6a8ac0c22a2eb979300c3b2fc8e1bf52602006",
-    "relation": "compiled-product-source-equivalent",
-    "sourceCustody": {
-      "schema": "vize.nuxt.image-candidate-source-custody.v1",
-      "imageSource": "bb6a8ac0c22a2eb979300c3b2fc8e1bf52602006",
-      "candidateSource": "71f5fd44fa66104d18b90747f1f67e23ba335c68",
-      "candidateParent": ["bb6a8ac0c22a2eb979300c3b2fc8e1bf52602006"],
-      "producerRunId": 46140047841,
-      "producerArtifactId": 15263312428,
-      "compiledProductRoots": {
-        "Cargo.toml": {
-          "imageSource": "5756852ed8e17cfc39b85cbac4ba3bcb70a03859",
-          "candidateSource": "5756852ed8e17cfc39b85cbac4ba3bcb70a03859"
-        },
-        "Cargo.lock": {
-          "imageSource": "771b992659f50aed51210cb0300470001bc4a701",
-          "candidateSource": "771b992659f50aed51210cb0300470001bc4a701"
-        },
-        "rust-toolchain.toml": {
-          "imageSource": "4fa0ffcaac0530c5808aeb14264be31a3f9965bb",
-          "candidateSource": "4fa0ffcaac0530c5808aeb14264be31a3f9965bb"
-        },
-        ".cargo": {
-          "imageSource": "94a47451d62f6c4dc9d310bcaf309dad15a3f4f0",
-          "candidateSource": "94a47451d62f6c4dc9d310bcaf309dad15a3f4f0"
-        },
-        "crates": {
-          "imageSource": "864e853739bc168033a7a86c4630f9cef6d65194",
-          "candidateSource": "864e853739bc168033a7a86c4630f9cef6d65194"
-        },
-        "davinci": {
-          "imageSource": "dfb6f4494f8cdd55bfb522b32fbbc097e8946dc4",
-          "candidateSource": "dfb6f4494f8cdd55bfb522b32fbbc097e8946dc4"
-        },
-        "npm": {
-          "imageSource": "d3a0584f9b0c102a02ea400d5dbe7bf958d737f2",
-          "candidateSource": "d3a0584f9b0c102a02ea400d5dbe7bf958d737f2"
-        },
-        "upstream": {
-          "imageSource": "b8acc1af283396c4199adc089842b132849083a7",
-          "candidateSource": "b8acc1af283396c4199adc089842b132849083a7"
-        }
-      },
-      "changedFiles": [
-        "tests/tooling/native-smoke-materialization-history.test.ts",
-        "tools/benchmarks/scripts/typechecker-native-build-info.mjs",
-        "tools/benchmarks/scripts/typechecker-native-build-info.test.mjs",
-        "tools/support/ci/workflow-program-history.ts"
-      ],
-      "scope": "Actual retained image source remains bb6. Tracked runtime/Cargo/SDK trees are identical to published candidate71f5; only CI custody and test files changed. This is source-tree equivalence, not a claim of identical commit/build metadata or literal candidate-built image bytes. Final acceptance and measurement dispatch require root coordination."
-    },
-    "independentValidation": {
-      "observedAt": "2026-11-28T12:54:31.437476+00:00",
-      "imageSource": "bb6a8ac0c22a2eb979300c3b2fc8e1bf52602006",
-      "candidateSource": "71f5fd44fa66104d18b90747f1f67e23ba335c68",
-      "equalRoots": {
-        "Cargo.toml": {
-          "bb6": "5756852ed8e17cfc39b85cbac4ba3bcb70a03859",
-          "71f5": "5756852ed8e17cfc39b85cbac4ba3bcb70a03859"
-        },
-        "Cargo.lock": {
-          "bb6": "771b992659f50aed51210cb0300470001bc4a701",
-          "71f5": "771b992659f50aed51210cb0300470001bc4a701"
-        },
-        "rust-toolchain.toml": {
-          "bb6": "4fa0ffcaac0530c5808aeb14264be31a3f9965bb",
-          "71f5": "4fa0ffcaac0530c5808aeb14264be31a3f9965bb"
-        },
-        ".cargo": {
-          "bb6": "94a47451d62f6c4dc9d310bcaf309dad15a3f4f0",
-          "71f5": "94a47451d62f6c4dc9d310bcaf309dad15a3f4f0"
-        },
-        "crates": {
-          "bb6": "864e853739bc168033a7a86c4630f9cef6d65194",
-          "71f5": "864e853739bc168033a7a86c4630f9cef6d65194"
-        },
-        "davinci": {
-          "bb6": "dfb6f4494f8cdd55bfb522b32fbbc097e8946dc4",
-          "71f5": "dfb6f4494f8cdd55bfb522b32fbbc097e8946dc4"
-        },
-        "npm": {
-          "bb6": "d3a0584f9b0c102a02ea400d5dbe7bf958d737f2",
-          "71f5": "d3a0584f9b0c102a02ea400d5dbe7bf958d737f2"
-        },
-        "upstream": {
-          "bb6": "b8acc1af283396c4199adc089842b132849083a7",
-          "71f5": "b8acc1af283396c4199adc089842b132849083a7"
-        }
-      },
-      "exactChangedFiles": [
-        "tests/tooling/native-smoke-materialization-history.test.ts",
-        "tools/benchmarks/scripts/typechecker-native-build-info.mjs",
-        "tools/benchmarks/scripts/typechecker-native-build-info.test.mjs",
-        "tools/support/ci/workflow-program-history.ts"
-      ],
-      "sourceCustody": "/tmp/vize-p1-nuxt-bb6-to-71f5-source-custody.json",
-      "producerRun": 46140047841,
-      "artifact": 15263312428,
-      "scope": "Reviewed actual bb6 prototype consumer measurement allowed against7c. Source trees/build inputs equal to71f5, without literal71f5-built-byte claim. Not finalSDK/platform/main/release acceptance; final source and images remain required."
-    },
-    "finalAcceptance": false
   }
 }
