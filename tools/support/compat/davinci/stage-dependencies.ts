@@ -15,6 +15,10 @@ export const stageDependencies: Readonly<Record<string, readonly string[]>> = {
 
 const levelName = /^vize_l[0-9]+(?:_to_l[0-9]+|_derive)?$/u;
 
+/** Cargo retains package/rename spellings; Rust crate identifiers use underscores. */
+export const cargoIdentifier = (name: string): string => name.replaceAll("-", "_");
+export const isLevelName = (name: string): boolean => levelName.test(cargoIdentifier(name));
+
 export interface StageDependencyViolation {
   readonly root: string;
   readonly path: readonly string[];
@@ -48,23 +52,42 @@ export function inspectStageDependencies(
   const packages = metadata.packages.filter((pkg) => members.has(pkg.id));
   const byName = new Map(packages.map((pkg) => [pkg.name, pkg]));
   const roles = new Map(Object.keys(stageDependencies).map((name) => [name, name]));
-  for (const [alias, owner] of Object.entries(aliasOwners)) {
+  const physicalOwners = new Map<string, string>();
+  for (const pkg of packages) {
+    const role = cargoIdentifier(pkg.name);
+    if (!isLevelName(role) && role !== "vize_carton") continue;
+    const previous = physicalOwners.get(role);
+    if (previous && previous !== pkg.name) {
+      throw new Error("ambiguous physical stage owner: " + previous + " / " + pkg.name);
+    }
+    physicalOwners.set(role, pkg.name);
+    roles.set(pkg.name, role);
+  }
+  const ownersByAlias = new Map<string, string>();
+  for (const [rawAlias, owner] of Object.entries(aliasOwners)) {
+    const alias = cargoIdentifier(rawAlias);
     // A renamed future stage still needs an explicit reviewed role. Keep its
     // owner in the graph so an unregistered alias fails like a physical stage.
-    if (alias === owner || (!stageDependencies[alias] && !levelName.test(alias))) continue;
-    if (byName.has(alias) || levelName.test(owner)) {
-      throw new Error("level alias changes a physical stage owner: " + alias + " -> " + owner);
+    if (!stageDependencies[alias] && !isLevelName(alias)) continue;
+    const previousOwner = ownersByAlias.get(alias);
+    if (previousOwner && previousOwner !== owner) {
+      throw new Error("ambiguous level alias owner: " + rawAlias);
+    }
+    ownersByAlias.set(alias, owner);
+    if (alias === cargoIdentifier(owner)) continue;
+    if (physicalOwners.has(alias) || isLevelName(owner)) {
+      throw new Error("level alias changes a physical stage owner: " + rawAlias + " -> " + owner);
     }
     const previous = roles.get(owner);
-    if (previous && previous !== owner && previous !== alias) {
+    if (previous && previous !== cargoIdentifier(owner) && previous !== alias) {
       throw new Error("ambiguous level alias owner: " + owner);
     }
     roles.set(owner, alias);
   }
   const violations: StageDependencyViolation[] = [];
   for (const root of packages) {
-    const role = roles.get(root.name) ?? root.name;
-    if (!levelName.test(role) && role !== "vize_carton") continue;
+    const role = roles.get(root.name) ?? cargoIdentifier(root.name);
+    if (!isLevelName(role) && role !== "vize_carton") continue;
     const allowed = stageDependencies[role];
     if (!allowed) {
       violations.push({
@@ -85,8 +108,8 @@ export function inspectStageDependencies(
         const target = byName.get(dependency.name);
         if (!target) continue;
         const next = [...route, target.name];
-        const targetRole = roles.get(target.name) ?? target.name;
-        if (levelName.test(targetRole) || targetRole === "vize_carton") {
+        const targetRole = roles.get(target.name) ?? cargoIdentifier(target.name);
+        if (isLevelName(targetRole) || targetRole === "vize_carton") {
           const permitted =
             route.length === 1 ? allowed.includes(targetRole) : closure.has(targetRole);
           if (!permitted)

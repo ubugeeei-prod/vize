@@ -3,7 +3,12 @@ import { appendFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspectDirectoryDependencies, type DirectoryViolation } from "./directory-dependencies.ts";
-import { inspectStageDependencies, type StageDependencyViolation } from "./stage-dependencies.ts";
+import {
+  cargoIdentifier,
+  inspectStageDependencies,
+  isLevelName,
+  type StageDependencyViolation,
+} from "./stage-dependencies.ts";
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 import {
@@ -41,7 +46,6 @@ export {
   readBaseProductAllowlist,
   validateProductAllowlist,
 } from "./product-dependency-policy.ts";
-const levelName = /^vize_l[0-9]+(?:_to_l[0-9]+|_derive)?$/u;
 
 export function readMetadata(cwd = repoRoot): unknown {
   return JSON.parse(
@@ -190,7 +194,8 @@ export function inspectLevelDependencies(
     byDirectory = new Map<string, Package>(),
     seenIds = new Set<string>(),
     roots = new Set<string>(),
-    aliases = new Map<string, string>();
+    aliases = new Map<string, string>(),
+    normalizedAliases = new Map<string, string>();
   for (const pkg of packages) {
     const directory = path.dirname(path.resolve(pkg.manifest_path));
     requireEvidence(
@@ -200,7 +205,7 @@ export function inspectLevelDependencies(
     seenIds.add(pkg.id);
     byName.set(pkg.name, pkg);
     byDirectory.set(directory, pkg);
-    if (levelName.test(pkg.name)) roots.add(pkg.name);
+    if (isLevelName(pkg.name)) roots.add(pkg.name);
   }
   const edges = new Map<string, Declaration[]>();
   for (const pkg of packages) {
@@ -217,17 +222,24 @@ export function inspectLevelDependencies(
       } else if (byName.has(dep.name)) {
         requireEvidence(forbidden(dep.name), "missing workspace dependency path: " + dep.name);
       }
-      if (dep.kind !== "dev" && levelName.test(dep.rename ?? dep.name)) {
+      if (dep.kind !== "dev" && isLevelName(dep.rename ?? dep.name)) {
         requireEvidence(destination, "missing level alias owner: " + (dep.rename ?? dep.name));
         requireEvidence(
           !forbidden(destination.name),
           "level alias hides a legacy package: " + destination.name,
         );
         const alias = dep.rename ?? dep.name;
+        const identifier = cargoIdentifier(alias);
         requireEvidence(
           !aliases.has(alias) || aliases.get(alias) === destination.name,
           "ambiguous level alias owner: " + alias,
         );
+        requireEvidence(
+          !normalizedAliases.has(identifier) ||
+            normalizedAliases.get(identifier) === destination.name,
+          "ambiguous level alias owner: " + alias,
+        );
+        normalizedAliases.set(identifier, destination.name);
         aliases.set(alias, destination.name);
         roots.add(destination.name);
       }
@@ -249,7 +261,7 @@ export function inspectLevelDependencies(
   );
   for (const product of protectedProducts) {
     requireEvidence(byName.has(product), "missing protected product root: " + product);
-    requireEvidence(!levelName.test(product), "level root cannot be repeated as a product root");
+    requireEvidence(!isLevelName(product), "level root cannot be repeated as a product root");
     roots.add(product);
   }
   requireEvidence(roots.size > 0, "no level roots found in workspace metadata");
