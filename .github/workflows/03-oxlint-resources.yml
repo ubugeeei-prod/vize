@@ -1,0 +1,68 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/03-oxlint-resources/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Oxlint source resource qualification
+on:
+  workflow_call: {}
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: oxlint-resources-${{ github.workflow_sha }}-de671e75c62c63047cb15193e6548c5679117bc8
+  cancel-in-progress: false
+env:
+  DRIVER_SHA: ${{ github.workflow_sha }}
+  NO_NATIVE_REBUILD: "true"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  source-only-darwin:
+    runs-on: blacksmith-12vcpu-macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.DRIVER_SHA }}
+          path: D
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 7c868fc07770f0e552375c4d348e09103a5a2150
+          path: A
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: de671e75c62c63047cb15193e6548c5679117bc8
+          path: B
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - name: Prepare locked JS providers and authenticate the immutable native artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts prepare --base A --head B --out evidence
+      - name: Strict-check the complete owned controller and preload
+        run: node D/tools/support/typescript/check-project.ts D/tools/benchmarks/scripts/oxlint-balanced-resource/tsconfig.json
+      - name: Test fixed design, inference and source/work refusals
+        run: node --test D/tools/benchmarks/scripts/oxlint-balanced-resource/*.test.ts
+      - name: Retain full functional and original-input packets before timers
+        run: node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts preflight --plan evidence/plan.json
+      - name: Execute one complete frozen Williams cohort
+        run: node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts measure --plan evidence/plan.json
+      - name: Analyze all cycles and controls using the frozen decision
+        if: "!cancelled()"
+        run: node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts analyze --plan evidence/plan.json
+      - name: Inventory every retained raw packet and selected source artifact
+        if: always()
+        run: node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts inventory --out evidence
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: oxlint-resources-de671-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |-
+            evidence/
+            !evidence/**/node_modules/**
+            !evidence/native-source-image/vize-vitrine.darwin-arm64.node
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 90

@@ -1,0 +1,15 @@
+{
+  "name": "vize-oxlint-balanced-js-build-provider",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@oxlint/plugins": "1.78.0",
+    "@types/node": "25.9.2",
+    "@typescript/typescript-darwin-arm64": "7.0.2",
+    "tsdown": "0.22.14",
+    "typescript": "6.0.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@0.1.24",
+    "vite-plus": "0.1.24",
+    "yaml": "2.9.1"
+  }
+}

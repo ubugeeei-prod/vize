@@ -1,0 +1,8 @@
+{
+  "name": "oxlint-fixed-1-86-host",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "oxlint": "1.86.0"
+  }
+}

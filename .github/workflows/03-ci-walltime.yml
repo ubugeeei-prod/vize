@@ -10,7 +10,7 @@ on:
       component:
         description: Compare serial and concurrent execution on the same source
         type: choice
-        options: [all, js, docs, rust, native, release-builds, nix, artifact-payload]
+        options: [all, js, docs, rust, native, release-builds, nix, artifact-payload, oxlint-resources]
         default: all
       artifact_id:
         description: Existing same-repository artifact for the manual transport trial
@@ -28,6 +28,12 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   CARGO_TERM_COLOR: always
 jobs:
+  oxlint-resources:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.component == 'oxlint-resources' }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/03-oxlint-resources.yml
   release-builds:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.component == 'release-builds' }}
     uses: ./.github/workflows/release-build-cache.yml

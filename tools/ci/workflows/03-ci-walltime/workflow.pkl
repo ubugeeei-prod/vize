@@ -20,6 +20,7 @@ on {
           "release-builds"
           "nix"
           "artifact-payload"
+          "oxlint-resources"
         }
         ["default"] = "all"
       }
@@ -46,6 +47,14 @@ env {
   CARGO_TERM_COLOR = "always"
 }
 jobs {
+  `oxlint-resources` {
+    `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.component == 'oxlint-resources' }}"
+    permissions {
+      contents = "read"
+      actions = "read"
+    }
+    uses = "./.github/workflows/03-oxlint-resources.yml"
+  }
   `release-builds` = import("jobs/release-builds.pkl")
   nix = import("jobs/nix.pkl")
   js = import("jobs/js.pkl")

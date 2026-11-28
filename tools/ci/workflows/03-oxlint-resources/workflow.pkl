@@ -1,0 +1,93 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Oxlint source resource qualification"
+
+// Fixed-source, source-only study. This workflow never builds a native image,
+// changes a release, or grants final merged-source/publication qualification.
+on { workflow_call {} }
+permissions {
+  contents = "read"
+  actions = "read"
+}
+concurrency {
+  group = "oxlint-resources-${{ github.workflow_sha }}-de671e75c62c63047cb15193e6548c5679117bc8"
+  `cancel-in-progress` = false
+}
+env {
+  DRIVER_SHA = "${{ github.workflow_sha }}"
+  NO_NATIVE_REBUILD = "true"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
+}
+jobs {
+  `source-only-darwin` {
+    `runs-on` = ci.macos
+    `timeout-minutes` = 60
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          ref = "${{ env.DRIVER_SHA }}"
+          path = "D"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          ref = "7c868fc07770f0e552375c4d348e09103a5a2150"
+          path = "A"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          ref = "de671e75c62c63047cb15193e6548c5679117bc8"
+          path = "B"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        with {
+          `node-version` = "24.14.0"
+          `package-manager-cache` = false
+        }
+      }
+      new Dynamic {
+        name = "Prepare locked JS providers and authenticate the immutable native artifact"
+        env { GH_TOKEN = "${{ github.token }}" }
+        run = "node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts prepare --base A --head B --out evidence"
+      }
+      ci.command("Strict-check the complete owned controller and preload", "node D/tools/support/typescript/check-project.ts D/tools/benchmarks/scripts/oxlint-balanced-resource/tsconfig.json")
+      ci.command("Test fixed design, inference and source/work refusals", "node --test D/tools/benchmarks/scripts/oxlint-balanced-resource/*.test.ts")
+      ci.command("Retain full functional and original-input packets before timers", "node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts preflight --plan evidence/plan.json")
+      ci.command("Execute one complete frozen Williams cohort", "node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts measure --plan evidence/plan.json")
+      new Dynamic {
+        name = "Analyze all cycles and controls using the frozen decision"
+        `if` = "!cancelled()"
+        run = "node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts analyze --plan evidence/plan.json"
+      }
+      new Dynamic {
+        name = "Inventory every retained raw packet and selected source artifact"
+        `if` = "always()"
+        run = "node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts inventory --out evidence"
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always()"
+        with {
+          name = "oxlint-resources-de671-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = """
+          evidence/
+          !evidence/**/node_modules/**
+          !evidence/native-source-image/vize-vitrine.darwin-arm64.node
+          """
+          `if-no-files-found` = "error"
+          `include-hidden-files` = true
+          `retention-days` = 90
+        }
+      }
+    }
+  }
+}
