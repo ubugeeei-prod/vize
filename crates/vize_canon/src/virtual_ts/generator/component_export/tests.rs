@@ -64,6 +64,91 @@ fn named_export_returns_its_value_declaration() {
 }
 
 #[test]
+fn owner_witness_follows_the_unchanged_metadata_before_constructor_operands() {
+    use oxc_ast::ast::{BindingPattern, PropertyKey, Statement, TSSignature, TSType};
+    use oxc_parser::Parser;
+    use oxc_span::SourceType;
+    use vize_croquis::{Analyzer, AnalyzerOptions};
+
+    for hoist in [false, true] {
+        for script in [
+            "defineProps<{ label: string; optional?: number }>();",
+            "defineProps<{ label: string }>(); defineEmits<{ save: [value: string] }>(); defineSlots<{ default(props: { label: string }): unknown }>();",
+        ] {
+            let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+            analyzer.analyze_script_setup(script);
+            let output = crate::virtual_ts::generator::generate_virtual_ts_with_offsets_and_checks(
+                &analyzer.finish(),
+                Some(script),
+                None,
+                0,
+                0,
+                &Default::default(),
+                crate::virtual_ts::types::VirtualTsGenerationOptions {
+                    hoist_shared_preamble: hoist,
+                    ..Default::default()
+                },
+            );
+            let allocator = oxc_allocator::Allocator::default();
+            let parsed = Parser::new(&allocator, &output.code, SourceType::tsx()).parse();
+            assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+            let kind = parsed
+                .program
+                .body
+                .iter()
+                .find_map(|statement| {
+                    let Statement::VariableDeclaration(declaration) = statement else {
+                        return None;
+                    };
+                    declaration.declarations.iter().find_map(|declarator| {
+                        if !matches!(&declarator.id, BindingPattern::BindingIdentifier(binding)
+                        if binding.name == "__vize_component__")
+                        {
+                            return None;
+                        }
+                        declarator
+                            .type_annotation
+                            .as_ref()
+                            .map(|annotation| &annotation.type_annotation)
+                    })
+                })
+                .unwrap();
+            let TSType::TSIntersectionType(intersection) = kind else {
+                panic!("component intersection");
+            };
+            let [
+                TSType::TSTypeLiteral(metadata),
+                TSType::TSTypeLiteral(witness),
+                constructor,
+                options,
+            ] = intersection.types.as_slice()
+            else {
+                panic!("metadata, owner witness, constructor, options must retain this order");
+            };
+            let has = |members: &[TSSignature<'_>], name: &str| {
+                members.iter().any(|member| {
+                matches!(member, TSSignature::TSPropertySignature(property)
+                    if matches!(&property.key, PropertyKey::StaticIdentifier(key) if key.name == name))
+            })
+            };
+            assert!(has(&metadata.members, "__vizeComponentMarker"));
+            assert!(has(&metadata.members, "__vizeRawProps"));
+            assert!(!has(&metadata.members, "__vizeComponentSelf"));
+            assert_eq!(witness.members.len(), 1);
+            assert!(has(&witness.members, "__vizeComponentSelf"));
+            assert!(matches!(constructor, TSType::TSTypeReference(reference)
+                if reference.type_name.get_identifier_reference().is_some_and(|name| name.name == "$ComponentConstructor")));
+            assert!(matches!(options, TSType::TSTypeReference(reference)
+                if reference.type_name.get_identifier_reference().is_some_and(|name| name.name == "$VueComponentOptions")));
+            if script.contains("defineSlots") {
+                assert!(has(&metadata.members, "__vizeSlots"));
+                assert!(has(&metadata.members, "__vizeEmitProps"));
+            }
+        }
+    }
+}
+
+#[test]
 fn slot_resolver_retains_authored_defaults_instead_of_guessing_synthetic_ones() {
     for raw in [
         "T extends { id: string; } = any",

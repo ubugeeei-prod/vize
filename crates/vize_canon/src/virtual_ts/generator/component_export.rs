@@ -159,6 +159,7 @@ pub(super) fn emit_default_export_declaration(
     } else {
         ""
     };
+    let component_self_props = static_raw_props_ref.filter(|_| generic_component_params.is_none());
     // Keep canonical props on the component value itself. The normalized
     // generic constructor selects a return type from authored input, so a raw
     // identity buried only in that return does not invalidate parent template
@@ -188,30 +189,6 @@ pub(super) fn emit_default_export_declaration(
             component_contract_fields,
             " readonly __vizeRawProps?: {props_ref};"
         );
-        if generic_component_params.is_none() {
-            // Read the default instance directly, avoiding the generic input
-            // constructor while retaining global/exposed raw metadata. An
-            // authored constructor keeps the original fallback authoritative.
-            let raw = if authored_default == AuthoredDefaultKind::Component {
-                "unknown"
-            } else {
-                "$ComponentInstance extends { readonly __vizeRawProps?: infer __P } ? __P : unknown"
-            };
-            // An authored constructor can own setup props that the compiler's
-            // canonical Props alias cannot see. Keep their keys in source
-            // ownership so a wrapper does not reclassify them as new props.
-            let owned_setup_keys = if authored_default == AuthoredDefaultKind::Component {
-                " & ($AuthoredComponent extends { setup?: { (this: void, props: infer A, ...args: any[]): any; (this: void, props: infer B, ...args: any[]): any; (this: void, props: infer D, ...args: any[]): any; (this: void, props: infer E, ...args: any[]): any } } ? { [K in (A extends unknown ? keyof A : never) | (B extends unknown ? keyof B : never) | (D extends unknown ? keyof D : never) | (E extends unknown ? keyof E : never)]: unknown } : {})"
-            } else {
-                ""
-            };
-            // Callable identity stays separate for intersected components;
-            // covariant fields retain each branch of a generated union.
-            append!(
-                component_contract_fields,
-                " readonly __vizeComponentSelf?: (() => typeof __vize_component__) & {{ readonly raw: {raw}; readonly props: {props_ref}{owned_setup_keys} }};"
-            );
-        }
     }
     // `defineSlots` describes the callable payload for each slot; it does not
     // require a parent to provide every declared slot. Keep the private marker
@@ -320,12 +297,23 @@ pub(super) fn emit_default_export_declaration(
         let event_map_separator = if event_map_static.is_empty() { "" } else { " " };
         append!(
             *ts,
-            "{{ {emit_props_static}{event_map_separator}{event_map_static} {component_contract_fields} }} & {authored_component}$ComponentConstructor & $VueComponentOptions",
+            "{{ {emit_props_static}{event_map_separator}{event_map_static} {component_contract_fields} }}",
         );
-    } else if !component_contract_fields.trim().is_empty() {
+        if let Some(props) = component_self_props {
+            emit_component_self_type(ts, props, authored_default);
+        }
         append!(
             *ts,
-            "{{ {component_contract_fields} }} & {authored_component}$ComponentConstructor & $VueComponentOptions",
+            " & {authored_component}$ComponentConstructor & $VueComponentOptions"
+        );
+    } else if !component_contract_fields.trim().is_empty() {
+        append!(*ts, "{{ {component_contract_fields} }}");
+        if let Some(props) = component_self_props {
+            emit_component_self_type(ts, props, authored_default);
+        }
+        append!(
+            *ts,
+            " & {authored_component}$ComponentConstructor & $VueComponentOptions"
         );
     } else {
         append!(
@@ -340,6 +328,32 @@ pub(super) fn emit_default_export_declaration(
     if let Some(name) = component_type {
         append!(*ts, "declare const __vize_component__: {name};\n");
     }
+}
+
+/// Keep the established leading metadata literal unchanged for native type
+/// diagnostics. This exact owner field still precedes every authored and
+/// generated operand, preserving inherited overload selection.
+fn emit_component_self_type(
+    ts: &mut crate::virtual_ts::TextBuf,
+    props_ref: &str,
+    authored_default: AuthoredDefaultKind,
+) {
+    // Read the complete default instance, including global/exposed metadata.
+    // Authored constructors retain their original unknown fallback sentinel.
+    let raw = if authored_default == AuthoredDefaultKind::Component {
+        "unknown"
+    } else {
+        "$ComponentInstance extends { readonly __vizeRawProps?: infer __P } ? __P : unknown"
+    };
+    let owned_setup_keys = if authored_default == AuthoredDefaultKind::Component {
+        " & ($AuthoredComponent extends { setup?: { (this: void, props: infer A, ...args: any[]): any; (this: void, props: infer B, ...args: any[]): any; (this: void, props: infer D, ...args: any[]): any; (this: void, props: infer E, ...args: any[]): any } } ? { [K in (A extends unknown ? keyof A : never) | (B extends unknown ? keyof B : never) | (D extends unknown ? keyof D : never) | (E extends unknown ? keyof E : never)]: unknown } : {})"
+    } else {
+        ""
+    };
+    append!(
+        *ts,
+        " & {{ readonly __vizeComponentSelf?: (() => typeof __vize_component__) & {{ readonly raw: {raw}; readonly props: {props_ref}{owned_setup_keys} }}; }}"
+    );
 }
 
 /// The public names of a Content Mapper component, from its file: the
