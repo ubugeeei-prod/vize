@@ -76,6 +76,12 @@ impl CapturedProject {
     }
 
     pub(super) fn select(&self, source: &Path, kind: TsconfigSourceKind) -> PathBuf {
+        // With one candidate, both a unique owner and the unowned fallback
+        // select this exact root spelling. No source-path or symlink probes
+        // can change that result; reference graphs still use full ownership.
+        if let [root] = self.snapshot.project_paths() {
+            return root.clone();
+        }
         self.snapshot.select(source, kind)
     }
 
@@ -118,6 +124,9 @@ impl CapturedProject {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod selection_tests;
 
 impl Drop for CapturedProject {
     fn drop(&mut self) {
