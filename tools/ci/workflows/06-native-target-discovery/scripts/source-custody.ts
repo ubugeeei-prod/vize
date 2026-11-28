@@ -39,7 +39,7 @@ function admitCliChanges(changes: readonly string[]): void {
 /** Binds the entire current wrapper and its native producer to the actual PR base. */
 export function verifySourceCustody(base: string): void {
   assert.match(base, /^[a-f\d]{40}$/u);
-  command("fetch-base", ["git", "fetch", "--depth=1", "origin", base]);
+  command("fetch-base", ["git", "fetch", "origin", base]);
   const candidate = readFileSync(path.join(repository, "npm/cli/src/cli.ts"), "utf8");
   const previous = command("base-cli-source", ["git", "show", `${base}:npm/cli/src/cli.ts`]).stdout;
   inverse(candidate, previous);
