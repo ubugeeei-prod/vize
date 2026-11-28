@@ -34,7 +34,10 @@ jobs {
       }
       new Dynamic {
         uses = "./.github/actions/setup-rust-sticky-cache"
-        with { key = "swc-plugin-hosts" }
+        with {
+          key = "swc-plugin-hosts"
+          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+        }
       }
       ci.use("./.github/actions/setup-rust-script")
       ci.command("Install frozen dependencies", "vp install --frozen-lockfile --prefer-offline")

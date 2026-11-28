@@ -104,7 +104,12 @@ function prepare(source: string, options: VueTransformOptions) {
     isProd: production,
     inlineTemplate: production && !ssr,
   });
-  assertSupported(result, styles);
+  assertSupported(
+    result,
+    styles,
+    (css) => native.parseCssAst(css, { filename: options.filename }),
+    !ssr,
+  );
   const maps = Boolean(swc.sourceMaps ?? swc.sourceMap);
   const nativeMap = parseSourceMap(result.map);
   if (maps && result.map && !nativeMap) throw new Error("Vize returned an invalid SFC source map");
@@ -173,7 +178,16 @@ function prepare(source: string, options: VueTransformOptions) {
       swcrc: false,
       configFile: false,
       inputSourceMap: maps ? JSON.stringify(inputMap) : false,
-      jsc: { ...swc.jsc, parser: { syntax: "typescript", tsx: true, decorators: true } },
+      jsc: {
+        ...swc.jsc,
+        parser: {
+          syntax: "typescript",
+          tsx: [parsed.script?.lang, parsed.scriptSetup?.lang].some(
+            (lang) => lang === "jsx" || lang === "tsx",
+          ),
+          decorators: true,
+        },
+      },
     } satisfies Options,
     metadata: {
       css: result.css ?? "",
@@ -187,6 +201,8 @@ function prepare(source: string, options: VueTransformOptions) {
 function assertSupported(
   result: SfcCompileResultNapi,
   styles: "inject" | "metadata" | "error",
+  parseCss: (source: string) => ReturnType<typeof import("@vizejs/native")["parseCssAst"]>,
+  client: boolean,
 ): void {
   if (result.errors.length) throw new Error(result.errors.join("\n"));
   if (result.customBlocks.length || result.macroArtifacts.length)
@@ -195,16 +211,42 @@ function assertSupported(
     if (
       style.src ||
       (style.lang && style.lang !== "css") ||
-      style.module ||
-      /@import\b/iu.test(style.content)
+      style.module
     ) {
       throw new Error(
         "External styles, preprocessors, CSS modules and CSS @import require a bundler adapter",
       );
     }
+    const parsed = parseCss(style.content);
+    if (parsed.errors.length || !parsed.ast)
+      throw new Error(parsed.errors.join("\n") || "Vize returned no CSS syntax tree");
+    assertStyleAssets(parsed.ast, styles === "inject" && client);
   }
   if (styles === "error" && result.css)
     throw new Error('SFC styles require styles: "inject" or "metadata"');
+}
+
+/** CSS parsing decodes escapes and excludes comments and quoted prose. */
+function assertStyleAssets(ast: unknown, injected: boolean): void {
+  const pending: unknown[] = [ast];
+  while (pending.length) {
+    const value = pending.pop();
+    if (Array.isArray(value)) {
+      for (const child of value) pending.push(child);
+    } else if (value && typeof value === "object") {
+      const node = value as Record<string, unknown>;
+      if (node.type === "import") throw new Error("CSS @import requires a bundler adapter");
+      if (
+        injected &&
+        typeof node.url === "string" &&
+        node.url.trim() !== "" &&
+        !/^(?:[a-z][a-z\d+.-]*:|\/|#)/iu.test(node.url.trim())
+      ) {
+        throw new Error("Relative CSS URLs in injected styles require a bundler adapter");
+      }
+      for (const child of Object.values(node)) pending.push(child);
+    }
+  }
 }
 
 function validateOptions(value: VizeSfcOptions): void {

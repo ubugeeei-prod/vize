@@ -39,6 +39,7 @@ jobs:
       - uses: ./.github/actions/setup-rust-sticky-cache
         with:
           key: swc-plugin-hosts
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - uses: ./.github/actions/setup-rust-script
       - name: Install frozen dependencies
         run: vp install --frozen-lockfile --prefer-offline

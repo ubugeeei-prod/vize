@@ -203,6 +203,39 @@ await test("template-only and Options API SFCs expose real default components", 
   }
 });
 
+await test("TypeScript SFC generic arrows are not parsed as TSX", async () => {
+  const source =
+    '<script setup lang="ts">const identity = <T>(value: T) => value;</script><template>{{ identity("generic") }}</template>';
+  const options = { filename: "Generic.vue", module: { type: "commonjs" as const } };
+  const sync = sfc.transformVueSync(source, options);
+  assert.deepEqual(await sfc.transformVue(source, options), sync);
+  assert.equal(await renderToString(vue.h(evaluate(sync.code).default)), "generic");
+});
+
+await test("SFC CSS checks active imports and document-relative asset URLs", () => {
+  const component = (css: string) => `<template><div/></template><style>${css}</style>`;
+  const options = { filename: "components/Card.vue" };
+  for (const css of [
+    '/* @import "./unused.css"; */ div { color: red }',
+    'div::before { content: "@import url(./unused.css)" }',
+    'div { background: url("/card.png") }',
+    'div { background: url("https://example.test/card.png") }',
+    'div { background: url("data:image/png;base64,AA==") }',
+    'div { filter: url("#card") }',
+  ]) {
+    sfc.transformVueSync(component(css), options);
+  }
+  assert.throws(
+    () => sfc.transformVueSync(component('@import "./active.css";'), options),
+    /@import/,
+  );
+  for (const url of ["./card.png", "../card.png", "card.png", "\\2e /card.png"]) {
+    const source = component(`div { background: url("${url}") }`);
+    assert.throws(() => sfc.transformVueSync(source, options), /Relative CSS URLs/);
+    sfc.transformVueSync(source, { ...options, vize: { styles: "metadata" } });
+  }
+});
+
 await test("client CSS is inserted once, SSR returns CSS without touching document", async () => {
   const source = "<template><div>styles</div></template><style scoped>div { color: red }</style>";
   const options = { filename: "Styles.vue", module: { type: "commonjs" as const } };
