@@ -1,4 +1,3 @@
-use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 use core::cmp::Ordering;
 
@@ -48,7 +47,7 @@ struct AliasScan {
     offset: usize,
 }
 
-impl<L: DomLinks> Buf<L> {
+impl Buf {
     pub(super) fn ordered_helpers(&self) -> StdVec<Helper> {
         let listed = self.listed_helpers();
         // The comparator asks where an alias is first called. One lexical

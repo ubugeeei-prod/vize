@@ -267,7 +267,9 @@ pub(super) fn emit_dom_source_with_options_and_observer<'a, O: PassObserver>(
 }
 
 /// [`emit_dom_source_with_options_and_observer`] with the render code's
-/// template links kept in `L`.
+/// template links kept in `L`; inlined so the non-recording entry compiles to
+/// the function it was.
+#[inline(always)]
 #[expect(
     clippy::too_many_arguments,
     reason = "existing source compilation inputs and optional borrowed validation"

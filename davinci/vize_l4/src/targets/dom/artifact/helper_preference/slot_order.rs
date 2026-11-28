@@ -1,4 +1,3 @@
-use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::{BindingOp, Op, Region};
 
 use super::super::buf::Buf;
@@ -6,7 +5,7 @@ use super::super::create_slots_walk::first_slot_template;
 use super::super::helper::Helper;
 use super::super::slots;
 
-pub(super) fn prefer_slot_helpers<L: DomLinks>(buf: &mut Buf<L>, children: &Region<'_>) {
+pub(super) fn prefer_slot_helpers(buf: &mut Buf, children: &Region<'_>) {
     if direct_slot_carrier_precedes_slot_outlet(children) {
         buf.prefer(Helper::RenderSlot);
     }

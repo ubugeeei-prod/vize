@@ -151,7 +151,6 @@ pub use self::budget::{
     ObservedPatchAnalysisEmit, emit_dom_source_patch_facts_observed,
     emit_dom_source_patch_facts_observed_with_options,
 };
-use self::buf::Buf;
 use self::dispatch::{emit_for_item_call, emit_for_op, emit_if_branch_call, emit_if_op};
 pub use self::entity::{
     decode_html_attribute_entities, decode_html_entities, decode_ssr_static_text,
@@ -175,7 +174,7 @@ pub use self::transform_expr::{
 /// Per-emit numbering + helper buffer. Page-order ids re-derive the
 /// same arithmetic the L2 passes use so compound text facts resolve.
 struct EmitCx<'facts, L = NoLinks> {
-    buf: Buf<L>,
+    buf: buf::LinkedBuf<L>,
     source: &'facts str,
     facts: &'facts L2Analyses,
     texts: &'facts SideTable<TextParts>,

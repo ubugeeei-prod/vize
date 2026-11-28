@@ -33,6 +33,39 @@ pub(in crate::targets::dom::artifact) fn note<'a>(
 pub(in crate::targets::dom::artifact) fn emit_resolves<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,
     names: &[&str],
+) -> bool {
+    let mut resolved = false;
+    for name in names {
+        if super::binding::resolves(cx, name) {
+            continue;
+        }
+        if !resolved {
+            cx.buf.use_resolve_component();
+            resolved = true;
+        }
+        cx.buf.push("const ");
+        cx.buf.push(asset_identifier("component", name).as_str());
+        cx.buf.push(" = ");
+        cx.buf.push(Buf::resolve_component_alias());
+        cx.buf.push("(");
+        cx.buf.push_string_literal(name);
+        if cx
+            .component_name
+            .is_some_and(|own| is_self_reference(name, own))
+        {
+            cx.buf.push(", true");
+        }
+        cx.buf.push(")");
+        cx.buf.newline();
+    }
+    resolved
+}
+
+/// [`emit_resolves`], each name's contents linked to the first element
+/// authored with that exact tag under `root`.
+pub(in crate::targets::dom::artifact) fn emit_resolves_linked<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    names: &[&str],
     root: &Region<'_>,
 ) -> bool {
     let mut resolved = false;
@@ -49,11 +82,7 @@ pub(in crate::targets::dom::artifact) fn emit_resolves<L: DomLinks>(
         cx.buf.push(" = ");
         cx.buf.push(Buf::resolve_component_alias());
         cx.buf.push("(");
-        if L::RECORDING {
-            push_linked_name(cx, name, root);
-        } else {
-            cx.buf.push_string_literal(name);
-        }
+        push_linked_name(cx, name, root);
         if cx
             .component_name
             .is_some_and(|own| is_self_reference(name, own))
@@ -68,8 +97,6 @@ pub(in crate::targets::dom::artifact) fn emit_resolves<L: DomLinks>(
 
 /// The resolved name's string literal, its contents linked to the first
 /// element authored with that exact tag.
-#[cold]
-#[inline(never)]
 fn push_linked_name<L: DomLinks>(cx: &mut EmitCx<'_, L>, name: &str, root: &Region<'_>) {
     let at = cx.buf.code.len();
     cx.buf.push_string_literal(name);

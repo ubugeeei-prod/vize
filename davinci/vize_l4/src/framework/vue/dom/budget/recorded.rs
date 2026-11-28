@@ -25,7 +25,11 @@ pub struct RecordedDomEmit {
 /// [`super::emit_dom_source_with_options_captured_slot_scope_environment_and_syntax`]
 /// that also records the render code's template links, for a source map
 /// built from the same emit instead of a second codegen pass.
+///
+/// Inline so its emitter, the recording copy, is compiled only into the
+/// crates that call it; a crate that never records builds none.
 #[doc(hidden)]
+#[inline]
 #[expect(clippy::too_many_arguments, reason = "SFC emission inputs")]
 pub fn emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax(
     allocator: &Allocator,

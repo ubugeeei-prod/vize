@@ -40,7 +40,7 @@ pub(super) fn root_needs_fragment(root: &Region<'_>) -> bool {
     count > 1 || (count == 1 && compound)
 }
 
-pub(super) fn prefer_root_fragment<L: DomLinks>(buf: &mut Buf<L>, root: &Region<'_>) {
+pub(super) fn prefer_root_fragment(buf: &mut Buf, root: &Region<'_>) {
     if !root_needs_fragment(root) {
         return;
     }
@@ -144,7 +144,8 @@ fn emit_fragment<L: DomLinks>(cx: &mut EmitCx<'_, L>, root: &Region<'_>) -> Resu
         cx.buf.push(Buf::open_block_alias());
         cx.buf.push("(), ");
     }
-    cx.buf.push(cx.element_block_alias());
+    let alias = cx.element_block_alias();
+    cx.buf.push(alias);
     cx.buf.push("(");
     cx.buf.push(Buf::fragment_alias());
     cx.buf.push(", null, [");

@@ -16,7 +16,7 @@ fn newline_preserves_indentation_bytes_at_chunk_boundaries() {
         (129, 258),
         (1024, 2048),
     ] {
-        let mut buf: Buf = Buf::new(false);
+        let mut buf = Buf::new(false);
         buf.push("é界");
         for _ in 0..levels {
             buf.indent();
@@ -31,7 +31,7 @@ fn newline_preserves_indentation_bytes_at_chunk_boundaries() {
 
 #[test]
 fn newline_keeps_multiline_body_and_generated_byte_offsets() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.push("render(){");
     buf.indent();
     buf.newline();
@@ -60,7 +60,7 @@ fn newline_keeps_multiline_body_and_generated_byte_offsets() {
 
 #[test]
 fn newline_keeps_empty_and_zero_indent_lines() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.newline();
     buf.indent();
     buf.deindent();
@@ -72,7 +72,7 @@ fn newline_keeps_empty_and_zero_indent_lines() {
 
 #[test]
 fn multiline_indentation_keeps_helper_import_membership_and_order() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.use_helper(Helper::NormalizeStyle);
     buf.use_helper(Helper::NormalizeClass);
     for _ in 0..33 {
@@ -90,7 +90,7 @@ fn multiline_indentation_keeps_helper_import_membership_and_order() {
 
 #[test]
 fn helper_preamble_uses_final_body_order_within_one_rank() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.use_helper(Helper::NormalizeStyle);
     buf.use_helper(Helper::NormalizeClass);
     buf.push("_normalizeClass(cls); _normalizeStyle(style)");
@@ -103,7 +103,7 @@ fn helper_preamble_uses_final_body_order_within_one_rank() {
 
 #[test]
 fn helper_order_recomputes_after_body_changes() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     for helper in [
         Helper::MergeProps,
         Helper::GuardReactiveProps,
@@ -127,7 +127,7 @@ fn helper_order_recomputes_after_body_changes() {
 
 #[test]
 fn helper_preamble_uses_final_hoist_order_within_one_rank() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.use_helper(Helper::NormalizeStyle);
     buf.use_helper(Helper::NormalizeClass);
     buf.push_hoist("_normalizeClass(cls)".into());
@@ -146,7 +146,7 @@ fn helper_preamble_uses_final_hoist_order_within_one_rank() {
 
 #[test]
 fn helper_preamble_uses_hoists_before_the_body() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.use_helper(Helper::NormalizeClass);
     buf.use_helper(Helper::NormalizeStyle);
     buf.push("_normalizeClass(cls)");
@@ -164,7 +164,7 @@ fn helper_preamble_uses_hoists_before_the_body() {
 
 #[test]
 fn helper_preamble_ignores_alias_shaped_authored_text() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.use_helper(Helper::NormalizeStyle);
     buf.use_helper(Helper::NormalizeClass);
     buf.push(
@@ -179,7 +179,7 @@ fn helper_preamble_ignores_alias_shaped_authored_text() {
 
 #[test]
 fn helper_preamble_keeps_preferred_before_body_order() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.prefer(Helper::WithDirectives);
     buf.use_helper(Helper::WithKeys);
     buf.use_helper(Helper::WithDirectives);
@@ -194,7 +194,7 @@ fn helper_preamble_keeps_preferred_before_body_order() {
 
 #[test]
 fn helper_preamble_keeps_preferred_directives_before_modifier_body_order() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.prefer(Helper::WithDirectives);
     buf.use_helper(Helper::WithModifiers);
     buf.use_helper(Helper::WithDirectives);
@@ -208,7 +208,7 @@ fn helper_preamble_keeps_preferred_directives_before_modifier_body_order() {
 
 #[test]
 fn helper_preamble_keeps_unpreferred_rank_two_in_first_use_order() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.use_helper(Helper::WithKeys);
     buf.use_helper(Helper::WithModifiers);
     buf.push("_withModifiers(handler, [\"stop\"]); _withKeys(handler, [\"enter\"])");
@@ -221,7 +221,7 @@ fn helper_preamble_keeps_unpreferred_rank_two_in_first_use_order() {
 
 #[test]
 fn helper_preamble_orders_codegen_only_directives_by_final_rank_two_use() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.use_helper(Helper::WithKeys);
     buf.use_helper(Helper::WithDirectives);
     buf.use_helper(Helper::WithModifiers);
@@ -235,7 +235,7 @@ fn helper_preamble_orders_codegen_only_directives_by_final_rank_two_use() {
 
 #[test]
 fn helper_preamble_orders_create_slots_before_v_show_for_textful_directive_slots() {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.use_helper(Helper::ResolveDirective);
     buf.use_helper(Helper::CreateText);
     buf.use_helper(Helper::VShow);
@@ -247,7 +247,7 @@ fn helper_preamble_orders_create_slots_before_v_show_for_textful_directive_slots
         "const { resolveDirective: _resolveDirective, createTextVNode: _createTextVNode, createSlots: _createSlots, vShow: _vShow } = Vue\n"
     );
 
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.use_helper(Helper::ResolveDirective);
     buf.use_helper(Helper::CreateText);
     buf.use_helper(Helper::CreateSlots);
@@ -259,7 +259,7 @@ fn helper_preamble_orders_create_slots_before_v_show_for_textful_directive_slots
         "const { resolveDirective: _resolveDirective, createTextVNode: _createTextVNode, vShow: _vShow, createSlots: _createSlots } = Vue\n"
     );
 
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     buf.use_helper(Helper::VShow);
     buf.use_helper(Helper::CreateSlots);
     buf.push("[_vShow, visible]; _createSlots(slots, [])");

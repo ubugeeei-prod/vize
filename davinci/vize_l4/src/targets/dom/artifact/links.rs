@@ -25,6 +25,7 @@ pub(super) fn tag_span(span: Span, tag: &str) -> Span {
 /// Where `slice` sits in `source`, when it is a slice of it: the same bytes
 /// at the same addresses. Lowered names and values hold such slices until a
 /// rewrite copies them into the arena, which is not one.
+#[inline]
 pub(super) fn authored_span(source: &str, slice: &str) -> Option<Span> {
     let start = (slice.as_ptr() as usize).checked_sub(source.as_ptr() as usize)?;
     let end = start.checked_add(slice.len())?;
@@ -37,6 +38,7 @@ pub(super) fn authored_span(source: &str, slice: &str) -> Option<Span> {
 
 /// [`authored_span`] that also places an empty slice (an attribute's `""`
 /// value) at the address it was cut at.
+#[inline]
 fn authored_value_span(source: &str, value: &str) -> Option<Span> {
     if !value.is_empty() {
         return authored_span(source, value);
@@ -52,6 +54,7 @@ fn authored_value_span(source: &str, value: &str) -> Option<Span> {
 /// The expression inside the interpolation authored at `span`: the bytes
 /// between `{{` and `}}` without their padding, as the compatibility parser
 /// locates an interpolation's content.
+#[inline]
 pub(super) fn interpolation_content(source: &str, span: Span) -> Span {
     let Some(text) = source.get(span.start as usize..span.end as usize) else {
         return span;
@@ -67,6 +70,7 @@ pub(super) fn interpolation_content(source: &str, span: Span) -> Span {
 
 /// The value of the attribute authored at `span`: the bytes between its
 /// quotes, or, for a bare same-name bind (`:key`), its argument.
+#[inline]
 pub(super) fn attribute_value_span(source: &str, span: Span) -> Span {
     let Some(text) = source.get(span.start as usize..span.end as usize) else {
         return span;
@@ -98,6 +102,7 @@ pub(super) fn attribute_value_span(source: &str, span: Span) -> Span {
 /// The tag name of the first element, in document order, authored with
 /// exactly `tag`: where a resolved asset is linked, since every use shares
 /// one resolution.
+#[inline]
 pub(super) fn first_tag_span(region: &Region<'_>, source: &str, tag: &str) -> Option<Span> {
     region.ops.iter().find_map(|op| match op {
         Op::Element(element) if element.tag == tag => Some(tag_span(element.span, tag)),

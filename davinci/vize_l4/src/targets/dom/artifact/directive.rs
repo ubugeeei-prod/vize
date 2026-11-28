@@ -40,7 +40,7 @@ pub(super) fn has_runtime(bindings: &[BindingOp<'_>]) -> bool {
     bindings.iter().any(is_runtime)
 }
 
-pub(super) fn prefer_helpers<L: DomLinks>(buf: &mut Buf<L>, bindings: &[BindingOp<'_>]) {
+pub(super) fn prefer_helpers(buf: &mut Buf, bindings: &[BindingOp<'_>]) {
     if has_custom(bindings) {
         buf.prefer(Helper::WithDirectives);
         buf.prefer(Helper::ResolveDirective);

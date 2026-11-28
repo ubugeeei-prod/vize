@@ -166,7 +166,8 @@ fn emit_for_scoped<L: DomLinks>(
         cx.buf.push(Buf::open_block_alias());
         cx.buf.push(if stable { "(), " } else { "(true), " });
     }
-    cx.buf.push(cx.element_block_alias());
+    let alias = cx.element_block_alias();
+    cx.buf.push(alias);
     cx.buf.push("(");
     cx.buf.push(Buf::fragment_alias());
     if let Some(key) = fragment_key {

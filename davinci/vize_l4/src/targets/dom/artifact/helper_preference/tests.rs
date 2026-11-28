@@ -99,7 +99,7 @@ fn oracle_names<'a>(root: &Region<'a>, source: &str) -> Names<'a> {
 }
 
 fn fused_names<'a>(lowered: &Lowered<'a>, facts: &L2Analyses) -> Names<'a> {
-    let mut buf: Buf = Buf::new(false);
+    let mut buf = Buf::new(false);
     let cx = PreferCx {
         source: lowered.artifact.source,
         facts,

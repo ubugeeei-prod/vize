@@ -50,9 +50,9 @@ pub(super) fn emit_cached_element<L: DomLinks>(
     cx.buf.push("] = ");
     let scope_id = cached_scope_id(cx, element);
     let at = cx.buf.code.len();
-    cx.buf.push(
-        cached_element_rhs(element, true, cx.buf.indent_width(), cx.is_ts, scope_id).as_str(),
-    );
+    let indent = cx.buf.indent_width();
+    cx.buf
+        .push(cached_element_rhs(element, true, indent, cx.is_ts, scope_id).as_str());
     if L::RECORDING {
         cx.link_static_tree(at, element);
     }
@@ -98,9 +98,9 @@ pub(super) fn emit_cached_elements_array<L: DomLinks>(
         }
         let scope_id = cached_scope_id(cx, element);
         let at = cx.buf.code.len();
-        cx.buf.push(
-            cached_element_rhs(element, true, cx.buf.indent_width(), cx.is_ts, scope_id).as_str(),
-        );
+        let indent = cx.buf.indent_width();
+        cx.buf
+            .push(cached_element_rhs(element, true, indent, cx.is_ts, scope_id).as_str());
         if L::RECORDING {
             cx.link_static_tree(at, element);
         }

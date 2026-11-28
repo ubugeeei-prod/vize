@@ -125,6 +125,7 @@ pub(in crate::targets::dom::artifact) struct DomRecorded {
 }
 
 impl DomRecorded {
+    #[inline]
     pub(in crate::targets::dom::artifact) fn into_recorded(self) -> Recorded {
         self.links
     }
@@ -133,15 +134,18 @@ impl DomRecorded {
 impl LinkSink for DomRecorded {
     const RECORDING: bool = true;
 
+    #[inline]
     fn record(&mut self, generated: Span, authored: Span, name: Option<&str>) {
         self.links.record(generated, authored, name);
     }
 
+    #[inline]
     fn append(&mut self, other: Self, base: u32) {
         self.links.append(other.links, base);
         self.notes.extend(other.notes);
     }
 
+    #[inline]
     fn into_document(self, text: vize_l0::String) -> crate::write::EmitDocument {
         self.links.into_document(text)
     }
@@ -150,22 +154,27 @@ impl LinkSink for DomRecorded {
 impl DomLinks for DomRecorded {
     type At = Option<Span>;
 
+    #[inline]
     fn at(span: impl FnOnce() -> Span) -> Option<Span> {
         Some(span())
     }
 
+    #[inline]
     fn unauthored() -> Option<Span> {
         None
     }
 
+    #[inline]
     fn span(at: Option<Span>) -> Option<Span> {
         at
     }
 
+    #[inline]
     fn mark(&self) -> usize {
         self.links.links().len()
     }
 
+    #[inline]
     fn split_off(&mut self, mark: usize, base: u32) -> Self {
         let mut split = Self::default();
         let tail: StdVec<SpanLink> = self.links.links_mut().split_off(mark);
@@ -182,21 +191,25 @@ impl DomLinks for DomRecorded {
         split
     }
 
+    #[inline]
     fn remap(&mut self, map: impl Fn(u32) -> u32) {
         for link in self.links.links_mut() {
             link.generated = Span::new(map(link.generated.start), map(link.generated.end));
         }
     }
 
+    #[inline]
     fn push(&mut self, link: SpanLink) {
         self.links.links_mut().push(link);
     }
 
+    #[inline]
     fn note(&mut self, text: &str, authored: Span) {
         self.notes
             .push((text.as_ptr() as usize, text.len(), authored));
     }
 
+    #[inline]
     fn noted(&self, text: &str) -> Option<Span> {
         let address = (text.as_ptr() as usize, text.len());
         self.notes
@@ -206,19 +219,63 @@ impl DomLinks for DomRecorded {
             .map(|(_, _, authored)| *authored)
     }
 
+    #[inline]
     fn set_quiet_static(&mut self, quiet: bool) -> bool {
         core::mem::replace(&mut self.quiet_static, quiet)
     }
 
+    #[inline]
     fn quiet_static(&self) -> bool {
         self.quiet_static
     }
 }
 
-impl<L: DomLinks> Buf<L> {
+/// [`Buf`] plus the template links over its code, when `L` records. For
+/// [`NoLinks`] it is the buffer itself: the sink is zero-sized and every
+/// non-link method is the buffer's own, through `Deref`.
+pub(in crate::targets::dom::artifact) struct LinkedBuf<L = NoLinks> {
+    buf: Buf,
+    links: L,
+}
+
+impl<L: Default> LinkedBuf<L> {
+    #[inline(always)]
+    pub(in crate::targets::dom::artifact) fn new(buf: Buf) -> Self {
+        Self {
+            buf,
+            links: L::default(),
+        }
+    }
+}
+
+impl<L> LinkedBuf<L> {
+    /// The buffer and the links over it.
+    #[inline(always)]
+    pub(in crate::targets::dom::artifact) fn into_parts(self) -> (Buf, L) {
+        (self.buf, self.links)
+    }
+}
+
+impl<L> core::ops::Deref for LinkedBuf<L> {
+    type Target = Buf;
+
+    #[inline(always)]
+    fn deref(&self) -> &Buf {
+        &self.buf
+    }
+}
+
+impl<L> core::ops::DerefMut for LinkedBuf<L> {
+    #[inline(always)]
+    fn deref_mut(&mut self) -> &mut Buf {
+        &mut self.buf
+    }
+}
+
+impl<L: DomLinks> LinkedBuf<L> {
     #[inline(always)]
     fn cursor(&self) -> u32 {
-        u32::try_from(self.code.len()).unwrap_or(u32::MAX)
+        u32::try_from(self.buf.code.len()).unwrap_or(u32::MAX)
     }
 
     #[inline(always)]
@@ -244,14 +301,14 @@ impl<L: DomLinks> Buf<L> {
     #[inline(always)]
     pub(in crate::targets::dom::artifact) fn push_mapped(&mut self, text: &str, source: u32) {
         self.record(text, Span::new(source, source), None);
-        self.code.push_str(text);
+        self.buf.code.push_str(text);
     }
 
     /// Append `text` generated from the authored range `authored`.
     #[inline(always)]
     pub(in crate::targets::dom::artifact) fn push_linked(&mut self, text: &str, authored: Span) {
         self.record(text, authored, None);
-        self.code.push_str(text);
+        self.buf.code.push_str(text);
     }
 
     /// Append `text` generated from `authored`, which spells symbol `name`.
@@ -263,7 +320,7 @@ impl<L: DomLinks> Buf<L> {
         name: &str,
     ) {
         self.record(text, authored, Some(name));
-        self.code.push_str(text);
+        self.buf.code.push_str(text);
     }
 
     /// [`Self::push_linked`] from a handed-down range.
@@ -271,7 +328,7 @@ impl<L: DomLinks> Buf<L> {
     pub(in crate::targets::dom::artifact) fn push_linked_at(&mut self, text: &str, at: L::At) {
         match L::span(at) {
             Some(span) => self.push_linked(text, span),
-            None => self.code.push_str(text),
+            None => self.buf.code.push_str(text),
         }
     }
 
@@ -287,7 +344,7 @@ impl<L: DomLinks> Buf<L> {
         if L::RECORDING {
             self.record_expression(code, span, source);
         }
-        self.code.push_str(code);
+        self.buf.code.push_str(code);
     }
 
     #[cold]
@@ -338,7 +395,7 @@ impl<L: DomLinks> Buf<L> {
             let base = self.cursor();
             self.links.append(links.clone(), base);
         }
-        self.code.push_str(text);
+        self.buf.code.push_str(text);
     }
 
     /// Move every link's generated offsets through `map`.
@@ -377,10 +434,5 @@ impl<L: DomLinks> Buf<L> {
     #[inline(always)]
     pub(in crate::targets::dom::artifact) fn quiet_static(&self) -> bool {
         L::RECORDING && self.links.quiet_static()
-    }
-
-    /// The links, leaving none behind.
-    pub(in crate::targets::dom::artifact) fn take_links(&mut self) -> L {
-        core::mem::take(&mut self.links)
     }
 }

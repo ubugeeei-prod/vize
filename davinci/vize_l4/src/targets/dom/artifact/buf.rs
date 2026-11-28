@@ -5,23 +5,18 @@ use alloc::vec::Vec as StdVec;
 use vize_l0::{String, ToCompactString, string_builder::TextBuf};
 
 use super::helper::{Helper, RuntimeHelpers};
-use crate::write::NoLinks;
 
 mod alias;
 mod links;
-pub(super) use links::{DomLinks, DomRecorded};
+pub(super) use links::{DomLinks, DomRecorded, LinkedBuf};
 mod call_position;
 mod helper_order;
 mod preamble;
 
-/// Growing JS text plus the helpers the body mentioned, and the links from
-/// that text to the template when `L` records ([`links`]).
-pub(super) struct Buf<L = NoLinks> {
+/// Growing JS text plus the helpers the body mentioned.
+pub(super) struct Buf {
     /// Plain heap text: an append inlines to a capacity check and a copy.
     pub code: TextBuf,
-    /// Template links over [`Buf::code`]; zero-sized and never touched for
-    /// [`NoLinks`].
-    links: L,
     indent: u32,
     used: u64,
     /// Transform-analogue registration order (`root.helpers`).
@@ -45,13 +40,12 @@ pub(super) struct Buf<L = NoLinks> {
     hoists: StdVec<String>,
 }
 
-impl<L: DomLinks> Buf<L> {
+impl Buf {
     /// `track_visits` keeps [`Buf::preferred_visits`]; the emit turns it
     /// on for `inline`, whose `_unref` is its only reader.
     pub(super) fn new(track_visits: bool) -> Self {
         Self {
             code: TextBuf::new(),
-            links: L::default(),
             indent: 0,
             used: 0,
             preferred: StdVec::new(),

@@ -105,6 +105,7 @@ pub(super) fn group_slot_content<'a>(
 
 /// The argument naming a slot inside its authored spelling (`#name`,
 /// `v-slot:name`).
+#[inline]
 fn slot_argument(source: &str, span: Span, name: &str) -> Span {
     let at = source
         .get(span.start as usize..span.end as usize)
@@ -135,6 +136,7 @@ pub(super) fn push_slot_function<L: DomLinks>(
 /// Where the unit carrying a slot starts: the component for its own
 /// `v-slot`, the `<template>` for a template slot, none for the implicit
 /// default.
+#[inline]
 fn slot_unit(
     start_walk: &PageWalk,
     children: &Region<'_>,

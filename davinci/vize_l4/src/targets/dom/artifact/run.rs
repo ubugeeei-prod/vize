@@ -6,13 +6,13 @@
 
 use alloc::vec::Vec as StdVec;
 use vize_l0::diag::{Severity, Stage};
-use vize_l2::op::{Namespace, Region};
+use vize_l2::op::Namespace;
 
 use vize_l1_to_l2::lower::Lowered;
 use vize_l2::analysis::pass_facts::L2Analyses;
 use vize_l2::walk::PageWalk;
 
-use super::buf::{Buf, DomLinks, DomRecorded};
+use super::buf::{Buf, DomLinks, DomRecorded, LinkedBuf};
 use super::fragment::emit_root;
 use super::helper::Helper;
 use super::{
@@ -20,6 +20,7 @@ use super::{
     component, directive, filter, fragment, helper_preference, prefix, static_cache,
 };
 use crate::write::NoLinks;
+use vize_l2::op::Region;
 
 pub(super) struct DomEmitObservation {
     pub(super) emit: DomEmit,
@@ -72,7 +73,89 @@ pub(super) fn emit_dom_observed<'f, P>(
     .map(|(observation, NoLinks)| observation)
 }
 
+/// The emitter's entry points the render function calls, per sink. Each
+/// sink implements them with ordinary functions here, so the emitter behind
+/// them is compiled in this crate, once per sink, and a non-recording emit
+/// reaches the same code it always did.
+pub(super) trait EmitBody: DomLinks {
+    /// The template root as resolved component names need it: only a
+    /// recording sink links them to their first use.
+    type Root<'r>: Copy;
+
+    fn root<'r>(root: &'r Region<'r>) -> Self::Root<'r>;
+
+    fn emit_root(cx: &mut EmitCx<'_, Self>, root: &Region<'_>) -> Result<(), EmitError>;
+    fn component_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str], root: Self::Root<'_>) -> bool;
+    fn directive_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str]) -> bool;
+    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_l0::String]);
+    fn renumber(cx: &mut EmitCx<'_, Self>);
+}
+
+impl EmitBody for NoLinks {
+    type Root<'r> = ();
+
+    #[inline(always)]
+    fn root<'r>(_root: &'r Region<'r>) {}
+
+    fn emit_root(cx: &mut EmitCx<'_, Self>, root: &Region<'_>) -> Result<(), EmitError> {
+        emit_root(cx, root)
+    }
+
+    fn component_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str], (): ()) -> bool {
+        component::emit_resolves(cx, names)
+    }
+
+    fn directive_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str]) -> bool {
+        directive::emit_resolves(cx, names)
+    }
+
+    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_l0::String]) {
+        filter::emit_resolves(cx, names);
+    }
+
+    fn renumber(cx: &mut EmitCx<'_, Self>) {
+        cache_slots::renumber(cx);
+    }
+}
+
+impl EmitBody for DomRecorded {
+    type Root<'r> = &'r Region<'r>;
+
+    #[inline]
+    fn root<'r>(root: &'r Region<'r>) -> &'r Region<'r> {
+        root
+    }
+
+    #[inline]
+    fn emit_root(cx: &mut EmitCx<'_, Self>, root: &Region<'_>) -> Result<(), EmitError> {
+        emit_root(cx, root)
+    }
+
+    #[inline]
+    fn component_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str], root: &Region<'_>) -> bool {
+        component::emit_resolves_linked(cx, names, root)
+    }
+
+    #[inline]
+    fn directive_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str]) -> bool {
+        directive::emit_resolves(cx, names)
+    }
+
+    #[inline]
+    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_l0::String]) {
+        filter::emit_resolves(cx, names);
+    }
+
+    #[inline]
+    fn renumber(cx: &mut EmitCx<'_, Self>) {
+        cache_slots::renumber(cx);
+    }
+}
+
 /// [`emit_dom_observed`] with the render code's template links kept in `L`.
+/// Inlined into its callers so the non-recording render function is the one
+/// [`emit_dom_observed`] always compiled to.
+#[inline(always)]
 pub(super) fn emit_dom_observed_linked<'f, P, L: EmitBody>(
     lowered: &'f Lowered<'_, P>,
     facts: &'f L2Analyses,
@@ -109,8 +192,8 @@ pub(super) fn emit_dom_observed_linked<'f, P, L: EmitBody>(
                 &lowered.artifact.branch_fragments,
                 options.hoisted_scope_id.is_none(),
             ));
-    let cx = EmitCx {
-        buf: Buf::<L>::new(options.inline),
+    let mut cx = EmitCx {
+        buf: LinkedBuf::<L>::new(Buf::new(options.inline)),
         source: lowered.artifact.source,
         facts,
         texts: &lowered.artifact.texts,
@@ -163,46 +246,6 @@ pub(super) fn emit_dom_observed_linked<'f, P, L: EmitBody>(
             options.inline,
         ),
     };
-    L::emit_body(cx, &lowered.artifact.root, options)
-}
-
-/// The render function from a built [`EmitCx`]. Implemented per sink, not
-/// generically, so each sink's emitter is compiled here, once, whichever
-/// crate asks for it.
-pub(super) trait EmitBody: DomLinks {
-    fn emit_body(
-        cx: EmitCx<'_, Self>,
-        root: &Region<'_>,
-        options: &DomEmitOptions<'_>,
-    ) -> Result<(DomEmitObservation, Self), EmitError>;
-}
-
-impl EmitBody for NoLinks {
-    fn emit_body(
-        cx: EmitCx<'_, Self>,
-        root: &Region<'_>,
-        options: &DomEmitOptions<'_>,
-    ) -> Result<(DomEmitObservation, Self), EmitError> {
-        emit_body(cx, root, options)
-    }
-}
-
-impl EmitBody for DomRecorded {
-    fn emit_body(
-        cx: EmitCx<'_, Self>,
-        root: &Region<'_>,
-        options: &DomEmitOptions<'_>,
-    ) -> Result<(DomEmitObservation, Self), EmitError> {
-        emit_body(cx, root, options)
-    }
-}
-
-fn emit_body<L: DomLinks>(
-    mut cx: EmitCx<'_, L>,
-    root: &Region<'_>,
-    options: &DomEmitOptions<'_>,
-) -> Result<(DomEmitObservation, L), EmitError> {
-    let facts = cx.facts;
     cx.scope.enable_vdom_setup_writes();
     let filters = &facts.filters.names;
     if facts.filters.resolve_before_components {
@@ -210,10 +253,10 @@ fn emit_body<L: DomLinks>(
     }
     let mut helper_walk = PageWalk::new();
     let prefer_cx = helper_preference::PreferCx {
-        source: cx.source,
+        source: lowered.artifact.source,
         facts,
-        texts: cx.texts,
-        for_wrappers: cx.for_wrappers,
+        texts: &lowered.artifact.texts,
+        for_wrappers: &lowered.artifact.loop_fragments,
         bindings: options.bindings,
         inline: options.inline,
         authored_eager_unref: core::cell::Cell::new(u32::MAX),
@@ -221,12 +264,17 @@ fn emit_body<L: DomLinks>(
         first_for_source_unref: core::cell::Cell::new(false),
         early_transition_slot_for: core::cell::Cell::new(false),
     };
-    let assets = helper_preference::prefer_helpers(&mut cx.buf, &prefer_cx, &mut helper_walk, root);
+    let assets = helper_preference::prefer_helpers(
+        &mut cx.buf,
+        &prefer_cx,
+        &mut helper_walk,
+        &lowered.artifact.root,
+    );
     let authored_eager_unref = prefer_cx.authored_eager_unref.get();
     let authored_for = prefer_cx.authored_for.get();
     let first_for_source_unref = prefer_cx.first_for_source_unref.get();
     let early_transition_slot_for = prefer_cx.early_transition_slot_for.get();
-    fragment::prefer_root_fragment(&mut cx.buf, root);
+    fragment::prefer_root_fragment(&mut cx.buf, &lowered.artifact.root);
     // The render function opens at the template's first byte.
     cx.buf.anchor(0);
     cx.buf
@@ -238,13 +286,13 @@ fn emit_body<L: DomLinks>(
     let dirs = assets.directives;
     let mut resolved_assets = false;
     if !names.is_empty() {
-        resolved_assets |= component::emit_resolves(&mut cx, &names, root);
+        resolved_assets |= L::component_resolves(&mut cx, &names, L::root(&lowered.artifact.root));
     }
     if !dirs.is_empty() {
-        resolved_assets |= directive::emit_resolves(&mut cx, &dirs);
+        resolved_assets |= L::directive_resolves(&mut cx, &dirs);
     }
     if !filters.is_empty() {
-        filter::emit_resolves(&mut cx, filters);
+        L::filter_resolves(&mut cx, filters);
         resolved_assets = true;
     }
     let mut assets_end = cx.buf.code.len();
@@ -254,7 +302,7 @@ fn emit_body<L: DomLinks>(
     }
     cx.buf.push("return ");
     let return_expr_start = cx.buf.code.len();
-    emit_root(&mut cx, root)?;
+    L::emit_root(&mut cx, &lowered.artifact.root)?;
     let return_expr_end = cx.buf.code.len();
     cx.buf.deindent();
     cx.buf.newline();
@@ -304,14 +352,14 @@ fn emit_body<L: DomLinks>(
         }
         cx.buf.use_helper(Helper::IsRef);
     }
-    cache_slots::renumber(&mut cx);
+    L::renumber(&mut cx);
     let emit_visits = cx.walk.visits();
     #[cfg(any(test, feature = "legacy-differential"))]
     let patch_fact_entries = cx.patch_facts.materialized_len();
     let (preamble, imports_len) = cx.buf.preamble_with_imports_len(options);
     let helpers = cx.buf.helpers();
-    let links = cx.buf.take_links();
-    let code = cx.buf.code.into_compact();
+    let (buf, links) = cx.buf.into_parts();
+    let code = buf.code.into_compact();
     let observation = DomEmitObservation {
         emit: DomEmit {
             preamble,

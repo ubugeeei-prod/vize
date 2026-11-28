@@ -64,7 +64,8 @@ pub(super) fn emit_inner_fragment<L: DomLinks>(
         cx.buf.push(Buf::open_block_alias());
         cx.buf.push("(), ");
     }
-    cx.buf.push(cx.element_block_alias());
+    let alias = cx.element_block_alias();
+    cx.buf.push(alias);
     cx.buf.push("(");
     cx.buf.push(Buf::fragment_alias());
     emit_fragment_props(cx, key, attributes, class)?;
