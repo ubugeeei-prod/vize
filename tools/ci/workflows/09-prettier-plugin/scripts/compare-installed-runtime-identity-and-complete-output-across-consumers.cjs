@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
+const { appendFileSync, existsSync, readFileSync } = require("node:fs");
 const report = (name) =>
   JSON.parse(
     readFileSync(`${process.env.RUNNER_TEMP}/prettier-${name}-consumer/report.json`, "utf8"),
@@ -26,8 +26,25 @@ const identity = (value) => ({
   realProjects: value.realProjects,
   realProjectHelperSha256: value.realProjectHelperSha256,
 });
-assert.ok(
-  current.realProjects,
-  "real application qualification must execute on the source binding",
-);
+// This script comes from the workflow revision, while the consumer harness comes
+// from the checked-out source revision, which may predate the real-application
+// qualification. Require it whenever the source carries the harness or reports it.
+const sourceCarriesRealProjects =
+  existsSync("npm/formatter/prettier/test/real-projects.ts") ||
+  Object.hasOwn(current, "realProjects");
+if (sourceCarriesRealProjects) {
+  assert.ok(
+    current.realProjects,
+    "real application qualification must execute on the source binding",
+  );
+} else {
+  const message = `Source ${process.env.SOURCE_SHA} predates npm/formatter/prettier/test/real-projects.ts, so real application sources were not qualified. Merge main to qualify them.`;
+  console.log(`::warning title=Real application qualification not run::${message}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      `### Real application qualification not run\n\n${message}\n`,
+    );
+  }
+}
 assert.deepEqual(identity(minimum), identity(current));
