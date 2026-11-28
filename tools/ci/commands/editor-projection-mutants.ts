@@ -138,13 +138,39 @@ function main(): void {
   for (const [name, command, args] of [
     ["rustc", "rustc", ["--version", "--verbose"]],
     ["cargo", "cargo", ["--version"]],
-    ["creusot", "cargo", ["creusot", "--version"]],
     ["why3find", "why3find", ["--version"]],
   ] as const) {
     const result = spawnSync(command, [...args], { cwd: workspace, encoding: "utf8" });
     assert.equal(result.status, 0, `${name}: ${result.stderr}`);
     versions[name] = `${result.stdout}${result.stderr}`.trim();
   }
+  const verifierExecutables: Record<string, { path: string; sha256: string }> = {};
+  for (const name of ["cargo-creusot", "creusot-rustc", "why3find"]) {
+    const candidate = (process.env.PATH ?? "")
+      .split(path.delimiter)
+      .map((directory) => path.join(directory, name))
+      .find((file) => {
+        try {
+          fs.accessSync(file, fs.constants.X_OK);
+          return fs.statSync(file).isFile();
+        } catch {
+          return false;
+        }
+      });
+    assert.ok(candidate, `actual verifier executable ${name}`);
+    const resolved = fs.realpathSync(candidate);
+    verifierExecutables[name] = { path: resolved, sha256: digest(fs.readFileSync(resolved)) };
+  }
+  const toolchain = Object.fromEntries(
+    ["flake.nix", "flake.lock"].map((name) => [
+      name,
+      digest(fs.readFileSync(path.join(root, "tools/nix/creusot", name))),
+    ]),
+  );
+  fs.writeFileSync(
+    path.join(evidence, "environment.json"),
+    `${JSON.stringify({ sourceSha, versions, verifierExecutables, toolchain }, null, 2)}\n`,
+  );
   const text = original.toString("utf8");
   const boundary = "if last != body.len() {";
   const offset = text.indexOf(boundary);
@@ -240,6 +266,8 @@ function main(): void {
           why3findSha256: digest(config),
           command: ["cargo", "creusot", "-p", packageName, "--", "--locked"],
           versions,
+          verifierExecutables,
+          toolchain,
           receipts,
           restored: true,
           originalJournals,
