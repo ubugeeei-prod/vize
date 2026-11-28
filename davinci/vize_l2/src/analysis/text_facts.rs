@@ -6,7 +6,6 @@
 //! The table rides on the canonical artifact (`L2TemplateParts::texts`).
 
 use alloc::vec::Vec as StdVec;
-use core::mem::MaybeUninit;
 use vize_l0::id::NodeId;
 use vize_l0::{Span, String};
 
@@ -125,41 +124,26 @@ pub fn rebuild_source(parts: &[TextPart]) -> String {
             open.len() + part.text.len() + close.len()
         })
         .sum();
-    let mut remaining = core::mem::size_of::<String>();
-    if capacity <= remaining {
-        // CompactString's str iterator fills inline storage directly, using
-        // only whole UTF-8 pieces. Keep the original inline-capacity budget:
-        // if the capacity sum wraps, the former fill stops at the first piece
-        // that does not fit rather than rebuilding the full oversized input.
-        return parts
-            .iter()
-            .flat_map(|part| {
-                let (open, close) = delimiters(part);
-                [open, part.text.as_str(), close]
-            })
-            .take_while(|piece| {
-                if piece.len() > remaining {
-                    return false;
-                }
-                remaining -= piece.len();
-                true
-            })
-            .collect();
-    }
     let mut out = String::with_capacity(capacity);
-    // One pass of plain copies into the pre-sized buffer, so the cost never
-    // depends on whether LLVM inlines `CompactString::push_str` at six call
-    // sites (it stopped doing so when unrelated code left this crate).
-    //
-    // SAFETY: `spare` is `out`'s uninitialized tail (`out` is empty, so it
-    // starts at byte 0). `fill` initializes a prefix of it and returns its
-    // length, which is at most `spare.len()`. That prefix is a concatenation
-    // of whole `&str` pieces, so it is valid UTF-8. This branch's capacity is
-    // above CompactString's inline limit, so its representation is heap-owned.
-    let written = fill(unsafe { out.spare_capacity_mut() }, parts);
-    // SAFETY: `fill` initialized exactly `written <= capacity()` bytes of
-    // valid UTF-8 (see above), and nothing touched `out` in between.
-    unsafe { out.set_len(written) };
+    let mut remaining = out.capacity();
+    // One append site lets the iterator fold inline the string operation for
+    // both representations. The actual original capacity remains the budget:
+    // even a wrapped size sum keeps only the former whole-piece prefix and
+    // never grows or changes the allocation chosen by with_capacity.
+    let _ = parts
+        .iter()
+        .flat_map(|part| {
+            let (open, close) = delimiters(part);
+            [open, part.text.as_str(), close]
+        })
+        .try_for_each(|piece| {
+            if piece.len() > remaining {
+                return core::ops::ControlFlow::Break(());
+            }
+            remaining -= piece.len();
+            out.push_str(piece);
+            core::ops::ControlFlow::Continue(())
+        });
     out
 }
 
@@ -173,32 +157,3 @@ fn delimiters(part: &TextPart) -> (&'static str, &'static str) {
         ("", "")
     }
 }
-
-/// Copy the rebuild of `parts` into `spare` and return the number of bytes
-/// initialized. It copies whole pieces only and stops at the first piece that
-/// does not fit (it always fits: the caller sized `spare` from the same parts).
-fn fill(spare: &mut [MaybeUninit<u8>], parts: &[TextPart]) -> usize {
-    let mut written = 0;
-    // A macro, not a helper, so no copy waits on an inlining decision.
-    macro_rules! put {
-        ($piece:expr) => {{
-            let bytes: &[u8] = $piece.as_bytes();
-            let end = written + bytes.len();
-            let Some(slot) = spare.get_mut(written..end) else {
-                return written;
-            };
-            slot.write_copy_of_slice(bytes);
-            written = end;
-        }};
-    }
-    for part in parts {
-        let (open, close) = delimiters(part);
-        put!(open);
-        put!(part.text.as_str());
-        put!(close);
-    }
-    written
-}
-
-#[cfg(test)]
-mod kani;
