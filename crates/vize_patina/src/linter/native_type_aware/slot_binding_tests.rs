@@ -33,7 +33,9 @@ fn complete_slot_query_and_promise_vectors_preserve_evaluated_values() {
     ))
     .expect("independent full collector oracle");
     assert_eq!(
-        include_str!("template_queries/calls.rs"),
+        include_str!(
+            "../../../../../tests/_fixtures/byte-custody/crates/vize_patina/src/linter/native_type_aware/template_queries/calls.rs"
+        ),
         include_str!(
             "../../../tests/fixtures/unsafe-template-binding/reports-8752-8755/preparation/existing-slot-promise-calls.rs.fixture"
         ),
