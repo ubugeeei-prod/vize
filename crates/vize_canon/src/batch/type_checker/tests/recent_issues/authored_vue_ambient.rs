@@ -128,9 +128,14 @@ fn authored_vue_ambient_preserves_exact_module_identity_before_wildcards() {
         "authored ambient native={} exact module actual={actual:?}",
         native.display()
     );
-    assert_eq!(actual.len(), 1);
-    assert_eq!(actual[0].1, Some(2322));
-    assert!(actual[0].2.contains("literal") && actual[0].2.contains("wildcard"));
+    assert_eq!(
+        actual,
+        vec![(
+            cstr!("src/App.vue"),
+            Some(2322),
+            cstr!("1:69:error Type '\"literal\"' is not assignable to type '\"wildcard\"'."),
+        )]
+    );
     let _ = std::fs::remove_dir_all(root);
 }
 

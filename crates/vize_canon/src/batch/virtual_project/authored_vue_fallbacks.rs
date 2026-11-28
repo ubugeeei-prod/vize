@@ -260,7 +260,7 @@ fn decode_module_literal(literal: &str) -> Option<Cow<'_, str>> {
     let Statement::ImportDeclaration(import) = parsed.program.body.first()? else {
         return None;
     };
-    Some(Cow::Owned(import.source.value.to_string()))
+    Some(Cow::Owned(import.source.value.as_str().to_owned()))
 }
 
 #[cfg(test)]
