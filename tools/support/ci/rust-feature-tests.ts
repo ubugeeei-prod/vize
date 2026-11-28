@@ -338,7 +338,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
       "test -p vize_l4 --features retained-tsrx,typescript --test tsrx_retained",
       "test -p vize_l4 --features typescript --test tsrx_dom",
       "clippy -p vize_patina --features retained-tsrx,vize_l4/retained-tsrx --lib --test prepared_tsrx --no-deps",
-      "test -p vize_patina --features retained-tsrx,vize_l4/retained-tsrx --lib linter::engine::tsrx::tests",
+      "test -p vize_patina --features retained-tsrx,vize_l4/retained-tsrx --lib tsrx",
       "test -p vize_patina --features retained-tsrx,vize_l4/retained-tsrx --test prepared_tsrx",
     ],
   },
