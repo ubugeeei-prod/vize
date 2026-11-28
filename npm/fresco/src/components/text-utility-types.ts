@@ -6,7 +6,7 @@ export interface NewlineProps {
 
 /** Public props for the Transform component. */
 export interface TransformProps {
-  /** Screen-reader-specific label, accepted for Ink API parity. */
+  /** Nonempty replacement text in screen-reader mode; absence keeps transformed slot text. @default undefined */
   accessibilityLabel?: string;
   /** Transform each rendered line. */
   transform: (children: string, index: number) => string;

@@ -63,7 +63,7 @@ function booleanType(
 }
 
 /**
- * Audit direct imported interfaces and literal script-setup prop destructures.
+ * Audit exact imported interfaces with literal destructures or const-bound prop objects.
  *
  * Mixed scripts, generic/inherited/merged interfaces, rest/computed bindings,
  * macro shadows, factories, and indirect defaults require their own contract.
@@ -180,7 +180,7 @@ export function sfcComponentPropDefaults(
   if (
     declarationsWithMacro.length !== 1 ||
     !declaration ||
-    !ts.isObjectBindingPattern(declaration.name) ||
+    (!ts.isObjectBindingPattern(declaration.name) && !ts.isIdentifier(declaration.name)) ||
     !call ||
     !ts.isCallExpression(call) ||
     call.arguments.length !== 0 ||
@@ -188,9 +188,14 @@ export function sfcComponentPropDefaults(
     !ts.isTypeReferenceNode(call.typeArguments[0]!) ||
     call.typeArguments[0]!.getText(source) !== interfaceName
   )
-    throw new Error("Expected a direct typed prop destructure");
+    throw new Error("Expected a direct typed prop binding");
+  const bound = ts.isIdentifier(declaration.name);
+  if (bound && !(declaration.parent.flags & ts.NodeFlags.Const))
+    throw new Error("Expected a constant prop object binding");
   const defaults = new Map<string, ts.Expression | undefined>();
-  for (const binding of declaration.name.elements) {
+  for (const binding of ts.isObjectBindingPattern(declaration.name)
+    ? declaration.name.elements
+    : []) {
     if (
       binding.dotDotDotToken ||
       !ts.isIdentifier(binding.name) ||
@@ -207,6 +212,7 @@ export function sfcComponentPropDefaults(
       throw new Error(`Expected named typed SFC props: ${interfaceName}`);
     const name = memberName(member.name);
     if (members.has(name)) throw new Error(`Duplicate SFC prop: ${name}`);
+    if (bound) defaults.set(name, undefined);
     if (!defaults.has(name)) throw new Error(`Missing SFC prop binding: ${name}`);
     members.set(name, member);
   }

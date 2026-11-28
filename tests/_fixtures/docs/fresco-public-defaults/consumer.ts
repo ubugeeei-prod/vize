@@ -35,6 +35,7 @@ type PublicProps = {
   ScrollBox: components.ScrollBoxProps;
   ScrollBar: components.ScrollBarProps;
   Newline: components.NewlineProps;
+  Transform: components.TransformProps;
 };
 type ComponentName = keyof PublicProps;
 type BooleanProp<Props> = {
@@ -62,6 +63,7 @@ const fixture = {
   ScrollBox: { itemCount: 3, viewportSize: 2 },
   ScrollBar: { itemCount: 3, viewportSize: 2, offset: 0 },
   Newline: {},
+  Transform: { transform: (line: string, index: number) => `${index}:${line.toUpperCase()}` },
 } satisfies PublicProps;
 const names = Object.keys(fixture) as ComponentName[];
 const modes = ["omitted", "undefined", "true", "false"] as const;
@@ -86,6 +88,7 @@ const booleanProps: { [Name in ComponentName]: readonly BooleanProp<PublicProps[
   ScrollBox: ["focused", "disabled", "showScrollbar", "followOutput"],
   ScrollBar: ["disabled"],
   Newline: [],
+  Transform: [],
 };
 const visibleText: Record<ComponentName, string> = {
   Select: "First",
@@ -107,11 +110,13 @@ const visibleText: Record<ComponentName, string> = {
   ScrollBox: "Row 0",
   ScrollBar: "█",
   Newline: "",
+  Transform: "0:FIRST\n1:SECOND",
 };
 const slotText: Partial<Record<ComponentName, string>> = {
   Stack: "Stack content",
   Card: "Card body",
   Tooltip: "Anchor",
+  Transform: "first\nsecond",
 };
 interface DefaultRecord {
   name: string;
@@ -167,6 +172,12 @@ const contracts = new Map<ComponentName, readonly DefaultRecord[]>(
 const rows: Observation[] = [];
 const violations: string[] = [];
 const warnings: string[] = [];
+const transformLabelRows: {
+  screenReader: boolean;
+  input: "omitted" | "undefined" | "value";
+  label?: string;
+  frame: FrescoFrameSnapshot;
+}[] = [];
 
 function canonical(value: unknown): string {
   if (value === undefined) return "undefined";
@@ -348,9 +359,54 @@ for (const name of names) {
   await observe(name, null, "omitted");
   for (const key of booleanProps[name]) for (const mode of modes) await observe(name, key, mode);
 }
+for (const scenario of [
+  { screenReader: false, input: "value", label: "Accessible" },
+  { screenReader: true, input: "omitted", label: undefined },
+  { screenReader: true, input: "undefined", label: undefined },
+  { screenReader: true, input: "value", label: "Accessible" },
+  { screenReader: true, input: "value", label: "" },
+] as const) {
+  let mounted: RenderTuiResult | undefined;
+  try {
+    const props: components.TransformProps = { transform: fixture.Transform.transform };
+    if (scenario.input !== "omitted") props.accessibilityLabel = scenario.label;
+    mounted = renderTui(
+      {
+        setup() {
+          const instance = getCurrentInstance();
+          assert.ok(instance);
+          instance.appContext.config.warnHandler = (message) =>
+            warnings.push(`Transform: ${message}`);
+          return () => h(components.Transform, props, () => h("text", null, slotText.Transform));
+        },
+      },
+      { screenReader: scenario.screenReader },
+    );
+    await nextTick();
+    const frame = mounted.captureFrame();
+    const expected =
+      scenario.screenReader && scenario.label ? scenario.label : visibleText.Transform;
+    check(
+      frame.output === expected,
+      `Transform/${scenario.screenReader}/${scenario.input}: actual transformed/replacement output`,
+    );
+    check(
+      frame.protocolNodes.some((node) => node.nodeType === "text" && node.text === expected),
+      "Transform: actual content reaches native protocol",
+    );
+    transformLabelRows.push({ ...scenario, frame });
+  } catch (error: unknown) {
+    violations.push(
+      `Transform label scenario: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+    );
+  } finally {
+    mounted?.unmount();
+  }
+}
+check(transformLabelRows.length === 5, "all real screen-reader label scenarios must execute");
 check(
-  rows.length === 99,
-  "all nineteen public components and twenty four-way Boolean probes must execute",
+  rows.length === 100,
+  "all twenty public components and twenty four-way Boolean probes must execute",
 );
 check(warnings.length === 0, `Vue warnings: ${warnings.join("; ")}`);
 const nativeAddons = Object.keys(createRequire(import.meta.url).cache).filter((filename) =>
@@ -365,7 +421,7 @@ const entrypoints = Object.fromEntries(
 );
 writeFileSync(
   output,
-  `${JSON.stringify({ nodeEnv: process.env.NODE_ENV, entrypoints, rows, violations, warnings, nativeAddons }, null, 2)}\n`,
+  `${JSON.stringify({ nodeEnv: process.env.NODE_ENV, entrypoints, rows, transformLabelRows, violations, warnings, nativeAddons }, null, 2)}\n`,
 );
 for (const violation of violations) console.error(violation);
 process.exitCode = violations.length === 0 ? 0 : 1;

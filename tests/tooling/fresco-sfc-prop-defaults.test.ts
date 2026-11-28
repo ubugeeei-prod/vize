@@ -55,6 +55,40 @@ void test("literal SFC defaults and their documentation cannot drift independent
   );
 });
 
+void test("bound prop objects preserve implicit defaults and refuse mutable or wrapped bindings", () => {
+  const file = resolve(directory, "FrescoTransform.vue");
+  const source = readFileSync(file, "utf8");
+  const props = {
+    filename: resolve(directory, "text-utility-types.ts"),
+    text: readFileSync(resolve(directory, "text-utility-types.ts"), "utf8"),
+  };
+  const check = (text: string, contract = props) =>
+    sfcComponentPropDefaults(file, text, "TransformProps", contract);
+  assert.deepEqual(check(source), [
+    { name: "accessibilityLabel", documented: "undefined", runtime: "undefined" },
+  ]);
+  const mutable = source.replace("const props =", "let props =");
+  assert.notEqual(mutable, source);
+  assert.throws(() => check(mutable), /Expected a constant prop object binding/u);
+  const wrapped = source.replace(
+    "defineProps<TransformProps>()",
+    "withDefaults(defineProps<TransformProps>(), { accessibilityLabel: 'Changed' })",
+  );
+  assert.notEqual(wrapped, source);
+  assert.throws(() => check(wrapped), /Expected a direct typed prop binding/u);
+  const changedType = props.text.replace(
+    "accessibilityLabel?: string",
+    "accessibilityLabel?: boolean",
+  );
+  assert.notEqual(changedType, props.text);
+  assert.deepEqual(
+    check(source, { ...props, text: changedType }).filter(
+      ({ documented, runtime }) => documented !== runtime,
+    ),
+    [{ name: "accessibilityLabel", documented: "undefined", runtime: "false" }],
+  );
+});
+
 void test("scroll component defaults remain bound to their own Vue source files", () => {
   const scrollFile = resolve(directory, "ScrollBox.vue");
   const scrollText = readFileSync(scrollFile, "utf8");

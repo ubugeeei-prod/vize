@@ -28,6 +28,7 @@ export const frescoSfcDefaultContracts = [
   { name: "ScrollBox", count: 9, contract: "scroll-types.ts", file: "ScrollBox.vue" },
   { name: "ScrollBar", count: 7, contract: "scroll-types.ts", file: "ScrollBar.vue" },
   { name: "Newline", count: 1, contract: "text-utility-types.ts" },
+  { name: "Transform", count: 1, contract: "text-utility-types.ts" },
 ] as const;
 
 /** Read each source contract from the checkout, preserving real SFC import binding. */

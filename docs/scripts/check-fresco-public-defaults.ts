@@ -83,7 +83,7 @@ assert.equal(
 );
 assert.equal(
   Object.values(contracts).reduce((count, records) => count + records.length, 0),
-  127,
+  128,
 );
 for (const [name, records] of Object.entries(contracts))
   for (const record of records)

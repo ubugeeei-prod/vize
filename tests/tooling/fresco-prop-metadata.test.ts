@@ -27,9 +27,9 @@ void test("Fresco hover metadata shares the exact checked public default profile
   assert.equal(metadata.endpoint, "/fresco-props-metadata.json");
   assert.deepEqual(metadata.coverage, {
     status: "partial",
-    componentCount: 19,
-    propCount: 143,
-    optionalPropCount: 127,
+    componentCount: 20,
+    propCount: 145,
+    optionalPropCount: 128,
     scope:
       "Props of the listed public components; other components, slots, and emitted events are not included",
   });
