@@ -1,5 +1,11 @@
 import { createRequire } from "node:module";
 import { readFileSync, realpathSync } from "node:fs";
+import {
+  createServer as createHttpServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer, type Plugin, type ViteDevServer } from "vite-plus";
@@ -57,13 +63,13 @@ const developmentHtml = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Vize Native Development</title></head>
 <body><script type="module" src="/src/development-entry.ts"></script></body></html>`;
 
-function nativeDevelopmentPage(): Plugin {
+function nativeDevelopmentPage(listener: Server): Plugin {
   return {
     name: "vize-native-host:development-page",
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         if (request.url !== "/") return next();
-        const address = server.httpServer?.address();
+        const address = listener.address();
         if (
           !address ||
           typeof address === "string" ||
@@ -94,8 +100,42 @@ function nativeDevelopmentPage(): Plugin {
           })
           .catch((error: unknown) => next(error));
       });
+      // Middleware integrations own their error response. Vite's default
+      // middleware-mode handler logs an error and calls next without it.
+      return () =>
+        server.middlewares.use(
+          (
+            error: unknown,
+            _request: IncomingMessage,
+            response: ServerResponse,
+            next: (error?: unknown) => void,
+          ) => {
+            if (response.headersSent) return next(error);
+            response.statusCode = 500;
+            response.setHeader("Content-Type", "text/plain; charset=utf-8");
+            response.setHeader("Cache-Control", "no-store");
+            response.end(
+              error instanceof Error ? error.message : "Native development request failed.",
+            );
+          },
+        );
     },
   };
+}
+
+async function closeListener(listener: Server): Promise<void> {
+  if (!listener.listening) return;
+  await new Promise<void>((resolve, reject) => {
+    listener.close((error) => (error ? reject(error) : resolve()));
+  });
+}
+
+async function closeDevelopment(server: ViteDevServer | undefined, listener: Server) {
+  const results = await Promise.allSettled([server?.close(), closeListener(listener)]);
+  const errors = results.flatMap((result) => (result.status === "rejected" ? [result.reason] : []));
+  if (errors.length === 1) throw errors[0];
+  if (errors.length)
+    throw new AggregateError(errors, "Native development resources could not close.");
 }
 
 /**
@@ -118,46 +158,83 @@ export async function startNativeDevelopment(options: NativeDevelopmentOptions =
   );
   const { default: vize } = await import("@vizejs/vite-plugin");
   const root = realpathSync(path.resolve(options.root ?? packageRoot));
-  const server: ViteDevServer = await createServer({
-    configFile: false,
-    root,
-    mode: "development",
-    logLevel: "warn",
-    plugins: [
-      nativeSourceAdmission(),
-      nativeDevelopmentPage(),
-      vize({
-        configMode: false,
-        isProduction: false,
-        vapor: false,
-        customRenderer: true,
-        customElements: ["native-view", "native-text", "native-button"],
-      }),
-    ],
-    resolve: { dedupe: ["vue"] },
-    server: {
-      host: "127.0.0.1",
-      port,
-      strictPort: true,
-      cors: false,
-      hmr: { overlay: false },
-      fs: { allow: [root, path.resolve(packageRoot, "../..")] },
-    },
-  });
+  // Own the Node listener so port zero reaches the OS unchanged. The supported
+  // Vite backend normalizes zero to its default port in server.listen().
+  const listener = createHttpServer();
+  let server: ViteDevServer | undefined;
+  let closing: Promise<void> | undefined;
+  const close = () => (closing ??= closeDevelopment(server, listener));
   try {
+    server = await createServer({
+      configFile: false,
+      root,
+      mode: "development",
+      logLevel: "warn",
+      plugins: [
+        nativeSourceAdmission(),
+        nativeDevelopmentPage(listener),
+        vize({
+          configMode: false,
+          isProduction: false,
+          vapor: false,
+          customRenderer: true,
+          customElements: ["native-view", "native-text", "native-button"],
+        }),
+      ],
+      resolve: { dedupe: ["vue"] },
+      server: {
+        host: "127.0.0.1",
+        port,
+        strictPort: true,
+        cors: false,
+        middlewareMode: true,
+        hmr: { overlay: false, server: listener },
+        fs: { allow: [root, path.resolve(packageRoot, "../..")] },
+      },
+    });
     if (server.config.isProduction)
       throw new Error(
         "Native development requires a development runtime for state-preserving refresh.",
       );
-    await server.listen();
-    const address = server.httpServer?.address();
+    const middlewares = server.middlewares;
+    listener.on("request", (request, response) => {
+      middlewares(request, response, (error?: unknown) => {
+        if (response.headersSent) {
+          response.destroy();
+          return;
+        }
+        response.statusCode = error ? 500 : 404;
+        response.setHeader("Content-Type", "text/plain; charset=utf-8");
+        response.setHeader("Cache-Control", "no-store");
+        response.end(
+          error instanceof Error ? error.message : "Native development resource not found.",
+        );
+      });
+    });
+    await new Promise<void>((resolve, reject) => {
+      const failed = (error: Error) => reject(error);
+      listener.once("error", failed);
+      listener.listen({ host: "127.0.0.1", port }, () => {
+        listener.off("error", failed);
+        resolve();
+      });
+    });
+    const address = listener.address();
     if (!address || typeof address === "string")
       throw new Error("Native development needs a TCP listener.");
     const origin = `http://127.0.0.1:${address.port}/`;
     const source = readFileSync(path.join(root, "src/App.vue"), "utf8");
-    return { server, origin, source, application: application.receipt };
+    return { server, origin, source, application: application.receipt, close };
   } catch (error) {
-    await server.close();
+    try {
+      await close();
+    } catch (cleanupError) {
+      throw new AggregateError(
+        [error, cleanupError],
+        "Native development failed and cleanup failed.",
+        { cause: error },
+      );
+    }
     throw error;
   }
 }
@@ -165,7 +242,11 @@ export async function startNativeDevelopment(options: NativeDevelopmentOptions =
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { parseArgs } = await import("node:util");
   const { values } = parseArgs({ options: { port: { type: "string", default: "0" } } });
-  const { server, origin, application } = await startNativeDevelopment({
+  const {
+    close: closeDevelopment,
+    origin,
+    application,
+  } = await startNativeDevelopment({
     port: Number(values.port),
     ...(process.env.VIZE_NATIVE_HOST_COMPILER_PATH
       ? { compilerPath: process.env.VIZE_NATIVE_HOST_COMPILER_PATH }
@@ -173,7 +254,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   });
   console.log(JSON.stringify({ event: "native-development-listening", origin, application }));
   const close = () => {
-    void server.close().then(() => process.exit(0));
+    void closeDevelopment().then(() => process.exit(0));
   };
   process.once("SIGINT", close);
   process.once("SIGTERM", close);

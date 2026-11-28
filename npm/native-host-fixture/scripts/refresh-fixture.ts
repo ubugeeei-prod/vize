@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "nod
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as pause } from "node:timers/promises";
-import type { HMRPayload, ViteDevServer } from "vite-plus";
+import type { HMRPayload } from "vite-plus";
 import { startNativeDevelopment } from "./development.ts";
 import { createNativeRefreshProgress } from "./refresh-progress.ts";
 
@@ -28,11 +28,11 @@ export interface NativeRefreshFixture {
 
 /** The caller cannot close a server when fixture setup rejects before returning it. */
 async function releaseFailedFixtureSetup(
-  server: Pick<ViteDevServer, "close">,
+  close: () => Promise<void>,
   cause: unknown,
 ): Promise<never> {
   try {
-    await server.close();
+    await close();
   } catch (cleanupError) {
     throw new AggregateError(
       [cause, cleanupError],
@@ -58,7 +58,7 @@ export async function createNativeRefreshFixture(
   const replacement = original.replace("`Count: ${count}`", "`Refreshed count: ${count}`");
   if (replacement === original)
     throw new Error("The native refresh fixture requires its counter template.");
-  const { server, origin, application } = await startNativeDevelopment({
+  const { server, origin, application, close } = await startNativeDevelopment({
     root,
     ...(compilerPath ? { compilerPath } : {}),
   });
@@ -105,7 +105,7 @@ export async function createNativeRefreshFixture(
     let pending = "";
     return {
       origin,
-      close: () => server.close(),
+      close,
       observe(chunk) {
         if (changed) return;
         const observed = `${pending}${chunk}`;
@@ -144,7 +144,7 @@ export async function createNativeRefreshFixture(
       },
     };
   } catch (error) {
-    return releaseFailedFixtureSetup(server, error);
+    return releaseFailedFixtureSetup(close, error);
   }
 }
 

@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { startNativeDevelopment } from "../scripts/development.ts";
-import { createNativeRefreshFixture } from "../scripts/refresh-fixture.ts";
+import {
+  createNativeRefreshFixture,
+  type NativeRefreshFixture,
+} from "../scripts/refresh-fixture.ts";
 
 void test("native development refuses invalid ports before starting a compiler or listener", async () => {
   for (const port of [-1, 65536, NaN, Infinity, 1.5]) {
@@ -49,6 +52,36 @@ void test("failed progress setup closes the real owned server and preserves its 
   };
   assert.equal(packet.code, "EISDIR");
   assert.equal(packet.before, packet.after);
+});
+
+void test("two default native development servers own separate available loopback ports", async () => {
+  const output = mkdtempSync(path.join(os.tmpdir(), "vize-native-independent-ports-"));
+  let first: NativeRefreshFixture | undefined;
+  let second: NativeRefreshFixture | undefined;
+  const cleanupErrors: unknown[] = [];
+  try {
+    first = await createNativeRefreshFixture(
+      path.join(output, "first"),
+      process.env.VIZE_NATIVE_HOST_COMPILER_PATH,
+    );
+    second = await createNativeRefreshFixture(
+      path.join(output, "second"),
+      process.env.VIZE_NATIVE_HOST_COMPILER_PATH,
+    );
+    assert.notEqual(first.origin, second.origin);
+    for (const fixture of [first, second]) {
+      const origin = new URL(fixture.origin);
+      assert.equal(origin.hostname, "127.0.0.1");
+      assert.ok(Number(origin.port) > 0);
+      assert.equal((await fetch(fixture.origin)).status, 200);
+    }
+  } finally {
+    const closed = await Promise.allSettled([first?.close(), second?.close()]);
+    rmSync(output, { recursive: true, force: true });
+    for (const result of closed)
+      if (result.status === "rejected") cleanupErrors.push(result.reason);
+  }
+  assert.deepEqual(cleanupErrors, []);
 });
 
 void test("a loopback native development server emits real SFC HMR and refuses non-native styles", async () => {
