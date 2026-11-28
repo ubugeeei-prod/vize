@@ -345,8 +345,7 @@ impl Linter {
                 };
                 *any = true;
                 if let Some(ranked) = ranked {
-                    retain_syntax |= ranked.requires_original_element_syntax()
-                        || ranked.requires_original_listener_syntax();
+                    retain_syntax |= ranked.requires_retained_jsx_syntax();
                     group.push(ranked);
                 }
                 false

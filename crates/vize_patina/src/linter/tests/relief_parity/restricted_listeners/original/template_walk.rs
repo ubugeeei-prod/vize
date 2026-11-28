@@ -26,29 +26,3 @@ pub(super) fn walk(
         }
     }
 }
-
-pub(super) fn quoted_span(source: &str, start: u32, end: u32) -> (u32, u32) {
-    let bytes = source.as_bytes();
-    let Some(first) = bytes.get(start as usize).copied() else {
-        return (start, end);
-    };
-    if first == b'"' || first == b'\'' {
-        return (start, end);
-    }
-    let Some(previous) = start
-        .checked_sub(1)
-        .and_then(|index| bytes.get(index as usize))
-        .copied()
-    else {
-        return (start, end);
-    };
-    if previous != b'"' && previous != b'\'' {
-        return (start, end);
-    }
-    let end = if bytes.get(end as usize) == Some(&previous) {
-        end.saturating_add(1)
-    } else {
-        end
-    };
-    (start - 1, end)
-}

@@ -119,7 +119,7 @@ pub type L2Template<'a> = LintL2Template<'a>;
 /// The linter reads the ops, expression facts and diagnostics.
 pub(crate) type LintInput<'a> = l2::LintL2Template<'a, vize_l2::provenance::NoProvenance>;
 pub use node::{MarkupNode, MarkupText};
-pub use rule::{MarkupLevel, MarkupRule, MarkupTraversal};
+pub use rule::{MarkupLevel, MarkupRule, MarkupRuleRequirements, MarkupTraversal};
 pub use scope::{MarkupConditional, MarkupList};
 pub use visitor::MarkupDocumentVisitor;
 

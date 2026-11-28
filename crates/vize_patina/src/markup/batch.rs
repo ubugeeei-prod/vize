@@ -25,17 +25,17 @@ impl<'r> RankedMarkupRule<'r> {
     pub fn new(rank: usize, rule: &'r dyn MarkupRule) -> Self {
         let name = rule.name();
         let traversal = rule.traversal();
-        let requires_original_element_syntax = rule.requires_original_element_syntax();
+        let requirements = rule.markup_requirements(traversal);
         let retains_original_jsx_template_phase = matches!(traversal, MarkupTraversal::Document)
-            && rule.retains_original_jsx_template_phase();
+            && requirements.original_jsx_template_phase;
         Self {
             rank,
             name,
             traversal,
             rule,
-            requires_original_element_syntax,
+            requires_original_element_syntax: requirements.original_element_syntax,
             retains_original_jsx_template_phase,
-            requires_original_listener_syntax: rule.requires_original_listener_syntax(),
+            requires_original_listener_syntax: requirements.original_listener_syntax,
         }
     }
 
@@ -61,6 +61,10 @@ impl<'r> RankedMarkupRule<'r> {
 
     pub(crate) fn requires_original_listener_syntax(&self) -> bool {
         self.requires_original_listener_syntax
+    }
+
+    pub(crate) fn requires_retained_jsx_syntax(&self) -> bool {
+        self.requires_original_element_syntax() || self.requires_original_listener_syntax()
     }
 }
 
@@ -388,5 +392,101 @@ mod tests {
             *probe.reads.borrow(),
             vec!["name", "traversal", "original-syntax"]
         );
+    }
+
+    #[test]
+    fn listener_requirements_append_one_getter_read_and_are_cached_for_both_traversals() {
+        struct ListenerProbe {
+            original: PhaseProbe,
+            listener: Cell<bool>,
+        }
+
+        impl MarkupRule for ListenerProbe {
+            fn name(&self) -> &'static str {
+                self.original.name()
+            }
+
+            fn traversal(&self) -> MarkupTraversal {
+                self.original.traversal()
+            }
+
+            fn requires_original_element_syntax(&self) -> bool {
+                self.original.requires_original_element_syntax()
+            }
+
+            fn retains_original_jsx_template_phase(&self) -> bool {
+                self.original.retains_original_jsx_template_phase()
+            }
+
+            fn requires_original_listener_syntax(&self) -> bool {
+                self.original.reads.borrow_mut().push("listener-syntax");
+                self.listener.replace(false)
+            }
+        }
+
+        for traversal in [MarkupTraversal::Document, MarkupTraversal::Full] {
+            let probe = ListenerProbe {
+                original: PhaseProbe::new(traversal),
+                listener: Cell::new(true),
+            };
+            let ranked = RankedMarkupRule::new(0, &probe);
+            assert!(ranked.requires_original_listener_syntax());
+            assert!(ranked.requires_original_listener_syntax());
+            assert!(ranked.requires_retained_jsx_syntax());
+            let entries = [ranked];
+            assert!(MarkupRules::new(&entries).requires_original_listener_syntax());
+            let expected = match traversal {
+                MarkupTraversal::Document => {
+                    vec![
+                        "name",
+                        "traversal",
+                        "original-syntax",
+                        "jsx-phase",
+                        "listener-syntax",
+                    ]
+                }
+                _ => vec!["name", "traversal", "original-syntax", "listener-syntax"],
+            };
+            assert_eq!(*probe.original.reads.borrow(), expected);
+        }
+    }
+
+    #[test]
+    fn an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_traversal() {
+        struct ExplicitRequirements {
+            reads: Cell<usize>,
+        }
+
+        impl MarkupRule for ExplicitRequirements {
+            fn name(&self) -> &'static str {
+                "test/explicit-requirements"
+            }
+
+            fn requires_original_element_syntax(&self) -> bool {
+                panic!("the explicit declaration packet replaces the default getter path")
+            }
+
+            fn markup_requirements(
+                &self,
+                traversal: MarkupTraversal,
+            ) -> super::super::MarkupRuleRequirements {
+                assert_eq!(traversal, MarkupTraversal::Full);
+                self.reads.set(self.reads.get() + 1);
+                super::super::MarkupRuleRequirements {
+                    original_element_syntax: false,
+                    original_jsx_template_phase: true,
+                    original_listener_syntax: true,
+                }
+            }
+        }
+
+        let probe = ExplicitRequirements {
+            reads: Cell::new(0),
+        };
+        let ranked = RankedMarkupRule::new(0, &probe);
+        assert!(!ranked.retains_original_jsx_template_phase());
+        assert!(ranked.requires_original_listener_syntax());
+        assert!(!ranked.requires_original_element_syntax());
+        assert_eq!(probe.reads.get(), 1);
     }
 }

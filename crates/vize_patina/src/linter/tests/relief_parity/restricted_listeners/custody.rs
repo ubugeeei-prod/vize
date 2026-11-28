@@ -56,15 +56,28 @@ fn actual_projected_and_native_factories_keep_original_packets_and_foreign_sourc
     ] {
         let arena = Allocator::new();
         let (actual, original) = pair();
-        for output in [
-            lower_source_with_lint_syntax(&arena, arena.as_oxc(), source, JsxLang::Tsx),
-            lower_source_with_lint_syntax_for_vdom(&arena, arena.as_oxc(), source, JsxLang::Tsx),
+        for (native, output) in [
+            (
+                false,
+                lower_source_with_lint_syntax(&arena, arena.as_oxc(), source, JsxLang::Tsx),
+            ),
+            (
+                true,
+                lower_source_with_lint_syntax_for_vdom(
+                    &arena,
+                    arena.as_oxc(),
+                    source,
+                    JsxLang::Tsx,
+                ),
+            ),
         ] {
             let root = output.roots().next().unwrap();
             let projected = root.lowered().l2.as_ref().unwrap();
+            assert_eq!(projected.native, native, "{source}");
             let qualified = L2Markup::from_syntax_root(root).unwrap();
             let expected = original.lint_jsx(source, "Owned.tsx", JsxLang::Tsx);
-            assert!(expected.warning_count > 0, "{source}");
+            assert_eq!(expected.warning_count, 1, "{source}");
+            assert_eq!(expected.error_count, 0, "{source}");
             assert_eq!(
                 format!("{:?}", actual.lint_markup(source, "Owned.tsx", &qualified)),
                 format!("{expected:?}"),
@@ -102,12 +115,131 @@ fn disabled_and_empty_listener_policies_keep_raw_views_as_noops_without_minting_
         super::linter(policies(r#"{"vue/no-restricted-v-on":[]}"#).0),
     ] {
         let result = configured.lint_markup(source, "Noop.tsx", &raw);
-        assert!(result.diagnostics.is_empty());
-        assert_eq!((result.error_count, result.warning_count), (0, 0));
+        assert_eq!(
+            format!("{result:?}"),
+            format!(
+                "{:?}",
+                LintResult {
+                    filename: "Noop.tsx".into(),
+                    diagnostics: vec![],
+                    error_count: 0,
+                    warning_count: 0,
+                }
+            )
+        );
     }
     let empty = crate::rules::vue::configured::NoRestrictedVOn::default();
     assert!(crate::rule::Rule::as_markup_rule(&empty).is_none());
     assert!(!crate::markup::MarkupRule::requires_original_listener_syntax(&empty));
+}
+
+#[test]
+fn a_generic_actual_tsrx_artifact_cannot_claim_the_private_listener_owner() {
+    let source = "export function Page() @{\n<button onClickCapture={handle}/>\n}\n";
+    let arena = Allocator::new();
+    let module = vize_l1::markup::tsrx::parse(&arena, source);
+    let lowered = vize_l2::lang::tsrx::lower(&arena, &module).unwrap();
+    let region = lowered.regions().first().unwrap();
+    let raw = L2Markup::from_artifact(region.artifact());
+    assert_eq!(
+        format!("{:?}", pair().0.lint_markup(source, "Raw.tsrx", &raw)),
+        format!("{:?}", refusal("Raw.tsrx"))
+    );
+}
+
+#[test]
+fn normal_surface_custody_refuses_foreign_source_before_visiting_any_listener() {
+    let source = "<button @click.capture='handler'/>";
+    let arena = Allocator::new();
+    let lowered = crate::markup::LintInput::lower(&arena, source);
+    let qualified = lowered.markup();
+    let (actual, original) = pair();
+    assert_eq!(
+        format!("{:?}", actual.lint_markup(source, "Normal.vue", &qualified)),
+        format!("{:?}", original.lint_template(source, "Normal.vue"))
+    );
+    let (rule, _) = policies(OPTIONS);
+    let rule = rule.as_markup_rule().unwrap();
+    let document = MarkupDocument::from_l2(&qualified, TemplateSyntax::Vue);
+    for foreign in [source.to_owned(), source.replace("handler", "different")] {
+        assert!(!core::ptr::eq(source, foreign.as_str()));
+        assert_eq!(
+            format!(
+                "{:?}",
+                actual.lint_markup(&foreign, "Foreign.vue", &qualified)
+            ),
+            format!("{:?}", refusal("Foreign.vue"))
+        );
+        for direct_hook in [false, true] {
+            let mut ctx = LintContext::new(&arena, &foreign, "Foreign.vue");
+            let mut markup = MarkupContext::new(&mut ctx, &document);
+            if direct_hook {
+                rule.enter_document(&mut markup, &document);
+            } else {
+                document.visit_with(rule, &mut markup);
+            }
+            assert_eq!(
+                format!("{:?}", finish(ctx, "Foreign.vue")),
+                format!("{:?}", refusal("Foreign.vue"))
+            );
+        }
+    }
+}
+
+#[test]
+fn a_foreign_surface_cannot_supply_listener_facts_for_an_original_artifact() {
+    let source = "<button @click.capture='handler'/>";
+    let arena = Allocator::new();
+    let original = crate::markup::LintInput::lower(&arena, source);
+    let (rule, _) = policies(OPTIONS);
+    let rule = rule.as_markup_rule().unwrap();
+    for foreign in [source.to_owned(), source.replace("handler", "different")] {
+        let foreign = crate::markup::LintInput::lower(&arena, &foreign);
+        assert!(!core::ptr::eq(
+            original.surface().source,
+            foreign.surface().source
+        ));
+        let mismatched = L2Markup::from_lowered(original.lowered(), foreign.surface());
+        assert_eq!(
+            format!(
+                "{:?}",
+                pair().0.lint_markup(source, "Foreign.vue", &mismatched)
+            ),
+            format!("{:?}", refusal("Foreign.vue"))
+        );
+        let document = MarkupDocument::from_l2(&mismatched, TemplateSyntax::Vue);
+        for direct_hook in [false, true] {
+            let mut ctx = LintContext::new(&arena, source, "Foreign.vue");
+            let mut markup = MarkupContext::new(&mut ctx, &document);
+            if direct_hook {
+                rule.enter_document(&mut markup, &document);
+            } else {
+                document.visit_with(rule, &mut markup);
+            }
+            assert_eq!(
+                format!("{:?}", finish(ctx, "Foreign.vue")),
+                format!("{:?}", refusal("Foreign.vue"))
+            );
+        }
+    }
+}
+
+#[test]
+fn a_shared_listener_policy_does_not_claim_an_unprovided_native_callback() {
+    let source = "<button @click.capture='handler'/>";
+    let arena = Allocator::new();
+    let (actual, _) = pair();
+    let expected =
+        crate::native::template::NativeTemplateLintRefusal::UnprovidedRule { rule: RULE.into() };
+    for result in [
+        actual.lint_native_template(source, "Listeners.vue"),
+        actual.lint_native_template_with_allocator(&arena, source, "Listeners.vue"),
+    ] {
+        assert_eq!(
+            format!("{:?}", result.unwrap_err()),
+            format!("{expected:?}")
+        );
+    }
 }
 
 #[test]

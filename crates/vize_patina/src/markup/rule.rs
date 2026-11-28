@@ -52,6 +52,27 @@ pub enum MarkupTraversal {
     Document,
 }
 
+/// One rule instance's input declarations, read for each ranked entry.
+/// Flags request parser products; they never authenticate syntax or ownership.
+///
+/// External implementations can start from the default before setting fields:
+/// ```
+/// use vize_patina::markup::MarkupRuleRequirements;
+/// let mut requirements = MarkupRuleRequirements::default();
+/// requirements.original_listener_syntax = true;
+/// assert!(requirements.original_listener_syntax);
+/// ```
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct MarkupRuleRequirements {
+    /// Request original element ranges and syntax classifications.
+    pub original_element_syntax: bool,
+    /// Retain the original JSX template callback phase for a document rule.
+    pub original_jsx_template_phase: bool,
+    /// Request original listener names, modifiers and directive extents.
+    pub original_listener_syntax: bool,
+}
+
 // One definition of each traversal's callbacks, shared by the single-rule
 // visitor and the multi-rule batch.
 impl MarkupTraversal {
@@ -165,6 +186,22 @@ pub trait MarkupRule {
     /// Disabled and empty policies cannot refuse an otherwise supported input.
     fn needs_original_listener_syntax(&self, ctx: &crate::context::LintContext<'_>) -> bool {
         self.requires_original_listener_syntax() && ctx.is_rule_enabled(self.name())
+    }
+
+    /// Read declarations using the traversal already read from this instance.
+    /// The default keeps existing getter order and single reads, with the JSX
+    /// phase queried only for `Document`. One concrete default implementation
+    /// can inline those getters behind a single dynamic metadata call.
+    fn markup_requirements(&self, traversal: MarkupTraversal) -> MarkupRuleRequirements {
+        let original_element_syntax = self.requires_original_element_syntax();
+        let original_jsx_template_phase = matches!(traversal, MarkupTraversal::Document)
+            && self.retains_original_jsx_template_phase();
+        let original_listener_syntax = self.requires_original_listener_syntax();
+        MarkupRuleRequirements {
+            original_element_syntax,
+            original_jsx_template_phase,
+            original_listener_syntax,
+        }
     }
 
     /// The hooks this rule needs, read once per document before `enter_document`.

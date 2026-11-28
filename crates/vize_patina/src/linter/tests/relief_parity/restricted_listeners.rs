@@ -11,6 +11,7 @@ use vize_atelier_jsx::JsxLang;
 use vize_l0::{Allocator, config::ConfigLintRuleOptions};
 
 mod custody;
+mod ordering;
 mod original;
 mod public_hook;
 
@@ -72,6 +73,7 @@ const JSX: &[&str] = &[
     r#"const A = () => <Comp v-slots={{ head: () => <button onClickCapture={h}/> }}/>;"#,
     r#"const A = () => <div>{ok ? <><button onClickCapture={h}/><span/></> : <span/>}</div>;"#,
     r#"const A = () => <button onClickCapture onClick={"text"}/>;"#,
+    "const A = () => <div>\n{/* eslint-disable-next-line vue/no-restricted-v-on */}\n<button onClickCapture={h}/>\n<button onClickCapture={h}/>\n</div>;",
 ];
 
 #[test]
@@ -114,6 +116,35 @@ fn complete_original_template_sfc_jsx_and_recovery_packets_remain_identical() {
 }
 
 #[test]
+fn full_hook_dispatch_and_document_traversal_keep_the_same_frozen_listener_packets() {
+    let (actual, original) = pair();
+    let full = linter(Box::new(super::all_hooks::AllHooks(policies(OPTIONS).0)));
+    for source in TEMPLATES {
+        for configured in [&actual, &full] {
+            assert_eq!(
+                format!("{:?}", configured.lint_template(source, "Hooks.vue")),
+                format!("{:?}", original.lint_template(source, "Hooks.vue"))
+            );
+            let sfc = format!("<template>{source}</template>");
+            assert_eq!(
+                format!("{:?}", configured.lint_sfc(&sfc, "Hooks.vue")),
+                format!("{:?}", original.lint_sfc(&sfc, "Hooks.vue"))
+            );
+        }
+    }
+    for lang in [JsxLang::Jsx, JsxLang::Tsx] {
+        for source in JSX {
+            for configured in [&actual, &full] {
+                assert_eq!(
+                    format!("{:?}", configured.lint_jsx(source, "Hooks.tsx", lang)),
+                    format!("{:?}", original.lint_jsx(source, "Hooks.tsx", lang))
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn normal_in_dom_listener_headers_keep_ignored_starts_frozen_scopes_and_repaired_ranges() {
     let (actual, original) = policies(OPTIONS);
     let original = linter(original);
@@ -123,6 +154,8 @@ fn normal_in_dom_listener_headers_keep_ignored_starts_frozen_scopes_and_repaired
         r#"<table><tr @click="a"><td><span @click="b"/></td></tr></table>"#,
         r#"<p @click="a">text<div @click="b"><span @click="c"/></div>after</p>"#,
         r#"<div v-pre><span v-pre @click="a"/></div><div @click=>"#,
+        r#"<MyInput @focus="a"/><myinput @focus="b"/><Comp @input.capture.passive="c"/><comp @input.capture.passive="d"/>"#,
+        r#"<svg><Comp @input.capture.passive="a"/><foreignObject><MyInput @focus="b"/></foreignObject></svg><math><mtext><MyInput @focus="c"/></mtext></math>"#,
     ] {
         let arena = Allocator::new();
         let lowered = crate::markup::LintInput::lower_for(
@@ -157,10 +190,26 @@ fn tsrx_keeps_actual_bind_semantics_and_all_original_parse_refusals() {
         "export function Page() @{\n<div/><span/>\n}\n",
         "export function Page() @{\n<button @click=\"handle\"/>\n}\n",
     ] {
+        let expected = original.lint_tsrx(source, "Listeners.tsrx");
         assert_eq!(
             format!("{:?}", actual.lint_tsrx(source, "Listeners.tsrx")),
-            format!("{:?}", original.lint_tsrx(source, "Listeners.tsrx")),
+            format!("{expected:?}"),
             "{source}",
         );
+        #[cfg(feature = "retained-tsrx")]
+        {
+            vize_l1_to_l2::lower::tsrx::with_prepared(source, |prepared| {
+                for configured in [&actual, &original] {
+                    assert_eq!(
+                        format!(
+                            "{:?}",
+                            configured.lint_prepared_tsrx(&prepared, "Listeners.tsrx")
+                        ),
+                        format!("{expected:?}"),
+                        "{source}",
+                    );
+                }
+            });
+        }
     }
 }
