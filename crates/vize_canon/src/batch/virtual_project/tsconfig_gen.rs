@@ -51,6 +51,22 @@ const PATH_SENSITIVE_COMPILER_OPTIONS: &[&str] = &[
     "tsBuildInfoFile",
 ];
 
+/// Options that only add diagnostics and never change a type or an emitted
+/// declaration. The check program reports them against the authored source,
+/// and declarations are emitted only after it reports nothing, so the
+/// emit-only program turns them off: Canon's generated scaffolding must not
+/// fail an emit the check already accepted.
+const DIAGNOSTIC_ONLY_COMPILER_OPTIONS: &[(&str, bool)] = &[
+    ("noUnusedLocals", false),
+    ("noUnusedParameters", false),
+    ("noImplicitReturns", false),
+    ("noFallthroughCasesInSwitch", false),
+    ("noPropertyAccessFromIndexSignature", false),
+    ("noImplicitOverride", false),
+    ("allowUnreachableCode", true),
+    ("allowUnusedLabels", true),
+];
+
 impl VirtualProject {
     /// The current member's generated package probes require arbitrary extensions.
     /// Inherited union requirements are passed separately and never become owned facts.
@@ -64,16 +80,22 @@ impl VirtualProject {
         self.preserve_unused_diagnostics
     }
 
-    pub(super) fn resolve_tsconfig_preserves_unused_diagnostics(&self) -> bool {
-        let Some(tsconfig_path) = self.resolved_tsconfig_path() else {
-            return false;
+    /// Re-read the compiler options that decide which generated reads
+    /// TypeScript reports, from one load of the tsconfig chain.
+    pub(super) fn refresh_tsconfig_diagnostic_options(&mut self) {
+        let compiler_options = self
+            .resolved_tsconfig_path()
+            .and_then(|path| self.load_compiler_options(Some(path.as_path())).ok());
+        let enabled = |name: &str| {
+            compiler_options
+                .as_ref()
+                .is_some_and(|options| compiler_option_enabled(options, name))
         };
-        let Ok(compiler_options) = self.load_compiler_options(Some(tsconfig_path.as_path())) else {
-            return false;
-        };
-
-        compiler_option_enabled(&compiler_options, "noUnusedLocals")
-            || compiler_option_enabled(&compiler_options, "noUnusedParameters")
+        self.preserve_unused_diagnostics =
+            enabled("noUnusedLocals") || enabled("noUnusedParameters");
+        self.virtual_ts_check_options
+            .no_property_access_from_index_signature =
+            enabled("noPropertyAccessFromIndexSignature");
     }
 
     pub(super) fn write_tsconfig_file(
@@ -229,6 +251,9 @@ impl VirtualProject {
             compiler_options.insert("declaration".into(), Value::Bool(true));
             compiler_options.insert("emitDeclarationOnly".into(), Value::Bool(true));
             compiler_options.insert("declarationMap".into(), Value::Bool(declaration_map));
+            for (option, value) in DIAGNOSTIC_ONLY_COMPILER_OPTIONS {
+                compiler_options.insert((*option).into(), Value::Bool(*value));
+            }
             if mirror_layout {
                 // Another program of this check mirrors the outputs in place
                 // of the sources: no checking, and `out_dir` repeats the
