@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { beforeGenericConstructorBoundEmits } from "./generic-constructor-bound-emits-transition.ts";
+
 export const genericConstructorBoundInstanceRecord =
   "tests/_fixtures/tooling/generic-constructor-bound-instance.json";
 const recordSha256 = "2911bc1eb6c1390f6a7e97f736b231da1684abac5fcbb1f8a91fb93878e548d6";
@@ -45,6 +47,7 @@ function load(): Transition {
 
 /** The exact pre-bound-instance bytes of a recorded producer's current image; older images pass through. */
 export function beforeGenericConstructorBoundInstance(path: string, current: string): string {
+  current = beforeGenericConstructorBoundEmits(path, current);
   const file = load().files.find((entry) => entry.path === path);
   if (!file || identity(current).sha256 !== file.after.sha256) return current;
   assert.equal(

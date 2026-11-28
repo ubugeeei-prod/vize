@@ -376,7 +376,13 @@ pub(super) fn generate_inferred_emit_args(
     };
     let library_args =
         super::listener_contract::library_listener_args(&emit_props, prop_key, ctx.raw_prop_key);
-    let (open, close) = bound_instance::args_frame(bound, usage_idx, prop_key, ctx.raw_prop_key);
+    let (open, close) = bound_instance::args_frame(
+        bound,
+        usage_idx,
+        prop_key,
+        ctx.raw_prop_key,
+        ctx.hoist_shared_preamble,
+    );
     append!(
         *ts,
         "{indent}type {inferred_args} = {library} extends true ? {library_args} : {open}typeof {emit_props} extends {{ readonly __vizeLooseListener: infer __L extends unknown[] }} ? {loose_args} : typeof {emit_props} extends {{ {prop_key}?: (...args: infer __A) => any }} ? __A : unknown[]{close};\n",

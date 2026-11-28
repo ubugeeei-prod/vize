@@ -64102,6 +64102,46 @@
       }
     },
     {
+      "id": "typechecker/generic-constructor-emit-payload/bound-emit-payloads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_constructor_emit_payload::generic_constructor_emit_payloads_use_bound_instances_after_listener_props",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-constructor-emit-payload/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "generic-constructor-emit-payload/App.vue.txt",
+          "sha256": "106cf7763776777a14614dbb5b9b589f4d452998668317d9e8b2493b990019e9"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-constructor-emit-payload/cases.json",
+          "sha256": "5f55b512d48e1578b0dd528eccf21394c544dbfd1b02c3ebfab2c7bc2cc1d2bb"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_emit_payload::generic_constructor_emit_payloads_use_bound_instances_after_listener_props; emits-only generic C4 constructor retains string and number payloads for camel/kebab and v-if handlers; five wrong-payload uses remain errors, and known boolean listener props win over string emits. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/generic-constructor-model-payload/bound-instance-payloads",
       "state": "active",
       "targets": [
