@@ -66,6 +66,18 @@ impl VirtualProject {
         {
             return Vec::new();
         }
+        // The physical probe does not yet cover rootDirs or moduleSuffixes alternatives.
+        // Without that complete absence witness a native wildcard could
+        // hide a real declaration in another authored root.
+        if options.contains_key("moduleSuffixes")
+            || options.get("rootDirs").is_some_and(|value| {
+                value
+                    .as_array()
+                    .is_none_or(|directories| !directories.is_empty())
+            })
+        {
+            return Vec::new();
+        }
         let mut ownership = TsconfigOwnershipCache::default();
         let mut patterns = Vec::new();
         for (file, source) in declarations {
@@ -108,15 +120,28 @@ impl VirtualProject {
                 .cloned()
                 .unwrap_or_default();
             for literal in file.source_map.import_map.quoted_original_literals() {
-                let value = decoded
-                    .entry(literal)
-                    .or_insert_with(|| decode_module_literal(literal));
-                if let Some(value) = value.as_deref() {
+                // Ordinary non-Vue imports borrow their spelling and leave no
+                // cache entry or owned candidate. Only escaped literals need
+                // parser decoding, once per unique graph literal.
+                let value = if literal.contains('\\') {
+                    decoded
+                        .entry(literal)
+                        .or_insert_with(|| decode_module_literal(literal))
+                        .as_deref()
+                } else {
+                    literal.get(1..literal.len().saturating_sub(1))
+                };
+                if let Some(value) = value.filter(|value| value.ends_with(".vue")) {
                     candidates.insert(value.to_compact_string());
                 }
             }
             for specifier in candidates {
                 if !specifier.ends_with(".vue")
+                    // Alias candidate probes do not prove package or private
+                    // import absence. Keep those importer-scoped native routes
+                    // outside this bounded fallback authority.
+                    || specifier.starts_with('#')
+                    || crate::package_route::is_package_request(&specifier)
                     || !patterns
                         .iter()
                         .any(|pattern| ambient_pattern_matches(pattern, &specifier))
@@ -324,6 +349,59 @@ mod tests {
         .unwrap();
         project.set_tsconfig_path(Some(config));
         assert_eq!(project.authored_vue_fallback_bindings().len(), 1);
+        for (specifier, alias) in [
+            ("components/Missing.vue", "components/*"),
+            ("@scope/components/Missing.vue", "@scope/components/*"),
+            ("#components/Missing.vue", "#components/*"),
+        ] {
+            std::fs::write(
+                &entry,
+                cstr!("import C from '{specifier}'; void C;").as_bytes(),
+            )
+            .unwrap();
+            std::fs::write(root.join("tsconfig.json"), cstr!("{{\"compilerOptions\":{{\"module\":\"ESNext\",\"moduleResolution\":\"bundler\",\"paths\":{{\"{alias}\":[\"src/*\"]}}}},\"include\":[\"src\",\"outside\"]}}").as_bytes()).unwrap();
+            project.register_path(&entry).unwrap();
+            project.set_tsconfig_path(Some(root.join("tsconfig.json")));
+            assert!(
+                project.authored_vue_fallback_bindings().is_empty(),
+                "unproven package/private route {specifier}"
+            );
+        }
+    }
+
+    #[test]
+    fn root_dirs_alternatives_cannot_grant_an_incomplete_absence_witness() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().canonicalize().unwrap();
+        std::fs::create_dir(root.join("src")).unwrap();
+        std::fs::create_dir(root.join("generated")).unwrap();
+        let entry = root.join("src/input.ts");
+        let shim = root.join("src/shims.d.ts");
+        let physical = root.join("generated/Child.d.vue.ts");
+        let config = root.join("tsconfig.json");
+        std::fs::write(
+            &entry,
+            "import { marker } from './Child.vue'; const value: string = marker; void value;",
+        )
+        .unwrap();
+        std::fs::write(
+            &shim,
+            "declare module '*.vue' { export const marker: string; }",
+        )
+        .unwrap();
+        std::fs::write(&physical, "export declare const marker: number;").unwrap();
+        std::fs::write(&config, r#"{"compilerOptions":{"module":"ESNext","moduleResolution":"bundler","rootDirs":["src","generated"]},"include":["src","generated"]}"#).unwrap();
+        let mut project = VirtualProject::new(&root).unwrap();
+        project.set_tsconfig_path(Some(config));
+        project.register_path(&entry).unwrap();
+        project.register_path(&shim).unwrap();
+        project.register_path(&physical).unwrap();
+        project.set_declaration_roots(&[entry, shim, physical]);
+        assert!(project.authored_vue_fallback_bindings().is_empty());
+        let config = root.join("tsconfig.json");
+        std::fs::write(&config, r#"{"compilerOptions":{"module":"ESNext","moduleResolution":"bundler","moduleSuffixes":[".native",""]},"include":["src","generated"]}"#).unwrap();
+        project.set_tsconfig_path(Some(config));
+        assert!(project.authored_vue_fallback_bindings().is_empty());
     }
 
     #[test]
