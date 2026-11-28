@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-export const genericConstructorBoundInstanceRecord = "tests/_fixtures/tooling/generic-constructor-bound-instance.json";
+export const genericConstructorBoundInstanceRecord =
+  "tests/_fixtures/tooling/generic-constructor-bound-instance.json";
 const recordSha256 = "2911bc1eb6c1390f6a7e97f736b231da1684abac5fcbb1f8a91fb93878e548d6";
 
 type Identity = { bytes: number; sha256: string };
@@ -30,7 +31,11 @@ function load(): Transition {
     new URL(`../../../../${genericConstructorBoundInstanceRecord}`, import.meta.url),
     "utf8",
   );
-  assert.equal(identity(raw).sha256, recordSha256, "immutable generic constructor bound instance transition");
+  assert.equal(
+    identity(raw).sha256,
+    recordSha256,
+    "immutable generic constructor bound instance transition",
+  );
   const parsed = JSON.parse(raw) as Transition;
   assert.equal(parsed.schema, "vize.genericConstructorBoundInstanceSource.v1");
   assert.deepEqual(parsed.credit, { compiled: false, native: false, performance: false });
@@ -48,9 +53,17 @@ export function beforeGenericConstructorBoundInstance(path: string, current: str
     `generic constructor bound instance producer: ${path}`,
   );
   for (const hunk of file.hunks) {
-    assert.equal(current.split(hunk.after).length, 2, `generic constructor bound instance hunk: ${path}`);
+    assert.equal(
+      current.split(hunk.after).length,
+      2,
+      `generic constructor bound instance hunk: ${path}`,
+    );
     current = current.replace(hunk.after, () => hunk.before);
   }
-  assert.deepEqual(identity(current), file.before, `generic constructor bound instance predecessor: ${path}`);
+  assert.deepEqual(
+    identity(current),
+    file.before,
+    `generic constructor bound instance predecessor: ${path}`,
+  );
   return current;
 }
