@@ -159,4 +159,28 @@ fn real_original_call_fixture_supplies_script_actions_without_template_admission
             .is_reactive_ref("base")
     );
     compare(&ctx, &owner);
+    let native_arena = Allocator::default();
+    let native = vize_l1_to_l2::native_file::lower_sfc_native(
+        &native_arena,
+        &ctx.content,
+        DescriptorOptions {
+            version: VueVersion::V3,
+            dialect: VueDialect::Vue,
+            template: SurfaceParseOptions::default(),
+        },
+    );
+    assert!(
+        native.admitted().is_none(),
+        "script actions must not widen native File admission"
+    );
+    let (line, character) = crate::ide::offset_to_position(&ctx.content, offset);
+    let at = Position::new(line, character);
+    let range = Range::new(at, at);
+    let actual =
+        CodeActionService::code_actions_with_native_setup(&ctx, range, &native_arena, &native)
+            .unwrap();
+    assert_eq!(
+        serde_json::to_value(actual).unwrap(),
+        serde_json::to_value(CodeActionService::code_actions(&ctx, range)).unwrap()
+    );
 }

@@ -1,9 +1,15 @@
 //! Script-only code-action reads from the same canonical Vue setup owner.
 use super::{CodeActionService, IdeContext};
 use tower_lsp::lsp_types::{CodeActionOrCommand, Range};
+use vize_l0::Allocator;
+use vize_l1::container::vue::ScriptRole;
+use vize_l1_to_l2::native_file::NativeSfcObservation;
 use vize_l2::{
     file::{DeclarationKind, Namespace, ScopeId},
-    query::vue::{ReactiveSource, SetupBindingKind, VueBinding, VueL2Ir, VueQueryError},
+    query::vue::{
+        ReactiveSource, SetupBindingKind, VueBinding, VueDemand, VueL2Ir, VueL2IrProducer,
+        VueProgramError, VueQueryError,
+    },
 };
 
 /// A requested original setup owner cannot supply this action family.
@@ -13,6 +19,7 @@ pub enum SetupActionRefusal {
     ScriptShape,
     Declaration,
     Facts(VueQueryError),
+    Program(VueProgramError),
 }
 
 /// The canonical owner remains borrowed while both name-based readers run.
@@ -115,6 +122,47 @@ impl<'f, 'a> SetupActionProducts<'f, 'a> {
 }
 
 impl CodeActionService {
+    /// Reuse the actual Programs retained by native SFC observation for this
+    /// script-only query. A native File refusal remains a refusal: the separate
+    /// canonical setup query certifies only the action facts it consumes.
+    pub fn code_actions_with_native_setup<'a>(
+        ctx: &IdeContext,
+        range: Range,
+        arena: &'a Allocator,
+        original: &NativeSfcObservation<'a>,
+    ) -> Result<Vec<CodeActionOrCommand>, SetupActionRefusal> {
+        if !core::ptr::eq(original.l1ir().source(), ctx.content.as_str()) {
+            return Err(SetupActionRefusal::SourceMismatch);
+        }
+        let descriptor = original
+            .l1ir()
+            .admitted()
+            .map_err(|_| SetupActionRefusal::ScriptShape)?;
+        if descriptor.ordinary().is_some() || descriptor.setup().is_none() {
+            return Err(SetupActionRefusal::ScriptShape);
+        }
+        let setup = original
+            .scripts()
+            .iter()
+            .find(|script| script.role() == ScriptRole::Setup)
+            .and_then(|script| script.syntax())
+            .and_then(|syntax| syntax.admitted_program());
+        let file = VueL2IrProducer::scripts(
+            arena,
+            descriptor,
+            None,
+            setup,
+            VueDemand {
+                setup: true,
+                ordinary: None,
+            },
+        )
+        .map_err(SetupActionRefusal::Program)?
+        .finish()
+        .map_err(|_| SetupActionRefusal::Facts(VueQueryError::IncompleteFile))?;
+        Self::code_actions_with_setup_products(ctx, range, &file)
+    }
+
     /// Read the existing complete action packets with one original setup fact
     /// owner. A refusal leaves the ordinary entry available to the caller. This
     /// admits no template, runtime export, native File or default LSP path.
