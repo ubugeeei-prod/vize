@@ -6,17 +6,7 @@ name: Real Project Matrix
 # raw outcomes, and typecheck divergence is skipped. Every other combination is
 # "observational".
 run-name: >-
-  Real Project Matrix ${{ inputs.project && 'scoped-diagnostic' || (inputs.core_tools_mode || 'enforce') == 'enforce' &&
-  (inputs.typecheck_dependencies_mode || 'enforce') == 'enforce' &&
-  (inputs.davinci_dom_corpus_mode || 'enforce') == 'enforce' &&
-  ((inputs.lint_divergence_mode || 'enforce') == 'enforce' &&
-  (inputs.lsp_mode || 'enforce') == 'enforce' &&
-  (inputs.typecheck_divergence_mode || 'enforce') == 'enforce' &&
-  'enforced' ||
-  (inputs.lint_divergence_mode || 'enforce') == 'record-only' &&
-  (inputs.lsp_mode || 'enforce') == 'record-only' &&
-  (inputs.typecheck_divergence_mode || 'enforce') == 'skip' &&
-  'release-gated') || 'observational' }} @ ${{ github.sha }}
+  Real Project Matrix ${{ inputs.project && 'scoped-diagnostic' || (inputs.core_tools_mode || 'enforce') == 'enforce' && (inputs.typecheck_dependencies_mode || 'enforce') == 'enforce' && (inputs.davinci_dom_corpus_mode || 'enforce') == 'enforce' && ((inputs.lint_divergence_mode || 'enforce') == 'enforce' && (inputs.lsp_mode || 'enforce') == 'enforce' && (inputs.typecheck_divergence_mode || 'enforce') == 'enforce' && 'enforced' || (inputs.lint_divergence_mode || 'enforce') == 'record-only' && (inputs.lsp_mode || 'enforce') == 'record-only' && (inputs.typecheck_divergence_mode || 'enforce') == 'skip' && 'release-gated') || 'observational' }} @ ${{ github.sha }}
 
 on:
   workflow_dispatch:
@@ -105,8 +95,17 @@ env:
 jobs:
   plan-projects:
     name: select ecosystem projects
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 3
+    env:
+      CARGO_BUILD_JOBS: "12"
+      VIZE_MATRIX_REFERENCE_SOURCE: 72f062b6314f9c6a27ccd94ee7e5c4ce3e93ee33
+      VIZE_MATRIX_EXPECTED_PROJECT: vuetify
+      VIZE_MATRIX_EVENT_SHA: ${{ github.sha }}
+      VIZE_MATRIX_WORKFLOW_SHA: ${{ github.workflow_sha }}
+      VIZE_MATRIX_INPUTS: ${{ toJSON(inputs) }}
+      VIZE_MATRIX_RUNNER_LABEL: blacksmith-16vcpu-ubuntu-2404
+      VIZE_MATRIX_RECEIPT_PATH: qualification-results/matrix16-plan-source-driver.json
     outputs:
       matrix: ${{ steps.projects.outputs.matrix }}
     steps:
@@ -114,16 +113,27 @@ jobs:
         with: { persist-credentials: false, ref: "${{ github.sha }}" }
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version-file: "package.json", package-manager-cache: false }
+      - name: Authenticate scoped matrix source and driver
+        shell: bash
+        run: node tools/ci/qualification/matrix-source-driver.ts preflight
       - name: Name every project in its fixture partition
         id: projects
         env:
           SELECTED_PROJECT: ${{ inputs.project || '' }}
         run: node tools/support/compat/github/real-project-matrix-plan.ts matrix --project "$SELECTED_PROJECT"
+      - name: Upload scoped matrix source and driver receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: matrix16-plan-source-driver-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ env.VIZE_MATRIX_RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 30
 
   real-project-matrix:
     name: real projects (${{ matrix.name }})
     needs: plan-projects
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -132,6 +142,14 @@ jobs:
       max-parallel: 6
       matrix: ${{ fromJSON(needs.plan-projects.outputs.matrix) }}
     env:
+      CARGO_BUILD_JOBS: "12"
+      VIZE_MATRIX_REFERENCE_SOURCE: 72f062b6314f9c6a27ccd94ee7e5c4ce3e93ee33
+      VIZE_MATRIX_EXPECTED_PROJECT: vuetify
+      VIZE_MATRIX_EVENT_SHA: ${{ github.sha }}
+      VIZE_MATRIX_WORKFLOW_SHA: ${{ github.workflow_sha }}
+      VIZE_MATRIX_INPUTS: ${{ toJSON(inputs) }}
+      VIZE_MATRIX_RUNNER_LABEL: blacksmith-16vcpu-ubuntu-2404
+      VIZE_MATRIX_RECEIPT_PATH: real-project-results/shard-${{ matrix.shard }}/qualification-source-driver.json
       VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/real-project-matrix"
       FIXTURE_SHARD_COUNT: ${{ matrix.shardCount || '22' }}
       FIXTURE_SHARD_INDEX: ${{ matrix.shard }}
@@ -148,6 +166,9 @@ jobs:
           node-version-file: "package.json"
           cache: true
           run-install: false
+      - name: Authenticate scoped matrix source and driver
+        shell: bash
+        run: node tools/ci/qualification/matrix-source-driver.ts preflight
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
         with: { toolchain: stable }
@@ -199,9 +220,7 @@ jobs:
           VIZE_TEST_REQUIRE_TSGO: "1"
           VIZE_TEST_FIX_HISTORY_CAPTURE_DIR: ${{ github.workspace }}/${{ env.FIXTURE_REPORT_DIR }}/misskey-generated-diagnostics-9516
         run: >-
-          cargo test --locked --profile ci -p vize_canon --lib
-          pinned_misskey_preserves_current_and_tuple_diagnostic_boundaries
-          -- --nocapture --test-threads=1
+          cargo test --locked --profile ci -p vize_canon --lib pinned_misskey_preserves_current_and_tuple_diagnostic_boundaries -- --nocapture --test-threads=1
       - name: Exercise real projects with every core tool
         id: core_tools
         if: ${{ !cancelled() }}
@@ -296,6 +315,9 @@ jobs:
           VIZE_GLYPH_OUTCOME: ${{ steps.glyph.outcome }}
           VIZE_TYPECHECK_DIVERGENCE_OUTCOME: ${{ steps.typecheck_divergence.outcome }}
         run: node tools/commands/fixtures/real-project-surface-verdict.ts --from-workflow-env --output "$FIXTURE_REPORT_DIR/surface-verdict.json"
+      - name: Record scoped matrix source and driver outputs
+        if: ${{ always() }}
+        run: node tools/ci/qualification/matrix-source-driver.ts finalize
 
       - name: Publish shard summary
         if: ${{ always() }}
