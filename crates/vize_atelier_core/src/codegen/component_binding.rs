@@ -34,8 +34,9 @@ impl CodegenContext {
         let Some(binding) = self.resolve_component_binding(component) else {
             return false;
         };
+        // A composed map anchors the read at its authored tag name.
         if self.out.is_recording() {
-            self.anchor_composed_component_binding(component);
+            super::document::anchor_composed_binding(&mut self.out, component);
         }
 
         if binding.binding_type == BindingType::Props {
@@ -71,17 +72,6 @@ impl CodegenContext {
             self.push(suffix.as_str());
         }
         true
-    }
-
-    /// In a composed map, anchor the read of the binding `component` at its
-    /// authored tag name: a resolved asset is anchored where it is resolved,
-    /// but a binding is read in place.
-    #[cold]
-    #[inline(never)]
-    fn anchor_composed_component_binding(&mut self, component: &str) {
-        if let Some(tag) = super::document::composed_offset(component) {
-            self.out.anchor(tag);
-        }
     }
 
     /// A prop used as a tag reads the props object (`__props` in the inlined

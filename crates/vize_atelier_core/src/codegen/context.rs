@@ -175,16 +175,11 @@ impl CodegenContext {
     }
 
     /// Serialize the document's links as a v3 map, when it records. A
-    /// composing compile hands them to its scope instead and returns none.
+    /// composing compile hands them to its scope instead, and the map is empty.
     pub(super) fn source_map(&self, filename: &str, source: &str) -> Option<String> {
-        if !self.out.is_recording() {
-            return None;
-        }
-        if super::document::composing() {
-            super::document::hand_over(self.out.composed_points(source));
-            return None;
-        }
-        Some(self.out.source_map(filename, source))
+        self.out
+            .is_recording()
+            .then(|| super::document::recorded_map(&self.out, filename, source))
     }
 
     /// Byte length of the code generated so far.

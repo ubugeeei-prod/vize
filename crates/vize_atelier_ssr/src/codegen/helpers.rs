@@ -214,19 +214,23 @@ impl<'a> SsrCodegenContext<'a> {
         self.push_expression(&for_node.source);
         self.push(", (");
 
-        // Value alias
-        if let Some(value) = &for_node.value_alias {
-            self.push_for_alias(value);
-        }
-        // Key alias
-        if let Some(key) = &for_node.key_alias {
-            self.push(", ");
-            self.push_for_alias(key);
-        }
-        // Index alias
-        if let Some(index) = &for_node.object_index_alias {
-            self.push(", ");
-            self.push_for_alias(index);
+        if self.out.is_recording() {
+            self.push_recorded_for_aliases(for_node);
+        } else {
+            // Value alias
+            if let Some(value) = &for_node.value_alias {
+                self.push_expression(value);
+            }
+            // Key alias
+            if let Some(key) = &for_node.key_alias {
+                self.push(", ");
+                self.push_expression(key);
+            }
+            // Index alias
+            if let Some(index) = &for_node.object_index_alias {
+                self.push(", ");
+                self.push_expression(index);
+            }
         }
 
         self.push(") => {\n");
@@ -255,28 +259,37 @@ impl<'a> SsrCodegenContext<'a> {
         }
     }
 
-    /// Push a `v-for` alias. Its node has no location, so in a composed map
-    /// an alias written unchanged maps to the slice of the template it was
-    /// parsed from.
-    #[inline(always)]
-    fn push_for_alias(&mut self, alias: &vize_atelier_core::ExpressionNode) {
-        if self.out.is_recording() {
-            self.push_recorded_for_alias(alias);
-        } else {
-            self.push_expression(alias);
+    /// Push the aliases of `for_node` into a document that records. Their
+    /// nodes have no location, so in a composed map an alias written
+    /// unchanged maps to the slice of the template it was parsed from.
+    #[cold]
+    #[inline(never)]
+    fn push_recorded_for_aliases(&mut self, for_node: &vize_atelier_core::ForNode<'_>) {
+        if let Some(value) = &for_node.value_alias {
+            self.push_recorded_for_alias(value);
+        }
+        if let Some(key) = &for_node.key_alias {
+            self.push(", ");
+            self.push_recorded_for_alias(key);
+        }
+        if let Some(index) = &for_node.object_index_alias {
+            self.push(", ");
+            self.push_recorded_for_alias(index);
         }
     }
 
-    #[cold]
-    #[inline(never)]
     fn push_recorded_for_alias(&mut self, alias: &vize_atelier_core::ExpressionNode) {
         match alias {
             vize_atelier_core::ExpressionNode::Simple(simple)
-                if vize_atelier_core::codegen::document::composing() =>
+                if vize_atelier_core::codegen::document::composes() =>
             {
                 let content = self.strip_ctx_for_scoped_params(simple.content);
-                self.out
-                    .push_authored(&content, simple.content, self.source);
+                vize_atelier_core::codegen::document::push_authored(
+                    &mut self.out,
+                    &content,
+                    simple.content,
+                    self.source,
+                );
             }
             _ => self.push_expression(alias),
         }

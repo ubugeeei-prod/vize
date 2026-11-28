@@ -8,7 +8,7 @@
 macro_rules! push_setup_binding {
     ($ctx:expr, $binding:expr, $source:expr) => {{
         if $ctx.out.is_recording() {
-            $ctx.anchor_if_composing($source);
+            vize_atelier_core::codegen::document::anchor_if_composing(&mut $ctx.out, $source);
         }
         $ctx.push($binding)
     }};
@@ -26,7 +26,7 @@ mod spans;
 pub(crate) use spans::push_escaped_bound_name;
 
 use crate::options::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
-use vize_atelier_core::codegen::document::{EmitDocument, composing, hand_over};
+use vize_atelier_core::codegen::document::{EmitDocument, recorded_map};
 use vize_atelier_core::{RootNode, RuntimeHelper};
 use vize_l0::{Allocator, FxHashSet, SmallVec, String};
 
@@ -270,17 +270,14 @@ impl<'a> SsrCodegenContext<'a> {
 
         let preamble = self.build_preamble();
 
-        // A composing compile hands its links to its scope instead.
-        let map = if !self.out.is_recording() {
-            None
-        } else if composing() {
-            hand_over(self.out.composed_points(self.source));
-            None
+        let map = if self.out.is_recording() {
+            Some(recorded_map(
+                &self.out,
+                self.source_map_filename.as_str(),
+                self.source,
+            ))
         } else {
-            Some(
-                self.out
-                    .source_map(self.source_map_filename.as_str(), self.source),
-            )
+            None
         };
         let code = self.out.into_string();
 

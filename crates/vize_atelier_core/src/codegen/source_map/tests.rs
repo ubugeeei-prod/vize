@@ -96,20 +96,11 @@ fn resolve_source_offset_to_line_column() {
     // offset 11 is on line 1 (0-indexed), column 5 (`  {{ ` precedes it).
     let source = "<div>\n  {{ msg }}\n</div>";
     let starts = line_start_table(source);
-    assert_eq!(
-        resolve_in_table(source, &starts, &non_ascii_table(source), 11),
-        (1, 5)
-    );
+    assert_eq!(resolve_in_table(source, &starts, 11), (1, 5));
     // The `<` at offset 0 is line 0, column 0.
-    assert_eq!(
-        resolve_in_table(source, &starts, &non_ascii_table(source), 0),
-        (0, 0)
-    );
+    assert_eq!(resolve_in_table(source, &starts, 0), (0, 0));
     // The `<` of `</div>` is at offset 18, line 2, column 0.
-    assert_eq!(
-        resolve_in_table(source, &starts, &non_ascii_table(source), 18),
-        (2, 0)
-    );
+    assert_eq!(resolve_in_table(source, &starts, 18), (2, 0));
 }
 
 #[test]
@@ -252,7 +243,7 @@ fn points_are_what_the_finished_map_decodes_to() {
     let mut again = SourceMapBuilder::new();
     again.segments = builder.segments.clone();
     again.names = builder.names.clone();
-    let points = builder.into_points(code, source);
+    let points = into_points(builder, code, source);
 
     let doc: serde_json::Value =
         serde_json::from_str(&again.finish(code, "a.vue", source)).unwrap();

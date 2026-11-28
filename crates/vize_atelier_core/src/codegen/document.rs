@@ -19,13 +19,7 @@ use self::text::Text;
 use super::rewrite_spans::rewritten_identifier_spans;
 use super::source_map::SourceMapBuilder;
 
-mod authored;
-mod member_columns;
 mod text;
-
-pub use authored::{
-    ComposedPoints, Composing, authored_offset, composed_offset, composing, hand_over,
-};
 
 /// One generated↔authored link.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -360,6 +354,16 @@ pub fn expression_links(code: &str, span: Span, source_text: &str) -> Vec<SpanLi
     });
     core::iter::once(whole).chain(named).collect()
 }
+
+mod authored;
+mod member_columns;
+
+pub use authored::{
+    ComposedPoints, Composer, Composing, anchor_ahead, anchor_binding_read,
+    anchor_composed_aliases, anchor_composed_binding, anchor_if_composing, authored_offset,
+    composed_offset, composes, composing, push_authored, recorded_map,
+};
+pub use member_columns::composed_points;
 
 #[cfg(test)]
 mod tests;

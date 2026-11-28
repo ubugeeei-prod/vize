@@ -133,27 +133,6 @@ impl SourceMapBuilder {
     /// document and generated column reset per line). Segments that carry a
     /// source symbol add a 5th field: the name-index delta (relative to the
     /// previous named segment across the whole document).
-    /// The segments as `(generated, source)` byte offsets in the order and at
-    /// the char boundaries [`Self::finish`] resolves them, without encoding a
-    /// map: what decoding the finished map back to byte offsets gives.
-    pub fn into_points(
-        mut self,
-        generated_code: &str,
-        source_content: &str,
-    ) -> Vec<(usize, usize)> {
-        self.segments.sort_by_key(|s| s.generated_offset);
-        let clamp = |text: &str, offset: usize| floor_char_boundary(text, offset.min(text.len()));
-        self.segments
-            .iter()
-            .map(|seg| {
-                (
-                    clamp(generated_code, seg.generated_offset as usize),
-                    clamp(source_content, seg.source_offset as usize),
-                )
-            })
-            .collect()
-    }
-
     pub fn finish(mut self, generated_code: &str, filename: &str, source_content: &str) -> String {
         // Resolve byte offsets to (line, col). Sort by generated offset first so
         // the generated-side scan cursor advances monotonically; the source side
@@ -200,10 +179,9 @@ struct ResolvedSegment {
 /// (line, column) pairs.
 ///
 /// The generated side uses a single monotonic forward scan (segments are sorted
-/// by generated offset by the caller), and each column continues from the
-/// previous segment's on the same line, so a long line costs its length once.
-/// The source side uses a precomputed table of line-start byte offsets plus
-/// binary search, since segments are not sorted by source offset.
+/// by generated offset by the caller). The source side uses a precomputed table
+/// of line-start byte offsets plus binary search, since segments are not sorted
+/// by source offset.
 ///
 /// Columns are counted in UTF-16 code units to match what source-map consumers
 /// (browsers, the `source-map` npm package) expect. Both the generated render
@@ -212,16 +190,12 @@ struct ResolvedSegment {
 fn resolve_positions(code: &str, source: &str, segments: &[Segment]) -> Vec<ResolvedSegment> {
     let code_bytes = code.as_bytes();
     let source_line_starts = line_start_table(source);
-    let source_non_ascii = non_ascii_table(source);
 
     let mut resolved = Vec::with_capacity(segments.len());
 
     let mut cursor = 0usize; // byte index into the generated code
     let mut gen_line = 0u32;
     let mut gen_line_start = 0usize;
-    // The generated column of byte `column_at`, on the current line.
-    let mut column_at = 0usize;
-    let mut column = 0u32;
 
     for seg in segments {
         // Generated side: advance the forward scan to this segment's offset.
@@ -234,21 +208,11 @@ fn resolve_positions(code: &str, source: &str, segments: &[Segment]) -> Vec<Reso
             }
             cursor += 1;
         }
-        if column_at < gen_line_start {
-            column_at = gen_line_start;
-            column = 0;
-        }
-        column += utf16_len(code.get(column_at..target).unwrap_or_default());
-        column_at = target;
-        let generated_column = column;
+        let generated_column = utf16_len(code.get(gen_line_start..target).unwrap_or_default());
 
         // Source side: binary search the line-start table.
-        let (source_line, source_column) = resolve_in_table(
-            source,
-            &source_line_starts,
-            &source_non_ascii,
-            seg.source_offset as usize,
-        );
+        let (source_line, source_column) =
+            resolve_in_table(source, &source_line_starts, seg.source_offset as usize);
 
         resolved.push(ResolvedSegment {
             generated_line: gen_line,
@@ -275,30 +239,9 @@ fn line_start_table(text: &str) -> Vec<usize> {
     starts
 }
 
-/// Byte offsets of every non-ASCII byte of `text`, ascending.
-fn non_ascii_table(text: &str) -> Vec<usize> {
-    let bytes = text.as_bytes();
-    if bytes.is_ascii() {
-        return Vec::new();
-    }
-    let mut at = Vec::new();
-    for (i, &b) in bytes.iter().enumerate() {
-        if !b.is_ascii() {
-            at.push(i);
-        }
-    }
-    at
-}
-
 /// Resolve a byte `offset` into `text` to a 0-indexed (line, column) using a
-/// precomputed `line_starts` table. Column is in UTF-16 code units; a column
-/// with only ASCII before it on its line is its byte distance.
-fn resolve_in_table(
-    text: &str,
-    line_starts: &[usize],
-    non_ascii: &[usize],
-    offset: usize,
-) -> (u32, u32) {
+/// precomputed `line_starts` table. Column is in UTF-16 code units.
+fn resolve_in_table(text: &str, line_starts: &[usize], offset: usize) -> (u32, u32) {
     let offset = floor_char_boundary(text, offset.min(text.len()));
     // The line is the index of the greatest line-start <= offset.
     let line = match line_starts.binary_search(&offset) {
@@ -306,12 +249,7 @@ fn resolve_in_table(
         Err(i) => i.saturating_sub(1), // i >= 1 because line_starts[0] == 0 <= offset
     };
     let line_start = line_starts.get(line).copied().unwrap_or(0);
-    let first = non_ascii.partition_point(|&at| at < line_start);
-    let column = if non_ascii.get(first).is_none_or(|&at| at >= offset) {
-        offset.saturating_sub(line_start) as u32
-    } else {
-        utf16_len(text.get(line_start..offset).unwrap_or_default())
-    };
+    let column = utf16_len(text.get(line_start..offset).unwrap_or_default());
     (line as u32, column)
 }
 
@@ -423,6 +361,10 @@ fn encode_vlq(out: &mut String, value: i64) {
         }
     }
 }
+
+mod points;
+
+pub use points::into_points;
 
 #[cfg(test)]
 mod tests;

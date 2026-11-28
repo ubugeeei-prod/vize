@@ -5,6 +5,7 @@
 
 use vize_l0::dump::capture::StageCapture;
 use vize_l0::{String, ToCompactString, profile};
+mod composed;
 mod duplicates;
 mod error_list;
 mod extraction;
@@ -216,8 +217,7 @@ pub(crate) fn compile_template_block_with_capture(
 
         // A requested map is composed into the component's, which needs links
         // a template's own map does not carry.
-        let composing = compose_map
-            .then(|| vize_atelier_core::codegen::document::Composing::begin(&template.content));
+        let composing = compose_map.then(|| composed::ComposedScope::begin(&template.content));
         let (errors, result) = profile!(
             "atelier.sfc.template.ssr",
             if let Some(capture) = capture {
@@ -358,8 +358,7 @@ pub(crate) fn compile_template_block_with_capture(
     let before_preflight = capture.as_deref().map(|capture| capture.options.len());
     // A requested map is composed into the component's, which needs links a
     // template's own map does not carry.
-    let composing = compose_map
-        .then(|| vize_atelier_core::codegen::document::Composing::begin(&template.content));
+    let composing = compose_map.then(|| composed::ComposedScope::begin(&template.content));
     let (errors, result) = profile!(
         "atelier.sfc.template.dom",
         vize_atelier_dom::compile_sfc_template_with_preflight_and_environment(

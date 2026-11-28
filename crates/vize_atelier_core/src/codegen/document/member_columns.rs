@@ -1,85 +1,92 @@
 //! Static member positions for render maps composed into Vue files.
+//!
+//! Free functions, not `EmitDocument` methods: a method is compiled with the
+//! document's own code, and only a composing compile runs these.
 
-use super::{EmitDocument, SourceMapBuilder};
+use super::{ComposedPoints, EmitDocument, SourceMapBuilder};
 use oxc_syntax::identifier::is_identifier_name;
-use vize_l0::{Span, String};
+use vize_l0::Span;
+#[cfg(test)]
+use vize_l0::String;
 
-impl EmitDocument {
-    /// Serialize the render map the SFC assembly composes into a Vue file:
-    /// [`Self::source_map`] plus the static properties of expressions whose
-    /// complete rewrite we can verify.
-    pub fn composed_source_map(&self, filename: &str, source: &str) -> String {
-        let mut builder = SourceMapBuilder::new();
-        self.write_segments(&mut builder);
-        self.write_member_columns(&mut builder, source);
-        builder.finish(self.as_str(), filename, source)
-    }
+/// Serialize the render map the SFC assembly composes into a Vue file:
+/// [`EmitDocument::source_map`] plus the static properties of expressions
+/// whose complete rewrite we can verify.
+#[cfg(test)]
+pub fn composed_source_map(doc: &EmitDocument, filename: &str, source: &str) -> String {
+    let mut builder = SourceMapBuilder::new();
+    doc.write_segments(&mut builder);
+    write_member_columns(doc, &mut builder, source);
+    builder.finish(doc.as_str(), filename, source)
+}
 
-    /// The links of [`Self::composed_source_map`] as byte offsets, for a
-    /// composing compile to hand to its scope without serializing a map.
-    pub fn composed_points(&self, source: &str) -> super::ComposedPoints {
-        let mut builder = SourceMapBuilder::new();
-        self.write_segments(&mut builder);
-        self.write_member_columns(&mut builder, source);
-        builder.into_points(self.as_str(), source)
-    }
+/// The links of [`composed_source_map`] as byte offsets, for a composing
+/// compile to hand to its scope without serializing a map.
+#[inline]
+pub fn composed_points(doc: &EmitDocument, source: &str) -> ComposedPoints {
+    let mut builder = SourceMapBuilder::new();
+    doc.write_segments(&mut builder);
+    write_member_columns(doc, &mut builder, source);
+    crate::codegen::source_map::into_points(builder, doc.as_str(), source)
+}
 
-    /// Add the static properties of expressions whose complete rewrite we
-    /// can verify, for a render map composed into a Vue file.
-    fn write_member_columns(&self, builder: &mut SourceMapBuilder, source: &str) {
-        let links = self.links();
-        for (index, link) in links.iter().enumerate() {
-            if link.name.is_some() {
-                continue;
-            }
-            let Some(authored) =
-                source.get(link.authored.start as usize..link.authored.end as usize)
-            else {
-                continue;
-            };
-            let Some(emitted) = self
-                .as_str()
-                .get(link.generated.start as usize..link.generated.end as usize)
-            else {
-                continue;
-            };
-            // Text and static attribute links can cover only the contents of a
-            // generated string. A dot there belongs to the literal value.
-            if emitted == authored && self.is_string_content(link.generated) {
-                continue;
-            }
-            // An expression whose rewrite was verified when it was linked
-            // carries its rewritten identifiers' named links right after it.
-            let verified = emitted == authored
-                || links.get(index + 1).is_some_and(|next| {
-                    next.name.is_some()
-                        && link.generated.start <= next.generated.start
-                        && next.generated.end <= link.generated.end
-                });
-            visit_static_member_spans(
-                authored,
-                emitted,
-                link.authored.start,
-                verified,
-                |out, at| {
-                    builder.add_raw((link.generated.start + out.start) as usize, at.start);
-                },
-            );
+/// Add the static properties of expressions whose complete rewrite we can
+/// verify, for a render map composed into a Vue file.
+#[inline]
+fn write_member_columns(doc: &EmitDocument, builder: &mut SourceMapBuilder, source: &str) {
+    let links = doc.links();
+    for (index, link) in links.iter().enumerate() {
+        if link.name.is_some() {
+            continue;
         }
+        let Some(authored) = source.get(link.authored.start as usize..link.authored.end as usize)
+        else {
+            continue;
+        };
+        let Some(emitted) = doc
+            .as_str()
+            .get(link.generated.start as usize..link.generated.end as usize)
+        else {
+            continue;
+        };
+        // Text and static attribute links can cover only the contents of a
+        // generated string. A dot there belongs to the literal value.
+        if emitted == authored && is_string_content(doc, link.generated) {
+            continue;
+        }
+        // An expression whose rewrite was verified when it was linked
+        // carries its rewritten identifiers' named links right after it.
+        let verified = emitted == authored
+            || links.get(index + 1).is_some_and(|next| {
+                next.name.is_some()
+                    && link.generated.start <= next.generated.start
+                    && next.generated.end <= link.generated.end
+            });
+        visit_static_member_spans(
+            authored,
+            emitted,
+            link.authored.start,
+            verified,
+            |out, at| {
+                builder.add_raw((link.generated.start + out.start) as usize, at.start);
+            },
+        );
     }
+}
 
-    fn is_string_content(&self, span: Span) -> bool {
-        let text = self.as_str().as_bytes();
-        let before = (span.start as usize)
-            .checked_sub(1)
-            .and_then(|i| text.get(i));
-        matches!(before, Some(b'\'' | b'"' | b'`')) && before == text.get(span.end as usize)
-    }
+#[inline]
+fn is_string_content(doc: &EmitDocument, span: Span) -> bool {
+    let text = doc.as_str().as_bytes();
+    let before = (span.start as usize)
+        .checked_sub(1)
+        .and_then(|i| text.get(i));
+    matches!(before, Some(b'\'' | b'"' | b'`')) && before == text.get(span.end as usize)
 }
 
 /// Visit property names in a verified expression rewrite. A rewritten receiver
 /// can grow a context prefix or an unref call. Its entire static access suffix
 /// must survive byte for byte, including optional chaining and whitespace.
+#[inline]
 fn visit_static_member_spans(
     authored: &str,
     emitted: &str,
@@ -117,6 +124,7 @@ fn visit_static_member_spans(
     }
 }
 
+#[inline]
 fn member_name(part: &str) -> &str {
     match part.strip_suffix('.') {
         Some(before_dot) => before_dot.strip_suffix('?').unwrap_or(before_dot).trim(),
@@ -127,7 +135,7 @@ fn member_name(part: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::super::super::rewrite_spans::rewritten_identifier_spans;
-    use super::{EmitDocument, visit_static_member_spans};
+    use super::{EmitDocument, composed_source_map, visit_static_member_spans};
     use vize_l0::Span;
 
     fn verified(authored: &str, emitted: &str) -> bool {
@@ -144,14 +152,14 @@ mod tests {
             doc.push_linked(text, span);
             doc.push_char(quote);
             assert_eq!(
-                doc.composed_source_map("a.vue", text),
+                composed_source_map(&doc, "a.vue", text),
                 doc.source_map("a.vue", text)
             );
         }
         let mut read = EmitDocument::default();
         read.push_expression(text, span, text);
         assert_ne!(
-            read.composed_source_map("a.vue", text),
+            composed_source_map(&read, "a.vue", text),
             read.source_map("a.vue", text)
         );
     }
@@ -162,7 +170,7 @@ mod tests {
         let mut read = EmitDocument::default();
         read.push_expression("_ctx.photo.description", Span::new(0, 17), authored);
         assert_ne!(
-            read.composed_source_map("a.vue", authored),
+            composed_source_map(&read, "a.vue", authored),
             read.source_map("a.vue", authored)
         );
     }

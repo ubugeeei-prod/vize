@@ -41,16 +41,6 @@ impl SsrCodegenContext<'_> {
         self.out.push_mapped(text, source);
     }
 
-    /// Anchor the next written byte at the authored byte `source` in a
-    /// composed map.
-    #[cold]
-    #[inline(never)]
-    pub(crate) fn anchor_if_composing(&mut self, source: u32) {
-        if vize_atelier_core::codegen::document::composing() {
-            self.out.anchor(source);
-        }
-    }
-
     /// Write `text` directly, anchored at `source` when there is one.
     pub(crate) fn push_optionally_mapped(&mut self, text: &str, source: Option<u32>) {
         match source {

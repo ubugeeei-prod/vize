@@ -68,12 +68,6 @@ pub fn rewritten_identifier_spans<'a>(
     if (original.len() + 1).saturating_mul(width) > MAX_CELLS {
         return None;
     }
-    // Taking every first choice usually decomposes the expression. When it
-    // does, each choice was one the table below would make, so it is the
-    // same decomposition without the table.
-    if let Some(spans) = decompose(authored, emitted, inserted, |_| true) {
-        return Some(spans);
-    }
     let tokens = || PREFIXES.iter().chain(SUFFIXES.iter()).map(|t| t.as_bytes());
     // feasible[i * width + k]: authored[i..] aligns with emitted[i + k..].
     let mut feasible = vec![false; (original.len() + 1) * width];
@@ -88,14 +82,12 @@ pub fn rewritten_identifier_spans<'a>(
             let at = output.get(i + k..).unwrap_or_default();
             let keeps = same(i, k) && cell(&feasible, (i + 1) * width + k);
             let ends = i == original.len() && k == inserted;
-            // Every token starts with one of these bytes.
             let inserts = || {
-                matches!(at.first(), Some(b'_' | b'$' | b'(' | b')' | b'.'))
-                    && tokens().any(|t| {
-                        k + t.len() <= inserted
-                            && at.starts_with(t)
-                            && cell(&feasible, i * width + k + t.len())
-                    })
+                tokens().any(|t| {
+                    k + t.len() <= inserted
+                        && at.starts_with(t)
+                        && cell(&feasible, i * width + k + t.len())
+                })
             };
             let value = keeps || ends || inserts();
             if let Some(slot) = feasible.get_mut(i * width + k) {
@@ -106,37 +98,18 @@ pub fn rewritten_identifier_spans<'a>(
     if !cell(&feasible, 0) {
         return None;
     }
-    decompose(authored, emitted, inserted, |index| cell(&feasible, index))
-}
 
-/// Walk `emitted` against `authored`, keeping a byte where `feasible` admits
-/// the state after it and otherwise inserting the first token it admits, and
-/// return the rewritten identifiers. `None` when the walk stops short.
-fn decompose<'a>(
-    authored: &'a str,
-    emitted: &str,
-    inserted: usize,
-    feasible: impl Fn(usize) -> bool,
-) -> Option<Vec<RewrittenIdentifier<'a>>> {
-    let (original, output) = (authored.as_bytes(), emitted.as_bytes());
-    let width = inserted + 1;
-    let tokens = || PREFIXES.iter().chain(SUFFIXES.iter()).map(|t| t.as_bytes());
-    let same = |i: usize, k: usize| {
-        original
-            .get(i)
-            .is_some_and(|b| output.get(i + k) == Some(b))
-    };
     let mut spans = Vec::new();
     let (mut i, mut k) = (0usize, 0usize);
     while i < original.len() || k < inserted {
-        if same(i, k) && feasible((i + 1) * width + k) {
+        if same(i, k) && cell(&feasible, (i + 1) * width + k) {
             i += 1;
             continue;
         }
         let at = output.get(i + k..).unwrap_or_default();
         // A feasible state always keeps a byte or inserts a token.
         let token = tokens().find(|t| {
-            k + t.len() <= inserted && at.starts_with(t) && feasible(i * width + k + t.len())
+            k + t.len() <= inserted && at.starts_with(t) && cell(&feasible, i * width + k + t.len())
         })?;
         let is_prefix = PREFIXES.iter().any(|p| p.as_bytes() == token);
         let name = identifier_at(authored, i);
@@ -171,18 +144,7 @@ fn identifier_at(text: &str, offset: usize) -> &str {
 
 #[cfg(test)]
 mod tests {
-    use super::{PREFIXES, RewrittenIdentifier, SUFFIXES, rewritten_identifier_spans};
-
-    #[test]
-    fn every_token_starts_with_a_byte_the_table_tries() {
-        for token in PREFIXES.iter().chain(SUFFIXES.iter()) {
-            let first = token.as_bytes().first().copied();
-            assert!(
-                matches!(first, Some(b'_' | b'$' | b'(' | b')' | b'.')),
-                "{token}"
-            );
-        }
-    }
+    use super::{RewrittenIdentifier, rewritten_identifier_spans};
 
     fn spans<'a>(authored: &'a str, emitted: &str) -> Option<Vec<(usize, usize, &'a str)>> {
         rewritten_identifier_spans(authored, emitted).map(|spans| {
