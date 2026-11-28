@@ -22,18 +22,6 @@ impl SourceSnapshot {
         state: &ServerState,
         owner: &NativeSfcObservation<'_>,
     ) -> Result<Option<(ScriptQueryProducts, Vec<SfcTypeDiagnostic>)>, ScriptQueryRefusal> {
-        if !has_original_editor_program(owner) {
-            // Recovery trees stay private, and native TS Module cannot serve
-            // editor TS Unambiguous. When neither block can supply an editor
-            // Program, use the exact existing combined reader for the file.
-            // Preserve the native entry's source-identity/error precedence.
-            if !core::ptr::eq(self.source(), owner.l1ir().source()) {
-                self.check_current(&state.documents)
-                    .map_err(ScriptQueryRefusal::Host)?;
-                return Err(ScriptQueryRefusal::DescriptorSourceMismatch);
-            }
-            return self.script_query_products_with_diagnostics(state);
-        }
         let mut diagnostics = Vec::new();
         let editor = self.with_native_script_blocks(state, owner, |out, root, name, block| {
             if block.content.is_empty() {
@@ -44,10 +32,12 @@ impl SourceSnapshot {
             }
             let checker = ScriptDiagnosticProfile::for_language(block.lang.as_deref());
             let editor = ScriptQueryProducts::script_type(block.lang.as_deref());
-            if editor.is_unambiguous() || editor.is_jsx() {
+            if editor.is_unambiguous() || editor.is_jsx() || !has_original_editor_program(owner) {
                 // Native script Programs use explicit non-JSX Module grammar.
-                // A different editor grammar cannot reuse one; preserve the
-                // existing combined reader without probing retained Programs.
+                // Only a nonempty matching JS read requests the capability
+                // scan. Empty/TS/JSX reads retain their existing fast paths.
+                // If no original editor Program exists, preserve the combined
+                // reader without per-block retained role/span/frame probes.
                 let grammar = (!block.content.is_empty()).then_some(checker.source_type());
                 return out.read_script(root, name, block, grammar, |syntax| {
                     diagnostics.extend(
