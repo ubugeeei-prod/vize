@@ -190,8 +190,8 @@ fn record(
     } else {
         Parser::with_options(&allocator, source, options).parse()
     };
-    let tree = cstr!("{tree:#?}");
-    let errors = cstr!("{errors:#?}");
+    let tree = crate::parser::historical_debug::without_node_ids(&cstr!("{tree:#?}"));
+    let errors = crate::parser::historical_debug::without_node_ids(&cstr!("{errors:#?}"));
     // Only these two named attribute corrections compare immutable history at
     // its original public compat boundary. Separate whole production AFTER
     // packets must pass their authored values/every other field first.

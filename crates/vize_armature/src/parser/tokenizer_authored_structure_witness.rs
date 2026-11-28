@@ -117,8 +117,8 @@ fn repaired_digest(source: &str) -> [u8; 16] {
     let mut hash = StableHasher128::new();
     for bytes in [
         source.as_bytes(),
-        cstr!("{tree:#?}").as_bytes(),
-        cstr!("{errors:#?}").as_bytes(),
+        crate::parser::historical_debug::without_node_ids(&cstr!("{tree:#?}")).as_bytes(),
+        crate::parser::historical_debug::without_node_ids(&cstr!("{errors:#?}")).as_bytes(),
     ] {
         hash.update(&(bytes.len() as u64).to_le_bytes());
         hash.update(bytes);

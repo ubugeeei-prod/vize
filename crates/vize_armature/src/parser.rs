@@ -25,6 +25,8 @@ mod entry;
 mod experimental_tests;
 mod expression;
 mod frozen;
+#[cfg(test)]
+mod historical_debug;
 #[cfg(all(test, feature = "legacy"))]
 mod legacy_tests;
 #[cfg(all(test, feature = "native-lex-parity"))]

@@ -259,7 +259,10 @@ mod tests {
         ] {
             let arena = Allocator::new();
             let (root, errors) = Parser::new(&arena, source).parse();
-            assert_eq!(vize_l0::cstr!("{root:#?}"), historical_ast);
+            assert_eq!(
+                crate::parser::historical_debug::without_node_ids(&vize_l0::cstr!("{root:#?}")),
+                historical_ast
+            );
             assert_eq!(vize_l0::cstr!("{errors:#?}"), historical_errors);
             let (compiler_root, compiler_errors, frozen) =
                 Parser::new(&arena, source).parse_with_frozen_elements();
