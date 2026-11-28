@@ -372,7 +372,20 @@ for (const [mode, modules] of cases) {
       }
     }
   }
-  profileNative(run, worker, images.head, fixture, out, shape);
+  const expectedOutput = outputs.get(shape),
+    expectedCompatibility = outputs.get(`${shape}-compatibility`);
+  assert(expectedOutput && expectedCompatibility);
+  profileNative(
+    run,
+    worker,
+    images,
+    sourceFor,
+    fixture,
+    out,
+    shape,
+    expectedOutput,
+    expectedCompatibility,
+  );
 }
 report.status = "measured";
 retain();
