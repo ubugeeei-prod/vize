@@ -43,7 +43,7 @@ const program = createProgram({
   host: typescript.createCompilerHost(parsed.options),
 });
 
-function message(value: string | ts.DiagnosticMessageChain): unknown {
+function message(value: ts.DiagnosticRelatedInformation["messageText"]): unknown {
   if (typeof value === "string") return value.replaceAll(root, "<consumer>");
   return {
     text: value.messageText.replaceAll(root, "<consumer>"),

@@ -310,7 +310,7 @@ test("negative type admission rejects same-count wrong causes, locations, and co
     (item: Diagnostic) => ({
       ...item,
       message: {
-        text: String(item.message),
+        text: typeof item.message === "string" ? item.message : item.message.text,
         code: item.code,
         category: 1,
         next: [{ text: "foreign nested chain", code: item.code, category: 1 }],
