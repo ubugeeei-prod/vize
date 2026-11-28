@@ -24,10 +24,11 @@
 //! (dev profile, debug assertions on): it reproduced on the previously pinned
 //! rev `8265ed94` (0.127.0) through 0.140.0 and stops at oxc 0.141.0, where the
 //! lazy `ParserDiagnostic` refactor leaves TS1257 unmaterialized so the inverted
-//! span is never labeled. The workspace now pins `crates_v0.142.0`
-//! (`fc702c1f`), and every row that used to panic reports the recovery
-//! diagnostic instead — `Unexpected token`, or the lexer's `Invalid Character`
-//! when the offending byte is a C0 control byte.
+//! span is never labeled. From `crates_v0.142.0` (`fc702c1f`) through the
+//! current `crates_v0.160.0` (`87e38f3`) pin, every row that used to panic reports the recovery
+//! diagnostic instead — `Unexpected token`, or, when the offending byte is a C0
+//! control byte, the lexer's `Invalid Character` (0.142) and, since the 0.160 pin,
+//! the parser's ``Expected `]` but found `Unknown` `` fatal error.
 //!
 //! TS1257 itself is *not* gone: the two well-formed rows at the end still report
 //! it, because their span is built normally. Only the inverted-span path stopped
@@ -128,9 +129,9 @@ fn matrix() -> Vec<(&'static str, Outcome)> {
         // The #3296 `cargo fuzz tmin` reproducer and its neighbours. These three
         // used to panic (except the no-trivia `<[r?,\x07]`); the lexer's
         // invalid-character diagnostic is what survives now.
-        ("<[r?, \u{7}]", diagnostic("Invalid Character `\u{7}`")),
-        ("<[r?,\u{7}]", diagnostic("Invalid Character `\u{7}`")),
-        ("<[r?, \u{1f}]", diagnostic("Invalid Character `\u{1f}`")),
+        ("<[r?, \u{7}]", diagnostic("Expected `]` but found `Unknown`")),
+        ("<[r?,\u{7}]", diagnostic("Expected `]` but found `Unknown`")),
+        ("<[r?, \u{1f}]", diagnostic("Expected `]` but found `Unknown`")),
         ("f<[a?, \u{7}]>(x)", diagnostic("Unexpected token")),
         ("a<[b?, \u{7}]", diagnostic("Unexpected token")),
         // Documented clean neighbours: printable element, no optional member,
