@@ -11,48 +11,42 @@ package provides literal-preserving TypeScript authoring. Runtime validation is
 available through a separate entry, while canonicalization and compatibility
 analysis remain focused layers.
 
+The following named modules form one executable example folder. Install
+`@vizejs/marquette` in an ESM project (`"type": "module"` in `package.json`) and
+copy the linked sample inputs when running the test-run recipe. Run any module
+directly with Node 24, for example `node validate.ts`.
+
 ## Author a marquette
 
-```ts
+```ts filename="app.marquette.ts"
 import { defineApplicationMarquette } from "@vizejs/marquette";
 
-export default defineApplicationMarquette({
+export const shop = defineApplicationMarquette({
   application: "shop",
   targets: ["web", "native"],
-  environments: [
-    {
-      id: "web",
-      target: "web",
-      consumer: "client",
-      runtime: "browser",
+  capabilities: {
+    "native.rendering": { id: "native.rendering", description: "Render native views", version: 1 },
+    "native.text": { id: "native.text", description: "Render native text", version: 1 },
+    "native.camera": { id: "native.camera", description: "Capture images", version: 1 },
+    "native.notifications": {
+      id: "native.notifications",
+      description: "Deliver notifications",
+      version: 1,
     },
+  },
+  environments: [
+    { id: "web", target: "web", consumer: "client", runtime: "browser" },
     {
       id: "native",
       target: "native",
       consumer: "client",
       runtime: "native",
+      capabilities: ["native.rendering"],
     },
-    {
-      id: "server",
-      target: "web",
-      consumer: "server",
-      runtime: "rust",
-    },
+    { id: "server", target: "web", consumer: "server", runtime: "rust" },
   ],
-  backends: [
-    {
-      id: "api",
-      family: "rust",
-      environment: "server",
-    },
-  ],
-  protocols: [
-    {
-      id: "api.query",
-      family: "schema-query",
-      backend: "api",
-    },
-  ],
+  backends: [{ id: "api", family: "rust", environment: "server" }],
+  protocols: [{ id: "api.query", family: "schema-query", backend: "api" }],
   routes: [
     {
       id: "home",
@@ -62,8 +56,17 @@ export default defineApplicationMarquette({
       backend: "api",
       protocol: "api.query",
     },
+    {
+      id: "profile",
+      path: "/users/:userId",
+      environment: "native",
+      rendering: "native",
+      capabilities: ["native.text"],
+    },
   ],
 });
+
+export default shop;
 ```
 
 Environment dependencies, backend owners, protocol owners, and route
@@ -76,13 +79,13 @@ surprise.
 Use the dedicated validation entry when contracts cross file, process, or
 language boundaries:
 
-```ts
+```ts filename="validate.ts"
+import assert from "node:assert/strict";
 import { validateApplicationMarquette } from "@vizejs/marquette/validate";
+import shop from "./app.marquette.ts";
 
 const diagnostics = validateApplicationMarquette(shop);
-for (const diagnostic of diagnostics) {
-  console.error(diagnostic.code, diagnostic.path, diagnostic.message);
-}
+assert.deepEqual(diagnostics, []);
 ```
 
 Validation is deterministic, does not mutate the authored object, and reports
@@ -98,25 +101,42 @@ for requirements; an undeclared requirement fails closed even when an adapter
 offers a capability with the same identifier. Adapter-only capabilities are
 allowed and remain additive until an application requires them.
 
-```ts
+```ts filename="adapter.ts"
+import assert from "node:assert/strict";
+import { defineApplicationMarquette } from "@vizejs/marquette";
 import {
   negotiateAdapterCapabilities,
   type AdapterCapabilityManifest,
 } from "@vizejs/marquette/adapter";
 
+const terminal = defineApplicationMarquette({
+  application: "terminal-example",
+  targets: ["terminal"],
+  capabilities: {
+    "terminal.color": { id: "terminal.color", description: "Render terminal colors", version: 2 },
+  },
+  environments: [
+    {
+      id: "terminal",
+      target: "terminal",
+      consumer: "client",
+      runtime: "terminal",
+      capabilities: ["terminal.color"],
+    },
+  ],
+});
 const adapter = {
   adapter: "terminal.fresco",
   capabilities: [{ id: "terminal.color", minVersion: 1, maxVersion: 3 }],
 } satisfies AdapterCapabilityManifest;
-
 const result = negotiateAdapterCapabilities(
-  marquette,
-  marquette.environments?.[0]?.capabilities ?? [],
+  terminal,
+  terminal.environments[0].capabilities,
   adapter,
 );
-if (!result.compatible) {
-  console.error(result.diagnostics, result.mismatches);
-}
+assert.equal(result.compatible, true);
+assert.deepEqual(result.diagnostics, []);
+assert.deepEqual(result.mismatches, []);
 ```
 
 Exact and inclusive-bound matches are compatible. Missing support,
@@ -134,13 +154,22 @@ both manifests and omit changes when either input is invalid. The published mani
 Native rendering adapters share one closed version-one baseline for rendering,
 events, layout, text, images, animation, accessibility, and lifecycle:
 
-```ts
-import { nativeEngineCapabilityProfile } from "@vizejs/marquette/adapter";
+```ts filename="native-adapter.ts"
+import assert from "node:assert/strict";
+import {
+  nativeEngineCapabilityProfile,
+  type AdapterCapabilityManifest,
+} from "@vizejs/marquette/adapter";
 
-const nativeAdapter = {
+export const nativeAdapter = {
   adapter: "native.example",
-  capabilities: nativeEngineCapabilityProfile(),
-};
+  capabilities: [
+    ...nativeEngineCapabilityProfile(),
+    { id: "native.camera", minVersion: 1, maxVersion: 1 },
+    { id: "native.notifications", minVersion: 1, maxVersion: 1 },
+  ],
+} satisfies AdapterCapabilityManifest;
+assert.equal(nativeAdapter.capabilities.length, 10);
 ```
 
 The canonical identifiers use the `native.*` namespace and are emitted in a
@@ -155,10 +184,15 @@ configuration, platform destinations, signing strategy, capability set, and
 optional update channel without embedding an executor, credentials, or secret
 values:
 
-```ts
-import { defineNativeBuildProfile } from "@vizejs/marquette/native-build";
+```ts filename="native-build-profile.ts"
+import assert from "node:assert/strict";
+import {
+  defineNativeApplicationBuildProfile,
+  defineNativeBuildProfile,
+} from "@vizejs/marquette/native-build";
+import shop from "./app.marquette.ts";
 
-export default defineNativeBuildProfile({
+export const profile = defineNativeBuildProfile({
   format: "vize.native-build-profile",
   formatVersion: 1,
   profile: "production",
@@ -171,6 +205,8 @@ export default defineNativeBuildProfile({
   capabilities: ["native.camera", "native.notifications"],
   updates: { channel: "stable", runtimeVersion: "1.4.0" },
 });
+assert.equal(defineNativeApplicationBuildProfile(shop, profile), profile);
+export default profile;
 ```
 
 Use `parseNativeBuildProfile` at an untrusted JSON boundary and
@@ -192,13 +228,22 @@ from `app`. It preserves the original profile and its literal types. Standalone
 Local and hosted executors can use the lazy
 `@vizejs/marquette/native-build/admission` entry before scheduling:
 
-```ts
+```ts filename="native-build-admission.ts"
+import assert from "node:assert/strict";
 import { admitNativeBuildProfile } from "@vizejs/marquette/native-build/admission";
+import shop from "./app.marquette.ts";
+import { nativeAdapter } from "./native-adapter.ts";
+import profile from "./native-build-profile.ts";
 
-const result = admitNativeBuildProfile(app, profile, nativeAdapter);
-if (!result.allowed) {
-  throw new Error(JSON.stringify(result.diagnostics));
-}
+const result = admitNativeBuildProfile(shop, profile, nativeAdapter);
+if (!result.allowed) throw new Error(JSON.stringify(result.diagnostics));
+assert.deepEqual(result.diagnostics, []);
+assert.deepEqual(result.capabilities, [
+  "native.camera",
+  "native.notifications",
+  "native.rendering",
+  "native.text",
+]);
 ```
 
 Admission validates the application, profile, and adapter, binds the selected
@@ -224,12 +269,19 @@ accept one string or finite number. A `*name` segment preserves path separators
 while encoding each segment. The host adapter receives only a resolved route,
 environment, and encoded path.
 
-```ts
+```ts filename="navigation.ts"
+import assert from "node:assert/strict";
 import { createMarquetteNavigator } from "@vizejs/marquette/navigation";
+import shop from "./app.marquette.ts";
 
-const navigation = createMarquetteNavigator(app, (target) => nativeHost.open(target));
-
-navigation.navigate("profile", { userId: "a user" });
+const opened: string[] = [];
+const navigation = createMarquetteNavigator(shop, (target) => {
+  opened.push(target.path);
+  return target;
+});
+const target = navigation.navigate("profile", { userId: "a user" });
+assert.deepEqual(target, { route: "profile", environment: "native", path: "/users/a%20user" });
+assert.deepEqual(opened, ["/users/a%20user"]);
 ```
 
 Unknown routes and missing, extra, empty, or non-finite parameters are rejected
@@ -242,20 +294,26 @@ The experimental `@vizejs/marquette/navigation/links` entry resolves incoming
 HTTPS and custom-scheme links against the same authored route contract. Select
 the owning environment and explicitly admit each origin:
 
-```ts
+```ts filename="links.ts"
+import assert from "node:assert/strict";
 import { createMarquetteLinkResolver } from "@vizejs/marquette/navigation/links";
+import shop from "./app.marquette.ts";
 
-const links = createMarquetteLinkResolver(app, {
+const links = createMarquetteLinkResolver(shop, {
   environment: "native",
   origins: ["https://shop.example", "shop://app"],
 });
-
+const incomingLink = "shop://app/users/a%20user";
 const result = links.resolve(incomingLink);
-if (result.matched) {
-  nativeHost.open(result.target);
-} else {
-  console.error(result.code);
-}
+assert.deepEqual(result, {
+  matched: true,
+  target: {
+    route: "profile",
+    environment: "native",
+    path: "/users/a%20user",
+    parameters: { userId: "a user" },
+  },
+});
 ```
 
 Successful targets preserve route and environment literals, infer decoded string
@@ -278,25 +336,39 @@ launch and operating-system link registration remain host responsibilities.
 ## Test-run evidence
 
 Release-bound test-run evidence records live in their own lazy entries so
-deployment tooling can bind a `tests` check to retained, immutable facts:
+deployment tooling can bind a `tests` check to retained, immutable facts.
+Copy the [sample inputs](./examples/test-run-inputs.ts) into `examples/`. They
+retain the shared canonical fixtures and their fixed historical clock; they
+demonstrate API behavior and do not authorize a current release.
 
-```ts
+```ts filename="test-run.ts"
+import assert from "node:assert/strict";
 import { defineTestRunEvidence } from "@vizejs/marquette/test-run";
 import { validateTestRunEvidence } from "@vizejs/marquette/test-run/validate";
 import { testRunAdmissionId } from "@vizejs/marquette/test-run/canonical";
 import { admitTestRun, decideTestRunAdmission } from "@vizejs/marquette/test-run/admission";
 import { verifyTestRunCheck } from "@vizejs/marquette/test-run/check";
 import { verifyTestRunTransition } from "@vizejs/marquette/test-run/transition";
+import {
+  rawEvidence,
+  candidate,
+  now,
+  retainedCheck,
+  nextTransition,
+  chainTip,
+  expectedAdmissionId,
+} from "./examples/test-run-inputs.ts";
 
-const diagnostics = validateTestRunEvidence(evidence);
-const admissionId = await testRunAdmissionId(evidence); // test-run:<sha256>
-const rejections = await admitTestRun(evidence, candidate, admissionId, now);
+const evidence = defineTestRunEvidence(rawEvidence);
+assert.equal(evidence, rawEvidence);
+assert.deepEqual(validateTestRunEvidence(evidence), []);
+const admissionId = await testRunAdmissionId(evidence);
+assert.equal(admissionId, expectedAdmissionId);
+assert.deepEqual(await admitTestRun(evidence, candidate, admissionId, now), []);
 const decision = await decideTestRunAdmission(evidence, candidate, admissionId, now);
-if (!decision.allowed) {
-  console.error(decision.denialCodes); // e.g. ["record-expired"]
-}
-const release = await verifyTestRunCheck(retainedCheck, candidate, evidence, now);
-const journal = await verifyTestRunTransition(nextTransition, chainTip);
+assert.deepEqual(decision, { allowed: true, denialCodes: [], diagnostics: [] });
+assert.deepEqual(await verifyTestRunCheck(retainedCheck, candidate, evidence, now), decision);
+assert.deepEqual(await verifyTestRunTransition(nextTransition, chainTip), decision);
 ```
 
 Validation shares its `VIZE_MARQUETTE_1xx` codes, paths, and ordering with the

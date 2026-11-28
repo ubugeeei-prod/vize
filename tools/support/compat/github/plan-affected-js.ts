@@ -77,6 +77,21 @@ export function planAffectedJs(
     if (rust?.packages.includes(crate)) changed.add(pkg);
   }
   for (const path of paths) {
+    if (path === "npm/marquette/README.md" || path.startsWith("crates/vize_marquette/schema/")) {
+      changed.add("@vizejs/marquette");
+      reasons.add(`Marquette package documentation/build input: ${path}`);
+      continue;
+    }
+    if (
+      [
+        "tools/support/documentation/markdown-recipes.ts",
+        "tools/support/documentation/recipe-quality.ts",
+      ].includes(path)
+    ) {
+      changed.add("@vizejs/marquette");
+      reasons.add(`Marquette build reads shared documentation helper: ${path}`);
+      // Preserve the existing tooling owner and any broader selection below.
+    }
     if (
       [
         "tools/support/compat/content-mapper/direct-child-props-11809.ts",
