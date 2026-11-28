@@ -163,8 +163,18 @@ fn scan_callback(
             if arrow.r#async {
                 scan.add_async_operation("async callback");
             }
-            for stmt in arrow.body.statements.iter() {
-                scan_statement_for_race(result, stmt, &mut scan);
+            match arrow.body.as_function_body() {
+                Some(body) => {
+                    for stmt in body.statements.iter() {
+                        scan_statement_for_race(result, stmt, &mut scan);
+                    }
+                }
+                // A concise body is one expression statement.
+                None => {
+                    if let Some(expression) = arrow.get_expression() {
+                        super::expression::scan_expression_for_race(result, expression, &mut scan);
+                    }
+                }
             }
         }
         Expression::FunctionExpression(func) => {

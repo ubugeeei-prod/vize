@@ -142,7 +142,7 @@ pub(super) fn collect_class_component_metadata<'a>(
         match element {
             ClassElement::MethodDefinition(method) => {
                 if method.r#static
-                    || method.computed
+                    || method.key.is_computed()
                     || matches!(method.kind, MethodDefinitionKind::Constructor)
                 {
                     continue;
@@ -155,7 +155,7 @@ pub(super) fn collect_class_component_metadata<'a>(
                 add_class_member_binding(result, &method.key, BindingType::Options);
             }
             ClassElement::PropertyDefinition(property) => {
-                if property.r#static || property.computed || property.declare {
+                if property.r#static || property.key.is_computed() || property.declare {
                     continue;
                 }
                 collect_prop_decorator(
@@ -173,7 +173,7 @@ pub(super) fn collect_class_component_metadata<'a>(
                 );
             }
             ClassElement::AccessorProperty(accessor) => {
-                if accessor.r#static || accessor.computed {
+                if accessor.r#static || accessor.key.is_computed() {
                     continue;
                 }
                 collect_prop_decorator(
@@ -264,7 +264,7 @@ fn collect_emit_decorator(result: &mut ScriptParseResult, method: &MethodDefinit
                 let Some(method_name) = property_key_name(&method.key) else {
                     continue;
                 };
-                CompactString::new(hyphenate(method_name))
+                CompactString::new(hyphenate(&method_name))
             }
         };
 
@@ -283,7 +283,7 @@ fn emit_decorator_event_name(expression: &Expression<'_>) -> Option<CompactStrin
         return None;
     };
     match call.arguments.first()? {
-        Argument::StringLiteral(literal) => Some(CompactString::new(literal.value.as_str())),
+        Argument::StringLiteral(literal) => Some(crate::js_str::string_literal_value(literal)),
         _ => None,
     }
 }
@@ -317,7 +317,7 @@ fn add_class_member_binding(
     let Some(raw_name) = property_key_name(key) else {
         return;
     };
-    let Some(name) = normalize_options_template_binding_name(raw_name) else {
+    let Some(name) = normalize_options_template_binding_name(&raw_name) else {
         return;
     };
     let span = key.span();

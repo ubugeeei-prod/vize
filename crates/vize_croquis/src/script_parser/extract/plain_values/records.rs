@@ -399,14 +399,10 @@ pub(super) fn getter_source_from_function(
 fn arrow_return_expression<'a>(
     arrow: &'a oxc_ast::ast::ArrowFunctionExpression<'a>,
 ) -> Option<&'a Expression<'a>> {
-    if !arrow.expression {
-        return function_body_return_expression(&arrow.body.statements);
+    match arrow.body.as_function_body() {
+        Some(body) => function_body_return_expression(&body.statements),
+        None => arrow.get_expression(),
     }
-
-    let Statement::ExpressionStatement(expr_stmt) = arrow.body.statements.first()? else {
-        return None;
-    };
-    Some(&expr_stmt.expression)
 }
 
 fn function_return_expression<'a>(

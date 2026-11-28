@@ -61,6 +61,8 @@ pub mod effect_graph;
 pub mod facts;
 pub mod hoist;
 pub mod import_resolver;
+#[doc(hidden)]
+pub mod js_str;
 pub mod macros;
 pub mod mounted;
 pub mod naming;

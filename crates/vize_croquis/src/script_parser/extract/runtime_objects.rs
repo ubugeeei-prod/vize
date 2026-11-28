@@ -99,7 +99,7 @@ fn collect_runtime_object_literal(
                     continue;
                 };
                 literal.props.push(PropDefinition {
-                    name: CompactString::new(name),
+                    name: CompactString::new(&name),
                     required: props::detect_required_prop(&property.value),
                     prop_type: props::extract_runtime_prop_type(
                         &property.value,
@@ -109,7 +109,7 @@ fn collect_runtime_object_literal(
                     default_value: props::extract_runtime_prop_default(&property.value, source),
                 });
                 literal.emits.push(EmitDefinition {
-                    name: CompactString::new(name),
+                    name: CompactString::new(&name),
                     payload_type: emits::extract_runtime_emit_payload_type(&property.value, source),
                 });
                 if property.kind == oxc_ast::ast::PropertyKind::Init
@@ -118,7 +118,7 @@ fn collect_runtime_object_literal(
                 {
                     literal
                         .emit_validator_signatures
-                        .entry(CompactString::new(name))
+                        .entry(CompactString::new(&name))
                         .or_default()
                         .push(signature);
                 }
@@ -128,7 +128,7 @@ fn collect_runtime_object_literal(
                     if !annotations.is_empty() {
                         literal
                             .emit_validator_type_annotations
-                            .entry(CompactString::new(name))
+                            .entry(CompactString::new(&name))
                             .or_default()
                             .extend(annotations);
                     }

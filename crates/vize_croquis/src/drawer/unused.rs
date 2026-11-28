@@ -89,7 +89,7 @@ impl Drawer {
                         .and_then(|js| js.as_expression())
                         .and_then(|js| match js.ast {
                             oxc_ast::ast::Expression::StringLiteral(value) => {
-                                Some(CompactString::new(value.value.as_str()))
+                                Some(crate::js_str::string_literal_value(value))
                             }
                             _ => None,
                         }),

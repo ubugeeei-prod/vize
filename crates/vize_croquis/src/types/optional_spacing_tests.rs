@@ -16,7 +16,7 @@ fn borrowed_ascii_members_match_the_actual_parser_with_lf_and_crlf() {
         let source = cstr!("type Props = {{{members}}}");
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-        assert!(!parsed.panicked);
+        assert!(!parsed.fatal_error);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let [Statement::TSTypeAliasDeclaration(alias)] = parsed.program.body.as_slice() else {
             panic!("fixture must be the actual parser's type alias");
@@ -33,7 +33,9 @@ fn borrowed_ascii_members_match_the_actual_parser_with_lf_and_crlf() {
                 };
                 let name = match &property.key {
                     PropertyKey::StaticIdentifier(name) => name.name.as_str(),
-                    PropertyKey::StringLiteral(name) => name.value.as_str(),
+                    PropertyKey::StringLiteral(name) | PropertyKey::StaticStringLiteral(name) => {
+                        name.value.as_str().unwrap()
+                    }
                     _ => panic!("static property fixture"),
                 };
                 (

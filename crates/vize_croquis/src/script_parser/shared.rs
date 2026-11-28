@@ -190,7 +190,7 @@ impl<'p> SharedProgram<'p> {
 
 /// Whether an unambiguous parse of `text` is exactly its module-goal parse.
 fn parses_as_module_goal(parsed: &ParserReturn<'_>, text: &str) -> bool {
-    if parsed.panicked
+    if parsed.fatal_error
         || !parsed.program.source_type.is_module()
         || text.contains("<!--")
         || text.contains("-->")
@@ -203,6 +203,8 @@ fn parses_as_module_goal(parsed: &ParserReturn<'_>, text: &str) -> bool {
             Statement::ImportDeclaration(_)
                 | Statement::ExportAllDeclaration(_)
                 | Statement::ExportDefaultDeclaration(_)
+                | Statement::ExportDeclaration(_)
+                | Statement::ExportFromDeclaration(_)
                 | Statement::ExportNamedDeclaration(_)
         )
     }) else {

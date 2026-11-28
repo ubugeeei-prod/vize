@@ -134,8 +134,12 @@ fn member_declarations(members: &[TSSignature<'_>]) -> PropertyDeclarations {
             _ => continue,
         };
         let Some(name) = (match key {
-            PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-            PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+            PropertyKey::StaticIdentifier(identifier) => {
+                Some(crate::js_str::JsText::Borrowed(identifier.name.as_str()))
+            }
+            PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+                Some(crate::js_str::JsText::of(literal))
+            }
             _ => None,
         }) else {
             continue;

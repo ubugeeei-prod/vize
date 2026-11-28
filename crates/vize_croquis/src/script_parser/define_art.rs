@@ -40,7 +40,7 @@ fn read_art_macros(source: &str) -> Reader {
     let allocator = Allocator::default();
     let source_type = SourceType::from_path("script.ts").unwrap_or_default();
     let ret = parse_program_for_analysis(&allocator, source, source_type);
-    if ret.panicked {
+    if ret.fatal_error {
         return Reader::default();
     }
     let mut reader = Reader::default();
@@ -93,7 +93,7 @@ impl Reader {
         if import.import_kind.is_type() {
             return;
         }
-        let source = import.source.value.as_str();
+        let source = crate::js_str::JsText::of(&import.source);
         for specifier in import.specifiers.iter().flatten() {
             let (local, is_type) = match specifier {
                 ImportDeclarationSpecifier::ImportSpecifier(s) => {
@@ -108,7 +108,7 @@ impl Reader {
             };
             if !is_type {
                 self.import_sources
-                    .insert(CompactString::new(local), CompactString::new(source));
+                    .insert(CompactString::new(local), CompactString::new(&source));
             }
         }
     }

@@ -1,6 +1,6 @@
 use super::{
     Argument, CallExpression, ClientOnlyScopeData, ClosureScopeData, CompactString, Expression,
-    ScriptParseResult, Statement, detect_call_argument_reactivity_loss, detect_provide_inject_call,
+    ScriptParseResult, detect_call_argument_reactivity_loss, detect_provide_inject_call,
     detect_race_condition_call, extract_function_params_with_occurrences, is_client_only_hook,
     walk_expression, walk_statement,
 };
@@ -89,15 +89,16 @@ pub(in crate::script_parser) fn walk_call_arguments(
                                 result.install_parameter_occurrences();
 
                                 // Walk the body
-                                if arrow.expression {
-                                    if let Some(Statement::ExpressionStatement(expr_stmt)) =
-                                        arrow.body.statements.first()
-                                    {
-                                        walk_expression(result, &expr_stmt.expression, source);
+                                match arrow.body.as_function_body() {
+                                    Some(body) => {
+                                        for stmt in body.statements.iter() {
+                                            walk_statement(result, stmt, source);
+                                        }
                                     }
-                                } else {
-                                    for stmt in arrow.body.statements.iter() {
-                                        walk_statement(result, stmt, source);
+                                    None => {
+                                        if let Some(expression) = arrow.get_expression() {
+                                            walk_expression(result, expression, source);
+                                        }
                                     }
                                 }
 

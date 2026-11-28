@@ -88,7 +88,7 @@ fn collect_from_array(result: &mut ScriptParseResult, array: &ArrayExpression<'_
         };
         result.macros.add_emit_with_declaration(
             EmitDefinition {
-                name: CompactString::new(literal.value.as_str()),
+                name: crate::js_str::string_literal_value(literal),
                 payload_type: None,
             },
             literal.span.start,

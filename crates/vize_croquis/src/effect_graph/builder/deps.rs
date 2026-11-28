@@ -1,6 +1,8 @@
 //! Reactive dependency extraction for effect graph builders.
 
-use oxc_ast::ast::{Argument, BindingPattern, Expression, FunctionBody, Statement};
+use oxc_ast::ast::{
+    Argument, ArrowFunctionBody, BindingPattern, Expression, FunctionBody, Statement,
+};
 use vize_carton::{CompactString, FxHashSet};
 
 pub(super) fn collect_argument_deps(
@@ -13,7 +15,7 @@ pub(super) fn collect_argument_deps(
         Argument::ArrowFunctionExpression(arrow) => {
             let mut inner_excluded = excluded.clone();
             collect_binding_pattern_names_from_params(&arrow.params, &mut inner_excluded);
-            collect_body_deps(&arrow.body, reactive_sources, &inner_excluded, deps);
+            collect_arrow_body_deps(&arrow.body, reactive_sources, &inner_excluded, deps);
         }
         Argument::FunctionExpression(function) => {
             let mut inner_excluded = excluded.clone();
@@ -25,6 +27,23 @@ pub(super) fn collect_argument_deps(
         _ => {
             if let Some(expression) = argument.as_expression() {
                 collect_expression_deps(expression, reactive_sources, excluded, deps);
+            }
+        }
+    }
+}
+
+/// A concise arrow body reads as its one expression statement.
+fn collect_arrow_body_deps(
+    body: &ArrowFunctionBody<'_>,
+    reactive_sources: &FxHashSet<CompactString>,
+    excluded: &FxHashSet<CompactString>,
+    deps: &mut std::collections::BTreeSet<CompactString>,
+) {
+    match body.as_expression() {
+        Some(expression) => collect_expression_deps(expression, reactive_sources, excluded, deps),
+        None => {
+            if let Some(body) = body.as_function_body() {
+                collect_body_deps(body, reactive_sources, excluded, deps);
             }
         }
     }
@@ -129,7 +148,7 @@ fn collect_expression_deps(
         Expression::ArrowFunctionExpression(arrow) => {
             let mut inner_excluded = excluded.clone();
             collect_binding_pattern_names_from_params(&arrow.params, &mut inner_excluded);
-            collect_body_deps(&arrow.body, reactive_sources, &inner_excluded, deps);
+            collect_arrow_body_deps(&arrow.body, reactive_sources, &inner_excluded, deps);
         }
         Expression::FunctionExpression(function) => {
             let mut inner_excluded = excluded.clone();

@@ -1,4 +1,4 @@
-use oxc_ast::ast::{Argument, BindingPattern, Expression, PropertyKey, VariableDeclarationKind};
+use oxc_ast::ast::{Argument, BindingPattern, Expression, VariableDeclarationKind};
 use oxc_span::GetSpan;
 
 use crate::macros::{DEFINE_PROPS, MacroKind, PropsDestructuredBindings, WITH_DEFAULTS};
@@ -427,11 +427,7 @@ pub(in crate::script_parser) fn process_variable_declarator(
             // Handle object destructuring
             for prop in obj.properties.iter() {
                 // Get the key (prop name in defineProps)
-                let key_name = match &prop.key {
-                    PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-                    PropertyKey::StringLiteral(s) => Some(s.value.as_str()),
-                    _ => None,
-                };
+                let key_name = pattern_keys::pattern_key_name(&prop.key);
 
                 // If destructuring from defineProps, use Props binding type
                 let binding_type = if is_define_props {
@@ -447,7 +443,7 @@ pub(in crate::script_parser) fn process_variable_declarator(
                         // Track destructure binding
                         if let Some(ref mut destructure) = props_destructure {
                             let key = key_name
-                                .map(CompactString::new)
+                                .clone()
                                 .unwrap_or_else(|| CompactString::new(&local_name));
 
                             // Extract default value if present (assignment pattern), including
@@ -464,7 +460,7 @@ pub(in crate::script_parser) fn process_variable_declarator(
                         }
 
                         let key = key_name
-                            .map(CompactString::new)
+                            .clone()
                             .unwrap_or_else(|| CompactString::new(&local_name));
                         result.record_reactive_origin(
                             CompactString::new(&local_name),

@@ -4,6 +4,7 @@ use oxc_ast::ast::{ImportDeclaration, ImportDeclarationSpecifier};
 
 use crate::ScopeBinding;
 use crate::croquis::ImportStatementInfo;
+use crate::js_str::{export_name, export_name_str, export_name_value, string_literal_str};
 use crate::scope::{ExternalModuleScopeData, ImportedExport};
 use vize_carton::CompactString;
 use vize_relief::BindingType;
@@ -24,7 +25,8 @@ pub(super) fn process_import(result: &mut ScriptParseResult, import: &ImportDecl
     });
 
     let is_type_only = import.import_kind.is_type();
-    let source_name = import.source.value.as_str();
+    let mut legacy_source = CompactString::default();
+    let source_name = string_literal_str(&import.source, &mut legacy_source);
     let span = import.span;
     let exports = if is_type_only {
         Vec::new()
@@ -57,9 +59,11 @@ pub(super) fn process_import(result: &mut ScriptParseResult, import: &ImportDecl
                     (specifier.local.name.as_str(), false, specifier.local.span)
                 }
             };
+            let imported_name;
             let exported = match spec {
                 ImportDeclarationSpecifier::ImportSpecifier(specifier) => {
-                    specifier.imported.name().as_str()
+                    imported_name = export_name(&specifier.imported);
+                    imported_name.as_str()
                 }
                 ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => "default",
                 ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => "*",
@@ -72,7 +76,7 @@ pub(super) fn process_import(result: &mut ScriptParseResult, import: &ImportDecl
             if source_name == "vue"
                 && let ImportDeclarationSpecifier::ImportSpecifier(specifier) = spec
             {
-                let imported = specifier.imported.name().as_str();
+                let imported = export_name_str(&specifier.imported);
                 if is_vue_runtime_api(imported) && imported != name {
                     result
                         .reactivity_aliases
@@ -157,14 +161,16 @@ fn value_exports(import: &ImportDeclaration<'_>) -> Vec<ImportedExport> {
         };
         exports.push(ImportedExport {
             local_name: CompactString::new(local_name),
-            export_name: CompactString::new(export_name),
+            export_name,
         });
     }
     exports
 }
 
 /// `(local name, exported name)` for a value import of one export.
-fn exported_name<'a>(specifier: &'a ImportDeclarationSpecifier<'a>) -> Option<(&'a str, &'a str)> {
+fn exported_name<'a>(
+    specifier: &'a ImportDeclarationSpecifier<'a>,
+) -> Option<(&'a str, CompactString)> {
     match specifier {
         ImportDeclarationSpecifier::ImportSpecifier(specifier) => {
             if specifier.import_kind.is_type() {
@@ -172,12 +178,13 @@ fn exported_name<'a>(specifier: &'a ImportDeclarationSpecifier<'a>) -> Option<(&
             }
             Some((
                 specifier.local.name.as_str(),
-                specifier.imported.name().as_str(),
+                export_name_value(&specifier.imported),
             ))
         }
-        ImportDeclarationSpecifier::ImportDefaultSpecifier(specifier) => {
-            Some((specifier.local.name.as_str(), "default"))
-        }
+        ImportDeclarationSpecifier::ImportDefaultSpecifier(specifier) => Some((
+            specifier.local.name.as_str(),
+            CompactString::const_new("default"),
+        )),
         ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => None,
     }
 }

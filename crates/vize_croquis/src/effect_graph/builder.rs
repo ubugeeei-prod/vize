@@ -30,7 +30,7 @@ fn build_effect_graph_from_source(source: &str, path: &str) -> EffectGraph {
     let allocator = Allocator::default();
     let source_type = SourceType::from_path(path).unwrap_or_default();
     let ret = Parser::new(&allocator, source, source_type).parse();
-    if ret.panicked || !ret.diagnostics.is_empty() {
+    if ret.fatal_error || !ret.diagnostics.is_empty() {
         return EffectGraph::default();
     }
     build_effect_graph_from_program(&ret.program)
@@ -60,7 +60,7 @@ fn collect_vue_api_aliases(
     let Statement::ImportDeclaration(import) = statement else {
         return;
     };
-    if import.source.value.as_str() != "vue" || import.import_kind.is_type() {
+    if import.source.value != "vue" || import.import_kind.is_type() {
         return;
     }
     let Some(specifiers) = &import.specifiers else {
@@ -71,7 +71,7 @@ fn collect_vue_api_aliases(
         if let oxc_ast::ast::ImportDeclarationSpecifier::ImportSpecifier(specifier) = specifier
             && !specifier.import_kind.is_type()
         {
-            let imported = specifier.imported.name().as_str();
+            let imported = crate::js_str::export_name_str(&specifier.imported);
             let local = specifier.local.name.as_str();
             if is_reactive_api(imported) || is_effect_api(imported) {
                 api_aliases.insert(CompactString::new(local), CompactString::new(imported));

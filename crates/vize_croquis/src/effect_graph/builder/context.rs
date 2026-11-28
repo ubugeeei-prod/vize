@@ -60,8 +60,8 @@ pub(super) fn variable_declaration_from_statement<'a>(
 ) -> Option<&'a VariableDeclaration<'a>> {
     match statement {
         Statement::VariableDeclaration(declaration) => Some(declaration),
-        Statement::ExportNamedDeclaration(export) => match export.declaration.as_ref() {
-            Some(Declaration::VariableDeclaration(declaration)) => Some(declaration),
+        Statement::ExportDeclaration(export) => match &export.declaration {
+            Declaration::VariableDeclaration(declaration) => Some(declaration),
             _ => None,
         },
         _ => None,
@@ -76,19 +76,15 @@ fn collect_top_level_bindings(statement: &Statement<'_>, bindings: &mut FxHashSe
     match statement {
         Statement::FunctionDeclaration(function) => collect_named_binding(&function.id, bindings),
         Statement::ClassDeclaration(class) => collect_named_binding(&class.id, bindings),
-        Statement::ExportNamedDeclaration(export) => {
-            if let Some(declaration) = &export.declaration {
-                match declaration {
-                    Declaration::FunctionDeclaration(function) => {
-                        collect_named_binding(&function.id, bindings);
-                    }
-                    Declaration::ClassDeclaration(class) => {
-                        collect_named_binding(&class.id, bindings);
-                    }
-                    _ => {}
-                }
+        Statement::ExportDeclaration(export) => match &export.declaration {
+            Declaration::FunctionDeclaration(function) => {
+                collect_named_binding(&function.id, bindings);
             }
-        }
+            Declaration::ClassDeclaration(class) => {
+                collect_named_binding(&class.id, bindings);
+            }
+            _ => {}
+        },
         Statement::ImportDeclaration(import) => {
             if import.import_kind.is_type() {
                 return;

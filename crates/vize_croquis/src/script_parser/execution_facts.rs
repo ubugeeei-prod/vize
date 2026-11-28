@@ -3,7 +3,7 @@
 use oxc_ast::ast::{
     ArrowFunctionExpression, AssignmentTarget, BindingIdentifier, ComputedMemberExpression,
     ForOfStatement, Function, IdentifierReference, ImportDeclaration, ImportDeclarationSpecifier,
-    Program, StaticMemberExpression,
+    Program, StaticMemberExpression, TSInterfaceHeritage, TSTypeName,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_syntax::scope::ScopeFlags;
@@ -87,7 +87,7 @@ impl<'a, const CALLBACKS: bool> Visit<'a> for ExecutionVisitor<CALLBACKS> {
                 if let ImportDeclarationSpecifier::ImportSpecifier(specifier) = specifier
                     && !specifier.import_kind.is_type()
                     && matches!(
-                        specifier.imported.name().as_str(),
+                        crate::js_str::export_name_str(&specifier.imported),
                         "computed" | "watchEffect"
                     )
                 {
@@ -135,6 +135,22 @@ impl<'a, const CALLBACKS: bool> Visit<'a> for ExecutionVisitor<CALLBACKS> {
             );
         }
         walk::walk_static_member_expression(self, it);
+    }
+
+    /// `interface I extends A.prototype {}` names its parent as a member
+    /// chain, read exactly as the static member expression it once parsed as.
+    fn visit_ts_interface_heritage(&mut self, it: &TSInterfaceHeritage<'a>) {
+        if CALLBACKS {
+            let mut name = &it.type_name;
+            while let TSTypeName::QualifiedName(qualified) = name {
+                self.intrinsic_override |= matches!(
+                    qualified.right.name.as_str(),
+                    "prototype" | "constructor" | "__proto__"
+                );
+                name = &qualified.left;
+            }
+        }
+        walk::walk_ts_interface_heritage(self, it);
     }
 
     fn visit_computed_member_expression(&mut self, it: &ComputedMemberExpression<'a>) {

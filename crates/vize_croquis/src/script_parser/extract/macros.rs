@@ -87,17 +87,13 @@ pub fn process_call_expression(
 
         MacroKind::DefineModel => {
             // Extract model name (first string argument or 'modelValue' by default)
-            let model_name = call
-                .arguments
-                .first()
-                .and_then(|arg| {
-                    if let Argument::StringLiteral(s) = arg {
-                        Some(s.value.as_str())
-                    } else {
-                        None
-                    }
-                })
-                .unwrap_or("modelValue");
+            let mut legacy_model_name = CompactString::default();
+            let model_name = match call.arguments.first() {
+                Some(Argument::StringLiteral(s)) => {
+                    crate::js_str::string_literal_str(s, &mut legacy_model_name)
+                }
+                _ => "modelValue",
+            };
             // The prop a model declares is camelized, as every Vue prop is:
             // `defineModel('g-g')` is read as `$props.gG` and updated through
             // `update:gG`.
@@ -281,8 +277,8 @@ pub(in crate::script_parser) fn extract_define_art(
             component_source_span = Some((source.literal_start, source.literal_end));
             component_source_value_span = Some((source.value_start, source.value_end));
             (
-                component_name_from_source(source.value),
-                Some(CompactString::new(source.value)),
+                component_name_from_source(&source.value),
+                Some(CompactString::new(&source.value)),
             )
         } else {
             let component_name = argument_identifier(first_arg)?;

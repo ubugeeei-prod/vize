@@ -61,63 +61,57 @@ pub fn process_statement(result: &mut ScriptParseResult, stmt: &Statement<'_>, s
 
         Statement::ImportDeclaration(import) => super::imports::process_import(result, import),
 
+        // Re-export: `export { ... } from "..."`
+        Statement::ExportFromDeclaration(export) => {
+            result.re_exports.push(ReExportInfo {
+                start: export.span.start,
+                end: export.span.end,
+            });
+            record_reexport_forwards(result, export);
+        }
+
+        // Specifier-only export without a declaration, e.g.
+        // `export { Foo }` / `export type { Foo }`. These re-export
+        // local or imported bindings and are only valid at module top
+        // level, so lift them out of the synthetic `__setup` function.
         Statement::ExportNamedDeclaration(export) => {
-            // Re-export: `export { ... } from "..."`
-            if export.source.is_some() {
-                result.re_exports.push(ReExportInfo {
-                    start: export.span.start,
-                    end: export.span.end,
-                });
-                record_reexport_forwards(result, export);
-                return;
+            if !export.export_kind.is_type()
+                && !result.skip_diagnostics
+                && result.occurrence_capture.is_some()
+            {
+                result.setup_context.refuse_ssr_functions();
             }
+            result.re_exports.push(ReExportInfo {
+                start: export.span.start,
+                end: export.span.end,
+            });
+        }
 
-            // Specifier-only export without a declaration, e.g.
-            // `export { Foo }` / `export type { Foo }`. These re-export
-            // local or imported bindings and are only valid at module top
-            // level, so lift them out of the synthetic `__setup` function.
-            if export.declaration.is_none() {
-                if !export.export_kind.is_type()
-                    && !result.skip_diagnostics
-                    && result.occurrence_capture.is_some()
-                {
-                    result.setup_context.refuse_ssr_functions();
-                }
-                result.re_exports.push(ReExportInfo {
-                    start: export.span.start,
-                    end: export.span.end,
-                });
-                return;
+        Statement::ExportDeclaration(export) => {
+            let decl = &export.declaration;
+            let type_only = export.export_kind().is_type();
+            if !type_only && !result.skip_diagnostics && result.occurrence_capture.is_some() {
+                result.setup_context.refuse_ssr_functions();
             }
-
-            if let Some(decl) = &export.declaration {
-                if !export.export_kind.is_type()
-                    && !result.skip_diagnostics
-                    && result.occurrence_capture.is_some()
-                {
-                    result.setup_context.refuse_ssr_functions();
+            // Check if the declaration itself is a type declaration
+            match decl {
+                Declaration::TSTypeAliasDeclaration(_) | Declaration::TSInterfaceDeclaration(_) => {
+                    // Type exports are valid in script setup
+                    result.register_local_type(decl, source);
+                    process_type_export(result, decl, stmt.span());
                 }
-                // Check if the declaration itself is a type declaration
-                match decl {
-                    Declaration::TSTypeAliasDeclaration(_)
-                    | Declaration::TSInterfaceDeclaration(_) => {
-                        // Type exports are valid in script setup
+                _ => {
+                    // Check if it's a type-only export (export type { ... })
+                    if type_only {
                         result.register_local_type(decl, source);
                         process_type_export(result, decl, stmt.span());
-                    }
-                    _ => {
-                        // Check if it's a type-only export (export type { ... })
-                        if export.export_kind.is_type() {
-                            result.register_local_type(decl, source);
-                            process_type_export(result, decl, stmt.span());
-                        } else if result.is_non_setup_script {
-                            // Plain <script> exports stay in the synthetic setup
-                            // scope, so keep their bindings available to the template.
-                            process_exported_value_declaration(result, decl, source);
-                        } else if !result.is_non_setup_script {
-                            // Value exports are invalid in script setup
-                            process_invalid_export(result, decl, stmt.span());
-                        }
+                    } else if result.is_non_setup_script {
+                        // Plain <script> exports stay in the synthetic setup
+                        // scope, so keep their bindings available to the template.
+                        process_exported_value_declaration(result, decl, source);
+                    } else if !result.is_non_setup_script {
+                        // Value exports are invalid in script setup
+                        process_invalid_export(result, decl, stmt.span());
                     }
                 }
             }
@@ -294,22 +288,20 @@ fn process_exported_value_declaration(
 
 fn record_reexport_forwards(
     result: &mut ScriptParseResult,
-    export: &oxc_ast::ast::ExportNamedDeclaration<'_>,
+    export: &oxc_ast::ast::ExportFromDeclaration<'_>,
 ) {
     if export.export_kind.is_type() {
         return;
     }
-    let Some(source) = export.source.as_ref() else {
-        return;
-    };
     for specifier in &export.specifiers {
         if specifier.export_kind.is_type() {
             continue;
         }
+        let (exported, imported) = crate::js_str::export_specifier_names(specifier);
         result.re_export_forwards.push(ReExportForward {
-            source: CompactString::new(source.value.as_str()),
-            imported: CompactString::new(specifier.local.name().as_str()),
-            exported: CompactString::new(specifier.exported.name().as_str()),
+            source: crate::js_str::string_literal_value(&export.source),
+            imported,
+            exported,
         });
     }
 }

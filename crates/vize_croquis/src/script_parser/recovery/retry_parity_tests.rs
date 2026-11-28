@@ -17,11 +17,11 @@ use super::{
 // this reference is deliberately independent of the optimized dispatch logic.
 fn previous<'a>(allocator: &'a Allocator, source: &'a str, kind: SourceType) -> ParserReturn<'a> {
     let original = Parser::new(allocator, source, kind).parse();
-    if !original.panicked && original.diagnostics.is_empty() {
+    if !original.fatal_error && original.diagnostics.is_empty() {
         return original;
     }
     let mut analysis = String::from(source);
-    if !original.panicked {
+    if !original.fatal_error {
         let Some(range) = incomplete_call_operator(&original, source)
             .or_else(|| incomplete_call_before_declaration(source))
         else {
@@ -32,7 +32,7 @@ fn previous<'a>(allocator: &'a Allocator, source: &'a str, kind: SourceType) -> 
     for _ in 0..4 {
         let view = allocator.alloc_str(&analysis);
         let mut parsed = Parser::new(allocator, view, kind).parse();
-        if !parsed.panicked {
+        if !parsed.fatal_error {
             parsed.program.source_text = source;
             parsed.diagnostics = original.diagnostics;
             return parsed;
@@ -66,7 +66,7 @@ fn packet(parsed: &ParserReturn<'_>) -> Packet {
         diagnostics: format!("{:?}", parsed.diagnostics),
         irregular_whitespaces: format!("{:?}", parsed.irregular_whitespaces),
         tokens: format!("{:?}", parsed.tokens),
-        panicked: parsed.panicked,
+        panicked: parsed.fatal_error,
         flow: parsed.is_flow_language,
     }
 }
@@ -80,7 +80,7 @@ fn same_packet(source: &str, kind: SourceType) -> bool {
         packet(&previous(&old_allocator, source, kind)),
         "all public parser observations must match for {source:?}"
     );
-    current.panicked
+    current.fatal_error
 }
 
 #[test]
@@ -135,7 +135,7 @@ fn irreparable_large_unicode_crlf_sources_keep_complete_parser_packets() {
         let current_allocator = Allocator::default();
         let current = parse_program_for_analysis(&current_allocator, &source, SourceType::ts());
         let old = previous(&previous_allocator, &source, SourceType::ts());
-        assert!(current.panicked && old.panicked);
+        assert!(current.fatal_error && old.fatal_error);
         assert!(!current.diagnostics.is_empty());
         assert_eq!(current.program.source_text, source);
         assert_eq!(

@@ -15,7 +15,7 @@ pub(super) fn parse(segment: &str) -> Option<TypeProperty> {
     let source = cstr!("type $Member = {{ {segment} }}");
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let [Statement::TSTypeAliasDeclaration(alias)] = parsed.program.body.as_slice() else {
@@ -28,11 +28,15 @@ pub(super) fn parse(segment: &str) -> Option<TypeProperty> {
         return None;
     };
     let name = match &property.key {
-        PropertyKey::StaticIdentifier(identifier) if !property.computed => {
+        PropertyKey::StaticIdentifier(identifier) if !property.key.is_computed() => {
             CompactString::new(identifier.name.as_str())
         }
-        PropertyKey::StringLiteral(value) => CompactString::new(value.value.as_str()),
-        PropertyKey::NumericLiteral(value) => CompactString::new(value.value.to_js_string()),
+        PropertyKey::StringLiteral(value) | PropertyKey::StaticStringLiteral(value) => {
+            crate::js_str::string_literal_value(value)
+        }
+        PropertyKey::NumericLiteral(value) | PropertyKey::StaticNumericLiteral(value) => {
+            CompactString::new(value.value.to_js_string())
+        }
         _ => return None,
     };
     Some(TypeProperty {

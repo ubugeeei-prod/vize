@@ -10,7 +10,7 @@ fn parser_truth(member: &str) -> Option<Packet> {
     let source = cstr!("type Props = {{ {member} }}");
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let [Statement::TSTypeAliasDeclaration(alias)] = parsed.program.body.as_slice() else {
@@ -23,8 +23,10 @@ fn parser_truth(member: &str) -> Option<Packet> {
         return None;
     };
     let name = match &property.key {
-        PropertyKey::StaticIdentifier(value) if !property.computed => value.name.as_str(),
-        PropertyKey::StringLiteral(value) => value.value.as_str(),
+        PropertyKey::StaticIdentifier(value) if !property.key.is_computed() => value.name.as_str(),
+        PropertyKey::StringLiteral(value) | PropertyKey::StaticStringLiteral(value) => {
+            value.value.as_str()?
+        }
         _ => return None,
     };
     Some((

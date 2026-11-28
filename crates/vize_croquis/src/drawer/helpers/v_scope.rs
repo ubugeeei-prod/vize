@@ -68,7 +68,7 @@ pub fn extract_v_scope_bindings(expr: &str) -> SmallVec<[VScopeBinding; 4]> {
         };
 
         // Computed keys (`[expr]: ...`) are not statically resolvable names.
-        if prop.computed {
+        if prop.key.is_computed() {
             continue;
         }
 
@@ -76,11 +76,10 @@ pub fn extract_v_scope_bindings(expr: &str) -> SmallVec<[VScopeBinding; 4]> {
             PropertyKey::StaticIdentifier(ident) => {
                 (CompactString::new(ident.name.as_str()), ident.span)
             }
-            PropertyKey::StringLiteral(lit) => {
-                let name = lit.value.as_str();
-                if !is_identifier(name) {
+            PropertyKey::StringLiteral(lit) | PropertyKey::StaticStringLiteral(lit) => {
+                let Some(name) = lit.value.as_str().filter(|name| is_identifier(name)) else {
                     continue;
-                }
+                };
                 (CompactString::new(name), lit.span)
             }
             _ => continue,

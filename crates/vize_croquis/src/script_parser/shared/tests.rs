@@ -35,7 +35,7 @@ fn a_shared_parse_matches_a_private_one() {
     let text = "import { ref } from 'vue'\nconst count = ref(\n";
     let summary = |parsed: &ParserReturn<'_>| {
         (
-            parsed.panicked,
+            parsed.fatal_error,
             parsed.diagnostics.len(),
             parsed.program.body.len(),
         )
@@ -67,7 +67,7 @@ fn a_ts_or_tsx_extension_shares_the_dialect_parse_and_others_stay_apart() {
     let from_path = |path| SourceType::from_path(path).unwrap_or_default();
     let summary = |parsed: &ParserReturn<'_>| {
         (
-            parsed.panicked,
+            parsed.fatal_error,
             parsed.diagnostics.len(),
             parsed.program.body.len(),
         )
@@ -117,7 +117,7 @@ fn parse_debug(text: &str, source_type: SourceType) -> vize_carton::String {
         "{:?}\n{:?}\n{}",
         parsed.program,
         diagnostics,
-        parsed.panicked
+        parsed.fatal_error
     )
 }
 
@@ -207,7 +207,7 @@ fn a_kept_parse_outlives_its_handle() {
     let parsed = kept.get();
     assert_eq!(parsed.program.source_text, text);
     assert_eq!(parsed.program.body.len(), 1);
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     assert_eq!(kept.0.text, text);
     drop(kept);
 }

@@ -30,7 +30,7 @@ impl TokenWalk {
                             AssignmentTargetProperty::AssignmentTargetPropertyProperty(
                                 property,
                             ) => {
-                                if property.computed {
+                                if property.name.is_computed() {
                                     walk.expression(property.name.as_expression()?)?;
                                 }
                                 walk.target_default(&property.binding)?;

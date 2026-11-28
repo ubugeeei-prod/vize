@@ -9,7 +9,7 @@ use oxc_ast::ast::{ArrayExpressionElement, Expression, ObjectPropertyKind, Prope
 use super::super::IdentifierRef;
 use assignment_target::{walk_assignment_target, walk_simple_assignment_target};
 use facts::IdentifierWalk;
-use scopes::{walk_function_body, walk_parameters};
+use scopes::{walk_arrow_body, walk_function_body, walk_parameters};
 
 pub(super) fn walk_expr(expr: &Expression<'_>, identifiers: &mut IdentifierWalk) {
     type_reads::refuse_expression_types(expr, identifiers);
@@ -31,7 +31,7 @@ pub(super) fn walk_expr(expr: &Expression<'_>, identifiers: &mut IdentifierWalk)
             for prop in obj.properties.iter() {
                 match prop {
                     ObjectPropertyKind::ObjectProperty(p) => {
-                        if p.computed
+                        if p.key.is_computed()
                             && let Some(key_expr) = p.key.as_expression()
                         {
                             walk_expr(key_expr, identifiers);
@@ -114,7 +114,7 @@ pub(super) fn walk_expr(expr: &Expression<'_>, identifiers: &mut IdentifierWalk)
         Expression::ArrowFunctionExpression(arrow) => {
             let mut locals: Vec<&str> = Vec::new();
             walk_parameters(&arrow.params, &mut locals, identifiers);
-            walk_function_body(&arrow.body, &mut locals, identifiers);
+            walk_arrow_body(&arrow.body, &mut locals, identifiers);
         }
         Expression::FunctionExpression(function) => {
             let mut locals: Vec<&str> = Vec::new();

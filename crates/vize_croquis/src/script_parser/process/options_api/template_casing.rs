@@ -1,5 +1,6 @@
 //! Authored registration keys for template tag casing.
 
+use crate::js_str::JsText;
 use oxc_ast::ast::{
     Argument, ExportDefaultDeclarationKind, Expression, ObjectExpression, ObjectPropertyKind,
     PropertyKey,
@@ -38,7 +39,7 @@ pub(super) fn collect_direct_component_names(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if static_key_name(&property.key) != Some("components") {
+        if static_key_name(&property.key).as_deref() != Some("components") {
             return None;
         }
         let Expression::ObjectExpression(object) = &property.value else {
@@ -62,14 +63,14 @@ pub(super) fn collect_direct_component_names(
     }
 }
 
-fn static_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
+fn static_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<JsText<'a>> {
     if let PropertyKey::TemplateLiteral(template) = key {
         return template
             .expressions
             .is_empty()
             .then(|| template.quasis.first())
             .flatten()
-            .and_then(|quasi| quasi.value.cooked.as_ref().map(|value| value.as_str()));
+            .and_then(|quasi| quasi.value.cooked.map(JsText::from_js));
     }
     property_key_name(key)
 }

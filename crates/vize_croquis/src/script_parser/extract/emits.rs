@@ -11,6 +11,7 @@ use oxc_ast::ast::{
 };
 use oxc_span::{GetSpan, Span};
 
+use crate::js_str::JsText;
 use crate::macros::EmitDefinition;
 use vize_carton::{CompactString, String};
 
@@ -79,7 +80,7 @@ fn extract_emits_from_array(
         if let oxc_ast::ast::ArrayExpressionElement::StringLiteral(s) = elem {
             result.macros.add_emit_with_declaration(
                 EmitDefinition {
-                    name: CompactString::new(s.value.as_str()),
+                    name: crate::js_str::string_literal_value(s),
                     payload_type: None,
                 },
                 s.span.start,
@@ -100,10 +101,15 @@ fn extract_emits_from_object(
         match prop {
             ObjectPropertyKind::ObjectProperty(prop) => {
                 let (name, span) = match &prop.key {
-                    PropertyKey::StaticIdentifier(id) => (id.name.as_str(), id.span),
-                    PropertyKey::StringLiteral(s) => (s.value.as_str(), s.span),
+                    PropertyKey::StaticIdentifier(id) => {
+                        (JsText::Borrowed(id.name.as_str()), id.span)
+                    }
+                    PropertyKey::StringLiteral(s) | PropertyKey::StaticStringLiteral(s) => {
+                        (JsText::of(s), s.span)
+                    }
                     _ => continue,
                 };
+                let name = name.as_str();
 
                 result.macros.add_emit_with_declaration(
                     EmitDefinition {

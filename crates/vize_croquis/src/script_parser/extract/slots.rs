@@ -39,7 +39,7 @@ fn extract_slots_from_ts_type(result: &mut ScriptParseResult, ty: &TSType<'_>, s
                                 name: CompactString::new(name),
                                 props_type,
                             },
-                            (!property.computed).then_some((span.start, span.end)),
+                            (!property.key.is_computed()).then_some((span.start, span.end)),
                         );
                     }
                     oxc_ast::ast::TSSignature::TSMethodSignature(method) => {
@@ -52,7 +52,7 @@ fn extract_slots_from_ts_type(result: &mut ScriptParseResult, ty: &TSType<'_>, s
                                 name: CompactString::new(name),
                                 props_type: first_param_type(&method.params, source),
                             },
-                            (!method.computed).then_some((span.start, span.end)),
+                            (!method.key.is_computed()).then_some((span.start, span.end)),
                         );
                     }
                     _ => {}

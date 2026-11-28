@@ -1,8 +1,8 @@
 //! Optional export admission from the same original script parser result.
 
 use oxc_ast::ast::{
-    Declaration, ExportNamedDeclaration, ExportSpecifier, ImportDeclarationSpecifier,
-    ModuleExportName, Statement,
+    Declaration, ExportDeclaration, ExportNamedDeclaration, ExportSpecifier,
+    ImportDeclarationSpecifier, ModuleExportName, Statement,
 };
 use oxc_parser::ParserReturn;
 use vize_carton::{CompactString, FxHashMap};
@@ -46,6 +46,8 @@ impl ModuleExportCapture {
                 && matches!(
                     statement,
                     Statement::ExportAllDeclaration(_)
+                        | Statement::ExportDeclaration(_)
+                        | Statement::ExportFromDeclaration(_)
                         | Statement::ExportNamedDeclaration(_)
                         | Statement::ExportDefaultDeclaration(_)
                 )
@@ -57,7 +59,7 @@ impl ModuleExportCapture {
 
     pub(crate) fn observe(&mut self, parsed: &ParserReturn<'_>) {
         self.observed = true;
-        self.unknown |= parsed.panicked
+        self.unknown |= parsed.fatal_error
             || !parsed.diagnostics.is_empty()
             || !parsed.module_record.star_export_entries.is_empty();
         if self.unknown {
@@ -66,8 +68,9 @@ impl ModuleExportCapture {
         let locals = top_level_kinds(&parsed.program.body);
         for statement in &parsed.program.body {
             let proved = match statement {
+                Statement::ExportDeclaration(export) => self.record_declaration(export),
                 Statement::ExportNamedDeclaration(export) => self.record_named(export, &locals),
-                Statement::ExportAllDeclaration(_) => false,
+                Statement::ExportAllDeclaration(_) | Statement::ExportFromDeclaration(_) => false,
                 _ => true,
             };
             if !proved {
@@ -79,33 +82,34 @@ impl ModuleExportCapture {
 
     /// Record the names of one local named export. Returns `false` when a name
     /// or its type/value meaning cannot be proved from this module alone.
+    fn record_declaration(&mut self, export: &ExportDeclaration<'_>) -> bool {
+        let declaration = &export.declaration;
+        if matches!(
+            declaration,
+            Declaration::TSExternalModuleDeclaration(_)
+                | Declaration::TSNamespaceDeclaration(_)
+                | Declaration::TSGlobalDeclaration(_)
+                | Declaration::TSImportEqualsDeclaration(_)
+        ) {
+            return false;
+        }
+        let type_only = export.export_kind().is_type() || is_type_declaration(declaration);
+        let Some(names) = declared_names(declaration) else {
+            return false;
+        };
+        for name in names {
+            self.push(name, type_only);
+        }
+        true
+    }
+
+    /// Record the names of one local specifier export.
     fn record_named(
         &mut self,
         export: &ExportNamedDeclaration<'_>,
         locals: &FxHashMap<&str, LocalKind>,
     ) -> bool {
-        if export.source.is_some() {
-            return false;
-        }
         let whole_type = export.export_kind.is_type();
-        if let Some(declaration) = &export.declaration {
-            if matches!(
-                declaration,
-                Declaration::TSModuleDeclaration(_)
-                    | Declaration::TSGlobalDeclaration(_)
-                    | Declaration::TSImportEqualsDeclaration(_)
-            ) {
-                return false;
-            }
-            let type_only = whole_type || is_type_declaration(declaration);
-            let Some(names) = declared_names(declaration) else {
-                return false;
-            };
-            for name in names {
-                self.push(name, type_only);
-            }
-            return true;
-        }
         export
             .specifiers
             .iter()
@@ -127,14 +131,14 @@ impl ModuleExportCapture {
         if exported == "default" {
             // A default re-export of an imported binding is indirect.
             return matches!(
-                locals.get(specifier.local.name().as_str()),
+                locals.get(crate::js_str::export_name_str(&specifier.local)),
                 Some(LocalKind::Value)
             );
         }
         let type_only = if whole_type || specifier.export_kind.is_type() {
             true
         } else {
-            match locals.get(specifier.local.name().as_str()) {
+            match locals.get(crate::js_str::export_name_str(&specifier.local)) {
                 Some(LocalKind::Type) => true,
                 Some(LocalKind::Value) => false,
                 Some(LocalKind::Ambiguous) | None => return false,
@@ -158,7 +162,8 @@ impl ModuleExportCapture {
             statement,
             Statement::TSExportAssignment(_)
                 | Statement::TSNamespaceExportDeclaration(_)
-                | Statement::TSModuleDeclaration(_)
+                | Statement::TSExternalModuleDeclaration(_)
+                | Statement::TSNamespaceDeclaration(_)
                 | Statement::TSImportEqualsDeclaration(_)
         );
     }
@@ -270,10 +275,7 @@ fn top_level_kinds<'a>(body: &'a [Statement<'a>]) -> FxHashMap<&'a str, LocalKin
                 }
                 continue;
             }
-            Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                Some(declaration) => declaration,
-                None => continue,
-            },
+            Statement::ExportDeclaration(export) => &export.declaration,
             _ => match statement.as_declaration() {
                 Some(declaration) => declaration,
                 None => continue,

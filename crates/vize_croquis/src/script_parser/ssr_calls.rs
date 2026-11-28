@@ -76,7 +76,7 @@ fn deferred_watch(call: &CallExpression<'_>) -> bool {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return false;
         };
-        if property.computed
+        if property.key.is_computed()
             || property.method
             || property.shorthand
             || property.kind != PropertyKind::Init
@@ -86,7 +86,7 @@ fn deferred_watch(call: &CallExpression<'_>) -> bool {
         let Some(name) = property.key.static_name() else {
             return false;
         };
-        match name.as_ref() {
+        match name.as_str().unwrap_or(crate::js_str::UNMATCHED) {
             "immediate" => {
                 if immediate_seen
                     || !matches!(property.value.get_inner_expression(), Expression::BooleanLiteral(value) if !value.value)
@@ -99,7 +99,7 @@ fn deferred_watch(call: &CallExpression<'_>) -> bool {
                 // Synchronous watchers can run after a source mutation during
                 // SSR; unknown flush behavior cannot justify an exemption.
                 if flush_seen
-                    || !matches!(property.value.get_inner_expression(), Expression::StringLiteral(value) if matches!(value.value.as_str(), "pre" | "post"))
+                    || !matches!(property.value.get_inner_expression(), Expression::StringLiteral(value) if matches!(value.value.as_str(), Some("pre" | "post")))
                 {
                     return false;
                 }

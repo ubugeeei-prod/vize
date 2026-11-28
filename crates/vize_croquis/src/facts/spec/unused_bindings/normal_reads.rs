@@ -24,7 +24,7 @@ pub(super) fn read(script: Option<&SfcScriptBlock<'_>>) -> Option<BTreeSet<Compa
         },
     )
     .parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let built = SemanticBuilder::new()

@@ -174,7 +174,7 @@ pub(in crate::script_parser) fn collect_param_sites(
         BindingPattern::ObjectPattern(object) => {
             let mut has_default = false;
             for property in &object.properties {
-                has_default |= property.computed;
+                has_default |= property.key.is_computed();
                 has_default |= collect_param_sites(&property.value, note);
             }
             if let Some(rest) = &object.rest {

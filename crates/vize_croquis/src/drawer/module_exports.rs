@@ -185,10 +185,10 @@ mod tests {
         let source = "const slots = {}; const 雪 = 1; slots. /* editing */;";
         let allocator = Allocator::default();
         let original = Parser::new(&allocator, source, SourceType::ts()).parse();
-        assert!(original.panicked);
+        assert!(original.fatal_error);
         let recovered =
             crate::script_parser::parse_program_for_analysis(&allocator, source, SourceType::ts());
-        assert!(!recovered.panicked);
+        assert!(!recovered.fatal_error);
         assert!(!recovered.diagnostics.is_empty());
         assert_eq!(recovered.program.source_text, source);
         for setup in [false, true] {
@@ -315,7 +315,7 @@ mod tests {
         let source = "interface Private { label: string }; const local = 1;";
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
-        assert!(!parsed.panicked && parsed.diagnostics.is_empty());
+        assert!(!parsed.fatal_error && parsed.diagnostics.is_empty());
         for authentic_first in [false, true] {
             let mut ordinary = Drawer::with_options(DrawerOptions::full());
             let mut captured =

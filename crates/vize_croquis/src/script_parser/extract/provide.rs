@@ -170,7 +170,7 @@ fn type_source(ty: &TSType<'_>, source: &str) -> Option<CompactString> {
 pub fn extract_provide_key(arg: &Argument<'_>, source: &str) -> Option<ProvideKey> {
     match arg {
         Argument::StringLiteral(s) => {
-            Some(ProvideKey::String(CompactString::new(s.value.as_str())))
+            Some(ProvideKey::String(crate::js_str::string_literal_value(s)))
         }
         Argument::Identifier(id) => {
             // Could be a Symbol or a variable reference - treat as Symbol for now

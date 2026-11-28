@@ -5,6 +5,7 @@ use oxc_span::{GetSpan, Span};
 use vize_carton::CompactString;
 
 use super::{ScriptParseResult, extract_emit_payload_tuple, type_annotation_source};
+use crate::js_str::JsText;
 use crate::macros::EmitDefinition;
 
 pub fn extract_emits_from_type(
@@ -38,10 +39,12 @@ pub fn extract_emits_from_type(
                     let payload = (call.type_parameters.is_none() && call.this_param.is_none())
                         .then(|| extract_emit_payload_tuple(&call.params, source, 1))
                         .flatten();
-                    (event.value.as_str(), event.span, payload)
+                    (JsText::of(event), event.span, payload)
                 }
                 TSSignature::TSPropertySignature(property) => {
-                    let Some((name, span)) = property_name(&property.key, property.computed) else {
+                    let Some((name, span)) =
+                        property_name(&property.key, property.key.is_computed())
+                    else {
                         continue;
                     };
                     let payload = property.type_annotation.as_ref().and_then(|annotation| {
@@ -53,7 +56,8 @@ pub fn extract_emits_from_type(
                 TSSignature::TSMethodSignature(method)
                     if method.kind == TSMethodSignatureKind::Method =>
                 {
-                    let Some((name, span)) = property_name(&method.key, method.computed) else {
+                    let Some((name, span)) = property_name(&method.key, method.key.is_computed())
+                    else {
                         continue;
                     };
                     let payload = (method.type_parameters.is_none() && method.this_param.is_none())
@@ -75,12 +79,14 @@ pub fn extract_emits_from_type(
     }
 }
 
-fn property_name<'a>(key: &'a PropertyKey<'_>, computed: bool) -> Option<(&'a str, Span)> {
+fn property_name<'a>(key: &'a PropertyKey<'a>, computed: bool) -> Option<(JsText<'a>, Span)> {
     match key {
         PropertyKey::StaticIdentifier(identifier) if !computed => {
-            Some((identifier.name.as_str(), identifier.span))
+            Some((JsText::Borrowed(identifier.name.as_str()), identifier.span))
         }
-        PropertyKey::StringLiteral(literal) => Some((literal.value.as_str(), literal.span)),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some((JsText::of(literal), literal.span))
+        }
         _ => None,
     }
 }

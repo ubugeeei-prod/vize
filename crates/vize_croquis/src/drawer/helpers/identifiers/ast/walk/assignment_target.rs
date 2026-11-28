@@ -116,7 +116,7 @@ fn walk_object_assignment_target(
                 }
             }
             AssignmentTargetProperty::AssignmentTargetPropertyProperty(prop_prop) => {
-                if prop_prop.computed
+                if prop_prop.name.is_computed()
                     && let Some(key_expr) = prop_prop.name.as_expression()
                 {
                     walk_expr(key_expr, identifiers);

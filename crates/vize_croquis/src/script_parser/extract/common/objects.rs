@@ -5,6 +5,7 @@ use oxc_span::GetSpan;
 use vize_carton::CompactString;
 
 use super::arguments::expression_string_literal;
+use crate::js_str::JsText;
 
 pub(in crate::script_parser::extract) fn object_string_property(
     object: &ObjectExpression<'_>,
@@ -12,7 +13,7 @@ pub(in crate::script_parser::extract) fn object_string_property(
 ) -> Option<CompactString> {
     object_property(object, name)
         .and_then(expression_string_value)
-        .map(CompactString::new)
+        .map(|value| CompactString::new(value.as_str()))
 }
 
 pub(in crate::script_parser::extract) fn object_u32_property(
@@ -64,9 +65,8 @@ pub(in crate::script_parser::extract) fn fill_define_art_tags(
                 let ArrayExpressionElement::StringLiteral(literal) = element else {
                     continue;
                 };
-                let tag = literal.value.as_str();
-                if !tag.is_empty() {
-                    tags.push(CompactString::new(tag));
+                if !literal.value.is_empty() {
+                    tags.push(crate::js_str::string_literal_value(literal));
                 }
             }
         }
@@ -91,20 +91,24 @@ pub(in crate::script_parser::extract) fn object_property<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        (static_property_name(&property.key) == Some(name)).then_some(&property.value)
+        (static_property_name(&property.key).as_deref() == Some(name)).then_some(&property.value)
     })
 }
 
 pub(in crate::script_parser::extract) fn static_property_name<'a>(
     key: &'a PropertyKey<'a>,
-) -> Option<&'a str> {
+) -> Option<JsText<'a>> {
     match key {
-        PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StaticIdentifier(identifier) => {
+            Some(JsText::Borrowed(identifier.name.as_str()))
+        }
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(JsText::of(literal))
+        }
         _ => None,
     }
 }
 
-pub(super) fn expression_string_value<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
+pub(super) fn expression_string_value<'a>(expression: &'a Expression<'a>) -> Option<JsText<'a>> {
     expression_string_literal(expression).map(|literal| literal.value)
 }

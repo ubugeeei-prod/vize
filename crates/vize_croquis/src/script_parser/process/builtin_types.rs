@@ -75,19 +75,17 @@ pub(super) fn record(
                 return;
             };
             if arrow.r#async
-                || !arrow.expression
                 || !arrow.params.items.is_empty()
                 || arrow.params.rest.is_some()
                 || arrow.return_type.is_some()
                 || arrow.type_parameters.is_some()
-                || arrow.body.statements.len() != 1
             {
                 return;
             }
-            let Some(Statement::ExpressionStatement(body)) = arrow.body.statements.first() else {
+            let Some(body) = arrow.get_expression() else {
                 return;
             };
-            if !numeric_expression(result, &body.expression) {
+            if !numeric_expression(result, body) {
                 return;
             }
             (ReactiveKind::Computed, Primitive::Number)

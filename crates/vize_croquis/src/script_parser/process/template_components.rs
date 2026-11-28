@@ -30,11 +30,7 @@ pub(super) fn collect(result: &mut ScriptParseResult, statement: &Statement<'_>)
         Statement::TSTypeAliasDeclaration(alias) => name(result, alias.id.name.as_str()),
         Statement::TSInterfaceDeclaration(interface) => name(result, interface.id.name.as_str()),
         Statement::TSEnumDeclaration(enumeration) => name(result, enumeration.id.name.as_str()),
-        Statement::ExportNamedDeclaration(export) => {
-            if let Some(declaration) = &export.declaration {
-                declared(result, declaration);
-            }
-        }
+        Statement::ExportDeclaration(export) => declared(result, &export.declaration),
         Statement::ExportDefaultDeclaration(export) => match &export.declaration {
             ExportDefaultDeclarationKind::FunctionDeclaration(function) => {
                 if let Some(id) = &function.id {

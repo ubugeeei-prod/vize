@@ -4,7 +4,6 @@
 //! parse, walk the program again, access files, or change semantic projections.
 
 use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKey, Statement};
-use vize_carton::CompactString;
 
 use super::super::ScriptParseResult;
 use crate::croquis::NuxtPageLayout;
@@ -70,7 +69,7 @@ fn page_layout(expression: &Expression<'_>) -> Option<Option<NuxtPageLayout>> {
             layout = None;
             continue;
         };
-        if property.computed || property.method {
+        if property.key.is_computed() || property.method {
             // A computed property can alias `layout` and override an earlier
             // literal. Do not guess until a later explicit property wins.
             layout = None;
@@ -78,7 +77,9 @@ fn page_layout(expression: &Expression<'_>) -> Option<Option<NuxtPageLayout>> {
         }
         let key = match &property.key {
             PropertyKey::StaticIdentifier(name) => name.name.as_str(),
-            PropertyKey::StringLiteral(name) => name.value.as_str(),
+            PropertyKey::StringLiteral(name) | PropertyKey::StaticStringLiteral(name) => {
+                name.value.as_str().unwrap_or(crate::js_str::UNMATCHED)
+            }
             _ => {
                 layout = None;
                 continue;
@@ -88,9 +89,9 @@ fn page_layout(expression: &Expression<'_>) -> Option<Option<NuxtPageLayout>> {
             continue;
         }
         layout = match &property.value {
-            Expression::StringLiteral(value) => Some(NuxtPageLayout::Named(CompactString::new(
-                value.value.as_str(),
-            ))),
+            Expression::StringLiteral(value) => Some(NuxtPageLayout::Named(
+                crate::js_str::string_literal_value(value),
+            )),
             Expression::BooleanLiteral(value) if !value.value => Some(NuxtPageLayout::Disabled),
             _ => None,
         };
@@ -121,12 +122,14 @@ fn static_page_meta(expression: &Expression<'_>) -> bool {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return false;
         };
-        if property.computed || property.method {
+        if property.key.is_computed() || property.method {
             return false;
         }
         let key = match &property.key {
             PropertyKey::StaticIdentifier(name) => name.name.as_str(),
-            PropertyKey::StringLiteral(name) => name.value.as_str(),
+            PropertyKey::StringLiteral(name) | PropertyKey::StaticStringLiteral(name) => {
+                name.value.as_str().unwrap_or(crate::js_str::UNMATCHED)
+            }
             _ => return false,
         };
         let (bit, known) = match key {

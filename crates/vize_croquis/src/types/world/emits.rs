@@ -37,7 +37,7 @@ impl ResolvedTypeWorld {
         let source = cstr!("type $Emits = {expression}");
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             return ScopedTypeEvents::default();
         }
         let Some(Statement::TSTypeAliasDeclaration(alias)) = parsed.program.body.first() else {
@@ -100,7 +100,8 @@ impl ResolvedTypeWorld {
                 let name = source
                     .get(qualifier.span().start as usize..qualifier.span().end as usize)
                     .unwrap_or_default();
-                match self.resolve_import(module, &import.source.value, name) {
+                match self.resolve_import(module, &crate::js_str::JsText::of(&import.source), name)
+                {
                     TypeLookup::Found(id) => self.declaration_events(&id, visiting),
                     TypeLookup::Unknown(_) => ScopedTypeEvents::default(),
                 }
@@ -152,10 +153,10 @@ fn events_from_members(members: &[TSSignature<'_>]) -> ScopedTypeEvents {
                 combine_into(&mut output, parameter_events(&signature.params));
             }
             TSSignature::TSPropertySignature(property) => {
-                push_key(&mut output, &property.key, property.computed);
+                push_key(&mut output, &property.key, property.key.is_computed());
             }
             TSSignature::TSMethodSignature(method) => {
-                push_key(&mut output, &method.key, method.computed);
+                push_key(&mut output, &method.key, method.key.is_computed());
             }
             _ => output.complete = false,
         }
@@ -170,13 +171,17 @@ fn push_key(output: &mut ScopedTypeEvents, key: &PropertyKey<'_>, computed: bool
         return;
     }
     let name = match key {
-        PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::Identifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StaticIdentifier(identifier) => {
+            Some(CompactString::new(identifier.name.as_str()))
+        }
+        PropertyKey::Identifier(identifier) => Some(CompactString::new(identifier.name.as_str())),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::js_str::string_literal_value(literal))
+        }
         _ => None,
     };
     if let Some(name) = name {
-        output.events.push(CompactString::new(name));
+        output.events.push(name);
     } else {
         output.complete = false;
     }
@@ -222,7 +227,7 @@ fn literal_event(ty: &TSType<'_>) -> Option<CompactString> {
         return None;
     };
     match &literal.literal {
-        TSLiteral::StringLiteral(literal) => Some(CompactString::new(literal.value.as_str())),
+        TSLiteral::StringLiteral(literal) => Some(crate::js_str::string_literal_value(literal)),
         TSLiteral::NumericLiteral(literal) => Some(literal.value.to_compact_string()),
         TSLiteral::BooleanLiteral(literal) => Some(literal.value.to_compact_string()),
         TSLiteral::BigIntLiteral(literal) => Some(CompactString::new(literal.value.as_str())),

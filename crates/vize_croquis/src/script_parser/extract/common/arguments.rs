@@ -1,5 +1,7 @@
 use oxc_ast::ast::{Argument, CallExpression, Expression, ObjectExpression};
 
+use crate::js_str::JsText;
+
 pub fn extract_call_expression<'a>(expr: &'a Expression<'a>) -> Option<&'a CallExpression<'a>> {
     match expr {
         Expression::CallExpression(call) => Some(call),
@@ -16,7 +18,7 @@ pub fn extract_call_expression<'a>(expr: &'a Expression<'a>) -> Option<&'a CallE
 }
 
 pub(in crate::script_parser::extract) struct StringLiteralArgument<'a> {
-    pub(in crate::script_parser::extract) value: &'a str,
+    pub(in crate::script_parser::extract) value: JsText<'a>,
     pub(in crate::script_parser::extract) literal_start: u32,
     pub(in crate::script_parser::extract) literal_end: u32,
     pub(in crate::script_parser::extract) value_start: u32,
@@ -28,7 +30,7 @@ pub(in crate::script_parser::extract) fn argument_string_literal<'a>(
 ) -> Option<StringLiteralArgument<'a>> {
     match argument {
         Argument::StringLiteral(literal) => Some(StringLiteralArgument {
-            value: literal.value.as_str(),
+            value: JsText::of(literal),
             literal_start: literal.span.start,
             literal_end: literal.span.end,
             value_start: literal.span.start.saturating_add(1),
@@ -73,7 +75,7 @@ pub(in crate::script_parser::extract::common) fn expression_string_literal<'a>(
 ) -> Option<StringLiteralArgument<'a>> {
     match expression {
         Expression::StringLiteral(literal) => Some(StringLiteralArgument {
-            value: literal.value.as_str(),
+            value: JsText::of(literal),
             literal_start: literal.span.start,
             literal_end: literal.span.end,
             value_start: literal.span.start.saturating_add(1),

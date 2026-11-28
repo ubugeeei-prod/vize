@@ -50,9 +50,15 @@ fn collect_clear_interval_calls(
     timers: &mut FxHashSet<CompactString>,
 ) {
     match peel_expression(expression) {
-        Expression::ArrowFunctionExpression(arrow) => {
-            collect_clears_from_statements(&arrow.body.statements, timers);
-        }
+        Expression::ArrowFunctionExpression(arrow) => match arrow.body.as_function_body() {
+            Some(body) => collect_clears_from_statements(&body.statements, timers),
+            // A concise body is one expression statement.
+            None => {
+                if let Some(timer) = arrow.get_expression().and_then(clear_interval_timer) {
+                    timers.insert(cstr!("{timer}"));
+                }
+            }
+        },
         Expression::FunctionExpression(function) => {
             if let Some(body) = &function.body {
                 collect_clears_from_statements(&body.statements, timers);
@@ -96,18 +102,12 @@ fn mark_safe_intervals(
             cleared.insert(cstr!("{timer}"));
         }
         if let Statement::ExpressionStatement(expression) = statement {
-            if let Some(timer) = clear_interval_timer(&expression.expression) {
-                cleared.insert(cstr!("{timer}"));
-            }
-
-            if let Some((timer, call)) = assigned_interval(&expression.expression) {
-                if cleared.contains(timer) && cleanup_timers.contains(timer) {
-                    safe_calls.insert((call.span.start, call.span.end));
-                }
-                cleared.remove(timer);
-            }
-
-            mark_safe_intervals_in_expression(&expression.expression, cleanup_timers, safe_calls);
+            mark_safe_intervals_in_expression_statement(
+                &expression.expression,
+                &mut cleared,
+                cleanup_timers,
+                safe_calls,
+            );
         }
 
         match statement {
@@ -150,6 +150,26 @@ fn mark_safe_intervals(
     }
 }
 
+fn mark_safe_intervals_in_expression_statement(
+    expression: &Expression<'_>,
+    cleared: &mut FxHashSet<CompactString>,
+    cleanup_timers: &FxHashSet<CompactString>,
+    safe_calls: &mut FxHashSet<(u32, u32)>,
+) {
+    if let Some(timer) = clear_interval_timer(expression) {
+        cleared.insert(cstr!("{timer}"));
+    }
+
+    if let Some((timer, call)) = assigned_interval(expression) {
+        if cleared.contains(timer) && cleanup_timers.contains(timer) {
+            safe_calls.insert((call.span.start, call.span.end));
+        }
+        cleared.remove(timer);
+    }
+
+    mark_safe_intervals_in_expression(expression, cleanup_timers, safe_calls);
+}
+
 fn mark_safe_intervals_in_statement(
     statement: &Statement<'_>,
     cleanup_timers: &FxHashSet<CompactString>,
@@ -169,9 +189,20 @@ fn mark_safe_intervals_in_expression(
     safe_calls: &mut FxHashSet<(u32, u32)>,
 ) {
     match peel_expression(expression) {
-        Expression::ArrowFunctionExpression(arrow) => {
-            mark_safe_intervals(&arrow.body.statements, cleanup_timers, safe_calls);
-        }
+        Expression::ArrowFunctionExpression(arrow) => match arrow.body.as_function_body() {
+            Some(body) => mark_safe_intervals(&body.statements, cleanup_timers, safe_calls),
+            // A concise body is one expression statement.
+            None => {
+                if let Some(expression) = arrow.get_expression() {
+                    mark_safe_intervals_in_expression_statement(
+                        expression,
+                        &mut FxHashSet::default(),
+                        cleanup_timers,
+                        safe_calls,
+                    );
+                }
+            }
+        },
         Expression::FunctionExpression(function) => {
             if let Some(body) = &function.body {
                 mark_safe_intervals(&body.statements, cleanup_timers, safe_calls);

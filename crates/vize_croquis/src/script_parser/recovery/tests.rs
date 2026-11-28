@@ -19,7 +19,11 @@ fn incomplete_members_keep_imports_macros_and_authored_binding_offsets() {
         );
         let allocator = Allocator::default();
         let parsed = parse_program_for_analysis(&allocator, &source, SourceType::ts());
-        assert!(!parsed.panicked, "{expression}: {:?}", parsed.diagnostics);
+        assert!(
+            !parsed.fatal_error,
+            "{expression}: {:?}",
+            parsed.diagnostics
+        );
         assert!(
             !parsed.diagnostics.is_empty(),
             "authored error must survive"
@@ -53,7 +57,7 @@ fn incomplete_members_before_the_next_statement_keep_the_whole_script() {
         );
         let allocator = Allocator::default();
         let parsed = parse_program_for_analysis(&allocator, &source, SourceType::ts());
-        assert!(!parsed.panicked, "{next}: {:?}", parsed.diagnostics);
+        assert!(!parsed.fatal_error, "{next}: {:?}", parsed.diagnostics);
         assert_eq!(parsed.program.body.len(), 4, "{next}");
         assert_eq!(parsed.program.source_text, source.as_str(), "{next}");
         assert!(
@@ -75,7 +79,7 @@ fn incomplete_calls_before_the_next_declaration_keep_the_whole_script() {
         );
         let allocator = Allocator::default();
         let parsed = parse_program_for_analysis(&allocator, &source, SourceType::ts());
-        assert!(!parsed.panicked, "{next}: {:?}", parsed.diagnostics);
+        assert!(!parsed.fatal_error, "{next}: {:?}", parsed.diagnostics);
         assert_eq!(parsed.program.body.len(), 4, "{next}");
         assert_eq!(parsed.program.source_text, source.as_str(), "{next}");
         assert!(
@@ -109,10 +113,10 @@ function pick(item: Item): void {
 "#;
     let allocator = Allocator::default();
     let raw = Parser::new(&allocator, source, SourceType::ts()).parse();
-    assert!(raw.panicked);
+    assert!(raw.fatal_error);
 
     let parsed = parse_program_for_analysis(&allocator, source, SourceType::ts());
-    assert!(!parsed.panicked, "{:?}", parsed.diagnostics);
+    assert!(!parsed.fatal_error, "{:?}", parsed.diagnostics);
     assert_eq!(parsed.program.body.len(), 7);
     assert_eq!(parsed.program.source_text, source);
     let result = parse_script_setup(source);
@@ -133,7 +137,7 @@ fn valid_literals_and_comments_are_not_rewritten() {
         let allocator = Allocator::default();
         let parsed = parse_program_for_analysis(&allocator, source, SourceType::ts());
         assert!(
-            !parsed.panicked && parsed.diagnostics.is_empty(),
+            !parsed.fatal_error && parsed.diagnostics.is_empty(),
             "{source}"
         );
         assert_eq!(parsed.program.source_text, source);
@@ -144,5 +148,5 @@ fn valid_literals_and_comments_are_not_rewritten() {
 fn unrelated_parse_errors_do_not_invent_semantic_facts() {
     let allocator = Allocator::default();
     let parsed = parse_program_for_analysis(&allocator, "const a = ;", SourceType::ts());
-    assert!(parsed.panicked);
+    assert!(parsed.fatal_error);
 }

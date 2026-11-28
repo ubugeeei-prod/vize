@@ -26,13 +26,13 @@ fn value_identifiers<'a, 'ast>(object: &'a ObjectExpression<'ast>) -> Option<&'a
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed
+        if property.key.is_computed()
             || property.method
             || property.kind != PropertyKind::Init
             || !matches!(&property.key,
                 PropertyKey::StaticIdentifier(key) if key.name != "__proto__")
                 && !matches!(&property.key,
-                    PropertyKey::StringLiteral(key) if key.value != "__proto__")
+                    PropertyKey::StringLiteral(key) | PropertyKey::StaticStringLiteral(key) if key.value != "__proto__")
         {
             return None;
         }
@@ -61,13 +61,15 @@ fn object<'a, 'ast>(
     }
 }
 
-fn first_key<'a, 'ast>(object: &'a ObjectExpression<'ast>) -> Option<&'a str> {
+fn first_key(object: &ObjectExpression<'_>) -> Option<CompactString> {
     let ObjectPropertyKind::ObjectProperty(property) = object.properties.first()? else {
         return None;
     };
     match &property.key {
-        PropertyKey::StaticIdentifier(key) => Some(key.name.as_str()),
-        PropertyKey::StringLiteral(key) => Some(key.value.as_str()),
+        PropertyKey::StaticIdentifier(key) => Some(CompactString::new(key.name.as_str())),
+        PropertyKey::StringLiteral(key) | PropertyKey::StaticStringLiteral(key) => {
+            Some(crate::js_str::string_literal_value(key))
+        }
         _ => None,
     }
 }
@@ -129,7 +131,7 @@ impl ValueBindingOrigins {
             key,
             HomogeneousObject {
                 values: entries,
-                property: CompactString::new(property),
+                property,
             },
         );
     }

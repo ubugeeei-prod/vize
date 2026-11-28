@@ -23,8 +23,10 @@ fn signature_name(key: &PropertyKey<'_>, computed: bool) -> Option<CompactString
         PropertyKey::StaticIdentifier(identifier) => {
             Some(CompactString::new(identifier.name.as_str()))
         }
-        PropertyKey::StringLiteral(literal) => Some(CompactString::new(literal.value.as_str())),
-        PropertyKey::NumericLiteral(literal) => {
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::js_str::string_literal_value(literal))
+        }
+        PropertyKey::NumericLiteral(literal) | PropertyKey::StaticNumericLiteral(literal) => {
             Some(CompactString::new(literal.value.to_js_string()))
         }
         _ => None,
@@ -49,7 +51,7 @@ pub(super) fn members(
             if method.kind != TSMethodSignatureKind::Method {
                 continue;
             }
-            let Some(name) = signature_name(&method.key, method.computed) else {
+            let Some(name) = signature_name(&method.key, method.key.is_computed()) else {
                 output.complete = false;
                 continue;
             };
@@ -69,11 +71,13 @@ pub(super) fn members(
             continue;
         };
         let name = match &property.key {
-            PropertyKey::StaticIdentifier(id) if !property.computed => {
+            PropertyKey::StaticIdentifier(id) if !property.key.is_computed() => {
                 CompactString::new(id.name.as_str())
             }
-            PropertyKey::StringLiteral(literal) => CompactString::new(literal.value.as_str()),
-            PropertyKey::NumericLiteral(literal) => {
+            PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+                crate::js_str::string_literal_value(literal)
+            }
+            PropertyKey::NumericLiteral(literal) | PropertyKey::StaticNumericLiteral(literal) => {
                 CompactString::new(literal.value.to_js_string())
             }
             _ => {
@@ -180,9 +184,11 @@ pub(super) fn parameters(parameters: Option<&str>) -> FxHashSet<CompactString> {
 pub(super) fn literal_keys(ty: &TSType<'_>) -> Option<FxHashSet<CompactString>> {
     match ty {
         TSType::TSLiteralType(literal) => match &literal.literal {
-            TSLiteral::StringLiteral(literal) => Some(FxHashSet::from_iter([CompactString::new(
-                literal.value.as_str(),
-            )])),
+            TSLiteral::StringLiteral(literal) => {
+                Some(FxHashSet::from_iter([crate::js_str::string_literal_value(
+                    literal,
+                )]))
+            }
             _ => None,
         },
         TSType::TSUnionType(union) => {

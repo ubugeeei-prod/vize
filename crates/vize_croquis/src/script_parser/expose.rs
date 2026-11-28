@@ -72,14 +72,14 @@ pub(super) fn extract_exposes(result: &mut ScriptParseResult, program: &Program<
                 unknown_override = true;
                 continue;
             };
-            let Some(name) = property_name(&property.key, property.computed) else {
+            let Some(name) = property_name(&property.key, property.key.is_computed()) else {
                 result.macros.mark_expose_incomplete();
                 unknown_override = true;
                 continue;
             };
             if name == "__proto__"
                 && property.kind == oxc_ast::ast::PropertyKind::Init
-                && !property.computed
+                && !property.key.is_computed()
                 && !property.shorthand
                 && !property.method
             {
@@ -152,7 +152,9 @@ fn property_name(key: &PropertyKey<'_>, computed: bool) -> Option<CompactString>
         PropertyKey::StaticIdentifier(identifier) if !computed => {
             Some(CompactString::new(identifier.name.as_str()))
         }
-        PropertyKey::StringLiteral(literal) => Some(CompactString::new(literal.value.as_str())),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::js_str::string_literal_value(literal))
+        }
         _ => None,
     }
 }
@@ -164,7 +166,7 @@ fn is_vue_macro_import(program: &Program<'_>) -> bool {
         import.source.value == "vue" && !import.import_kind.is_type() && import.specifiers.as_ref().is_some_and(|specifiers| {
             specifiers.iter().any(|specifier| {
                 matches!(specifier, ImportDeclarationSpecifier::ImportSpecifier(specifier)
-                    if !specifier.import_kind.is_type() && specifier.local.name == DEFINE_EXPOSE && specifier.imported.name() == DEFINE_EXPOSE)
+                    if !specifier.import_kind.is_type() && specifier.local.name == DEFINE_EXPOSE && crate::js_str::export_name_str(&specifier.imported) == DEFINE_EXPOSE)
             })
         })
     })

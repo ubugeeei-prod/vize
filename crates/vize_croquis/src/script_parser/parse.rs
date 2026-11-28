@@ -114,7 +114,7 @@ pub(crate) fn analyze_repaired_script_setup<const BUILTIN_TYPES: bool>(
     force_value_origins: bool,
 ) -> ScriptParseResult {
     ModuleExportCapture::observe_if(exports.as_deref_mut(), ret);
-    if ret.panicked {
+    if ret.fatal_error {
         return ScriptParseResult {
             source_program_count: 1,
             ..Default::default()
@@ -128,7 +128,7 @@ pub(crate) fn analyze_repaired_script_setup<const BUILTIN_TYPES: bool>(
         skip_diagnostics,
         occurrences,
         exports,
-        !ret.panicked && ret.diagnostics.is_empty(),
+        !ret.fatal_error && ret.diagnostics.is_empty(),
         force_value_origins,
     );
     if ret.diagnostics.is_empty()

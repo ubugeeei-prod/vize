@@ -76,7 +76,7 @@ fn inline_owned_keys(
             return FxHashMap::default();
         };
         if property.kind != PropertyKind::Init
-            || property.computed
+            || property.key.is_computed()
             || property.shorthand
             || property.method
         {
@@ -137,13 +137,15 @@ fn collect_object(
                     return None;
                 }
                 let name = match &property.key {
-                    PropertyKey::StaticIdentifier(id) if !property.computed => {
+                    PropertyKey::StaticIdentifier(id) if !property.key.is_computed() => {
                         CompactString::new(id.name.as_str())
                     }
-                    PropertyKey::StringLiteral(literal) => {
-                        CompactString::new(literal.value.as_str())
+                    PropertyKey::StringLiteral(literal)
+                    | PropertyKey::StaticStringLiteral(literal) => {
+                        crate::js_str::string_literal_value(literal)
                     }
-                    PropertyKey::NumericLiteral(literal) => {
+                    PropertyKey::NumericLiteral(literal)
+                    | PropertyKey::StaticNumericLiteral(literal) => {
                         CompactString::new(literal.value.to_js_string())
                     }
                     _ => {

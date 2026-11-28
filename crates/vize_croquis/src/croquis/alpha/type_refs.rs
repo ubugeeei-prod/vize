@@ -4,8 +4,8 @@ use std::cell::Cell;
 use std::collections::BTreeSet;
 
 use oxc_ast::ast::{
-    Expression, Statement, TSImportType, TSImportTypeQualifier, TSInferType, TSInterfaceHeritage,
-    TSMappedType, TSType, TSTypeName, TSTypeParameterDeclaration, TSTypeQuery, TSTypeReference,
+    Statement, TSImportType, TSImportTypeQualifier, TSInferType, TSInterfaceHeritage, TSMappedType,
+    TSType, TSTypeName, TSTypeParameterDeclaration, TSTypeQuery, TSTypeReference,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -30,7 +30,7 @@ pub(super) fn is_object_type(source: &str) -> bool {
     let input = cstr!("type $$ = {source};");
     let parsed = Parser::new(&allocator, &input, SourceType::ts()).parse();
     parsed.diagnostics.is_empty()
-        && !parsed.panicked
+        && !parsed.fatal_error
         && matches!(parsed.program.body.as_slice(),
             [Statement::TSTypeAliasDeclaration(alias)]
                 if matches!(alias.type_annotation, TSType::TSTypeLiteral(_)))
@@ -74,7 +74,7 @@ pub(super) fn collect_declaration(source: &str, generic: Option<&str>) -> Refere
     parse_source(
         source,
         names,
-        parsed.diagnostics.is_empty() && !parsed.panicked,
+        parsed.diagnostics.is_empty() && !parsed.fatal_error,
     )
 }
 
@@ -84,7 +84,7 @@ fn parse_source(source: &str, outer_names: BTreeSet<CompactString>, complete: bo
     let mut visitor = ReferencesVisitor {
         refs: BTreeSet::new(),
         scopes: vec![(outer_names, false)],
-        complete: complete && parsed.diagnostics.is_empty() && !parsed.panicked,
+        complete: complete && parsed.diagnostics.is_empty() && !parsed.fatal_error,
     };
     visitor.visit_program(&parsed.program);
     References {
@@ -186,13 +186,14 @@ impl<'a> Visit<'a> for ReferencesVisitor {
         self.refs.insert(TypeRef {
             root: qualifier.clone(),
             name: qualifier,
-            module: Some(CompactString::new(imported.source.value.as_str())),
+            module: Some(crate::js_str::string_literal_value(&imported.source)),
         });
         walk::walk_ts_import_type(self, imported);
     }
 
     fn visit_ts_interface_heritage(&mut self, heritage: &TSInterfaceHeritage<'a>) {
-        if let Some((root, name)) = expression_name(&heritage.expression) {
+        if let Some(root) = root_name(&heritage.type_name) {
+            let name = qualified_name(&heritage.type_name);
             if !self
                 .scopes
                 .iter()
@@ -242,17 +243,5 @@ fn import_qualified_name(name: &TSImportTypeQualifier<'_>) -> CompactString {
             import_qualified_name(&qualified.left),
             qualified.right.name
         ),
-    }
-}
-
-fn expression_name<'a>(expression: &'a Expression<'_>) -> Option<(&'a str, CompactString)> {
-    match expression {
-        Expression::Identifier(identifier) => Some((
-            identifier.name.as_str(),
-            CompactString::new(identifier.name.as_str()),
-        )),
-        Expression::StaticMemberExpression(member) => expression_name(&member.object)
-            .map(|(root, name)| (root, cstr!("{name}.{}", member.property.name))),
-        _ => None,
     }
 }

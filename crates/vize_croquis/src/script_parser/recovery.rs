@@ -86,12 +86,12 @@ fn repair<'a>(
     source: &'a str,
     original: &ParserReturn<'_>,
 ) -> Option<ParserReturn<'a>> {
-    if !original.panicked && original.diagnostics.is_empty() {
+    if !original.fatal_error && original.diagnostics.is_empty() {
         return None;
     }
     let source_type = original.program.source_type;
 
-    let (range, replacement, attempts) = if original.panicked {
+    let (range, replacement, attempts) = if original.fatal_error {
         // The old first retry parsed these identical bytes only to recover the
         // same operator diagnostic. Reuse it, keeping the other three attempts.
         let range = missing_member_operator(original, source)
@@ -113,7 +113,7 @@ fn repair<'a>(
             "croquis.oxc.recovery",
             Parser::new(allocator, view, source_type).parse()
         );
-        if !parsed.panicked {
+        if !parsed.fatal_error {
             // The recovered AST only borrows the repaired view to establish
             // structure. Its spans are byte-for-byte compatible with the
             // authored source, so every later source slice must use the

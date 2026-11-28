@@ -40,7 +40,7 @@ fn declarations(source: &str) -> Option<Vec<RetainedIdentifierRef>> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "{source}"
     );
     let Statement::VariableDeclaration(declaration) = &parsed.program.body[0] else {
@@ -117,7 +117,7 @@ fn handler(source: &str) -> Option<Vec<RetainedIdentifierRef>> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "{source}"
     );
     let Statement::FunctionDeclaration(function) = &parsed.program.body[0] else {

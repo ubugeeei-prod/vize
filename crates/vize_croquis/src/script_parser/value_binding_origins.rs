@@ -177,7 +177,7 @@ impl ValueBindingOrigins {
             let (local, export, value) = match specifier {
                 ImportDeclarationSpecifier::ImportSpecifier(spec) => (
                     &spec.local,
-                    ValueImportExport::Named(CompactString::new(spec.imported.name().as_str())),
+                    ValueImportExport::Named(crate::js_str::export_name_value(&spec.imported)),
                     !import.import_kind.is_type() && !spec.import_kind.is_type(),
                 ),
                 ImportDeclarationSpecifier::ImportDefaultSpecifier(spec) => (
@@ -197,7 +197,7 @@ impl ValueBindingOrigins {
                 local.name.as_str(),
                 local.span,
                 Origin::Import(ValueImportOrigin {
-                    source: CompactString::new(import.source.value.as_str()),
+                    source: crate::js_str::string_literal_value(&import.source),
                     export,
                     value,
                     ordinary: import.phase.is_none() && import.with_clause.is_none(),

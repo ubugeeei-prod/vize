@@ -13,6 +13,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::js_str::export_specifier_names as specifier_names;
 use dashmap::DashMap;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Declaration, Statement, TSInterfaceDeclaration, TSTypeAliasDeclaration};
@@ -398,7 +399,7 @@ impl ImportResolver {
             "croquis.import_resolver.oxc_parse",
             Parser::new(&allocator, content, source_type).parse()
         );
-        if ret.panicked {
+        if ret.fatal_error {
             return definitions;
         }
 
@@ -410,16 +411,15 @@ impl ImportResolver {
 
         for stmt in &ret.program.body {
             match stmt {
+                Statement::ExportDeclaration(export) => {
+                    record_type_declaration(&export.declaration, content, &mut definitions);
+                }
+                // A re-export's specifiers resolve against local declarations too.
                 Statement::ExportNamedDeclaration(export) => {
-                    if let Some(decl) = &export.declaration {
-                        record_type_declaration(decl, content, &mut definitions);
-                    }
-                    for spec in &export.specifiers {
-                        export_specifiers.push((
-                            CompactString::new(spec.exported.name().as_str()),
-                            CompactString::new(spec.local.name().as_str()),
-                        ));
-                    }
+                    export_specifiers.extend(export.specifiers.iter().map(specifier_names));
+                }
+                Statement::ExportFromDeclaration(export) => {
+                    export_specifiers.extend(export.specifiers.iter().map(specifier_names));
                 }
                 Statement::TSTypeAliasDeclaration(alias) => {
                     record_type_alias(alias, content, &mut local_definitions);

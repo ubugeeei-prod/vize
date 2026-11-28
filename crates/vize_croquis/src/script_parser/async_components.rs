@@ -94,7 +94,7 @@ fn is_component_loader(expression: &Expression<'_>) -> bool {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return false;
         };
-        if property.computed || property.method || property.kind != PropertyKind::Init {
+        if property.key.is_computed() || property.method || property.kind != PropertyKind::Init {
             return false;
         }
         let Some(is_loader) = static_option_key(&property.key) else {
@@ -116,13 +116,17 @@ fn is_component_loader(expression: &Expression<'_>) -> bool {
 fn static_option_key(key: &PropertyKey<'_>) -> Option<bool> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name == "loader"),
-        PropertyKey::StringLiteral(literal) => Some(literal.value == "loader"),
-        PropertyKey::TemplateLiteral(template) => template
-            .single_quasi()
-            .map(|quasi| quasi.as_str() == "loader"),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(literal.value == "loader")
+        }
+        PropertyKey::TemplateLiteral(template) => {
+            template.single_quasi().map(|quasi| quasi == "loader")
+        }
         PropertyKey::RegExpLiteral(_)
         | PropertyKey::NumericLiteral(_)
+        | PropertyKey::StaticNumericLiteral(_)
         | PropertyKey::BigIntLiteral(_)
+        | PropertyKey::StaticBigIntLiteral(_)
         | PropertyKey::NullLiteral(_) => Some(false),
         _ => None,
     }
@@ -138,11 +142,11 @@ fn is_function_loader(expression: &Expression<'_>) -> bool {
         Expression::ArrowFunctionExpression(arrow)
             if arrow.params.items.is_empty() && arrow.params.rest.is_none() =>
         {
-            match arrow.body.statements.as_slice() {
-                [Statement::ExpressionStatement(statement)] if arrow.expression => {
-                    is_import_path(&statement.expression)
-                }
-                [Statement::ReturnStatement(statement)] if !arrow.expression => {
+            let Some(body) = arrow.body.as_function_body() else {
+                return arrow.get_expression().is_some_and(is_import_path);
+            };
+            match body.statements.as_slice() {
+                [Statement::ReturnStatement(statement)] => {
                     statement.argument.as_ref().is_some_and(is_import_path)
                 }
                 _ => false,
@@ -315,7 +319,8 @@ fn component_loader(scope: ScopeId, expression: &Expression<'_>) -> Option<Loade
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 return None;
             };
-            if property.computed || property.method || property.kind != PropertyKind::Init {
+            if property.key.is_computed() || property.method || property.kind != PropertyKind::Init
+            {
                 return None;
             }
             let name = property.key.static_name()?;
@@ -354,11 +359,11 @@ fn function_loader(expression: &Expression<'_>) -> Option<CompactString> {
         Expression::ArrowFunctionExpression(arrow)
             if arrow.params.items.is_empty() && arrow.params.rest.is_none() =>
         {
-            match arrow.body.statements.as_slice() {
-                [Statement::ExpressionStatement(statement)] if arrow.expression => {
-                    import_path(&statement.expression)
-                }
-                [Statement::ReturnStatement(statement)] if !arrow.expression => {
+            let Some(body) = arrow.body.as_function_body() else {
+                return import_path(arrow.get_expression()?);
+            };
+            match body.statements.as_slice() {
+                [Statement::ReturnStatement(statement)] => {
                     import_path(statement.argument.as_ref()?)
                 }
                 _ => None,
@@ -389,5 +394,5 @@ fn import_path(expression: &Expression<'_>) -> Option<CompactString> {
     let Expression::StringLiteral(literal) = import.source.get_inner_expression() else {
         return None;
     };
-    Some(CompactString::new(literal.value.as_str()))
+    Some(crate::js_str::string_literal_value(literal))
 }

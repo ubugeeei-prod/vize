@@ -1,5 +1,7 @@
 use super::{facts::IdentifierWalk, walk_expr};
-use oxc_ast::ast::{BindingPattern, Expression, FormalParameters, FunctionBody, Statement};
+use oxc_ast::ast::{
+    ArrowFunctionBody, BindingPattern, Expression, FormalParameters, FunctionBody, Statement,
+};
 
 /// Bind a parameter list, the rest parameter included, and report the
 /// references its default values and computed keys make to the outside.
@@ -27,6 +29,22 @@ pub(super) fn walk_parameters<'a>(
         walk_binding_pattern_expressions(&rest.rest.argument, &mut found);
     }
     push_escaping(found, locals, identifiers);
+}
+
+/// Walk an arrow body; a concise body is walked as its one expression statement.
+pub(super) fn walk_arrow_body<'a>(
+    body: &'a ArrowFunctionBody<'a>,
+    locals: &mut Vec<&'a str>,
+    identifiers: &mut IdentifierWalk,
+) {
+    match body.as_expression() {
+        Some(expression) => walk_scoped_expr(expression, locals, identifiers),
+        None => {
+            if let Some(body) = body.as_function_body() {
+                walk_function_body(body, locals, identifiers);
+            }
+        }
+    }
 }
 
 /// Walk a function body, reporting only the references that escape it.
@@ -190,7 +208,7 @@ fn walk_binding_pattern_expressions(
         BindingPattern::BindingIdentifier(_) => {}
         BindingPattern::ObjectPattern(obj) => {
             for prop in obj.properties.iter() {
-                if prop.computed
+                if prop.key.is_computed()
                     && let Some(key_expr) = prop.key.as_expression()
                 {
                     walk_expr(key_expr, identifiers);

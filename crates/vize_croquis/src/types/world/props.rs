@@ -50,7 +50,7 @@ impl ResolvedTypeWorld {
         let source = cstr!("type $Props = {expression}");
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             return ScopedTypeProperties::default();
         }
         let Some(Statement::TSTypeAliasDeclaration(alias)) = parsed.program.body.first() else {
@@ -126,7 +126,8 @@ impl ResolvedTypeWorld {
                     return ScopedTypeProperties::default();
                 };
                 let name = helpers::text(source, qualifier.span());
-                match self.resolve_import(module, &import.source.value, &name) {
+                match self.resolve_import(module, &crate::js_str::JsText::of(&import.source), &name)
+                {
                     TypeLookup::Found(id) => self.declaration_properties(&id, visiting),
                     TypeLookup::Unknown(_) => ScopedTypeProperties::default(),
                 }

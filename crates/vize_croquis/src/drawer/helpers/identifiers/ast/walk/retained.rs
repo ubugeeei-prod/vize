@@ -127,7 +127,7 @@ impl TokenWalk {
                     walk.tick()?;
                     match property {
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.computed {
+                            if property.key.is_computed() {
                                 walk.expression(property.key.as_expression()?)?;
                             }
                             // The value owns the reference, including shorthand.
@@ -176,7 +176,7 @@ impl TokenWalk {
             Expression::ArrowFunctionExpression(arrow) => {
                 let outer = walk.locals.len();
                 walk.parameters(&arrow.params)?;
-                walk.body(&arrow.body)?;
+                walk.arrow_body(&arrow.body)?;
                 walk.locals.truncate(outer);
                 Some(())
             }

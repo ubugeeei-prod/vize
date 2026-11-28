@@ -8,7 +8,7 @@ use super::super::occurrences::refuse_expression_type_reads;
 pub(in crate::script_parser) use calls::walk_call_arguments;
 use calls::{identifier_might_be_browser_global, note_script_browser_global};
 
-use oxc_ast::ast::{Argument, AssignmentTarget, CallExpression, ObjectPropertyKind, Statement};
+use oxc_ast::ast::{Argument, AssignmentTarget, CallExpression, ObjectPropertyKind};
 
 use super::{
     ClientOnlyScopeData, ClosureScopeData, CompactString, Expression, ScriptParseResult,
@@ -149,7 +149,7 @@ pub(in crate::script_parser) fn walk_expression(
                         if let Some(key) = p.key.as_expression() {
                             // Static property names are not authored binding reads.
                             // Preserve their existing diagnostic walk unchanged.
-                            let capture = if p.computed {
+                            let capture = if p.key.is_computed() {
                                 None
                             } else {
                                 result.occurrence_capture.take()
@@ -357,17 +357,15 @@ fn walk_arrow_function(
     );
     result.install_parameter_occurrences();
 
-    if arrow.expression {
-        if let Some(Statement::ExpressionStatement(expr_stmt)) = arrow.body.statements.first() {
-            walk_expression(result, &expr_stmt.expression, source);
+    match arrow.body.as_function_body() {
+        Some(body) => {
+            super::super::ssr_functions::walk_body(result, &body.statements, source, body.span.end);
         }
-    } else {
-        super::super::ssr_functions::walk_body(
-            result,
-            &arrow.body.statements,
-            source,
-            arrow.body.span.end,
-        );
+        None => {
+            if let Some(expression) = arrow.get_expression() {
+                walk_expression(result, expression, source);
+            }
+        }
     }
 
     result.scopes.exit_scope();

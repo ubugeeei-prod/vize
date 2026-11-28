@@ -128,7 +128,7 @@ pub(crate) fn analyze_repaired_script_plain(
     mut exports: Option<&mut ModuleExportCapture>,
 ) -> ScriptParseResult {
     ModuleExportCapture::observe_if(exports.as_deref_mut(), ret);
-    if ret.panicked {
+    if ret.fatal_error {
         let mut result = ScriptParseResult {
             source_program_count: 1,
             ..Default::default()
@@ -147,7 +147,7 @@ pub(crate) fn analyze_repaired_script_plain(
         source_program_count: 1,
         occurrence_capture: occurrences.then(Default::default),
         bindings: BindingMetadata::new(), // Not script setup
-        nuxt_static_render_script: Some(!ret.panicked && ret.diagnostics.is_empty()),
+        nuxt_static_render_script: Some(!ret.fatal_error && ret.diagnostics.is_empty()),
         is_non_setup_script: true, // Mark as non-setup script for violation detection
         skip_diagnostics,
         ..Default::default()

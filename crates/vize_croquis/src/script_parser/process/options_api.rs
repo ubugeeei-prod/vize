@@ -19,11 +19,11 @@ use oxc_ast::ast::{
 };
 use oxc_span::GetSpan;
 
-use crate::ScopeBinding;
 use crate::croquis::{
     ComponentRegistration, OptionGroup, OptionKey, OptionMember, OptionsDescriptor,
     normalize_options_template_binding_name,
 };
+use crate::{ScopeBinding, js_str::JsText};
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
 use vize_relief::BindingType;
 
@@ -369,7 +369,7 @@ fn collect_array_string_bindings(
         let ArrayExpressionElement::StringLiteral(literal) = element else {
             continue;
         };
-        let name = normalize_options_template_binding_name(literal.value.as_str());
+        let name = normalize_options_template_binding_name(&JsText::of(literal));
         if let Some(name) = name {
             let start = literal.span.start.saturating_add(1);
             let end = literal.span.end.saturating_sub(1);
@@ -387,14 +387,14 @@ fn collect_object_property_bindings(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
 
         let Some(raw_name) = property_key_name(&property.key) else {
             continue;
         };
-        let Some(name) = normalize_options_template_binding_name(raw_name) else {
+        let Some(name) = normalize_options_template_binding_name(&raw_name) else {
             continue;
         };
         let span = property.key.span();
@@ -430,21 +430,21 @@ fn collect_component_registrations_from_components_object<'a>(
     for property in &components.properties {
         match property {
             ObjectPropertyKind::ObjectProperty(property) => {
-                if property.computed {
+                if property.key.is_computed() {
                     continue;
                 }
                 let Some(name) = property_key_name(&property.key) else {
                     continue;
                 };
                 let local_name = if property.shorthand {
-                    CompactString::new(name)
+                    CompactString::new(&name)
                 } else {
                     let Some(local_name) = registration_value::local_name(&property.value) else {
                         continue;
                     };
                     local_name
                 };
-                let pair = (CompactString::new(name), local_name);
+                let pair = (CompactString::new(&name), local_name);
                 if seen.insert(pair.clone()) {
                     result.component_registrations.push(ComponentRegistration {
                         name: pair.0,
@@ -605,17 +605,13 @@ fn returned_object_from_expression<'a>(
     object_bindings: &FxHashMap<&'a str, &'a ObjectExpression<'a>>,
 ) -> Option<&'a ObjectExpression<'a>> {
     match expression {
-        Expression::ArrowFunctionExpression(arrow) => {
-            if arrow.expression {
-                let Statement::ExpressionStatement(expr_stmt) = arrow.body.statements.first()?
-                else {
-                    return None;
-                };
-                object_expression_from_expression_or_binding(&expr_stmt.expression, object_bindings)
-            } else {
-                function_body_return_object(&arrow.body.statements, object_bindings)
-            }
-        }
+        Expression::ArrowFunctionExpression(arrow) => match arrow.body.as_function_body() {
+            Some(body) => function_body_return_object(&body.statements, object_bindings),
+            None => object_expression_from_expression_or_binding(
+                arrow.get_expression()?,
+                object_bindings,
+            ),
+        },
         Expression::FunctionExpression(function) => {
             function_body_return_object(&function.body.as_ref()?.statements, object_bindings)
         }
@@ -710,7 +706,9 @@ fn option_object_property<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some(key_name) {
+        if property.key.is_computed()
+            || property_key_name(&property.key).as_deref() != Some(key_name)
+        {
             return None;
         }
         object_expression_from_expression_or_binding(&property.value, object_bindings)
@@ -725,17 +723,23 @@ fn option_expression_property<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some(key_name) {
+        if property.key.is_computed()
+            || property_key_name(&property.key).as_deref() != Some(key_name)
+        {
             return None;
         }
         Some(&property.value)
     })
 }
 
-pub(super) fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
+pub(super) fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<JsText<'a>> {
     match key {
-        PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StaticIdentifier(identifier) => {
+            Some(JsText::Borrowed(identifier.name.as_str()))
+        }
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(JsText::of(string))
+        }
         _ => None,
     }
 }
@@ -789,7 +793,7 @@ fn build_options_descriptor(object: &ObjectExpression<'_>) -> OptionsDescriptor 
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let Some(name) = property_key_name(&property.key) else {
@@ -797,12 +801,12 @@ fn build_options_descriptor(object: &ObjectExpression<'_>) -> OptionsDescriptor 
         };
         let key_span = property.key.span();
         option_keys.push(OptionKey {
-            name: CompactString::new(name),
+            name: CompactString::new(&name),
             start: key_span.start,
             end: key_span.end,
         });
 
-        if let Some(group) = descriptor_group(name) {
+        if let Some(group) = descriptor_group(&name) {
             collect_descriptor_members(group, &property.value, &mut members);
         }
     }
@@ -841,7 +845,7 @@ fn collect_descriptor_members(
                         continue;
                     };
                     members.push(OptionMember {
-                        name: CompactString::new(string.value.as_str()),
+                        name: crate::js_str::string_literal_value(string),
                         start: string.span.start,
                         end: string.span.end,
                         group,
@@ -885,7 +889,7 @@ fn push_object_key_members(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let Some(name) = property_key_name(&property.key) else {
@@ -910,16 +914,10 @@ fn descriptor_returned_object<'a>(value: &'a Expression<'a>) -> Option<&'a Objec
         Expression::FunctionExpression(function) => {
             descriptor_returned_object_in_body(&function.body.as_ref()?.statements)
         }
-        Expression::ArrowFunctionExpression(arrow) => {
-            if arrow.expression {
-                let Statement::ExpressionStatement(expr) = arrow.body.statements.first()? else {
-                    return None;
-                };
-                descriptor_object_expression(&expr.expression)
-            } else {
-                descriptor_returned_object_in_body(&arrow.body.statements)
-            }
-        }
+        Expression::ArrowFunctionExpression(arrow) => match arrow.body.as_function_body() {
+            Some(body) => descriptor_returned_object_in_body(&body.statements),
+            None => descriptor_object_expression(arrow.get_expression()?),
+        },
         _ => None,
     }
 }

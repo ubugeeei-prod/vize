@@ -7,7 +7,7 @@
 //! otherwise generated module-level TS cannot resolve it.
 
 use oxc_ast::ast::{
-    Expression, IdentifierReference, PropertyKey, TSInterfaceDeclaration, TSMethodSignature,
+    IdentifierReference, PropertyKey, TSInterfaceDeclaration, TSMethodSignature,
     TSPropertySignature, TSType, TSTypeAliasDeclaration, TSTypeName, TSTypeQueryExprName,
     TSTypeReference,
 };
@@ -59,14 +59,14 @@ impl<'a> Visit<'a> for TypeDependencyCollector {
     }
 
     fn visit_ts_property_signature(&mut self, it: &TSPropertySignature<'a>) {
-        if it.computed {
+        if it.key.is_computed() {
             record_computed_key_refs(&it.key, &mut self.refs.typeof_value_refs);
         }
         walk::walk_ts_property_signature(self, it);
     }
 
     fn visit_ts_method_signature(&mut self, it: &TSMethodSignature<'a>) {
-        if it.computed {
+        if it.key.is_computed() {
             record_computed_key_refs(&it.key, &mut self.refs.typeof_value_refs);
         }
         walk::walk_ts_method_signature(self, it);
@@ -101,16 +101,6 @@ fn record_type_name_root(name: &TSTypeName<'_>, refs: &mut FxHashSet<CompactStri
     }
 }
 
-fn record_expression_root(expr: &Expression<'_>, refs: &mut FxHashSet<CompactString>) {
-    match expr {
-        Expression::Identifier(id) => {
-            refs.insert(CompactString::new(id.name.as_str()));
-        }
-        Expression::StaticMemberExpression(member) => record_expression_root(&member.object, refs),
-        _ => {}
-    }
-}
-
 /// Collect `typeof` value identifier refs in a type alias body
 /// (`type X = ...`), including its generic parameter constraints and
 /// default types.
@@ -137,7 +127,7 @@ pub(crate) fn collect_from_interface(decl: &TSInterfaceDeclaration<'_>) -> TypeD
     let mut visitor = TypeDependencyCollector::default();
     visitor.visit_ts_interface_body(&decl.body);
     for clause in decl.extends.iter() {
-        record_expression_root(&clause.expression, &mut visitor.refs.type_refs);
+        record_type_name_root(&clause.type_name, &mut visitor.refs.type_refs);
         if let Some(args) = &clause.type_arguments {
             for arg in args.params.iter() {
                 visitor.visit_ts_type(arg);

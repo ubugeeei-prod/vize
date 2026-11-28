@@ -115,10 +115,14 @@ fn prop_decorator_options<'a>(expression: &'a Expression<'a>) -> Option<&'a Expr
 ///
 /// Computed and hard-private (`#name`) keys never reach a parent template, so
 /// they declare no usage-site contract.
-fn prop_member_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
+fn prop_member_name<'a>(key: &'a PropertyKey<'a>) -> Option<crate::js_str::JsText<'a>> {
     match key {
-        PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StaticIdentifier(identifier) => {
+            Some(crate::js_str::JsText::Borrowed(identifier.name.as_str()))
+        }
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::js_str::JsText::of(literal))
+        }
         _ => None,
     }
 }

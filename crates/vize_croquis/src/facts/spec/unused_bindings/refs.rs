@@ -50,11 +50,11 @@ fn names_vue_template_ref(semantic: &Semantic<'_>, callee: &IdentifierReference<
     };
     let declaration = semantic.symbol_declaration(symbol);
     matches!(declaration.kind(), AstKind::ImportSpecifier(specifier)
-        if specifier.imported.name().as_str() == "useTemplateRef")
+        if crate::js_str::export_name_str(&specifier.imported) == "useTemplateRef")
         && matches!(semantic.nodes().parent_kind(declaration.id()),
         AstKind::ImportDeclaration(import) if matches!(
             import.source.value.as_str(),
-            "vue" | "#imports" | "@vue/runtime-core" | "@vue/runtime-dom"
+            Some("vue" | "#imports" | "@vue/runtime-core" | "@vue/runtime-dom")
         ))
 }
 
@@ -85,7 +85,7 @@ fn visit(children: &[TemplateChildNode<'_>], reads: &mut BTreeSet<CompactString>
                                 && let Some(js) = exp.js_ast.and_then(|js| js.as_expression())
                                 && let oxc_ast::ast::Expression::StringLiteral(value) = js.ast
                             {
-                                reads.insert(CompactString::new(value.value.as_str()));
+                                reads.insert(crate::js_str::string_literal_value(value));
                             }
                         }
                         _ => {}

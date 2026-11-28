@@ -1,5 +1,7 @@
 //! Lexical scopes for the demand-only walk; all collectors consume its budget.
 
+use oxc_ast::ast::ArrowFunctionBody;
+
 use super::{
     BindingPattern, CompactString, FormalParameters, FunctionBody, RetainedIdentifierRef,
     Statement, TokenWalk,
@@ -40,6 +42,25 @@ impl TokenWalk {
                 walk.binding_expressions(&rest.rest.argument)?;
             }
             Some(bindings)
+        })
+    }
+
+    /// A concise arrow body spends the budget of its one expression statement:
+    /// the body, its var collection, its block, the block's statement tick and
+    /// the statement.
+    pub(super) fn arrow_body(&mut self, body: &ArrowFunctionBody<'_>) -> Option<()> {
+        let Some(expression) = body.as_expression() else {
+            return self.body(body.as_function_body()?);
+        };
+        self.within(|walk| {
+            walk.within(|_| Some(()))?;
+            walk.within(|walk| {
+                let outer = walk.locals.len();
+                walk.tick()?;
+                walk.within(|walk| walk.expression(expression))?;
+                walk.locals.truncate(outer);
+                Some(())
+            })
         })
     }
 
@@ -193,7 +214,7 @@ impl TokenWalk {
                 BindingPattern::ObjectPattern(object) => {
                     for property in &object.properties {
                         walk.tick()?;
-                        if property.computed {
+                        if property.key.is_computed() {
                             walk.expression(property.key.as_expression()?)?;
                         }
                         walk.binding_expressions(&property.value)?;

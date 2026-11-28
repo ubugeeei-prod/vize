@@ -244,7 +244,7 @@ fn petite_scope_bindings(js: &vize_l2::expr::JsExpr<'_>) -> Option<Vec<(CompactS
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     return None;
                 };
-                if property.computed {
+                if property.key.is_computed() {
                     return None;
                 }
                 let (name, span) = match &property.key {
@@ -252,10 +252,12 @@ fn petite_scope_bindings(js: &vize_l2::expr::JsExpr<'_>) -> Option<Vec<(CompactS
                         (identifier.name.as_str(), identifier.span)
                     }
                     PropertyKey::StringLiteral(literal)
-                        if is_valid_identifier_fast(literal.value.as_bytes()) =>
-                    {
-                        (literal.value.as_str(), literal.span)
-                    }
+                    | PropertyKey::StaticStringLiteral(literal) => match literal.value.as_str() {
+                        Some(name) if is_valid_identifier_fast(name.as_bytes()) => {
+                            (name, literal.span)
+                        }
+                        _ => return None,
+                    },
                     _ => return None,
                 };
                 let decoded = js.ast_span_to_source(span)?;

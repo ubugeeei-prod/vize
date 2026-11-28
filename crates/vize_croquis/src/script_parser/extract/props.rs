@@ -4,6 +4,7 @@ use oxc_ast::ast::{
 };
 use oxc_span::GetSpan;
 
+use crate::js_str::JsText;
 use crate::macros::PropDefinition;
 use vize_carton::{CompactString, String};
 use vize_relief::BindingType;
@@ -101,7 +102,7 @@ fn extract_props_from_array(result: &mut ScriptParseResult, arr: &ArrayExpressio
         };
         result.macros.add_prop_with_declaration(
             PropDefinition {
-                name: CompactString::new(name),
+                name: CompactString::new(&name),
                 required: false,
                 prop_type: None,
                 default_value: None,
@@ -109,23 +110,23 @@ fn extract_props_from_array(result: &mut ScriptParseResult, arr: &ArrayExpressio
             start,
             end,
         );
-        record_prop_binding(result, name);
+        record_prop_binding(result, &name);
     }
 }
 
 /// A string, or a template literal with no expressions. The span is that element.
 fn static_array_element<'a>(
     element: &'a oxc_ast::ast::ArrayExpressionElement<'a>,
-) -> Option<(&'a str, u32, u32)> {
+) -> Option<(JsText<'a>, u32, u32)> {
     let expression = element.as_expression()?.get_inner_expression();
     match expression {
         Expression::StringLiteral(literal) => {
-            Some((literal.value.as_str(), literal.span.start, literal.span.end))
+            Some((JsText::of(literal), literal.span.start, literal.span.end))
         }
         Expression::TemplateLiteral(template) => {
             let name = template.single_quasi()?;
             let span = template.span();
-            Some((name.as_str(), span.start, span.end))
+            Some((JsText::from_js(name), span.start, span.end))
         }
         _ => None,
     }
@@ -189,7 +190,8 @@ fn type_prop_declaration(type_param: &TSType<'_>, name: &str) -> Option<(u32, u3
             TSSignature::TSMethodSignature(method) => (&method.key, method.span.end),
             _ => return None,
         };
-        (runtime_object_property_name(key) == Some(name)).then(|| (key.span().start, end))
+        (runtime_object_property_name(key).as_deref() == Some(name))
+            .then(|| (key.span().start, end))
     })
 }
 
@@ -208,13 +210,11 @@ fn add_runtime_prop_with_declaration(
     result.macros.add_prop_with_declaration(prop, start, end);
 }
 
-pub(super) fn runtime_object_property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
+pub(super) fn runtime_object_property_name<'a>(key: &'a PropertyKey<'a>) -> Option<JsText<'a>> {
     match key {
-        PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(s) => Some(s.value.as_str()),
-        PropertyKey::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
-        }
+        PropertyKey::StaticIdentifier(id) => Some(JsText::Borrowed(id.name.as_str())),
+        PropertyKey::StringLiteral(s) | PropertyKey::StaticStringLiteral(s) => Some(JsText::of(s)),
+        PropertyKey::TemplateLiteral(template) => template.single_quasi().map(JsText::from_js),
         _ => None,
     }
 }
@@ -267,7 +267,7 @@ pub(in crate::script_parser) fn extract_runtime_prop_type(
             let ObjectPropertyKind::ObjectProperty(prop) = prop else {
                 return None;
             };
-            (runtime_object_property_name(&prop.key) == Some("type"))
+            (runtime_object_property_name(&prop.key).as_deref() == Some("type"))
                 .then(|| extract_runtime_prop_type(&prop.value, source, reads_value))
                 .flatten()
         }),
@@ -357,7 +357,7 @@ pub(in crate::script_parser) fn extract_runtime_prop_default(
         let ObjectPropertyKind::ObjectProperty(prop) = prop else {
             return None;
         };
-        if runtime_object_property_name(&prop.key) != Some("default") {
+        if runtime_object_property_name(&prop.key).as_deref() != Some("default") {
             return None;
         }
 
@@ -372,7 +372,7 @@ pub(in crate::script_parser) fn detect_required_prop(value: &Expression<'_>) -> 
     if let Expression::ObjectExpression(obj) = value {
         for prop in obj.properties.iter() {
             if let ObjectPropertyKind::ObjectProperty(p) = prop
-                && runtime_object_property_name(&p.key) == Some("required")
+                && runtime_object_property_name(&p.key).as_deref() == Some("required")
                 && let Some(required) = crate::script_parser::literal_boolean_type(&p.value)
             {
                 return required;

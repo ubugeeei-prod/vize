@@ -10,7 +10,9 @@ pub(super) fn record_object_pattern_property_origins(
     for prop in obj.properties.iter() {
         let prop_name = match &prop.key {
             PropertyKey::StaticIdentifier(id) => CompactString::new(id.name.as_str()),
-            PropertyKey::StringLiteral(s) => CompactString::new(s.value.as_str()),
+            PropertyKey::StringLiteral(s) | PropertyKey::StaticStringLiteral(s) => {
+                crate::js_str::string_literal_value(s)
+            }
             _ => {
                 let Some(local_name) = get_binding_pattern_name(&prop.value) else {
                     continue;

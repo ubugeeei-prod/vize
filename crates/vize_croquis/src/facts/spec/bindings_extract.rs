@@ -110,7 +110,7 @@ pub fn extract(source: &str, tsx: bool) -> Result<Vec<Decl>, &'static str> {
     let path = if tsx { "script.tsx" } else { "script.ts" };
     let source_type = SourceType::from_path(path).unwrap_or_default();
     let parsed = Parser::new(&allocator, source, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return Err(SKIP_PARSE);
     }
     let mut decls = Vec::new();
@@ -123,12 +123,13 @@ pub fn extract(source: &str, tsx: bool) -> Result<Vec<Decl>, &'static str> {
 fn read_statement(statement: &Statement<'_>, out: &mut Vec<Decl>) -> Result<(), &'static str> {
     match statement {
         Statement::ImportDeclaration(import) => {
-            let from_vue = import.source.value.as_str() == "vue";
+            let from_vue = import.source.value == "vue";
             for specifier in import.specifiers.iter().flatten() {
                 let (local, form) = match specifier {
                     ImportDeclarationSpecifier::ImportSpecifier(named) => {
                         let type_only = import.import_kind.is_type() || named.import_kind.is_type();
-                        let renamed = named.imported.name().as_str() != named.local.name.as_str();
+                        let renamed = crate::js_str::export_name_str(&named.imported)
+                            != named.local.name.as_str();
                         if from_vue && renamed && !type_only {
                             return Err(SKIP_VUE_ALIAS);
                         }
