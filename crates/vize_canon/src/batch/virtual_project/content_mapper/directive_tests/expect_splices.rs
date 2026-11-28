@@ -210,15 +210,19 @@ fn unknown_prop_name_checks_follow_their_native_owner() {
 #[test]
 fn listener_owner_splices_preserve_whole_stream_interpolation_isolation() {
     for (reads, chunks) in [(511, vec![]), (512, vec![128; 4]), (8192, vec![128; 64])] {
-        let mut template = String::new();
+        let mut template = String::default();
         for index in 0..reads {
             template.push_str(&format!("<p>{{{{ memo + {index} }}}}</p>\n"));
             if (index + 1) % 128 == 0 {
-                template
-                    .push_str("<!-- @vue-expect-error --><input @change=\"() => memo.nope\" />\n");
+                template.push_str(
+                    "<!-- @vue-expect-error --><Item name=\"a\" @pick=\"() => memo.nope\" />\n",
+                );
             }
         }
-        let source = format!("{OWNER_SCRIPT}<template>\n{template}</template>\n");
+        // A bindingless slot component anchors at its tag, between reads.
+        let source = format!(
+            "{OWNER_SCRIPT}<template>\n<Frame><template #menu>\n{template}</template></Frame>\n</template>\n"
+        );
         let result = super::super::transform_with_diagnostic_ownership(
             std::path::Path::new("/project/App.vue"),
             &source,
@@ -246,17 +250,23 @@ fn listener_owner_splices_preserve_whole_stream_interpolation_isolation() {
             .text
             .lines()
             .filter_map(|line| {
-                line.trim()
-                    .strip_prefix("void (memo + ")?
-                    .strip_suffix(");")
+                let (read, _) = line.trim().strip_prefix("void (memo + ")?.split_once(')')?;
+                Some(read)
             })
             .collect::<Vec<_>>();
         let expected_reads = (0..reads)
             .map(|index| index.to_string())
             .collect::<Vec<_>>();
         assert_eq!(actual_reads, expected_reads, "{reads} authored reads");
+        let expectations = result
+            .diagnostic_directives
+            .unwrap()
+            .directives
+            .iter()
+            .filter(|row| row.0[4] == DIRECTIVE_POLICY_EXPECT)
+            .count();
         assert_eq!(
-            result.diagnostic_directives.unwrap().directives.len(),
+            expectations,
             reads / 128,
             "each listener keeps its expectation"
         );

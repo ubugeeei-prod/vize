@@ -357,13 +357,16 @@ fn giant_listener_owner_stream_keeps_bounded_checker_flow() {
         eprintln!("skipping exact Content Mapper conformance: {TSGO_ENV} is not set");
         return;
     };
-    let mut template = String::new();
+    let mut template = String::default();
     for index in 0..8192 {
         template.push_str(&format!("<p>{{{{ memo + {index} }}}}</p>\n"));
         if (index + 1) % 128 == 0 {
-            template.push_str("<!-- @vue-expect-error --><input @change=\"() => memo.nope\" />\n");
+            template.push_str(
+                "<!-- @vue-expect-error --><Item name=\"a\" @pick=\"(v) => onUpdate(v.nope)\" />\n",
+            );
         }
     }
+    let template = cstr!("<Frame><template #menu>\n{template}</template></Frame>");
     assert_eq!(
         diagnostics(
             &tsgo,
