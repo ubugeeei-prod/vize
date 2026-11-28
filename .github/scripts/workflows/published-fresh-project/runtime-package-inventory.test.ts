@@ -36,7 +36,7 @@ async function createFixture() {
   return { root, server, modules, physical, linked, runtime, source };
 }
 
-test("linked and retained versions preserve every full manifest source and direct resolution", async () => {
+void test("linked and retained versions preserve every full manifest source and direct resolution", async () => {
   await fixture(async (f) => {
     const old = join(f.modules, "retained/node_modules/@vue/shared");
     const oldSource = '{"name":"@vue/shared","version":"3.5.43","old":true}\n';
@@ -66,7 +66,7 @@ test("linked and retained versions preserve every full manifest source and direc
   });
 });
 
-test("physical aliases and directory cycles terminate without losing or duplicating manifests", async () => {
+void test("physical aliases and directory cycles terminate without losing or duplicating manifests", async () => {
   await fixture(async (f) => {
     await symlink(relative(f.modules, f.physical), join(f.modules, "alias"), "dir");
     await mkdir(join(f.physical, "node_modules"));
@@ -87,7 +87,7 @@ test("physical aliases and directory cycles terminate without losing or duplicat
   });
 });
 
-test("a linked package.json preserves its actual physical source", async () => {
+void test("a linked package.json preserves its actual physical source", async () => {
   await fixture(async (f) => {
     await rm(join(f.physical, "package.json"));
     await writeFile(join(f.physical, "metadata.json"), f.source);
@@ -103,7 +103,7 @@ test("a linked package.json preserves its actual physical source", async () => {
   });
 });
 
-test("ordinary installs keep the prior inventory while unnamed manifests retain full source", async () => {
+void test("ordinary installs keep the prior inventory while unnamed manifests retain full source", async () => {
   await fixture(async (f) => {
     await rm(f.linked);
     await mkdir(join(f.linked, "lib"), { recursive: true });
@@ -126,7 +126,7 @@ test("ordinary installs keep the prior inventory while unnamed manifests retain 
   });
 });
 
-test("broken links and link-only cycles refuse a partial inventory", async () => {
+void test("broken links and link-only cycles refuse a partial inventory", async () => {
   for (const cycle of [false, true])
     await fixture(async (f) => {
       await symlink(cycle ? "other" : "absent", join(f.modules, "broken"), "dir");
@@ -137,7 +137,7 @@ test("broken links and link-only cycles refuse a partial inventory", async () =>
     });
 });
 
-test("missing, foreign and mismatched direct manifests cannot be inferred from declarations", async () => {
+void test("missing, foreign and mismatched direct manifests cannot be inferred from declarations", async () => {
   for (const mode of ["missing", "foreign", "version"] as const)
     await fixture(async (f) => {
       await rm(join(f.physical, "package.json"));
@@ -156,7 +156,7 @@ test("missing, foreign and mismatched direct manifests cannot be inferred from d
     });
 });
 
-test("captured runtime source changes, non-exact dependencies and escaped names fail closed", async () => {
+void test("captured runtime source changes, non-exact dependencies and escaped names fail closed", async () => {
   await fixture(async (f) => {
     await assert.rejects(
       collectRuntimePackageInventory(f.server, f.runtime + " "),
@@ -177,7 +177,7 @@ test("captured runtime source changes, non-exact dependencies and escaped names 
   });
 });
 
-test("manifest byte/count bounds include their exact boundary and all physical sources", async () => {
+void test("manifest byte/count bounds include their exact boundary and all physical sources", async () => {
   await fixture(async (f) => {
     const maximum = Math.max(Buffer.byteLength(f.runtime), Buffer.byteLength(f.source));
     const total = Buffer.byteLength(f.runtime) + Buffer.byteLength(f.source);
@@ -210,7 +210,7 @@ test("manifest byte/count bounds include their exact boundary and all physical s
   });
 });
 
-test("invalid limits cannot disable or expand the production bounds", async () => {
+void test("invalid limits cannot disable or expand the production bounds", async () => {
   await fixture(async (f) => {
     for (const value of [0, -1, 1.5, NaN, Infinity, 200_001, null, "1"]) {
       await assert.rejects(
@@ -221,7 +221,7 @@ test("invalid limits cannot disable or expand the production bounds", async () =
   });
 });
 
-test("malformed, non-file and invalid UTF-8 manifests refuse a partial inventory", async () => {
+void test("malformed, non-file and invalid UTF-8 manifests refuse a partial inventory", async () => {
   await fixture(async (f) => {
     await writeFile(join(f.physical, "package.json"), "{");
     await assert.rejects(collectRuntimePackageInventory(f.server, f.runtime), SyntaxError);
@@ -237,7 +237,7 @@ test("malformed, non-file and invalid UTF-8 manifests refuse a partial inventory
   });
 });
 
-test("a non-regular direct manifest refuses without opening a blocking stream", async () => {
+void test("a non-regular direct manifest refuses without opening a blocking stream", async () => {
   await fixture(async (f) => {
     const path = join(f.physical, "package.json");
     await rm(path);
@@ -247,7 +247,7 @@ test("a non-regular direct manifest refuses without opening a blocking stream", 
   });
 });
 
-test("a UTF-8 BOM is not silently removed from manifest source evidence", async () => {
+void test("a UTF-8 BOM is not silently removed from manifest source evidence", async () => {
   await fixture(async (f) => {
     const extra = join(f.modules, "extra");
     await mkdir(extra);
@@ -260,7 +260,7 @@ test("a UTF-8 BOM is not silently removed from manifest source evidence", async 
   });
 });
 
-test("a large UTF-8 manifest retains its complete bytes across reads", async () => {
+void test("a large UTF-8 manifest retains its complete bytes across reads", async () => {
   await fixture(async (f) => {
     const source = JSON.stringify({
       name: "@vue/shared",
@@ -284,7 +284,7 @@ test("a large UTF-8 manifest retains its complete bytes across reads", async () 
   });
 });
 
-test("the staged observer binds the corrected inventory and full sources into its receipt", async () => {
+void test("the staged observer binds the corrected inventory and full sources into its receipt", async () => {
   await fixture(async (f) => {
     const old = join(f.modules, "retained/node_modules/@vue/shared");
     await mkdir(old, { recursive: true });
