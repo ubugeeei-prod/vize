@@ -27,10 +27,10 @@ env {
 jobs {
   `native-script-checker-products` {
     name = "Native script checker parity and paired resource measurements"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxValidation
     `timeout-minutes` = 30
     env {
-      CARGO_BUILD_JOBS = "24"
+      CARGO_BUILD_JOBS = "12"
       CARGO_INCREMENTAL = "0"
       RUST_MIN_STACK = "16777216"
       RUSTUP_TOOLCHAIN = "1.100.0"
@@ -56,7 +56,7 @@ jobs {
         uses = ci.uploadArtifact
         `if` = "always()"
         with {
-          name = "native-script-checker-products-${{ github.sha }}-${{ github.run_attempt }}"
+          name = "native-script-checker-products-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}"
           path = "${{ runner.temp }}/native-script-checker-products"
           `if-no-files-found` = "error"
           `retention-days` = 30

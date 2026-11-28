@@ -23,10 +23,10 @@ env:
 jobs:
   native-script-checker-products:
     name: Native script checker parity and paired resource measurements
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
-      CARGO_BUILD_JOBS: "24"
+      CARGO_BUILD_JOBS: "12"
       CARGO_INCREMENTAL: "0"
       RUST_MIN_STACK: "16777216"
       RUSTUP_TOOLCHAIN: 1.100.0
@@ -64,7 +64,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: native-script-checker-products-${{ github.sha }}-${{ github.run_attempt }}
+          name: native-script-checker-products-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/native-script-checker-products
           if-no-files-found: error
           retention-days: 30
