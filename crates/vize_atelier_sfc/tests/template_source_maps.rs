@@ -99,6 +99,17 @@ fn a_frame_in_the_render_resolves_to_the_template_expression() {
 }
 
 #[test]
+fn standalone_rewrites_keep_render_and_script_provenance_in_generated_order() {
+    for ssr in [false, true] {
+        let mut options = options(ssr);
+        options.script.inline_template = true;
+        let result = mapped_with(options);
+        assert_eq!(frame(&result, "$setup.trip.title"), Some((9, 8)));
+        assert_eq!(frame(&result, "trip = undefined"), Some((4, 6)));
+    }
+}
+
+#[test]
 fn without_the_opt_in_a_map_covers_the_script_only() {
     for ssr in [false, true] {
         let mut options = options(ssr);

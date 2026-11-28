@@ -139,9 +139,20 @@ pub(super) fn module_map_with_render(
     // Some generated SFC shapes trim trailing newlines before building the
     // map. Clip a verbatim script run to the emitted module so validation
     // keeps the remaining authored bytes instead of discarding the whole run.
-    placed.append(at, &output?.slice(0, code.len().saturating_sub(at)));
-    if let Some((at, render)) = render {
-        placed.append(at, &render);
+    let output = output?.slice(0, code.len().saturating_sub(at));
+    // SSR and Vapor place the render before the script. Composition searches
+    // these runs in generated-text order, even when the final map sorts them.
+    match render {
+        Some((render_at, render)) if render_at < at => {
+            placed.append(render_at, &render);
+            placed.append(at, &output);
+        }
+        render => {
+            placed.append(at, &output);
+            if let Some((render_at, render)) = render {
+                placed.append(render_at, &render);
+            }
+        }
     }
     let provenance = match rewrite {
         Some(rewrite) => rewrite.compose(&placed),
