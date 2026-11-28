@@ -103,6 +103,10 @@
           "sha256": "e20333cdd467f335b327b588904fe9749d3cc9949bfcf3e4bc31b25d54b30575"
         },
         {
+          "path": "virtual-ts-component-props.d.ts",
+          "sha256": "53a6a8a22efae50d72d1add51aa1e4b244200943bc1bb5ee0d42abee57df480f"
+        },
+        {
           "path": "virtual-ts-emit-overloads.d.ts",
           "sha256": "0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268"
         },
@@ -132,15 +136,15 @@
         },
         {
           "path": "virtual-ts.d.cts",
-          "sha256": "8f06929044348506b9db616ed504f18422f422455e5d1adc11d9372a578c0586"
+          "sha256": "d40681cdf569275e7b06bc03838b2681503e301efb57e1d298489b30e1b940bc"
         },
         {
           "path": "virtual-ts.d.mts",
-          "sha256": "8f06929044348506b9db616ed504f18422f422455e5d1adc11d9372a578c0586"
+          "sha256": "d40681cdf569275e7b06bc03838b2681503e301efb57e1d298489b30e1b940bc"
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "8f06929044348506b9db616ed504f18422f422455e5d1adc11d9372a578c0586"
+          "sha256": "d40681cdf569275e7b06bc03838b2681503e301efb57e1d298489b30e1b940bc"
         }
       ]
     },
@@ -163,6 +167,10 @@
           "sha256": "f9ad350fdf8db8a98ec92cc93e2986114adc92ddbb2603979f6a1bc4c716c2c7"
         },
         {
+          "path": "virtual-ts-component-props.d.ts",
+          "sha256": "53a6a8a22efae50d72d1add51aa1e4b244200943bc1bb5ee0d42abee57df480f"
+        },
+        {
           "path": "virtual-ts-emit-overloads.d.ts",
           "sha256": "0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268"
         },
@@ -192,7 +200,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "8f06929044348506b9db616ed504f18422f422455e5d1adc11d9372a578c0586"
+          "sha256": "d40681cdf569275e7b06bc03838b2681503e301efb57e1d298489b30e1b940bc"
         }
       ]
     },
@@ -211,6 +219,10 @@
           "sha256": "1536860cbc2e431cb0e5712e39a505bb73f52c780f9daa27b220b42cd3b9ac46"
         },
         {
+          "path": "virtual-ts-component-props.d.ts",
+          "sha256": "53a6a8a22efae50d72d1add51aa1e4b244200943bc1bb5ee0d42abee57df480f"
+        },
+        {
           "path": "virtual-ts-emit-overloads.d.ts",
           "sha256": "0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268"
         },
@@ -240,7 +252,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "8f06929044348506b9db616ed504f18422f422455e5d1adc11d9372a578c0586"
+          "sha256": "d40681cdf569275e7b06bc03838b2681503e301efb57e1d298489b30e1b940bc"
         }
       ]
     }

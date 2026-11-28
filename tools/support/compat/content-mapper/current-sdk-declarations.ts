@@ -9,7 +9,7 @@ import {
   type DeclarationGraph,
 } from "../../release/computed_event_custody.ts";
 
-const privateLeaf = "virtual-ts-emits.d.ts";
+const privateLeaves = ["virtual-ts-emits.d.ts", "virtual-ts-component-props.d.ts"];
 const virtualEntries = ["virtual-ts.d.ts", "virtual-ts.d.mts", "virtual-ts.d.cts"];
 
 function exportTargets(value: unknown): string[] {
@@ -26,12 +26,12 @@ function exposesPrivateLeaf(target: string) {
     .map((part) => part.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"))
     .join(".*");
   const matcher = new RegExp(`^${pattern}$`, "u");
-  return [privateLeaf, "virtual-ts-emits.js", "virtual-ts-emits"].some((file) =>
-    matcher.test(file),
-  );
+  return privateLeaves
+    .flatMap((file) => [file, file.replace(/\.d\.ts$/u, ".js"), file.replace(/\.d\.ts$/u, "")])
+    .some((file) => matcher.test(file));
 }
 
-/** Authenticate advertised files, every local edge, and the private emit leaf's real consumers. */
+/** Authenticate advertised files, every local edge, and the private leaves' real consumers. */
 export function captureCurrentSdkDeclarations(directory: string) {
   const root = fs.realpathSync(directory);
   const manifest = asRecord(parseJson(fs.readFileSync(path.join(root, "package.json"), "utf8")));
@@ -44,10 +44,11 @@ export function captureCurrentSdkDeclarations(directory: string) {
     assert.ok(!file.includes("\\") && !file.split("/").includes(".."));
     assert.ok(inside(root, path.resolve(root, file)));
   }
-  assert.ok(files.includes(privateLeaf), "the private emit dependency must be shipped");
+  for (const leaf of privateLeaves)
+    assert.ok(files.includes(leaf), `the private dependency must be shipped: ${leaf}`);
   assert.ok(
     !exportTargets(manifest.exports).some((target) => exposesPrivateLeaf(target)),
-    "the private emit leaf cannot become a package subpath export",
+    "private helper leaves cannot become package subpath exports",
   );
   const exports = asRecord(manifest.exports);
   for (const subpath of ["./virtual-ts", "./virtual-ts-checker", "./content-mapper-helpers"])
@@ -62,21 +63,25 @@ export function captureCurrentSdkDeclarations(directory: string) {
     [...files].sort(),
     "every transitive declaration must be physically shipped by this SDK",
   );
-  const leaf = fs.realpathSync(path.join(root, privateLeaf));
-  for (const file of virtualEntries) {
-    const edges = graph.edges.filter(
-      (edge) => edge.from === path.join(root, file) && edge.target === leaf,
-    );
-    assert.equal(edges.length, 1, `${file} keeps its private factory dependency`);
-    assert.equal(edges[0]!.kind, "type-import");
-    assert.equal(edges[0]!.specifier, "./virtual-ts-emits.js");
-    assert.deepEqual(edges[0]!.attributes, { "resolution-mode": "import" });
+  for (const privateLeaf of privateLeaves) {
+    const leaf = fs.realpathSync(path.join(root, privateLeaf));
+    const specifier = `./${privateLeaf.replace(/\.d\.ts$/u, ".js")}`;
+    for (const file of virtualEntries) {
+      const edges = graph.edges.filter(
+        (edge) => edge.from === path.join(root, file) && edge.target === leaf,
+      );
+      assert.equal(edges.length, 1, `${file} keeps its private dependency: ${privateLeaf}`);
+      const usageAlias = privateLeaf === "virtual-ts-component-props.d.ts";
+      assert.equal(edges[0]!.kind, usageAlias ? "import" : "type-import");
+      assert.equal(edges[0]!.specifier, specifier);
+      assert.deepEqual(edges[0]!.attributes, usageAlias ? {} : { "resolution-mode": "import" });
+    }
+    const base = graph.edges.filter((edge) => edge.from === leaf);
+    assert.equal(base.length, 1, `${privateLeaf} keeps its base-helper dependency`);
+    assert.equal(base[0]!.target, path.join(root, "virtual-ts.d.ts"));
+    assert.equal(base[0]!.kind, "type-import");
+    assert.deepEqual(base[0]!.attributes, { "resolution-mode": "import" });
   }
-  const base = graph.edges.filter((edge) => edge.from === leaf);
-  assert.equal(base.length, 1, "private factories keep their base-helper dependency");
-  assert.equal(base[0]!.target, path.join(root, "virtual-ts.d.ts"));
-  assert.equal(base[0]!.kind, "type-import");
-  assert.deepEqual(base[0]!.attributes, { "resolution-mode": "import" });
   const mapperGraph = captureDeclarationGraph(root);
   for (const image of mapperGraph.files)
     assert.ok(files.includes(path.relative(root, image.path).replaceAll("\\", "/")));

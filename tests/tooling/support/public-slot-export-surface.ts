@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { withProvenComponentUsageAdditionRemoved } from "./component-usage-export-surface.ts";
 import ts from "../../../npm/cli/node_modules/typescript/lib/typescript.js";
 
 export function publicSlotExportSurface(checker: ts.TypeChecker, source: ts.SourceFile) {
@@ -53,7 +54,7 @@ export function publicSlotExportSurface(checker: ts.TypeChecker, source: ts.Sour
   return { module: module.name, exports };
 }
 
-type ExportSurface = ReturnType<typeof publicSlotExportSurface>;
+export type ExportSurface = ReturnType<typeof publicSlotExportSurface>;
 
 /**
  * An exported type-parameter default that may differ from the frozen SDK. Each
@@ -442,7 +443,10 @@ export function assertPublicSlotExportSurface(
                   withProvenPropValueOrAdditionRemoved(
                     withProvenListenerAdditionRemoved(
                       withProvenListenerContractRemoved(
-                        withProvenSlotCallbackAdditionRemoved(actual, expected),
+                        withProvenSlotCallbackAdditionRemoved(
+                          withProvenComponentUsageAdditionRemoved(actual, expected),
+                          expected,
+                        ),
                         expected,
                       ),
                       expected,

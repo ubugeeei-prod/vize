@@ -40,6 +40,7 @@
     "virtual-ts-slots.d.ts",
     "virtual-ts-refs.d.ts",
     "virtual-ts-emits.d.ts",
+    "virtual-ts-component-props.d.ts",
     "virtual-ts.d.ts",
     "virtual-ts.d.mts",
     "virtual-ts.d.cts",
