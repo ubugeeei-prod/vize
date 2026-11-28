@@ -27,6 +27,16 @@ fn sealing_keeps_reserved_readers_and_removes_later_reader_updates() {
 }
 
 #[test]
+#[should_panic(expected = "signal actions already sealed")]
+fn sealing_twice_rejects_reinitialization() {
+    let table = PreviousActions::new();
+    table.publish(actions(1));
+    table.seal();
+    assert_snapshot(table.acquire().actions(), 1);
+    table.seal();
+}
+
+#[test]
 #[should_panic(expected = "sealed signal actions cannot be republished")]
 fn a_sealed_table_rejects_republication_before_mutation() {
     let table = PreviousActions::new();

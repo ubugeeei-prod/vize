@@ -97,17 +97,14 @@ impl PreviousActions {
 
     /// Publish permanent inline storage, then drain and free both retry tables.
     pub(super) fn seal(&self) {
-        let snapshot: Actions = {
+        assert!(self.sealed.get().is_none(), "signal actions already sealed");
+        self.sealed.get_or_init(|| {
             let current = self.acquire();
             current
                 .actions()
                 .try_into()
                 .expect("one saved action per supervised signal")
-        };
-        assert!(
-            self.sealed.set(snapshot).is_ok(),
-            "signal actions already sealed"
-        );
+        });
         let state = self.state.fetch_or(SEALED, Ordering::SeqCst) | SEALED;
         // SEALED acquisitions use the permanent snapshot, including callers
         // that missed `sealed.get` just before publication. Draining reserved
