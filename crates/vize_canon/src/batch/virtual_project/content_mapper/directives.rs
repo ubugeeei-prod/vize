@@ -10,6 +10,7 @@ use std::ops::Range;
 mod echo_ranges;
 mod expectations;
 mod literal_owners;
+mod ordered_targets;
 mod semantic_diagnostics;
 use echo_ranges::EchoRanges;
 use expectations::expect_interval;
@@ -49,18 +50,7 @@ pub(super) fn sfc_diagnostic_directives(
 
     // Exported navigation mappings stay untouched. Only emitter-proven
     // echoes with a real primary are excluded from EXPECT ownership.
-    let mapped = authored
-        .directives()
-        .iter()
-        .map(|directive| {
-            let excluded = if directive.policy == DirectivePolicy::Expect {
-                echoes
-            } else {
-                &[]
-            };
-            mapped_virtual_ranges(spans, &directive.targets, excluded)
-        })
-        .collect::<Vec<_>>();
+    let mapped = ordered_targets::mapped_ranges(spans, authored.directives(), echoes);
 
     for (index, (directive, ranges)) in authored.directives().iter().zip(&mapped).enumerate() {
         let policy = match directive.policy {
