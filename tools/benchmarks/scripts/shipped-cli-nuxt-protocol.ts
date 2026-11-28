@@ -24,6 +24,14 @@ export type Receipt = {
   reportedFileCount: number;
   programInputCount: number;
   runtime: Record<string, string>;
+  currentCandidate?: {
+    source: string;
+    measuredImageSource: string;
+    relation: "compiled-product-source-equivalent";
+    sourceCustody: Record<string, unknown>;
+    independentValidation: Record<string, unknown>;
+    finalAcceptance: boolean;
+  };
   producer: {
     repository: string;
     runId: number;
@@ -36,6 +44,7 @@ export type Receipt = {
     headSha: string;
     sourceDateEpoch: string;
     target: string;
+    runner?: string;
     cli: Record<"base" | "head", { sha256: string; sizeBytes: number }>;
   };
 };
