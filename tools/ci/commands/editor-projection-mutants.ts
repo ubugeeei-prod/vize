@@ -9,16 +9,10 @@ import { fileURLToPath } from "node:url";
 const packageName = "vize_incremental_editor_projection_proofs";
 const kernelPath = "crates/vize_incremental/src/template/projection.rs";
 const kernelJournal = "projection/authored/proof.json";
+const helperJournal = "projection/at_boundary/proof.json";
 const wrapperJournal = "all_utf8_ranges_match_the_reference_and_fit_the_source_file/proof.json";
-const kernelGoals = [
-  "vc_authored",
-  "vc_branch_Option_ref_u8",
-  "vc_elim_Break",
-  "vc_elim_Continue",
-  "vc_from_residual_Option_tup2_u32_u32",
-  "vc_get_u8",
-  "vc_len_u8",
-];
+const kernelGoals = ["vc_authored", "vc_at_boundary"];
+const helperGoals = ["vc_at_boundary", "vc_elim_Some", "vc_get_u8", "vc_len_u8"];
 const wrapperGoals = [
   "vc_all_utf8_ranges_match_the_reference_and_fit_the_source_file",
   "vc_authored",
@@ -30,8 +24,14 @@ type Journal = { proofs?: { Coma?: Record<string, unknown> } };
 export function solved(proof: unknown): boolean {
   if (!proof || typeof proof !== "object") return false;
   const node = proof as Record<string, unknown>;
-  if (typeof node.prover === "string" && node.prover.length > 0) return true;
+  if (typeof node.prover === "string")
+    return (
+      ["alt-ergo", "cvc4", "cvc5", "z3"].includes(node.prover) &&
+      !("tactic" in node) &&
+      !("children" in node)
+    );
   return (
+    !("prover" in node) &&
     typeof node.tactic === "string" &&
     Array.isArray(node.children) &&
     node.children.length > 0 &&
@@ -43,17 +43,16 @@ export function solved(proof: unknown): boolean {
 export function validateProofs(
   kernel: Journal,
   wrapper: Journal,
+  helper: Journal,
   log: string,
   mutant: boolean,
 ): void {
   const actual = kernel.proofs?.Coma ?? {};
   const outer = wrapper.proofs?.Coma ?? {};
-  assert.deepEqual(
-    Object.keys(actual)
-      .filter((x) => x !== "vc_authored")
-      .sort(),
-    kernelGoals.slice(1).sort(),
-  );
+  const boundary = helper.proofs?.Coma ?? {};
+  assert.deepEqual(Object.keys(boundary).sort(), [...helperGoals].sort());
+  for (const goal of helperGoals) assert.ok(solved(boundary[goal]), `boundary helper ${goal}`);
+  assert.deepEqual(Object.keys(actual).sort(), [...kernelGoals].sort());
   assert.deepEqual(Object.keys(outer).sort(), [...wrapperGoals].sort());
   for (const goal of kernelGoals.slice(1))
     assert.ok(solved(actual[goal]), `unrelated kernel goal ${goal}`);
@@ -80,7 +79,6 @@ export function validateProofs(
     );
     assert.doesNotMatch(normalized, /error\[E\d+\]|could not compile|panicked at|out of memory/iu);
   } else {
-    assert.deepEqual(Object.keys(actual).sort(), [...kernelGoals].sort());
     assert.ok(solved(actual.vc_authored), "baseline product postcondition");
   }
 }
@@ -172,17 +170,15 @@ function main(): void {
     `${JSON.stringify({ sourceSha, versions, verifierExecutables, toolchain }, null, 2)}\n`,
   );
   const text = original.toString("utf8");
-  const boundary = "if last != body.len() {";
+  const boundary = "!at_boundary(body, last)";
   const offset = text.indexOf(boundary);
   assert.ok(offset >= 0 && text.indexOf(boundary, offset + 1) < 0);
-  const suffix = text.slice(offset);
-  assert.equal(suffix.split("byte >= 0x80").length, 2);
-  const lastBoundary = text.slice(0, offset) + suffix.replace("byte >= 0x80", "byte >= 0x81");
+  const lastBoundary = text.replace(boundary, "last > body.len()");
   const returned = "Some((base + start, base + end))";
   assert.equal(text.split(returned).length, 2);
   const cases = [
     { name: "baseline", source: text, mutant: false },
-    { name: "last-continuation-byte", source: lastBoundary, mutant: true },
+    { name: "omitted-last-boundary", source: lastBoundary, mutant: true },
     {
       name: "unshifted-first-endpoint",
       source: text.replace(returned, "Some((start, base + end))"),
@@ -227,11 +223,14 @@ function main(): void {
       const wrapper = JSON.parse(
         fs.readFileSync(path.join(generated, wrapperJournal), "utf8"),
       ) as Journal;
+      const helper = JSON.parse(
+        fs.readFileSync(path.join(generated, helperJournal), "utf8"),
+      ) as Journal;
       const coma = fs.readFileSync(path.join(generated, "projection/authored.coma"));
       const comaSha = digest(coma);
       if (item.mutant) assert.notEqual(comaSha, baselineComa, "fresh changed product VC");
       else baselineComa = comaSha;
-      validateProofs(kernel, wrapper, log, item.mutant);
+      validateProofs(kernel, wrapper, helper, log, item.mutant);
       receipts.push({
         case: item.name,
         sourceSha256: digest(item.source),

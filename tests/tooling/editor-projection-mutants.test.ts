@@ -11,10 +11,15 @@ function journals() {
       proofs: {
         Coma: {
           vc_authored: closed,
-          vc_branch_Option_ref_u8: closed,
-          vc_elim_Break: closed,
-          vc_elim_Continue: closed,
-          vc_from_residual_Option_tup2_u32_u32: closed,
+          vc_at_boundary: closed,
+        },
+      },
+    },
+    helper: {
+      proofs: {
+        Coma: {
+          vc_at_boundary: closed,
+          vc_elim_Some: closed,
           vc_get_u8: closed,
           vc_len_u8: closed,
         },
@@ -46,47 +51,83 @@ test("only complete prover or tactic trees close a goal", () => {
   for (const open of [
     undefined,
     {},
+    { prover: "invented-prover" },
+    { prover: ["z3"] },
+    { prover: "z3", tactic: "split_vc", children: [{}] },
     { tactic: "split_vc", children: [] },
     { tactic: "split_vc", children: [closed, {}] },
   ])
     assert.ok(!solved(open));
 });
 
-test("fresh baseline requires all nine real VC roots", () => {
-  const { kernel, wrapper } = journals();
-  validateProofs(kernel, wrapper, "", false);
-  assert.throws(() => validateProofs({ proofs: { Coma: {} } }, wrapper, "", false));
+test("fresh baseline requires all eight actual helper, kernel and wrapper VC roots", () => {
+  const { kernel, wrapper, helper } = journals();
+  validateProofs(kernel, wrapper, helper, "", false);
+  assert.throws(() => validateProofs({ proofs: { Coma: {} } }, wrapper, helper, "", false));
+  assert.throws(() => validateProofs(kernel, wrapper, { proofs: { Coma: {} } }, "", false));
 });
 
 test("mutation acceptance is tied to the kernel postcondition and complete unrelated proofs", () => {
-  const { kernel, wrapper } = journals();
+  const { kernel, wrapper, helper } = journals();
   const changed = { proofs: { Coma: { ...kernel.proofs.Coma, vc_authored: {} } } };
-  validateProofs(changed, wrapper, expectedFailure, true);
-  assert.throws(
-    () => validateProofs(kernel, wrapper, expectedFailure, true),
-    /unexpectedly satisfies/u,
-  );
+  validateProofs(changed, wrapper, helper, expectedFailure, true);
   assert.throws(() =>
-    validateProofs(changed, wrapper, expectedFailure.replace("projection.rs", "creusot.rs"), true),
+    validateProofs(
+      { proofs: { Coma: { vc_at_boundary: closed } } },
+      wrapper,
+      helper,
+      expectedFailure,
+      true,
+    ),
+  );
+  assert.throws(
+    () => validateProofs(kernel, wrapper, helper, expectedFailure, true),
+    /unexpectedly satisfies/u,
   );
   assert.throws(() =>
     validateProofs(
       changed,
       wrapper,
+      helper,
+      expectedFailure.replace("projection.rs", "creusot.rs"),
+      true,
+    ),
+  );
+  assert.throws(() =>
+    validateProofs(
+      changed,
+      wrapper,
+      helper,
       expectedFailure.replace(actualKernel, `/unrelated/${actualKernel}`),
       true,
     ),
   );
   assert.throws(() =>
-    validateProofs(changed, wrapper, `${expectedFailure}\n${expectedFailure}`, true),
-  );
-  assert.throws(() =>
-    validateProofs(changed, wrapper, `${expectedFailure}\nerror[E0308]: compile defect`, true),
+    validateProofs(changed, wrapper, helper, `${expectedFailure}\n${expectedFailure}`, true),
   );
   assert.throws(() =>
     validateProofs(
-      { proofs: { Coma: { ...changed.proofs.Coma, vc_get_u8: {} } } },
+      changed,
       wrapper,
+      helper,
+      `${expectedFailure}\nerror[E0308]: compile defect`,
+      true,
+    ),
+  );
+  assert.throws(() =>
+    validateProofs(
+      { proofs: { Coma: { ...changed.proofs.Coma, vc_at_boundary: {} } } },
+      wrapper,
+      helper,
+      expectedFailure,
+      true,
+    ),
+  );
+  assert.throws(() =>
+    validateProofs(
+      changed,
+      wrapper,
+      { proofs: { Coma: { ...helper.proofs.Coma, vc_get_u8: {} } } },
       expectedFailure,
       true,
     ),

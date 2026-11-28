@@ -2,16 +2,8 @@
   "profile": [],
   "proofs": {
     "Coma": {
-      "vc_authored": { "prover": "z3", "time": 0.022 },
-      "vc_branch_Option_ref_u8": { "prover": "alt-ergo", "time": 0.008 },
-      "vc_elim_Break": { "prover": "alt-ergo", "time": 0.011 },
-      "vc_elim_Continue": { "prover": "alt-ergo", "time": 0.011 },
-      "vc_from_residual_Option_tup2_u32_u32": {
-        "prover": "alt-ergo",
-        "time": 0.0
-      },
-      "vc_get_u8": { "prover": "alt-ergo", "time": 0.005 },
-      "vc_len_u8": { "prover": "alt-ergo", "time": 0.009 }
+      "vc_at_boundary": { "prover": "alt-ergo", "time": 0.011 },
+      "vc_authored": { "prover": "z3", "time": 0.022 }
     }
   }
 }
