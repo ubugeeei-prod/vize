@@ -81,22 +81,41 @@ fn mixed_document_phase_keeps_full_original_warning_and_error_order_in_both_regi
     }
     assert_eq!(observations.len(), 60);
     for (order, lang, actual, expected) in observations {
-        assert!(
-            expected.warning_count >= 2,
+        let expected_warnings: usize = order
+            .iter()
+            .map(|rule| match rule {
+                0 | 2 => 3,
+                1 => 2,
+                3 => 0,
+                _ => unreachable!(),
+            })
+            .sum();
+        assert_eq!(
+            expected.warning_count, expected_warnings,
             "missing original warnings: {order:?}/{lang:?}"
         );
         assert_eq!(
             expected.error_count, 3,
             "missing real directive errors: {order:?}/{lang:?}"
         );
-        assert!(
-            expected.diagnostics.iter().all(|diagnostic| {
-                !diagnostic.rule_name.starts_with("parser/")
-                    && (diagnostic.severity != crate::diagnostic::Severity::Error
-                        || diagnostic.rule_name == "vue/valid-v-on")
-            }),
+        let error_rules: Vec<_> = expected
+            .diagnostics
+            .iter()
+            .filter(|diagnostic| diagnostic.severity == crate::diagnostic::Severity::Error)
+            .map(|diagnostic| diagnostic.rule_name)
+            .collect();
+        assert_eq!(
+            error_rules,
+            vec!["vue/valid-v-on"; 3],
             "error witness came from another producer: {order:?}/{lang:?}"
         );
+        let parser_rules: Vec<_> = expected
+            .diagnostics
+            .iter()
+            .filter(|diagnostic| diagnostic.rule_name.starts_with("parser/"))
+            .map(|diagnostic| diagnostic.rule_name)
+            .collect();
+        assert_eq!(parser_rules, Vec::<&str>::new());
         assert_eq!(
             format!("{actual:?}"),
             format!("{expected:?}"),

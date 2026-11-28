@@ -329,14 +329,22 @@ impl Linter {
                     return true;
                 };
                 let lowering = rule.jsx_needs_lowering();
+                let ranked = self
+                    .is_rule_enabled(name)
+                    .then(|| RankedMarkupRule::new(rank, markup));
+                if ranked
+                    .as_ref()
+                    .is_some_and(RankedMarkupRule::retains_original_jsx_template_phase)
+                {
+                    return true;
+                }
                 let (any, group) = if lowering {
                     (&mut any_lowered_markup, &mut lowered_rules)
                 } else {
                     (&mut any_ir, &mut ir_rules)
                 };
                 *any = true;
-                if self.is_rule_enabled(name) {
-                    let ranked = RankedMarkupRule::new(rank, markup);
+                if let Some(ranked) = ranked {
                     retain_syntax |= ranked.requires_original_element_syntax();
                     group.push(ranked);
                 }

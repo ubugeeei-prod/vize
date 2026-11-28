@@ -147,6 +147,14 @@ pub trait MarkupRule {
         self.requires_original_element_syntax() && ctx.is_rule_enabled(self.name())
     }
 
+    /// Whether JSX/TSX source lint must retain this document rule's original
+    /// `Rule::run_on_template` phase before per-element legacy callbacks.
+    /// That hook must run the same shared policy. This is explicit fallback,
+    /// not an additional native or original-syntax capability.
+    fn retains_original_jsx_template_phase(&self) -> bool {
+        false
+    }
+
     /// The hooks this rule needs, read once per document before `enter_document`.
     /// Existing rules keep every hook.
     fn traversal(&self) -> MarkupTraversal {
