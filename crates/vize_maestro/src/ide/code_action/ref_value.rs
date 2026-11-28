@@ -16,6 +16,18 @@ use crate::virtual_code::BlockType;
 
 const VALUE: &str = ".value";
 
+#[cfg(feature = "experimental-setup-actions")]
+pub(super) fn requested_ref_names<'c>(ctx: &'c IdeContext) -> [Option<&'c str>; 2] {
+    let cursor = identifier_at_cursor(&ctx.content, ctx.offset).map(|(_, name)| name);
+    let receiver = value_access_at(&ctx.content, ctx.offset).and_then(|dot| {
+        ctx.content
+            .get(..dot)
+            .and_then(|prefix| identifier_at_cursor(prefix, prefix.len()))
+            .map(|(_, receiver)| receiver)
+    });
+    [cursor, receiver]
+}
+
 impl CodeActionService {
     /// Offer an "Unwrap `.value`" quick fix when the cursor sits on the
     /// `.value` segment of a reactive ref access in script context. Useful
@@ -181,8 +193,8 @@ pub(super) fn is_reactive_ref_in_script(
     >,
 ) -> bool {
     #[cfg(feature = "experimental-setup-actions")]
-    if let Some(products) = products {
-        return products.is_reactive_ref(name);
+    if let Some(answer) = products.and_then(|products| products.is_reactive_ref(name)) {
+        return answer;
     }
     use vize_croquis::reactivity::ReactiveKind;
     let Some(descriptor) = ctx.descriptor() else {
