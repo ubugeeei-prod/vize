@@ -141,8 +141,10 @@ const tasks = {
     {
       "program": "node",
       "arguments": [
+        "--experimental-strip-types",
         "--test",
-        "test/consumer.test.mjs"
+        "test/consumer.test.mjs",
+        "test/real-projects.test.ts"
       ]
     }
   ]

@@ -19,6 +19,7 @@ interface ProjectFile {
   installedCalls: NativeCall[];
   referenceCalls: NativeCall[];
   repeated: ESLint.LintResult[];
+  repeatedCalls: NativeCall[];
 }
 interface Consumer {
   ESLint: typeof import("eslint").ESLint;
@@ -116,14 +117,21 @@ export async function qualifyRealProjects({
           installedCalls: [],
           referenceCalls: [],
           repeated: [],
+          repeatedCalls: [],
         };
         projectPacket.files.push(row);
         let start = calls.length;
-        row.installed = await installed.lintText(source, { filePath });
-        row.installedCalls = calls.slice(start);
+        try {
+          row.installed = await installed.lintText(source, { filePath });
+        } finally {
+          row.installedCalls = calls.slice(start);
+        }
         start = calls.length;
-        row.reference = await reference.lintText(source, { filePath });
-        row.referenceCalls = calls.slice(start);
+        try {
+          row.reference = await reference.lintText(source, { filePath });
+        } finally {
+          row.referenceCalls = calls.slice(start);
+        }
         assert.ok(row.installedCalls.length > 0, `${file}: actual native rule execution required`);
         assert.equal(
           row.installedCalls[0]!.source,
@@ -146,7 +154,12 @@ export async function qualifyRealProjects({
           0,
           `${file}: real host parser must accept the source`,
         );
-        row.repeated = await installed.lintText(row.installed[0]!.output ?? source, { filePath });
+        start = calls.length;
+        try {
+          row.repeated = await installed.lintText(row.installed[0]!.output ?? source, { filePath });
+        } finally {
+          row.repeatedCalls = calls.slice(start);
+        }
         assert.equal(
           row.repeated[0]!.output,
           undefined,
