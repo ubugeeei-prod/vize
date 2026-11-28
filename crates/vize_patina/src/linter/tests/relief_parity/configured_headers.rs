@@ -13,6 +13,9 @@ use crate::rules::vue::configured::{
 use vize_atelier_jsx::JsxLang;
 use vize_l0::{Allocator, config::ConfigLintRuleOptions};
 
+mod original;
+mod original_contract;
+
 fn family() -> Vec<Box<dyn Rule>> {
     let parsed: ConfigLintRuleOptions = serde_json::from_value(serde_json::json!({
         "vue/max-template-depth": { "maxDepth": 1 },

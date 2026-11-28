@@ -97,6 +97,24 @@ impl<'a> MarkupAttribute<'a> {
         }
     }
 
+    /// Configured legacy hooks match the actual Relief node name, even when a
+    /// caller canonicalized it while retaining its original source range.
+    /// OXC's ordinary name helper omits namespace prefixes, so other backends
+    /// retain the established complete source spelling when it is available.
+    pub(super) fn lint_header_name<'s>(
+        &'s self,
+        source: &'s str,
+        name_range: ByteRange,
+    ) -> &'s str {
+        if let MarkupAttributeInner::Relief(node) = self.inner {
+            return node.name;
+        }
+        match source.get(name_range.start as usize..name_range.end as usize) {
+            Some(name) if !name.is_empty() => name,
+            _ => self.name(),
+        }
+    }
+
     /// Whether this attribute matches a normalized HTML attribute name.
     #[inline]
     pub fn name_eq(&self, expected: &str) -> bool {

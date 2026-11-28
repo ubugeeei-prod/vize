@@ -66,11 +66,7 @@ impl LintHeader<'_> {
                     return;
                 }
                 let name_range = attribute.name_range();
-                let name =
-                    match markup_source.get(name_range.start as usize..name_range.end as usize) {
-                        Some(name) if !name.is_empty() => name,
-                        _ => attribute.name(),
-                    };
+                let name = attribute.lint_header_name(markup_source, name_range);
                 visitor(LintHeaderAttribute {
                     name,
                     name_range,
