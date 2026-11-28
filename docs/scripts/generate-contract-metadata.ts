@@ -63,6 +63,8 @@ const evidence = {
     "tests/tooling/fresco-public-docs.test.ts",
     "tests/tooling/fresco-prop-defaults.test.ts",
     "tests/tooling/fresco-testing-node.test.ts",
+    "docs/scripts/check-fresco-public-defaults.ts",
+    "docs/scripts/fresco-public-defaults/consumer.mjs",
   ],
   patina: [
     "docs/scripts/generate-patina-rules-page.ts",
@@ -224,6 +226,11 @@ export function documentationContractMetadata() {
         typecheck: "docs UI preview and public API checks",
         render: "docs build and browser preview checks",
         rust: "cargo test --locked --profile ci -p vize_glyph -p vize_patina --doc",
+        frescoPublicDefaults: {
+          command: "node docs/scripts/check-fresco-public-defaults.ts",
+          artifact: "docs-render-evidence/fresco-public-defaults",
+          boundary: "fresh production package exports and actual public Vue wrappers",
+        },
       },
       releaseEvidence: {
         consumer: "tests/tooling/docs-release-source-consumer.test.ts",

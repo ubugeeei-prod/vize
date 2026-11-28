@@ -78,6 +78,9 @@ test("docs build evidence is immutable per SHA and has no Pages authority", () =
     "npm/ui/src/**/examples/**",
     "npm/ui/scripts/generate-reference-docs.ts",
     "npm/ui/scripts/reference-docs/**",
+    "npm/fresco/src/**",
+    "npm/fresco/package.json",
+    "npm/fresco/vite.config.ts",
     "tools/support/documentation/**",
     "tools/support/release/publish_crates/main.ts",
     "crates/vize_glyph/Cargo.toml",
@@ -123,6 +126,11 @@ test("authored reader inputs publish while runtime-only and excluded inputs keep
     ["npm/ui/src/families/actions/button/examples/button-basic.vue", true],
     ["npm/ui/scripts/generate-reference-docs.ts", true],
     ["npm/ui/scripts/reference-docs/composable-examples.ts", true],
+    ["npm/fresco/src/components/FrescoTabs.vue", true],
+    ["npm/fresco/src/components/Tabs.ts", true],
+    ["npm/fresco/package.json", true],
+    ["npm/fresco/vite.config.ts", true],
+    ["npm/fresco-native/src/lib.rs", false],
     ["tools/support/documentation/crate-installation.ts", true],
     ["tools/support/release/publish_crates/main.ts", true],
     ["crates/vize_glyph/Cargo.toml", true],
@@ -142,6 +150,21 @@ test("authored reader inputs publish while runtime-only and excluded inputs keep
   ] as const) {
     assert.equal(publishes(file), expected, file);
   }
+});
+
+test("full Docs checks the actual packed Fresco exports before publishing their defaults", () => {
+  const job = workflowJob(readWorkflow("11-docs-build.yml"), "build-docs");
+  const steps = job.steps!;
+  const install = namedStep(job, "Install JS dependencies");
+  const check = namedStep(job, "Check packed Fresco public defaults");
+  assert.match(install.run!, /--filter '\.\/npm\/fresco\.\.\.'/u);
+  assert.equal(check.if, undefined);
+  assert.equal(check.run, "node docs/scripts/check-fresco-public-defaults.ts");
+  assert(steps.indexOf(check) > steps.indexOf(install));
+  assert(steps.indexOf(check) < steps.indexOf(namedStep(job, "Build docs")));
+  const upload = namedStep(job, "Upload rendered docs screenshots");
+  assert.equal(upload.if, "${{ always() }}");
+  assert.equal(upload.with?.path, "docs-render-evidence");
 });
 
 test("full Docs checks real preview resources before building and retains the raw evidence", () => {

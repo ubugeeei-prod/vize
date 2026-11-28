@@ -18,6 +18,9 @@ on:
       - "npm/ui/src/**/examples/**"
       - "npm/ui/scripts/generate-reference-docs.ts"
       - "npm/ui/scripts/reference-docs/**"
+      - npm/fresco/src/**
+      - npm/fresco/package.json
+      - npm/fresco/vite.config.ts
       - "tools/support/documentation/**"
       - "tools/support/release/publish_crates/main.ts"
       - "crates/vize_glyph/Cargo.toml"
@@ -74,11 +77,13 @@ jobs:
           run-install: false
       - uses: ./.github/actions/setup-rust-script
       - name: Install JS dependencies
-        run: node tools/support/github/vp-install.ts --filter './docs...' --filter './npm/builder/vite...' --filter './npm/cli...' --filter './npm/native...' --filter './npm/ui...' --filter './npm/compose/core...' --filter './tools...'
+        run: node tools/support/github/vp-install.ts --filter './docs...' --filter './npm/builder/vite...' --filter './npm/cli...' --filter './npm/native...' --filter './npm/ui...' --filter './npm/compose/core...' --filter './npm/fresco...' --filter './tools...'
 
       - name: Build @vizejs/vite-plugin
         run: node tools/support/github/run-many.ts vp run --filter './npm/native' build:ci -- vp run --filter './npm/cli' build -- vp run --filter './npm/builder/vite' build
 
+      - name: Check packed Fresco public defaults
+        run: node docs/scripts/check-fresco-public-defaults.ts
       - name: Install Japanese rendering fonts
         run: sh "${{ env.VIZE_CI_FILES }}/compiled/install-japanese-rendering-fonts.sh"
 
