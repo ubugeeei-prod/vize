@@ -3,6 +3,6 @@ amends "../../../../PackageTasks.pkl"
 tasks {
   ["test"] {
     module.run("vp", List("pack"))
-    module.run("node", List("--test", "test/consumer.test.mjs"))
+    module.run("node", List("--experimental-strip-types", "--test", "test/consumer.test.mjs", "test/real-projects.test.ts"))
   }
 }
