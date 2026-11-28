@@ -10,6 +10,8 @@ import { SPEC } from "./design.ts";
 import { ARTIFACT_PATHS } from "./artifacts.ts";
 
 interface Step {
+  name?: string;
+  "working-directory"?: string;
   uses?: string;
   run?: string;
   if?: string;
@@ -107,6 +109,15 @@ test("reusable resource job has only the real mac source-only scope and read-onl
     ["${{ env.DRIVER_SHA }}", SPEC.base, SPEC.head],
   );
   assert.equal(required(steps[3]?.with)["node-version"], SPEC.node.slice(1));
+  const strict = steps.find(
+    (step) => step.name === "Strict-check the complete owned controller and preload",
+  );
+  assert.ok(strict);
+  assert.equal(strict["working-directory"], "D");
+  assert.equal(
+    strict.run,
+    "node tools/support/typescript/check-project.ts tools/benchmarks/scripts/oxlint-balanced-resource/tsconfig.json",
+  );
   assert.ok(
     steps
       .filter((step) => step.uses)
@@ -128,4 +139,16 @@ test("reusable resource job has only the real mac source-only scope and read-onl
   );
   assert.equal(steps.at(-2)?.if, "always()");
   assert.match(steps.at(-2)?.run ?? "", /cli\.ts inventory --out evidence$/);
+});
+test("canonical strict checker resolves its project from its owning root even when invoked from another cwd", () => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      path.join(root, "tools/support/typescript/check-project.ts"),
+      "tools/benchmarks/scripts/oxlint-balanced-resource/tsconfig.json",
+    ],
+    { cwd: path.dirname(root), encoding: "utf8", timeout: 30000 },
+  );
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(result.error, undefined);
 });

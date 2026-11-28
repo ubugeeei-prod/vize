@@ -42,7 +42,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts prepare --base A --head B --out evidence
       - name: Strict-check the complete owned controller and preload
-        run: node D/tools/support/typescript/check-project.ts D/tools/benchmarks/scripts/oxlint-balanced-resource/tsconfig.json
+        working-directory: D
+        run: node tools/support/typescript/check-project.ts tools/benchmarks/scripts/oxlint-balanced-resource/tsconfig.json
       - name: Test fixed design, inference and source/work refusals
         run: node --test D/tools/benchmarks/scripts/oxlint-balanced-resource/*.test.ts
       - name: Retain full functional and original-input packets before timers

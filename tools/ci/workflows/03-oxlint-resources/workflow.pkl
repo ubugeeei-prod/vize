@@ -59,7 +59,11 @@ jobs {
         env { GH_TOKEN = "${{ github.token }}" }
         run = "node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts prepare --base A --head B --out evidence"
       }
-      ci.command("Strict-check the complete owned controller and preload", "node D/tools/support/typescript/check-project.ts D/tools/benchmarks/scripts/oxlint-balanced-resource/tsconfig.json")
+      new Dynamic {
+        name = "Strict-check the complete owned controller and preload"
+        `working-directory` = "D"
+        run = "node tools/support/typescript/check-project.ts tools/benchmarks/scripts/oxlint-balanced-resource/tsconfig.json"
+      }
       ci.command("Test fixed design, inference and source/work refusals", "node --test D/tools/benchmarks/scripts/oxlint-balanced-resource/*.test.ts")
       ci.command("Retain full functional and original-input packets before timers", "node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts preflight --plan evidence/plan.json")
       ci.command("Execute one complete frozen Williams cohort", "node D/tools/benchmarks/scripts/oxlint-balanced-resource/cli.ts measure --plan evidence/plan.json")
