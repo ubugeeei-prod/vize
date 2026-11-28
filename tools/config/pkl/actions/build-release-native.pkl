@@ -172,5 +172,19 @@ runs {
         `compression-level` = 0
       }
     }
+    new Dynamic {
+      name = "Seal the GNU producer's generated source packets"
+      `if` = "inputs.upload-artifacts == 'true' && inputs.target == 'x86_64-unknown-linux-gnu'"
+      uses = ci.uploadArtifact
+      with {
+        name = "native-generated-source-x86_64-unknown-linux-gnu"
+        path = """
+        .artifacts/vize-native/generated-source.x86_64-unknown-linux-gnu.json
+        .artifacts/fresco-native/generated-source.x86_64-unknown-linux-gnu.json
+        """
+        `if-no-files-found` = "error"
+        `compression-level` = 0
+      }
+    }
   }
 }

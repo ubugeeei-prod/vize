@@ -94,15 +94,17 @@ export function readGeneratedSourceCustody(
   compiler: CompilerReceipt,
   source: string,
   version: string,
+  producerArtifact: string,
 ): readonly GeneratedSourceReceipt[] {
   assert.equal(path.basename(compilerReceipt), `build-receipt.${compiler.rustTarget}.json`);
   const nativeDirectory = path.dirname(path.resolve(compilerReceipt));
   assert.equal(path.basename(nativeDirectory), "vize-native");
   const filename = `generated-source.${compiler.rustTarget}.json`;
-  const paths = [
-    path.join(nativeDirectory, filename),
-    path.join(nativeDirectory, "../fresco-native", filename),
-  ];
+  // The owning action restores these original packets from the producer's
+  // already sealed artifact, rather than trusting rewritable local receipts.
+  const paths = ["vize-native", "fresco-native"].map((directory) =>
+    path.resolve(producerArtifact, directory, filename),
+  );
   const receipts = paths.map((file) => {
     const stat = lstatSync(file);
     assert(stat.isFile() && !stat.isSymbolicLink(), "ordinary producer receipt required");

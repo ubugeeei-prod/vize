@@ -21,8 +21,11 @@ import {
 } from "./custody.ts";
 import { readGeneratedSourceCustody, verifyCurrentGeneratedSources } from "./source-custody.ts";
 
-const [receiptFile, artifact] = process.argv.slice(2);
-assert(receiptFile && artifact, "native receipt and owned SDK artifact directory required");
+const [receiptFile, artifact, generatedSourceArtifact] = process.argv.slice(2);
+assert(
+  receiptFile && artifact && generatedSourceArtifact,
+  "native receipt, owned SDK directory and immutable generated-source artifact required",
+);
 assert.equal(process.platform, "linux");
 assert.equal(process.arch, "x64");
 const selected = authority();
@@ -38,6 +41,7 @@ const generatedSources = readGeneratedSourceCustody(
   receipt,
   selected.source,
   manifest.version,
+  generatedSourceArtifact,
 );
 const installedImage = path.resolve("npm/native", receipt.nodeFile);
 copyFileSync(nativeFile, installedImage);

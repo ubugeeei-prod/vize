@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
   chmodSync,
+  copyFileSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -12,6 +13,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
+import { parse } from "yaml";
 import {
   beginGeneratedNapiSource,
   finishGeneratedNapiSource,
@@ -88,13 +90,22 @@ function fixture(t: TestContext) {
     sha256: native.image.sha256,
     nativeBuildToken: native.invocationToken,
   };
-  return { root, source, version, compiler, compilerFile, receipts };
+  const producerArtifact = path.join(root, ".artifacts/sealed-generated-source");
+  for (const name of ["vize-native", "fresco-native"]) {
+    mkdirSync(path.join(producerArtifact, name), { recursive: true });
+    const filename = `generated-source.${target}.json`;
+    copyFileSync(
+      path.join(root, ".artifacts", name, filename),
+      path.join(producerArtifact, name, filename),
+    );
+  }
+  return { root, source, version, compiler, compilerFile, producerArtifact, receipts };
 }
 
 test("same-invocation producer packets admit exactly the three generated files", (t) => {
   const f = fixture(t);
   assert.deepEqual(
-    readGeneratedSourceCustody(f.compilerFile, f.compiler, f.source, f.version),
+    readGeneratedSourceCustody(f.compilerFile, f.compiler, f.source, f.version, f.producerArtifact),
     f.receipts,
   );
   assert.deepEqual(
@@ -103,6 +114,81 @@ test("same-invocation producer packets admit exactly the three generated files",
   );
   writeFileSync("unrelated.ts", "export const unchanged = false;\n");
   assert.throws(() => verifyCurrentGeneratedSources(f.receipts));
+});
+
+test("rewritten local producer hashes cannot replace the immutable generation packets", (t) => {
+  const f = fixture(t);
+  const foreign = Buffer.from("// changed after the producer artifact was sealed\n");
+  writeFileSync("npm/native/index.js", foreign);
+  const local = structuredClone(f.receipts[0]!);
+  const files = local.files.map((entry) =>
+    entry.file === "npm/native/index.js" ? { ...entry, after: sourceImage(foreign) } : entry,
+  );
+  writeFileSync(
+    path.join(f.root, ".artifacts/vize-native/generated-source.x86_64-unknown-linux-gnu.json"),
+    JSON.stringify({ ...local, files }),
+  );
+  assert.throws(() =>
+    readGeneratedSourceCustody(f.compilerFile, f.compiler, f.source, f.version, f.producerArtifact),
+  );
+});
+
+test("the owning actions seal both producer packets before the SDK restores and consumes them", () => {
+  type Step = {
+    name?: string;
+    uses?: string;
+    if?: string;
+    run?: string;
+    with?: Record<string, unknown>;
+  };
+  const steps = (name: string) =>
+    (
+      parse(readFileSync(`.github/actions/${name}/action.yml`, "utf8")) as {
+        runs: { steps: Step[] };
+      }
+    ).runs.steps;
+  const producer = steps("build-release-native");
+  const seal = producer.find(
+    (step) => step.name === "Seal the GNU producer's generated source packets",
+  );
+  assert(seal);
+  assert.deepEqual(
+    producer
+      .filter(
+        (step) =>
+          step.name === "Build vize-native" || step.name === "Build fresco-native" || step === seal,
+      )
+      .map((step) => step.name),
+    [
+      "Build vize-native",
+      "Build fresco-native",
+      "Seal the GNU producer's generated source packets",
+    ],
+  );
+  assert.equal(seal.uses?.split("@")[0], "actions/upload-artifact");
+  assert.equal(
+    seal.if,
+    "inputs.upload-artifacts == 'true' && inputs.target == 'x86_64-unknown-linux-gnu'",
+  );
+  assert.equal(seal.with?.name, "native-generated-source-x86_64-unknown-linux-gnu");
+  assert.deepEqual(String(seal.with?.path).trim().split("\n"), [
+    ".artifacts/vize-native/generated-source.x86_64-unknown-linux-gnu.json",
+    ".artifacts/fresco-native/generated-source.x86_64-unknown-linux-gnu.json",
+  ]);
+  const sdk = steps("build-native-runtime");
+  const restore = sdk.findIndex((step) => step.uses?.split("@")[0] === "actions/download-artifact");
+  const build = sdk.findIndex(
+    (step) => step.name === "Build the canonical runtime from the verified existing compiler",
+  );
+  assert(restore >= 0 && restore < build);
+  assert.deepEqual(sdk[restore]!.with, {
+    name: "native-generated-source-x86_64-unknown-linux-gnu",
+    path: ".artifacts/native-generated-source",
+  });
+  assert.equal(
+    sdk[build]!.run,
+    'node tools/support/release/native-runtime/build.ts "$NATIVE_RUNTIME_COMPILER_RECEIPT" .artifacts/native-runtime-package .artifacts/native-generated-source',
+  );
 });
 
 test("foreign, missing, duplicate, mixed-source and recomputed-before packets refuse", (t) => {

@@ -17,10 +17,18 @@ runs {
       run = "node tools/support/github/vp-install.ts --filter '@vizejs/native-runtime...' --filter '@vizejs/vite-plugin...'"
     }
     new Dynamic {
+      name = "Restore the immutable GNU producer's generated source packets"
+      uses = ci.downloadArtifact
+      with {
+        name = "native-generated-source-x86_64-unknown-linux-gnu"
+        path = ".artifacts/native-generated-source"
+      }
+    }
+    new Dynamic {
       name = "Build the canonical runtime from the verified existing compiler"
       shell = "bash"
       env { NATIVE_RUNTIME_COMPILER_RECEIPT = "${{ inputs.native-receipt }}" }
-      run = #"node tools/support/release/native-runtime/build.ts "$NATIVE_RUNTIME_COMPILER_RECEIPT" .artifacts/native-runtime-package"#
+      run = #"node tools/support/release/native-runtime/build.ts "$NATIVE_RUNTIME_COMPILER_RECEIPT" .artifacts/native-runtime-package .artifacts/native-generated-source"#
     }
     new Dynamic {
       uses = ci.uploadArtifact

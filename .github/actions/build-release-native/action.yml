@@ -122,3 +122,13 @@ runs:
         path: .artifacts/fresco-native/*.node
         if-no-files-found: error
         compression-level: 0
+    - name: Seal the GNU producer's generated source packets
+      if: inputs.upload-artifacts == 'true' && inputs.target == 'x86_64-unknown-linux-gnu'
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: native-generated-source-x86_64-unknown-linux-gnu
+        path: |-
+          .artifacts/vize-native/generated-source.x86_64-unknown-linux-gnu.json
+          .artifacts/fresco-native/generated-source.x86_64-unknown-linux-gnu.json
+        if-no-files-found: error
+        compression-level: 0
