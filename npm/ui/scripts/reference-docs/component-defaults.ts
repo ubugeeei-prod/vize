@@ -43,7 +43,8 @@ function bindingNames(name: ts.BindingName): readonly string[] {
       );
 }
 
-function requireGlobalPropBuiltins(source: ts.SourceFile): void {
+/** Require the unshadowed constructors used in Vue's generated prop declarations. */
+export function requireGlobalPropBuiltins(source: ts.SourceFile): void {
   const names = source.statements.flatMap((statement): readonly string[] => {
     if (ts.isVariableStatement(statement))
       return statement.declarationList.declarations.flatMap((declaration) =>

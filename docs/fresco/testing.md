@@ -42,6 +42,14 @@ rendered.unmount();
 `Static` output is retained above later live frames, matching non-interactive and CI rendering.
 Always call `unmount()` so component watchers and focus registrations are released.
 
+The docs build also checks optional prop defaults through freshly built and packed public
+components. It compares source-owned default tags with the resolved Vue props, keeping
+omission, explicit `undefined`, `true`, and `false` separate for Boolean inputs. Resolved
+prop defaults describe the input value; derived rendering fallbacks, such as a divider's
+direction-dependent glyph, are documented separately. The retained
+`docs-render-evidence/fresco-public-defaults` artifact includes complete mounted trees
+and native protocol projections from Vue development and production consumers.
+
 ## Tree and layout inspection
 
 Use [`inspectFrescoTree`](./devtools.md#layout-assertions-without-a-terminal) to join a mounted host

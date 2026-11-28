@@ -65,9 +65,12 @@ const evidence = {
     "tests/tooling/docs-public-api.test.ts",
     "tests/tooling/fresco-public-docs.test.ts",
     "tests/tooling/fresco-prop-defaults.test.ts",
+    "tests/tooling/fresco-sfc-prop-defaults.test.ts",
     "tests/tooling/fresco-testing-node.test.ts",
     "docs/scripts/check-fresco-public-defaults.ts",
     "tests/_fixtures/docs/fresco-public-defaults/consumer.ts",
+    "docs/scripts/fresco-public-defaults/contracts.ts",
+    "npm/ui/scripts/reference-docs/sfc-component-defaults.ts",
   ],
   patina: [
     "docs/scripts/generate-patina-rules-page.ts",

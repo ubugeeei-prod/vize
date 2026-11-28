@@ -5,13 +5,13 @@ export type AlertType = "info" | "success" | "warning" | "error";
 export interface AlertProps {
   /** Alert message */
   message: string;
-  /** Alert type */
+  /** Alert type. @default "info" */
   type?: AlertType;
-  /** Alert title */
+  /** Optional title override; absence uses the selected alert type's title. @default undefined */
   title?: string;
-  /** Show icon */
+  /** Show icon. @default true */
   showIcon?: boolean;
-  /** Border style */
+  /** Border style. @default "rounded" */
   border?: "single" | "double" | "rounded" | "none";
 }
 
@@ -28,19 +28,19 @@ export type AvatarStatus = "online" | "offline" | "away" | "busy";
 
 /** Name, initials, size, appearance, and optional presence state for an avatar. */
 export interface AvatarProps {
-  /** User name used to generate initials */
+  /** User name used to generate initials. @default undefined */
   name?: string;
-  /** Custom initials */
+  /** Custom initials; absence derives them from the name or renders two question marks. @default undefined */
   initials?: string;
-  /** Avatar size */
+  /** Avatar size. @default "md" */
   size?: "sm" | "md" | "lg";
-  /** Background color */
+  /** Background color. @default "blue" */
   bg?: string;
-  /** Foreground color */
+  /** Foreground color. @default "white" */
   fg?: string;
-  /** Show border */
+  /** Show border. @default true */
   border?: boolean;
-  /** Status indicator */
+  /** Status indicator. @default undefined */
   status?: AvatarStatus;
 }
 
@@ -74,33 +74,33 @@ export interface BreadcrumbItem {
 export interface BreadcrumbProps {
   /** Breadcrumb items */
   items: BreadcrumbItem[];
-  /** Separator */
+  /** Separator. @default " > " */
   separator?: string;
-  /** Foreground color */
+  /** Foreground color. @default "gray" */
   fg?: string;
-  /** Active item foreground color */
+  /** Active item foreground color. @default "white" */
   activeFg?: string;
-  /** Separator foreground color */
+  /** Separator foreground color. @default "gray" */
   separatorFg?: string;
 }
 
 /** Heading, footer, border, spacing, and appearance for a terminal content card. */
 export interface CardProps {
-  /** Card title */
+  /** Card title. @default undefined */
   title?: string;
-  /** Card subtitle */
+  /** Card subtitle. @default undefined */
   subtitle?: string;
-  /** Footer text */
+  /** Footer text. @default undefined */
   footer?: string;
-  /** Border style */
+  /** Border style. @default "rounded" */
   border?: "single" | "double" | "rounded" | "heavy" | "none";
-  /** Padding */
+  /** Padding. @default 1 */
   padding?: number;
-  /** Title foreground color */
+  /** Title foreground color. @default "white" */
   titleFg?: string;
-  /** Border foreground color */
+  /** Border foreground color. @default undefined */
   borderFg?: string;
-  /** Background color */
+  /** Background color. @default undefined */
   bg?: string;
 }
 
@@ -108,19 +108,19 @@ export interface CardProps {
 export interface HeaderProps {
   /** Header title */
   title: string;
-  /** Subtitle */
+  /** Subtitle. @default undefined */
   subtitle?: string;
-  /** Left fallback content */
+  /** Left fallback content. @default undefined */
   left?: string;
-  /** Right fallback content */
+  /** Right fallback content. @default undefined */
   right?: string;
-  /** Background color */
+  /** Background color. @default undefined */
   bg?: string;
-  /** Title foreground color */
+  /** Title foreground color. @default "white" */
   titleFg?: string;
-  /** Subtitle foreground color */
+  /** Subtitle foreground color. @default "gray" */
   subtitleFg?: string;
-  /** Show a bottom border */
+  /** Show a bottom border. @default false */
   borderBottom?: boolean;
 }
 
@@ -131,16 +131,16 @@ export type TooltipPosition = "top" | "bottom" | "left" | "right";
 export interface TooltipProps {
   /** Tooltip text */
   text: string;
-  /** Whether the tooltip is visible */
+  /** Whether the tooltip is visible. @default true */
   visible?: boolean;
-  /** Tooltip position */
+  /** Tooltip position. @default "top" */
   position?: TooltipPosition;
-  /** Gap in terminal cells between the anchor and tooltip. */
+  /** Gap in terminal cells between the anchor and tooltip. @default 0 */
   offset?: number;
-  /** Border style */
+  /** Border style. @default "rounded" */
   border?: "single" | "rounded" | "none";
-  /** Background color */
+  /** Background color. @default "white" */
   bg?: string;
-  /** Foreground color */
+  /** Foreground color. @default "black" */
   fg?: string;
 }

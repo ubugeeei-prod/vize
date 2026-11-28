@@ -21,6 +21,17 @@ type PublicProps = {
   Menu: components.MenuProps<string>;
   Tabs: components.TabsProps<string>;
   Tree: components.TreeProps<string>;
+  Divider: components.DividerProps;
+  Stack: components.StackProps;
+  Link: components.LinkProps;
+  Badge: components.BadgeProps;
+  Spinner: components.SpinnerProps;
+  Alert: components.AlertProps;
+  Avatar: components.AvatarProps;
+  Breadcrumb: components.BreadcrumbProps;
+  Card: components.CardProps;
+  Header: components.HeaderProps;
+  Tooltip: components.TooltipProps;
 };
 type ComponentName = keyof PublicProps;
 type BooleanProp<Props> = {
@@ -34,6 +45,17 @@ const fixture = {
   Tree: {
     data: [{ key: "parent", label: "Parent", children: [{ key: "child", label: "Child" }] }],
   },
+  Divider: {},
+  Stack: {},
+  Link: { text: "Link label" },
+  Badge: { label: "Badge label" },
+  Spinner: {},
+  Alert: { message: "Alert body" },
+  Avatar: {},
+  Breadcrumb: { items: [{ key: "first", label: "First" }] },
+  Card: {},
+  Header: { title: "Header title" },
+  Tooltip: { text: "Tooltip body" },
 } satisfies PublicProps;
 const names = Object.keys(fixture) as ComponentName[];
 const modes = ["omitted", "undefined", "true", "false"] as const;
@@ -44,6 +66,40 @@ const booleanProps: { [Name in ComponentName]: readonly BooleanProp<PublicProps[
   Menu: ["focused"],
   Tabs: ["focused", "underline"],
   Tree: ["focused", "showLines"],
+  Divider: [],
+  Stack: ["wrap"],
+  Link: ["underline", "showUrl"],
+  Badge: ["border"],
+  Spinner: [],
+  Alert: ["showIcon"],
+  Avatar: ["border"],
+  Breadcrumb: [],
+  Card: [],
+  Header: ["borderBottom"],
+  Tooltip: ["visible"],
+};
+const visibleText: Record<ComponentName, string> = {
+  Select: "First",
+  List: "First",
+  Menu: "First",
+  Tabs: "First",
+  Tree: "Parent",
+  Divider: "─".repeat(40),
+  Stack: "Stack content",
+  Link: "Link label",
+  Badge: "Badge label",
+  Spinner: "⠋",
+  Alert: "Alert body",
+  Avatar: "??",
+  Breadcrumb: "First",
+  Card: "Card body",
+  Header: "Header title",
+  Tooltip: "Anchor",
+};
+const slotText: Partial<Record<ComponentName, string>> = {
+  Stack: "Stack content",
+  Card: "Card body",
+  Tooltip: "Anchor",
 };
 interface DefaultRecord {
   name: string;
@@ -126,8 +182,10 @@ function check(condition: boolean, message: string): void {
 }
 async function observe(name: ComponentName, key: string | null, mode: InputMode): Promise<void> {
   const props: Record<string, unknown> = { ...fixture[name] };
-  if (key === "underline") Object.assign(props, { modelValue: "first", focused: false });
+  if (name === "Tabs" && key === "underline")
+    Object.assign(props, { modelValue: "first", focused: false });
   if (key === "showLines") Object.assign(props, { expanded: ["parent"], focused: false });
+  if (name === "Link" && key === "showUrl") props.url = "https://example.test";
   if (mode !== "omitted") {
     assert.ok(key, "explicit prop input requires a key");
     props[key] = mode === "undefined" ? undefined : mode === "true";
@@ -143,14 +201,17 @@ async function observe(name: ComponentName, key: string | null, mode: InputMode)
         assert.ok(instance, `${name}: actual root Vue instance`);
         root.instance = instance;
         instance.appContext.config.warnHandler = (message) => warnings.push(`${name}: ${message}`);
-        return () => h(component, props);
+        const text = slotText[name];
+        return () => h(component, props, text ? () => h("text", null, text) : undefined);
       },
     });
     await nextTick();
     assert.ok(root.instance, `${name}: actual mounted root Vue instance`);
     const instances = componentInstances(root.instance.subTree);
     const wrappers = instances.filter((instance) => instance.type === component);
-    const implementations = instances.filter((instance) => instance.type.name === name);
+    const implementations = ["Select", "List", "Menu", "Tabs", "Tree"].includes(name)
+      ? instances.filter((instance) => instance.type.name === name)
+      : wrappers;
     assert.equal(wrappers.length, 1, `${name}: one actual public SFC wrapper`);
     assert.equal(implementations.length, 1, `${name}: one actual implementation component`);
     const wrapper = wrappers[0];
@@ -165,9 +226,50 @@ async function observe(name: ComponentName, key: string | null, mode: InputMode)
       records.map(({ name: prop }) => [prop, canonical(runtime.props[prop])]),
     );
     const frame = mounted.captureFrame();
-    check(frame.output.includes(name === "Tree" ? "Parent" : "First"), `${name}: visible label`);
+    check(frame.output.includes(visibleText[name]), `${name}: visible label`);
     check((frame.tree.children?.length ?? 0) > 0, `${name}: mounted renderer tree`);
     check(frame.protocolNodes.length > 0, `${name}: native protocol projection`);
+    if (name === "Link") {
+      const label = frame.protocolNodes.find(
+        (node) => node.nodeType === "text" && node.text === "Link label",
+      );
+      check(
+        (label?.appearance?.underline === true) === (runtimeProps.underline === "true"),
+        `Link/${mode}: native underline`,
+      );
+      check(
+        frame.output.includes("https://example.test") ===
+          (runtimeProps.showUrl === "true" && props.url !== undefined),
+        `Link/${mode}: visible URL`,
+      );
+    }
+    if (name === "Tooltip")
+      check(
+        frame.output.includes("Tooltip body") === (runtimeProps.visible === "true"),
+        `Tooltip/${mode}: visible panel`,
+      );
+    if (name === "Avatar")
+      check(
+        frame.protocolNodes.some((node) => node.border === "rounded") ===
+          (runtimeProps.border === "true"),
+        `Avatar/${mode}: native border`,
+      );
+    if (name === "Badge")
+      check(
+        frame.protocolNodes.some((node) => node.border === "single") ===
+          (runtimeProps.border === "true"),
+        `Badge/${mode}: native border`,
+      );
+    if (name === "Alert")
+      check(
+        frame.output.includes("ℹ") === (runtimeProps.showIcon === "true"),
+        `Alert/${mode}: visible icon`,
+      );
+    if (name === "Header")
+      check(
+        frame.output.includes("─".repeat(80)) === (runtimeProps.borderBottom === "true"),
+        `Header/${mode}: bottom border`,
+      );
     rows.push({ component: name, key, mode, wrapperProps, runtimeProps, frame });
     if (key === null) {
       for (const record of records)
@@ -183,7 +285,7 @@ async function observe(name: ComponentName, key: string | null, mode: InputMode)
         runtimeProps[key] === expected,
         `${name}.${key}/${mode}: expected ${expected}, got ${runtimeProps[key]}`,
       );
-      if (key === "underline") {
+      if (name === "Tabs" && key === "underline") {
         const tab = frame.protocolNodes.find(
           (node) => node.nodeType === "text" && node.text === "First",
         );
@@ -212,8 +314,8 @@ for (const name of names) {
   for (const key of booleanProps[name]) for (const mode of modes) await observe(name, key, mode);
 }
 check(
-  rows.length === 33,
-  "all five public wrappers and seven four-way Boolean probes must execute",
+  rows.length === 76,
+  "all sixteen public components and fifteen four-way Boolean probes must execute",
 );
 check(warnings.length === 0, `Vue warnings: ${warnings.join("; ")}`);
 const nativeAddons = Object.keys(createRequire(import.meta.url).cache).filter((filename) =>

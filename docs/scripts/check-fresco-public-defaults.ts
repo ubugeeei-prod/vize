@@ -21,6 +21,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { componentPropDefaults } from "../../npm/ui/scripts/reference-docs/component-defaults.ts";
+import { frescoSfcDefaults } from "./fresco-public-defaults/contracts.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 const evidence = resolve(root, "docs-render-evidence/fresco-public-defaults");
@@ -58,7 +59,9 @@ const sourceInputs = [
   "package.json",
   "docs/scripts/check-fresco-public-defaults.ts",
   "tests/_fixtures/docs/fresco-public-defaults",
+  "docs/scripts/fresco-public-defaults",
   "npm/ui/scripts/reference-docs/component-defaults.ts",
+  "npm/ui/scripts/reference-docs/sfc-component-defaults.ts",
 ] as const;
 const sourceFiles = command("source-files", "git", ["ls-files", ...sourceInputs])
   .trim()
@@ -94,6 +97,18 @@ assert.equal(
   Object.values(contracts).reduce((count, records) => count + records.length, 0),
   51,
 );
+Object.assign(contracts, frescoSfcDefaults());
+assert.equal(
+  Object.values(contracts).reduce((count, records) => count + records.length, 0),
+  110,
+);
+for (const [name, records] of Object.entries(contracts))
+  for (const record of records)
+    assert.equal(
+      record.documented,
+      record.runtime,
+      `${name}.${record.name}: authored source contract`,
+    );
 writeFileSync(join(evidence, "source-contracts.json"), `${JSON.stringify(contracts, null, 2)}\n`);
 const consumer = mkdtempSync(
   join(process.env.RUNNER_TEMP ?? tmpdir(), "vize-fresco-doc-consumer-"),
