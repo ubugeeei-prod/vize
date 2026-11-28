@@ -125,8 +125,9 @@ pub fn is_html_tag(tag: &str) -> bool {
 }
 
 byte_set! {
-    /// [`is_html_tag`] past its common-tag fast path.
-    inline(always), in_html_tags, HTML_NAMES, [
+    /// [`is_html_tag`] past its common-tag fast path, kept out of line so the
+    /// fast path compiles exactly as a length check and one compare per tag.
+    inline(never), in_html_tags, HTML_NAMES, [
         b"html", b"body", b"base", b"head", b"link", b"meta", b"style", b"title", b"address",
         b"article", b"aside", b"footer", b"header", b"hgroup", b"h1", b"h2", b"h3", b"h4", b"h5",
         b"h6", b"nav", b"section", b"div", b"dd", b"dl", b"dt", b"figcaption", b"figure",
