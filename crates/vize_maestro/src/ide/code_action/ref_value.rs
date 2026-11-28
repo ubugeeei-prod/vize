@@ -173,7 +173,7 @@ fn quick_fix(
 /// True when `name` resolves to a Vue ref (Ref / ShallowRef / ToRef /
 /// ComputedRef) declared anywhere in the SFC's script-setup block. Used to
 /// decide whether "Wrap with `.value`" makes sense at the cursor.
-fn is_reactive_ref_in_script(
+pub(super) fn is_reactive_ref_in_script(
     ctx: &IdeContext,
     name: &str,
     #[cfg(feature = "experimental-setup-actions")] products: Option<

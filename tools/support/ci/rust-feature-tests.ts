@@ -369,15 +369,6 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     ],
   },
   {
-    id: "setup-code-actions",
-    packages: ["vize_l1", "vize_l2", "vize_maestro"],
-    env: largeStack,
-    commands: [
-      "clippy -p vize_maestro --features experimental-setup-actions --lib --no-deps",
-      "test -p vize_maestro --features experimental-setup-actions --lib ide::code_action:: -- --test-threads=1",
-    ],
-  },
-  {
     id: "scss-products",
     packages: [
       "vize_l0",
@@ -413,6 +404,15 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
       "clippy -p vize_maestro --features experimental-verified-style-format --lib --no-deps",
       "test -p vize_maestro --features experimental-verified-style-format --lib source_project::style_format:: -- --test-threads=1",
       "test -p vize_maestro --features experimental-verified-style-format,experimental-style-lint-products,micro-profiling --lib source_project::style_format::composition:: -- --test-threads=1",
+    ],
+  },
+  {
+    id: "setup-code-actions",
+    packages: ["vize_l1", "vize_l2", "vize_maestro"],
+    env: largeStack,
+    commands: [
+      "clippy -p vize_maestro --features experimental-setup-actions --lib --no-deps",
+      "test -p vize_maestro --features experimental-setup-actions --lib ide::code_action:: -- --test-threads=1",
     ],
   },
   {
