@@ -166,7 +166,9 @@ fn protected_targets(
 }
 
 fn is_control_file(path: &Path, shared_helpers: &str) -> bool {
-    CONTROL_FILES.iter().any(|control| path == Path::new(control))
+    CONTROL_FILES
+        .iter()
+        .any(|control| path == Path::new(control))
         || path == Path::new(shared_helpers)
 }
 
@@ -330,7 +332,9 @@ mod tests {
         assert_eq!(
             remapped["data/../package.json"],
             json!([
-                "../../../package.json", "./package.json.vue.ts", "../../../package.json.vue.ts"
+                "../../../package.json",
+                "./package.json.vue.ts",
+                "../../../package.json.vue.ts"
             ])
         );
     }
