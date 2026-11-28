@@ -3,7 +3,7 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { cacheFixture, executeCacheAction } from "./support/rust-cache-fixture.mjs";
+import { cacheFixture, executeCacheAction } from "./support/rust-cache-fixture.ts";
 import { allMountFailures, assertNoCandidateCommit } from "./support/rust-cache-candidates.ts";
 
 await test("nested cache posts save the validated target inputs after step outputs disappear", () => {

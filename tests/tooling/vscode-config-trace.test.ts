@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONFIG_GLOB, createDiscovery, fileUri } from "./support/vscode-workspace-config.mjs";
+import { CONFIG_GLOB, createDiscovery, fileUri } from "./support/vscode-workspace-config.ts";
 
 await test("actual watcher traces original accepted/rejected create/change/delete callbacks and preserves all subscriptions", () => {
   const { discovery, callbacks, operations, trace } = createDiscovery();

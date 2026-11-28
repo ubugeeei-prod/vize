@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { rustCachePolicy } from "../../.github/actions/setup-rust-sticky-cache/cache-policy.ts";
 import type { RustCacheContext } from "../../.github/actions/setup-rust-sticky-cache/cache-policy.ts";
-import { cacheFixture, executeCacheAction } from "./support/rust-cache-fixture.mjs";
+import { cacheFixture, executeCacheAction } from "./support/rust-cache-fixture.ts";
 
 test("release dispatches can opt into trusted cache reads without gaining writes", () => {
   cacheFixture(

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { test } from "node:test";
 import { compileFunction } from "node:vm";
-import { vnode } from "./native-vue2-ir-vnode.mjs";
+import { vnode } from "./native-vue2-ir-vnode.ts";
 
 const capture = process.env.VIZE_VUE2_IR_CAPTURE;
 if (process.env.VIZE_VUE2_IR_REQUIRED === "1") assert.ok(capture);

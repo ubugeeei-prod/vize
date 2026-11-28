@@ -10,7 +10,7 @@ import {
   corpusRoot,
   readCorpus,
   sha256,
-} from "./support/bound-slot-attribute-oracle.mjs";
+} from "./support/bound-slot-attribute-oracle.ts";
 
 await test("whole full51 official Vue-base packets retain every independent finding and metadata", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-bound-slot-oracle-"));

@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
-import { vnode } from "./native-vue2-ir-vnode.mjs";
+import { vnode } from "./native-vue2-ir-vnode.ts";
 
 const capture = process.env.VIZE_VUE2_IR_CAPTURE;
 const required = process.env.VIZE_VUE2_IR_REQUIRED === "1";
