@@ -8,10 +8,10 @@ use phf::phf_set;
 /// in. The `phf` sets stay the exported iteration order; the test
 /// `membership_tests_match_their_sets` keeps each set and its test equal.
 macro_rules! byte_set {
-    ($(#[$meta:meta])* $inline:meta, $name:ident, $names:ident, [$($tag:literal),+ $(,)?]) => {
+    ($(#[$meta:meta])* $inline:meta, $vis:vis $name:ident, $names:ident, [$($tag:literal),+ $(,)?]) => {
         $(#[$meta])*
         #[$inline]
-        pub fn $name(tag: &str) -> bool {
+        $vis fn $name(tag: &str) -> bool {
             matches!(tag.as_bytes(), $($tag)|+)
         }
 
@@ -113,9 +113,20 @@ pub static BOOLEAN_ATTRS: phf::Set<&'static str> = phf_set! {
     "webkitdirectory"
 };
 
+/// Check if tag is a valid HTML tag
+#[inline(never)]
+pub fn is_html_tag(tag: &str) -> bool {
+    // These common template tags are checked repeatedly during classification;
+    // a length check and one compare each beats the decision tree for them.
+    matches!(
+        tag,
+        "div" | "span" | "p" | "button" | "section" | "input" | "template"
+    ) || in_html_tags(tag)
+}
+
 byte_set! {
-    /// Check if tag is a valid HTML tag
-    inline(never), is_html_tag, HTML_NAMES, [
+    /// [`is_html_tag`] past its common-tag fast path.
+    inline(always), in_html_tags, HTML_NAMES, [
         b"html", b"body", b"base", b"head", b"link", b"meta", b"style", b"title", b"address",
         b"article", b"aside", b"footer", b"header", b"hgroup", b"h1", b"h2", b"h3", b"h4", b"h5",
         b"h6", b"nav", b"section", b"div", b"dd", b"dl", b"dt", b"figcaption", b"figure",
@@ -133,7 +144,7 @@ byte_set! {
 
 byte_set! {
     /// Check if tag is a valid SVG tag
-    inline(never), is_svg_tag, SVG_NAMES, [
+    inline(never), pub is_svg_tag, SVG_NAMES, [
         b"svg", b"animate", b"animateMotion", b"animateTransform", b"circle", b"clipPath",
         b"color-profile", b"defs", b"desc", b"discard", b"ellipse", b"feBlend", b"feColorMatrix",
         b"feComponentTransfer", b"feComposite", b"feConvolveMatrix", b"feDiffuseLighting",
@@ -151,7 +162,7 @@ byte_set! {
 
 byte_set! {
     /// Check if tag is a valid MathML tag
-    inline(never), is_math_ml_tag, MATH_NAMES, [
+    inline(never), pub is_math_ml_tag, MATH_NAMES, [
         b"annotation", b"annotation-xml", b"maction", b"maligngroup", b"malignmark", b"math",
         b"menclose", b"merror", b"mfenced", b"mfrac", b"mfraction", b"mglyph", b"mi",
         b"mlabeledtr", b"mlongdiv", b"mmultiscripts", b"mn", b"mo", b"mover", b"mpadded",
@@ -164,7 +175,7 @@ byte_set! {
 
 byte_set! {
     /// Check if tag is a void (self-closing) tag
-    inline(never), is_void_tag, VOID_NAMES, [
+    inline(never), pub is_void_tag, VOID_NAMES, [
         b"area", b"base", b"br", b"col", b"embed", b"hr", b"img", b"input", b"link", b"meta",
         b"param", b"source", b"track", b"wbr",
     ]
@@ -172,7 +183,7 @@ byte_set! {
 
 byte_set! {
     /// Check if attr is a boolean HTML attribute
-    inline(never), is_boolean_attr, BOOLEAN_ATTR_NAMES, [
+    inline(never), pub is_boolean_attr, BOOLEAN_ATTR_NAMES, [
         b"allowfullscreen", b"async", b"autofocus", b"autoplay", b"checked", b"controls",
         b"default", b"defer", b"declare", b"disabled", b"formnovalidate", b"hidden", b"inert",
         b"ismap", b"itemscope", b"loop", b"multiple", b"muted", b"nomodule", b"novalidate",
@@ -194,7 +205,7 @@ pub static RAW_TEXT_TAGS: phf::Set<&'static str> = phf_set! {
 
 byte_set! {
     /// Check if tag contains raw text
-    inline(always), is_raw_text_tag, RAW_TEXT_NAMES, [
+    inline(always), pub is_raw_text_tag, RAW_TEXT_NAMES, [
         b"style", b"script", b"textarea", b"title",
     ]
 }
@@ -206,7 +217,7 @@ pub static RCDATA_TAGS: phf::Set<&'static str> = phf_set! {
 
 byte_set! {
     /// Check if tag is an RCDATA tag
-    inline(always), is_rcdata_tag, RCDATA_NAMES, [
+    inline(always), pub is_rcdata_tag, RCDATA_NAMES, [
         b"textarea", b"title",
     ]
 }
@@ -256,6 +267,14 @@ mod tests {
             for name in set.iter() {
                 assert!(test(name), "{name:?}");
             }
+        }
+    }
+
+    #[test]
+    fn html_fast_path_tags_are_html_tags() {
+        for tag in ["div", "span", "p", "button", "section", "input", "template"] {
+            assert_eq!(HTML_TAGS.get_key(tag), Some(&tag));
+            assert!(super::in_html_tags(tag), "{tag}");
         }
     }
 
