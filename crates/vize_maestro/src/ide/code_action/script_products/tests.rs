@@ -195,7 +195,9 @@ fn cursor_facts_outlive_query_storage_and_refuse_unrequested_names() {
     let selected = {
         let arena = Allocator::default();
         let owner = produce(&arena, &ctx.content).unwrap();
-        SetupActionProducts::new(&ctx, &owner).unwrap().cursor(&ctx)
+        SetupActionProducts::new(&ctx, &owner)
+            .unwrap()
+            .cursor(super::super::ref_value::requested_ref_names(&ctx))
     };
     let products = SetupActionProducts::from_cursor(selected);
     assert_eq!(products.is_reactive_ref("base"), Some(true));
@@ -217,5 +219,72 @@ fn cursor_facts_outlive_query_storage_and_refuse_unrequested_names() {
     assert_eq!(
         serde_json::to_value(actual).unwrap(),
         serde_json::to_value(CodeActionService::code_actions(&ctx, range)).unwrap()
+    );
+}
+
+#[test]
+fn no_cursor_query_keeps_the_ordinary_entry_available() {
+    let state = ServerState::new();
+    let uri = Url::parse("untitled:NoQuery.vue").unwrap();
+    let source = "<script setup>import {ref} from 'vue'; const count=ref(0);</script>";
+    let ctx = IdeContext::testing(&state, &uri, 0, source.into());
+    let arena = Allocator::default();
+    let owner = produce(&arena, &ctx.content).unwrap();
+    assert_eq!(
+        CodeActionService::code_actions_with_setup_products(&ctx, Range::default(), &owner)
+            .unwrap_err(),
+        SetupActionRefusal::NoQuery
+    );
+    let original = vize_l1_to_l2::native_file::lower_sfc_native(
+        &arena,
+        &ctx.content,
+        DescriptorOptions {
+            version: VueVersion::V3,
+            dialect: VueDialect::Vue,
+            template: SurfaceParseOptions::default(),
+        },
+    );
+    assert_eq!(
+        CodeActionService::code_actions_with_native_setup(&ctx, Range::default(), &original)
+            .unwrap_err(),
+        SetupActionRefusal::NoQuery
+    );
+    let _ = CodeActionService::code_actions(&ctx, Range::default());
+}
+
+#[test]
+fn native_declared_name_query_keeps_the_complete_real_auto_import_packet() {
+    let directory = tempfile::tempdir().unwrap();
+    std::fs::write(
+        directory.path().join("BaseDialog.vue"),
+        "<template><dialog/></template>",
+    )
+    .unwrap();
+    let source = "<script setup lang='ts'>\nconst open=true\n</script>\n<template><BaseDialog v-if='open'/></template>";
+    let path = directory.path().join("Page.vue");
+    std::fs::write(&path, source).unwrap();
+    let uri = Url::from_file_path(&path).unwrap();
+    let state = ServerState::new();
+    let offset = source.find("BaseDialog v-if").unwrap() + 4;
+    let ctx = IdeContext::testing(&state, &uri, offset, source.into());
+    let (line, character) = crate::ide::offset_to_position(&ctx.content, offset);
+    let at = Position::new(line, character);
+    let range = Range::new(at, at);
+    let old = CodeActionService::code_actions(&ctx, range);
+    assert!(old.iter().any(|action| matches!(action, CodeActionOrCommand::CodeAction(action) if action.title.starts_with("Auto-import `BaseDialog`"))));
+    let arena = Allocator::default();
+    let original = vize_l1_to_l2::native_file::lower_sfc_native(
+        &arena,
+        &ctx.content,
+        DescriptorOptions {
+            version: VueVersion::V3,
+            dialect: VueDialect::Vue,
+            template: SurfaceParseOptions::default(),
+        },
+    );
+    let actual = CodeActionService::code_actions_with_native_setup(&ctx, range, &original).unwrap();
+    assert_eq!(
+        serde_json::to_value(actual).unwrap(),
+        serde_json::to_value(old).unwrap()
     );
 }
