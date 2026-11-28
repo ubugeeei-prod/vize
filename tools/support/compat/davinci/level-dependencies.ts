@@ -8,6 +8,7 @@ import {
   inspectStageDependencies,
   isLevelName,
   packageStageRole,
+  stageDependencies,
   type StageDependencyViolation,
 } from "./stage-dependencies.ts";
 
@@ -240,13 +241,17 @@ export function inspectLevelDependencies(
       } else if (byName.has(dep.name)) {
         requireEvidence(forbidden(dep.name), "missing workspace dependency path: " + dep.name);
       }
-      if (dep.kind !== "dev" && isLevelName(dep.rename ?? dep.name)) {
-        requireEvidence(destination, "missing level alias owner: " + (dep.rename ?? dep.name));
+      const alias = dep.rename ?? dep.name;
+      const levelAlias = isLevelName(alias);
+      if (
+        dep.kind !== "dev" &&
+        (levelAlias || Object.hasOwn(stageDependencies, cargoIdentifier(alias)))
+      ) {
+        requireEvidence(destination, "missing level alias owner: " + alias);
         requireEvidence(
           !forbidden(destination.name),
           "level alias hides a legacy package: " + destination.name,
         );
-        const alias = dep.rename ?? dep.name;
         const identifier = cargoIdentifier(alias);
         requireEvidence(
           !aliases.has(alias) || aliases.get(alias) === destination.name,
@@ -259,7 +264,7 @@ export function inspectLevelDependencies(
         );
         normalizedAliases.set(identifier, destination.name);
         aliases.set(alias, destination.name);
-        roots.add(destination.name);
+        if (levelAlias) roots.add(destination.name);
       }
       declarations.push({
         from: pkg.name,

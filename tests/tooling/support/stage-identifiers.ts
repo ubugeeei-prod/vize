@@ -34,7 +34,7 @@ interface Target {
   readonly procMacro?: boolean;
 }
 
-const policy = {
+export const policy = {
   schema: "vize.level-dependency-allowlist",
   version: 1,
   baselineRevision: "a".repeat(40),
@@ -42,7 +42,7 @@ const policy = {
 };
 
 /** Real local Cargo declarations, without compiling or fetching any package. */
-function withMetadata(
+export function withMetadata(
   names: readonly string[],
   declarations: readonly Declaration[],
   check: (metadata: Metadata) => void,
