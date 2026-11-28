@@ -6,7 +6,9 @@ const emit = defineEmits<{ press: [] }>();
 </script>
 
 <template>
-  <native-button :label="label" @press="emit('press')" />
+  <native-button :label @press="emit('press')" />
 </template>
 
-<style scoped></style>
+<style scoped>
+/* Native layout is expressed through typed primitive props. */
+</style>

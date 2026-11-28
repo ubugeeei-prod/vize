@@ -14,4 +14,6 @@ const count = ref(0);
   </NativeView>
 </template>
 
-<style scoped></style>
+<style scoped>
+/* Native layout is expressed through typed primitive props. */
+</style>

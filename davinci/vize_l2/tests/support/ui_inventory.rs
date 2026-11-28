@@ -40,15 +40,26 @@ const NEW_UI: &[&str] = &[
     "npm/ui/src/components/watermark/watermark.vue",
 ];
 
+/// Canonical SFCs added by the executable native host, kept apart from older gates.
+const NATIVE_HOST: &[&str] = &[
+    "npm/native-host-fixture/src/App.vue",
+    "npm/native-host-fixture/src/components/NativeButton.vue",
+    "npm/native-host-fixture/src/components/NativeText.vue",
+    "npm/native-host-fixture/src/components/NativeView.vue",
+];
+
 pub enum Inventory {
     Pinned,
     NewUi,
+    NativeHost,
     Hydrated,
 }
 
 pub fn inventory(relative: &Path) -> Inventory {
     if NEW_UI.iter().any(|path| relative == Path::new(path)) {
         Inventory::NewUi
+    } else if NATIVE_HOST.iter().any(|path| relative == Path::new(path)) {
+        Inventory::NativeHost
     } else if relative.starts_with("tests/_fixtures/_git") {
         // Hydrated checkouts vary by lane, but still join all mismatch checks.
         Inventory::Hydrated
@@ -69,5 +80,22 @@ pub fn assert_new_ui_present(root: &Path, files: &[PathBuf]) {
     assert_eq!(
         actual, expected,
         "new UI corpus must match its exact inventory"
+    );
+    let mut expected: Vec<_> = NATIVE_HOST.iter().map(|path| root.join(path)).collect();
+    let mut actual: Vec<_> = files
+        .iter()
+        .filter(|path| {
+            matches!(
+                path.strip_prefix(root).map(inventory),
+                Ok(Inventory::NativeHost)
+            )
+        })
+        .cloned()
+        .collect();
+    expected.sort();
+    actual.sort();
+    assert_eq!(
+        actual, expected,
+        "native host corpus must match its exact inventory"
     );
 }

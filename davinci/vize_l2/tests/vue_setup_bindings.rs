@@ -76,6 +76,7 @@ fn every_corpus_setup_binding_matches_croquis() {
     let mut intentional = BTreeMap::<String, usize>::new();
     let mut hydrated = BTreeMap::<String, usize>::new();
     let mut new_ui = BTreeMap::<String, usize>::new();
+    let mut native_host = BTreeMap::<String, usize>::new();
     assert_new_ui_present(&root, &files);
     for file in &files {
         let Ok(source) = std::fs::read_to_string(file) else {
@@ -88,6 +89,7 @@ fn every_corpus_setup_binding_matches_croquis() {
         let inventory = match inventory(path) {
             Inventory::Pinned => &mut intentional,
             Inventory::NewUi => &mut new_ui,
+            Inventory::NativeHost => &mut native_host,
             Inventory::Hydrated => &mut hydrated,
         };
         let relative = path.display();
@@ -165,6 +167,10 @@ fn every_corpus_setup_binding_matches_croquis() {
     assert_eq!(
         new_ui,
         BTreeMap::from([(cstr!("SetupConst <- Some(SetupMaybeRef)"), 28)])
+    );
+    assert_eq!(
+        native_host,
+        BTreeMap::from([(cstr!("SetupConst <- Some(SetupMaybeRef)"), 1)])
     );
     assert_eq!(mismatches, Vec::<String>::new());
 }
@@ -399,7 +405,8 @@ fn croquis_reactive(source: ReactiveSource) -> vize_croquis::reactivity::Reactiv
 #[test]
 fn every_corpus_reactive_source_matches_croquis() {
     let (root, files) = corpus();
-    let (mut compared, mut sources, mut hydrated, mut new_ui) = (0usize, 0usize, 0usize, 0usize);
+    let (mut compared, mut sources, mut hydrated, mut new_ui, mut native_host) =
+        (0usize, 0usize, 0usize, 0usize, 0usize);
     assert_new_ui_present(&root, &files);
     let mut mismatches = Vec::new();
     for file in &files {
@@ -428,6 +435,7 @@ fn every_corpus_reactive_source_matches_croquis() {
         match inventory(path) {
             Inventory::Pinned => sources += native.len(),
             Inventory::NewUi => new_ui += native.len(),
+            Inventory::NativeHost => native_host += native.len(),
             Inventory::Hydrated => hydrated += native.len(),
         }
         for (name, source) in native {
@@ -449,6 +457,10 @@ fn every_corpus_reactive_source_matches_croquis() {
     );
     assert_eq!(sources, 3_194, "corpus reactive-source inventory changed");
     assert_eq!(new_ui, 29, "new UI reactive-source inventory changed");
+    assert_eq!(
+        native_host, 1,
+        "native host reactive-source inventory changed"
+    );
     assert_eq!(mismatches, Vec::<String>::new());
 }
 

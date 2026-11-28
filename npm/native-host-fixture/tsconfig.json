@@ -8,6 +8,7 @@
     "exactOptionalPropertyTypes": true,
     "erasableSyntaxOnly": true,
     "allowImportingTsExtensions": true,
+    "noEmit": true,
     "skipLibCheck": true,
     "types": ["node"],
     "lib": ["ES2022", "DOM"]

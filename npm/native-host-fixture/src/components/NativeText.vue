@@ -5,7 +5,9 @@ defineProps<NativeTextProps>();
 </script>
 
 <template>
-  <native-text :text="text" />
+  <native-text :text />
 </template>
 
-<style scoped></style>
+<style scoped>
+/* Native layout is expressed through typed primitive props. */
+</style>

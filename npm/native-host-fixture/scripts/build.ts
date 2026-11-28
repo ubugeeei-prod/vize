@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build, type Plugin } from "vite-plus";
+import { hasNativeStyleRules } from "./native-style.ts";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
 const repositoryRoot = path.resolve(packageRoot, "../..");
@@ -113,7 +114,7 @@ function sfcPlugin(native: NativeCompiler, compiledSources: Map<string, Compiled
           "Native fixture components require canonical template, script setup, and style sections.",
         );
       }
-      if (descriptor.styles.some(({ content }) => content.trim() !== "")) {
+      if (descriptor.styles.some(({ content }) => hasNativeStyleRules(content))) {
         throw new Error(
           "The first native host supports typed primitive layout; native CSS is not implemented.",
         );
@@ -135,7 +136,7 @@ function sfcPlugin(native: NativeCompiler, compiledSources: Map<string, Compiled
           `Native SFC compilation failed: ${[...output.errors, ...output.warnings].join("\n")}`,
         );
       }
-      if (output.css?.trim())
+      if (hasNativeStyleRules(output.css ?? ""))
         throw new Error("The first native host cannot install generated CSS.");
       compiledSources.set(id, {
         file: logicalFile,
