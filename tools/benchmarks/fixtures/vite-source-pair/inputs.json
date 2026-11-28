@@ -1,0 +1,14 @@
+{
+  "scope": "Exact original same-native synthetic1000SFC fixture and observed payload producers; source-pair qualification only,not13795authenticpnpm/reporter/releaseacceptance.",
+  "origin": "Frozen local0674cohort;performanceinconclusive;fixturebodiespreservedfornewgenuineb0d8Actionscomparison",
+  "files": {
+    "generate.mjs": "e3a17ecfdf4892ce1d09160b5428f1a613be63958961beed3e4526d425893df3",
+    "qualified-dev-bench.mjs": "a5de5d2e2c7da9b17e832c3aec0cffc1a265b4ca2d12a85f83b268147c174036",
+    "count-native.mjs": "b2befe77d1465363445403faf6c0d35cf19127ffa7a18452c8d6522058e23279",
+    "count-build-cache.mjs": "27878529f4eb4510d198c89c54e976ffcf0a4644259cf0ba4e6fe8144782619c",
+    "vite.config.ts": "ee6bf2569229bd6983e2f362af20bc3e5f25a9c636e929d7c2bb6998960cd0cf",
+    "index.html": "bea87c52c2bf1e851498ae0daded297b9572be1219985163c861e547a17067f1",
+    "tsconfig.json": "f669b2786d6071d7ce53cb0046d61d6ac877b530774fcf58c4fe19c4da36e4e1"
+  },
+  "storage": "Exact original runtime fixture bodies use .txt storage; preparation strips only the final .txt suffix."
+}

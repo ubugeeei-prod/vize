@@ -1,72 +1,91 @@
 import "../../lib/Actions.pkl" as ci
 
+// Qualification-only ref. Keep the published0.809 diagnostic on main unchanged.
 name = "Benchmark - Vite client Vue resolution"
-on {
-  workflow_dispatch {}
-  pull_request {
-    paths = new Listing {
-      ".github/workflows/03-vite-client-resolution.yml"
-      "tools/ci/workflows/03-vite-client-resolution/**"
-      "tools/benchmarks/scripts/vite-client-resolution-profile*"
-      "tools/benchmarks/fixtures/client-vue-resolution-13795/**"
-    }
-  }
-}
+on { workflow_dispatch {} }
 permissions { contents = "read" }
 concurrency {
-  group = "vite-client-resolution-${{ github.event.pull_request.number || github.ref }}"
+  group = "vite-source-pair-${{ github.ref }}"
   `cancel-in-progress` = false
 }
 env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
 jobs {
-  measure {
-    `runs-on` = "${{ matrix.runner }}"
-    `timeout-minutes` = 30
-    strategy {
-      `fail-fast` = false
-      matrix {
-        node = List("24.14.0", "26.13.1")
-        runner = new Listing {
-          ci.windows
-          ci.linuxSmall
-          "blacksmith-16vcpu-ubuntu-2404"
-        }
-      }
-    }
+  sourcePair {
+    name = "Isolated source pair65a to b0d8 (Node24)"
+    `runs-on` = "blacksmith-16vcpu-ubuntu-2404"
+    `timeout-minutes` = 90
     steps = new Listing {
       new Dynamic {
         uses = ci.checkout
-        with { `persist-credentials` = false }
+        with {
+          `fetch-depth` = 0
+          `persist-credentials` = false
+        }
       }
+      ci.rust("stable")
+      ci.wild()
+      new Dynamic {
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with {
+          key = "vite-source-pair-registry"
+          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+        }
+      }
+      ci.workspaceVp()
       new Dynamic {
         uses = ci.setupNode
         with {
-          `node-version` = "${{ matrix.node }}"
+          `node-version` = "24.14.0"
           `package-manager-cache` = false
         }
       }
+      ci.command("Install locked source build tooling", "vp install --frozen-lockfile --prefer-offline")
+      ci.command("Check resource units and scoped interruption cleanup", "python3 tools/benchmarks/scripts/vite-source-pair-runtime.test.py")
       new Dynamic {
-        name = "Check the experiment source transforms"
-        run = "node --test tools/benchmarks/scripts/vite-client-resolution-profile.test.ts"
+        name = "Prepare fixed sources and one optimized Native image"
+        env { VIZE_SOURCE_PAIR_OUTPUT = "${{ runner.temp }}/vite-source-pair" }
+        run = "node tools/benchmarks/scripts/vite-source-pair-prepare.mjs"
       }
       new Dynamic {
-        name = "Measure the pinned published consumer"
-        env { PROFILE_OUTPUT = "${{ runner.temp }}/vite-client-resolution" }
-        run = "node tools/benchmarks/scripts/vite-client-resolution-profile.ts"
+        name = "Measure the serial complete source comparison"
+        env { VIZE_SOURCE_PAIR_OUTPUT = "${{ runner.temp }}/vite-source-pair" }
+        run = #"python3 -B "$VIZE_SOURCE_PAIR_OUTPUT/frozen-harness/vite-source-pair-run.py" "$VIZE_SOURCE_PAIR_OUTPUT/prepare.json""#
       }
       new Dynamic {
-        name = "Retain original samples and identities"
+        name = "Verify complete retained packets and source custody"
+        env { VIZE_SOURCE_PAIR_OUTPUT = "${{ runner.temp }}/vite-source-pair" }
+        `if` = "always()"
+        run = #"node "$VIZE_SOURCE_PAIR_OUTPUT/frozen-harness/vite-source-pair-verify.mjs" "$VIZE_SOURCE_PAIR_OUTPUT/prepare.json""#
+      }
+      new Dynamic {
+        name = "Retain the exact optimized Native source image separately"
         `if` = "always()"
         uses = ci.uploadArtifact
         with {
-          name = "vite-client-resolution-${{ runner.os }}-${{ matrix.node }}-${{ matrix.runner }}"
+          name = "vite-source-pair-native-b0d8-${{ runner.os }}"
+          path = "${{ runner.temp }}/vite-source-pair/native-source-image.tgz"
+          `if-no-files-found` = "warn"
+          `retention-days` = 14
+        }
+      }
+      new Dynamic {
+        name = "Retain original source-pair receipts including failed cohorts"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "vite-source-pair-b0d8-${{ runner.os }}-node24"
           path = """
-            ${{ runner.temp }}/vite-client-resolution/*.json
-            ${{ runner.temp }}/vite-client-resolution/*.jsonl
-            ${{ runner.temp }}/vite-client-resolution/*.log
-            ${{ runner.temp }}/vite-client-resolution/*.mjs
-            ${{ runner.temp }}/vite-client-resolution/consumer/package.json
-            ${{ runner.temp }}/vite-client-resolution/consumer/pnpm-lock.yaml
+            ${{ runner.temp }}/vite-source-pair/*.json
+            ${{ runner.temp }}/vite-source-pair/*.log
+            ${{ runner.temp }}/vite-source-pair/pack-vite
+            ${{ runner.temp }}/vite-source-pair/pack-unplugin
+            ${{ runner.temp }}/vite-source-pair/pack-cli
+            ${{ runner.temp }}/vite-source-pair/receipts
+            ${{ runner.temp }}/vite-source-pair/frozen-harness
+            ${{ runner.temp }}/vite-source-pair/image-base
+            ${{ runner.temp }}/vite-source-pair/image-head
+            ${{ runner.temp }}/vite-source-pair/consumer/package.json
+            ${{ runner.temp }}/vite-source-pair/consumer/package-lock.json
             """
           `if-no-files-found` = "warn"
           `retention-days` = 14

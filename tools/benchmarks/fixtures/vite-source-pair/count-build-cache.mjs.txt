@@ -1,0 +1,19 @@
+import {createRequire} from 'node:module';
+import {writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const require=createRequire(new URL('./node_modules/@vizejs/vite-plugin/package.json',import.meta.url));
+const native=require('@vizejs/native');
+const counts={classifyCalls:0,compileCalls:0,compileFiles:0,resolvePathCalls:0,resolvePathAbsoluteCalls:0,token:native.getNativeBuildToken()};
+const ids=new Map();
+const classify=native.classifyVitePluginRequest;
+native.classifyVitePluginRequest=function(id){counts.classifyCalls++;const result=classify(id);const value=JSON.stringify(result);if(ids.has(id)&&ids.get(id)!==value)throw Error('unstable classification');ids.set(id,value);return result;};
+for(const key of Object.keys(native))if(/^compileSfc/.test(key)&&typeof native[key]==='function'){
+ const fn=native[key];native[key]=function(input,...args){counts.compileCalls++;counts.compileFiles+=Array.isArray(input)?input.length:1;return fn.call(this,input,...args);};
+}
+const pathVectors=new Map();
+const resolvePath=native.resolveViteVuePath;
+native.resolveViteVuePath=function(...args){counts.resolvePathCalls++;if(args[1].startsWith('/')&&!args[1].startsWith('/@fs/'))counts.resolvePathAbsoluteCalls++;const result=resolvePath(...args);const key=JSON.stringify(args);if(pathVectors.has(key)&&pathVectors.get(key)!==result)throw Error('unstable native path result');pathVectors.set(key,result);return result;};
+process.on('exit',()=>writeFileSync(process.env.P1_REQUEST_RECEIPT+'.paths.json',JSON.stringify([...pathVectors],null,2)+'\n'));
+process.on('exit',()=>writeFileSync(process.env.P1_REQUEST_RECEIPT,JSON.stringify({...counts,uniqueClassifications:ids.size,classificationDigest:createHash('sha256').update(JSON.stringify([...ids].sort(([a],[b])=>a.localeCompare(b,'en')))).digest('hex')},null,2)+'\n'));
+
+process.on('exit',()=>writeFileSync(process.env.P1_REQUEST_RECEIPT+'.classifications.json',JSON.stringify([...ids].sort(([a],[b])=>a.localeCompare(b,'en')).map(([id,facts])=>({id,facts:JSON.parse(facts)})),null,2)+'\n'));
