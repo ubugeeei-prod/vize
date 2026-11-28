@@ -41,6 +41,7 @@ commands {
   run_phase setup-original-sources.log cargo test "${flags[@]}" original_setup_action_packets -- --ignored --nocapture --test-threads=1
   run_phase setup-paired-resources.log cargo test "${flags[@]}" original_setup_action_resources -- --ignored --nocapture --test-threads=1
   run_phase setup-native-paired-resources.log cargo test "${flags[@]}" native_setup_action_resources -- --ignored --nocapture --test-threads=1
+  run_phase native-editor-paired-resources.log cargo test "${flags[@]}" original_lowering_and_script_products_across_edits -- --ignored --nocapture --test-threads=1
   exit "$phase_failures"
   """#
 }
