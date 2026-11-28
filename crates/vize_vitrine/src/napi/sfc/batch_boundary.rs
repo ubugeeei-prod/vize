@@ -13,7 +13,7 @@ use napi::{
 };
 
 use super::batch_targets::BatchCompileTargetsResultNapi;
-use super::types::BatchCompileResultWithFilesNapi;
+use super::types::{BatchCompileResultWithFilesNapi, BatchFileResultNapi};
 
 fn required<T>(value: Option<T>, message: &'static str) -> Result<T> {
     value.ok_or_else(|| Error::new(Status::GenericFailure, message))
@@ -29,6 +29,40 @@ fn object<'env, T: ToNapiValue>(env: &'env Env, packet: T) -> Result<Object<'env
         .with_napi_value(env, packet)?;
     holder.define_properties(&[property])?;
     required(holder.get("packet")?, "compiled batch packet is missing")
+}
+
+/// Reuse one private holder while converting complete rows in input order.
+/// Its own writable data property keeps inherited `packet` setters unobserved.
+struct RowConversion<'env> {
+    holder: Object<'env>,
+}
+
+impl<'env> RowConversion<'env> {
+    fn new(env: &'env Env) -> Result<Self> {
+        let mut holder = Object::new(env)?;
+        holder.define_properties(&[Property::new()
+            .with_utf8_name("packet")?
+            .with_napi_value(env, ())?])?;
+        Ok(Self { holder })
+    }
+
+    fn object<T: ToNapiValue>(&mut self, packet: T) -> Result<Object<'env>> {
+        self.holder.set_c_named_property(c"packet", packet)?;
+        self.holder.get_c_named_property(c"packet")
+    }
+}
+
+fn field<T: ToNapiValue>(env: &Env, name: &str, value: T) -> Result<Property> {
+    Property::new()
+        .with_utf8_name(name)?
+        .with_napi_value(env, value)
+}
+
+fn fields<'env>(env: &'env Env, values: &[Property]) -> Result<Object<'env>> {
+    let mut object = Object::new(env)?;
+    // These required fields use the same own data-property attributes as derive.
+    object.define_properties(values)?;
+    Ok(object)
 }
 
 struct DependencyStrings<'env> {
@@ -87,39 +121,65 @@ impl<'env> DependencyStrings<'env> {
         Ok(array)
     }
 
-    fn restore(&mut self, rows: Array<'env>, paths: Vec<Option<Vec<String>>>) -> Result<()> {
-        for (index, paths) in paths.into_iter().enumerate() {
+    fn rows(
+        &mut self,
+        conversion: &mut RowConversion<'env>,
+        rows: Vec<BatchFileResultNapi>,
+    ) -> Result<Array<'env>> {
+        let length = u32::try_from(rows.len())
+            .map_err(|_| Error::new(Status::InvalidArg, "too many compiled batch rows"))?;
+        let mut array = self.env.create_array(length)?;
+        for (index, mut row) in rows.into_iter().enumerate() {
+            let paths = row.dependencies.take();
+            let mut row = conversion.object(row)?;
             if let Some(paths) = paths {
-                let mut row: Object<'env> =
-                    required(rows.get(index as u32)?, "compiled batch row is missing")?;
+                // This is the last optional field of BatchFileResultNapi.
+                // Restore it before the row's array insertion or the next row:
+                // all three steps can invoke inherited JavaScript setters.
                 row.set_c_named_property(c"dependencies", self.array(paths)?)?;
             }
+            array.set(index as u32, row)?;
         }
-        Ok(())
+        Ok(array)
+    }
+
+    fn packet(
+        &mut self,
+        conversion: &mut RowConversion<'env>,
+        packet: BatchCompileResultWithFilesNapi,
+    ) -> Result<Object<'env>> {
+        let BatchCompileResultWithFilesNapi {
+            results,
+            success_count,
+            failed_count,
+            time_ms,
+        } = packet;
+        let results = self.rows(conversion, results)?;
+        fields(
+            self.env,
+            &[
+                field(self.env, "results", results)?,
+                field(self.env, "successCount", success_count)?,
+                field(self.env, "failedCount", failed_count)?,
+                field(self.env, "timeMs", time_ms)?,
+            ],
+        )
     }
 }
 
 pub(super) fn with_results<'env>(
     env: &'env Env,
-    mut packet: BatchCompileResultWithFilesNapi,
+    packet: BatchCompileResultWithFilesNapi,
 ) -> Result<Object<'env>> {
     if packet.results.iter().all(|row| row.dependencies.is_none()) {
         return object(env, packet);
     }
-    let paths = packet
-        .results
-        .iter_mut()
-        .map(|row| row.dependencies.take())
-        .collect();
-    let packet = object(env, packet)?;
-    let rows = required(packet.get("results")?, "compiled batch results are missing")?;
-    DependencyStrings::new(env).restore(rows, paths)?;
-    Ok(packet)
+    DependencyStrings::new(env).packet(&mut RowConversion::new(env)?, packet)
 }
 
 pub(super) fn for_targets<'env>(
     env: &'env Env,
-    mut packet: BatchCompileTargetsResultNapi,
+    packet: BatchCompileTargetsResultNapi,
 ) -> Result<Object<'env>> {
     if packet
         .targets
@@ -129,29 +189,26 @@ pub(super) fn for_targets<'env>(
     {
         return object(env, packet);
     }
-    let paths: Vec<Vec<_>> = packet
-        .targets
-        .iter_mut()
-        .map(|target| {
-            target
-                .results
-                .iter_mut()
-                .map(|row| row.dependencies.take())
-                .collect()
-        })
-        .collect();
-    let packet = object(env, packet)?;
-    let targets: Array<'env> =
-        required(packet.get("targets")?, "compiled batch targets are missing")?;
+    let BatchCompileTargetsResultNapi {
+        targets,
+        dependencies_shared,
+        time_ms,
+    } = packet;
+    let length = u32::try_from(targets.len())
+        .map_err(|_| Error::new(Status::InvalidArg, "too many compiled batch targets"))?;
+    let mut array = env.create_array(length)?;
+    let mut conversion = RowConversion::new(env)?;
     let mut strings = DependencyStrings::new(env);
-    for (index, paths) in paths.into_iter().enumerate() {
-        let target: Object<'env> =
-            required(targets.get(index as u32)?, "compiled target is missing")?;
-        let rows = required(
-            target.get("results")?,
-            "compiled target results are missing",
-        )?;
-        strings.restore(rows, paths)?;
+    for (index, target) in targets.into_iter().enumerate() {
+        let target = strings.packet(&mut conversion, target)?;
+        array.set(index as u32, target)?;
     }
-    Ok(packet)
+    fields(
+        env,
+        &[
+            field(env, "targets", array)?,
+            field(env, "dependenciesShared", dependencies_shared)?,
+            field(env, "timeMs", time_ms)?,
+        ],
+    )
 }

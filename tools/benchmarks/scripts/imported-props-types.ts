@@ -159,6 +159,17 @@ export interface Report {
     sources: SourceRole[];
   };
   sources: Partial<Record<SourceRole, SourceBuild>>;
+  observables?: Partial<
+    Record<
+      SourceRole,
+      {
+        receipt: string;
+        bindingSha256: string;
+        buildToken: string | null;
+        controls: unknown;
+      }
+    >
+  >;
   samples: Sample[];
   vue: OracleSample[];
   oracleLockSha256?: string;

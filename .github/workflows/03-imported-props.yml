@@ -74,9 +74,9 @@ jobs:
         if: ${{ inputs.profile == true && runner.os == 'Linux' }}
         run: bash tools/ci/workflows/03-imported-props/scripts/prepare-cpu-sampling.sh
       - name: Test the dependency union, shared walks, cycles and freshness
-        run: cargo test --locked -p vize_atelier_sfc --lib script::context::external_types
+        run: cargo test --locked -p vize_atelier_sfc --lib script::context::external_types -- --include-ignored
       - name: Test measurement controls
-        run: node --test tools/benchmarks/scripts/imported-props-worker.test.ts
+        run: node --test tools/benchmarks/scripts/imported-props-worker.test.ts tools/benchmarks/scripts/imported-props-observables.test.ts
       - name: Test config membership against the previous normalization
         run: cargo test --locked -p vize --lib type_projects::dependencies
       - name: Compare exact source images across threads and chunk sizes

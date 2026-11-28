@@ -169,6 +169,41 @@ assert.deepEqual(
   sourceFor("base").declarations,
   "the complete generated JavaScript declarations must remain unchanged",
 );
+// Functional gates use their own processes and fixture. They cannot warm the
+// measured processes' source caches or change the original 567+21 samples.
+let observableControls: string | undefined;
+for (const side of report.recipe.sources) {
+  const receipt = path.join(out, `observables-${side}.json`);
+  run(
+    process.execPath,
+    [
+      path.join(here, "imported-props-observables.ts"),
+      images[side],
+      path.join(out, "observable-fixture"),
+      receipt,
+    ],
+    out,
+    `observables-${side}`,
+    { RAYON_NUM_THREADS: "4" },
+  );
+  const controls = JSON.parse(fs.readFileSync(receipt, "utf8")) as {
+    bindingSha256: string;
+    buildToken: string | null;
+    controls: unknown;
+  };
+  assert.equal(controls.bindingSha256, sourceFor(side).imageSha256);
+  assert.equal(controls.buildToken, sourceFor(side).token);
+  const retained = JSON.stringify(controls.controls);
+  observableControls ??= retained;
+  assert.equal(
+    retained,
+    observableControls,
+    "preserve complete native callback traces and outputs",
+  );
+  report.observables ??= {};
+  report.observables[side] = { receipt: path.basename(receipt), ...controls };
+  retain();
+}
 const provider = path.join(out, "provider");
 run(
   process.platform === "win32" ? process.execPath : "npm",
