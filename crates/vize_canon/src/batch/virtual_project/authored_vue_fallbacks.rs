@@ -6,7 +6,7 @@ use std::{
 };
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{Statement, TSModuleDeclarationName};
+use oxc_ast::ast::{Statement, TSModuleDeclarationName, TSModuleReference};
 use oxc_span::SourceType;
 use vize_carton::{FxHashMap, FxHashSet, String, ToCompactString, cstr};
 
@@ -169,7 +169,18 @@ fn global_ambient_patterns(source: &str) -> Vec<String> {
         source,
         SourceType::ts(),
     );
-    if parsed.panicked || !parsed.diagnostics.is_empty() || parsed.module_record.has_module_syntax {
+    if parsed.panicked
+        || !parsed.diagnostics.is_empty()
+        || parsed.module_record.has_module_syntax
+        || parsed.program.body.iter().any(|statement| match statement {
+            Statement::TSImportEqualsDeclaration(import) => matches!(
+                import.module_reference,
+                TSModuleReference::ExternalModuleReference(_)
+            ),
+            Statement::TSExportAssignment(_) => true,
+            _ => false,
+        })
+    {
         return Vec::new();
     }
     parsed
@@ -236,6 +247,19 @@ mod tests {
         let body = "declare module '*.vue' { import type { DefineComponent } from 'vue'; const c: DefineComponent; export default c; }";
         assert_eq!(global_ambient_patterns(body), vec!["*.vue"]);
         assert!(global_ambient_patterns(&cstr!("export {{}}; {body}")).is_empty());
+        assert!(global_ambient_patterns(&cstr!("import Vue = require('vue'); {body}")).is_empty());
+        assert!(
+            global_ambient_patterns(&cstr!(
+                "declare const value: unknown; export = value; {body}"
+            ))
+            .is_empty()
+        );
+        assert_eq!(
+            global_ambient_patterns(&cstr!(
+                "declare namespace NS {{ interface Shape {{}} }} import Shape = NS.Shape; {body}"
+            )),
+            vec!["*.vue"]
+        );
         assert!(global_ambient_patterns("// declare module '*.vue' {}\n").is_empty());
         assert!(global_ambient_patterns("declare module '*.vue' {").is_empty());
         assert!(global_ambient_patterns("declare module './Missing.vue' {}").is_empty());

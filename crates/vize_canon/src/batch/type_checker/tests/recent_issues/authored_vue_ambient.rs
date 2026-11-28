@@ -29,6 +29,18 @@ fn authored_vue_ambient_keeps_native_types_and_missing_negatives() {
                 false,
                 2307,
             ),
+            (
+                "external-import-equals",
+                "import Vue = require('vue'); declare module '*.vue' { export const marker: string; const C: unknown; export default C; }",
+                false,
+                2307,
+            ),
+            (
+                "export-assignment",
+                "declare const value: unknown; export = value; declare module '*.vue' { export const marker: string; const C: unknown; export default C; }",
+                false,
+                2307,
+            ),
         ] {
             let root = super::real_vue::create_project_case(
                 cstr!("authored-vue-ambient-{name}-{allow_js}").as_str(),
