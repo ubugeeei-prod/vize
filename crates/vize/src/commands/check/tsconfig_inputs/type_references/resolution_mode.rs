@@ -19,7 +19,7 @@ pub(super) fn export_entries(
 ) -> Option<Vec<PathBuf>> {
     let source = vize_l0::cstr!("({source}\n)");
     let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, source.as_str(), SourceType::js()).parse();
+    let parsed = Parser::new(&allocator, source.as_str(), SourceType::mjs()).parse();
     if parsed.panicked || !parsed.diagnostics.is_empty() {
         return None;
     }
