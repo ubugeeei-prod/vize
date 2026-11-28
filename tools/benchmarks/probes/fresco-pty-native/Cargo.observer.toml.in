@@ -1,0 +1,18 @@
+[workspace]
+
+[package]
+name = "fresco_pty_observer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+autobins = false
+
+[[bin]]
+name = "fresco_pty_observer"
+path = "observer/main.rs"
+
+[dependencies]
+nix = { version = "=0.31.3", default-features = false, features = ["term", "signal", "process", "resource"] }
+rustix = { version = "=1.1.6", default-features = false, features = ["std", "process", "event"] }
+serde_json = "=1.0.154"
+sha2 = "=0.11.1"

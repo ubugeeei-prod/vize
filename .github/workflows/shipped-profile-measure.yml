@@ -16,11 +16,72 @@ on:
         options:
           - blacksmith-32vcpu-ubuntu-2404
           - blacksmith-16vcpu-ubuntu-2404
+      native_mode:
+        required: false
+        type: choice
+        options:
+          - build-only
+          - native
 permissions:
   contents: read
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
+  native-pty:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.base_sha }}
+          path: pty-base
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.head_sha }}
+          path: pty-head
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "24"
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - name: Check frozen comparison and semantic failure policy
+        run: node --test tools/benchmarks/probes/fresco-pty-native/policy.test.ts
+      - name: Build four fresh source-bound native clients and one fixed observer
+        env:
+          PTY_PROBE_ROOT: ${{ github.workspace }}
+          PTY_PROBE_BASE_SHA: ${{ inputs.base_sha }}
+          PTY_PROBE_HEAD_SHA: ${{ inputs.head_sha }}
+        run: node tools/benchmarks/probes/fresco-pty-native/build.ts
+      - name: Retain all native PTY wall CPU RSS observations and controls
+        if: ${{ inputs.native_mode == 'native' }}
+        env:
+          PTY_PROBE_ROOT: ${{ github.workspace }}
+          PTY_PROBE_BASE_SHA: ${{ inputs.base_sha }}
+          PTY_PROBE_HEAD_SHA: ${{ inputs.head_sha }}
+        run: node tools/benchmarks/probes/fresco-pty-native/run.ts
+      - name: Retain supplemental source actual ELFs and every raw observation
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: fresco-pty-native-${{ inputs.head_sha }}
+          if-no-files-found: error
+          path: |
+            fresco-pty-evidence/images.json
+            fresco-pty-evidence/build-failure.json
+            fresco-pty-evidence/authored/**
+            fresco-pty-evidence/*/package/**
+            fresco-pty-evidence/*/metadata.json
+            fresco-pty-evidence/*/build.jsonl
+            fresco-pty-evidence/*/build-stderr.txt
+            fresco-pty-evidence/*/fresco_pty_native_probe
+            fresco-pty-evidence/observer/fresco_pty_observer
+            fresco-pty-evidence/native/**
   compare:
     runs-on: ${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
     timeout-minutes: 60

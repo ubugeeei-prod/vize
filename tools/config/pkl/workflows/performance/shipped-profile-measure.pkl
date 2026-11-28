@@ -20,6 +20,15 @@
           "blacksmith-16vcpu-ubuntu-2404"
         }
       }
+      `native_mode` = new Dynamic {
+        `required` = false
+        `type` = "choice"
+        `default` = "build-only"
+        `options` = new Listing {
+          "build-only"
+          "native"
+        }
+      }
     }
   }
 }
@@ -30,6 +39,73 @@
   `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24` = true
 }
 `jobs` = new Dynamic {
+  `native-pty` = new Dynamic {
+    `runs-on` = "blacksmith-16vcpu-ubuntu-2404"
+    `timeout-minutes` = 60
+    `steps` = new Listing {
+      new Dynamic {
+        `uses` = "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+        `with` = new Dynamic { `persist-credentials` = false }
+      }
+      new Dynamic {
+        `uses` = "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+        `with` = new Dynamic {
+          `ref` = "${{ inputs.base_sha }}"
+          `path` = "pty-base"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        `uses` = "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+        `with` = new Dynamic {
+          `ref` = "${{ inputs.head_sha }}"
+          `path` = "pty-head"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        `uses` = "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38"
+        `with` = new Dynamic { `node-version` = "24" }
+      }
+      new Dynamic {
+        `uses` = "dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0"
+        `with` = new Dynamic { `toolchain` = "1.100.0" }
+      }
+      new Dynamic {
+        `name` = "Check frozen comparison and semantic failure policy"
+        `run` = "node --test tools/benchmarks/probes/fresco-pty-native/policy.test.ts"
+      }
+      new Dynamic {
+        `name` = "Build four fresh source-bound native clients and one fixed observer"
+        `env` = new Dynamic {
+          `PTY_PROBE_ROOT` = "${{ github.workspace }}"
+          `PTY_PROBE_BASE_SHA` = "${{ inputs.base_sha }}"
+          `PTY_PROBE_HEAD_SHA` = "${{ inputs.head_sha }}"
+        }
+        `run` = "node tools/benchmarks/probes/fresco-pty-native/build.ts"
+      }
+      new Dynamic {
+        `name` = "Retain all native PTY wall CPU RSS observations and controls"
+        `if` = "${{ inputs.native_mode == 'native' }}"
+        `env` = new Dynamic {
+          `PTY_PROBE_ROOT` = "${{ github.workspace }}"
+          `PTY_PROBE_BASE_SHA` = "${{ inputs.base_sha }}"
+          `PTY_PROBE_HEAD_SHA` = "${{ inputs.head_sha }}"
+        }
+        `run` = "node tools/benchmarks/probes/fresco-pty-native/run.ts"
+      }
+      new Dynamic {
+        `name` = "Retain supplemental source actual ELFs and every raw observation"
+        `if` = "always()"
+        `uses` = "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+        `with` = new Dynamic {
+          `name` = "fresco-pty-native-${{ inputs.head_sha }}"
+          `if-no-files-found` = "error"
+          `path` = "fresco-pty-evidence/images.json\nfresco-pty-evidence/build-failure.json\nfresco-pty-evidence/authored/**\nfresco-pty-evidence/*/package/**\nfresco-pty-evidence/*/metadata.json\nfresco-pty-evidence/*/build.jsonl\nfresco-pty-evidence/*/build-stderr.txt\nfresco-pty-evidence/*/fresco_pty_native_probe\nfresco-pty-evidence/observer/fresco_pty_observer\nfresco-pty-evidence/native/**\n"
+        }
+      }
+    }
+  }
   `compare` = new Dynamic {
     `runs-on` = "${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}"
     `timeout-minutes` = 60

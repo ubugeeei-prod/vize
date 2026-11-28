@@ -1,0 +1,14 @@
+[workspace]
+
+[package]
+name = "fresco_pty_native_probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+vize_fresco = { path = "@REPO@/crates/vize_fresco", default-features = false }
+davinci_harness = { path = "@REPO@/tools/benchmarks/crates/davinci_harness" }
+libc = "=0.2.190"
+errno = "=0.3.14"
+serde_json = "=1.0.154"
