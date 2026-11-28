@@ -92,7 +92,7 @@ pub fn parse_module<'a>(
     ParsedModule {
         program: ret.program,
         diagnostics,
-        panicked: ret.panicked,
+        panicked: ret.fatal_error,
     }
 }
 

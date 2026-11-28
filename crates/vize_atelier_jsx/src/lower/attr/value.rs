@@ -8,9 +8,13 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         value: Option<&JSXAttributeValue<'_>>,
     ) -> Option<vize_relief::ExpressionNode<'a>> {
         match value? {
-            JSXAttributeValue::StringLiteral(string) => {
-                Some(self.static_expr(self.bump().alloc_str(string.value.as_str()), string.span))
-            }
+            JSXAttributeValue::StringLiteral(string) => Some(
+                self.static_expr(
+                    self.bump()
+                        .alloc_str(&vize_croquis::js_str::JsText::of(string)),
+                    string.span,
+                ),
+            ),
             JSXAttributeValue::ExpressionContainer(container) => {
                 container_expr_span(container).map(|span| self.dyn_expr(span))
             }

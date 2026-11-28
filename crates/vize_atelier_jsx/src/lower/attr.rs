@@ -129,7 +129,9 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         let prop = match attr.value.as_ref() {
             None => self.valueless_attr(name, attr.name.span(), name_loc, loc),
             Some(JSXAttributeValue::StringLiteral(string)) => {
-                let txt = self.bump().alloc_str(string.value.as_str());
+                let txt = self
+                    .bump()
+                    .alloc_str(&vize_croquis::js_str::JsText::of(string));
                 let value = TextNode::new(txt, self.mapper().location(string.span));
                 PropNode::Attribute(Box::new_in(
                     AttributeNode {

@@ -60,28 +60,24 @@ fn jsx_span(expression: &Expression<'_>) -> Option<Span> {
 
 impl Plans<'_> {
     fn arrow(&mut self, arrow: &ArrowFunctionExpression<'_>) {
-        let (root, setup_start, setup_end) = if arrow.expression {
-            let Some(Statement::ExpressionStatement(statement)) = arrow.body.statements.first()
-            else {
-                return;
-            };
-            let Some(span) = jsx_span(&statement.expression) else {
-                return;
-            };
-            (span, 0, 0)
-        } else {
-            let Some(Statement::ReturnStatement(statement)) = arrow.body.statements.last() else {
+        let (root, setup_start, setup_end) = if let Some(body) = arrow.body.as_function_body() {
+            let Some(Statement::ReturnStatement(statement)) = body.statements.last() else {
                 return;
             };
             let Some(span) = statement.argument.as_ref().and_then(jsx_span) else {
                 return;
             };
             let mut returns = Returns(0);
-            returns.visit_function_body(&arrow.body);
+            returns.visit_function_body(body);
             if returns.0 != 1 {
                 return;
             }
-            (span, arrow.body.span.start + 1, statement.span.start)
+            (span, body.span.start + 1, statement.span.start)
+        } else {
+            let Some(span) = arrow.get_expression().and_then(jsx_span) else {
+                return;
+            };
+            (span, 0, 0)
         };
         if !self.roots.contains(&(root.start, root.end)) {
             return;

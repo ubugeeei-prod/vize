@@ -135,7 +135,7 @@ impl RootLowerer<'_, '_, '_, '_> {
         arrow: &ArrowFunctionExpression<'_>,
         declaration_span: Span,
     ) -> Option<ComponentSetupSpan> {
-        let (params, body) = (&arrow.params, &arrow.body);
+        let (params, body) = (&arrow.params, arrow.body.as_function_body()?);
         let return_stmt = body.statements.iter().find_map(|stmt| {
             let Statement::ReturnStatement(return_stmt) = stmt else {
                 return None;
@@ -217,7 +217,7 @@ fn jsx_expression_span(expression: &Expression<'_>) -> Option<Span> {
 impl<'x> ModuleVisitor<'x> for RootLowerer<'_, '_, '_, '_> {
     fn enter_function(&mut self, function: EnteredFunction<'_, 'x>) {
         let setup = match (function.node, function.declaration) {
-            (FunctionNode::Arrow(arrow), Some(declaration)) if !arrow.expression => {
+            (FunctionNode::Arrow(arrow), Some(declaration)) if arrow.body.is_function_body() => {
                 Self::block_body_setup_span(arrow, Span::new(declaration.start, declaration.end))
             }
             _ => None,

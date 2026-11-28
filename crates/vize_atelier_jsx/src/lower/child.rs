@@ -125,7 +125,8 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             // idiom `{' '}`.
             JSXExpression::StringLiteral(string) => Some(TemplateChildNode::Text(Box::new_in(
                 TextNode::new(
-                    self.bump().alloc_str(string.value.as_str()),
+                    self.bump()
+                        .alloc_str(&vize_croquis::js_str::JsText::of(string)),
                     self.mapper().location(string.span),
                 ),
                 &self.bump(),

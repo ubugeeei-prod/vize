@@ -232,9 +232,11 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         directive.exp = Some(self.dyn_expr(value_expr.span()));
         if let Some(argument) = arg {
             directive.arg = Some(match argument {
-                Expression::StringLiteral(string) => {
-                    self.static_expr(self.bump().alloc_str(string.value.as_str()), string.span)
-                }
+                Expression::StringLiteral(string) => self.static_expr(
+                    self.bump()
+                        .alloc_str(&vize_croquis::js_str::JsText::of(string)),
+                    string.span,
+                ),
                 expression => self.dyn_expr(expression.span()),
             });
         }
@@ -247,7 +249,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                     continue;
                 };
                 directive.modifiers.push(SimpleExpressionNode::new(
-                    self.bump().alloc_str(s.value.as_str()),
+                    self.bump().alloc_str(&vize_croquis::js_str::JsText::of(s)),
                     false,
                     loc.clone(),
                 ));

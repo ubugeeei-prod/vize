@@ -7,6 +7,7 @@
 
 use oxc_ast::ast::{ArrayExpressionElement, Expression};
 use oxc_span::GetSpan;
+use vize_croquis::js_str::JsText;
 use vize_relief::SourceLocation;
 use vize_relief::{DirectiveNode, PropNode, SimpleExpressionNode};
 
@@ -69,7 +70,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                 .elements
                 .iter()
                 .map(|element| match element.as_expression() {
-                    Some(Expression::StringLiteral(name)) => Some(name.value.as_str()),
+                    Some(Expression::StringLiteral(name)) => Some(JsText::of(name)),
                     _ => None,
                 })
                 .collect::<Option<std::vec::Vec<_>>>()?,
@@ -78,14 +79,17 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         let mut directive = DirectiveNode::new(self.bump(), name, loc.clone());
         directive.exp = Some(self.dyn_expr(value_expr.span()));
         if let Some(argument) = arg {
-            directive.arg = Some(self.static_expr(
-                self.bump().alloc_str(argument.value.as_str()),
-                argument.span,
-            ));
+            directive.arg = Some(
+                self.static_expr(
+                    self.bump()
+                        .alloc_str(&vize_croquis::js_str::JsText::of(argument)),
+                    argument.span,
+                ),
+            );
         }
         for modifier in modifier_names {
             directive.modifiers.push(SimpleExpressionNode::new(
-                self.bump().alloc_str(modifier),
+                self.bump().alloc_str(&modifier),
                 false,
                 loc.clone(),
             ));

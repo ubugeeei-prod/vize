@@ -28,6 +28,7 @@ use oxc_ast::ast::{
 };
 use oxc_span::GetSpan;
 
+use vize_croquis::js_str::JsText;
 use vize_l0::String;
 
 use super::Lowerer;
@@ -87,7 +88,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             match child {
                 JSXChild::Text(text) => css.push_str(text.value.as_str()),
                 JSXChild::ExpressionContainer(container) => match &container.expression {
-                    JSXExpression::StringLiteral(string) => css.push_str(string.value.as_str()),
+                    JSXExpression::StringLiteral(string) => css.push_str(&JsText::of(string)),
                     JSXExpression::TemplateLiteral(template) => {
                         self.push_template_css(css, exprs, template);
                     }
@@ -114,13 +115,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         template: &oxc_ast::ast::TemplateLiteral<'_>,
     ) {
         for quasi in &template.quasis {
-            let text = quasi
-                .value
-                .cooked
-                .as_ref()
-                .map(|cooked| cooked.as_str())
-                .unwrap_or_else(|| quasi.value.raw.as_str());
-            css.push_str(text);
+            css.push_str(&vize_croquis::js_str::quasi_text(quasi));
         }
         for expression in &template.expressions {
             let span = expression.span();

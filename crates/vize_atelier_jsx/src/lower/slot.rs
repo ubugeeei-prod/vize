@@ -25,6 +25,7 @@ use vize_relief::{DirectiveNode, ElementNode, PropNode, TemplateChildNode, TextN
 use super::Lowerer;
 use super::babel_slot::sole_expression_container;
 use crate::diagnostics::JsxDiagnostic;
+use vize_croquis::js_str::JsText;
 
 impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     /// Lower the children of a component element.
@@ -125,7 +126,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                 continue;
             };
 
-            let template = if property.computed {
+            let template = if property.key.is_computed() {
                 self.build_dynamic_slot_template(property.key.span(), &slot_fn)
             } else {
                 let Some((slot_name, name_span)) = static_key(&property.key) else {
@@ -138,7 +139,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                 };
                 // Slot names come out of the parsed module, so they are copied
                 // into the compile arena before reaching the node.
-                let slot_name = self.bump().alloc_str(slot_name);
+                let slot_name = self.bump().alloc_str(&slot_name);
                 self.build_slot_template(slot_name, name_span, &slot_fn)
             };
             out.push(TemplateChildNode::Element(Box::new_in(
@@ -260,7 +261,8 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         if let Expression::StringLiteral(string) = expr {
             return TemplateChildNode::Text(Box::new_in(
                 TextNode::new(
-                    self.bump().alloc_str(string.value.as_str()),
+                    self.bump()
+                        .alloc_str(&vize_croquis::js_str::JsText::of(string)),
                     self.mapper().location(string.span),
                 ),
                 &self.bump(),
@@ -326,14 +328,9 @@ fn single_param_spans(items: &[oxc_ast::ast::FormalParameter<'_>]) -> Option<(Sp
 
 /// The expression returned by an arrow (expression body or `return`).
 fn arrow_return_expr<'o>(arrow: &'o ArrowFunctionExpression<'o>) -> Option<&'o Expression<'o>> {
-    if arrow.expression {
-        // Expression body: the synthetic body holds a single ExpressionStatement.
-        match arrow.body.statements.first()? {
-            Statement::ExpressionStatement(stmt) => Some(&stmt.expression),
-            _ => None,
-        }
-    } else {
-        block_return_expr(&arrow.body)
+    match arrow.body.as_function_body() {
+        Some(body) => block_return_expr(body),
+        None => arrow.get_expression(),
     }
 }
 
@@ -346,10 +343,12 @@ fn block_return_expr<'o>(body: &'o oxc_ast::ast::FunctionBody<'o>) -> Option<&'o
 }
 
 /// A static object-property key as `(name, span)`; `None` for computed/dynamic.
-fn static_key<'o>(key: &'o PropertyKey<'o>) -> Option<(&'o str, Span)> {
+fn static_key<'o>(key: &'o PropertyKey<'o>) -> Option<(JsText<'o>, Span)> {
     match key {
-        PropertyKey::StaticIdentifier(id) => Some((id.name.as_str(), id.span)),
-        PropertyKey::StringLiteral(lit) => Some((lit.value.as_str(), lit.span)),
+        PropertyKey::StaticIdentifier(id) => Some((JsText::Borrowed(id.name.as_str()), id.span)),
+        PropertyKey::StringLiteral(lit) | PropertyKey::StaticStringLiteral(lit) => {
+            Some((JsText::of(lit), lit.span))
+        }
         _ => None,
     }
 }

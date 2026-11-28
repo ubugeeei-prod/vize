@@ -222,15 +222,9 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         &mut self,
         arrow: &ArrowFunctionExpression<'_>,
     ) -> Option<TemplateChildNode<'a>> {
-        if arrow.expression {
-            // Expression-body arrow: the body is a single `ExpressionStatement`.
-            let stmt = arrow.body.statements.first()?;
-            let Statement::ExpressionStatement(expr_stmt) = stmt else {
-                return None;
-            };
-            self.lower_render_expr_child(&expr_stmt.expression)
-        } else {
-            self.lower_block_return_jsx(&arrow.body.statements)
+        match arrow.body.as_function_body() {
+            Some(body) => self.lower_block_return_jsx(&body.statements),
+            None => self.lower_render_expr_child(arrow.get_expression()?),
         }
     }
 
@@ -334,20 +328,28 @@ const MAP_CALLBACK_SHAPE: &str = "a `.map()` callback that renders JSX must be a
 /// `renderList` runs only the returned JSX per item and passes `(item, index)`,
 /// so a callback lowers to `v-for` only when that is all it does.
 fn map_callback_is_structural(callback: &Expression<'_>) -> bool {
-    let (params, statements) = match callback {
-        Expression::ArrowFunctionExpression(arrow) => (&arrow.params, &arrow.body.statements),
+    let one_statement = |statements: &[Statement<'_>]| {
+        matches!(
+            statements,
+            [Statement::ExpressionStatement(_) | Statement::ReturnStatement(_)]
+        )
+    };
+    let (params, structural_body) = match callback {
+        // A concise body is one expression statement.
+        Expression::ArrowFunctionExpression(arrow) => (
+            &arrow.params,
+            arrow
+                .body
+                .as_function_body()
+                .is_none_or(|body| one_statement(&body.statements)),
+        ),
         Expression::FunctionExpression(func) => match func.body.as_ref() {
-            Some(body) => (&func.params, &body.statements),
+            Some(body) => (&func.params, one_statement(&body.statements)),
             None => return false,
         },
         _ => return true,
     };
-    params.items.len() <= 2
-        && params.rest.is_none()
-        && matches!(
-            statements.as_slice(),
-            [Statement::ExpressionStatement(_) | Statement::ReturnStatement(_)]
-        )
+    params.items.len() <= 2 && params.rest.is_none() && structural_body
 }
 
 fn is_jsx(expr: &Expression<'_>) -> bool {

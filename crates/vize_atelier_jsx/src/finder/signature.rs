@@ -75,13 +75,13 @@ pub(crate) fn destructured_prop_names(params: &FormalParameters<'_>) -> std::vec
             let TSSignature::TSPropertySignature(property) = member else {
                 return std::vec::Vec::new();
             };
-            if property.computed {
+            if property.key.is_computed() {
                 return std::vec::Vec::new();
             }
-            let Some(name) = property.key.static_name() else {
+            let Some(name) = vize_croquis::js_str::key_static_name(&property.key) else {
                 return std::vec::Vec::new();
             };
-            names.push(String::from(name.as_ref()));
+            names.push(name);
         }
         return names;
     }

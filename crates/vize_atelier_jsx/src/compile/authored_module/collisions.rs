@@ -152,8 +152,8 @@ fn renderer(parsed: &crate::ParsedModule<'_>) -> Result<Renderer, JsxDiagnostic>
             .collect::<Vec<_>>();
         for statement in &parsed.program.body {
             let (function, start) = match statement {
-                Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                    Some(Declaration::FunctionDeclaration(function)) => {
+                Statement::ExportDeclaration(export) => match &export.declaration {
+                    Declaration::FunctionDeclaration(function) => {
                         (function.as_ref(), export.span.start)
                     }
                     _ => continue,
