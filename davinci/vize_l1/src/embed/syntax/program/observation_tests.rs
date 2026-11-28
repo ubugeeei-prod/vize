@@ -62,7 +62,7 @@ fn clean_admission_borrows_actual_program_source_profile_and_options() {
     assert!(core::ptr::eq(admitted.program(), tree.program().unwrap()));
     assert!(matches!(
         admitted.program().body[0],
-        Statement::ExportNamedDeclaration(_)
+        Statement::ExportDeclaration(_)
     ));
     assert_eq!(tree.comments().count(), 2);
     assert_eq!(tree.diagnostics().count(), 0);

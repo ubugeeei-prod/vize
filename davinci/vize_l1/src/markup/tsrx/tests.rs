@@ -171,10 +171,10 @@ fn statement_container_function_bodies_and_the_line_start_rule() {
     assert_eq!(second.site, RegionSite::FunctionBody);
     assert_eq!(text(source, second.span), "@{ <i /> }");
     // The host function and arrow bodies are placeholders with the region spans.
-    let Some(Statement::ExportNamedDeclaration(export)) = module.program().body.first() else {
+    let Some(Statement::ExportDeclaration(export)) = module.program().body.first() else {
         panic!()
     };
-    let Some(oxc_ast::ast::Declaration::FunctionDeclaration(function)) = &export.declaration else {
+    let oxc_ast::ast::Declaration::FunctionDeclaration(function) = &export.declaration else {
         panic!()
     };
     let body = function.body.as_ref().unwrap();

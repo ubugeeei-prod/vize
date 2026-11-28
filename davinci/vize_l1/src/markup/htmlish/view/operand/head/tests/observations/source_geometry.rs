@@ -272,7 +272,7 @@ fn ambiguous_attribute_references_remain_literal_and_decoded_output_is_never_red
         let Expression::StringLiteral(literal) = syntax.expression().unwrap() else {
             panic!("the complete decoded original input must remain a string literal")
         };
-        assert_eq!(literal.value.as_str(), "&amp=1 &notit; &lt;");
+        assert_eq!(literal.value.as_str(), Some("&amp=1 &notit; &lt;"));
         assert_eq!(
             literal.raw.as_ref().unwrap().as_str(),
             "\"&amp=1 &notit; &lt;\""
