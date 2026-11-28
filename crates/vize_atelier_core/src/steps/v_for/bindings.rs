@@ -115,7 +115,7 @@ fn pattern_needs_expression_rewrite(pattern: &BindingPattern<'_>) -> bool {
         BindingPattern::AssignmentPattern(_) => true,
         BindingPattern::ObjectPattern(object) => {
             object.properties.iter().any(|property| {
-                property.computed || pattern_needs_expression_rewrite(&property.value)
+                property.key.is_computed() || pattern_needs_expression_rewrite(&property.value)
             }) || object
                 .rest
                 .as_ref()

@@ -22,10 +22,10 @@ struct RuntimeValues<'s> {
 impl<'a> Visit<'a> for RuntimeValues<'_> {
     fn visit_object_property(&mut self, property: &ObjectProperty<'a>) {
         if let Some(name) = property.key.static_name()
-            && vize_l0::is_on(name.as_ref())
+            && name.as_str().is_some_and(vize_l0::is_on)
         {
             self.handlers.push((
-                String::new(name.as_ref()),
+                String::new(name.as_str().unwrap()),
                 String::new(property.value.span().source_text(self.source)),
             ));
         }

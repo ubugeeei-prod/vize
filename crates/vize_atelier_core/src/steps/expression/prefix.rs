@@ -170,8 +170,16 @@ fn collect_identifiers_for_prefix(
             for param in &arrow.params.items {
                 collect_binding_names(&param.pattern, local_vars);
             }
-            // Process body statements
-            for stmt in arrow.body.statements.iter() {
+            // Process body expression statements; a concise body is one.
+            if let Some(body) = arrow.get_expression() {
+                collect_identifiers_for_prefix(body, rewrites, local_vars, _original);
+            }
+            for stmt in arrow
+                .body
+                .as_function_body()
+                .into_iter()
+                .flat_map(|body| &body.statements)
+            {
                 if let oxc_ast::ast::Statement::ExpressionStatement(expr_stmt) = stmt {
                     collect_identifiers_for_prefix(
                         &expr_stmt.expression,

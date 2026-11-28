@@ -186,7 +186,7 @@ fn is_static_oxc_expression(expr: &oxc_ast_types::Expression<'_>) -> bool {
         oxc_ast_types::Expression::ObjectExpression(obj) => {
             obj.properties.iter().all(|prop| match prop {
                 oxc_ast_types::ObjectPropertyKind::ObjectProperty(prop) => {
-                    !prop.computed && is_static_oxc_expression(&prop.value)
+                    !prop.key.is_computed() && is_static_oxc_expression(&prop.value)
                 }
                 oxc_ast_types::ObjectPropertyKind::SpreadProperty(_) => false,
             })

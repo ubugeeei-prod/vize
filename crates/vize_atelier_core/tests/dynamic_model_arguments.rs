@@ -54,9 +54,9 @@ impl<'a> Visit<'a> for Keys<'_> {
             && let Expression::BooleanLiteral(value) = &property.value
         {
             self.modifiers
-                .push((String::new(name.as_ref()), value.value));
+                .push((String::new(name.as_str().unwrap()), value.value));
         }
-        if property.computed {
+        if property.key.is_computed() {
             let expression = property.key.as_expression().unwrap().get_inner_expression();
             let text = |expression: &Expression<'_>| {
                 String::new(
