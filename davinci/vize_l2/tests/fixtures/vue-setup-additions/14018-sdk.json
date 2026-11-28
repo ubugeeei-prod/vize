@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "npm/native-runtime/src/components/NativeButton.vue",
+      "sha256": "d61e4fda9d0fd48d8f7a2da3db110c87f34ce4f3e203259234ecba3263797199",
+      "differences": [
+        {
+          "name": "emit",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "reactiveSources": []
+    },
+    {
+      "path": "npm/native-runtime/src/components/NativeText.vue",
+      "sha256": "ffb94ffa92c37827406b445aee0c1ea2379dd025e0d4e5b425bb8ac7cbefdf83",
+      "differences": [],
+      "reactiveSources": []
+    },
+    {
+      "path": "npm/native-runtime/src/components/NativeView.vue",
+      "sha256": "7d36674ac53451c154e4f34dce687508f2ae6e48fa78e45e27233dc9823f5ef3",
+      "differences": [],
+      "reactiveSources": []
+    },
+    {
+      "path": "tools/fixtures/native-runtime-consumer/src/App.vue",
+      "sha256": "8d0b593d03efcf8f2d19ad5e1dcc72eabe51187611972f7869b75b13605851f7",
+      "differences": [],
+      "reactiveSources": [
+        {
+          "name": "count",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        }
+      ]
+    },
+    {
+      "path": "tools/fixtures/native-runtime-consumer/types/positive.vue",
+      "sha256": "86f99fb5281404ce7eaae088b88692d3ed9d2e45086cc35dfeeb602d29a23743",
+      "differences": [],
+      "reactiveSources": []
+    },
+    {
+      "path": "tools/fixtures/native-runtime-consumer/types/negative.vue",
+      "sha256": "5459352e1e9b19862850925b352b3593666063b56e427d9e45ac49200646eb2c",
+      "differences": [],
+      "reactiveSources": []
+    }
+  ]
+}

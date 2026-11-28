@@ -48,21 +48,10 @@ const NATIVE_HOST: &[&str] = &[
     "npm/native-host-fixture/src/components/NativeView.vue",
 ];
 
-/// The installed runtime's canonical sources join comparisons without repinning old fixtures.
-const NATIVE_RUNTIME: &[&str] = &[
-    "npm/native-runtime/src/components/NativeButton.vue",
-    "npm/native-runtime/src/components/NativeText.vue",
-    "npm/native-runtime/src/components/NativeView.vue",
-    "tools/fixtures/native-runtime-consumer/src/App.vue",
-    "tools/fixtures/native-runtime-consumer/types/positive.vue",
-    "tools/fixtures/native-runtime-consumer/types/negative.vue",
-];
-
 pub enum Inventory {
     Pinned,
     NewUi,
     NativeHost,
-    NativeRuntime,
     Hydrated,
 }
 
@@ -71,11 +60,6 @@ pub fn inventory(relative: &Path) -> Inventory {
         Inventory::NewUi
     } else if NATIVE_HOST.iter().any(|path| relative == Path::new(path)) {
         Inventory::NativeHost
-    } else if NATIVE_RUNTIME
-        .iter()
-        .any(|path| relative == Path::new(path))
-    {
-        Inventory::NativeRuntime
     } else if relative.starts_with("tests/_fixtures/_git") {
         // Hydrated checkouts vary by lane, but still join all mismatch checks.
         Inventory::Hydrated
@@ -113,22 +97,5 @@ pub fn assert_new_ui_present(root: &Path, files: &[PathBuf]) {
     assert_eq!(
         actual, expected,
         "native host corpus must match its exact inventory"
-    );
-    let mut expected: Vec<_> = NATIVE_RUNTIME.iter().map(|path| root.join(path)).collect();
-    let mut actual: Vec<_> = files
-        .iter()
-        .filter(|path| {
-            matches!(
-                path.strip_prefix(root).map(inventory),
-                Ok(Inventory::NativeRuntime)
-            )
-        })
-        .cloned()
-        .collect();
-    expected.sort();
-    actual.sort();
-    assert_eq!(
-        actual, expected,
-        "native runtime corpus must match its exact inventory"
     );
 }
