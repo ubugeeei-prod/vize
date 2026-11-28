@@ -159,14 +159,28 @@ test("all shipping platforms retain target and ABI guards on accelerated runners
   assert.match(cli, /configure-zig-musl-linkers\.ts/);
 });
 
-test("every produced native artifact is guarded against missing output", () => {
+test("every produced native image and source packet is guarded against missing output", () => {
   for (const name of ["build-release-cli", "build-release-native"]) {
     const uploads = recipe(name).runs.steps.filter(({ uses }) =>
       uses?.startsWith("actions/upload-artifact@"),
     );
-    assert.equal(uploads.length, name === "build-release-cli" ? 1 : 2);
+    const ordinary = "inputs.upload-artifacts == 'true'";
+    const expected =
+      name === "build-release-cli"
+        ? [{ name: "cli-${{ inputs.target }}", if: ordinary }]
+        : [
+            { name: "bindings-${{ inputs.target }}", if: ordinary },
+            { name: "fresco-bindings-${{ inputs.target }}", if: ordinary },
+            {
+              name: "native-generated-source-x86_64-unknown-linux-gnu",
+              if: ordinary + " && inputs.target == 'x86_64-unknown-linux-gnu'",
+            },
+          ];
+    assert.deepEqual(
+      uploads.map((step) => ({ name: step.with?.name, if: step.if })),
+      expected,
+    );
     for (const step of uploads) {
-      assert.equal(step.if, "inputs.upload-artifacts == 'true'");
       assert.equal(step.with?.["if-no-files-found"], "error");
       assert.equal(step.with?.["compression-level"], 0);
     }
