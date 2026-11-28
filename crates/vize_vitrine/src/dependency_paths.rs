@@ -88,10 +88,9 @@ impl Paths {
 }
 
 fn normalize_chunk(names: Arc<Vec<CompactString>>) -> Arc<Vec<CompactString>> {
-    if !cfg!(windows)
-        || !names
-            .iter()
-            .any(|path| vize::type_projects::plain_windows_path(path).is_some())
+    if !names
+        .iter()
+        .any(|path| vize::type_projects::plain_windows_path(path).is_some())
     {
         return names;
     }
@@ -221,5 +220,31 @@ mod tests {
             &literal,
             &super::normalize_chunk(Arc::clone(&literal))
         ));
+    }
+
+    #[test]
+    fn every_chunk_uses_the_existing_mapper_even_for_foreign_and_virtual_spellings() {
+        let names = Arc::new(vec![
+            "/project/tsconfig.json".into(),
+            "/project/link/../types.ts".into(),
+            "virtual:component.vue".into(),
+            r"C:\repo\types.ts".into(),
+            r"\\?\C:\repo\types.ts".into(),
+            "//?/D:/repo/tsconfig.json".into(),
+            r"\\?\UNC\host\share\types.ts".into(),
+            r"\\?\C:\repo\..\types.ts".into(),
+        ]);
+        let mut expected: Vec<vize_l0::CompactString> = names
+            .iter()
+            .map(|path| {
+                vize::type_projects::plain_windows_path(path).unwrap_or_else(|| path.clone())
+            })
+            .collect();
+        expected.sort_unstable();
+        expected.dedup();
+        let mut source = names.as_ref().clone();
+        source.sort_unstable();
+        source.dedup();
+        assert_eq!(super::normalize_chunk(Arc::new(source)).as_ref(), &expected);
     }
 }
