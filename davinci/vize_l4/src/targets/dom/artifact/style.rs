@@ -70,7 +70,7 @@ fn legacy_static_style_object_expr(expr: &Expression<'_>, source: &str) -> bool 
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return false;
         };
-        legacy_static_style_key(&property.key, property.computed)
+        legacy_static_style_key(&property.key, property.key.is_computed())
             && legacy_static_style_value(&property.value, source)
     })
 }
@@ -119,7 +119,7 @@ fn static_expression(expr: &Expression<'_>) -> bool {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 return false;
             };
-            legacy_static_style_key(&property.key, property.computed)
+            legacy_static_style_key(&property.key, property.key.is_computed())
                 && static_expression(&property.value)
         }),
         _ => false,

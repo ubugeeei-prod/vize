@@ -210,7 +210,7 @@ fn emit_authored_handler_expr(cx: &mut EmitCx<'_>, on: &OnOp<'_>, js: &JsExpr<'_
 
 fn handler_expr_source<'a>(js: &JsExpr<'a>) -> super::super::js::RawJs<'a> {
     match js.ast {
-        Expression::ArrowFunctionExpression(arrow) if !arrow.expression => {
+        Expression::ArrowFunctionExpression(arrow) if !arrow.is_expression() => {
             super::super::js::RawJs::Borrowed(js.source)
         }
         Expression::FunctionExpression(function) if function.body.is_some() => {
@@ -290,7 +290,7 @@ fn is_raw_handler_expression(expr: &Expression<'_>, is_plain_element: bool) -> b
         Expression::ArrowFunctionExpression(arrow) => {
             !is_plain_element
                 || (!super::super::on_typed::uses_ts_only_syntax(expr)
-                    && (!arrow.params.items.is_empty() || arrow.expression))
+                    && (!arrow.params.items.is_empty() || arrow.is_expression()))
         }
         _ => false,
     }

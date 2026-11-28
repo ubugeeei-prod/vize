@@ -7,7 +7,7 @@
 
 use alloc::vec::Vec;
 use oxc_ast::ast::{
-    ArrowFunctionExpression, BindingIdentifier, BlockStatement, CatchClause,
+    ArrowFunctionBody, ArrowFunctionExpression, BindingIdentifier, BlockStatement, CatchClause,
     ComputedMemberExpression, Expression, ForInStatement, ForOfStatement, ForStatement, Function,
     IdentifierReference, JSXFragment, ObjectProperty, Program, StaticMemberExpression,
     SwitchStatement, TSType, VariableDeclaration, VariableDeclarationKind,
@@ -20,7 +20,7 @@ use vize_l1::markup::tsrx::{
 };
 use vize_l2::lang::tsrx::is_component;
 
-use super::component::Component;
+use super::component::{Component, HostBody};
 use super::scopes;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -63,11 +63,18 @@ impl<'a> Names<'a> {
             setup: component.body.is_some(),
             scopes: Vec::new(),
         };
-        if let Some(body) = component.body {
-            for statement in &body.statements {
-                collector.visit_statement(statement);
+        match component.body {
+            Some(HostBody::Block(body)) => {
+                for statement in &body.statements {
+                    collector.visit_statement(statement);
+                }
+                collector.setup = false;
             }
-            collector.setup = false;
+            Some(HostBody::Expression(expression)) => {
+                collector.visit_expression(expression);
+                collector.setup = false;
+            }
+            None => {}
         }
         collector.node(&component.region.node);
         collector.names
@@ -330,9 +337,19 @@ impl<'a> Visit<'a> for Collector<'a> {
     fn visit_arrow_function_expression(&mut self, it: &ArrowFunctionExpression<'a>) {
         self.scoped(true, scopes::params(&it.params), |this| {
             this.visit_formal_parameters(&it.params);
-            this.scoped(true, scopes::body(&it.body.statements), |this| {
-                this.visit_function_body(&it.body);
-            });
+            match &it.body {
+                ArrowFunctionBody::FunctionBody(body) => {
+                    this.scoped(true, scopes::body(&body.statements), |this| {
+                        this.visit_function_body(body);
+                    });
+                }
+                // An expression body declares nothing in its own scope.
+                body => this.scoped(true, Vec::new(), |this| {
+                    if let Some(expression) = body.as_expression() {
+                        this.visit_expression(expression);
+                    }
+                }),
+            }
         });
     }
 
@@ -405,8 +422,11 @@ impl<'a> Visit<'a> for Collector<'a> {
 
     fn visit_computed_member_expression(&mut self, it: &ComputedMemberExpression<'a>) {
         match (&it.object, &it.expression) {
-            (Expression::Identifier(object), Expression::StringLiteral(key)) => {
-                self.read(object, Use::Member(key.value.as_str()));
+            // A key with a lone surrogate has no UTF-8 text: a plain read.
+            (Expression::Identifier(object), Expression::StringLiteral(key))
+                if let Some(key) = key.value.as_str() =>
+            {
+                self.read(object, Use::Member(key));
             }
             _ => walk::walk_computed_member_expression(self, it),
         }

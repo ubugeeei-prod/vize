@@ -25,7 +25,7 @@ pub(super) fn emit(cx: &mut EmitCx<'_>, source: &str, padding: Option<(&str, &st
 
 pub(super) fn preserves_raw_function_handler(js: &JsExpr<'_>) -> bool {
     let is_block_function = match js.ast {
-        Expression::ArrowFunctionExpression(arrow) => !arrow.expression,
+        Expression::ArrowFunctionExpression(arrow) => !arrow.is_expression(),
         Expression::FunctionExpression(function) => function.body.is_some(),
         _ => false,
     };

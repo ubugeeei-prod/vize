@@ -245,7 +245,7 @@ impl Visit<'_> for IdentifierVisitor<'_> {
                 self.local_vars.push(String::from(ident.name.as_str()));
             }
         }
-        self.visit_function_body(&arrow.body);
+        self.visit_arrow_function_body(&arrow.body);
     }
 }
 

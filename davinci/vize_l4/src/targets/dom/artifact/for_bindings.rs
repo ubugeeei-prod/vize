@@ -85,7 +85,7 @@ fn pattern_expressions(pattern: &BindingPattern<'_>, spans: &mut SmallVec<[oxc_s
         BindingPattern::BindingIdentifier(_) => {}
         BindingPattern::ObjectPattern(object) => {
             for property in &object.properties {
-                if property.computed {
+                if property.key.is_computed() {
                     spans.push(property.key.span());
                 }
                 pattern_expressions(&property.value, spans);

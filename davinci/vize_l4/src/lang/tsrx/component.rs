@@ -14,11 +14,12 @@
 
 use alloc::vec::Vec;
 use oxc_ast::ast::{
-    ArrowFunctionExpression, BindingPattern, Class, Declaration, ExportDefaultDeclarationKind,
-    Expression, FormalParameters, Function, FunctionBody, ReturnStatement, Statement,
-    VariableDeclaration,
+    ArrowFunctionBody, ArrowFunctionExpression, BindingPattern, Class, Declaration,
+    ExportDefaultDeclarationKind, Expression, FormalParameters, Function, FunctionBody,
+    ReturnStatement, Statement, VariableDeclaration,
 };
 use oxc_ast_visit::Visit;
+use oxc_span::GetSpan;
 use oxc_syntax::scope::ScopeFlags;
 use vize_l0::Span;
 use vize_l1::markup::tsrx::{Node, Region, RegionSite, TsrxModule};
@@ -42,7 +43,7 @@ pub(super) struct Component<'a> {
     pub tail: Span,
     pub region: &'a Region<'a>,
     /// The host body whose return value is the region, `None` for `@{ … }`.
-    pub body: Option<&'a FunctionBody<'a>>,
+    pub body: Option<HostBody<'a>>,
     /// An arrow whose body is its returned expression.
     pub expression: bool,
     pub props: Props<'a>,
@@ -55,6 +56,29 @@ impl<'a> Component<'a> {
             (Some(_), node) => Some(node),
             (None, Node::CodeBlock(block)) => block.render.as_ref(),
             (None, _) => None,
+        }
+    }
+}
+
+/// A function's host body: a block, or an arrow's expression body.
+#[derive(Clone, Copy)]
+pub(super) enum HostBody<'a> {
+    Block(&'a FunctionBody<'a>),
+    Expression(&'a Expression<'a>),
+}
+
+impl<'a> HostBody<'a> {
+    fn arrow(body: &'a ArrowFunctionBody<'a>) -> Option<Self> {
+        match body {
+            ArrowFunctionBody::FunctionBody(body) => Some(Self::Block(body)),
+            body => body.as_expression().map(Self::Expression),
+        }
+    }
+
+    fn span(self) -> oxc_span::Span {
+        match self {
+            Self::Block(body) => body.span,
+            Self::Expression(expression) => expression.span(),
         }
     }
 }
@@ -92,11 +116,11 @@ pub(super) fn collect<'a>(
                     declaration(module, function, Form::ExportDefault, &mut found)?;
                 }
             }
-            Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                Some(Declaration::FunctionDeclaration(function)) => {
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::FunctionDeclaration(function) => {
                     declaration(module, function, Form::Declaration, &mut found)?;
                 }
-                Some(Declaration::VariableDeclaration(variables)) => {
+                Declaration::VariableDeclaration(variables) => {
                     declarators(module, variables, &mut found)?;
                 }
                 _ => {}
@@ -130,8 +154,7 @@ fn declaration<'a>(
         id.name.as_str(),
         span,
         &function.params,
-        body,
-        false,
+        HostBody::Block(body),
         function.r#async || function.generator,
     )? {
         found.push(Component { form, ..component });
@@ -148,20 +171,18 @@ fn declarators<'a>(
         let BindingPattern::BindingIdentifier(id) = &declarator.id else {
             continue;
         };
-        let (start, params, body, expression, unsupported) = match &declarator.init {
-            Some(Expression::ArrowFunctionExpression(arrow)) => (
-                arrow.span,
-                &*arrow.params,
-                &*arrow.body,
-                arrow.expression,
-                arrow.r#async,
-            ),
+        let (start, params, body, unsupported) = match &declarator.init {
+            Some(Expression::ArrowFunctionExpression(arrow)) => {
+                let Some(body) = HostBody::arrow(&arrow.body) else {
+                    continue;
+                };
+                (arrow.span, &*arrow.params, body, arrow.r#async)
+            }
             Some(Expression::FunctionExpression(function)) => match &function.body {
                 Some(body) => (
                     function.span,
                     &*function.params,
-                    &**body,
-                    false,
+                    HostBody::Block(body),
                     function.r#async || function.generator,
                 ),
                 None => continue,
@@ -174,7 +195,6 @@ fn declarators<'a>(
             span(start),
             params,
             body,
-            expression,
             unsupported,
         )? {
             found.push(component);
@@ -188,16 +208,19 @@ fn component<'a>(
     name: &'a str,
     span: Span,
     params: &'a FormalParameters<'a>,
-    body: &'a FunctionBody<'a>,
-    expression: bool,
+    body: HostBody<'a>,
     unsupported: bool,
 ) -> Result<Option<Component<'a>>, (EmitIssue, Span)> {
-    let (region, host_body) = match module
-        .body_region(body)
-        .filter(|region| region.site == RegionSite::FunctionBody)
-    {
+    let expression = matches!(body, HostBody::Expression(_));
+    let placeholder = match body {
+        HostBody::Block(block) => module
+            .body_region(block)
+            .filter(|region| region.site == RegionSite::FunctionBody),
+        HostBody::Expression(_) => None,
+    };
+    let (region, host_body) = match placeholder {
         Some(region) => (region, None),
-        None => match returned_region(module, body, expression) {
+        None => match returned_region(module, body) {
             Some(region) => (region, Some(body)),
             None => return Ok(None),
         },
@@ -220,7 +243,7 @@ fn component<'a>(
         params,
         tail: Span::new(
             params_span.end,
-            host_body.map_or(region.span.start, |body| body.span.start),
+            host_body.map_or(region.span.start, |body| body.span().start),
         ),
         region,
         body: host_body,
@@ -229,10 +252,12 @@ fn component<'a>(
     };
     // Setup statements, without the host body's final `return`.
     let setup = match (host_body, &region.node) {
-        (Some(body), _) => body
+        (Some(HostBody::Block(body)), _) => body
             .statements
             .split_last()
             .map_or(&[][..], |(_, rest)| rest),
+        // An expression body is its returned value alone.
+        (Some(HostBody::Expression(_)), _) => &[],
         (None, Node::CodeBlock(block)) => block.statements.as_slice(),
         (None, _) => &[],
     };
@@ -249,15 +274,13 @@ fn component<'a>(
 
 /// The region a host body returns as its final statement, or an arrow's
 /// expression body, parentheses aside.
-fn returned_region<'a>(
-    module: &'a TsrxModule<'a>,
-    body: &'a FunctionBody<'a>,
-    expression: bool,
-) -> Option<&'a Region<'a>> {
-    let mut value = match body.statements.last()? {
-        Statement::ReturnStatement(statement) if !expression => statement.argument.as_ref()?,
-        Statement::ExpressionStatement(statement) if expression => &statement.expression,
-        _ => return None,
+fn returned_region<'a>(module: &'a TsrxModule<'a>, body: HostBody<'a>) -> Option<&'a Region<'a>> {
+    let mut value = match body {
+        HostBody::Block(body) => match body.statements.last()? {
+            Statement::ReturnStatement(statement) => statement.argument.as_ref()?,
+            _ => return None,
+        },
+        HostBody::Expression(expression) => expression,
     };
     while let Expression::ParenthesizedExpression(inner) = value {
         value = &inner.expression;

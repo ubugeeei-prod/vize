@@ -141,7 +141,7 @@ pub(super) fn props<'a>(
             },
             _ => return refuse,
         };
-        if property.computed {
+        if property.key.is_computed() {
             return refuse;
         }
         props.push((key.name.as_str(), local.name.as_str(), default));
