@@ -39,7 +39,7 @@ fn check_map(case: &Case, document: &EmitDocument, raw: &str) -> usize {
     let map = SourceMap::from_json_string(raw).unwrap();
     let id = &case.id;
     assert_eq!(map.get_file(), Some(case.filename.as_str()), "{id}");
-    assert!(map.get_sources().eq([case.filename.as_str()]), "{id}");
+    assert!(map.get_sources().eq([Some(case.filename.as_str())]), "{id}");
     assert!(
         map.get_source_contents().eq([Some(case.source.as_str())]),
         "{id}"

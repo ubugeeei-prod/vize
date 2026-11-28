@@ -99,7 +99,7 @@ impl AuthoredScriptRules<'_> {
             return Err(ScriptLintRefusal::DifferentGrammar);
         }
         let parsed = syntax.parsed();
-        let clean = !parsed.panicked && parsed.diagnostics.is_empty();
+        let clean = !parsed.fatal_error && parsed.diagnostics.is_empty();
         Ok(self.run(syntax.block(), clean.then_some(&parsed.program)))
     }
 

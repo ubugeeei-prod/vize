@@ -36,7 +36,7 @@ fn parses<'a>(
     frame: SourceBlock<'a>,
 ) -> (AuthoredProgram<'a>, Option<AuthoredProgram<'a>>) {
     let ts = AuthoredProgram::parse(arena, frame, SourceType::ts().with_module(true));
-    let retry = (ts.parsed().panicked || !ts.parsed().diagnostics.is_empty())
+    let retry = (ts.parsed().fatal_error || !ts.parsed().diagnostics.is_empty())
         .then(|| AuthoredProgram::parse(arena, frame, SourceType::tsx().with_module(true)));
     (ts, retry)
 }
