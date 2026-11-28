@@ -172,12 +172,13 @@ function main(): void {
     `${JSON.stringify({ sourceSha, versions, verifierExecutables, toolchain }, null, 2)}\n`,
   );
   const text = original.toString("utf8");
-  const boundary = "if last != body.len() {";
+  const boundary = "if last != 0 && last != body.len() {";
   const offset = text.indexOf(boundary);
   assert.ok(offset >= 0 && text.indexOf(boundary, offset + 1) < 0);
   const suffix = text.slice(offset);
-  assert.equal(suffix.split("byte >= 0x80").length, 2);
-  const lastBoundary = text.slice(0, offset) + suffix.replace("byte >= 0x80", "byte >= 0x81");
+  assert.equal(suffix.split("(byte as i8) < -0x40").length, 2);
+  const lastBoundary =
+    text.slice(0, offset) + suffix.replace("(byte as i8) < -0x40", "(byte as i8) < -0x41");
   const returned = "Some((base + start, base + end))";
   assert.equal(text.split(returned).length, 2);
   const cases = [

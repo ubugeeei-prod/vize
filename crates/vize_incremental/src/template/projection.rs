@@ -32,10 +32,6 @@ pub(super) fn valid_range(body: Seq<u8>, start: Int, end: Int) -> bool {
         && first@ == base@ + start@ && last@ == base@ + end@,
     None => !valid_range(body@, start@, end@),
 }))]
-#[expect(
-    clippy::manual_range_contains,
-    reason = "Creusot 0.14 has no contract for Range::contains"
-)]
 #[inline]
 pub(super) fn authored(body: &[u8], base: u32, start: u32, end: u32) -> Option<(u32, u32)> {
     let first = start as usize;
@@ -45,23 +41,20 @@ pub(super) fn authored(body: &[u8], base: u32, start: u32, end: u32) -> Option<(
     }
     #[cfg(creusot)]
     let _ = snapshot!(the_end_is_a_boundary(body@, 0));
-    // At the end, both endpoints must be the end; neither byte is read.
-    if first != body.len() {
+    if first != 0 && first != body.len() {
         #[cfg(creusot)]
         let _ = snapshot!(boundaries_are_the_lead_bytes(body@, 0, first@));
-        if first != 0 {
-            let byte = *body.get(first)?;
-            if byte >= 0x80 && byte < 0xc0 {
-                return None;
-            }
+        let byte = *body.get(first)?;
+        if (byte as i8) < -0x40 {
+            return None;
         }
-        if last != body.len() {
-            #[cfg(creusot)]
-            let _ = snapshot!(boundaries_are_the_lead_bytes(body@, 0, last@));
-            let byte = *body.get(last)?;
-            if byte >= 0x80 && byte < 0xc0 {
-                return None;
-            }
+    }
+    if last != 0 && last != body.len() {
+        #[cfg(creusot)]
+        let _ = snapshot!(boundaries_are_the_lead_bytes(body@, 0, last@));
+        let byte = *body.get(last)?;
+        if (byte as i8) < -0x40 {
+            return None;
         }
     }
     Some((base + start, base + end))
