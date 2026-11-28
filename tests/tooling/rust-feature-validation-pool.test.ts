@@ -56,7 +56,7 @@ function requireFeaturePoolSuccessor(source: string): FeatureJob {
 const actualRunner = (expression: string, logicalRunner: unknown): unknown =>
   runInNewContext(expression.slice(3, -2), { matrix: { runner: logicalRunner } }, { timeout: 100 });
 
-void test("logical Linux32 feature rows execute on actual16 with every original job byte preserved", () => {
+void test("current Linux16 feature rows and historical Linux32 execute on actual16 with original job bytes preserved", () => {
   const job = requireFeaturePoolSuccessor(current);
   assert.equal(job["runs-on"], selector);
   assert.equal(job["timeout-minutes"], 45);
@@ -70,6 +70,7 @@ void test("logical Linux32 feature rows execute on actual16 with every original 
     NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169",
     ROWS: "${{ matrix.rows }}",
   });
+  assert.equal(actualRunner(job["runs-on"], linuxLogical), linuxActual);
   const matrix = allRustFeatureRows();
   const original = structuredClone(matrix);
   for (const { rows, runner } of matrix.include) {
@@ -78,7 +79,7 @@ void test("logical Linux32 feature rows execute on actual16 with every original 
       platforms,
       platforms.map(() => platforms[0]),
     );
-    assert.equal(runner, platforms[0] ? windows : linuxLogical, rows);
+    assert.equal(runner, platforms[0] ? windows : linuxActual, rows);
     assert.equal(actualRunner(job["runs-on"], runner), platforms[0] ? windows : linuxActual, rows);
   }
   assert.deepEqual(matrix, original, "execution mapping does not mutate planner rows or order");
@@ -89,6 +90,7 @@ void test("logical Linux32 feature rows execute on actual16 with every original 
 void test("only the exact logical Linux32 label moves; Windows and unknown labels remain literal", () => {
   const job = requireFeaturePoolSuccessor(current);
   for (const label of [
+    linuxActual,
     windows,
     "ubuntu-24.04",
     "blacksmith-4vcpu-ubuntu-2404",
@@ -100,7 +102,7 @@ void test("only the exact logical Linux32 label moves; Windows and unknown label
     assert.equal(actualRunner(job["runs-on"], label), label);
 });
 
-void test("scheduled and manual full feature qualification retain their complete original workflow", () => {
+void test("scheduled and manual full feature qualification retain their complete original workflow bytes", () => {
   assert.equal(
     digest(read(".github/workflows/01-rust-feature-tests.yml")),
     "ffee982e91d45f8d070cdad5d90bed419cb46639dc0dec0ccbb9e5bf72057ecd",
