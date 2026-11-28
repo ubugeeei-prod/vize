@@ -15,6 +15,7 @@ impl SourceSnapshot {
     /// supplies a complete empty checker answer only if that exact requested
     /// profile is clean. Other profiles and holes keep their recovery behavior. No
     /// complete native File is required or admitted by this syntax-only read.
+    #[inline]
     pub fn script_query_products_with_diagnostics_from(
         &self,
         state: &ServerState,
@@ -22,6 +23,12 @@ impl SourceSnapshot {
     ) -> Result<Option<(ScriptQueryProducts, Vec<SfcTypeDiagnostic>)>, ScriptQueryRefusal> {
         let mut diagnostics = Vec::new();
         let editor = self.with_native_script_blocks(state, owner, |out, root, name, block| {
+            if block.content.is_empty() {
+                // An empty block has no syntax diagnostics in any grammar.
+                // Keep the original validated empty reader without preparing
+                // a checker/editor profile or consulting a retained Program.
+                return out.read_script(root, name, block, None, |_| Ok(()));
+            }
             let checker = ScriptDiagnosticProfile::for_language(block.lang.as_deref());
             let editor = ScriptQueryProducts::script_type(block.lang.as_deref());
             if editor.is_unambiguous() || editor.is_jsx() {
