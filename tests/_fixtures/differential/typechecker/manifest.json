@@ -66280,7 +66280,7 @@
         },
         {
           "path": "component-intersection-props-13689/controls.ts.txt",
-          "sha256": "98e0d0927e2c085f630add66f1b2dccd6c2f7a29312e5f9e219461cd465d564a",
+          "sha256": "590c4773a2e5fb05653d8709bd7d852d2c831d76f1ae195c4b71712a5d9c23f4",
           "role": "regression-control"
         },
         {
