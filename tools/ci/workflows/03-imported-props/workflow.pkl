@@ -103,6 +103,10 @@ jobs {
         run = "node --test tools/benchmarks/scripts/imported-props-worker.test.ts tools/benchmarks/scripts/imported-props-observables.test.ts"
       }
       new Dynamic {
+        name = "Test shared native dependency path normalization"
+        run = "cargo test --locked -p vize_vitrine --lib dependency_paths"
+      }
+      new Dynamic {
         name = "Test config membership against the previous normalization"
         run = "cargo test --locked -p vize --lib type_projects::dependencies"
       }

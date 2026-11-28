@@ -28,6 +28,7 @@ use crate::types::{
 };
 
 use super::bindings::{merge_normal_script_bindings, register_setup_enum_bindings};
+use super::dependency_products::DependencyProducts;
 use super::diagnostics::create_v_model_reactive_const_warning;
 use super::helpers::{demote_v_model_reactive_const_bindings, is_ts_lang, trim_trailing_newlines};
 use super::output_module::{finalize_output_mode, rewrite_client_render_for_sfc_main};
@@ -91,7 +92,7 @@ pub(super) struct AnalyzedSetup<'a> {
     pub(super) ctx: ScriptCompileContext,
     pub(super) script_bindings: BindingMetadata,
     pub(super) script_tables: ScriptTables,
-    pub(super) dependencies: Vec<String>,
+    pub(super) dependencies: DependencyProducts,
 }
 
 /// Analyze the setup. `is_vapor` holds for every target that emits from it.
@@ -122,6 +123,7 @@ pub(super) fn analyze<'a>(
         content,
         prelude.source_filename,
         prelude.type_project,
+        prelude.dependency_capture,
     )?;
     profile!(
         "atelier.sfc.script_context.analyze",
@@ -151,7 +153,7 @@ pub(super) struct SetupInputs {
     pub(super) runs: SetupRuns,
     pub(super) script_bindings: BindingMetadata,
     pub(super) script_tables: ScriptTables,
-    pub(super) dependencies: Vec<String>,
+    pub(super) dependencies: DependencyProducts,
 }
 
 /// The setup analysis one target reads.
@@ -491,6 +493,6 @@ pub(super) fn emit(
         warnings,
         bindings: script_result.bindings,
         macro_artifacts,
-        dependencies: type_dependencies,
+        dependencies: type_dependencies.finish(prelude.dependency_capture),
     })
 }

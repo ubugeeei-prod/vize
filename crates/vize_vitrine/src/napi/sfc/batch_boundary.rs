@@ -15,6 +15,15 @@ use napi::{
 use super::batch_targets::BatchCompileTargetsResultNapi;
 use super::types::{BatchCompileResultWithFilesNapi, BatchFileResultNapi};
 
+mod shared_products;
+
+pub(super) fn with_shared_results<'env>(
+    env: &'env Env,
+    packet: super::batch_products::SharedBatch,
+) -> Result<Object<'env>> {
+    shared_products::with_results(env, packet)
+}
+
 fn required<T>(value: Option<T>, message: &'static str) -> Result<T> {
     value.ok_or_else(|| Error::new(Status::GenericFailure, message))
 }
