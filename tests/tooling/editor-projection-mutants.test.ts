@@ -70,18 +70,35 @@ test("fresh baseline requires all eight actual helper, kernel and wrapper VC roo
 test("mutation acceptance is tied to the kernel postcondition and complete unrelated proofs", () => {
   const { kernel, wrapper, helper } = journals();
   const changed = { proofs: { Coma: { ...kernel.proofs.Coma, vc_authored: {} } } };
-  validateProofs(changed, wrapper, helper, expectedFailure, true);
+  validateProofs(changed, wrapper, helper, expectedFailure, "unshifted-first-endpoint");
+  const endBoundary = { proofs: { Coma: { ...changed.proofs.Coma, vc_len_u8: closed } } };
+  validateProofs(endBoundary, wrapper, helper, expectedFailure, "omitted-last-boundary");
+  assert.throws(() =>
+    validateProofs(changed, wrapper, helper, expectedFailure, "omitted-last-boundary"),
+  );
+  assert.throws(() =>
+    validateProofs(endBoundary, wrapper, helper, expectedFailure, "unshifted-first-endpoint"),
+  );
+  assert.throws(() =>
+    validateProofs(
+      { proofs: { Coma: { ...endBoundary.proofs.Coma, vc_len_u8: {} } } },
+      wrapper,
+      helper,
+      expectedFailure,
+      "omitted-last-boundary",
+    ),
+  );
   assert.throws(() =>
     validateProofs(
       { proofs: { Coma: { vc_at_boundary: closed } } },
       wrapper,
       helper,
       expectedFailure,
-      true,
+      "unshifted-first-endpoint",
     ),
   );
   assert.throws(
-    () => validateProofs(kernel, wrapper, helper, expectedFailure, true),
+    () => validateProofs(kernel, wrapper, helper, expectedFailure, "unshifted-first-endpoint"),
     /unexpectedly satisfies/u,
   );
   assert.throws(() =>
@@ -90,7 +107,7 @@ test("mutation acceptance is tied to the kernel postcondition and complete unrel
       wrapper,
       helper,
       expectedFailure.replace("projection.rs", "creusot.rs"),
-      true,
+      "unshifted-first-endpoint",
     ),
   );
   assert.throws(() =>
@@ -99,11 +116,17 @@ test("mutation acceptance is tied to the kernel postcondition and complete unrel
       wrapper,
       helper,
       expectedFailure.replace(actualKernel, `/unrelated/${actualKernel}`),
-      true,
+      "unshifted-first-endpoint",
     ),
   );
   assert.throws(() =>
-    validateProofs(changed, wrapper, helper, `${expectedFailure}\n${expectedFailure}`, true),
+    validateProofs(
+      changed,
+      wrapper,
+      helper,
+      `${expectedFailure}\n${expectedFailure}`,
+      "unshifted-first-endpoint",
+    ),
   );
   assert.throws(() =>
     validateProofs(
@@ -111,7 +134,7 @@ test("mutation acceptance is tied to the kernel postcondition and complete unrel
       wrapper,
       helper,
       `${expectedFailure}\nerror[E0308]: compile defect`,
-      true,
+      "unshifted-first-endpoint",
     ),
   );
   assert.throws(() =>
@@ -120,7 +143,7 @@ test("mutation acceptance is tied to the kernel postcondition and complete unrel
       wrapper,
       helper,
       expectedFailure,
-      true,
+      "unshifted-first-endpoint",
     ),
   );
   assert.throws(() =>
@@ -129,7 +152,7 @@ test("mutation acceptance is tied to the kernel postcondition and complete unrel
       wrapper,
       { proofs: { Coma: { ...helper.proofs.Coma, vc_get_u8: {} } } },
       expectedFailure,
-      true,
+      "unshifted-first-endpoint",
     ),
   );
 });

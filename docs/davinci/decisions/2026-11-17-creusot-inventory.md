@@ -309,12 +309,15 @@ UTF-8 forms, and its proved lead-byte and end-boundary lemmas. The package
 ordinary module discovery. The Kani harness remains in
 `07-ir-pass-composition.yml` and compares that same byte kernel with
 `str::get`, including cover checks for the successful and refused cases.
-Certificate generation and replay are still pending; this row is not yet
-counted as proved.
+Actual-kernel certificate discovery closes eight named conditions, and the
+full workspace replay passes. The omitted-end-boundary mutation introduces a
+ninth length condition, which must also close while the product postcondition
+fails. Completed mutation checks and product qualification are still pending;
+this row is not yet counted as qualified.
 
 | Kani harness                                                  | Law                                                                                             | Kani bound                         | Creusot replacement                                                                                                           | Status                          |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `all_utf8_ranges_match_the_reference_and_fit_the_source_file` | `authored` accepts exactly ordered scalar-boundary ranges and shifts both ends without overflow | 5 bytes, whole `u32` base and ends | `template/creusot.rs::all_utf8_ranges_match_the_reference_and_fit_the_source_file` over the shipped byte kernel, every length | pending certificates and replay |
+| `all_utf8_ranges_match_the_reference_and_fit_the_source_file` | `authored` accepts exactly ordered scalar-boundary ranges and shifts both ends without overflow | 5 bytes, whole `u32` base and ends | `template/creusot.rs::all_utf8_ranges_match_the_reference_and_fit_the_source_file` over the shipped byte kernel, every length | replayed; mutation qualification pending |
 
 ## Template line breaks (`crates/vize_glyph/src/template/formatter/suppression`)
 

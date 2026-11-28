@@ -45,16 +45,18 @@ export function validateProofs(
   wrapper: Journal,
   helper: Journal,
   log: string,
-  mutant: boolean,
+  mutant: false | "omitted-last-boundary" | "unshifted-first-endpoint",
 ): void {
   const actual = kernel.proofs?.Coma ?? {};
   const outer = wrapper.proofs?.Coma ?? {};
   const boundary = helper.proofs?.Coma ?? {};
   assert.deepEqual(Object.keys(boundary).sort(), [...helperGoals].sort());
   for (const goal of helperGoals) assert.ok(solved(boundary[goal]), `boundary helper ${goal}`);
-  assert.deepEqual(Object.keys(actual).sort(), [...kernelGoals].sort());
+  const expectedKernel =
+    mutant === "omitted-last-boundary" ? [...kernelGoals, "vc_len_u8"] : kernelGoals;
+  assert.deepEqual(Object.keys(actual).sort(), [...expectedKernel].sort());
   assert.deepEqual(Object.keys(outer).sort(), [...wrapperGoals].sort());
-  for (const goal of kernelGoals.slice(1))
+  for (const goal of expectedKernel.filter((goal) => goal !== "vc_authored"))
     assert.ok(solved(actual[goal]), `unrelated kernel goal ${goal}`);
   for (const goal of wrapperGoals) assert.ok(solved(outer[goal]), `wrapper goal ${goal}`);
   if (mutant) {
@@ -184,7 +186,7 @@ function main(): void {
       source: text.replace(returned, "Some((start, base + end))"),
       mutant: true,
     },
-  ];
+  ] as const;
   const receipts: unknown[] = [];
   let baselineComa = "";
   try {
@@ -230,7 +232,7 @@ function main(): void {
       const comaSha = digest(coma);
       if (item.mutant) assert.notEqual(comaSha, baselineComa, "fresh changed product VC");
       else baselineComa = comaSha;
-      validateProofs(kernel, wrapper, helper, log, item.mutant);
+      validateProofs(kernel, wrapper, helper, log, item.mutant ? item.name : false);
       receipts.push({
         case: item.name,
         sourceSha256: digest(item.source),
