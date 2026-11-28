@@ -326,16 +326,14 @@ pub(crate) fn compile_template_block_with_capture(
     // result stops before the legacy entry. Only appended option metadata
     // needs rollback to preserve the eager preflight's exact error boundary.
     let before_preflight = capture.as_deref().map(|capture| capture.options.len());
-    // A requested map is composed into the component's, and only the composed
-    // DOM compile records the links that needs.
-    let compile = if dom_opts.source_map {
-        vize_atelier_dom::compile_composed_sfc_template_with_preflight_and_environment
-    } else {
-        vize_atelier_dom::compile_sfc_template_with_preflight_and_environment
-    };
+    // A requested map is composed into the component's, which needs links a
+    // template's own map does not carry.
+    let composing = dom_opts
+        .source_map
+        .then(|| vize_atelier_core::codegen::document::Composing::begin(&template.content));
     let (errors, result) = profile!(
         "atelier.sfc.template.dom",
-        compile(
+        vize_atelier_dom::compile_sfc_template_with_preflight_and_environment(
             allocator,
             &template.content,
             dom_opts,
@@ -350,6 +348,7 @@ pub(crate) fn compile_template_block_with_capture(
             !options.is_prod,
         )
     );
+    drop(composing);
     let finish_preflight = true;
     #[cfg(all(test, feature = "legacy-dom-differential"))]
     let finish_preflight = finish_preflight && !duplicates::original_preflight_requested();

@@ -179,9 +179,10 @@ struct ResolvedSegment {
 /// (line, column) pairs.
 ///
 /// The generated side uses a single monotonic forward scan (segments are sorted
-/// by generated offset by the caller). The source side uses a precomputed table
-/// of line-start byte offsets plus binary search, since segments are not sorted
-/// by source offset.
+/// by generated offset by the caller), and each column continues from the
+/// previous segment's on the same line, so a long line costs its length once.
+/// The source side uses a precomputed table of line-start byte offsets plus
+/// binary search, since segments are not sorted by source offset.
 ///
 /// Columns are counted in UTF-16 code units to match what source-map consumers
 /// (browsers, the `source-map` npm package) expect. Both the generated render
@@ -190,12 +191,16 @@ struct ResolvedSegment {
 fn resolve_positions(code: &str, source: &str, segments: &[Segment]) -> Vec<ResolvedSegment> {
     let code_bytes = code.as_bytes();
     let source_line_starts = line_start_table(source);
+    let source_non_ascii = non_ascii_table(source);
 
     let mut resolved = Vec::with_capacity(segments.len());
 
     let mut cursor = 0usize; // byte index into the generated code
     let mut gen_line = 0u32;
     let mut gen_line_start = 0usize;
+    // The generated column of byte `column_at`, on the current line.
+    let mut column_at = 0usize;
+    let mut column = 0u32;
 
     for seg in segments {
         // Generated side: advance the forward scan to this segment's offset.
@@ -208,11 +213,21 @@ fn resolve_positions(code: &str, source: &str, segments: &[Segment]) -> Vec<Reso
             }
             cursor += 1;
         }
-        let generated_column = utf16_len(code.get(gen_line_start..target).unwrap_or_default());
+        if column_at < gen_line_start {
+            column_at = gen_line_start;
+            column = 0;
+        }
+        column += utf16_len(code.get(column_at..target).unwrap_or_default());
+        column_at = target;
+        let generated_column = column;
 
         // Source side: binary search the line-start table.
-        let (source_line, source_column) =
-            resolve_in_table(source, &source_line_starts, seg.source_offset as usize);
+        let (source_line, source_column) = resolve_in_table(
+            source,
+            &source_line_starts,
+            &source_non_ascii,
+            seg.source_offset as usize,
+        );
 
         resolved.push(ResolvedSegment {
             generated_line: gen_line,
@@ -239,9 +254,30 @@ fn line_start_table(text: &str) -> Vec<usize> {
     starts
 }
 
+/// Byte offsets of every non-ASCII byte of `text`, ascending.
+fn non_ascii_table(text: &str) -> Vec<usize> {
+    let bytes = text.as_bytes();
+    if bytes.is_ascii() {
+        return Vec::new();
+    }
+    let mut at = Vec::new();
+    for (i, &b) in bytes.iter().enumerate() {
+        if !b.is_ascii() {
+            at.push(i);
+        }
+    }
+    at
+}
+
 /// Resolve a byte `offset` into `text` to a 0-indexed (line, column) using a
-/// precomputed `line_starts` table. Column is in UTF-16 code units.
-fn resolve_in_table(text: &str, line_starts: &[usize], offset: usize) -> (u32, u32) {
+/// precomputed `line_starts` table. Column is in UTF-16 code units; a column
+/// with only ASCII before it on its line is its byte distance.
+fn resolve_in_table(
+    text: &str,
+    line_starts: &[usize],
+    non_ascii: &[usize],
+    offset: usize,
+) -> (u32, u32) {
     let offset = floor_char_boundary(text, offset.min(text.len()));
     // The line is the index of the greatest line-start <= offset.
     let line = match line_starts.binary_search(&offset) {
@@ -249,7 +285,12 @@ fn resolve_in_table(text: &str, line_starts: &[usize], offset: usize) -> (u32, u
         Err(i) => i.saturating_sub(1), // i >= 1 because line_starts[0] == 0 <= offset
     };
     let line_start = line_starts.get(line).copied().unwrap_or(0);
-    let column = utf16_len(text.get(line_start..offset).unwrap_or_default());
+    let first = non_ascii.partition_point(|&at| at < line_start);
+    let column = if non_ascii.get(first).is_none_or(|&at| at >= offset) {
+        offset.saturating_sub(line_start) as u32
+    } else {
+        utf16_len(text.get(line_start..offset).unwrap_or_default())
+    };
     (line as u32, column)
 }
 
@@ -363,194 +404,4 @@ fn encode_vlq(out: &mut String, value: i64) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Decode a single VLQ-encoded value from `chars`, returning the value and
-    /// the number of base64 digits consumed. Test-only mirror of the encoder so
-    /// the round trip can be asserted without an external dependency.
-    fn decode_vlq(chars: &[u8]) -> (i64, usize) {
-        let mut result: u64 = 0;
-        let mut shift = 0u32;
-        let mut consumed = 0usize;
-        for &c in chars {
-            let digit = BASE64_CHARS.iter().position(|&b| b == c).unwrap() as u64;
-            consumed += 1;
-            let has_continuation = (digit & 0b10_0000) != 0;
-            result |= (digit & 0b1_1111) << shift;
-            shift += 5;
-            if !has_continuation {
-                break;
-            }
-        }
-        let negative = (result & 1) != 0;
-        let magnitude = (result >> 1) as i64;
-        (if negative { -magnitude } else { magnitude }, consumed)
-    }
-
-    fn roundtrip(value: i64) {
-        let mut s = String::default();
-        encode_vlq(&mut s, value);
-        let (decoded, consumed) = decode_vlq(s.as_bytes());
-        assert_eq!(decoded, value, "VLQ roundtrip failed for {value}");
-        assert_eq!(consumed, s.len(), "consumed != encoded len for {value}");
-    }
-
-    #[test]
-    fn vlq_roundtrip_basic() {
-        for v in [
-            0, 1, -1, 15, 16, -16, 17, -17, 1000, -1000, 123_456, -123_456,
-        ] {
-            roundtrip(v);
-        }
-    }
-
-    #[test]
-    fn vlq_known_encodings() {
-        // Reference values from the Source Map v3 spec / mozilla source-map.
-        let mut s = String::default();
-        encode_vlq(&mut s, 0);
-        assert_eq!(s.as_str(), "A");
-        s = String::default();
-        encode_vlq(&mut s, 1);
-        assert_eq!(s.as_str(), "C");
-        s = String::default();
-        encode_vlq(&mut s, -1);
-        assert_eq!(s.as_str(), "D");
-        s = String::default();
-        encode_vlq(&mut s, 16);
-        assert_eq!(s.as_str(), "gB");
-    }
-
-    #[test]
-    fn utf16_len_counts_surrogates() {
-        assert_eq!(utf16_len("abc"), 3);
-        assert_eq!(utf16_len("é"), 1); // U+00E9, single unit
-        assert_eq!(utf16_len("𝟘"), 2); // U+1D7D8, surrogate pair
-    }
-
-    #[test]
-    fn resolve_generated_side_multiline() {
-        let code = "line0\nlinX1\nli";
-        // 'X' at byte 9 (gen line 1, col 3); 'l' of "li" at byte 12 (gen line 2, col 0)
-        let segs = [
-            Segment {
-                generated_offset: 9,
-                source_offset: 0,
-                name: None,
-            },
-            Segment {
-                generated_offset: 12,
-                source_offset: 0,
-                name: None,
-            },
-        ];
-        let resolved = resolve_positions(code, "", &segs);
-        assert_eq!(
-            (resolved[0].generated_line, resolved[0].generated_column),
-            (1, 3)
-        );
-        assert_eq!(
-            (resolved[1].generated_line, resolved[1].generated_column),
-            (2, 0)
-        );
-    }
-
-    #[test]
-    fn resolve_source_offset_to_line_column() {
-        // "<div>\n  {{ msg }}\n</div>": line 1 starts at byte 6, so `msg` at byte
-        // offset 11 is on line 1 (0-indexed), column 5 (`  {{ ` precedes it).
-        let source = "<div>\n  {{ msg }}\n</div>";
-        let starts = line_start_table(source);
-        assert_eq!(resolve_in_table(source, &starts, 11), (1, 5));
-        // The `<` at offset 0 is line 0, column 0.
-        assert_eq!(resolve_in_table(source, &starts, 0), (0, 0));
-        // The `<` of `</div>` is at offset 18, line 2, column 0.
-        assert_eq!(resolve_in_table(source, &starts, 18), (2, 0));
-    }
-
-    #[test]
-    fn resolve_positions_clamps_non_char_boundary_offsets() {
-        let generated = "const value = \"最大\";\n";
-        let source = "<template>\n  {{ 最大値 }}\n</template>";
-        let generated_inside_char = generated.find("最").unwrap() + 1;
-        let source_inside_char = source.find("最").unwrap() + 1;
-        let segs = [Segment {
-            generated_offset: generated_inside_char as u32,
-            source_offset: source_inside_char as u32,
-            name: None,
-        }];
-
-        let resolved = resolve_positions(generated, source, &segs);
-
-        assert_eq!(resolved.len(), 1);
-        assert_eq!(resolved[0].generated_column, 15);
-        assert_eq!(resolved[0].source_line, 1);
-        assert_eq!(resolved[0].source_column, 5);
-    }
-
-    #[test]
-    fn finish_produces_valid_v3_doc() {
-        let mut b = SourceMapBuilder::new();
-        // generated `_ctx.msg` at offset 0; source `msg` at byte offset 8.
-        b.add_raw(0, 8);
-        let code = "_ctx.msg";
-        let json = b.finish(code, "template.vue", "<div>{{ msg }}</div>");
-        let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
-        assert_eq!(parsed["version"], 3);
-        assert_eq!(parsed["sources"][0], "template.vue");
-        assert_eq!(parsed["sourcesContent"][0], "<div>{{ msg }}</div>");
-        // First segment of first line: gen col 0, src 0, src line 0, src col 8.
-        let mappings = parsed["mappings"].as_str().unwrap();
-        let (gen_col, c1) = decode_vlq(mappings.as_bytes());
-        let (src_idx, c2) = decode_vlq(&mappings.as_bytes()[c1..]);
-        let (src_line, c3) = decode_vlq(&mappings.as_bytes()[c1 + c2..]);
-        let (src_col, _) = decode_vlq(&mappings.as_bytes()[c1 + c2 + c3..]);
-        assert_eq!((gen_col, src_idx, src_line, src_col), (0, 0, 0, 8));
-    }
-
-    #[test]
-    fn named_segment_populates_names_and_fifth_field() {
-        let mut b = SourceMapBuilder::new();
-        // Generated prop key `id` at offset 0; source `id` at byte offset 5.
-        b.add_named(0, 5, "id");
-        let code = "id: \"app\"";
-        let json = b.finish(code, "Foo.vue", r#"<div id="app">"#);
-        let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
-
-        // The symbol is recorded in `names`.
-        assert_eq!(parsed["names"][0], "id");
-
-        // The single segment carries all 5 VLQ fields, the last being the
-        // name-index delta (0, i.e. the first `names` entry).
-        let mappings = parsed["mappings"].as_str().unwrap();
-        let bytes = mappings.as_bytes();
-        let (gen_col, c1) = decode_vlq(bytes);
-        let (src_idx, c2) = decode_vlq(&bytes[c1..]);
-        let (src_line, c3) = decode_vlq(&bytes[c1 + c2..]);
-        let (src_col, c4) = decode_vlq(&bytes[c1 + c2 + c3..]);
-        let consumed = c1 + c2 + c3 + c4;
-        assert!(consumed < bytes.len(), "a 5th VLQ field must be present");
-        let (name_idx, c5) = decode_vlq(&bytes[consumed..]);
-        assert_eq!(
-            (gen_col, src_idx, src_line, src_col, name_idx),
-            (0, 0, 0, 5, 0)
-        );
-        assert_eq!(consumed + c5, bytes.len(), "no trailing bytes after name");
-    }
-
-    #[test]
-    fn intern_name_deduplicates() {
-        let mut b = SourceMapBuilder::new();
-        // Same symbol on two anchors interns to one `names` entry.
-        b.add_named(0, 0, "id");
-        b.add_named(10, 4, "id");
-        b.add_named(20, 8, "class");
-        let json = b.finish("0123456789012345678901234", "Foo.vue", "");
-        let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
-        let names = parsed["names"].as_array().unwrap();
-        assert_eq!(names.len(), 2, "`id` should be deduplicated");
-        assert_eq!(names[0], "id");
-        assert_eq!(names[1], "class");
-    }
-}
+mod tests;

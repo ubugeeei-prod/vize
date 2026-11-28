@@ -1,20 +1,28 @@
-//! Locations for `v-for` aliases, for a compile that records a map.
+//! Locations for `v-for` aliases, for a map composed into a Vue file's.
 //!
 //! The `v-for` step builds its alias nodes without a location: nothing but a
-//! source map reads one, and the step runs for every compile. A compile that
-//! asked for a map calls [`locate_for_aliases`] on the transformed tree
+//! source map reads one, and the step runs for every compile. A composing
+//! compile that builds its map locates the aliases of the transformed tree
 //! before it generates code. The generator then anchors an alias like any
 //! located expression, and a compile without a map never runs any of this.
 
 use vize_atelier_core::codegen::document::authored_offset;
 use vize_atelier_core::{ExpressionNode, RootNode, SourceLocation, TemplateChildNode};
 
+/// [`locate_for_aliases`] when this thread's compile composes its map
+/// (`vize_atelier_core::codegen::document::Composing`).
+#[cold]
+#[inline(never)]
+pub(super) fn locate_for_composed_map(root: &mut RootNode<'_>, source: &str) {
+    if vize_atelier_core::codegen::document::composing() {
+        locate_for_aliases(root, source);
+    }
+}
+
 /// Give every `v-for` alias that is still the slice of `source` the parser
 /// cut its location. An alias a transform rewrote (an erased annotation, a
 /// prefixed default) is an arena copy and keeps none.
-#[cold]
-#[inline(never)]
-pub(super) fn locate_for_aliases(root: &mut RootNode<'_>, source: &str) {
+fn locate_for_aliases(root: &mut RootNode<'_>, source: &str) {
     locate_in(&mut root.children, source);
 }
 
