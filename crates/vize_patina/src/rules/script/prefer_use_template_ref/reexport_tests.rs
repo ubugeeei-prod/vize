@@ -335,8 +335,20 @@ fn packages_follow_runtime_exports_and_nested_dependency_hops() {
             "node_modules/blocked/index.js",
             "export { ref as makeRef } from 'vue'\n",
         ),
+        (
+            "node_modules/environment/package.json",
+            r#"{"exports":{"browser":"./wrapper.js","import":"./factory.js"}}"#,
+        ),
+        (
+            "node_modules/environment/wrapper.js",
+            "export const makeRef = () => null\n",
+        ),
+        (
+            "node_modules/environment/factory.js",
+            "export { ref as makeRef } from 'vue'\n",
+        ),
     ]);
-    let sfc = "<script setup lang=\"ts\">\nimport { makeRef } from 'a'\nimport { makeRef as blocked } from 'blocked'\nconst root = makeRef(null)\nconst other = blocked(null)\n</script>\n<template><div ref=\"root\" /><div ref=\"other\" /></template>\n";
+    let sfc = "<script setup lang=\"ts\">\nimport { makeRef } from 'a'\nimport { makeRef as blocked } from 'blocked'\nimport { makeRef as environment } from 'environment'\nconst root = makeRef(null)\nconst other = blocked(null)\nconst env = environment(null)\n</script>\n<template><div ref=\"root\" /><div ref=\"other\" /><div ref=\"env\" /></template>\n";
     assert_eq!(
         findings(dir.path(), "Packages.vue", sfc),
         at(sfc, "makeRef(null)")

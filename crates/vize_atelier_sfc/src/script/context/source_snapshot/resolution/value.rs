@@ -123,7 +123,13 @@ impl TypeSourceSnapshot {
             if manifest.get("browser").is_some() {
                 return None;
             }
-            if manifest.get("exports").is_some() {
+            if let Some(exports) = manifest.get("exports") {
+                // Compiler conditions do not certify the runtime host. A
+                // browser/node/custom branch could select a different wrapper
+                // from the same package, including below an `import` branch.
+                if !unambiguous_value_exports(exports) {
+                    return None;
+                }
                 return match conditions::resolve(
                     root,
                     raw.as_deref()?,
@@ -197,5 +203,21 @@ impl TypeSourceSnapshot {
             }
         }
         None
+    }
+}
+
+/// An ESM import has no `types` or `require` route. Other environment
+/// conditions need actual host authority before they can prove an identity.
+fn unambiguous_value_exports(target: &serde_json::Value) -> bool {
+    match target {
+        serde_json::Value::String(_) | serde_json::Value::Null => true,
+        serde_json::Value::Array(targets) => targets.iter().all(unambiguous_value_exports),
+        serde_json::Value::Object(entries) => entries.iter().all(|(condition, target)| {
+            matches!(condition.as_str(), "types" | "require")
+                || ((condition.starts_with('.')
+                    || matches!(condition.as_str(), "import" | "default"))
+                    && unambiguous_value_exports(target))
+        }),
+        _ => false,
     }
 }

@@ -94,6 +94,14 @@ fn excluded_unproven_or_browser_dependent_implementations_do_not_establish_ident
             "browser",
             r#"{"main":"./index.js","browser":"./wrapper.js"}"#,
         ),
+        (
+            "browser-export",
+            r#"{"exports":{"browser":"./wrapper.js","import":"./index.js"}}"#,
+        ),
+        (
+            "nested-environment",
+            r#"{"exports":{"import":{"node":"./wrapper.js","default":"./index.js"}}}"#,
+        ),
     ] {
         write(
             &root,
@@ -113,7 +121,13 @@ fn excluded_unproven_or_browser_dependent_implementations_do_not_establish_ident
     }
     let snapshot = TypeSourceSnapshot::default();
     let importer = root.join("App.vue");
-    for name in ["blocked", "types-only", "browser"] {
+    for name in [
+        "blocked",
+        "types-only",
+        "browser",
+        "browser-export",
+        "nested-environment",
+    ] {
         assert_eq!(
             snapshot.resolve_value_import(&importer, name),
             None,
