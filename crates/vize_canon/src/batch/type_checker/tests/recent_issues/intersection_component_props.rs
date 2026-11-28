@@ -66,6 +66,28 @@ fn intersection_props_match_the_vue_tsc_negative_controls() {
     let mut checker = BatchTypeChecker::new(&root).unwrap();
     checker.scan_project().unwrap();
     let result = checker.check_project().unwrap();
+    let mut complete: Vec<_> = result
+        .diagnostics
+        .iter()
+        .map(|diagnostic| {
+            serde_json::json!({
+                "file": diagnostic.file.strip_prefix(&root).unwrap(),
+                "line": diagnostic.line + 1,
+                "column": diagnostic.column + 1,
+                "code": diagnostic.code,
+                "severity": diagnostic.severity,
+                "message": diagnostic.message,
+                "blockType": diagnostic.block_type.map(|block| block.block_name()),
+            })
+        })
+        .collect();
+    // Captured from the actual source producer on #13912/c83d20f8a3,
+    // Actions 46144248346, retaining every public Diagnostic field.
+    let mut expected: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("intersection_component_props.native.json")).unwrap();
+    complete.sort_by_cached_key(serde_json::Value::to_string);
+    expected.sort_by_cached_key(serde_json::Value::to_string);
+    assert_eq!(complete, expected, "complete native diagnostic multiset");
     let mut actual: Vec<_> = result
         .diagnostics
         .iter()
@@ -81,6 +103,13 @@ fn intersection_props_match_the_vue_tsc_negative_controls() {
         .collect();
     actual.sort();
     std::fs::remove_dir_all(&root).unwrap();
+    // With exact optional props the native checker renders three bindings at
+    // both projections: the annotation retains the literal and `undefined`,
+    // while the whole-props literal widens the value and checks presence.
+    // The same twins exist for an ordinary optional prop with the preceding
+    // producer. Keep the complete native packet before comparing authored
+    // findings with the unchanged Vue-TSC oracle below.
+    actual.dedup();
     assert_eq!(
         actual,
         [

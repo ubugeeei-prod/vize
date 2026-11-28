@@ -1,0 +1,119 @@
+[
+  {
+    "file": "Invalid.vue",
+    "line": 6,
+    "column": 4,
+    "message": "Argument of type '{ hydrateOnIdle: true; }' is not assignable to parameter of type '$ComponentCheckProps<__Left_CheckProps_0, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; ... 675 more ...; zoomAndPan?: unknown; } & { ...; }>'.\nProperty 'label' is missing in type '{ hydrateOnIdle: true; }' but required in type '{ readonly label: string; readonly enabled?: boolean; readonly hydrateOnIdle?: number | true; }'.",
+    "code": 2345,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 7,
+    "column": 11,
+    "message": "Type 'number' is not assignable to type 'string'.",
+    "code": 2322,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 8,
+    "column": 24,
+    "message": "Type '\"soon\"' is not assignable to type 'number | true | undefined'.",
+    "code": 2322,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 8,
+    "column": 24,
+    "message": "Type 'string' is not assignable to type 'number | true'.",
+    "code": 2322,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 9,
+    "column": 24,
+    "message": "Object literal may only specify known properties, and '\"unknownProp\"' does not exist in type '$ComponentCheckProps<__Right_CheckProps_1, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; ... 675 more ...; zoomAndPan?: unknown; } & { ...; }>'.",
+    "code": 2353,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 10,
+    "column": 4,
+    "message": "Argument of type '{ label: string; }' is not assignable to parameter of type '$ComponentCheckProps<__RequiredLeft_CheckProps_4, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; ... 676 more ...; zoomAndPan?: unknown; } & { ...; }>'.\nProperty 'token' is missing in type '{ label: string; }' but required in type '{ readonly label: string; readonly enabled?: boolean; readonly token: string; }'.",
+    "code": 2345,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 11,
+    "column": 33,
+    "message": "Type 'number' is not assignable to type 'string'.",
+    "code": 2322,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 12,
+    "column": 24,
+    "message": "Object literal may only specify known properties, and '\"hydrateOnIdle\"' does not exist in type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.",
+    "code": 2353,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 13,
+    "column": 25,
+    "message": "Type '123' is not assignable to type 'boolean | undefined'.",
+    "code": 2322,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 13,
+    "column": 25,
+    "message": "Type 'number' is not assignable to type 'boolean'.",
+    "code": 2322,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 14,
+    "column": 15,
+    "message": "Type '\"soon\"' is not assignable to type 'number | true | undefined'.",
+    "code": 2322,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 14,
+    "column": 15,
+    "message": "Type 'string' is not assignable to type 'number | true'.",
+    "code": 2322,
+    "severity": 1,
+    "blockType": "template"
+  },
+  {
+    "file": "Invalid.vue",
+    "line": 15,
+    "column": 15,
+    "message": "Object literal may only specify known properties, and '\"unknownProp\"' does not exist in type '$ComponentCheckProps<Pick<Partial<{}> & Omit<{ readonly hydrateOnIdle?: number | true; } & VNodeProps & AllowedComponentProps & ComponentCustomProps, undefined>, \"hydrateOnIdle\">, $PublicComponentAttrs & ... 1 more ... & { ...; }>'.",
+    "code": 2353,
+    "severity": 1,
+    "blockType": "template"
+  }
+]
