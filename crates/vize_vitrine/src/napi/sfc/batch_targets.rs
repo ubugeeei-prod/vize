@@ -16,7 +16,10 @@
 //! `dependencies` that are the first target's (see `dependenciesShared`).
 
 use super::codegen_options::sfc_codegen_options;
-use napi::{Env, Result, Status, bindgen_prelude::Object};
+use napi::{
+    Env, Result, Status,
+    bindgen_prelude::{Either, Object},
+};
 use napi_derive::napi;
 use rayon::prelude::{IntoParallelIterator, ParallelIterator};
 use std::time::Instant;
@@ -76,7 +79,7 @@ pub fn compile_sfc_batch_for_targets_napi<'env>(
     files: Vec<BatchFileInputNapi>,
     options: Option<BatchCompileOptionsNapi>,
     targets: Vec<BatchCompileTargetNapi>,
-) -> Result<Object<'env>> {
+) -> Result<Either<BatchCompileTargetsResultNapi, Object<'env>>> {
     super::batch_boundary::for_targets(env, compile_sfc_batch_for_targets(files, options, targets)?)
 }
 

@@ -1,5 +1,8 @@
 use super::codegen_options::sfc_codegen_options;
-use napi::{Env, Result, Status, bindgen_prelude::Object};
+use napi::{
+    Env, Result, Status,
+    bindgen_prelude::{Either, Object},
+};
 use napi_derive::napi;
 use rayon::prelude::{IntoParallelIterator, ParallelIterator};
 use std::{
@@ -31,7 +34,7 @@ pub fn compile_sfc_batch_with_results_napi<'env>(
     env: &'env Env,
     files: Vec<BatchFileInputNapi>,
     options: Option<BatchCompileOptionsNapi>,
-) -> Result<Object<'env>> {
+) -> Result<Either<BatchCompileResultWithFilesNapi, Object<'env>>> {
     super::batch_boundary::with_results(env, compile_sfc_batch_with_results(files, options)?)
 }
 

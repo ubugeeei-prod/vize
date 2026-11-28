@@ -9,27 +9,11 @@
 
 use napi::{
     Env, JsString, Property,
-    bindgen_prelude::{Array, Error, JsObjectValue, Object, Result, Status, ToNapiValue},
+    bindgen_prelude::{Array, Either, Error, JsObjectValue, Object, Result, Status, ToNapiValue},
 };
 
 use super::batch_targets::BatchCompileTargetsResultNapi;
 use super::types::{BatchCompileResultWithFilesNapi, BatchFileResultNapi};
-
-fn required<T>(value: Option<T>, message: &'static str) -> Result<T> {
-    value.ok_or_else(|| Error::new(Status::GenericFailure, message))
-}
-
-/// Keep the derive-generated field conversion for every non-dependency field.
-/// The temporary holder is not returned; it only invokes that conversion through
-/// napi's safe object API, without calling `ToNapiValue` through a raw handle.
-fn object<'env, T: ToNapiValue>(env: &'env Env, packet: T) -> Result<Object<'env>> {
-    let mut holder = Object::new(env)?;
-    let property = Property::new()
-        .with_utf8_name("packet")?
-        .with_napi_value(env, packet)?;
-    holder.define_properties(&[property])?;
-    required(holder.get("packet")?, "compiled batch packet is missing")
-}
 
 /// Reuse one private holder while converting complete rows in input order.
 /// Its own writable data property keeps inherited `packet` setters unobserved.
@@ -170,24 +154,28 @@ impl<'env> DependencyStrings<'env> {
 pub(super) fn with_results<'env>(
     env: &'env Env,
     packet: BatchCompileResultWithFilesNapi,
-) -> Result<Object<'env>> {
+) -> Result<Either<BatchCompileResultWithFilesNapi, Object<'env>>> {
     if packet.results.iter().all(|row| row.dependencies.is_none()) {
-        return object(env, packet);
+        // Either delegates directly to the original derive conversion. Batches
+        // without dependency arrays need no intermediate JavaScript holder.
+        return Ok(Either::A(packet));
     }
-    DependencyStrings::new(env).packet(&mut RowConversion::new(env)?, packet)
+    DependencyStrings::new(env)
+        .packet(&mut RowConversion::new(env)?, packet)
+        .map(Either::B)
 }
 
 pub(super) fn for_targets<'env>(
     env: &'env Env,
     packet: BatchCompileTargetsResultNapi,
-) -> Result<Object<'env>> {
+) -> Result<Either<BatchCompileTargetsResultNapi, Object<'env>>> {
     if packet
         .targets
         .iter()
         .flat_map(|target| &target.results)
         .all(|row| row.dependencies.is_none())
     {
-        return object(env, packet);
+        return Ok(Either::A(packet));
     }
     let BatchCompileTargetsResultNapi {
         targets,
@@ -211,4 +199,5 @@ pub(super) fn for_targets<'env>(
             field(env, "timeMs", time_ms)?,
         ],
     )
+    .map(Either::B)
 }
