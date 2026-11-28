@@ -28,6 +28,54 @@ import {
 } from "../../../tools/support/release/npm_bootstrap/native-runtime.ts";
 import { writeZip } from "../../../tools/support/archive/zip.ts";
 import { createHash } from "node:crypto";
+import {
+  admitNegativePackets,
+  negativeCases,
+  type Diagnostic,
+  type Packet,
+} from "../../../tools/support/release/native-runtime/type-contract.ts";
+
+/** Synthetic packets exercise the admission verifier; actual Vue packets come only from Actions. */
+function authoredTypePackets(): Packet {
+  return {
+    format: "vize.native-runtime.type-diagnostics",
+    formatVersion: 1,
+    typescript: "6.0.3",
+    diagnostics: negativeCases.map((expected) => {
+      const source = readFileSync(
+        path.join("tools/fixtures/native-runtime-consumer", expected.file),
+        "utf8",
+      );
+      let start = -1;
+      for (let index = 0; index <= expected.occurrence; index++)
+        start = source.indexOf(expected.token, start + 1);
+      assert(start >= 0);
+      return {
+        file: expected.file,
+        start,
+        end: start + expected.token.length,
+        text: expected.token,
+        code: expected.code,
+        category: 1,
+        message:
+          "message" in expected
+            ? expected.message
+            : {
+                text: expected.messagePrefix + "Readonly<NativeTextProps>'.",
+                code: expected.code,
+                category: 1,
+                next: [
+                  {
+                    text: "Property 'text' is missing in type '{}' but required in type 'Readonly<NativeTextProps>'.",
+                    code: 2741,
+                    category: 1,
+                  },
+                ],
+              },
+      };
+    }),
+  };
+}
 
 /** Inert metadata fixtures test custody; only Actions executes real native images and UIKit. */
 function fixture(t: TestContext) {
@@ -219,7 +267,15 @@ test("SDK bootstrap refuses skipped UIKit, mixed compiler roles, and changed pre
   );
   writeFileSync(
     path.join(stage, "ui/installed-consumer.json"),
-    JSON.stringify({ source: f.source, positiveSfcTypes: true, negativeSfcFindings: 4 }),
+    JSON.stringify({
+      source: f.source,
+      positiveSfcTypes: true,
+      negativeTypeAdmission: admitNegativePackets(
+        authoredTypePackets(),
+        authoredTypePackets(),
+        (file) => readFileSync(path.join("tools/fixtures/native-runtime-consumer", file), "utf8"),
+      ),
+    }),
   );
   const artifact = { id: "1", digest: "sha256:" + "c".repeat(64) };
   const plan: RuntimeBootstrapPlan = {
@@ -240,4 +296,32 @@ test("SDK bootstrap refuses skipped UIKit, mixed compiler roles, and changed pre
     "foreign prepared Swift",
   );
   assert.throws(() => validateRuntimeBootstrap(plan, stage, true));
+});
+
+test("negative type admission rejects same-count wrong causes, locations, and complete message chains", () => {
+  const expected = authoredTypePackets();
+  const fixture = (file: string) =>
+    readFileSync(path.join("tools/fixtures/native-runtime-consumer", file), "utf8");
+  admitNegativePackets(expected, expected, fixture);
+  for (const change of [
+    (item: Diagnostic) => ({ ...item, code: 2307, message: "Cannot find module 'unrelated'." }),
+    (item: Diagnostic) => ({ ...item, start: item.start + 1 }),
+    (item: Diagnostic) => ({ ...item, end: item.end + 1 }),
+    (item: Diagnostic) => ({
+      ...item,
+      message: {
+        text: String(item.message),
+        code: item.code,
+        category: 1,
+        next: [{ text: "foreign nested chain", code: item.code, category: 1 }],
+      },
+    }),
+  ]) {
+    const changed = {
+      ...expected,
+      diagnostics: [{ ...change(expected.diagnostics[0]!) }, ...expected.diagnostics.slice(1)],
+    };
+    assert.throws(() => admitNegativePackets(changed, expected, fixture));
+    assert.throws(() => admitNegativePackets(changed, changed, fixture));
+  }
 });

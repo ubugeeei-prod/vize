@@ -4,6 +4,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { readZipEntry, zipEntries } from "../../archive/zip.ts";
 import { authority, git } from "../native-runtime/authority.ts";
+import { admitNegativePackets, type Packet } from "../native-runtime/type-contract.ts";
 import {
   compiler,
   files,
@@ -170,11 +171,20 @@ export function validateRuntimeBootstrap(
   ) as {
     source: string;
     positiveSfcTypes: boolean;
-    negativeSfcFindings: number;
+    negativeTypeAdmission: { installedPacket: Packet; sourcePacket: Packet };
   };
   assert.equal(installed.source, plan.candidateSha);
   assert.equal(installed.positiveSfcTypes, true);
-  assert.equal(installed.negativeSfcFindings, 4);
+  const negativeTypeAdmission = admitNegativePackets(
+    installed.negativeTypeAdmission.installedPacket,
+    installed.negativeTypeAdmission.sourcePacket,
+    (file) =>
+      git([
+        "show",
+        `${plan.candidateSha}:tools/fixtures/native-runtime-consumer/${file}`,
+      ]).toString(),
+  );
+  assert.deepEqual(installed.negativeTypeAdmission, negativeTypeAdmission);
   const packageRoot = path.join(stageRoot, plan.directory);
   if (!prepared) cpSync(raw, packageRoot, { recursive: true });
   assert.deepEqual(
@@ -193,7 +203,7 @@ export function validateRuntimeBootstrap(
     preparedManifestSha512: prepared
       ? createHash("sha512").update(preparedManifest).digest("hex")
       : null,
-    installedSfcTypes: { positive: true, negativeFindings: 4 },
+    installedSfcTypes: { positive: true, negativeTypeAdmission },
     packetTests: 19,
     debugUiTests: 3,
     releaseUiTests: 1,

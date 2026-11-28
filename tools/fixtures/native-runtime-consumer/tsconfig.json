@@ -9,5 +9,5 @@
     "lib": ["ES2023", "DOM"],
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "types/**/*.ts", "types/positive.vue"]
+  "include": ["src/**/*.ts", "src/**/*.vue", "types/public-types.ts", "types/positive.vue"]
 }

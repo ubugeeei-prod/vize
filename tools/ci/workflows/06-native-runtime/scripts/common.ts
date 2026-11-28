@@ -72,6 +72,7 @@ export interface Product {
 
 export interface Products {
   readonly source: string;
+  readonly sourceArchive: { readonly bytes: number; readonly sha256: string };
   readonly products: readonly Product[];
   readonly native: {
     readonly source: string;

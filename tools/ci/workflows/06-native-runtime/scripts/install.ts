@@ -1,26 +1,16 @@
 import assert from "node:assert/strict";
-import { cpSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { npmArgv } from "../../../../support/config/windows_consumer/common.ts";
 import { assertInstalledPackage } from "../../../../support/release/smoke_release_install/manifest.ts";
 import { fileImage, inside } from "../../../../support/release/computed_event_custody.ts";
-import {
-  command,
-  consumer,
-  environment,
-  json,
-  output,
-  recorder,
-  repository,
-  save,
-  type Products,
-} from "./common.ts";
+import { command, consumer, json, output, repository, save, type Products } from "./common.ts";
+import { qualifyInstalledTypes } from "./type-admission.ts";
+import { reconstructConsumer } from "./reconstruct-consumer.ts";
 
 const products = json<Products>(path.join(output, "products.json"));
 assert(!inside(repository, consumer), "The consumer must be outside the checkout.");
-cpSync(path.join(repository, "tools/fixtures/native-runtime-consumer"), consumer, {
-  recursive: true,
-});
+reconstructConsumer(products);
 command(
   "install-clean-consumer",
   npmArgv(
@@ -65,21 +55,7 @@ command(
   [process.execPath, compiler, "--noEmit", "-p", "tsconfig.json"],
   consumer,
 );
-writeFileSync(
-  path.join(consumer, "tsconfig.negative.json"),
-  JSON.stringify({ extends: "./tsconfig.json", include: ["types/negative.vue"] }) + "\n",
-);
-const negative = recorder.run(
-  "installed-negative-sfc-types",
-  [process.execPath, compiler, "--noEmit", "-p", "tsconfig.negative.json"],
-  consumer,
-  environment(),
-  5 * 60_000,
-);
-assert.notEqual(negative.status, 0, "Invalid installed public SFC props must be rejected.");
-const findings = `${negative.stdout}${negative.stderr}`;
-assert.equal([...findings.matchAll(/error TS\d+:/g)].length, 4, findings);
-assert.match(findings, /negative\.vue/);
+const negativeTypeAdmission = qualifyInstalledTypes(runtime);
 command("installed-application-build", [process.execPath, "build.ts"], consumer);
 const application = json<{
   compilerBuildToken: string;
@@ -107,7 +83,7 @@ save(path.join(output, "installed-consumer.json"), {
   application,
   primitiveBuild: primitives,
   positiveSfcTypes: true,
-  negativeSfcFindings: 4,
+  negativeTypeAdmission,
   runtimePackage: runtime,
   consumer,
   releaseChannel: "experimental-npm-only",
