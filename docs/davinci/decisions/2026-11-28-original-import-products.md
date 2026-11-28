@@ -18,7 +18,15 @@ The demand borrows the actual original Program through generation; it allocates
 no statement or local-name summary. Exact whole-statement lookup searches the
 original top-level body with checked rebasing, rejecting inner, truncated,
 non-import, and unrebased spans. Empty import selections retain the existing
-generation plan after original-buffer validation.
+import-name plan after original-buffer validation.
+
+An admitted L2 declaration query can also return its original whitespace-only
+source frame: the complete Program has no statements, directives, comments or
+hashbang. For that exact buffer, the explicit consumer forms the complete empty
+module plan without parsing the script again. It retains the existing descriptor
+syntax-boundary override and does not lend an Unambiguous Program under Module
+grammar. Nonempty syntax and comment/directive/hashbang-only inputs retain the
+existing module collector; foreign buffers and recovered syntax keep their refusals.
 
 `generate_virtual_ts_with_original_imports` consumes those facts for value
 imports, syntactic type-only imports, and component-name shadowing. It keeps the

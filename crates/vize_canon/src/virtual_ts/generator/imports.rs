@@ -186,7 +186,9 @@ impl super::script_module::ScriptModulePlan {
         generation: VirtualTsGenerationOptions<'a>,
     ) -> ImportNames<'a> {
         #[cfg(feature = "original-import-products")]
-        if let (Some(original), Some(script)) = (generation.original_imports, script) {
+        if let (Some(original), Some(script)) = (generation.original_imports, script)
+            && !summary.import_statements.is_empty()
+        {
             return ImportNames::from_original(summary, script, &self.identifier_usage, original);
         }
         let _ = generation;

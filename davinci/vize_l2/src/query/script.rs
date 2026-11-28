@@ -74,6 +74,19 @@ impl<'p, 'a> ScriptDeclarations<'p, 'a> {
         self.original.block()
     }
 
+    /// The complete original source has no tokens, comments or directives.
+    /// This fact is derived from the admitted parse, without reinterpreting
+    /// source prefixes or lending its Program under another grammar.
+    #[inline]
+    pub fn whitespace_source(&self) -> Option<SourceBlock<'a>> {
+        let program = &self.original.parsed().program;
+        (program.body.is_empty()
+            && program.directives.is_empty()
+            && program.comments.is_empty()
+            && program.hashbang.is_none())
+        .then(|| self.block())
+    }
+
     /// Visit declaration occurrences in authored order, including repeated
     /// declarations that merge. Re-exports and names inside bodies introduce
     /// no direct declaration. A consumer owns its deduplication policy.

@@ -107,6 +107,32 @@ mod tests {
     use super::*;
     use oxc_span::SourceType;
     use vize_l0::{Allocator, SourceRoot};
+
+    #[test]
+    fn whitespace_fact_retains_original_custody_and_excludes_other_empty_bodies() {
+        let arena = Allocator::new();
+        for (source, whitespace) in [
+            ("", true),
+            (" \t\r\n\u{feff}\u{2028}", true),
+            ("// comment\n", false),
+            ("/* comment */", false),
+            ("<!-- comment\n", false),
+            ("'use strict';", false),
+            ("#!/usr/bin/env node\n", false),
+            (";", false),
+            ("const value = 1;", false),
+        ] {
+            let block = SourceRoot::new(source).unwrap().block(source, 0).unwrap();
+            let original = AuthoredProgram::parse(&arena, block, SourceType::ts());
+            let query = ScriptDeclarations::new(&original).unwrap();
+            let empty = query.whitespace_source();
+            assert_eq!(empty.is_some(), whitespace, "{source}");
+            if let Some(empty) = empty {
+                assert!(core::ptr::eq(empty.source(), block.source()));
+                assert_eq!(empty.span(), block.span());
+            }
+        }
+    }
     use vize_l1::embed::authored_program::AuthoredProgram;
 
     #[test]

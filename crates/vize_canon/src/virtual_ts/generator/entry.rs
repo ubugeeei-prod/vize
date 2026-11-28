@@ -101,7 +101,9 @@ pub fn generate_virtual_ts_with_original_imports(
         template_offset,
         options,
         VirtualTsGenerationOptions {
-            original_imports: (!summary.import_statements.is_empty()).then_some(original),
+            original_imports: (!summary.import_statements.is_empty()
+                || original.whitespace_source().is_some())
+            .then_some(original),
             ..Default::default()
         },
     ))

@@ -3,6 +3,8 @@
 mod literal_lines;
 mod namespace_hoist;
 mod navigation;
+#[cfg(feature = "original-import-products")]
+mod original_empty;
 mod plain_exports;
 pub(super) mod tsx_arrows;
 
@@ -87,6 +89,9 @@ pub(super) fn collect(
     recover_lone_setup: bool,
     generation_options: crate::virtual_ts::types::VirtualTsGenerationOptions<'_>,
 ) -> ScriptModulePlan {
+    #[cfg(feature = "original-import-products")]
+    let mut plan = original_empty::collect(parses, script, recover_lone_setup, generation_options);
+    #[cfg(not(feature = "original-import-products"))]
     let mut plan = collect_script_module_plan(parses, script, recover_lone_setup);
     if !generation_options.script_syntax_boundaries.is_empty() {
         plan.tsx_arrows.clear();

@@ -268,4 +268,5 @@ fn original_import_documents_on_tracked_sources() {
     eprintln!("original_import_corpus {counts:?}");
 }
 
+mod empty;
 mod profile;

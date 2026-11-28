@@ -65,6 +65,11 @@ impl<'a> OriginalImportFacts<'a> {
     }
 
     #[inline]
+    pub(in crate::virtual_ts::generator) fn whitespace_source(&self) -> Option<&'a str> {
+        self.query.whitespace_source().map(|block| block.source())
+    }
+
+    #[inline]
     pub(in crate::virtual_ts::generator) fn validate(
         &self,
         summary: &Croquis,
