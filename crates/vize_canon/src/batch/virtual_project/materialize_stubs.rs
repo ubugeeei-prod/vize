@@ -180,12 +180,9 @@ impl VirtualProject {
     }
 
     /// Rewrite generated reference directives through the original-source
-    /// index, including explicitly registered installed declaration snapshots.
-    fn mirrored_reference_directive(
-        &self,
-        line: &str,
-        snapshots: &vize_carton::FxHashSet<&std::path::Path>,
-    ) -> Option<CompactString> {
+    /// index. Both declaration snapshots and ordinary registered scripts must
+    /// use their mirror; an unregistered target keeps its authored reference.
+    fn mirrored_reference_directive(&self, line: &str) -> Option<CompactString> {
         let trimmed = line.trim_start();
         let value = trimmed.strip_prefix("/// <reference path=")?;
         let quote = value.chars().next()?;
@@ -194,9 +191,6 @@ impl VirtualProject {
         }
         let path = value.get(1..)?.split_once(quote)?.0;
         let path = std::path::Path::new(path);
-        if !snapshots.contains(path) {
-            return None;
-        }
         let file = self.find_by_original(path)?;
         let rendered = file.virtual_path.to_str()?;
         if rendered.contains(quote) || rendered.contains(['\r', '\n', '\0']) {
@@ -214,17 +208,13 @@ impl VirtualProject {
         if declarations.is_empty() {
             return;
         }
-        let snapshots = declarations
-            .iter()
-            .map(|(path, _)| path.as_path())
-            .collect::<vize_carton::FxHashSet<_>>();
         let stubs = self
             .virtual_ts_options
             .auto_import_stubs
             .iter()
             .enumerate()
             .filter_map(|(index, stub)| {
-                self.mirrored_reference_directive(stub, &snapshots)
+                self.mirrored_reference_directive(stub)
                     .map(|stub| (index, stub))
             })
             .collect::<Vec<_>>();
@@ -240,7 +230,7 @@ impl VirtualProject {
             let virtual_path = file.virtual_path.clone();
             let mut content = CompactString::with_capacity(file.content.len());
             for line in file.content.split_inclusive('\n') {
-                if let Some(reference) = self.mirrored_reference_directive(line, &snapshots) {
+                if let Some(reference) = self.mirrored_reference_directive(line) {
                     content.push_str(&reference);
                     if line.ends_with('\n') {
                         content.push('\n');

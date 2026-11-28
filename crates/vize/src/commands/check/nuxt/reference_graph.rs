@@ -143,15 +143,18 @@ pub(super) fn safe_declaration_snapshots(
 
 fn snapshot_directive(
     line: &str,
-    directives: &FxHashMap<(&str, &str), &DeclarationReference>,
+    directives: &FxHashMap<(&str, &str, Option<&str>), &DeclarationReference>,
     shadowing: &FxHashSet<PathBuf>,
 ) -> Result<Option<String>, String> {
     for attribute in ["path", "types"] {
         let Some(specifier) = reference_attribute(line, attribute) else {
             continue;
         };
+        let mode = (attribute == "types")
+            .then(|| reference_attribute(line, "resolution-mode"))
+            .flatten();
         let reference = directives
-            .get(&(attribute, specifier))
+            .get(&(attribute, specifier, mode))
             .ok_or_else(|| cstr!("Declaration reference changed while snapshotting: {line:?}"))?;
         return match reference {
             DeclarationReference::Path { target, .. } => {
@@ -163,14 +166,23 @@ fn snapshot_directive(
                     .ok_or_else(|| cstr!("Missing path attribute: {line:?}"))?
                     + "path=".len();
                 let end = start + specifier.len() + 2;
-                let before = line
-                    .get(..start)
-                    .ok_or_else(|| cstr!("Invalid reference path boundary: {line:?}"))?;
+                let attributes = line
+                    .get(..start - "path=".len())
+                    .and_then(|before| before.split_once("<reference"))
+                    .map(|(_, attributes)| attributes.trim())
+                    .ok_or_else(|| cstr!("Invalid reference path prefix: {line:?}"))?;
                 let after = line
                     .get(end..)
                     .ok_or_else(|| cstr!("Invalid reference path boundary: {line:?}"))?;
                 let (quote, target) = quoted_reference_path(target)?;
-                Ok(Some(cstr!("{before}{quote}{target}{quote}{after}")))
+                let attributes = if attributes.is_empty() {
+                    String::default()
+                } else {
+                    cstr!(" {attributes}")
+                };
+                Ok(Some(cstr!(
+                    "/// <reference path={quote}{target}{quote}{attributes}{after}"
+                )))
             }
             DeclarationReference::Types { targets, .. } => {
                 if targets.is_empty() {

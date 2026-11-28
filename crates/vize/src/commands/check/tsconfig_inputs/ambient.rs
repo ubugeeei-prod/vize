@@ -14,8 +14,9 @@ use super::loader::TsconfigInputCache;
 use super::matching::{is_nuxt_import_manifest_path, path_has_component};
 use super::type_references::{
     DeclarationContents, collect_tsconfig_type_packages, reference_attribute,
-    reference_directive_lines, reference_type_packages, resolve_type_package_declaration_files,
+    reference_directive_lines, resolve_type_package_declaration_files,
     resolve_type_reference_declaration_files_reading,
+    resolve_type_reference_declaration_files_with_mode_reading,
 };
 
 mod content_mapper;
@@ -167,7 +168,7 @@ fn collect_ambient_declaration_files_from(
             }
         }
         for referenced in
-            reference_type_declaration_files(&path, &content, &mut contents, |_, _| {})
+            reference_type_declaration_files(&path, &content, &mut contents, |_, _, _| {})
         {
             if seen.insert(referenced.clone()) {
                 files.push(referenced);
@@ -350,20 +351,19 @@ fn reference_type_declaration_files(
     path: &Path,
     content: &str,
     contents: &mut DeclarationContents,
-    mut record: impl FnMut(&str, &[PathBuf]),
+    mut record: impl FnMut(&str, Option<&str>, &[PathBuf]),
 ) -> Vec<PathBuf> {
     let Some(base_dir) = path.parent() else {
         return Vec::new();
     };
-    reference_type_packages(content)
-        .into_iter()
-        .flat_map(|reference| {
-            let targets = resolve_type_reference_declaration_files_reading(
-                base_dir,
-                reference.as_str(),
-                contents,
+    reference_directive_lines(content)
+        .filter_map(|line| reference_attribute(line, "types").map(|reference| (line, reference)))
+        .flat_map(|(line, reference)| {
+            let mode = reference_attribute(line, "resolution-mode");
+            let targets = resolve_type_reference_declaration_files_with_mode_reading(
+                base_dir, reference, mode, contents,
             );
-            record(reference.as_str(), &targets);
+            record(reference, mode, &targets);
             targets
         })
         .collect()

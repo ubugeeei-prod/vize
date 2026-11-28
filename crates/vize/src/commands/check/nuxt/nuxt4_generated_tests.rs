@@ -13,6 +13,9 @@ use super::super::tsconfig_inputs::normalize_input_path;
 use super::detect;
 use super::stubs::declared_name;
 
+#[path = "nuxt4_generated_tests/reference_review.rs"]
+mod reference_review;
+
 fn unique_case_dir(name: &str) -> PathBuf {
     static NEXT_CASE_ID: AtomicUsize = AtomicUsize::new(0);
 

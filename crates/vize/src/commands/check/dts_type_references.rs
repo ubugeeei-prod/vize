@@ -16,7 +16,7 @@ pub(super) struct TypeReference {
 /// A declaration's own recursive references are retained as well.
 pub(super) fn references(text: &str) -> Vec<TypeReference> {
     let trimmed = text.trim_start();
-    let declaration = ["type", "interface", "declare", "export"]
+    let declaration = ["type", "interface", "enum", "const", "declare", "export"]
         .iter()
         .any(|keyword| {
             trimmed

@@ -10,6 +10,7 @@ use vize_l0::{FxHashMap, FxHashSet};
 
 use super::jsonc::parse_jsonc_value;
 
+mod resolution_mode;
 mod tsconfig_types;
 
 pub(crate) use tsconfig_types::collect_tsconfig_type_packages;
@@ -68,12 +69,33 @@ pub(crate) fn resolve_type_reference_declaration_files_reading(
     reference: &str,
     contents: &mut DeclarationContents,
 ) -> Vec<PathBuf> {
+    resolve_type_reference_declaration_files_with_mode_reading(
+        search_start,
+        reference,
+        None,
+        contents,
+    )
+}
+
+/// Resolve an explicit directive mode before recording its declaration graph.
+/// Unknown modes remain unresolved so the original directive still reaches TS.
+pub(crate) fn resolve_type_reference_declaration_files_with_mode_reading(
+    search_start: &Path,
+    reference: &str,
+    mode: Option<&str>,
+    contents: &mut DeclarationContents,
+) -> Vec<PathBuf> {
+    if mode.is_some_and(|mode| !matches!(mode, "import" | "require")) {
+        return Vec::new();
+    }
     let Some(reference) = TypeReference::parse(reference) else {
         return Vec::new();
     };
 
     for package_root in type_package_roots(search_start, reference.package.as_str()) {
-        if let Some(files) = package_declaration_files(&package_root, reference.subpath, contents) {
+        if let Some(files) =
+            package_declaration_files(&package_root, reference.subpath, mode, contents)
+        {
             return files;
         }
     }
@@ -192,9 +214,10 @@ fn fallback_types_package_name(package: &str) -> Option<std::string::String> {
 fn package_declaration_files(
     package_root: &Path,
     subpath: Option<&str>,
+    mode: Option<&str>,
     contents: &mut DeclarationContents,
 ) -> Option<Vec<PathBuf>> {
-    for entry in package_declaration_entry_candidates(package_root, subpath) {
+    for entry in package_declaration_entry_candidates(package_root, subpath, mode) {
         if is_declaration_path(&entry) && entry.is_file() {
             return Some(collect_package_declaration_graph(
                 &entry,
@@ -210,12 +233,19 @@ fn package_declaration_files(
 fn package_declaration_entry_candidates(
     package_root: &Path,
     subpath: Option<&str>,
+    mode: Option<&str>,
 ) -> Vec<PathBuf> {
     let mut candidates = Vec::new();
     let package_json_path = package_root.join("package.json");
     if let Ok(content) = fs::read_to_string(&package_json_path)
         && let Ok(package_json) = parse_jsonc_value(&content)
     {
+        if let Some(mode) = mode
+            && let Some(entries) =
+                resolution_mode::export_entries(&content, package_root, subpath, mode)
+        {
+            return entries;
+        }
         if let Some(subpath) = subpath {
             collect_subpath_export_type_entries(
                 &package_json,

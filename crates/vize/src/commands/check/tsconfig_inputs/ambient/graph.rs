@@ -54,15 +54,20 @@ pub(crate) enum DeclarationReference {
     },
     Types {
         specifier: vize_l0::String,
+        resolution_mode: Option<vize_l0::String>,
         targets: Vec<PathBuf>,
     },
 }
 
 impl DeclarationReference {
-    pub(crate) fn key(&self) -> (&'static str, &str) {
+    pub(crate) fn key(&self) -> (&'static str, &str, Option<&str>) {
         match self {
-            Self::Path { specifier, .. } => ("path", specifier.as_str()),
-            Self::Types { specifier, .. } => ("types", specifier.as_str()),
+            Self::Path { specifier, .. } => ("path", specifier.as_str(), None),
+            Self::Types {
+                specifier,
+                resolution_mode,
+                ..
+            } => ("types", specifier.as_str(), resolution_mode.as_deref()),
         }
     }
 }
@@ -149,15 +154,20 @@ fn follow_declaration_references(
                 }
             },
         );
-        let type_references =
-            reference_type_declaration_files(&path, &content, contents, |specifier, targets| {
+        let type_references = reference_type_declaration_files(
+            &path,
+            &content,
+            contents,
+            |specifier, resolution_mode, targets| {
                 if installed {
                     resolved.push(DeclarationReference::Types {
                         specifier: specifier.into(),
+                        resolution_mode: resolution_mode.map(Into::into),
                         targets: targets.to_vec(),
                     });
                 }
-            });
+            },
+        );
         if installed {
             realpaths.installed.extend(type_references.iter().cloned());
         }

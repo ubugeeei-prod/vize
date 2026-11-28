@@ -10,12 +10,12 @@
 //! no authored code can name.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{Declaration, Statement};
+use oxc_ast::ast::{Declaration, ExportDefaultDeclarationKind, Statement};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use vize_l0::{FxHashSet, String, ToCompactString};
 
-/// One top-level type alias or interface of a declaration file.
+/// One top-level type alias, interface or enum of a declaration file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct LocalType {
     pub(super) name: String,
@@ -23,7 +23,7 @@ pub(super) struct LocalType {
     pub(super) declaration: String,
 }
 
-/// The top-level type aliases and interfaces of `content`, in source order.
+/// The top-level type declarations of `content`, in source order.
 /// Declarations inside `declare module` and `declare global` are left out:
 /// they belong to another scope and stay where the program loads them.
 pub(super) fn collect_local_types(content: &str) -> Vec<LocalType> {
@@ -39,12 +39,24 @@ pub(super) fn collect_local_types(content: &str) -> Vec<LocalType> {
             Statement::TSInterfaceDeclaration(interface) => {
                 Some((interface.id.name.as_str(), interface.span))
             }
+            Statement::TSEnumDeclaration(enumeration) => {
+                Some((enumeration.id.name.as_str(), enumeration.span))
+            }
             Statement::ExportNamedDeclaration(export) => match &export.declaration {
                 Some(Declaration::TSTypeAliasDeclaration(alias)) => {
                     Some((alias.id.name.as_str(), alias.span))
                 }
                 Some(Declaration::TSInterfaceDeclaration(interface)) => {
                     Some((interface.id.name.as_str(), interface.span()))
+                }
+                Some(Declaration::TSEnumDeclaration(enumeration)) => {
+                    Some((enumeration.id.name.as_str(), enumeration.span))
+                }
+                _ => None,
+            },
+            Statement::ExportDefaultDeclaration(export) => match &export.declaration {
+                ExportDefaultDeclarationKind::TSInterfaceDeclaration(interface) => {
+                    Some((interface.id.name.as_str(), interface.span))
                 }
                 _ => None,
             },

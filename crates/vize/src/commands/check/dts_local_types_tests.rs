@@ -265,3 +265,43 @@ fn copied_local_types_preserve_import_keys_and_generic_bindings() {
         "declare namespace NS {\ntype T = string\ntype Wrapper = { Ref: import('vue').Ref<T>; generic: <T>() => T }\n}"
     );
 }
+
+#[test]
+fn copied_props_keep_reached_enums_and_leave_unused_enums_out() {
+    let source = "export {}; enum Mode { Compact, Full }; declare const enum Tone { Light = 1 }; export enum Axis { X, Y }; enum Unused { Hidden }; type Props = { mode: Mode; tone: Tone; axis: Axis }; declare module 'vue' { interface GlobalComponents { Card: new () => { $props: Props } } }";
+    let declarations = global_component_declarations_content(source, Path::new("/app/.nuxt"), "NS");
+    assert_eq!(
+        declarations.members,
+        vec![(
+            String::from("Card"),
+            String::from("new () => { $props: NS.Props }")
+        )]
+    );
+    assert_eq!(
+        declarations.local_types.as_deref(),
+        Some(
+            "declare namespace NS {\nenum Mode { Compact, Full }\nconst enum Tone { Light = 1 }\nenum Axis { X, Y }\ntype Props = { mode: Mode; tone: Tone; axis: Axis }\n}"
+        )
+    );
+}
+
+#[test]
+fn named_default_interface_is_carried_without_its_export_wrapper() {
+    let source = "export default interface Props { title: string }; declare module 'vue' { interface GlobalComponents { Card: new () => { $props: Props } } }";
+    assert_eq!(
+        collect_local_types(source),
+        vec![local("Props", "interface Props { title: string }")]
+    );
+    let declarations = global_component_declarations_content(source, Path::new("/app/.nuxt"), "NS");
+    assert_eq!(
+        declarations.members,
+        vec![(
+            String::from("Card"),
+            String::from("new () => { $props: NS.Props }")
+        )]
+    );
+    assert_eq!(
+        declarations.local_types.as_deref(),
+        Some("declare namespace NS {\ninterface Props { title: string }\n}")
+    );
+}
