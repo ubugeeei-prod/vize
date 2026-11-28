@@ -3,7 +3,7 @@ use super::{CodeActionService, IdeContext};
 use tower_lsp::lsp_types::{CodeActionOrCommand, Range};
 use vize_l2::{
     file::{DeclarationKind, Namespace, ScopeId},
-    query::vue::{ReactiveSource, VueBinding, VueL2Ir, VueQueryError},
+    query::vue::{ReactiveSource, SetupBindingKind, VueBinding, VueL2Ir, VueQueryError},
 };
 
 /// A requested original setup owner cannot supply this action family.
@@ -72,12 +72,20 @@ impl<'f, 'a> SetupActionProducts<'f, 'a> {
                     declaration.kind,
                     DeclarationKind::Const | DeclarationKind::Import
                 )
-                || !matches!(
-                    model
-                        .binding_kind(binding)
-                        .map_err(SetupActionRefusal::Facts)?,
-                    Some(VueBinding::Setup(_))
-                )
+            {
+                return Err(SetupActionRefusal::Declaration);
+            }
+            let Some(VueBinding::Setup(fact)) = model
+                .binding_kind(binding)
+                .map_err(SetupActionRefusal::Facts)?
+            else {
+                return Err(SetupActionRefusal::Declaration);
+            };
+            // Legacy reactivity recognizes local aliases and some non-Vue
+            // callee spellings. An unclassified const initializer cannot
+            // certify the same name-based action answer.
+            if declaration.kind == DeclarationKind::Const
+                && fact.kind == SetupBindingKind::SetupMaybeRef
             {
                 return Err(SetupActionRefusal::Declaration);
             }
@@ -101,7 +109,8 @@ impl<'f, 'a> SetupActionProducts<'f, 'a> {
         };
         matches!(self.owner.model().binding_kind(binding), Ok(Some(VueBinding::Setup(binding)))
             if matches!(binding.source, Some(ReactiveSource::Ref | ReactiveSource::ShallowRef
-                | ReactiveSource::ToRef | ReactiveSource::Computed)))
+                | ReactiveSource::ToRef | ReactiveSource::Computed
+                | ReactiveSource::CustomRef | ReactiveSource::TemplateRef)))
     }
 }
 

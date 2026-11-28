@@ -11,6 +11,8 @@ use vize_l1::{
 };
 use vize_l2::query::vue::{VueDemand, VueL2IrProducer};
 
+mod corpus;
+
 fn produce<'a>(arena: &'a Allocator, source: &'a str) -> Option<VueL2Ir<'a>> {
     let original = Vue.observe_descriptor(
         arena,
@@ -56,15 +58,19 @@ fn original_setup_products_keep_complete_action_packets() {
     let state = ServerState::new();
     let uri = Url::parse("file:///setup-actions/Counter.vue").unwrap();
     for source in [
-        "<script setup>import {ref} from 'vue'; const base = ref({color:'red'}); const style = {...base.value}; const read = base;</script><template><p :style='style'/></template>",
-        "<!--雪🌱-->\r\n<script setup lang='ts'>import {ref as make, computed, shallowRef, toRef, reactive, customRef} from 'vue'; const base = make(0); const double = computed(() => base.value*2); const shallow = shallowRef(1); const object = reactive({n:1}); const view = toRef(object, 'n'); const custom = customRef(() => ({get:()=>1,set:()=>{}})); const reads = [base, double, shallow, view, object, custom];</script>",
+        "<script setup>import {ref} from 'vue'; const base = ref({color:'red'}); const style = {...base.value}; base;</script><template><p :style='style'/></template>",
+        "<!--雪🌱-->\r\n<script setup lang='ts'>import callback from './callback'; import {ref as make, computed, shallowRef, toRef, reactive, customRef, useTemplateRef} from 'vue'; const base = make(0); const double = computed(callback); const shallow = shallowRef(1); const object = reactive({n:1}); const view = toRef(object, 'n'); const custom = customRef(callback); const element = useTemplateRef('el'); [base, double, shallow, view, object, custom, element];</script>",
     ] {
         let ctx = IdeContext::testing(&state, &uri, 0, source.into());
         let arena = Allocator::default();
         let owner = produce(&arena, &ctx.content).unwrap();
         let products = SetupActionProducts::new(&ctx, &owner).unwrap();
         assert!(products.is_reactive_ref("base"));
-        assert!(!products.is_reactive_ref("object") && !products.is_reactive_ref("custom"));
+        assert!(!products.is_reactive_ref("object"));
+        if products.declares("custom") {
+            // Croquis encodes customRef as Ref and useTemplateRef as ShallowRef.
+            assert!(products.is_reactive_ref("custom") && products.is_reactive_ref("element"));
+        }
         let mut offsets: Vec<_> = owner
             .l2ir()
             .bindings()
@@ -104,6 +110,8 @@ fn identical_foreign_sources_and_unqualified_declarations_refuse() {
         "<script setup>const base=1; function inner(){const base=2; return base}</script>",
         "<script>const ordinary=1;</script><script setup>const base=1;</script>",
         "<script setup>import {defineProps} from 'vue'; const props=defineProps(['title']);</script>",
+        "<script setup>import {ref} from './other'; const base=ref(0); base;</script>",
+        "<script setup>import {ref} from 'vue'; const make=ref; const base=make(0); base;</script>",
     ] {
         let ctx = IdeContext::testing(&state, &uri, 0, source.into());
         let arena = Allocator::default();
@@ -111,6 +119,23 @@ fn identical_foreign_sources_and_unqualified_declarations_refuse() {
         assert!(SetupActionProducts::new(&ctx, &owner).is_err(), "{source}");
         // The ordinary action entry remains usable for every refused shape.
         let _ = CodeActionService::code_actions(&ctx, Range::default());
+    }
+}
+
+#[test]
+fn unsupported_callback_and_type_argument_programs_do_not_supply_action_facts() {
+    let state = ServerState::new();
+    let uri = Url::parse("file:///setup-actions/Incomplete.vue").unwrap();
+    for source in [
+        "<script setup>import {ref} from 'vue'; const base=ref<number>(0);</script>",
+        "<script setup>import {computed} from 'vue'; const base=computed(() => 1);</script>",
+    ] {
+        let ctx = IdeContext::testing(&state, &uri, 0, source.into());
+        let arena = Allocator::default();
+        if let Some(owner) = produce(&arena, &ctx.content) {
+            assert!(!owner.l2ir().is_complete());
+            assert!(SetupActionProducts::new(&ctx, &owner).is_err(), "{source}");
+        }
     }
 }
 
