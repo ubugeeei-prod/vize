@@ -6,10 +6,16 @@ import type { NativeHostDiagnostic, NativeViewTree } from "../src/host-contract.
 
 let code = "";
 before(async () => {
+  const initialNodeEnvironment = process.env.NODE_ENV;
   const result = await buildNativeApplication(
     process.env.VIZE_NATIVE_HOST_COMPILER_PATH
       ? { compilerPath: process.env.VIZE_NATIVE_HOST_COMPILER_PATH }
       : {},
+  );
+  assert.equal(
+    process.env.NODE_ENV,
+    initialNodeEnvironment,
+    "An offline build must preserve the caller's runtime environment.",
   );
   code = result.code;
   assert.equal(result.receipt.sources.length, 4);

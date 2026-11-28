@@ -72,6 +72,12 @@ identifier, then presses to `Refreshed count: 2`. Authored sources remain untouc
 by qualification. The copied sources, rerender observation, screenshots, and native
 results provide the evidence.
 
+The offline build preserves the caller's runtime environment before the development
+server starts. An inherited production mode is refused before compiling or listening,
+so a development session always uses a runtime with refresh support. The fixture
+records its resolved runtime mode and marker, source-write, and rerender timestamps
+even if a native assertion fails.
+
 Document reload and client restart/reconnect workflows remain outside this
 slice. A second development document load is refused until the client restarts;
 there is no implicit native sequence reset. Script changes and complete error

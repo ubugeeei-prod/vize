@@ -44,6 +44,17 @@ async function hashFile(file: string): Promise<string> {
   return hash.digest("hex");
 }
 
+/** A production build must not leave a later development server in production mode. */
+async function buildWithoutChangingEnvironment(options: Parameters<typeof build>[0]) {
+  const previous = process.env.NODE_ENV;
+  try {
+    return await build(options);
+  } finally {
+    if (previous === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous;
+  }
+}
+
 type NativeCompiler = typeof import("@vizejs/native");
 interface CompiledSource {
   readonly file: string;
@@ -151,7 +162,7 @@ async function bundleApplication(
   native: NativeCompiler,
   compiledSources: Map<string, CompiledSource>,
 ) {
-  const result = await build({
+  const result = await buildWithoutChangingEnvironment({
     configFile: false,
     root: packageRoot,
     mode: "production",

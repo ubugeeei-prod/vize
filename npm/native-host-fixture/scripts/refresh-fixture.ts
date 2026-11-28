@@ -1,11 +1,11 @@
 import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as pause } from "node:timers/promises";
 import type { HMRPayload } from "vite-plus";
 import { startNativeDevelopment } from "./development.ts";
+import { createNativeRefreshProgress } from "./refresh-progress.ts";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
 const refreshMarker = "VIZE_NATIVE_TEMPLATE_REFRESH_READY";
@@ -53,14 +53,31 @@ export async function createNativeRefreshFixture(
   }
   let rerenderObserved = false;
   let sourceRefusalObserved = false;
+  const progress = createNativeRefreshProgress(
+    output,
+    application,
+    {
+      origin,
+      mode: server.config.mode,
+      productionRuntime: server.config.isProduction,
+      nodeEnvironment: process.env.NODE_ENV ?? null,
+    },
+    original,
+    replacement,
+  );
   const originalSend = client.hot.send.bind(client.hot);
   client.hot.send = (payload: HMRPayload | string, data?: unknown) => {
     if (typeof payload === "string") {
-      if (changed && payload === "vize:rerender") rerenderObserved = true;
+      if (changed && payload === "vize:rerender") {
+        rerenderObserved = true;
+        progress.emitRerender();
+      }
       originalSend(payload, data);
     } else {
-      if (changed && payload.type === "custom" && payload.event === "vize:rerender")
+      if (changed && payload.type === "custom" && payload.event === "vize:rerender") {
         rerenderObserved = true;
+        progress.emitRerender();
+      }
       if (
         payload.type === "error" &&
         payload.err.message.includes("canonical SFC sections and empty native styles")
@@ -79,8 +96,10 @@ export async function createNativeRefreshFixture(
       const observed = `${pending}${chunk}`;
       pending = observed.slice(-refreshMarker.length);
       if (!observed.includes(refreshMarker)) return;
+      progress.observeNativeState();
       writeFileSync(applicationFile, replacement);
       changed = true;
+      progress.writeTemplate();
     },
     async waitForTemplateUpdate() {
       const deadline = Date.now() + 10000;
@@ -102,26 +121,7 @@ export async function createNativeRefreshFixture(
       if (!changed || !rerenderObserved || readFileSync(applicationFile, "utf8") !== replacement) {
         throw new Error("The native interaction test did not exercise its template refresh.");
       }
-      writeFileSync(
-        path.join(output, "refresh-source.json"),
-        `${JSON.stringify(
-          {
-            format: "vize.native-host.template-refresh",
-            formatVersion: 1,
-            source: application.source,
-            compilerSourceVerified: application.compilerSourceVerified,
-            compilerSha256: application.compilerSha256,
-            compilerBuildToken: application.compilerBuildToken,
-            applicationSha256: application.sha256,
-            origin,
-            templateRerenderObserved: rerenderObserved,
-            before: createHash("sha256").update(original).digest("hex"),
-            after: createHash("sha256").update(replacement).digest("hex"),
-          },
-          null,
-          2,
-        )}\n`,
-      );
+      progress.complete();
     },
   };
 }

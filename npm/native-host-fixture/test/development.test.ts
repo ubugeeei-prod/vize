@@ -12,6 +12,20 @@ void test("native development refuses invalid ports before starting a compiler o
   }
 });
 
+void test("native development refuses an inherited production mode before compiling or listening", async () => {
+  const previous = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  try {
+    await assert.rejects(
+      startNativeDevelopment({ compilerPath: "/unavailable-native-development-compiler.node" }),
+      /requires a development runtime/,
+    );
+  } finally {
+    if (previous === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous;
+  }
+});
+
 void test("a loopback native development server emits real SFC HMR and refuses non-native styles", async () => {
   const output = mkdtempSync(path.join(os.tmpdir(), "vize-native-development-test-"));
   const fixture = await createNativeRefreshFixture(
@@ -19,6 +33,23 @@ void test("a loopback native development server emits real SFC HMR and refuses n
     process.env.VIZE_NATIVE_HOST_COMPILER_PATH,
   );
   try {
+    const progress = () =>
+      JSON.parse(readFileSync(path.join(output, "refresh-source.json"), "utf8")) as {
+        readonly mode: string;
+        readonly productionRuntime: boolean;
+        readonly fixtureComplete: boolean;
+        readonly markerObservedAt: number | null;
+        readonly templateWrittenAt: number | null;
+        readonly rerenderEmittedAt: number | null;
+        readonly after: string | null;
+        readonly expectedAfter: string;
+      };
+    assert.equal(progress().mode, "development");
+    assert.equal(progress().productionRuntime, false);
+    assert.equal(progress().markerObservedAt, null);
+    assert.equal(progress().after, null);
+    assert.throws(() => fixture.finish(), /did not exercise/);
+    assert.equal(progress().fixtureComplete, false);
     const page = await fetch(fixture.origin);
     assert.equal(page.status, 200);
     assert.match(await page.text(), /src="\/@vite\/client"/);
@@ -43,12 +74,18 @@ void test("a loopback native development server emits real SFC HMR and refuses n
     assert.match(initial, /Count:/);
     assert.doesNotMatch(initial, /Refreshed count:/);
     fixture.observe("VIZE_NATIVE_TEMPLATE_");
+    assert.equal(progress().markerObservedAt, null);
     fixture.observe("REFRESH_READY\n");
+    assert.equal(typeof progress().markerObservedAt, "number");
+    assert.equal(typeof progress().templateWrittenAt, "number");
     await fixture.waitForTemplateUpdate();
+    assert.equal(typeof progress().rerenderEmittedAt, "number");
     const updated = await readApplication();
     assert.match(updated, /Refreshed count:/);
     assert.match(updated, /__hmrUpdateType\s*=\s*"template-only"/);
     fixture.finish();
+    assert.equal(progress().fixtureComplete, true);
+    assert.equal(progress().after, progress().expectedAfter);
     const style = /import\s+["']([^"']+\.__vize_style_[^"']+)["']/.exec(updated)?.[1];
     assert.ok(style);
     assert.equal((await fetch(new URL(style, fixture.origin))).status, 200);

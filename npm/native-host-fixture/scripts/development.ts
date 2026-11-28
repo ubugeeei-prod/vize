@@ -109,6 +109,10 @@ export async function startNativeDevelopment(options: NativeDevelopmentOptions =
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new TypeError("Native development port must be an integer from zero through 65535.");
   }
+  if (process.env.NODE_ENV === "production")
+    throw new Error(
+      "Native development requires a development runtime; production mode is refused.",
+    );
   const application = await buildNativeApplication(
     options.compilerPath ? { compilerPath: options.compilerPath } : {},
   );
@@ -141,6 +145,10 @@ export async function startNativeDevelopment(options: NativeDevelopmentOptions =
     },
   });
   try {
+    if (server.config.isProduction)
+      throw new Error(
+        "Native development requires a development runtime for state-preserving refresh.",
+      );
     await server.listen();
     const address = server.httpServer?.address();
     if (!address || typeof address === "string")
