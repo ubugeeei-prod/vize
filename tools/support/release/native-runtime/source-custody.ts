@@ -1,6 +1,6 @@
 /** Admit only source-bound loader outputs produced before the installed SDK build. */
 import assert from "node:assert/strict";
-import { lstatSync, readFileSync } from "node:fs";
+import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import {
   generatedFileImage,
@@ -13,6 +13,20 @@ import { git } from "./authority.ts";
 import type { CompilerReceipt } from "./custody.ts";
 
 const directories = ["npm/native", "npm/fresco-native"] as const;
+
+function ordinaryDirectory(parent: string, name: string): string {
+  const directory = path.join(parent, name);
+  const stat = lstatSync(directory);
+  assert(
+    stat.isDirectory() && !stat.isSymbolicLink(),
+    `ordinary source directory required: ${directory}`,
+  );
+  return directory;
+}
+
+function repositoryRoot(): string {
+  return realpathSync(git(["rev-parse", "--show-toplevel"]).toString().trim());
+}
 
 /** The original producer packets remain in the SDK artifact for independent restoration. */
 export function verifyGeneratedSourceReceipts(
@@ -71,6 +85,9 @@ export function verifyGeneratedSourceReceipts(
  */
 export function verifyCurrentGeneratedSources(receipts: readonly GeneratedSourceReceipt[]): void {
   assert.equal(git(["rev-parse", "HEAD"]).toString().trim(), receipts[0]?.source);
+  const npm = ordinaryDirectory(repositoryRoot(), "npm");
+  ordinaryDirectory(npm, "native");
+  ordinaryDirectory(npm, "fresco-native");
   const admitted = new Set(receipts.flatMap((receipt) => receipt.files.map((entry) => entry.file)));
   const changed = git(["diff", "--name-only", "-z", "HEAD", "--"]).toString().split("\0");
   assert.deepEqual(
@@ -103,8 +120,21 @@ export function readGeneratedSourceCustody(
   const filename = `generated-source.${compiler.rustTarget}.json`;
   // The owning action restores these original packets from the producer's
   // already sealed artifact, rather than trusting rewritable local receipts.
+  const requested = path.resolve(producerArtifact);
+  const container = path.dirname(requested);
+  assert.equal(path.basename(container), ".artifacts");
+  const declaredRoot = path.dirname(container);
+  const rootStat = lstatSync(declaredRoot);
+  assert(rootStat.isDirectory() && !rootStat.isSymbolicLink());
+  assert.equal(
+    realpathSync(declaredRoot),
+    repositoryRoot(),
+    "producer artifact belongs to this repository",
+  );
+  const artifacts = ordinaryDirectory(declaredRoot, ".artifacts");
+  const sealed = ordinaryDirectory(artifacts, path.basename(requested));
   const paths = ["vize-native", "fresco-native"].map((directory) =>
-    path.resolve(producerArtifact, directory, filename),
+    path.join(ordinaryDirectory(sealed, directory), filename),
   );
   const receipts = paths.map((file) => {
     const stat = lstatSync(file);

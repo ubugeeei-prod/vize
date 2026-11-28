@@ -6,6 +6,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -148,6 +149,55 @@ test("SDK work cannot move the checkout away from the recorded producer source",
     "-m",
     "source drift",
   ]);
+  assert.throws(() => verifyCurrentGeneratedSources(f.receipts));
+});
+
+test("a sealed packet directory cannot redirect to rewritten mutable producer receipts", (t) => {
+  const f = fixture(t);
+  const foreign = Buffer.from("// substituted after the original artifact was sealed\n");
+  writeFileSync("npm/native/index.js", foreign);
+  const local = structuredClone(f.receipts[0]!);
+  const files = local.files.map((entry) =>
+    entry.file === "npm/native/index.js" ? { ...entry, after: sourceImage(foreign) } : entry,
+  );
+  writeFileSync(
+    path.join(f.root, ".artifacts/vize-native/generated-source.x86_64-unknown-linux-gnu.json"),
+    JSON.stringify({ ...local, files }),
+  );
+  const sealedDirectory = path.join(f.producerArtifact, "vize-native");
+  rmSync(sealedDirectory, { recursive: true });
+  symlinkSync(path.join(f.root, ".artifacts/vize-native"), sealedDirectory, "dir");
+  assert.throws(() =>
+    readGeneratedSourceCustody(f.compilerFile, f.compiler, f.source, f.version, f.producerArtifact),
+  );
+});
+
+for (const boundary of ["sealed-root", "artifacts-parent"] as const) {
+  test(`the ${boundary} directory must remain ordinary even when packet bytes match`, (t) => {
+    const f = fixture(t);
+    const directory =
+      boundary === "sealed-root" ? f.producerArtifact : path.join(f.root, ".artifacts");
+    const moved = path.join(f.root, `.${boundary}-original`);
+    renameSync(directory, moved);
+    symlinkSync(moved, directory, "dir");
+    assert.throws(() =>
+      readGeneratedSourceCustody(
+        f.compilerFile,
+        f.compiler,
+        f.source,
+        f.version,
+        f.producerArtifact,
+      ),
+    );
+  });
+}
+
+test("current source directories cannot redirect identical loader bytes", (t) => {
+  const f = fixture(t);
+  const directory = path.join(f.root, "npm/native");
+  const moved = path.join(f.root, "native-directory-original");
+  renameSync(directory, moved);
+  symlinkSync(moved, directory, "dir");
   assert.throws(() => verifyCurrentGeneratedSources(f.receipts));
 });
 
