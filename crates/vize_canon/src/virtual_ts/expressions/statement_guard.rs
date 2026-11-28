@@ -37,6 +37,12 @@ pub(super) fn generate_vif_guard_expression(
         .as_ref()
         .map_or_else(|| guard, |s| s.as_str());
     let isolated_guard = super::incomplete::isolate_incomplete_expression(generated_guard);
+    // A repaired guard may only carry an enclosing condition's error.
+    if isolated_guard.is_owned()
+        && super::incomplete::isolate_incomplete_expression(generated_expression).is_owned()
+    {
+        crate::virtual_ts::repaired_values::record(expr.start, expr.end);
+    }
     let generated_guard = isolated_guard.as_str();
     let mapping_needle = if isolated_guard.is_owned() {
         isolated_guard.mapped_str()

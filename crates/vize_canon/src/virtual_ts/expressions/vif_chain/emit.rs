@@ -131,6 +131,11 @@ fn append_guard_condition(
         .condition_expr_index
         .and_then(|expr_index| exprs.get(expr_index))
     {
+        // The chain writes the condition verbatim, and TypeScript reports an
+        // unfinished one at the generated `)`, outside every mapping.
+        if crate::virtual_ts::expressions::ends_unfinished(condition) {
+            crate::virtual_ts::repaired_values::record(expr.start, expr.end);
+        }
         mappings.push(VizeMapping {
             gen_range: gen_start..gen_end,
             src_range: (template_offset + expr.start) as usize

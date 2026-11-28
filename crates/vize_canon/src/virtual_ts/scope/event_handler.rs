@@ -232,6 +232,11 @@ pub(super) fn generate_event_handler_expressions(
             // expression is the next best anchor, so the identifier's error
             // still maps back instead of being dropped for want of a sub-span
             // (same fallback as a component prop's name/value ranges).
+            // The handler is written verbatim; TypeScript reports an
+            // unfinished one at the generated terminator, outside the mapping.
+            if crate::virtual_ts::expressions::ends_unfinished(authored_content) {
+                crate::virtual_ts::repaired_values::record(expr.start, expr.end);
+            }
             let value_range = gen_range.clone();
             let (gen_range, sub_spans) = match listener_spans {
                 Some((stmt_gen_range, name_gen_range)) => (

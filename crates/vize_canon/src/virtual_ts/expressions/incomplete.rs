@@ -105,6 +105,16 @@ pub(crate) fn isolate_diagnostic_expression(source: &str) -> IsolatedExpression<
     }
 }
 
+/// Whether a value written verbatim before a generated terminator is one the
+/// repair rejects: it ends in an operator, member dot or keyword. Only such a
+/// tail is scanned or parsed; `count++` and other values are left alone.
+pub(crate) fn ends_unfinished(source: &str) -> bool {
+    let trimmed = source.trim();
+    (ends_with_dangling_operator(trimmed) || has_trailing_keyword_before_closers(trimmed))
+        && !(trimmed.ends_with("++") || trimmed.ends_with("--"))
+        && isolate_incomplete_expression(trimmed).is_owned()
+}
+
 fn repair_incomplete(trimmed: &str) -> (String, usize, usize) {
     if let Some((open, close, inner)) = outermost_inner(trimmed) {
         let (repaired_inner, inner_start, inner_len) =
@@ -428,5 +438,22 @@ mod tests {
             assert!(!isolated.has_unrepaired_syntax_error(), "{source}");
         }
         assert!(!super::isolate_diagnostic_expression("count + 1").has_unrepaired_syntax_error());
+    }
+
+    #[test]
+    fn only_rejected_tails_end_unfinished() {
+        for (source, unfinished) in [
+            ("count +", true),
+            (" ready && ", true),
+            ("foo.", true),
+            ("value as", true),
+            ("count++", false),
+            ("count--", false),
+            ("count + 1", false),
+            ("a b", false),
+            ("", false),
+        ] {
+            assert_eq!(super::ends_unfinished(source), unfinished, "{source}");
+        }
     }
 }

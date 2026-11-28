@@ -342,6 +342,9 @@ fn emit_expression_statement(
     } else {
         super::incomplete::isolate_incomplete_expression(generated_expression)
     };
+    if isolated_expression.is_owned() {
+        crate::virtual_ts::repaired_values::record(expr.start, expr.end);
+    }
     let map_recovery_terminator = isolated_expression.has_unrepaired_syntax_error();
     let generated_expression = isolated_expression.as_str();
     let mapped_bounds = isolated_expression.mapped_bounds();
