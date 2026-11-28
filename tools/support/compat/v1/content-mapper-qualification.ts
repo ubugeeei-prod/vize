@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import {
+  CONTENT_MAPPER_V1_BINDINGS,
+  type ContentMapperV1Binding,
+  type ContentMapperV1Receipt,
+  validateContentMapperV1Bindings,
+} from "./content-mapper-bindings.ts";
+
 export const CONTENT_MAPPER_PROTOCOL_FEATURES = [
   "Hover",
   "SignatureHelp",
@@ -56,7 +63,7 @@ const semanticObligations = [
   {
     id: "generics",
     requirement: "Generic components preserve declared inference, fallthrough and authored errors.",
-    issues: [11655, 13021, 13057],
+    issues: [11655, 13018],
     evidenceCandidates: [
       "crates/vize/tests/content_mapper_tsgo_cli/reported_generic_components.rs",
       "crates/vize/tests/content_mapper_tsgo_cli/generic_constructor_slots.rs",
@@ -94,7 +101,7 @@ const semanticObligations = [
     id: "diagnostic-directives",
     requirement:
       "Ignore, skip and expect directives suppress only their authored diagnostic owners.",
-    issues: [6258, 13057],
+    issues: [6258],
     evidenceCandidates: [
       "crates/vize/tests/content_mapper_tsgo_cli/directive_tables.rs",
       "crates/vize/tests/content_mapper_tsgo_directives.rs",
@@ -136,7 +143,7 @@ const semanticObligations = [
   {
     id: "project-references",
     requirement: "Referenced projects are checked once without dropping cross-project diagnostics.",
-    issues: [12102, 12109],
+    issues: [12102],
     evidenceCandidates: [
       "crates/vize/tests/content_mapper_tsgo_package_references.rs",
       "crates/vize/src/commands/check/tsconfig_inputs/tests/reference_programs.rs",
@@ -145,7 +152,7 @@ const semanticObligations = [
   {
     id: "nuxt-generated-types",
     requirement: "Nuxt-generated aliases and ambient types participate in the mapper project.",
-    issues: [11104, 13018],
+    issues: [13018],
     evidenceCandidates: [
       ".github/workflows/04-content-mapper-conformance.yml",
       "crates/vize/tests/check_canon_nuxt_parity_cli.rs",
@@ -193,7 +200,7 @@ const diagnosticObligations = [
     id: "suppression-ownership",
     requirement:
       "Suppression is selected by authored ownership and never widens to a generated range.",
-    issues: [6258, 13021, 13057],
+    issues: [6258],
     evidenceCandidates: [
       "crates/vize_canon/src/batch/virtual_project/content_mapper/directives.rs",
       "crates/vize/src/commands/content_mapper/dispatch/wire.rs",
@@ -243,14 +250,37 @@ function pinnedTypeScriptRevision(root: string): string {
   return revision;
 }
 
+export type ContentMapperV1QualificationState = "unbound" | "bound" | "complete";
+
 function unbound<T extends object>(obligation: T, requiredCases: readonly string[]) {
   return {
     ...obligation,
     requiredCases: [...requiredCases],
-    candidateSource: null,
-    candidateRun: null,
-    receipts: [] as string[],
-    qualification: "unbound",
+    candidateSource: null as string | null,
+    candidateRuns: [] as { workflow: string; runId: number; runAttempt: number }[],
+    receipts: [] as ContentMapperV1Receipt[],
+    qualification: "unbound" as ContentMapperV1QualificationState,
+  };
+}
+
+function bind<T extends ReturnType<typeof unbound>>(
+  obligation: T,
+  binding: ContentMapperV1Binding | undefined,
+): T {
+  if (!binding) return obligation;
+  const runs = new Map<string, { workflow: string; runId: number; runAttempt: number }>();
+  for (const { workflow, runId, runAttempt } of binding.receipts)
+    runs.set(`${runId}:${runAttempt}`, { workflow, runId, runAttempt });
+  return {
+    ...obligation,
+    candidateSource: binding.candidateSource,
+    candidateRuns: [...runs.values()],
+    receipts: binding.receipts.map((receipt) => ({
+      ...receipt,
+      steps: [...receipt.steps],
+      cases: [...receipt.cases],
+    })),
+    qualification: "bound",
   };
 }
 
@@ -291,7 +321,7 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
         id: "cold-warm-edit",
         measurements: ["cold", "warm", "no-op", "leaf-edit", "dependency-edit", "p95", "rss"],
         scales: [1_000, 5_000, 20_000],
-        issues: [10620, 12102, 12109],
+        issues: [10620, 12102],
         evidenceCandidates: [
           ".github/workflows/03-typecheck-compare.yml",
           ".github/workflows/04-content-mapper-cold-start.yml",
@@ -326,14 +356,26 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
       requiredCases,
     ),
   ];
-  const obligations = [
-    ...semantic,
-    ...protocolFeatures,
-    ...diagnostics,
-    ...lifecycle,
-    ...performance,
-    ...runtimeAndCorpus,
-  ];
+  const groups = {
+    semantic,
+    protocolFeatures,
+    diagnostics,
+    lifecycle,
+    performance,
+    runtimeAndCorpus,
+  };
+  const bindings = validateContentMapperV1Bindings(
+    root,
+    CONTENT_MAPPER_V1_BINDINGS,
+    new Set(Object.values(groups).flatMap((group) => group.map(({ id }) => id))),
+  );
+  const bound = Object.fromEntries(
+    Object.entries(groups).map(([name, group]) => [
+      name,
+      group.map((obligation) => bind(obligation, bindings.get(obligation.id))),
+    ]),
+  ) as { [K in keyof typeof groups]: (typeof groups)[K] };
+  const obligations = Object.values(bound).flat();
 
   return {
     schema: "vize.content-mapper-v1-qualification.v1",
@@ -357,19 +399,8 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
         issue: 6258,
         state: "blocked-upstream",
       },
-      {
-        id: "diagnostic-code-selector-consumer",
-        issue: 13057,
-        external: "microsoft/TypeScript#65517",
-        state: "blocked-upstream",
-      },
     ],
-    semantic,
-    protocolFeatures,
-    diagnostics,
-    lifecycle,
-    performance,
-    runtimeAndCorpus,
+    ...bound,
     boundaryExamples,
     counts: {
       semantic: semantic.length,
@@ -378,7 +409,9 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
       lifecycle: lifecycle.length,
       performance: performance.length,
       runtimeAndCorpus: runtimeAndCorpus.length,
-      unbound: obligations.filter(({ qualification }) => qualification !== "complete").length,
+      unbound: obligations.filter(({ qualification }) => qualification === "unbound").length,
+      bound: obligations.filter(({ qualification }) => qualification === "bound").length,
+      complete: obligations.filter(({ qualification }) => qualification === "complete").length,
     },
   };
 }
