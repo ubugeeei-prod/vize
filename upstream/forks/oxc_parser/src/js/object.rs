@@ -35,6 +35,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 Some(ObjectPropertyKind::SpreadProperty(_))
             )
         {
+            self.note_irreversible_write();
             self.state.trailing_commas.insert(start, self.end_span(comma_start));
         }
         self.expect(Kind::RCurly);
@@ -74,6 +75,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 self.bump_any(); // `=`
                 let initializer = self.parse_assignment_expression_or_higher();
                 let cover = CoverInitializedName { span: self.end_span(start), initializer };
+                self.note_irreversible_write();
                 self.state.cover_initialized_name.insert(start, cover);
             }
             (Expression::new_identifier(span, name, self), false, true)
@@ -157,6 +159,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             if self.eat(Kind::Eq) {
                 let initializer = self.parse_assignment_expression_or_higher();
                 let cover = CoverInitializedName { span: self.end_span(start), initializer };
+                self.note_irreversible_write();
                 self.state.cover_initialized_name.insert(start, cover);
             }
             Expression::new_identifier(identifier_name.span, identifier_name.name, self)

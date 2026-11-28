@@ -19,6 +19,16 @@ impl<'a> ParserAstBuilder<'a> {
     pub fn new(allocator: &'a Allocator) -> Self {
         Self { allocator, next_node_id: Cell::new(1) }
     }
+
+    /// Node-ID count consumed by a shared failed subproblem (see `crate::speculation`).
+    pub(crate) fn next_node_id_index(&self) -> usize {
+        self.next_node_id.get()
+    }
+
+    /// Replay the node-ID count of a shared failed subproblem, so later IDs are unchanged.
+    pub(crate) fn skip_node_ids(&self, count: usize) {
+        self.next_node_id.set(self.next_node_id.get() + count);
+    }
 }
 
 impl<'a> AstBuild<'a> for ParserAstBuilder<'a> {

@@ -29,6 +29,18 @@ earlier failed-probe table and raw `>` probe are therefore dropped. The fuzz
 reproducers in `tests/fuzz/regressions/l1_program/type-argument-*.*.input` stay under
 the legacy TSX allocation ceiling.
 
+Those caches are per opener, so distinct openers still re-parse the same failing
+nested array element (the `js_ts_expression` issue-10845/10407/10937/11053 family
+reached 42–54 MB of arena). `src/speculation.rs` shares such failures: only array
+elements opening with `[`, `{` or `(`, only inside an expression type-argument
+probe, and only once upstream's lookahead cache is allocated; the table lives in
+that box, so ordinary parses keep the parser layout and pay one flag check per
+such element. Keys hold the full grammar/lexer state plus sizes or revisions of
+every table that survives a rewind; an element that writes any of them, including
+upstream's failure caches, is not stored. Reuse replays the end token, trivia,
+node-ID count and fatal error. `speculation::tests` compares complete Program and
+expression packets with sharing disabled.
+
 Vize publishes this unofficial fork as `vize_oxc_parser`, synchronized with the
 Vize workspace version. Its Rust library remains `oxc_parser`, and consumers
 use a direct `path` plus exact `version` dependency with the `package` alias.

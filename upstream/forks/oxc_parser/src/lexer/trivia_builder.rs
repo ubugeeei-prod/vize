@@ -141,7 +141,7 @@ pub(super) struct TriviaCheckpoint {
     has_jsdoc_comments: bool,
 }
 
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct AnnotationComments {
     // Pure and no-side-effects comment ranges, respectively.
     starts: [u32; 2],
@@ -737,6 +737,70 @@ fn is_coverage_ignore_file(source: &[u8]) -> bool {
 
     starts_with_directive(source, b"v8 ignore file")
         || starts_with_directive(source, b"istanbul ignore file")
+}
+
+/// Trivia state for sharing a failed speculative subproblem (see `crate::speculation`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct SpeculativeTrivia {
+    comments_len: usize,
+    irregular_whitespaces_len: usize,
+    processed: usize,
+    previous_token: Token,
+    annotation_comments: AnnotationComments,
+    has_jsdoc_comments: bool,
+}
+
+/// Trivia lexed by a failed speculative subproblem, replayed when it is shared.
+pub(crate) struct AppendedTrivia {
+    comments: Box<[Comment]>,
+    irregular_whitespaces: Box<[Span]>,
+    has_jsdoc_comments: bool,
+}
+
+impl TriviaBuilder<'_> {
+    pub(crate) fn speculative_state(&self) -> SpeculativeTrivia {
+        SpeculativeTrivia {
+            comments_len: self.comments.len(),
+            irregular_whitespaces_len: self.irregular_whitespaces.len(),
+            processed: self.processed,
+            previous_token: self.previous_token,
+            annotation_comments: self.annotation_comments,
+            has_jsdoc_comments: self.has_jsdoc_comments,
+        }
+    }
+
+    /// The trivia added since `entry`, or `None` if trivia before it may have changed.
+    ///
+    /// Checkpoints taken after `entry` cannot truncate below it. Comments before it are
+    /// rewritten only by applied annotations, which the parser fences, or, while they
+    /// are still unprocessed, by the next token.
+    pub(crate) fn appended_since(&self, entry: SpeculativeTrivia) -> Option<AppendedTrivia> {
+        if entry.processed != entry.comments_len
+            || self.comments.len() < entry.comments_len
+            || self.irregular_whitespaces.len() < entry.irregular_whitespaces_len
+        {
+            return None;
+        }
+        Some(AppendedTrivia {
+            comments: self.comments[entry.comments_len..].into(),
+            irregular_whitespaces: self.irregular_whitespaces[entry.irregular_whitespaces_len..]
+                .into(),
+            has_jsdoc_comments: self.has_jsdoc_comments,
+        })
+    }
+
+    /// Reproduce the trivia a shared failure left, from the state it started in.
+    pub(crate) fn replay(&mut self, appended: &AppendedTrivia, state: SpeculativeTrivia) {
+        for comment in &appended.comments {
+            self.comments.push(comment.clone());
+        }
+        self.irregular_whitespaces.extend_from_slice(&appended.irregular_whitespaces);
+        self.has_jsdoc_comments = appended.has_jsdoc_comments;
+        self.processed = state.processed;
+        self.previous_token = state.previous_token;
+        self.annotation_comments = state.annotation_comments;
+        debug_assert_eq!(self.speculative_state(), state);
+    }
 }
 
 #[cfg(test)]

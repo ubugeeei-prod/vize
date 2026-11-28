@@ -82,6 +82,7 @@ mod modifiers;
 mod module_record;
 mod observation;
 mod parser_parse;
+mod speculation;
 mod state;
 
 mod js;

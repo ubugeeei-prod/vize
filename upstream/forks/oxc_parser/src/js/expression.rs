@@ -394,14 +394,14 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 arrow_expr.pife = true;
                 if let Some(comments) = no_side_effects_comments {
                     arrow_expr.pure = true;
-                    self.lexer.trivia_builder.mark_no_side_effects_comments_applied(comments);
+                    self.apply_no_side_effects_comments(comments);
                 }
             }
             Expression::FunctionExpression(func_expr) => {
                 func_expr.pife = true;
                 if let Some(comments) = no_side_effects_comments {
                     func_expr.pure = true;
-                    self.lexer.trivia_builder.mark_no_side_effects_comments_applied(comments);
+                    self.apply_no_side_effects_comments(comments);
                 }
             }
             _ => {}
@@ -596,6 +596,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         if let Some(comma_start) = comma_start
             && matches!(elements.last(), Some(ArrayExpressionElement::SpreadElement(_)))
         {
+            self.note_irreversible_write();
             self.state.trailing_commas.insert(start, self.end_span(comma_start));
         }
         self.expect(Kind::RBrack);
@@ -608,6 +609,12 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         stacker::maybe_grow(512 * 1024, 4 * 1024 * 1024, || match self.cur_kind() {
             Kind::Comma => self.parse_elision(),
             Kind::Dot3 => ArrayExpressionElement::SpreadElement(self.parse_spread_element()),
+            // Pathological nested type-argument speculation only; see `crate::speculation`.
+            Kind::LBrack | Kind::LCurly | Kind::LParen
+                if self.state.type_argument_lookahead.is_some() =>
+            {
+                ArrayExpressionElement::from(self.parse_shared_array_element())
+            }
             _ => ArrayExpressionElement::from(self.parse_assignment_expression_or_higher()),
         })
     }
@@ -764,6 +771,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                         self.bump_any(); // bump `meta`
                         let span = self.end_span(start);
                         self.module_record_builder.visit_import_meta(span);
+                        self.note_irreversible_write();
                         // `import.meta` is only allowed in module code.
                         if !self.source_type.is_module() {
                             self.error_on_script(diagnostics::import_meta(span));
@@ -1722,9 +1730,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                             && let Expression::ArrowFunctionExpression(func) = &mut arrow_expr
                         {
                             func.pure = true;
-                            self.lexer
-                                .trivia_builder
-                                .mark_no_side_effects_comments_applied(comments);
+                            self.apply_no_side_effects_comments(comments);
                         }
                         return arrow_expr;
                     }
@@ -1848,7 +1854,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                         && let Expression::ArrowFunctionExpression(func) = &mut arrow_expr
                     {
                         func.pure = true;
-                        self.lexer.trivia_builder.mark_no_side_effects_comments_applied(comments);
+                        self.apply_no_side_effects_comments(comments);
                     }
                     return arrow_expr;
                 }
@@ -1873,7 +1879,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 && let Expression::ArrowFunctionExpression(func) = &mut arrow_expr
             {
                 func.pure = true;
-                self.lexer.trivia_builder.mark_no_side_effects_comments_applied(comments);
+                self.apply_no_side_effects_comments(comments);
             }
             return arrow_expr;
         }
@@ -1954,7 +1960,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         expr: &mut Expression<'a>,
     ) {
         if Self::set_pure_on_call_or_new_expr(expr) {
-            self.lexer.trivia_builder.mark_pure_comments_applied(comments);
+            self.apply_pure_comments(comments);
         }
     }
 
@@ -1966,7 +1972,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         expr: &mut Expression<'a>,
     ) {
         if Self::set_pure_on_function_expr(expr) {
-            self.lexer.trivia_builder.mark_no_side_effects_comments_applied(comments);
+            self.apply_no_side_effects_comments(comments);
         }
     }
 

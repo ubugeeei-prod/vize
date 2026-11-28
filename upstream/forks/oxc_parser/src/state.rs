@@ -47,7 +47,7 @@ pub struct ParserState<'a> {
     pub type_argument_depth: u32,
 
     /// Allocated only after nested speculation fails or needs delimiter lookahead.
-    pub type_argument_lookahead: Option<Box<TypeArgumentLookahead>>,
+    pub type_argument_lookahead: Option<Box<TypeArgumentLookahead<'a>>>,
 
     /// Temporary storage for `CoverInitializedName` `({ foo = bar })`.
     /// Keyed by `ObjectProperty`'s span.start.

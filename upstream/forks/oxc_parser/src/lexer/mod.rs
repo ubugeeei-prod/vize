@@ -50,6 +50,7 @@ pub use token::Token;
 
 use source::{Source, SourcePosition};
 use token::PendingToken;
+pub(crate) use trivia_builder::{AppendedTrivia, SpeculativeTrivia};
 use trivia_builder::{TriviaBuilder, TriviaCheckpoint};
 
 #[derive(Debug, Clone, Copy)]
@@ -215,6 +216,11 @@ impl<'a, C: Config> Lexer<'a, C> {
     #[cfg(feature = "benchmarking")]
     pub fn errors(&self) -> &[ParserDiagnostic<'a>] {
         &self.errors
+    }
+
+    /// Source offset for keys of shared failed speculation (`crate::speculation`).
+    pub(crate) fn speculative_offset(&self) -> u32 {
+        self.source.offset()
     }
 
     /// Remaining string from `Source`

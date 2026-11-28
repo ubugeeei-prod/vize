@@ -29,7 +29,9 @@
 
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use crate::{Context, ParserConfig as Config, ParserImpl, lexer::Kind};
+use crate::{
+    Context, ParserConfig as Config, ParserImpl, lexer::Kind, speculation::FailedSubproblems,
+};
 
 /// Let ordinary generics parse without an extra scan, but bound the recursive prefix
 /// before checking whether deeper speculation can actually close.
@@ -48,7 +50,7 @@ pub(super) enum TypeArgumentFailure {
 }
 
 #[derive(Default)]
-pub struct TypeArgumentLookahead {
+pub struct TypeArgumentLookahead<'a> {
     /// Do not repeat lookahead before this frontier. Absence of a delimiter rejection
     /// is inconclusive; the grammar still decides whether a candidate parses.
     /// Store the last token's start, not its end: a token that stopped the scan may
@@ -62,9 +64,31 @@ pub struct TypeArgumentLookahead {
     /// For example, `DisallowConditionalTypes` changes whether `extends` starts a
     /// conditional type; expression-bearing types can also depend on `In`/`Yield`/`Await`.
     failed: FxHashMap<(u32, Context), TypeArgumentFailure>,
+    /// Upgrades of `failed` entries, which keep its size (see `crate::speculation`).
+    upgrades: u32,
+    /// Vize: failed subproblems shared by overlapping probes (see `crate::speculation`).
+    pub(crate) shared: FailedSubproblems<'a>,
 }
 
-impl TypeArgumentLookahead {
+/// Sizes and frontier of [`TypeArgumentLookahead`], which only grow.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) struct TypeArgumentLookaheadRevision {
+    scanned_until: u32,
+    unclosed: usize,
+    failed: usize,
+    upgrades: u32,
+}
+
+impl TypeArgumentLookahead<'_> {
+    pub(crate) fn revision(&self) -> TypeArgumentLookaheadRevision {
+        TypeArgumentLookaheadRevision {
+            scanned_until: self.scanned_until,
+            unclosed: self.unclosed.len(),
+            failed: self.failed.len(),
+            upgrades: self.upgrades,
+        }
+    }
+
     pub(crate) fn cannot_close(&self, start: u32) -> bool {
         self.unclosed.contains(&start)
     }
@@ -88,7 +112,9 @@ impl TypeArgumentLookahead {
     ) {
         if rule == TypeArgumentFailure::Type {
             // A list failure is stronger than rejection by the expression follow-token rule.
-            self.failed.insert((start, context), rule);
+            if self.failed.insert((start, context), rule) == Some(TypeArgumentFailure::Expression) {
+                self.upgrades += 1;
+            }
         } else {
             self.failed.entry((start, context)).or_insert(rule);
         }

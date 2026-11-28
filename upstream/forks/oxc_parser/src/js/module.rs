@@ -57,6 +57,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let expr =
             ImportExpression::boxed(self.end_span(start), expression, arguments, phase, self);
         self.module_record_builder.visit_import_expression(&expr);
+        self.note_irreversible_write();
         Expression::ImportExpression(expr)
     }
 
@@ -774,7 +775,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                     );
                     if let Some(comments) = no_side_effects_comments {
                         func.pure = true;
-                        self.lexer.trivia_builder.mark_no_side_effects_comments_applied(comments);
+                        self.apply_no_side_effects_comments(comments);
                     }
                     return ExportDefaultDeclarationKind::FunctionDeclaration(func);
                 }
@@ -817,7 +818,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             );
             if let Some(comments) = no_side_effects_comments {
                 func.pure = true;
-                self.lexer.trivia_builder.mark_no_side_effects_comments_applied(comments);
+                self.apply_no_side_effects_comments(comments);
             }
             return ExportDefaultDeclarationKind::FunctionDeclaration(func);
         }
