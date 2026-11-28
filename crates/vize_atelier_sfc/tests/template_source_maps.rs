@@ -116,6 +116,7 @@ fn without_the_opt_in_a_map_covers_the_script_only() {
         options.template.compiler_options = None;
         let result = mapped_with(options);
         assert_eq!(result.code.as_str(), mapped(ssr).code.as_str());
+        assert_eq!(frame(&result, "trip = undefined"), Some((4, 6)));
         let needle = if ssr { "title)}" } else { "title)," };
         assert_ne!(frame(&result, needle), Some((9, 13)));
     }
