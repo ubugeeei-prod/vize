@@ -178,7 +178,8 @@ fn module_scope(config: &Path) -> bool {
 fn default_export(source: &str) -> Option<Value> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::mjs()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() || !parsed.program.directives.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() || !parsed.program.directives.is_empty()
+    {
         return None;
     }
     let mut exported = None;
@@ -207,13 +208,13 @@ fn literal(expression: &Expression<'_>) -> Option<Value> {
                 if property.kind != PropertyKind::Init
                     || property.method
                     || property.shorthand
-                    || property.computed
+                    || property.key.is_computed()
                 {
                     return None;
                 }
                 let key = match &property.key {
                     PropertyKey::StaticIdentifier(name) => name.name.as_str(),
-                    PropertyKey::StringLiteral(key) => strict_string(key)?,
+                    PropertyKey::StaticStringLiteral(key) => strict_string(key)?,
                     _ => return None,
                 };
                 // `__proto__:` replaces the prototype instead of adding a key.
@@ -253,7 +254,7 @@ fn strict_string<'a>(string: &'a StringLiteral<'_>) -> Option<&'a str> {
     let octal = raw
         .windows(2)
         .any(|pair| matches!(pair, [b'\\', digit] if digit.is_ascii_digit()));
-    (!string.lone_surrogates && !octal).then_some(string.value.as_str())
+    if octal { None } else { string.value.as_str() }
 }
 
 /// Safe integers only: `JSON.stringify` prints them as plain digits, which is

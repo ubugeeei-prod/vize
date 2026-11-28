@@ -11,7 +11,9 @@ use std::{
 };
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{BindingPattern, Statement, TSModuleDeclarationBody, TSSignature};
+use oxc_ast::ast::{
+    BindingPattern, Statement, TSModuleBlock, TSNamespaceDeclarationBody, TSSignature,
+};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_l0::{FxHashMap, String};
@@ -100,7 +102,7 @@ fn declared_names(source: &str) -> Vec<String> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::d_ts()).parse();
     let mut names = Vec::new();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return names;
     }
     for statement in &parsed.program.body {
@@ -117,30 +119,44 @@ fn declared_names(source: &str) -> Vec<String> {
                     }
                 }
             }
-            Statement::TSModuleDeclaration(module) => {
-                let Some(TSModuleDeclarationBody::TSModuleBlock(block)) = &module.body else {
+            Statement::TSExternalModuleDeclaration(module) => {
+                let Some(block) = &module.body else {
                     continue;
                 };
-                for statement in &block.body {
-                    let Statement::TSInterfaceDeclaration(interface) = statement else {
-                        continue;
-                    };
-                    if interface.id.name != "ComponentCustomProperties" {
-                        continue;
-                    }
-                    for signature in &interface.body.body {
-                        if let TSSignature::TSPropertySignature(property) = signature
-                            && let Some(name) = property.key.static_name()
-                        {
-                            names.push(String::from(name.as_ref()));
-                        }
-                    }
-                }
+                component_custom_property_names(block, &mut names);
+            }
+            Statement::TSNamespaceDeclaration(module) => {
+                let TSNamespaceDeclarationBody::TSModuleBlock(block) = &module.body else {
+                    continue;
+                };
+                component_custom_property_names(block, &mut names);
             }
             _ => {}
         }
     }
     names
+}
+
+/// The `ComponentCustomProperties` members a module block declares.
+fn component_custom_property_names(block: &TSModuleBlock<'_>, names: &mut Vec<String>) {
+    for statement in &block.body {
+        let Statement::TSInterfaceDeclaration(interface) = statement else {
+            continue;
+        };
+        if interface.id.name != "ComponentCustomProperties" {
+            continue;
+        }
+        for signature in &interface.body.body {
+            if let TSSignature::TSPropertySignature(property) = signature
+                && let Some(name) = property.key.static_name()
+            {
+                names.push(name.as_str().map_or_else(
+                    || vize_l0::js_string::legacy_lossy(name.as_js_str()),
+                    String::from,
+                ));
+            }
+        }
+    }
 }
 
 #[cfg(test)]

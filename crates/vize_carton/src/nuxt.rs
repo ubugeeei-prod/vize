@@ -120,7 +120,7 @@ impl<'a> ConfigObject<'a> {
                 found = Lookup::Unknown;
                 continue;
             };
-            match static_key(&property.key, property.computed) {
+            match static_key(&property.key, property.key.is_computed()) {
                 None => found = Lookup::Unknown,
                 // `$env` maps custom environment names to override blocks.
                 Some("$env") if self.root => {
@@ -183,7 +183,7 @@ fn collect_override<'a>(
 pub fn read<T>(source: &str, read: impl FnOnce(&ConfigObject<'_>) -> Option<T>) -> Option<T> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let export = parsed
@@ -235,10 +235,18 @@ pub fn optional_path(lookup: Lookup<'_>) -> Option<Option<String>> {
         Lookup::Value(value) => value,
         Lookup::Unknown => return None,
     };
-    let path = match value {
-        Expression::StringLiteral(literal) => literal.value.as_str(),
-        Expression::TemplateLiteral(template) => template.single_quasi()?.as_str(),
+    let value = match value {
+        Expression::StringLiteral(literal) => literal.value,
+        Expression::TemplateLiteral(template) => template.single_quasi()?,
         _ => return None,
+    };
+    let legacy;
+    let path = match value.as_str() {
+        Some(path) => path,
+        None => {
+            legacy = vize_l0::js_string::legacy_lossy(value);
+            legacy.as_str()
+        }
     };
     // Nuxt resolves aliases such as `~/` here; leave those unknown.
     (!path.starts_with(['~', '@', '#'])).then(|| Some(path.into()))
@@ -248,7 +256,10 @@ pub fn optional_path(lookup: Lookup<'_>) -> Option<Option<String>> {
 pub fn static_key<'a>(key: &'a PropertyKey<'a>, computed: bool) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(name) if !computed => Some(name.name.as_str()),
-        PropertyKey::StringLiteral(name) => Some(name.value.as_str()),
+        // A lone surrogate keeps 0.142's U+FFFD spelling, which no looked-up key matches.
+        PropertyKey::StringLiteral(name) | PropertyKey::StaticStringLiteral(name) => {
+            Some(name.value.as_str().unwrap_or("\u{FFFD}"))
+        }
         _ => None,
     }
 }
