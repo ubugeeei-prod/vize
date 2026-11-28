@@ -34,18 +34,19 @@ pub(crate) async fn resolve_native_component_file(
         GotoDefinitionResponse::Array(locations) => locations,
         GotoDefinitionResponse::Link(_) => return None,
     };
+    // Module augmentations can return both the Vue file and another source.
+    // Every native answer participates in authority; discarding the non-Vue
+    // part would silently replace an augmented contract with the SFC alone.
     let mut targets = locations
         .into_iter()
-        .filter_map(|location| {
-            let module = location.uri.to_file_path().ok()?;
-            super::is_vue_path(&module).then_some(module)
-        })
-        .collect::<Vec<_>>();
+        .map(|location| location.uri.to_file_path())
+        .collect::<Result<Vec<_>, _>>()
+        .ok()?;
     targets.sort();
     targets.dedup();
     let mut targets = targets.into_iter();
     let selected = targets.next()?;
-    targets.next().is_none().then_some(selected)
+    (targets.next().is_none() && super::is_vue_path(&selected)).then_some(selected)
 }
 
 #[cfg(test)]

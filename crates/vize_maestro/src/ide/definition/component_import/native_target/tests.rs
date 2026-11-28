@@ -222,3 +222,46 @@ fn native_component_fallback_authenticates_the_original_value_binding_and_usage(
         bridge.shutdown().await.unwrap();
     });
 }
+
+#[test]
+fn native_module_augmentation_keeps_every_selected_contract_owner() {
+    crate::runtime::block_on(async {
+        let Some(runtime) = crate::test_support::tsgo() else {
+            return;
+        };
+        let workspace = Workspace::new(false);
+        let augmentation = workspace.directory.path().join("src/augmentation.ts");
+        std::fs::write(
+            &augmentation,
+            "import '@scope/ui/Level11.vue';\ndeclare module '@scope/ui/Level11.vue' { interface Marker { m: 1 } }\n",
+        ).unwrap();
+        let source = Workspace::source("Level11")
+            .replace("import Child", "import './augmentation';\nimport Child");
+        let state = ServerState::new();
+        workspace.open(&state, &source, 1);
+        let bridge = workspace.bridge(runtime).await;
+        let ctx =
+            IdeContext::new(&state, &workspace.uri, source.rfind("<Child").unwrap() + 2).unwrap();
+        let definition = crate::ide::definition::module_specifier::definition_at_offset_with_corsa(
+            &ctx,
+            &bridge,
+            source.find("@scope/ui/Level11.vue").unwrap() + 1,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            serde_json::to_value(definition).unwrap(),
+            json!([
+                {"uri": Url::from_file_path(workspace.target("Level11")).unwrap(),
+                 "range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}},
+                {"uri": Url::from_file_path(augmentation.canonicalize().unwrap()).unwrap(),
+                 "range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}},
+            ])
+        );
+        assert_eq!(
+            resolve_native_component_file(&ctx, "Child", &bridge).await,
+            None
+        );
+        bridge.shutdown().await.unwrap();
+    });
+}
