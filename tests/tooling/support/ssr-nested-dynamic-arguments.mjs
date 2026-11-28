@@ -169,7 +169,7 @@ try {
       name: file.name,
       official: null,
       current: null,
-      currentDisposition: "script-and-template-provenance",
+      currentDisposition: "script-provenance-only",
       completeOfficialMapParity: false,
       templateArgumentAnchorCoverage: false,
     };

@@ -2,7 +2,7 @@
 //! embeds, with each part's `.vue` provenance when the compile asked for a
 //! source map.
 //!
-//! Split out of `super::compile_sfc_inner` so that function stays inside the
+//! Split out of `super::emit` so that function stays inside the
 //! per-file source-length budget.
 
 use vize_carton::{String, profile};
@@ -13,7 +13,9 @@ use crate::compile_template::{
     slice_template_parts_runs, template_parts_full,
 };
 
-use super::output_module::{rewrite_client_render_for_sfc_main, rewrite_client_render_traced};
+use crate::compile::output_module::{
+    rewrite_client_render_for_sfc_main, rewrite_client_render_traced,
+};
 
 /// What the setup assembly embeds of a compiled template.
 #[derive(Default)]

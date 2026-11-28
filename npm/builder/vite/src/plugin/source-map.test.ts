@@ -204,7 +204,23 @@ fs.writeFileSync(sfcPath, SFC_SOURCE);
 const withoutMap = compileFile(sfcPath, new Map(), { sourceMap: false, ssr: false, vapor: false });
 assert.equal(withoutMap.map ?? null, null, "sourceMap: false must not produce a map");
 
-const compiled = compileFile(sfcPath, new Map(), { sourceMap: true, ssr: false, vapor: false });
+// Template maps are opt-in: by default the map covers the script only.
+const scriptOnly = compileFile(sfcPath, new Map(), { sourceMap: true, ssr: false, vapor: false });
+const scriptOnlyMap = parseSourceMap(scriptOnly.map);
+assert.ok(scriptOnlyMap, "sourceMap: true must produce a parseable v3 map");
+assert.notDeepEqual(
+  frameAfter(scriptOnlyMap, scriptOnly.code, "_toDisplayString("),
+  TEMPLATE_EXPRESSION,
+  "without templateSourceMap the render is not mapped to the template",
+);
+
+const compiled = compileFile(sfcPath, new Map(), {
+  sourceMap: true,
+  templateSourceMap: true,
+  ssr: false,
+  vapor: false,
+});
+assert.equal(compiled.code, scriptOnly.code, "templateSourceMap changes only the map");
 const compiledMap = parseSourceMap(compiled.map);
 assert.ok(compiledMap, "sourceMap: true must produce a parseable v3 map");
 assert.equal(compiledMap.version, 3);
@@ -234,6 +250,7 @@ assert.deepEqual(
 );
 const compiledForServer = compileFile(sfcPath, new Map(), {
   sourceMap: true,
+  templateSourceMap: true,
   ssr: true,
   vapor: false,
 });
@@ -294,7 +311,7 @@ const productionState: VizePluginState = {
   scanPatterns: ["**/*.vue"],
   precompileBatchSize: 128,
   ignorePatterns: [],
-  mergedOptions: {},
+  mergedOptions: { templateSourceMap: true },
   initialized: true,
   dynamicImportAliasRules: [],
   cssAliasRules: [],
@@ -325,6 +342,18 @@ assert.equal(
     .sourceMap,
   false,
   "an explicit compiler option still wins over build.sourcemap",
+);
+
+assert.equal(
+  getCompileOptionsForRequest({ ...productionState, mergedOptions: {} }, false).templateSourceMap,
+  undefined,
+  "template maps stay off unless asked for",
+);
+assert.equal(
+  getCompileOptionsForRequest({ ...productionState, viteBuildSourcemap: false }, false)
+    .templateSourceMap,
+  undefined,
+  "a template map is not asked for without a source map",
 );
 
 const loaded = await loadSfcModule(productionState, toVirtualId(sfcPath), { ssr: false });

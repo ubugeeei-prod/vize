@@ -74,6 +74,11 @@ fn try_compile(source: &str, shape: Shape, map: bool) -> Result<SfcCompileResult
             template: TemplateCompileOptions {
                 id: Some(FILENAME.into()),
                 ssr: shape.ssr,
+                // Template maps are opt-in.
+                compiler_options: Some(vize_atelier_dom::DomCompilerOptions {
+                    source_map: true,
+                    ..Default::default()
+                }),
                 ..Default::default()
             },
             ..Default::default()

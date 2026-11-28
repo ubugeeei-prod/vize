@@ -28,12 +28,20 @@ fn options(ssr: bool) -> SfcCompileOptions {
         ..Default::default()
     };
     options.template.ssr = ssr;
+    // Template maps are opt-in.
+    options.template.compiler_options = Some(vize_atelier_dom::DomCompilerOptions {
+        source_map: true,
+        ..Default::default()
+    });
     options
 }
 
 /// The module the Vite plugin serves: a render function beside `setup`.
 fn mapped(ssr: bool) -> SfcCompileResult {
-    let options = options(ssr);
+    mapped_with(options(ssr))
+}
+
+fn mapped_with(options: SfcCompileOptions) -> SfcCompileResult {
     let descriptor = parse_sfc(SOURCE, options.parse.clone()).expect("SFC");
     compile_sfc_for_adapter_with_project(
         &descriptor,
@@ -88,4 +96,16 @@ fn a_frame_in_the_render_resolves_to_the_template_expression() {
     // `  <Child label="before" />` is line 8, and `Child` starts at column 3.
     assert_eq!(frame(&mapped(false), "$setup[\"Child\"]"), Some((8, 3)));
     assert_eq!(frame(&mapped(true), "$setup.Child"), Some((8, 3)));
+}
+
+#[test]
+fn without_the_opt_in_a_map_covers_the_script_only() {
+    for ssr in [false, true] {
+        let mut options = options(ssr);
+        options.template.compiler_options = None;
+        let result = mapped_with(options);
+        assert_eq!(result.code.as_str(), mapped(ssr).code.as_str());
+        let needle = if ssr { "title)}" } else { "title)," };
+        assert_ne!(frame(&result, needle), Some((9, 13)));
+    }
 }

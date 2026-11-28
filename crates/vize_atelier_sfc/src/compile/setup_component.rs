@@ -9,6 +9,8 @@
 //! context's `macros` and `bindings`, which such a compile restores between
 //! targets.
 
+mod template_parts;
+
 use vize_atelier_core::lane::ScriptTables;
 use vize_carton::{String, profile};
 use vize_l0::dump::capture::StageCapture;
@@ -31,7 +33,7 @@ use super::output_module::finalize_output_mode;
 use super::prelude::{Outputs, Prelude, Target};
 use super::setup_facts::SetupCompileAnalysis;
 use super::{bindings, module_trace, normal_script, props_rest, script_context, setup_exports};
-use super::{stage_capture, template_context::SfcTemplateContext, template_parts};
+use super::{stage_capture, template_context::SfcTemplateContext};
 
 /// The prepared texts of both script blocks.
 pub(super) struct SetupSources {

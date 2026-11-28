@@ -88,6 +88,11 @@ pub(crate) struct TemplateBlockCompileContext<'a> {
     pub(crate) experimental_self_component: bool,
     pub(crate) bindings: Option<&'a BindingMetadata>,
     pub(crate) script_tables: Option<vize_atelier_core::lane::ScriptTables>,
+    /// Whether the caller composes the backend template map into its result
+    /// without one being asked for: the authored Pug a template-only
+    /// assembly maps back to. Otherwise a template map is composed only when
+    /// [`vize_atelier_dom::DomCompilerOptions::source_map`] asks for one.
+    pub(crate) collect_map: bool,
     /// The complete authored SFC, used only when a template diagnostic needs
     /// an exact host-file location.
     pub(crate) authored_source: Option<&'a str>,
@@ -152,9 +157,19 @@ pub(crate) fn compile_template_block_with_capture(
         experimental_self_component,
         bindings,
         script_tables,
+        collect_map,
         authored_source,
         pug_source_map,
     } = ctx;
+    // A template map is opt-in: composing it into a component's map costs
+    // the compile a second template lane until the native emitter records
+    // its own links.
+    let compose_map = codegen_options.source_map
+        && options
+            .compiler_options
+            .as_ref()
+            .is_some_and(|compiler| compiler.source_map);
+    let collect_map = collect_map || compose_map;
     let compiler_options = options.compiler_options.as_ref();
     let scope_attr = if apply_scope_id {
         let mut attr = String::with_capacity(scope_id.len() + 7);
@@ -189,7 +204,7 @@ pub(crate) fn compile_template_block_with_capture(
         let ssr_experimental_options = vize_atelier_ssr::SsrCompilerExperimentalOptions {
             component_name: component_name.map(|name| name.to_compact_string()),
             self_component: experimental_self_component,
-            source_map: codegen_options.source_map,
+            source_map: compose_map,
             ..vize_atelier_ssr::SsrCompilerExperimentalOptions::default()
         };
         // SFC callers own the build target (Vite forwards isProduction here).
@@ -201,8 +216,7 @@ pub(crate) fn compile_template_block_with_capture(
 
         // A requested map is composed into the component's, which needs links
         // a template's own map does not carry.
-        let composing = codegen_options
-            .source_map
+        let composing = compose_map
             .then(|| vize_atelier_core::codegen::document::Composing::begin(&template.content));
         let (errors, result) = profile!(
             "atelier.sfc.template.ssr",
@@ -278,8 +292,12 @@ pub(crate) fn compile_template_block_with_capture(
     let mut dom_opts = options.compiler_options.clone().unwrap_or_default();
     dom_opts.mode = vize_atelier_core::options::CodegenMode::Module;
     dom_opts.prefix_identifiers = true;
-    // Every SFC assembly composes these anchors into the complete module map.
-    dom_opts.source_map = codegen_options.source_map;
+    // Template-only assembly composes these anchors into the complete SFC map,
+    // and so does any assembly whose template map was asked for. A template
+    // map asked for without a module map is not built.
+    if collect_map || dom_opts.source_map {
+        dom_opts.source_map = collect_map && codegen_options.source_map;
+    }
     // Vue applies SFC scope IDs at runtime. Only module-level hoisted VNodes
     // need an explicit scope attr baked into their props.
     dom_opts.scope_id = None;
@@ -340,8 +358,7 @@ pub(crate) fn compile_template_block_with_capture(
     let before_preflight = capture.as_deref().map(|capture| capture.options.len());
     // A requested map is composed into the component's, which needs links a
     // template's own map does not carry.
-    let composing = dom_opts
-        .source_map
+    let composing = compose_map
         .then(|| vize_atelier_core::codegen::document::Composing::begin(&template.content));
     let (errors, result) = profile!(
         "atelier.sfc.template.dom",
