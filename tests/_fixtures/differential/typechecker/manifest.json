@@ -66189,6 +66189,11 @@
           "role": "regression-control"
         },
         {
+          "path": "component-intersection-props-13689/HelperGlobalAliases.vue.txt",
+          "sha256": "9b7573ff9d27537ddec21af91a697003246f0ebe5245fabb86eb994d23a4eff9",
+          "role": "regression-control"
+        },
+        {
           "path": "component-intersection-props-13689/HelperNamespaceImports.vue.txt",
           "sha256": "1ae4d18b6ef6713c87fc69179aa4f6f0307c0efb8ab58415d53a6602c530f444",
           "role": "regression-control"
@@ -66361,6 +66366,11 @@
         {
           "path": "component-intersection-props-13689/helper-authored.ts.txt",
           "sha256": "79d18c80d5f9a3c5ccb62b17d58c52ef524c1fad30a32d6e1569f6e10dcd3c1d",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/helper-globals.d.ts.txt",
+          "sha256": "55ff776e223862c40f541cf3e9182878e70f0280c50d12cb3e23eba6ffbc4f30",
           "role": "regression-control"
         },
         {

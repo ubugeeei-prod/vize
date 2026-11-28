@@ -201,8 +201,10 @@ fn private_intersection_helpers_preserve_authored_names_in_each_module_and_mode(
         "HelperTypeImports.vue",
         "HelperValueImports.vue",
         "HelperGeneric.vue",
+        "HelperGlobalAliases.vue",
         "HelperPlain.vue",
         "helper-authored.ts",
+        "helper-globals.d.ts",
     ];
     let sources: Vec<_> = names
         .iter()

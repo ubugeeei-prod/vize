@@ -109,8 +109,9 @@ const COMPONENT_HELPERS: &[&str] = &[
 ];
 
 /// Called only for inline projections with component usages, before any root
-/// constructor-pair declarations. The cached bindings table owns the lookup;
-/// neither authored text nor unrelated generated helper names are scanned.
+/// constructor-pair declarations. Reuse the cached binding table and the
+/// conservative template name union, including authored type-only reads.
+/// Neither authored text nor unrelated generated helper names are scanned.
 pub(crate) fn prepare_component_helpers(summary: &Croquis, additional: impl Fn(&str) -> bool) {
     CURRENT.with_borrow_mut(|projection| {
         for &base in COMPONENT_HELPERS {
@@ -123,20 +124,6 @@ pub(crate) fn prepare_component_helpers(summary: &Croquis, additional: impl Fn(&
             }
         }
     });
-}
-
-/// Include suffix candidates when an existing syntax-fact collector observes
-/// namespace or import-equals bindings the Croquis value table does not own.
-pub(crate) fn component_helper_family(name: &str) -> bool {
-    name.starts_with('$')
-        && COMPONENT_HELPERS.iter().any(|base| {
-            name == *base
-                || name.strip_prefix(*base).is_some_and(|suffix| {
-                    suffix.strip_prefix('_').is_some_and(|digits| {
-                        !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit())
-                    })
-                })
-        })
 }
 
 pub(crate) fn rewrites_component_helpers() -> bool {
@@ -615,6 +602,36 @@ mod tests {
         assert_eq!(
             cstr!("{}", component_helper("$ComponentRawProps", false)),
             "$ComponentRawProps",
+        );
+    }
+
+    #[test]
+    fn template_only_type_reads_reserve_private_helpers_and_their_suffixes() {
+        let script = "import Child from './Child.vue'; const mine = { authored: 'yes' };";
+        let template = "<Child :label=\"(mine as $ComponentUsageProps).authored\"/><Child :label=\"(mine as $ComponentUsageProps_1).authored\"/><Child :label=\"(mine as $ComponentUsageProps_2).authored\"/>";
+        let allocator = vize_carton::Allocator::new();
+        let (root, errors) = vize_armature::parse(&allocator, template);
+        assert!(errors.is_empty(), "{errors:?}");
+        let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+        analyzer.analyze_script_setup(script);
+        analyzer.analyze_template(&root);
+        let summary = analyzer.finish();
+        let output = crate::virtual_ts::generate_virtual_ts(&summary, Some(script), Some(&root), 0);
+        assert!(output.code.contains("type $ComponentUsageProps_3<C,"));
+        assert!(
+            output
+                .code
+                .contains("(mine as $ComponentUsageProps).authored")
+        );
+        assert!(
+            output
+                .code
+                .contains("(mine as $ComponentUsageProps_1).authored")
+        );
+        assert!(
+            output
+                .code
+                .contains("(mine as $ComponentUsageProps_2).authored")
         );
     }
 

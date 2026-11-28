@@ -9,7 +9,6 @@ pub(super) mod tsx_arrows;
 use super::imports::{IdentifierUsage, collect_identifier_usage};
 use oxc_ast::ast::{
     Declaration, ExportDefaultDeclarationKind, ImportDeclarationSpecifier, Statement,
-    TSModuleDeclarationName,
 };
 use oxc_parser::ParserReturn;
 use oxc_span::{GetSpan, SourceType};
@@ -28,9 +27,6 @@ pub(super) struct ScriptModulePlan {
     pub(super) spans: Vec<(u32, u32)>,
     pub(super) exported_types: FxHashSet<CompactString>,
     pub(super) bound_types: FxHashSet<CompactString>,
-    /// Only the new private-helper families, observed during the existing
-    /// top-level declaration pass; separate from utility/slot admission facts.
-    pub(super) component_helper_bindings: Vec<CompactString>,
     pub(super) identifier_usage: IdentifierUsage,
     pub(super) tsx_arrows: Vec<tsx_arrows::ArrowComma>,
     /// Multi-line authored literals; their continuation lines are copied verbatim.
@@ -91,12 +87,7 @@ pub(super) fn collect(
     recover_lone_setup: bool,
     generation_options: crate::virtual_ts::types::VirtualTsGenerationOptions<'_>,
 ) -> ScriptModulePlan {
-    let mut plan = collect_script_module_plan_with_helpers(
-        parses,
-        script,
-        recover_lone_setup,
-        !generation_options.hoist_shared_preamble,
-    );
+    let mut plan = collect_script_module_plan(parses, script, recover_lone_setup);
     if !generation_options.script_syntax_boundaries.is_empty() {
         plan.tsx_arrows.clear();
         plan.complete_type_bindings = false;
@@ -104,20 +95,10 @@ pub(super) fn collect(
     plan
 }
 
-#[cfg(test)]
 pub(super) fn collect_script_module_plan(
     parses: Option<&ScriptParses<'_>>,
     script: &str,
     recover_lone_setup: bool,
-) -> ScriptModulePlan {
-    collect_script_module_plan_with_helpers(parses, script, recover_lone_setup, false)
-}
-
-fn collect_script_module_plan_with_helpers(
-    parses: Option<&ScriptParses<'_>>,
-    script: &str,
-    recover_lone_setup: bool,
-    collect_component_helpers: bool,
 ) -> ScriptModulePlan {
     with_shared_program_for_analysis(
         parses,
@@ -141,24 +122,10 @@ fn collect_script_module_plan_with_helpers(
                     parses,
                     retry_source,
                     SourceType::tsx().with_module(true),
-                    |parsed| {
-                        plan_from_parse(
-                            script,
-                            parsed,
-                            tsx_arrows,
-                            original_parse_complete,
-                            collect_component_helpers,
-                        )
-                    },
+                    |parsed| plan_from_parse(script, parsed, tsx_arrows, original_parse_complete),
                 )
             } else {
-                plan_from_parse(
-                    script,
-                    parsed,
-                    tsx_arrows,
-                    original_parse_complete,
-                    collect_component_helpers,
-                )
+                plan_from_parse(script, parsed, tsx_arrows, original_parse_complete)
             }
         },
     )
@@ -169,42 +136,16 @@ fn plan_from_parse(
     parsed: &ParserReturn<'_>,
     tsx_arrows: Vec<tsx_arrows::ArrowComma>,
     original_parse_complete: bool,
-    collect_component_helpers: bool,
 ) -> ScriptModulePlan {
     let mut spans = Vec::new();
     let mut exported_types = FxHashSet::default();
     let mut bound_types = FxHashSet::default();
-    let mut component_helper_bindings = Vec::new();
     if parsed.panicked {
         return ScriptModulePlan::default();
     }
     let mut complete_type_bindings = original_parse_complete && parsed.diagnostics.is_empty();
 
     for statement in &parsed.program.body {
-        let private_name = match statement {
-            _ if !collect_component_helpers => None,
-            Statement::TSModuleDeclaration(module) => match &module.id {
-                TSModuleDeclarationName::Identifier(name) => Some(name.name.as_str()),
-                TSModuleDeclarationName::StringLiteral(_) => None,
-            },
-            Statement::TSImportEqualsDeclaration(import) => Some(import.id.name.as_str()),
-            Statement::ExportNamedDeclaration(export) => match export.declaration.as_ref() {
-                Some(Declaration::TSModuleDeclaration(module)) => match &module.id {
-                    TSModuleDeclarationName::Identifier(name) => Some(name.name.as_str()),
-                    TSModuleDeclarationName::StringLiteral(_) => None,
-                },
-                Some(Declaration::TSImportEqualsDeclaration(import)) => {
-                    Some(import.id.name.as_str())
-                }
-                _ => None,
-            },
-            _ => None,
-        };
-        if let Some(name) = private_name
-            && crate::virtual_ts::generated_names::component_helper_family(name)
-        {
-            component_helper_bindings.push(CompactString::new(name));
-        }
         // Namespace merges, import-equals and named default declarations are
         // outside this binding set. Keep their authored utility lookup local.
         let default_binds_type = matches!(
@@ -316,7 +257,6 @@ fn plan_from_parse(
         spans: include_leading_ts_directive_comments(script, spans),
         exported_types,
         bound_types,
-        component_helper_bindings,
         identifier_usage: collect_identifier_usage(&parsed.program),
         tsx_arrows,
         literal_lines: literal_lines::collect(&parsed.program, script),
@@ -457,29 +397,6 @@ mod tests {
     use super::{
         collect_named_value_export_starts, collect_script_module_plan, strip_named_value_exports,
     };
-
-    #[test]
-    fn inline_private_helpers_reserve_namespace_and_import_equals_names_only() {
-        let script = "namespace $ComponentUsageProps { export type Authored = string; } namespace $ComponentUsageProps_1 { export type Authored = number; } import $SetupPropKeys = require('./authored'); namespace Other { export type Authored = boolean; }";
-        let inline = super::collect_script_module_plan_with_helpers(None, script, false, true);
-        let shared = super::collect_script_module_plan_with_helpers(None, script, false, false);
-        assert_eq!(
-            inline
-                .component_helper_bindings
-                .iter()
-                .map(|name| name.as_str())
-                .collect::<Vec<_>>(),
-            [
-                "$ComponentUsageProps",
-                "$ComponentUsageProps_1",
-                "$SetupPropKeys"
-            ],
-        );
-        assert!(shared.component_helper_bindings.is_empty());
-        assert_eq!(inline.bound_types, shared.bound_types);
-        assert_eq!(inline.complete_type_bindings, shared.complete_type_bindings);
-        assert_eq!(inline.spans, shared.spans);
-    }
 
     #[test]
     fn collect_import_span_includes_adjacent_ts_ignore_comment_group() {

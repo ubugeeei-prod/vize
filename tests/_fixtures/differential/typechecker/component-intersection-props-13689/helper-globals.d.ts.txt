@@ -1,0 +1,14 @@
+export {};
+declare global {
+  type $PublicInstanceProps = { authored: string };
+  type $ComponentPublicOverloads = { authored: string };
+  type $FinitePropKeys = { authored: string };
+  type $StaticRawKeys = { authored: string };
+  type $ComponentSourcePropKeys = { authored: string };
+  type $SetupPropKeys = { authored: string };
+  type $AdditionalComponentProps = { authored: string };
+  type $ExpandedComponentUsageProps = { authored: string };
+  type $ComponentUsageProps = { authored: string };
+  type $ComponentUsageProps_1 = { authored: string };
+  type $ComponentUsageProps_2 = { authored: string };
+}

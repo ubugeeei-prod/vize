@@ -153,6 +153,13 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
         .generic_parameters
         .or(local_generic_parameters.as_ref());
     let _generated_names = super::generated_names::bind(generic_parameters, summary);
+    if !generation_options.hoist_shared_preamble && !summary.component_usages.is_empty() {
+        // The existing conservative set includes type-only template reads,
+        // even when their namespace or global alias has no local value binding.
+        super::generated_names::prepare_component_helpers(summary, |name| {
+            template_usage_names.contains(name)
+        });
+    }
     preamble::emit_module_preamble(&mut ts, summary, generation_options, legacy_vue2);
     let mut named_value_exports = self::script_module::collect_normal_script_named_value_exports(
         script_content,
@@ -196,14 +203,6 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
             script_module::collect(parses, script, recover_lone_setup, generation_options)
         })
         .unwrap_or_default();
-    if !generation_options.hoist_shared_preamble && !summary.component_usages.is_empty() {
-        super::generated_names::prepare_component_helpers(summary, |name| {
-            module_plan
-                .component_helper_bindings
-                .iter()
-                .any(|bound| bound == name)
-        });
-    }
     let imports = ImportNames::collect(summary, script_content, &module_plan.identifier_usage);
     let (hoisted_generic_aliases, mut module_spans) = script_blocks.plan(
         summary,

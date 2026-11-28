@@ -185,9 +185,11 @@ fn private_intersection_helper_names_preserve_the_complete_authored_diagnostic()
         "HelperTypeImports.vue",
         "HelperValueImports.vue",
         "HelperGeneric.vue",
+        "HelperGlobalAliases.vue",
         "HelperPlain.vue",
         "HelperWrongValue.vue",
         "helper-authored.ts",
+        "helper-globals.d.ts",
         "tsconfig.json",
     ];
     let sources: Vec<_> = names
