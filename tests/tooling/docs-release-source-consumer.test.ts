@@ -13,13 +13,13 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 
 import { documentationReleaseNote } from "../../docs/scripts/generate-contract-metadata.ts";
 import { parse } from "../../npm/ui/scripts/reference-docs/ts-scope.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 const tools = createRequire(new URL("../../tools/package.json", import.meta.url));
+const consumer = "tests/_fixtures/docs/release-source-consumer.ts";
 
 function copyFile(target: string, filename: string): void {
   mkdirSync(dirname(join(target, filename)), { recursive: true });
@@ -27,7 +27,7 @@ function copyFile(target: string, filename: string): void {
 }
 
 function copySourceGraph(target: string): void {
-  const pending = ["tools/support/release/github_release_notes.ts"];
+  const pending = [consumer];
   const visited = new Set<string>();
   while (pending.length) {
     const filename = pending.pop()!;
@@ -79,15 +79,8 @@ void test("release-note documentation runs from fresh sources with its actual de
   const directory = mkdtempSync(join(tmpdir(), "vize-release-doc-consumer-"));
   try {
     copySourceGraph(directory);
-    const notes = pathToFileURL(
-      join(directory, "tools/support/release/github_release_notes.ts"),
-    ).href;
-    const metadata = pathToFileURL(
-      join(directory, "docs/scripts/generate-contract-metadata.ts"),
-    ).href;
-    const script = `await import(${JSON.stringify(notes)}); const docs = await import(${JSON.stringify(metadata)}); process.stdout.write(docs.documentationReleaseNote());`;
     const run = () =>
-      spawnSync(process.execPath, ["--input-type=module", "--eval", script], {
+      spawnSync(process.execPath, [join(directory, consumer)], {
         cwd: directory,
         encoding: "utf8",
         timeout: 20_000,

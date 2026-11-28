@@ -21,6 +21,7 @@ on {
       "tools/support/release/publish_crates/main.ts"
       "crates/vize_glyph/Cargo.toml"
       "crates/vize_patina/Cargo.toml"
+      "tests/_fixtures/docs/release-source-consumer.ts"
       "tests/tooling/docs-preview-readiness-browser.test.ts"
       "playground/**"
       "examples/vite-musea/**"
