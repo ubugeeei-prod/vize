@@ -16,6 +16,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { isEntrypoint } from "../../../support/command-runtime.ts";
 
@@ -95,7 +96,7 @@ function runOnce(label: string, run: number, command: readonly string[]): RunRep
   const result = timed
     ? spawnSync(
         "sh",
-        ["-c", 'status=0; "$@" || status=$?; times >&3; exit "$status"', "sh", ...command],
+        [fileURLToPath(new URL("./temp-leak-command.sh", import.meta.url)), ...command],
         { env, stdio: ["inherit", "inherit", "inherit", "pipe"], encoding: "utf8" },
       )
     : spawnSync(command[0], command.slice(1), { env, stdio: "inherit" });

@@ -1,0 +1,12 @@
+amends "../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "sh"
+
+commands {
+  #"""
+  command_status=0
+  "$@" || command_status=$?
+  times >&3
+  exit "$command_status"
+  """#
+}
