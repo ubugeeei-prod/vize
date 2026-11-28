@@ -32,7 +32,6 @@
       `RUSTUP_TOOLCHAIN` = "1.100.1"
       `RAYON_NUM_THREADS` = "4"
       `NODE_OPTIONS` = "${{ matrix.mode == 'vue' && '--disable-warning=DEP0040 --disable-warning=DEP0169' || '' }}"
-      `RUNNER_ENVIRONMENT` = "${{ runner.environment }}"
     }
     `steps` = new Listing {
       new Dynamic {
@@ -83,6 +82,7 @@
         `if` = "${{ matrix.mode == 'vue' }}"
         `env` = new Dynamic {
           `GITHUB_ACTION_PATH` = "${{ github.workspace }}/.github/actions/check-vue-parity"
+          `RUNNER_ENVIRONMENT` = "${{ runner.environment }}"
         }
         `run` = ". .github/actions/check-vue-parity/scripts/record-runner-process-budget-baseline.sh"
       }
@@ -93,6 +93,9 @@
       }
       new Dynamic {
         `name` = "Run complete original correctness commands and retain failures"
+        `env` = new Dynamic {
+          `RUNNER_ENVIRONMENT` = "${{ runner.environment }}"
+        }
         `run` = "node .unsafe-driver/tools/ci/unsafe-baseline-correctness/run.ts"
       }
       new Dynamic {

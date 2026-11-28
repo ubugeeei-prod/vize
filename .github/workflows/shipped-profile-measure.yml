@@ -33,7 +33,6 @@ jobs:
       RUSTUP_TOOLCHAIN: 1.100.1
       RAYON_NUM_THREADS: "4"
       NODE_OPTIONS: ${{ matrix.mode == 'vue' && '--disable-warning=DEP0040 --disable-warning=DEP0169' || '' }}
-      RUNNER_ENVIRONMENT: ${{ runner.environment }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -71,11 +70,14 @@ jobs:
         if: ${{ matrix.mode == 'vue' }}
         env:
           GITHUB_ACTION_PATH: ${{ github.workspace }}/.github/actions/check-vue-parity
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: . .github/actions/check-vue-parity/scripts/record-runner-process-budget-baseline.sh
       - name: Install original coverage Pkl provider before any JS hydration
         if: ${{ matrix.mode == 'coverage' }}
         run: npm install --global @pkl-community/pkl@0.27.2
       - name: Run complete original correctness commands and retain failures
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: node .unsafe-driver/tools/ci/unsafe-baseline-correctness/run.ts
       - name: Retain literal source results actual images raw packets snapshots and wires
         if: always()
