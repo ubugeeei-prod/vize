@@ -8,6 +8,7 @@ use std::{
 };
 
 mod canon_leftovers_generated;
+mod component_self_generated;
 mod constructor_noinfer_generated;
 mod constructor_without_args;
 mod controls;
@@ -253,6 +254,7 @@ fn expected(current_providers: bool) -> (Value, Value) {
     constructor_noinfer_generated::apply(&mut manifest, &mut members);
     setup_verbatim_generated::apply(&mut manifest, &mut members);
     fallthrough_source_generated::apply(&mut manifest, &mut members);
+    component_self_generated::apply(&mut manifest, &mut members);
     (manifest, json!(members))
 }
 
