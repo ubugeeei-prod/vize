@@ -213,6 +213,32 @@ fn unused_components_can_report_despite_a_dynamic_is_binding() {
 }
 
 #[test]
+fn configured_dynamic_is_reporting_keeps_literal_component_uses() {
+    for literal in ["is=\"Used\"", ":is=\"'Used'\"", "v-is=\"'Used'\""] {
+        let source = format!(
+            "<script>\nimport Used from './Used.vue'\nimport Unused from './Unused.vue'\nexport default {{ components: {{ Used, Unused }} }}\n</script>\n<template><component :is=\"current\" /><component {literal} /></template>\n"
+        );
+        let configured = linter(
+            "vue/no-unused-components",
+            serde_json::json!({ "vue/no-unused-components": { "ignoreWhenBindingPresent": false } }),
+        );
+        let messages = configured
+            .lint_sfc(&source, "Probe.vue")
+            .diagnostics
+            .into_iter()
+            .map(|diagnostic| diagnostic.message)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            messages,
+            vec![String::from(
+                "Component 'Unused' is registered but never used in template"
+            )],
+            "{literal}"
+        );
+    }
+}
+
+#[test]
 fn v_html_ignore_pattern_matches_names_and_expression_text() {
     let source = r#"<div><p v-html="safeHtml" /><p v-html="(safeHtml)" /><p v-html="render(safe)" /><p v-html="safe.html" /><p v-html="raw" /></div>"#;
     let default = linter("vue/no-v-html", serde_json::json!({}));

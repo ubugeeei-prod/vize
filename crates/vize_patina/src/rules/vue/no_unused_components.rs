@@ -329,7 +329,7 @@ impl Rule for NoUnusedComponents {
             (template_unused_components, import_statement_ranges)
         };
 
-        literal_is::retain_unnamed_by_is(&root.children, &mut template_unused_components);
+        literal_is::retain_unnamed_by_is(self, &root.children, &mut template_unused_components);
         let script_setup_candidate_names: Vec<_> = template_unused_components
             .iter()
             .filter(|component| component.is_script_setup_import)
