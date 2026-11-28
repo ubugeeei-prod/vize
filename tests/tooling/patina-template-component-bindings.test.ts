@@ -16,7 +16,7 @@ const fixture = JSON.parse(
     "utf8",
   ),
 );
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const packageManifest = path.join(root, "tools/benchmarks/scripts/package.json");
 const requireProvider = createRequire(
   process.env.VIZE_LEGACY_API_PROVIDER_MANIFEST ?? packageManifest,
@@ -25,8 +25,17 @@ const requireParser = createRequire(
   process.env.VIZE_LEGACY_API_SCRIPT_PARSER_MANIFEST ?? packageManifest,
 );
 
-function compilerPacket(compiler, source) {
-  const diagnostic = (error) =>
+type CompilerSfc = typeof import("vue-legacy-instance-oracle/compiler-sfc");
+type BindingMetadata = NonNullable<ReturnType<CompilerSfc["compileScript"]>["bindings"]>;
+interface CompilerDiagnostic {
+  name: string;
+  message: string;
+  code?: unknown;
+  loc?: unknown;
+}
+
+function compilerPacket(compiler: CompilerSfc, source: string) {
+  const diagnostic = (error: string | CompilerDiagnostic) =>
     typeof error === "string"
       ? error
       : {
@@ -36,8 +45,8 @@ function compilerPacket(compiler, source) {
           loc: error.loc ?? null,
         };
   const parsed = compiler.parse(source, { filename: "Component.vue" });
-  let script = null;
-  let scriptError = null;
+  let script: { bindings: BindingMetadata; [field: string]: unknown } | null = null;
+  let scriptError: { name: string; message: string } | null = null;
   try {
     const compiled = compiler.compileScript(parsed.descriptor, {
       id: "component-binding-control",
@@ -52,7 +61,8 @@ function compilerPacket(compiler, source) {
       map: compiled.map ?? null,
     };
   } catch (error) {
-    scriptError = { name: error.name, message: error.message };
+    const failure = error as Error;
+    scriptError = { name: failure.name, message: failure.message };
   }
   const compiled = compiler.compileTemplate({
     id: "component-binding-control",
@@ -86,7 +96,7 @@ function compilerPacket(compiler, source) {
 await test("component-owned reserved spellings retain complete pinned compiler and reference observations", async () => {
   assert.equal(fixture.schema, 1);
   assert.equal(fixture.records.length, 30);
-  assert.equal(new Set(fixture.records.map((record) => record.id)).size, 30);
+  assert.equal(new Set(fixture.records.map((record: { id: string }) => record.id)).size, 30);
   const scriptParser = requireParser("@typescript-eslint/parser");
   for (const [name, key] of [
     ["eslint", "eslint"],

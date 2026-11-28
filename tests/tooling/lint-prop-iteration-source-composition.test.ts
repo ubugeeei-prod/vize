@@ -4,19 +4,55 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
+interface Cell {
+  body: string;
+  bytes: number;
+  sha256: string;
+  blob: string;
+}
+interface FrameRow {
+  path: string;
+  sha256: string;
+  bytes: number;
+  gitBlob: string;
+}
+interface Frame {
+  current: FrameRow[];
+  [key: string]: unknown;
+}
+interface Change {
+  path: string;
+  bodies: { after: Cell; base: Cell; own: Cell; parent: Cell };
+  inverseEdits: { remove: string; restore: string }[];
+}
+interface ChecksumInverse {
+  before: Cell;
+  after: Cell;
+  afterDigest: string;
+  beforeDigest: string;
+}
+interface Proof {
+  credit: Record<string, boolean>;
+  frames: Record<string, Cell>;
+  changes: Change[];
+  checksumInverses: ChecksumInverse[];
+  parent?: unknown;
+  own?: unknown;
+}
+
 const root = path.resolve(import.meta.dirname, "../..");
 const fixture = "tests/_fixtures/ci/lint-prop-iteration-source-composition/proof.json";
 const digest = "94f8cdc93f2525a01af35976f52009599ae5491f3198fa56aea6615a7d15208e";
-const sha = (body) => createHash("sha256").update(body).digest("hex");
-const blob = (body) =>
+const sha = (body: Buffer) => createHash("sha256").update(body).digest("hex");
+const blob = (body: Buffer) =>
   createHash("sha1")
     .update("blob " + body.length + "\0")
     .update(body)
     .digest("hex");
 const bytes = fs.readFileSync(path.join(root, fixture));
 assert.equal(sha(bytes), digest, "complete immutable cumulative authority");
-const original = JSON.parse(bytes);
-function decode(cell) {
+const original = JSON.parse(String(bytes)) as Proof;
+function decode(cell: Cell) {
   const body = Buffer.from(cell.body, "base64");
   assert.equal(body.toString("base64"), cell.body);
   assert.equal(body.length, cell.bytes);
@@ -24,14 +60,14 @@ function decode(cell) {
   assert.equal(blob(body), cell.blob);
   return body;
 }
-function inverse(body, remove, restore) {
+function inverse(body: Buffer, remove: Buffer, restore: Buffer) {
   assert(remove.length > 0);
   const offset = body.indexOf(remove);
   assert(offset >= 0);
   assert.equal(body.indexOf(remove, offset + 1), -1);
   return Buffer.concat([body.subarray(0, offset), restore, body.subarray(offset + remove.length)]);
 }
-function verify(proof) {
+function verify(proof: Proof) {
   assert.deepEqual(proof, original, "only this complete reviewed parent and child composition");
   assert.deepEqual(proof.credit, {
     sourceOnly: true,
@@ -40,10 +76,10 @@ function verify(proof) {
     performance: false,
     matrix: false,
   });
-  const frames = Object.fromEntries(
-    Object.entries(proof.frames).map(([name, cell]) => [name, JSON.parse(decode(cell))]),
+  const frames: Record<string, Frame> = Object.fromEntries(
+    Object.entries(proof.frames).map(([name, cell]) => [name, JSON.parse(String(decode(cell)))]),
   );
-  const metadata = (frame) =>
+  const metadata = (frame: Frame) =>
     Object.fromEntries(Object.entries(frame).filter(([k]) => k !== "current"));
   for (const frame of Object.values(frames)) {
     assert.deepEqual(metadata(frame), metadata(frames.base));
@@ -69,7 +105,7 @@ function verify(proof) {
     for (const edit of change.inverseEdits)
       body = inverse(body, Buffer.from(edit.remove, "base64"), Buffer.from(edit.restore, "base64"));
     assert.deepEqual(body, parent, "whole incoming parent retained: " + change.path);
-    const row = changed.find((entry) => entry.path === change.path);
+    const row = changed.find((entry) => entry.path === change.path) as FrameRow;
     assert.equal(row.sha256, change.bodies.after.sha256);
     assert.equal(row.bytes, change.bodies.after.bytes);
     assert.equal(row.gitBlob, change.bodies.after.blob);
@@ -88,7 +124,7 @@ void test("the sealed 323-body composition retains the complete incoming iterati
   verify(original);
 });
 void test("partial, reordered, foreign, body-edited and credited composition declarations refuse", () => {
-  const mutations = [
+  const mutations: ((p: Proof) => unknown)[] = [
     (p) => p.changes.pop(),
     (p) => p.changes.reverse(),
     (p) => p.changes.push(structuredClone(p.changes[0])),

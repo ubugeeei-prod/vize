@@ -9,7 +9,10 @@ import {
 } from "../../tools/support/compat/davinci/lib/rule-parity-matrix.ts";
 import { RULES_DIR } from "../../tools/support/compat/davinci/lib/rule-parity-paths.ts";
 import { collectPrivateScriptCallbacks } from "../../tools/support/compat/davinci/lib/rule-parity-private-script.ts";
-import { parseRuleSource } from "../../tools/support/compat/davinci/lib/rule-parity-rules.ts";
+import {
+  parseRuleSource,
+  type ParsedRuleFile,
+} from "../../tools/support/compat/davinci/lib/rule-parity-rules.ts";
 
 const model = {
   templateHooks: ["as_sfc_script_rule", "run_on_template", "run_on_sfc"],
@@ -41,7 +44,7 @@ const sources = (parent = owner, child = callback) => [
   parseRuleSource(parent, "sample/owner.rs", model),
   parseRuleSource(child, "sample/owner/adapter.rs", model),
 ];
-const associate = (files, registered = new Set(["Owner"])) =>
+const associate = (files: ParsedRuleFile[], registered: ReadonlySet<string> = new Set(["Owner"])) =>
   collectPrivateScriptCallbacks(files, registered);
 
 void test("direct private callbacks retain one generic owner identity and no template hook", () => {
@@ -65,7 +68,7 @@ void test("direct private callbacks retain one generic owner identity and no tem
     assert.equal(byCallback.size, 1);
     assert.equal(byParent.size, 1);
     const binding = [...byParent.values()][0];
-    assert.equal(binding.parent.meta.name, "sample/owned-callback");
+    assert.equal(binding.parent.meta?.name, "sample/owned-callback");
     assert.equal(binding.callback.meta, null);
     assert.equal(binding.type, "Delegate");
     assert.equal(binding.field, "callback");
@@ -76,7 +79,7 @@ void test("direct private callbacks retain one generic owner identity and no tem
 });
 
 void test("foreign, missing, ambiguous and standalone callback evidence fails closed", async (t) => {
-  const variants = [
+  const variants: [string, () => ParsedRuleFile[]][] = [
     ["missing owner", () => sources().slice(1)],
     [
       "foreign module owner",
@@ -236,16 +239,22 @@ void test("the actual repository matrix adds the parent's SFC script surface wit
   const matrix = buildMatrix();
   assert.equal(matrix.privateScripts.byCallback.size, 1);
   const binding = [...matrix.privateScripts.byParent.values()][0];
-  assert.equal(binding.parent.meta.name, "vue/no-mutating-props");
+  const parentMeta = binding.parent.meta;
+  assert.ok(parentMeta);
+  assert.equal(parentMeta.name, "vue/no-mutating-props");
   assert.equal(binding.callback.meta, null);
   assert.equal(binding.type, "OptionsApiScript");
   assert.equal(binding.field, "options");
   assert.equal(matrix.rules.size, matrix.ruleFiles.length);
   assert.equal(
-    matrix.ruleFiles.filter((file) => file.meta.name === binding.parent.meta.name).length,
+    matrix.ruleFiles.filter((file) => {
+      assert.ok(file.meta);
+      return file.meta.name === parentMeta.name;
+    }).length,
     1,
   );
-  const rule = matrix.rules.get(binding.parent.meta.name);
+  const rule = matrix.rules.get(parentMeta.name);
+  assert.ok(rule);
   assert.equal(rule.registered, true);
   assert.equal(rule.family, "template-family");
   assert.equal(rule.sfc, "yes");

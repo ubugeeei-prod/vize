@@ -6,13 +6,20 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import { rustCachePolicy } from "../../.github/actions/setup-rust-sticky-cache/cache-policy.ts";
 import { cacheFixture, executeCacheAction } from "./support/rust-cache-fixture.ts";
+import type {
+  CacheAction,
+  CacheActionResult,
+  CacheFixture,
+} from "./support/rust-cache-fixture-types.ts";
 import { allMountFailures, assertNoCandidateCommit } from "./support/rust-cache-candidates.ts";
 
-const steps = parse(
-  readFileSync(
-    new URL("../../.github/actions/setup-rust-sticky-cache/action.yml", import.meta.url),
-    "utf8",
-  ),
+const steps = (
+  parse(
+    readFileSync(
+      new URL("../../.github/actions/setup-rust-sticky-cache/action.yml", import.meta.url),
+      "utf8",
+    ),
+  ) as CacheAction
 ).runs.steps;
 const paths = {
   role: "check-vize-apps",
@@ -21,7 +28,7 @@ const paths = {
   secondaryPath: "base/target",
 };
 
-function advanceSource(fixture) {
+function advanceSource(fixture: CacheFixture) {
   const source = "new source after the original trusted seed\n";
   writeFileSync(join(fixture.cwd, "source.txt"), source);
   fixture.git("add", "source.txt");
@@ -39,7 +46,7 @@ function advanceSource(fixture) {
   return { source, sourceSha: sha, checkoutSha: sha };
 }
 
-function savedTargets(result) {
+function savedTargets(result: CacheActionResult) {
   return result.trace.filter(
     (row) =>
       row.kind === "cache-post" && ["target", "secondary"].includes(row.name) && row.saved !== null,
@@ -66,9 +73,9 @@ function archivalSteps() {
 await test("mounted targets never archive across source commits while the original keys archive again", () => {
   const original = archivalSteps();
   for (const step of original) {
-    if (step.name === "Cache Rust target or seed it from the trusted sticky clone")
+    if (step.name === "Cache Rust target or seed it from the trusted sticky clone" && step.with)
       step.with.key = "${{ steps.cache-policy.outputs.target-key }}";
-    if (step.name === "Cache the secondary Rust target or seed its trusted clone")
+    if (step.name === "Cache the secondary Rust target or seed its trusted clone" && step.with)
       step.with.key = "${{ steps.cache-policy.outputs.secondary-key }}";
   }
   for (const actionSteps of [original, steps])
@@ -83,11 +90,11 @@ await test("mounted targets never archive across source commits while the origin
       const second = executeCacheAction(fixture, { ...context, ...changed }, options);
       assert.equal(second.status, 0);
       const workload = second.trace.find((row) => row.kind === "workload");
+      assert.ok(workload);
       assert.equal(workload.artifact, createHash("sha256").update(changed.source).digest("hex"));
-      assert.notEqual(
-        workload.artifact,
-        first.trace.find((row) => row.kind === "workload").artifact,
-      );
+      const firstWorkload = first.trace.find((row) => row.kind === "workload");
+      assert.ok(firstWorkload);
+      assert.notEqual(workload.artifact, firstWorkload.artifact);
       assert.equal(workload.before, "sticky clone");
       assert.ok(second.trace.filter((row) => row.kind === "cache").every((row) => row.lookup));
       const targets = second.trace.filter(
@@ -133,6 +140,7 @@ await test("a mounted stable seed remains a compatible restore for untrusted cur
     assertNoCandidateCommit(result.trace);
     for (const seed of seeds) {
       const restored = result.trace.find((row) => row.kind === "cache" && row.name === seed.name);
+      assert.ok(restored);
       assert.equal(restored.matchedKey, seed.key);
       assert.equal(restored.restoredArtifact, seed.saved);
       assert.equal(restored.version, seed.version);
@@ -141,6 +149,7 @@ await test("a mounted stable seed remains a compatible restore for untrusted cur
       assert.equal(restored.hit, "partial");
     }
     const workload = result.trace.find((row) => row.kind === "workload");
+    assert.ok(workload);
     assert.equal(workload.before, "Actions restore");
     assert.equal(workload.artifact, createHash("sha256").update(changed.source).digest("hex"));
   });
@@ -150,9 +159,9 @@ await test("an old per-SHA seed remains lookup-only without migration archives",
   cacheFixture((fixture) => {
     const original = archivalSteps();
     for (const step of original) {
-      if (step.name === "Cache Rust target or seed it from the trusted sticky clone")
+      if (step.name === "Cache Rust target or seed it from the trusted sticky clone" && step.with)
         step.with.key = "${{ steps.cache-policy.outputs.target-key }}";
-      if (step.name === "Cache the secondary Rust target or seed its trusted clone")
+      if (step.name === "Cache the secondary Rust target or seed its trusted clone" && step.with)
         step.with.key = "${{ steps.cache-policy.outputs.secondary-key }}";
     }
     const context = { ...fixture.context(), ...paths };
@@ -200,7 +209,9 @@ await test("nonmounted trusted targets retain exact-source saves independently o
       assert.equal(second.status, 0);
       for (const name of ["target", "secondary"]) {
         const before = first.trace.find((row) => row.kind === "cache" && row.name === name);
+        assert.ok(before);
         const after = second.trace.find((row) => row.kind === "cache" && row.name === name);
+        assert.ok(after);
         const post = second.trace.find((row) => row.kind === "cache-post" && row.name === name);
         const mounted = mode !== "github-hosted" && !options.mountFailures.includes(name);
         assert.equal(after.lookup, mounted);
@@ -210,8 +221,9 @@ await test("nonmounted trusted targets retain exact-source saves independently o
           assert.equal(post, undefined);
         } else {
           assert.notEqual(after.key, before.key);
-          assert.ok(after.key.endsWith(changed.checkoutSha));
+          assert.ok(after.key?.endsWith(changed.checkoutSha));
           assert.equal(after.hit, "partial");
+          assert.ok(post);
           assert.ok(post.saved !== null);
         }
       }

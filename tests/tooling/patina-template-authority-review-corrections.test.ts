@@ -18,7 +18,7 @@ const overlay = JSON.parse(
     "utf8",
   ),
 );
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const proofBytes = fs.readFileSync(
   path.join(
     root,
@@ -31,7 +31,7 @@ assert.equal(hash(proofBytes), overlay.proof.sha256);
 const proofJson = gunzipSync(proofBytes);
 assert.equal(proofJson.length, overlay.proof.uncompressedBytes);
 assert.equal(hash(proofJson), overlay.proof.uncompressedSha256);
-const fixture = JSON.parse(proofJson);
+const fixture = JSON.parse(String(proofJson));
 
 const packageManifest = path.join(root, "tools/benchmarks/scripts/package.json");
 const requireProvider = createRequire(
@@ -41,8 +41,17 @@ const requireParser = createRequire(
   process.env.VIZE_LEGACY_API_SCRIPT_PARSER_MANIFEST ?? packageManifest,
 );
 
-function compilerPacket(compiler, source) {
-  const diagnostic = (error) =>
+type CompilerSfc = typeof import("vue-legacy-instance-oracle/compiler-sfc");
+type BindingMetadata = NonNullable<ReturnType<CompilerSfc["compileScript"]>["bindings"]>;
+interface CompilerDiagnostic {
+  name: string;
+  message: string;
+  code?: unknown;
+  loc?: unknown;
+}
+
+function compilerPacket(compiler: CompilerSfc, source: string) {
+  const diagnostic = (error: string | CompilerDiagnostic) =>
     typeof error === "string"
       ? error
       : {
@@ -52,8 +61,8 @@ function compilerPacket(compiler, source) {
           loc: error.loc ?? null,
         };
   const parsed = compiler.parse(source, { filename: "Component.vue" });
-  let script = null;
-  let scriptError = null;
+  let script: { bindings: BindingMetadata; [field: string]: unknown } | null = null;
+  let scriptError: { name: string; message: string } | null = null;
   try {
     const compiled = compiler.compileScript(parsed.descriptor, {
       id: "component-binding-control",
@@ -68,7 +77,8 @@ function compilerPacket(compiler, source) {
       map: compiled.map ?? null,
     };
   } catch (error) {
-    scriptError = { name: error.name, message: error.message };
+    const failure = error as Error;
+    scriptError = { name: failure.name, message: failure.message };
   }
   const compiled = compiler.compileTemplate({
     id: "component-binding-control",
@@ -99,7 +109,29 @@ function compilerPacket(compiler, source) {
   );
 }
 
-function erasePacket(typescript, source) {
+type TypeScript = typeof import("typescript");
+type VueRuntime = typeof import("vue-legacy-instance-oracle");
+// setupState is internal to the runtime and absent from its public declarations.
+type ComponentInstance = NonNullable<ReturnType<VueRuntime["getCurrentInstance"]>> & {
+  setupState: Record<string, unknown>;
+};
+type RootComponent = Parameters<ReturnType<VueRuntime["createRenderer"]>["createApp"]>[0];
+type RenderFunction = () => unknown;
+interface FrozenRecord {
+  id: string;
+  source: string;
+  sourceSha256: string;
+}
+interface FrozenCliCase {
+  id: string;
+  expected: { messages: object[] }[];
+}
+interface FrozenOriginal {
+  records: FrozenRecord[];
+  cases: FrozenCliCase[];
+}
+
+function erasePacket(typescript: TypeScript, source: string) {
   const result = typescript.transpileModule(source, {
     compilerOptions: {
       target: typescript.ScriptTarget.ES2022,
@@ -119,28 +151,51 @@ function erasePacket(typescript, source) {
   };
 }
 
-function legacyRuntimePacket(compiler, typescript, vueRuntime, source, requireRuntime) {
-  const erase = (source) => erasePacket(typescript, source);
+interface HostNode {
+  id: number;
+  kind: string;
+  tag?: string;
+  text?: string;
+  props?: Record<string, unknown>;
+  children: HostNode[];
+}
+interface HostSnapshot {
+  id: number;
+  kind: string;
+  tag: string | undefined;
+  text: string | undefined;
+  props: Record<string, unknown> | undefined;
+  children: HostSnapshot[];
+}
+
+function legacyRuntimePacket(
+  compiler: CompilerSfc,
+  typescript: TypeScript,
+  vueRuntime: VueRuntime,
+  source: string,
+  requireRuntime: NodeJS.Require,
+) {
+  const erase = (source: string) => erasePacket(typescript, source);
   const compiled = compilerPacket(compiler, source);
   const js = erase(compiled.template.code);
-  const module = { exports: {} };
+  const module: { exports: { render?: RenderFunction } } = { exports: {} };
   compileFunction(js.outputText, ["require", "module", "exports"], { filename: "Component.js" })(
     requireRuntime,
     module,
     module.exports,
   );
-  const operations = [],
-    warnings = [],
-    errors = [],
-    children = [];
+  const operations: unknown[] = [],
+    warnings: unknown[] = [],
+    errors: unknown[] = [],
+    children: unknown[] = [];
   let nextId = 0;
-  const parents = new WeakMap();
-  const node = (kind, extra = {}) => {
-    const n = { id: nextId++, kind, ...extra, children: [] };
+  const parents = new WeakMap<HostNode, HostNode>();
+  const node = (kind: string, extra: { tag?: string; text?: string } = {}): HostNode => {
+    const n: HostNode = { id: nextId++, kind, ...extra, children: [] };
     operations.push({ operation: "create", id: n.id, kind, ...extra });
     return n;
   };
-  const renderer = vueRuntime.createRenderer({
+  const renderer = vueRuntime.createRenderer<HostNode, HostNode>({
     createElement: (tag) => node("element", { tag }),
     createText: (text) => node("text", { text }),
     createComment: (text) => node("comment", { text }),
@@ -156,7 +211,7 @@ function legacyRuntimePacket(compiler, typescript, vueRuntime, source, requireRu
       (n.props ??= {})[key] = next;
       operations.push({ operation: "patchProp", id: n.id, key, previous: previous ?? null, next });
     },
-    insert: (n, parent, anchor = null) => {
+    insert: (n, parent, anchor: HostNode | null = null) => {
       const previous = parents.get(n);
       if (previous) {
         const index = previous.children.indexOf(n);
@@ -189,22 +244,22 @@ function legacyRuntimePacket(compiler, typescript, vueRuntime, source, requireRu
   });
   const Child = {
     created() {
-      const instance = vueRuntime.getCurrentInstance();
+      const instance = vueRuntime.getCurrentInstance() as ComponentInstance;
       children.push({
         props: instance.vnode.props ?? null,
         slotNames: Object.keys(instance.slots),
       });
     },
-    render() {
+    render(this: { $slots: { default?: () => unknown } }) {
       return this.$slots.default?.();
     },
   };
   const component = { name: "LegacyControl", components: { Child }, render: module.exports.render };
-  const app = renderer.createApp(component);
+  const app = renderer.createApp(component as RootComponent);
   app.config.warnHandler = (message, _instance, trace) => warnings.push({ message, trace });
   app.config.errorHandler = (error, _instance, info) =>
-    errors.push({ name: error.name, message: error.message, info });
-  const snapshot = (n) => ({
+    errors.push({ name: (error as Error).name, message: (error as Error).message, info });
+  const snapshot = (n: HostNode): HostSnapshot => ({
     id: n.id,
     kind: n.kind,
     tag: n.tag,
@@ -215,7 +270,7 @@ function legacyRuntimePacket(compiler, typescript, vueRuntime, source, requireRu
   const container = node("root");
   let mounted = false,
     unmounted = false,
-    mountedTree = null;
+    mountedTree: HostSnapshot | null = null;
   try {
     app.mount(container);
     mounted = true;
@@ -223,7 +278,8 @@ function legacyRuntimePacket(compiler, typescript, vueRuntime, source, requireRu
     app.unmount();
     unmounted = true;
   } catch (error) {
-    errors.push({ name: error.name, message: error.message, info: "mount/unmount" });
+    const failure = error as Error;
+    errors.push({ name: failure.name, message: failure.message, info: "mount/unmount" });
   }
   return {
     renderJavaScript: js,
@@ -240,7 +296,7 @@ await test("authority review corrections retain whole frozen receipts and actual
   assert.deepEqual(overlay.legacyCorrections, fixture.legacyCorrections);
   assert.deepEqual(overlay.frozenInput, fixture.frozenInput);
   assert.deepEqual(overlay.frozenCliInput, fixture.frozenCliInput);
-  assert.equal(new Set(fixture.records.map((record) => record.id)).size, 10);
+  assert.equal(new Set(fixture.records.map((record: { id: string }) => record.id)).size, 10);
   const scriptParser = requireParser("@typescript-eslint/parser");
   for (const [name, key] of [
     ["eslint", "eslint"],
@@ -301,16 +357,16 @@ await test("authority review corrections retain whole frozen receipts and actual
     root,
     "tests/_fixtures/differential/lint/legacy-instance-apis-9217",
   );
-  const originals = [];
+  const originals: FrozenOriginal[] = [];
   for (const input of [fixture.frozenInput, fixture.frozenCliInput]) {
     const bytes = fs.readFileSync(path.join(fixtureDirectory, input.path));
     assert.equal(bytes.length, input.bytes);
     assert.equal(hash(bytes), input.sha256);
-    originals.push(JSON.parse(bytes));
+    originals.push(JSON.parse(String(bytes)));
   }
   assert.equal(fixture.legacyCorrections.length, 6);
   assert.deepEqual(
-    fixture.legacyCorrections.map((r) => r.id),
+    fixture.legacyCorrections.map((r: { id: string }) => r.id),
     [
       "legacy-slot-scope",
       "legacy-template-scope",
@@ -337,7 +393,7 @@ await test("authority review corrections retain whole frozen receipts and actual
       assert.deepEqual(actual.parseErrors, []);
       assert.deepEqual(actual.template.errors, []);
       if (expected.kind === "frozen-legacy-correction") {
-        const original = originals[0].records.find((r) => r.id === expected.id);
+        const original = originals[0].records.find((r) => r.id === expected.id) as FrozenRecord;
         assert.deepEqual(
           expected.frozenOriginalRecord,
           original,
@@ -365,7 +421,7 @@ await test("authority review corrections retain whole frozen receipts and actual
         assert.equal(runtime.observation.unmounted, true);
         assert.deepEqual(runtime.observation.errors, []);
         const listenersWarnings = runtime.observation.warnings.filter(
-          (w) =>
+          (w: { message: string }) =>
             w.message ===
             'Property "$listeners" was accessed during render but is not defined on instance.',
         );
@@ -381,15 +437,19 @@ await test("authority review corrections retain whole frozen receipts and actual
         } else {
           assert.ok(actual.template.code.includes("_ctx.$listeners"));
         }
-        const correction = fixture.legacyCorrections.find((r) => r.id === expected.id);
+        const correction = fixture.legacyCorrections.find(
+          (r: { id: string }) => r.id === expected.id,
+        );
         assert.equal(correction.source, original.source);
         assert.equal(correction.sourceSha256, original.sourceSha256);
         assert.deepEqual(correction.nativeMessages, expected.nativeCorrection.messages);
         assert.equal(correction.nativeGap, false);
         assert.equal(correction.expectedStatus, correction.nativeMessages.length ? 1 : 0);
-        const historical = originals[1].cases.find((r) => r.id === "legacy-slot-scope");
+        const historical = originals[1].cases.find(
+          (r) => r.id === "legacy-slot-scope",
+        ) as FrozenCliCase;
         const prototype = historical.expected[0].messages[0];
-        const messages = correction.nativeMessages.map((m) => ({
+        const messages = correction.nativeMessages.map((m: { start: number; end: number }) => ({
           ...prototype,
           line: 1,
           column: m.start + 1,
@@ -411,7 +471,9 @@ await test("authority review corrections retain whole frozen receipts and actual
         assert.deepEqual(expected.nativeMessages, []);
         assert.deepEqual(expected.nativeCorrection.messages, []);
         assert.equal(expected.expectedStatus, 0);
-        const guard = overlay.guardRecords.find((record) => record.id === expected.id);
+        const guard = overlay.guardRecords.find(
+          (record: { id: string }) => record.id === expected.id,
+        );
         assert.deepEqual(
           guard,
           {

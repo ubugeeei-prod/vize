@@ -8,21 +8,24 @@ import {
   renderSummary,
 } from "../../tools/support/compat/davinci/lib/croquis-render.ts";
 import { renderCroquisArtifacts } from "../../tools/support/compat/davinci/lib/croquis-shards.ts";
+import type { Analysis, SiteRow } from "../../tools/support/compat/davinci/lib/croquis-analysis.ts";
+import type { Products } from "../../tools/support/compat/davinci/lib/croquis-products.ts";
 
-const products = {
-  typeProducts: new Map([["Span", { module: "scope" }]]),
+const products: Products = {
+  typeProducts: new Map([["Span", { name: "Span", module: "scope" }]]),
   fieldProducts: new Map(),
   passthroughs: [],
 };
 
-function analysis(grep, resolved = 0, nonProduct = 0) {
-  const row = (product, sites) => ({
+function analysis(grep: number, resolved = 0, nonProduct = 0): Analysis {
+  const row = (product: string, sites: number): SiteRow => ({
     crate: "vize_l2",
     product,
     sites,
     files: new Set(["davinci/vize_l2/src/file.rs"]),
   });
   return {
+    crates: [],
     rows: new Map(resolved ? [["resolved", row("Span", resolved)]] : []),
     nonProduct: new Map(nonProduct ? [["non-product", row("Other", nonProduct)]] : []),
     grepRows: new Map([["grep", row("Span", grep)]]),
@@ -45,11 +48,13 @@ void test("grep-only native crates remain visible without generating a conflicti
   const result = analysis(4);
   assert.equal(renderCroquisArtifacts(products, result).length, 1);
   assert.match(renderSummary(products, result), /`vize_l2` \(0\/4\)/u);
-  const ungated = {
+  const ungated: Products = {
     ...products,
-    typeProducts: new Map([["UngatedNewProduct", { module: "scope" }]]),
+    typeProducts: new Map([["UngatedNewProduct", { name: "UngatedNewProduct", module: "scope" }]]),
   };
-  result.grepRows.get("grep").product = "UngatedNewProduct";
+  const grepRow = result.grepRows.get("grep");
+  assert.ok(grepRow);
+  grepRow.product = "UngatedNewProduct";
   assert.equal(gateViolations(ungated, result).missing.includes("UngatedNewProduct"), true);
 });
 

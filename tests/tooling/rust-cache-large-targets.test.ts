@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { cacheFixture, executeCacheAction } from "./support/rust-cache-fixture.ts";
+import type { CacheAction, CacheActionResult } from "./support/rust-cache-fixture-types.ts";
 import { allMountFailures, assertNoCandidateCommit } from "./support/rust-cache-candidates.ts";
 
 const action = parse(
@@ -12,7 +13,7 @@ const action = parse(
     new URL("../../.github/actions/setup-rust-sticky-cache/action.yml", import.meta.url),
     "utf8",
   ),
-);
+) as CacheAction;
 const largeRoles = ["coverage-source", "clippy-test"];
 
 await test("oversized trusted targets build normally without a cache save post", () => {
@@ -32,6 +33,7 @@ await test("oversized trusted targets build normally without a cache save post",
         const caches = result.trace.filter((row) => row.kind === "cache");
         assert.equal(caches.length, 3);
         const target = caches.find((row) => row.name === "target");
+        assert.ok(target);
         assert.equal(target.restoreOnly, true);
         assert.equal(target.lookup, scenario === "mounted");
         assert.equal(target.hit, false);
@@ -81,17 +83,20 @@ await test("a prior compatible target can still restore, then current input is r
       const previousSave = previous.trace.find(
         (row) => row.kind === "cache-post" && row.name === "target",
       );
-      assert.ok(previousSave.saved.startsWith("compiled:"));
+      assert.ok(previousSave);
+      assert.ok(previousSave.saved?.startsWith("compiled:"));
       const storedBefore = readFileSync(join(fixture.cwd, "stored-cache.json"), "utf8");
       const source = "new source after the earlier compatible cache\n";
       writeFileSync(join(fixture.cwd, "source.txt"), source);
       const result = executeCacheAction(fixture, context, { storedCache: true });
       assert.equal(result.status, 0);
       const restored = result.trace.find((row) => row.kind === "cache" && row.name === "target");
+      assert.ok(restored);
       assert.equal(restored.restoreOnly, true);
       assert.equal(restored.hit, true);
       assert.equal(restored.restoredArtifact, previousSave.saved);
       const workload = result.trace.find((row) => row.kind === "workload");
+      assert.ok(workload);
       assert.equal(workload.artifact, createHash("sha256").update(source).digest("hex"));
       assert.notEqual(`compiled:${workload.artifact}`, previousSave.saved);
       assert.equal(
@@ -122,6 +127,7 @@ await test("primary and secondary policy eligibility stay independent without mo
         ["secondary", secondary],
       ]) {
         const target = result.trace.find((row) => row.kind === "cache" && row.name === name);
+        assert.ok(target);
         assert.equal(
           result.outputs["cache-policy"][`${name}-save`],
           largeRoles.includes(role) ? "false" : "true",
@@ -179,7 +185,7 @@ await test("mounted tooling omits its archive post while the original conditions
       step.if = "${{ steps.cache-policy.outputs.target-save == 'false' }}";
   }
   for (const event of ["push", "schedule", "workflow_dispatch"])
-    for (const hit of [false, "partial", true])
+    for (const hit of [false, "partial", true] as const)
       for (const role of ["test-scripts", "Test-Scripts"])
         cacheFixture((fixture) => {
           const context = {
@@ -189,7 +195,7 @@ await test("mounted tooling omits its archive post while the original conditions
             secondarySuffix: "Linux-X64",
             secondaryPath: "secondary",
           };
-          const verify = (result) => {
+          const verify = (result: CacheActionResult) => {
             assert.equal(result.status, 0);
             const target = result.trace.filter(
               (row) => row.kind === "cache" && row.name === "target",
@@ -231,7 +237,7 @@ await test("mounted tooling omits its archive post while the original conditions
 await test("tooling mount failures and hosted fallbacks retain saves and a secondary tooling role is independent", () => {
   for (const event of ["push", "schedule", "workflow_dispatch"])
     for (const mode of ["failed-mount", "github-hosted", "ordinary-primary"])
-      for (const hit of [false, "partial", true])
+      for (const hit of [false, "partial", true] as const)
         cacheFixture((fixture) => {
           const context = {
             ...fixture.context(event),
@@ -249,6 +255,7 @@ await test("tooling mount failures and hosted fallbacks retain saves and a secon
           assert.equal(result.status, 0);
           for (const name of ["target", "secondary"]) {
             const cache = result.trace.find((row) => row.kind === "cache" && row.name === name);
+            assert.ok(cache);
             const mounted =
               mode !== "github-hosted" && (name === "secondary" || mode === "ordinary-primary");
             assert.equal(cache.restoreOnly, mounted);
@@ -258,6 +265,7 @@ await test("tooling mount failures and hosted fallbacks retain saves and a secon
             );
             assert.equal(posts.length, mounted ? 0 : 1);
             const workload = result.trace.find((row) => row.kind === "workload");
+            assert.ok(workload);
             if (!mounted)
               assert.ok(result.trace.indexOf(workload) < result.trace.indexOf(posts[0]));
             if (!mounted && name === "target" && hit !== true)

@@ -11,40 +11,110 @@ const source = fs.readFileSync(path.join(root, "editors/vscode/src/workspace-con
 
 export const CONFIG_GLOB = "original-project-config-glob";
 
-export function fileUri(pathname, scheme = "file") {
+export interface FileUri {
+  scheme: string;
+  path: string;
+  fsPath: string;
+  toString: () => string;
+}
+interface WorkspaceFolder {
+  uri: FileUri;
+  name: string;
+  index: number;
+}
+interface Disposable {
+  dispose: () => void;
+}
+type UriCallback = (uri: FileUri) => void;
+interface FolderChange {
+  added: WorkspaceFolder[];
+  removed: WorkspaceFolder[];
+}
+// Assigned by the discovery under test before any test invokes them.
+interface WatcherCallbacks {
+  create: UriCallback;
+  change: UriCallback;
+  delete: UriCallback;
+}
+interface WorkspaceCallbacks extends WatcherCallbacks {
+  folders: (change: FolderChange) => void;
+}
+interface FileSystemWatcher extends Disposable {
+  glob: RelativePattern;
+  callbacks: WatcherCallbacks;
+  onDidCreate: (callback: UriCallback) => Disposable;
+  onDidChange: (callback: UriCallback) => Disposable;
+  onDidDelete: (callback: UriCallback) => Disposable;
+}
+type NativeWatchCallback = (event: string, filename: string | null) => void;
+interface NativeWatcher extends EventEmitter {
+  parent: string;
+  options: Record<string, unknown>;
+  callback: NativeWatchCallback;
+  closed: boolean;
+  close: () => void;
+}
+export type DiscoveryOperation =
+  | ["nativeWatch", string, Record<string, unknown>]
+  | ["nativeClose", number]
+  | ["dispose", string]
+  | ["watch", RelativePattern]
+  | ["findFiles", ...unknown[]]
+  | ["configuration", string, string, string | undefined];
+/** The surface of `WorkspaceLspConfigDiscovery` these tests drive. */
+export interface WorkspaceConfigDiscovery {
+  readonly hasConfig: boolean;
+  readonly hasRootConfig: boolean;
+  findNearConfig: () => Promise<boolean>;
+  refresh: (generation?: number) => Promise<void>;
+  watch: (onChange: (reason: string) => void) => Disposable[];
+}
+interface DiscoveryOptions {
+  sourceText?: string;
+  nativeWatchError?: Error;
+  projectConfigFiles?: string[];
+  filesExclude?: unknown;
+}
+
+interface RelativePattern {
+  baseUri: FileUri;
+  pattern: string;
+}
+
+export function fileUri(pathname: string, scheme = "file"): FileUri {
   return { scheme, path: pathname, fsPath: pathname, toString: () => `${scheme}://${pathname}` };
 }
 
-function workspaceFolder(pathname, index = 0) {
+function workspaceFolder(pathname: string | FileUri, index = 0): WorkspaceFolder {
   const uri = typeof pathname === "string" ? fileUri(pathname) : pathname;
   return { uri, name: path.basename(uri.path), index };
 }
 
 export function createDiscovery(
-  findFiles = async () => [],
-  initialFolders = ["/workspace"],
+  findFiles: () => Promise<FileUri[]> = async () => [],
+  initialFolders: readonly (string | FileUri)[] = ["/workspace"],
   {
     sourceText = source,
     nativeWatchError,
-    projectConfigFiles = /** @type {string[]} */ ([]),
-    filesExclude = /** @type {unknown} */ (undefined),
-  } = {},
+    projectConfigFiles = [],
+    filesExclude,
+  }: DiscoveryOptions = {},
 ) {
   const body = stripTypeScriptTypes(sourceText, { mode: "transform" })
     .replace(/^import[\s\S]*?;\n/gm, "")
     .replace("export class WorkspaceLspConfigDiscovery", "class WorkspaceLspConfigDiscovery");
 
-  const operations = [];
-  const trace = [];
-  const callbacks = {};
-  const watchers = [];
-  const nativeWatchers = [];
+  const operations: DiscoveryOperation[] = [];
+  const trace: string[] = [];
+  const callbacks = {} as WorkspaceCallbacks;
+  const watchers: FileSystemWatcher[] = [];
+  const nativeWatchers: NativeWatcher[] = [];
   const nativeFs = {
     ...fs,
-    watch: (parent, options, callback) => {
+    watch: (parent: string, options: Record<string, unknown>, callback: NativeWatchCallback) => {
       operations.push(["nativeWatch", parent, options]);
       if (nativeWatchError) throw nativeWatchError;
-      const watcher = new EventEmitter();
+      const watcher = new EventEmitter() as NativeWatcher;
       const index = nativeWatchers.length;
       Object.assign(watcher, { parent, options, callback, closed: false });
       watcher.close = () => {
@@ -57,10 +127,12 @@ export function createDiscovery(
       return watcher;
     },
   };
-  const disposable = (name) => ({ dispose: () => operations.push(["dispose", name]) });
+  const disposable = (name: string): Disposable => ({
+    dispose: () => operations.push(["dispose", name]),
+  });
   const workspace = {
     workspaceFolders: initialFolders.map(workspaceFolder),
-    getWorkspaceFolder: (uri) =>
+    getWorkspaceFolder: (uri: FileUri) =>
       workspace.workspaceFolders
         .filter(
           ({ uri: folder }) =>
@@ -68,24 +140,24 @@ export function createDiscovery(
             (uri.path === folder.path || uri.path.startsWith(`${folder.path}/`)),
         )
         .sort((left, right) => right.uri.path.length - left.uri.path.length)[0],
-    createFileSystemWatcher: (glob) => {
+    createFileSystemWatcher: (glob: RelativePattern) => {
       operations.push(["watch", glob]);
       const index = watchers.length;
       const prefix = index === 0 ? "" : `${index}:`;
-      const handlers = index === 0 ? callbacks : {};
-      const watcher = {
+      const handlers: WatcherCallbacks = index === 0 ? callbacks : ({} as WatcherCallbacks);
+      const watcher: FileSystemWatcher = {
         glob,
         callbacks: handlers,
         dispose: () => operations.push(["dispose", `${prefix}watcher`]),
-        onDidCreate: (callback) => {
+        onDidCreate: (callback: UriCallback) => {
           handlers.create = callback;
           return disposable(`${prefix}create`);
         },
-        onDidChange: (callback) => {
+        onDidChange: (callback: UriCallback) => {
           handlers.change = callback;
           return disposable(`${prefix}change`);
         },
-        onDidDelete: (callback) => {
+        onDidDelete: (callback: UriCallback) => {
           handlers.delete = callback;
           return disposable(`${prefix}delete`);
         },
@@ -93,24 +165,26 @@ export function createDiscovery(
       watchers.push(watcher);
       return watcher;
     },
-    onDidChangeWorkspaceFolders: (callback) => {
+    onDidChangeWorkspaceFolders: (callback: (change: FolderChange) => void) => {
       callbacks.folders = callback;
       return disposable("folders");
     },
-    findFiles: (...arguments_) => {
+    findFiles: (...arguments_: unknown[]) => {
       operations.push(["findFiles", ...arguments_]);
       return findFiles();
     },
-    getConfiguration: (section, scope) => ({
-      get: (key) => {
+    getConfiguration: (section: string, scope?: FileUri) => ({
+      get: (key: string) => {
         operations.push(["configuration", section, key, scope?.fsPath]);
         return filesExclude;
       },
     }),
   };
   class RelativePattern {
-    constructor(baseUri, pattern) {
-      this.baseUri = baseUri.uri ?? baseUri;
+    baseUri: FileUri;
+    pattern: string;
+    constructor(baseUri: FileUri | WorkspaceFolder, pattern: string) {
+      this.baseUri = ("uri" in baseUri ? baseUri.uri : undefined) ?? (baseUri as FileUri);
       this.pattern = pattern;
     }
   }
@@ -118,7 +192,10 @@ export function createDiscovery(
     fs: nativeFs,
     path,
     workspace,
-    Uri: { file: fileUri, joinPath: (uri, part) => fileUri(path.posix.join(uri.path, part)) },
+    Uri: {
+      file: fileUri,
+      joinPath: (uri: FileUri, part: string) => fileUri(path.posix.join(uri.path, part)),
+    },
     RelativePattern,
     WORKSPACE_PROJECT_CONFIG_FILES: projectConfigFiles,
     WORKSPACE_PROJECT_CONFIG_GLOB: CONFIG_GLOB,
@@ -126,8 +203,11 @@ export function createDiscovery(
     trace,
   });
   new vm.Script(body).runInContext(context);
-  const discovery = runVmProgram("workspace-config-discovery.js", context);
-  const setFolders = (paths) => {
+  const discovery: WorkspaceConfigDiscovery = runVmProgram(
+    "workspace-config-discovery.js",
+    context,
+  );
+  const setFolders = (paths: readonly string[]) => {
     const previous = workspace.workspaceFolders;
     const next = paths.map(workspaceFolder);
     workspace.workspaceFolders = next;

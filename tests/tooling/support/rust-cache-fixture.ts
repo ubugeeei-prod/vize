@@ -19,11 +19,25 @@ import {
   invocationWords,
   isProgramCommand,
 } from "../../../tools/support/ci/automation-commands.ts";
+import type {
+  BackendRequest,
+  CacheAction,
+  CacheActionOptions,
+  CacheActionResult,
+  CacheContext,
+  CacheFixture,
+  CacheStep,
+  CacheTraceRow,
+  ExpressionValue,
+  FixtureContext,
+  StepOutputs,
+} from "./rust-cache-fixture-types.ts";
 
 const actionDir = fileURLToPath(
   new URL("../../../.github/actions/setup-rust-sticky-cache", import.meta.url),
 );
-const action = parse(readFileSync(join(actionDir, "action.yml"), "utf8"));
+
+const action = parse(readFileSync(join(actionDir, "action.yml"), "utf8")) as CacheAction;
 
 const backend = `import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -106,19 +120,24 @@ if (request.kind === "sticky") {
 } else throw Error("unrecognized fake backend");
 `;
 
-function execute(program, args, cwd, env = process.env) {
+function execute(
+  program: string,
+  args: readonly string[],
+  cwd: string,
+  env: NodeJS.ProcessEnv = process.env,
+) {
   const result = spawnSync(program, args, { cwd, env, encoding: "utf8", shell: false });
   assert.equal(result.error, undefined);
   return result;
 }
 
-export function cacheFixture(callback) {
+export function cacheFixture(callback: (fixture: CacheFixture) => void) {
   const cwd = mkdtempSync(join(tmpdir(), "vize-cache-policy-"));
   try {
     writeFileSync(join(cwd, "Cargo.lock"), "frozen fixture lock\n");
     writeFileSync(join(cwd, "rust-toolchain.toml"), '[toolchain]\nchannel="1.98.0"\n');
     writeFileSync(join(cwd, "source.txt"), "source that must be built on every cache outcome\n");
-    const git = (...args) => {
+    const git = (...args: string[]) => {
       const result = execute("git", args, cwd);
       assert.equal(result.status, 0, result.stderr);
       return result.stdout.trim();
@@ -144,7 +163,7 @@ export function cacheFixture(callback) {
       readToolingProgram("commands/rust-cache-fixture/probe.js.in", { NODE: process.execPath }),
     );
     chmodSync(probe, 0o755);
-    const context = (eventName = "push", ref = "refs/heads/main") => ({
+    const context = (eventName = "push", ref = "refs/heads/main"): FixtureContext => ({
       eventName,
       ref,
       repository: "example/repo",
@@ -170,7 +189,12 @@ export function cacheFixture(callback) {
   }
 }
 
-function value(expression, inputs, outputs, inner = false) {
+function value(
+  expression: string,
+  inputs: Record<string, string>,
+  outputs: StepOutputs,
+  inner = false,
+): ExpressionValue {
   if (!inner && !expression.includes("${{")) return expression;
   const expr = expression.replace(/^\s*\$\{\{\s*|\s*\}\}\s*$/g, "").trim();
   for (const operator of [" || ", " && "]) {
@@ -206,8 +230,8 @@ function value(expression, inputs, outputs, inner = false) {
 }
 
 export function executeCacheAction(
-  fixture,
-  context,
+  fixture: CacheFixture,
+  context: CacheContext,
   {
     mountFailures = [],
     hit = false,
@@ -215,14 +239,14 @@ export function executeCacheAction(
     storedCache = false,
     secondaryWorkload = false,
     steps = action.runs.steps,
-  } = {},
-) {
+  }: CacheActionOptions = {},
+): CacheActionResult {
   const { cwd } = fixture;
   const traceFile = join(cwd, "trace.jsonl");
   const traceStart = existsSync(traceFile)
     ? readFileSync(traceFile, "utf8").trim().split("\n").length
     : 0;
-  const inputs = {
+  const inputs: Record<string, string> = {
     key: context.role,
     "cache-key-suffix": context.suffix,
     "target-path": context.targetPath,
@@ -236,7 +260,7 @@ export function executeCacheAction(
     arch: context.runnerArch,
   };
   writeFileSync(join(cwd, "event.json"), JSON.stringify(context.event));
-  const outputs = {};
+  const outputs: StepOutputs = {};
   const env = {
     ...process.env,
     PATH: `${join(cwd, "bin")}:${dirname(process.execPath)}:${process.env.PATH}`,
@@ -252,7 +276,7 @@ export function executeCacheAction(
     VIZE_FAKE_CACHE_ROOT: cwd,
     VIZE_FAKE_SECONDARY_PATH: context.secondaryPath ? resolve(cwd, context.secondaryPath) : "",
   };
-  const child = (request) => {
+  const child = (request: BackendRequest) => {
     const result = execute(
       process.execPath,
       [join(cwd, "backend.mjs"), JSON.stringify(request)],
@@ -262,7 +286,7 @@ export function executeCacheAction(
     assert.equal(result.status, 0, result.stderr);
   };
   let status = 0;
-  const posts = [];
+  const posts: BackendRequest[] = [];
   for (const step of steps) {
     if (step.if && !value(step.if, inputs, outputs)) continue;
     const policy = step.uses === "./.github/actions/setup-rust-sticky-cache/cache-policy";
@@ -270,7 +294,7 @@ export function executeCacheAction(
       const file = join(cwd, `output-${step.id}.txt`);
       writeFileSync(file, "");
       const stepEnv = Object.fromEntries(
-        Object.entries(step.env ?? {}).map(([key, expr]) => [
+        Object.entries(step.env ?? {}).map(([key, expr]): [string, string] => [
           key,
           String(value(expr, inputs, outputs)),
         ]),
@@ -281,10 +305,14 @@ export function executeCacheAction(
             join(
               actionDir,
               "cache-policy",
-              parse(readFileSync(join(actionDir, "cache-policy/action.yml"), "utf8")).runs.main,
+              (
+                parse(readFileSync(join(actionDir, "cache-policy/action.yml"), "utf8")) as {
+                  runs: { main: string };
+                }
+              ).runs.main,
             ),
           ]
-        : invocationWords(step.run);
+        : invocationWords(step.run ?? "");
       assert.ok(
         words && (policy || isProgramCommand(words)),
         "cache steps must name their program",
@@ -302,21 +330,26 @@ export function executeCacheAction(
         status = result.status ?? 1;
         break;
       }
-      outputs[step.id] = Object.fromEntries(
+      outputs[String(step.id)] = Object.fromEntries(
         readFileSync(file, "utf8")
           .trim()
           .split("\n")
           .filter(Boolean)
-          .map((line) => {
+          .map((line): [string, string] => {
             const split = line.indexOf("=");
             return [line.slice(0, split), line.slice(split + 1)];
           }),
       );
     } else {
+      // A step without `run` is an action call, which always names `uses` and `with`.
+      const { uses, with: parameters } = step as Required<Pick<CacheStep, "uses" | "with">>;
       const args = Object.fromEntries(
-        Object.entries(step.with).map(([key, expr]) => [key, value(expr, inputs, outputs)]),
+        Object.entries(parameters).map(([key, expr]): [string, ExpressionValue] => [
+          key,
+          value(expr, inputs, outputs),
+        ]),
       );
-      if (step.uses === "./.github/actions/reuse-rust-target") continue; // own test file
+      if (uses === "./.github/actions/reuse-rust-target") continue; // own test file
       const path = String(args.path);
       const name = path.endsWith("registry")
         ? "registry"
@@ -325,16 +358,13 @@ export function executeCacheAction(
           : resolve(cwd, path) === outputs["cache-policy"]["secondary-path"]
             ? "secondary"
             : "target";
-      if (step.uses.startsWith("useblacksmith/stickydisk@")) {
+      if (uses.startsWith("useblacksmith/stickydisk@")) {
         const fail = mountFailures.includes(name);
         const request = { name, key: args.key, path, commit: args.commit, fail };
         child({ kind: "sticky", ...request });
         posts.push({ kind: "sticky-post", ...request });
-      } else if (
-        step.uses.startsWith("actions/cache@") ||
-        step.uses.startsWith("actions/cache/restore@")
-      ) {
-        const restoreOnly = step.uses.startsWith("actions/cache/restore@");
+      } else if (uses.startsWith("actions/cache@") || uses.startsWith("actions/cache/restore@")) {
+        const restoreOnly = uses.startsWith("actions/cache/restore@");
         const request = {
           name,
           key: args.key,
@@ -347,8 +377,8 @@ export function executeCacheAction(
         };
         child({ kind: "cache", ...request });
         if (!restoreOnly)
-          posts.push({ kind: "cache-post", ...request, pathExpression: step.with.path });
-      } else throw new Error(`Unexpected cache action: ${step.uses}`);
+          posts.push({ kind: "cache-post", ...request, pathExpression: parameters.path });
+      } else throw new Error(`Unexpected cache action: ${uses}`);
     }
   }
   if (status === 0) {
@@ -361,7 +391,9 @@ export function executeCacheAction(
       });
     for (const request of posts.reverse()) {
       if (request.kind === "cache-post") {
-        request.path = value(request.pathExpression, inputs, nestedPost ? {} : outputs);
+        const { pathExpression } = request;
+        if (pathExpression === undefined) throw new TypeError("cache post lost its path input");
+        request.path = value(pathExpression, inputs, nestedPost ? {} : outputs);
         delete request.pathExpression;
       }
       child(request);
@@ -371,7 +403,7 @@ export function executeCacheAction(
     ? readFileSync(traceFile, "utf8")
         .trim()
         .split("\n")
-        .map((line) => JSON.parse(line))
+        .map((line) => JSON.parse(line) as CacheTraceRow)
         .slice(traceStart)
     : [];
   return { status, outputs, trace };

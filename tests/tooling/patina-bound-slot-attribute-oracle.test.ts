@@ -12,6 +12,32 @@ import {
   sha256,
 } from "./support/bound-slot-attribute-oracle.ts";
 
+interface NativeDiagnostic {
+  rule_name: string;
+  start: number;
+  end: number;
+}
+interface NativePacket {
+  diagnostics: NativeDiagnostic[];
+  error_count: number;
+}
+interface NativeCase {
+  id: string;
+  source: string;
+  filename: string;
+  observations: NativePacket[];
+}
+interface NativeRun {
+  sourceRevision: string;
+  executionStatus: string;
+  completedCases: number;
+  cases: NativeCase[];
+}
+interface ManifestEntry {
+  bytes: number;
+  sha256: string;
+}
+
 await test("whole full51 official Vue-base packets retain every independent finding and metadata", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-bound-slot-oracle-"));
   const rawPath = path.join(dir, "raw.jsonl");
@@ -28,8 +54,12 @@ await test("whole full51 official Vue-base packets retain every independent find
 });
 
 await test("the actual before/after packets add exactly the declared bound finding", () => {
-  const before = JSON.parse(fs.readFileSync(path.join(corpusRoot, "native-before.json"), "utf8"));
-  const after = JSON.parse(fs.readFileSync(path.join(corpusRoot, "native-after.json"), "utf8"));
+  const before = JSON.parse(
+    fs.readFileSync(path.join(corpusRoot, "native-before.json"), "utf8"),
+  ) as NativeRun;
+  const after = JSON.parse(
+    fs.readFileSync(path.join(corpusRoot, "native-after.json"), "utf8"),
+  ) as NativeRun;
   assert.equal(before.sourceRevision, "26e56ac6a0de3f9f838db55bbdb71757317f2435");
   assert.equal(after.sourceRevision, `${before.sourceRevision}+bound-slot-working-tree`);
   assert.equal(before.executionStatus, "completed");
@@ -39,8 +69,8 @@ await test("the actual before/after packets add exactly the declared bound findi
   let added = 0;
   for (const input of readCorpus().cases) {
     assert.equal(sha256(input.source), input.sourceSha256, input.id);
-    const b = before.cases.find((c) => c.id === input.id);
-    const a = after.cases.find((c) => c.id === input.id);
+    const b = before.cases.find((c) => c.id === input.id) as NativeCase;
+    const a = after.cases.find((c) => c.id === input.id) as NativeCase;
     assert.equal(b.source, input.source);
     assert.equal(a.source, input.source);
     assert.equal(b.filename, input.filename);
@@ -71,7 +101,7 @@ await test("the actual before/after packets add exactly the declared bound findi
 });
 
 await test("the original 40 packets and fresh baseline custody remain intact", () => {
-  const read = (name) => JSON.parse(fs.readFileSync(path.join(corpusRoot, name), "utf8"));
+  const read = (name: string) => JSON.parse(fs.readFileSync(path.join(corpusRoot, name), "utf8"));
   const original = read("original-40/cases.json");
   assert.deepEqual(readCorpus().cases.slice(0, 40), original.cases);
   for (const phase of ["before", "after"]) {
@@ -99,7 +129,8 @@ await test("the original 40 packets and fresh baseline custody remain intact", (
     custody.buildLogSha256,
   );
   assert.equal(read("native-before.receipt.json").binarySha256, custody.beforeReceipt.binarySha256);
-  for (const [name, entry] of Object.entries(read("manifest.json").files)) {
+  const files = read("manifest.json").files as Record<string, ManifestEntry>;
+  for (const [name, entry] of Object.entries(files)) {
     const bytes = fs.readFileSync(path.join(corpusRoot, name));
     assert.equal(bytes.length, entry.bytes, name);
     assert.equal(sha256(bytes), entry.sha256, name);
@@ -107,13 +138,14 @@ await test("the original 40 packets and fresh baseline custody remain intact", (
 });
 
 await test("the complete executed explain assertion keeps its actual right packet", () => {
-  const read = (name) => gunzipSync(fs.readFileSync(path.join(corpusRoot, name))).toString("utf8");
+  const read = (name: string) =>
+    gunzipSync(fs.readFileSync(path.join(corpusRoot, name))).toString("utf8");
   const log = read("explain-hosted-failure-log.txt.gz");
   const receipt = JSON.parse(
-    fs.readFileSync(path.join(corpusRoot, "explain-assertion-correction-receipt.json")),
+    String(fs.readFileSync(path.join(corpusRoot, "explain-assertion-correction-receipt.json"))),
   );
   assert.equal(sha256(log), receipt.logSha256);
-  const executed = (side) => {
+  const executed = (side: string) => {
     const line = log.split("\n").find((row) => row.includes(`      ${side}: `));
     assert.ok(line, side);
     return JSON.parse(line.slice(line.indexOf(`${side}: `) + side.length + 2));
@@ -124,7 +156,7 @@ await test("the complete executed explain assertion keeps its actual right packe
   assert.equal(right, executed("right"));
   assert.equal(sha256(left), receipt.leftSha256);
   assert.equal(sha256(right), receipt.rightSha256);
-  const pages = (text) => text.split(/(?=^=== )/m).filter(Boolean);
+  const pages = (text: string) => text.split(/(?=^=== )/m).filter(Boolean);
   const a = pages(left),
     b = pages(right);
   assert.equal(a.length, 399);

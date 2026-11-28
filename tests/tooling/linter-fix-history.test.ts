@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 
 import {
   collectLinterHistory,
@@ -17,10 +17,10 @@ const tool = fileURLToPath(
 );
 const scope = "crates/vize_patina";
 
-function fixture(t) {
+function fixture(t: TestContext) {
   const directory = mkdtempSync(resolve(tmpdir(), "vize-linter-history-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  const git = (...args) =>
+  const git = (...args: string[]) =>
     execFileSync("git", args, {
       cwd: directory,
       encoding: "utf8",
@@ -30,11 +30,11 @@ function fixture(t) {
   git("config", "user.name", "History Test");
   git("config", "user.email", "history-test@example.invalid");
   git("config", "commit.gpgsign", "false");
-  const write = (path, content) => {
+  const write = (path: string, content: string) => {
     mkdirSync(dirname(resolve(directory, path)), { recursive: true });
     writeFileSync(resolve(directory, path), content);
   };
-  const commit = (subject) => {
+  const commit = (subject: string) => {
     git("add", "-A");
     git("commit", "-m", subject);
     return git("rev-parse", "HEAD");
@@ -89,9 +89,9 @@ void test("snapshot candidates bind actual Git blobs, including deleted snapshot
   const noSnapshot = repo.commit("fix(patina): no external snapshot witness");
 
   const inventory = collectLinterHistory({ cwd: repo.directory });
-  const initial = inventory.commits.find((row) => row.sha === repo.initial);
-  const update = inventory.commits.find((row) => row.sha === changed);
-  const removal = inventory.commits.find((row) => row.sha === deleted);
+  const initial = inventory.commits.find((row) => row.sha === repo.initial)!;
+  const update = inventory.commits.find((row) => row.sha === changed)!;
+  const removal = inventory.commits.find((row) => row.sha === deleted)!;
   assert.equal(initial.snapshotReferenceCandidates[0].blobBeforeCommit, null);
   assert.equal(
     update.snapshotReferenceCandidates[0].blobBeforeCommit,
@@ -111,7 +111,7 @@ void test("snapshot candidates bind actual Git blobs, including deleted snapshot
   assert.ok(update.touchedFiles.includes("outside.txt"));
   assert.notEqual(update.scopedDiffSha256, initial.scopedDiffSha256);
   assert.deepEqual(
-    inventory.commits.find((row) => row.sha === noSnapshot).snapshotReferenceCandidates,
+    inventory.commits.find((row) => row.sha === noSnapshot)!.snapshotReferenceCandidates,
     [],
   );
 });
@@ -148,10 +148,10 @@ void test("a snapshot rename retains both paths without declaring witness contin
   repo.git("mv", previous, next);
   const sha = repo.commit("refactor(patina): move a diagnostic snapshot");
   const inventory = collectLinterHistory({ cwd: repo.directory });
-  const renamed = inventory.commits.find((row) => row.sha === sha);
+  const renamed = inventory.commits.find((row) => row.sha === sha)!;
   assert.deepEqual(new Set(renamed.touchedFiles), new Set([previous, next]));
-  const removed = renamed.snapshotReferenceCandidates.find((row) => row.path === previous);
-  const added = renamed.snapshotReferenceCandidates.find((row) => row.path === next);
+  const removed = renamed.snapshotReferenceCandidates.find((row) => row.path === previous)!;
+  const added = renamed.snapshotReferenceCandidates.find((row) => row.path === next)!;
   assert.equal(removed.blobAtCommit, null);
   assert.equal(added.blobBeforeCommit, null);
   assert.equal(removed.blobBeforeCommit, added.blobAtCommit);

@@ -2,7 +2,7 @@ import { readToolingProgram } from "./support/program-path.ts";
 import { packageCommands } from "./support/package-task-source.ts";
 import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawnSync, type SpawnSyncOptions } from "node:child_process";
 import {
   appendFileSync,
   copyFileSync,
@@ -27,7 +27,20 @@ import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-b
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const helper = "npm/native/scripts/test-preparation.mjs";
 
-function stageNative(fixture) {
+// The runner reads only `status` from its spawn and only calls its loader; these
+// fakes implement that observed surface of the real overloaded signatures.
+const fakeSpawn = (
+  run: (
+    command: string,
+    args: readonly string[],
+    options: SpawnSyncOptions,
+  ) => {
+    status: number | null;
+  },
+) => run as unknown as typeof spawnSync;
+const fakeRequire = (load: (file: string) => unknown) => load as unknown as NodeRequire;
+
+function stageNative(fixture: string) {
   mkdirSync(join(fixture, "npm/native/scripts"), { recursive: true });
   copyFileSync(join(root, helper), join(fixture, helper));
   for (const dependency of [
@@ -43,8 +56,8 @@ function stageNative(fixture) {
   writeFileSync(join(fixture, "npm/native/vize-vitrine.fixture.node"), "fixture addon");
 }
 
-function commitFixture(fixture) {
-  const git = (...args) => execFileSync("git", args, { cwd: fixture, stdio: "ignore" });
+function commitFixture(fixture: string) {
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: fixture, stdio: "ignore" });
   git("init", "-q");
   git("config", "user.name", "CI Fixture");
   git("config", "user.email", "ci@example.invalid");
@@ -135,16 +148,19 @@ void test("standalone Vite tests build first; prepared tests reuse the same nati
     ],
   );
   for (const prepared of [false, true]) {
-    const calls = [];
+    const calls: { command: string; args: readonly string[] }[] = [];
     assert.equal(
-      runViteTests(prepared, (command, args, options) => {
-        calls.push({ command, args });
-        assert.equal(options.env, process.env);
-        assert.equal(options.cwd, join(root, "npm/builder/vite"));
-        assert.equal(options.stdio, "inherit");
-        assert.equal(options.shell, process.platform === "win32");
-        return { status: 0 };
-      }),
+      runViteTests(
+        prepared,
+        fakeSpawn((command, args, options) => {
+          calls.push({ command, args });
+          assert.equal(options.env, process.env);
+          assert.equal(options.cwd, join(root, "npm/builder/vite"));
+          assert.equal(options.stdio, "inherit");
+          assert.equal(options.shell, process.platform === "win32");
+          return { status: 0 };
+        }),
+      ),
       0,
     );
     assert.deepEqual(calls, [
@@ -158,16 +174,22 @@ void test("native build failure prevents tests and package test failure remains 
   for (const status of [7, null]) {
     let calls = 0;
     assert.equal(
-      runViteTests(false, () => {
-        calls += 1;
-        return { status };
-      }),
+      runViteTests(
+        false,
+        fakeSpawn(() => {
+          calls += 1;
+          return { status };
+        }),
+      ),
       status ?? 1,
     );
     assert.equal(calls, 1);
   }
   assert.equal(
-    runViteTests(true, () => ({ status: 3 })),
+    runViteTests(
+      true,
+      fakeSpawn(() => ({ status: 3 })),
+    ),
     3,
   );
 });
@@ -178,8 +200,11 @@ void test("prepared tests require one loadable local addon without platform pack
   try {
     assert.throws(() => requirePreparedNative(nativeDir), /found 0.*build:native:test/);
     writeFileSync(binding, "invalid native addon");
-    const loaded = [];
-    requirePreparedNative(nativeDir, (file) => loaded.push(file));
+    const loaded: string[] = [];
+    requirePreparedNative(
+      nativeDir,
+      fakeRequire((file) => loaded.push(file)),
+    );
     assert.deepEqual(loaded, [binding]);
     assert.throws(() => requirePreparedNative(nativeDir));
     writeFileSync(join(nativeDir, "vize-vitrine.other.node"), "second addon");
@@ -270,7 +295,7 @@ void test("cached root JS tasks preserve selection/order/environment and require
     {
       ...selection,
       program: "node",
-      arguments: [helper, selection.program, ...selection.arguments],
+      arguments: [helper, selection.program, ...(selection.arguments ?? [])],
     },
   ]);
   const fixture = mkdtempSync(join(tmpdir(), "vize-prepared-root-"));
@@ -308,7 +333,8 @@ void test("cached root JS tasks preserve selection/order/environment and require
     }
     commitFixture(fixture);
     let invocation = 0;
-    const run = (recipe, preparationExit = 0) => {
+    type PreparedRecord = { prepare?: boolean; package?: string; prepared?: boolean };
+    const run = (recipe: unknown, preparationExit = 0) => {
       invocation += 1;
       rmSync(events, { force: true });
       for (const pkg of testedPackages)
@@ -337,7 +363,13 @@ void test("cached root JS tasks preserve selection/order/environment and require
       });
       if (preparationExit === 0)
         assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-      return { result, records: readFileSync(events, "utf8").trim().split("\n").map(JSON.parse) };
+      return {
+        result,
+        records: readFileSync(events, "utf8")
+          .trim()
+          .split("\n")
+          .map((line) => JSON.parse(line) as PreparedRecord),
+      };
     };
     const baseline = run(before);
     const prepared = run(after);

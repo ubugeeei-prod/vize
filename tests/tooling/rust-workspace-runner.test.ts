@@ -11,13 +11,27 @@ const runner = new URL(
   import.meta.url,
 );
 
+type RunnerConfiguration = {
+  manifestSuffix?: string;
+  compiler?: string;
+  env?: Record<string, string>;
+};
+type RunnerReceipt = {
+  runner: string;
+  status: string;
+  cargoProfile: string;
+  inventoryOnly?: boolean;
+  source: { inferredProfileDefaults: unknown };
+  phases: { name: string; status: string; exitCode: number }[];
+};
+
 function fixture(
-  mode,
+  mode: string,
   failure = "",
   version = "0.9.146",
   profile = "ci",
-  extra = [],
-  configuration = {},
+  extra: string[] = [],
+  configuration: RunnerConfiguration = {},
 ) {
   const cwd = mkdtempSync(join(tmpdir(), "vize-workspace-runner-"));
   const calls = join(cwd, "calls.jsonl");
@@ -35,7 +49,7 @@ function fixture(
     ".config/nextest.toml": "[profile.full]\nfail-fast = false\nretries = 0\n",
   }))
     writeFileSync(join(cwd, file), content);
-  const git = (...args) => execFileSync("git", args, { cwd, stdio: "ignore" });
+  const git = (...args: string[]) => execFileSync("git", args, { cwd, stdio: "ignore" });
   git("init", "-q");
   git("add", ".");
   git("-c", "user.name=CI Test", "-c", "user.email=ci@example.invalid", "commit", "-qm", "source");
@@ -75,16 +89,19 @@ function fixture(
   );
   const observed = {
     result,
-    calls: (() => {
+    calls: ((): string[][] => {
       try {
-        return readFileSync(calls, "utf8").trim().split("\n").map(JSON.parse);
+        return readFileSync(calls, "utf8")
+          .trim()
+          .split("\n")
+          .map((line) => JSON.parse(line) as string[]);
       } catch {
         return [];
       }
     })(),
-    receipt: (() => {
+    receipt: ((): RunnerReceipt | null => {
       try {
-        return JSON.parse(readFileSync(receipt, "utf8"));
+        return JSON.parse(readFileSync(receipt, "utf8")) as RunnerReceipt;
       } catch {
         return null;
       }
@@ -115,15 +132,15 @@ void test("full nextest keeps workspace selection, pinned version, and explicit 
     ["nextest", "run", "--locked", "--workspace", "--cargo-profile", "ci", "--profile", "full"],
     ["test", "--locked", "--workspace", "--profile", "ci", "--doc"],
   ]);
-  assert.equal(f.receipt.runner, "nextest");
-  assert.equal(f.receipt.status, "passed");
-  assert.equal(f.receipt.cargoProfile, "ci");
-  assert.deepEqual(f.receipt.source.inferredProfileDefaults, {
+  assert.equal(f.receipt?.runner, "nextest");
+  assert.equal(f.receipt?.status, "passed");
+  assert.equal(f.receipt?.cargoProfile, "ci");
+  assert.deepEqual(f.receipt?.source.inferredProfileDefaults, {
     basis: "committed-manifest-config-and-runtime-environment",
     debugAssertions: true,
     overflowChecks: true,
   });
-  assert.equal(f.receipt.phases.length, 3);
+  assert.equal(f.receipt?.phases.length, 3);
 });
 
 void test("serial reference invokes the original complete cargo workspace recipe", () => {
@@ -136,9 +153,9 @@ void test("failure in either ordinary tests or doctests fails the complete recei
   for (const phase of ["run", "--doc"]) {
     const f = fixture("nextest", phase);
     assert.equal(f.result.status, 37, f.result.stderr);
-    assert.equal(f.receipt.status, "failed");
+    assert.equal(f.receipt?.status, "failed");
     assert.equal(f.calls.length, 3, "doctests remain attempted after an ordinary-test failure");
-    assert.equal(f.receipt.phases.find((entry) => entry.exitCode === 37).status, "failed");
+    assert.equal(f.receipt?.phases.find((entry) => entry.exitCode === 37)?.status, "failed");
   }
 });
 
@@ -146,7 +163,7 @@ void test("inventory failure does not run a partial workspace and still attempts
   const f = fixture("nextest", "list");
   assert.equal(f.result.status, 37, f.result.stderr);
   assert.equal(f.calls.length, 2);
-  assert.ok(f.calls.at(-1).includes("--doc"));
+  assert.ok(f.calls.at(-1)?.includes("--doc"));
 });
 
 void test("old-profile inventory is opt-in and cannot masquerade as a full test run", () => {
@@ -154,9 +171,9 @@ void test("old-profile inventory is opt-in and cannot masquerade as a full test 
   assert.equal(f.result.status, 0, f.result.stderr);
   assert.equal(f.calls.length, 1);
   assert.ok(f.calls[0].includes("test"));
-  assert.equal(f.receipt.inventoryOnly, true);
+  assert.equal(f.receipt?.inventoryOnly, true);
   assert.deepEqual(
-    f.receipt.phases.map((phase) => phase.name),
+    f.receipt?.phases.map((phase) => phase.name),
     ["inventory"],
   );
 });
@@ -165,7 +182,7 @@ void test("unknown runner or foreign nextest fails before executing test command
   for (const [mode, version] of [
     ["unknown", "0.9.146"],
     ["nextest", "0.9.145"],
-  ]) {
+  ] as const) {
     const f = fixture(mode, "", version);
     assert.notEqual(f.result.status, 0);
     assert.deepEqual(f.calls, []);
@@ -173,7 +190,7 @@ void test("unknown runner or foreign nextest fails before executing test command
 });
 
 void test("source/compiler/profile/runtime mismatches fail before any workspace test command", () => {
-  for (const configuration of [
+  const configurations: RunnerConfiguration[] = [
     { compiler: "1.99.0" },
     { env: { GITHUB_SHA: "f".repeat(40) } },
     { env: { VIZE_TEST_REQUIRE_TSGO: "0" } },
@@ -183,7 +200,8 @@ void test("source/compiler/profile/runtime mismatches fail before any workspace 
     { env: { RUSTFLAGS: "-Cdebug-assertions=off" } },
     { manifestSuffix: "debug-assertions = false\n" },
     { manifestSuffix: "[profile.test]\noverflow-checks = false\n" },
-  ]) {
+  ];
+  for (const configuration of configurations) {
     const f = fixture("nextest", "", "0.9.146", "ci", [], configuration);
     assert.notEqual(f.result.status, 0, JSON.stringify(configuration));
     assert.deepEqual(f.calls, []);

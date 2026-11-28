@@ -10,12 +10,34 @@ const root = fileURLToPath(
   new URL("../_fixtures/differential/lint/overwritten-child-content-8285/", import.meta.url),
 );
 const req = createRequire(new URL("../../tools/benchmarks/scripts/package.json", import.meta.url));
-const read = (...parts) => JSON.parse(readFileSync(join(root, ...parts), "utf8"));
-const ids = read("controls.json");
-const config = read("config.json");
-const identity = read("independent", "providers.json");
+type LintResult = { filePath: string; [key: string]: unknown };
+type Observation =
+  | { ok: true; result: LintResult[] }
+  | { ok: false; error: { name: string; message: string; stack?: string } };
+type Diagnostic = { rule: string; start: number; end: number };
+type Message = { ruleId: string; line: number; column: number; endLine: number; endColumn: number };
+type Snapshot = {
+  api: { diagnostics: Diagnostic[]; errorCount: number };
+  packet: { messages: Message[]; errorCount: number }[];
+};
+type Config = {
+  linter: {
+    rules: Record<string, unknown>;
+    ruleOptions: Record<string, unknown> & {
+      "vue/component-name-in-template-casing": { casing: unknown };
+    };
+  };
+  oracleRules: Record<string, string>;
+};
+const read = <T>(...parts: string[]) => JSON.parse(readFileSync(join(root, ...parts), "utf8")) as T;
+const ids = read<string[]>("controls.json");
+const config = read<Config>("config.json");
+const identity = read<{ providers: Record<string, unknown>; rules: unknown }>(
+  "independent",
+  "providers.json",
+);
 
-function authoredFilenameOnly(results, id) {
+function authoredFilenameOnly(results: LintResult[], id: string) {
   assert.equal(results.length, 1, id);
   assert.equal(results[0].filePath, join(root, `${id}.vue`), id);
   return results.map((result) => ({ ...result, filePath: `${id}.vue` }));
@@ -39,7 +61,7 @@ await test("all36 whole official Vue-base packets reproduce twice with all51 exp
   assert.deepEqual(providers, identity.providers);
   const { ESLint } = req("eslint");
   const vue = req("eslint-plugin-vue");
-  const rules = Object.fromEntries(
+  const rules: Record<string, unknown[]> = Object.fromEntries(
     Object.entries(config.oracleRules).map(([native, oracle]) => [
       oracle,
       [
@@ -76,18 +98,19 @@ await test("all36 whole official Vue-base packets reproduce twice with all51 exp
       },
     ],
   });
-  const packets = [];
+  const packets: { id: string; observations: Observation[] }[] = [];
   for (const id of ids) {
-    const control = read("controls", `${id}.json`);
+    const control = read<{ id: string; source: string }>("controls", `${id}.json`);
     assert.equal(control.id, id);
-    const observations = [];
+    const observations: Observation[] = [];
     for (let repeat = 0; repeat < 2; repeat++) {
       try {
         observations.push({
           ok: true,
           result: await eslint.lintText(control.source, { filePath: `${id}.vue` }),
         });
-      } catch (error) {
+      } catch (caught) {
+        const error = caught as Error;
         observations.push({
           ok: false,
           error: { name: error.name, message: error.message, stack: error.stack },
@@ -109,7 +132,7 @@ await test("all36 whole official Vue-base packets reproduce twice with all51 exp
       assert.equal(observation.ok, true, JSON.stringify(observation));
       assert.deepEqual(
         authoredFilenameOnly(observation.result, id),
-        read("independent", `${id}.json`).result,
+        read<{ result: unknown }>("independent", `${id}.json`).result,
         id,
       );
     }
@@ -118,12 +141,12 @@ await test("all36 whole official Vue-base packets reproduce twice with all51 exp
 });
 
 await test("the whole historical delta owns12 comment findings and corrects12 child ranges", () => {
-  const changed = [];
-  const ownedCommentFindings = [];
-  const correctedChildRanges = [];
+  const changed: string[] = [];
+  const ownedCommentFindings: string[] = [];
+  const correctedChildRanges: string[] = [];
   for (const id of ids) {
-    const before = read("source-before", `${id}.json`);
-    const after = read("native", `${id}.json`);
+    const before = read<Snapshot>("source-before", `${id}.json`);
+    const after = read<Snapshot>("native", `${id}.json`);
     if (JSON.stringify(before) === JSON.stringify(after)) continue;
     changed.push(id);
     const expectedDelta = structuredClone(after);
@@ -147,6 +170,7 @@ await test("the whole historical delta owns12 comment findings and corrects12 ch
       const afterDiagnostic = expectedDelta.api.diagnostics.find(
         (diagnostic) => diagnostic.rule === "vue/no-child-content",
       );
+      assert.ok(afterDiagnostic, id);
       assert.equal(afterDiagnostic.start, beforeDiagnostic.end, id);
       afterDiagnostic.start = beforeDiagnostic.start;
       afterDiagnostic.end = beforeDiagnostic.end;
@@ -157,6 +181,7 @@ await test("the whole historical delta owns12 comment findings and corrects12 ch
       const afterMessage = expectedDelta.packet[0].messages.find(
         (message) => message.ruleId === "vue/no-child-content",
       );
+      assert.ok(beforeMessage && afterMessage, id);
       assert.deepEqual(
         { line: afterMessage.line, column: afterMessage.column },
         { line: beforeMessage.endLine, column: beforeMessage.endColumn },

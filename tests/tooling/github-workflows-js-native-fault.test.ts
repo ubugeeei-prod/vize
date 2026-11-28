@@ -26,7 +26,20 @@ import {
   producer,
 } from "../../.github/actions/test-js-packages-with-history/native-fault-core.ts";
 
-const environment = (fixture, id = "123") => ({
+type Receipt = {
+  resourcesBefore: unknown;
+  resourcesAfter: unknown;
+  coreCapture: string;
+  cores: unknown[];
+  command: string[];
+  commandReturnCode: number;
+  forwardedSignal: unknown;
+  helpers: { path: string }[];
+  observationGaps: Record<string, string>;
+  observerFileHash: { bytes: unknown; seconds: unknown };
+};
+type CallRecord = { argv: string[]; cwd: string; env: Record<string, string> };
+const environment = (fixture: string, id = "123") => ({
   ...process.env,
   GITHUB_ACTIONS: "true",
   GITHUB_RUN_ID: id,
@@ -35,21 +48,23 @@ const environment = (fixture, id = "123") => ({
   RUNNER_TEMP: fixture,
   VIZE_FAULT_NONCE: "space and 'quote'\nnewline",
 });
-const receiptAt = (fixture, id = "123") =>
+const receiptAt = (fixture: string, id = "123") =>
   JSON.parse(
     readFileSync(join(fixture, `js-native-fault-evidence-${id}-1-law/outcome.json`), "utf8"),
-  );
+  ) as Receipt;
 
 void test("only authenticated private Firecracker guests permit kernel changes", () => {
-  for (const [vm, container, vendor, allowed] of [
+  type Capture = readonly [number | null, string];
+  const cases: [Capture, Capture, string, boolean][] = [
     [[0, "kvm"], [1, "none"], "Firecracker", true],
     [[0, "kvm"], [0, "docker"], "Firecracker", false],
     [[0, "kvm"], [1, "none"], "QEMU", false],
     [[1, "none"], [1, "none"], "Firecracker", false],
     [[null, ""], [1, "none"], "Firecracker", false],
     [[0, "kvm"], [null, ""], "Firecracker", false],
-  ]) {
-    const capture = (argv) => {
+  ];
+  for (const [vm, container, vendor, allowed] of cases) {
+    const capture = (argv: string[]) => {
       const [status, stdout] = argv.at(-1) === "--vm" ? vm : container;
       return { status, stdout };
     };
@@ -78,7 +93,10 @@ for (const outcome of ["0", "7", "SIGTERM", "SIGKILL"]) {
         ],
         { cwd: fixture, env, encoding: "utf8" },
       );
-      const records = readFileSync(calls, "utf8").trim().split("\n").map(JSON.parse);
+      const records = readFileSync(calls, "utf8")
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line) as CallRecord);
       assert.equal(records.length, 1);
       assert.deepEqual(records[0].argv, [calls, outcome, "quoted argument with ' space\nnewline"]);
       assert.equal(records[0].cwd, realpathSync(fixture));
@@ -272,7 +290,7 @@ void test("real core process PID and retained start ticks bind the exact physica
     status.writeInt32LE(999, 32);
     const info = Buffer.alloc(136);
     info.writeInt32LE(123, 24);
-    const note = (kind, body) => {
+    const note = (kind: number, body: Buffer) => {
       const prefix = Buffer.alloc(20);
       prefix.writeUInt32LE(5);
       prefix.writeUInt32LE(body.length, 4);

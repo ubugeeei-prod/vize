@@ -1,12 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONFIG_GLOB, createDiscovery, fileUri } from "./support/vscode-workspace-config.ts";
+import {
+  CONFIG_GLOB,
+  createDiscovery,
+  fileUri,
+  type DiscoveryOperation,
+  type FileUri,
+} from "./support/vscode-workspace-config.ts";
+
+type Resolve = (files: FileUri[]) => void;
+const isDispose = (operation: DiscoveryOperation): operation is ["dispose", string] =>
+  operation[0] === "dispose";
 
 await test("actual watcher traces original accepted/rejected create/change/delete callbacks and preserves all subscriptions", () => {
   const { discovery, callbacks, operations, trace } = createDiscovery();
-  const reasons = [];
+  const reasons: string[] = [];
   const subscriptions = discovery.watch((reason) => reasons.push(reason));
-  for (const kind of ["create", "change", "delete"]) {
+  for (const kind of ["create", "change", "delete"] as const) {
     for (const pathname of [
       "/workspace/packages/app/tsconfig.app.json",
       "/workspace/node_modules/tsconfig.json",
@@ -27,7 +37,7 @@ await test("actual watcher traces original accepted/rejected create/change/delet
   ]);
   assert.equal(trace.length, 38);
   assert.equal(trace[0], `watch register workspace=file:///workspace pattern=${CONFIG_GLOB}`);
-  for (const kind of ["create", "change", "delete"]) {
+  for (const kind of ["create", "change", "delete"] as const) {
     assert.ok(
       trace.includes(
         `watch callback kind=${kind} accepted=true uri=file:///workspace/packages/app/tsconfig.app.json`,
@@ -40,13 +50,14 @@ await test("actual watcher traces original accepted/rejected create/change/delet
     );
   }
   for (const subscription of subscriptions) subscription.dispose();
-  assert.equal(operations[0][0], "watch");
-  assert.equal(operations[0][1].baseUri.fsPath, "/workspace");
-  assert.equal(operations[0][1].pattern, CONFIG_GLOB);
+  const first = operations[0] as ["watch", { baseUri: FileUri; pattern: string }];
+  assert.equal(first[0], "watch");
+  assert.equal(first[1].baseUri.fsPath, "/workspace");
+  assert.equal(first[1].pattern, CONFIG_GLOB);
   assert.deepEqual(
     operations
       .slice(1)
-      .map((operation) => operation.join(":"))
+      .map((operation: readonly unknown[]) => operation.join(":"))
       .sort((left, right) => left.localeCompare(right)),
     [
       "dispose:watcher",
@@ -59,8 +70,8 @@ await test("actual watcher traces original accepted/rejected create/change/delet
 });
 
 await test("actual findFiles enumerates configs with original glob/exclusions, commits completed result, and rethrows identical rejection", async () => {
-  let resolve;
-  const pending = new Promise((complete) => {
+  let resolve!: Resolve;
+  const pending = new Promise<FileUri[]>((complete) => {
     resolve = complete;
   });
   const { discovery, operations, trace } = createDiscovery(() => pending);
@@ -91,9 +102,9 @@ for (const [olderResult, latestResult] of [
   [[], [fileUri("/workspace/packages/created/tsconfig.json")]],
 ]) {
   await test(`out-of-order nested discovery retains the latest ${latestResult.length ? "creation" : "deletion"}`, async () => {
-    const searches = [];
+    const searches: Resolve[] = [];
     const { discovery, trace } = createDiscovery(
-      () => new Promise((resolve) => searches.push(resolve)),
+      () => new Promise<FileUri[]>((resolve) => searches.push(resolve)),
     );
     const older = discovery.refresh();
     const latest = discovery.refresh();
@@ -112,7 +123,7 @@ await test("each workspace folder owns an explicit recursive watcher and indepen
     "/workspace/one",
     "/workspace/two",
   ]);
-  const reasons = [];
+  const reasons: string[] = [];
   const subscriptions = discovery.watch((reason) => reasons.push(reason));
   assert.deepEqual(
     watchers.map(({ glob }) => [glob.baseUri.fsPath, glob.pattern]),
@@ -126,7 +137,7 @@ await test("each workspace folder owns an explicit recursive watcher and indepen
     false,
   );
   for (const watcher of watchers) {
-    for (const kind of ["create", "change", "delete"]) {
+    for (const kind of ["create", "change", "delete"] as const) {
       watcher.callbacks[kind](
         fileUri(`${watcher.glob.baseUri.fsPath}/packages/app/tsconfig.app.json`),
       );
@@ -141,7 +152,7 @@ await test("each workspace folder owns an explicit recursive watcher and indepen
 
 await test("folder updates retain existing watchers, register additions and retire removed callbacks", () => {
   const { discovery, watchers, operations, setFolders, trace } = createDiscovery();
-  const reasons = [];
+  const reasons: string[] = [];
   const subscriptions = discovery.watch((reason) => reasons.push(reason));
   const original = watchers[0];
   setFolders(["/workspace", "/another"]);
@@ -153,7 +164,7 @@ await test("folder updates retain existing watchers, register additions and reti
   assert.deepEqual(
     operations
       .filter(([kind]) => kind === "dispose")
-      .map((operation) => operation.join(":"))
+      .map((operation: readonly unknown[]) => operation.join(":"))
       .sort((left, right) => left.localeCompare(right)),
     ["dispose:watcher", "dispose:create", "dispose:change", "dispose:delete"].sort((left, right) =>
       left.localeCompare(right),
@@ -161,7 +172,7 @@ await test("folder updates retain existing watchers, register additions and reti
   );
   reasons.length = 0;
   const traceLength = trace.length;
-  for (const kind of ["create", "change", "delete"]) {
+  for (const kind of ["create", "change", "delete"] as const) {
     original.callbacks[kind](fileUri("/workspace/packages/app/tsconfig.json"));
   }
   assert.deepEqual(reasons, []);
@@ -186,10 +197,10 @@ await test("overlapping folders route a nested config event to exactly its most 
     "/workspace",
     "/workspace/packages/app",
   ]);
-  const reasons = [];
+  const reasons: string[] = [];
   const subscriptions = discovery.watch((reason) => reasons.push(reason));
   const nestedConfig = fileUri("/workspace/packages/app/tsconfig.app.json");
-  for (const kind of ["create", "change", "delete"]) {
+  for (const kind of ["create", "change", "delete"] as const) {
     watchers[0].callbacks[kind](nestedConfig);
     watchers[1].callbacks[kind](nestedConfig);
   }
@@ -208,7 +219,7 @@ await test("overlapping folders route a nested config event to exactly its most 
 
 await test("empty workspaces register no global fallback and begin watching newly added folders", () => {
   const { discovery, watchers, setFolders } = createDiscovery(undefined, []);
-  const reasons = [];
+  const reasons: string[] = [];
   const subscriptions = discovery.watch((reason) => reasons.push(reason));
   assert.equal(watchers.length, 0);
   setFolders(["/workspace"]);
@@ -226,12 +237,12 @@ await test("disposal closes every watcher and ignores retained workspace-folder 
     "/workspace",
     "/another",
   ]);
-  const reasons = [];
+  const reasons: string[] = [];
   const subscriptions = discovery.watch((reason) => reasons.push(reason));
   for (const subscription of subscriptions) subscription.dispose();
   assert.deepEqual(
     operations
-      .filter(([kind]) => kind === "dispose")
+      .filter(isDispose)
       .map((operation) => operation[1])
       .sort((left, right) => left.localeCompare(right)),
     [
@@ -250,7 +261,7 @@ await test("disposal closes every watcher and ignores retained workspace-folder 
   const operationsLength = operations.length;
   setFolders(["/new"]);
   for (const watcher of watchers) {
-    for (const kind of ["create", "change", "delete"]) {
+    for (const kind of ["create", "change", "delete"] as const) {
       watcher.callbacks[kind](fileUri(`${watcher.glob.baseUri.fsPath}/tsconfig.json`));
     }
   }
@@ -267,7 +278,7 @@ await test("disposal closes every watcher and ignores retained workspace-folder 
 
 await test("raw watcher events retain URI and lifecycle before the original ownership rejection", () => {
   const { discovery, callbacks, trace } = createDiscovery();
-  const reasons = [];
+  const reasons: string[] = [];
   const subscriptions = discovery.watch((reason) => reasons.push(reason));
   callbacks.change(fileUri("/outside/packages/app/tsconfig.app.json"));
   assert.equal(
@@ -299,7 +310,7 @@ await test("awaited discovery anchors every known parent before startup and keep
   const { discovery, watchers, nativeWatchers, operations, setFolders } = createDiscovery(
     async () => files,
   );
-  const reasons = [];
+  const reasons: string[] = [];
   const subscriptions = discovery.watch((reason) => reasons.push(reason));
   await discovery.refresh(1);
   assert.deepEqual(
@@ -315,7 +326,7 @@ await test("awaited discovery anchors every known parent before startup and keep
   );
   const parent = nativeWatchers[0];
   // Both backends may report a known file; its active parent owns dispatch.
-  for (const kind of ["create", "change", "delete"]) {
+  for (const kind of ["create", "change", "delete"] as const) {
     watchers[0].callbacks[kind](first);
     parent.callback(kind === "change" ? "change" : "rename", "tsconfig.app.json");
   }
@@ -340,14 +351,14 @@ await test("awaited discovery anchors every known parent before startup and keep
     1,
   );
   setFolders(["/workspace", "/workspace/packages/app"]);
-  const nestedOwner = nativeWatchers.at(-1);
+  const nestedOwner = nativeWatchers[nativeWatchers.length - 1];
   assert.notEqual(nestedOwner, parent);
   reasons.length = 0;
   parent.callback("change", "vite.config.ts");
   nestedOwner.callback("change", "vite.config.ts");
   assert.deepEqual(reasons, ["project configuration changed"]);
   setFolders(["/workspace"]);
-  const activeParent = nativeWatchers.at(-1);
+  const activeParent = nativeWatchers[nativeWatchers.length - 1];
   reasons.length = 0;
   nestedOwner.callback("change", "vite.config.ts");
   activeParent.callback("change", "vite.config.ts");
@@ -357,7 +368,7 @@ await test("awaited discovery anchors every known parent before startup and keep
   activeParent.callback("change", "vite.config.ts");
   assert.deepEqual(reasons, []);
   setFolders(["/workspace"]);
-  const replacement = nativeWatchers.at(-1);
+  const replacement = nativeWatchers[nativeWatchers.length - 1];
   assert.notEqual(replacement, parent);
   reasons.length = 0;
   parent.callback("change", "vite.config.ts");
@@ -372,9 +383,9 @@ await test("awaited discovery anchors every known parent before startup and keep
 });
 
 await test("superseded and disposed searches cannot install stale parent leases", async () => {
-  const searches = [];
+  const searches: Resolve[] = [];
   const { discovery, watchers, nativeWatchers } = createDiscovery(
-    () => new Promise((resolve) => searches.push(resolve)),
+    () => new Promise<FileUri[]>((resolve) => searches.push(resolve)),
   );
   const subscriptions = discovery.watch(() => {});
   const stale = discovery.refresh(1);
@@ -406,7 +417,7 @@ await test("unattributable and unavailable native watches restore recursive disp
           nativeWatchError: failure === "throw" ? new Error("native watch unavailable") : undefined,
         },
       );
-      const reasons = [];
+      const reasons: string[] = [];
       const subscriptions = discovery.watch((reason) => reasons.push(reason));
       await discovery.refresh(1);
       const native = nativeWatchers[0];
@@ -436,7 +447,7 @@ await test("custom filesystem configurations keep recursive delivery without nat
   const folder = fileUri("/workspace", "vscode-remote");
   const uri = fileUri("/workspace/app/tsconfig.json", "vscode-remote");
   const { discovery, watchers, nativeWatchers } = createDiscovery(async () => [uri], [folder]);
-  const reasons = [];
+  const reasons: string[] = [];
   const subscriptions = discovery.watch((reason) => reasons.push(reason));
   await discovery.refresh(1);
   assert.equal(nativeWatchers.length, 0);

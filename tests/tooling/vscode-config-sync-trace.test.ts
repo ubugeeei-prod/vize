@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createSync, deferred } from "./support/vscode-config-sync.ts";
+import { createSync, deferred, type Sync } from "./support/vscode-config-sync.ts";
+
+type SettingValues = Record<string, unknown>;
 
 await test("actual sync retains one150ms timer, cancellation and stop-before-start with trace", async () => {
-  const stopped = [];
+  const stopped: string[] = [];
   const current = createSync(async () => {}, {
     stop: async () => {
       stopped.push("stop");
@@ -17,7 +19,7 @@ await test("actual sync retains one150ms timer, cancellation and stop-before-sta
     ["schedule", 2, 150],
   ]);
   assert.equal(current.timers.size, 1);
-  current.timers.get(2)();
+  current.timers.get(2)!();
   await current.started.promise;
   assert.deepEqual(stopped, ["stop"]);
   assert.deepEqual(
@@ -121,7 +123,7 @@ await test("project-file discovery retains the live client and pending settings 
     ["configuration", "vize"],
   ]);
   assert.equal(current.timers.size, 1);
-  current.timers.get(1)();
+  current.timers.get(1)!();
   await current.started.promise;
   assert.equal(refreshes, 2);
   assert.equal(stops, 1);
@@ -143,7 +145,7 @@ await test("a queued project discovery event retains a client started before its
       stops++;
     },
   });
-  current.timers.get(1)();
+  current.timers.get(1)!();
   await current.retained.promise;
   assert.equal(refreshes, 1);
   assert.equal(stops, 0);
@@ -162,7 +164,7 @@ await test("first project configuration still starts a client through debounced 
   });
   current.control.scheduleClientSync({}, "project configuration changed");
   assert.deepEqual(current.operations, [["schedule", 1, 150]]);
-  current.timers.get(1)();
+  current.timers.get(1)!();
   await current.started.promise;
   assert.equal(refreshes, 1);
   assert.deepEqual(
@@ -242,8 +244,8 @@ await test("superseded initialization cannot clear the newer startup's project a
 
 const manualConfiguration = {
   enabled: true,
-  get: (key, fallback) => (key === "enable" ? true : fallback),
-  inspect: (key) => ({ workspaceValue: key === "enable" ? true : undefined }),
+  get: (key: string, fallback?: unknown) => (key === "enable" ? true : fallback),
+  inspect: (key: string) => ({ workspaceValue: key === "enable" ? true : undefined }),
 };
 const recommended = { lint: true, typecheck: true, editor: true, ecosystem: true };
 
@@ -328,16 +330,16 @@ await test("real changed discovery options supersede unpublished initialization 
 });
 
 // A WorkspaceConfiguration-shaped snapshot: its dictionary backs `get`, `inspect` and JSON.
-function settings(values, scopes = {}) {
+function settings(values: SettingValues, scopes: Record<string, string> = {}) {
   return {
     enabled: true,
-    get: (key, fallback) => values[key] ?? fallback,
-    inspect: (key) => ({ [scopes[key] ?? "workspaceValue"]: values[key] }),
+    get: (key: string, fallback?: unknown) => values[key] ?? fallback,
+    inspect: (key: string) => ({ [scopes[key] ?? "workspaceValue"]: values[key] }),
     toJSON: () => values,
   };
 }
 
-const startsAndStops = (current) => [
+const startsAndStops = (current: Sync) => [
   current.operations.filter(([kind]) => kind === "real-start").length,
   current.operations.filter(([kind]) => kind === "real-stop").length,
 ];
@@ -361,8 +363,8 @@ await test("back-to-back settings writes keep the client the first sync started 
 await test("settings syncs still restart for a changed setting, server path scope or a manual restart", async () => {
   const initialized = deferred();
   initialized.resolve();
-  const values = { enable: true, "autoInsert.enable": true };
-  const scopes = {};
+  const values: SettingValues = { enable: true, "autoInsert.enable": true };
+  const scopes: Record<string, string> = {};
   const current = createSync(async () => {}, undefined, false, initialized, {
     actualOptions: true,
     configuration: settings(values, scopes),
@@ -405,9 +407,9 @@ await test("configuration idle waits for a scheduled settings sync and the start
     idle = true;
   });
   const [syncTimer, pollTimer] = [...current.timers.keys()];
-  current.timers.get(syncTimer)();
+  current.timers.get(syncTimer)!();
   await current.started.promise;
-  current.timers.get(pollTimer)();
+  current.timers.get(pollTimer)!();
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(idle, false, "the held client start keeps settings busy");
   gate.resolve();

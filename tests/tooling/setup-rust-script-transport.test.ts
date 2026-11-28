@@ -19,11 +19,26 @@ const alternative = "https://api.github.com/repos/fornwall/rust-script/releases/
 const pin = "0700ecfe6c768c007f3e5a7919f4fedbf0a6727d275a196791f134a1742d4d13";
 const timeLimits = ["--connect-timeout", "10", "--max-time", "30"];
 const stallLimits = ["--speed-limit", "1", "--speed-time", "5"];
-const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+type RunOptions = {
+  version?: string;
+  extraMember?: boolean;
+  original?: boolean;
+  primaryStatus?: number;
+  primaryHttp?: string;
+  apiStatus?: number;
+  apiHttp?: string;
+  changed?: boolean;
+  partial?: boolean;
+  jsonBody?: boolean;
+  fixtureDigest?: boolean;
+  cargoStatus?: number;
+};
+type ActionStep = { name?: string; run?: string };
+const digest = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 // Real USTAR/gzip bytes; system tar and SHA256 validate the actual extractor.
-function archive(entries) {
-  const blocks = [];
+function archive(entries: [string, string][]) {
+  const blocks: Buffer[] = [];
   for (const [name, body] of entries) {
     const bytes = Buffer.from(body),
       header = Buffer.alloc(512);
@@ -43,10 +58,10 @@ function archive(entries) {
   }
   return gzipSync(Buffer.concat([...blocks, Buffer.alloc(1024)]));
 }
-function executable(file, source) {
+function executable(file: string, source: string) {
   fs.writeFileSync(file, source, { mode: 0o755 });
 }
-function installScript(original) {
+function installScript(original: boolean | undefined) {
   let body = readAutomationPrograms(path.join(actionPath, "action.yml"));
   if (original) {
     const namedFilter = '-f "${BASH_SOURCE[0]%/*}/rust-script-version.sed"';
@@ -67,7 +82,10 @@ function installScript(original) {
     );
     assert.equal(digest(body), "f07c60eb9030ac17e58f5a325935433cabdde0d949b3314a6ffd8b0c21d06ec1");
   }
-  const step = parse(body).runs.steps.find((s) => s.name === "Install rust-script");
+  const step = (parse(body) as { runs: { steps: ActionStep[] } }).runs.steps.find(
+    (s) => s.name === "Install rust-script",
+  );
+  assert.ok(step?.run !== undefined);
   if (!original) return automationShellPath(step.run, "setup-rust-script");
   const file = toolingProgram("workflow/original-rust-script-install.sh");
   assert.equal(
@@ -76,7 +94,7 @@ function installScript(original) {
   );
   return file;
 }
-function run(options = {}) {
+function run(options: RunOptions = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize rust-script transport "));
   const bin = path.join(root, "bin"),
     temporary = path.join(root, "temporary");
@@ -86,7 +104,7 @@ function run(options = {}) {
   const runner = readToolingProgram("commands/setup-rust-script-transport/runner.sh", {
     VERSION: options.version ?? "0.34.0",
   });
-  const entries = [["rust-script", runner]];
+  const entries: [string, string][] = [["rust-script", runner]];
   if (options.extraMember) entries.push(["extra", "unowned"]);
   const bytes = archive(entries),
     bad = Buffer.from(bytes);
@@ -158,7 +176,7 @@ function run(options = {}) {
       TAR_LOG: path.join(root, "tar.log"),
     },
   });
-  const read = (name) =>
+  const read = (name: string) =>
     fs.existsSync(path.join(root, name)) ? fs.readFileSync(path.join(root, name), "utf8") : "";
   const calls = Array.from({ length: Number(read("curl.count")) }, (_, i) =>
     read("curl.log." + (i + 1))
@@ -167,7 +185,8 @@ function run(options = {}) {
   );
   return { root, temporary, cargoHome, runner, result, read, calls };
 }
-function retained(run, count) {
+type Run = ReturnType<typeof run>;
+function retained(run: Run, count: number) {
   assert.equal(run.result.error, undefined);
   assert.equal(run.result.signal, null);
   assert.equal(run.calls.length, count);
@@ -214,7 +233,7 @@ function retained(run, count) {
     ]);
   }
 }
-function accepted(run, count) {
+function accepted(run: Run, count: number) {
   retained(run, count);
   assert.equal(run.result.status, 0, run.result.stderr);
   assert.equal(fs.readFileSync(path.join(run.cargoHome, "bin/rust-script"), "utf8"), run.runner);
@@ -222,14 +241,14 @@ function accepted(run, count) {
   assert.equal(run.read("github-path"), run.cargoHome + "/bin\n");
   assert.equal(run.read("helper.log").trimEnd().split("\n").at(-1), pin);
 }
-function sourceFallback(run, expectedStatus) {
+function sourceFallback(run: Run, expectedStatus: number) {
   assert.equal(run.result.error, undefined);
   assert.equal(run.result.signal, null);
   assert.equal(run.result.status, expectedStatus, run.result.stderr);
   assert.equal(run.read("cargo.log"), "install rust-script --version 0.34.0 --locked --force\n");
   assert.match(run.result.stderr, /deferring to source install/);
 }
-function withRun(options, verify) {
+function withRun(options: RunOptions, verify: (observed: Run) => void) {
   const observed = run(options);
   try {
     verify(observed);
@@ -288,7 +307,7 @@ void test("two recoverable transport stalls use one same-byte API route", () => 
     [55, "200"],
     [56, "000"],
     [56, "200"],
-  ]) {
+  ] as const) {
     withRun({ primaryStatus, primaryHttp }, (observed) => {
       accepted(observed, 3);
       assert.match(observed.result.stderr, /attempt=1/);
@@ -321,7 +340,7 @@ void test("API failures defer to the pinned crates.io source install", () => {
     [22, "500"],
     [22, "403"],
     [28, "000"],
-  ]) {
+  ] as const) {
     withRun({ apiStatus, apiHttp }, (observed) => {
       assert.equal(observed.calls.length, 2);
       sourceFallback(observed, 73);

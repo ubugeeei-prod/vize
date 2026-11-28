@@ -1,6 +1,6 @@
 import { readToolingProgram } from "./support/program-path.ts";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawnSync, type SpawnSyncReturns } from "node:child_process";
 import {
   copyFileSync,
   mkdirSync,
@@ -20,8 +20,43 @@ import { invocationWords } from "../../tools/support/ci/automation-commands.ts";
 import { automationShellPath, readAutomationPrograms } from "./support/automation-source.ts";
 import { parse } from "yaml";
 
+type Step = {
+  name?: string;
+  if?: string;
+  run?: string;
+  uses?: string;
+  with?: Record<string, string>;
+  env?: Record<string, string>;
+};
+type Job = {
+  if?: string;
+  uses?: string;
+  with?: Record<string, string>;
+  needs?: string[];
+  "continue-on-error"?: unknown;
+  strategy: Record<string, unknown>;
+  env: Record<string, string>;
+  steps: Step[];
+};
+// One parsed automation document: a workflow (jobs) or a composite action (runs).
+type AutomationDocument = {
+  jobs: Record<string, Job>;
+  permissions: Record<string, string>;
+  concurrency: Record<string, unknown>;
+  runs: { steps: Step[] };
+};
+type CommandRecord = {
+  args: string[];
+  tsgo?: string;
+  disable?: string;
+  iterations?: string;
+  corpus?: string;
+  production?: string;
+};
+
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const workflow = (path) => parse(readAutomationPrograms(join(root, path)));
+const workflow = (path: string) =>
+  parse(readAutomationPrograms(join(root, path))) as AutomationDocument;
 const rust = workflow(".github/workflows/pr-rust-checks.yml");
 const products = workflow(".github/workflows/pr-rust-products.yml");
 const differential = workflow(".github/workflows/pr-rust-differential.yml");
@@ -38,9 +73,9 @@ const fixturePin = execFileSync(realGit, ["ls-tree", "HEAD", fixturePath], {
 })
   .trim()
   .split(/\s+/)[2];
-const commands = (steps) => steps.map((step) => step.run ?? "").join("\n");
-const disk = (steps) =>
-  steps.find((step) => step.uses === "./.github/actions/setup-rust-sticky-cache").with.key;
+const commands = (steps: Step[]) => steps.map((step) => step.run ?? "").join("\n");
+const disk = (steps: Step[]) =>
+  steps.find((step) => step.uses === "./.github/actions/setup-rust-sticky-cache")?.with?.key;
 
 await test("affected differential lanes share the full recipe and remain required beside the producer", () => {
   const sibling = rust.jobs["merge-rust-differential"];
@@ -50,13 +85,14 @@ await test("affected differential lanes share the full recipe and remain require
   assert.equal(sibling.needs, undefined);
   assert.equal(sibling.if, "${{ github.event_name == 'merge_group' && inputs.run-rust }}");
   assert.equal(sibling.uses, "./.github/workflows/pr-rust-differential.yml");
-  assert.equal(sibling.with["rust-plan"], "${{ inputs.rust-plan }}");
-  assert.equal(sibling.with["run-rust"], "${{ inputs.run-rust }}");
-  for (const [report, requiredJobs] of [
+  assert.equal(sibling.with?.["rust-plan"], "${{ inputs.rust-plan }}");
+  assert.equal(sibling.with?.["run-rust"], "${{ inputs.run-rust }}");
+  const reports: [Job, string[]][] = [
     [rust.jobs["rust-source-report"], ["merge-rust-differential", "pr-rust-build"]],
     [products.jobs["rust-product-report"], ["pr-rust-shard"]],
-  ])
-    for (const required of requiredJobs) assert(report.needs.includes(required), required);
+  ];
+  for (const [report, requiredJobs] of reports)
+    for (const required of requiredJobs) assert(report.needs?.includes(required), required);
   assert.equal(job.if, sibling.if);
   assert.equal(job.needs, undefined);
   assert.equal(job["continue-on-error"], undefined);
@@ -70,6 +106,7 @@ await test("affected differential lanes share the full recipe and remain require
   for (const prefix of ["dtolnay/rust-toolchain@", "./.github/actions/setup-wild-http-recovery"]) {
     const original = producer.steps.find((step) => step.uses?.startsWith(prefix));
     const actual = job.steps.find((step) => step.uses?.startsWith(prefix));
+    assert.ok(actual && original);
     assert.equal(actual.uses, original.uses);
     assert.deepEqual(actual.with, original.with);
   }
@@ -94,10 +131,10 @@ await test("affected differential lanes share the full recipe and remain require
   const seedTail = seed.jobs["rust-differential-target-seed"].steps.find(
     (step) => step.uses === `./${recipePath}`,
   );
-  assert.equal(seedTail.with["workspace-already-tested"], "true");
+  assert.equal(seedTail?.with?.["workspace-already-tested"], "true");
 });
 
-function selectedSteps(lane) {
+function selectedSteps(lane: string): Step[] {
   return job.steps
     .filter(
       (step) =>
@@ -110,9 +147,9 @@ function selectedSteps(lane) {
     .flatMap((step) => (step.uses ? workflow(`${step.uses}/action.yml`).runs.steps : [step]));
 }
 
-function fixture(lane) {
+function fixture(lane: string) {
   const cwd = realpathSync(mkdtempSync(join(tmpdir(), "vize-rust-differential-")));
-  const git = (...args) => execFileSync(realGit, args, { cwd, encoding: "utf8" }).trim();
+  const git = (...args: string[]) => execFileSync(realGit, args, { cwd, encoding: "utf8" }).trim();
   git("init", "-q");
   git("config", "user.name", "CI Test");
   git("config", "user.email", "ci@example.invalid");
@@ -142,8 +179,8 @@ function fixture(lane) {
     }),
     { mode: 0o755 },
   );
-  const execute = (failure) => {
-    const env = {
+  const execute = (failure: string) => {
+    const env: NodeJS.ProcessEnv = {
       ...process.env,
       ...job.env,
       PATH: `${bin}:${dirname(process.execPath)}:${process.env.PATH ?? ""}`,
@@ -165,9 +202,10 @@ function fixture(lane) {
     delete env.VIZE_TEST_CASES;
     const scripts = join(root, ".github/scripts/workflows/pr-rust-differential");
     const action = join(root, ".github/actions/test-native-navigation");
-    let result;
+    let result: SpawnSyncReturns<string> | undefined;
     for (const step of selectedSteps(lane)) {
-      const stepEnv = {
+      const run = step.run ?? "";
+      const stepEnv: NodeJS.ProcessEnv = {
         ...env,
         GITHUB_ACTION_PATH: action,
         VIZE_CI_FILES: scripts,
@@ -178,13 +216,13 @@ function fixture(lane) {
           ]),
         ),
       };
-      const words = invocationWords(step.run);
+      const words = invocationWords(run);
       const [program, ...args] =
-        words && !step.run.includes("$VIZE_CI_FILES")
+        words && !run.includes("$VIZE_CI_FILES")
           ? words.map((word) =>
-              word.replace(/\$(\w+)/gu, (_, key) => {
+              word.replace(/\$(\w+)/gu, (_, key: string) => {
                 assert.ok(key in stepEnv, key);
-                return stepEnv[key];
+                return String(stepEnv[key]);
               }),
             )
           : [
@@ -194,7 +232,7 @@ function fixture(lane) {
               "-eo",
               "pipefail",
               automationShellPath(
-                step.run,
+                run,
                 step.name === "Materialize affected Rust plan"
                   ? "pr-rust-differential"
                   : "test-native-navigation",
@@ -206,13 +244,17 @@ function fixture(lane) {
     assert.ok(result);
     return result;
   };
-  const records = (filename) =>
-    readFileSync(filename, "utf8").trim().split("\n").filter(Boolean).map(JSON.parse);
+  const records = <T>(filename: string) =>
+    readFileSync(filename, "utf8")
+      .trim()
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as T);
   return {
     cwd,
     execute,
-    calls: () => records(log),
-    gitCalls: () => records(gitLog),
+    calls: () => records<CommandRecord>(log),
+    gitCalls: () => records<string[]>(gitLog),
     cleanup: () => rmSync(cwd, { recursive: true, force: true }),
   };
 }
@@ -251,7 +293,7 @@ await test("selected sibling lanes keep pinned hydration, oracle environments an
       if (failure === "fixture-hydration")
         assert.equal(calls.length, 0, "no feature gate runs after hydration failure");
       else if (failure !== "no-such-command")
-        assert(calls.at(-1).args.includes(failure), "no later command runs after failure");
+        assert(calls.at(-1)?.args.includes(failure), "no later command runs after failure");
       if (lane === "sfc") {
         const gate = calls.find((call) => call.args.includes("compile_template::duplicates::"));
         assert(
@@ -271,12 +313,12 @@ await test("selected sibling lanes keep pinned hydration, oracle environments an
           "--nocapture",
         ]);
         if (failure === "no-such-command")
-          assert(calls.at(-1).args.includes("vapor_runtime_contracts"));
+          assert(calls.at(-1)?.args.includes("vapor_runtime_contracts"));
       }
       if (lane === "ssr") {
         assert.equal(calls[0].corpus, f.cwd);
-        assert(calls.at(-1).args.includes("vue_ssr_render"));
-        assert.equal(calls.at(-1).production, "1");
+        assert(calls.at(-1)?.args.includes("vue_ssr_render"));
+        assert.equal(calls.at(-1)?.production, "1");
       }
     } finally {
       f.cleanup();

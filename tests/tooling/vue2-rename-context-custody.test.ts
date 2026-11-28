@@ -7,26 +7,66 @@ const fixture = new URL(
   "../_fixtures/differential/typechecker/vue2-rename-context-custody/",
   import.meta.url,
 );
-const bytes = (name) => fs.readFileSync(new URL(name, fixture));
-const read = (name) => JSON.parse(bytes(name).toString("utf8"));
-const sha256 = (value) => createHash("sha256").update(value).digest("hex");
-const custody = read("custody.json");
-const historical = read("historical.json");
-const successor = read("successor.json");
+interface PhasePacket {
+  files: { file: string; diagnostics: string[] }[];
+  errorCount: number;
+  warningCount: number;
+  fileCount: number;
+}
+interface Phases {
+  clean: PhasePacket;
+  rename: PhasePacket;
+  dataKey: PhasePacket;
+  extra?: string;
+}
+type Mutation = (packet: Phases) => void;
+interface PinnedPath {
+  path: string;
+  sha256: string;
+}
+interface Custody {
+  schema: string;
+  version: number;
+  sourceRevision: string;
+  producer: { workflowRun: number; job: number; artifact: number };
+  sourceBuild: { sourceRevision: string };
+  upstream: { revision: string; license: string; licenseSha256: string; sha256: string };
+  historical: { sha256: string; sources: { archived: string; sha256: string }[] };
+  successor: { sha256: string };
+  variants: number;
+  phases: number;
+}
+interface DisplayCustody {
+  schema: string;
+  version: number;
+  sourceRevision: string;
+  displaySourceRevision: string;
+  producer: unknown;
+  previous: PinnedPath;
+  successor: PinnedPath;
+  changes: unknown;
+}
+
+const bytes = (name: string) => fs.readFileSync(new URL(name, fixture));
+const read = (name: string): unknown => JSON.parse(bytes(name).toString("utf8"));
+const sha256 = (value: Buffer) => createHash("sha256").update(value).digest("hex");
+const custody = read("custody.json") as Custody;
+const historical = read("historical.json") as Phases;
+const successor = read("successor.json") as Phases;
 const source = bytes("TransactionTable.vue.txt").toString("utf8");
-const displayCustody = read("display-custody.json");
-const displaySuccessor = read("display-successor.json");
+const displayCustody = read("display-custody.json") as DisplayCustody;
+const displaySuccessor = read("display-successor.json") as Phases;
 const priorScriptMessage =
   "error:50:14 [TS2339] Property 'list' does not exist on type '__VizeThis'.";
 const currentScriptMessage = "error:50:14 [TS2339] Property 'list' does not exist on type '$This'.";
 
-function assertSuccessor(previous, current) {
+function assertSuccessor(previous: Phases, current: Phases) {
   const sourceLine = source.split("\n")[1];
   assert.equal(sourceLine.slice(19, 23), "list", "original authored template range");
   assert.equal(source.split("\n")[49].slice(13, 17), "list", "original authored script range");
   assert.equal(sourceLine.trim(), '<el-table :data="list" style="width: 100%;padding-top: 15px;">');
   const expected = structuredClone(previous);
-  for (const name of ["rename", "dataKey"]) {
+  for (const name of ["rename", "dataKey"] as const) {
     const canonical = expected[name].files[0].diagnostics[0];
     assert.equal(
       canonical,
@@ -141,14 +181,14 @@ void test("Vue2 successor custody rejects source, binding, canonical, coordinate
     (packet) => {
       packet.clean.files[0].diagnostics.push("error:1:1 [TS9999] unexpected");
     },
-  ]) {
+  ] satisfies Mutation[]) {
     const mutated = structuredClone(successor);
     mutate(mutated);
     assert.throws(() => assertSuccessor(historical, mutated), assert.AssertionError);
   }
 });
 
-function assertDisplaySuccessor(previous, current) {
+function assertDisplaySuccessor(previous: Phases, current: Phases) {
   const expected = structuredClone(previous);
   assert.equal(expected.dataKey.files[0].diagnostics[1], priorScriptMessage);
   expected.dataKey.files[0].diagnostics[1] = currentScriptMessage;
@@ -238,7 +278,7 @@ void test("Vue2 edit-cycle display custody rejects arbitrary message, range and 
     (packet) => {
       packet.extra = "opaque unexpected field";
     },
-  ]) {
+  ] satisfies Mutation[]) {
     const mutated = structuredClone(displaySuccessor);
     mutate(mutated);
     assert.notDeepEqual(mutated, displaySuccessor, "each control changes the whole packet");

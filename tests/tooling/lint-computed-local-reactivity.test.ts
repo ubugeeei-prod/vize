@@ -8,18 +8,65 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
+import {
+  expectedBuildIdentity,
+  validateBuildReceipt,
+  type BuildIdentity,
+  type BuildReceipt,
+} from "../differential/build-receipt.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const fixture = path.join(
   root,
   "tests/_fixtures/differential/lint-regressions/computed-local-reactivity-8756",
 );
-const read = (name) => fs.readFileSync(path.join(fixture, name), "utf8");
-const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+interface Scenario {
+  id: string;
+  source: string;
+  expectedSnapshotAndSpreadWarnings: number;
+  expectedCliErrors?: unknown[];
+}
+interface SourceManifest {
+  issue: number;
+  reporter: unknown;
+  files: Record<string, { bytes: number; sha256: string }>;
+  historicalWarnings: number;
+  expectedOriginalWarnings: number;
+}
+interface LintMessage {
+  severity: number;
+  ruleId: string | null;
+  message: string;
+}
+interface LintPacket {
+  file: string;
+  errorCount: number;
+  messages: LintMessage[];
+}
+interface Corsa {
+  package: unknown;
+  binarySha256: string;
+  probe?: unknown;
+}
+interface Evidence {
+  schema: string;
+  version: number;
+  build: BuildIdentity;
+  receipt: BuildReceipt;
+  manifest: SourceManifest;
+  qualified: number;
+  runs: unknown[];
+  status: string;
+  corsa?: Corsa;
+  vue?: { package: unknown; typesSha256: string };
+  error?: string;
+}
+
+const read = (name: string) => fs.readFileSync(path.join(fixture, name), "utf8");
+const digest = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const original = read("ComputedLocal.vue.txt");
-const controls = JSON.parse(read("controls.json"));
-const manifest = JSON.parse(read("source.json"));
+const controls = JSON.parse(read("controls.json")) as Scenario[];
+const manifest = JSON.parse(read("source.json")) as SourceManifest;
 const rule = "type/no-reactivity-loss";
 
 await test("whole third-party computed input, configs and warning-positive controls keep source custody", () => {
@@ -31,7 +78,7 @@ await test("whole third-party computed input, configs and warning-positive contr
     assert.equal(digest(bytes), pin.sha256, name);
   }
   const issue = read("original-issue.md");
-  assert.equal(issue.match(/```vue\n([\s\S]*?)```/)[1], original);
+  assert.equal((issue.match(/```vue\n([\s\S]*?)```/) as RegExpMatchArray)[1], original);
   const configs = [...issue.matchAll(/```json\n([\s\S]*?)```/g)].map((match) => match[1]);
   assert.deepEqual(configs, [read("vize.config.json.txt"), read("tsconfig.json.txt")]);
   assert.equal(controls.length, 35);
@@ -45,11 +92,11 @@ await test("source CLI reruns current ref reads and retains real snapshot/deferr
   // fallback to an unrelated installed version belongs to this regression.
   const build = expectedBuildIdentity(root);
   const binary = path.join(root, build.binaryPath);
-  const receipt = JSON.parse(fs.readFileSync(`${binary}.differential-build.json`, "utf8"));
+  const receipt: unknown = JSON.parse(fs.readFileSync(`${binary}.differential-build.json`, "utf8"));
   validateBuildReceipt(receipt, build);
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-computed-8756-"));
   const output = path.join(root, "target/differential/lint-computed-local-reactivity-8756.json");
-  const evidence = {
+  const evidence: Evidence = {
     schema: "vize.lint.computed-local-reactivity-8756.cli",
     version: 1,
     build,
@@ -69,14 +116,17 @@ await test("source CLI reruns current ref reads and retains real snapshot/deferr
       `typescript-${process.platform}-${process.arch}`,
     );
     const native = path.join(provider, "lib", `tsc${extension}`);
-    const nativePackage = JSON.parse(fs.readFileSync(path.join(provider, "package.json"), "utf8"));
-    evidence.corsa = { package: nativePackage, binarySha256: digest(fs.readFileSync(native)) };
+    const nativePackage = JSON.parse(
+      fs.readFileSync(path.join(provider, "package.json"), "utf8"),
+    ) as { version: string };
+    const corsa: Corsa = { package: nativePackage, binarySha256: digest(fs.readFileSync(native)) };
+    evidence.corsa = corsa;
     save();
     assert.equal(nativePackage.version, "7.0.2");
-    const env = { ...process.env, NO_COLOR: "1", CORSA_PATH: native };
+    const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1", CORSA_PATH: native };
     delete env.VIZE_TEST_DISABLE_TSGO;
     const probe = spawnSync(native, ["--version"], { cwd: directory, env, timeout: 30_000 });
-    evidence.corsa.probe = {
+    corsa.probe = {
       status: probe.status,
       signal: probe.signal,
       error: probe.error?.message ?? null,
@@ -103,7 +153,7 @@ await test("source CLI reruns current ref reads and retains real snapshot/deferr
     writeVueConfigFixture(directory, read("vize.config.json.txt"));
     fs.writeFileSync(path.join(directory, "tsconfig.json"), read("tsconfig.json.txt"));
     for (const scenario of [
-      { id: "original", source: original, expectedSnapshotAndSpreadWarnings: 0 },
+      { id: "original", source: original, expectedSnapshotAndSpreadWarnings: 0 } as Scenario,
       ...controls,
     ]) {
       const filename = "ComputedLocal.vue";
@@ -131,7 +181,7 @@ await test("source CLI reruns current ref reads and retains real snapshot/deferr
       const expectedErrors = currentRuleDocumentationMessages(scenario.expectedCliErrors ?? []);
       assert.equal(result.status, expectedErrors.length === 0 ? 0 : 1, JSON.stringify(run));
       assert.deepEqual(result.stderr, Buffer.alloc(0), scenario.id);
-      const packet = JSON.parse(result.stdout.toString("utf8"));
+      const packet = JSON.parse(result.stdout.toString("utf8")) as LintPacket[];
       assert.equal(packet.length, 1, scenario.id);
       assert.equal(packet[0].file, filename, scenario.id);
       assert.deepEqual(

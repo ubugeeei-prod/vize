@@ -5,6 +5,13 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { cacheFixture, executeCacheAction } from "./support/rust-cache-fixture.ts";
+import type {
+  CacheAction,
+  CacheActionOptions,
+  CacheActionResult,
+  CacheFixture,
+  CacheTraceRow,
+} from "./support/rust-cache-fixture-types.ts";
 import {
   allMountFailures,
   assertNoCandidateCommit,
@@ -17,7 +24,7 @@ const action = parse(
     new URL("../../.github/actions/setup-rust-sticky-cache/action.yml", import.meta.url),
     "utf8",
   ),
-);
+) as CacheAction;
 const original = structuredClone(action);
 // Keep the original secondary policy as the before-frame for these primary laws.
 const secondarySave = original.runs.steps.find(
@@ -26,6 +33,7 @@ const secondarySave = original.runs.steps.find(
 const secondaryRestore = original.runs.steps.find(
   ({ name }) => name === "Restore a secondary target without registering a save",
 );
+assert.ok(secondarySave && secondaryRestore?.with);
 secondarySave.if =
   "${{ steps.cache-policy.outputs.secondary-save == 'true' && steps.cache-policy.outputs.secondary == 'true' && (inputs.key != 'docs-wasm' || inputs.secondary-key != 'docs-example' || steps.cache-mounts.outputs.secondary != 'true') }}";
 secondaryRestore.if =
@@ -38,6 +46,7 @@ const save = original.runs.steps.find(
 const restore = original.runs.steps.find(
   ({ name }) => name === "Restore a Rust target without registering a save",
 );
+assert.ok(save && restore?.with);
 save.if =
   "${{ steps.cache-policy.outputs.target-save == 'true' && (inputs.key != 'test-scripts' || steps.cache-mounts.outputs.target != 'true') }}";
 restore.if =
@@ -49,22 +58,22 @@ const paths = {
   secondaryPath: ".docs-example-target",
   secondarySuffix: "Linux-X64",
 };
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const posts = (result, name) =>
+const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
+const posts = (result: CacheActionResult, name: string) =>
   result.trace.filter((row) => row.kind === "cache-post" && row.name === name);
 
-function target(result) {
+function target(result: CacheActionResult) {
   const rows = result.trace.filter(({ kind, name }) => kind === "cache" && name === "target");
   assert.equal(rows.length, 1);
   return rows[0];
 }
 
-function identity({ pid, ...row }) {
+function identity({ pid, ...row }: CacheTraceRow) {
   assert.ok(Number.isSafeInteger(pid) && pid > 0);
   return row;
 }
 
-function workloads(fixture, result) {
+function workloads(fixture: CacheFixture, result: CacheActionResult) {
   assert.equal(result.status, 0);
   const expected = hash(readFileSync(join(fixture.cwd, "source.txt")));
   const rows = result.trace.filter(({ kind }) => kind === "workload");
@@ -77,7 +86,7 @@ function workloads(fixture, result) {
   );
   for (const row of rows)
     assert.equal(
-      readFileSync(join(row.path, "cache-artifact.txt"), "utf8"),
+      readFileSync(join(String(row.path), "cache-artifact.txt"), "utf8"),
       `compiled:${expected}`,
     );
   for (const post of result.trace.filter(({ kind }) => kind === "sticky-post"))
@@ -87,11 +96,11 @@ function workloads(fixture, result) {
 
 await test("mounted docs-wasm avoids a duplicate primary archive and builds current source", () => {
   for (const event of ["push", "schedule", "workflow_dispatch"])
-    for (const hit of [false, "partial", true])
+    for (const hit of [false, "partial", true] as const)
       for (const role of ["docs-wasm", "Docs-Wasm"])
         cacheFixture((fixture) => {
           const context = { ...fixture.context(event), ...paths, role };
-          const options = { hit, nestedPost: true, secondaryWorkload: true };
+          const options: CacheActionOptions = { hit, nestedPost: true, secondaryWorkload: true };
           const before = executeCacheAction(fixture, context, {
             ...options,
             steps: original.runs.steps,
@@ -102,7 +111,7 @@ await test("mounted docs-wasm avoids a duplicate primary archive and builds curr
           workloads(fixture, after);
           assert.equal(target(after).restoreOnly, true);
           assert.equal(posts(after, "target").length, 0);
-          for (const key of ["key", "path", "lookup", "version", "restorePrefix", "hit"])
+          for (const key of ["key", "path", "lookup", "version", "restorePrefix", "hit"] as const)
             assert.equal(target(after)[key], target(before)[key], key);
           assert.equal(target(after).key, after.outputs["cache-policy"]["target-seed-key"]);
           assert.deepEqual(
@@ -122,7 +131,7 @@ await test("unmounted primary and hosted runners retain exact original primary r
           ...paths,
           runnerEnvironment: mode === "github-hosted" ? "github-hosted" : "self-hosted",
         };
-        const options = {
+        const options: CacheActionOptions = {
           hit: "partial",
           nestedPost: true,
           secondaryWorkload: true,
@@ -155,14 +164,19 @@ await test("PR, merge-group, foreign source and other untrusted events retain or
     ["workflow_dispatch", "refs/heads/feature", false],
     ["push", "refs/heads/main", true],
     ["push", "refs/heads/main", false, "0".repeat(40)],
-  ])
+  ] as Array<[string, string, boolean, string?]>)
     cacheFixture((fixture) => {
       const context = { ...fixture.context(event, ref), ...paths };
       if (foreignSource) context.sourceSha = foreignSource;
       context.event.deleted = deleted;
       // Candidates fall back to these restores only when their read-only mounts fail.
       const mountFailures = isCandidate(event) ? allMountFailures : [];
-      const options = { hit: "partial", nestedPost: true, secondaryWorkload: true, mountFailures };
+      const options: CacheActionOptions = {
+        hit: "partial",
+        nestedPost: true,
+        secondaryWorkload: true,
+        mountFailures,
+      };
       const before = executeCacheAction(fixture, context, {
         ...options,
         steps: original.runs.steps,
@@ -196,7 +210,7 @@ await test("every other mounted role omits its primary post independently of the
       const after = executeCacheAction(fixture, context, options);
       workloads(fixture, before);
       workloads(fixture, after);
-      for (const key of ["path", "lookup", "version", "restorePrefix", "hit"])
+      for (const key of ["path", "lookup", "version", "restorePrefix", "hit"] as const)
         assert.equal(target(after)[key], target(before)[key], key);
       assert.equal(target(after).restoreOnly, true);
       assert.equal(target(after).key, after.outputs["cache-policy"]["target-seed-key"]);
@@ -324,6 +338,7 @@ await test("a real failed primary source subprocess retains exit23 and registers
             },
           ),
         (error) => {
+          assert.ok(error instanceof assert.AssertionError);
           assert.equal(error.actual, 23);
           return true;
         },
@@ -331,7 +346,7 @@ await test("a real failed primary source subprocess retains exit23 and registers
       const trace = readFileSync(join(fixture.cwd, "trace.jsonl"), "utf8")
         .trim()
         .split("\n")
-        .map((row) => JSON.parse(row));
+        .map((row) => JSON.parse(row) as CacheTraceRow);
       assert.equal(
         trace.filter(({ kind }) => kind === "workload" || kind === "cache-post").length,
         0,

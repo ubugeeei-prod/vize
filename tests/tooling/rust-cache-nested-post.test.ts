@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { cacheFixture, executeCacheAction } from "./support/rust-cache-fixture.ts";
+import type { CacheAction } from "./support/rust-cache-fixture-types.ts";
 import { allMountFailures, assertNoCandidateCommit } from "./support/rust-cache-candidates.ts";
 
 await test("nested cache posts save the validated target inputs after step outputs disappear", () => {
@@ -24,14 +25,20 @@ await test("nested cache posts save the validated target inputs after step outpu
       });
       assert.equal(result.status, 0);
       const workload = result.trace.find((row) => row.kind === "workload");
+      assert.ok(workload);
       const seeds = result.trace.filter((row) => row.kind === "cache-post");
       assert.equal(seeds.length, 4);
       const target = seeds.find((row) => row.name === "target");
+      assert.ok(target);
       const secondary = seeds.find((row) => row.name === "secondary");
-      assert.equal(resolve(fixture.cwd, target.path), workload.path);
+      assert.ok(secondary);
+      assert.equal(resolve(fixture.cwd, String(target.path)), workload.path);
       assert.equal(target.saved, `compiled:${workload.artifact}`);
       assert.equal(target.warning, undefined);
-      assert.equal(resolve(fixture.cwd, secondary.path), resolve(fixture.cwd, "base/target"));
+      assert.equal(
+        resolve(fixture.cwd, String(secondary.path)),
+        resolve(fixture.cwd, "base/target"),
+      );
       assert.equal(secondary.saved, `compiled:${workload.artifact}`);
       const firstUnmount = result.trace.findIndex((row) => row.kind === "sticky-post");
       assert.ok(seeds.every((row) => result.trace.indexOf(row) < firstUnmount));
@@ -45,9 +52,9 @@ await test("the old output-based path loses the seed while its warning lets clea
       new URL("../../.github/actions/setup-rust-sticky-cache/action.yml", import.meta.url),
       "utf8",
     ),
-  );
+  ) as CacheAction;
   for (const step of action.runs.steps) {
-    if (step.uses?.startsWith("actions/cache@") && step.with.path === "${{ inputs.target-path }}")
+    if (step.uses?.startsWith("actions/cache@") && step.with?.path === "${{ inputs.target-path }}")
       step.with.path = "${{ steps.cache-policy.outputs.target-path }}";
   }
   cacheFixture((fixture) => {
@@ -62,6 +69,7 @@ await test("the old output-based path loses the seed while its warning lets clea
     );
     assert.equal(status, 0);
     const post = trace.find((row) => row.kind === "cache-post" && row.name === "target");
+    assert.ok(post);
     assert.equal(post.warning, "Input required and not supplied: path");
     assert.equal(post.saved, null);
     assert.equal(trace.filter((row) => row.kind === "workload").length, 1);
@@ -106,6 +114,7 @@ await test("a versioned nested seed restores both targets after failed PR and tr
       );
       const prior = seeded.trace.filter((row) => row.kind === "cache-post");
       const original = seeded.trace.find((row) => row.kind === "workload");
+      assert.ok(original);
       writeFileSync(resolve(fixture.cwd, "source.txt"), "current input after the seed\n");
       fixture.git("add", "source.txt");
       fixture.git(
@@ -136,13 +145,16 @@ await test("a versioned nested seed restores both targets after failed PR and tr
         assert.equal(result.status, 0);
         for (const name of ["target", "secondary"]) {
           const restored = result.trace.find((row) => row.kind === "cache" && row.name === name);
+          assert.ok(restored);
           const seed = prior.find((row) => row.name === name);
+          assert.ok(seed);
           assert.equal(restored.version, seed.version);
           assert.equal(restored.matchedKey, seed.key);
           assert.equal(restored.restoredArtifact, seed.saved);
           assert.equal(restored.hit, "partial");
         }
         const current = result.trace.find((row) => row.kind === "workload");
+        assert.ok(current);
         assert.equal(current.before, "Actions restore");
         assert.notEqual(current.artifact, original.artifact);
         const posts = result.trace.filter((row) => row.kind === "cache-post");
@@ -151,7 +163,7 @@ await test("a versioned nested seed restores both targets after failed PR and tr
           assertNoCandidateCommit(result.trace);
         } else
           assert.equal(
-            posts.find((row) => row.name === "target").saved,
+            posts.find((row) => row.name === "target")?.saved,
             `compiled:${current.artifact}`,
           );
       }
@@ -164,14 +176,14 @@ await test("an absolute-path reader cannot use a relative-path seed despite an i
       new URL("../../.github/actions/setup-rust-sticky-cache/action.yml", import.meta.url),
       "utf8",
     ),
-  );
+  ) as CacheAction;
   for (const step of action.runs.steps)
     if (step.uses?.startsWith("actions/cache/restore@")) {
-      if (step.with.path === "${{ inputs.target-path }}") {
+      if (step.with?.path === "${{ inputs.target-path }}") {
         step.with.path = "${{ steps.cache-policy.outputs.target-path }}";
         step.with.key = "${{ steps.cache-policy.outputs.target-key }}";
       }
-      if (step.with.path === "${{ inputs.secondary-target-path }}") {
+      if (step.with?.path === "${{ inputs.secondary-target-path }}") {
         step.with.path = "${{ steps.cache-policy.outputs.secondary-path }}";
         step.with.key = "${{ steps.cache-policy.outputs.secondary-key }}";
       }
@@ -204,13 +216,16 @@ await test("an absolute-path reader cannot use a relative-path seed despite an i
     );
     for (const name of ["target", "secondary"]) {
       const writer = seed.trace.find((row) => row.kind === "cache-post" && row.name === name);
+      assert.ok(writer);
       const reader = result.trace.find((row) => row.kind === "cache" && row.name === name);
+      assert.ok(reader);
       assert.equal(reader.key, writer.key);
       assert.notEqual(reader.version, writer.version);
       assert.equal(reader.hit, false);
       assert.equal(reader.restoredArtifact, undefined);
     }
     const workload = result.trace.find((row) => row.kind === "workload");
+    assert.ok(workload);
     assert.equal(workload.before, null);
     assert.equal(
       readFileSync(resolve(fixture.cwd, "target/cache-artifact.txt"), "utf8"),

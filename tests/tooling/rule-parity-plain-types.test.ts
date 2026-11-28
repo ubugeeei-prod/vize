@@ -6,6 +6,7 @@ import { buildMatrix } from "../../tools/support/compat/davinci/lib/rule-parity-
 import {
   derivePlainTypeDispatch,
   PLAIN_TYPE_SOURCES,
+  type PlainTypeSources,
 } from "../../tools/support/compat/davinci/lib/rule-parity-plain-types.ts";
 import { renderArtifact } from "../../tools/support/compat/davinci/lib/rule-parity-render.ts";
 import {
@@ -19,7 +20,8 @@ const sources = Object.fromEntries(
     key,
     fs.readFileSync(new URL(`../../crates/vize_patina/src/${relative}`, import.meta.url), "utf8"),
   ]),
-);
+) as PlainTypeSources;
+type SourceKey = keyof PlainTypeSources;
 const constants = new Map(
   [
     ...stripRustComments(sources.native).matchAll(
@@ -29,13 +31,17 @@ const constants = new Map(
 );
 const derive = (input = sources) => derivePlainTypeDispatch(input, constants);
 
-function changed(key, before, after) {
+function changed(key: SourceKey, before: string, after: string): PlainTypeSources {
   assert.ok(sources[key].includes(before), `control must change real ${key} source`);
   assert.notEqual(before, after);
   return { ...sources, [key]: sources[key].replace(before, after) };
 }
 
-function changeBody(key, name, change) {
+function changeBody(
+  key: SourceKey,
+  name: string,
+  change: (body: string) => string,
+): PlainTypeSources {
   const source = sources[key];
   const code = stripRust(source);
   const match = new RegExp(`\\bfn\\s+${name}\\b`, "u").exec(code);
@@ -57,11 +63,11 @@ void test("actual plain-type source admits exactly its four extensions and two n
 });
 
 void test("admission metadata follows actual extension and declaration literals", () => {
-  const extended = changeBody("module", "is_plain_type_script", (body) =>
+  const extended = changeBody("module", "is_plain_type_script", (body: string) =>
     body.replace('"cts" | "tsx"', '"cts" | "tsx" | "jsx"'),
   );
   assert.deepEqual(derive(extended).extensions, ["ts", "mts", "cts", "tsx", "jsx"]);
-  const declarations = changeBody("module", "is_plain_type_script", (body) =>
+  const declarations = changeBody("module", "is_plain_type_script", (body: string) =>
     body.replace(' || name.ends_with(".d.cts")', ""),
   );
   assert.deepEqual(derive(declarations).declarationSuffixes, [".d.ts", ".d.mts"]);
@@ -73,10 +79,10 @@ void test("JSX/TSX metadata adds only the proven native subset and preserves ord
   assert.deepEqual(plain.map((rule) => rule.name).sort(), matrix.model.plainTypes.rules);
   assert.equal(matrix.rules.size, matrix.ruleFiles.length);
   for (const name of ["type/no-unsafe-template-binding", "type/strict-boolean-expressions"]) {
-    assert.equal(matrix.rules.get(name).jsx, "no");
+    assert.equal(matrix.rules.get(name)?.jsx, "no");
   }
   for (const name of ["type/require-typed-props", "type/require-typed-emits"]) {
-    assert.equal(matrix.rules.get(name).jsxLane, "fallback");
+    assert.equal(matrix.rules.get(name)?.jsxLane, "fallback");
   }
   const artifact = renderArtifact(matrix);
   assert.match(artifact, /conditional native plain-module type rules in JSX\/TSX: 2/u);
@@ -88,11 +94,11 @@ void test("JSX/TSX metadata adds only the proven native subset and preserves ord
   assert.doesNotMatch(artifact, /corsa session.*never invoked from `lint_jsx`/u);
   for (const rule of plain) {
     const row = artifact.split("\n").find((line) => line.startsWith(`| \`${rule.name}\` `));
-    assert.match(row, /yes \(plain-types; conditional native types\)/u);
+    assert.match(row as string, /yes \(plain-types; conditional native types\)/u);
   }
 });
 
-const controls = [
+const controls: [string, SourceKey, string, string][] = [
   [
     "type-aware preparation guard",
     "module",
@@ -204,7 +210,7 @@ for (const [name, key, before, after] of controls) {
 
 for (const method of ["prepare_script", "prepare_jsx"]) {
   void test(`owned ${method} must reach the same plain-module preparation`, () => {
-    const modified = changeBody("batch", method, (body) =>
+    const modified = changeBody("batch", method, (body: string) =>
       body.replace("plain_module::prepare_plain_module", "plain_module::missing_preparation"),
     );
     assert.throws(() => derive(modified), /bypasses plain-module preparation/u);
@@ -212,7 +218,7 @@ for (const method of ["prepare_script", "prepare_jsx"]) {
 }
 
 void test("public JSX completion retains its actual native-only delegate", () => {
-  const modified = changeBody("engine", "lint_jsx", (body) =>
+  const modified = changeBody("engine", "lint_jsx", (body: string) =>
     body.replace('#[cfg(not(target_arch = "wasm32"))]', ""),
   );
   assert.throws(() => derive(modified), /public JSX completion/u);
@@ -220,24 +226,24 @@ void test("public JSX completion retains its actual native-only delegate", () =>
 
 void test("declaration exclusion, filename boundaries and query-free return cannot silently drift", () => {
   for (const change of [
-    (body) => body.replace("return false", "return true"),
-    (body) => body.replace("unwrap_or(filename)", "unwrap_or(other_filename)"),
-    (body) => body.replace('"tsx"', '"tsx" | "tsx"'),
-    (body) => body.replace("rsplit_once('.')", "rsplit_once(':')"),
+    (body: string) => body.replace("return false", "return true"),
+    (body: string) => body.replace("unwrap_or(filename)", "unwrap_or(other_filename)"),
+    (body: string) => body.replace('"tsx"', '"tsx" | "tsx"'),
+    (body: string) => body.replace("rsplit_once('.')", "rsplit_once(':')"),
   ]) {
     assert.throws(
       () => derive(changeBody("module", "is_plain_type_script", change)),
       /plain type dispatch drift/u,
     );
   }
-  const noQuery = changeBody("prepared", "evaluate", (body) =>
+  const noQuery = changeBody("prepared", "evaluate", (body: string) =>
     body.replace("return Ok(())", "return Err(missing_query)"),
   );
   assert.throws(() => derive(noQuery), /query-free evaluation/u);
 });
 
 void test("comments and literals cannot manufacture branch evidence", () => {
-  const modified = changeBody("module", "prepare_plain_module", (body) =>
+  const modified = changeBody("module", "prepare_plain_module", (body: string) =>
     body.replace(
       "push_promise_slots(source, filename, &mut slots);",
       'let text = r#"push_promise_slots(source, filename, &mut slots);"#; // push_promise_slots(source, filename, &mut slots);',
@@ -255,17 +261,17 @@ void test("comments and literals cannot manufacture branch evidence", () => {
 
 void test("dead or reordered real query branches cannot manufacture admitted membership", () => {
   for (const change of [
-    (body) => `if false { ${body} } unreachable!()`,
-    (body) =>
+    (body: string) => `if false { ${body} } unreachable!()`,
+    (body: string) =>
       body.replace("let mut slots = Vec::new();", "return unused; let mut slots = Vec::new();"),
-    (body) => body.replace("if promises {", "if reactivity {"),
+    (body: string) => body.replace("if promises {", "if reactivity {"),
   ]) {
     assert.throws(
       () => derive(changeBody("module", "prepare_plain_module", change)),
       /query branches changed order or reachability/u,
     );
   }
-  const bypass = changeBody("engine", "lint_jsx", (body) =>
+  const bypass = changeBody("engine", "lint_jsx", (body: string) =>
     body.replace("#[cfg", "return result; #[cfg"),
   );
   assert.throws(() => derive(bypass), /public JSX completion changed order or reachability/u);

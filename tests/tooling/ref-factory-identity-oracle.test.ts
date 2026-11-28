@@ -8,18 +8,39 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = path.join(root, "tests/_fixtures/differential/lint/ref-factory-identity-8275");
-const read = (file) => JSON.parse(readFileSync(path.join(fixture, file), "utf8"));
-const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+type LintResult = { filePath: string; [key: string]: unknown };
+type Config = {
+  linter: {
+    rules: Record<string, unknown>;
+    ruleOptions: Record<string, unknown> & {
+      "vue/component-name-in-template-casing": { casing: unknown };
+    };
+  };
+  oracleRules: Record<string, string>;
+};
+type Golden = {
+  providers: Record<string, { version: string; sha256: string }>;
+  rules: unknown;
+  cases: { id: string; source: string; observations: unknown[] }[];
+};
+type RecordedCase = {
+  id: string;
+  source: string;
+  inputSha256: string;
+  observations: LintResult[][];
+};
+const read = <T>(file: string) => JSON.parse(readFileSync(path.join(fixture, file), "utf8")) as T;
+const sha256 = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 // Recording normalizes only the provider's ephemeral physical filename. Every
 // message, source, suggestion, fix, suppressed finding, and count stays intact.
-function recordedPaths(results, id) {
+function recordedPaths(results: LintResult[], id: string) {
   return results.map((result) => ({ ...result, filePath: `oracle/${id}.vue` }));
 }
 
 await test("Vue ref identity controls retain the complete independent 51-rule packets", async () => {
-  const config = read("config.json");
-  const golden = read("independent.json");
+  const config = read<Config>("config.json");
+  const golden = read<Golden>("independent.json");
   assert.equal(Object.keys(config.linter.rules).length, 51);
   assert.deepEqual(Object.keys(config.oracleRules).sort(), Object.keys(config.linter.rules).sort());
   assert.equal(new Set(Object.values(config.oracleRules)).size, 51);
@@ -45,7 +66,7 @@ await test("Vue ref identity controls retain the complete independent 51-rule pa
       return [name, identity];
     }),
   );
-  const rules = Object.fromEntries(
+  const rules: Record<string, unknown[]> = Object.fromEntries(
     Object.entries(config.oracleRules).map(([source, oracle]) => {
       const option = config.linter.ruleOptions[source];
       return [oracle, ["error", ...(option === undefined ? [] : [option])]];
@@ -81,13 +102,13 @@ await test("Vue ref identity controls retain the complete independent 51-rule pa
     providers,
     rules,
     qualified: 0,
-    cases: [],
+    cases: [] as RecordedCase[],
   };
   const persist = () => writeFileSync(artifact, JSON.stringify(evidence, null, 2) + "\n");
   persist();
   try {
     for (const item of golden.cases) {
-      const observations = [];
+      const observations: LintResult[][] = [];
       const recorded = {
         id: item.id,
         source: item.source,
@@ -96,7 +117,9 @@ await test("Vue ref identity controls retain the complete independent 51-rule pa
       };
       evidence.cases.push(recorded);
       for (let repeat = 0; repeat < 2; repeat++) {
-        const packet = await eslint.lintText(item.source, { filePath: `oracle/${item.id}.vue` });
+        const packet: LintResult[] = await eslint.lintText(item.source, {
+          filePath: `oracle/${item.id}.vue`,
+        });
         observations.push(packet);
         persist();
         assert.deepEqual(recordedPaths(packet, item.id), item.observations[repeat], item.id);

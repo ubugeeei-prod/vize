@@ -7,27 +7,34 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+type Native = typeof import("../../npm/native/index.js");
+type BindingIdentity = { kind: string; token: string | null };
+type Configuration = { vueVersion?: string; ssr?: boolean; vapor?: boolean };
+
 const proof = process.env.VIZE_NATIVE_SFC_VERSION_PROOF;
 const required = process.env.VIZE_NATIVE_SFC_VERSION_REQUIRED === "1";
 const selected = Boolean(proof) || required;
 const require = createRequire(import.meta.url);
-const rows = [];
-let native;
-let fixtures;
+const rows: unknown[] = [];
+let native: Native;
+let fixtures: string;
 if (selected) {
   assert.ok(proof, "the required source-native campaign must retain full observations");
   mkdirSync(proof, { recursive: true });
   fixtures = mkdtempSync(join(tmpdir(), "vize-sfc-runtime-雪-"));
-  native = require("../../npm/native/index.js");
-  const { getBindingIdentity } = require("../../npm/native/native-binding-identity.js");
+  native = require("../../npm/native/index.js") as Native;
+  const { getBindingIdentity } = require("../../npm/native/native-binding-identity.js") as {
+    getBindingIdentity: (binding: Native) => BindingIdentity;
+  };
   const identity = getBindingIdentity(native);
   assert.equal(identity.kind, "native");
   assert.equal(native.getNativeBuildToken(), identity.token);
   const receipt = JSON.parse(
     readFileSync(
       new URL("../../npm/native/.artifacts/native/build-token-receipt.json", import.meta.url),
+      "utf8",
     ),
-  );
+  ) as { source: string; identity: BindingIdentity; binary: { filename: string; sha256: string } };
   assert.equal(receipt.source, process.env.SOURCE_SHA);
   assert.equal(receipt.identity.token, identity.token);
   const binary = new URL(`../../npm/native/${receipt.binary.filename}`, import.meta.url);
@@ -38,23 +45,26 @@ if (selected) {
   writeFileSync(join(proof, "source.json"), JSON.stringify(receipt, null, 2) + "\n");
 }
 function persist() {
-  if (selected)
+  if (selected && proof)
     writeFileSync(join(proof, "whole-observations.json"), JSON.stringify(rows, null, 2) + "\n");
 }
 process.once("exit", persist);
-const observe = (name, options, operation) => {
+const observe = <T>(name: string, options: unknown, operation: () => T): T => {
   const started = performance.now();
-  let result;
+  let result: T;
   try {
     result = operation();
   } catch (error) {
+    const failure = error as Error & Record<string, unknown>;
     rows.push({
       name,
       options,
       durationMs: performance.now() - started,
       error: {
-        name: error.name,
-        ...Object.fromEntries(Object.getOwnPropertyNames(error).map((key) => [key, error[key]])),
+        name: failure.name,
+        ...Object.fromEntries(
+          Object.getOwnPropertyNames(failure).map((key) => [key, failure[key]]),
+        ),
       },
     });
     persist();
@@ -71,18 +81,19 @@ const source =
   '<template><div id="雪">Hello {{ count }}</div></template><script>export default { data() { return { count: 1 } } }</script>';
 
 for (const [name, invoke] of Object.entries({
-  single: (configuration) => native.compileSfc(source, configuration),
-  files: (configuration) =>
+  single: (configuration: Configuration) => native.compileSfc(source, configuration),
+  files: (configuration: Configuration) =>
     native.compileSfcBatchWithResults([{ path: "雪.vue", source }], configuration),
-  stats: (configuration) => native.compileSfcBatch(join(fixtures, "*.vue"), configuration),
+  stats: (configuration: Configuration) =>
+    native.compileSfcBatch(join(fixtures, "*.vue"), configuration),
 })) {
   await test(`${name} rejects an explicit unavailable runtime across target modes`, options, () => {
     for (const version of legacy) {
       for (const target of [{}, { ssr: true }, { vapor: true }]) {
-        const configuration = { vueVersion: version, ...target };
+        const configuration: Configuration = { vueVersion: version, ...target };
         assert.throws(
           () => observe(name, configuration, () => invoke(configuration)),
-          (error) => {
+          (error: Error & { code?: string }) => {
             assert.equal(error.code, "InvalidArg");
             assert.match(error.message, /native SFC compiler currently targets the Vue 3 runtime/);
             assert.match(error.message, /framework compiler enabled/);
@@ -97,7 +108,7 @@ for (const [name, invoke] of Object.entries({
       const configuration = { vueVersion: version };
       assert.throws(
         () => observe(name, configuration, () => invoke(configuration)),
-        (error) => {
+        (error: Error & { code?: string }) => {
           assert.equal(error.code, "InvalidArg");
           assert.match(error.message, /vue\.version/);
           return true;
@@ -108,10 +119,11 @@ for (const [name, invoke] of Object.entries({
 }
 
 await test("runtime validation precedes worker allocation and glob reads", options, () => {
-  for (const operation of [
+  const operations: (() => unknown)[] = [
     () => native.compileSfcBatch("[", { vueVersion: "2.7", threads: 0 }),
     () => native.compileSfcBatchWithResults([], { vueVersion: "2.7", threads: 0 }),
-  ]) {
+  ];
+  for (const operation of operations) {
     assert.throws(
       () => observe("preflight", { vueVersion: "2.7", threads: 0 }, operation),
       /native SFC compiler currently targets the Vue 3 runtime/,
@@ -138,7 +150,8 @@ await test("default and explicit Vue3 preserve complete single and batch modules
     writeFileSync(path, source);
     return { path, source };
   });
-  for (const target of [{}, { ssr: true }, { vapor: true }]) {
+  const targets: Configuration[] = [{}, { ssr: true }, { vapor: true }];
+  for (const target of targets) {
     const baseline = observe("default-files", target, () =>
       native.compileSfcBatchWithResults(files, target),
     );

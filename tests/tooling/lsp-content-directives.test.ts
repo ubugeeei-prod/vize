@@ -9,18 +9,50 @@ import { isDeepStrictEqual } from "node:util";
 import { isDiagnosticsForUri } from "./support/lsp/assertions.ts";
 import { resolveVizeLaunchCommand } from "./support/lsp/launch.ts";
 import { root } from "./support/lsp/paths.ts";
+import type { LspInitializationOptions } from "./support/lsp/protocol.ts";
 import { LspSession } from "./support/lsp/session.ts";
 import { writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 
+interface SourceRow {
+  file: string;
+  path: string;
+  bytes: number;
+  sha256: string;
+}
+interface SourceManifest {
+  inputs: SourceRow[];
+  authored: SourceRow[];
+}
+interface Scenario {
+  id: string;
+  config: Record<string, unknown>;
+  file: string;
+  expectedLsp: unknown;
+}
+interface References {
+  scenarios: Scenario[];
+  initializationOptions: LspInitializationOptions;
+}
+interface Observation {
+  id: string;
+  config: Record<string, unknown>;
+  carrier: { path: string; source: string };
+  publications: unknown[];
+}
+
 await test("genuine source-built LSP applies exact configured content directives and preserves whole findings", async () => {
   const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-8018");
-  const manifest = JSON.parse(fs.readFileSync(path.join(fixture, "source.json"), "utf8"));
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(fixture, "source.json"), "utf8"),
+  ) as SourceManifest;
   for (const row of [...manifest.inputs, ...manifest.authored]) {
     const bytes = fs.readFileSync(path.join(fixture, row.file));
     assert.equal(bytes.length, row.bytes);
     assert.equal(createHash("sha256").update(bytes).digest("hex"), row.sha256);
   }
-  const reference = JSON.parse(fs.readFileSync(path.join(fixture, "references.json"), "utf8"));
+  const reference = JSON.parse(
+    fs.readFileSync(path.join(fixture, "references.json"), "utf8"),
+  ) as References;
   assert.equal(reference.scenarios.length, 11);
   const binary = path.join(root, "target/ci", process.platform === "win32" ? "vize.exe" : "vize");
   resolveVizeLaunchCommand(undefined, binary, { required: true });
@@ -30,13 +62,13 @@ await test("genuine source-built LSP applies exact configured content directives
     schema: "vize.lsp.content-directives.execution",
     manifest,
     initializationOptions: reference.initializationOptions,
-    sessions: [],
+    sessions: [] as Observation[],
   };
   const persist = () => fs.writeFileSync(artifact, JSON.stringify(evidence, null, 2) + "\n");
   const previousBinary = process.env.VIZE_LSP_BIN;
   const previousRequired = process.env.VIZE_LSP_REQUIRE_SOURCE_BUILD;
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "vize-lsp-content-directives-"));
-  let session;
+  let session: LspSession | undefined;
   try {
     process.env.VIZE_LSP_BIN = binary;
     process.env.VIZE_LSP_REQUIRE_SOURCE_BUILD = "1";
@@ -54,7 +86,7 @@ await test("genuine source-built LSP applies exact configured content directives
     for (const scenario of reference.scenarios) {
       const configPath = writeVueConfigFixture(workspace, scenario.config);
       session = new LspSession();
-      const observation = {
+      const observation: Observation = {
         id: scenario.id,
         config: scenario.config,
         carrier: { path: path.basename(configPath), source: fs.readFileSync(configPath, "utf8") },
@@ -79,7 +111,7 @@ await test("genuine source-built LSP applies exact configured content directives
               textDocument: { uri, version },
               contentChanges: [{ text: content }],
             });
-          const publication = await session.waitForNotification(
+          const publication: unknown = await session.waitForNotification(
             "textDocument/publishDiagnostics",
             (params) =>
               isDiagnosticsForUri(params, uri) &&

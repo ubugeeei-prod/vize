@@ -228,7 +228,7 @@ await test("Actions hits still compile current input instead of accepting the re
     for (const [mountFailures, before] of [
       [["registry", "git", "target"], "Actions restore"],
       [[], "sticky clone"],
-    ]) {
+    ] as const) {
       const result = executeCacheAction(
         fixture,
         fixture.context("pull_request", "refs/pull/9/merge"),
@@ -236,6 +236,7 @@ await test("Actions hits still compile current input instead of accepting the re
       );
       assert.equal(result.status, 0);
       const workload = result.trace.find((row) => row.kind === "workload");
+      assert.ok(workload);
       assert.equal(workload.before, before);
       assert.equal(workload.artifact, createHash("sha256").update(source).digest("hex"));
       assert.equal(readFileSync(join(fixture.cwd, "artifact.txt"), "utf8"), workload.artifact);

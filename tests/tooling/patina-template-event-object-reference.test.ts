@@ -17,7 +17,7 @@ const fixture = JSON.parse(
     "utf8",
   ),
 );
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const packageManifest = path.join(root, "tools/benchmarks/scripts/package.json");
 const requireProvider = createRequire(
   process.env.VIZE_LEGACY_API_PROVIDER_MANIFEST ?? packageManifest,
@@ -26,8 +26,17 @@ const requireParser = createRequire(
   process.env.VIZE_LEGACY_API_SCRIPT_PARSER_MANIFEST ?? packageManifest,
 );
 
-function compilerPacket(compiler, source) {
-  const diagnostic = (error) =>
+type CompilerSfc = typeof import("vue-legacy-instance-oracle/compiler-sfc");
+type BindingMetadata = NonNullable<ReturnType<CompilerSfc["compileScript"]>["bindings"]>;
+interface CompilerDiagnostic {
+  name: string;
+  message: string;
+  code?: unknown;
+  loc?: unknown;
+}
+
+function compilerPacket(compiler: CompilerSfc, source: string) {
+  const diagnostic = (error: string | CompilerDiagnostic) =>
     typeof error === "string"
       ? error
       : {
@@ -37,8 +46,8 @@ function compilerPacket(compiler, source) {
           loc: error.loc ?? null,
         };
   const parsed = compiler.parse(source, { filename: "Component.vue" });
-  let script = null;
-  let scriptError = null;
+  let script: { bindings: BindingMetadata; [field: string]: unknown } | null = null;
+  let scriptError: { name: string; message: string } | null = null;
   try {
     const compiled = compiler.compileScript(parsed.descriptor, {
       id: "component-binding-control",
@@ -53,7 +62,8 @@ function compilerPacket(compiler, source) {
       map: compiled.map ?? null,
     };
   } catch (error) {
-    scriptError = { name: error.name, message: error.message };
+    const failure = error as Error;
+    scriptError = { name: failure.name, message: failure.message };
   }
   const compiled = compiler.compileTemplate({
     id: "component-binding-control",
@@ -84,7 +94,10 @@ function compilerPacket(compiler, source) {
   );
 }
 
-function erasePacket(typescript, source) {
+type TypeScript = typeof import("typescript");
+type VueRuntime = typeof import("vue-legacy-instance-oracle");
+
+function erasePacket(typescript: TypeScript, source: string) {
   const result = typescript.transpileModule(source, {
     compilerOptions: {
       target: typescript.ScriptTarget.ES2022,
@@ -104,25 +117,51 @@ function erasePacket(typescript, source) {
   };
 }
 
-function runtimePacket(compiler, typescript, vueRuntime, source, requireRuntime) {
+interface ElementNode {
+  tag: string;
+  props: Record<string, unknown>;
+  children: HostNode[];
+  text?: string;
+}
+interface TextNode {
+  tag?: undefined;
+  text?: string;
+  comment?: string;
+}
+type HostNode = ElementNode | TextNode;
+interface OriginalRecord {
+  id: string;
+  source?: string;
+  sourceSha256?: string;
+  messages?: unknown;
+  expected?: unknown;
+}
+
+function runtimePacket(
+  compiler: CompilerSfc,
+  typescript: TypeScript,
+  vueRuntime: VueRuntime,
+  source: string,
+  requireRuntime: NodeJS.Require,
+) {
   const compiled = compilerPacket(compiler, source);
-  const erase = (source) => erasePacket(typescript, source);
+  const erase = (source: string) => erasePacket(typescript, source);
   const js = erase(compiled.template.code);
-  const module = { exports: {} };
+  const module: { exports: { render?: () => unknown } } = { exports: {} };
   compileFunction(js.outputText, ["require", "module", "exports"], { filename: "Component.js" })(
     requireRuntime,
     module,
     module.exports,
   );
 
-  const warnings = [],
-    errors = [],
-    operations = [];
+  const warnings: unknown[] = [],
+    errors: unknown[] = [],
+    operations: unknown[] = [];
   let phase = "mount",
-    button = null;
-  const renderer = vueRuntime.createRenderer({
+    button = null as ElementNode | null;
+  const renderer = vueRuntime.createRenderer<HostNode, ElementNode>({
     createElement: (tag) => {
-      const n = { tag, props: {}, children: [] };
+      const n: ElementNode = { tag, props: {}, children: [] };
       if (tag === "button") button = n;
       operations.push({ operation: "createElement", tag });
       return n;
@@ -160,14 +199,14 @@ function runtimePacket(compiler, typescript, vueRuntime, source, requireRuntime)
   const app = renderer.createApp(component);
   app.config.warnHandler = (message, _instance, trace) => warnings.push({ phase, message, trace });
   app.config.errorHandler = (error, _instance, info) =>
-    errors.push({ phase, name: error.name, message: error.message, info });
+    errors.push({ phase, name: (error as Error).name, message: (error as Error).message, info });
   let mounted = false,
     invoked = false,
     unmounted = false,
-    eventReturn = null;
+    eventReturn: { type: string; value: unknown } | null = null;
   const event = { type: "click", marker: "actual-existing-control" };
   try {
-    app.mount({ children: [] });
+    app.mount({ children: [] as HostNode[] } as ElementNode);
     mounted = true;
     phase = "event";
     if (typeof button?.props.onClick !== "function")
@@ -179,7 +218,13 @@ function runtimePacket(compiler, typescript, vueRuntime, source, requireRuntime)
     app.unmount();
     unmounted = true;
   } catch (error) {
-    errors.push({ phase, name: error.name, message: error.message, info: "mount/event/unmount" });
+    const failure = error as Error;
+    errors.push({
+      phase,
+      name: failure.name,
+      message: failure.message,
+      info: "mount/event/unmount",
+    });
   }
   return {
     renderJavaScript: js,
@@ -263,13 +308,15 @@ await test("the existing event object expression preserves whole independent pro
     "tests/_fixtures/differential/lint/legacy-instance-apis-9217",
   );
   assert.equal(fixture.frozenInputs.length, 3);
-  const originals = [];
+  const originals: OriginalRecord[] = [];
   for (const [index, input] of fixture.frozenInputs.entries()) {
     const bytes = fs.readFileSync(path.join(fixtureDirectory, input.path));
     assert.equal(bytes.length, input.bytes);
     assert.equal(hash(bytes), input.sha256);
-    const packet = JSON.parse(bytes);
-    const original = (packet.records ?? packet.cases).find((r) => r.id === proof.id);
+    const packet = JSON.parse(String(bytes));
+    const original = (packet.records ?? packet.cases).find(
+      (r: OriginalRecord) => r.id === proof.id,
+    );
     assert.deepEqual(
       original,
       proof.inputs[index].originalRecord,

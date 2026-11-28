@@ -10,9 +10,28 @@ const archiveBytes = fs.readFileSync(
     import.meta.url,
   ),
 );
-const archive = JSON.parse(gunzipSync(archiveBytes));
-const raw = (name) => archive.files[name].wholeUtf8;
-const packet = (name) => JSON.parse(raw(name));
+type ArchivedFile = { wholeUtf8: string; bytes: number; sha256: string };
+type Archive = {
+  sourceSha: string;
+  runId: number;
+  attempt: number;
+  jobId: number;
+  artifactId: number;
+  files: Record<string, ArchivedFile>;
+  artifactOnlyFiles: Record<string, unknown>;
+};
+type Packet = {
+  cwd: string;
+  exitCode: number;
+  servers: string | null;
+  wholeStdout: string;
+  path: string;
+  sha256: string;
+};
+type Failure = Record<string, unknown> & { files: Record<string, ArchivedFile> };
+const archive = JSON.parse(String(gunzipSync(archiveBytes))) as Archive;
+const raw = (name: string) => archive.files[name].wholeUtf8;
+const packet = (name: string) => JSON.parse(raw(name)) as Packet;
 
 void test("focused native capture retains exact source, compiler, binary and whole packet custody", () => {
   assert.equal(
@@ -136,7 +155,7 @@ void test("required MQ failure remains rejected evidence rather than an expanded
     createHash("sha256").update(bytes).digest("hex"),
     "ba858245f40877b19d82c44bab0d0e059292a792c57725da4b5dc053bb31b1a4",
   );
-  const failure = JSON.parse(gunzipSync(bytes));
+  const failure = JSON.parse(String(gunzipSync(bytes))) as Failure;
   assert.deepEqual(
     [failure.runId, failure.jobId, failure.artifactId],
     [38930902972, 117077466284, 12058479097],

@@ -13,19 +13,29 @@ const body = stripTypeScriptTypes(source, { mode: "transform" })
   .replace(/^import[\s\S]*?;\n/gm, "")
   .replace(/^export /gm, "");
 
+interface ServerCandidate {
+  path: string;
+  version: string;
+  source?: string;
+}
+interface ResolutionControl {
+  resolve: () => Promise<ServerCandidate | undefined>;
+  disable: () => void;
+}
+
 function deferred() {
-  let resolve;
-  const promise = new Promise((complete) => {
+  let resolve!: () => void;
+  const promise = new Promise<void>((complete) => {
     resolve = complete;
   });
   return { promise, resolve };
 }
 
-function createResolution(pauseAt, cachedCandidate) {
-  const operations = [];
+function createResolution(pauseAt?: string, cachedCandidate?: ServerCandidate) {
+  const operations: string[] = [];
   const entered = deferred();
   const resumed = deferred();
-  const operation = async (stage, result) => {
+  const operation = async (stage: string, result?: unknown) => {
     operations.push(stage);
     if (stage === pauseAt) {
       entered.resolve();
@@ -54,7 +64,7 @@ function createResolution(pauseAt, cachedCandidate) {
     operation,
     candidate,
     cachedCandidate,
-    downloadFile: (url) => operation(url.endsWith(".sha256") ? "checksum" : "archive"),
+    downloadFile: (url: string) => operation(url.endsWith(".sha256") ? "checksum" : "archive"),
     extractReleaseArchive: () => operation("extract"),
     pruneDownloadedServerVersions: () => operation("prune", { removed: [], failed: [] }),
   });
@@ -62,7 +72,7 @@ function createResolution(pauseAt, cachedCandidate) {
   const marker = /return\s*\{\s*findServerPath\s*\};/gu;
   assert.equal([...body.matchAll(marker)].length, 1, "one actual factory dependency seam");
   new vm.Script(body.replace(marker, () => hooks)).runInContext(context);
-  const control = runVmProgram("create-server-discovery.js", context);
+  const control: ResolutionControl = runVmProgram("create-server-discovery.js", context);
   return { control, operations, entered, resumed, candidate };
 }
 

@@ -18,6 +18,7 @@ import { changedPaths } from "../../tools/support/compat/github/plan-source-chec
 import {
   planAffectedRust,
   readCargoMetadata,
+  type CargoMetadata,
 } from "../../tools/support/compat/github/plan-affected-rust.ts";
 import { rustCommand } from "../../tools/support/compat/github/run-affected-rust.ts";
 
@@ -31,11 +32,12 @@ void test("normal, renamed optional, target-specific build and dev edges retain 
   assert.deepEqual(plan.packages, ["compiler", "consumer", "syntax", "tests"]);
   assert.equal(plan.packages.includes("unrelated"), false);
   // Cycles through dev dependencies must terminate without losing any consumer.
-  metadata.packages[0].dependencies.push({
+  const cycle = {
     path: "/repo/crates/compiler",
     name: "compiler",
     kind: "dev",
-  });
+  };
+  metadata.packages[0].dependencies.push(cycle);
   assert.deepEqual(
     planAffectedRust(metadata, ["crates/syntax/src/lib.rs"]).packages,
     plan.packages,
@@ -107,7 +109,7 @@ void test("documentation is empty while the independent Zed workspace is explici
 
 void test("missing members, duplicate package names and invalid metadata fail instead of selecting nothing", () => {
   const metadata = fixture();
-  assert.throws(() => planAffectedRust({}, ["crates/syntax/lib.rs"]), /metadata/);
+  assert.throws(() => planAffectedRust({} as CargoMetadata, ["crates/syntax/lib.rs"]), /metadata/);
   assert.throws(
     () => planAffectedRust({ ...metadata, packages: [] }, []),
     /every workspace member/,
@@ -123,7 +125,7 @@ void test("missing members, duplicate package names and invalid metadata fail in
 
 void test("deleted and moved source paths preserve both sides of Git rename detection", () => {
   const cwd = mkdtempSync(join(tmpdir(), "vize-rust-paths-"));
-  const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   try {
     git("init", "-q");
     git("config", "user.name", "CI Test");
@@ -206,6 +208,7 @@ void test("real Cargo metadata supplies the current workspace aliases and revers
   assert.ok(selected.packages.includes("vize_l0_derive"));
   assert.ok(selected.packages.length < all.packages.length);
   const foundation = workspace.find((pkg) => pkg.name === "vize_l0");
+  assert.ok(foundation);
   const foundationPath = foundation.manifest_path.slice(metadata.workspace_root.length + 1);
   assert.ok(planAffectedRust(metadata, [foundationPath]).packages.includes("vize_l1"));
 });
@@ -224,7 +227,7 @@ void test("runner preserves literal arguments and the child process failure stat
       mode: 0o755,
     });
     const literal = "archive with spaces $(touch should-not-exist).tar.zst";
-    const environment = {
+    const environment: NodeJS.ProcessEnv = {
       ...process.env,
       PATH: `${cwd}:${dirname(process.execPath)}:${process.env.PATH}`,
       ARGS_FILE: output,

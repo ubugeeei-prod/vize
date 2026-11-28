@@ -17,7 +17,7 @@ const fixture = JSON.parse(
     "utf8",
   ),
 );
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const packageManifest = path.join(root, "tools/benchmarks/scripts/package.json");
 const requireProvider = createRequire(
   process.env.VIZE_LEGACY_API_PROVIDER_MANIFEST ?? packageManifest,
@@ -26,8 +26,17 @@ const requireParser = createRequire(
   process.env.VIZE_LEGACY_API_SCRIPT_PARSER_MANIFEST ?? packageManifest,
 );
 
-function compilerPacket(compiler, source) {
-  const diagnostic = (error) =>
+type CompilerSfc = typeof import("vue-legacy-instance-oracle/compiler-sfc");
+type BindingMetadata = NonNullable<ReturnType<CompilerSfc["compileScript"]>["bindings"]>;
+interface CompilerDiagnostic {
+  name: string;
+  message: string;
+  code?: unknown;
+  loc?: unknown;
+}
+
+function compilerPacket(compiler: CompilerSfc, source: string) {
+  const diagnostic = (error: string | CompilerDiagnostic) =>
     typeof error === "string"
       ? error
       : {
@@ -37,8 +46,8 @@ function compilerPacket(compiler, source) {
           loc: error.loc ?? null,
         };
   const parsed = compiler.parse(source, { filename: "Component.vue" });
-  let script = null;
-  let scriptError = null;
+  let script: { bindings: BindingMetadata; [field: string]: unknown } | null = null;
+  let scriptError: { name: string; message: string } | null = null;
   try {
     const compiled = compiler.compileScript(parsed.descriptor, {
       id: "component-binding-control",
@@ -53,7 +62,8 @@ function compilerPacket(compiler, source) {
       map: compiled.map ?? null,
     };
   } catch (error) {
-    scriptError = { name: error.name, message: error.message };
+    const failure = error as Error;
+    scriptError = { name: failure.name, message: failure.message };
   }
   const compiled = compiler.compileTemplate({
     id: "component-binding-control",
@@ -84,7 +94,16 @@ function compilerPacket(compiler, source) {
   );
 }
 
-function erasePacket(typescript, source) {
+type TypeScript = typeof import("typescript");
+type VueRuntime = typeof import("vue-legacy-instance-oracle");
+// setupState is internal to the runtime and absent from its public declarations.
+type ComponentInstance = NonNullable<ReturnType<VueRuntime["getCurrentInstance"]>> & {
+  setupState: Record<string, unknown>;
+};
+type RendererOptions = Parameters<VueRuntime["createRenderer"]>[0];
+type RootComponent = Parameters<ReturnType<VueRuntime["createRenderer"]>["createApp"]>[0];
+
+function erasePacket(typescript: TypeScript, source: string) {
   const result = typescript.transpileModule(source, {
     compilerOptions: {
       target: typescript.ScriptTarget.ES2022,
@@ -104,14 +123,21 @@ function erasePacket(typescript, source) {
   };
 }
 
-function runtimePacket(compiler, typescript, vueRuntime, source, name, requireRuntime) {
-  const erase = (source) => erasePacket(typescript, source);
+function runtimePacket(
+  compiler: CompilerSfc,
+  typescript: TypeScript,
+  vueRuntime: VueRuntime,
+  source: string,
+  name: string,
+  requireRuntime: NodeJS.Require,
+) {
+  const erase = (source: string) => erasePacket(typescript, source);
   const compiled = compilerPacket(compiler, source);
   const rewritten = compiler.rewriteDefault(compiled.script.content, "__component", ["typescript"]);
   const script = erase(`${rewritten}\nmodule.exports = __component;`);
   const template = erase(compiled.template.code);
-  const run = (code) => {
-    const module = { exports: {} };
+  const run = (code: string) => {
+    const module: { exports: Record<string, unknown> } = { exports: {} };
     compileFunction(code, ["require", "module", "exports"], { filename: "Component.js" })(
       requireRuntime,
       module,
@@ -121,13 +147,13 @@ function runtimePacket(compiler, typescript, vueRuntime, source, name, requireRu
   };
   const component = run(script.outputText);
   component.render = run(template.outputText).render;
-  const warnings = [],
-    errors = [];
-  let instanceObservation = null,
-    childObservation = null;
+  const warnings: unknown[] = [],
+    errors: unknown[] = [];
+  let instanceObservation: Record<string, unknown> | null = null,
+    childObservation: Record<string, unknown> | null = null;
   const Child = {
     created() {
-      const props = vueRuntime.getCurrentInstance().vnode.props ?? {};
+      const props = (vueRuntime.getCurrentInstance() as ComponentInstance).vnode.props ?? {};
       childObservation = {
         keys: Object.keys(props),
         onProbeType: typeof props.onProbe,
@@ -136,9 +162,9 @@ function runtimePacket(compiler, typescript, vueRuntime, source, name, requireRu
     },
     render: () => null,
   };
-  component.components = { ...component.components, Child };
-  component.created = function () {
-    const instance = vueRuntime.getCurrentInstance();
+  component.components = { ...(component.components as object | undefined), Child };
+  component.created = function (this: Record<string, unknown>) {
+    const instance = vueRuntime.getCurrentInstance() as ComponentInstance;
     instanceObservation = {
       publicValueType: typeof this[name],
       setupValueType: typeof instance.setupState[name],
@@ -147,18 +173,18 @@ function runtimePacket(compiler, typescript, vueRuntime, source, name, requireRu
     };
   };
   const renderer = vueRuntime.createRenderer({
-    createComment: (text) => ({ text }),
-    insert: (node, parent) => {
+    createComment: (text: string) => ({ text }),
+    insert: (node: object, parent: Record<string, unknown>) => {
       parent.child = node;
     },
     remove: () => {},
     parentNode: () => null,
     nextSibling: () => null,
-  });
-  const app = renderer.createApp(component);
+  } as Partial<RendererOptions> as RendererOptions);
+  const app = renderer.createApp(component as RootComponent);
   app.config.warnHandler = (message, _instance, trace) => warnings.push({ message, trace });
   app.config.errorHandler = (error, _instance, info) =>
-    errors.push({ name: error.name, message: error.message, info });
+    errors.push({ name: (error as Error).name, message: (error as Error).message, info });
   let mounted = false,
     unmounted = false;
   try {
@@ -167,7 +193,8 @@ function runtimePacket(compiler, typescript, vueRuntime, source, name, requireRu
     app.unmount();
     unmounted = true;
   } catch (error) {
-    errors.push({ name: error.name, message: error.message, info: "mount/unmount" });
+    const failure = error as Error;
+    errors.push({ name: failure.name, message: failure.message, info: "mount/unmount" });
   }
   return {
     compiler: compiled,
@@ -189,7 +216,7 @@ function runtimePacket(compiler, typescript, vueRuntime, source, name, requireRu
 await test("declaration bindings retain complete pinned provider, compiler, erasure and actual Vue runtime observations", async () => {
   assert.equal(fixture.schema, 1);
   assert.equal(fixture.records.length, 40);
-  assert.equal(new Set(fixture.records.map((record) => record.id)).size, 40);
+  assert.equal(new Set(fixture.records.map((record: { id: string }) => record.id)).size, 40);
   const scriptParser = requireParser("@typescript-eslint/parser");
   for (const [name, key] of [
     ["eslint", "eslint"],
@@ -267,8 +294,9 @@ await test("declaration bindings retain complete pinned provider, compiler, eras
             : "unrepaired-scopedSlots-research",
       );
       if (expected.originalScriptErasure) {
-        const originalScript = compiler.parse(expected.source, { filename: "Component.vue" })
-          .descriptor.scriptSetup.content;
+        const scriptSetup = compiler.parse(expected.source, { filename: "Component.vue" })
+          .descriptor.scriptSetup;
+        const originalScript = (scriptSetup as NonNullable<typeof scriptSetup>).content;
         assert.deepEqual(
           erasePacket(typescript, originalScript),
           expected.originalScriptErasure,
@@ -297,7 +325,7 @@ await test("declaration bindings retain complete pinned provider, compiler, eras
     });
   }
   assert.equal(fixture.runtime.length, 8);
-  assert.equal(new Set(fixture.runtime.map((record) => record.id)).size, 8);
+  assert.equal(new Set(fixture.runtime.map((record: { id: string }) => record.id)).size, 8);
   for (const expected of fixture.runtime) {
     await test(expected.id, () => {
       assert.equal(hash(expected.source), expected.sourceSha256);

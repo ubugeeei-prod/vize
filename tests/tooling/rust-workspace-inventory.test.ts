@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import {
   compareWorkspaceInventories,
   digest,
@@ -50,7 +50,7 @@ const source = {
     overflowChecks: true,
   },
 };
-const receipt = (profile) => ({
+const receipt = (profile: string) => ({
   source,
   cargoProfile: profile,
   binaries: normalizeWorkspaceInventory(list),
@@ -102,6 +102,8 @@ const timing = {
     },
   ],
 };
+type TimingRecord = typeof timing;
+type Observation = TimingRecord & { execution: { runId: string; attempt: string } };
 const junit =
   '<testsuites><testsuite name="crate::integration"><testcase name="module::case&lt;&amp;&gt;" classname="crate::integration" /></testsuite></testsuites>';
 
@@ -150,7 +152,7 @@ void test("retained receipts require the complete unmodified raw nextest list", 
     writeFileSync(join(directory, "raw.json"), raw);
     writeFileSync(file, JSON.stringify(value));
     assert.deepEqual(readWorkspaceInventory(file).binaries, value.binaries);
-    for (const mutate of [
+    const mutations: ((changed: typeof value) => void)[] = [
       (changed) => {
         changed.rawSha256 = "0".repeat(64);
       },
@@ -160,7 +162,8 @@ void test("retained receipts require the complete unmodified raw nextest list", 
       (changed) => {
         changed.rawFile = "../raw.json";
       },
-    ]) {
+    ];
+    for (const mutate of mutations) {
       const changed = structuredClone(value);
       mutate(changed);
       writeFileSync(file, JSON.stringify(changed));
@@ -172,7 +175,7 @@ void test("retained receipts require the complete unmodified raw nextest list", 
 });
 
 void test("the full report requires both actual jobs and rejects missing, failed, skipped or canceled tiers", () => {
-  const needs = {
+  const needs: Record<string, { result?: string }> = {
     "full-rust-workspace": { result: "success" },
     "clippy-and-test": { result: "success" },
   };
@@ -205,7 +208,7 @@ void test("same-source test/ci inventories preserve empty binaries, ignored flag
 });
 
 void test("profile parity rejects source, compiler, runtime, binary, case and ignored-state drift", () => {
-  for (const mutate of [
+  const mutations: ((value: ReturnType<typeof receipt>) => void)[] = [
     (value) => {
       value.source.sha = "b".repeat(40);
     },
@@ -224,7 +227,8 @@ void test("profile parity rejects source, compiler, runtime, binary, case and ig
     (value) => {
       value.binaries[0].cases[1].ignored = false;
     },
-  ]) {
+  ];
+  for (const mutate of mutations) {
     const after = structuredClone(receipt("ci"));
     mutate(after);
     assert.throws(() => compareWorkspaceInventories(receipt("test"), after));
@@ -241,7 +245,7 @@ void test("profile parity rejects source, compiler, runtime, binary, case and ig
 });
 
 void test("full acceptance rejects inventory-only, foreign head, missing doctests and incomplete execution", () => {
-  for (const mutate of [
+  const mutations: ((value: TimingRecord) => void)[] = [
     (value) => {
       value.inventoryOnly = true;
     },
@@ -260,7 +264,8 @@ void test("full acceptance rejects inventory-only, foreign head, missing doctest
     (value) => {
       value.phases[2].args = ["test", "--doc"];
     },
-  ]) {
+  ];
+  for (const mutate of mutations) {
     const record = structuredClone(timing);
     mutate(record);
     assert.throws(() => verifyWorkspaceExecution(receipt("ci"), record, junit, source.sha));
@@ -286,10 +291,10 @@ void test("an unchanged required case identity cannot be reported as skipped exe
 const workspaceScript = fileURLToPath(
   new URL("../../tools/support/compat/github/rust-workspace-inventory.ts", import.meta.url),
 );
-function retainedExecution(t) {
+function retainedExecution(t: TestContext) {
   const cwd = mkdtempSync(join(tmpdir(), "vize-retained-workspace-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const files = {
     "Cargo.toml": '[workspace]\nmembers = []\n[profile.ci]\ninherits = "dev"\n',
     "Cargo.lock": "version = 4\n",
@@ -315,9 +320,10 @@ function retainedExecution(t) {
   };
   const directory = join(cwd, "retained-results");
   mkdirSync(directory);
-  const save = (name, value) => writeFileSync(join(directory, name), JSON.stringify(value));
-  const inventories = {},
-    observations = {};
+  const save = (name: string, value: unknown) =>
+    writeFileSync(join(directory, name), JSON.stringify(value));
+  const inventories: Record<string, string> = {},
+    observations: Record<string, Observation> = {};
   for (const profile of ["test", "ci"]) {
     const rawFile = `workspace-inventory-${profile}.raw.json`;
     inventories[profile] = join(directory, `workspace-inventory-${profile}.json`);
@@ -347,7 +353,7 @@ function retainedExecution(t) {
     );
     writeFileSync(join(directory, `workspace-junit-${profile}.xml`), junit);
   }
-  const run = (mode, producer, environment = {}) =>
+  const run = (mode: string, producer?: string, environment: Record<string, string> = {}) =>
     spawnSync(
       process.execPath,
       [
@@ -394,18 +400,20 @@ void test("retained CLI custody refuses future, zero, foreign, changed or absent
   for (const mode of ["verify", "compare"]) {
     for (const attempt of ["0", "3", "-1", "", "1.0", "01", "9007199254740992", "2"])
       assert.notEqual(f.run(mode, attempt).status, 0, `${mode}: ${attempt}`);
-    for (const environment of [
+    const environments: Record<string, string>[] = [
       { GITHUB_RUN_ID: "999" },
       { GITHUB_RUN_ID: "" },
       { GITHUB_RUN_ATTEMPT: "" },
       { GITHUB_RUN_ATTEMPT: "0" },
-    ])
+    ];
+    for (const environment of environments)
       assert.notEqual(f.run(mode, "1", environment).status, 0, JSON.stringify(environment));
   }
-  for (const [file, record] of [
+  const records: [string, Observation][] = [
     ["workspace-timing.json", f.observations.ci],
     ["workspace-reference-timing.json", f.observations.test],
-  ]) {
+  ];
+  for (const [file, record] of records) {
     f.save(file, { ...record, execution: { runId: "123", attempt: "2" } });
     assert.notEqual(
       f.run("compare", "1").status,
@@ -418,7 +426,7 @@ void test("retained CLI custody refuses future, zero, foreign, changed or absent
 
 void test("retained attempt never relaxes whole execution, source, argv or complete JUnit requirements", (t) => {
   const f = retainedExecution(t);
-  for (const mutate of [
+  const mutations: ((value: Observation) => void)[] = [
     (value) => {
       value.phases[2].exitCode = 1;
     },
@@ -437,7 +445,8 @@ void test("retained attempt never relaxes whole execution, source, argv or compl
     (value) => {
       value.execution.runId = "999";
     },
-  ]) {
+  ];
+  for (const mutate of mutations) {
     const changed = structuredClone(f.observations.ci);
     mutate(changed);
     f.save("workspace-timing.json", changed);

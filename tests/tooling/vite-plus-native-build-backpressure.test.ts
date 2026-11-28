@@ -15,26 +15,30 @@ const require = createRequire(import.meta.url);
 const packageFile = require.resolve("vite-plus/package.json");
 const packageRoot = path.dirname(packageFile);
 const vp = path.join(packageRoot, "bin/vp");
-const metadata = JSON.parse(fs.readFileSync(packageFile, "utf8"));
-const catalog = parse(fs.readFileSync(path.join(repoRoot, "pnpm-workspace.yaml"), "utf8"));
+const metadata = JSON.parse(fs.readFileSync(packageFile, "utf8")) as { version: string };
+const catalog = parse(fs.readFileSync(path.join(repoRoot, "pnpm-workspace.yaml"), "utf8")) as {
+  catalogs: Record<string, Record<string, string>>;
+};
 const stdout = Buffer.from("native-build-output:0123456789abcdef\n".repeat(32_768));
 const stderr = Buffer.from("native-build-diagnostic:fedcba9876543210\n".repeat(16_384));
 
-async function consumeUnderBackpressure(directory, exitStatus) {
+async function consumeUnderBackpressure(directory: string, exitStatus: number) {
   const child = spawn(process.execPath, [vp, "run", "--no-cache", "--workspace-root", "probe"], {
     cwd: directory,
     env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" },
     stdio: ["ignore", "pipe", "pipe"],
   });
-  const complete = new Promise((resolve, reject) => {
-    child.once("error", reject);
-    child.once("close", (status, signal) => resolve({ status, signal }));
-  });
-  const chunks = [[], []];
+  const complete = new Promise<{ status: number | null; signal: NodeJS.Signals | null }>(
+    (resolve, reject) => {
+      child.once("error", reject);
+      child.once("close", (status, signal) => resolve({ status, signal }));
+    },
+  );
+  const chunks: Buffer[][] = [[], []];
   // Fill the consumer pipes first, then drain slowly enough to cross many pipe
   // buffers. This exercises the installed VP, not a mocked spawn or writer.
-  const timers = new Set();
-  const later = (callback, delay) => {
+  const timers = new Set<NodeJS.Timeout>();
+  const later = (callback: () => void, delay: number) => {
     const timer = setTimeout(() => {
       timers.delete(timer);
       callback();
@@ -43,7 +47,7 @@ async function consumeUnderBackpressure(directory, exitStatus) {
   };
   for (const [index, stream] of [child.stdout, child.stderr].entries()) {
     stream.pause();
-    stream.on("data", (chunk) => {
+    stream.on("data", (chunk: Buffer) => {
       chunks[index].push(chunk);
       stream.pause();
       later(() => stream.resume(), 5);

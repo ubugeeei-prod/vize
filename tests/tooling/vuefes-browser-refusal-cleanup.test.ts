@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 void test("actual whole browser controls exit failed and close their server when Chromium is missing", async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vuefes-real-browser-refusal-"));
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  const childEnv = { ...process.env, PLAYWRIGHT_BROWSERS_PATH: directory };
+  const childEnv: NodeJS.ProcessEnv = { ...process.env, PLAYWRIGHT_BROWSERS_PATH: directory };
   delete childEnv.NODE_TEST_CONTEXT;
   const child = spawn(
     process.execPath,
@@ -21,9 +21,9 @@ void test("actual whole browser controls exit failed and close their server when
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
-  const output = [];
-  child.stdout.on("data", (chunk) => output.push(chunk));
-  child.stderr.on("data", (chunk) => output.push(chunk));
+  const output: Buffer[] = [];
+  child.stdout.on("data", (chunk: Buffer) => output.push(chunk));
+  child.stderr.on("data", (chunk: Buffer) => output.push(chunk));
   let expired = false;
   const timer = setTimeout(() => {
     expired = true;
@@ -31,7 +31,7 @@ void test("actual whole browser controls exit failed and close their server when
     else if (typeof child.pid === "number") process.kill(-child.pid, "SIGTERM");
   }, 5_000);
   try {
-    const code = await new Promise((resolve, reject) => {
+    const code = await new Promise<number | null>((resolve, reject) => {
       child.once("error", reject);
       child.once("close", resolve);
     });

@@ -5,19 +5,58 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
-import { vnode } from "./native-vue2-ir-vnode.ts";
+import { vnode, type VNodeRecord } from "./native-vue2-ir-vnode.ts";
+
+interface TemplateRow {
+  code: string;
+  source: string;
+  map: string;
+  originalAstIdentitiesPreserved: boolean;
+}
+interface TemplatePacket {
+  schema: string;
+  rows: TemplateRow[];
+}
+interface VueComponent {
+  _render(): VNodeRecord;
+}
+interface VueConstructor {
+  new (options: object): VueComponent;
+  version: string;
+}
+interface TemplateCompiler {
+  compileToFunctions(source: string): object;
+}
+interface Renderer {
+  renderToString(component: VueComponent): Promise<string>;
+}
+interface NativeModule {
+  render: unknown;
+  staticRenderFns: ArrayLike<unknown>;
+}
+interface InventoryEntry {
+  path: string;
+  bytes: number;
+  sha256: string;
+}
+
+function env(name: string): string {
+  const value = process.env[name];
+  assert.ok(value, `${name} is required`);
+  return value;
+}
 
 const capture = process.env.VIZE_VUE2_IR_CAPTURE;
 const required = process.env.VIZE_VUE2_IR_REQUIRED === "1";
 if (required) assert.ok(capture, "the required native capture is missing");
-const packet = capture ? JSON.parse(readFileSync(capture, "utf8")) : null;
-const results = [];
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const packet = capture ? (JSON.parse(readFileSync(capture, "utf8")) as TemplatePacket) : null;
+const results: unknown[] = [];
+const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-function host(Vue, template) {
+function host(Vue: VueConstructor, template: object) {
   const component = new Vue({ data: () => ({ a: 6, b: 3, 日本: 4 }), ...template });
-  const events = [];
-  const values = { a: 6, b: 3, 日本: 4 };
+  const events: string[] = [];
+  const values: Record<string, number> = { a: 6, b: 3, 日本: 4 };
   for (const name of Object.keys(values)) {
     Object.defineProperty(component, name, {
       configurable: true,
@@ -35,20 +74,21 @@ for (const [name, version] of Object.entries({ vue26: "2.6.14", vue27: "2.7.16" 
     `actual Vue ${version} compares complete native VNodes, evaluation and SSR`,
     { skip: !capture },
     async () => {
+      assert.ok(packet);
       assert.equal(packet.schema, "vize.native-vue2-template-target.v1");
       assert.equal(packet.rows.length, 19);
-      const directory = join(process.env.VIZE_VUE2_IR_ORACLES_ROOT, name);
+      const directory = join(env("VIZE_VUE2_IR_ORACLES_ROOT"), name);
       const require = createRequire(join(directory, "package.json"));
-      const Vue = require("vue");
-      const compiler = require("vue-template-compiler");
-      const renderer = require("vue-server-renderer").createRenderer();
+      const Vue: VueConstructor = require("vue");
+      const compiler: TemplateCompiler = require("vue-template-compiler");
+      const renderer: Renderer = require("vue-server-renderer").createRenderer();
       assert.equal(Vue.version, version);
       assert.equal(require("vue-template-compiler/package.json").version, version);
       assert.equal(require("vue-server-renderer/package.json").version, version);
-      function inventory(directory) {
+      function inventory(directory: string): InventoryEntry[] {
         return readdirSync(directory, { withFileTypes: true })
           .sort((a, b) => a.name.localeCompare(b.name))
-          .flatMap((entry) => {
+          .flatMap((entry): InventoryEntry[] => {
             if (entry.name === "node_modules") return [];
             const path = join(directory, entry.name);
             if (entry.isDirectory()) return inventory(path);
@@ -62,12 +102,16 @@ for (const [name, version] of Object.entries({ vue26: "2.6.14", vue27: "2.7.16" 
           const path = require.resolve(`${dependency}/package.json`);
           return [
             dependency,
-            { path, files: inventory(dirname(path)), version: require(path).version },
+            {
+              path,
+              files: inventory(dirname(path)),
+              version: (require(path) as { version: string }).version,
+            },
           ];
         }),
       );
       for (const [index, row] of packet.rows.entries()) {
-        const native = await import(
+        const native: NativeModule = await import(
           `data:text/javascript;base64,${Buffer.from(row.code).toString("base64")}#${name}-${index}`
         );
         assert.equal(typeof native.render, "function");
@@ -134,4 +178,4 @@ for (const [name, version] of Object.entries({ vue26: "2.6.14", vue27: "2.7.16" 
   );
 }
 if (capture)
-  writeFileSync(process.env.VIZE_VUE2_IR_RUNTIME_RESULTS, JSON.stringify(results, null, 2) + "\n");
+  writeFileSync(env("VIZE_VUE2_IR_RUNTIME_RESULTS"), JSON.stringify(results, null, 2) + "\n");

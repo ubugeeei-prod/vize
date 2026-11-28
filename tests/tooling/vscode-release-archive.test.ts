@@ -11,7 +11,7 @@ const payload = Buffer.concat([
   Buffer.alloc(4097, 0xaf),
 ]);
 
-function tar(name) {
+function tar(name: string) {
   const header = Buffer.alloc(512);
   header.write(name, 0);
   header.write(payload.length.toString(8).padStart(11, "0") + "\0", 124);
@@ -25,7 +25,7 @@ function tar(name) {
   );
 }
 
-function zip(name, compression = 0, size = payload.length) {
+function zip(name: string, compression = 0, size = payload.length) {
   const filename = Buffer.from(name);
   const compressed = compression === 8 ? zlib.deflateRawSync(payload) : payload;
   const local = Buffer.alloc(30);
@@ -54,7 +54,7 @@ await test("moved archive reader preserves full executable bytes and executable 
       ["release.tar.gz", tar("release/vize")],
       ["stored.zip", zip("release/vize")],
       ["deflated.zip", zip("release/vize", 8)],
-    ]) {
+    ] as const) {
       const source = path.join(temporary, name);
       const output = path.join(temporary, name + "-output");
       fs.writeFileSync(source, bytes);
@@ -87,14 +87,14 @@ await test("moved reader retains original missing/malformed/size/compression ref
         "deflated zip entry has an unexpected size",
       ],
       ["compression.zip", zip("vize", 99), "unsupported zip compression method 99"],
-    ]) {
+    ] as const) {
       const source = path.join(temporary, name);
       const output = path.join(temporary, name + "-output");
       fs.writeFileSync(source, bytes);
       fs.mkdirSync(output);
       await assert.rejects(
         extractReleaseArchive(source, output, "vize"),
-        (error) => error.message === message,
+        (error) => (error as Error).message === message,
       );
       assert.equal(fs.existsSync(path.join(output, "vize")), false);
     }
