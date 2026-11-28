@@ -97,4 +97,45 @@ jobs {
   `dom-divergence` = import("../../parts/real-project-matrix/dom-divergence.pkl")
   `ssr-divergence` = import("../../parts/real-project-matrix/ssr-divergence.pkl")
   `reach-divergence` = import("../../parts/real-project-matrix/reach-divergence.pkl")
+  `windows-parent-boundaries` = new Dynamic {
+    name = "Windows lexical path boundaries (std-only)"
+    `runs-on` = "windows-2025"
+    `timeout-minutes` = 5
+    env {
+      GIT_CONFIG_COUNT = "1"
+      GIT_CONFIG_KEY_0 = "core.autocrlf"
+      GIT_CONFIG_VALUE_0 = "false"
+      CARGO_BUILD_JOBS = "12"
+      VIZE_MATRIX_REFERENCE_SOURCE = "5ed5f7a6908d6e3057609da7f453c071f1deffa9"
+      VIZE_MATRIX_EXPECTED_PROJECT = "hoppscotch"
+      VIZE_MATRIX_EVENT_SHA = "${{ github.sha }}"
+      VIZE_MATRIX_WORKFLOW_SHA = "${{ github.workflow_sha }}"
+      VIZE_MATRIX_INPUTS = "${{ toJSON(inputs) }}"
+      VIZE_MATRIX_RUNNER_LABEL = "windows-2025"
+      VIZE_MATRIX_RECEIPT_PATH = "qualification-results/windows-path-boundaries/receipt.json"
+    }
+    steps = new Listing {
+      ci.checkoutAt("${{ github.sha }}")
+      new Dynamic {
+        uses = ci.setupNode
+        with {
+          `node-version-file` = "package.json"
+          `package-manager-cache` = false
+        }
+      }
+      ci.rust("1.100.0")
+      ci.command("Compile and run exact shared Windows path regressions", "node tools/ci/qualification/matrix-source-driver.ts windows-paths")
+      new Dynamic {
+        name = "Upload actual Windows path evidence"
+        `if` = "${{ always() }}"
+        uses = ci.uploadArtifact
+        with {
+          name = "matrix16-windows-paths-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}"
+          path = "qualification-results/windows-path-boundaries/"
+          `if-no-files-found` = "error"
+          `retention-days` = 30
+        }
+      }
+    }
+  }
 }

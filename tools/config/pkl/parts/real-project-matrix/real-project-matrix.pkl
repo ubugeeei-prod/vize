@@ -2,7 +2,7 @@ import "../../../../ci/lib/Actions.pkl" as ci
 
 name = "real projects (${{ matrix.name }})"
 needs = "plan-projects"
-`runs-on` = ci.linux
+`runs-on` = ci.linuxValidation
 `timeout-minutes` = 120
 strategy {
   `fail-fast` = false
@@ -12,6 +12,14 @@ strategy {
   matrix = "${{ fromJSON(needs.plan-projects.outputs.matrix) }}"
 }
 env {
+  CARGO_BUILD_JOBS = "12"
+  VIZE_MATRIX_REFERENCE_SOURCE = "5ed5f7a6908d6e3057609da7f453c071f1deffa9"
+  VIZE_MATRIX_EXPECTED_PROJECT = "hoppscotch"
+  VIZE_MATRIX_EVENT_SHA = "${{ github.sha }}"
+  VIZE_MATRIX_WORKFLOW_SHA = "${{ github.workflow_sha }}"
+  VIZE_MATRIX_INPUTS = "${{ toJSON(inputs) }}"
+  VIZE_MATRIX_RUNNER_LABEL = ci.linuxValidation
+  VIZE_MATRIX_RECEIPT_PATH = "real-project-results/shard-${{ matrix.shard }}/qualification-source-driver.json"
   VIZE_CI_FILES = "${{ github.workspace }}/.github/scripts/workflows/real-project-matrix"
   FIXTURE_SHARD_COUNT = "${{ matrix.shardCount || '22' }}"
   FIXTURE_SHARD_INDEX = "${{ matrix.shard }}"
@@ -27,6 +35,11 @@ steps = new Listing {
     }
   }
   ci.workspaceVp()
+  new Dynamic {
+    name = "Authenticate scoped matrix source and driver"
+    shell = "bash"
+    run = "node tools/ci/qualification/matrix-source-driver.ts preflight"
+  }
   new Dynamic {
     name = "Setup Rust"
     uses = ci.setupRust
@@ -75,6 +88,10 @@ steps = new Listing {
   }
   ci.command("Build Vize CLI", "cargo build --profile ci -p vize")
   new Dynamic {
+    name = "Check authored control alias precedence and fallbacks"
+    run = "node tools/ci/qualification/matrix-source-driver.ts alias-tests"
+  }
+  new Dynamic {
     name = "Classify pinned Misskey generated diagnostics"
     `if` = "${{ !cancelled() && contains(matrix.name, 'misskey') }}"
     env {
@@ -97,6 +114,11 @@ steps = new Listing {
       CORE_TOOLS_TIMEOUT_MS = "${{ inputs.core_tools_timeout_ms || '2400000' }}"
     }
     run = #". "${{ env.VIZE_CI_FILES }}/exercise-real-projects-with-every-core-tool.sh""#
+  }
+  new Dynamic {
+    name = "Capture authored JSON resolution without changing project inputs"
+    `if` = "${{ !cancelled() }}"
+    run = "node tools/ci/qualification/matrix-source-driver.ts json-resolution"
   }
   new Dynamic {
     name = "Check real-project LSP lifecycle"
@@ -196,6 +218,11 @@ steps = new Listing {
       VIZE_TYPECHECK_DIVERGENCE_OUTCOME = "${{ steps.typecheck_divergence.outcome }}"
     }
     run = #"node tools/commands/fixtures/real-project-surface-verdict.ts --from-workflow-env --output "$FIXTURE_REPORT_DIR/surface-verdict.json""#
+  }
+  new Dynamic {
+    name = "Record scoped matrix source and driver outputs"
+    `if` = "${{ always() }}"
+    run = "node tools/ci/qualification/matrix-source-driver.ts finalize"
   }
   new Dynamic {
     name = "Publish shard summary"
