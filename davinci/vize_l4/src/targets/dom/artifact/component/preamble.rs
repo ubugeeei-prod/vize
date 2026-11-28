@@ -1,8 +1,9 @@
 //! Component asset preamble collection and emission.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l2::op::ComponentOp;
+use vize_l2::op::{ComponentOp, Region};
 
 use super::{Buf, EmitCx, builtin};
 use vize_l2::op::vue::asset_identifier;
@@ -29,9 +30,10 @@ pub(in crate::targets::dom::artifact) fn note<'a>(
 /// `generate_assets` over the components: tags that resolve to a script
 /// binding are skipped (they are pushed as `$setup["Name"]` at the call).
 /// Returns whether any `resolveComponent` line was written.
-pub(in crate::targets::dom::artifact) fn emit_resolves(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_resolves<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     names: &[&str],
+    root: &Region<'_>,
 ) -> bool {
     let mut resolved = false;
     for name in names {
@@ -47,7 +49,11 @@ pub(in crate::targets::dom::artifact) fn emit_resolves(
         cx.buf.push(" = ");
         cx.buf.push(Buf::resolve_component_alias());
         cx.buf.push("(");
-        cx.buf.push_string_literal(name);
+        if L::RECORDING {
+            push_linked_name(cx, name, root);
+        } else {
+            cx.buf.push_string_literal(name);
+        }
         if cx
             .component_name
             .is_some_and(|own| is_self_reference(name, own))
@@ -58,6 +64,20 @@ pub(in crate::targets::dom::artifact) fn emit_resolves(
         cx.buf.newline();
     }
     resolved
+}
+
+/// The resolved name's string literal, its contents linked to the first
+/// element authored with that exact tag.
+#[cold]
+#[inline(never)]
+fn push_linked_name<L: DomLinks>(cx: &mut EmitCx<'_, L>, name: &str, root: &Region<'_>) {
+    let at = cx.buf.code.len();
+    cx.buf.push_string_literal(name);
+    let end = cx.buf.code.len();
+    if let Some(span) = crate::targets::dom::artifact::links::first_tag_span(root, cx.source, name)
+    {
+        cx.link_written(at + 1, end.saturating_sub(1), span, None);
+    }
 }
 
 /// `is_self_component_reference`: the tag verbatim, or its PascalCased

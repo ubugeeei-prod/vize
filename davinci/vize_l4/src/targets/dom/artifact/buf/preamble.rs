@@ -1,12 +1,13 @@
 //! The helper preamble: the function-mode destructure or the module-mode
 //! import, then the hoist block.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::{String, ToCompactString};
 
 use super::super::options::{DomEmitMode, DomEmitOptions};
 use super::Buf;
 
-impl Buf {
+impl<L: DomLinks> Buf<L> {
     /// Preamble, helpers in import-rank order — the function-mode
     /// destructure or the module-mode import, per `options.mode` — then
     /// any root static-props hoist (the shipped codegen appends hoists to

@@ -10,6 +10,7 @@ mod props;
 
 pub(super) use props::{compact_props_object, push_attr_pair, push_empty_attr_pair, unique_attrs};
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::{String, ensure_sufficient_stack};
 use vize_l2::op::{ElementOp, Op};
 
@@ -18,8 +19,8 @@ use super::{EmitCx, EmitError, UnsupportedReason as Reason};
 pub(super) use kids::push_spaces;
 use kids::{append_cached_kids, append_hoist_kids, hoist_needs_create_text, renderable_children};
 
-pub(super) fn emit_hoisted_element(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_hoisted_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
 ) -> Result<(), super::EmitError> {
     let _id = cx.walk.mint();
@@ -29,8 +30,8 @@ pub(super) fn emit_hoisted_element(
     Ok(())
 }
 
-pub(super) fn emit_cached_element(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_cached_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
 ) -> Result<(), super::EmitError> {
     let _id = cx.walk.mint();
@@ -48,9 +49,13 @@ pub(super) fn emit_cached_element(
     cx.push_cache_index(cache_slot);
     cx.buf.push("] = ");
     let scope_id = cached_scope_id(cx, element);
+    let at = cx.buf.code.len();
     cx.buf.push(
         cached_element_rhs(element, true, cx.buf.indent_width(), cx.is_ts, scope_id).as_str(),
     );
+    if L::RECORDING {
+        cx.link_static_tree(at, element);
+    }
     cx.buf.push(")");
     Ok(())
 }
@@ -63,8 +68,8 @@ pub(super) fn cacheable_elements_array(ops: &[Op<'_>], is_ts: bool) -> bool {
         })
 }
 
-pub(super) fn emit_cached_elements_array(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_cached_elements_array<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     ops: &[Op<'_>],
 ) -> Result<(), EmitError> {
     let cache_slot = cx.once_cache_index;
@@ -92,9 +97,13 @@ pub(super) fn emit_cached_elements_array(
             cx.buf.use_create_text();
         }
         let scope_id = cached_scope_id(cx, element);
+        let at = cx.buf.code.len();
         cx.buf.push(
             cached_element_rhs(element, true, cx.buf.indent_width(), cx.is_ts, scope_id).as_str(),
         );
+        if L::RECORDING {
+            cx.link_static_tree(at, element);
+        }
     }
 
     cx.buf.deindent();
@@ -103,7 +112,10 @@ pub(super) fn emit_cached_elements_array(
     Ok(())
 }
 
-pub(super) fn hoist_static_element(cx: &mut EmitCx<'_>, element: &ElementOp<'_>) -> String {
+pub(super) fn hoist_static_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    element: &ElementOp<'_>,
+) -> String {
     walk_hoisted(cx, element);
     cx.buf.use_create_element_vnode();
     if hoist_needs_create_text(element) {
@@ -122,11 +134,11 @@ pub(super) fn is_static_element_tree(element: &ElementOp<'_>, is_ts: bool) -> bo
     super::vnode_static::can_whole_hoist_static_element(element, is_ts)
 }
 
-fn walk_hoisted(cx: &mut EmitCx<'_>, element: &ElementOp<'_>) {
+fn walk_hoisted<L: DomLinks>(cx: &mut EmitCx<'_, L>, element: &ElementOp<'_>) {
     ensure_sufficient_stack(|| walk_hoisted_guarded(cx, element));
 }
 
-fn walk_hoisted_guarded(cx: &mut EmitCx<'_>, element: &ElementOp<'_>) {
+fn walk_hoisted_guarded<L: DomLinks>(cx: &mut EmitCx<'_, L>, element: &ElementOp<'_>) {
     for op in element.children.ops.iter() {
         match op {
             Op::Text(_) | Op::Interpolation(_) => {
@@ -142,7 +154,10 @@ fn walk_hoisted_guarded(cx: &mut EmitCx<'_>, element: &ElementOp<'_>) {
     }
 }
 
-fn cached_scope_id<'facts>(cx: &EmitCx<'facts>, element: &ElementOp<'_>) -> Option<&'facts str> {
+fn cached_scope_id<'facts, L: DomLinks>(
+    cx: &EmitCx<'facts, L>,
+    element: &ElementOp<'_>,
+) -> Option<&'facts str> {
     (!element.attributes.is_empty() || !element.bindings.is_empty())
         .then(|| cx.scope_id_here())
         .flatten()

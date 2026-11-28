@@ -17,7 +17,7 @@ fn shared_scan_matches_each_alias_scan_across_lexical_boundaries() {
         ),
         ("", "\"esc\\\"_renderList(\" _renderList(l)"),
     ] {
-        let mut buf = Buf::new(false);
+        let mut buf: Buf = Buf::new(false);
         for helper in Helper::ALL {
             buf.use_helper(helper);
         }
@@ -51,7 +51,7 @@ fn shared_scan_matches_each_alias_scan_across_lexical_boundaries() {
 
 #[test]
 fn large_helper_module_keeps_ordinary_order_with_one_scan() {
-    let mut buf = Buf::new(false);
+    let mut buf: Buf = Buf::new(false);
     for helper in Helper::ALL.into_iter().rev() {
         buf.use_helper(helper);
         buf.push(helper.alias());
@@ -102,7 +102,7 @@ fn one_scan_orders_generated_modules_as_per_alias_scans_do() {
     };
     let mut orders_with_alias_keys = 0_usize;
     for _ in 0..4_000 {
-        let mut buf = Buf::new(false);
+        let mut buf: Buf = Buf::new(false);
         let mut alias_keys = 0;
         for _ in 0..next(14) {
             let helper = Helper::ALL[next(Helper::ALL.len())];

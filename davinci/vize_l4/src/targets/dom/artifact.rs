@@ -76,6 +76,7 @@ mod hoist;
 mod html;
 pub(crate) mod js;
 mod js_comment;
+mod links;
 mod memo;
 mod merge;
 mod model;
@@ -121,6 +122,8 @@ mod vtext;
 use alloc::vec::Vec as StdVec;
 use vize_l0::String;
 use vize_l0::id::NodeId;
+
+use crate::write::NoLinks;
 use vize_l0::side_table::SideTable;
 use vize_l2::op::Namespace;
 use vize_l2::scope::ScopeAnalysis;
@@ -132,11 +135,12 @@ use vize_l2::analysis::text_facts::TextParts;
 use vize_l2::walk::PageWalk;
 
 pub use self::budget::{
-    DomEmitBudget, ObservedDomEmit, emit_dom_source_observed,
+    DomEmitBudget, ObservedDomEmit, RecordedDomEmit, emit_dom_source_observed,
     emit_dom_source_observed_with_options, emit_dom_source_observed_with_options_captured,
     emit_dom_source_observed_with_options_captured_and_slot_scope,
     emit_dom_source_observed_with_options_captured_slot_scope_and_environment,
     emit_dom_source_observed_with_options_captured_slot_scope_environment_and_syntax,
+    emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax,
     emit_dom_source_strict_slots_observed_with_options, emit_dom_source_with_caps_observed,
     emit_dom_source_with_options_captured, emit_dom_source_with_options_captured_and_slot_scope,
     emit_dom_source_with_options_captured_slot_scope_and_environment,
@@ -170,8 +174,8 @@ pub use self::transform_expr::{
 
 /// Per-emit numbering + helper buffer. Page-order ids re-derive the
 /// same arithmetic the L2 passes use so compound text facts resolve.
-struct EmitCx<'facts> {
-    buf: Buf,
+struct EmitCx<'facts, L = NoLinks> {
+    buf: Buf<L>,
     source: &'facts str,
     facts: &'facts L2Analyses,
     texts: &'facts SideTable<TextParts>,

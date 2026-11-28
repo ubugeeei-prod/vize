@@ -1,5 +1,6 @@
 //! Native HTML `ui.for` (`v-for`) emission.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::ToCompactString;
 use vize_l0::id::NodeId;
 use vize_l2::expr::ExprRef;
@@ -18,8 +19,8 @@ use super::prefix::Site;
 pub(super) use keys::has_dynamic_item_key;
 use keys::{item_key_js, memo_item_key_js};
 
-pub(super) fn emit_for(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_for<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     for_op: &ForOp<'_>,
     id: Option<NodeId>,
     fragment_key: Option<&str>,
@@ -56,8 +57,8 @@ pub(super) fn emit_for(
 }
 
 #[expect(clippy::too_many_arguments, reason = "one slice per v-for alias")]
-fn emit_for_scoped(
-    cx: &mut EmitCx<'_>,
+fn emit_for_scoped<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     for_op: &ForOp<'_>,
     id: Option<NodeId>,
     fragment_key: Option<&str>,
@@ -93,6 +94,20 @@ fn emit_for_scoped(
         (None, Some(host)) => host::item_key(cx, host, None, for_op.span)?,
         (None, None) => None,
     };
+    // Noted where the key rests: a short key lives inside its string, so
+    // its address moves with it.
+    if L::RECORDING
+        && let (
+            Some(text),
+            Some(vize_l2::analysis::fragment_facts::FragmentKey::Dynamic { span, .. }),
+        ) = (
+            wrapper_key.as_deref(),
+            wrapper.and_then(|wrapper| wrapper.key.as_ref()),
+        )
+    {
+        let span = crate::targets::dom::artifact::links::attribute_value_span(cx.source, *span);
+        cx.buf.note(text, span);
+    }
     let wrapper_attrs = wrapper
         .map(|wrapper| wrapper.attributes.as_slice())
         .unwrap_or(&[]);
@@ -146,7 +161,7 @@ fn emit_for_scoped(
     // The memo slot this loop may take prints after the whole callback,
     // so its ordering key is the start of the `renderList` construct.
     let construct_start = cx.buf.code.len();
-    cx.buf.push("(");
+    cx.buf.push_mapped("(", for_op.span.start);
     if !cx.untracked_children {
         cx.buf.push(Buf::open_block_alias());
         cx.buf.push(if stable { "(), " } else { "(true), " });
@@ -156,14 +171,14 @@ fn emit_for_scoped(
     cx.buf.push(Buf::fragment_alias());
     if let Some(key) = fragment_key {
         cx.buf.push(", { key: ");
-        cx.buf.push(key);
+        cx.push_noted(key);
         cx.buf.push(" }, ");
     } else {
         cx.buf.push(", null, ");
     }
     cx.buf.push(Buf::render_list_alias());
     cx.buf.push("(");
-    cx.buf.push(source);
+    cx.push_expr(source, for_op.binding.source.span());
     cx.buf.push(", (");
     cx.buf.push(value);
     if let Some(alias) = key_alias {
@@ -235,8 +250,8 @@ fn emit_for_scoped(
     Ok(())
 }
 
-fn emit_memo_body(
-    cx: &mut EmitCx<'_>,
+fn emit_memo_body<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     for_op: &ForOp<'_>,
     id: Option<NodeId>,
     bind_len: usize,
@@ -247,7 +262,7 @@ fn emit_memo_body(
     let key = memo_item_key_js(cx, &for_op.region.ops)?;
     cx.buf.use_helper(Helper::WithMemo);
     cx.buf.push("const _memo = (");
-    cx.buf.push(deps.as_str());
+    cx.push_node_expr(deps.as_str(), memo.value.source(), memo.value.span());
     cx.buf.push(")");
     cx.buf.newline();
     cx.buf.use_helper(Helper::IsMemoSame);
@@ -281,8 +296,8 @@ fn emit_memo_body(
     Ok(())
 }
 
-fn emit_plain_item(
-    cx: &mut EmitCx<'_>,
+fn emit_plain_item<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     for_op: &ForOp<'_>,
     bind_len: usize,
     stable: bool,
@@ -296,6 +311,9 @@ fn emit_plain_item(
                 Some(host) => host::item_key(cx, host, key, for_op.span)?,
                 None => key,
             };
+            if L::RECORDING {
+                keys::note_item_key(cx, &element.bindings, key.as_deref());
+            }
             super::emit_for_item_call(cx, element, id, stable, key.as_deref())
         }
         [Op::Component(component)] => {
@@ -304,6 +322,9 @@ fn emit_plain_item(
                 Some(host) => host::item_key(cx, host, key, for_op.span)?,
                 None => key,
             };
+            if L::RECORDING {
+                keys::note_item_key(cx, &component.bindings, key.as_deref());
+            }
             super::component::emit_for_item(cx, component, id, key.as_deref())
         }
         [Op::Slot(slot)] => super::outlet::emit_outlet(cx, slot, None, false),
@@ -322,8 +343,8 @@ fn plain_item_memo<'a>(ops: &'a [Op<'a>]) -> Option<&'a VueMemoOp<'a>> {
 
 /// Defaults and computed keys in an alias pattern read the component context;
 /// the caller has already entered the scope that keeps the pattern names local.
-pub(super) fn prefixed_alias(
-    cx: &EmitCx<'_>,
+pub(super) fn prefixed_alias<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     alias: &str,
 ) -> Result<Option<vize_l0::String>, EmitError> {
     if !cx.prefixing() {

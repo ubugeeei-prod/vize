@@ -7,6 +7,7 @@ mod children_arg;
 mod entry;
 mod preamble;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use call_props::{has_rendered_attrs, has_rendered_binds, rendered_hoist_attrs};
 use checks::admit;
 
@@ -35,8 +36,8 @@ pub(super) use entry::{
 };
 pub(super) use preamble::{emit_resolves, note as note_name};
 
-pub(super) fn emit_call(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_call<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     block: bool,
     if_key: Option<&str>,

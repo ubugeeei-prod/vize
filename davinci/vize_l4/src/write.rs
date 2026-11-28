@@ -78,6 +78,16 @@ impl Recorded {
     pub fn links(&self) -> &[SpanLink] {
         &self.links
     }
+
+    /// The links in emission order.
+    #[must_use]
+    pub fn into_links(self) -> Vec<SpanLink> {
+        self.links
+    }
+
+    pub(crate) fn links_mut(&mut self) -> &mut Vec<SpanLink> {
+        &mut self.links
+    }
 }
 
 impl LinkSink for Recorded {

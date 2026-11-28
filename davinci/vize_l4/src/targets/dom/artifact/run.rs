@@ -6,19 +6,20 @@
 
 use alloc::vec::Vec as StdVec;
 use vize_l0::diag::{Severity, Stage};
-use vize_l2::op::Namespace;
+use vize_l2::op::{Namespace, Region};
 
 use vize_l1_to_l2::lower::Lowered;
 use vize_l2::analysis::pass_facts::L2Analyses;
 use vize_l2::walk::PageWalk;
 
-use super::buf::Buf;
+use super::buf::{Buf, DomLinks, DomRecorded};
 use super::fragment::emit_root;
 use super::helper::Helper;
 use super::{
     DomEmit, DomEmitOptions, DomEmitSections, EmitCx, EmitError, UnsupportedReason, cache_slots,
     component, directive, filter, fragment, helper_preference, prefix, static_cache,
 };
+use crate::write::NoLinks;
 
 pub(super) struct DomEmitObservation {
     pub(super) emit: DomEmit,
@@ -60,6 +61,26 @@ pub(super) fn emit_dom_observed<'f, P>(
     no_slotted: bool,
     development: bool,
 ) -> Result<DomEmitObservation, EmitError> {
+    emit_dom_observed_linked::<P, NoLinks>(
+        lowered,
+        facts,
+        options,
+        strict_slot_params,
+        no_slotted,
+        development,
+    )
+    .map(|(observation, NoLinks)| observation)
+}
+
+/// [`emit_dom_observed`] with the render code's template links kept in `L`.
+pub(super) fn emit_dom_observed_linked<'f, P, L: EmitBody>(
+    lowered: &'f Lowered<'_, P>,
+    facts: &'f L2Analyses,
+    options: &DomEmitOptions<'f>,
+    strict_slot_params: bool,
+    no_slotted: bool,
+    development: bool,
+) -> Result<(DomEmitObservation, L), EmitError> {
     if options.is_ts && !cfg!(feature = "typescript") {
         return Err(EmitError::unsupported(
             UnsupportedReason::TypeScriptLaneUnavailable,
@@ -88,8 +109,8 @@ pub(super) fn emit_dom_observed<'f, P>(
                 &lowered.artifact.branch_fragments,
                 options.hoisted_scope_id.is_none(),
             ));
-    let mut cx = EmitCx {
-        buf: Buf::new(options.inline),
+    let cx = EmitCx {
+        buf: Buf::<L>::new(options.inline),
         source: lowered.artifact.source,
         facts,
         texts: &lowered.artifact.texts,
@@ -142,6 +163,46 @@ pub(super) fn emit_dom_observed<'f, P>(
             options.inline,
         ),
     };
+    L::emit_body(cx, &lowered.artifact.root, options)
+}
+
+/// The render function from a built [`EmitCx`]. Implemented per sink, not
+/// generically, so each sink's emitter is compiled here, once, whichever
+/// crate asks for it.
+pub(super) trait EmitBody: DomLinks {
+    fn emit_body(
+        cx: EmitCx<'_, Self>,
+        root: &Region<'_>,
+        options: &DomEmitOptions<'_>,
+    ) -> Result<(DomEmitObservation, Self), EmitError>;
+}
+
+impl EmitBody for NoLinks {
+    fn emit_body(
+        cx: EmitCx<'_, Self>,
+        root: &Region<'_>,
+        options: &DomEmitOptions<'_>,
+    ) -> Result<(DomEmitObservation, Self), EmitError> {
+        emit_body(cx, root, options)
+    }
+}
+
+impl EmitBody for DomRecorded {
+    fn emit_body(
+        cx: EmitCx<'_, Self>,
+        root: &Region<'_>,
+        options: &DomEmitOptions<'_>,
+    ) -> Result<(DomEmitObservation, Self), EmitError> {
+        emit_body(cx, root, options)
+    }
+}
+
+fn emit_body<L: DomLinks>(
+    mut cx: EmitCx<'_, L>,
+    root: &Region<'_>,
+    options: &DomEmitOptions<'_>,
+) -> Result<(DomEmitObservation, L), EmitError> {
+    let facts = cx.facts;
     cx.scope.enable_vdom_setup_writes();
     let filters = &facts.filters.names;
     if facts.filters.resolve_before_components {
@@ -149,10 +210,10 @@ pub(super) fn emit_dom_observed<'f, P>(
     }
     let mut helper_walk = PageWalk::new();
     let prefer_cx = helper_preference::PreferCx {
-        source: lowered.artifact.source,
+        source: cx.source,
         facts,
-        texts: &lowered.artifact.texts,
-        for_wrappers: &lowered.artifact.loop_fragments,
+        texts: cx.texts,
+        for_wrappers: cx.for_wrappers,
         bindings: options.bindings,
         inline: options.inline,
         authored_eager_unref: core::cell::Cell::new(u32::MAX),
@@ -160,17 +221,14 @@ pub(super) fn emit_dom_observed<'f, P>(
         first_for_source_unref: core::cell::Cell::new(false),
         early_transition_slot_for: core::cell::Cell::new(false),
     };
-    let assets = helper_preference::prefer_helpers(
-        &mut cx.buf,
-        &prefer_cx,
-        &mut helper_walk,
-        &lowered.artifact.root,
-    );
+    let assets = helper_preference::prefer_helpers(&mut cx.buf, &prefer_cx, &mut helper_walk, root);
     let authored_eager_unref = prefer_cx.authored_eager_unref.get();
     let authored_for = prefer_cx.authored_for.get();
     let first_for_source_unref = prefer_cx.first_for_source_unref.get();
     let early_transition_slot_for = prefer_cx.early_transition_slot_for.get();
-    fragment::prefer_root_fragment(&mut cx.buf, &lowered.artifact.root);
+    fragment::prefer_root_fragment(&mut cx.buf, root);
+    // The render function opens at the template's first byte.
+    cx.buf.anchor(0);
     cx.buf
         .push(options.mode.render_signature(options.bindings.is_some()));
     cx.buf.indent();
@@ -180,7 +238,7 @@ pub(super) fn emit_dom_observed<'f, P>(
     let dirs = assets.directives;
     let mut resolved_assets = false;
     if !names.is_empty() {
-        resolved_assets |= component::emit_resolves(&mut cx, &names);
+        resolved_assets |= component::emit_resolves(&mut cx, &names, root);
     }
     if !dirs.is_empty() {
         resolved_assets |= directive::emit_resolves(&mut cx, &dirs);
@@ -196,7 +254,7 @@ pub(super) fn emit_dom_observed<'f, P>(
     }
     cx.buf.push("return ");
     let return_expr_start = cx.buf.code.len();
-    emit_root(&mut cx, &lowered.artifact.root)?;
+    emit_root(&mut cx, root)?;
     let return_expr_end = cx.buf.code.len();
     cx.buf.deindent();
     cx.buf.newline();
@@ -252,8 +310,9 @@ pub(super) fn emit_dom_observed<'f, P>(
     let patch_fact_entries = cx.patch_facts.materialized_len();
     let (preamble, imports_len) = cx.buf.preamble_with_imports_len(options);
     let helpers = cx.buf.helpers();
+    let links = cx.buf.take_links();
     let code = cx.buf.code.into_compact();
-    Ok(DomEmitObservation {
+    let observation = DomEmitObservation {
         emit: DomEmit {
             preamble,
             code,
@@ -269,5 +328,6 @@ pub(super) fn emit_dom_observed<'f, P>(
         emit_visits,
         #[cfg(any(test, feature = "legacy-differential"))]
         patch_fact_entries,
-    })
+    };
+    Ok((observation, links))
 }

@@ -5,6 +5,7 @@ mod slot_order;
 mod tests;
 mod unref;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l0::ensure_sufficient_stack;
@@ -90,8 +91,8 @@ impl<'a> AssetNames<'a> {
 
 /// Pre-register the render helpers in transform order, and collect the
 /// preamble's asset names in the same walk.
-pub(super) fn prefer_helpers<'a>(
-    buf: &mut Buf,
+pub(super) fn prefer_helpers<'a, L: DomLinks>(
+    buf: &mut Buf<L>,
     cx: &PreferCx<'_>,
     walk: &mut PageWalk,
     region: &Region<'a>,
@@ -101,8 +102,8 @@ pub(super) fn prefer_helpers<'a>(
     names
 }
 
-fn prefer_region_helpers<'a>(
-    buf: &mut Buf,
+fn prefer_region_helpers<'a, L: DomLinks>(
+    buf: &mut Buf<L>,
     cx: &PreferCx<'_>,
     walk: &mut PageWalk,
     names: &mut AssetNames<'a>,
@@ -123,8 +124,8 @@ fn prefer_region_helpers<'a>(
     });
 }
 
-fn prefer_region_helpers_guarded<'a>(
-    buf: &mut Buf,
+fn prefer_region_helpers_guarded<'a, L: DomLinks>(
+    buf: &mut Buf<L>,
     cx: &PreferCx<'_>,
     walk: &mut PageWalk,
     names: &mut AssetNames<'a>,
@@ -152,8 +153,8 @@ fn prefer_region_helpers_guarded<'a>(
     }
 }
 
-fn prefer_op_helpers<'a>(
-    buf: &mut Buf,
+fn prefer_op_helpers<'a, L: DomLinks>(
+    buf: &mut Buf<L>,
     cx: &PreferCx<'_>,
     walk: &mut PageWalk,
     names: &mut AssetNames<'a>,
@@ -298,8 +299,8 @@ fn prefer_op_helpers<'a>(
     }
 }
 
-fn prefer_if_branch_helpers<'a>(
-    buf: &mut Buf,
+fn prefer_if_branch_helpers<'a, L: DomLinks>(
+    buf: &mut Buf<L>,
     cx: &PreferCx<'_>,
     walk: &mut PageWalk,
     names: &mut AssetNames<'a>,

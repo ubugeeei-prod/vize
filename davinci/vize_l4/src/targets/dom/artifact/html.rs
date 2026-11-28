@@ -1,5 +1,6 @@
 //! `vue.html` realization as the shipped `innerHTML` prop.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::VueHtmlOp;
 
 use super::UnsupportedReason as Reason;
@@ -12,13 +13,16 @@ pub(super) fn admit(html: &VueHtmlOp<'_>) -> Result<(), EmitError> {
     value(html).map(|_| ())
 }
 
-pub(super) fn emit_pair(cx: &mut EmitCx<'_>, html: &VueHtmlOp<'_>) -> Result<(), EmitError> {
+pub(super) fn emit_pair<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    html: &VueHtmlOp<'_>,
+) -> Result<(), EmitError> {
     cx.buf.push("innerHTML: ");
     match html.value {
         Some(expr) if cx.prefixing() => {
             value(html)?;
             let text = cx.prefixed_bind_expr(&expr)?;
-            cx.buf.push(text.as_str());
+            cx.push_node_expr(text.as_str(), expr.source(), expr.span());
         }
         Some(expr) => {
             let raw_source = expr_source(&expr, false).ok_or_else(|| {
@@ -32,11 +36,9 @@ pub(super) fn emit_pair(cx: &mut EmitCx<'_>, html: &VueHtmlOp<'_>) -> Result<(),
             if let Some((leading, trailing)) =
                 authored_html_padding(cx.source, html.span, raw_source.as_str(), expr.span())
             {
-                cx.buf.push(leading);
-                cx.buf.push(source);
-                cx.buf.push(trailing);
+                cx.push_padded_expr(leading, source, trailing, expr.span());
             } else {
-                cx.buf.push(source);
+                cx.push_expr(source, expr.span());
             }
         }
         None => cx.buf.push("undefined"),
