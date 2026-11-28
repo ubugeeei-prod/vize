@@ -16,6 +16,8 @@ vize_l0_derive.workspace = true
 oxc_allocator = { workspace = true }
 # Identifier classification for the expression guard's `\uXXXX` escape decoding.
 oxc_syntax = { workspace = true }
+# JavaScript string values whose lone surrogates keep their earlier spelling.
+oxc_str = { workspace = true }
 compact_str = { workspace = true }
 
 # Utilities

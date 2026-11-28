@@ -22,3 +22,19 @@ fn ascii_between_original_segments() {
         );
     }
 }
+
+#[test]
+fn legacy_lossy_spells_lone_surrogates_as_the_earlier_parser_did() {
+    let allocator = oxc_allocator::Allocator::default();
+    let mut builder = oxc_str::JSStrBuilder::new_in(&&allocator);
+    builder.push('a');
+    builder.push_code_unit(0xD800);
+    builder.push('\u{FFFD}');
+    builder.push_code_unit(0xDFFF);
+    let value = builder.into_js_str();
+    assert_eq!(value.as_str(), None);
+    assert_eq!(
+        legacy_lossy(value).as_str(),
+        "a\u{FFFD}d800\u{FFFD}fffd\u{FFFD}dfff"
+    );
+}
