@@ -342,7 +342,10 @@ fn emit_expression_statement(
     } else {
         super::incomplete::isolate_incomplete_expression(generated_expression)
     };
-    if isolated_expression.is_owned() {
+    if isolated_expression.is_owned()
+        && (expr.kind != TemplateExpressionKind::VOn
+            || super::incomplete::ends_unfinished(generated_expression))
+    {
         crate::virtual_ts::repaired_values::record(expr.start, expr.end);
     }
     let map_recovery_terminator = isolated_expression.has_unrepaired_syntax_error();

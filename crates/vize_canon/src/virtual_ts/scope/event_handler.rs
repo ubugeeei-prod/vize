@@ -234,27 +234,36 @@ pub(super) fn generate_event_handler_expressions(
             // (same fallback as a component prop's name/value ranges).
             // The handler is written verbatim; TypeScript reports an
             // unfinished one at the generated terminator, outside the mapping.
-            if crate::virtual_ts::expressions::ends_unfinished(authored_content) {
+            let unfinished = crate::virtual_ts::expressions::ends_unfinished(authored_content);
+            if unfinished {
                 crate::virtual_ts::repaired_values::record(expr.start, expr.end);
             }
             let value_range = gen_range.clone();
             let (gen_range, sub_spans) = match listener_spans {
-                Some((stmt_gen_range, name_gen_range)) => (
-                    stmt_gen_range,
-                    vec![
-                        VizeSubSpan {
-                            gen_range: name_gen_range,
-                            src_range: ctx
-                                .event_name_src_range
-                                .clone()
-                                .unwrap_or(src_start..src_end),
-                        },
-                        VizeSubSpan {
-                            gen_range,
-                            src_range: src_start..src_end,
-                        },
-                    ],
-                ),
+                Some((mut stmt_gen_range, name_gen_range)) => {
+                    // Invalid tails report their compiler error above. Keep a
+                    // generated terminator outside this widened lookup range;
+                    // otherwise it also clamps to the authored value's end.
+                    if unfinished {
+                        stmt_gen_range.end = gen_range.end;
+                    }
+                    (
+                        stmt_gen_range,
+                        vec![
+                            VizeSubSpan {
+                                gen_range: name_gen_range,
+                                src_range: ctx
+                                    .event_name_src_range
+                                    .clone()
+                                    .unwrap_or(src_start..src_end),
+                            },
+                            VizeSubSpan {
+                                gen_range,
+                                src_range: src_start..src_end,
+                            },
+                        ],
+                    )
+                }
                 None => (gen_range, Vec::new()),
             };
             mappings.push(VizeMapping {

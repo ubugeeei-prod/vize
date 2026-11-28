@@ -106,12 +106,20 @@ pub(crate) fn isolate_diagnostic_expression(source: &str) -> IsolatedExpression<
 }
 
 /// Whether a value written verbatim before a generated terminator is one the
-/// repair rejects: it ends in an operator, member dot or keyword. Only such a
-/// tail is scanned or parsed; `count++` and other values are left alone.
+/// repair rejects: it ends in an operator, member dot, keyword or opening
+/// delimiter. An authored closing delimiter keeps its native syntax owner.
 pub(crate) fn ends_unfinished(source: &str) -> bool {
     let trimmed = source.trim();
-    (ends_with_dangling_operator(trimmed) || has_trailing_keyword_before_closers(trimmed))
-        && !(trimmed.ends_with("++") || trimmed.ends_with("--"))
+    let uncommented = if trimmed.ends_with("*/") {
+        vize_croquis::drawer::strip_js_comments(trimmed)
+    } else {
+        std::borrow::Cow::Borrowed(trimmed)
+    };
+    let trimmed = uncommented.trim();
+    !trimmed.ends_with([')', ']', '}'])
+        && (ends_with_dangling_operator(trimmed)
+            || has_trailing_keyword_before_closers(trimmed)
+            || trimmed.ends_with(['(', '[', '{']))
         && isolate_incomplete_expression(trimmed).is_owned()
 }
 
@@ -449,6 +457,14 @@ mod tests {
             ("value as", true),
             ("count++", false),
             ("count--", false),
+            ("count + ++", true),
+            ("count + --", true),
+            ("load(", true),
+            ("load(value)", false),
+            ("() => { count + }", false),
+            ("() => count +", true),
+            ("count++; /* increment */", false),
+            ("count + /* c */", true),
             ("count + 1", false),
             ("a b", false),
             ("", false),
