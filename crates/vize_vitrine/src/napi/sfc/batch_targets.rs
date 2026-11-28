@@ -18,7 +18,6 @@
 use super::codegen_options::sfc_codegen_options;
 use napi::{Env, Result, Status, bindgen_prelude::Object};
 use napi_derive::napi;
-use rayon::prelude::{IntoParallelIterator, ParallelIterator};
 use std::time::Instant;
 use vize_atelier_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcCompileTarget, SfcDescriptor, SfcParseOptions,
@@ -163,10 +162,10 @@ fn compile_for_targets(
     // graph. The named guard must stay alive until the parallel map has joined.
     #[deny(let_underscore_drop)]
     let _type_resolution_batch = vize_atelier_sfc::join_type_resolution_batch();
-    let rows: Vec<(Vec<(BatchFileResultNapi, bool)>, bool)> = files
-        .into_par_iter()
-        .map(|file| compile_file_for_targets(file, &shared, &targets))
-        .collect();
+    let rows: Vec<(Vec<(BatchFileResultNapi, bool)>, bool)> =
+        super::batch_delivery::ordered(files, |file| {
+            compile_file_for_targets(file, &shared, &targets)
+        });
     let time_ms = start.elapsed().as_secs_f64() * 1000.0;
 
     let mut per_target: Vec<BatchCompileResultWithFilesNapi> = targets

@@ -99,6 +99,10 @@ jobs {
         run = "cargo test --locked -p vize_atelier_sfc --lib script::context::external_types"
       }
       new Dynamic {
+        name = "Test ordered worker delivery, nested calls, concurrent batches and panic cleanup"
+        run = "cargo test --locked -p vize_vitrine --lib napi::sfc::batch_delivery"
+      }
+      new Dynamic {
         name = "Test measurement controls"
         run = "node --test tools/benchmarks/scripts/imported-props-worker.test.ts"
       }

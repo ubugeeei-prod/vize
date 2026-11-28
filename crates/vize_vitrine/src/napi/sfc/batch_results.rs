@@ -1,7 +1,6 @@
 use super::codegen_options::sfc_codegen_options;
 use napi::{Env, Result, Status, bindgen_prelude::Object};
 use napi_derive::napi;
-use rayon::prelude::{IntoParallelIterator, ParallelIterator};
 use std::{
     sync::atomic::{AtomicUsize, Ordering},
     time::Instant,
@@ -103,229 +102,224 @@ fn compile_sfc_batch_with_results_inner(
     #[deny(let_underscore_drop)]
     let _type_resolution_batch = vize_atelier_sfc::join_type_resolution_batch();
 
-    // Indexed parallel map keeps results in input order (deterministic) and
-    // collects lock-free, replacing the previous contended `Mutex<Vec>`.
-    let results: Vec<BatchFileResultNapi> = files
-        .into_par_iter()
-        .map(|file| {
-            let scope_id: vize_l0::String = file.scope_id.as_deref().map_or_else(
-                || vize_atelier_sfc::generate_bundler_scope_id(&file.path, None, false, None),
-                Into::into,
-            );
-            let filename_cs: vize_l0::CompactString = file.path.as_str().into();
-            let descriptor = match sfc_parse(
-                &file.source,
-                SfcParseOptions {
-                    filename: filename_cs.clone(),
-                    ..Default::default()
-                },
-            ) {
-                Ok(descriptor) => descriptor,
-                Err(error) => {
-                    return BatchFileResultNapi {
-                        path: file.path,
-                        code: String::new(),
-                        map: None,
-                        css: None,
-                        scope_id: scope_id.into(),
-                        has_scoped: false,
-                        errors: vec![error.message.into()],
-                        warnings: vec![],
-                        template_hash: None,
-                        style_hash: None,
-                        script_hash: None,
-                        styles: vec![],
-                        custom_blocks: vec![],
-                        macro_artifacts: vec![],
-                        dependencies: None,
-                        module_shape: None,
-                        type_project: None,
-                    };
-                }
-            };
-
-            let (template_hash, style_hash, script_hash) = if include_hashes {
-                (
-                    descriptor.template_hash().map(Into::into),
-                    descriptor.style_hash().map(Into::into),
-                    descriptor.script_hash().map(Into::into),
-                )
-            } else {
-                (None, None, None)
-            };
-            let styles = if include_styles {
-                style_blocks_to_napi(&descriptor.styles)
-            } else {
-                vec![]
-            };
-            let custom_blocks = if include_custom_blocks {
-                custom_blocks_to_napi(&descriptor.custom_blocks)
-            } else {
-                vec![]
-            };
-            let has_scoped = descriptor.styles.iter().any(|s| s.scoped);
-            let template_compiler_options = {
-                let mut dom_options = experimentals.dom_options();
-                dom_options.directive_contracts = directive_contracts.clone();
-                dom_options.scope_id = has_scoped.then(|| cstr!("data-v-{scope_id}"));
-                if let Some(value) = opts.template_cache_handlers {
-                    dom_options.cache_handlers = value;
-                }
-                if let Some(value) = opts.template_comments {
-                    dom_options.comments = value;
-                }
-                if let Some(value) = opts.template_hoist_static {
-                    dom_options.hoist_static = value;
-                }
-                if let Some(value) = opts.template_prefix_identifiers {
-                    dom_options.prefix_identifiers = value;
-                }
-                Some(dom_options)
-            };
-            // `parse.filename` is left empty: compile falls back to `script.id`,
-            // which carries the same value, so no per-file clone is needed.
-            // `template.id` is never read by the template compiler.
-            let compile_opts = SfcCompileOptions {
-                parse: SfcParseOptions::default(),
-                script: ScriptCompileOptions {
-                    id: Some(filename_cs.clone()),
-                    inline_template: shape.standalone,
-                    is_ts,
-                    ..Default::default()
-                },
-                template: TemplateCompileOptions {
-                    scoped: has_scoped,
-                    ssr,
-                    is_ts,
-                    is_prod: shape.is_prod,
-                    custom_renderer,
-                    dialect: vue_version,
-                    compiler_options: template_compiler_options,
-                    ..Default::default()
-                },
-                style: StyleCompileOptions {
-                    id: filename_cs,
-                    scoped: has_scoped,
-                    trim: opts.style_trim.unwrap_or(false),
-                    ..Default::default()
-                },
-                vapor,
-                scope_id: Some(scope_id.clone()),
-            };
-
-            let compile_result = type_projects
-                .for_descriptor(&descriptor, std::path::Path::new(&file.path))
-                .and_then(|type_project| {
-                    whitespace.apply(|| {
-                        compile_sfc_for_adapter_with_project(
-                            &descriptor,
-                            compile_opts,
-                            template_syntax,
-                            custom_elements.clone(),
-                            // A requested map is the compiler's structured SFC module map.
-                            sfc_codegen_options(
-                                include_source_map,
-                                opts.runtime_module_name.as_deref(),
-                                opts.runtime_global_name.as_deref(),
-                            ),
-                            script_output,
-                            experimentals.sfc_options(),
-                            opts.nuxt_page_meta.unwrap_or(false),
-                            type_project.as_deref(),
-                        )
-                        .map(|result| {
-                            (
-                                type_project.track(result),
-                                type_project_to_napi(&type_project),
-                            )
-                        })
-                    })
-                });
-
-            match compile_result {
-                Ok((result, type_project)) => {
-                    success_count.fetch_add(1, Ordering::Relaxed);
-                    // Empty diagnostic vectors are the common case; skip the
-                    // per-element map/collect (and the empty-array boundary
-                    // crossing) when there is nothing to report.
-                    let errors = if result.errors.is_empty() {
-                        vec![]
-                    } else {
-                        result
-                            .errors
-                            .into_iter()
-                            .map(|e| e.message.into())
-                            .collect()
-                    };
-                    let warnings = if result.warnings.is_empty() {
-                        vec![]
-                    } else {
-                        result
-                            .warnings
-                            .into_iter()
-                            .map(|e| e.message.into())
-                            .collect()
-                    };
-                    let macro_artifacts = if include_macro_artifacts {
-                        macro_artifacts_to_napi(result.macro_artifacts)
-                    } else {
-                        vec![]
-                    };
-                    // The emitter is the last stop before the bundler, so the
-                    // code crossing this boundary must already be plain
-                    // JavaScript — the JS plugin no longer re-strips it.
-                    // `is_ts` callers opted out: they asked for TypeScript in
-                    // the output and strip it themselves.
-                    // Same reason as `module_shape`: the map is carried
-                    // through the strip to describe the post-strip bytes the
-                    // bundler receives (#3399).
-                    let (code, shape, map) =
-                        finalize_module_output_with_map(result.code, is_ts, result.map);
-                    let code: String = code.into();
-                    let module_shape = shape.map(ModuleShapeNapi::from);
-                    let map = map.and_then(|map| serde_json::to_string(&map).ok());
-                    BatchFileResultNapi {
-                        path: file.path,
-                        module_shape,
-                        type_project,
-                        code,
-                        map,
-                        css: result.css.map(Into::into),
-                        scope_id: scope_id.into(),
-                        has_scoped,
-                        errors,
-                        warnings,
-                        template_hash,
-                        style_hash,
-                        script_hash,
-                        styles,
-                        custom_blocks,
-                        macro_artifacts,
-                        dependencies: dependencies_to_napi(result.dependencies),
-                    }
-                }
-                Err(error) => BatchFileResultNapi {
+    let results: Vec<BatchFileResultNapi> = super::batch_delivery::ordered(files, |file| {
+        let scope_id: vize_l0::String = file.scope_id.as_deref().map_or_else(
+            || vize_atelier_sfc::generate_bundler_scope_id(&file.path, None, false, None),
+            Into::into,
+        );
+        let filename_cs: vize_l0::CompactString = file.path.as_str().into();
+        let descriptor = match sfc_parse(
+            &file.source,
+            SfcParseOptions {
+                filename: filename_cs.clone(),
+                ..Default::default()
+            },
+        ) {
+            Ok(descriptor) => descriptor,
+            Err(error) => {
+                return BatchFileResultNapi {
                     path: file.path,
                     code: String::new(),
                     map: None,
                     css: None,
                     scope_id: scope_id.into(),
-                    has_scoped,
+                    has_scoped: false,
                     errors: vec![error.message.into()],
                     warnings: vec![],
+                    template_hash: None,
+                    style_hash: None,
+                    script_hash: None,
+                    styles: vec![],
+                    custom_blocks: vec![],
+                    macro_artifacts: vec![],
+                    dependencies: None,
+                    module_shape: None,
+                    type_project: None,
+                };
+            }
+        };
+
+        let (template_hash, style_hash, script_hash) = if include_hashes {
+            (
+                descriptor.template_hash().map(Into::into),
+                descriptor.style_hash().map(Into::into),
+                descriptor.script_hash().map(Into::into),
+            )
+        } else {
+            (None, None, None)
+        };
+        let styles = if include_styles {
+            style_blocks_to_napi(&descriptor.styles)
+        } else {
+            vec![]
+        };
+        let custom_blocks = if include_custom_blocks {
+            custom_blocks_to_napi(&descriptor.custom_blocks)
+        } else {
+            vec![]
+        };
+        let has_scoped = descriptor.styles.iter().any(|s| s.scoped);
+        let template_compiler_options = {
+            let mut dom_options = experimentals.dom_options();
+            dom_options.directive_contracts = directive_contracts.clone();
+            dom_options.scope_id = has_scoped.then(|| cstr!("data-v-{scope_id}"));
+            if let Some(value) = opts.template_cache_handlers {
+                dom_options.cache_handlers = value;
+            }
+            if let Some(value) = opts.template_comments {
+                dom_options.comments = value;
+            }
+            if let Some(value) = opts.template_hoist_static {
+                dom_options.hoist_static = value;
+            }
+            if let Some(value) = opts.template_prefix_identifiers {
+                dom_options.prefix_identifiers = value;
+            }
+            Some(dom_options)
+        };
+        // `parse.filename` is left empty: compile falls back to `script.id`,
+        // which carries the same value, so no per-file clone is needed.
+        // `template.id` is never read by the template compiler.
+        let compile_opts = SfcCompileOptions {
+            parse: SfcParseOptions::default(),
+            script: ScriptCompileOptions {
+                id: Some(filename_cs.clone()),
+                inline_template: shape.standalone,
+                is_ts,
+                ..Default::default()
+            },
+            template: TemplateCompileOptions {
+                scoped: has_scoped,
+                ssr,
+                is_ts,
+                is_prod: shape.is_prod,
+                custom_renderer,
+                dialect: vue_version,
+                compiler_options: template_compiler_options,
+                ..Default::default()
+            },
+            style: StyleCompileOptions {
+                id: filename_cs,
+                scoped: has_scoped,
+                trim: opts.style_trim.unwrap_or(false),
+                ..Default::default()
+            },
+            vapor,
+            scope_id: Some(scope_id.clone()),
+        };
+
+        let compile_result = type_projects
+            .for_descriptor(&descriptor, std::path::Path::new(&file.path))
+            .and_then(|type_project| {
+                whitespace.apply(|| {
+                    compile_sfc_for_adapter_with_project(
+                        &descriptor,
+                        compile_opts,
+                        template_syntax,
+                        custom_elements.clone(),
+                        // A requested map is the compiler's structured SFC module map.
+                        sfc_codegen_options(
+                            include_source_map,
+                            opts.runtime_module_name.as_deref(),
+                            opts.runtime_global_name.as_deref(),
+                        ),
+                        script_output,
+                        experimentals.sfc_options(),
+                        opts.nuxt_page_meta.unwrap_or(false),
+                        type_project.as_deref(),
+                    )
+                    .map(|result| {
+                        (
+                            type_project.track(result),
+                            type_project_to_napi(&type_project),
+                        )
+                    })
+                })
+            });
+
+        match compile_result {
+            Ok((result, type_project)) => {
+                success_count.fetch_add(1, Ordering::Relaxed);
+                // Empty diagnostic vectors are the common case; skip the
+                // per-element map/collect (and the empty-array boundary
+                // crossing) when there is nothing to report.
+                let errors = if result.errors.is_empty() {
+                    vec![]
+                } else {
+                    result
+                        .errors
+                        .into_iter()
+                        .map(|e| e.message.into())
+                        .collect()
+                };
+                let warnings = if result.warnings.is_empty() {
+                    vec![]
+                } else {
+                    result
+                        .warnings
+                        .into_iter()
+                        .map(|e| e.message.into())
+                        .collect()
+                };
+                let macro_artifacts = if include_macro_artifacts {
+                    macro_artifacts_to_napi(result.macro_artifacts)
+                } else {
+                    vec![]
+                };
+                // The emitter is the last stop before the bundler, so the
+                // code crossing this boundary must already be plain
+                // JavaScript — the JS plugin no longer re-strips it.
+                // `is_ts` callers opted out: they asked for TypeScript in
+                // the output and strip it themselves.
+                // Same reason as `module_shape`: the map is carried
+                // through the strip to describe the post-strip bytes the
+                // bundler receives (#3399).
+                let (code, shape, map) =
+                    finalize_module_output_with_map(result.code, is_ts, result.map);
+                let code: String = code.into();
+                let module_shape = shape.map(ModuleShapeNapi::from);
+                let map = map.and_then(|map| serde_json::to_string(&map).ok());
+                BatchFileResultNapi {
+                    path: file.path,
+                    module_shape,
+                    type_project,
+                    code,
+                    map,
+                    css: result.css.map(Into::into),
+                    scope_id: scope_id.into(),
+                    has_scoped,
+                    errors,
+                    warnings,
                     template_hash,
                     style_hash,
                     script_hash,
                     styles,
                     custom_blocks,
-                    macro_artifacts: vec![],
-                    dependencies: None,
-                    module_shape: None,
-                    type_project: None,
-                },
+                    macro_artifacts,
+                    dependencies: dependencies_to_napi(result.dependencies),
+                }
             }
-        })
-        .collect();
+            Err(error) => BatchFileResultNapi {
+                path: file.path,
+                code: String::new(),
+                map: None,
+                css: None,
+                scope_id: scope_id.into(),
+                has_scoped,
+                errors: vec![error.message.into()],
+                warnings: vec![],
+                template_hash,
+                style_hash,
+                script_hash,
+                styles,
+                custom_blocks,
+                macro_artifacts: vec![],
+                dependencies: None,
+                module_shape: None,
+                type_project: None,
+            },
+        }
+    });
 
     let success = success_count.load(Ordering::Relaxed);
 

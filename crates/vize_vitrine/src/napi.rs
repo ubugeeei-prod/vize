@@ -99,6 +99,7 @@ mod plugin_sdk {
 #[cfg(all(test, not(feature = "napi")))]
 mod sfc {
     mod analysis;
+    mod batch_delivery;
 }
 
 #[cfg(feature = "napi")]
