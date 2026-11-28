@@ -49,7 +49,9 @@ export function inspectStageDependencies(
   const byName = new Map(packages.map((pkg) => [pkg.name, pkg]));
   const roles = new Map(Object.keys(stageDependencies).map((name) => [name, name]));
   for (const [alias, owner] of Object.entries(aliasOwners)) {
-    if (alias === owner || !stageDependencies[alias]) continue;
+    // A renamed future stage still needs an explicit reviewed role. Keep its
+    // owner in the graph so an unregistered alias fails like a physical stage.
+    if (alias === owner || (!stageDependencies[alias] && !levelName.test(alias))) continue;
     if (byName.has(alias) || levelName.test(owner)) {
       throw new Error("level alias changes a physical stage owner: " + alias + " -> " + owner);
     }
