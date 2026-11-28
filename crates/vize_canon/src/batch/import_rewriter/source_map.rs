@@ -63,6 +63,16 @@ impl PartialEq for ImportSourceMap {
 impl Eq for ImportSourceMap {}
 
 impl ImportSourceMap {
+    /// Authored quoted module literals already retained by the rewrite. Raw
+    /// star edits are excluded; callers must decode escapes before resolving.
+    pub(crate) fn quoted_original_literals(&self) -> impl Iterator<Item = &str> {
+        self.original_literals.iter().filter_map(|literal| {
+            let quote = literal.as_bytes().first()?;
+            (matches!(*quote, b'\'' | b'"') && literal.as_bytes().last() == Some(quote))
+                .then_some(literal.as_str())
+        })
+    }
+
     /// Heap bytes the adjustment and replacement rows retain.
     pub fn retained_bytes(&self) -> usize {
         size_of_val(self.adjustments.as_slice())

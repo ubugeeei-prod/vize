@@ -1,7 +1,7 @@
 //! Resolve lowered module identities after the authored graph is registered.
 
-use std::borrow::Cow;
 use std::path::Path;
+use std::{borrow::Cow, cell::RefCell};
 
 use rayon::prelude::*;
 use vize_carton::FxHashSet;
@@ -55,6 +55,7 @@ impl VirtualProject {
 
     fn rewrite_final_module_imports(&mut self) {
         if self.editor_document_options.is_some() {
+            self.authored_vue_ambient_bindings.clear();
             self.finalize_editor_imports();
             return;
         }
@@ -62,12 +63,22 @@ impl VirtualProject {
             .source_artifacts
             .values()
             .any(|artifacts| !artifacts.authored_vue_ts_specifiers.is_empty());
-        if !self.jsx_typecheck
-            && !authored_vue_ts
-            && !self.virtual_files.values().any(is_denied_javascript_sfc)
-        {
+        let ambient = self.authored_vue_fallback_bindings();
+        let ambient_importers = ambient
+            .keys()
+            .chain(self.authored_vue_ambient_bindings.keys())
+            .cloned()
+            .collect::<FxHashSet<_>>();
+        let full_projection = self.jsx_typecheck
+            || authored_vue_ts
+            || self.virtual_files.values().any(is_denied_javascript_sfc);
+        if !full_projection && ambient_importers.is_empty() {
             self.finalize_declaration_imports();
             return;
+        }
+
+        if !full_projection {
+            self.finalize_declaration_imports();
         }
 
         let aliases = self.dependency_alias_map();
@@ -78,6 +89,10 @@ impl VirtualProject {
             .cloned()
             .collect::<FxHashSet<_>>();
         let files = self.virtual_files_sorted();
+        let files = files
+            .into_iter()
+            .filter(|file| full_projection || ambient_importers.contains(&file.original_path))
+            .collect::<Vec<_>>();
         // One manifest cache serves every file and validates each manifest
         // once; per-worker caches re-walked every ancestor per rayon split.
         let contexts = {
@@ -101,8 +116,25 @@ impl VirtualProject {
             .into_par_iter()
             .zip(contexts)
             .map(|(file, context)| {
-                let source = self.module_source(file)?;
+                let source = self.module_source(file).or_else(|| {
+                    ambient_importers.contains(&file.original_path).then(|| {
+                        file.source_map
+                            .import_map
+                            .pre_rewrite_text(&file.content)
+                            .map_or(Cow::Borrowed(file.content.as_str()), |source| {
+                                Cow::Owned(source.into())
+                            })
+                    })
+                })?;
+                let preserved = RefCell::new(FxHashSet::default());
                 let resolver = |specifier: &str, mode| {
+                    if ambient
+                        .get(&file.original_path)
+                        .is_some_and(|bindings| bindings.contains(specifier))
+                    {
+                        preserved.borrow_mut().insert(specifier.into());
+                        return Some(specifier.to_owned());
+                    }
                     let path =
                         self.resolve_file_dependency(file, specifier, &aliases, authored_vue_ts);
                     let target = path.as_ref().and_then(|path| {
@@ -177,10 +209,20 @@ impl VirtualProject {
                         self.known_vue_star_target(file, specifier, projected)
                     },
                 );
-                Some((file.virtual_path.clone(), rewritten))
+                Some((
+                    file.virtual_path.clone(),
+                    file.original_path.clone(),
+                    rewritten,
+                    preserved.into_inner(),
+                ))
             })
             .collect::<Vec<_>>();
-        for (path, rewritten) in rewrites.into_iter().flatten() {
+        self.authored_vue_ambient_bindings.clear();
+        for (path, original, rewritten, preserved) in rewrites.into_iter().flatten() {
+            if !preserved.is_empty() {
+                self.authored_vue_ambient_bindings
+                    .insert(original, preserved);
+            }
             if self
                 .virtual_files
                 .get(&path)

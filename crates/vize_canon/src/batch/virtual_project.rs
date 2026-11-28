@@ -27,6 +27,7 @@ use super::{Diagnostic, SfcBlockType};
 use crate::virtual_ts::{VirtualTsCheckOptions, VirtualTsOptions};
 
 mod art_usage;
+mod authored_vue_fallbacks;
 mod build;
 mod content_mapper;
 mod content_mapper_config;
@@ -371,6 +372,9 @@ pub struct VirtualProject {
     /// resolution reads; the text itself is restored from the materialized
     /// code and its import source map instead of being kept twice.
     pre_rewrite_sources: FxHashSet<PathBuf>,
+    /// Exact consumers preserved by an authored ambient declaration during the
+    /// previous graph. Revisit them when that declaration disappears or changes.
+    authored_vue_ambient_bindings: FxHashMap<PathBuf, FxHashSet<CompactString>>,
     legacy_vue2: bool,
     /// Opt-in type-checking of `.jsx`/`.tsx` Vue components (#1497). Default-off:
     /// when disabled, `.jsx`/`.tsx` are passed to TypeScript verbatim (React
