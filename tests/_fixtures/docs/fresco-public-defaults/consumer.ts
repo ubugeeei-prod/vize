@@ -15,6 +15,8 @@ import {
   type VNode,
 } from "vue";
 
+import { assertFrameBufferProjection, observeStyledFrameBuffer } from "./frame-buffer.ts";
+
 type PublicProps = {
   Select: components.SelectProps<string>;
   List: components.ListProps<string>;
@@ -36,6 +38,7 @@ type PublicProps = {
   ScrollBar: components.ScrollBarProps;
   Newline: components.NewlineProps;
   Transform: components.TransformProps;
+  FrameBuffer: components.FrameBufferProps;
 };
 type ComponentName = keyof PublicProps;
 type BooleanProp<Props> = {
@@ -64,6 +67,7 @@ const fixture = {
   ScrollBar: { itemCount: 3, viewportSize: 2, offset: 0 },
   Newline: {},
   Transform: { transform: (line: string, index: number) => `${index}:${line.toUpperCase()}` },
+  FrameBuffer: { lines: Object.freeze(["  padded  ", "", "日本語 🐟"]) },
 } satisfies PublicProps;
 const names = Object.keys(fixture) as ComponentName[];
 const modes = ["omitted", "undefined", "true", "false"] as const;
@@ -89,8 +93,9 @@ const booleanProps: { [Name in ComponentName]: readonly BooleanProp<PublicProps[
   ScrollBar: ["disabled"],
   Newline: [],
   Transform: [],
+  FrameBuffer: ["bold", "dim", "italic", "underline", "inverse"],
 };
-const visibleText: Record<ComponentName, string> = {
+const visibleText: Record<Exclude<ComponentName, "FrameBuffer">, string> = {
   Select: "First",
   List: "First",
   Menu: "First",
@@ -256,7 +261,9 @@ async function observe(name: ComponentName, key: string | null, mode: InputMode)
       records.map(({ name: prop }) => [prop, canonical(runtime.props[prop])]),
     );
     const frame = mounted.captureFrame();
-    check(frame.output.includes(visibleText[name]), `${name}: visible label`);
+    if (name === "FrameBuffer")
+      assertFrameBufferProjection(mounted, { ...fixture.FrameBuffer, ...props }, frame);
+    else check(frame.output.includes(visibleText[name]), `${name}: visible label`);
     check((frame.tree.children?.length ?? 0) > 0, `${name}: mounted renderer tree`);
     check(frame.protocolNodes.length > 0, `${name}: native protocol projection`);
     if (name === "Newline")
@@ -326,7 +333,12 @@ async function observe(name: ComponentName, key: string | null, mode: InputMode)
     } else {
       const record = records.find(({ name: prop }) => prop === key);
       assert.ok(record, `${name}.${key}: source-owned default`);
-      const expected = mode === "true" || mode === "false" ? mode : record.documented;
+      const expected =
+        mode === "true" || mode === "false"
+          ? mode
+          : name === "FrameBuffer" && mode === "undefined"
+            ? "undefined"
+            : record.documented;
       check(
         runtimeProps[key] === expected,
         `${name}.${key}/${mode}: expected ${expected}, got ${runtimeProps[key]}`,
@@ -404,9 +416,18 @@ for (const scenario of [
   }
 }
 check(transformLabelRows.length === 5, "all real screen-reader label scenarios must execute");
+let styledFrameBuffer: FrescoFrameSnapshot | undefined;
+try {
+  styledFrameBuffer = await observeStyledFrameBuffer(warnings);
+} catch (error: unknown) {
+  violations.push(
+    `FrameBuffer explicit payload: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+  );
+}
+check(styledFrameBuffer !== undefined, "FrameBuffer explicit payload must execute");
 check(
-  rows.length === 100,
-  "all twenty public components and twenty four-way Boolean probes must execute",
+  rows.length === 121,
+  "all twenty-one public components and twenty-five four-way Boolean probes must execute",
 );
 check(warnings.length === 0, `Vue warnings: ${warnings.join("; ")}`);
 const nativeAddons = Object.keys(createRequire(import.meta.url).cache).filter((filename) =>
@@ -421,7 +442,7 @@ const entrypoints = Object.fromEntries(
 );
 writeFileSync(
   output,
-  `${JSON.stringify({ nodeEnv: process.env.NODE_ENV, entrypoints, rows, transformLabelRows, violations, warnings, nativeAddons }, null, 2)}\n`,
+  `${JSON.stringify({ nodeEnv: process.env.NODE_ENV, entrypoints, rows, transformLabelRows, styledFrameBuffer, violations, warnings, nativeAddons }, null, 2)}\n`,
 );
 for (const violation of violations) console.error(violation);
 process.exitCode = violations.length === 0 ? 0 : 1;

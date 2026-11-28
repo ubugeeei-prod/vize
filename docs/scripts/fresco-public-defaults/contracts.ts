@@ -1,6 +1,6 @@
 /** Source owners for the literal default contracts of direct public SFC exports. */
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { posix, resolve } from "node:path";
 
 import { sfcComponentPropDefaults } from "../../../npm/ui/scripts/reference-docs/sfc-component-defaults.ts";
 import { componentPropDefaults } from "../../../npm/ui/scripts/reference-docs/component-defaults.ts";
@@ -29,6 +29,12 @@ export const frescoSfcDefaultContracts = [
   { name: "ScrollBar", count: 7, contract: "scroll-types.ts", file: "ScrollBar.vue" },
   { name: "Newline", count: 1, contract: "text-utility-types.ts" },
   { name: "Transform", count: 1, contract: "text-utility-types.ts" },
+  {
+    name: "FrameBuffer",
+    count: 9,
+    contract: "frame-buffer-types.ts",
+    dependencies: ["../protocol.ts"],
+  },
 ] as const;
 
 /** Read each source contract from the checkout, preserving real SFC import binding. */
@@ -41,10 +47,18 @@ export function frescoSfcDefaults() {
       const contractFile = resolve(directory, contract);
       return [
         name,
-        sfcComponentPropDefaults(filename, readFileSync(filename, "utf8"), `${name}Props`, {
-          filename: contractFile,
-          text: readFileSync(contractFile, "utf8"),
-        }),
+        sfcComponentPropDefaults(
+          filename,
+          readFileSync(filename, "utf8"),
+          `${name}Props`,
+          { filename: contractFile, text: readFileSync(contractFile, "utf8") },
+          "dependencies" in entry
+            ? entry.dependencies.map((dependency) => {
+                const filename = resolve(directory, dependency);
+                return { filename, text: readFileSync(filename, "utf8") };
+              })
+            : [],
+        ),
       ];
     }),
   );
@@ -59,12 +73,17 @@ export function frescoPublicPropSources() {
       count,
       source: `${prefix}Fresco${name}.vue`,
       contract: `${prefix}${name}.ts`,
+      dependencies: [] as string[],
     })),
     ...frescoSfcDefaultContracts.map((entry) => ({
       name: entry.name,
       count: entry.count,
       source: `${prefix}${"file" in entry ? entry.file : `Fresco${entry.name}.vue`}`,
       contract: `${prefix}${entry.contract}`,
+      dependencies:
+        "dependencies" in entry
+          ? entry.dependencies.map((dependency) => posix.join(prefix, dependency))
+          : [],
     })),
   ];
 }

@@ -16,18 +16,21 @@ export function frescoPropDocumentationMetadata() {
     metadata?: { vize?: { stability?: string } };
   };
   const defaults = frescoPublicDefaults();
-  const components = frescoPublicPropSources().map(({ name, source, contract, count }) => {
-    const text = readFileSync(resolve(root, contract), "utf8");
-    const records = defaults[name];
-    assert.ok(records, `${name}: enrolled public defaults`);
-    assert.equal(records.length, count, `${name}: complete optional inputs`);
-    return {
-      name,
-      source,
-      contract,
-      ...componentPropDocumentationMetadata(name, contract, text, records),
-    };
-  });
+  const components = frescoPublicPropSources().map(
+    ({ name, source, contract, count, dependencies }) => {
+      const text = readFileSync(resolve(root, contract), "utf8");
+      const records = defaults[name];
+      assert.ok(records, `${name}: enrolled public defaults`);
+      assert.equal(records.length, count, `${name}: complete optional inputs`);
+      return {
+        name,
+        source,
+        contract,
+        dependencies,
+        ...componentPropDocumentationMetadata(name, contract, text, records),
+      };
+    },
+  );
   const files = [
     ...new Set([
       "npm/fresco/package.json",
@@ -35,9 +38,14 @@ export function frescoPropDocumentationMetadata() {
       "docs/scripts/fresco-public-defaults/metadata.ts",
       "npm/ui/scripts/reference-docs/component-defaults.ts",
       "npm/ui/scripts/reference-docs/sfc-component-defaults.ts",
+      "npm/ui/scripts/reference-docs/compiled-sfc-defaults.ts",
       "npm/ui/scripts/reference-docs/component-prop-metadata.ts",
       "npm/ui/scripts/reference-docs/ts-scope.ts",
-      ...components.flatMap(({ source, contract }) => [source, contract]),
+      ...components.flatMap(({ source, contract, dependencies }) => [
+        source,
+        contract,
+        ...dependencies,
+      ]),
     ]),
   ].sort();
   return {

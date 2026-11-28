@@ -10,6 +10,7 @@ import {
   type ComponentPropDefault,
 } from "./component-defaults.ts";
 import { commentText, memberName } from "./ts-scope.ts";
+import { compiledStandalonePropDefaults } from "./compiled-sfc-defaults.ts";
 
 function literal(expression: ts.Expression): string {
   if (ts.isStringLiteralLike(expression)) return JSON.stringify(expression.text);
@@ -63,7 +64,7 @@ function booleanType(
 }
 
 /**
- * Audit exact imported interfaces with literal destructures or const-bound prop objects.
+ * Audit exact imported interfaces with literal destructures, const objects, or compiled standalone props.
  *
  * Mixed scripts, generic/inherited/merged interfaces, rest/computed bindings,
  * macro shadows, factories, and indirect defaults require their own contract.
@@ -74,6 +75,7 @@ export function sfcComponentPropDefaults(
   text: string,
   interfaceName: string,
   contractSource: ComponentPropContractSource,
+  typeSources: readonly ComponentPropContractSource[] = [],
 ): readonly ComponentPropDefault[] {
   const { descriptor, errors } = parse(text, { filename });
   const setup = descriptor.scriptSetup;
@@ -176,11 +178,22 @@ export function sfcComponentPropDefaults(
         declaration.initializer.expression.text === "defineProps",
     );
   const declaration = declarationsWithMacro[0];
-  const call = declaration?.initializer;
+  const standaloneCalls = source.statements
+    .filter(ts.isExpressionStatement)
+    .map((statement) => statement.expression)
+    .filter(
+      (expression) =>
+        ts.isCallExpression(expression) &&
+        ts.isIdentifier(expression.expression) &&
+        expression.expression.text === "defineProps",
+    );
+  const standalone = standaloneCalls.length === 1;
+  const call = standaloneCalls[0] ?? declaration?.initializer;
   if (
-    declarationsWithMacro.length !== 1 ||
-    !declaration ||
-    (!ts.isObjectBindingPattern(declaration.name) && !ts.isIdentifier(declaration.name)) ||
+    declarationsWithMacro.length + standaloneCalls.length !== 1 ||
+    (!standalone &&
+      (!declaration ||
+        (!ts.isObjectBindingPattern(declaration.name) && !ts.isIdentifier(declaration.name)))) ||
     !call ||
     !ts.isCallExpression(call) ||
     call.arguments.length !== 0 ||
@@ -189,11 +202,11 @@ export function sfcComponentPropDefaults(
     call.typeArguments[0]!.getText(source) !== interfaceName
   )
     throw new Error("Expected a direct typed prop binding");
-  const bound = ts.isIdentifier(declaration.name);
-  if (bound && !(declaration.parent.flags & ts.NodeFlags.Const))
+  const bound = standalone || (declaration && ts.isIdentifier(declaration.name));
+  if (!standalone && bound && declaration && !(declaration.parent.flags & ts.NodeFlags.Const))
     throw new Error("Expected a constant prop object binding");
   const defaults = new Map<string, ts.Expression | undefined>();
-  for (const binding of ts.isObjectBindingPattern(declaration.name)
+  for (const binding of declaration && ts.isObjectBindingPattern(declaration.name)
     ? declaration.name.elements
     : []) {
     if (
@@ -218,6 +231,11 @@ export function sfcComponentPropDefaults(
   }
   for (const name of defaults.keys())
     if (!members.has(name)) throw new Error(`Undocumented SFC prop binding: ${name}`);
+  if (!standalone && typeSources.length)
+    throw new Error("Additional type sources require a standalone compiled prop contract");
+  const compiled = standalone
+    ? compiledStandalonePropDefaults(descriptor, [contractSource, ...typeSources], members)
+    : undefined;
   return [...members].flatMap(([name, member]) => {
     if (!member.questionToken) return [];
     const tags = ts
@@ -229,11 +247,9 @@ export function sfcComponentPropDefaults(
       {
         name,
         documented: tags[0] ? commentText(tags[0].comment).trim() : null,
-        runtime: value
-          ? literal(value)
-          : booleanType(member.type!, contracts)
-            ? "false"
-            : "undefined",
+        runtime:
+          compiled?.get(name) ??
+          (value ? literal(value) : booleanType(member.type!, contracts) ? "false" : "undefined"),
       },
     ];
   });

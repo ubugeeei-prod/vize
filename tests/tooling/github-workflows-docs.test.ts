@@ -135,6 +135,8 @@ test("authored reader inputs publish while runtime-only and excluded inputs keep
     ["npm/fresco/scripts/public-vue-declarations.ts", true],
     ["npm/fresco/scripts/unrelated-declarations.ts", false],
     ["tests/_fixtures/docs/fresco-public-defaults/consumer.ts", true],
+    ["tests/_fixtures/docs/fresco-public-defaults/frame-buffer.ts", true],
+    ["tests/_fixtures/docs/unrelated/frame-buffer.ts", false],
     ["tests/_fixtures/docs/unrelated/consumer.ts", false],
     ["npm/fresco-native/src/lib.rs", false],
     ["tools/support/documentation/crate-installation.ts", true],

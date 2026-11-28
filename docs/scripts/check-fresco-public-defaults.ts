@@ -64,6 +64,7 @@ const sourceInputs = [
   "docs/scripts/fresco-public-defaults",
   "npm/ui/scripts/reference-docs/component-defaults.ts",
   "npm/ui/scripts/reference-docs/sfc-component-defaults.ts",
+  "npm/ui/scripts/reference-docs/compiled-sfc-defaults.ts",
 ] as const;
 const sourceFiles = command("source-files", "git", ["ls-files", ...sourceInputs])
   .trim()
@@ -83,7 +84,7 @@ assert.equal(
 );
 assert.equal(
   Object.values(contracts).reduce((count, records) => count + records.length, 0),
-  128,
+  137,
 );
 for (const [name, records] of Object.entries(contracts))
   for (const record of records)
@@ -203,6 +204,10 @@ try {
   };
   const worker = join(consumer, "consumer.ts");
   copyFileSync(join(root, "tests/_fixtures/docs/fresco-public-defaults/consumer.ts"), worker);
+  copyFileSync(
+    join(root, "tests/_fixtures/docs/fresco-public-defaults/frame-buffer.ts"),
+    join(consumer, "frame-buffer.ts"),
+  );
   writeFileSync(join(consumer, "package.json"), '{"private":true,"type":"module"}\n');
   copyFileSync(join(evidence, "source-contracts.json"), join(consumer, "contracts.json"));
   command(
@@ -215,6 +220,7 @@ try {
       "--strict",
       "--verbatimModuleSyntax",
       "--erasableSyntaxOnly",
+      "--allowImportingTsExtensions",
       "--target",
       "ES2023",
       "--module",
