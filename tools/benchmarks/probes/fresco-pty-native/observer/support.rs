@@ -1,8 +1,5 @@
 use super::Result;
-use nix::{
-    errno::Errno,
-    sys::termios::{cfgetispeed, cfgetospeed, tcgetattr},
-};
+use nix::{errno::Errno, sys::termios::tcgetattr};
 use rustix::fd::OwnedFd;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -32,13 +29,13 @@ pub(super) fn write_json(path: &Path, value: &Value) -> Result<()> {
     Ok(())
 }
 pub(super) fn attrs(fd: &OwnedFd) -> Result<Value> {
-    let value = tcgetattr(fd)?;
-    Ok(
-        json!({"input": value.input_flags.bits(), "output": value.output_flags.bits(),
-        "control": value.control_flags.bits(), "local": value.local_flags.bits(),
-        "characters": value.control_chars.to_vec(),
-        "input_speed": cfgetispeed(&value) as u32, "output_speed": cfgetospeed(&value) as u32}),
-    )
+    // Preserve untouched native bytes. Nix exposes truncated flag wrappers;
+    // converting this query result before any accessor retains its inner ABI.
+    let value: nix::libc::termios = tcgetattr(fd)?.into();
+    Ok(json!({"input": value.c_iflag, "output": value.c_oflag,
+        "control": value.c_cflag, "local": value.c_lflag, "line": value.c_line,
+        "characters": value.c_cc.to_vec(),
+        "input_speed": value.c_ispeed, "output_speed": value.c_ospeed}))
 }
 pub(super) struct Reader {
     result: Receiver<io::Result<u64>>,
