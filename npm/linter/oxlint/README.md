@@ -278,7 +278,8 @@ are matched against the original `.tsrx` paths. Inherited or override configs,
 symlinks and unsupported filesystem/VCS layouts, wildcard targets, external
 `vue.plugins`, native type-aware rules, fix flags and CLI severity/limit overrides
 produce a visible failure; use `vize lint` for those configurations. TSRX source
-never enters Oxlint's JavaScript parser. Direct `oxlint` does not select TSRX.
+never enters Oxlint's JavaScript parser. In agent or GitHub Actions environments,
+choose an explicit supported `-f` report format. Direct `oxlint` does not select TSRX.
 
 ### Oxlint type-aware rules in Vue files
 

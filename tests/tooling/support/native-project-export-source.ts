@@ -37,7 +37,8 @@ const configStdinCapabilityExport =
 const registerPluginPlanExport =
   "module.exports.registerPluginPlan = nativeBinding.registerPluginPlan;\n";
 const compileTsrxExport = "module.exports.compileTsrx = nativeBinding.compileTsrx;\n";
-const selectOxlintTsrxExport = "module.exports.selectOxlintTsrx = nativeBinding.selectOxlintTsrx;\n";
+const selectOxlintTsrxExport =
+  "module.exports.selectOxlintTsrx = nativeBinding.selectOxlintTsrx;\n";
 // Builds compile a batch for their client and SSR environments in one call.
 const compileForTargetsExport =
   "module.exports.compileSfcBatchForTargets = nativeBinding.compileSfcBatchForTargets;\n";

@@ -5,6 +5,7 @@ import type { OxlintTsrxOptions } from "@vizejs/native";
 import { getLintTargets, withoutLintTargets } from "./args.ts";
 import { collectVueLikeFilesFromTargets } from "./files.ts";
 import { captureHtmlCustody } from "./html-custody.ts";
+import { implicitDefault, presentationContext } from "./presentation-context.ts";
 import type { ScopedConfig } from "./scoped-config.ts";
 import { isTsrxFile } from "../file-kinds.ts";
 import { loadBinding } from "../native.ts";
@@ -57,14 +58,23 @@ export function prepareTsrxSelection(
     customIgnoreFilename: ".eslintignore",
   };
   const flags = withoutLintTargets(args);
+  let explicitFormat = false;
   for (let index = 0; index < flags.length; index++) {
     const arg = flags[index];
-    if (arg === "--ignore-pattern") options.cliIgnorePatterns.push(flags[++index]);
+    if (arg === "-f" || arg === "--format") {
+      explicitFormat = true;
+      index++;
+    } else if (arg.startsWith("--format=")) explicitFormat = true;
+    else if (arg === "--ignore-pattern") options.cliIgnorePatterns.push(flags[++index]);
     else if (arg.startsWith("--ignore-pattern=")) options.cliIgnorePatterns.push(arg.slice(17));
     else if (arg === "--ignore-path") options.customIgnoreFilename = flags[++index];
     else if (arg.startsWith("--ignore-path=")) options.customIgnoreFilename = arg.slice(14);
+    else if (arg === "--no-ignore") options.noIgnore = true;
   }
-  options.noIgnore = flags.includes("--no-ignore");
+  if (!explicitFormat && !implicitDefault(presentationContext()))
+    throw new Error(
+      "TSRX transport requires an explicit supported format, such as -f json, in agent/GitHub output environments.",
+    );
   const custody = captureHtmlCustody(options, candidates, isTsrxFile);
   const originals = [...custody.originals.keys()].sort();
   const provider = fs.realpathSync(host.entrypoint);
