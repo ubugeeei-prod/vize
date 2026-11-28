@@ -22106,6 +22106,37 @@
       }
     },
     {
+      "id": "linter/mixed-document-phase-13015",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "mixed-document-phase-13015",
+        "files": [
+          {
+            "path": "Mixed.jsx.txt",
+            "role": "mixed-document-and-element-phase-regression",
+            "sha256": "f2ca9f9a4ce9cbaa77d7b766c35f303fbad93633476cd354cf6c02ca68128076"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "jsx",
+              "tsx"
+            ],
+            "selector": "mixed_document_phase_keeps_full_original_warning_and_error_order_in_both_registry_directions: same pinned input, 30 authored orders per language"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/musea-inferred-target-several-imports",
       "state": "active",
       "targets": [
