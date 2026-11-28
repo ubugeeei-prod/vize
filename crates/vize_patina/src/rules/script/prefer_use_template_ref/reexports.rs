@@ -116,7 +116,8 @@ enum Lookup {
 
 impl ModuleExports {
     fn read(modules: ModuleReader<'_>, path: &Path) -> Option<Self> {
-        if path.extension().is_some_and(|extension| extension == "vue") {
+        let extension = path.extension()?.to_str()?;
+        if matches!(extension, "vue" | "cjs" | "cts") {
             return None;
         }
         let source_type = SourceType::from_path(path).ok()?;
@@ -124,8 +125,23 @@ impl ModuleExports {
             .with_source(path, |source| {
                 let allocator = Allocator::default();
                 let parsed = Parser::new(&allocator, source, source_type).parse();
-                (!parsed.panicked && parsed.diagnostics.is_empty())
-                    .then(|| Self::collect(&parsed.program))
+                if parsed.panicked || !parsed.diagnostics.is_empty() {
+                    return None;
+                }
+                // An unmodeled CommonJS implementation can export arbitrary
+                // names. Only certified ESM syntax or an ESM-only extension
+                // lets an empty table prove a name absent from this branch.
+                let esm = matches!(extension, "mjs" | "mts")
+                    || parsed.program.body.iter().any(|statement| {
+                        matches!(
+                            statement,
+                            Statement::ImportDeclaration(_)
+                                | Statement::ExportNamedDeclaration(_)
+                                | Statement::ExportAllDeclaration(_)
+                                | Statement::ExportDefaultDeclaration(_)
+                        )
+                    });
+                esm.then(|| Self::collect(&parsed.program))
             })
             .flatten()
     }

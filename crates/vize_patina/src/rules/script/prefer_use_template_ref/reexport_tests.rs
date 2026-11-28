@@ -402,3 +402,46 @@ fn explicit_default_and_namespace_values_do_not_disappear_into_star_aliases() {
         );
     }
 }
+
+#[test]
+fn unmodeled_commonjs_exports_are_not_proof_of_a_missing_star_binding() {
+    let dir = project(&[
+        ("local.cjs", "exports.makeRef = () => ({})\n"),
+        ("local.cts", "exports.makeRef = () => ({})\n"),
+        (
+            "node_modules/local/package.json",
+            r#"{"main":"./index.js"}"#,
+        ),
+        (
+            "node_modules/local/index.js",
+            "exports.makeRef = () => ({})\n",
+        ),
+        ("empty.mjs", "// An actual ESM module with no exports.\n"),
+        ("empty.js", "export {}\n"),
+        ("vue.ts", "export { ref as makeRef } from 'vue'\n"),
+    ]);
+    for (specifier, reports) in [
+        ("./local.cjs", false),
+        ("./local.cts", false),
+        ("local", false),
+        ("./empty.mjs", true),
+        ("./empty.js", true),
+    ] {
+        std::fs::write(
+            dir.path().join("barrel.ts"),
+            format!("export * from '{specifier}'\nexport * from './vue'\n"),
+        )
+        .expect("barrel");
+        let sfc = "<script setup lang=\"ts\">\nimport { makeRef } from './barrel'\nconst root = makeRef(null)\n</script>\n<template><div ref=\"root\" /></template>\n";
+        let expected = if reports {
+            at(sfc, "makeRef(null)")
+        } else {
+            vec![]
+        };
+        assert_eq!(
+            findings(dir.path(), "Cjs.vue", sfc),
+            expected,
+            "{specifier}"
+        );
+    }
+}
