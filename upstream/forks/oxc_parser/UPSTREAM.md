@@ -1,8 +1,12 @@
 # Pinned OXC parser source
 
-Copied without source changes from official OXC commit
-`fc702c1fa9f0412d06ec6908b58cd395b826cf7f` (oxc_parser 0.142.0):
-https://github.com/oxc-project/oxc/tree/fc702c1fa9f0412d06ec6908b58cd395b826cf7f/crates/oxc_parser
+Copied from official OXC commit `87e38f3270b00341695e02e8aaf681e9e985e4a3`
+(tag `crates_v0.160.0`, oxc_parser 0.160.0):
+https://github.com/oxc-project/oxc/tree/87e38f3270b00341695e02e8aaf681e9e985e4a3/crates/oxc_parser
+
+The 0.142 (`fc702c1`) fork was moved to this revision with
+`vp node tools/support/dependencies/rebase-oxc-fork.ts OXC_CLONE oxc_parser FROM TO`
+and the Vize additions below re-applied on the upstream source.
 
 The adjacent LICENSE is the exact upstream MIT license at the same revision.
 Reproduce this source-copy commit with:
@@ -18,29 +22,12 @@ original parser bodies while using the existing pinned stacker stack-headroom
 guard. The tuple guard also covers nested tuple descent reached by expression
 type-argument speculation. No grammar, diagnostics or depth refusal is added.
 
-The shared expression type-argument parser also memoizes failed speculative
-probes by source position and grammar context across rewinds. This bounds the
-nested malformed-generic allocation reported in Vize
-[#7421](https://github.com/ubugeeei-prod/vize/issues/7421) and
-[#7444](https://github.com/ubugeeei-prod/vize/issues/7444), which affect both
-legacy JS/TS consumers and native admission. Exact campaign reproducers live
-in `tests/fuzz/regressions/l1_program/type-argument-*.*.input`; legacy TSX
-integration tests assert their diagnostic result and arena allocation ceiling.
-
-Failed type-argument and arrow probes share the existing table with disjoint
-one-word keys, avoiding another table initialization/drop for ordinary parses.
-The type-argument key retains all grammar-context bits.
-
-Expression type-argument probes also lazily retain the last raw `>` offset in
-the immutable parser source. An opener with no later `>` cannot close a valid
-type-argument list, so it returns before checkpointing or recursive parsing.
-This bounds impossible trailing probes in the Vize
-[#10401](https://github.com/ubugeeei-prod/vize/issues/10401) slow unit without
-changing the shared expression guard or refusing any valid generic syntax.
-The source fact survives rewinds and is reset by each parser constructor.
-Raw `>` bytes inside strings, comments, templates or JSX only retain the old
-parser path. Private state tests assert that an impossible probe does no work;
-the exact artifact is retained in the expression fuzz regression corpus.
+Upstream 0.160 bounds speculative type-argument parsing itself: it caches failed
+type-argument speculation per position and grammar context and rejects lists whose
+`<` cannot close by a delimiter lookahead (`src/ts/type_arguments.rs`). The fork's
+earlier failed-probe table and raw `>` probe are therefore dropped. The fuzz
+reproducers in `tests/fuzz/regressions/l1_program/type-argument-*.*.input` stay under
+the legacy TSX allocation ceiling.
 
 Vize publishes this unofficial fork as `vize_oxc_parser`, synchronized with the
 Vize workspace version. Its Rust library remains `oxc_parser`, and consumers
@@ -85,18 +72,6 @@ and rest-last/trailing-comma errors remain under that parser; ordinary JavaScrip
 and `parse_slot_parameters()` explicitly keep elisions disabled. Focused parser
 API tests and public native template-scope controls cover this fork addition.
 
-Expression type-argument transactions also share proven fatal type/assignment
-subproblems across distinct overlapping probes (#10845, #10682). The original
-production bodies remain intact. Sharing is scoped to reversible probes, keyed
-by full grammar and lexer state, and fenced by nontransactional state revisions;
-committed parses and successful productions are never replaced. The first failed
-type-argument probe enables this table, preserving ordinary successful-generic
-fast paths. A reused failure restores its end-token and trivia state before the
-owning probe rewinds. Private tests compare complete Program/expression packets
-with sharing disabled and count the exact original input's repeated work.
-The immutable source audit retains before/after source profiles, complete packets
-and original sanitizer resource limits. See `tests/fuzz/ISSUE-10845.md`.
-
 Vize adds a framework-neutral host-embedded markup hook (`src/markup.rs`,
 [#6858](https://github.com/ubugeeei-prod/vize/issues/6858)) for markup written
 inside JS/TS. `Parser::parse_with_markup(grammar)` registers a `MarkupGrammar`;
@@ -109,9 +84,12 @@ expression. Every hook site tests the associated constant `ParserConfig::MARKUP`
 which is `true` only for the private `MarkupParserConfig` that `parse_with_markup`
 uses, so the hooks are compiled out of every other parse; `parse_with_markup`
 never mints `ProgramObservation` admission. The hook sites are
-`parse_jsx_expression`, `parse_update_expression`, `parse_statement_list_item`,
-`parse_function`, `parse_arrow_function_expression_body`, the binary-operator
-loop and expression type arguments, plus `Lexer::seat`, `Source::position_at`
-and the `ParserConfig::MARKUP` constant. Carry them on an upstream upgrade
-(#8987). The TSRX grammar itself lives in `vize_l1::markup::tsrx`; see
+`parse_jsx_expression`, the TSX `<` arm of `parse_assignment_expression_or_higher_impl`
+(generic arrows keep their speculation), `parse_update_expression`, the primary operand
+of `parse_binary_expression_or_higher`, `parse_statement_list_item`, `parse_function`,
+`parse_arrow_function_body`, the binary-operator loop and expression type arguments,
+plus `Lexer::seat`, `Source::position_at` and the `ParserConfig::MARKUP` constant.
+`parse_with_markup` runs inside the parser's brand scope; the grammar reference is
+re-lifetimed to the brand there (it receives only arena AST nodes, tokens, source text
+and the arena). Carry the hooks on an upstream upgrade. The TSRX grammar itself lives in `vize_l1::markup::tsrx`; see
 `docs/davinci/decisions/2026-11-09-6858-tsrx-markup-hook.md`.
