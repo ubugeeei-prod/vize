@@ -23,7 +23,7 @@ pub(super) fn collect_define_props_boolean_keys(
 }
 
 fn define_props_boolean_keys(parsed: &ParserReturn<'_>) -> Option<DefinePropsBooleanKeys> {
-    if parsed.panicked {
+    if parsed.fatal_error {
         return None;
     }
 
@@ -69,10 +69,8 @@ impl<'a> TypeDeclarations<'a> {
                 Statement::TSTypeAliasDeclaration(alias) => {
                     declarations.aliases.insert(alias.id.name.as_str(), alias);
                 }
-                Statement::ExportNamedDeclaration(export) => {
-                    if let Some(declaration) = &export.declaration {
-                        declarations.insert_exported_declaration(declaration);
-                    }
+                Statement::ExportDeclaration(export) => {
+                    declarations.insert_exported_declaration(&export.declaration);
                 }
                 _ => {}
             }
@@ -151,7 +149,7 @@ impl<'a> DefinePropsBooleanKeyCollector<'a> {
 
     fn collect_from_interface(&mut self, interface: &TSInterfaceDeclaration<'a>) {
         for heritage in &interface.extends {
-            if let Some(name) = simple_expression_name(&heritage.expression) {
+            if let Some(name) = simple_type_name(&heritage.type_name) {
                 if self.resolving.iter().any(|resolving| resolving == name) {
                     continue;
                 }
@@ -239,8 +237,12 @@ fn is_boolean_prop_type(ty: &TSType<'_>) -> bool {
 fn property_key_name(key: &PropertyKey<'_>) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str().into()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str().into()),
-        PropertyKey::NumericLiteral(literal) => Some(literal.value.to_compact_string()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::owned(literal))
+        }
+        PropertyKey::NumericLiteral(literal) | PropertyKey::StaticNumericLiteral(literal) => {
+            Some(literal.value.to_compact_string())
+        }
         _ => None,
     }
 }
@@ -248,13 +250,6 @@ fn property_key_name(key: &PropertyKey<'_>) -> Option<String> {
 fn simple_type_name<'a>(type_name: &'a TSTypeName<'_>) -> Option<&'a str> {
     match type_name {
         TSTypeName::IdentifierReference(id) => Some(id.name.as_str()),
-        _ => None,
-    }
-}
-
-fn simple_expression_name<'a>(expression: &'a Expression<'_>) -> Option<&'a str> {
-    match expression {
-        Expression::Identifier(id) => Some(id.name.as_str()),
         _ => None,
     }
 }

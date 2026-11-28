@@ -19,7 +19,7 @@ pub(super) fn packet(output: &GeneratedVueFile) -> serde_json::Value {
         "typedRouterImport":output.typed_router_import,
         "wholeActualImportRewriterSpecifiers":imports,
         "wholeOxcParser":{
-            "panicked":parsed.panicked,
+            "panicked":parsed.fatal_error,
             "programBodyLength":parsed.program.body.len(),
             "diagnostics":vize_carton::cstr!("{:#?}",parsed.diagnostics),
         },

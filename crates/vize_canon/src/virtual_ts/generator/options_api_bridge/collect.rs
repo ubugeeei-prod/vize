@@ -25,7 +25,7 @@ const ARROW_BODY_PREFIX: &str = "{ return ";
 pub(super) fn collect_options_api_bridge(script: &str) -> Option<OptionsApiBridge> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, script, SourceType::ts()).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return None;
     }
 
@@ -67,7 +67,7 @@ fn collect_function_bridge(
     for property in &object.properties {
         match property {
             ObjectPropertyKind::ObjectProperty(property) => {
-                if property.computed {
+                if property.key.is_computed() {
                     continue;
                 }
                 let Some(name) = property_key_name(&property.key) else {
@@ -173,7 +173,7 @@ fn arrow_function_parts(
     let params = params_source(script, &arrow.params)?;
     let (body_source, body_span) = trimmed_span(script, arrow.body.span())?;
     let function = arrow.params.span().start as usize..arrow.body.span().end as usize;
-    if arrow.expression {
+    if arrow.is_expression() {
         // A concise body is wrapped, so only the expression itself is verbatim.
         let expression = body_source.trim_end_matches(';');
         let mut body = String::default();
@@ -260,14 +260,14 @@ fn collect_mapped_type(call: &CallExpression<'_>, mapped_types: &mut Vec<MappedT
     let Some(Argument::ArrayExpression(keys)) = call.arguments.get(1) else {
         return;
     };
-    let keys: Vec<&str> = keys
+    let keys: Vec<&oxc_ast::ast::StringLiteral<'_>> = keys
         .elements
         .iter()
         .filter_map(|element| {
             let ArrayExpressionElement::StringLiteral(literal) = element else {
                 return None;
             };
-            Some(literal.value.as_str())
+            Some(&**literal)
         })
         .collect();
     if keys.is_empty() {
@@ -279,7 +279,7 @@ fn collect_mapped_type(call: &CallExpression<'_>, mapped_types: &mut Vec<MappedT
         if index > 0 {
             key_union.push_str(" | ");
         }
-        append!(key_union, "'{key}'");
+        crate::string_literal::with_text(key, |key| append!(key_union, "'{key}'"));
     }
 
     let mut text = String::default();

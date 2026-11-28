@@ -21,7 +21,7 @@ pub(super) fn exports(case: &Value, generated: &Value) -> Value {
         let source = generated[file].as_str().unwrap();
         let arena = oxc_allocator::Allocator::default();
         let parsed = oxc_parser::Parser::new(&arena, source, oxc_span::SourceType::ts()).parse();
-        assert!(!parsed.panicked, "the whole generated module must parse");
+        assert!(!parsed.fatal_error, "the whole generated module must parse");
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let mut names = parsed
             .module_record

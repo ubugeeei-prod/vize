@@ -45,7 +45,7 @@ fn generated_typescript_with_reserved_enum_members_is_parseable() {
             .parse();
 
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "reserved enum members must generate valid TypeScript: {:#?}\n{virtual_ts}",
         parsed.diagnostics
     );

@@ -51,7 +51,7 @@ pub(super) fn find_options_api_props(script: &str) -> Option<OptionsApiPropsSour
     }
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, script, SourceType::ts()).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return None;
     }
     let options = component_options_from_program(&parsed.program)?;
@@ -78,7 +78,7 @@ pub(super) fn find_options_api_slots_type(script: &str) -> Option<String> {
     }
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, script, SourceType::ts()).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return None;
     }
     let options = component_options_from_program(&parsed.program)?;
@@ -133,7 +133,7 @@ fn options_api_slots_contract(script: &str, argument: &TSType<'_>) -> Option<Str
     let mut previous_end = literal.span.start.saturating_add(1) as usize;
     for member in &literal.members {
         let (key, value, member_end) = match member {
-            TSSignature::TSPropertySignature(property) if !property.computed => {
+            TSSignature::TSPropertySignature(property) if !property.key.is_computed() => {
                 let key = slot_member_key(script, &property.key)?;
                 let annotation = property.type_annotation.as_ref()?;
                 let value = source_slice(script, annotation.type_annotation.span())?;
@@ -145,7 +145,7 @@ fn options_api_slots_contract(script: &str, argument: &TSType<'_>) -> Option<Str
                 (key, value, property.span.end as usize)
             }
             TSSignature::TSMethodSignature(method)
-                if !method.computed && method.type_parameters.is_none() =>
+                if !method.key.is_computed() && method.type_parameters.is_none() =>
             {
                 let key = slot_member_key(script, &method.key)?;
                 let params = source_slice(script, method.params.span())?;
@@ -178,8 +178,10 @@ fn slot_member_key(script: &str, key: &PropertyKey<'_>) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(String::from(identifier.name.as_str())),
         PropertyKey::Identifier(identifier) => Some(String::from(identifier.name.as_str())),
-        PropertyKey::StringLiteral(literal) if is_identifier_name(literal.value.as_str()) => {
-            Some(String::from(literal.value.as_str()))
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal)
+            if is_identifier_name(crate::string_literal::text(literal)) =>
+        {
+            Some(crate::string_literal::owned(literal))
         }
         _ => source_slice(script, key.span()).map(String::from),
     }
@@ -206,7 +208,7 @@ fn props_from_expression(
                 .iter()
                 .filter_map(|element| match element {
                     ArrayExpressionElement::StringLiteral(literal) => {
-                        Some(String::from(literal.value.as_str()))
+                        Some(crate::string_literal::owned(literal))
                     }
                     _ => None,
                 })

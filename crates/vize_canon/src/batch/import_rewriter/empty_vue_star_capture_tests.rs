@@ -273,7 +273,7 @@ declare module 'ambient' { export /* nested * */ type * from './Nested.vue.ts'; 
 export type /* last * */ {} from './After.vue.ts';\n";
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
-    assert!(!parsed.panicked && parsed.diagnostics.is_empty());
+    assert!(!parsed.fatal_error && parsed.diagnostics.is_empty());
     let (baseline, stars) =
         ImportRewriter::new().rewrite_with_captured_stars(source, SourceType::ts(), mirror_vue);
     assert_eq!(
@@ -311,7 +311,7 @@ fn genuine_namespace_ast_depth_does_not_waive_its_original_parser_diagnostic() {
     let source = "export * from './Top.vue'; declare namespace Outer.Inner { export type * from './Nested.vue'; } export * from './After.vue';";
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
-    assert!(!parsed.panicked && !parsed.diagnostics.is_empty());
+    assert!(!parsed.fatal_error && !parsed.diagnostics.is_empty());
     let mut captured = super::collect::ModuleSpecifierCollector::with_stars();
     captured.visit_program(&parsed.program);
     assert_eq!(

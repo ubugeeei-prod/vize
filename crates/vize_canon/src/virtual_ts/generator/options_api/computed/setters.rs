@@ -2,8 +2,9 @@
 
 use oxc_ast::ast::{
     BindingPattern, Class, Declaration, ExportDefaultDeclarationKind, Expression, FunctionBody,
-    ImportDeclarationSpecifier, ImportOrExportKind, Program, Statement, TSModuleDeclaration,
-    VariableDeclaration, VariableDeclarationKind,
+    ImportDeclarationSpecifier, ImportOrExportKind, Program, Statement,
+    TSExternalModuleDeclaration, TSNamespaceDeclaration, VariableDeclaration,
+    VariableDeclarationKind,
 };
 use oxc_ast_visit::Visit;
 
@@ -36,10 +37,7 @@ pub(super) fn has_module_undefined_binding(program: &Program<'_>) -> bool {
                 })
             })
         }
-        Statement::ExportNamedDeclaration(export) => export
-            .declaration
-            .as_ref()
-            .is_some_and(declaration_binds_undefined),
+        Statement::ExportDeclaration(export) => declaration_binds_undefined(&export.declaration),
         Statement::ExportDefaultDeclaration(export) => match &export.declaration {
             ExportDefaultDeclarationKind::FunctionDeclaration(function) => function
                 .id
@@ -79,7 +77,8 @@ impl<'a> Visit<'a> for HoistedUndefined {
     fn visit_expression(&mut self, _: &Expression<'a>) {}
     fn visit_function_body(&mut self, _: &FunctionBody<'a>) {}
     fn visit_class(&mut self, _: &Class<'a>) {}
-    fn visit_ts_module_declaration(&mut self, _: &TSModuleDeclaration<'a>) {}
+    fn visit_ts_external_module_declaration(&mut self, _: &TSExternalModuleDeclaration<'a>) {}
+    fn visit_ts_namespace_declaration(&mut self, _: &TSNamespaceDeclaration<'a>) {}
 }
 
 fn declaration_binds_undefined(declaration: &Declaration<'_>) -> bool {

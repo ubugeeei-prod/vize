@@ -266,7 +266,7 @@ fn shadowed_helpers(
         )
     };
     with_shared_parse(parses, source, SourceType::ts(), |parsed| {
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             with_shared_parse(parses, source, SourceType::tsx(), read)
         } else {
             read(parsed)
@@ -283,7 +283,7 @@ fn read_helpers(
     preserve_event_navigation: bool,
     configured_global_template_ref: crate::virtual_ts::TemplateRefOwnership,
 ) -> SetupHelperPlan {
-    if parsed.panicked {
+    if parsed.fatal_error {
         if plan.active_template_ref {
             plan.template_refs =
                 recovered_template_refs(parses, source, configured_global_template_ref);
@@ -336,7 +336,7 @@ fn recovered_template_refs(
     ownership: crate::virtual_ts::TemplateRefOwnership,
 ) -> TemplateRefUsage {
     with_shared_program_for_analysis(parses, source, SourceType::ts(), |parsed| {
-        if parsed.panicked {
+        if parsed.fatal_error {
             return TemplateRefUsage::default();
         }
         let built = SemanticBuilder::new().build(&parsed.program);

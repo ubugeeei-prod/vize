@@ -101,28 +101,28 @@ impl Collector {
                 continue;
             }
             let key = match &attribute.value {
-                Some(JSXAttributeValue::StringLiteral(key)) => key.value.as_str(),
+                Some(JSXAttributeValue::StringLiteral(key)) => key,
                 Some(JSXAttributeValue::ExpressionContainer(container)) => {
                     match &container.expression {
-                        JSXExpression::StringLiteral(key) => key.value.as_str(),
+                        JSXExpression::StringLiteral(key) => key,
                         _ => continue,
                     }
                 }
                 _ => continue,
             };
-            if key.is_empty() {
+            if key.value.is_empty() {
                 continue;
             }
             match &element.opening_element.name {
                 JSXElementName::Identifier(tag) if is_native_tag(tag.name.as_str()) => {
                     self.refs.push(ScriptJsxRef {
-                        name: String::from(key),
+                        name: crate::string_literal::owned(key),
                         tag: String::from(tag.name.as_str()),
                         is_svg,
                         in_list: self.list_depth > 0,
                     });
                 }
-                _ => self.untyped.push(String::from(key)),
+                _ => self.untyped.push(crate::string_literal::owned(key)),
             }
         }
     }

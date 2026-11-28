@@ -13,7 +13,7 @@ fn assert_encoded_identity(source: &str, path: &str, expected_literal: &str) {
     assert_eq!(result.code.as_str(), expected);
     let allocator = oxc_allocator::Allocator::default();
     let parsed = oxc_parser::Parser::new(&allocator, &result.code, SourceType::ts()).parse();
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     let specifiers = collect_specifier_occurrences(&result.code, SourceType::ts());
     assert_eq!(specifiers.len(), 1);

@@ -47,7 +47,7 @@ impl<'a> Collector<'_, 'a> {
             _ => return BindingTarget::Opaque,
         };
         BindingTarget::Import {
-            module: String::from(import.source.value.as_str()),
+            module: crate::string_literal::owned(&import.source),
             exported: String::from(exported),
             namespace: Namespace::Value,
             type_only: false,
@@ -66,7 +66,7 @@ impl<'a> Collector<'_, 'a> {
             return BindingTarget::Opaque;
         };
         BindingTarget::Import {
-            module: String::from(import.source.value.as_str()),
+            module: crate::string_literal::owned(&import.source),
             exported: String::from(member),
             namespace: Namespace::Value,
             type_only: import.import_kind.is_type(),
@@ -107,11 +107,10 @@ impl<'a> Collector<'_, 'a> {
                     && let TSLiteral::StringLiteral(member) = &literal.literal
                 {
                     match &query.expr_name {
-                        TSTypeQueryExprName::TSImportType(import) => {
-                            self.imported_type_query(import, Some(member.value.as_str()))
-                        }
+                        TSTypeQueryExprName::TSImportType(import) => self
+                            .imported_type_query(import, Some(crate::string_literal::text(member))),
                         TSTypeQueryExprName::IdentifierReference(id) => {
-                            self.namespace_query(id, member.value.as_str())
+                            self.namespace_query(id, crate::string_literal::text(member))
                         }
                         _ => BindingTarget::Opaque,
                     }

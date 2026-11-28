@@ -6,7 +6,7 @@
 
 use super::{DiagnosticOwnership, InputOwner, InputRole, Projection};
 use crate::virtual_ts::script_facts::ScriptBindings;
-use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKind, Statement};
+use oxc_ast::ast::{ArrowFunctionBody, Expression, ObjectPropertyKind, PropertyKind, Statement};
 use oxc_span::GetSpan;
 use std::ops::Range;
 use vize_carton::{FxHashSet, String};
@@ -56,7 +56,7 @@ fn collect(expression: &Expression<'_>, raw: &str, reads: &mut Vec<ReadCandidate
                 return false;
             };
             property.kind == PropertyKind::Init
-                && !property.computed
+                && !property.key.is_computed()
                 && !property.method
                 && collect(&property.value, raw, reads)
         }),
@@ -66,15 +66,17 @@ fn collect(expression: &Expression<'_>, raw: &str, reads: &mut Vec<ReadCandidate
                 .is_some_and(|expression| collect(expression, raw, reads))
         }),
         Expression::ArrowFunctionExpression(arrow)
-            if !arrow.expression
-                && !arrow.r#async
+            if !arrow.r#async
                 && arrow.params.items.is_empty()
                 && arrow.params.rest.is_none()
                 && arrow.type_parameters.is_none()
                 && arrow.return_type.is_none()
-                && arrow.body.directives.is_empty() =>
+                && matches!(&arrow.body, ArrowFunctionBody::FunctionBody(body) if body.directives.is_empty()) =>
         {
-            let [Statement::ReturnStatement(statement)] = arrow.body.statements.as_slice() else {
+            let ArrowFunctionBody::FunctionBody(body) = &arrow.body else {
+                return false;
+            };
+            let [Statement::ReturnStatement(statement)] = body.statements.as_slice() else {
                 return false;
             };
             let Some(Expression::StaticMemberExpression(member)) = &statement.argument else {

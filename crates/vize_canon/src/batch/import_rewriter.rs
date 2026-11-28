@@ -180,7 +180,7 @@ impl ImportRewriter {
     ) -> (RewriteResult, Vec<std::ops::Range<usize>>) {
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, source, SourceType::d_ts()).parse();
-        let ranges = if parsed.panicked || !parsed.diagnostics.is_empty() {
+        let ranges = if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             Vec::new()
         } else {
             capture(&parsed.program)

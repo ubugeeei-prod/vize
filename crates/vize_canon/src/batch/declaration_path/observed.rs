@@ -35,7 +35,7 @@ pub(in crate::batch) fn products(
             }
         } else {
             let declaration = match statement {
-                Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+                Statement::ExportDeclaration(export) => Some(&export.declaration),
                 other => other.as_declaration(),
             };
             if let Some(start) = declaration.and_then(ambient_insertion) {
@@ -133,12 +133,9 @@ fn default_declaration<'a>(
 
 pub(in crate::batch) fn vue_template_ref_export(statement: &Statement<'_>) -> bool {
     match statement {
-        Statement::ExportNamedDeclaration(export) => {
+        Statement::ExportFromDeclaration(export) => {
             export.export_kind != ImportOrExportKind::Type
-                && export
-                    .source
-                    .as_ref()
-                    .is_some_and(|source| is_vue_package(&source.value))
+                && is_vue_package(&export.source.value)
                 && export.specifiers.iter().any(|specifier| {
                     specifier.export_kind != ImportOrExportKind::Type
                         && specifier.local.name().as_str() == "useTemplateRef"

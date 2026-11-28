@@ -1,8 +1,8 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    CallExpression, ExportAllDeclaration, ExportNamedDeclaration, Expression, ImportDeclaration,
-    ImportExpression, StringLiteral, TSExternalModuleReference, TSImportType,
-    TSModuleDeclarationName,
+    CallExpression, ExportAllDeclaration, ExportFromDeclaration, Expression, ImportDeclaration,
+    ImportExpression, StringLiteral, TSExternalModuleDeclaration, TSExternalModuleReference,
+    TSImportType,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -38,7 +38,7 @@ impl RelativeTsSpecifierCollector {
     }
 
     fn push_literal(&mut self, lit: &StringLiteral<'_>) {
-        self.push(lit.value.as_str());
+        crate::string_literal::with_text(lit, |specifier| self.push(specifier));
     }
 }
 
@@ -48,11 +48,9 @@ impl<'a> Visit<'a> for RelativeTsSpecifierCollector {
         walk::walk_import_declaration(self, decl);
     }
 
-    fn visit_export_named_declaration(&mut self, decl: &ExportNamedDeclaration<'a>) {
-        if let Some(source) = &decl.source {
-            self.push_literal(source);
-        }
-        walk::walk_export_named_declaration(self, decl);
+    fn visit_export_from_declaration(&mut self, decl: &ExportFromDeclaration<'a>) {
+        self.push_literal(&decl.source);
+        walk::walk_export_from_declaration(self, decl);
     }
 
     fn visit_export_all_declaration(&mut self, decl: &ExportAllDeclaration<'a>) {
@@ -69,7 +67,7 @@ impl<'a> Visit<'a> for RelativeTsSpecifierCollector {
 
     fn visit_call_expression(&mut self, expr: &CallExpression<'a>) {
         if let Some(lit) = expr.common_js_require() {
-            self.push(lit.value.as_str());
+            self.push_literal(lit);
         }
         walk::walk_call_expression(self, expr);
     }
@@ -84,11 +82,9 @@ impl<'a> Visit<'a> for RelativeTsSpecifierCollector {
         walk::walk_ts_external_module_reference(self, reference);
     }
 
-    fn visit_ts_module_declaration_name(&mut self, name: &TSModuleDeclarationName<'a>) {
-        if let TSModuleDeclarationName::StringLiteral(lit) = name {
-            self.push_literal(lit);
-        }
-        walk::walk_ts_module_declaration_name(self, name);
+    fn visit_ts_external_module_declaration(&mut self, decl: &TSExternalModuleDeclaration<'a>) {
+        self.push_literal(&decl.id);
+        walk::walk_ts_external_module_declaration(self, decl);
     }
 }
 

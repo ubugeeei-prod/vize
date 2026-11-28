@@ -19,15 +19,15 @@ pub fn reexports_vue_template_ref(source: &str) -> bool {
     }
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::d_ts()).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return false;
     }
     parsed.program.body.iter().any(|statement| match statement {
-        Statement::ExportNamedDeclaration(export) => {
+        Statement::ExportFromDeclaration(export) => {
             export.export_kind != ImportOrExportKind::Type
-                && export.source.as_ref().is_some_and(|source| {
-                    super::vue_template_ref_global::is_vue_package(&source.value)
-                })
+                && super::vue_template_ref_global::is_vue_package(crate::string_literal::text(
+                    &export.source,
+                ))
                 && export.specifiers.iter().any(|specifier| {
                     specifier.export_kind != ImportOrExportKind::Type
                         && export_name(&specifier.local) == Some("useTemplateRef")
@@ -37,7 +37,9 @@ pub fn reexports_vue_template_ref(source: &str) -> bool {
         Statement::ExportAllDeclaration(export) => {
             export.exported.is_none()
                 && export.export_kind != ImportOrExportKind::Type
-                && super::vue_template_ref_global::is_vue_package(&export.source.value)
+                && super::vue_template_ref_global::is_vue_package(crate::string_literal::text(
+                    &export.source,
+                ))
         }
         _ => false,
     })
@@ -47,7 +49,7 @@ fn export_name<'a>(name: &'a ModuleExportName<'_>) -> Option<&'a str> {
     match name {
         ModuleExportName::IdentifierName(name) => Some(name.name.as_str()),
         ModuleExportName::IdentifierReference(name) => Some(name.name.as_str()),
-        ModuleExportName::StringLiteral(name) => Some(name.value.as_str()),
+        ModuleExportName::StringLiteral(name) => Some(crate::string_literal::text(name)),
     }
 }
 

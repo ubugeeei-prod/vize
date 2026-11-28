@@ -162,12 +162,12 @@ pub(crate) fn emit_setup_invocation_and_exports_with_mappings(
 fn collect_named_value_exports(script: &str) -> Vec<PlainScriptExport> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, script, SourceType::ts().with_module(true)).parse();
-    let parsed = if parsed.panicked || !parsed.diagnostics.is_empty() {
+    let parsed = if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         Parser::new(&allocator, script, SourceType::tsx().with_module(true)).parse()
     } else {
         parsed
     };
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return Vec::new();
     }
 
@@ -184,16 +184,14 @@ fn collect_statement_exports(
     seen: &mut FxHashSet<CompactString>,
     exports: &mut Vec<PlainScriptExport>,
 ) {
-    let Statement::ExportNamedDeclaration(export) = statement else {
+    let Statement::ExportDeclaration(export) = statement else {
         return;
     };
-    if export.source.is_some() || export.export_kind.is_type() {
+    // `export declare ...` and exported types are type-only.
+    if export.declaration.declare() || export.declaration.is_type() {
         return;
     }
-    let Some(declaration) = export.declaration.as_ref() else {
-        return;
-    };
-    collect_declaration_exports(declaration, seen, exports);
+    collect_declaration_exports(&export.declaration, seen, exports);
 }
 
 pub(super) fn collect_declaration_exports(

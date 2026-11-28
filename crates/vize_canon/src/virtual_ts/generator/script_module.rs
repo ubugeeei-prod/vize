@@ -105,15 +105,15 @@ pub(super) fn collect_script_module_plan(
         script,
         SourceType::ts().with_module(true),
         |parsed| {
-            let tsx_arrows = if !parsed.panicked && parsed.diagnostics.is_empty() {
+            let tsx_arrows = if !parsed.fatal_error && parsed.diagnostics.is_empty() {
                 tsx_arrows::collect(&parsed.program, script)
             } else {
                 Vec::new()
             };
             // Recovery may parse only a terminated import prefix. Its facts still
             // support existing projection, but cannot prove the full script unbound.
-            let original_parse_complete = !parsed.panicked && parsed.diagnostics.is_empty();
-            if parsed.panicked {
+            let original_parse_complete = !parsed.fatal_error && parsed.diagnostics.is_empty();
+            if parsed.fatal_error {
                 let retry_source = recover_lone_setup
                     .then(|| super::glued_import::terminated_lone_import_prefix(script))
                     .flatten()
@@ -140,7 +140,7 @@ fn plan_from_parse(
     let mut spans = Vec::new();
     let mut exported_types = FxHashSet::default();
     let mut bound_types = FxHashSet::default();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return ScriptModulePlan::default();
     }
     let mut complete_type_bindings = original_parse_complete && parsed.diagnostics.is_empty();
@@ -160,7 +160,8 @@ fn plan_from_parse(
         if default_binds_type
             || matches!(
                 statement,
-                Statement::TSModuleDeclaration(_)
+                Statement::TSExternalModuleDeclaration(_)
+                    | Statement::TSNamespaceDeclaration(_)
                     | Statement::TSGlobalDeclaration(_)
                     | Statement::TSImportEqualsDeclaration(_)
             )
@@ -199,27 +200,18 @@ fn plan_from_parse(
             }
             _ => {}
         }
-        if let Statement::ExportNamedDeclaration(export) = statement {
-            if matches!(
-                export.declaration.as_ref(),
-                Some(
-                    Declaration::TSModuleDeclaration(_)
+        match statement {
+            Statement::ExportDeclaration(export) => {
+                if matches!(
+                    &export.declaration,
+                    Declaration::TSExternalModuleDeclaration(_)
+                        | Declaration::TSNamespaceDeclaration(_)
                         | Declaration::TSGlobalDeclaration(_)
                         | Declaration::TSImportEqualsDeclaration(_)
-                )
-            ) {
-                complete_type_bindings = false;
-            }
-            exported_types.extend(
-                export
-                    .specifiers
-                    .iter()
-                    .map(|specifier| CompactString::from(specifier.exported.name().as_str())),
-            );
-            let declared = export
-                .declaration
-                .as_ref()
-                .and_then(|declaration| match declaration {
+                ) {
+                    complete_type_bindings = false;
+                }
+                let declared = match &export.declaration {
                     Declaration::TSTypeAliasDeclaration(declaration) => {
                         Some(declaration.id.name.as_str())
                     }
@@ -233,22 +225,35 @@ fn plan_from_parse(
                         declaration.id.as_ref().map(|id| id.name.as_str())
                     }
                     _ => None,
-                });
-            if let Some(name) = declared {
-                exported_types.insert(name.into());
-                bound_types.insert(name.into());
+                };
+                if let Some(name) = declared {
+                    exported_types.insert(name.into());
+                    bound_types.insert(name.into());
+                }
             }
+            Statement::ExportNamedDeclaration(export) => exported_types.extend(
+                export
+                    .specifiers
+                    .iter()
+                    .map(|specifier| CompactString::from(specifier.exported.name().as_str())),
+            ),
+            Statement::ExportFromDeclaration(export) => exported_types.extend(
+                export
+                    .specifiers
+                    .iter()
+                    .map(|specifier| CompactString::from(specifier.exported.name().as_str())),
+            ),
+            _ => {}
         }
         match statement {
             Statement::ImportDeclaration(_)
             | Statement::ExportAllDeclaration(_)
-            | Statement::TSModuleDeclaration(_)
+            | Statement::ExportFromDeclaration(_)
+            | Statement::TSExternalModuleDeclaration(_)
+            | Statement::TSNamespaceDeclaration(_)
             | Statement::TSGlobalDeclaration(_) => {
                 let span = statement.span();
                 spans.push((span.start, span.end));
-            }
-            Statement::ExportNamedDeclaration(decl) if decl.source.is_some() => {
-                spans.push((decl.span.start, decl.span.end));
             }
             _ => {}
         }
@@ -276,7 +281,7 @@ pub(super) fn collect_named_value_export_starts(
         script,
         SourceType::ts().with_module(true),
         |parsed| {
-            if parsed.panicked || !parsed.diagnostics.is_empty() {
+            if parsed.fatal_error || !parsed.diagnostics.is_empty() {
                 with_shared_program_for_analysis(
                     parses,
                     script,
@@ -291,7 +296,7 @@ pub(super) fn collect_named_value_export_starts(
 }
 
 fn named_value_export_starts(parsed: &ParserReturn<'_>) -> Vec<u32> {
-    if parsed.panicked {
+    if parsed.fatal_error {
         return Vec::new();
     }
 
@@ -300,14 +305,10 @@ fn named_value_export_starts(parsed: &ParserReturn<'_>) -> Vec<u32> {
         .body
         .iter()
         .filter_map(|statement| {
-            let Statement::ExportNamedDeclaration(export) = statement else {
+            let Statement::ExportDeclaration(export) = statement else {
                 return None;
             };
-            export
-                .declaration
-                .as_ref()
-                .is_some_and(declaration_has_runtime_value)
-                .then_some(export.span.start)
+            declaration_has_runtime_value(&export.declaration).then_some(export.span.start)
         })
         .collect()
 }

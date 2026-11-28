@@ -170,7 +170,7 @@ fn authored_call_lines(source: &str) -> Option<Vec<(usize, usize)>> {
             let parsed = oxc_parser::Parser::new(&allocator, script, source_type).parse();
             // Failed parsing must preserve diagnostics rather than invent a
             // suppression range from incomplete syntax.
-            if !parsed.panicked && parsed.diagnostics.is_empty() {
+            if !parsed.fatal_error && parsed.diagnostics.is_empty() {
                 self.visit_program(&parsed.program);
                 Some(())
             } else {

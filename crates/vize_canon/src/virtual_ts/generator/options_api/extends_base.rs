@@ -46,7 +46,7 @@ fn imports_from_sfc(program: &Program<'_>, name: &str) -> bool {
             return false;
         };
         import.import_kind == ImportOrExportKind::Value
-            && import.source.value.as_str().ends_with(".vue")
+            && import.source.value.ends_with(".vue")
             && import
                 .specifiers
                 .iter()

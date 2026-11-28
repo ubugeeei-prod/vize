@@ -54,7 +54,7 @@ pub(in crate::virtual_ts::generator) fn analyze_options_api_script(
         return facts;
     }
     with_shared_parse(parses, script, SourceType::ts(), |parsed| {
-        if parsed.panicked {
+        if parsed.fatal_error {
             return facts;
         }
         if classify_default_export {

@@ -110,7 +110,7 @@ fn classic_value_dependent_exports_are_captured_and_reexported() {
         oxc_parser::Parser::new(&allocator, virtual_ts.as_str(), oxc_span::SourceType::ts())
             .parse();
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "captured type exports must produce parseable TypeScript: {:#?}\n{virtual_ts}",
         parsed.diagnostics
     );

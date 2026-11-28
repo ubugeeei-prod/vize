@@ -135,7 +135,7 @@ fn collect_uninitialized_bindings(parses: Option<&ScriptParses<'_>>, script: &st
 }
 
 fn uninitialized_bindings(parsed: &ParserReturn<'_>) -> Vec<String> {
-    if parsed.panicked {
+    if parsed.fatal_error {
         return Vec::new();
     }
 
@@ -177,12 +177,12 @@ fn with_setup_parse<R>(
     read: impl for<'a> FnOnce(&ParserReturn<'a>) -> R,
 ) -> R {
     with_shared_parse(parses, script, SourceType::ts(), |as_ts| {
-        if !as_ts.panicked && as_ts.diagnostics.is_empty() {
+        if !as_ts.fatal_error && as_ts.diagnostics.is_empty() {
             return read(as_ts);
         }
-        let ts_failures = (as_ts.panicked, as_ts.diagnostics.len());
+        let ts_failures = (as_ts.fatal_error, as_ts.diagnostics.len());
         with_shared_parse(parses, script, SourceType::tsx(), |as_tsx| {
-            if (as_tsx.panicked, as_tsx.diagnostics.len()) < ts_failures {
+            if (as_tsx.fatal_error, as_tsx.diagnostics.len()) < ts_failures {
                 read(as_tsx)
             } else {
                 read(as_ts)

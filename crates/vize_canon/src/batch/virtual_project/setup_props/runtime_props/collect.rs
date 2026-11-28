@@ -1,7 +1,8 @@
 use std::path::Path;
 
 use oxc_ast::ast::{
-    Argument, ExportDefaultDeclarationKind, Expression, FunctionBody, ReturnStatement, Statement,
+    Argument, ArrowFunctionBody, ExportDefaultDeclarationKind, Expression, FunctionBody,
+    ReturnStatement,
 };
 use oxc_ast_visit::Visit;
 use vize_carton::FxHashMap;
@@ -175,12 +176,9 @@ pub(super) fn collect_props_from_expression<'a>(
             }
         }
         Expression::ArrowFunctionExpression(arrow) => {
-            if arrow.expression
-                && let Some(Statement::ExpressionStatement(statement)) =
-                    arrow.body.statements.first()
-            {
+            if let Some(expression) = arrow.get_expression() {
                 collect_props_from_expression(
-                    &statement.expression,
+                    expression,
                     source,
                     path,
                     root_runtime_binding,
@@ -191,9 +189,9 @@ pub(super) fn collect_props_from_expression<'a>(
                     cache,
                     props,
                 );
-            } else {
+            } else if let Some(body) = arrow.body.as_function_body() {
                 collect_props_from_factory_body(
-                    &arrow.body,
+                    body,
                     source,
                     path,
                     root_runtime_binding,
@@ -314,6 +312,8 @@ pub(super) fn collect_props_from_factory_body<'a>(
         }
 
         fn visit_function_body(&mut self, _: &FunctionBody<'a>) {}
+
+        fn visit_arrow_function_body(&mut self, _: &ArrowFunctionBody<'a>) {}
     }
 
     let mut visitor = ReturnVisitor {

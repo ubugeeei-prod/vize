@@ -24,7 +24,7 @@ impl<'a> Visit<'a> for Selectors {
 pub(super) fn assert_selector(code: &str, constructor: &str) {
     let allocator = oxc_allocator::Allocator::default();
     let parsed = Parser::new(&allocator, code, SourceType::tsx()).parse();
-    assert_eq!(parsed.panicked, false);
+    assert_eq!(parsed.fatal_error, false);
     assert_eq!(parsed.diagnostics.len(), 0);
     let mut selectors = Selectors::default();
     selectors.visit_program(&parsed.program);

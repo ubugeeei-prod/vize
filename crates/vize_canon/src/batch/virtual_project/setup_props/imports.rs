@@ -33,7 +33,7 @@ pub(super) fn find_imported_runtime_binding(source: &str, local: &str) -> Option
                         if specifier.local.name.as_str() == local =>
                     {
                         return Some(RuntimeImport {
-                            source: import_decl.source.value.to_compact_string(),
+                            source: crate::string_literal::owned(&import_decl.source),
                             imported: specifier.imported.name().as_str().to_compact_string(),
                         });
                     }
@@ -41,7 +41,7 @@ pub(super) fn find_imported_runtime_binding(source: &str, local: &str) -> Option
                         if specifier.local.name.as_str() == local =>
                     {
                         return Some(RuntimeImport {
-                            source: import_decl.source.value.to_compact_string(),
+                            source: crate::string_literal::owned(&import_decl.source),
                             imported: "default".to_compact_string(),
                         });
                     }
@@ -71,7 +71,7 @@ pub(super) fn collect_imports<'a>(
                     imports.insert(
                         specifier.local.name.as_str(),
                         RuntimeImport {
-                            source: import_decl.source.value.to_compact_string(),
+                            source: crate::string_literal::owned(&import_decl.source),
                             imported: specifier.imported.name().as_str().to_compact_string(),
                         },
                     );
@@ -80,7 +80,7 @@ pub(super) fn collect_imports<'a>(
                     imports.insert(
                         specifier.local.name.as_str(),
                         RuntimeImport {
-                            source: import_decl.source.value.to_compact_string(),
+                            source: crate::string_literal::owned(&import_decl.source),
                             imported: "default".to_compact_string(),
                         },
                     );
@@ -99,12 +99,10 @@ pub(super) fn collect_top_level_values<'a>(
     for stmt in &program.body {
         let declaration = match stmt {
             Statement::VariableDeclaration(variable) => Some(variable.as_ref()),
-            Statement::ExportNamedDeclaration(export_decl) => {
-                match export_decl.declaration.as_ref() {
-                    Some(Declaration::VariableDeclaration(variable)) => Some(variable.as_ref()),
-                    _ => None,
-                }
-            }
+            Statement::ExportDeclaration(export_decl) => match &export_decl.declaration {
+                Declaration::VariableDeclaration(variable) => Some(variable.as_ref()),
+                _ => None,
+            },
             _ => None,
         };
         let Some(declaration) = declaration else {
@@ -214,7 +212,7 @@ pub(super) fn parse_ts<R>(
     let allocator = Allocator::default();
     let source_type = SourceType::from_path(path.as_ref()).unwrap_or_default();
     let ret = Parser::new(&allocator, source, source_type).parse();
-    if ret.panicked {
+    if ret.fatal_error {
         None
     } else {
         Some(f(&ret.program))
@@ -230,6 +228,6 @@ pub(super) fn parse_shared_ts<R>(
 ) -> Option<R> {
     let source_type = SourceType::from_path(path.as_ref()).unwrap_or_default();
     vize_croquis::script_parser::with_shared_parse(parses, source, source_type, |ret| {
-        (!ret.panicked).then(|| f(&ret.program))
+        (!ret.fatal_error).then(|| f(&ret.program))
     })
 }

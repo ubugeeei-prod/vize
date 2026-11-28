@@ -107,7 +107,7 @@ fn leading_directive(expression: &str, base: usize) -> Option<Directive> {
     let allocator = oxc_allocator::Allocator::default();
     let parsed =
         oxc_parser::Parser::new(&allocator, expression, oxc_span::SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let mut cursor = 0;

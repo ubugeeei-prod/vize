@@ -1,5 +1,5 @@
 use oxc_ast::ast::{Argument, CallExpression, Expression};
-use vize_carton::{CompactString, FxHashSet, ToCompactString};
+use vize_carton::{CompactString, FxHashSet};
 
 pub(super) fn collect_omit_key_arguments(call: &CallExpression<'_>) -> FxHashSet<CompactString> {
     let mut names = FxHashSet::default();
@@ -19,12 +19,12 @@ fn collect_string_literal_names_from_argument(
 ) {
     match arg {
         Argument::StringLiteral(value) => {
-            names.insert(value.value.to_compact_string());
+            names.insert(crate::string_literal::owned(value));
         }
         Argument::ArrayExpression(array) => {
             for element in &array.elements {
                 if let oxc_ast::ast::ArrayExpressionElement::StringLiteral(value) = element {
-                    names.insert(value.value.to_compact_string());
+                    names.insert(crate::string_literal::owned(value));
                 }
             }
         }
@@ -50,12 +50,12 @@ fn collect_string_literal_names_from_expression(
 ) {
     match expr {
         Expression::StringLiteral(value) => {
-            names.insert(value.value.to_compact_string());
+            names.insert(crate::string_literal::owned(value));
         }
         Expression::ArrayExpression(array) => {
             for element in &array.elements {
                 if let oxc_ast::ast::ArrayExpressionElement::StringLiteral(value) = element {
-                    names.insert(value.value.to_compact_string());
+                    names.insert(crate::string_literal::owned(value));
                 }
             }
         }

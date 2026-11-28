@@ -57,7 +57,7 @@ fn options_api_runtime_props_with_comments_generate_parseable_typescript() {
             .parse();
 
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "runtime props defaults and comments must not corrupt generated TypeScript: {:#?}\n{virtual_ts}",
         parsed.diagnostics
     );

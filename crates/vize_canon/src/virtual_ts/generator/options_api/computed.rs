@@ -68,7 +68,7 @@ fn resolved_prop_names<'a>(
         if let Some(names) = array_expression_from_expression(expression) {
             for element in names.elements.iter() {
                 if let Some(Expression::StringLiteral(name)) = element.as_expression() {
-                    add_prop(name.value.as_str());
+                    add_prop(crate::string_literal::text(name));
                 }
             }
         } else if let Some(object) = object_expression_from_expression(expression) {
@@ -76,7 +76,7 @@ fn resolved_prop_names<'a>(
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     continue;
                 };
-                if property.computed {
+                if property.key.is_computed() {
                     continue;
                 }
                 if let Some(name) = property_key_name(&property.key) {
@@ -188,7 +188,7 @@ fn local_computed_writability<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let Some(name) = property_key_name(&property.key) else {
@@ -218,10 +218,8 @@ fn collect_object_expression_values<'a>(
     for statement in program.body.iter() {
         let declaration = match statement {
             Statement::VariableDeclaration(declaration) => declaration,
-            Statement::ExportNamedDeclaration(export) => {
-                let Some(Declaration::VariableDeclaration(declaration)) =
-                    export.declaration.as_ref()
-                else {
+            Statement::ExportDeclaration(export) => {
+                let Declaration::VariableDeclaration(declaration) = &export.declaration else {
                     continue;
                 };
                 declaration

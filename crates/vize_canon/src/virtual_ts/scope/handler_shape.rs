@@ -31,10 +31,10 @@ pub(super) fn is_single_expression_statement(content: &str) -> bool {
     }
     let allocator = Allocator::default();
     let mut parsed = Parser::new(&allocator, trimmed, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         parsed = Parser::new(&allocator, trimmed, SourceType::tsx()).parse();
     }
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return false;
     }
     matches!(

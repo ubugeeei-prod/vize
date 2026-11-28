@@ -1,7 +1,7 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    Argument, CallExpression, ExportDefaultDeclarationKind, Expression, ObjectExpression,
-    ObjectPropertyKind, Program, PropertyKey, Statement,
+    Argument, ArrowFunctionBody, CallExpression, ExportDefaultDeclarationKind, Expression,
+    ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
 };
 use oxc_parser::Parser;
 use oxc_span::SourceType;
@@ -59,7 +59,7 @@ fn setup_return_has_spread(script: &str) -> bool {
     }
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, script, SourceType::ts()).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return false;
     }
     let Some(options) = component_options_from_program(&parsed.program) else {
@@ -133,16 +133,10 @@ fn setup_return_object_from_expression<'a>(
         Expression::FunctionExpression(function) => {
             setup_return_object_in_body(&function.body.as_ref()?.statements)
         }
-        Expression::ArrowFunctionExpression(arrow) => {
-            if arrow.expression {
-                let Statement::ExpressionStatement(expr) = arrow.body.statements.first()? else {
-                    return None;
-                };
-                object_expression_from_expression(&expr.expression)
-            } else {
-                setup_return_object_in_body(&arrow.body.statements)
-            }
-        }
+        Expression::ArrowFunctionExpression(arrow) => match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => setup_return_object_in_body(&body.statements),
+            body => object_expression_from_expression(body.as_expression()?),
+        },
         Expression::ParenthesizedExpression(parenthesized) => {
             setup_return_object_from_expression(&parenthesized.expression)
         }
@@ -185,7 +179,7 @@ fn option_expression_property<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some(key_name) {
+        if property.key.is_computed() || property_key_name(&property.key) != Some(key_name) {
             return None;
         }
         Some(&property.value)
@@ -303,7 +297,9 @@ fn object_expression_from_expression<'a>(
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

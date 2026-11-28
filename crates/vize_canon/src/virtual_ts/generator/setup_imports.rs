@@ -87,7 +87,7 @@ impl SetupImportPlan {
         }
         let allocator = Allocator::default();
         let parsed = parse_program_for_analysis(&allocator, script, SourceType::tsx());
-        if parsed.panicked {
+        if parsed.fatal_error {
             return plan;
         }
         let built = SemanticBuilder::new()

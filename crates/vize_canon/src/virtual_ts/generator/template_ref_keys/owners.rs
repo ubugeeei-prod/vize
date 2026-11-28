@@ -110,7 +110,7 @@ impl Owners {
 
     /// `setup` of the default-exported component runs in this instance.
     pub(super) fn observe_default_export_property(&mut self, property: &ObjectProperty<'_>) {
-        if self.current != Owner::Setup || property.key.static_name().as_deref() != Some("setup") {
+        if self.current != Owner::Setup || !property.key.is_specific_static_name("setup") {
             return;
         }
         let start = match &property.value {

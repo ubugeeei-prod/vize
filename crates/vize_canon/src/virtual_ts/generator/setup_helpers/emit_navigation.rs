@@ -130,12 +130,12 @@ impl<'a> Visit<'a> for EmitCalls<'_> {
                 .macros
                 .emits()
                 .iter()
-                .any(|definition| definition.name.as_str() == event.value.as_str())
+                .any(|definition| definition.name.as_str() == crate::string_literal::text(event))
         {
             let content = event.span.start as usize + 1..event.span.end as usize - 1;
             // Escaped source spelling has no byte-exact property projection.
             if !content.is_empty()
-                && self.source.get(content.clone()) == Some(event.value.as_str())
+                && self.source.get(content.clone()) == Some(crate::string_literal::text(event))
                 && let Some(literal) = self
                     .source
                     .get(event.span.start as usize..event.span.end as usize)

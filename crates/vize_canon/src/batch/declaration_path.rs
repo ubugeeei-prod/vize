@@ -47,7 +47,10 @@ fn ambient_insertion(declaration: &Declaration<'_>) -> Option<u32> {
         Declaration::TSEnumDeclaration(declaration) if !declaration.declare => {
             Some(declaration.span.start)
         }
-        Declaration::TSModuleDeclaration(declaration) if !declaration.declare => {
+        Declaration::TSExternalModuleDeclaration(declaration) if !declaration.declare => {
+            Some(declaration.span.start)
+        }
+        Declaration::TSNamespaceDeclaration(declaration) if !declaration.declare => {
             Some(declaration.span.start)
         }
         _ => None,
@@ -154,7 +157,7 @@ fn ambient_default_export(
 pub fn project_declaration_as_typescript(text: &str) -> String {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, text, SourceType::d_ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return text.to_compact_string();
     }
 
@@ -175,11 +178,14 @@ pub fn project_declaration_as_typescript(text: &str) -> String {
             Statement::TSEnumDeclaration(declaration) if !declaration.declare => {
                 edits.push(TextEdit::insertion(declaration.span.start, "declare "));
             }
-            Statement::TSModuleDeclaration(declaration) if !declaration.declare => {
+            Statement::TSExternalModuleDeclaration(declaration) if !declaration.declare => {
                 edits.push(TextEdit::insertion(declaration.span.start, "declare "));
             }
-            Statement::ExportNamedDeclaration(export) => {
-                if let Some(offset) = export.declaration.as_ref().and_then(ambient_insertion) {
+            Statement::TSNamespaceDeclaration(declaration) if !declaration.declare => {
+                edits.push(TextEdit::insertion(declaration.span.start, "declare "));
+            }
+            Statement::ExportDeclaration(export) => {
+                if let Some(offset) = ambient_insertion(&export.declaration) {
                     edits.push(TextEdit::insertion(offset, "declare "));
                 }
             }

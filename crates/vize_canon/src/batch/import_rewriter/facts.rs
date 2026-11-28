@@ -391,7 +391,7 @@ const sentinel = label;
         ] {
             let allocator = Allocator::default();
             let parsed = Parser::new(&allocator, source, source_type).parse();
-            assert!(parsed.panicked || !parsed.diagnostics.is_empty());
+            assert!(parsed.fatal_error || !parsed.diagnostics.is_empty());
             for _ in 0..2 {
                 let expected = rewriter.collect_all_specifier_occurrences(source, source_type);
                 if source_type == SourceType::mjs() {

@@ -18,7 +18,7 @@
 //! other code is left unchecked for the same reason.
 
 use oxc_ast::ast::{
-    Argument, CallExpression, ExportNamedDeclaration, Expression, ImportDeclarationSpecifier,
+    Argument, CallExpression, ExportDeclaration, Expression, ImportDeclarationSpecifier,
     ImportOrExportKind, Program, Statement,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -233,7 +233,7 @@ fn exported_local_symbols(program: &Program<'_>, scoping: &Scoping) -> Vec<Symbo
     let mut exported = Vec::new();
     for statement in &program.body {
         match statement {
-            Statement::ExportNamedDeclaration(export) if export.source.is_none() => {
+            Statement::ExportNamedDeclaration(export) => {
                 for specifier in &export.specifiers {
                     if let oxc_ast::ast::ModuleExportName::IdentifierReference(local) =
                         &specifier.local
@@ -393,9 +393,9 @@ impl Collector<'_> {
 }
 
 impl<'a> Visit<'a> for Collector<'_> {
-    fn visit_export_named_declaration(&mut self, export: &ExportNamedDeclaration<'a>) {
+    fn visit_export_declaration(&mut self, export: &ExportDeclaration<'a>) {
         self.export_depth += 1;
-        walk::walk_export_named_declaration(self, export);
+        walk::walk_export_declaration(self, export);
         self.export_depth -= 1;
     }
 
@@ -472,7 +472,7 @@ impl<'a> Visit<'a> for Collector<'_> {
                     };
                     Some((
                         key.span.start as usize..key.span.end as usize,
-                        String::from(key.value.as_str()),
+                        crate::string_literal::owned(key),
                     ))
                 })
                 .flatten();

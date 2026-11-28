@@ -1,7 +1,7 @@
 //! Relocate declarations using the same authored tree as the other module readers.
 use super::{
-    Declaration, FxHashSet, GetSpan, NamespaceHoistPlan, TSModuleDeclarationName, collect_captures,
-    expando_targets, is_ambient_declaration, merge_partner_name, top_level_declaration,
+    Declaration, FxHashSet, GetSpan, NamespaceHoistPlan, collect_captures, expando_targets,
+    is_ambient_declaration, merge_partner_name, top_level_declaration,
 };
 use oxc_ast::ast::Program;
 
@@ -17,17 +17,18 @@ impl NamespaceHoistPlan {
             // Canon publishes all namespace ranges first, then their merge
             // partners and other callable or nominal declarations in source order.
             for (decl, span) in program.body.iter().filter_map(top_level_declaration) {
-                if matches!(decl, Declaration::TSModuleDeclaration(_)) {
+                if matches!(
+                    decl,
+                    Declaration::TSExternalModuleDeclaration(_)
+                        | Declaration::TSNamespaceDeclaration(_)
+                ) {
                     spans.push((span.start, span.end));
                 }
                 if expandos.is_empty() {
                     continue;
                 }
                 let name = match decl {
-                    Declaration::TSModuleDeclaration(module) => match &module.id {
-                        TSModuleDeclarationName::Identifier(id) => id.name.as_str(),
-                        _ => continue,
-                    },
+                    Declaration::TSNamespaceDeclaration(module) => module.id.name.as_str(),
                     Declaration::ClassDeclaration(class) => {
                         let Some(id) = &class.id else { continue };
                         id.name.as_str()

@@ -6,9 +6,9 @@ use std::path::Path;
 use crate::batch::import_rewriter::{ImportSourceMap, RewriteResult};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    CallExpression, ExportAllDeclaration, ExportNamedDeclaration, Expression, ImportDeclaration,
-    ImportExpression, StringLiteral, TSExternalModuleReference, TSImportType,
-    TSModuleDeclarationName,
+    CallExpression, ExportAllDeclaration, ExportFromDeclaration, Expression, ImportDeclaration,
+    ImportExpression, StringLiteral, TSExternalModuleDeclaration, TSExternalModuleReference,
+    TSImportType,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -105,7 +105,7 @@ impl ModuleSpecifierCollector {
         self.specifiers.push((
             lit.span.start + 1,
             lit.span.end - 1,
-            lit.value.as_str().into(),
+            crate::string_literal::owned(lit),
         ));
     }
 }
@@ -116,11 +116,9 @@ impl<'a> Visit<'a> for ModuleSpecifierCollector {
         walk::walk_import_declaration(self, decl);
     }
 
-    fn visit_export_named_declaration(&mut self, decl: &ExportNamedDeclaration<'a>) {
-        if let Some(source) = &decl.source {
-            self.push(source);
-        }
-        walk::walk_export_named_declaration(self, decl);
+    fn visit_export_from_declaration(&mut self, decl: &ExportFromDeclaration<'a>) {
+        self.push(&decl.source);
+        walk::walk_export_from_declaration(self, decl);
     }
 
     fn visit_export_all_declaration(&mut self, decl: &ExportAllDeclaration<'a>) {
@@ -152,11 +150,9 @@ impl<'a> Visit<'a> for ModuleSpecifierCollector {
         walk::walk_ts_external_module_reference(self, reference);
     }
 
-    fn visit_ts_module_declaration_name(&mut self, name: &TSModuleDeclarationName<'a>) {
-        if let TSModuleDeclarationName::StringLiteral(lit) = name {
-            self.push(lit);
-        }
-        walk::walk_ts_module_declaration_name(self, name);
+    fn visit_ts_external_module_declaration(&mut self, decl: &TSExternalModuleDeclaration<'a>) {
+        self.push(&decl.id);
+        walk::walk_ts_external_module_declaration(self, decl);
     }
 }
 

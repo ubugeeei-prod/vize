@@ -134,26 +134,49 @@ fn extract_exported_runtime_props(
         let mut props = Vec::new();
         for stmt in &program.body {
             match stmt {
+                Statement::ExportDeclaration(export_decl) => {
+                    // `export declare ...` and exported types are type-only.
+                    if export_decl.declaration.declare() || export_decl.declaration.is_type() {
+                        continue;
+                    }
+                    collect_exported_declaration_props(
+                        &export_decl.declaration,
+                        exported_name,
+                        source,
+                        path,
+                        root_runtime_binding,
+                        &imports,
+                        &local_values,
+                        visited,
+                        cache,
+                        &mut props,
+                    );
+                }
                 Statement::ExportNamedDeclaration(export_decl) => {
                     if export_decl.export_kind.is_type() {
                         continue;
                     }
-                    if let Some(declaration) = export_decl.declaration.as_ref() {
-                        collect_exported_declaration_props(
-                            declaration,
-                            exported_name,
-                            source,
-                            path,
-                            root_runtime_binding,
-                            &imports,
-                            &local_values,
-                            visited,
-                            cache,
-                            &mut props,
-                        );
+                    collect_exported_specifier_props(
+                        &export_decl.specifiers,
+                        None,
+                        exported_name,
+                        source,
+                        path,
+                        root_runtime_binding,
+                        &imports,
+                        &local_values,
+                        visited,
+                        cache,
+                        &mut props,
+                    );
+                }
+                Statement::ExportFromDeclaration(export_decl) => {
+                    if export_decl.export_kind.is_type() {
+                        continue;
                     }
                     collect_exported_specifier_props(
-                        export_decl,
+                        &export_decl.specifiers,
+                        Some(&export_decl.source),
                         exported_name,
                         source,
                         path,
@@ -171,7 +194,7 @@ fn extract_exported_runtime_props(
                     }
                     props.extend(resolve_imported_runtime_props(
                         path,
-                        export_decl.source.value.as_str(),
+                        crate::string_literal::text(&export_decl.source),
                         exported_name,
                         root_runtime_binding,
                         visited,
@@ -201,7 +224,8 @@ fn extract_exported_runtime_props(
 
 #[expect(clippy::too_many_arguments, reason = "independent emitter inputs")]
 fn collect_exported_specifier_props<'a>(
-    export_decl: &'a oxc_ast::ast::ExportNamedDeclaration<'a>,
+    specifiers: &'a [oxc_ast::ast::ExportSpecifier<'a>],
+    reexport_source: Option<&'a oxc_ast::ast::StringLiteral<'a>>,
     exported_name: &str,
     source: &str,
     path: &Path,
@@ -212,15 +236,15 @@ fn collect_exported_specifier_props<'a>(
     cache: &RuntimePropResolveCache,
     props: &mut Vec<PropDefinition>,
 ) {
-    for specifier in &export_decl.specifiers {
+    for specifier in specifiers {
         if specifier.export_kind.is_type() || specifier.exported.name().as_str() != exported_name {
             continue;
         }
         let local_name = specifier.local.name().as_str();
-        if let Some(reexport_source) = export_decl.source.as_ref() {
+        if let Some(reexport_source) = reexport_source {
             props.extend(resolve_imported_runtime_props(
                 path,
-                reexport_source.value.as_str(),
+                crate::string_literal::text(reexport_source),
                 local_name,
                 root_runtime_binding,
                 visited,

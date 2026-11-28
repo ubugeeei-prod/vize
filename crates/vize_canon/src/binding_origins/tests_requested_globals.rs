@@ -11,7 +11,7 @@ use vize_carton::{String, append};
 fn capture(text: &str, global_script: bool, names: &[&str]) -> SourceFacts {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, text, SourceType::ts()).parse();
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     let built = SemanticBuilder::new()
         .with_build_nodes(false)
@@ -173,7 +173,7 @@ fn missing_original_semantic_scopes_refuse_the_whole_source() {
         SourceType::ts(),
     )
     .parse();
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     assert!(parsed.diagnostics.is_empty());
     let built = SemanticBuilder::new()
         .with_build_nodes(false)

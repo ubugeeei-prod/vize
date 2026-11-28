@@ -61,7 +61,7 @@ fn standalone_and_shared_props_use_the_actual_constructor_pair() {
         )
         .code;
         let parsed = Parser::new(&allocator, &code, SourceType::tsx()).parse();
-        assert_eq!(parsed.panicked, false);
+        assert_eq!(parsed.fatal_error, false);
         assert_eq!(parsed.diagnostics.len(), 0);
         let mut declarations = Declarations::default();
         declarations.visit_program(&parsed.program);

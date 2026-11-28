@@ -39,7 +39,7 @@ pub(crate) fn generate(
     let attribute = plan.attribute()?;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, script, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() || parsed.program.hashbang.is_some() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() || parsed.program.hashbang.is_some() {
         return None;
     }
     let mut imports = Vec::new();
@@ -55,8 +55,11 @@ pub(crate) fn generate(
             Statement::ExportAllDeclaration(_)
             | Statement::ExportDefaultDeclaration(_)
             | Statement::ExportNamedDeclaration(_)
+            | Statement::ExportDeclaration(_)
+            | Statement::ExportFromDeclaration(_)
             | Statement::TSExportAssignment(_)
-            | Statement::TSModuleDeclaration(_) => return None,
+            | Statement::TSExternalModuleDeclaration(_)
+            | Statement::TSNamespaceDeclaration(_) => return None,
             _ => push_chunk(&mut body, chunk),
         }
         previous = span.end as usize;

@@ -89,7 +89,7 @@ fn find_assertion_offsets(script: &str) -> Vec<(usize, String)> {
     }
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, script, SourceType::ts()).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return Vec::new();
     }
 

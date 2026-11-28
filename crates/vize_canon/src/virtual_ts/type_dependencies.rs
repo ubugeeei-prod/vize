@@ -35,7 +35,7 @@ pub(super) fn local_type_declaration(source: &str) -> Option<(&str, FxHashSet<Co
 pub(super) fn module_type_reference_ends(source: &str, names: &[&str]) -> Option<Vec<usize>> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let semantic = SemanticBuilder::new()
@@ -75,7 +75,7 @@ fn analyze_declaration(
 ) -> Option<(FxHashSet<CompactString>, Option<std::ops::Range<usize>>)> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let span = (parsed.program.body.len() == 1)
@@ -84,20 +84,11 @@ fn analyze_declaration(
         .and_then(|statement| match statement {
             Statement::TSTypeAliasDeclaration(declaration) => Some(declaration.span()),
             Statement::TSInterfaceDeclaration(declaration) => Some(declaration.span()),
-            Statement::ExportNamedDeclaration(export) => {
-                export
-                    .declaration
-                    .as_ref()
-                    .and_then(|declaration| match declaration {
-                        Declaration::TSTypeAliasDeclaration(declaration) => {
-                            Some(declaration.span())
-                        }
-                        Declaration::TSInterfaceDeclaration(declaration) => {
-                            Some(declaration.span())
-                        }
-                        _ => None,
-                    })
-            }
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::TSTypeAliasDeclaration(declaration) => Some(declaration.span()),
+                Declaration::TSInterfaceDeclaration(declaration) => Some(declaration.span()),
+                _ => None,
+            },
             _ => None,
         });
     let semantic = SemanticBuilder::new()

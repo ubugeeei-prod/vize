@@ -98,13 +98,15 @@ fn is_explicit_module(file: &VirtualFile) -> bool {
     // Plain JS may contain JSX regardless of its extension. Implicit JSX
     // runtimes are outside the module-load grammar admitted by this plan.
     let parsed = Parser::new(&allocator, &file.content, source_type.with_jsx(false)).parse();
-    !parsed.panicked
+    !parsed.fatal_error
         && parsed.diagnostics.is_empty()
         && parsed.program.body.iter().any(|statement| {
             matches!(
                 statement,
                 Statement::ImportDeclaration(_)
                     | Statement::ExportNamedDeclaration(_)
+                    | Statement::ExportDeclaration(_)
+                    | Statement::ExportFromDeclaration(_)
                     | Statement::ExportAllDeclaration(_)
                     | Statement::ExportDefaultDeclaration(_)
                     | Statement::TSImportEqualsDeclaration(_)

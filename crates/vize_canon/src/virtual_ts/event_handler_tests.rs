@@ -35,7 +35,7 @@ fn assert_parseable(code: &str) {
     let allocator = oxc_allocator::Allocator::default();
     let parsed = oxc_parser::Parser::new(&allocator, code, oxc_span::SourceType::ts()).parse();
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "event handlers must generate parseable TypeScript: {:#?}\n{code}",
         parsed.diagnostics
     );

@@ -42,7 +42,7 @@ pub(super) fn internal_field_ranges(program: &Program<'_>) -> Vec<Range<usize>> 
                     continue;
                 };
                 if property.readonly
-                    && !property.computed
+                    && !property.key.is_computed()
                     && matches!(
                         key.name.as_str(),
                         "__vizeComponentMarker"

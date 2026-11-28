@@ -67,7 +67,7 @@ fn first_private_name(source: &str) -> Option<(usize, &str)> {
 
     let allocator = Allocator::default();
     let parsed = parse_program_for_analysis(&allocator, content, SourceType::ts());
-    if parsed.panicked {
+    if parsed.fatal_error {
         return None;
     }
     let private_names: Vec<&str> = parsed

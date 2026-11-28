@@ -231,10 +231,11 @@ fn ends_in_line_comment(value: &str) -> bool {
     }
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, value, SourceType::ts()).parse();
-    parsed.program.comments.iter().any(|comment| {
-        matches!(comment.kind, oxc_ast::ast::CommentKind::Line)
-            && comment.span.end as usize == value.len()
-    })
+    parsed
+        .program
+        .comments
+        .iter()
+        .any(|comment| comment.is_line() && comment.span.end as usize == value.len())
 }
 
 /// Append one generated prop value and return its range without synthetic

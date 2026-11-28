@@ -2,7 +2,8 @@
 use super::{LocalSymbol, Namespace, collect::Collector};
 use oxc_ast::ast::{
     BindingPattern, Declaration, Function, ImportDeclaration, ImportDeclarationSpecifier,
-    ImportSpecifier, Statement, TSTypeAliasDeclaration, VariableDeclaration, VariableDeclarator,
+    ImportSpecifier, Statement, TSTypeAliasDeclaration, VariableDeclaration,
+    VariableDeclarationKind, VariableDeclarator,
 };
 use oxc_syntax::symbol::SymbolId;
 use vize_carton::FxHashMap;
@@ -17,6 +18,7 @@ pub(super) enum Syntax<'s, 'a> {
     TypeAlias(&'s TSTypeAliasDeclaration<'a>),
     Variable {
         declaration: &'s VariableDeclarator<'a>,
+        kind: VariableDeclarationKind,
         ambient: bool,
     },
 }
@@ -67,6 +69,7 @@ impl<'s, 'a> Collector<'s, 'a> {
                     Namespace::Value,
                     Syntax::Variable {
                         declaration: declarator,
+                        kind: declaration.kind,
                         ambient: ambient || declaration.declare,
                     },
                     global,
@@ -173,10 +176,8 @@ impl<'s, 'a> Collector<'s, 'a> {
             Statement::FunctionDeclaration(function) => self.function(function, global),
             Statement::TSTypeAliasDeclaration(alias) => self.type_alias(alias, global),
             Statement::ImportDeclaration(declaration) => self.import(declaration),
-            Statement::ExportNamedDeclaration(export) => {
-                if let Some(declaration) = &export.declaration {
-                    self.declaration(declaration, global, ambient);
-                }
+            Statement::ExportDeclaration(export) => {
+                self.declaration(&export.declaration, global, ambient);
             }
             _ => {}
         }

@@ -168,7 +168,7 @@ pub(super) fn option_expression_property<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some(key_name) {
+        if property.key.is_computed() || property_key_name(&property.key) != Some(key_name) {
             return None;
         }
         Some(&property.value)
@@ -275,7 +275,7 @@ pub(super) fn option_object_property<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some(key_name) {
+        if property.key.is_computed() || property_key_name(&property.key) != Some(key_name) {
             return None;
         }
         object_expression_from_expression(&property.value)
@@ -304,7 +304,9 @@ fn object_expression_from_expression<'a>(
 pub(super) fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

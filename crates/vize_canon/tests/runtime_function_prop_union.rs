@@ -46,7 +46,7 @@ fn runtime_function_union_members_generate_parseable_typescript() {
         oxc_parser::Parser::new(&allocator, virtual_ts.as_str(), oxc_span::SourceType::ts())
             .parse();
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "runtime function unions must produce parseable TypeScript: {:#?}\n{virtual_ts}",
         parsed.diagnostics
     );

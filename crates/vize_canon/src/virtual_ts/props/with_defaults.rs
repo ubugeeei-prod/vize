@@ -107,7 +107,7 @@ pub(super) fn collect_with_defaults_names_from_source(
         let ObjectPropertyKind::ObjectProperty(prop) = prop else {
             continue;
         };
-        if prop.computed {
+        if prop.key.is_computed() {
             continue;
         }
         let Some(name) = property_key_name(&prop.key) else {
@@ -128,7 +128,9 @@ fn is_undefined_default_value(value: &Expression<'_>) -> bool {
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(s) => Some(s.value.as_str()),
+        PropertyKey::StringLiteral(s) | PropertyKey::StaticStringLiteral(s) => {
+            Some(crate::string_literal::text(s))
+        }
         _ => None,
     }
 }

@@ -185,7 +185,7 @@ impl<'s, 'a> Collector<'s, 'a> {
                 declaration,
                 specifier,
             } => BindingTarget::Import {
-                module: declaration.source.value.as_str().into(),
+                module: crate::string_literal::owned(&declaration.source),
                 exported: specifier.map_or_else(
                     || "default".into(),
                     |specifier| specifier.imported.name().as_str().into(),
@@ -201,10 +201,11 @@ impl<'s, 'a> Collector<'s, 'a> {
             Syntax::TypeAlias(_) => BindingTarget::Opaque,
             Syntax::Variable {
                 declaration,
+                kind,
                 ambient,
             } => {
                 if let Some(initializer) = &declaration.init {
-                    if declaration.kind == VariableDeclarationKind::Const {
+                    if kind == VariableDeclarationKind::Const {
                         self.value_alias(initializer)
                     } else {
                         BindingTarget::Opaque

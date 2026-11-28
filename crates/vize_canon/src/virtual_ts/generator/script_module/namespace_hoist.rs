@@ -34,10 +34,7 @@
 //!    carries the `export` instead and the bridge skips the value line.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{
-    AssignmentTarget, Declaration, Expression, IdentifierReference, Statement,
-    TSModuleDeclarationName,
-};
+use oxc_ast::ast::{AssignmentTarget, Declaration, Expression, IdentifierReference, Statement};
 use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
@@ -75,12 +72,12 @@ impl NamespaceHoistPlan {
     fn from_script(script: &str) -> Self {
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, script, SourceType::ts().with_module(true)).parse();
-        let parsed = if parsed.panicked {
+        let parsed = if parsed.fatal_error {
             Parser::new(&allocator, script, SourceType::tsx().with_module(true)).parse()
         } else {
             parsed
         };
-        if parsed.panicked {
+        if parsed.fatal_error {
             return Self::default();
         }
 
@@ -93,13 +90,12 @@ impl NamespaceHoistPlan {
                 continue;
             };
             match declaration {
-                Declaration::TSModuleDeclaration(module) => {
-                    // String module names are augmentations, not merge partners.
-                    if let TSModuleDeclarationName::Identifier(id) = &module.id {
-                        namespace_names.insert(CompactString::new(id.name.as_str()));
-                    }
+                Declaration::TSNamespaceDeclaration(module) => {
+                    namespace_names.insert(CompactString::new(module.id.name.as_str()));
                     spans.push((span.start, span.end));
                 }
+                // String module names are augmentations, not merge partners.
+                Declaration::TSExternalModuleDeclaration(_) => spans.push((span.start, span.end)),
                 Declaration::TSEnumDeclaration(_) | Declaration::ClassDeclaration(_) => {
                     if let Some(name) = merge_partner_name(declaration) {
                         namespace_names.insert(name);
@@ -261,11 +257,12 @@ impl NamespaceHoistPlan {
 /// keeps exporting itself.
 fn top_level_declaration<'a>(statement: &'a Statement<'a>) -> Option<(&'a Declaration<'a>, Span)> {
     match statement {
-        Statement::ExportNamedDeclaration(export) => {
-            if export.source.is_some() || export.export_kind.is_type() {
+        // `export declare ...` and exported types are type-only.
+        Statement::ExportDeclaration(export) => {
+            if export.declaration.declare() || export.declaration.is_type() {
                 return None;
             }
-            Some((export.declaration.as_ref()?, export.span))
+            Some((&export.declaration, export.span))
         }
         statement => statement
             .as_declaration()

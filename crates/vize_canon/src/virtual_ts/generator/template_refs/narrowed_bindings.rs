@@ -177,11 +177,9 @@ fn walk(expression: &Expression<'_>, narrowing: bool, record: &mut impl FnMut(&s
             }
             walk(&assignment.right, false, record);
         }
-        Expression::ArrowFunctionExpression(arrow) if arrow.expression => {
-            if let Some(oxc_ast::ast::Statement::ExpressionStatement(body)) =
-                arrow.body.statements.first()
-            {
-                walk(&body.expression, false, record);
+        Expression::ArrowFunctionExpression(arrow) if arrow.is_expression() => {
+            if let Some(body) = arrow.get_expression() {
+                walk(body, false, record);
             }
         }
         Expression::ArrayExpression(array) => {

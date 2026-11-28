@@ -18,7 +18,7 @@ fn transform(source: &str) -> ContentMapperTransform {
     let result = generate_vue_content_mapper_transform(Path::new("App.vue"), source).unwrap();
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &result.text, SourceType::tsx()).parse();
-    assert!(!parsed.panicked, "{}", result.text);
+    assert!(!parsed.fatal_error, "{}", result.text);
     assert_eq!(
         parsed.diagnostics.len(),
         0,

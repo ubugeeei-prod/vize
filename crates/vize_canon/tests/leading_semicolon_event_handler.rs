@@ -49,7 +49,7 @@ fn generated_typescript_with_v_on_asi_prefixes_is_parseable() {
             .parse();
 
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "Vue event handlers with an ASI prefix must generate valid TypeScript: {:#?}\n{virtual_ts}",
         parsed.diagnostics
     );

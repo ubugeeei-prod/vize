@@ -242,7 +242,7 @@ fn expression_parses(expr: &str) -> bool {
     let allocator = Allocator::default();
     let wrapped = cstr!("void ({expr});\n");
     let parsed = Parser::new(&allocator, wrapped.as_str(), SourceType::ts()).parse();
-    !parsed.panicked && parsed.diagnostics.is_empty()
+    !parsed.fatal_error && parsed.diagnostics.is_empty()
 }
 
 fn looks_incomplete(trimmed: &str) -> bool {

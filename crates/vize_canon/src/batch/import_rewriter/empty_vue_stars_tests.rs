@@ -237,7 +237,7 @@ fn any_parser_diagnostic_or_panic_refuses_star_authority() {
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
         assert!(!parsed.diagnostics.is_empty());
-        saw_panic |= parsed.panicked;
+        saw_panic |= parsed.fatal_error;
         let result = ImportRewriter::new().rewrite_with_empty_vue_stars(
             source,
             SourceType::ts(),

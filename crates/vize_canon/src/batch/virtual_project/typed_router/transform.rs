@@ -35,7 +35,7 @@ pub(super) fn plan(
     let allocator = oxc_allocator::Allocator::default();
     let javascript = source_type.is_javascript();
     let parsed = Parser::new(&allocator, script, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let built = SemanticBuilder::new().build(&parsed.program);
@@ -65,7 +65,7 @@ pub(super) fn plan(
             continue;
         };
         if !matches!(
-            import.source.value.as_str(),
+            crate::string_literal::text(&import.source),
             "vue-router" | "vue-router/auto" | "vue-router/experimental"
         ) || import.import_kind == ImportOrExportKind::Type
         {
@@ -76,7 +76,10 @@ pub(super) fn plan(
                 && specifier.import_kind != ImportOrExportKind::Type
                 && specifier.imported.name().as_str() == specifier.local.name.as_str()
                 && specifier.imported.span() == specifier.local.span
-                && match (import.source.value.as_str(), specifier.local.name.as_str()) {
+                && match (
+                    crate::string_literal::text(&import.source),
+                    specifier.local.name.as_str(),
+                ) {
                     // The published experimental entry exports the page macro;
                     // useRoute still belongs to the stable entry in Router 5.4.
                     ("vue-router/experimental", "definePage") => true,
@@ -116,7 +119,7 @@ fn props_option<'a, 'b>(call: &'b CallExpression<'a>) -> Option<&'b Expression<'
             if property.kind == PropertyKind::Init
                 && !property.method
                 && !property.shorthand
-                && !property.computed
+                && !property.key.is_computed()
                 && matches!(&property.key, PropertyKey::StaticIdentifier(key) if key.name == "props") =>
         {
             Some(&property.value)

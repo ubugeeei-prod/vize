@@ -102,7 +102,7 @@ fn assert_parses(name: &str, code: &str) {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, code, SourceType::ts()).parse();
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "{name} virtual TS did not parse: {:?}\n{code}",
         parsed.diagnostics
     );

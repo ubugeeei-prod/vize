@@ -3,9 +3,9 @@
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    CallExpression, ExportAllDeclaration, ExportNamedDeclaration, Expression, ImportAttributeKey,
+    CallExpression, ExportAllDeclaration, ExportFromDeclaration, Expression, ImportAttributeKey,
     ImportDeclaration, ImportExpression, ObjectExpression, ObjectPropertyKind, PropertyKey,
-    Statement, StringLiteral, TSExternalModuleReference, TSImportType, TSModuleDeclarationName,
+    Statement, StringLiteral, TSExternalModuleDeclaration, TSExternalModuleReference, TSImportType,
     WithClause,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -101,7 +101,7 @@ pub(super) fn collect_specifier_spans(
     );
     let mut collector = ModuleSpecifierCollector::new();
     collector.visit_program(&result.program);
-    if result.panicked {
+    if result.fatal_error {
         // A fatal error after otherwise valid imports can leave OXC's partial
         // program without its leading statements. Recover only facts from the
         // longest line boundary before the fatal parser error that parses as a
@@ -129,7 +129,7 @@ pub(super) fn collect_specifier_spans(
                 continue;
             };
             let parsed = Parser::new(&allocator, prefix, source_type).parse();
-            if parsed.panicked || !parsed.diagnostics.is_empty() {
+            if parsed.fatal_error || !parsed.diagnostics.is_empty() {
                 continue;
             }
             // The prefix parsed cleanly, so it has the same specifiers a
@@ -188,13 +188,13 @@ impl ModuleSpecifierCollector {
         }
     }
 
-    fn push(&mut self, start: u32, end: u32, specifier: &str, mode: crate::PackageResolutionMode) {
-        self.specifiers
-            .push((start + 1, end - 1, specifier.into(), mode));
-    }
-
     fn push_literal(&mut self, lit: &StringLiteral<'_>, mode: crate::PackageResolutionMode) {
-        self.push(lit.span.start, lit.span.end, lit.value.as_str(), mode);
+        self.specifiers.push((
+            lit.span.start + 1,
+            lit.span.end - 1,
+            crate::string_literal::owned(lit),
+            mode,
+        ));
     }
 }
 
@@ -217,11 +217,12 @@ impl<'a> Visit<'a> for ModuleSpecifierCollector {
         walk::walk_import_declaration(self, decl);
     }
 
-    fn visit_export_named_declaration(&mut self, decl: &ExportNamedDeclaration<'a>) {
-        if let Some(source) = &decl.source {
-            self.push_literal(source, mode_from_with_clause(decl.with_clause.as_deref()));
-        }
-        walk::walk_export_named_declaration(self, decl);
+    fn visit_export_from_declaration(&mut self, decl: &ExportFromDeclaration<'a>) {
+        self.push_literal(
+            &decl.source,
+            mode_from_with_clause(decl.with_clause.as_deref()),
+        );
+        walk::walk_export_from_declaration(self, decl);
     }
 
     fn visit_export_all_declaration(&mut self, decl: &ExportAllDeclaration<'a>) {
@@ -230,7 +231,7 @@ impl<'a> Visit<'a> for ModuleSpecifierCollector {
                 header: oxc_span::Span::new(decl.span.start, decl.source.span.start),
                 literal: oxc_span::Span::new(decl.source.span.start + 1, decl.source.span.end - 1),
                 is_type: decl.export_kind.is_type(),
-                specifier: decl.source.value.as_str().into(),
+                specifier: crate::string_literal::owned(&decl.source),
                 mode: mode_from_with_clause(decl.with_clause.as_deref()),
             });
         }
@@ -250,12 +251,7 @@ impl<'a> Visit<'a> for ModuleSpecifierCollector {
 
     fn visit_call_expression(&mut self, expr: &CallExpression<'a>) {
         if let Some(lit) = expr.common_js_require() {
-            self.push(
-                lit.span.start,
-                lit.span.end,
-                lit.value.as_str(),
-                crate::PackageResolutionMode::Require,
-            );
+            self.push_literal(lit, crate::PackageResolutionMode::Require);
         }
         walk::walk_call_expression(self, expr);
     }
@@ -277,11 +273,9 @@ impl<'a> Visit<'a> for ModuleSpecifierCollector {
         walk::walk_ts_external_module_reference(self, reference);
     }
 
-    fn visit_ts_module_declaration_name(&mut self, name: &TSModuleDeclarationName<'a>) {
-        if let TSModuleDeclarationName::StringLiteral(lit) = name {
-            self.push_literal(lit, crate::PackageResolutionMode::Contextual);
-        }
-        walk::walk_ts_module_declaration_name(self, name);
+    fn visit_ts_external_module_declaration(&mut self, decl: &TSExternalModuleDeclaration<'a>) {
+        self.push_literal(&decl.id, crate::PackageResolutionMode::Contextual);
+        walk::walk_ts_external_module_declaration(self, decl);
     }
 }
 
@@ -292,11 +286,13 @@ fn mode_from_with_clause(clause: Option<&WithClause<'_>>) -> crate::PackageResol
         .find_map(|attribute| {
             let key = match &attribute.key {
                 ImportAttributeKey::Identifier(key) => key.name.as_str(),
-                ImportAttributeKey::StringLiteral(key) => key.value.as_str(),
+                ImportAttributeKey::StringLiteral(key) => crate::string_literal::text(key),
             };
             (key == "resolution-mode")
                 .then(|| {
-                    crate::PackageResolutionMode::from_explicit_attribute(&attribute.value.value)
+                    crate::PackageResolutionMode::from_explicit_attribute(
+                        crate::string_literal::text(&attribute.value),
+                    )
                 })
                 .flatten()
         })
@@ -319,7 +315,7 @@ fn mode_from_options_object(
     let Expression::StringLiteral(value) = object_property(attributes, "resolution-mode")? else {
         return None;
     };
-    crate::PackageResolutionMode::from_explicit_attribute(&value.value)
+    crate::PackageResolutionMode::from_explicit_attribute(crate::string_literal::text(value))
 }
 
 fn expression_object<'a>(expression: &'a Expression<'a>) -> Option<&'a ObjectExpression<'a>> {
@@ -336,7 +332,9 @@ fn object_property<'a>(object: &'a ObjectExpression<'a>, name: &str) -> Option<&
         };
         let key = match &property.key {
             PropertyKey::StaticIdentifier(key) => key.name.as_str(),
-            PropertyKey::StringLiteral(key) => key.value.as_str(),
+            PropertyKey::StringLiteral(key) | PropertyKey::StaticStringLiteral(key) => {
+                crate::string_literal::text(key)
+            }
             _ => return None,
         };
         (key == name).then_some(&property.value)

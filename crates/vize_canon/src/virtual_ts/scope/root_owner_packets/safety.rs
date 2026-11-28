@@ -189,7 +189,7 @@ impl<'a> RelocationSafety<'a> {
             EventHandlerExpression::Inline => {
                 let allocator = Allocator::new();
                 let parsed = Parser::new(&allocator, handler, SourceType::ts()).parse();
-                !parsed.panicked && parsed.diagnostics.is_empty()
+                !parsed.fatal_error && parsed.diagnostics.is_empty()
             }
         }
     }
@@ -242,7 +242,7 @@ fn pure_expression(expression: &Expression<'_>, identifier: &impl Fn(&str) -> bo
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 return false;
             };
-            !property.computed
+            !property.key.is_computed()
                 && !property.method
                 && property.kind == PropertyKind::Init
                 && pure_expression(&property.value, identifier)
@@ -310,7 +310,6 @@ fn stable_input_creation(expression: &Expression<'_>) -> bool {
 
 fn pure_arrow(arrow: &oxc_ast::ast::ArrowFunctionExpression<'_>) -> bool {
     if arrow.r#async
-        || !arrow.expression
         || arrow.params.rest.is_some()
         || arrow.type_parameters.is_some()
         || arrow.return_type.is_some()
@@ -325,10 +324,10 @@ fn pure_arrow(arrow: &oxc_ast::ast::ArrowFunctionExpression<'_>) -> bool {
     }) {
         return false;
     }
-    let [Statement::ExpressionStatement(body)] = arrow.body.statements.as_slice() else {
+    let Some(body) = arrow.get_expression() else {
         return false;
     };
-    pure_expression(&body.expression, &|name| {
+    pure_expression(body, &|name| {
         !matches!(name, "arguments" | "this" | "super") && arrow.params.items.iter().any(|parameter| {
             matches!(&parameter.pattern, BindingPattern::BindingIdentifier(binding) if binding.name == name)
         })
@@ -343,7 +342,7 @@ fn initialized_consts(script: Option<&str>) -> FxHashSet<String> {
     let parsed = profile!("canon.virtual_ts.root_expect.parse_setup", {
         Parser::new(&allocator, script, SourceType::ts()).parse()
     });
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return FxHashSet::default();
     }
     parsed

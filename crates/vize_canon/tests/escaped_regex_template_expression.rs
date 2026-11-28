@@ -39,7 +39,7 @@ fn generated_typescript_with_escaped_regex_is_parseable() {
             .parse();
 
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "generated TypeScript must parse after preserving escaped regex slashes: {:#?}\n{virtual_ts}",
         parsed.diagnostics
     );

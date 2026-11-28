@@ -357,7 +357,7 @@ fn insert_local(map: &mut FxHashMap<String, Binding>, name: &str, binding: Bindi
 fn parse_module(path: &Path, source: &str) -> Result<Module, Refusal> {
     let allocator = oxc_allocator::Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::d_ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return Err(Refusal::new(
             "invalid-declaration-syntax",
             cstr!("cannot parse declaration {}", path.display()),
@@ -374,7 +374,7 @@ fn parse_module(path: &Path, source: &str) -> Result<Module, Refusal> {
                             &mut module.locals,
                             specifier.local.name.as_str(),
                             Binding::Remote {
-                                specifier: import.source.value.as_str().into(),
+                                specifier: crate::string_literal::owned(&import.source),
                                 name: specifier.imported.name().as_str().into(),
                             },
                         ),
@@ -409,53 +409,59 @@ fn parse_module(path: &Path, source: &str) -> Result<Module, Refusal> {
                     );
                 }
             }
-            Statement::ExportNamedDeclaration(export) => {
-                if let Some(declaration) = &export.declaration {
-                    match declaration {
-                        Declaration::TSTypeAliasDeclaration(declaration) => {
+            Statement::ExportDeclaration(export) => {
+                match &export.declaration {
+                    Declaration::TSTypeAliasDeclaration(declaration) => {
+                        insert_local(
+                            &mut module.locals,
+                            declaration.id.name.as_str(),
+                            alias(path, &digest, declaration),
+                        );
+                        insert(
+                            &mut module.exports,
+                            declaration.id.name.as_str(),
+                            Binding::Local(declaration.id.name.as_str().into()),
+                        )?;
+                    }
+                    Declaration::FunctionDeclaration(declaration) => {
+                        if let Some(id) = &declaration.id {
                             insert_local(
                                 &mut module.locals,
-                                declaration.id.name.as_str(),
-                                alias(path, &digest, declaration),
+                                id.name.as_str(),
+                                function(path, &digest, declaration),
                             );
                             insert(
                                 &mut module.exports,
-                                declaration.id.name.as_str(),
-                                Binding::Local(declaration.id.name.as_str().into()),
+                                id.name.as_str(),
+                                Binding::Local(id.name.as_str().into()),
                             )?;
                         }
-                        Declaration::FunctionDeclaration(declaration) => {
-                            if let Some(id) = &declaration.id {
-                                insert_local(
-                                    &mut module.locals,
-                                    id.name.as_str(),
-                                    function(path, &digest, declaration),
-                                );
-                                insert(
-                                    &mut module.exports,
-                                    id.name.as_str(),
-                                    Binding::Local(id.name.as_str().into()),
-                                )?;
-                            }
-                        }
-                        // Unknown requested declaration kinds must not become a
-                        // known-absent proof merely because this parser omits them.
-                        _ => {
-                            return Err(Refusal::new(
-                                "unsupported-export-declaration",
-                                "an exported declaration kind is outside the bounded graph",
-                            ));
-                        }
+                    }
+                    // Unknown requested declaration kinds must not become a
+                    // known-absent proof merely because this parser omits them.
+                    _ => {
+                        return Err(Refusal::new(
+                            "unsupported-export-declaration",
+                            "an exported declaration kind is outside the bounded graph",
+                        ));
                     }
                 }
+            }
+            Statement::ExportNamedDeclaration(export) => {
                 for specifier in &export.specifiers {
-                    let binding = export.source.as_ref().map_or_else(
-                        || Binding::Local(specifier.local.name().as_str().into()),
-                        |source| Binding::Remote {
-                            specifier: source.value.as_str().into(),
-                            name: specifier.local.name().as_str().into(),
-                        },
-                    );
+                    insert(
+                        &mut module.exports,
+                        specifier.exported.name().as_str(),
+                        Binding::Local(specifier.local.name().as_str().into()),
+                    )?;
+                }
+            }
+            Statement::ExportFromDeclaration(export) => {
+                for specifier in &export.specifiers {
+                    let binding = Binding::Remote {
+                        specifier: crate::string_literal::owned(&export.source),
+                        name: specifier.local.name().as_str().into(),
+                    };
                     insert(
                         &mut module.exports,
                         specifier.exported.name().as_str(),
@@ -471,7 +477,9 @@ fn parse_module(path: &Path, source: &str) -> Result<Module, Refusal> {
                         Binding::Unsupported,
                     )?;
                 } else {
-                    module.stars.push(export.source.value.as_str().into());
+                    module
+                        .stars
+                        .push(crate::string_literal::owned(&export.source));
                 }
             }
             Statement::TSExportAssignment(_) => {

@@ -162,7 +162,7 @@ pub(super) fn parse_rewrite_syntax(
         vize_croquis::script_parser::parse_program_for_analysis(&allocator, source, source_type)
     );
 
-    if result.panicked {
+    if result.fatal_error {
         return ParsedRewriteSyntax {
             occurrences: collect_specifier_spans(source, source_type),
             stars: Vec::new(),

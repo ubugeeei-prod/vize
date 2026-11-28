@@ -175,25 +175,47 @@ fn extract_exported_default_names(
         let mut names = FxHashSet::default();
         for stmt in &program.body {
             match stmt {
+                Statement::ExportDeclaration(export_decl) => {
+                    // `export declare ...` and exported types are type-only.
+                    if export_decl.declaration.declare() || export_decl.declaration.is_type() {
+                        continue;
+                    }
+                    collect_exported_declaration_default_names(
+                        &export_decl.declaration,
+                        exported_name,
+                        source,
+                        path,
+                        &imports,
+                        &local_values,
+                        visited,
+                        cache,
+                        &mut names,
+                    );
+                }
                 Statement::ExportNamedDeclaration(export_decl) => {
                     if export_decl.export_kind.is_type() {
                         continue;
                     }
-                    if let Some(declaration) = export_decl.declaration.as_ref() {
-                        collect_exported_declaration_default_names(
-                            declaration,
-                            exported_name,
-                            source,
-                            path,
-                            &imports,
-                            &local_values,
-                            visited,
-                            cache,
-                            &mut names,
-                        );
+                    collect_exported_specifier_default_names(
+                        &export_decl.specifiers,
+                        None,
+                        exported_name,
+                        source,
+                        path,
+                        &imports,
+                        &local_values,
+                        visited,
+                        cache,
+                        &mut names,
+                    );
+                }
+                Statement::ExportFromDeclaration(export_decl) => {
+                    if export_decl.export_kind.is_type() {
+                        continue;
                     }
                     collect_exported_specifier_default_names(
-                        export_decl,
+                        &export_decl.specifiers,
+                        Some(&export_decl.source),
                         exported_name,
                         source,
                         path,
@@ -210,7 +232,7 @@ fn extract_exported_default_names(
                     }
                     names.extend(resolve_imported_default_names(
                         path,
-                        export_decl.source.value.as_str(),
+                        crate::string_literal::text(&export_decl.source),
                         exported_name,
                         visited,
                         cache,
@@ -238,7 +260,8 @@ fn extract_exported_default_names(
 
 #[expect(clippy::too_many_arguments, reason = "independent emitter inputs")]
 fn collect_exported_specifier_default_names<'a>(
-    export_decl: &'a oxc_ast::ast::ExportNamedDeclaration<'a>,
+    specifiers: &'a [oxc_ast::ast::ExportSpecifier<'a>],
+    reexport_source: Option<&'a oxc_ast::ast::StringLiteral<'a>>,
     exported_name: &str,
     source: &str,
     path: &Path,
@@ -248,15 +271,15 @@ fn collect_exported_specifier_default_names<'a>(
     cache: &RuntimePropResolveCache,
     names: &mut FxHashSet<CompactString>,
 ) {
-    for specifier in &export_decl.specifiers {
+    for specifier in specifiers {
         if specifier.export_kind.is_type() || specifier.exported.name().as_str() != exported_name {
             continue;
         }
         let local_name = specifier.local.name().as_str();
-        if let Some(reexport_source) = export_decl.source.as_ref() {
+        if let Some(reexport_source) = reexport_source {
             names.extend(resolve_imported_default_names(
                 path,
-                reexport_source.value.as_str(),
+                crate::string_literal::text(reexport_source),
                 local_name,
                 visited,
                 cache,

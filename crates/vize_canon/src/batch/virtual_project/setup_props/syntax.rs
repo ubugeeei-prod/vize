@@ -57,7 +57,9 @@ pub(super) fn runtime_call_name<'a>(expr: &'a Expression<'a>) -> Option<&'a str>
 pub(super) fn runtime_object_property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(s) => Some(s.value.as_str()),
+        PropertyKey::StringLiteral(s) | PropertyKey::StaticStringLiteral(s) => {
+            Some(crate::string_literal::text(s))
+        }
         _ => None,
     }
 }

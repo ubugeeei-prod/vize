@@ -42,7 +42,7 @@ pub(super) fn resolved_runtime_boolean_names(summary: &Croquis) -> FxHashSet<Str
             names.clear();
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             names.clear();
             continue;
         }
@@ -78,7 +78,7 @@ fn declares_boolean(expression: &Expression<'_>) -> bool {
             // Unresolved option spreads/computed keys can supply an explicit
             // `default: undefined`; they do not prove absent-prop resolution.
             if object.properties.iter().any(|property| {
-                !matches!(property, ObjectPropertyKind::ObjectProperty(property) if !property.computed)
+                !matches!(property, ObjectPropertyKind::ObjectProperty(property) if !property.key.is_computed())
             }) {
                 return false;
             }
@@ -105,7 +105,9 @@ mod tests;
 fn key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(value) => Some(value.value.as_str()),
+        PropertyKey::StringLiteral(value) | PropertyKey::StaticStringLiteral(value) => {
+            Some(crate::string_literal::text(value))
+        }
         _ => None,
     }
 }

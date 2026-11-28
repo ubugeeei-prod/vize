@@ -1,6 +1,6 @@
 use oxc_ast::ast::{Argument, CallExpression, Expression, ObjectExpression, ObjectPropertyKind};
 use oxc_span::GetSpan;
-use vize_carton::{FxHashMap, ToCompactString};
+use vize_carton::FxHashMap;
 use vize_croquis::macros::PropDefinition;
 use vize_croquis::script_parser::literal_boolean_type;
 
@@ -235,10 +235,12 @@ pub(super) fn collect_props_from_string_array_helper_call(
         let oxc_ast::ast::ArrayExpressionElement::StringLiteral(name) = element else {
             continue;
         };
-        let name = name.value.as_str();
         props.push(PropDefinition {
-            name: name.to_compact_string(),
-            prop_type: runtime_prop_shape_member_type(root_runtime_binding, name),
+            name: crate::string_literal::owned(name),
+            prop_type: runtime_prop_shape_member_type(
+                root_runtime_binding,
+                crate::string_literal::text(name),
+            ),
             required: false,
             default_value: None,
         });

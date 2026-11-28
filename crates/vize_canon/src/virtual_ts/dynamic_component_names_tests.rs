@@ -109,7 +109,7 @@ fn computed_component_event_names_never_become_static_listener_types() {
         let parsed = oxc_parser::Parser::new(&allocator, &code, oxc_span::SourceType::ts()).parse();
 
         assert!(
-            !parsed.panicked && parsed.diagnostics.is_empty(),
+            !parsed.fatal_error && parsed.diagnostics.is_empty(),
             "computed listener {argument} generated invalid TypeScript:\n{:?}\n{code}",
             parsed.diagnostics,
         );

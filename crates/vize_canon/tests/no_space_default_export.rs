@@ -67,7 +67,7 @@ fn generated_typescript_for_no_space_default_exports_is_parseable() {
                 .parse();
 
         assert!(
-            !parsed.panicked && parsed.diagnostics.is_empty(),
+            !parsed.fatal_error && parsed.diagnostics.is_empty(),
             "generated TypeScript must parse after rewriting a no-space default export: {:#?}\n{virtual_ts}",
             parsed.diagnostics
         );

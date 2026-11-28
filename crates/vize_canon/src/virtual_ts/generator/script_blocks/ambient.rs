@@ -37,7 +37,7 @@ pub(super) fn extend_module_spans(
     // Recoverable parser errors still leave an authored declaration AST. Keep
     // its lexical ownership so an invalid ambient initializer gets TS1039,
     // without also inventing TS1184 by placing `declare` inside setup().
-    if parsed.panicked {
+    if parsed.fatal_error {
         return AmbientProjection::default();
     }
     let comments: Vec<Span> = parsed
@@ -58,7 +58,8 @@ pub(super) fn extend_module_spans(
                 Statement::VariableDeclaration(declaration) => (declaration.declare, false),
                 Statement::FunctionDeclaration(declaration) => (declaration.declare, false),
                 Statement::ClassDeclaration(declaration) => (declaration.declare, false),
-                Statement::TSModuleDeclaration(declaration) => (declaration.declare, true),
+                Statement::TSExternalModuleDeclaration(declaration) => (declaration.declare, true),
+                Statement::TSNamespaceDeclaration(declaration) => (declaration.declare, true),
                 _ => (false, false),
             };
             let span = statement.span();
@@ -142,8 +143,7 @@ pub(super) fn extend_module_spans(
                                     Some((ty.span, false))
                                 }
                                 AstKind::Class(class) => class
-                                    .super_class
-                                    .as_ref()
+                                    .heritage_expression()
                                     .filter(|base| base.span().contains_inclusive(reference))
                                     .map(|base| (base.span(), true)),
                                 _ => None,

@@ -126,7 +126,9 @@ fn equality<'s, 'a>(
 
 fn literal<'a>(expression: &Expression<'a>) -> Option<Literal<'a>> {
     match expression.without_parentheses() {
-        Expression::StringLiteral(string) => Some(Literal::String(string.value.as_str())),
+        Expression::StringLiteral(string) => {
+            Some(Literal::String(crate::string_literal::text(string)))
+        }
         Expression::NumericLiteral(number) if number.value.is_finite() => {
             Some(Literal::Number(number.value.to_bits()))
         }

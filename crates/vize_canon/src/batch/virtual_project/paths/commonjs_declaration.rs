@@ -33,7 +33,7 @@ pub(super) fn declaration_requires_commonjs_spelling(content: &str) -> bool {
     }
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, content, SourceType::d_ts()).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return true;
     }
     let mut finder = CommonJsFormFinder { found: false };

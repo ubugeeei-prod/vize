@@ -3,7 +3,7 @@ use std::ops::Range;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Expression;
 use oxc_parser::Parser;
-use oxc_span::SourceType;
+use oxc_span::{GetSpan, SourceType};
 use vize_carton::String;
 
 mod candidate;
@@ -79,7 +79,7 @@ fn collect_ranges(
         Expression::ArrowFunctionExpression(arrow) => {
             let range_start = usize::try_from(arrow.span.start).ok()?;
             let search_start = usize::try_from(arrow.params.span.end).ok()?;
-            let search_end = usize::try_from(arrow.body.span.start).ok()?;
+            let search_end = usize::try_from(arrow.body.span().start).ok()?;
             let range_end = last_structural_arrow(value, search_start, search_end)?;
             (range_start <= range_end).then(|| ranges.push(range_start..range_end))
         }

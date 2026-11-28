@@ -453,7 +453,7 @@ pub(crate) fn script_top_level_binding_names(
         .into_iter()
         .find_map(|source_type| {
             with_shared_parse(parses, script, source_type.with_module(true), |parsed| {
-                if parsed.panicked || !parsed.diagnostics.is_empty() {
+                if parsed.fatal_error || !parsed.diagnostics.is_empty() {
                     return None;
                 }
                 let semantic = SemanticBuilder::new().build(&parsed.program).semantic;

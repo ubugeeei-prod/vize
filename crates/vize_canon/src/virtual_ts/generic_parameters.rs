@@ -132,7 +132,7 @@ impl GenericParameters {
                 }
             })
             .collect();
-        if parsed.panicked && diagnostics.is_empty() {
+        if parsed.fatal_error && diagnostics.is_empty() {
             diagnostics.push(ScriptParseDiagnostic {
                 message: "Parser could not recover generic parameters".into(),
                 start: 0,
@@ -211,8 +211,7 @@ impl GenericParameters {
         let mut plan = Self {
             raw: raw.into(),
             trailing_line_comment: parsed.program.comments.iter().any(|comment| {
-                matches!(comment.kind, oxc_ast::ast::CommentKind::Line)
-                    && comment.span.end as usize == PREFIX.len() + raw.len()
+                comment.is_line() && comment.span.end as usize == PREFIX.len() + raw.len()
             }),
             parameters,
             diagnostics,

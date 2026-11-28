@@ -28,7 +28,7 @@ fn source_as(
 ) -> (SourceFacts, LocalSymbol) {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, text, source_type).parse();
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     assert_eq!(parsed.diagnostics.len(), 0);
     let built = SemanticBuilder::new()
         .with_build_nodes(false)

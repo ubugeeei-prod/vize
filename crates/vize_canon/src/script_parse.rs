@@ -46,7 +46,7 @@ pub(crate) fn collect_script_parse_diagnostics(
                     }
                 })
                 .collect();
-            (diagnostics, parsed.panicked)
+            (diagnostics, parsed.fatal_error)
         })
     );
 

@@ -85,7 +85,7 @@ mod tests {
     fn helpers_are_parseable_module_exports_and_imports_preserve_depth() {
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, module(), SourceType::d_ts()).parse();
-        assert!(!parsed.panicked && parsed.diagnostics.is_empty());
+        assert!(!parsed.fatal_error && parsed.diagnostics.is_empty());
         assert!(helpers().0.len() > 50);
         assert_eq!(
             import_for(

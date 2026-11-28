@@ -118,7 +118,9 @@ fn dynamic_component_target_type(expression: &Expression<'_>) -> Option<String> 
         }
         Expression::StringLiteral(literal) => {
             let mut reference = crate::virtual_ts::TextBuf::default();
-            push_ts_string_literal(&mut reference, literal.value.as_str());
+            crate::string_literal::with_text(literal, |text| {
+                push_ts_string_literal(&mut reference, text)
+            });
             Some(reference.into_compact())
         }
         Expression::ConditionalExpression(conditional) => {

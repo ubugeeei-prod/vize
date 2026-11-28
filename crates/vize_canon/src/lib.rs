@@ -65,6 +65,7 @@ mod script_parse;
 pub use script_parse::supports_native_script_syntax;
 mod sfc_diagnostics;
 pub mod sfc_typecheck;
+mod string_literal;
 pub mod template_diagnostic_directives;
 pub mod template_instance_names;
 mod text_scan;

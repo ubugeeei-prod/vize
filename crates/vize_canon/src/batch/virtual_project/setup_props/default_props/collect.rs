@@ -283,7 +283,7 @@ pub(super) fn collect_default_names_from_object<'expr, 'ctx>(
     for property in &object.properties {
         match property {
             ObjectPropertyKind::ObjectProperty(property) => {
-                if property.computed || default_value_is_undefined(&property.value) {
+                if property.key.is_computed() || default_value_is_undefined(&property.value) {
                     continue;
                 }
                 let Some(name) = runtime_object_property_name(&property.key) else {
