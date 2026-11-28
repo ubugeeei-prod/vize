@@ -113,7 +113,13 @@ export function useStageLadder(getCompiler: () => WasmModule | null) {
       return { rung, page, lines, marks };
     }),
   );
-  const structuralPages = computed(() => tracePages(ladder.value?.rungs ?? [], page.value));
+  const structuralPages = computed(() =>
+    (ladder.value?.rungs ?? []).flatMap((rung) => {
+      const selected =
+        rung.pages.find((page) => page.key === pageKeys.value[rung.id]) ?? rung.pages[0] ?? null;
+      return tracePages([rung], selected);
+    }),
+  );
   const surfaceUnits = computed(() => {
     const semantic = ladder.value?.rungs.find(({ id }) => id === "l2")?.pages;
     const lower =

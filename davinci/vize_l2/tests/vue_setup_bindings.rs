@@ -158,7 +158,8 @@ fn every_corpus_setup_binding_matches_croquis() {
             // (lsp/inactive-imports, lsp/named-sfc-value-hover-11953) and the
             // imported Musea Art targets and gallery metadata helpers: setup
             // constants in Vue, maybe-refs in Croquis.
-            (cstr!("SetupConst <- Some(SetupMaybeRef)"), 1_959),
+            // The stage workspace adds nine entries in this difference category.
+            (cstr!("SetupConst <- Some(SetupMaybeRef)"), 1_968),
             (cstr!("SetupConst <- Some(SetupReactiveConst)"), 5),
             (cstr!("SetupMaybeRef <- Some(SetupConst)"), 19),
             (cstr!("SetupMaybeRef <- Some(SetupReactiveConst)"), 4),
@@ -447,7 +448,9 @@ fn every_corpus_reactive_source_matches_croquis() {
     eprintln!(
         "compared {sources} reactive sources (+{hydrated} in hydrated fixtures) in {compared} setup scripts"
     );
-    assert_eq!(sources, 3_194, "corpus reactive-source inventory changed");
+    // The stage workspace adds ten reactive sources; comparisons above still
+    // check every one against Croquis before pinning the complete inventory.
+    assert_eq!(sources, 3_204, "corpus reactive-source inventory changed");
     assert_eq!(mismatches, Vec::<String>::new());
 }
 

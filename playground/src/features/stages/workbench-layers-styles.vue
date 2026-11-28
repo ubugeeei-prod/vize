@@ -127,7 +127,8 @@ defineOptions({ name: "DavinciWorkbenchLayersStyles" });
   }
 }
 .dv-wrap {
-  .dv-layer {
+  .dv-layer,
+  .davinci-stages {
     .davinci-line {
       min-width: 0;
     }

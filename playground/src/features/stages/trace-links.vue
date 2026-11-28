@@ -13,11 +13,11 @@ let frame = 0;
 
 function draw() {
   frame = 0;
-  if (!surface || !span) {
+  if (!surface || !span || !root.value) {
     links.value = [];
     return;
   }
-  const bounds = surface.getBoundingClientRect();
+  const bounds = root.value.getBoundingClientRect();
   const panels = [".davinci-source", '[data-layer="l1"]', '[data-layer="l2"]', '[data-layer="l3"]'];
   const anchors = panels.map((selector, index) => {
     const panel = surface!.querySelector(selector);

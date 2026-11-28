@@ -50,7 +50,16 @@ function result(input: string, target: "dom" | "ssr" | "vapor"): SfcCompileResul
         ? []
         : [
             { level: "l1", step: "parse", text: content },
-            { level: "l2", step: "lower", text: "ops=1\n" },
+            {
+              level: "l2",
+              step: "lower",
+              text: '[l2-dump-v2.ops]\nui.interpolation js("x" @8:11) @5:14\n',
+            },
+            {
+              level: "l2",
+              step: "after",
+              text: '[l2-dump-v2.ops]\nui.interpolation js("x" @8:11) @8:11\n',
+            },
             ...(target === "ssr"
               ? [{ level: "l3", step: "lower", text: "[l3-dump-v2.ops]\n" }]
               : []),
@@ -89,6 +98,23 @@ afterEach(() => {
 });
 
 describe("product stage tab", () => {
+  it("uses the overview's selected L2 page for cursor tracing while L3 is active", async () => {
+    const { state, wrapper } = harness();
+    await vi.waitFor(() => expect(state.outputs.value.ssr.code).toContain("ssr-module"));
+    state.outputTarget.value = "ssr";
+    await nextTick();
+    const cursor = state.source.value.indexOf("<template>") + "<template>".length + 9;
+    state.selectStage("l3");
+    state.onCursor(cursor);
+    expect(state.focusSpan.value).toEqual({ start: 5, end: 14 });
+
+    state.selectPage("l2", "l2/after");
+    state.selectStage("l3");
+    state.onCursor(cursor);
+    expect(state.focusSpan.value).toEqual({ start: 8, end: 11 });
+    wrapper.unmount();
+  });
+
   it("uses each target's own compiled module and stages without analyzeSfc", async () => {
     const { state, wrapper, compileSfc, analyzeSfc } = harness();
     await vi.waitFor(() => expect(state.outputs.value.vapor.code).toContain("vapor-module"));
