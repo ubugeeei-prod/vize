@@ -68,7 +68,7 @@ impl ScriptDiagnosticProfile {
                 end: absolute(end)?,
             });
         }
-        if parsed.panicked && diagnostics.is_empty() {
+        if parsed.fatal_error && diagnostics.is_empty() {
             diagnostics.push(ScriptParseDiagnostic {
                 message: "Parser panicked while parsing script".into(),
                 start: block.start(),

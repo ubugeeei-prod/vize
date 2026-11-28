@@ -81,7 +81,7 @@ impl<'a> PlainScriptBridge<'a> {
         if ts.source_type() != SourceType::ts().with_module(true) {
             return Err(PlainScriptBridgeError::Grammar);
         }
-        let retried = ts.parsed().panicked || !ts.parsed().diagnostics.is_empty();
+        let retried = ts.parsed().fatal_error || !ts.parsed().diagnostics.is_empty();
         let original = match (retried, tsx) {
             (false, _) => ts,
             (true, None) => return Err(PlainScriptBridgeError::RetryRequired),
@@ -154,7 +154,7 @@ impl<'a> PlainScriptBridge<'a> {
         drop(other_names);
         let hoist = if needs_hoist {
             // Relocation keeps a recovered TS tree when its parse completed.
-            let hoist_parse = if ts.parsed().panicked { original } else { ts };
+            let hoist_parse = if ts.parsed().fatal_error { original } else { ts };
             NamespaceHoistPlan::from_authored_program(&hoist_parse.parsed().program, block.source())
         } else {
             NamespaceHoistPlan::default()
