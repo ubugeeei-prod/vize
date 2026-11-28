@@ -9,9 +9,11 @@ use std::ops::Range;
 
 mod echo_ranges;
 mod expectations;
+mod literal_owners;
 mod semantic_diagnostics;
 use echo_ranges::EchoRanges;
 use expectations::expect_interval;
+use literal_owners::LiteralOwners;
 
 use vize_atelier_sfc::SfcDescriptor;
 use vize_l0::String as CompactString;
@@ -185,27 +187,23 @@ pub(super) fn with_component_prop_echoes(
     // a callback in another invocation cannot establish its contextual type.
     let protected: vize_l0::FxHashSet<_> =
         callback_primaries.iter().map(|range| range.start).collect();
-    let literal_owners = mappings
-        .iter()
-        .filter(|candidate| {
-            generated
-                .get(candidate.gen_range.clone())
-                .is_some_and(|entry| {
-                    entry.starts_with('"')
-                        && entry.contains("\": ")
-                        && !entry.contains("undefined as never")
-                        && !preceded_by_ts_ignore(generated, candidate.gen_range.start)
-                        && !preceded_by_named_prop_ignore(generated, candidate.gen_range.start)
-                })
-        })
-        .map(|candidate| &candidate.src_range)
-        .collect::<Vec<_>>();
-    let indexed_owners = (literal_owners.len() > echo_ranges::INDEX_THRESHOLD).then(|| {
-        literal_owners
+    let mut literal_owners = LiteralOwners::new(
+        mappings
             .iter()
-            .copied()
-            .collect::<vize_l0::FxHashSet<_>>()
-    });
+            .filter(|candidate| {
+                generated
+                    .get(candidate.gen_range.clone())
+                    .is_some_and(|entry| {
+                        entry.starts_with('"')
+                            && entry.contains("\": ")
+                            && !entry.contains("undefined as never")
+                            && !preceded_by_ts_ignore(generated, candidate.gen_range.start)
+                            && !preceded_by_named_prop_ignore(generated, candidate.gen_range.start)
+                    })
+            })
+            .map(|candidate| &candidate.src_range)
+            .collect(),
+    );
     let mut echoes = Vec::new();
     for mapping in mappings {
         if protected.contains(&mapping.gen_range.start) {
@@ -235,15 +233,7 @@ pub(super) fn with_component_prop_echoes(
             ]));
             continue;
         }
-        let has_literal_owner = indexed_owners.as_ref().map_or_else(
-            || {
-                literal_owners
-                    .iter()
-                    .any(|source| **source == mapping.src_range)
-            },
-            |owners| owners.contains(&mapping.src_range),
-        );
-        if has_literal_owner {
+        if literal_owners.contains(&mapping.src_range) {
             echoes.push(ContentMapperDiagnosticDirective([
                 mapping.src_range.start,
                 mapping.src_range.len(),

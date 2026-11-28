@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use super::ContentMapperDiagnosticDirective;
 
-/// Keep short SFCs on their allocation-free linear membership path.
+/// Keep short batches on their allocation-free linear membership path.
 pub(super) const INDEX_THRESHOLD: usize = 256;
 
 /// Existing directives may overlap. Their union is disjoint before new
@@ -15,7 +15,10 @@ pub(super) struct EchoRanges(Option<BTreeMap<usize, usize>>);
 
 impl EchoRanges {
     pub(super) fn new(existing: &[ContentMapperDiagnosticDirective], echoes: usize) -> Self {
-        if existing.len().saturating_add(echoes) <= INDEX_THRESHOLD {
+        // A giant directive table does not make a short echo batch quadratic.
+        // Keep its original scans instead of sorting/copying the whole table
+        // before only one or a few queries. The bound counts actual probes.
+        if echoes <= INDEX_THRESHOLD {
             return Self(None);
         }
         let mut sorted = existing

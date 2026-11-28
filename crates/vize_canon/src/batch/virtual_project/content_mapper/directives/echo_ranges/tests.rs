@@ -90,3 +90,22 @@ fn small_sfc_path_observes_appended_directives_without_an_index() {
     assert!(index.overlaps(&existing, 2, 3));
     assert!(!index.overlaps(&existing, 4, 5));
 }
+
+#[test]
+fn giant_existing_table_keeps_short_echo_batches_on_the_original_scans() {
+    for echoes in [1, 2, 4, INDEX_THRESHOLD] {
+        let mut existing = (0..1024)
+            .map(|index| directive(index * 4, index * 4 + 2))
+            .collect::<Vec<_>>();
+        let mut index = EchoRanges::new(&existing, echoes);
+        assert!(index.0.is_none());
+        for (start, end) in [(0, 1), (1, 1), (4092, 4094), (4096, 4098)] {
+            let expected = overlaps(&existing, start, end);
+            assert_eq!(index.overlaps(&existing, start, end), expected);
+            if !expected {
+                index.insert(start, end);
+                existing.push(directive(start, end));
+            }
+        }
+    }
+}
