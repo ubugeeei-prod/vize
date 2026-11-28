@@ -92,7 +92,19 @@ const build = (recipe: string, repo: string, name: string, destination: string) 
   );
   fs.writeFileSync(path.join(destination, "build.jsonl"), result.stdout ?? "");
   fs.writeFileSync(path.join(destination, "build-stderr.txt"), result.stderr ?? "");
-  assert.equal(result.status, 0, result.stderr);
+  if (result.status !== 0) {
+    const diagnostics = result.stdout
+      .split("\n")
+      .flatMap((line) => {
+        if (!line.trim()) return [];
+        const value = JSON.parse(line) as { reason?: string; message?: { rendered?: string } };
+        return value.reason === "compiler-message" && value.message?.rendered
+          ? [value.message.rendered]
+          : [];
+      })
+      .join("\n");
+    assert.equal(result.status, 0, diagnostics + result.stderr);
+  }
   const messages: unknown[] = result.stdout
     .trim()
     .split("\n")

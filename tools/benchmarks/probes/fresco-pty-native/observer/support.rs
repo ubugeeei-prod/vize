@@ -19,7 +19,11 @@ pub(super) fn sha_file(path: &Path) -> Result<String> {
     loop {
         let bytes = file.read(&mut buffer)?;
         if bytes == 0 {
-            return Ok(format!("{:x}", digest.finalize()));
+            return Ok(digest
+                .finalize()
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect());
         }
         digest.update(&buffer[..bytes]);
     }
@@ -59,7 +63,7 @@ pub(super) fn drain(mut stream: impl Read + Send + 'static, path: &Path, pty: bo
     let path = path.to_owned();
     let (send, result) = mpsc::channel();
     let thread = thread::spawn(move || {
-        let mut run = || -> io::Result<u64> {
+        let run = || -> io::Result<u64> {
             let mut out = File::create(path)?;
             let mut buf = [0u8; 65536];
             let mut bytes = 0;
