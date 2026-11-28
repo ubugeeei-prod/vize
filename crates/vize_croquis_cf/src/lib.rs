@@ -55,6 +55,7 @@ mod analyzer;
 mod diagnostics;
 pub mod facts;
 mod graph;
+use vize_croquis::js_str;
 mod module_paths;
 pub mod providers;
 mod registry;

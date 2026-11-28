@@ -142,7 +142,9 @@ impl<'a> Visit<'a> for Finder<'_, '_, 'a> {
             let tree = extract::router(self.project, self.module, self.script, it);
             self.trees.push(tree);
         } else if let Some(member) = it.callee.get_inner_expression().as_member_expression()
-            && member.static_property_name() == Some("addRoute")
+            && member
+                .static_property_name()
+                .is_some_and(|name| name == "addRoute")
         {
             self.open.push(OpenReason::AddRoute {
                 module: self.module,

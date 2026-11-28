@@ -62,7 +62,13 @@ impl<'a> Visit<'a> for Imports<'_> {
                 })
         });
         if runtime {
-            self.add(import.source.value.as_str());
+            self.add(
+                import
+                    .source
+                    .value
+                    .as_str()
+                    .unwrap_or(crate::js_str::UNMATCHED),
+            );
         }
     }
 
@@ -70,7 +76,7 @@ impl<'a> Visit<'a> for Imports<'_> {
         if let oxc_ast::ast::Expression::StringLiteral(source) =
             import.source.get_inner_expression()
         {
-            self.add(source.value.as_str());
+            self.add(source.value.as_str().unwrap_or(crate::js_str::UNMATCHED));
         }
         walk::walk_import_expression(self, import);
     }

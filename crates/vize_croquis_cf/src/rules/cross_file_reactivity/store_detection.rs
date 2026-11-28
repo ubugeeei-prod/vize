@@ -47,7 +47,7 @@ pub fn collect_store_factories(source: &str) -> StoreFactories {
     let allocator = Allocator::default();
     let source_type = SourceType::from_path("module.ts").unwrap_or_default();
     let ret = Parser::new(&allocator, source, source_type).parse();
-    if ret.panicked {
+    if ret.fatal_error {
         return StoreFactories::default();
     }
     collect_from_program(&ret.program)
@@ -58,12 +58,12 @@ fn collect_from_program(program: &Program<'_>) -> StoreFactories {
     let mut define_store_aliases: FxHashSet<&str> = FxHashSet::default();
     for stmt in program.body.iter() {
         if let Statement::ImportDeclaration(import) = stmt
-            && import.source.value.as_str() == "pinia"
+            && import.source.value == "pinia"
             && let Some(specifiers) = &import.specifiers
         {
             for spec in specifiers.iter() {
                 if let ImportDeclarationSpecifier::ImportSpecifier(s) = spec
-                    && s.imported.name().as_str() == "defineStore"
+                    && crate::js_str::export_name_str(&s.imported) == "defineStore"
                 {
                     define_store_aliases.insert(s.local.name.as_str());
                 }
@@ -79,8 +79,8 @@ fn collect_from_program(program: &Program<'_>) -> StoreFactories {
     for stmt in program.body.iter() {
         let decl = match stmt {
             Statement::VariableDeclaration(decl) => Some(&**decl),
-            Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                Some(Declaration::VariableDeclaration(decl)) => Some(&**decl),
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::VariableDeclaration(decl) => Some(&**decl),
                 _ => None,
             },
             _ => None,

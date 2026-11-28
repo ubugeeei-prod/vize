@@ -63,10 +63,15 @@ pub(super) fn named<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed {
+        if property.key.is_computed() {
             return None;
         }
-        match property.key.static_name()?.as_ref() {
+        match property
+            .key
+            .static_name()?
+            .as_str()
+            .unwrap_or(crate::js_str::UNMATCHED)
+        {
             "name" => name = Some((static_string(&property.value)?, span(property.value.span()))),
             "path" => return None,
             "params" => params = params_of(&property.value, span, global),
@@ -96,14 +101,14 @@ fn params_of<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return Params::Unknown;
         };
-        if property.computed {
+        if property.key.is_computed() {
             return Params::Unknown;
         }
-        let Some(key) = property.key.static_name() else {
+        let Some(key) = crate::js_str::key_static_name(&property.key) else {
             return Params::Unknown;
         };
         entries.push(ParamArg {
-            key: CompactString::new(key.as_ref()),
+            key,
             key_span: span(property.key.span()),
             value_span: span(property.value.span()),
             value: kind(&property.value, global),

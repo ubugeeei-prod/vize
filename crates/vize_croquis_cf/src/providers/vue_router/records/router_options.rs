@@ -18,7 +18,7 @@ pub(super) fn routes_property<'b, 'a>(
     for property in &options.properties {
         match property {
             ObjectPropertyKind::SpreadProperty(_) => routes = Slot::Unknown,
-            ObjectPropertyKind::ObjectProperty(property) if property.computed => {
+            ObjectPropertyKind::ObjectProperty(property) if property.key.is_computed() => {
                 routes = Slot::Unknown;
             }
             ObjectPropertyKind::ObjectProperty(property) => {
@@ -39,8 +39,8 @@ pub(super) fn instance_exports(script: &Script<'_>, span: oxc_span::Span) -> Vec
     for statement in &script.program.body {
         let declaration = match statement {
             Statement::VariableDeclaration(declaration) => Some(&**declaration),
-            Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                Some(Declaration::VariableDeclaration(declaration)) => Some(&**declaration),
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::VariableDeclaration(declaration) => Some(&**declaration),
                 _ => None,
             },
             Statement::ExportDefaultDeclaration(export) => {
@@ -75,10 +75,8 @@ pub(in crate::providers::vue_router) fn static_string(
     expr: &Expression<'_>,
 ) -> Option<CompactString> {
     match expr.get_inner_expression() {
-        Expression::StringLiteral(literal) => Some(CompactString::new(literal.value.as_str())),
-        Expression::TemplateLiteral(literal) => literal
-            .single_quasi()
-            .map(|quasi| CompactString::new(quasi.as_str())),
+        Expression::StringLiteral(literal) => Some(crate::js_str::value(literal.value)),
+        Expression::TemplateLiteral(literal) => literal.single_quasi().map(crate::js_str::value),
         _ => None,
     }
 }

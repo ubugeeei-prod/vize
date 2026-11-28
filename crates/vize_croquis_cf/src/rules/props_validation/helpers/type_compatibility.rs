@@ -15,7 +15,7 @@ pub(in super::super) fn prop_type_accepts_actual(
     let source = cstr!("type __Expected = {expected}; type __Actual = {actual};");
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return true;
     }
     let mut statements = parsed.program.body.iter();
@@ -70,7 +70,7 @@ fn accepts(
             let source = cstr!("type __Alias = {body};");
             let allocator = Allocator::default();
             let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-            if parsed.panicked || !parsed.diagnostics.is_empty() {
+            if parsed.fatal_error || !parsed.diagnostics.is_empty() {
                 return None;
             }
             let Some(Statement::TSTypeAliasDeclaration(alias)) = parsed.program.body.first() else {

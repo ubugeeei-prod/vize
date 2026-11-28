@@ -63,7 +63,9 @@ impl<'a> Script<'a> {
     pub fn import_of(&self, symbol: SymbolId) -> Option<Import<'a>> {
         let node = self.semantic.symbol_declaration(symbol);
         let imported = match node.kind() {
-            AstKind::ImportSpecifier(named) => Imported::Named(named.imported.name().as_str()),
+            AstKind::ImportSpecifier(named) => {
+                Imported::Named(crate::js_str::export_name_str(&named.imported))
+            }
             AstKind::ImportDefaultSpecifier(_) => Imported::Default,
             AstKind::ImportNamespaceSpecifier(_) => Imported::Namespace,
             _ => return None,
@@ -73,7 +75,11 @@ impl<'a> Script<'a> {
             return None;
         };
         Some(Import {
-            source: declaration.source.value.as_str(),
+            source: declaration
+                .source
+                .value
+                .as_str()
+                .unwrap_or(crate::js_str::UNMATCHED),
             imported,
         })
     }
@@ -108,15 +114,19 @@ impl<'a> Script<'a> {
 
     /// The initializer of the `const` binding `symbol` (`const x = init`).
     pub fn const_of(&self, symbol: SymbolId) -> Option<&'a Expression<'a>> {
-        let AstKind::VariableDeclarator(declarator) =
-            self.semantic.symbol_declaration(symbol).kind()
-        else {
+        let node = self.semantic.symbol_declaration(symbol);
+        let AstKind::VariableDeclarator(declarator) = node.kind() else {
             return None;
         };
         let BindingPattern::BindingIdentifier(binding) = &declarator.id else {
             return None;
         };
-        (declarator.kind == VariableDeclarationKind::Const
+        let AstKind::VariableDeclaration(declaration) =
+            self.semantic.nodes().parent_kind(node.id())
+        else {
+            return None;
+        };
+        (declaration.kind == VariableDeclarationKind::Const
             && binding.symbol_id.get() == Some(symbol))
         .then_some(declarator.init.as_ref())
         .flatten()
@@ -164,7 +174,7 @@ pub(super) fn with_script<R>(
 ) -> Option<R> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, block.text, block.source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let program = allocator.alloc(parsed.program);
@@ -186,8 +196,8 @@ fn collect_exports<'a>(script: &Script<'a>) -> Vec<(&'a str, Export<'a>)> {
     let mut exports = Vec::new();
     for statement in &script.program.body {
         match statement {
-            Statement::ExportNamedDeclaration(export) => {
-                if let Some(Declaration::VariableDeclaration(declaration)) = &export.declaration {
+            Statement::ExportDeclaration(export) => {
+                if let Declaration::VariableDeclaration(declaration) = &export.declaration {
                     for declarator in &declaration.declarations {
                         if let BindingPattern::BindingIdentifier(binding) = &declarator.id
                             && let Some(symbol) = binding.symbol_id.get()
@@ -196,13 +206,23 @@ fn collect_exports<'a>(script: &Script<'a>) -> Vec<(&'a str, Export<'a>)> {
                         }
                     }
                 }
+            }
+            Statement::ExportFromDeclaration(export) => {
+                let source = export
+                    .source
+                    .value
+                    .as_str()
+                    .unwrap_or(crate::js_str::UNMATCHED);
                 for specifier in &export.specifiers {
-                    let exported = specifier.exported.name().as_str();
-                    if let Some(source) = &export.source {
-                        let name = specifier.local.name().as_str();
-                        let source = source.value.as_str();
-                        exports.push((exported, Export::From { source, name }));
-                    } else if let ModuleExportName::IdentifierReference(local) = &specifier.local
+                    let exported = crate::js_str::export_name_str(&specifier.exported);
+                    let name = crate::js_str::export_name_str(&specifier.local);
+                    exports.push((exported, Export::From { source, name }));
+                }
+            }
+            Statement::ExportNamedDeclaration(export) => {
+                for specifier in &export.specifiers {
+                    let exported = crate::js_str::export_name_str(&specifier.exported);
+                    if let ModuleExportName::IdentifierReference(local) = &specifier.local
                         && let Some(symbol) = script.symbol(local)
                     {
                         exports.push((exported, Export::Local(symbol)));

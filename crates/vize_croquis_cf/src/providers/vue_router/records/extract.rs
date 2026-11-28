@@ -206,13 +206,20 @@ impl Extractor<'_, '_> {
         let mut components = Vec::new();
         for property in &object.properties {
             let property = match property {
-                ObjectPropertyKind::ObjectProperty(property) if !property.computed => property,
+                ObjectPropertyKind::ObjectProperty(property) if !property.key.is_computed() => {
+                    property
+                }
                 _ => {
                     (name, path, children) = (Slot::Unknown, Slot::Unknown, Slot::Unknown);
                     continue;
                 }
             };
-            match property.key.static_name().as_deref() {
+            match property
+                .key
+                .static_name()
+                .as_ref()
+                .and_then(|name| name.as_str())
+            {
                 Some("name") => {
                     let value_span = script.span(property.value.span());
                     name = match static_string(&property.value) {
@@ -293,15 +300,19 @@ impl Extractor<'_, '_> {
                 .import(ident)
                 .filter(|import| import.imported == Imported::Default)
                 .map(|import| import.source),
-            Expression::ArrowFunctionExpression(arrow) if arrow.expression => arrow
-                .get_expression()
-                .and_then(|body| match body.get_inner_expression() {
-                    Expression::ImportExpression(import) => match &import.source {
-                        Expression::StringLiteral(source) => Some(source.value.as_str()),
+            Expression::ArrowFunctionExpression(arrow) => {
+                arrow
+                    .get_expression()
+                    .and_then(|body| match body.get_inner_expression() {
+                        Expression::ImportExpression(import) => match &import.source {
+                            Expression::StringLiteral(source) => {
+                                Some(source.value.as_str().unwrap_or(crate::js_str::UNMATCHED))
+                            }
+                            _ => None,
+                        },
                         _ => None,
-                    },
-                    _ => None,
-                }),
+                    })
+            }
             _ => None,
         };
         if let Some(target) =

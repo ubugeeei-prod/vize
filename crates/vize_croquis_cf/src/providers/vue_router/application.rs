@@ -277,6 +277,8 @@ impl<'a> Visit<'a> for Finder<'_, '_, 'a> {
             Statement::VariableDeclaration(_)
                 | Statement::ExpressionStatement(_)
                 | Statement::ImportDeclaration(_)
+                | Statement::ExportDeclaration(_)
+                | Statement::ExportFromDeclaration(_)
                 | Statement::ExportNamedDeclaration(_)
                 | Statement::ExportDefaultDeclaration(_)
         );
