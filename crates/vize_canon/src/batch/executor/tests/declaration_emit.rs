@@ -72,6 +72,30 @@ declare const __vize_component__: {
 }
 
 #[test]
+fn strips_instance_witness_without_removing_authored_or_nested_members() {
+    let source = r#"declare const __vize_component__: {
+    readonly __vizeComponentMarker: true;
+    readonly __vizeComponentSelf?: (() => typeof __vize_component__) & {
+        readonly raw: Instance extends { readonly __vizeRawProps?: infer P } ? P : unknown;
+        readonly props: Props;
+    };
+    readonly __vizeRawProps?: Props;
+    nested: { readonly __vizeComponentSelf?: () => string };
+} & Constructor;
+export interface PublicProps { readonly __vizeComponentSelf?: () => number; }
+"#;
+    assert_eq!(
+        strip_internal_vue_declaration_fields(source).unwrap(),
+        r#"declare const __vize_component__: {
+    readonly __vizeRawProps?: Props;
+    nested: { readonly __vizeComponentSelf?: () => string };
+} & Constructor;
+export interface PublicProps { readonly __vizeComponentSelf?: () => number; }
+"#
+    );
+}
+
+#[test]
 fn retains_authored_marker_text_outside_generated_metadata() {
     let source = r#"export interface PublicProps {
     label: "__vizeComponentMarker";
