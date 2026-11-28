@@ -21,6 +21,7 @@ import type { Plan } from "./model.ts";
 import { authenticateNative } from "./native.ts";
 import { installed, validateProvider } from "./providers.ts";
 import { nativeSourceClosure } from "./native-source.ts";
+import { GENERATED_SLOTS, verifyProducerSlot } from "./producer-slots.ts";
 
 export const helper = path.dirname(fileURLToPath(import.meta.url));
 function json(file: string, value: unknown): void {
@@ -186,6 +187,9 @@ export async function prepare(base: string, head: string, output: string): Promi
     );
     nativeSourceClosure(sources[variant], variant, Object.keys(receipt.sourceFiles), out);
   }
+  const slotProofs = [];
+  const generatedDirectory = path.join(out, "native-generated-source");
+  mkdirSync(generatedDirectory);
   for (const [file, expected] of Object.entries(receipt.sourceFiles)) {
     const bytes = git(
       out,
@@ -194,8 +198,34 @@ export async function prepare(base: string, head: string, output: string): Promi
       "show",
       `${SPEC.native.source}:${file}`,
     );
-    assert.equal(sha256(bytes), expected, `producer receipt source differs: ${file}`);
+    const generated = GENERATED_SLOTS.has(file as "npm/native/index.js" | "npm/native/index.d.ts");
+    const basename = path.basename(file);
+    const artifact = generated
+      ? identifyFile(path.join(path.dirname(native.image), basename))
+      : null;
+    const diff = generated
+      ? identifyFile(path.join(helper, "native-generated", basename + ".diff"))
+      : null;
+    slotProofs.push(verifyProducerSlot(file, { sha256: sha256(bytes) }, expected, artifact, diff));
+    if (generated) {
+      writeFileSync(path.join(generatedDirectory, basename + ".git675"), bytes);
+      cpSync(
+        path.join(path.dirname(native.image), basename),
+        path.join(generatedDirectory, basename + ".artifact675"),
+      );
+      cpSync(
+        path.join(helper, "native-generated", basename + ".diff"),
+        path.join(generatedDirectory, basename + ".diff"),
+      );
+    }
   }
+  assert.equal(slotProofs.filter((proof) => "artifactSha256" in proof).length, 2);
+  json(path.join(generatedDirectory, "source-slot-authorities.json"), {
+    slots: slotProofs,
+    actualJsBuildEntryAndTypes:
+      "A/B immutable Git source, separately archived in native-entry; common image generated declarations are reference-only",
+    sdkOrNativeBeforeAfterCredit: false,
+  });
   const build = path.join(out, "build-provider");
   const host = path.join(out, "host-provider");
   const npm = realpathSync(path.join(path.dirname(process.execPath), "npm"));
@@ -337,7 +367,7 @@ export async function prepare(base: string, head: string, output: string): Promi
     ...Object.values(packages).flatMap((pkg) =>
       installed(path.join(pkg, "dist")).filter((file): file is FileIdentity => "sha256" in file),
     ),
-    ...["bundles", "native-entry"].flatMap((directory) =>
+    ...["bundles", "native-entry", "native-generated-source"].flatMap((directory) =>
       installed(path.join(out, directory)).filter((file): file is FileIdentity => "sha256" in file),
     ),
   ];
