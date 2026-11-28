@@ -3,7 +3,10 @@
 use std::path::Path;
 
 use super::{CONTENT_MAPPER_SPAN_FEATURES_NAVIGATION_TARGET, ContentMapperSpanKind};
-use crate::batch::generate_vue_content_mapper_transform;
+use crate::batch::{
+    ContentMapperTransformOptions, generate_vue_content_mapper_transform,
+    generate_vue_content_mapper_transform_with_options,
+};
 
 /// The line declaring the default export's value, and the export itself.
 fn default_export(text: &str) -> Option<(&str, &str)> {
@@ -126,4 +129,53 @@ fn avoids_a_filename_collision_with_an_authored_module_binding() {
             .expect("transform");
         assert_declared_export(&result.text, value);
     }
+}
+
+#[test]
+fn component_attribute_unions_are_imported_from_one_package_module() {
+    let source = r#"<script setup lang="ts">
+import Child from "./Child.vue";
+</script>
+<template><Child data-test-id="shared" @save-item="() => {}" /></template>
+"#;
+
+    for file_name in ["First.vue", "Second.vue"] {
+        let result = generate_vue_content_mapper_transform_with_options(
+            Path::new(file_name),
+            source,
+            ContentMapperTransformOptions::default().with_external_component_attrs_module(true),
+        )
+        .expect("content mapper transform");
+        let text = result.text.as_str();
+        assert_eq!(
+            text.matches(
+                "import type { VizeComponentAttrCamel as $ComponentAttrCamel, VizeComponentGlobalHtmlAttrs as $ComponentGlobalHtmlAttrs } from \"vize/content-mapper-helpers\";"
+            )
+            .count(),
+            1,
+            "{text}"
+        );
+        for duplicated in [
+            "type $ComponentAttrCamel<",
+            "type $ComponentNativeAttrNames =",
+            "type $ComponentGlobalHtmlAttrs =",
+        ] {
+            assert_eq!(
+                text.matches(duplicated).count(),
+                0,
+                "{duplicated} must stay in the shared package module:\n{text}"
+            );
+        }
+    }
+
+    let self_contained = generate_vue_content_mapper_transform(Path::new("Standalone.vue"), source)
+        .expect("self-contained content mapper transform");
+    assert_eq!(
+        self_contained
+            .text
+            .matches("type $ComponentNativeAttrNames =")
+            .count(),
+        1,
+        "standalone transforms must not require an installed vize package"
+    );
 }

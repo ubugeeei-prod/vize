@@ -19,6 +19,7 @@ mod legacy_vue2;
 mod macro_anchors;
 mod module_projection;
 mod module_statements;
+mod name_bindings;
 mod options_api;
 mod options_api_bridge;
 mod options_api_props_identifiers;
@@ -144,28 +145,14 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
         recover_lone_setup,
         options_script_source,
     } = script_metadata::ScriptMetadata::new(summary, script_content, generation_options);
-    let local_generic_parameters = generation_options
-        .generic_parameters
-        .is_none()
-        .then(|| generic_param.map(crate::virtual_ts::generic_parameters::GenericParameters::parse))
-        .flatten();
+    let (local_generic_parameters, _generated_names) = name_bindings::bind(
+        summary,
+        generation_options,
+        (generic_param, template_ast.is_some(), &template_usage_names),
+    );
     let generic_parameters = generation_options
         .generic_parameters
         .or(local_generic_parameters.as_ref());
-    let _generated_names = super::generated_names::bind(generic_parameters, summary);
-    if !generation_options.hoist_shared_preamble && !summary.component_usages.is_empty() {
-        let fallback_names = template_ast
-            .is_none()
-            .then(|| super::generated_names::component_helper_reads_without_ast(summary));
-        // The existing conservative set includes type-only template reads,
-        // even when their namespace or global alias has no local value binding.
-        super::generated_names::prepare_component_helpers(summary, |name| {
-            template_usage_names.contains(name)
-                || fallback_names
-                    .as_ref()
-                    .is_some_and(|names| names.contains(name))
-        });
-    }
     preamble::emit_module_preamble(&mut ts, summary, generation_options, legacy_vue2);
     let mut named_value_exports = self::script_module::collect_normal_script_named_value_exports(
         script_content,
