@@ -374,3 +374,6 @@ fn file_url(path: &Path) -> Url {
 fn link_package(source: &Path, target: &Path) {
     crate::ide::tests::symlink_dir(source, target);
 }
+
+#[cfg(feature = "native")]
+mod native_identity;

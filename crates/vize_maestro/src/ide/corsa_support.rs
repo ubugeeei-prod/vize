@@ -41,7 +41,7 @@ mod virtual_document;
 mod workspace_edit;
 
 #[cfg(test)]
-pub(crate) use canonical::canonical_request_path;
+pub(crate) use canonical::{CanonicalMaterializedSource, canonical_request_path};
 pub(crate) use canonical::{
     CanonicalProjectOpenError, CanonicalSemanticPosition, CanonicalUriIndex,
     CanonicalVirtualDocument, ComponentPropNavigationIdentities, ComponentPropSourceCache,
