@@ -67,6 +67,25 @@ test("fresh baseline requires all eight actual helper, kernel and wrapper VC roo
   assert.throws(() => validateProofs(kernel, wrapper, { proofs: { Coma: {} } }, "", false));
 });
 
+test("SGR colors preserve exact proof failures and compiler defects", () => {
+  const { kernel, wrapper, helper } = journals();
+  const changed = { proofs: { Coma: { ...kernel.proofs.Coma, vc_authored: {} } } };
+  const escape = String.fromCharCode(27);
+  const colored = expectedFailure
+    .replace("proof failed", `${escape}[31mproof failed${escape}[0m`)
+    .replace("Coma.vc_authored", `${escape}[1mComa.vc_authored${escape}[0m`);
+  validateProofs(changed, wrapper, helper, colored, "unshifted-first-endpoint");
+  assert.throws(() =>
+    validateProofs(
+      changed,
+      wrapper,
+      helper,
+      `${colored}\n${escape}[31merror[E0308]${escape}[0m: compile defect`,
+      "unshifted-first-endpoint",
+    ),
+  );
+});
+
 test("mutation acceptance is tied to the kernel postcondition and complete unrelated proofs", () => {
   const { kernel, wrapper, helper } = journals();
   const changed = { proofs: { Coma: { ...kernel.proofs.Coma, vc_authored: {} } } };

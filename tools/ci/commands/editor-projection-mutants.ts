@@ -17,6 +17,7 @@ const wrapperGoals = [
   "vc_all_utf8_ranges_match_the_reference_and_fit_the_source_file",
   "vc_authored",
 ];
+const ansiColors = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "gu");
 
 type Journal = { proofs?: { Coma?: Record<string, unknown> } };
 
@@ -61,7 +62,7 @@ export function validateProofs(
   for (const goal of wrapperGoals) assert.ok(solved(outer[goal]), `wrapper goal ${goal}`);
   if (mutant) {
     assert.ok(!solved(actual.vc_authored), "mutant unexpectedly satisfies its contract");
-    const normalized = log.replace(/\x1b\[[0-9;]*m/gu, "").replaceAll("\\", "/");
+    const normalized = log.replace(ansiColors, "").replaceAll("\\", "/");
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
     const failures = [
       ...normalized.matchAll(
