@@ -97,6 +97,46 @@ pub(super) fn emit_scoped_event_references(
     }
 }
 
+/// A closure usage moved to its expectation owner: the references its scope's
+/// replay would emit (`emit_scoped_event_references`), built from the same
+/// context the replay copies.
+pub(super) fn emit_moved_usage_event_references(
+    ts: &mut crate::virtual_ts::TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    ctx: &ComponentPropsContext<'_, '_>,
+    (idx, usage): (usize, &ComponentUsage),
+    indent: &str,
+) {
+    let navigation_ctx = EventNavigationContext {
+        inference_prelude: None,
+        diagnostic_ownership: ctx.source_context().diagnostic_ownership,
+        scopes: &ctx.summary.scopes,
+        template_source: ctx.template_source,
+        template_offset: ctx.template_offset,
+        template_binding_access: ctx.template_binding_access,
+        preserve_event_navigation: ctx.preserve_event_navigation,
+        omit_navigation_references: ctx.omit_navigation_references,
+        check_unknown_events: ctx.check_unknown_events,
+        fallthrough_listener_events: ctx.fallthrough_listener_events,
+        hoist_shared_preamble: ctx.hoist_shared_preamble,
+    };
+    let component_ref = component_binding_reference(
+        ctx.summary,
+        ctx.options,
+        ctx.syntactic_type_only_imported_names,
+        usage.name.as_str(),
+    );
+    emit_usage_event_references(
+        ts,
+        mappings,
+        &navigation_ctx,
+        idx,
+        usage,
+        component_ref.as_str(),
+        indent,
+    );
+}
+
 struct EventNavigationContext<'a> {
     inference_prelude: Option<&'a std::cell::RefCell<super::root_owner_packets::RootOwnerBuffer>>,
     diagnostic_ownership:

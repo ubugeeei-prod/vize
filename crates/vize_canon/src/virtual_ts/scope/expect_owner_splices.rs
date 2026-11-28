@@ -1,22 +1,23 @@
 //! Emit an `@vue-expect-error` owner's checks as one generated interval.
 //!
-//! TypeScript holds one interval per expectation. The template walk emits a
-//! scope's bindings before its listener blocks, and a closure-scoped
-//! component's prop checks in a later replay of that closure, so a sibling's
-//! checks can fall between an owner's own. For an owner whose relocation is
-//! proven, its listeners and its replayed checks are emitted right after its
-//! own bindings instead: its authored render position, in the same block.
-//! Root components keep `root_owner_packets`; everything else keeps its order.
+//! TypeScript holds one interval per expectation, and an expectation owns its
+//! element's opening tag. The template walk emits a scope's bindings before
+//! its listener blocks, a closure-scoped component's prop, event and slot
+//! checks in a later replay of that closure, and native attribute names at
+//! the template top, so another element's checks can fall between an owner's
+//! own. For an owner whose relocation is proven (`plan`), those are emitted
+//! right after its own bindings instead: its authored render position, in the
+//! same block. Root components keep `root_owner_packets`; everything else
+//! keeps its order.
 
 use vize_carton::{FxHashMap, FxHashSet, profile};
 use vize_croquis::analysis::ComponentUsage;
-use vize_croquis::{BindingType, ScopeData, ScopeId, ScopeKind, TemplateExpression};
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
+use vize_croquis::{ScopeId, TemplateExpression};
+use vize_relief::{ElementNode, RootNode};
 
-use super::component_prop_checker::contains_inline_function_prop_value;
 use super::component_slots::{ComponentSlotCheckMeta, generate_component_slot_checks};
 use super::context::{ComponentPropsContext, ScopeGenContext, ScopeMappings};
-use super::empty_component_props::is_empty_props_usage;
+use super::empty_component_props::{generate_moved_empty_checks, is_empty_props_usage};
 use super::root_callback_owners::RootCallbackOwners;
 use super::root_owner_packets::{RelocationSafety, stable_render_flow_with_loops};
 use crate::template_diagnostic_directives::{DirectivePolicy, TemplateDiagnosticDirectives};
@@ -27,26 +28,103 @@ use crate::virtual_ts::expressions::{
 };
 use crate::virtual_ts::types::{VirtualTsCheckOptions, VizeMapping};
 
+mod plan;
+use plan::{PlanInputs, collect_owners, owned_run, plan_owner};
+
+/// The template streams the plan reads: expressions by scope, the ranges
+/// the walk skips, and each loop's re-emitted parent guard.
+pub(super) type Streams<'s, 'e> = (
+    &'s FxHashMap<u32, Vec<&'e TemplateExpression>>,
+    &'s FxHashSet<(u32, u32)>,
+    &'s FxHashMap<u32, vize_carton::String>,
+);
+
 /// What an owner emits after the last binding of its opening tag.
-struct SplicePoint<'a> {
+struct SplicePoint<'a, 'template> {
     end: u32,
-    handlers: Vec<ScopeId>,
+    /// A native owner's attribute-name checks (`native_prop_names`).
+    names: Option<&'a ElementNode<'template>>,
+    /// Listener scopes opened by the owner's tag, in source order.
+    scopes: Vec<ScopeId>,
     usage: Option<(usize, &'a ComponentUsage)>,
+}
+
+impl SplicePoint<'_, '_> {
+    const fn names_only(end: u32) -> Self {
+        Self {
+            end,
+            names: None,
+            scopes: Vec::new(),
+            usage: None,
+        }
+    }
 }
 
 #[derive(Default)]
 pub(super) struct ExpectOwnerSplices<'a, 'template> {
     props: Option<ComponentPropsContext<'a, 'template>>,
-    points: FxHashMap<u32, Vec<SplicePoint<'a>>>,
-    handlers: FxHashSet<u32>,
+    points: FxHashMap<u32, Vec<SplicePoint<'a, 'template>>>,
+    scopes: FxHashSet<u32>,
     usages: FxHashSet<usize>,
+    stranded: FxHashMap<u32, Vec<&'a ElementNode<'template>>>,
+}
+
+/// The owners of the template's `@vue-expect-error` directives, if the
+/// template has any and owner splicing is `enabled` for it.
+fn expected_owners<'a, 't>(
+    root: &'a RootNode<'t>,
+    summary: &vize_croquis::Croquis,
+    enabled: bool,
+) -> Option<Vec<&'a ElementNode<'t>>> {
+    if !enabled
+        || !root.source.contains("@vue-expect-error")
+        || !crate::virtual_ts::script_facts::is_script_setup(summary)
+    {
+        return None;
+    }
+    // The marker is a cheap gate; ownership comes from the shared walk.
+    let directives = TemplateDiagnosticDirectives::for_root(root, 0);
+    let targets: FxHashSet<_> = directives
+        .directives()
+        .iter()
+        .filter(|directive| directive.policy == DirectivePolicy::Expect)
+        .flat_map(|directive| {
+            directive
+                .targets
+                .iter()
+                .map(|range| (range.start, range.end))
+        })
+        .collect();
+    let mut owners = Vec::new();
+    collect_owners(&root.children, &targets, &mut owners);
+    (!owners.is_empty()).then_some(owners)
+}
+
+/// Expected native owners whose attribute-name checks are emitted at their
+/// splice point instead of the template top. `enabled` is `collect`'s gate.
+pub(super) fn native_name_owners(
+    root: &RootNode<'_>,
+    summary: &vize_croquis::Croquis,
+    enabled: bool,
+    streams: Streams<'_, '_>,
+) -> FxHashSet<(u32, u32)> {
+    let Some(owners) = expected_owners(root, summary, enabled) else {
+        return FxHashSet::default();
+    };
+    owners
+        .into_iter()
+        .filter(|element| super::native_prop_names::checks_names(element))
+        .map(|element| (element.loc.span.start, element.loc.span.end))
+        .filter(|&span| owned_run(summary, streams, span, None).is_some())
+        .collect()
 }
 
 impl<'a, 'template> ExpectOwnerSplices<'a, 'template> {
     pub(super) fn collect(
         ctx: &ComponentPropsContext<'a, 'template>,
         usages: Option<&[(usize, &'a ComponentUsage)]>,
-        expressions: &FxHashMap<u32, Vec<&TemplateExpression>>,
+        streams: Streams<'_, '_>,
+        names: &FxHashSet<(u32, u32)>,
         callback_owners: &RootCallbackOwners,
         check_options: VirtualTsCheckOptions,
         script: Option<&str>,
@@ -55,31 +133,15 @@ impl<'a, 'template> ExpectOwnerSplices<'a, 'template> {
         let Some(root) = ctx.template_ast else {
             return result;
         };
-        if !root.source.contains("@vue-expect-error")
-            || !check_options.check_template_bindings
-            || ctx.legacy_vue2
-            || ctx.options.strict_instance_globals
-            || ctx.experimental_strict_slot_children
-            || !crate::virtual_ts::script_facts::is_script_setup(ctx.summary)
-        {
+        let enabled = check_options.check_template_bindings
+            && !ctx.legacy_vue2
+            && !ctx.options.strict_instance_globals
+            && !ctx.experimental_strict_slot_children;
+        let Some(owners) = expected_owners(root, ctx.summary, enabled) else {
             return result;
-        }
-        // The marker is a cheap gate; ownership comes from the shared walk.
-        let directives = TemplateDiagnosticDirectives::for_root(root, 0);
-        let targets: FxHashSet<_> = directives
-            .directives()
-            .iter()
-            .filter(|directive| directive.policy == DirectivePolicy::Expect)
-            .flat_map(|directive| {
-                directive
-                    .targets
-                    .iter()
-                    .map(|range| (range.start, range.end))
-            })
-            .collect();
-        let mut owners = Vec::new();
-        collect_owners(&root.children, &targets, &mut owners);
-        if owners.is_empty() || !stable_render_flow_with_loops(root, ctx.summary) {
+        };
+        let stable = stable_render_flow_with_loops(root, ctx.summary);
+        if !stable && names.is_empty() {
             return result;
         }
         let usages: FxHashMap<_, _> = usages
@@ -90,25 +152,36 @@ impl<'a, 'template> ExpectOwnerSplices<'a, 'template> {
         profile!("canon.virtual_ts.expect_splice.collect", {
             crate::virtual_ts::script_facts::with_bindings(ctx.summary, |bindings| {
                 let safety = RelocationSafety::new(script, bindings);
+                let inputs = PlanInputs {
+                    ctx,
+                    streams,
+                    check_options,
+                    safety: &safety,
+                };
                 for element in owners {
-                    let usage = usages.get(&element.loc.span.start).copied();
-                    let Some((scope, point)) = plan_owner(
-                        ctx,
-                        element,
-                        usage,
-                        expressions,
-                        check_options,
-                        &safety,
-                        |name| bindings.binding_type(name),
-                    ) else {
+                    let span = (element.loc.span.start, element.loc.span.end);
+                    let usage = usages.get(&span.0).copied();
+                    let planned = stable
+                        .then(|| {
+                            plan_owner(&inputs, element, usage, |name| bindings.binding_type(name))
+                        })
+                        .flatten();
+                    let name_owner = names.contains(&span).then_some(element);
+                    // Name checks move even where nothing else may.
+                    let Some((scope, mut point)) = planned.or_else(|| {
+                        let scope = name_owner.and(owned_run(ctx.summary, streams, span, None))?;
+                        Some((scope, SplicePoint::names_only(span.1)))
+                    }) else {
                         continue;
                     };
+                    point.names = name_owner;
                     if callback_owners.has_scope(scope) {
+                        result.stranded.entry(scope).or_default().extend(name_owner);
                         continue;
                     }
                     result
-                        .handlers
-                        .extend(point.handlers.iter().map(|id| id.as_u32()));
+                        .scopes
+                        .extend(point.scopes.iter().map(|id| id.as_u32()));
                     result.usages.extend(point.usage.map(|(idx, _)| idx));
                     result.points.entry(scope).or_default().push(point);
                 }
@@ -123,12 +196,26 @@ impl<'a, 'template> ExpectOwnerSplices<'a, 'template> {
         result
     }
 
+    /// The name checks of owners in `scope` when a root callback owner emits
+    /// its stream. A name check reads no binding, so any position keeps it.
+    pub(super) fn emit_stranded_names(
+        &self,
+        ts: &mut crate::virtual_ts::TextBuf,
+        mappings: &mut Vec<VizeMapping>,
+        (scope, offset): (u32, u32),
+    ) {
+        for element in self.stranded.get(&scope).into_iter().flatten() {
+            super::native_prop_names::emit_element_names(ts, mappings, element, offset);
+        }
+    }
+
     pub(super) fn has_scope(&self, scope: u32) -> bool {
         self.points.contains_key(&scope)
     }
 
-    pub(super) fn moves_handler(&self, scope: u32) -> bool {
-        self.handlers.contains(&scope)
+    /// A listener scope emitted at its owner's splice point.
+    pub(super) fn moves_scope(&self, scope: u32) -> bool {
+        self.scopes.contains(&scope)
     }
 
     /// Closure-scoped usages whose replayed checks moved to their owner.
@@ -198,16 +285,36 @@ impl<'a, 'template> ExpectOwnerSplices<'a, 'template> {
         ts: &mut crate::virtual_ts::TextBuf,
         mappings: &mut ScopeMappings<'_>,
         ctx: &ScopeGenContext<'_, '_>,
-        point: &SplicePoint<'_>,
+        point: &SplicePoint<'_, '_>,
         indent: &str,
     ) {
-        for &handler in &point.handlers {
-            if let Some(scope) = ctx.summary.scopes.get_scope(handler) {
+        if let Some(element) = point.names {
+            super::native_prop_names::emit_element_names(
+                ts,
+                mappings.navigation,
+                element,
+                ctx.template_offset,
+            );
+        }
+        for &moved in &point.scopes {
+            if let Some(scope) = ctx.summary.scopes.get_scope(moved) {
                 super::node::generate_scope_node(ts, mappings, ctx, scope, indent);
             }
         }
         if let (Some((idx, usage)), Some(props)) = (point.usage, self.props.as_ref()) {
-            emit_usage_checks(ts, mappings.navigation, props, idx, usage, indent);
+            // The replay's order: event references, then the usage's checks.
+            super::component_event_navigation::emit_moved_usage_event_references(
+                ts,
+                mappings.navigation,
+                props,
+                (idx, usage),
+                indent,
+            );
+            if is_empty_props_usage(usage) {
+                generate_moved_empty_checks(ts, mappings.navigation, props, (idx, usage), indent);
+            } else {
+                emit_usage_checks(ts, mappings.navigation, props, idx, usage, indent);
+            }
         }
     }
 }
@@ -268,174 +375,4 @@ fn emit_usage_checks(
             experimental_strict_slot_children: ctx.experimental_strict_slot_children,
         },
     );
-}
-
-fn collect_owners<'n, 'a>(
-    children: &'n [TemplateChildNode<'a>],
-    targets: &FxHashSet<(usize, usize)>,
-    owners: &mut Vec<&'n ElementNode<'a>>,
-) {
-    for child in children {
-        match child {
-            TemplateChildNode::Element(element) => {
-                let span = (
-                    element.loc.span.start as usize,
-                    element.loc.span.end as usize,
-                );
-                if targets.contains(&span) {
-                    owners.push(element);
-                }
-                collect_owners(&element.children, targets, owners);
-            }
-            TemplateChildNode::If(node) => {
-                for branch in &node.branches {
-                    collect_owners(&branch.children, targets, owners);
-                }
-            }
-            TemplateChildNode::IfBranch(branch) => {
-                collect_owners(&branch.children, targets, owners)
-            }
-            TemplateChildNode::For(node) => collect_owners(&node.children, targets, owners),
-            _ => {}
-        }
-    }
-}
-
-/// The owner's scope and what moves to its splice point, if relocation is
-/// proven: its bindings are one unguarded run of that scope's ordered stream,
-/// its listeners are direct child blocks, and a component's replay holds only
-/// value and slot checks of static, non-callback props.
-fn plan_owner<'a>(
-    ctx: &ComponentPropsContext<'_, '_>,
-    element: &ElementNode<'_>,
-    usage: Option<(usize, &'a ComponentUsage)>,
-    expressions: &FxHashMap<u32, Vec<&TemplateExpression>>,
-    check_options: VirtualTsCheckOptions,
-    safety: &RelocationSafety<'_>,
-    binding_type: impl Fn(&str) -> Option<BindingType>,
-) -> Option<(u32, SplicePoint<'a>)> {
-    let (start, end) = (element.loc.span.start, element.loc.span.end);
-    let component = match element.tag_type {
-        ElementType::Element => false,
-        ElementType::Component => true,
-        ElementType::Slot | ElementType::Template => return None,
-    };
-    let props_supported = element.props.iter().all(|prop| match prop {
-        PropNode::Attribute(_) => true,
-        PropNode::Directive(directive) => match directive.name {
-            "for" => true,
-            // A component's listeners also have replayed contract checks.
-            "on" if component => false,
-            "bind" | "on" => matches!(
-                directive.arg.as_ref(),
-                Some(ExpressionNode::Simple(arg)) if arg.is_static
-            ),
-            _ => false,
-        },
-    });
-    if !props_supported || (component != usage.is_some()) {
-        return None;
-    }
-    // Every binding inside the opening tag belongs to one scope.
-    let mut owned = None;
-    for (&scope, exprs) in expressions {
-        let first = exprs
-            .iter()
-            .position(|expr| start <= expr.start && expr.start < end);
-        let Some(first) = first else {
-            continue;
-        };
-        let kind = ctx.summary.scopes.get_scope(ScopeId::new(scope))?.kind;
-        if matches!(kind, ScopeKind::EventHandler) {
-            continue;
-        }
-        let run = exprs.get(first..)?;
-        let len = run.iter().take_while(|expr| expr.start < end).count();
-        let ordered = exprs.windows(2).all(|pair| match pair {
-            [a, b] => a.start <= b.start,
-            _ => true,
-        });
-        if owned.is_some()
-            || !ordered
-            || run
-                .iter()
-                .take(len)
-                .any(|expr| expr.end > end || expr.vif_guard.is_some())
-        {
-            return None;
-        }
-        owned = Some((scope, kind));
-    }
-    let (scope, kind) = owned?;
-    if !matches!(
-        kind,
-        ScopeKind::VFor
-            | ScopeKind::VSlot
-            | ScopeKind::ScriptSetup
-            | ScopeKind::JsGlobalUniversal
-            | ScopeKind::JsGlobalBrowser
-            | ScopeKind::JsGlobalNode
-            | ScopeKind::VueGlobal
-    ) {
-        return None;
-    }
-    let mut handlers = Vec::new();
-    for candidate in ctx.summary.scopes.iter() {
-        let ScopeData::EventHandler(data) = candidate.data() else {
-            continue;
-        };
-        if candidate.span.start < start || candidate.span.end > end {
-            continue;
-        }
-        let handler_exprs = expressions
-            .get(&candidate.id.as_u32())
-            .map_or(&[][..], Vec::as_slice);
-        if candidate.parent().map(|parent| parent.as_u32()) != Some(scope)
-            || data.event_name_is_dynamic
-            || handler_exprs.iter().any(|expr| expr.vif_guard.is_some())
-            || !data
-                .handler_expression
-                .as_ref()
-                .is_some_and(|handler| safety.deferred_handler(handler.as_str()))
-        {
-            return None;
-        }
-        handlers.push(candidate.id);
-    }
-    let usage = match usage {
-        Some((idx, usage)) => {
-            let movable = matches!(kind, ScopeKind::VFor | ScopeKind::VSlot)
-                && check_options.check_props
-                && usage.end == end
-                && usage.scope_id.as_u32() == scope
-                && usage.vif_guard.is_none()
-                && usage.events.is_empty()
-                && usage.slots.is_empty()
-                && usage.spread_props.is_empty()
-                && !is_empty_props_usage(usage)
-                && ctx.explicit_generics.alias(usage.start).is_none()
-                && !ctx.dynamic_aliases.is_scoped(usage.start)
-                && binding_type(usage.name.as_str()) == Some(BindingType::SetupConst)
-                && usage.props.iter().all(|prop| {
-                    !prop.name_is_dynamic
-                        && prop.value.as_ref().is_none_or(|value| {
-                            !prop.is_dynamic || !contains_inline_function_prop_value(value)
-                        })
-                });
-            if !movable || !handlers.is_empty() {
-                return None;
-            }
-            Some((idx, usage))
-        }
-        None if handlers.is_empty() || !check_options.check_event_handlers() => return None,
-        None => None,
-    };
-    Some((
-        scope,
-        SplicePoint {
-            end,
-            handlers,
-            usage,
-        },
-    ))
 }

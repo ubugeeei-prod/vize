@@ -78,3 +78,130 @@ fn a_render_time_call_keeps_the_listener_after_the_sibling() {
     let listener = text.find("// @change handler").unwrap();
     assert_eq!(sibling < listener, true);
 }
+
+const OWNER_SCRIPT: &str = "<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport Frame from './Frame.vue'\nimport Item from './Item.vue'\nconst items = ref([])\nconst typed = ref([{ id: 1 }])\nconst memo = 'x'\nconst flag = memo === 'x'\nconst onPick = (value: string) => console.log(value)\nconst onUpdate = (value: string) => console.log(value)\n</script>\n";
+
+/// Which generated `needles` start inside the expectation's interval, in the
+/// diagnostics projection a `tsc` host checks.
+fn owner_covered(header: &str, template: &str, needles: &[&str]) -> Vec<bool> {
+    let source = format!("{header}{OWNER_SCRIPT}<template>\n{template}\n</template>\n");
+    let result = super::super::transform_with_diagnostic_ownership(
+        std::path::Path::new("/project/App.vue"),
+        &source,
+        super::super::ContentMapperTransformOptions::default().with_diagnostics_only(true),
+        None,
+        Some(Default::default()),
+    )
+    .unwrap();
+    let directives = result.diagnostic_directives.unwrap();
+    let [_, _, start, end, _, _] = directives
+        .directives
+        .iter()
+        .find(|row| row.0[4] == DIRECTIVE_POLICY_EXPECT)
+        .unwrap()
+        .0;
+    let text = result.text.as_str();
+    needles
+        .iter()
+        .map(|needle| {
+            let at = text.find(needle).unwrap();
+            start <= at && at < end
+        })
+        .collect()
+}
+
+#[test]
+fn closure_component_listener_and_replay_follow_its_bindings() {
+    let template = "  <Frame><template #menu>\n    <!-- @vue-expect-error --><Item v-for=\"item in items\" :key=\"item.key\" name=\"a\" @pick=\"onPick\" />\n    <p :title=\"memo\" />\n  </template></Frame>";
+    let needles = [
+        "void (item.key)",
+        "= (onPick);",
+        "const __vize_prop_check_0_name",
+        "$NativeElement<\"p\">, \"title\"> = (",
+    ];
+    assert_eq!(
+        owner_covered("", template, &needles),
+        [true, true, true, false]
+    );
+}
+
+#[test]
+fn a_loop_component_owns_its_tag_and_not_its_children() {
+    // Element locations own their opening tag; slot content stays in place.
+    let template = "  <!-- @vue-expect-error --><Item v-for=\"item in typed\" name=\"a\" @pick=\"onPick\">{{ item.nope }}</Item>";
+    let needles = [
+        "= (onPick);",
+        "const __vize_prop_check_0_name",
+        "void (item.nope)",
+    ];
+    assert_eq!(owner_covered("", template, &needles), [true, true, false]);
+}
+
+#[test]
+fn bindingless_closure_component_keeps_its_listener_with_its_replay() {
+    let template = "  <Frame><template #menu>\n    <!-- @vue-expect-error --><Item name=\"a\" @pick=\"(v) => onUpdate(v)\" />\n    <Item :name=\"memo\" />\n  </template></Frame>";
+    let needles = [
+        "(v) => onUpdate(v)",
+        "const __vize_prop_check_0_name",
+        "const __vize_prop_check_1_name",
+    ];
+    assert_eq!(owner_covered("", template, &needles), [true, true, false]);
+}
+
+#[test]
+fn guarded_and_destructured_owners_keep_their_listener() {
+    let owner = "<input :value=\"memo\" @change=\"(event) => onUpdate(event?.target?.value)\" />";
+    let needles = [
+        "$NativeElement<\"input\">, \"value\"> = (",
+        "// @change handler",
+        "$NativeElement<\"p\">, \"title\"> = (",
+    ];
+    for template in [
+        format!(
+            "  <div>\n    <!-- @vue-expect-error -->{}\n    <p :title=\"memo\" />\n  </div>",
+            owner.replace("<input ", "<input v-if=\"flag\" ")
+        ),
+        format!(
+            "  <div v-if=\"flag\">\n    <!-- @vue-expect-error -->{owner}\n    <p :title=\"memo\" />\n  </div>"
+        ),
+        format!(
+            "  <ul><li v-for=\"{{ id }} in typed\" :key=\"id\">\n    <!-- @vue-expect-error -->{owner}\n    <p :title=\"memo\" />\n  </li></ul>"
+        ),
+    ] {
+        assert_eq!(
+            owner_covered("", &template, &needles),
+            [true, true, false],
+            "{template}"
+        );
+    }
+}
+
+#[test]
+fn an_owner_cut_by_its_else_branch_keeps_its_order() {
+    // Splicing after the v-if branch would cut the chain apart.
+    let template = "  <div>\n    <!-- @vue-expect-error --><input v-if=\"flag\" :value=\"memo\" @change=\"(event) => onUpdate(event?.target?.value)\" />\n    <p v-else :title=\"memo\" />\n  </div>";
+    let source = format!("{OWNER_SCRIPT}<template>\n{template}\n</template>\n");
+    let text = transform(&source).text;
+    let sibling = text.find("$NativeElement<\"p\">, \"title\">").unwrap();
+    let listener = text.find("// @change handler").unwrap();
+    assert_eq!(sibling < listener, true);
+}
+
+#[test]
+fn unknown_prop_name_checks_follow_their_native_owner() {
+    let needles = [
+        "$NativeElement<\"p\">, \"title\"> = (",
+        "{ \"nope\": undefined as never }",
+        "$NativeElement<\"input\">, \"value\"> = (",
+    ];
+    for template in [
+        "  <div>\n    <p :title=\"memo\" />\n    <!-- @vue-expect-error --><input :nope=\"memo\" :value=\"memo\" />\n  </div>",
+        "  <ul><li v-for=\"row in typed\" :key=\"row.id\">\n    <p :title=\"memo\" />\n    <!-- @vue-expect-error --><input :nope=\"memo\" :value=\"memo\" />\n  </li></ul>",
+    ] {
+        assert_eq!(
+            owner_covered("<!-- @checkUnknownProps true -->\n", template, &needles),
+            [false, true, true],
+            "{template}"
+        );
+    }
+}

@@ -1,0 +1,29 @@
+<script setup lang="ts">
+import { ref } from "vue"
+import Frame from "./Frame.vue"
+import Item from "./Item.vue"
+import Field from "./Field.vue"
+import Fmt from "./Fmt.vue"
+import Box from "./Box.vue"
+const items = ref([])
+const typed = ref([{ id: 1 }])
+const memo = "x"
+const title = "y"
+const flag = Math.random() > 0.5
+const attrs = { label: "z" }
+const onPick = (value: string) => console.log(value)
+const onUpdate = (value: string) => console.log(value)
+</script>
+<template>
+  <Frame><template #menu>
+    <!-- @vue-expect-error --><Item v-for="item in items" :key="item.key" name="a" @pick="onPick" />
+    <!-- @vue-expect-error --><Item name="a" @pick="(v) => onUpdate(v.nope)" />
+    <!-- @vue-expect-error --><Field v-for="item in items" :key="item.key" v-model="title" />
+    <!-- @vue-expect-error --><Item v-for="item in items" :key="item.key" v-bind="attrs" name="a" />
+    <!-- @vue-expect-error --><Fmt v-for="item in items" :key="item.key" :format="(v) => v" />
+    <!-- @vue-expect-error --><Box v-for="item in items" :key="item.key"><template #default="{ value }">{{ value }}</template></Box>
+    <Item :name="memo.nope" />
+    <!-- @vue-expect-error --><Item v-for="item in typed" :key="item.id" name="a" @pick="onPick" />
+  </template></Frame>
+  <p :title="title" />
+</template>

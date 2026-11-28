@@ -82,3 +82,4 @@ pub(crate) use ts_suppression_comments::{
     callback_parameters_on_ignored_line_with_ranges,
 };
 pub(crate) use value_checks::{TemplateValueCheckTables, TemplateValueChecks};
+pub(crate) use vif_chain::is_v_if_chain_boundary;
