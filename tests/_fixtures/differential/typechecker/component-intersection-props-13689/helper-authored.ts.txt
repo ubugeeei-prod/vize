@@ -1,0 +1,2 @@
+export type Authored = { authored: string };
+export const mine: Authored = { authored: 'yes' };

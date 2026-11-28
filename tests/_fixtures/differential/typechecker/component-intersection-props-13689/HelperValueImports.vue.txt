@@ -1,0 +1,25 @@
+<script setup lang="ts">
+import Child from './Child.vue';
+import {
+  mine as $PublicInstanceProps,
+  mine as $ComponentPublicOverloads,
+  mine as $FinitePropKeys,
+  mine as $StaticRawKeys,
+  mine as $ComponentSourcePropKeys,
+  mine as $SetupPropKeys,
+  mine as $AdditionalComponentProps,
+  mine as $ExpandedComponentUsageProps,
+  mine as $ComponentUsageProps,
+} from './helper-authored';
+</script>
+<template>
+  <Child :label="($PublicInstanceProps as typeof $PublicInstanceProps).authored" />
+  <Child :label="($ComponentPublicOverloads as typeof $ComponentPublicOverloads).authored" />
+  <Child :label="($FinitePropKeys as typeof $FinitePropKeys).authored" />
+  <Child :label="($StaticRawKeys as typeof $StaticRawKeys).authored" />
+  <Child :label="($ComponentSourcePropKeys as typeof $ComponentSourcePropKeys).authored" />
+  <Child :label="($SetupPropKeys as typeof $SetupPropKeys).authored" />
+  <Child :label="($AdditionalComponentProps as typeof $AdditionalComponentProps).authored" />
+  <Child :label="($ExpandedComponentUsageProps as typeof $ExpandedComponentUsageProps).authored" />
+  <Child :label="($ComponentUsageProps as typeof $ComponentUsageProps).authored" />
+</template>

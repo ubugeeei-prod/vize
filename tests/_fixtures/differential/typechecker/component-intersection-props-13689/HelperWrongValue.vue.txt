@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import Child from './Child.vue';
+type $ComponentUsageProps = { authored: number };
+const mine: $ComponentUsageProps = { authored: 123 };
+</script>
+<template>
+  <Child :label="(mine as $ComponentUsageProps).authored" />
+</template>

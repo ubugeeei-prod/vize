@@ -1,0 +1,24 @@
+<script setup lang="ts">
+import Child from './Child.vue';
+namespace $PublicInstanceProps { export type Authored = { authored: string }; }
+namespace $ComponentPublicOverloads { export type Authored = { authored: string }; }
+namespace $FinitePropKeys { export type Authored = { authored: string }; }
+namespace $StaticRawKeys { export type Authored = { authored: string }; }
+namespace $ComponentSourcePropKeys { export type Authored = { authored: string }; }
+namespace $SetupPropKeys { export type Authored = { authored: string }; }
+namespace $AdditionalComponentProps { export type Authored = { authored: string }; }
+namespace $ExpandedComponentUsageProps { export type Authored = { authored: string }; }
+namespace $ComponentUsageProps { export type Authored = { authored: string }; }
+const mine = { authored: 'yes' };
+</script>
+<template>
+  <Child :label="(mine as $PublicInstanceProps.Authored).authored" />
+  <Child :label="(mine as $ComponentPublicOverloads.Authored).authored" />
+  <Child :label="(mine as $FinitePropKeys.Authored).authored" />
+  <Child :label="(mine as $StaticRawKeys.Authored).authored" />
+  <Child :label="(mine as $ComponentSourcePropKeys.Authored).authored" />
+  <Child :label="(mine as $SetupPropKeys.Authored).authored" />
+  <Child :label="(mine as $AdditionalComponentProps.Authored).authored" />
+  <Child :label="(mine as $ExpandedComponentUsageProps.Authored).authored" />
+  <Child :label="(mine as $ComponentUsageProps.Authored).authored" />
+</template>

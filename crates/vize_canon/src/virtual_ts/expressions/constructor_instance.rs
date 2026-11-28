@@ -92,7 +92,10 @@ pub(crate) fn append_slot_selection(
 /// the external component contract.
 fn usage_raw_props(component: &str, pair: &str, hoisted: bool) -> String {
     let raw = shared_types::COMPONENT_RAW_PROPS.select(hoisted);
-    let usage = shared_types::COMPONENT_USAGE_PROPS.select(hoisted);
+    let usage = crate::virtual_ts::generated_names::component_helper(
+        shared_types::COMPONENT_USAGE_PROPS.select(hoisted),
+        hoisted,
+    );
     let record = crate::virtual_ts::generated_names::lib("Record");
     // The with-arguments sentinel has no $props; a real constructor result
     // retains its own public surface. Inspect these actual values rather than
@@ -127,7 +130,10 @@ pub(crate) fn append_usage_props(
         append!(*ts, "{usage_props}<typeof {component}>;\n");
     } else {
         // Preserve the existing allocation-free writer for unrelated usages.
-        let raw = shared_types::COMPONENT_USAGE_PROPS.select(hoisted);
+        let raw = crate::virtual_ts::generated_names::component_helper(
+            shared_types::COMPONENT_USAGE_PROPS.select(hoisted),
+            hoisted,
+        );
         append!(
             *ts,
             "typeof {component} extends {{ __vizeCheck: infer __F }} ? ({is_any}<__F> extends true ? {raw}<typeof {component}> : {record}<string, unknown>) : {raw}<typeof {component}>;\n"

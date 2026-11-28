@@ -190,3 +190,117 @@ fn component_identity_retains_each_global_raw_metadata_contract() {
         }
     }
 }
+
+#[test]
+fn private_intersection_helpers_preserve_authored_names_in_each_module_and_mode() {
+    let names = [
+        "Child.vue",
+        "HelperAliases.vue",
+        "HelperNamespaces.vue",
+        "HelperNamespaceImports.vue",
+        "HelperTypeImports.vue",
+        "HelperValueImports.vue",
+        "HelperGeneric.vue",
+        "HelperPlain.vue",
+        "helper-authored.ts",
+    ];
+    let sources: Vec<_> = names
+        .iter()
+        .map(|name| {
+            std::fs::read_to_string(Path::new(FIXTURES).join(format!("{name}.txt"))).unwrap()
+        })
+        .collect();
+    let files: Vec<_> = names
+        .iter()
+        .zip(&sources)
+        .map(|(name, source)| (*name, source.as_str()))
+        .collect();
+    // Successive modules deliberately reserve different spellings. Projection
+    // state must neither leak a suffix nor rewrite an authored prop cast.
+    for shared in [false, true] {
+        let checked = check_modules(shared, &files);
+        assert_eq!(
+            checked["diagnostics"],
+            json!([]),
+            "shared={shared}: {checked:#}"
+        );
+        for &(name, source) in &files {
+            if !name.ends_with(".vue") {
+                continue;
+            }
+            let result = generate_vue_content_mapper_transform_with_options(
+                Path::new(name),
+                source,
+                ContentMapperTransformOptions::default().with_shared_virtual_module(shared),
+            )
+            .unwrap();
+            if name == "HelperAliases.vue" {
+                assert!(
+                    result
+                        .text
+                        .contains("(mine as $ComponentUsageProps).authored")
+                );
+                assert_eq!(
+                    result.text.contains("type $ComponentUsageProps_3<C,"),
+                    !shared,
+                    "shared={shared}: {}",
+                    result.text,
+                );
+                assert!(result.text.contains("_instances = "));
+            }
+            if name == "HelperPlain.vue" && !shared {
+                assert!(result.text.contains("type $ComponentUsageProps<C,"));
+                assert!(!result.text.contains("type $ComponentUsageProps_1<C,"));
+            }
+            let template = source.find("<template>").unwrap();
+            for (original, authored) in source.match_indices("$ComponentUsageProps") {
+                if original < template {
+                    continue;
+                }
+                assert!(
+                    result.mappings.iter().any(|mapping| {
+                        let [generated, generated_len, start, length, _, _] = mapping.0;
+                        start <= original
+                            && original + authored.len() <= start + length
+                            && generated_len == length
+                            && result.text.get(
+                                generated + original - start
+                                    ..generated + original - start + authored.len(),
+                            ) == Some(authored)
+                    }),
+                    "authored type reference at {original} lost its range: {name}, shared={shared}",
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn fresh_inline_helper_names_keep_the_wrong_value_negative_in_both_modes() {
+    let child = std::fs::read_to_string(Path::new(FIXTURES).join("Child.vue.txt")).unwrap();
+    let wrong =
+        std::fs::read_to_string(Path::new(FIXTURES).join("HelperWrongValue.vue.txt")).unwrap();
+    for shared in [false, true] {
+        let result = check_modules(
+            shared,
+            &[
+                ("Child.vue", child.as_str()),
+                ("HelperWrongValue.vue", wrong.as_str()),
+            ],
+        );
+        let diagnostics = result["diagnostics"].as_array().unwrap();
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic["file"] == "HelperWrongValue.vue.tsx")
+        );
+        assert_eq!(
+            diagnostics
+                .iter()
+                .map(|diagnostic| diagnostic["code"].as_u64().unwrap())
+                .collect::<Vec<_>>(),
+            [1360, 2322],
+            "shared={shared}: {result:#}",
+        );
+    }
+}

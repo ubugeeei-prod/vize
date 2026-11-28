@@ -32,6 +32,8 @@ struct Projection {
     shadowed: Vec<&'static str>,
     /// Helper forwarding aliases `(fresh, helper, constraints)` emitted once.
     forwarded: Vec<(String, &'static str, &'static [&'static str])>,
+    /// New inline component helpers whose spelling an authored binding owns.
+    component_helpers: Vec<(&'static str, String)>,
 }
 
 thread_local! {
@@ -85,10 +87,129 @@ fn bind_names<'a>(
         authored,
         shadowed: Vec::new(),
         forwarded: Vec::new(),
+        component_helpers: Vec::new(),
     };
     Binding(Some(CURRENT.with_borrow_mut(|current| {
         std::mem::replace(current, projection)
     })))
+}
+
+/// Only these private additions need a new inline spelling. Shared SDK
+/// references already name their external module and keep their public ABI.
+const COMPONENT_HELPERS: &[&str] = &[
+    "$PublicInstanceProps",
+    "$ComponentPublicOverloads",
+    "$FinitePropKeys",
+    "$StaticRawKeys",
+    "$ComponentSourcePropKeys",
+    "$SetupPropKeys",
+    "$AdditionalComponentProps",
+    "$ExpandedComponentUsageProps",
+    "$ComponentUsageProps",
+];
+
+/// Called only for inline projections with component usages, before any root
+/// constructor-pair declarations. The cached bindings table owns the lookup;
+/// neither authored text nor unrelated generated helper names are scanned.
+pub(crate) fn prepare_component_helpers(summary: &Croquis) {
+    CURRENT.with_borrow_mut(|projection| {
+        for &base in COMPONENT_HELPERS {
+            if let Some(local) =
+                super::helpers::hygiene::fresh_private_alias(summary, base, |name| {
+                    projection.bound.iter().any(|bound| bound == name)
+                })
+            {
+                projection.component_helpers.push((base, local));
+            }
+        }
+    });
+}
+
+pub(crate) fn rewrites_component_helpers() -> bool {
+    CURRENT.with_borrow(|projection| !projection.component_helpers.is_empty())
+}
+
+/// An immediate generated reference: the hoisted module expression is already
+/// hygienic, while an inline reference follows the private declaration's name.
+pub(crate) fn component_helper(name: &'static str, hoisted: bool) -> ComponentHelper {
+    ComponentHelper { name, hoisted }
+}
+
+pub(crate) struct ComponentHelper {
+    name: &'static str,
+    hoisted: bool,
+}
+
+impl ComponentHelper {
+    fn with_name<T>(&self, use_name: impl FnOnce(&str) -> T) -> T {
+        if self.hoisted {
+            return use_name(self.name);
+        }
+        CURRENT.with_borrow(|projection| {
+            let name = projection
+                .component_helpers
+                .iter()
+                .find(|(base, _)| *base == self.name)
+                .map_or(self.name, |(_, local)| local.as_str());
+            use_name(name)
+        })
+    }
+}
+
+impl fmt::Display for ComponentHelper {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.with_name(|name| formatter.write_str(name))
+    }
+}
+
+impl EmitLen for ComponentHelper {
+    fn hole_len(&self) -> usize {
+        self.with_name(str::len)
+    }
+}
+
+impl<B: TsBuf> EmitHole<B> for ComponentHelper {
+    fn emit_hole(&self, buffer: &mut B) {
+        self.with_name(|name| buffer.push_ts_str(name));
+    }
+}
+
+/// Rewrite only the generated component-check helper fragment. This rare
+/// collision path never receives authored expressions or the whole document.
+pub(crate) fn push_component_helper_text(ts: &mut impl crate::virtual_ts::TsText, text: &str) {
+    if !rewrites_component_helpers() {
+        push_lib_text(ts, text);
+        return;
+    }
+    CURRENT.with_borrow(|projection| {
+        let is_word = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'$';
+        let bytes = text.as_bytes();
+        let (mut copied, mut index) = (0, 0);
+        while let Some(&byte) = bytes.get(index) {
+            if !is_word(byte) {
+                index += 1;
+                continue;
+            }
+            let start = index;
+            while bytes.get(index).is_some_and(|&byte| is_word(byte)) {
+                index += 1;
+            }
+            let member = start
+                .checked_sub(1)
+                .is_some_and(|before| bytes[before] == b'.');
+            if !member
+                && let Some((_, local)) = projection
+                    .component_helpers
+                    .iter()
+                    .find(|(base, _)| text.get(start..index).is_some_and(|word| word == *base))
+            {
+                push_lib_text(ts, text.get(copied..start).unwrap_or_default());
+                ts.push_str(local);
+                copied = index;
+            }
+        }
+        push_lib_text(ts, text.get(copied..).unwrap_or_default());
+    });
 }
 
 fn fresh(projection: &Projection, base: &str) -> Option<String> {
@@ -415,6 +536,74 @@ pub(crate) fn emit_forwarded_helpers(ts: &mut crate::virtual_ts::TextBuf) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use vize_croquis::{Analyzer, AnalyzerOptions};
+
+    fn component_summary(script: &str) -> Croquis {
+        let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+        analyzer.analyze_script_setup(script);
+        analyzer.finish()
+    }
+
+    #[test]
+    fn new_component_helpers_avoid_each_authored_binding_kind() {
+        for &name in COMPONENT_HELPERS {
+            for script in [
+                cstr!("type {name} = {{ authored: string }};"),
+                cstr!("namespace {name} {{ export type Authored = string; }}"),
+                cstr!("import type {{ Authored as {name} }} from './authored';"),
+                cstr!("import {{ mine as {name} }} from './authored';"),
+                cstr!("import * as {name} from './authored';"),
+            ] {
+                let summary = component_summary(&script);
+                let _binding = bind(None, &summary);
+                prepare_component_helpers(&summary);
+                let selected = component_helper(name, false);
+                assert_eq!(cstr!("{selected}"), cstr!("{name}_1"), "{script}");
+                assert_eq!(cstr!("{}", component_helper(name, true)), name);
+                let generated = cstr!("type {name}<T> = {name}<T>; type {name}Extra = C.{name};");
+                let mut rewritten = crate::virtual_ts::TextBuf::default();
+                push_component_helper_text(&mut rewritten, &generated);
+                assert_eq!(
+                    rewritten,
+                    cstr!("type {name}_1<T> = {name}_1<T>; type {name}Extra = C.{name};"),
+                    "{script}",
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn private_component_names_respect_suffixes_generics_and_projection_lifetimes() {
+        let summary = component_summary(
+            "type $ComponentUsageProps = string; type $ComponentUsageProps_1 = number; type $ComponentUsageProps_3 = boolean;",
+        );
+        let parameters = GenericParameters::parse("$ComponentUsageProps_2");
+        let _outer = bind(Some(&parameters), &summary);
+        prepare_component_helpers(&summary);
+        assert_eq!(
+            cstr!("{}", component_helper("$ComponentUsageProps", false)),
+            "$ComponentUsageProps_4",
+        );
+        {
+            let clean = component_summary("const mine = 'yes';");
+            let _inner = bind(None, &clean);
+            prepare_component_helpers(&clean);
+            assert!(!rewrites_component_helpers());
+            assert_eq!(
+                cstr!("{}", component_helper("$ComponentUsageProps", false)),
+                "$ComponentUsageProps",
+            );
+        }
+        assert_eq!(
+            cstr!("{}", component_helper("$ComponentUsageProps", false)),
+            "$ComponentUsageProps_4",
+        );
+        // Existing component helpers are outside this narrowly owned rename.
+        assert_eq!(
+            cstr!("{}", component_helper("$ComponentRawProps", false)),
+            "$ComponentRawProps",
+        );
+    }
 
     #[test]
     fn unbound_names_keep_their_spelling() {

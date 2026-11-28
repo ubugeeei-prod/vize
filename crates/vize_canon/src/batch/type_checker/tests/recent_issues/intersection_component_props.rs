@@ -169,3 +169,70 @@ fn component_identity_keeps_global_instance_raw_metadata() {
         );
     }
 }
+
+#[test]
+fn private_intersection_helper_names_preserve_the_complete_authored_diagnostic() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/_fixtures/differential/typechecker/component-intersection-props-13689");
+    let names = [
+        "Child.vue",
+        "HelperAliases.vue",
+        "HelperNamespaces.vue",
+        "HelperNamespaceImports.vue",
+        "HelperTypeImports.vue",
+        "HelperValueImports.vue",
+        "HelperGeneric.vue",
+        "HelperPlain.vue",
+        "HelperWrongValue.vue",
+        "helper-authored.ts",
+        "tsconfig.json",
+    ];
+    let sources: Vec<_> = names
+        .iter()
+        .map(|name| std::fs::read_to_string(fixture.join(format!("{name}.txt"))).unwrap())
+        .collect();
+    let files: Vec<_> = names
+        .iter()
+        .zip(&sources)
+        .map(|(name, source)| (*name, source.as_str()))
+        .collect();
+    let root = create_project_case("private-intersection-helper-hygiene-13689", &files);
+    let mut checker = BatchTypeChecker::new(&root).unwrap();
+    checker.scan_project().unwrap();
+    let result = checker.check_project().unwrap();
+    let complete: Vec<_> = result
+        .diagnostics
+        .iter()
+        .map(|diagnostic| {
+            serde_json::json!({
+                "file": diagnostic.file.strip_prefix(&root).unwrap(),
+                "line": diagnostic.line + 1,
+                "column": diagnostic.column + 1,
+                "code": diagnostic.code,
+                "severity": diagnostic.severity,
+                "message": diagnostic.message,
+                "blockType": diagnostic.block_type.map(|block| block.block_name()),
+            })
+        })
+        .collect();
+    std::fs::remove_dir_all(&root).unwrap();
+    // The preserved65a CLI independently reports this sole authored error at
+    // 7:11. Its renderer does not expose block_type; this API assertion also
+    // fixes that public field instead of pretending the CLI captured it.
+    assert_eq!(
+        complete,
+        [serde_json::json!({
+            "file": "HelperWrongValue.vue",
+            "line": 7,
+            "column": 11,
+            "code": 2322,
+            "severity": 1,
+            "message": "Type 'number' is not assignable to type 'string'.",
+            "blockType": "template",
+        })],
+        "complete helper-hygiene diagnostic packet",
+    );
+}

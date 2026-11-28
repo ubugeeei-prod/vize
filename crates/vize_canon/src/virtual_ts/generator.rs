@@ -153,6 +153,9 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
         .generic_parameters
         .or(local_generic_parameters.as_ref());
     let _generated_names = super::generated_names::bind(generic_parameters, summary);
+    if !generation_options.hoist_shared_preamble && !summary.component_usages.is_empty() {
+        super::generated_names::prepare_component_helpers(summary);
+    }
     preamble::emit_module_preamble(&mut ts, summary, generation_options, legacy_vue2);
     let mut named_value_exports = self::script_module::collect_normal_script_named_value_exports(
         script_content,

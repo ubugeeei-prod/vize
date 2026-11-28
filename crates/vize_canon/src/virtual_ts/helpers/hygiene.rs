@@ -15,6 +15,22 @@ pub(in crate::virtual_ts) fn authored_binding(summary: &Croquis, name: &str) -> 
         || crate::virtual_ts::script_facts::contains_binding(summary, name)
 }
 
+/// Allocate a private generated alias from the same authoritative bindings as
+/// the existing inline helpers. `reserved` includes enclosing type parameters.
+pub(in crate::virtual_ts) fn fresh_private_alias(
+    summary: &Croquis,
+    base: &str,
+    reserved: impl Fn(&str) -> bool,
+) -> Option<String> {
+    let taken = |name: &str| authored_binding(summary, name) || reserved(name);
+    if !taken(base) {
+        return None;
+    }
+    (1usize..)
+        .map(|suffix| cstr!("{base}_{suffix}"))
+        .find(|candidate| !taken(candidate))
+}
+
 fn literal_keys_alias(summary: &Croquis) -> String {
     let mut alias = String::from("__vize$LiteralKeys");
     let mut suffix = 0;

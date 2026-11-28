@@ -64,7 +64,9 @@ pub(in crate::virtual_ts::scope) fn append_prop_check_helpers(
     typed_fallthrough_values: bool,
     hoist_shared_preamble: bool,
 ) {
-    if !crate::virtual_ts::generated_names::rewrites_lib_text() {
+    if !crate::virtual_ts::generated_names::rewrites_lib_text()
+        && !crate::virtual_ts::generated_names::rewrites_component_helpers()
+    {
         append_prop_check_helpers_text(
             ts,
             usages,
@@ -86,7 +88,7 @@ pub(in crate::virtual_ts::scope) fn append_prop_check_helpers(
         typed_fallthrough_values,
         hoist_shared_preamble,
     );
-    crate::virtual_ts::generated_names::push_lib_text(ts, &helpers);
+    crate::virtual_ts::generated_names::push_component_helper_text(ts, &helpers);
 }
 
 fn append_prop_check_helpers_text(

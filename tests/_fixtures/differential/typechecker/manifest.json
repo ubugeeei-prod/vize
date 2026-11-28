@@ -66179,6 +66179,46 @@
           "role": "regression-reproduction"
         },
         {
+          "path": "component-intersection-props-13689/HelperAliases.vue.txt",
+          "sha256": "410628821b232a47684fe3b8ac41d419d4be006bdf383e0cae3e2edf50a79c21",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/HelperGeneric.vue.txt",
+          "sha256": "0f1c9b43d2ec1982452fa7bc28d0ce56900489c9ea9c5a7a6f9ce04908ee947f",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/HelperNamespaceImports.vue.txt",
+          "sha256": "1ae4d18b6ef6713c87fc69179aa4f6f0307c0efb8ab58415d53a6602c530f444",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/HelperNamespaces.vue.txt",
+          "sha256": "9193d82915021519449c422148d618c0f84a60702cfc255fa1da35e071aef5d7",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/HelperPlain.vue.txt",
+          "sha256": "e76a4881b37853372088defc32b7750eb2ab4cdf322535429a2b9fddf43c7665",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/HelperTypeImports.vue.txt",
+          "sha256": "945b7dba8fa8a4436196b188c02ff319609a20e797c7f14c0386cf2dfe03dbe4",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/HelperValueImports.vue.txt",
+          "sha256": "fe394454c1bd9ff67b8d93b1e10941e4ecbe6c69c303c9d34ecc17ed972bf3a1",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/HelperWrongValue.vue.txt",
+          "sha256": "98f4f136e28ab05e472a71adadac1484c38ed4a79e5bb2e162e9dad276451fd0",
+          "role": "regression-control"
+        },
+        {
           "path": "component-intersection-props-13689/Invalid.vue.txt",
           "sha256": "b73cd5c02f6766e7d0e6b8820a5c72e13d12a46b5c50da173e1ddb1ab4c12f22",
           "role": "regression-reproduction"
@@ -66316,6 +66356,11 @@
         {
           "path": "component-intersection-props-13689/globals/unknown.d.ts.txt",
           "sha256": "045e2357c908bff9a960d59791b4567320f2a7166d944005a48ff55e70feccad",
+          "role": "regression-control"
+        },
+        {
+          "path": "component-intersection-props-13689/helper-authored.ts.txt",
+          "sha256": "79d18c80d5f9a3c5ccb62b17d58c52ef524c1fad30a32d6e1569f6e10dcd3c1d",
           "role": "regression-control"
         },
         {

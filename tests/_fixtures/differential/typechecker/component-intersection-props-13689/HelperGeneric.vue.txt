@@ -1,0 +1,7 @@
+<script setup lang="ts" generic="$ComponentUsageProps extends { authored: string }, $ComponentUsageProps_1">
+import Child from './Child.vue';
+const mine = defineProps<{ item: $ComponentUsageProps }>();
+</script>
+<template>
+  <Child :label="(mine.item as $ComponentUsageProps).authored" />
+</template>

@@ -1,0 +1,23 @@
+<script setup lang="ts">
+import Child from './Child.vue';
+import * as $PublicInstanceProps from './helper-authored';
+import * as $ComponentPublicOverloads from './helper-authored';
+import * as $FinitePropKeys from './helper-authored';
+import * as $StaticRawKeys from './helper-authored';
+import * as $ComponentSourcePropKeys from './helper-authored';
+import * as $SetupPropKeys from './helper-authored';
+import * as $AdditionalComponentProps from './helper-authored';
+import * as $ExpandedComponentUsageProps from './helper-authored';
+import * as $ComponentUsageProps from './helper-authored';
+</script>
+<template>
+  <Child :label="($PublicInstanceProps.mine as $PublicInstanceProps.Authored).authored" />
+  <Child :label="($ComponentPublicOverloads.mine as $ComponentPublicOverloads.Authored).authored" />
+  <Child :label="($FinitePropKeys.mine as $FinitePropKeys.Authored).authored" />
+  <Child :label="($StaticRawKeys.mine as $StaticRawKeys.Authored).authored" />
+  <Child :label="($ComponentSourcePropKeys.mine as $ComponentSourcePropKeys.Authored).authored" />
+  <Child :label="($SetupPropKeys.mine as $SetupPropKeys.Authored).authored" />
+  <Child :label="($AdditionalComponentProps.mine as $AdditionalComponentProps.Authored).authored" />
+  <Child :label="($ExpandedComponentUsageProps.mine as $ExpandedComponentUsageProps.Authored).authored" />
+  <Child :label="($ComponentUsageProps.mine as $ComponentUsageProps.Authored).authored" />
+</template>
