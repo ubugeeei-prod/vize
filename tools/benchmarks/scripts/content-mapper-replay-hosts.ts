@@ -20,7 +20,6 @@
  * shared imported-type snapshot when idle) with the latency of the next one.
  */
 
-import { spawnSync } from "node:child_process";
 import { availableParallelism } from "node:os";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -30,6 +29,11 @@ import { parseArgs } from "node:util";
 import { median } from "./content-mapper-pair-report.ts";
 import { parseMapper } from "./content-mapper-replay.ts";
 import type { ReplayMapper } from "./content-mapper-replay-report.ts";
+import {
+  type HostIdentity,
+  requireHostIdentity,
+  runColdHost,
+} from "./content-mapper-replay-host-run.ts";
 
 const PROXY = join(dirname(fileURLToPath(import.meta.url)), "content-mapper-replay-proxy.ts");
 
@@ -166,9 +170,14 @@ async function main(): Promise<void> {
   if (!values.work || !values.corpora || !values.out || !values.mapper?.length) {
     throw new Error("usage: --work <dir> --corpora a,b --mapper id=path ... --out <dir>");
   }
+  if (!Number.isInteger(Number(values.runs)) || Number(values.runs) < 1) {
+    throw new Error("--runs must be a positive integer");
+  }
   const work = resolve(values.work);
   const out = resolve(values.out);
   mkdirSync(out, { recursive: true });
+  // An invalid rerun must not leave an older successful summary at the same path.
+  for (const file of ["hosts.json", "hosts.md"]) rmSync(join(out, file), { force: true });
   const mappers = values.mapper.map((spec) => parseMapper(spec, values.ready));
   const hosts = values.hosts.split(",").map((host) => {
     const bin = host === "tsc" ? values.tsc : values.tsrs;
@@ -177,6 +186,8 @@ async function main(): Promise<void> {
       "-p",
       "tsconfig.vize.json",
       "--noEmit",
+      "--incremental",
+      "false",
       "--runExternalCode",
       "--extendedDiagnostics",
       "--pretty",
@@ -192,6 +203,7 @@ async function main(): Promise<void> {
     const manifest = join(project, "node_modules", "vize", "package.json");
     const original = readFileSync(manifest, "utf8");
     const samples = new Map<string, Sample[]>();
+    const identities = new Map<string, HostIdentity>();
     try {
       for (let run = 0; run < Number(values.runs); run++) {
         const order = run % 2 === 0 ? mappers : [...mappers].reverse();
@@ -200,13 +212,18 @@ async function main(): Promise<void> {
             const timeline = join(work, `${corpus}-${host.id}-${mapper.id}.jsonl`);
             rmSync(timeline, { force: true });
             pointMapper(project, mapper, timeline);
-            const start = performance.now();
-            const result = spawnSync(host.bin, host.args, {
-              cwd: project,
-              encoding: "utf8",
-              maxBuffer: 512 * 1024 * 1024,
-            });
-            const wallMs = performance.now() - start;
+            const { result, wallMs, identity, receipt } = runColdHost(
+              host.bin,
+              host.args,
+              project,
+              join(out, "host-samples", corpus, host.id, mapper.id),
+            );
+            try {
+              requireHostIdentity(identity, identities.get(host.id));
+            } catch (cause) {
+              throw new Error(`${corpus}/${host.id}/${mapper.id}: ${receipt}`, { cause });
+            }
+            identities.set(host.id, identity);
             const stats = hostStats(result.stdout);
             if (!Number.isFinite(stats.total)) {
               throw new Error(`${host.id} on ${corpus} printed no statistics: ${result.stderr}`);
@@ -257,7 +274,9 @@ async function main(): Promise<void> {
   const markdown = [
     `### Host runs (median of ${values.runs}, ${workers} worker threads)`,
     "",
-    "Wall is the host process; the next five columns are its `--extendedDiagnostics` seconds (transform time sums every request's latency). In flight, the window and latencies come from the proxy timeline; the window runs from the first transform request to the last reply.",
+    "Wall covers fresh host spawn through exit, including config, mapper initialization, type evaluation and teardown. Every sample has empty cache/temp roots, disabled Node compile/config caches and no incremental state in the prepared corpus; the OS page cache stays warm. Exact diagnostic fingerprints and exit statuses must agree within each host/corpus across every mapper and replicate, or no summary is published. Raw outputs/cache receipts are retained under `host-samples/`.",
+    "",
+    "The next five columns are `--extendedDiagnostics` seconds (transform time sums every request's latency). In flight, the window and latencies come from the proxy timeline; the window runs from the first transform request to the last reply. Mapper attribution is separate from the 500 ms full-typecheck target.",
     "",
     "| corpus | host | mapper | wall ms | parse s | mapper wait s | transform sum s | mapper init s | total s | in flight mean / peak | at workers | first transform ms | p50 transform ms | window ms | idle gaps / p50 ms after one |",
     "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
