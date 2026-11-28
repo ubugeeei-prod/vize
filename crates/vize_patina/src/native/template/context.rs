@@ -15,6 +15,24 @@ mod formatted_attribute;
 mod plain;
 pub use event::{NativeTemplateEventModifier, NativeTemplateEventModifiers};
 
+/// Retained only when a selected callback declares template-phase ordering.
+/// Its frozen callback set and pending findings belong to one lint invocation.
+pub(super) struct TemplateOrderState {
+    callbacks: SmallVec<[usize; 4]>,
+    in_template_callback: bool,
+    diagnostics: Vec<(usize, LintDiagnostic)>,
+}
+
+impl TemplateOrderState {
+    pub(super) fn new(callbacks: SmallVec<[usize; 4]>) -> Self {
+        Self {
+            callbacks,
+            in_template_callback: true,
+            diagnostics: Vec::new(),
+        }
+    }
+}
+
 /// Normal configured output from the genuine original bare component.
 /// The constructor and unfinished findings are private to the native driver.
 /// Inline comment suppression is not inferred; the initial driver refuses it.
@@ -25,9 +43,7 @@ pub struct NativeTemplateLintContext<'o, 'a> {
     pub(super) current_rule: &'static str,
     pub(super) current_owner_profile: NativeTemplateOwnerProfile,
     pub(super) current_callback: Option<usize>,
-    pub(super) template_callbacks: SmallVec<[usize; 4]>,
-    pub(super) in_template_callback: bool,
-    template_diagnostics: Vec<(usize, LintDiagnostic)>,
+    pub(super) template_order: Option<TemplateOrderState>,
     diagnostics: Vec<LintDiagnostic>,
 }
 
@@ -44,10 +60,14 @@ impl<'o, 'a> NativeTemplateLintContext<'o, 'a> {
             current_rule: "",
             current_owner_profile: NativeTemplateOwnerProfile::Strict,
             current_callback: None,
-            template_callbacks: SmallVec::new(),
-            in_template_callback: false,
-            template_diagnostics: Vec::new(),
+            template_order: None,
             diagnostics: Vec::new(),
+        }
+    }
+
+    pub(super) fn finish_template_phase(&mut self) {
+        if let Some(order) = &mut self.template_order {
+            order.in_template_callback = false;
         }
     }
 
@@ -367,26 +387,28 @@ impl<'o, 'a> NativeTemplateLintContext<'o, 'a> {
         if let Some(severity) = self.linter.severity_overrides.get(self.current_rule) {
             diagnostic.severity = *severity;
         }
-        if !self.template_callbacks.is_empty()
+        if let Some(order) = &mut self.template_order
             && let Some(rank) = self.current_callback
-            && (self.in_template_callback || self.template_callbacks.contains(&rank))
+            && (order.in_template_callback || order.callbacks.contains(&rank))
         {
-            self.template_diagnostics.push((rank, diagnostic));
+            order.diagnostics.push((rank, diagnostic));
         } else {
             self.diagnostics.push(diagnostic);
         }
     }
 
-    pub(super) fn finish(mut self) -> LintResult {
-        let diagnostics = if self.template_diagnostics.is_empty() {
-            self.diagnostics
-        } else {
-            self.template_diagnostics.sort_by_key(|(rank, _)| *rank);
-            self.template_diagnostics
-                .into_iter()
-                .map(|(_, diagnostic)| diagnostic)
-                .chain(self.diagnostics)
-                .collect()
+    pub(super) fn finish(self) -> LintResult {
+        let diagnostics = match self.template_order {
+            Some(mut order) if !order.diagnostics.is_empty() => {
+                order.diagnostics.sort_by_key(|(rank, _)| *rank);
+                order
+                    .diagnostics
+                    .into_iter()
+                    .map(|(_, diagnostic)| diagnostic)
+                    .chain(self.diagnostics)
+                    .collect()
+            }
+            _ => self.diagnostics,
         };
         let error_count = diagnostics
             .iter()

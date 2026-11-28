@@ -5,6 +5,7 @@ use vize_l0::{Allocator, SmallVec, SourceRoot, String, config::VueVersion};
 use vize_l1::markup::ComponentTagAnalysis;
 
 use super::super::admission;
+use super::context::TemplateOrderState;
 
 use super::{
     NativeTemplateAttributeProfile, NativeTemplateLintContext, NativeTemplateLintRefusal,
@@ -53,6 +54,11 @@ impl Linter {
             .enumerate()
             .filter_map(|(ordinal, (_, rule))| rule.reports_in_template_order().then_some(ordinal))
             .collect();
+        // Keep declaration reads and collection behavior unchanged, including
+        // custom callback sets above the inline capacity. The old all-element
+        // callback family needs no retained ordering state.
+        let template_order =
+            (!template_callbacks.is_empty()).then(|| TemplateOrderState::new(template_callbacks));
         let block = SourceRoot::new(source)
             .map_err(NativeTemplateLintRefusal::Source)?
             .whole_block();
@@ -60,15 +66,14 @@ impl Linter {
             .map_err(NativeTemplateLintRefusal::Parse)?;
         admission::component(root.component())?;
         let mut context = NativeTemplateLintContext::new(self, &root, filename);
-        context.template_callbacks = template_callbacks;
-        context.in_template_callback = true;
+        context.template_order = template_order;
         for (ordinal, (&(name, callback), &owner)) in callbacks.iter().zip(&owners).enumerate() {
             context.current_rule = name;
             context.current_callback = Some(ordinal);
             context.current_owner_profile = owner;
             callback.run_on_template(&mut context, &root)?;
         }
-        context.in_template_callback = false;
+        context.finish_template_phase();
         // Root findings are pending. A late refusal discards them wholesale.
         // There is no suppression pre-scan, second tree/header walk or reparse.
         admission::children_with_owner_profile(
