@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-exclude = ["upstream/forks/oxc_parser_compat", "tests/formal/creusot"]
+exclude = ["upstream/forks/oxc_parser_compat", "upstream/forks/rayon-core-quiescent", "tests/formal/creusot"]
 members = [
   "upstream/forks/parcel_sourcemap",
   "upstream/forks/lightningcss",
@@ -338,3 +338,6 @@ strip = "symbols"
 # Published Vize crates use the direct vize_oxc_parser dependency above.
 [patch."https://github.com/oxc-project/oxc"]
 oxc_parser = { path = "upstream/forks/oxc_parser_compat" }
+
+[patch.crates-io]
+rayon-core = { path = "upstream/forks/rayon-core-quiescent" }

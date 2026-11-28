@@ -288,3 +288,6 @@ tests/_fixtures/byte-custody/** -text
 
 # Keep the imported-props reporter inputs byte-identical on Windows.
 tools/benchmarks/fixtures/client-vue-resolution-13795/** -text
+
+# Preserve the verified upstream scheduler bytes and its narrow patch.
+upstream/forks/rayon-core-quiescent/** text eol=lf
