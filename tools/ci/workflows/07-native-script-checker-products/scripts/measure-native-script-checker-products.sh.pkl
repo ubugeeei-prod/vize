@@ -17,13 +17,29 @@ commands {
   export VIZE_SETUP_ACTION_INPUTS="$VIZE_SCRIPT_QUERY_INPUTS"
   flags=(--locked --profile ci-opt -p vize_maestro --features experimental-checker-script-queries,experimental-setup-actions,micro-profiling --lib)
   printf '%s\n' "${flags[*]}" > "$report/cargo-flags.txt"
-  cargo clippy "${flags[@]}" --no-deps -- -D warnings 2>&1 | tee "$report/setup-clippy.log"
-  cargo test "${flags[@]}" source_project::script_queries:: -- --nocapture --test-threads=1 2>&1 | tee "$report/controlled-parity.log"
-  cargo test "${flags[@]}" original_native_editor_and_checker_packets -- --ignored --nocapture --test-threads=1 2>&1 | tee "$report/original-sources.log"
-  cargo test "${flags[@]}" native_editor_checker_resources -- --ignored --nocapture --test-threads=1 2>&1 | tee "$report/paired-resources.log"
-  cargo test "${flags[@]}" ide::code_action:: -- --nocapture --test-threads=1 2>&1 | tee "$report/setup-controlled-parity.log"
-  cargo test "${flags[@]}" original_setup_action_packets -- --ignored --nocapture --test-threads=1 2>&1 | tee "$report/setup-original-sources.log"
-  cargo test "${flags[@]}" original_setup_action_resources -- --ignored --nocapture --test-threads=1 2>&1 | tee "$report/setup-paired-resources.log"
-  cargo test "${flags[@]}" native_setup_action_resources -- --ignored --nocapture --test-threads=1 2>&1 | tee "$report/setup-native-paired-resources.log"
+  phase_failures=0
+  run_phase() {
+    local phase_log="$1"
+    local phase_exit=0
+    shift
+    if "$@" 2>&1 | tee "$report/$phase_log"; then
+      printf '%s\t0\n' "$phase_log" >> "$report/phase-status.tsv"
+    else
+      phase_exit=$?
+      printf '%s\t%s\n' "$phase_log" "$phase_exit" >> "$report/phase-status.tsv"
+      phase_failures=1
+    fi
+  }
+  # Collect every independent result. Any failed original or added gate keeps
+  # the entire qualification failed; later evidence cannot mask an early failure.
+  run_phase setup-clippy.log cargo clippy "${flags[@]}" --no-deps -- -D warnings
+  run_phase controlled-parity.log cargo test "${flags[@]}" source_project::script_queries:: -- --nocapture --test-threads=1
+  run_phase original-sources.log cargo test "${flags[@]}" original_native_editor_and_checker_packets -- --ignored --nocapture --test-threads=1
+  run_phase paired-resources.log cargo test "${flags[@]}" native_editor_checker_resources -- --ignored --nocapture --test-threads=1
+  run_phase setup-controlled-parity.log cargo test "${flags[@]}" ide::code_action:: -- --nocapture --test-threads=1
+  run_phase setup-original-sources.log cargo test "${flags[@]}" original_setup_action_packets -- --ignored --nocapture --test-threads=1
+  run_phase setup-paired-resources.log cargo test "${flags[@]}" original_setup_action_resources -- --ignored --nocapture --test-threads=1
+  run_phase setup-native-paired-resources.log cargo test "${flags[@]}" native_setup_action_resources -- --ignored --nocapture --test-threads=1
+  exit "$phase_failures"
   """#
 }
