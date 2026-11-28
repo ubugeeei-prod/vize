@@ -31,6 +31,10 @@
     "test": "fix_history_cases::ast_prop_interface_fields_1394::local_prop_interface_fields_resolve_through_the_ast",
     "sourceRevision": "b76d2f7b3d23c49f55a12f2a7ba41e553304da1f"
   },
+  "authored-vue-ambient-13300": {
+    "test": "fix_history_cases::authored_vue_ambient_13300::authored_ambient_keeps_missing_sfc_identity_and_present_precedence",
+    "sourceRevision": "65a280aca9684d4577ad04ef75da8da05ad235ff"
+  },
   "batch-diagnostic-subspan-mapping-3201": {
     "test": "fix_history_cases::batch_diagnostic_subspan_mapping_3201::batch_diagnostics_map_through_exact_expression_sub_spans",
     "sourceRevision": "1acad3cafdff185d4a4f3fa5f23166ef3c4840b1"

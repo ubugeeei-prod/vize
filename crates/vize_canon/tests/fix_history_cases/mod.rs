@@ -6,6 +6,7 @@ pub(super) mod art_variant_bindings_no_unused_1905;
 pub(super) mod asi_separated_event_handlers_3703;
 pub(super) mod ast_async_setup_1432;
 pub(super) mod ast_prop_interface_fields_1394;
+pub(super) mod authored_vue_ambient_13300;
 pub(super) mod batch_diagnostic_subspan_mapping_3201;
 pub(super) mod boolean_prop_normalization_2475;
 pub(super) mod branded_ref_template_types_2957;
