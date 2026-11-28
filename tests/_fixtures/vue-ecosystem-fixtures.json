@@ -1024,7 +1024,6 @@
         "packageManagerVersion": "10.26.1",
         "lockfile": "pnpm-lock.yaml",
         "baseline": {
-          "tsconfig": "packages/vuetify/tsconfig.json",
           "provider": "vue-language-tools-6371",
           "prepare": [
             ["pnpm", "--filter", "vuetify", "run", "build:lib"],
