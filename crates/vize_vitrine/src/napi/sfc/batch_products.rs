@@ -1,10 +1,5 @@
 //! Owned Rust products and call-scoped dependency products share compilation.
 
-#![expect(
-    clippy::disallowed_types,
-    reason = "immutable call-scoped dependency products"
-)]
-
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
 use vize_atelier_sfc::script::SfcTypeProject;
 use vize_atelier_sfc::{

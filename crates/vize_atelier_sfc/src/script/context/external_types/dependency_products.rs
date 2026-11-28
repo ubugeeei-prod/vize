@@ -13,13 +13,15 @@ use vize_carton::{FxHashMap, String};
 use super::closure::TypeClosure;
 use super::modules::ModuleGraph;
 
+type NameCell = Arc<Mutex<Weak<Vec<String>>>>;
+
 /// The names one call materializes from its immutable module closures.
 ///
 /// Its constructor is private: use [`with_batch_dependency_names`]. Returned
 /// path products own strings, rather than borrowing this context or a graph.
 #[doc(hidden)]
 pub struct BatchDependencyNames {
-    entries: Mutex<FxHashMap<ClosureIdentity, Arc<Mutex<Weak<Vec<String>>>>>>,
+    entries: Mutex<FxHashMap<ClosureIdentity, NameCell>>,
     limit: usize,
 }
 
@@ -88,7 +90,7 @@ impl BatchDependencyNames {
         let Some(entry) = entry else {
             return materialize();
         };
-        // This holds no map lock and performs no I/O, traversal or recursive
+        // This holds no map lock and performs no I/O, graph walk or recursive
         // request. Poison recovery lets another caller retry after a panic.
         let mut previous = entry.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(names) = previous.upgrade() {
