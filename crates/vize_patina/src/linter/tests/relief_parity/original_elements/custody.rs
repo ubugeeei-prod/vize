@@ -122,7 +122,6 @@ fn conditional_fragments_keep_the_explicit_original_tree_fallback() {
 
 #[test]
 fn original_and_prepared_tsrx_regions_keep_fixed_complete_packets_and_raw_views_refuse() {
-    use vize_l1_to_l2::lower::tsrx::{RegionLowering, with_prepared};
     let source = "export function Page() @{\n  <div><span/></div>\n}\n";
     let div = source.find("<div>").unwrap() as u32;
     let end = source.find("</div>").unwrap() as u32 + "</div>".len() as u32;
@@ -157,25 +156,43 @@ fn original_and_prepared_tsrx_regions_keep_fixed_complete_packets_and_raw_views_
         format!("{:?}", configured.lint_tsrx(source, "Elements.tsrx")),
         format!("{expected:?}")
     );
-    with_prepared(source, |prepared| {
-        assert_eq!(
-            format!(
-                "{:?}",
-                configured.lint_prepared_tsrx(&prepared, "Elements.tsrx")
-            ),
-            format!("{expected:?}")
-        );
-        let RegionLowering::Ready(artifacts) = prepared.regions() else {
-            panic!("expected supported TSRX");
-        };
-        let region = artifacts.regions().next().unwrap();
-        let raw = L2Markup::from_artifact(region.artifact());
-        assert_eq!(
-            format!(
-                "{:?}",
-                configured.lint_markup(source, "Elements.tsrx", &raw)
-            ),
-            format!("{:?}", refusal("Elements.tsrx"))
-        );
-    });
+    let arena = Allocator::new();
+    let module = vize_l1::markup::tsrx::parse(&arena, source);
+    let artifacts = vize_l2::lang::tsrx::lower(&arena, &module).unwrap();
+    let region = artifacts.regions().next().unwrap();
+    let raw = L2Markup::from_artifact(region.artifact());
+    assert_eq!(
+        format!(
+            "{:?}",
+            configured.lint_markup(source, "Elements.tsrx", &raw)
+        ),
+        format!("{:?}", refusal("Elements.tsrx")),
+    );
+    // The original source packet is unconditional. Prepared modules exist
+    // only in the retained-TSRX feature lane, where every assertion below runs.
+    #[cfg(feature = "retained-tsrx")]
+    {
+        use vize_l1_to_l2::lower::tsrx::{RegionLowering, with_prepared};
+        with_prepared(source, |prepared| {
+            assert_eq!(
+                format!(
+                    "{:?}",
+                    configured.lint_prepared_tsrx(&prepared, "Elements.tsrx")
+                ),
+                format!("{expected:?}")
+            );
+            let RegionLowering::Ready(artifacts) = prepared.regions() else {
+                panic!("expected supported TSRX");
+            };
+            let region = artifacts.regions().next().unwrap();
+            let raw = L2Markup::from_artifact(region.artifact());
+            assert_eq!(
+                format!(
+                    "{:?}",
+                    configured.lint_markup(source, "Elements.tsrx", &raw)
+                ),
+                format!("{:?}", refusal("Elements.tsrx"))
+            );
+        });
+    }
 }
