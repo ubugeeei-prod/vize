@@ -80,7 +80,7 @@ fn extract_script_block_imports(script: &SfcScriptBlock<'_>) -> Vec<ImportEdge> 
 fn extract_script_imports(source: &str, source_type: SourceType) -> Vec<ImportEdge> {
     let allocator = Allocator::default();
     let result = Parser::new(&allocator, source, source_type).parse();
-    if result.panicked {
+    if result.fatal_error {
         return Vec::new();
     }
 
@@ -101,7 +101,7 @@ impl ImportCollector {
         };
 
         self.imports.push(ImportEdge {
-            specifier: import.source.value.as_str().to_compact_string(),
+            specifier: vize_croquis::js_str::string_literal_value(&import.source),
             kind: "import",
             locals,
         });
@@ -117,7 +117,7 @@ impl<'a> Visit<'a> for ImportCollector {
     fn visit_import_expression(&mut self, import: &ImportExpression<'a>) {
         if let Expression::StringLiteral(literal) = &import.source {
             self.imports.push(ImportEdge {
-                specifier: literal.value.as_str().to_compact_string(),
+                specifier: vize_croquis::js_str::string_literal_value(literal),
                 kind: "dynamic-import",
                 locals: Vec::new(),
             });
