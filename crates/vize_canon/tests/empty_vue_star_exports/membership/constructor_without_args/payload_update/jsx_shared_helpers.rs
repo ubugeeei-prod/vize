@@ -45,11 +45,12 @@ fn restore_source(path: &str, current: &str) -> String {
 }
 
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::component_intersection_props::source_before(path, current);
     restore_source(path, &current)
 }
 
 pub(super) fn preamble_before(current: &str) -> String {
-    current.to_owned()
+    super::component_intersection_props::preamble_before(current)
 }
 
 #[cfg(test)]

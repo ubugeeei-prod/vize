@@ -10,6 +10,7 @@ mod checker_augmentations;
 mod closed_emit_factory;
 mod component_export_memmem;
 mod component_hover_gaps;
+mod component_intersection_props;
 mod constructor_emit_export;
 mod constructor_noinfer_return;
 mod current_loose_emit;
@@ -244,6 +245,7 @@ pub(super) fn retain_current(manifest: &mut Value, members: &mut [Value], curren
     emit_member_infer::retain_provenance(manifest);
     entry_package_exports::retain_provenance(manifest);
     props_fallback_segment::retain_provenance(manifest);
+    component_intersection_props::retain_provenance(manifest);
 }
 
 #[cfg(test)]
