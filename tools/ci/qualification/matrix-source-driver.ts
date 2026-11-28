@@ -1,9 +1,17 @@
 /** CI-only driver custody; the built image retains its true driver revision. */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { availableParallelism, cpus } from "node:os";
-import { dirname, join } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { availableParallelism, cpus, homedir } from "node:os";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 const workflow = ".github/workflows/real-project-matrix.yml";
 const helper = "tools/ci/qualification/matrix-source-driver.ts";
@@ -78,6 +86,10 @@ const finalizeStep = `      - name: Record scoped matrix source and driver outpu
         if: \u0024{{ always() }}
         run: node tools/ci/qualification/matrix-source-driver.ts finalize
 `;
+const jsonResolutionStep = `      - name: Capture authored JSON resolution without changing project inputs
+        if: \u0024{{ !cancelled() }}
+        run: node tools/ci/qualification/matrix-source-driver.ts json-resolution
+`;
 const uploadStep = `      - name: Upload scoped matrix source and driver receipt
         if: \u0024{{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -111,6 +123,7 @@ function verifyWorkflow(
 ): string {
   let restored = replaceExactly(driver, preflightStep, "", 2);
   restored = replaceExactly(restored, finalizeStep, "", 1);
+  restored = replaceExactly(restored, jsonResolutionStep, "", 1);
   restored = replaceExactly(restored, uploadStep, "", 1);
   restored = replaceExactly(restored, `    env:\n${envLines(project, reference, true)}`, "", 1);
   restored = replaceExactly(restored, envLines(project, reference, false), "", 1);
@@ -322,10 +335,205 @@ function outputs(project: string, driver: string) {
     reports: paths.map(file),
   };
 }
+/** Read existing Canon artifacts; never redirect, rebuild or rewrite the checked program. */
+function captureJsonResolution(binding: Binding): void {
+  ensure(binding.project === "hoppscotch", "JSON trace is scoped to the pinned Hoppscotch input");
+  const report = process.env.FIXTURE_REPORT_DIR;
+  ensure(report != null, "JSON trace report directory is missing");
+  const destination = join(report, "authored-json-resolution");
+  mkdirSync(destination, { recursive: true });
+  const fixture = resolve("tests/_fixtures/_git/hoppscotch");
+  const authoredFooter = join(fixture, "packages/hoppscotch-common/src/components/app/Footer.vue");
+  const authoredManifest = join(fixture, "packages/hoppscotch-common/package.json");
+  ensure(
+    existsSync(authoredFooter) && existsSync(authoredManifest),
+    "Authored JSON controls missing",
+  );
+  const snapshot = (path: string, name: string) => {
+    const bytes = readFileSync(path);
+    const copy = join(destination, name);
+    mkdirSync(dirname(copy), { recursive: true });
+    writeFileSync(copy, bytes);
+    return {
+      path,
+      physicalPath: realpathSync(path),
+      sizeBytes: bytes.length,
+      sha256: sha256(bytes),
+      copy,
+    };
+  };
+  const authored = {
+    footer: snapshot(authoredFooter, "authored/Footer.vue"),
+    manifest: snapshot(authoredManifest, "authored/package.json"),
+    tsconfig: snapshot(
+      join(fixture, "packages/hoppscotch-common/tsconfig.json"),
+      "authored/tsconfig.json",
+    ),
+    importLines: readFileSync(authoredFooter, "utf8")
+      .split(/\r?\n/)
+      .filter((line) => line.includes("package.json")),
+  };
+  // This is the Linux dirs::cache_dir route used by the unchanged CLI. An explicit
+  // existing cache override is observed, never introduced by this diagnostic.
+  const configured = process.env.VIZE_CANON_CACHE_ROOT;
+  const cache =
+    configured != null && configured !== ""
+      ? resolve(configured)
+      : join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "vize");
+  ensure(isAbsolute(cache) && existsSync(cache), "Unchanged CLI cache was not found");
+  const footers: string[] = [];
+  let visited = 0;
+  function walk(directory: string, depth: number): void {
+    ensure(depth <= 20, "JSON trace cache traversal exceeded its depth bound");
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      ensure(++visited <= 250_000, "JSON trace cache traversal exceeded its entry bound");
+      const path = join(directory, entry.name);
+      // Installed package links are source authority, not owned cache directories.
+      if (entry.isDirectory() && entry.name !== "node_modules") walk(path, depth + 1);
+      if (entry.isFile() && entry.name === "Footer.vue.ts") footers.push(path);
+    }
+  }
+  walk(cache, 0);
+  ensure(
+    footers.length > 0 && footers.length <= 8,
+    "Expected a bounded set of actual Footer mirrors",
+  );
+  const native = resolve("node_modules/@typescript/typescript-linux-x64/lib/tsc");
+  const nativeIdentity = file(native);
+  ensure(nativeIdentity != null, "Pinned native checker is missing");
+  const captures = footers.sort().map((footer, index) => {
+    const prefix = `mirror-${index}`;
+    let root = dirname(footer);
+    // The materialized project has an owner-keyed root immediately under projects.
+    while (basename(dirname(root)) !== "projects" && root !== dirname(root)) root = dirname(root);
+    ensure(basename(dirname(root)) === "projects", "Footer is outside a minted Canon namespace");
+    // The generated config stays beside the mirrored governing source config,
+    // which can be below an expanded workspace's namespace root.
+    let configDirectory = dirname(footer);
+    while (!existsSync(join(configDirectory, "tsconfig.json")) && configDirectory !== root) {
+      configDirectory = dirname(configDirectory);
+    }
+    const config = join(configDirectory, "tsconfig.json");
+    ensure(existsSync(config), "Footer mirror has no generated project configuration");
+    const beforeConfig = snapshot(config, `${prefix}/tsconfig.json`);
+    const beforeFooter = snapshot(footer, `${prefix}/Footer.vue.ts`);
+    const generatedImports = readFileSync(footer, "utf8")
+      .split(/\r?\n/)
+      .filter((line) => line.includes("package.json"));
+    const optionsConfig = join(configDirectory, "tsconfig.options.json");
+    const generatedOptions = existsSync(optionsConfig)
+      ? snapshot(optionsConfig, `${prefix}/tsconfig.options.json`)
+      : null;
+    const rootManifest = join(root, "package.json");
+    const manifest = existsSync(rootManifest)
+      ? snapshot(rootManifest, `${prefix}/root-package.json`)
+      : null;
+    const args = [
+      "--project",
+      config,
+      "--traceResolution",
+      "--listFilesOnly",
+      "--noEmit",
+      "--pretty",
+      "false",
+    ];
+    const trace = spawnSync(native, args, {
+      cwd: process.cwd(),
+      encoding: "utf8",
+      timeout: 180_000,
+      maxBuffer: 256 * 1024 * 1024,
+    });
+    const stdout = trace.stdout ?? "";
+    const stderr = trace.stderr ?? "";
+    writeFileSync(join(destination, `${prefix}/resolution.stdout.log`), stdout);
+    writeFileSync(join(destination, `${prefix}/resolution.stderr.log`), stderr);
+    ensure(
+      trace.error == null && trace.signal == null,
+      `Native JSON trace did not complete: ${String(trace.error)}`,
+    );
+    ensure(trace.status === 0, `Native JSON trace exited ${trace.status}`);
+    const blocks = stdout
+      .split(/(?========= Resolving module )/)
+      .filter(
+        (block) => block.split(/\r?\n/, 1)[0].includes(footer) && block.includes("package.json"),
+      );
+    const paths = [
+      ...new Set(
+        blocks.flatMap((block) =>
+          [...block.matchAll(/was successfully resolved to '([^']+)'/g)]
+            .map((match) => match[1])
+            .filter((path) => path.endsWith(".json")),
+        ),
+      ),
+    ];
+    ensure(
+      blocks.length > 0 && paths.length > 0,
+      "Native trace did not identify Footer JSON resolution",
+    );
+    const resolved = paths.map((path, resolvedIndex) =>
+      snapshot(path, `${prefix}/resolved-${resolvedIndex}.json`),
+    );
+    // Tracing must leave the already checked generated program byte-identical.
+    ensure(
+      sha256(readFileSync(config)) === beforeConfig.sha256 &&
+        sha256(readFileSync(footer)) === beforeFooter.sha256,
+      "Native JSON trace changed materialized project inputs",
+    );
+    return {
+      root,
+      relativeFooter: relative(root, footer),
+      config: beforeConfig,
+      footer: beforeFooter,
+      generatedImports,
+      generatedOptions,
+      rootManifest: manifest,
+      trace: {
+        executable: native,
+        args,
+        cwd: process.cwd(),
+        status: trace.status,
+        stdoutSha256: sha256(stdout),
+        stderrSha256: sha256(stderr),
+        blocks,
+      },
+      resolved,
+    };
+  });
+  writeFileSync(
+    join(destination, "receipt.json"),
+    `${JSON.stringify(
+      {
+        schema: "vize.authoredJsonResolution",
+        version: 1,
+        binding,
+        cache,
+        cacheOverride: configured ?? null,
+        visited,
+        native: nativeIdentity,
+        authored,
+        captures,
+        scope:
+          "read existing default-cache inputs after the original core-tools command; additional native resolution trace only",
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  console.log(
+    JSON.stringify({
+      phase: "json-resolution",
+      mirrors: captures.length,
+      receipt: join(destination, "receipt.json"),
+    }),
+  );
+}
 const phase = process.argv[2];
 ensure(
-  phase === "controls" || phase === "preflight" || phase === "finalize",
-  "Expected controls, preflight or finalize",
+  phase === "controls" ||
+    phase === "preflight" ||
+    phase === "finalize" ||
+    phase === "json-resolution",
+  "Expected controls, preflight, finalize or json-resolution",
 );
 const destination = process.env.VIZE_MATRIX_RECEIPT_PATH;
 try {
@@ -337,6 +545,10 @@ try {
     binding.reference,
   );
   const negativeControls = controls(binding, sourceWorkflow, driverWorkflow);
+  if (phase === "json-resolution") {
+    captureJsonResolution(binding);
+    process.exit(0);
+  }
   const receipt = {
     schema: "vize.scopedMatrixSourceDriver",
     version: 1,

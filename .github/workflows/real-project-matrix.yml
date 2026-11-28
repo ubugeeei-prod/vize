@@ -232,6 +232,9 @@ jobs:
           CORE_TOOLS_TIMEOUT_MS: ${{ inputs.core_tools_timeout_ms || '2400000' }}
         run: . "${{ env.VIZE_CI_FILES }}/exercise-real-projects-with-every-core-tool.sh"
 
+      - name: Capture authored JSON resolution without changing project inputs
+        if: ${{ !cancelled() }}
+        run: node tools/ci/qualification/matrix-source-driver.ts json-resolution
       - name: Check real-project LSP lifecycle
         id: lsp
         if: ${{ !cancelled() }}
