@@ -13,6 +13,7 @@ import vizeBabel from "./babel.ts";
 import vizeRolldown from "./rolldown.ts";
 import { writeFakePreprocessors } from "./test/fake-preprocessors.ts";
 import { workspaceRoot } from "./test/helpers.ts";
+import { assertGreenCssModule } from "./test/css-module-assertions.ts";
 
 const requireFromUnplugin = createRequire(
   path.join(workspaceRoot, "npm/builder/unplugin/package.json"),
@@ -70,8 +71,8 @@ function readOutput(dir: string): Record<string, string> {
 interface Case {
   id: string;
   source: string;
-  /** Matched against the emitted CSS file; null when the build must fail. */
-  css: RegExp | null;
+  /** CSS expectation; modules compare parsed selectors with the evaluated component map. */
+  css: RegExp | "module" | null;
   /** Matched against the build log when the build must fail. */
   error?: RegExp;
   /** Matched against the emitted JavaScript. */
@@ -119,7 +120,7 @@ const cases: Case[] = [
       '<button :class="$style.foo">Foo</button>',
       "<style module>\n.foo {\n  color: green;\n}\n</style>",
     ),
-    css: /\.[\w-]*foo[\w-]*\s*\{\s*color:\s*green/,
+    css: "module",
   },
   {
     // Negative control: an authored CSS error is still reported, by the CSS
@@ -135,7 +136,7 @@ const cases: Case[] = [
   },
 ];
 
-void test("#11483 tsdown + @tsdown/css builds delegated style blocks into a CSS file", (t) => {
+void test("#11483 tsdown + @tsdown/css builds delegated style blocks into a CSS file", async (t) => {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-delegated-11483-")));
   try {
     for (const item of cases) {
@@ -160,7 +161,26 @@ void test("#11483 tsdown + @tsdown/css builds delegated style blocks into a CSS 
       assert.equal(result.status, 0, `${item.id}: ${log}`);
       const cssFiles = Object.keys(output).filter((file) => file.endsWith(".css"));
       assert.deepEqual(cssFiles, ["style.css"], item.id);
-      assert.match(output["style.css"], item.css, item.id);
+      if (item.css === "module") {
+        const vue = path.dirname(requireFromUnplugin.resolve("vue/package.json"));
+        fs.symlinkSync(
+          vue,
+          path.join(cwd, "node_modules/vue"),
+          process.platform === "win32" ? "junction" : "dir",
+        );
+        const { Foo } = (await import(
+          pathToFileURL(path.join(cwd, "dist-vize/index.mjs")).href
+        )) as {
+          Foo: { __cssModules: Record<string, Record<string, string>> };
+        };
+        t.diagnostic(JSON.stringify({ id: item.id, cssModules: Foo.__cssModules ?? null }));
+        assert.deepEqual(Object.keys(Foo.__cssModules), ["$style"]);
+        assert.deepEqual(Object.keys(Foo.__cssModules.$style), ["foo"]);
+        assert.equal(typeof Foo.__cssModules.$style.foo, "string");
+        assertGreenCssModule(output["style.css"], Foo.__cssModules.$style.foo);
+      } else {
+        assert.match(output["style.css"], item.css, item.id);
+      }
       const js = Object.entries(output)
         .filter(([file]) => !file.endsWith(".css"))
         .map(([, code]) => code)
