@@ -133,6 +133,24 @@ test("rewritten local producer hashes cannot replace the immutable generation pa
   );
 });
 
+test("SDK work cannot move the checkout away from the recorded producer source", (t) => {
+  const f = fixture(t);
+  execFileSync("git", [
+    "-c",
+    "user.name=Source custody",
+    "-c",
+    "user.email=custody@example.test",
+    "-c",
+    "commit.gpgsign=false",
+    "commit",
+    "--allow-empty",
+    "--quiet",
+    "-m",
+    "source drift",
+  ]);
+  assert.throws(() => verifyCurrentGeneratedSources(f.receipts));
+});
+
 test("the owning actions seal both producer packets before the SDK restores and consumes them", () => {
   type Step = {
     name?: string;

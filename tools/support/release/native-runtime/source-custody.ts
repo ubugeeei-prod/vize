@@ -70,6 +70,7 @@ export function verifyGeneratedSourceReceipts(
  * require exact before/after producer custody and cannot change during SDK work.
  */
 export function verifyCurrentGeneratedSources(receipts: readonly GeneratedSourceReceipt[]): void {
+  assert.equal(git(["rev-parse", "HEAD"]).toString().trim(), receipts[0]?.source);
   const admitted = new Set(receipts.flatMap((receipt) => receipt.files.map((entry) => entry.file)));
   const changed = git(["diff", "--name-only", "-z", "HEAD", "--"]).toString().split("\0");
   assert.deepEqual(
