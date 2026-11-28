@@ -138,7 +138,8 @@ pub(in crate::batch) fn vue_template_ref_export(statement: &Statement<'_>) -> bo
                 && is_vue_package(crate::string_literal::text(&export.source))
                 && export.specifiers.iter().any(|specifier| {
                     specifier.export_kind != ImportOrExportKind::Type
-                        && vize_croquis::js_str::export_name_str(&specifier.local) == "useTemplateRef"
+                        && vize_croquis::js_str::export_name_str(&specifier.local)
+                            == "useTemplateRef"
                         && vize_croquis::js_str::export_name_str(&specifier.exported)
                             == "useTemplateRef"
                 })

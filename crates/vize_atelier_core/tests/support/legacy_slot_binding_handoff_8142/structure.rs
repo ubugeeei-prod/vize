@@ -34,7 +34,7 @@ pub(super) fn observe(source: &str) -> Value {
     observer.visit_program(&parsed.program);
     json!({
         "source": source,
-        "parse": {"panicked": parsed.panicked, "diagnosticsDebug": format!("{:#?}", parsed.diagnostics.iter().collect::<Vec<_>>())},
+        "parse": {"panicked": parsed.fatal_error, "diagnosticsDebug": format!("{:#?}", parsed.diagnostics.iter().collect::<Vec<_>>())},
         "rawDiagnosticsContainerDebug": format!("{:#?}", parsed.diagnostics),
         "structure": {"slotBindings": observer.slot_bindings, "displayCalls": observer.display_calls, "reads": observer.reads, "nestedFunctions": observer.nested_functions},
         "allIdentifierReferences": observer.identifiers,

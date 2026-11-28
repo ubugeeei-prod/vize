@@ -129,9 +129,18 @@ fn matrix() -> Vec<(&'static str, Outcome)> {
         // The #3296 `cargo fuzz tmin` reproducer and its neighbours. These three
         // used to panic (except the no-trivia `<[r?,\x07]`); the lexer's
         // invalid-character diagnostic is what survives now.
-        ("<[r?, \u{7}]", diagnostic("Expected `]` but found `Unknown`")),
-        ("<[r?,\u{7}]", diagnostic("Expected `]` but found `Unknown`")),
-        ("<[r?, \u{1f}]", diagnostic("Expected `]` but found `Unknown`")),
+        (
+            "<[r?, \u{7}]",
+            diagnostic("Expected `]` but found `Unknown`"),
+        ),
+        (
+            "<[r?,\u{7}]",
+            diagnostic("Expected `]` but found `Unknown`"),
+        ),
+        (
+            "<[r?, \u{1f}]",
+            diagnostic("Expected `]` but found `Unknown`"),
+        ),
         ("f<[a?, \u{7}]>(x)", diagnostic("Unexpected token")),
         ("a<[b?, \u{7}]", diagnostic("Unexpected token")),
         // Documented clean neighbours: printable element, no optional member,

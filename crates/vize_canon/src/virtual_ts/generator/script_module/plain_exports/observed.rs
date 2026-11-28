@@ -154,7 +154,11 @@ impl<'a> PlainScriptBridge<'a> {
         drop(other_names);
         let hoist = if needs_hoist {
             // Relocation keeps a recovered TS tree when its parse completed.
-            let hoist_parse = if ts.parsed().fatal_error { original } else { ts };
+            let hoist_parse = if ts.parsed().fatal_error {
+                original
+            } else {
+                ts
+            };
             NamespaceHoistPlan::from_authored_program(&hoist_parse.parsed().program, block.source())
         } else {
             NamespaceHoistPlan::default()

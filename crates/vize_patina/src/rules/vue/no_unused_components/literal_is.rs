@@ -118,11 +118,16 @@ fn prop_is(prop: &PropNode<'_>) -> PropIs {
 /// wrong in the other (a literal wearing parentheses).
 fn literal_component_name(expression: &Expression<'_>) -> Option<CompactString> {
     match expression.without_parentheses() {
-        Expression::StringLiteral(literal) => Some(CompactString::new(literal.value.as_str())),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::owned(literal)),
         Expression::TemplateLiteral(template) if template.expressions.is_empty() => {
             let quasi = template.quasis.first()?;
-            let value = quasi.value.cooked.unwrap_or(quasi.value.raw);
-            Some(CompactString::new(value.as_str()))
+            Some(match quasi.value.cooked {
+                Some(cooked) => match cooked.as_str() {
+                    Some(text) => CompactString::new(text),
+                    None => vize_l0::js_string::legacy_lossy(cooked),
+                },
+                None => CompactString::new(quasi.value.raw.as_str()),
+            })
         }
         _ => None,
     }

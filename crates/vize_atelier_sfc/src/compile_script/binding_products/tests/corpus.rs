@@ -63,7 +63,7 @@ fn run(profile: bool) {
         if parsed
             .iter()
             .flatten()
-            .any(|p| p.parsed().panicked || !p.parsed().diagnostics.is_empty())
+            .any(|p| p.parsed().fatal_error || !p.parsed().diagnostics.is_empty())
         {
             assert!(
                 matches!(
