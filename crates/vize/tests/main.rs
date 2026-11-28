@@ -60,6 +60,7 @@ mod check_generic_dependent_scope_cli;
 mod check_hoisted_workspace_cli;
 mod check_imported_raw_callback_cli;
 mod check_importer_scoped_package_cli;
+mod check_incremental_augmentation_cli;
 mod check_instance_props_cli;
 mod check_jsx_component_contract_cli;
 mod check_jsx_slot_parameter_types_cli;
