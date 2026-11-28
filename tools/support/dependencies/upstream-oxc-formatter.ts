@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const revision = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f";
+const revision = "87e38f3270b00341695e02e8aaf681e9e985e4a3";
 const source = process.argv[2];
 if (!source) throw new Error("Supply the verified OXC source clone");
 const target = path.resolve("upstream/forks/oxc_formatter");

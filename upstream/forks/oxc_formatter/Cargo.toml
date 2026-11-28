@@ -11,7 +11,7 @@ license = "MIT"
 publish = false
 repository = "https://github.com/ubugeeei-prod/vize"
 rust-version = "1.95.0"
-description = "Vize's pinned Oxc formatter with a unary-comment parentheses backport."
+description = "Vize's pinned Oxc formatter with host verbatim spans and directive-value entries."
 
 [lib]
 name = "oxc_formatter"
