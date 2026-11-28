@@ -3,12 +3,12 @@
 
 use serde_json::{Value, json};
 use std::{
-    fs::File,
-    io::{self, Write},
+    fs::{self, File},
+    io::{self, BufRead, BufReader, Write},
     mem::MaybeUninit,
     os::unix::process::ExitStatusExt,
     process::{Command, ExitCode, Stdio},
-    time::Instant,
+    time::{Duration, Instant},
 };
 
 struct Snapshot(libc::rusage);
@@ -58,25 +58,122 @@ impl Snapshot {
     }
 }
 
+fn invalid(message: &str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, message)
+}
+
+fn proc_number(status: &str, key: &str) -> io::Result<u32> {
+    let mut fields = status.lines().filter_map(|line| line.strip_prefix(key));
+    let field = fields
+        .next()
+        .ok_or_else(|| invalid("missing process identity field"))?;
+    if fields.next().is_some() {
+        return Err(invalid("duplicate process identity field"));
+    }
+    let mut last = None;
+    for value in field.split_whitespace() {
+        last = Some(
+            value
+                .parse::<u32>()
+                .map_err(|_| invalid("invalid process identity"))?,
+        );
+    }
+    last.filter(|value| *value > 0)
+        .ok_or_else(|| invalid("empty process identity"))
+}
+
+fn read_control(input: &mut impl BufRead) -> io::Result<Value> {
+    let mut line = String::new();
+    input.read_line(&mut line)?;
+    if line.is_empty() || line.len() > 16_384 {
+        return Err(invalid("missing or oversized control packet"));
+    }
+    serde_json::from_str(&line).map_err(|_| invalid("invalid control JSON"))
+}
+
 fn run() -> io::Result<bool> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() == 1
-        && args
-            .first()
-            .is_some_and(|arg| arg == "--invalid-resource-selector")
-    {
-        Snapshot::read_selector(libc::c_int::MAX)?;
-        return Err(io::Error::other(
-            "kernel unexpectedly accepted an invalid resource selector",
-        ));
-    }
     if args.len() < 4 {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
-            "expected receipt stdout stderr command [args]",
+            "expected receipt stdout stderr mode [command args]",
         ));
     }
-    let command = &args[3..];
+    let mode = args[3].as_str();
+    if !matches!(mode, "observe" | "invalid-selector" | "pre-ready-timeout") {
+        return Err(invalid("unknown resource mode"));
+    }
+    if mode == "observe" && args.len() < 5 {
+        return Err(invalid("missing target command"));
+    }
+
+    // Kernel identity is established before a target can be spawned. The final
+    // namespace entries are the IDs observed by the process itself.
+    let status = fs::read_to_string("/proc/self/status")?;
+    let own_pid = std::process::id();
+    let proc_pid = proc_number(&status, "NSpid:")?;
+    let parent_pid = proc_number(&status, "PPid:")?;
+    let group_id = proc_number(&status, "NSpgid:")?;
+    let session_id = proc_number(&status, "NSsid:")?;
+    if proc_pid != own_pid || group_id != own_pid || session_id != own_pid {
+        return Err(invalid(
+            "resource observer is not its own isolated group/session leader",
+        ));
+    }
+    let stdin = io::stdin();
+    let mut control = BufReader::new(stdin.lock());
+    let hello = read_control(&mut control)?;
+    let nonce = hello
+        .get("nonce")
+        .and_then(Value::as_str)
+        .filter(|nonce| nonce.len() == 64 && nonce.bytes().all(|byte| byte.is_ascii_hexdigit()))
+        .ok_or_else(|| invalid("missing resource nonce"))?;
+    if hello.as_object().is_none_or(|value| value.len() != 6)
+        || hello.get("schema").and_then(Value::as_str) != Some("vize.patina.resource-control.v1")
+        || hello.get("observer_pid").and_then(Value::as_u64) != Some(u64::from(own_pid))
+        || hello.get("caller_pid").and_then(Value::as_u64) != Some(u64::from(parent_pid))
+        || hello.get("driver_sha256").and_then(Value::as_str)
+            != Some(env!("PATINA_OBSERVER_DRIVER_SHA256"))
+        || hello.get("dependency_source").and_then(Value::as_str)
+            != Some(env!("PATINA_OBSERVER_SOURCE_SHA"))
+    {
+        return Err(invalid("resource caller/source identity mismatch"));
+    }
+    if mode == "pre-ready-timeout" {
+        // Hosted negative control. No readiness or target exists on this path.
+        std::thread::sleep(Duration::from_secs(2));
+        return Err(invalid("pre-ready timeout control was not terminated"));
+    }
+    let ready = json!({
+        "schema": "vize.patina.resource-ready.v1", "nonce": nonce,
+        "observer_pid": own_pid, "parent_pid": parent_pid,
+        "process_group_id": group_id, "session_id": session_id,
+        "driver_sha256": env!("PATINA_OBSERVER_DRIVER_SHA256"),
+        "dependency_source": env!("PATINA_OBSERVER_SOURCE_SHA"),
+    });
+    let line = format!("{ready}\n");
+    File::create_new(format!("{}.ready.json", args[0]))?.write_all(line.as_bytes())?;
+    {
+        let stdout = io::stdout();
+        let mut output = stdout.lock();
+        output.write_all(line.as_bytes())?;
+        output.flush()?;
+    }
+    let ack = read_control(&mut control)?;
+    if ack.as_object().is_none_or(|value| value.len() != 3)
+        || ack.get("schema").and_then(Value::as_str) != Some("vize.patina.resource-ack.v1")
+        || ack.get("nonce").and_then(Value::as_str) != Some(nonce)
+        || ack.get("observer_pid").and_then(Value::as_u64) != Some(u64::from(own_pid))
+    {
+        return Err(invalid("missing authenticated resource acknowledgement"));
+    }
+    if mode == "invalid-selector" {
+        Snapshot::read_selector(libc::c_int::MAX)?;
+        return Err(invalid(
+            "kernel unexpectedly accepted an invalid resource selector",
+        ));
+    }
+    let command = &args[4..];
     let before = Snapshot::read()?;
     let started = Instant::now();
     let stdout = File::create_new(&args[1])?;
@@ -107,7 +204,9 @@ fn run() -> io::Result<bool> {
     let after = Snapshot::read()?;
     let success = status == Some(0) && signal.is_none() && launch_error.is_null();
     let packet = json!({
-        "schema": "vize.patina.child-resource.v1", "observer_pid": std::process::id(),
+        "schema": "vize.patina.child-resource.v1", "observer_pid": own_pid,
+        "parent_pid": parent_pid, "process_group_id": group_id, "session_id": session_id,
+        "nonce": nonce,
         "observer": "rust-libc-getrusage", "driver_sha256": env!("PATINA_OBSERVER_DRIVER_SHA256"),
         "dependency_source": env!("PATINA_OBSERVER_SOURCE_SHA"),
         "child_pid": child_pid, "command": command,

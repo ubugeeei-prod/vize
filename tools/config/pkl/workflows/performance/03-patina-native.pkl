@@ -78,7 +78,7 @@ jobs {
         uses = ci.setupNode
         with { `node-version` = "24.14.0" }
       }
-      ci.command("Validate unchanged observer controls", "node --test tools/benchmarks/scripts/patina-native-observation/controls.test.ts")
+      ci.command("Validate original and corrected observer controls", "node --test tools/benchmarks/scripts/patina-native-observation/controls.test.ts tools/benchmarks/scripts/patina-native-observation/plan-v2.test.ts")
       ci.command("Build source-owned binaries and observe every fixed coordinate", "node tools/benchmarks/scripts/patina-native-observation.ts")
       new Dynamic {
         uses = ci.uploadArtifact

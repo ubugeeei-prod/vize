@@ -31,14 +31,32 @@ Default and existing-rule registry packets must also match across revisions.
 Private script/CSS callbacks are outside that introspection API; their unchanged
 preset, constructor and catalog source bytes are bound in both build receipts.
 
-There are 75 fixed coordinates: 15 lanes, each with a cold single-file run and
-warmed batches of 1, 1,000, 5,000 and 20,000 files. Lanes retain default template,
-SFC, JSX and TSRX entries; the old 15 native callbacks with fresh and reused arenas;
-the style/deprecated-attribute pair; configured compatibility entries; and the new
-configured-native entries. Every coordinate runs five rotating baseline/head/
-baseline triplets. A separate instrumented binary records raw allocation counters
-and must repeat the baseline counters exactly. Heap durations never enter timing
-comparisons.
+The original 75-coordinate plan is invalid: hosted run `46152279315` proved that
+`vue/no-deprecated-slot-attribute` and `vue/no-deprecated-slot-scope-attribute`
+provide an original-SFC callback only. Neither pinned source provides their
+bare-template callback, so the actual old bare-template inventory has 13 rules.
+The capability assertion stopped before packets or timing. Its complete original
+`plan.ts`, `patina-native.rs` and failed artifact remain frozen with hashes. None
+of the original plan receives qualification credit.
+
+V2 has 95 positive coordinates: all 65 valid historical coordinates, plus three
+genuine 13-rule bare-template lanes and three genuine two-rule original-SFC lanes.
+Each added owner has compatibility, native fresh-arena and native reused-arena
+entries. The complete original 15-rule compatibility family remains unchanged;
+its unsupported bare-template invocations are explicit refusal controls. Calls
+using either other owner also must refuse. `historical-plan-coverage.json` maps
+all 75 original coordinates and every original rule/input corpus to retained
+positive coordinates or actual per-side refusal packets. Every original corpus
+hash must match before timing; no source or rule disappears from the report.
+
+Each lane retains a cold single-file coordinate and warmed batches of 1, 1,000,
+5,000 and 20,000 files. Default template/SFC/JSX/TSRX, the style/deprecated pair,
+configured compatibility entries and configured native entries retain their exact
+inputs. Every positive coordinate runs five rotating baseline/head/baseline
+triplets. A separate instrumented binary records raw allocation counters and must
+repeat baseline counters exactly. Heap durations never enter timing comparisons.
+The separately named v2 observer adds actual SFC dispatch and capability receipts;
+measurement windows and owned-result/reset ordering remain the same.
 
 The API wall window excludes input loading and result formatting. Cold includes
 linter construction and the first lint; warm excludes construction and one
@@ -55,10 +73,24 @@ Field and error semantics follow [Linux getrusage(2)](https://man7.org/linux/man
 
 The external FFI boundary uses the actual platform libc::rusage type, zeroed
 owned aligned storage, a checked return/errno and no retained output pointer.
-Hosted controls execute actual fresh/repeated, missing-executable, nonzero,
-signalled and stale-receipt paths after the source-owned observer build and before
-any packets or timing. Failed/timed-out measured process groups are terminated;
-their missing/failed resource packet cannot rank. Whole-process observations
+Only this external supervisor uses Node's asynchronous `spawn` with `detached`;
+Cargo and packet commands retain their synchronous runner. Before spawning any
+target, the supervisor verifies its own PID, process group, session and parent
+from Linux `/proc/self/status`. Its ready file and pipe packet bind those IDs,
+the exact driver/source and a fresh caller nonce. The caller authenticates both
+packets against its actual owned `Child.pid` before acknowledging target startup.
+A terminal readiness gate rejects queued packets after any stop; no later control
+message or acknowledgement can authorize work during cleanup. Before readiness,
+cleanup terminates only the owned `Child`; afterward, it may terminate only the
+authenticated isolated group. No external launcher or receipt-supplied kill PID
+is used.
+
+Hosted controls execute actual fresh/repeated, invalid-selector/EINVAL,
+missing-executable, nonzero, signalled and stale-receipt paths after the
+source-owned observer build and before any packets or timing. They also cover
+pre-ready timeout, missing nonce, forged identities, supervisor SIGKILL and replay
+of genuine readiness after the terminal transition. Their missing/failed resource
+packet cannot rank. Whole-process observations
 include input loading, the requested warmup and the small result summary. Both
 measurement binaries use `System`; these results do not characterize the CLI
 allocator. Heap tracking remains separate from the external OS observer.

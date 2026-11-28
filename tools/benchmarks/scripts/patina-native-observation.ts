@@ -7,6 +7,7 @@ import { build, driverIdentity, validateBuildPair } from "./patina-native-observ
 import { observe } from "./patina-native-observation/observe.ts";
 import { publish } from "./patina-native-observation/report.ts";
 import { exactSha, logged, text, write } from "./patina-native-observation/shared.ts";
+import { verifyHistoricalFiles } from "./patina-native-observation/coverage-v2.ts";
 
 const out = resolve(
   process.env.RUNNER_TEMP!,
@@ -27,6 +28,7 @@ async function main() {
   const baseSha = exactSha(process.env.BASE_SHA!),
     headSha = exactSha(process.env.HEAD_SHA!);
   const driverInfo = await driverIdentity(driver);
+  verifyHistoricalFiles(driver);
   assert.equal(driverInfo.revision, exactSha(process.env.DRIVER_SHA!));
   const environment = {
     node: process.version,
@@ -59,7 +61,12 @@ async function main() {
     ],
     join(out, "controls/source-owned-resource"),
     {
-      env: { ...process.env, PATINA_NATIVE_RESOURCE_OBSERVER: base.resource },
+      env: {
+        ...process.env,
+        PATINA_NATIVE_RESOURCE_OBSERVER: base.resource,
+        PATINA_NATIVE_RESOURCE_DRIVER_SHA256: base.driverHash,
+        PATINA_NATIVE_RESOURCE_SOURCE_SHA: base.source,
+      },
       timeout: 60_000,
     },
   );

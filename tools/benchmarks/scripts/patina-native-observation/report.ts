@@ -42,7 +42,7 @@ export function publish(out: string, rows: any[], provenance: unknown) {
     })),
   }));
   const result = {
-    schema: "vize.patina.native-observation.v1",
+    schema: "vize.patina.native-observation.v2",
     provenance,
     rows: summary,
     packet_scope_complete: true,
@@ -50,6 +50,9 @@ export function publish(out: string, rows: any[], provenance: unknown) {
     performance_accepted: false,
     default_native_credit: false,
     issue_completion_credit: false,
+    historical_plan_valid: false,
+    historical_plan_credit: false,
+    historical_coverage: "historical-plan-coverage.json",
     scope:
       "public Rust API on the source-owned release graph with System allocator; synthetic direct-API file batches; no CLI discovery, real-project, default switch or stability qualification",
     resource_scope:
@@ -62,6 +65,7 @@ export function publish(out: string, rows: any[], provenance: unknown) {
     "# Patina native API observations",
     "",
     "All complete packets and actual callback envelopes matched before measurement. Performance interpretation and integration approval remain pending.",
+    "The original 75-coordinate plan remains invalid and uncredited: two SFC capabilities were mistaken for bare-template callbacks. V2 retains its 65 valid coordinates and original input corpora, adds genuine 13-rule bare and two-rule original-SFC controls, and records all 75 historical coordinate mappings separately.",
     "",
     "| Lane | Phase | Files | API µs | Process CPU µs | Process peak RSS KiB |",
     "| --- | --- | ---: | ---: | ---: | ---: |",

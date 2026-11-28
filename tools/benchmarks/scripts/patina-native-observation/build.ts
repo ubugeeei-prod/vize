@@ -6,15 +6,20 @@ import { exactSha, hash, logged, readJson, text, write } from "./shared.ts";
 
 export const driverFiles = [
   "tools/benchmarks/observers/patina-native.rs",
+  "tools/benchmarks/observers/patina-native-v2.rs",
   "tools/benchmarks/observers/patina-native-resource.rs",
   "tools/benchmarks/scripts/patina-native-observation.ts",
   ...[
     "build",
     "observe",
     "plan",
+    "plan-v2",
+    "coverage-v2",
     "report",
     "shared",
+    "owned-resource",
     "controls.test",
+    "plan-v2.test",
     "child-resource.test",
     "build-layout.test",
   ].map((name) => `tools/benchmarks/scripts/patina-native-observation/${name}.ts`),
@@ -185,7 +190,7 @@ export async function build(
   );
   const normal = join(directory, "patina-observer"),
     heap = join(directory, "patina-observer-heap");
-  const observer = join(driver, "tools/benchmarks/observers/patina-native.rs");
+  const observer = join(driver, "tools/benchmarks/observers/patina-native-v2.rs");
   const commonFlags = [
     "--edition=2024",
     "--crate-name",

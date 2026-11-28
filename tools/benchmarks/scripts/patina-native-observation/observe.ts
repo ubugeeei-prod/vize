@@ -14,8 +14,10 @@ import {
   tripletOrder,
   validatePacketCounts,
   type Arm,
-} from "./plan.ts";
+} from "./plan-v2.ts";
+import { retainHistoricalCoverage } from "./coverage-v2.ts";
 import { hash, logged, readJson, text, write } from "./shared.ts";
+import { loggedResource } from "./owned-resource.ts";
 
 type Counts = { files: number; errors: number; warnings: number; findings: number };
 type Packet = Counts & { path: string; sha256: string };
@@ -59,7 +61,7 @@ export async function packetInventory(file: string): Promise<Packet> {
 }
 
 function identity(packet: any, built: Built, instrumented: boolean) {
-  assert.equal(packet.schema, "vize.patina.native-observer.v1");
+  assert.equal(packet.schema, "vize.patina.native-observer.v2");
   assert.equal(packet.source, built.source);
   assert.equal(packet.driver_sha256, built.driverHash);
   assert.equal(packet.heap_instrumented, instrumented);
@@ -80,7 +82,14 @@ function callbacks(packet: any[], arm: Arm) {
   assert.ok(names.length > 0, "empty actual registered workload");
   const expected = expectedNames(arm.family);
   if (expected) assert.deepEqual(names, [...expected].sort());
-  if (arm.route.startsWith("native")) {
+  if (arm.route.startsWith("native-sfc")) {
+    for (const callback of packet) {
+      assert.equal(callback.sfc_template_native, true, "missing actual original-SFC callback");
+      assert.equal(callback.native, false, "SFC custody must not invent a bare-template callback");
+      assert.equal(callback.sfc_attribute_profile, "StaticOnly");
+      assert.equal(callback.sfc_text_profile, "LiteralText");
+    }
+  } else if (arm.route.startsWith("native")) {
     for (const callback of packet) {
       assert.equal(callback.native, true, "native entry cannot borrow a compatibility callback");
       assert.ok(["StaticOnly", "Bindings", "Events"].includes(callback.attribute_profile));
@@ -154,7 +163,13 @@ export async function observe(out: string, base: Built, head: Built) {
         callbackPackets.set(auditKey, audit.callbacks);
       }
     }
-  for (const family of ["default", "old-native", "attribute-pair"] as const) {
+  for (const family of [
+    "default",
+    "old-native",
+    "old-bare",
+    "sfc-slots",
+    "attribute-pair",
+  ] as const) {
     assert.equal(
       audits.get(`base-${family}`),
       audits.get(`head-${family}`),
@@ -172,6 +187,65 @@ export async function observe(out: string, base: Built, head: Built) {
     refusal.refusal,
     /^UnprovidedRule \{ rule: "vue\/no-restricted-(?:html-elements|static-attribute)" \}$/u,
   );
+  const wrongOwner = [
+    {
+      family: "old-native",
+      route: "native",
+      inputFamily: "old-native",
+      inputRoute: "template",
+      rule: "vue/no-deprecated-slot-attribute",
+    },
+    {
+      family: "old-native",
+      route: "native-reused",
+      inputFamily: "old-native",
+      inputRoute: "template",
+      rule: "vue/no-deprecated-slot-attribute",
+    },
+    {
+      family: "sfc-slots",
+      route: "native",
+      inputFamily: "sfc-slots",
+      inputRoute: "sfc",
+      rule: "vue/no-deprecated-slot-attribute",
+    },
+    {
+      family: "sfc-slots",
+      route: "native-reused",
+      inputFamily: "sfc-slots",
+      inputRoute: "sfc",
+      rule: "vue/no-deprecated-slot-attribute",
+    },
+    {
+      family: "old-bare",
+      route: "native-sfc",
+      inputFamily: "sfc-slots",
+      inputRoute: "sfc",
+      rule: "a11y/form-control-has-label",
+    },
+    {
+      family: "old-bare",
+      route: "native-sfc-reused",
+      inputFamily: "sfc-slots",
+      inputRoute: "sfc",
+      rule: "a11y/form-control-has-label",
+    },
+  ] as const;
+  for (const built of [base, head]) {
+    for (const control of wrongOwner) {
+      const prefix = join(out, "controls", `${built.side}-${control.family}-${control.route}`);
+      const file = input(
+        { side: built.side, family: control.inputFamily, route: control.inputRoute },
+        1,
+      );
+      logged(built.normal, ["refusal", control.family, control.route, file], prefix);
+      const packet = readJson(`${prefix}.stdout`);
+      identity(packet.identity, built, false);
+      assert.equal(packet.refusal, `UnprovidedRule { rule: "${control.rule}" }`);
+      assert.equal(packet.files_read, 1);
+      assert.equal(packet.files_attempted, 1);
+    }
+  }
 
   // Every complete packet and every instrumented packet qualifies before ANY timing.
   for (const lane of lanes)
@@ -187,7 +261,7 @@ export async function observe(out: string, base: Built, head: Built) {
         );
     }
   for (const side of ["base", "head"] as const)
-    for (const family of ["old-native", "attribute-pair"] as const)
+    for (const family of ["old-bare", "attribute-pair"] as const)
       for (const count of counts)
         for (const route of ["native", "native-reused"] as const)
           assert.equal(
@@ -195,6 +269,15 @@ export async function observe(out: string, base: Built, head: Built) {
             (await getPacket({ side, family, route: "template" }, count)).sha256,
             "existing native result differs from the original compatibility entry",
           );
+  for (const side of ["base", "head"] as const)
+    for (const count of counts)
+      for (const route of ["native-sfc", "native-sfc-reused"] as const)
+        assert.equal(
+          (await getPacket({ side, family: "sfc-slots", route }, count)).sha256,
+          (await getPacket({ side, family: "sfc-slots", route: "sfc" }, count)).sha256,
+          "original-SFC native result differs from its original compatibility entry",
+        );
+  await retainHistoricalCoverage(out, inputFiles, { base: base.source, head: head.source });
   write(join(out, "qualified-packets.json"), {
     schema: "vize.patina.complete-packets.v1",
     packets: Object.fromEntries(packets),
@@ -212,17 +295,18 @@ export async function observe(out: string, base: Built, head: Built) {
     const { lane, count, phase } = coordinate,
       id = `${lane.id}-${phase}-${count}`;
     const expected = await getPacket(lane.base, count);
-    const run = (arm: Arm, label: string, heap = false) => {
+    const run = async (arm: Arm, label: string, heap = false) => {
       const built = builds[arm.side],
         prefix = join(out, "raw", id, label),
         mode = `${heap ? "heap-" : ""}${phase}`;
       mkdirSync(join(out, "raw", id), { recursive: true });
-      logged(
+      const execution = await loggedResource(
         resourceObserver,
         [
           `${prefix}.resource.json`,
           `${prefix}.stdout`,
           `${prefix}.stderr`,
+          "observe",
           heap ? built.heap : built.normal,
           mode,
           arm.family,
@@ -230,7 +314,8 @@ export async function observe(out: string, base: Built, head: Built) {
           input(arm, count),
         ],
         `${prefix}.observer`,
-        { timeout: 600_000, processGroup: true },
+        { driverHash: built.driverHash, dependencySource: base.source },
+        { timeout: 600_000 },
       );
       const resource = readJson(`${prefix}.resource.json`),
         packet = readJson(`${prefix}.stdout`);
@@ -239,6 +324,11 @@ export async function observe(out: string, base: Built, head: Built) {
       assert.equal(resource.schema, "vize.patina.child-resource.v1");
       assert.equal(resource.signal, null);
       assert.equal(resource.observer, "rust-libc-getrusage");
+      assert.equal(resource.observer_pid, execution.pid);
+      assert.equal(resource.process_group_id, execution.pid);
+      assert.equal(resource.session_id, execution.pid);
+      assert.equal(resource.parent_pid, process.pid);
+      assert.equal(resource.nonce, execution.nonce);
       assert.equal(resource.driver_sha256, built.driverHash);
       assert.equal(resource.dependency_source, base.source);
       assert.equal(resource.platform, "linux");
@@ -287,14 +377,14 @@ export async function observe(out: string, base: Built, head: Built) {
     for (let sample = 0; sample < sampleCount; sample++) {
       const samples: Record<string, unknown> = {};
       for (const label of tripletOrder(sample))
-        samples[label] = run(label === "head" ? lane.head : lane.base, `${sample}-${label}`);
+        samples[label] = await run(label === "head" ? lane.head : lane.base, `${sample}-${label}`);
       triplets.push(samples);
     }
     // Heap has its own process and binary; these durations never enter latency rankings.
     const heap = [
-      run(lane.base, "heap-base1", true),
-      run(lane.head, "heap-head", true),
-      run(lane.base, "heap-base2", true),
+      await run(lane.base, "heap-base1", true),
+      await run(lane.head, "heap-head", true),
+      await run(lane.base, "heap-base2", true),
     ];
     assert.equal(
       heap[0]!.packet.heap,
