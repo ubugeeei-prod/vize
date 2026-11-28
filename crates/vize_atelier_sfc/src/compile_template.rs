@@ -9,6 +9,7 @@ mod composed;
 mod duplicates;
 mod error_list;
 mod extraction;
+mod fatal_location;
 mod plugin_outputs;
 mod render_map;
 mod ssr_direct;
@@ -27,6 +28,7 @@ pub(crate) use extraction::{
 };
 pub(crate) use vapor::compile_template_block_vapor;
 
+use fatal_location::fatal_location;
 use vize_atelier_core::TemplateSyntaxMode;
 use vize_atelier_core::{CodegenExperimentalOptions, CodegenOptions};
 use vize_l0::Allocator;
@@ -35,9 +37,7 @@ use vize_atelier_core::CompilerErrorWithSource;
 use vize_l1_to_l2::lower::pug::PugSourceMap;
 
 use crate::module_map::Runs;
-use crate::types::{
-    BindingMetadata, BlockLocation, SfcError, SfcTemplateBlock, TemplateCompileOptions,
-};
+use crate::types::{BindingMetadata, SfcError, SfcTemplateBlock, TemplateCompileOptions};
 use vize_atelier_core::options::CustomElementMatcher;
 use vize_l4::module::OutputModule;
 
@@ -447,69 +447,6 @@ pub(crate) fn compile_template_block_with_capture(
         sections,
         render_at: fn_base,
     })
-}
-
-fn fatal_location(
-    errors: &[vize_atelier_core::CompilerError],
-    template: &SfcTemplateBlock<'_>,
-    authored_source: Option<&str>,
-    pug_source_map: Option<&PugSourceMap>,
-) -> BlockLocation {
-    let Some(pug_source_map) = pug_source_map else {
-        return template.loc.clone();
-    };
-    let Some(source) = authored_source else {
-        return template.loc.clone();
-    };
-    let Some(span) = errors
-        .iter()
-        .find(|error| !error.is_recoverable())
-        .and_then(|error| error.loc.as_ref())
-        .map(|location| location.span)
-    else {
-        return template.loc.clone();
-    };
-    let span = pug_source_map.to_pug(span);
-    block_location(
-        source,
-        template.loc.start + span.start as usize,
-        template.loc.start + span.end as usize,
-    )
-}
-
-fn block_location(source: &str, start: usize, end: usize) -> BlockLocation {
-    fn line_column(source: &str, offset: usize) -> (usize, usize) {
-        let target = offset.min(source.len());
-        let mut line = 1;
-        let mut column = 1;
-        for (index, ch) in source.char_indices() {
-            if index >= target {
-                break;
-            }
-            if ch == '\n' {
-                line += 1;
-                column = 1;
-            } else {
-                column += ch.len_utf8();
-            }
-        }
-        (line, column)
-    }
-
-    let start = start.min(source.len());
-    let end = end.clamp(start, source.len());
-    let (start_line, start_column) = line_column(source, start);
-    let (end_line, end_column) = line_column(source, end);
-    BlockLocation {
-        start,
-        end,
-        tag_start: start,
-        tag_end: end,
-        start_line,
-        start_column,
-        end_line,
-        end_column,
-    }
 }
 
 pub(crate) fn recoverable_template_warnings(
