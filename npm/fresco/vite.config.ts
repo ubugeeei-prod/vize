@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite-plus";
+import { publicVueDeclarations } from "./scripts/public-vue-declarations.ts";
 
 export default defineConfig({
   plugins: [vue()],
@@ -40,9 +41,7 @@ export default defineConfig({
     ],
     format: "esm",
     dts: { vue: true },
-    // Generated SFC declarations must use the declared Vue peer's public facade.
-    outputOptions: { paths: { "@vue/runtime-core": "vue" } },
-    plugins: [vue()],
+    plugins: [vue(), publicVueDeclarations()],
     clean: true,
     deps: {
       neverBundle: ["vue"],

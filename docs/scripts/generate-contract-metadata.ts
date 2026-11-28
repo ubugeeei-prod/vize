@@ -58,6 +58,9 @@ const evidence = {
   fresco: [
     "npm/fresco/package.json",
     "npm/fresco/src/index.ts",
+    "npm/fresco/vite.config.ts",
+    "npm/fresco/scripts/public-vue-declarations.ts",
+    "tests/tooling/fresco-declaration-facade.test.ts",
     "docs/fresco/compatibility.md",
     "tests/tooling/docs-public-api.test.ts",
     "tests/tooling/fresco-public-docs.test.ts",

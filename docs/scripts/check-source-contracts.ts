@@ -10,6 +10,7 @@ export const documentationSourceContractTests = [
   "tests/tooling/docs-release-source-consumer.test.ts",
   "tests/tooling/lib-reference-docs.test.ts",
   "tests/tooling/fresco-public-docs.test.ts",
+  "tests/tooling/fresco-declaration-facade.test.ts",
   "tests/tooling/fresco-prop-defaults.test.ts",
   "tests/tooling/patina-rule-documentation-metadata.test.ts",
   "tests/tooling/docs-executable-rust.test.ts",

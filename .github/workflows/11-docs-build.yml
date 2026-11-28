@@ -21,6 +21,7 @@ on:
       - npm/fresco/src/**
       - npm/fresco/package.json
       - npm/fresco/vite.config.ts
+      - npm/fresco/scripts/public-vue-declarations.ts
       - tests/_fixtures/docs/fresco-public-defaults/**
       - "tools/support/documentation/**"
       - "tools/support/release/publish_crates/main.ts"
