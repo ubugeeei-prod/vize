@@ -41,6 +41,7 @@ pub use model::{
 pub use scope::{is_package_member, is_package_self_reference_scope, named_package_root};
 
 /// Whether a spelling has the package identity used by native route lookup.
+#[cfg(feature = "native")]
 pub(crate) fn is_package_request(specifier: &str) -> bool {
     PackageRequest::parse(specifier).is_some()
 }
