@@ -141,6 +141,39 @@ fn exact_original_profiles_keep_complete_editor_and_public_checker_packets() {
 }
 
 #[test]
+fn unavailable_original_programs_keep_complete_existing_reader_packets() {
+    let state = ServerState::new();
+    let uri = Url::parse("file:///native/Unavailable.vue").unwrap();
+    let mut counts = Coverage::default();
+    for (source, reusable) in [
+        ("<template><span>🌱</span></template>", false),
+        ("<script setup lang='ts'>const invalid: = ;</script>", false),
+        (
+            "<script>const bad = ;</script><script setup lang='ts'>import { ref } from 'vue'; const value = ref(1);</script>",
+            false,
+        ),
+        (
+            "<script setup lang='ts'>const value: number = 1;</script>",
+            false,
+        ),
+        (
+            "<script setup lang='tsx'>const view = <span/>;</script>",
+            false,
+        ),
+        ("<script setup>const value = 1;</script>", true),
+        ("<script></script>", true),
+    ] {
+        compare(&state, &uri, source, source, &mut counts);
+        let snapshot = SourceSnapshotCache::default()
+            .capture(&state.documents, &uri)
+            .unwrap();
+        let arena = Allocator::default();
+        let owner = lower_sfc_native(&arena, snapshot.source(), options());
+        assert_eq!(has_original_editor_program(&owner), reusable, "{source}");
+    }
+}
+
+#[test]
 fn foreign_identical_source_and_equal_version_reopen_do_not_publish() {
     let state = ServerState::new();
     let uri = Url::parse("file:///native/Revision.vue").unwrap();
