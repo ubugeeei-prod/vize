@@ -17,6 +17,7 @@ mod mixed_document_phase;
 mod native_attributes;
 mod native_configured;
 mod original_elements;
+mod restricted_listeners;
 mod unsafe_url;
 mod vapor_inline;
 

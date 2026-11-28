@@ -17,6 +17,7 @@ pub struct RankedMarkupRule<'r> {
     rule: &'r dyn MarkupRule,
     requires_original_element_syntax: bool,
     retains_original_jsx_template_phase: bool,
+    requires_original_listener_syntax: bool,
 }
 
 impl<'r> RankedMarkupRule<'r> {
@@ -34,6 +35,7 @@ impl<'r> RankedMarkupRule<'r> {
             rule,
             requires_original_element_syntax,
             retains_original_jsx_template_phase,
+            requires_original_listener_syntax: rule.requires_original_listener_syntax(),
         }
     }
 
@@ -56,6 +58,10 @@ impl<'r> RankedMarkupRule<'r> {
     pub(crate) fn retains_original_jsx_template_phase(&self) -> bool {
         self.retains_original_jsx_template_phase
     }
+
+    pub(crate) fn requires_original_listener_syntax(&self) -> bool {
+        self.requires_original_listener_syntax
+    }
 }
 
 /// Markup rules driven by one walk, every hook forwarded in rank order.
@@ -74,6 +80,7 @@ pub struct MarkupRules<'r> {
     conditionals: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     has_bindings: bool,
     requires_original_element_syntax: bool,
+    requires_original_listener_syntax: bool,
 }
 
 impl<'r> MarkupRules<'r> {
@@ -89,6 +96,7 @@ impl<'r> MarkupRules<'r> {
             conditionals: SmallVec::new(),
             has_bindings: false,
             requires_original_element_syntax: false,
+            requires_original_listener_syntax: false,
         };
         for entry in rules {
             let traversal = entry.traversal;
@@ -112,6 +120,7 @@ impl<'r> MarkupRules<'r> {
             }
             batch.has_bindings |= traversal.enters_bindings();
             batch.requires_original_element_syntax |= entry.requires_original_element_syntax;
+            batch.requires_original_listener_syntax |= entry.requires_original_listener_syntax;
         }
         batch
     }
@@ -153,6 +162,17 @@ impl MarkupRule for MarkupRules<'_> {
                 .rules
                 .iter()
                 .any(|rule| rule.requires_original_element_syntax && ctx.is_rule_enabled(rule.name))
+    }
+
+    fn requires_original_listener_syntax(&self) -> bool {
+        self.requires_original_listener_syntax
+    }
+
+    fn needs_original_listener_syntax(&self, ctx: &crate::context::LintContext<'_>) -> bool {
+        self.requires_original_listener_syntax
+            && self.rules.iter().any(|rule| {
+                rule.requires_original_listener_syntax && ctx.is_rule_enabled(rule.name)
+            })
     }
 
     fn traversal(&self) -> MarkupTraversal {

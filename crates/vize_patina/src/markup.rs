@@ -87,6 +87,7 @@ mod l2;
 pub(crate) mod lint_elements;
 pub(crate) mod lint_headers;
 pub(crate) mod lint_ids;
+pub(crate) mod lint_listeners;
 mod node;
 mod relief_children;
 mod relief_scopes;
@@ -287,6 +288,11 @@ impl<'a> MarkupDocument<'a> {
     /// interpolation/expression nodes — without ever allocating a synthetic
     /// template AST.
     pub fn visit_with<R: MarkupRule + ?Sized>(&self, rule: &R, ctx: &mut MarkupContext<'_, 'a>) {
+        if rule.needs_original_listener_syntax(ctx.lint())
+            && !self.ensure_original_listener_syntax(ctx.lint())
+        {
+            return;
+        }
         if rule.needs_original_element_syntax(ctx.lint())
             && !self.has_original_element_syntax(ctx.lint().source)
         {

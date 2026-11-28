@@ -45,6 +45,20 @@ impl<'a> L2Markup<'a> {
         }
     }
 
+    pub(in crate::markup) fn has_original_listener_syntax(&self, source: &str) -> bool {
+        if !core::ptr::eq(self.source, source) {
+            return false;
+        }
+        match self.origin {
+            L2Origin::Template => self
+                .surface
+                .is_some_and(|surface| core::ptr::eq(surface.source, self.source)),
+            L2Origin::ProjectedJsx => self.jsx_syntax.is_some(),
+            L2Origin::Embedded => false,
+            L2Origin::Tsrx => true,
+        }
+    }
+
     /// Only the original source/prepared-module driver grants TSRX syntax
     /// custody. A caller-created generic artifact keeps no such capability.
     pub(crate) fn from_tsrx_artifact(artifact: &'a vize_l2::artifact::L2Template<'a>) -> Self {

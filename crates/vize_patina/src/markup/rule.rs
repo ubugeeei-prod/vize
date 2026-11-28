@@ -155,6 +155,18 @@ pub trait MarkupRule {
         false
     }
 
+    /// Whether an active configured policy reads the original listener names,
+    /// modifiers and directive extents. Raw OXC event spellings do not confer
+    /// this distinct capability; source entry points retain the factory owner.
+    fn requires_original_listener_syntax(&self) -> bool {
+        false
+    }
+
+    /// Disabled and empty policies cannot refuse an otherwise supported input.
+    fn needs_original_listener_syntax(&self, ctx: &crate::context::LintContext<'_>) -> bool {
+        self.requires_original_listener_syntax() && ctx.is_rule_enabled(self.name())
+    }
+
     /// The hooks this rule needs, read once per document before `enter_document`.
     /// Existing rules keep every hook.
     fn traversal(&self) -> MarkupTraversal {
