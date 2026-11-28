@@ -34,6 +34,7 @@ impl core::fmt::Debug for OriginalImportFacts<'_> {
 }
 
 impl<'a> OriginalImportFacts<'a> {
+    #[inline]
     pub fn new(original: &'a AuthoredProgram<'a>) -> Result<Self, OriginalImportError> {
         // Every compatibility import slice is parsed with this exact grammar.
         if original.source_type() != SourceType::ts() {
@@ -63,6 +64,7 @@ impl<'a> OriginalImportFacts<'a> {
         Ok(Self { query })
     }
 
+    #[inline]
     pub(in crate::virtual_ts::generator) fn validate(
         &self,
         summary: &Croquis,

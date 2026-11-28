@@ -82,6 +82,7 @@ pub fn generate_virtual_ts_with_offsets(
 /// belong to this exact script buffer and every selected import statement.
 /// This explicit entry does not choose a production backend or admit a File.
 #[cfg(feature = "original-import-products")]
+#[inline]
 pub fn generate_virtual_ts_with_original_imports(
     summary: &Croquis,
     script_content: &str,
@@ -100,7 +101,7 @@ pub fn generate_virtual_ts_with_original_imports(
         template_offset,
         options,
         VirtualTsGenerationOptions {
-            original_imports: Some(original),
+            original_imports: (!summary.import_statements.is_empty()).then_some(original),
             ..Default::default()
         },
     ))

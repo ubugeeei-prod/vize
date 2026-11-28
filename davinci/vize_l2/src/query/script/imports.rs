@@ -65,6 +65,7 @@ pub(super) fn visit_names<'a>(
 impl<'p, 'a> ScriptDeclarations<'p, 'a> {
     /// Select one exact original top-level import by its complete authored span.
     /// No retained lookup table or source reparsing is required.
+    #[inline]
     pub fn import_statement_at(&self, span: Span) -> Option<ScriptImportStatement<'p, 'a>> {
         let start = self.block().start();
         let relative = (span.start.checked_sub(start)?, span.end.checked_sub(start)?);
