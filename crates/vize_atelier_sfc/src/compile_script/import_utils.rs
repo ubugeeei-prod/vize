@@ -41,7 +41,7 @@ fn import_block_matches(imports: &str, module_source: &str, local_name: Option<&
         let Statement::ImportDeclaration(decl) = stmt else {
             return false;
         };
-        if decl.source.value.as_str() != module_source {
+        if decl.source.value != module_source {
             return false;
         }
         let Some(local_name) = local_name else {
@@ -98,7 +98,8 @@ pub fn process_import_for_types(import: &str) -> Option<vize_carton::String> {
 
                     if value_specifiers.len() != specifiers.len() {
                         // Some specifiers were filtered out, rebuild the import
-                        let source = decl.source.value.as_str();
+                        let source = crate::js_str::JsText::of(&decl.source);
+                        let source = source.as_str();
 
                         // Separate default/namespace imports from named imports
                         let mut default_part: Option<vize_carton::String> = None;
@@ -107,7 +108,8 @@ pub fn process_import_for_types(import: &str) -> Option<vize_carton::String> {
                         for spec in &value_specifiers {
                             match spec {
                                 ImportDeclarationSpecifier::ImportSpecifier(s) => {
-                                    let imported = s.imported.name().as_str();
+                                    let imported = crate::js_str::export_name(&s.imported);
+                                    let imported = imported.as_str();
                                     let local = s.local.name.as_str();
                                     if imported == local {
                                         named_parts.push(imported.to_compact_string());

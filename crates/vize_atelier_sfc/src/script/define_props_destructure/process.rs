@@ -150,8 +150,14 @@ fn classify_default_value(expr: &Expression<'_>) -> (bool, bool) {
 fn resolve_object_key(key: &oxc_ast::ast::PropertyKey<'_>, _source: &str) -> Option<String> {
     match key {
         oxc_ast::ast::PropertyKey::StaticIdentifier(id) => Some(id.name.to_compact_string()),
-        oxc_ast::ast::PropertyKey::StringLiteral(lit) => Some(lit.value.to_compact_string()),
-        oxc_ast::ast::PropertyKey::NumericLiteral(lit) => Some(lit.value.to_compact_string()),
+        oxc_ast::ast::PropertyKey::StringLiteral(lit)
+        | oxc_ast::ast::PropertyKey::StaticStringLiteral(lit) => {
+            Some(crate::js_str::value(lit.value))
+        }
+        oxc_ast::ast::PropertyKey::NumericLiteral(lit)
+        | oxc_ast::ast::PropertyKey::StaticNumericLiteral(lit) => {
+            Some(lit.value.to_compact_string())
+        }
         _ => None, // Computed keys not supported
     }
 }

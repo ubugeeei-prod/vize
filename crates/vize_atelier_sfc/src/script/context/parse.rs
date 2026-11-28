@@ -34,7 +34,7 @@ impl ScriptCompileContext {
             crate::script::parse_script_text(&allocator, source, source_type)
         );
 
-        if ret.panicked {
+        if ret.fatal_error {
             return;
         }
 
@@ -67,31 +67,25 @@ impl ScriptCompileContext {
                     self.bind_local_type_alias(name, type_body);
                 }
                 // Handle exported types: `export type X = ...` and `export interface X { ... }`
-                Statement::ExportNamedDeclaration(export_decl) => {
-                    if let Some(ref decl) = export_decl.declaration {
-                        match decl {
-                            oxc_ast::ast::Declaration::TSInterfaceDeclaration(iface) => {
-                                let name = iface.id.name.to_compact_string();
-                                let body = build_interface_type_source(
-                                    source,
-                                    iface.id.span.end as usize,
-                                    iface.body.span.start as usize,
-                                    iface.body.span.end as usize,
-                                );
-                                self.bind_local_interface(name, body);
-                            }
-                            oxc_ast::ast::Declaration::TSTypeAliasDeclaration(type_alias) => {
-                                let name = type_alias.id.name.to_compact_string();
-                                let type_body = String::from(span_text(
-                                    source,
-                                    type_alias.type_annotation.span(),
-                                ));
-                                self.bind_local_type_alias(name, type_body);
-                            }
-                            _ => {}
-                        }
+                Statement::ExportDeclaration(export_decl) => match &export_decl.declaration {
+                    oxc_ast::ast::Declaration::TSInterfaceDeclaration(iface) => {
+                        let name = iface.id.name.to_compact_string();
+                        let body = build_interface_type_source(
+                            source,
+                            iface.id.span.end as usize,
+                            iface.body.span.start as usize,
+                            iface.body.span.end as usize,
+                        );
+                        self.bind_local_interface(name, body);
                     }
-                }
+                    oxc_ast::ast::Declaration::TSTypeAliasDeclaration(type_alias) => {
+                        let name = type_alias.id.name.to_compact_string();
+                        let type_body =
+                            String::from(span_text(source, type_alias.type_annotation.span()));
+                        self.bind_local_type_alias(name, type_body);
+                    }
+                    _ => {}
+                },
                 _ => {}
             }
         }
@@ -122,7 +116,7 @@ impl ScriptCompileContext {
             "atelier.script.context.collect_types_parse",
             crate::script::parse_script_text(&allocator, source, source_type)
         );
-        if ret.panicked {
+        if ret.fatal_error {
             return;
         }
         for stmt in ret.program.body.iter() {
@@ -143,31 +137,25 @@ impl ScriptCompileContext {
                         String::from(span_text(source, type_alias.type_annotation.span()));
                     self.type_aliases.entry(name).or_insert(type_body);
                 }
-                Statement::ExportNamedDeclaration(export_decl) => {
-                    if let Some(ref decl) = export_decl.declaration {
-                        match decl {
-                            oxc_ast::ast::Declaration::TSInterfaceDeclaration(iface) => {
-                                let name = iface.id.name.to_compact_string();
-                                let body = build_interface_type_source(
-                                    source,
-                                    iface.id.span.end as usize,
-                                    iface.body.span.start as usize,
-                                    iface.body.span.end as usize,
-                                );
-                                self.interfaces.entry(name).or_insert(body);
-                            }
-                            oxc_ast::ast::Declaration::TSTypeAliasDeclaration(type_alias) => {
-                                let name = type_alias.id.name.to_compact_string();
-                                let type_body = String::from(span_text(
-                                    source,
-                                    type_alias.type_annotation.span(),
-                                ));
-                                self.type_aliases.entry(name).or_insert(type_body);
-                            }
-                            _ => {}
-                        }
+                Statement::ExportDeclaration(export_decl) => match &export_decl.declaration {
+                    oxc_ast::ast::Declaration::TSInterfaceDeclaration(iface) => {
+                        let name = iface.id.name.to_compact_string();
+                        let body = build_interface_type_source(
+                            source,
+                            iface.id.span.end as usize,
+                            iface.body.span.start as usize,
+                            iface.body.span.end as usize,
+                        );
+                        self.interfaces.entry(name).or_insert(body);
                     }
-                }
+                    oxc_ast::ast::Declaration::TSTypeAliasDeclaration(type_alias) => {
+                        let name = type_alias.id.name.to_compact_string();
+                        let type_body =
+                            String::from(span_text(source, type_alias.type_annotation.span()));
+                        self.type_aliases.entry(name).or_insert(type_body);
+                    }
+                    _ => {}
+                },
                 _ => {}
             }
         }
@@ -194,7 +182,11 @@ impl ScriptCompileContext {
                                     self.bindings.bindings.insert(
                                         name,
                                         named_import_binding(
-                                            import_decl.source.value.as_str(),
+                                            import_decl
+                                                .source
+                                                .value
+                                                .as_str()
+                                                .unwrap_or(crate::js_str::UNMATCHED),
                                             vapor,
                                         ),
                                     );

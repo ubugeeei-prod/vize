@@ -54,13 +54,11 @@ fn collect_runtime_bindings_from_statement(stmt: &Statement<'_>, bindings: &mut 
                 bindings.insert(id.name.as_str().into());
             }
         }
-        Statement::ExportNamedDeclaration(export_decl) => {
-            if export_decl.export_kind.is_type() {
+        Statement::ExportDeclaration(export_decl) => {
+            if export_decl.export_kind().is_type() {
                 return;
             }
-            if let Some(declaration) = export_decl.declaration.as_ref() {
-                collect_runtime_bindings_from_declaration(declaration, bindings);
-            }
+            collect_runtime_bindings_from_declaration(&export_decl.declaration, bindings);
         }
         _ => {}
     }

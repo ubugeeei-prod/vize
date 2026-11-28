@@ -29,7 +29,7 @@ fn actual_authored_helper_and_parameter_names_keep_distinct_resolved_symbols() {
         eprintln!("Vapor Model hygiene {name}: {}", output.code());
         let parsed = Parser::new(&arena, output.code(), SourceType::mjs()).parse();
         assert!(
-            !parsed.panicked && parsed.diagnostics.is_empty(),
+            !parsed.fatal_error && parsed.diagnostics.is_empty(),
             "{name}: {:?}",
             parsed.diagnostics
         );

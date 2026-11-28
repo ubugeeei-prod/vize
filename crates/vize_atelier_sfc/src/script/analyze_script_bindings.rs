@@ -27,7 +27,7 @@ pub fn analyze_script_bindings(source: &str) -> BindingMetadata {
 
     let ret = crate::script::parse_script_text(&allocator, source, source_type);
 
-    if ret.panicked {
+    if ret.fatal_error {
         return BindingMetadata::default();
     }
 
@@ -51,7 +51,7 @@ fn analyze_bindings_from_options(node: &ObjectExpression<'_>, source: &str) -> B
     for property in node.properties.iter() {
         match property {
             ObjectPropertyKind::ObjectProperty(prop) => {
-                if prop.computed {
+                if prop.key.is_computed() {
                     continue;
                 }
 
@@ -136,7 +136,7 @@ fn get_object_expression_keys(node: &ObjectExpression<'_>, source: &str) -> Vec<
     for prop in node.properties.iter() {
         match prop {
             ObjectPropertyKind::ObjectProperty(p) => {
-                if let Some(key) = resolve_object_key(&p.key, p.computed, source) {
+                if let Some(key) = resolve_object_key(&p.key, p.key.is_computed(), source) {
                     keys.push(key);
                 }
             }
@@ -155,7 +155,7 @@ fn get_array_expression_keys(node: &ArrayExpression<'_>) -> Vec<CompactString> {
 
     for element in node.elements.iter() {
         if let ArrayExpressionElement::StringLiteral(s) = element {
-            keys.push(s.value.to_compact_string());
+            keys.push(crate::js_str::value(s.value));
         }
     }
 
@@ -202,8 +202,12 @@ fn resolve_object_key(
 
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.to_compact_string()),
-        PropertyKey::StringLiteral(s) => Some(s.value.to_compact_string()),
-        PropertyKey::NumericLiteral(n) => Some(n.value.to_compact_string()),
+        PropertyKey::StringLiteral(s) | PropertyKey::StaticStringLiteral(s) => {
+            Some(crate::js_str::value(s.value))
+        }
+        PropertyKey::NumericLiteral(n) | PropertyKey::StaticNumericLiteral(n) => {
+            Some(n.value.to_compact_string())
+        }
         PropertyKey::PrivateIdentifier(_) => None,
         _ => {
             // For other expression types, try to extract from source

@@ -65,8 +65,8 @@ fn observe(content: &str, lang: Option<&str>) -> Option<BindingMetadata> {
 fn runtime_enum<'s, 'a>(statement: &'s Statement<'a>) -> Option<&'s TSEnumDeclaration<'a>> {
     let enumeration = match statement {
         Statement::TSEnumDeclaration(enumeration) => enumeration,
-        Statement::ExportNamedDeclaration(export) => match &export.declaration {
-            Some(Declaration::TSEnumDeclaration(enumeration)) => enumeration,
+        Statement::ExportDeclaration(export) => match &export.declaration {
+            Declaration::TSEnumDeclaration(enumeration) => enumeration,
             _ => return None,
         },
         _ => return None,

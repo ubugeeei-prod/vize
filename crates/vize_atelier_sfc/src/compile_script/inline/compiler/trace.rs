@@ -138,7 +138,7 @@ pub(super) fn traced_sections(
             let allocator = Allocator::default();
             let source_type = SourceType::from_path("script.ts").unwrap_or_default();
             let ret = Parser::new(&allocator, content, source_type).parse();
-            if ret.panicked {
+            if ret.fatal_error {
                 return None;
             }
             extract_script_sections_traced(

@@ -119,7 +119,7 @@ fn type_only_and_ordinary_script_or_template_controls_still_emit_parseable_javas
             let parsed =
                 oxc_parser::Parser::new(&allocator, &first.code, oxc_span::SourceType::mjs())
                     .parse();
-            assert!(!parsed.panicked, "{}", case.id);
+            assert!(!parsed.fatal_error, "{}", case.id);
             assert!(
                 parsed.diagnostics.is_empty(),
                 "{}: {:?}",

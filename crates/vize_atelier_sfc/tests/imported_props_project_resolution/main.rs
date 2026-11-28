@@ -22,7 +22,7 @@ struct RuntimeProps(Vec<RuntimeProp>);
 
 impl<'a> Visit<'a> for RuntimeProps {
     fn visit_object_property(&mut self, property: &ObjectProperty<'a>) {
-        if property.key.static_name().as_deref() == Some("props")
+        if property.key.is_specific_static_name("props")
             && let Expression::ObjectExpression(props) = &property.value
         {
             for entry in &props.properties {
@@ -33,8 +33,8 @@ impl<'a> Visit<'a> for RuntimeProps {
                     name: entry
                         .key
                         .static_name()
-                        .expect("prop name")
-                        .to_compact_string(),
+                        .and_then(|name| name.as_str().map(String::new))
+                        .expect("prop name"),
                     constructor: None,
                     required: None,
                 };
@@ -43,7 +43,14 @@ impl<'a> Visit<'a> for RuntimeProps {
                         let ObjectPropertyKind::ObjectProperty(field) = field else {
                             panic!("runtime prop options must have literal fields");
                         };
-                        match (field.key.static_name().as_deref(), &field.value) {
+                        match (
+                            field
+                                .key
+                                .static_name()
+                                .as_ref()
+                                .and_then(|name| name.as_str()),
+                            &field.value,
+                        ) {
                             (Some("type"), Expression::Identifier(value)) => {
                                 prop.constructor = Some(value.name.to_compact_string());
                             }

@@ -35,7 +35,7 @@ pub(crate) fn extract_macro_artifacts(
     let source_type = SourceType::from_path("script.ts").unwrap_or_default();
     let ret = crate::script::parse_script_text(&allocator, content, source_type);
 
-    if ret.panicked {
+    if ret.fatal_error {
         return Vec::new();
     }
 
@@ -122,7 +122,7 @@ pub(crate) fn erase_artifact_macro_statements_traced(
     let source_type = SourceType::from_path("script.ts").unwrap_or_default();
     let ret = crate::script::parse_script_text(&allocator, content, source_type);
 
-    if ret.panicked {
+    if ret.fatal_error {
         return None;
     }
 

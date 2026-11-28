@@ -60,7 +60,7 @@ fn destructuring_assignment_targets_emit_javascript_in_every_lane() {
                 assert_eq!(result.errors.len(), 0, "{lane}: {source}");
                 let allocator = Allocator::default();
                 let parsed = Parser::new(&allocator, &result.code, SourceType::mjs()).parse();
-                if parsed.panicked || !parsed.diagnostics.is_empty() {
+                if parsed.fatal_error || !parsed.diagnostics.is_empty() {
                     failures.push(cstr!("{lane}: {source}\n{}", result.code));
                 }
             }

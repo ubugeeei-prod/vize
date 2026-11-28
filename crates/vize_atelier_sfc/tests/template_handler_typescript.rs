@@ -218,5 +218,5 @@ fn compile_lane(descriptor: &vize_atelier_sfc::SfcDescriptor<'_>, lane: Lane) ->
 fn parses(code: &str, source_type: SourceType) -> bool {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, code, source_type).parse();
-    !parsed.panicked && parsed.diagnostics.is_empty()
+    !parsed.fatal_error && parsed.diagnostics.is_empty()
 }

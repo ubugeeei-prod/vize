@@ -22,7 +22,7 @@ struct Literals(Vec<String>);
 
 impl<'a> Visit<'a> for Literals {
     fn visit_string_literal(&mut self, literal: &StringLiteral<'a>) {
-        self.0.push(literal.value.to_string());
+        self.0.push(literal.value.display().to_string());
     }
 }
 

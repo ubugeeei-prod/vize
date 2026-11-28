@@ -7,6 +7,7 @@ use oxc_span::{GetSpan, SourceType};
 use vize_carton::String;
 use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
 
+use crate::js_str::JsText;
 use crate::script::ScriptCompileContext;
 use crate::types::SfcError;
 
@@ -139,11 +140,13 @@ fn props_destructure_default_span(
             }
             for prop in obj_pat.properties.iter() {
                 let key = match &prop.key {
-                    PropertyKey::StaticIdentifier(id) => id.name.as_str(),
-                    PropertyKey::StringLiteral(lit) => lit.value.as_str(),
+                    PropertyKey::StaticIdentifier(id) => JsText::Borrowed(id.name.as_str()),
+                    PropertyKey::StringLiteral(lit) | PropertyKey::StaticStringLiteral(lit) => {
+                        JsText::of(lit)
+                    }
                     _ => continue,
                 };
-                if key != prop_key {
+                if key.as_str() != prop_key {
                     continue;
                 }
                 if let BindingPattern::AssignmentPattern(assign) = &prop.value {
@@ -315,14 +318,10 @@ fn infer_expression_runtime_type(
 fn arrow_return_expression<'a>(
     arrow: &'a oxc_ast::ast::ArrowFunctionExpression<'a>,
 ) -> Option<&'a Expression<'a>> {
-    if !arrow.expression {
-        return function_body_return_expression(&arrow.body.statements);
+    match arrow.body.as_function_body() {
+        Some(body) => function_body_return_expression(&body.statements),
+        None => arrow.get_expression(),
     }
-
-    let Statement::ExpressionStatement(expr_stmt) = arrow.body.statements.first()? else {
-        return None;
-    };
-    Some(&expr_stmt.expression)
 }
 
 fn function_body_return_expression<'a>(

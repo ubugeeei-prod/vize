@@ -43,7 +43,7 @@ fn source_runtime_type(source: &str, interface_body: bool) -> String {
     let wrapped = wrap_type_alias_source(source);
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &wrapped, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return "Object".to_compact_string();
     }
     let Some(Statement::TSTypeAliasDeclaration(alias)) = parsed.program.body.first() else {

@@ -12,6 +12,7 @@ use oxc_ast::ast::{
 use oxc_span::{GetSpan, SourceType};
 use vize_carton::{String, ToCompactString};
 
+use crate::js_str::JsText;
 use crate::module_map::{Runs, apply_edits};
 
 /// A rewritten script and the module preamble it needs.
@@ -84,7 +85,7 @@ pub(crate) fn transform_lazy_hydration_macros_with_runtime(
     let allocator = Allocator::default();
     let source_type = SourceType::from_path("script.ts").unwrap_or_default();
     let ret = crate::script::parse_script_text(&allocator, content, source_type);
-    if ret.panicked {
+    if ret.fatal_error {
         return None;
     }
 
@@ -96,10 +97,8 @@ pub(crate) fn transform_lazy_hydration_macros_with_runtime(
             Statement::VariableDeclaration(var_decl) => {
                 collect_lazy_hydration_edits(var_decl, content, &mut edits, &mut strategies)?;
             }
-            Statement::ExportNamedDeclaration(export_decl) => {
-                if let Some(Declaration::VariableDeclaration(var_decl)) =
-                    export_decl.declaration.as_ref()
-                {
+            Statement::ExportDeclaration(export_decl) => {
+                if let Declaration::VariableDeclaration(var_decl) = &export_decl.declaration {
                     collect_lazy_hydration_edits(var_decl, content, &mut edits, &mut strategies)?;
                 }
             }
@@ -163,7 +162,7 @@ fn collect_lazy_hydration_edits(
             continue;
         }
 
-        let import_id = serde_json::to_string(import_id).ok()?;
+        let import_id = serde_json::to_string(import_id.as_str()).ok()?;
         let mut replacement =
             String::with_capacity(strategy.factory_name().len() + import_id.len() + 8);
         replacement.push_str(strategy.factory_name());
@@ -190,25 +189,22 @@ fn strategy_from_argument(arg: &Argument<'_>) -> Option<LazyHydrationStrategy> {
     let Argument::StringLiteral(lit) = arg else {
         return None;
     };
-    LazyHydrationStrategy::from_name(lit.value.as_str())
+    LazyHydrationStrategy::from_name(lit.value.as_str().unwrap_or(crate::js_str::UNMATCHED))
 }
 
-fn import_id_from_loader<'a>(arg: &'a Argument<'a>) -> Option<&'a str> {
+fn import_id_from_loader<'a>(arg: &'a Argument<'a>) -> Option<JsText<'a>> {
     let Argument::ArrowFunctionExpression(arrow) = arg else {
         return None;
     };
     import_literal_from_arrow(arrow)
 }
 
-fn import_literal_from_arrow<'a>(arrow: &'a ArrowFunctionExpression<'a>) -> Option<&'a str> {
-    if arrow.expression {
-        let Some(Statement::ExpressionStatement(expr_stmt)) = arrow.body.statements.first() else {
-            return None;
-        };
-        return import_literal_from_expression(&expr_stmt.expression);
-    }
+fn import_literal_from_arrow<'a>(arrow: &'a ArrowFunctionExpression<'a>) -> Option<JsText<'a>> {
+    let Some(body) = arrow.body.as_function_body() else {
+        return import_literal_from_expression(arrow.get_expression()?);
+    };
 
-    for stmt in arrow.body.statements.iter() {
+    for stmt in body.statements.iter() {
         let Statement::ReturnStatement(return_stmt) = stmt else {
             continue;
         };
@@ -223,10 +219,10 @@ fn import_literal_from_arrow<'a>(arrow: &'a ArrowFunctionExpression<'a>) -> Opti
     None
 }
 
-fn import_literal_from_expression<'a>(expr: &'a Expression<'a>) -> Option<&'a str> {
+fn import_literal_from_expression<'a>(expr: &'a Expression<'a>) -> Option<JsText<'a>> {
     match expr {
         Expression::ImportExpression(import_expr) => match &import_expr.source {
-            Expression::StringLiteral(lit) => Some(lit.value.as_str()),
+            Expression::StringLiteral(lit) => Some(JsText::of(lit)),
             _ => None,
         },
         Expression::ParenthesizedExpression(paren) => {

@@ -6,15 +6,15 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     Class, Function, IdentifierReference, PropertyDefinition, TSClassImplements, TSEnumDeclaration,
-    TSGlobalDeclaration, TSIndexSignature, TSInterfaceDeclaration, TSModuleDeclaration,
-    TSThisParameter, TSType, TSTypeAliasDeclaration, TSTypeAnnotation, TSTypeParameterDeclaration,
-    TSTypeParameterInstantiation, VariableDeclaration,
+    TSExternalModuleDeclaration, TSGlobalDeclaration, TSIndexSignature, TSInterfaceDeclaration,
+    TSNamespaceDeclaration, TSThisParameter, TSType, TSTypeAliasDeclaration, TSTypeAnnotation,
+    TSTypeParameterDeclaration, TSTypeParameterInstantiation, VariableDeclaration,
 };
 use oxc_ast_visit::Visit;
 use oxc_ast_visit::walk::{
     walk_arrow_function_expression, walk_class, walk_for_of_statement, walk_function,
-    walk_property_definition, walk_ts_enum_declaration, walk_ts_module_declaration,
-    walk_variable_declaration,
+    walk_property_definition, walk_ts_enum_declaration, walk_ts_external_module_declaration,
+    walk_ts_namespace_declaration, walk_variable_declaration,
 };
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::SourceType;
@@ -94,7 +94,7 @@ pub(crate) fn collect_runtime_identifier_references(
     parsed: &ParserReturn<'_>,
 ) -> FxHashSet<String> {
     // The emitted module keeps JSX; its JavaScript re-parse never accepted it.
-    if parsed.panicked || !parsed.diagnostics.is_empty() || parsed.program.source_type.is_jsx() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() || parsed.program.source_type.is_jsx() {
         return FxHashSet::default();
     }
 
@@ -143,9 +143,14 @@ pub(crate) fn collect_runtime_identifier_references(
                 walk_ts_enum_declaration(self, it);
             }
         }
-        fn visit_ts_module_declaration(&mut self, it: &TSModuleDeclaration<'a>) {
+        fn visit_ts_external_module_declaration(&mut self, it: &TSExternalModuleDeclaration<'a>) {
             if !it.declare {
-                walk_ts_module_declaration(self, it);
+                walk_ts_external_module_declaration(self, it);
+            }
+        }
+        fn visit_ts_namespace_declaration(&mut self, it: &TSNamespaceDeclaration<'a>) {
+            if !it.declare {
+                walk_ts_namespace_declaration(self, it);
             }
         }
     }

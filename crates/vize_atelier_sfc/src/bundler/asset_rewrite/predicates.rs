@@ -17,7 +17,9 @@ pub(super) fn is_render_function_name(name: &str) -> bool {
 pub(super) fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(literal.value.as_str().unwrap_or(crate::js_str::UNMATCHED))
+        }
         _ => None,
     }
 }

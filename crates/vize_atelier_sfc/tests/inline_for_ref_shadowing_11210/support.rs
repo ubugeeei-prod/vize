@@ -205,7 +205,7 @@ pub fn compile(id: &str, source: &str, inline: bool, ssr: bool) -> Facts {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, result.code.as_str(), SourceType::mjs()).parse();
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "{id}: {:?}\n{}",
         parsed.diagnostics,
         result.code

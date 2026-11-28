@@ -56,8 +56,8 @@ pub(crate) fn rewrite_default_traced(
     // Check if there's a default export
     let has_default = program.body.iter().any(|stmt| {
         matches!(stmt, Statement::ExportDefaultDeclaration(_))
-            || matches!(stmt, Statement::ExportNamedDeclaration(decl)
-                if decl.specifiers.iter().any(|s| {
+            || matches!(export_specifiers(stmt), Some((_, specifiers, _))
+                if specifiers.iter().any(|s| {
                     matches!(&s.exported, oxc_ast::ast::ModuleExportName::IdentifierName(name) if name.name == "default")
                         || matches!(&s.exported, oxc_ast::ast::ModuleExportName::IdentifierReference(name) if name.name == "default")
                 }))
@@ -134,21 +134,24 @@ pub(crate) fn rewrite_default_traced(
 
                 last_end = decl.span.end as usize;
             }
-            Statement::ExportNamedDeclaration(named_decl) => {
+            Statement::ExportFromDeclaration(_) | Statement::ExportNamedDeclaration(_) => {
+                let Some((span, specifiers, source)) = export_specifiers(stmt) else {
+                    continue;
+                };
                 // Handle: export { foo as default }
-                let has_default_specifier = named_decl.specifiers.iter().any(|s| {
+                let has_default_specifier = specifiers.iter().any(|s| {
                     matches!(&s.exported, oxc_ast::ast::ModuleExportName::IdentifierName(name) if name.name == "default")
                         || matches!(&s.exported, oxc_ast::ast::ModuleExportName::IdentifierReference(name) if name.name == "default")
                 });
 
                 if has_default_specifier {
                     // Copy everything before this statement
-                    output.copy(last_end, named_decl.span.start as usize);
-                    output.mark(named_decl.span.start as usize);
+                    output.copy(last_end, span.start as usize);
+                    output.mark(span.start as usize);
 
-                    if let Some(source) = &named_decl.source {
+                    if let Some(source) = source {
                         // export { default } from '...' or export { foo as default } from '...'
-                        for specifier in &named_decl.specifiers {
+                        for specifier in specifiers {
                             let is_default = matches!(&specifier.exported,
                                 oxc_ast::ast::ModuleExportName::IdentifierName(name) if name.name == "default")
                                 || matches!(&specifier.exported,
@@ -169,14 +172,13 @@ pub(crate) fn rewrite_default_traced(
                                 output.push_str("import { ");
                                 output.push_str(local_name);
                                 output.push_str(" as __VUE_DEFAULT__ } from '");
-                                output.push_str(source.value.as_str());
+                                output.push_str(&crate::js_str::JsText::of(source));
                                 output.push_str("'\n");
                             }
                         }
 
                         // Rebuild export without the default specifier
-                        let other_specifiers: Vec<_> = named_decl
-                            .specifiers
+                        let other_specifiers: Vec<_> = specifiers
                             .iter()
                             .filter(|s| {
                                 !matches!(&s.exported,
@@ -219,7 +221,7 @@ pub(crate) fn rewrite_default_traced(
                                 }
                             }
                             output.push_str(" } from '");
-                            output.push_str(source.value.as_str());
+                            output.push_str(&crate::js_str::JsText::of(source));
                             output.push_str("'\n");
                         }
 
@@ -228,7 +230,7 @@ pub(crate) fn rewrite_default_traced(
                         output.push_str(" = __VUE_DEFAULT__");
                     } else {
                         // export { foo as default } (no source)
-                        for specifier in &named_decl.specifiers {
+                        for specifier in specifiers {
                             let is_default = matches!(&specifier.exported,
                                 oxc_ast::ast::ModuleExportName::IdentifierName(name) if name.name == "default")
                                 || matches!(&specifier.exported,
@@ -246,8 +248,7 @@ pub(crate) fn rewrite_default_traced(
                                 };
 
                                 // Rebuild export without the default specifier
-                                let other_specifiers: Vec<_> = named_decl
-                                    .specifiers
+                                let other_specifiers: Vec<_> = specifiers
                                     .iter()
                                     .filter(|s| {
                                         !matches!(&s.exported,
@@ -302,7 +303,7 @@ pub(crate) fn rewrite_default_traced(
                     }
 
                     output.push_str(";");
-                    last_end = named_decl.span.end as usize;
+                    last_end = span.end as usize;
                 }
             }
             _ => {}
@@ -316,6 +317,23 @@ pub(crate) fn rewrite_default_traced(
 
     let (output, runs) = output.into_parts();
     (output, has_default, runs)
+}
+
+/// The span, specifiers and source of an `export { ... }` statement.
+fn export_specifiers<'s, 'a>(
+    statement: &'s Statement<'a>,
+) -> Option<(
+    oxc_span::Span,
+    &'s [oxc_ast::ast::ExportSpecifier<'a>],
+    Option<&'s oxc_ast::ast::StringLiteral<'a>>,
+)> {
+    match statement {
+        Statement::ExportFromDeclaration(export) => {
+            Some((export.span, &export.specifiers, Some(&export.source)))
+        }
+        Statement::ExportNamedDeclaration(export) => Some((export.span, &export.specifiers, None)),
+        _ => None,
+    }
 }
 
 #[cfg(test)]

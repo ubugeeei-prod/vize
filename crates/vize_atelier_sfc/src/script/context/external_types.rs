@@ -124,7 +124,7 @@ fn extract_script_summary_binding(
     let allocator = Allocator::default();
     let source_type = SourceType::from_path("script.ts").unwrap_or_default();
     let ret = Parser::new(&allocator, source, source_type).parse();
-    if ret.panicked {
+    if ret.fatal_error {
         return;
     }
 
@@ -170,7 +170,7 @@ fn extract_script_summary_binding(
                 }
                 summary
                     .specifiers
-                    .push(import_decl.source.value.to_compact_string());
+                    .push(crate::js_str::value(import_decl.source.value));
                 let mut requested = Vec::new();
                 let bound = bindings.len();
                 let mut namespace = false;
@@ -179,7 +179,7 @@ fn extract_script_summary_binding(
                         let (local, imported) = match specifier {
                             ImportDeclarationSpecifier::ImportSpecifier(specifier) => (
                                 &specifier.local,
-                                Some(specifier.imported.name().to_compact_string()),
+                                Some(crate::js_str::export_name_value(&specifier.imported)),
                             ),
                             ImportDeclarationSpecifier::ImportDefaultSpecifier(specifier) => {
                                 (&specifier.local, Some(String::from("default")))
@@ -195,7 +195,7 @@ fn extract_script_summary_binding(
                         }
                         summary.imports.push((
                             local.name.to_compact_string(),
-                            import_decl.source.value.to_compact_string(),
+                            crate::js_str::value(import_decl.source.value),
                         ));
                     }
                 }
@@ -205,7 +205,7 @@ fn extract_script_summary_binding(
                     bindings.truncate(bound);
                 }
                 summary.dependencies.push(TypeDependency::Import {
-                    specifier: import_decl.source.value.to_compact_string(),
+                    specifier: crate::js_str::value(import_decl.source.value),
                     names: (!namespace).then_some(requested),
                 });
             }
@@ -215,56 +215,52 @@ fn extract_script_summary_binding(
             // through exactly this shape). Follow them unconditionally —
             // the `visited` set bounds the traversal and bare specifiers
             // (node_modules) are filtered by import resolution.
-            Statement::ExportNamedDeclaration(export_decl) => {
-                if let Some(ref decl) = export_decl.declaration {
-                    match decl {
-                        oxc_ast::ast::Declaration::TSInterfaceDeclaration(iface) => {
-                            summary.interfaces.push((
-                                iface.id.name.to_compact_string(),
-                                build_interface_type_source(
-                                    source,
-                                    iface.id.span.end as usize,
-                                    iface.body.span.start as usize,
-                                    iface.body.span.end as usize,
-                                ),
-                            ));
-                        }
-                        oxc_ast::ast::Declaration::TSTypeAliasDeclaration(type_alias) => {
-                            let type_start = type_alias.type_annotation.span().start as usize;
-                            let type_end = type_alias.type_annotation.span().end as usize;
-                            summary.type_aliases.push((
-                                type_alias.id.name.to_compact_string(),
-                                String::from(source.get(type_start..type_end).unwrap_or_default()),
-                            ));
-                        }
-                        _ => {}
-                    }
+            Statement::ExportDeclaration(export_decl) => match &export_decl.declaration {
+                oxc_ast::ast::Declaration::TSInterfaceDeclaration(iface) => {
+                    summary.interfaces.push((
+                        iface.id.name.to_compact_string(),
+                        build_interface_type_source(
+                            source,
+                            iface.id.span.end as usize,
+                            iface.body.span.start as usize,
+                            iface.body.span.end as usize,
+                        ),
+                    ));
                 }
-                if let Some(ref export_source) = export_decl.source {
-                    summary
+                oxc_ast::ast::Declaration::TSTypeAliasDeclaration(type_alias) => {
+                    let type_start = type_alias.type_annotation.span().start as usize;
+                    let type_end = type_alias.type_annotation.span().end as usize;
+                    summary.type_aliases.push((
+                        type_alias.id.name.to_compact_string(),
+                        String::from(source.get(type_start..type_end).unwrap_or_default()),
+                    ));
+                }
+                _ => {}
+            },
+            Statement::ExportFromDeclaration(export_decl) => {
+                summary
+                    .specifiers
+                    .push(crate::js_str::value(export_decl.source.value));
+                summary.dependencies.push(TypeDependency::NamedReexport {
+                    specifier: crate::js_str::value(export_decl.source.value),
+                    bindings: export_decl
                         .specifiers
-                        .push(export_source.value.to_compact_string());
-                    summary.dependencies.push(TypeDependency::NamedReexport {
-                        specifier: export_source.value.to_compact_string(),
-                        bindings: export_decl
-                            .specifiers
-                            .iter()
-                            .map(|specifier| {
-                                (
-                                    specifier.exported.name().to_compact_string(),
-                                    specifier.local.name().to_compact_string(),
-                                )
-                            })
-                            .collect(),
-                    });
-                }
+                        .iter()
+                        .map(|specifier| {
+                            (
+                                crate::js_str::export_name_value(&specifier.exported),
+                                crate::js_str::export_name_value(&specifier.local),
+                            )
+                        })
+                        .collect(),
+                });
             }
             Statement::ExportAllDeclaration(export_decl) => {
                 summary
                     .specifiers
-                    .push(export_decl.source.value.to_compact_string());
+                    .push(crate::js_str::value(export_decl.source.value));
                 summary.dependencies.push(TypeDependency::StarReexport {
-                    specifier: export_decl.source.value.to_compact_string(),
+                    specifier: crate::js_str::value(export_decl.source.value),
                 });
             }
             _ => {}

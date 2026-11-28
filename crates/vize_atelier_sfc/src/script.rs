@@ -91,12 +91,12 @@ pub(crate) fn parse_script_text<'a>(
     source_type: oxc_span::SourceType,
 ) -> oxc_parser::ParserReturn<'a> {
     let parsed = oxc_parser::Parser::new(allocator, source, source_type).parse();
-    if (parsed.panicked || !parsed.diagnostics.is_empty())
+    if (parsed.fatal_error || !parsed.diagnostics.is_empty())
         && !source_type.is_jsx()
         && source.contains('<')
     {
         let jsx = oxc_parser::Parser::new(allocator, source, source_type.with_jsx(true)).parse();
-        if !jsx.panicked && jsx.diagnostics.is_empty() {
+        if !jsx.fatal_error && jsx.diagnostics.is_empty() {
             return jsx;
         }
     }
@@ -113,13 +113,13 @@ pub(crate) fn parse_script_block<'a>(
     source_type: oxc_span::SourceType,
 ) -> oxc_parser::ParserReturn<'a> {
     let parsed = parse_script_text(allocator, source, source_type);
-    if (parsed.panicked || !parsed.diagnostics.is_empty())
+    if (parsed.fatal_error || !parsed.diagnostics.is_empty())
         && source_type.is_typescript()
         && source_type.is_jsx()
     {
         let typescript =
             oxc_parser::Parser::new(allocator, source, source_type.with_standard(true)).parse();
-        if !typescript.panicked && typescript.diagnostics.is_empty() {
+        if !typescript.fatal_error && typescript.diagnostics.is_empty() {
             return typescript;
         }
     }

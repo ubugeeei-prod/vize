@@ -19,13 +19,13 @@ pub(super) fn collect_from_class<'a>(
     if let Some(id) = &class.id {
         inner_bindings.insert(id.name.to_compact_string(), true);
     }
-    if let Some(super_class) = &class.super_class {
+    if let Some(super_class) = class.heritage_expression() {
         collect_from_expression(super_class, source, local_to_key, &inner_bindings, rewrites);
     }
     for elem in class.body.body.iter() {
         match elem {
             ClassElement::MethodDefinition(method) => {
-                if method.computed {
+                if method.key.is_computed() {
                     collect_from_property_key(
                         &method.key,
                         source,
@@ -43,7 +43,7 @@ pub(super) fn collect_from_class<'a>(
                 );
             }
             ClassElement::PropertyDefinition(prop) => {
-                if prop.computed {
+                if prop.key.is_computed() {
                     collect_from_property_key(
                         &prop.key,
                         source,
@@ -57,7 +57,7 @@ pub(super) fn collect_from_class<'a>(
                 }
             }
             ClassElement::AccessorProperty(prop) => {
-                if prop.computed {
+                if prop.key.is_computed() {
                     collect_from_property_key(
                         &prop.key,
                         source,

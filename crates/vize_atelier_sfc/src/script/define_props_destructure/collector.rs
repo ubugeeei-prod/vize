@@ -11,6 +11,7 @@ use vize_carton::FxHashMap;
 
 use super::helpers::gen_props_access_exp;
 
+mod arrow;
 mod class;
 mod jsx;
 use vize_carton::{String, ToCompactString};
@@ -372,19 +373,7 @@ pub(crate) fn collect_from_expression<'a>(
             collect_from_expression(&call.callee, source, local_to_key, local_bindings, rewrites);
         }
         Expression::ArrowFunctionExpression(arrow) => {
-            // Create new scope for arrow function
-            let mut inner_bindings = local_bindings.clone();
-            collect_from_parameters(
-                &arrow.params,
-                source,
-                local_to_key,
-                &mut inner_bindings,
-                rewrites,
-            );
-            // Walk body statements - for expression bodies, OXC wraps the expression in a statement
-            for stmt in arrow.body.statements.iter() {
-                collect_from_statement(stmt, source, local_to_key, &mut inner_bindings, rewrites);
-            }
+            arrow::collect(arrow, source, local_to_key, local_bindings, rewrites);
         }
         Expression::FunctionExpression(func) => {
             collect_from_function(func, source, local_to_key, local_bindings, rewrites);
@@ -454,7 +443,7 @@ pub(crate) fn collect_from_expression<'a>(
                         } else {
                             // `{ [side]: value }`: the computed key is an
                             // expression that may read a destructured prop.
-                            if p.computed {
+                            if p.key.is_computed() {
                                 collect_from_property_key(
                                     &p.key,
                                     source,
@@ -787,7 +776,7 @@ fn collect_from_binding_pattern_expressions<'a>(
         }
         BindingPattern::ObjectPattern(obj) => {
             for prop in obj.properties.iter() {
-                if prop.computed {
+                if prop.key.is_computed() {
                     collect_from_property_key(
                         &prop.key,
                         source,
@@ -837,7 +826,7 @@ fn collect_from_binding_pattern_expressions<'a>(
     }
 }
 
-fn collect_from_parameters<'a>(
+pub(super) fn collect_from_parameters<'a>(
     params: &FormalParameters<'a>,
     source: &str,
     local_to_key: &FxHashMap<&str, &str>,

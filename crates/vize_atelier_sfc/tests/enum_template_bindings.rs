@@ -44,7 +44,7 @@ fn assert_module_proxy_reads(renderer: &str, code: &str, expected: &[&str]) {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, code, SourceType::mjs()).parse();
     assert!(
-        !parsed.panicked && parsed.diagnostics.is_empty(),
+        !parsed.fatal_error && parsed.diagnostics.is_empty(),
         "{renderer}: transformed enum output must be valid JavaScript: {:?}\n{code}",
         parsed.diagnostics
     );

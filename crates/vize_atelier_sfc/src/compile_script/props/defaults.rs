@@ -79,14 +79,18 @@ pub(crate) fn extract_with_defaults_values(with_defaults_args: &str) -> WithDefa
         let ObjectPropertyKind::ObjectProperty(prop) = property else {
             return runtime_defaults(trimmed, defaults_argument);
         };
-        if prop.computed || prop.method || prop.kind != PropertyKind::Init {
+        if prop.key.is_computed() || prop.method || prop.kind != PropertyKind::Init {
             return runtime_defaults(trimmed, defaults_argument);
         }
 
         let key = match &prop.key {
             PropertyKey::StaticIdentifier(id) => id.name.to_compact_string(),
-            PropertyKey::StringLiteral(lit) => lit.value.to_compact_string(),
-            PropertyKey::NumericLiteral(lit) => lit.value.to_compact_string(),
+            PropertyKey::StringLiteral(lit) | PropertyKey::StaticStringLiteral(lit) => {
+                crate::js_str::value(lit.value)
+            }
+            PropertyKey::NumericLiteral(lit) | PropertyKey::StaticNumericLiteral(lit) => {
+                lit.value.to_compact_string()
+            }
             _ => return runtime_defaults(trimmed, defaults_argument),
         };
 

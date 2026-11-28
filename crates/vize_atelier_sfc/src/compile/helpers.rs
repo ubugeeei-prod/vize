@@ -153,7 +153,7 @@ pub(super) fn demote_v_model_reactive_const_bindings(
     let allocator = OxcAllocator::default();
     let ret = OxcParser::new(&allocator, script_content, source_type).parse();
 
-    if ret.panicked {
+    if ret.fatal_error {
         return None;
     }
 

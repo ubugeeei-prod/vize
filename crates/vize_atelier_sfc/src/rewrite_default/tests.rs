@@ -119,7 +119,7 @@ fn default_rewrites_preserve_statement_boundaries() {
         let allocator = oxc_allocator::Allocator::default();
         let parsed =
             oxc_parser::Parser::new(&allocator, &code, oxc_span::SourceType::mjs()).parse();
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             failures.push(format!("{source}\nparse errors: {:?}", parsed.diagnostics));
         }
     }

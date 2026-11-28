@@ -30,7 +30,7 @@ pub(super) fn extract_prop_types_from_ast(
     let source = wrap_type_alias_source(type_args);
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let Some(Statement::TSTypeAliasDeclaration(alias)) = parsed.program.body.first() else {
@@ -132,7 +132,7 @@ fn collect_props_from_ts_type(
             let resolved_source = wrap_type_alias_source(&resolved);
             let allocator = Allocator::default();
             let parsed = Parser::new(&allocator, &resolved_source, SourceType::ts()).parse();
-            if parsed.panicked || !parsed.diagnostics.is_empty() {
+            if parsed.fatal_error || !parsed.diagnostics.is_empty() {
                 finish_resolved_type_reference(name, seen);
                 return false;
             }
@@ -426,7 +426,7 @@ fn ts_type_to_js_type_from_ast_inner(
                 let alias_source = wrap_type_alias_source(alias);
                 let allocator = Allocator::default();
                 let parsed = Parser::new(&allocator, &alias_source, SourceType::ts()).parse();
-                if !parsed.panicked
+                if !parsed.fatal_error
                     && parsed.diagnostics.is_empty()
                     && let Some(Statement::TSTypeAliasDeclaration(alias_decl)) =
                         parsed.program.body.first()
@@ -549,7 +549,7 @@ fn literal_values_from_ts_type(
 
 fn literal_values_from_literal(literal: &TSLiteral<'_>) -> Option<Vec<String>> {
     match literal {
-        TSLiteral::StringLiteral(lit) => Some(vec![lit.value.to_compact_string()]),
+        TSLiteral::StringLiteral(lit) => Some(vec![crate::js_str::value(lit.value)]),
         TSLiteral::NumericLiteral(lit) => Some(vec![lit.value.to_compact_string()]),
         TSLiteral::TemplateLiteral(template) => {
             literal_value_from_template_literal(template).map(|value| vec![value])
@@ -568,14 +568,9 @@ fn literal_values_from_template_type(
 ) -> Option<Vec<String>> {
     let mut values = vec![String::default()];
     for (idx, quasi) in template.quasis.iter().enumerate() {
-        let text = quasi
-            .value
-            .cooked
-            .as_ref()
-            .unwrap_or(&quasi.value.raw)
-            .as_str();
+        let text = crate::js_str::quasi_text(quasi);
         for value in &mut values {
-            value.push_str(text);
+            value.push_str(&text);
         }
         let Some(ty) = template.types.get(idx) else {
             continue;
@@ -605,7 +600,7 @@ fn literal_values_from_type_text(
     let source = wrap_type_alias_source(type_text);
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let Some(Statement::TSTypeAliasDeclaration(alias)) = parsed.program.body.first() else {
@@ -624,8 +619,12 @@ fn literal_values_from_type_text(
 fn property_key_name(key: &PropertyKey<'_>) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.to_compact_string()),
-        PropertyKey::StringLiteral(lit) => Some(lit.value.to_compact_string()),
-        PropertyKey::NumericLiteral(lit) => Some(lit.value.to_compact_string()),
+        PropertyKey::StringLiteral(lit) | PropertyKey::StaticStringLiteral(lit) => {
+            Some(crate::js_str::value(lit.value))
+        }
+        PropertyKey::NumericLiteral(lit) | PropertyKey::StaticNumericLiteral(lit) => {
+            Some(lit.value.to_compact_string())
+        }
         PropertyKey::TemplateLiteral(template) => literal_value_from_template_literal(template),
         _ => None,
     }
@@ -639,14 +638,7 @@ fn literal_value_from_template_literal(
     }
     let mut value = String::default();
     for quasi in template.quasis.iter() {
-        value.push_str(
-            quasi
-                .value
-                .cooked
-                .as_ref()
-                .unwrap_or(&quasi.value.raw)
-                .as_str(),
-        );
+        value.push_str(&crate::js_str::quasi_text(quasi));
     }
     Some(value)
 }

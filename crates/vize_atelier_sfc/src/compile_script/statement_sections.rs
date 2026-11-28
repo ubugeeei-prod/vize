@@ -4,7 +4,7 @@
 //! precise OXC statement spans instead of line-based heuristics.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{Declaration, ExportNamedDeclaration, Expression, Program, Statement};
+use oxc_ast::ast::{Declaration, Expression, Program, Statement};
 use oxc_span::{GetSpan, SourceType};
 
 use super::macros::is_runtime_erased_macro;
@@ -46,7 +46,7 @@ pub(crate) fn extract_script_sections(
     let source_type = SourceType::from_path("script.ts").unwrap_or_default();
     let ret = crate::script::parse_script_text(&allocator, content, source_type);
 
-    if ret.panicked {
+    if ret.fatal_error {
         return None;
     }
 
@@ -208,8 +208,10 @@ fn classify_statement(
         Statement::TSEnumDeclaration(declaration) if is_static_enum(declaration) => {
             StatementBucket::HoistedRuntime
         }
-        Statement::ExportNamedDeclaration(export_decl) => {
-            if is_type_only_export(export_decl) {
+        Statement::ExportDeclaration(_)
+        | Statement::ExportFromDeclaration(_)
+        | Statement::ExportNamedDeclaration(_) => {
+            if is_type_only_export(stmt) {
                 StatementBucket::TypeDeclaration
             } else {
                 StatementBucket::Setup
@@ -247,28 +249,35 @@ fn classify_statement(
 
 /// Share the setup admission and pre-wrapper erasure decision. Ambient
 /// declarations carry no runtime value; ordinary enums and namespaces do.
-pub(crate) fn is_type_only_export(export: &ExportNamedDeclaration<'_>) -> bool {
-    if export.export_kind.is_type() {
-        return true;
-    }
-    match &export.declaration {
-        Some(Declaration::TSTypeAliasDeclaration(_) | Declaration::TSInterfaceDeclaration(_)) => {
-            true
+pub(crate) fn is_type_only_export(statement: &Statement<'_>) -> bool {
+    let specifiers = match statement {
+        Statement::ExportDeclaration(export) => {
+            if export.export_kind().is_type() {
+                return true;
+            }
+            return match &export.declaration {
+                Declaration::TSTypeAliasDeclaration(_) | Declaration::TSInterfaceDeclaration(_) => {
+                    true
+                }
+                Declaration::VariableDeclaration(value) => value.declare,
+                Declaration::FunctionDeclaration(value) => value.declare,
+                Declaration::ClassDeclaration(value) => value.declare,
+                Declaration::TSEnumDeclaration(value) => value.declare,
+                Declaration::TSExternalModuleDeclaration(value) => value.declare,
+                Declaration::TSNamespaceDeclaration(value) => value.declare,
+                _ => false,
+            };
         }
-        Some(Declaration::VariableDeclaration(value)) => value.declare,
-        Some(Declaration::FunctionDeclaration(value)) => value.declare,
-        Some(Declaration::ClassDeclaration(value)) => value.declare,
-        Some(Declaration::TSEnumDeclaration(value)) => value.declare,
-        Some(Declaration::TSModuleDeclaration(value)) => value.declare,
-        Some(_) => false,
-        None => {
-            !export.specifiers.is_empty()
-                && export
-                    .specifiers
-                    .iter()
-                    .all(|value| value.export_kind.is_type())
+        Statement::ExportFromDeclaration(export) if !export.export_kind.is_type() => {
+            &export.specifiers
         }
-    }
+        Statement::ExportNamedDeclaration(export) if !export.export_kind.is_type() => {
+            &export.specifiers
+        }
+        Statement::ExportFromDeclaration(_) | Statement::ExportNamedDeclaration(_) => return true,
+        _ => return false,
+    };
+    !specifiers.is_empty() && specifiers.iter().all(|value| value.export_kind.is_type())
 }
 
 fn unwrap_call_expression<'a>(

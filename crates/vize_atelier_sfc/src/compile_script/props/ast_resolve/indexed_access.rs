@@ -141,7 +141,7 @@ fn resolve_type_reference_property(
     let resolved_source = wrap_type_alias_source(&resolved);
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &resolved_source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         finish_resolved_type_reference(name, seen);
         return None;
     }

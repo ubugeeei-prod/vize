@@ -260,24 +260,22 @@ fn shape_from_program(code: &str, program: &Program<'_>) -> Option<SfcModuleShap
                     shape.has_sfc_main_defined = true;
                 }
             }
-            Statement::ExportNamedDeclaration(export) => {
-                if export.source.is_some()
-                    && !crate::compile_script::statement_sections::is_type_only_export(export)
-                {
-                    shape.has_reexport = true;
-                }
-                for name in exported_names(export) {
-                    match name {
-                        "render" => shape.has_named_render_export = true,
-                        "ssrRender" => shape.has_named_ssr_render_export = true,
-                        _ => {}
-                    }
-                }
-                if let Some(Declaration::VariableDeclaration(declaration)) = &export.declaration
+            Statement::ExportDeclaration(export) => {
+                declared_names(&export.declaration).for_each(|name| note_export(&mut shape, name));
+                if let Declaration::VariableDeclaration(declaration) = &export.declaration
                     && declares_sfc_main(declaration)
                 {
                     shape.has_sfc_main_defined = true;
                 }
+            }
+            Statement::ExportFromDeclaration(export) => {
+                if !crate::compile_script::statement_sections::is_type_only_export(statement) {
+                    shape.has_reexport = true;
+                }
+                specifier_names(&export.specifiers).for_each(|name| note_export(&mut shape, name));
+            }
+            Statement::ExportNamedDeclaration(export) => {
+                specifier_names(&export.specifiers).for_each(|name| note_export(&mut shape, name));
             }
             _ => {}
         }
@@ -300,7 +298,7 @@ fn collect_import(import: &oxc_ast::ast::ImportDeclaration<'_>, shape: &mut SfcM
     if import.import_kind.is_type() {
         return;
     }
-    let source = import.source.value.as_str();
+    let source = crate::js_str::JsText::of(&import.source);
     let Some(specifiers) = &import.specifiers else {
         shape.has_side_effect_import = true;
         return;
@@ -325,7 +323,7 @@ fn collect_import(import: &oxc_ast::ast::ImportDeclaration<'_>, shape: &mut SfcM
             }
         };
         shape.imports.push(SfcModuleImport {
-            source: source.into(),
+            source: source.as_str().into(),
             local: local.into(),
             namespace,
         });
@@ -394,42 +392,45 @@ fn declares_sfc_main(declaration: &VariableDeclaration<'_>) -> bool {
     })
 }
 
-/// Names a `export ...` statement introduces, whether through a declaration or
-/// a specifier list.
-fn exported_names<'a>(
-    export: &'a oxc_ast::ast::ExportNamedDeclaration<'a>,
+fn note_export(shape: &mut SfcModuleShape, name: &str) {
+    match name {
+        "render" => shape.has_named_render_export = true,
+        "ssrRender" => shape.has_named_ssr_render_export = true,
+        _ => {}
+    }
+}
+
+/// Names an `export <declaration>` statement introduces.
+fn declared_names<'a>(declaration: &'a Declaration<'a>) -> impl Iterator<Item = &'a str> {
+    let from_declaration = match declaration {
+        Declaration::FunctionDeclaration(function) => {
+            function.id.as_ref().map(|id| id.name.as_str())
+        }
+        Declaration::ClassDeclaration(class) => class.id.as_ref().map(|id| id.name.as_str()),
+        _ => None,
+    };
+    let from_variables = match declaration {
+        Declaration::VariableDeclaration(variables) => Some(variables),
+        _ => None,
+    }
+    .into_iter()
+    .flat_map(|variables| {
+        variables
+            .declarations
+            .iter()
+            .filter_map(|declarator| declarator.id.get_binding_identifier())
+            .map(|identifier| identifier.name.as_str())
+    });
+    from_declaration.into_iter().chain(from_variables)
+}
+
+/// Names an export specifier list introduces.
+fn specifier_names<'a>(
+    specifiers: &'a [oxc_ast::ast::ExportSpecifier<'a>],
 ) -> impl Iterator<Item = &'a str> {
-    let from_declaration = export
-        .declaration
+    specifiers
         .iter()
-        .filter_map(|declaration| match declaration {
-            Declaration::FunctionDeclaration(function) => {
-                function.id.as_ref().map(|id| id.name.as_str())
-            }
-            Declaration::ClassDeclaration(class) => class.id.as_ref().map(|id| id.name.as_str()),
-            _ => None,
-        });
-    let from_variables = export
-        .declaration
-        .iter()
-        .filter_map(|declaration| match declaration {
-            Declaration::VariableDeclaration(variables) => Some(variables),
-            _ => None,
-        })
-        .flat_map(|variables| {
-            variables
-                .declarations
-                .iter()
-                .filter_map(|declarator| declarator.id.get_binding_identifier())
-                .map(|identifier| identifier.name.as_str())
-        });
-    let from_specifiers = export
-        .specifiers
-        .iter()
-        .map(|specifier| specifier.exported.name().as_str());
-    from_declaration
-        .chain(from_variables)
-        .chain(from_specifiers)
+        .map(|specifier| crate::js_str::export_name_str(&specifier.exported))
 }
 
 #[cfg(test)]

@@ -57,7 +57,13 @@ pub(super) fn collect_artifact_macro_import_bindings<'a>(
             continue;
         };
         if import_decl.import_kind.is_type()
-            || !is_known_artifact_macro_import_source(import_decl.source.value.as_str())
+            || !is_known_artifact_macro_import_source(
+                import_decl
+                    .source
+                    .value
+                    .as_str()
+                    .unwrap_or(crate::js_str::UNMATCHED),
+            )
         {
             continue;
         }
@@ -67,7 +73,11 @@ pub(super) fn collect_artifact_macro_import_bindings<'a>(
         for specifier in specifiers {
             if let Some(local) = artifact_macro_import_local_name(
                 specifier,
-                import_decl.source.value.as_str(),
+                import_decl
+                    .source
+                    .value
+                    .as_str()
+                    .unwrap_or(crate::js_str::UNMATCHED),
                 nuxt_page_meta,
             ) {
                 bindings.insert(local.into());
@@ -83,7 +93,13 @@ pub(super) fn is_artifact_macro_only_import(stmt: &Statement<'_>, nuxt_page_meta
         return false;
     };
     if import_decl.import_kind.is_type()
-        || !is_known_artifact_macro_import_source(import_decl.source.value.as_str())
+        || !is_known_artifact_macro_import_source(
+            import_decl
+                .source
+                .value
+                .as_str()
+                .unwrap_or(crate::js_str::UNMATCHED),
+        )
     {
         return false;
     }
@@ -94,7 +110,11 @@ pub(super) fn is_artifact_macro_only_import(stmt: &Statement<'_>, nuxt_page_meta
         && specifiers.iter().all(|specifier| {
             artifact_macro_import_local_name(
                 specifier,
-                import_decl.source.value.as_str(),
+                import_decl
+                    .source
+                    .value
+                    .as_str()
+                    .unwrap_or(crate::js_str::UNMATCHED),
                 nuxt_page_meta,
             )
             .is_some()
@@ -112,7 +132,13 @@ pub(super) fn artifact_macro_import_removal_spans(
         return Vec::new();
     };
     if import_decl.import_kind.is_type()
-        || !is_known_artifact_macro_import_source(import_decl.source.value.as_str())
+        || !is_known_artifact_macro_import_source(
+            import_decl
+                .source
+                .value
+                .as_str()
+                .unwrap_or(crate::js_str::UNMATCHED),
+        )
     {
         return Vec::new();
     }
@@ -129,7 +155,11 @@ pub(super) fn artifact_macro_import_removal_spans(
                 specifier.span(),
                 artifact_macro_import_local_name(
                     specifier,
-                    import_decl.source.value.as_str(),
+                    import_decl
+                        .source
+                        .value
+                        .as_str()
+                        .unwrap_or(crate::js_str::UNMATCHED),
                     nuxt_page_meta,
                 )
                 .is_some(),
@@ -205,7 +235,7 @@ fn artifact_macro_import_local_name<'a>(
     if spec.import_kind.is_type() {
         return None;
     }
-    let imported = spec.imported.name().as_str();
+    let imported = crate::js_str::export_name_str(&spec.imported);
     let local = spec.local.name.as_str();
     if imported != local
         || macro_artifact_kind(imported).is_none()

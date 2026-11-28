@@ -40,7 +40,7 @@ pub(super) fn separate_hoisted_consts(
     // recovered program with diagnostics attached, and the statements it
     // salvaged around a syntax error are not a trustworthy basis for moving
     // declarations between scopes. Either way, hoist nothing rather than guess.
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return keep_everything();
     }
 

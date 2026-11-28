@@ -13,7 +13,7 @@ pub fn extract_emit_names_from_type(type_args: &str) -> Vec<String> {
     let source = wrap_type_alias_source(type_args);
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return Vec::new();
     }
 
@@ -97,7 +97,7 @@ fn collect_emit_names_from_type_literal(type_lit: &TSTypeLiteral<'_>, emits: &mu
 fn collect_literal_event_names(ts_type: &TSType<'_>, emits: &mut Vec<String>) {
     match ts_type {
         TSType::TSLiteralType(literal_type) => match &literal_type.literal {
-            TSLiteral::StringLiteral(literal) => emits.push(String::from(literal.value.as_str())),
+            TSLiteral::StringLiteral(literal) => emits.push(crate::js_str::value(literal.value)),
             TSLiteral::NumericLiteral(literal) => emits.push(literal.value.to_compact_string()),
             _ => {}
         },
@@ -116,8 +116,12 @@ fn collect_literal_event_names(ts_type: &TSType<'_>, emits: &mut Vec<String>) {
 fn property_key_name(key: &PropertyKey<'_>) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(String::from(identifier.name.as_str())),
-        PropertyKey::StringLiteral(literal) => Some(String::from(literal.value.as_str())),
-        PropertyKey::NumericLiteral(literal) => Some(literal.value.to_compact_string()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::js_str::value(literal.value))
+        }
+        PropertyKey::NumericLiteral(literal) | PropertyKey::StaticNumericLiteral(literal) => {
+            Some(literal.value.to_compact_string())
+        }
         _ => None,
     }
 }

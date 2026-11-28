@@ -147,7 +147,7 @@ impl Erasure {
                 .with_options(options)
                 .parse()
         );
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             self.unknown = true;
             return;
         }
@@ -222,7 +222,7 @@ impl Erasure {
         // The module goal: a setup body may `await` at its top level.
         let source_type = SourceType::ts().with_module(true);
         let parsed = crate::script::parse_script_text(allocator, code, source_type);
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             self.unknown = true;
             return None;
         }
@@ -295,7 +295,7 @@ pub(crate) fn elide_generated_imports(
     let head = code.get(..end)?;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, head, SourceType::mjs()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let mut edits: Vec<(usize, usize, String)> = Vec::new();

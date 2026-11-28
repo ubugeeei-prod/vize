@@ -7,6 +7,8 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::{GetSpan, SourceType, Span};
 use vize_carton::{CompactString, FxHashSet};
+
+use crate::js_str::{JsText, export_name_value};
 use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
 use vize_croquis::types::world::{
     TypeDeclaration, TypeDeclarationKind, TypeExportBinding, TypeImport, TypeModule,
@@ -38,7 +40,7 @@ fn module_from_parse(
     parsed: &ParserReturn<'_>,
 ) -> (TypeModule, FxHashSet<CompactString>) {
     let mut module = TypeModule {
-        complete: !parsed.panicked && parsed.diagnostics.is_empty(),
+        complete: !parsed.fatal_error && parsed.diagnostics.is_empty(),
         ..TypeModule::default()
     };
     let mut refs = TypeRefs::default();
@@ -59,11 +61,12 @@ fn module_from_parse(
                     let (local, exported) = match specifier {
                         ImportDeclarationSpecifier::ImportSpecifier(spec) => (
                             spec.local.name.as_str(),
-                            Some(spec.imported.name().as_str()),
+                            Some(crate::js_str::export_name_value(&spec.imported)),
                         ),
-                        ImportDeclarationSpecifier::ImportDefaultSpecifier(spec) => {
-                            (spec.local.name.as_str(), Some("default"))
-                        }
+                        ImportDeclarationSpecifier::ImportDefaultSpecifier(spec) => (
+                            spec.local.name.as_str(),
+                            Some(CompactString::const_new("default")),
+                        ),
                         ImportDeclarationSpecifier::ImportNamespaceSpecifier(spec) => {
                             (spec.local.name.as_str(), None)
                         }
@@ -71,45 +74,48 @@ fn module_from_parse(
                     module.imports.insert(
                         CompactString::new(local),
                         TypeImport {
-                            target: target(decl.source.value.as_str()),
-                            exported: exported.map(CompactString::new),
+                            target: target(&JsText::of(&decl.source)),
+                            exported,
                         },
                     );
                 }
             }
-            Statement::ExportNamedDeclaration(decl) => {
-                if let Some(declaration) = &decl.declaration {
-                    match declaration {
-                        Declaration::TSInterfaceDeclaration(decl) => {
-                            add_interface(&mut module, source, decl, true);
-                        }
-                        Declaration::TSTypeAliasDeclaration(decl) => {
-                            add_alias(&mut module, source, decl, true);
-                        }
-                        _ => {}
-                    }
+            Statement::ExportDeclaration(decl) => match &decl.declaration {
+                Declaration::TSInterfaceDeclaration(decl) => {
+                    add_interface(&mut module, source, decl, true);
                 }
+                Declaration::TSTypeAliasDeclaration(decl) => {
+                    add_alias(&mut module, source, decl, true);
+                }
+                _ => {}
+            },
+            Statement::ExportNamedDeclaration(decl) => {
                 for specifier in &decl.specifiers {
-                    let local = CompactString::new(specifier.local.name().as_str());
-                    let binding = decl.source.as_ref().map_or_else(
-                        || TypeExportBinding::Local(local.clone()),
-                        |source| TypeExportBinding::Forward {
-                            target: target(source.value.as_str()),
-                            exported: local.clone(),
-                        },
-                    );
+                    let local = export_name_value(&specifier.local);
                     module.exports.insert(
-                        CompactString::new(specifier.exported.name().as_str()),
-                        binding,
+                        export_name_value(&specifier.exported),
+                        TypeExportBinding::Local(local),
+                    );
+                }
+            }
+            Statement::ExportFromDeclaration(decl) => {
+                for specifier in &decl.specifiers {
+                    let local = export_name_value(&specifier.local);
+                    module.exports.insert(
+                        export_name_value(&specifier.exported),
+                        TypeExportBinding::Forward {
+                            target: target(&JsText::of(&decl.source)),
+                            exported: local,
+                        },
                     );
                 }
             }
             Statement::ExportAllDeclaration(decl) => {
-                let target = target(decl.source.value.as_str());
+                let target = target(&JsText::of(&decl.source));
                 match &decl.exported {
                     Some(exported) => {
                         module.exports.insert(
-                            CompactString::new(exported.name().as_str()),
+                            export_name_value(exported),
                             TypeExportBinding::Namespace(target),
                         );
                     }
@@ -231,7 +237,7 @@ struct TypeRefs {
 impl<'a> Visit<'a> for TypeRefs {
     fn visit_ts_import_type(&mut self, import: &TSImportType<'a>) {
         self.imports
-            .insert(CompactString::new(import.source.value.as_str()));
+            .insert(crate::js_str::value(import.source.value));
         walk::walk_ts_import_type(self, import);
     }
     fn visit_ts_type_reference(&mut self, reference: &TSTypeReference<'a>) {
@@ -241,25 +247,13 @@ impl<'a> Visit<'a> for TypeRefs {
 
     fn visit_ts_interface_declaration(&mut self, interface: &TSInterfaceDeclaration<'a>) {
         for clause in &interface.extends {
-            self.record_expression(&clause.expression);
+            self.record_name(&clause.type_name);
         }
         walk::walk_ts_interface_declaration(self, interface);
     }
 }
 
 impl TypeRefs {
-    fn record_expression(&mut self, expression: &oxc_ast::ast::Expression<'_>) {
-        match expression {
-            oxc_ast::ast::Expression::Identifier(id) => {
-                self.names.insert(CompactString::new(id.name.as_str()));
-            }
-            oxc_ast::ast::Expression::StaticMemberExpression(member) => {
-                self.record_expression(&member.object)
-            }
-            _ => {}
-        }
-    }
-
     fn record_name(&mut self, name: &TSTypeName<'_>) {
         match name {
             TSTypeName::IdentifierReference(id) => {

@@ -112,7 +112,8 @@ pub(crate) fn dedupe_imports_with_origins(imports: &[String], is_ts: bool) -> Ve
 
         for stmt in &parse_result.program.body {
             if let Statement::ImportDeclaration(decl) = stmt {
-                let source = decl.source.value.as_str();
+                let source = crate::js_str::JsText::of(&decl.source);
+                let source = source.as_str();
 
                 let is_type_only_import = decl.import_kind.is_type();
 
@@ -157,7 +158,8 @@ pub(crate) fn dedupe_imports_with_origins(imports: &[String], is_ts: bool) -> Ve
                                     continue;
                                 }
 
-                                let imported = s.imported.name().as_str();
+                                let imported = crate::js_str::export_name(&s.imported);
+                                let imported = imported.as_str();
                                 let type_prefix = if is_ts && s.import_kind.is_type() {
                                     "type "
                                 } else {

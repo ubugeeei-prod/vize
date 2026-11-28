@@ -102,7 +102,7 @@ pub(crate) fn transform_destructured_props_with_edits(
         crate::script::parse_script_text(&allocator, source, source_type)
     );
 
-    if ret.panicked {
+    if ret.fatal_error {
         // Parsing failed: emit a structured diagnostic and skip the transform
         // instead of falling back to a text rewrite that would silently emit
         // wrong code (referencing un-prefixed destructured props at runtime).

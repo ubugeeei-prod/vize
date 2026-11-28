@@ -114,7 +114,7 @@ mod tests {
     fn classify(source: &str) -> bool {
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
-        assert!(!parsed.panicked, "enum should parse: {source}");
+        assert!(!parsed.fatal_error, "enum should parse: {source}");
         let Statement::TSEnumDeclaration(declaration) = &parsed.program.body[0] else {
             panic!("expected enum declaration: {source}");
         };

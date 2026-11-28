@@ -7,6 +7,7 @@ use oxc_span::SourceType;
 use vize_carton::{String, ToCompactString};
 
 use super::MacroCall;
+use crate::js_str::JsText;
 
 pub(crate) struct DefineModelMetadata {
     pub(crate) name: String,
@@ -24,7 +25,7 @@ pub(crate) fn define_model_metadata(source: &str, macro_call: &MacroCall) -> Def
     };
     let allocator = Allocator::default();
     let parsed = crate::script::parse_script_text(&allocator, source, SourceType::ts());
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return default_metadata();
     }
     let Some(Statement::ExpressionStatement(statement)) = parsed.program.body.first() else {
@@ -40,6 +41,7 @@ pub(crate) fn define_model_metadata(source: &str, macro_call: &MacroCall) -> Def
 fn extract_metadata_from_call(call: &CallExpression<'_>, source: &str) -> DefineModelMetadata {
     let name_arg = call.arguments.first().and_then(argument_string_literal);
     let name = name_arg
+        .as_ref()
         .map(|name| name.to_compact_string())
         .unwrap_or_else(|| "modelValue".to_compact_string());
     let options_index = if name_arg.is_some() { 1 } else { 0 };
@@ -105,9 +107,9 @@ pub(crate) fn define_model_prop_option_spans(
         .collect()
 }
 
-fn argument_string_literal<'a>(argument: &'a Argument<'a>) -> Option<&'a str> {
+fn argument_string_literal<'a>(argument: &'a Argument<'a>) -> Option<JsText<'a>> {
     match argument {
-        Argument::StringLiteral(literal) => Some(literal.value.as_str()),
+        Argument::StringLiteral(literal) => Some(JsText::of(literal)),
         Argument::ParenthesizedExpression(expr) => expression_string_literal(&expr.expression),
         Argument::TSAsExpression(expr) => expression_string_literal(&expr.expression),
         Argument::TSSatisfiesExpression(expr) => expression_string_literal(&expr.expression),
@@ -127,9 +129,9 @@ fn argument_object<'a>(argument: &'a Argument<'a>) -> Option<&'a ObjectExpressio
     }
 }
 
-fn expression_string_literal<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
+fn expression_string_literal<'a>(expression: &'a Expression<'a>) -> Option<JsText<'a>> {
     match expression {
-        Expression::StringLiteral(literal) => Some(literal.value.as_str()),
+        Expression::StringLiteral(literal) => Some(JsText::of(literal)),
         Expression::ParenthesizedExpression(expr) => expression_string_literal(&expr.expression),
         Expression::TSAsExpression(expr) => expression_string_literal(&expr.expression),
         Expression::TSSatisfiesExpression(expr) => expression_string_literal(&expr.expression),
@@ -151,7 +153,7 @@ fn expression_object<'a>(expression: &'a Expression<'a>) -> Option<&'a ObjectExp
 
 fn has_dynamic_model_options(object: &ObjectExpression<'_>) -> bool {
     object.properties.iter().any(|property| match property {
-        ObjectPropertyKind::ObjectProperty(property) => property.computed,
+        ObjectPropertyKind::ObjectProperty(property) => property.key.is_computed(),
         ObjectPropertyKind::SpreadProperty(_) => true,
     })
 }
@@ -215,7 +217,9 @@ fn split_model_options(
 fn static_property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(literal.value.as_str().unwrap_or(crate::js_str::UNMATCHED))
+        }
         _ => None,
     }
 }

@@ -4,7 +4,7 @@
 use crate::compile_script::statement_sections::is_type_only_export;
 use crate::types::{BlockLocation, SfcDescriptor, SfcError};
 use oxc_ast::ast::{Program, Statement};
-use oxc_span::Span;
+use oxc_span::{GetSpan, Span};
 
 pub(super) fn validate(
     program: Option<&Program<'_>>,
@@ -44,8 +44,12 @@ pub(super) fn validate(
 
 fn runtime_export(statement: &Statement<'_>) -> Option<Span> {
     match statement {
-        Statement::ExportNamedDeclaration(export) if !is_type_only_export(export) => {
-            Some(export.span)
+        Statement::ExportDeclaration(_)
+        | Statement::ExportFromDeclaration(_)
+        | Statement::ExportNamedDeclaration(_)
+            if !is_type_only_export(statement) =>
+        {
+            Some(statement.span())
         }
         Statement::ExportDefaultDeclaration(export) => Some(export.span),
         Statement::ExportAllDeclaration(export) if !export.export_kind.is_type() => {

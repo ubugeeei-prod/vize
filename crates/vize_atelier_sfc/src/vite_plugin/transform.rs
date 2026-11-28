@@ -163,8 +163,8 @@ impl ImportMetaGlobCollector<'_> {
     }
 
     fn collect_string_literal(&mut self, literal: &StringLiteral<'_>) {
-        let value = literal.value.as_str();
-        let Some(rewritten) = normalize_import_meta_glob_pattern(value, self.importer, self.root)
+        let value = crate::js_str::JsText::of(literal);
+        let Some(rewritten) = normalize_import_meta_glob_pattern(&value, self.importer, self.root)
         else {
             return;
         };

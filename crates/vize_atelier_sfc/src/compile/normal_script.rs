@@ -122,8 +122,13 @@ fn extract_traced(
                 let _ = decl; // suppress unused
             }
             // Skip named exports that include default: export { foo as default }
-            Statement::ExportNamedDeclaration(decl) => {
-                let has_default_export = decl.specifiers.iter().any(|s| {
+            Statement::ExportNamedDeclaration(_) | Statement::ExportFromDeclaration(_) => {
+                let specifiers = match stmt {
+                    Statement::ExportNamedDeclaration(decl) => &decl.specifiers,
+                    Statement::ExportFromDeclaration(decl) => &decl.specifiers,
+                    _ => continue,
+                };
+                let has_default_export = specifiers.iter().any(|s| {
                     matches!(&s.exported, oxc_ast::ast::ModuleExportName::IdentifierName(name) if name.name == "default")
                         || matches!(&s.exported, oxc_ast::ast::ModuleExportName::IdentifierReference(name) if name.name == "default")
                 });

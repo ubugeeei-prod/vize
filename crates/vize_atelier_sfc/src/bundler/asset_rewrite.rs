@@ -18,6 +18,7 @@ use replacements::{
 use vize_l0::{SmallVec, String};
 
 use super::assets::TemplateAssetUrl;
+use crate::js_str::JsText;
 
 /// Rewrite compiled template asset references into import identifiers.
 ///
@@ -85,7 +86,7 @@ impl<'a> TemplateAssetReferenceCollector<'a> {
             return;
         }
 
-        let Some(asset) = self.asset_for_value(literal.value.as_str()) else {
+        let Some(asset) = self.asset_for_value(&JsText::of(literal)) else {
             return;
         };
 
@@ -118,12 +119,8 @@ impl<'a> TemplateAssetReferenceCollector<'a> {
         let mut changed = false;
 
         for (index, quasi) in template.quasis.iter().enumerate() {
-            let text = quasi
-                .value
-                .cooked
-                .as_ref()
-                .map_or_else(|| quasi.value.raw.as_str(), |value| value.as_str());
-            self.push_template_text_parts(text, &mut parts, &mut changed);
+            let text = crate::js_str::quasi_text(quasi);
+            self.push_template_text_parts(&text, &mut parts, &mut changed);
 
             if let Some(expression) = template.expressions.get(index)
                 && let Some((source, expression_changed)) =
@@ -160,7 +157,7 @@ impl<'a> TemplateAssetReferenceCollector<'a> {
     fn template_expression_asset<'b>(&self, expression: &Expression<'b>) -> Option<String> {
         match expression {
             Expression::StringLiteral(literal) => self
-                .asset_for_value(literal.value.as_str())
+                .asset_for_value(&JsText::of(literal))
                 .map(asset_expression),
             Expression::TemplateLiteral(template) => self.template_literal_expression(template),
             _ => None,
