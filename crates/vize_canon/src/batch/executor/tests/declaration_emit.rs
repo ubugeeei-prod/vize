@@ -423,7 +423,8 @@ fn separate_self_map_composes_imports_unicode_and_retained_authored_members() {
         )
     );
     let after_index = LineIndex::new(&after);
-    let map = SourceMap::from_json_string(&std::fs::read_to_string(map_path).unwrap()).unwrap();
+    let map_text = std::fs::read_to_string(map_path).unwrap();
+    let map = SourceMap::from_json_string(&map_text).unwrap();
     let actual: Vec<_> = map
         .get_tokens()
         .map(|token| {
