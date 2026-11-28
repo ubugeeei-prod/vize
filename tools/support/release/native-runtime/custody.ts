@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { git, runtimeName } from "./authority.ts";
+import type { GeneratedSourceReceipt } from "../../github/generated-napi-source.ts";
+import { verifyGeneratedSourceReceipts } from "./source-custody.ts";
 import {
   assertPublishEntrypointsExist,
   readPackageJson,
@@ -29,6 +31,7 @@ export interface RuntimeReceipt {
   readonly source: string;
   readonly directory: string;
   readonly compiler: CompilerReceipt;
+  readonly generatedSources: readonly GeneratedSourceReceipt[];
   readonly manifest: Image;
   readonly manifestState: "before-publish-preparation";
   readonly files: readonly FileImage[];
@@ -120,6 +123,12 @@ export function verifyRuntime(
   };
   assert.equal(manifest.name, runtimeName);
   assert.equal(manifest.version, receipt.compiler.releaseVersion);
+  verifyGeneratedSourceReceipts(
+    receipt.generatedSources,
+    receipt.compiler,
+    source,
+    manifest.version,
+  );
   assert.equal(manifest.metadata.vize.stability, "experimental");
   assertPublishEntrypointsExist(packageRoot, readPackageJson(packageRoot));
   verifySource(packageRoot, source, directory);

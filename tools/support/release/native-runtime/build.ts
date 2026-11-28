@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { authority, git } from "./authority.ts";
+import { authority } from "./authority.ts";
 import {
   compiler,
   fileImage,
@@ -19,6 +19,7 @@ import {
   type CompilerReceipt,
   type RuntimeReceipt,
 } from "./custody.ts";
+import { readGeneratedSourceCustody, verifyCurrentGeneratedSources } from "./source-custody.ts";
 
 const [receiptFile, artifact] = process.argv.slice(2);
 assert(receiptFile && artifact, "native receipt and owned SDK artifact directory required");
@@ -26,13 +27,18 @@ assert.equal(process.platform, "linux");
 assert.equal(process.arch, "x64");
 const selected = authority();
 assert(selected.directory, "the canonical release must declare the experimental runtime");
-assert.equal(git(["status", "--porcelain", "--untracked-files=no"]).toString().trim(), "");
 const manifest = JSON.parse(
   readFileSync(path.join(selected.directory, "package.json"), "utf8"),
 ) as { version: string };
 const receipt = JSON.parse(readFileSync(receiptFile, "utf8")) as CompilerReceipt;
 const nativeFile = path.resolve(path.dirname(receiptFile), receipt.nodeFile);
 compiler(receipt, nativeFile, selected.source, manifest.version);
+const generatedSources = readGeneratedSourceCustody(
+  receiptFile,
+  receipt,
+  selected.source,
+  manifest.version,
+);
 const installedImage = path.resolve("npm/native", receipt.nodeFile);
 copyFileSync(nativeFile, installedImage);
 const require = createRequire(path.resolve("npm/native/package.json"));
@@ -70,13 +76,14 @@ const product: RuntimeReceipt = {
   source: selected.source,
   directory: selected.directory,
   compiler: receipt,
+  generatedSources,
   manifest: fileImage(path.join(packageRoot, "package.json")),
   files: files(packageRoot),
   manifestState: "before-publish-preparation",
 };
 verifyRuntime(packageRoot, product, selected.source, selected.directory);
 writeFileSync(path.join(artifact, "receipt.json"), JSON.stringify(product, null, 2) + "\n");
-assert.equal(git(["status", "--porcelain", "--untracked-files=no"]).toString().trim(), "");
+verifyCurrentGeneratedSources(generatedSources);
 console.log(
   JSON.stringify({
     source: product.source,

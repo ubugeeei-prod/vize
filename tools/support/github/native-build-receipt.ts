@@ -16,6 +16,13 @@ const platformTags: Readonly<Record<string, string>> = {
   "x86_64-unknown-linux-musl": "linux-x64-musl",
 };
 
+/** The normal producer's platform filename, shared with generated-source custody. */
+export function nativeReceiptImageFile(crateName: string, target: string): string {
+  const tag = platformTags[target];
+  if (!tag) throw new Error(`Unsupported receipt target: ${target}`);
+  return `${crateName.replaceAll("_", "-")}.${tag}.node`;
+}
+
 interface ReceiptContext {
   readonly output: string;
   readonly source: string;
@@ -60,7 +67,7 @@ export function finishNativeBuildReceipt(
   if (!nativeBuildToken || !/^[0-9a-f]{32}$/.test(nativeBuildToken)) {
     throw new Error("Native receipt requires this invocation's fresh build token");
   }
-  const nodeFile = `${crateName.replaceAll("_", "-")}.${platformTags[target]}.node`;
+  const nodeFile = nativeReceiptImageFile(crateName, target);
   const imagePath = path.join(packageDir, nodeFile);
   if (!fs.lstatSync(imagePath).isFile())
     throw new Error(`Native image must be a regular file: ${nodeFile}`);

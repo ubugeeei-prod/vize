@@ -121,6 +121,7 @@ runs {
         RELEASE_CROSS_COMPILE = "${{ inputs.cross-compile }}"
         VIZE_RELEASE_VERSION = "${{ inputs.release-version }}"
         VIZE_NATIVE_BUILD_RECEIPT = ".artifacts/vize-native/build-receipt.${{ inputs.target }}.json"
+        VIZE_NATIVE_GENERATED_SOURCE_RECEIPT = ".artifacts/vize-native/generated-source.${{ inputs.target }}.json"
       }
       run = ci.actionScript("build-vize-native.sh")
     }
@@ -151,6 +152,7 @@ runs {
         RELEASE_TARGET = "${{ inputs.target }}"
         RELEASE_CROSS_COMPILE = "${{ inputs.cross-compile }}"
         VIZE_RELEASE_VERSION = "${{ inputs.release-version }}"
+        VIZE_NATIVE_GENERATED_SOURCE_RECEIPT = ".artifacts/fresco-native/generated-source.${{ inputs.target }}.json"
       }
       run = ci.actionScript("build-fresco-native.sh")
     }

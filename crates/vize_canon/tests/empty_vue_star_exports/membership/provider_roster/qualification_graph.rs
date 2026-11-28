@@ -24,6 +24,7 @@ use fixture_updates::{
     parcel_update,
 };
 mod js_tooling_refresh;
+mod native_importers;
 mod node_forge_security;
 mod oracle_importer;
 use oracle_importer::{
@@ -263,21 +264,8 @@ fn verify_parcel_update(
 }
 
 pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checked<Option<Value>> {
-    if let Some(previous_lock) =
-        crate::package_task_history::before_native_runtime_importer("pnpm-lock.yaml", lock)
-    {
-        let predecessor = authorize(previous, &previous_lock, package)?
-            .ok_or("the native runtime importer requires a qualified predecessor")?;
-        let successor = crate::package_task_history::native_runtime_qualification_successor;
-        return successor(&predecessor, &previous_lock, lock).map(Some);
-    }
-    if let Some(previous_lock) =
-        crate::package_task_history::before_native_host_importer("pnpm-lock.yaml", lock)
-    {
-        let predecessor = authorize(previous, &previous_lock, package)?
-            .ok_or("the native host importer requires a qualified predecessor")?;
-        let successor = crate::package_task_history::native_host_qualification_successor;
-        return successor(&predecessor, &previous_lock, lock).map(Some);
+    if let Some(result) = native_importers::authorize(previous, lock, package) {
+        return result;
     }
     if let Some(previous_lock) =
         crate::package_task_history::before_parser_free_builders("pnpm-lock.yaml", lock)

@@ -34,6 +34,11 @@ import {
   type Diagnostic,
   type Packet,
 } from "../../../tools/support/release/native-runtime/type-contract.ts";
+import {
+  generatedNapiFiles,
+  sourceImage,
+  type GeneratedSourceReceipt,
+} from "../../../tools/support/github/generated-napi-source.ts";
 
 /** Synthetic packets exercise the admission verifier; actual Vue packets come only from Actions. */
 function authoredTypePackets(): Packet {
@@ -116,6 +121,29 @@ function fixture(t: TestContext) {
     ...image,
     nativeBuildToken: token,
   };
+  const generatedSources: GeneratedSourceReceipt[] = ["npm/native", "npm/fresco-native"].map(
+    (directory) => ({
+      format: "vize.generated-napi-source",
+      formatVersion: 1,
+      source: selected.source,
+      releaseVersion: manifest.version,
+      rustTarget: "x86_64-unknown-linux-gnu",
+      directory,
+      invocationToken: directory === "npm/native" ? token : "b".repeat(32),
+      image:
+        directory === "npm/native"
+          ? { file: `npm/native/${path.basename(native)}`, ...image }
+          : {
+              file: "npm/fresco-native/vize-fresco.linux-x64-gnu.node",
+              ...sourceImage(Buffer.from("inert generated-source custody fixture")),
+            },
+      files: generatedNapiFiles[directory]!.map((file) => {
+        const relative = `${directory}/${file}`;
+        const before = sourceImage(git(["show", `${selected.source}:${relative}`]));
+        return { file: relative, before, after: before };
+      }),
+    }),
+  );
   const sources = ["NativeButton", "NativeText", "NativeView"].map((name) => ({
     file: `src/components/${name}.vue`,
     sha256: fileImage(path.join(sdk, `src/components/${name}.vue`)).sha256,
@@ -130,6 +158,7 @@ function fixture(t: TestContext) {
     source: selected.source,
     directory: selected.directory!,
     compiler: nativeReceipt,
+    generatedSources,
     manifestState: "before-publish-preparation",
     manifest: fileImage(path.join(sdk, "package.json")),
     files: files(sdk),

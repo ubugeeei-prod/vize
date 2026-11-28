@@ -11,21 +11,15 @@ import {
   type RuntimeBootstrapPlan,
 } from "./native-runtime.ts";
 
+import { strictVersion, validateRequest, type BootstrapRequest } from "./request.ts";
+export { bootstrapPackages, validateRequest, type BootstrapRequest } from "./request.ts";
+
 type Json = Record<string, unknown>;
 
 const repository = "ubugeeei-prod/vize";
 const workflowPath = ".github/workflows/release.yml";
 const artifactName = "npm-packages";
-const strictVersion =
-  /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*)|(?:\d*[A-Za-z-][0-9A-Za-z-]*))(?:\.(?:(?:0|[1-9]\d*)|(?:\d*[A-Za-z-][0-9A-Za-z-]*)))*)?$/;
 const fullSha = /^[0-9a-f]{40}$/;
-
-/** Deliberate first-publish exceptions. New packages require a reviewed policy change. */
-export const bootstrapPackages = new Map([
-  ["npm/framework/nuxt-lint-config", "@vizejs/nuxt-lint-config"],
-  ["npm/plugin-sdk", "@vizejs/plugin-sdk"],
-  ["npm/native-runtime", runtimeName],
-] as const);
 
 function requireValue(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
@@ -44,35 +38,6 @@ function sha(value: unknown, message: string): string {
 function positiveId(value: unknown, message: string): string {
   requireValue(typeof value === "number" && Number.isSafeInteger(value) && value > 0, message);
   return value.toString();
-}
-
-export interface BootstrapRequest {
-  packageName: string;
-  packagePath: string;
-  releaseRunId: string;
-  tagName: string;
-  version: string;
-}
-
-export function validateRequest(input: {
-  packagePath: string;
-  releaseRunId: string;
-  tagName: string;
-  version: string;
-  workflowRef: string;
-}): BootstrapRequest {
-  requireValue(input.workflowRef === "refs/heads/main", "bootstrap must run from main");
-  requireValue(strictVersion.test(input.version), "strict package version required");
-  requireValue(input.tagName === `v${input.version}`, "tag must exactly match package version");
-  requireValue(
-    /^[1-9]\d*$/.test(input.releaseRunId) && Number.isSafeInteger(Number(input.releaseRunId)),
-    "positive safe Release run ID required",
-  );
-  const packageName = bootstrapPackages.get(
-    input.packagePath as typeof bootstrapPackages extends Map<infer K, string> ? K : never,
-  );
-  requireValue(packageName !== undefined, "package path is not approved for npm bootstrap");
-  return { ...input, packageName };
 }
 
 export interface ReleaseRun {
