@@ -187,23 +187,9 @@ pub(super) fn with_component_prop_echoes(
     // a callback in another invocation cannot establish its contextual type.
     let protected: vize_l0::FxHashSet<_> =
         callback_primaries.iter().map(|range| range.start).collect();
-    let mut literal_owners = LiteralOwners::new(
-        mappings
-            .iter()
-            .filter(|candidate| {
-                generated
-                    .get(candidate.gen_range.clone())
-                    .is_some_and(|entry| {
-                        entry.starts_with('"')
-                            && entry.contains("\": ")
-                            && !entry.contains("undefined as never")
-                            && !preceded_by_ts_ignore(generated, candidate.gen_range.start)
-                            && !preceded_by_named_prop_ignore(generated, candidate.gen_range.start)
-                    })
-            })
-            .map(|candidate| &candidate.src_range)
-            .collect(),
-    );
+    // The owned-annotation shortcut needs no literal lookup. Defer its whole
+    // immutable inventory scan as well as the index until a probe reaches it.
+    let mut literal_owners: Option<LiteralOwners<'_>> = None;
     let mut echoes = Vec::new();
     for mapping in mappings {
         if protected.contains(&mapping.gen_range.start) {
@@ -233,7 +219,10 @@ pub(super) fn with_component_prop_echoes(
             ]));
             continue;
         }
-        if literal_owners.contains(&mapping.src_range) {
+        if literal_owners
+            .get_or_insert_with(|| collect_literal_owners(generated, mappings))
+            .contains(&mapping.src_range)
+        {
             echoes.push(ContentMapperDiagnosticDirective([
                 mapping.src_range.start,
                 mapping.src_range.len(),
@@ -263,6 +252,26 @@ pub(super) fn with_component_prop_echoes(
         .directives
         .sort_unstable_by_key(|directive| directive.0[2]);
     Some(directives)
+}
+
+fn collect_literal_owners<'a>(generated: &str, mappings: &'a [VizeMapping]) -> LiteralOwners<'a> {
+    LiteralOwners::new(
+        mappings
+            .iter()
+            .filter(|candidate| {
+                generated
+                    .get(candidate.gen_range.clone())
+                    .is_some_and(|entry| {
+                        entry.starts_with('"')
+                            && entry.contains("\": ")
+                            && !entry.contains("undefined as never")
+                            && !preceded_by_ts_ignore(generated, candidate.gen_range.start)
+                            && !preceded_by_named_prop_ignore(generated, candidate.gen_range.start)
+                    })
+            })
+            .map(|candidate| &candidate.src_range)
+            .collect(),
+    )
 }
 
 /// In loose mode, old generic library declarations can close their direct
