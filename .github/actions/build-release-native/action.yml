@@ -88,7 +88,7 @@ runs:
         RELEASE_CROSS_COMPILE: ${{ inputs.cross-compile }}
         VIZE_RELEASE_VERSION: ${{ inputs.release-version }}
         VIZE_NATIVE_BUILD_RECEIPT: .artifacts/vize-native/build-receipt.${{ inputs.target }}.json
-        VIZE_NATIVE_GENERATED_SOURCE_RECEIPT: .artifacts/vize-native/generated-source.${{ inputs.target }}.json
+        VIZE_NATIVE_GENERATED_SOURCE_RECEIPT: ${{ inputs.target == 'x86_64-unknown-linux-gnu' && '.artifacts/vize-native/generated-source.x86_64-unknown-linux-gnu.json' || '' }}
       run: . "$GITHUB_ACTION_PATH/scripts/build-vize-native.sh"
     - name: Collect vize-native artifact
       shell: bash
@@ -109,7 +109,7 @@ runs:
         RELEASE_TARGET: ${{ inputs.target }}
         RELEASE_CROSS_COMPILE: ${{ inputs.cross-compile }}
         VIZE_RELEASE_VERSION: ${{ inputs.release-version }}
-        VIZE_NATIVE_GENERATED_SOURCE_RECEIPT: .artifacts/fresco-native/generated-source.${{ inputs.target }}.json
+        VIZE_NATIVE_GENERATED_SOURCE_RECEIPT: ${{ inputs.target == 'x86_64-unknown-linux-gnu' && '.artifacts/fresco-native/generated-source.x86_64-unknown-linux-gnu.json' || '' }}
       run: . "$GITHUB_ACTION_PATH/scripts/build-fresco-native.sh"
     - name: Collect fresco-native artifact
       shell: bash
