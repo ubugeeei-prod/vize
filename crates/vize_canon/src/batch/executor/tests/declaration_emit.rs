@@ -111,17 +111,21 @@ export interface PublicProps { readonly __vizeComponentSelf?: () => number; }
 "#
 }
 
-#[test]
-fn strips_only_connected_separate_self_operand_and_its_separator() {
-    assert_eq!(
-        strip_internal_vue_declaration_fields(separate_self_declaration()).unwrap(),
-        r#"declare const __vize_component__: {
+fn separate_self_declaration_expected() -> &'static str {
+    r#"declare const __vize_component__: {
     readonly __vizeRawProps?: Props;
     nested: { readonly __vizeComponentSelf?: () => string };
 } & $ComponentConstructor & $VueComponentOptions;
 export default __vize_component__;
 export interface PublicProps { readonly __vizeComponentSelf?: () => number; }
 "#
+}
+
+#[test]
+fn strips_only_connected_separate_self_operand_and_its_separator() {
+    assert_eq!(
+        strip_internal_vue_declaration_fields(separate_self_declaration()).unwrap(),
+        separate_self_declaration_expected()
     );
 }
 
@@ -130,7 +134,7 @@ fn separate_self_accepts_only_the_generated_named_value_connection() {
     let original = separate_self_declaration();
     let named = original.replace("export default __vize_component__;",
         "declare const NamedVueComponent_: typeof __vize_component__;\nexport default NamedVueComponent_;");
-    let expected = strip_internal_vue_declaration_fields(original).unwrap().replace(
+    let expected = separate_self_declaration_expected().replace(
         "export default __vize_component__;",
         "declare const NamedVueComponent_: typeof __vize_component__;\nexport default NamedVueComponent_;");
     assert_eq!(
@@ -246,8 +250,18 @@ fn separate_self_preserves_authored_constructor_fallback_and_owned_setup_grammar
             "} & $ComponentConstructor & $VueComponentOptions : $AuthoredComponent;",
         );
     let result = strip_internal_vue_declaration_fields(&options).unwrap();
-    assert!(!result.contains("readonly raw:"));
-    assert!(result.contains(" : $AuthoredComponent;"));
+    assert_eq!(
+        result,
+        separate_self_declaration_expected()
+            .replace(
+                "__vize_component__: {",
+                "__vize_component__: $AuthoredComponent extends object ? {"
+            )
+            .replace(
+                "} & $ComponentConstructor & $VueComponentOptions;",
+                "} & $ComponentConstructor & $VueComponentOptions : $AuthoredComponent;"
+            )
+    );
 }
 
 #[test]
@@ -401,11 +415,11 @@ fn separate_self_map_composes_imports_unicode_and_retained_authored_members() {
     std::fs::write(&map_path, builder.into_sourcemap().to_json_string()).unwrap();
     super::super::declaration_outputs::rewrite_declaration_outputs(dir.path()).unwrap();
     let after = std::fs::read_to_string(&path).unwrap();
-    assert!(!after.contains("readonly raw:"));
-    assert!(after.contains("nested: { readonly __vizeComponentSelf?: () => string }"));
-    assert!(
-        after.contains(
-            "export interface PublicProps { readonly __vizeComponentSelf?: () => number; }"
+    assert_eq!(
+        after,
+        format!(
+            "import type {{  }} from \"./__vize_helpers.js\";\nimport type {{ Remote }} from './Remote.vue'; /* é🙂 */\r\n{}",
+            separate_self_declaration_expected().replace('\n', "\r\n")
         )
     );
     let after_index = LineIndex::new(&after);

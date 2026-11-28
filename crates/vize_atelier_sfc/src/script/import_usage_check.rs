@@ -96,21 +96,21 @@ mod retained_expression_tests {
         ] {
             collect_template_expression_read_identifiers(source, &mut names);
         }
-        for name in [
-            "value",
-            "source",
-            "fallback",
-            "$ComponentUsageProps",
-            "$SetupPropKeys",
-            "$FinitePropKeys",
-            "$StaticRawKeys",
-            "$AdditionalComponentProps",
-        ] {
-            assert!(names.contains(name), "{name}: {names:?}");
-        }
-        assert!(!names.contains("item"));
-        assert!(!names.contains("authored"));
-        assert!(!names.contains("$ExpandedComponentUsageProps"));
+        let mut actual = names.iter().map(|name| name.as_str()).collect::<Vec<_>>();
+        actual.sort_unstable();
+        assert_eq!(
+            actual,
+            [
+                "$AdditionalComponentProps",
+                "$ComponentUsageProps",
+                "$FinitePropKeys",
+                "$SetupPropKeys",
+                "$StaticRawKeys",
+                "fallback",
+                "source",
+                "value",
+            ]
+        );
     }
 }
 

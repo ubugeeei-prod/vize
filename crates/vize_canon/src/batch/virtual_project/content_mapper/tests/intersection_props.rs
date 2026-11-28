@@ -237,22 +237,71 @@ fn private_intersection_helpers_preserve_authored_names_in_each_module_and_mode(
             )
             .unwrap();
             if name == "HelperAliases.vue" {
-                assert!(
-                    result
-                        .text
-                        .contains("(mine as $ComponentUsageProps).authored")
-                );
+                let (aliases, casts) =
+                    crate::virtual_ts::generated_names::component_helper_hygiene_facts(
+                        &result.text,
+                    );
+                let expected = if shared {
+                    Vec::new()
+                } else {
+                    [
+                        "$AdditionalComponentProps_1",
+                        "$ComponentPublicOverloads_1",
+                        "$ComponentSourcePropKeys_1",
+                        "$ComponentUsageProps_3",
+                        "$ExpandedComponentUsageProps_1",
+                        "$FinitePropKeys_1",
+                        "$PublicInstanceProps_1",
+                        "$SetupPropKeys_1",
+                        "$StaticRawKeys_1",
+                    ]
+                    .into_iter()
+                    .map(str::to_owned)
+                    .collect()
+                };
+                assert_eq!(aliases, expected, "shared={shared}");
                 assert_eq!(
-                    result.text.contains("type $ComponentUsageProps_3<C,"),
-                    !shared,
-                    "shared={shared}: {}",
-                    result.text,
+                    casts,
+                    [
+                        "$AdditionalComponentProps",
+                        "$ComponentPublicOverloads",
+                        "$ComponentSourcePropKeys",
+                        "$ComponentUsageProps",
+                        "$ExpandedComponentUsageProps",
+                        "$FinitePropKeys",
+                        "$PublicInstanceProps",
+                        "$SetupPropKeys",
+                        "$StaticRawKeys"
+                    ]
+                    .into_iter()
+                    .map(str::to_owned)
+                    .collect::<std::collections::BTreeSet<_>>()
                 );
-                assert!(result.text.contains("_instances = "));
+                assert_eq!(result.text.matches("_instances = ").count(), 1);
             }
             if name == "HelperPlain.vue" && !shared {
-                assert!(result.text.contains("type $ComponentUsageProps<C,"));
-                assert!(!result.text.contains("type $ComponentUsageProps_1<C,"));
+                let (aliases, casts) =
+                    crate::virtual_ts::generated_names::component_helper_hygiene_facts(
+                        &result.text,
+                    );
+                assert_eq!(
+                    aliases,
+                    [
+                        "$AdditionalComponentProps",
+                        "$ComponentPublicOverloads",
+                        "$ComponentSourcePropKeys",
+                        "$ComponentUsageProps",
+                        "$ExpandedComponentUsageProps",
+                        "$FinitePropKeys",
+                        "$PublicInstanceProps",
+                        "$SetupPropKeys",
+                        "$StaticRawKeys"
+                    ]
+                );
+                assert_eq!(
+                    casts,
+                    std::collections::BTreeSet::<std::string::String>::new()
+                );
             }
             let template = source.find("<template>").unwrap();
             for (original, authored) in source.match_indices("$ComponentUsageProps") {

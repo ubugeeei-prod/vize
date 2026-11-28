@@ -108,6 +108,86 @@ const COMPONENT_HELPERS: &[&str] = &[
     "$ComponentUsageProps",
 ];
 
+/// Complete declaration names and authored cast bindings in the generated
+/// template scope. Tests compare these facts exactly, including duplicate
+/// declarations, without treating authored aliases outside that scope as ours.
+#[cfg(test)]
+pub(crate) fn component_helper_hygiene_facts(
+    code: &str,
+) -> (
+    Vec<std::string::String>,
+    std::collections::BTreeSet<std::string::String>,
+) {
+    use oxc_ast::ast::{Expression, Function, TSAsExpression, TSTypeAliasDeclaration, TSTypeName};
+    use oxc_ast_visit::{Visit, walk};
+    use oxc_syntax::scope::ScopeFlags;
+
+    fn owned_name(name: &str) -> bool {
+        COMPONENT_HELPERS.iter().any(|base| {
+            name == *base
+                || name
+                    .strip_prefix(*base)
+                    .and_then(|suffix| suffix.strip_prefix('_'))
+                    .is_some_and(|suffix| {
+                        !suffix.is_empty() && suffix.bytes().all(|byte| byte.is_ascii_digit())
+                    })
+        })
+    }
+    #[derive(Default)]
+    struct Facts {
+        setup: bool,
+        template: bool,
+        aliases: Vec<std::string::String>,
+        casts: std::collections::BTreeSet<std::string::String>,
+    }
+    impl<'a> Visit<'a> for Facts {
+        fn visit_function(&mut self, function: &Function<'a>, flags: ScopeFlags) {
+            let previous = (self.setup, self.template);
+            if function
+                .id
+                .as_ref()
+                .is_some_and(|name| name.name == "__setup")
+            {
+                self.setup = true;
+            }
+            if self.setup
+                && function
+                    .id
+                    .as_ref()
+                    .is_some_and(|name| name.name == "__template")
+            {
+                self.template = true;
+            }
+            walk::walk_function(self, function, flags);
+            (self.setup, self.template) = previous;
+        }
+        fn visit_ts_type_alias_declaration(&mut self, alias: &TSTypeAliasDeclaration<'a>) {
+            if self.template && owned_name(alias.id.name.as_str()) {
+                self.aliases.push(alias.id.name.to_string());
+            }
+            walk::walk_ts_type_alias_declaration(self, alias);
+        }
+        fn visit_ts_as_expression(&mut self, cast: &TSAsExpression<'a>) {
+            if self.template
+                && matches!(&cast.expression, Expression::Identifier(name) if name.name == "mine")
+                && let oxc_ast::ast::TSType::TSTypeReference(reference) = &cast.type_annotation
+                && let TSTypeName::IdentifierReference(name) = &reference.type_name
+                && owned_name(name.name.as_str())
+            {
+                self.casts.insert(name.name.to_string());
+            }
+            walk::walk_ts_as_expression(self, cast);
+        }
+    }
+    let allocator = oxc_allocator::Allocator::default();
+    let parsed = oxc_parser::Parser::new(&allocator, code, oxc_span::SourceType::tsx()).parse();
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+    let mut facts = Facts::default();
+    facts.visit_program(&parsed.program);
+    facts.aliases.sort();
+    (facts.aliases, facts.casts)
+}
+
 /// Called only for inline projections with component usages, before any root
 /// constructor-pair declarations. Reuse the cached binding table and the
 /// conservative template name union, including authored type-only reads.
@@ -286,7 +366,7 @@ pub(crate) fn push_component_helper_text(ts: &mut impl crate::virtual_ts::TsText
             }
             let member = start
                 .checked_sub(1)
-                .is_some_and(|before| bytes[before] == b'.');
+                .is_some_and(|before| bytes.get(before) == Some(&b'.'));
             if !member
                 && let Some((_, local)) = projection
                     .component_helpers
@@ -714,18 +794,32 @@ mod tests {
         );
         for tree in [Some(&root), None] {
             let output = crate::virtual_ts::generate_virtual_ts(&summary, Some(script), tree, 0);
-            assert!(output.code.contains("type $ComponentUsageProps_3<C,"));
-            for name in [
-                "$ComponentUsageProps",
-                "$ComponentUsageProps_1",
-                "$ComponentUsageProps_2",
-            ] {
-                assert!(
-                    output
-                        .code
-                        .contains(cstr!("(mine as {name}).authored").as_str())
-                );
-            }
+            let (aliases, casts) = component_helper_hygiene_facts(&output.code);
+            assert_eq!(
+                aliases,
+                [
+                    "$AdditionalComponentProps",
+                    "$ComponentPublicOverloads",
+                    "$ComponentSourcePropKeys",
+                    "$ComponentUsageProps_3",
+                    "$ExpandedComponentUsageProps",
+                    "$FinitePropKeys",
+                    "$PublicInstanceProps",
+                    "$SetupPropKeys",
+                    "$StaticRawKeys",
+                ]
+            );
+            assert_eq!(
+                casts,
+                [
+                    "$ComponentUsageProps",
+                    "$ComponentUsageProps_1",
+                    "$ComponentUsageProps_2"
+                ]
+                .into_iter()
+                .map(str::to_owned)
+                .collect::<std::collections::BTreeSet<_>>()
+            );
         }
     }
 

@@ -67,7 +67,8 @@ mod tests {
             vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
             vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
         ] {
-            let previous = preamble_before(current);
+            let current = super::super::component_intersection_props::preamble_before(current);
+            let previous = preamble_before(&current);
             assert_eq!(previous, current);
             assert_eq!(preamble_before(&previous), previous);
         }
