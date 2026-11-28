@@ -71,6 +71,49 @@ pub fn resolve_template_read_identifiers(root: &RootNode) -> FxHashSet<String> {
     resolve_template_analysis_result(root, true).read_ids
 }
 
+/// Conservative TypeScript reads for a retained expression without a template
+/// tree. Reuse the same visitor as the tree-backed import-retention path.
+#[doc(hidden)]
+pub fn collect_template_expression_read_identifiers(content: &str, ids: &mut FxHashSet<String>) {
+    expressions::extract_identifiers_from_js_expression(content, ids);
+}
+
+#[cfg(test)]
+mod retained_expression_tests {
+    use super::collect_template_expression_read_identifiers;
+    use vize_carton::FxHashSet;
+
+    #[test]
+    fn conservative_expression_reads_keep_types_cooked_names_and_pattern_defaults() {
+        let mut names = FxHashSet::default();
+        for source in [
+            "(value as $ComponentUsageProps).authored",
+            "value satisfies $SetupPropKeys",
+            "source<$FinitePropKeys>()",
+            "({ item = (fallback as $StaticRawKeys).authored }) => item",
+            r"value as \u0024AdditionalComponentProps",
+            "'$ExpandedComponentUsageProps'",
+        ] {
+            collect_template_expression_read_identifiers(source, &mut names);
+        }
+        for name in [
+            "value",
+            "source",
+            "fallback",
+            "$ComponentUsageProps",
+            "$SetupPropKeys",
+            "$FinitePropKeys",
+            "$StaticRawKeys",
+            "$AdditionalComponentProps",
+        ] {
+            assert!(names.contains(name), "{name}: {names:?}");
+        }
+        assert!(!names.contains("item"));
+        assert!(!names.contains("authored"));
+        assert!(!names.contains("$ExpandedComponentUsageProps"));
+    }
+}
+
 /// Analyze the template and extract identifiers.
 ///
 /// When `collect_used_ids` is false, we skip the expensive identifier extraction

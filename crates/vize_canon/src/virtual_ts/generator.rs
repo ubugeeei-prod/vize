@@ -154,10 +154,16 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
         .or(local_generic_parameters.as_ref());
     let _generated_names = super::generated_names::bind(generic_parameters, summary);
     if !generation_options.hoist_shared_preamble && !summary.component_usages.is_empty() {
+        let fallback_names = template_ast
+            .is_none()
+            .then(|| super::generated_names::component_helper_reads_without_ast(summary));
         // The existing conservative set includes type-only template reads,
         // even when their namespace or global alias has no local value binding.
         super::generated_names::prepare_component_helpers(summary, |name| {
             template_usage_names.contains(name)
+                || fallback_names
+                    .as_ref()
+                    .is_some_and(|names| names.contains(name))
         });
     }
     preamble::emit_module_preamble(&mut ts, summary, generation_options, legacy_vue2);

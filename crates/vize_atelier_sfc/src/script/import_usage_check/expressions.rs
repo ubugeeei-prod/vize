@@ -63,7 +63,7 @@ fn extract_identifiers_from_simple_expression(
     }
 }
 
-fn extract_identifiers_from_js_expression(content: &str, ids: &mut FxHashSet<String>) {
+pub(super) fn extract_identifiers_from_js_expression(content: &str, ids: &mut FxHashSet<String>) {
     let allocator = Allocator::default();
     let source_type = SourceType::default()
         .with_module(true)

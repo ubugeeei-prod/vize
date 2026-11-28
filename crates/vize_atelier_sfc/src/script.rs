@@ -44,8 +44,9 @@ pub(crate) use define_props_destructure::{
     transform_define_expose_destructured_props, transform_destructured_props_with_edits,
 };
 pub use import_usage_check::{
-    TemplateUsedIdentifiers, is_used_in_template, resolve_template_read_identifiers,
-    resolve_template_used_identifiers, resolve_template_v_model_identifiers,
+    TemplateUsedIdentifiers, collect_template_expression_read_identifiers, is_used_in_template,
+    resolve_template_read_identifiers, resolve_template_used_identifiers,
+    resolve_template_v_model_identifiers,
 };
 pub(crate) use static_expression::{hoistable_literal_name, is_static_enum, register_enum};
 pub(crate) use type_resolution::{

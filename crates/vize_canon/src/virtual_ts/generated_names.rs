@@ -18,7 +18,7 @@
 use core::fmt;
 use std::cell::RefCell;
 
-use vize_carton::{String, append, cstr};
+use vize_carton::{FxHashSet, String, append, cstr};
 use vize_l0::ts_emit::{EmitHole, EmitLen, TsBuf};
 
 use super::generic_parameters::GenericParameters;
@@ -124,6 +124,95 @@ pub(crate) fn prepare_component_helpers(summary: &Croquis, additional: impl Fn(&
             }
         }
     });
+}
+
+/// The public summary-only generator has no template tree from which to read
+/// type references. Keep this fallback separate from runtime/unused anchors,
+/// and parse only retained expressions that can name one of the `$` helpers.
+pub(crate) fn component_helper_reads_without_ast(summary: &Croquis) -> FxHashSet<String> {
+    use vize_croquis::ScopeData;
+
+    fn relevant(expression: &str) -> bool {
+        expression.contains('$') || expression.contains("\\u")
+    }
+
+    fn expression<'a>(
+        names: &mut FxHashSet<String>,
+        seen: &mut FxHashSet<&'a str>,
+        expression: &'a str,
+    ) {
+        if relevant(expression) && seen.insert(expression) {
+            vize_atelier_sfc::script::collect_template_expression_read_identifiers(
+                expression, names,
+            );
+        }
+    }
+
+    fn pattern<'a>(names: &mut FxHashSet<String>, seen: &mut FxHashSet<&'a str>, source: &'a str) {
+        if relevant(source) && seen.insert(source) {
+            let expression = cstr!("({source}) => {{}}");
+            vize_atelier_sfc::script::collect_template_expression_read_identifiers(
+                &expression,
+                names,
+            );
+        }
+    }
+
+    let mut names = FxHashSet::default();
+    let mut seen = FxHashSet::default();
+    for retained in &summary.template_expressions {
+        expression(&mut names, &mut seen, &retained.content);
+        if let Some(guard) = &retained.vif_guard {
+            expression(&mut names, &mut seen, guard);
+        }
+    }
+    for usage in vize_croquis::facts::component_usage_slice(summary) {
+        if let Some(guard) = &usage.vif_guard {
+            expression(&mut names, &mut seen, guard);
+        }
+        for prop in &usage.props {
+            if prop.is_dynamic
+                && let Some(value) = &prop.value
+            {
+                expression(&mut names, &mut seen, value);
+            }
+        }
+        for event in &usage.events {
+            if let Some(handler) = &event.handler {
+                expression(&mut names, &mut seen, handler);
+            }
+        }
+    }
+    let mut patterns = FxHashSet::default();
+    for scope in summary.scopes.iter() {
+        match scope.data() {
+            ScopeData::VFor(data) => {
+                pattern(&mut names, &mut patterns, &data.value_alias);
+                if let Some(key) = &data.key_alias {
+                    pattern(&mut names, &mut patterns, key);
+                }
+                if let Some(index) = &data.index_alias {
+                    pattern(&mut names, &mut patterns, index);
+                }
+                expression(&mut names, &mut seen, &data.source);
+                if let Some(key) = &data.key_expression {
+                    expression(&mut names, &mut seen, key);
+                }
+            }
+            ScopeData::EventHandler(data) => {
+                if let Some(handler) = &data.handler_expression {
+                    expression(&mut names, &mut seen, handler);
+                }
+            }
+            ScopeData::VSlot(data) => {
+                if let Some(source) = &data.props_pattern {
+                    pattern(&mut names, &mut patterns, source);
+                }
+            }
+            _ => {}
+        }
+    }
+    names
 }
 
 pub(crate) fn rewrites_component_helpers() -> bool {
@@ -616,23 +705,28 @@ mod tests {
         analyzer.analyze_script_setup(script);
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();
-        let output = crate::virtual_ts::generate_virtual_ts(&summary, Some(script), Some(&root), 0);
-        assert!(output.code.contains("type $ComponentUsageProps_3<C,"));
+        let reads = summary.template_expression_reads.as_ref().unwrap();
         assert!(
-            output
-                .code
-                .contains("(mine as $ComponentUsageProps).authored")
+            !reads
+                .values()
+                .flatten()
+                .any(|name| name == "$ComponentUsageProps")
         );
-        assert!(
-            output
-                .code
-                .contains("(mine as $ComponentUsageProps_1).authored")
-        );
-        assert!(
-            output
-                .code
-                .contains("(mine as $ComponentUsageProps_2).authored")
-        );
+        for tree in [Some(&root), None] {
+            let output = crate::virtual_ts::generate_virtual_ts(&summary, Some(script), tree, 0);
+            assert!(output.code.contains("type $ComponentUsageProps_3<C,"));
+            for name in [
+                "$ComponentUsageProps",
+                "$ComponentUsageProps_1",
+                "$ComponentUsageProps_2",
+            ] {
+                assert!(
+                    output
+                        .code
+                        .contains(cstr!("(mine as {name}).authored").as_str())
+                );
+            }
+        }
     }
 
     #[test]
