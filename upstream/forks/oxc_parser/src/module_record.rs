@@ -1,4 +1,4 @@
-use oxc_allocator::{Allocator, ArenaVec};
+use oxc_allocator::{Allocator, ArenaBox, ArenaVec};
 use oxc_ast::ast::*;
 use oxc_data_structures::buffered_vec::BufferedVec;
 use oxc_diagnostics::OxcDiagnostic;
@@ -26,20 +26,23 @@ pub struct ModuleRecordBuilder<'a> {
 ///
 /// Most parses (template expressions, scripts without imports) add none; leaving the
 /// buffer unconstructed keeps its inline storage out of every parser setup and build.
-struct Entries<'a, T>(Option<Box<BufferedVec<ArenaVec<'a, T>, 4>>>);
+/// The buffer lives in the arena, so the first entry adds no heap allocation.
+struct Entries<'a, T>(Option<ArenaBox<'a, BufferedVec<ArenaVec<'a, T>, 4>>>);
 
 impl<'a, T> Entries<'a, T> {
     const EMPTY: Self = Self(None);
 
     #[inline]
     fn get(&mut self, allocator: &'a Allocator) -> &mut BufferedVec<ArenaVec<'a, T>, 4> {
-        self.0.get_or_insert_with(|| Box::new(BufferedVec::new(ArenaVec::new_in(&allocator))))
+        self.0.get_or_insert_with(|| {
+            ArenaBox::new_in(BufferedVec::new(ArenaVec::new_in(&allocator)), &allocator)
+        })
     }
 
     #[inline(always)]
     fn into_vec(self, allocator: &'a Allocator) -> ArenaVec<'a, T> {
         match self.0 {
-            Some(buffer) => (*buffer).into_vec(),
+            Some(buffer) => ArenaBox::unbox(buffer).into_vec(),
             None => ArenaVec::new_in(&allocator),
         }
     }
