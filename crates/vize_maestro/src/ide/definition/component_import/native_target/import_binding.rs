@@ -58,11 +58,8 @@ pub(super) fn default_import_offset(ctx: &IdeContext<'_>, component_name: &str) 
     // The parser accepts duplicate value declarations in an editor buffer.
     // Neither the last recorded span nor a static-import inventory can prove
     // which binding owns that name until semantic early errors are checked.
-    if !SemanticBuilder::new_compiler()
-        .build(&parsed.program)
-        .diagnostics
-        .is_empty()
-    {
+    let semantic = SemanticBuilder::new_compiler().build(&parsed.program);
+    if !semantic.diagnostics.is_empty() {
         return None;
     }
     let mut drawer = Drawer::with_options(DrawerOptions::full());
@@ -129,6 +126,15 @@ pub(super) fn default_import_offset(ctx: &IdeContext<'_>, component_name: &str) 
             if local.name.as_str() == selected
                 && selected_span == (local.span.start, local.span.end)
             {
+                // Import exclusions permit merging in TypeScript's type/value
+                // namespaces, so diagnostics alone do not prove uniqueness.
+                let scoping = semantic.semantic.scoping();
+                let symbol = scoping.get_root_binding(local.name)?;
+                if scoping.symbol_span(symbol) != local.span
+                    || !scoping.symbol_redeclarations(symbol).is_empty()
+                {
+                    return None;
+                }
                 return setup
                     .loc
                     .start
