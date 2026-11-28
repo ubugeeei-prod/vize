@@ -31,7 +31,7 @@ function command(name: string, executable: string, args: string[], cwd = root): 
   writeFileSync(join(evidence, `${name}.stdout.log`), result.stdout ?? "");
   writeFileSync(join(evidence, `${name}.stderr.log`), result.stderr ?? "");
   if (result.error) throw result.error;
-  assert.equal(result.status, 0, `${name}: ${result.stderr}`);
+  assert.equal(result.status, 0, `${name}: ${(result.stderr || result.stdout).slice(-6000)}`);
   return result.stdout;
 }
 
@@ -51,11 +51,13 @@ const sourceSha = command("source", "git", ["rev-parse", "HEAD"]).trim();
 if (process.env.GITHUB_SHA) assert.equal(sourceSha, process.env.GITHUB_SHA);
 const sourceInputs = [
   "npm/fresco",
+  "npm/fresco-native/package.json",
+  "npm/fresco-native/index.d.ts",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
   "package.json",
   "docs/scripts/check-fresco-public-defaults.ts",
-  "docs/scripts/fresco-public-defaults/consumer.mjs",
+  "docs/scripts/fresco-public-defaults/consumer.ts",
   "npm/ui/scripts/reference-docs/component-defaults.ts",
 ] as const;
 const sourceFiles = command("source-files", "git", ["ls-files", ...sourceInputs])
@@ -101,7 +103,7 @@ const receipt: Record<string, unknown> = { schemaVersion: 1, sourceSha, sourceHa
 try {
   const frescoRequire = createRequire(join(root, "npm/fresco/package.json"));
   receipt.providers = Object.fromEntries(
-    ["vue", "@vue/compiler-sfc", "@vitejs/plugin-vue", "vite-plus"].map((name) => {
+    ["vue", "@vue/compiler-sfc", "@vitejs/plugin-vue", "vite-plus", "typescript"].map((name) => {
       const entry = realpathSync(frescoRequire.resolve(name));
       let directory = dirname(entry);
       for (;;) {
@@ -175,10 +177,56 @@ try {
     process.platform === "win32" ? "junction" : "dir",
   );
   receipt.vue = { directory: vue, manifestSha256: digest(join(vue, "package.json")) };
-  const worker = join(consumer, "consumer.mjs");
-  copyFileSync(join(root, "docs/scripts/fresco-public-defaults/consumer.mjs"), worker);
+  const nativeTypesRoot = realpathSync(join(root, "npm/fresco-native"));
+  const nativeTypesManifest = JSON.parse(
+    readFileSync(join(nativeTypesRoot, "package.json"), "utf8"),
+  ) as { name: string; version: string; types: string };
+  assert.equal(nativeTypesManifest.name, "@vizejs/fresco-native");
+  assert.equal(packedManifest.dependencies["@vizejs/fresco-native"], nativeTypesManifest.version);
+  symlinkSync(
+    nativeTypesRoot,
+    join(consumer, "node_modules/@vizejs/fresco-native"),
+    process.platform === "win32" ? "junction" : "dir",
+  );
+  const nodeTypesRoot = realpathSync(dirname(frescoRequire.resolve("@types/node/package.json")));
+  mkdirSync(join(consumer, "node_modules/@types"));
+  symlinkSync(
+    nodeTypesRoot,
+    join(consumer, "node_modules/@types/node"),
+    process.platform === "win32" ? "junction" : "dir",
+  );
+  receipt.typeProviders = {
+    native: {
+      directory: nativeTypesRoot,
+      manifestSha256: digest(join(nativeTypesRoot, "package.json")),
+      declarationsSha256: digest(join(nativeTypesRoot, nativeTypesManifest.types)),
+    },
+    node: { directory: nodeTypesRoot, manifestSha256: digest(join(nodeTypesRoot, "package.json")) },
+  };
+  const worker = join(consumer, "consumer.ts");
+  copyFileSync(join(root, "docs/scripts/fresco-public-defaults/consumer.ts"), worker);
   writeFileSync(join(consumer, "package.json"), '{"private":true,"type":"module"}\n');
   copyFileSync(join(evidence, "source-contracts.json"), join(consumer, "contracts.json"));
+  command(
+    "consumer-typecheck",
+    process.execPath,
+    [
+      frescoRequire.resolve("typescript/lib/tsc.js"),
+      "--ignoreConfig",
+      "--noEmit",
+      "--strict",
+      "--target",
+      "ES2023",
+      "--module",
+      "NodeNext",
+      "--moduleResolution",
+      "NodeNext",
+      "--types",
+      "node",
+      worker,
+    ],
+    consumer,
+  );
   const outcomes = [];
   const executedEntries: Record<string, unknown> = {};
   for (const nodeEnv of ["development", "production"]) {

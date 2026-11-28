@@ -1,0 +1,224 @@
+import assert from "node:assert/strict";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+import * as fresco from "@vizejs/fresco";
+import * as components from "@vizejs/fresco/components";
+import { renderTui, type FrescoFrameSnapshot, type RenderTuiResult } from "@vizejs/fresco/testing";
+import {
+  getCurrentInstance,
+  h,
+  isVNode,
+  nextTick,
+  type Component,
+  type ComponentInternalInstance,
+  type VNode,
+} from "vue";
+
+const fixture = {
+  Select: { options: [{ label: "First", value: "first" }] },
+  List: { items: [{ key: "first", label: "First", value: "first" }] },
+  Menu: { items: [{ key: "first", label: "First", value: "first" }] },
+  Tabs: { tabs: [{ key: "first", label: "First" }] },
+  Tree: {
+    data: [{ key: "parent", label: "Parent", children: [{ key: "child", label: "Child" }] }],
+  },
+};
+type ComponentName = keyof typeof fixture;
+const names = Object.keys(fixture) as ComponentName[];
+const modes = ["omitted", "undefined", "true", "false"] as const;
+type InputMode = (typeof modes)[number];
+const booleanProps: Record<ComponentName, readonly string[]> = {
+  Select: ["focused"],
+  List: ["focused"],
+  Menu: ["focused"],
+  Tabs: ["focused", "underline"],
+  Tree: ["focused", "showLines"],
+};
+interface DefaultRecord {
+  name: string;
+  documented: string;
+  runtime: string;
+}
+interface Observation {
+  component: ComponentName;
+  key: string | null;
+  mode: InputMode;
+  wrapperProps: Record<string, string>;
+  runtimeProps: Record<string, string>;
+  frame: FrescoFrameSnapshot;
+}
+function object(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+const input = process.argv[2];
+const output = process.argv[3];
+assert.ok(input && output, "contract input and observation output are required");
+const parsed = JSON.parse(readFileSync(input, "utf8")) as unknown;
+assert.ok(object(parsed), "default contract object required");
+assert.deepEqual(
+  Object.keys(parsed).sort(),
+  [...names].sort(),
+  "all enrolled public components must execute",
+);
+const contracts = new Map<ComponentName, readonly DefaultRecord[]>(
+  names.map((name) => {
+    const values: unknown = parsed[name];
+    assert.ok(Array.isArray(values) && values.length > 0, `${name}: nonempty default contract`);
+    const records = values.map((value: unknown): DefaultRecord => {
+      assert.ok(object(value), `${name}: default record object`);
+      const { name: prop, documented, runtime } = value;
+      assert.ok(
+        typeof prop === "string" &&
+          prop.length > 0 &&
+          typeof documented === "string" &&
+          typeof runtime === "string",
+        `${name}: named documented default`,
+      );
+      assert.equal(documented, runtime, `${name}.${prop}: source-owned default`);
+      return { name: prop, documented, runtime };
+    });
+    assert.equal(
+      new Set(records.map(({ name: prop }) => prop)).size,
+      records.length,
+      `${name}: unique default names`,
+    );
+    return [name, records] as const;
+  }),
+);
+const rows: Observation[] = [];
+const violations: string[] = [];
+const warnings: string[] = [];
+
+function canonical(value: unknown): string {
+  if (value === undefined) return "undefined";
+  const result = JSON.stringify(value);
+  assert.ok(typeof result === "string", "observed prop must have a JSON value or be undefined");
+  return result;
+}
+function componentInstances(
+  vnode: unknown,
+  result: ComponentInternalInstance[] = [],
+  visited = new Set<VNode>(),
+): ComponentInternalInstance[] {
+  if (!isVNode(vnode) || visited.has(vnode)) return result;
+  visited.add(vnode);
+  if (vnode.component) {
+    result.push(vnode.component);
+    componentInstances(vnode.component.subTree, result, visited);
+  }
+  if (Array.isArray(vnode.children))
+    for (const child of vnode.children) componentInstances(child, result, visited);
+  return result;
+}
+function check(condition: boolean, message: string): void {
+  if (!condition) violations.push(message);
+}
+async function observe(name: ComponentName, key: string | null, mode: InputMode): Promise<void> {
+  const props: Record<string, unknown> = { ...fixture[name] };
+  if (key === "underline") Object.assign(props, { modelValue: "first", focused: false });
+  if (key === "showLines") Object.assign(props, { expanded: ["parent"], focused: false });
+  if (mode !== "omitted") {
+    assert.ok(key, "explicit prop input requires a key");
+    props[key] = mode === "undefined" ? undefined : mode === "true";
+  }
+  let mounted: RenderTuiResult | undefined;
+  const root: { instance?: ComponentInternalInstance } = {};
+  try {
+    assert.equal(fresco[name], components[name], `${name}: public entrypoint identity`);
+    const component: Component = components[name];
+    mounted = renderTui({
+      setup() {
+        const instance = getCurrentInstance();
+        assert.ok(instance, `${name}: actual root Vue instance`);
+        root.instance = instance;
+        instance.appContext.config.warnHandler = (message) => warnings.push(`${name}: ${message}`);
+        return () => h(component, props);
+      },
+    });
+    await nextTick();
+    assert.ok(root.instance, `${name}: actual mounted root Vue instance`);
+    const instances = componentInstances(root.instance.subTree);
+    const wrappers = instances.filter((instance) => instance.type === component);
+    const implementations = instances.filter((instance) => instance.type.name === name);
+    assert.equal(wrappers.length, 1, `${name}: one actual public SFC wrapper`);
+    assert.equal(implementations.length, 1, `${name}: one actual implementation component`);
+    const wrapper = wrappers[0];
+    const runtime = implementations[0];
+    assert.ok(wrapper && runtime);
+    const records = contracts.get(name);
+    assert.ok(records, `${name}: source-owned defaults`);
+    const wrapperProps = Object.fromEntries(
+      records.map(({ name: prop }) => [prop, canonical(wrapper.props[prop])]),
+    );
+    const runtimeProps = Object.fromEntries(
+      records.map(({ name: prop }) => [prop, canonical(runtime.props[prop])]),
+    );
+    const frame = mounted.captureFrame();
+    check(frame.output.includes(name === "Tree" ? "Parent" : "First"), `${name}: visible label`);
+    check((frame.tree.children?.length ?? 0) > 0, `${name}: mounted renderer tree`);
+    check(frame.protocolNodes.length > 0, `${name}: native protocol projection`);
+    rows.push({ component: name, key, mode, wrapperProps, runtimeProps, frame });
+    if (key === null) {
+      for (const record of records)
+        check(
+          runtimeProps[record.name] === record.documented,
+          `${name}.${record.name}: documented ${record.documented}, public omission ${runtimeProps[record.name]}`,
+        );
+    } else {
+      const record = records.find(({ name: prop }) => prop === key);
+      assert.ok(record, `${name}.${key}: source-owned default`);
+      const expected = mode === "true" || mode === "false" ? mode : record.documented;
+      check(
+        runtimeProps[key] === expected,
+        `${name}.${key}/${mode}: expected ${expected}, got ${runtimeProps[key]}`,
+      );
+      if (key === "underline") {
+        const tab = frame.protocolNodes.find(
+          (node) => node.nodeType === "text" && node.text === "First",
+        );
+        assert.ok(tab, "active tab survives native protocol projection");
+        check(
+          (tab.appearance?.underline === true) === (runtimeProps[key] === "true"),
+          `${name}/${mode}: active-tab underline`,
+        );
+      }
+      if (key === "showLines")
+        check(
+          frame.output.includes("└─") === (runtimeProps[key] === "true"),
+          `${name}/${mode}: visible child branch`,
+        );
+    }
+  } catch (error: unknown) {
+    violations.push(
+      `${name}.${key ?? "defaults"}/${mode}: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+    );
+  } finally {
+    mounted?.unmount();
+  }
+}
+for (const name of names) {
+  await observe(name, null, "omitted");
+  for (const key of booleanProps[name]) for (const mode of modes) await observe(name, key, mode);
+}
+check(
+  rows.length === 33,
+  "all five public wrappers and seven four-way Boolean probes must execute",
+);
+check(warnings.length === 0, `Vue warnings: ${warnings.join("; ")}`);
+const nativeAddons = Object.keys(createRequire(import.meta.url).cache).filter((filename) =>
+  filename.endsWith(".node"),
+);
+check(nativeAddons.length === 0, "JS renderer qualification must not load a terminal native addon");
+const entrypoints = Object.fromEntries(
+  ["@vizejs/fresco", "@vizejs/fresco/components", "@vizejs/fresco/testing", "vue"].map((name) => [
+    name,
+    import.meta.resolve(name),
+  ]),
+);
+writeFileSync(
+  output,
+  `${JSON.stringify({ nodeEnv: process.env.NODE_ENV, entrypoints, rows, violations, warnings, nativeAddons }, null, 2)}\n`,
+);
+for (const violation of violations) console.error(violation);
+process.exitCode = violations.length === 0 ? 0 : 1;
