@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { captureNativeDiagnostics } from "./native-diagnostics.ts";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
 const ios = path.join(packageRoot, "ios");
@@ -162,6 +163,8 @@ let ownedDevice = "";
 let selectedDeviceName = "";
 const refusedTypes: { readonly identifier: string; readonly message: string }[] = [];
 let cleanupFailed = false;
+let qualificationPassed = false;
+const qualificationStarted = Date.now();
 try {
   for (const [identifier, name] of candidates) {
     const result = spawnSync(
@@ -292,16 +295,23 @@ try {
   };
   writeFileSync(path.join(output, "qualification.json"), `${JSON.stringify(receipt, null, 2)}\n`);
   console.log(JSON.stringify(receipt));
+  qualificationPassed = true;
 } finally {
   // Only this invocation's new simulator is shut down and removed.
   if (ownedDevice !== "") {
-    const shutdown = spawnSync("xcrun", ["simctl", "shutdown", ownedDevice], { encoding: "utf8" });
-    const deletion = spawnSync("xcrun", ["simctl", "delete", ownedDevice], { encoding: "utf8" });
-    writeFileSync(
-      path.join(output, "simulator-cleanup.log"),
-      `${shutdown.stdout ?? ""}${shutdown.stderr ?? ""}${deletion.stdout ?? ""}${deletion.stderr ?? ""}`,
-    );
-    cleanupFailed = deletion.error !== undefined || deletion.status !== 0;
+    try {
+      if (!qualificationPassed) captureNativeDiagnostics(ownedDevice, output, qualificationStarted);
+    } finally {
+      const shutdown = spawnSync("xcrun", ["simctl", "shutdown", ownedDevice], {
+        encoding: "utf8",
+      });
+      const deletion = spawnSync("xcrun", ["simctl", "delete", ownedDevice], { encoding: "utf8" });
+      writeFileSync(
+        path.join(output, "simulator-cleanup.log"),
+        `${shutdown.stdout ?? ""}${shutdown.stderr ?? ""}${deletion.stdout ?? ""}${deletion.stderr ?? ""}`,
+      );
+      cleanupFailed = deletion.error !== undefined || deletion.status !== 0;
+    }
   }
 }
 if (cleanupFailed) throw new Error("The invocation-owned native simulator could not be removed.");

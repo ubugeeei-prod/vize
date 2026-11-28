@@ -116,6 +116,8 @@ jobs {
           ${{ runner.temp }}/vize-native-first-host-*/interaction-summary.json
           ${{ runner.temp }}/vize-native-first-host-*/packet-tests.xml
           ${{ runner.temp }}/vize-native-first-host-*/*.log
+          ${{ runner.temp }}/vize-native-first-host-*/native-crashes
+          ${{ runner.temp }}/vize-native-first-host-*/VizeNativeHostFixture.app
           ${{ runner.temp }}/vize-native-first-host-*/*.xcresult
           npm/native-host-fixture/.build/application-build.json
           npm/native-host-fixture/ios/Resources/application.js
