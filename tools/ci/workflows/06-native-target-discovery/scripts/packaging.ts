@@ -90,7 +90,9 @@ export function buildBaselineCli(base: string): string {
     "--format=tar",
     `--output=${archive}`,
     base,
+    "package.json",
     "npm/cli",
+    "crates/vize_carton/src/config/loader",
   ]);
   command("extract-base", ["tar", "-xf", archive, "-C", baseline]);
   const directory = path.join(baseline, "npm/cli");
