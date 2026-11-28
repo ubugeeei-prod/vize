@@ -159,6 +159,12 @@ export interface Report {
     sources: SourceRole[];
   };
   sources: Partial<Record<SourceRole, SourceBuild>>;
+  dependencyAudit?: {
+    mode: "identical" | "rayon-source";
+    baseSha256: string;
+    headSha256: string;
+    checksum: string;
+  };
   samples: Sample[];
   vue: OracleSample[];
   oracleLockSha256?: string;

@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { separateDependencies } from "./imported-props-fixture.ts";
 import { profileNative } from "./imported-props-profile.ts";
+import { auditDependencies } from "./imported-props-lock.ts";
 import type { BinaryLike } from "node:crypto";
 import type {
   Report,
@@ -70,6 +71,8 @@ const report: Report = {
 };
 const retain = () =>
   fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
+retain();
+report.dependencyAudit = auditDependencies(path.resolve(baseInput), path.resolve(headInput));
 retain();
 function run(
   program: string,
@@ -163,7 +166,6 @@ function sourceFor(role: SourceRole): SourceBuild {
 // The A/A role uses the very same baseline image and token. Its fresh-process
 // samples quantify host/runtime variation without another compiler build.
 report.sources.aa = { ...sourceFor("base") };
-assert.equal(sourceFor("base").lockSha256, sourceFor("head").lockSha256);
 assert.deepEqual(
   sourceFor("head").declarations,
   sourceFor("base").declarations,

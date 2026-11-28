@@ -23,6 +23,10 @@ on:
         description: Sample separate native invocations with perf after measurements
         type: boolean
         default: false
+      scheduler_only:
+        description: Private scheduler correctness diagnostic; no performance measurement
+        type: boolean
+        default: false
       platform:
         description: Native host for the exact-source comparison
         type: choice
@@ -71,22 +75,38 @@ jobs:
           node-version: 24.14.0
           package-manager-cache: false
       - name: Prepare optional CPU sampling
-        if: ${{ inputs.profile == true && runner.os == 'Linux' }}
+        if: ${{ inputs.scheduler_only != true && inputs.profile == true && runner.os == 'Linux' }}
         run: bash tools/ci/workflows/03-imported-props/scripts/prepare-cpu-sampling.sh
       - name: Test the dependency union, shared walks, cycles and freshness
+        if: ${{ inputs.scheduler_only != true }}
         run: cargo test --locked -p vize_atelier_sfc --lib script::context::external_types
       - name: Test measurement controls
-        run: node --test tools/benchmarks/scripts/imported-props-worker.test.ts
+        if: ${{ inputs.scheduler_only != true }}
+        run: node --test tools/benchmarks/scripts/imported-props-worker.test.ts tools/benchmarks/scripts/imported-props-lock.test.ts
+      - name: Test the complete scheduler library including injected work and shutdown
+        if: ${{ hashFiles('upstream/forks/rayon-core-quiescent/Cargo.toml') != '' }}
+        shell: bash
+        run: node tools/benchmarks/scripts/rayon-correctness.ts "$RUNNER_TEMP/rayon-correctness"
       - name: Test config membership against the previous normalization
+        if: ${{ inputs.scheduler_only != true }}
         run: cargo test --locked -p vize --lib type_projects::dependencies
       - name: Compare exact source images across threads and chunk sizes
+        if: ${{ inputs.scheduler_only != true }}
         shell: bash
         run: node tools/benchmarks/scripts/imported-props.ts baseline . "$RUNNER_TEMP/imported-props"
       - name: Retain sources, input inventories, per-file output fingerprints and timings
-        if: always()
+        if: ${{ always() && inputs.scheduler_only != true }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: imported-props-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/imported-props
           if-no-files-found: warn
+          retention-days: 30
+      - name: Retain private scheduler correctness proof
+        if: ${{ always() && hashFiles('upstream/forks/rayon-core-quiescent/Cargo.toml') != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: rayon-correctness-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rayon-correctness
+          if-no-files-found: error
           retention-days: 30
