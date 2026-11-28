@@ -7,6 +7,12 @@ final class NativeHostInteractionTests: XCTestCase {
   @MainActor private func launch(_ scenario: String) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchEnvironment["VIZE_NATIVE_SCENARIO"] = scenario
+    // The qualifier verifies this selected-runtime path for WebKit bug 293831.
+    if let overlay = ProcessInfo.processInfo.environment["VIZE_NATIVE_WEBKIT_OVERLAY_PATH"],
+      !overlay.isEmpty
+    {
+      app.launchEnvironment["DYLD_FALLBACK_LIBRARY_PATH"] = overlay
+    }
     app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     return app

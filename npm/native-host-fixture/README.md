@@ -5,8 +5,8 @@ a native iOS adapter, and sends native button activations back to SFC state. Its
 visible labels and buttons are native views. The execution web view is hidden
 from accessibility; the UI tests cannot pass by finding web content.
 
-The host is experimental and qualified only for the simulator. It provides text,
-buttons, accessibility labels, and vertical stacks with bounded gap and padding.
+The host is experimental and currently targets simulator qualification. It provides
+text, buttons, accessibility labels, and vertical stacks with bounded gap and padding.
 It explicitly refuses unsupported capability requirements before mounting. The
 negative fixture requests native images and verifies a native diagnostic.
 
@@ -34,6 +34,18 @@ It retains the compiler receipt, application source hashes, emitted bundle,
 native test logs, screenshots, and the native result bundle. The initial SDK
 qualification proved that the selected Actions pool has the target SDK and a
 matching installed runtime before this host integration was added.
+
+Xcode 16.4's iOS 18.5 simulator can abort before app startup when an app with an
+older deployment target uses `WKWebView.callAsyncJavaScript`. This is
+[WebKit bug 293831](https://bugs.webkit.org/show_bug.cgi?id=293831), with the
+[runtime fallback documented by Apple's framework engineer](https://developer.apple.com/forums/thread/785964).
+For that exact runtime, the qualifier checks the selected `simctl` JSON runtime
+path. If its standard WebKit Swift overlay is missing, the qualifier verifies the
+existing overlay in `System/Cryptexes/OS/usr/lib/swift` and passes that directory
+through the UI test runner into the target app's `DYLD_FALLBACK_LIBRARY_PATH`.
+The log and qualification receipt record this test-launch workaround. The runtime
+image, production adapter, and iOS 16 deployment target remain unchanged; other
+runtime versions receive no fallback.
 
 ## Source and engine boundary
 

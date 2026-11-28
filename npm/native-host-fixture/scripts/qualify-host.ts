@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { captureNativeDiagnostics } from "./native-diagnostics.ts";
+import { simulatorWebKitOverlay, type SimulatorOverlayRuntime } from "./simulator-overlay.ts";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
 const ios = path.join(packageRoot, "ios");
@@ -14,7 +15,12 @@ const output = mkdtempSync(
 
 const maximumCommandMilliseconds = 10 * 60 * 1000;
 
-function command(program: string, args: readonly string[], log?: string): string {
+function command(
+  program: string,
+  args: readonly string[],
+  log?: string,
+  environment?: NodeJS.ProcessEnv,
+): string {
   if (log)
     console.log(
       JSON.stringify({ event: "native-qualification-phase", phase: log, state: "started" }),
@@ -23,6 +29,7 @@ function command(program: string, args: readonly string[], log?: string): string
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
     timeout: maximumCommandMilliseconds,
+    ...(environment === undefined ? {} : { env: environment }),
   });
   const text = `${result.stdout ?? ""}${result.stderr ?? ""}`;
   if (log) writeFileSync(path.join(output, log), text);
@@ -93,10 +100,7 @@ function verifiedApplication(): ApplicationBuild {
 
 const applicationBuild = verifiedApplication();
 
-interface Runtime {
-  readonly identifier: string;
-  readonly version: string;
-  readonly isAvailable: boolean;
+interface Runtime extends SimulatorOverlayRuntime {
   readonly supportedDeviceTypes?: readonly { readonly identifier: string; readonly name: string }[];
 }
 interface Device {
@@ -117,6 +121,15 @@ const selectedRuntime = runtimeList.runtimes.find(
 );
 if (!selectedRuntime)
   throw new Error("The first native host needs a simulator runtime matching the selected SDK.");
+const webKitOverlay = simulatorWebKitOverlay(
+  selectedRuntime,
+  sdk,
+  (file) => statSync(file, { throwIfNoEntry: false })?.isFile() === true,
+);
+writeFileSync(
+  path.join(output, "simulator-webkit-overlay.log"),
+  `${JSON.stringify({ sdk, runtime: selectedRuntime.identifier, overlay: webKitOverlay }, null, 2)}\n`,
+);
 const discovered = JSON.parse(
   command("xcrun", ["simctl", "list", "devices", "available", "--json"]),
 ) as { readonly devices: Readonly<Record<string, readonly Device[]>> };
@@ -218,6 +231,10 @@ try {
       "NO",
     ],
     "interaction-tests.log",
+    {
+      ...process.env,
+      TEST_RUNNER_VIZE_NATIVE_WEBKIT_OVERLAY_PATH: webKitOverlay?.directory ?? "",
+    },
   );
   const interaction = JSON.parse(
     command("xcrun", [
@@ -286,6 +303,7 @@ try {
     applicationSha256: applicationBuild.sha256,
     sdk,
     runtime: { identifier: selectedRuntime.identifier, version: selectedRuntime.version },
+    simulatorWebKitOverlay: webKitOverlay,
     simulator: selectedDeviceName,
     applicationBytes: bytes,
     maximumBytes,
