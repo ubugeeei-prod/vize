@@ -96,15 +96,31 @@ impl PreviousActions {
     }
 
     /// Publish permanent inline storage, then drain and free both retry tables.
-    pub(super) fn seal(&self) {
+    pub(super) fn seal(&self, published: Reader<'_>) {
+        let state = self.state.load(Ordering::SeqCst) & FLAGS;
+        assert_eq!(state & SEALED, 0, "signal actions already sealed");
+        assert!(
+            std::ptr::eq(published.state, &self.state),
+            "publisher belongs to this table"
+        );
+        assert!(
+            published.reserved
+                && published.sealed.is_none()
+                && published.generation.is_some_and(|generation| std::ptr::eq(
+                    generation,
+                    self.generation(state & CURRENT != 0)
+                )),
+            "current publication required"
+        );
         assert!(self.sealed.get().is_none(), "signal actions already sealed");
         self.sealed.get_or_init(|| {
-            let current = self.acquire();
-            current
-                .actions()
-                .try_into()
-                .expect("one saved action per supervised signal")
+            *published
+                .array_actions()
+                .expect("complete published signal actions")
         });
+        // The existing publication guard pins the complete table while it is
+        // copied. Release our reservation before publishing SEALED/draining.
+        drop(published);
         let state = self.state.fetch_or(SEALED, Ordering::SeqCst) | SEALED;
         // SEALED acquisitions use the permanent snapshot, including callers
         // that missed `sealed.get` just before publication. Draining reserved
@@ -221,12 +237,15 @@ pub(super) struct Reader<'a> {
 
 impl Reader<'_> {
     pub(super) fn actions(&self) -> &[libc::sigaction] {
+        self.array_actions()
+            .map_or(&[], |actions| actions.as_slice())
+    }
+
+    fn array_actions(&self) -> Option<&Actions> {
         if let Some(sealed) = self.sealed {
-            return sealed;
+            return Some(sealed);
         }
-        let Some(generation) = self.generation else {
-            return &[];
-        };
+        let generation = self.generation?;
         // SAFETY: `acquire` reserved this generation before validating its
         // publication, in the same sequentially consistent order as the
         // publisher's drain check. Sealed readers use the separate immutable
@@ -234,7 +253,7 @@ impl Reader<'_> {
         // Reuse waits for reserved readers; the returned borrow ends before
         // Drop releases that slot. Drop holds no reference to the action bytes.
         let actions = unsafe { &*generation.actions.get() };
-        actions.as_deref().map_or(&[], |actions| actions.as_slice())
+        actions.as_deref()
     }
 }
 

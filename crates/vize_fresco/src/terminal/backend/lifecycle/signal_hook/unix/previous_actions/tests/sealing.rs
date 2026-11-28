@@ -6,12 +6,41 @@ use std::{
 };
 
 #[test]
+fn a_different_tables_reader_is_rejected_before_inline_publication() {
+    let left = PreviousActions::new();
+    let right = PreviousActions::new();
+    let published = left.publish(actions(1));
+    right.publish(actions(2));
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| right.seal(published)));
+    assert!(result.is_err());
+    assert!(right.sealed.get().is_none());
+    assert_eq!(reader_count(&left), 0);
+    assert_eq!(reader_count(&right), 0);
+    assert_snapshot(right.acquire().actions(), 2);
+}
+
+#[test]
+fn a_stale_generation_is_rejected_before_inline_publication() {
+    let table = PreviousActions::new();
+    let stale = table.publish(actions(1));
+    let current = table.publish(actions(2));
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| table.seal(stale)));
+    assert!(result.is_err());
+    assert!(table.sealed.get().is_none());
+    assert_eq!(reader_count(&table), 1);
+    assert_snapshot(current.actions(), 2);
+    table.seal(current);
+    assert_eq!(reader_count(&table), 0);
+    assert_snapshot(table.acquire().actions(), 2);
+}
+
+#[test]
 fn sealing_keeps_reserved_readers_and_removes_later_reader_updates() {
     let table = PreviousActions::new();
     table.publish(actions(1));
     let reserved = table.acquire();
     thread::scope(|scope| {
-        let installer = scope.spawn(|| table.seal());
+        let installer = scope.spawn(|| table.seal(table.acquire()));
         while table.state.load(Ordering::SeqCst) & SEALED == 0 {
             thread::yield_now();
         }
@@ -31,9 +60,9 @@ fn sealing_keeps_reserved_readers_and_removes_later_reader_updates() {
 fn sealing_twice_rejects_reinitialization() {
     let table = PreviousActions::new();
     table.publish(actions(1));
-    table.seal();
+    table.seal(table.acquire());
     assert_snapshot(table.acquire().actions(), 1);
-    table.seal();
+    table.seal(table.acquire());
 }
 
 #[test]
@@ -41,7 +70,7 @@ fn sealing_twice_rejects_reinitialization() {
 fn a_sealed_table_rejects_republication_before_mutation() {
     let table = PreviousActions::new();
     table.publish(actions(1));
-    table.seal();
+    table.seal(table.acquire());
     let reader = table.acquire();
     assert_snapshot(reader.actions(), 1);
     table.publish(actions(2));
@@ -55,7 +84,7 @@ fn sealing_drains_old_readers_before_reclaiming_both_retry_allocations() {
     let old_state = table.state.load(Ordering::SeqCst);
     table.publish(actions(2));
     thread::scope(|scope| {
-        let installer = scope.spawn(|| table.seal());
+        let installer = scope.spawn(|| table.seal(table.acquire()));
         while table.state.load(Ordering::SeqCst) & SEALED == 0 {
             thread::yield_now();
         }
@@ -88,7 +117,7 @@ fn a_reader_that_missed_inline_publication_retries_into_the_permanent_snapshot()
     // This is the actual read path's possible `get(None)` before sealing.
     assert!(table.sealed.get().is_none());
     let observed = table.state.load(Ordering::SeqCst);
-    table.seal();
+    table.seal(table.acquire());
     assert!(table.reserve(observed).is_none());
     let now = table.state.load(Ordering::SeqCst);
     let reader = table.reserve(now).unwrap();
@@ -105,7 +134,7 @@ fn sealed_lookup_never_reserves_even_when_the_retry_counter_is_exhausted() {
     let table = PreviousActions::new();
     let saved = actions(1);
     table.publish(saved);
-    table.seal();
+    table.seal(table.acquire());
     set_reader_count(&table, usize::MAX / READER);
     assert!(matches!(
         table.read(0),
@@ -125,7 +154,7 @@ fn sealing_keeps_both_older_and_current_borrows_alive_until_each_drops() {
     table.publish(actions(2));
     let current = table.acquire();
     thread::scope(|scope| {
-        let installer = scope.spawn(|| table.seal());
+        let installer = scope.spawn(|| table.seal(table.acquire()));
         while table.state.load(Ordering::SeqCst) & SEALED == 0 {
             thread::yield_now();
         }
@@ -203,7 +232,7 @@ fn sealed_default_keeps_the_complete_native_mask_and_platform_fields() {
         saved[0].sa_restorer = Some(restorer);
     }
     table.publish(saved);
-    table.seal();
+    table.seal(table.acquire());
     for generation in [&table.first, &table.second] {
         let reclaimed = Reader {
             generation: Some(generation),

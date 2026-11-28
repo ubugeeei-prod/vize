@@ -84,8 +84,7 @@ fn install_actions() -> Result<TerminalSignalHookInstallation, TerminalSignalHoo
         });
     }
 
-    drop(previous);
-    PREVIOUS_ACTIONS.seal();
+    PREVIOUS_ACTIONS.seal(previous);
     SIGNAL_HOOK_INSTALLED.store(true, Ordering::Release);
     Ok(TerminalSignalHookInstallation::Installed)
 }

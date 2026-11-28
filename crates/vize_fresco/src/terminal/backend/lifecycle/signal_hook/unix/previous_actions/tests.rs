@@ -18,6 +18,7 @@ fn actions(generation: usize) -> [libc::sigaction; SUPERVISED_SIGNALS.len()] {
 }
 
 fn assert_snapshot(snapshot: &[libc::sigaction], generation: usize) {
+    assert_eq!(snapshot.len(), SUPERVISED_SIGNALS.len());
     for (index, saved) in snapshot.iter().enumerate() {
         assert_eq!(saved.sa_sigaction, 0x1000 + generation * 16 + index);
         assert_eq!(saved.sa_flags as usize, generation);
@@ -25,6 +26,28 @@ fn assert_snapshot(snapshot: &[libc::sigaction], generation: usize) {
 }
 
 mod sealing;
+
+#[test]
+fn sealing_consumes_the_already_counted_publication() {
+    let table = PreviousActions::new();
+    let published = table.publish(actions(3));
+    assert_eq!(reader_count(&table), 1);
+    table.seal(published);
+    assert_eq!(reader_count(&table), 0);
+    assert_snapshot(table.acquire().actions(), 3);
+}
+
+#[test]
+fn an_empty_reader_cannot_seal_an_unpublished_table() {
+    let table = PreviousActions::new();
+    let result =
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| table.seal(table.acquire())));
+    assert!(result.is_err());
+    assert!(table.sealed.get().is_none());
+    assert_eq!(reader_count(&table), 0);
+    table.seal(table.publish(actions(4)));
+    assert_snapshot(table.acquire().actions(), 4);
+}
 
 fn reader_count(table: &PreviousActions) -> usize {
     table.state.load(Ordering::SeqCst) / super::READER
