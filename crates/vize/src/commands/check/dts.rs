@@ -89,8 +89,13 @@ pub(super) fn global_component_declarations_content(
     source_dir: &Path,
     namespace: &str,
 ) -> GlobalComponentDeclarations {
-    let import_aliases = collect_import_type_aliases(content, source_dir);
     let members = dts_ast::parse_global_component_members_content(content);
+    if members.is_empty() {
+        // Generated declaration modules without component members have no
+        // type expressions to rewrite or file-local declarations to retain.
+        return GlobalComponentDeclarations::default();
+    }
+    let import_aliases = collect_import_type_aliases(content, source_dir);
     let locals = dts_local_types::collect_local_types(content);
     let names = locals
         .iter()
