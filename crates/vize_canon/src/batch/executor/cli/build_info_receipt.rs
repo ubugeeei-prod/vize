@@ -11,20 +11,21 @@
 //! that declares a module augmentation joins the program, changes or leaves
 //! it, and when a file that affects the global scope does (see
 //! [`super::global_scope`]). The run then repeats without the build info. The
-//! receipt lists the program's augmenting files, so a run that removes an
-//! augmentation is recognized as well.
+//! receipt records which program files augment (see [`augmentations`]), so a
+//! run that removes an augmentation is recognized as well.
 
 use std::path::{Path, PathBuf};
 
-use memchr::memmem;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use vize_carton::{FxHashMap, FxHashSet, String};
+use vize_carton::String;
 
-use super::global_scope::{ProgramFile, global_scope_changed, program_files};
+use super::global_scope::{global_scope_changed, program_files};
+use crate::batch::VirtualProject;
 use crate::batch::declaration_path::is_declaration_file;
 use crate::corsa_session_cache::corsa_build_identity;
+use augmentations::{Augmentations, Sources};
 
 const RECEIPT_SCHEMA: &[u8] = b"vize-cli-build-info-receipt:v1\0";
 /// Installed-source storage keeps only `.tsbuildinfo` files of the directory.
@@ -33,12 +34,12 @@ const RECEIPT_EXTENSION: &str = "receipt.tsbuildinfo";
 #[derive(Serialize, Deserialize)]
 struct Receipt {
     key: String,
-    augmentations: Vec<String>,
+    augmentations: Augmentations,
 }
 
 struct Recorded {
     bytes: Vec<u8>,
-    augmentations: Vec<String>,
+    augmentations: Augmentations,
 }
 
 /// The receipt state of one CLI program's build info around a run.
@@ -81,11 +82,21 @@ impl BuildInfoReceipt {
         })
     }
 
+    /// Whether the run reuses no recorded diagnostics, so recording it cannot
+    /// call for a repeated run.
+    pub(super) fn starts_cold(&self) -> bool {
+        self.recorded.is_none()
+    }
+
     /// Whether the run reused diagnostics computed without a program-wide
     /// declaration that has since joined, changed or left the program. Records
     /// the receipt for the next run; Corsa leaves the build info untouched
     /// when nothing changed, and so does this.
-    pub(super) fn reused_stale_diagnostics(&self, build_info: &Path) -> std::io::Result<bool> {
+    pub(super) fn reused_stale_diagnostics(
+        &self,
+        build_info: &Path,
+        project: &VirtualProject,
+    ) -> std::io::Result<bool> {
         let Ok(current) = std::fs::read(build_info) else {
             return Ok(false);
         };
@@ -102,17 +113,18 @@ impl BuildInfoReceipt {
             return Ok(false);
         };
         let directory = build_info.parent().unwrap_or(Path::new(""));
+        let sources = Sources::new(directory, project);
         let previous = self
             .recorded
             .as_ref()
             .map(|recorded| (program_files(&recorded.bytes), &recorded.augmentations));
         let (stale, augmentations) = match previous {
-            None => (false, augmenting_files(directory, &files)),
+            None => (false, augmentations::cold(&files, &sources)),
             // Unreadable recorded state cannot vouch for the reused diagnostics.
-            Some((None, _)) => (true, augmenting_files(directory, &files)),
-            Some((Some(previous), known)) => {
+            Some((None, _)) => (true, augmentations::cold(&files, &sources)),
+            Some((Some(previous), recorded)) => {
                 let (changed, augmentations) =
-                    changed_augmentations(directory, &previous, &files, known);
+                    augmentations::changed(&previous, &files, recorded, &sources);
                 (
                     changed || global_scope_changed(&previous, &files),
                     augmentations,
@@ -181,67 +193,6 @@ fn vize_build_identity() -> &'static str {
     })
 }
 
-/// Sorted names of the files that augment a module from a module scope.
-fn augmenting_files(directory: &Path, files: &[ProgramFile]) -> Vec<String> {
-    let mut augmenting = files
-        .iter()
-        .filter(|file| declares_augmentation(directory, file))
-        .map(|file| file.name.clone())
-        .collect::<Vec<_>>();
-    augmenting.sort_unstable();
-    augmenting
-}
-
-/// Whether an augmenting file joined, changed or left the program, and the
-/// program's augmenting files after the run. Only joined and changed files are
-/// read.
-fn changed_augmentations(
-    directory: &Path,
-    previous: &[ProgramFile],
-    current: &[ProgramFile],
-    known: &[String],
-) -> (bool, Vec<String>) {
-    let known = known.iter().map(String::as_str).collect::<FxHashSet<_>>();
-    let versions = previous
-        .iter()
-        .map(|file| (file.name.as_str(), file.version.as_str()))
-        .collect::<FxHashMap<_, _>>();
-    let names = current
-        .iter()
-        .map(|file| file.name.as_str())
-        .collect::<FxHashSet<_>>();
-    let mut stale = known.iter().any(|name| !names.contains(name));
-    let mut augmenting = Vec::new();
-    for file in current {
-        let name = file.name.as_str();
-        if versions.get(name) == Some(&file.version.as_str()) {
-            if known.contains(name) {
-                augmenting.push(file.name.clone());
-            }
-            continue;
-        }
-        stale |= known.contains(name);
-        if declares_augmentation(directory, file) {
-            stale = true;
-            augmenting.push(file.name.clone());
-        }
-    }
-    augmenting.sort_unstable();
-    (stale, augmenting)
-}
-
-/// Files that affect the global scope are tracked by their build info flag.
-fn declares_augmentation(directory: &Path, file: &ProgramFile) -> bool {
-    !file.global
-        && std::fs::read(directory.join(file.name.as_str())).is_ok_and(|content| {
-            memmem::find_iter(&content, b"declare ").any(|start| {
-                content
-                    .get(start + b"declare ".len()..)
-                    .is_some_and(|rest| rest.starts_with(b"module") || rest.starts_with(b"global"))
-            })
-        })
-}
-
 fn remove_if_present(path: &Path) -> std::io::Result<()> {
     match std::fs::remove_file(path) {
         Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
@@ -259,5 +210,6 @@ fn hex(bytes: &[u8]) -> String {
     encoded
 }
 
+mod augmentations;
 #[cfg(test)]
 mod tests;

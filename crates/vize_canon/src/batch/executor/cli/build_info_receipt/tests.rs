@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use super::{BuildInfoReceipt, Receipt, build_key, changed_augmentations, run_key};
+use super::{Augmentations, BuildInfoReceipt, Receipt, build_key, run_key};
+use crate::batch::VirtualProject;
 use vize_carton::String;
 
 const CONFIG: &str = r#"{"compilerOptions":{"strict":true,"noEmit":true},"files":["__vize_helpers.d.ts","src/App.vue.ts","src/main.ts"]}"#;
@@ -59,18 +60,26 @@ impl Case {
         std::fs::write(self.build_info(), build_info(files)).unwrap();
         let receipt = Receipt {
             key,
-            augmentations: augmentations
-                .iter()
-                .map(|name| String::from(*name))
-                .collect(),
+            augmentations: Augmentations {
+                declaring: augmentations
+                    .iter()
+                    .map(|name| String::from(*name))
+                    .collect(),
+                unread: Vec::new(),
+            },
         };
         std::fs::write(self.receipt(), serde_json::to_vec(&receipt).unwrap()).unwrap();
     }
 
-    fn recorded_augmentations(&self) -> Vec<String> {
+    fn recorded_augmentations(&self) -> Augmentations {
         let receipt: Receipt =
             serde_json::from_slice(&std::fs::read(self.receipt()).unwrap()).unwrap();
         receipt.augmentations
+    }
+
+    /// A project whose virtual root is this case: its files are Vize's own.
+    fn project(&self) -> VirtualProject {
+        VirtualProject::new(&self.root).unwrap()
     }
 }
 
@@ -105,7 +114,11 @@ fn an_unchanged_run_reuses_the_build_info_without_rewriting_the_receipt() {
         std::fs::read_to_string(case.build_info()).unwrap(),
         build_info(&files)
     );
-    assert!(!state.reused_stale_diagnostics(&case.build_info()).unwrap());
+    assert!(
+        !state
+            .reused_stale_diagnostics(&case.build_info(), &case.project())
+            .unwrap()
+    );
     assert_eq!(std::fs::read(case.receipt()).unwrap(), receipt);
 }
 
@@ -151,7 +164,7 @@ fn compiler_options_and_declaration_roots_decide_the_key_but_module_roots_do_not
 }
 
 #[test]
-fn a_missing_receipt_starts_without_the_build_info_and_records_augmentations() {
+fn a_missing_receipt_starts_without_the_build_info_and_reads_no_installed_file() {
     let case = Case::new();
     case.write("src/main.ts", AUGMENTATION);
     case.write("src/App.vue.ts", "export const label = 1\n");
@@ -160,66 +173,22 @@ fn a_missing_receipt_starts_without_the_build_info_and_records_augmentations() {
     assert!(!case.build_info().exists());
     let files = [("../src/main.ts", "m1"), ("../src/App.vue.ts", "a1")];
     std::fs::write(case.build_info(), build_info(&files)).unwrap();
-    assert!(!state.reused_stale_diagnostics(&case.build_info()).unwrap());
+    assert!(
+        !state
+            .reused_stale_diagnostics(&case.build_info(), &case.project())
+            .unwrap()
+    );
+    // Outside the project's virtual root, both files count as installed.
     assert_eq!(
         case.recorded_augmentations(),
-        vec![String::from("../src/main.ts")]
+        Augmentations {
+            declaring: Vec::new(),
+            unread: vec![
+                String::from("../src/App.vue.ts"),
+                String::from("../src/main.ts")
+            ],
+        }
     );
-}
-
-#[test]
-fn augmentations_joining_changing_or_leaving_the_program_are_stale() {
-    let case = Case::new();
-    let directory = case.root.join(".vize-buildinfo");
-    case.write("src/App.vue.ts", "export const label = 1\n");
-    case.write("src/main.ts", "export const x = 1\n");
-    let plain = |version: &'static str| {
-        ProgramFiles::new(&[("../src/App.vue.ts", "a1"), ("../src/main.ts", version)])
-    };
-
-    // An ordinary module edit keeps Corsa's own invalidation.
-    let (stale, augmenting) =
-        changed_augmentations(&directory, &plain("m1").0, &plain("m2").0, &[]);
-    assert_eq!((stale, augmenting), (false, Vec::new()));
-
-    // A plugin declaration joins the program through a new import.
-    case.write("plugin.d.ts", AUGMENTATION);
-    let joined = ProgramFiles::new(&[
-        ("../src/App.vue.ts", "a1"),
-        ("../src/main.ts", "m2"),
-        ("../plugin.d.ts", "p1"),
-    ]);
-    let (stale, augmenting) = changed_augmentations(&directory, &plain("m1").0, &joined.0, &[]);
-    assert_eq!(
-        (stale, augmenting.clone()),
-        (true, vec![String::from("../plugin.d.ts")])
-    );
-
-    // Unchanged, the augmenting file stays recorded without being read again.
-    let (stale, kept) = changed_augmentations(&directory, &joined.0, &joined.0, &augmenting);
-    assert_eq!((stale, kept), (false, augmenting.clone()));
-
-    // An edit that removes the augmentation.
-    case.write("plugin.d.ts", "export {}\n");
-    let edited = ProgramFiles::new(&[
-        ("../src/App.vue.ts", "a1"),
-        ("../src/main.ts", "m2"),
-        ("../plugin.d.ts", "p2"),
-    ]);
-    let (stale, removed) = changed_augmentations(&directory, &joined.0, &edited.0, &augmenting);
-    assert_eq!((stale, removed), (true, Vec::new()));
-
-    // The import is dropped and the augmenting file leaves the program.
-    let (stale, left) = changed_augmentations(&directory, &joined.0, &plain("m3").0, &augmenting);
-    assert_eq!((stale, left), (true, Vec::new()));
-}
-
-struct ProgramFiles(Vec<super::ProgramFile>);
-
-impl ProgramFiles {
-    fn new(files: &[(&str, &str)]) -> Self {
-        Self(super::program_files(build_info(files).as_bytes()).unwrap())
-    }
 }
 
 #[test]
@@ -237,13 +206,24 @@ fn a_joined_augmentation_reruns_and_the_next_unchanged_run_reuses() {
     case.record(case.key(), &before, &[]);
     let state = case.prepare();
     std::fs::write(case.build_info(), build_info(&after)).unwrap();
-    assert!(state.reused_stale_diagnostics(&case.build_info()).unwrap());
+    assert!(
+        state
+            .reused_stale_diagnostics(&case.build_info(), &case.project())
+            .unwrap()
+    );
     assert_eq!(
         case.recorded_augmentations(),
-        vec![String::from("../plugin.d.ts")]
+        Augmentations {
+            declaring: vec![String::from("../plugin.d.ts")],
+            unread: Vec::new(),
+        }
     );
 
     let state = case.prepare();
     assert!(Path::new(&case.build_info()).exists());
-    assert!(!state.reused_stale_diagnostics(&case.build_info()).unwrap());
+    assert!(
+        !state
+            .reused_stale_diagnostics(&case.build_info(), &case.project())
+            .unwrap()
+    );
 }
