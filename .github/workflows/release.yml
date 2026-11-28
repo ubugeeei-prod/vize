@@ -311,7 +311,7 @@ jobs:
 
   smoke-editor-artifacts:
     name: Smoke release editor hosts
-    needs: [ version, build-cli, build-packages, build-editor-extensions ]
+    needs: [version, build-cli, build-packages, build-editor-extensions]
     if: needs.version.outputs.ref != ''
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 45
@@ -380,7 +380,7 @@ jobs:
   # execute foreign images or build another native provider.
   build-editor-platforms:
     name: Build editor provider - ${{ matrix.settings.target }}
-    needs: [ version, build-native ]
+    needs: [version, build-native]
     if: needs.version.outputs.ref != ''
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
@@ -433,7 +433,7 @@ jobs:
   # a failed build (wasm included) publishes nowhere.
   smoke:
     name: Smoke package tarballs
-    needs: [ version, build-packages, build-native, build-wasm ]
+    needs: [version, build-packages, build-native, build-wasm]
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 20
     env:
@@ -497,7 +497,7 @@ jobs:
   # build image and the Vercel Functions / AWS Lambda runtime.
   smoke-glibc-floor:
     name: Smoke Linux GNU on old glibc - ${{ matrix.platform }}
-    needs: [ version, build-packages, build-native, build-cli ]
+    needs: [version, build-packages, build-native, build-cli]
     if: needs.version.outputs.ref != ''
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
@@ -545,7 +545,16 @@ jobs:
   # Every artifact exists: only now does the version become real.
   tag:
     name: Tag the release
-    needs: [ version, smoke, smoke-glibc-floor, smoke-editor-artifacts, build-cli, build-editor-extensions, smoke-native-runtime ]
+    needs:
+      [
+        version,
+        smoke,
+        smoke-glibc-floor,
+        smoke-editor-artifacts,
+        build-cli,
+        build-editor-extensions,
+        smoke-native-runtime,
+      ]
     if: always() && needs.version.result == 'success' && needs.version.outputs.ref != '' && needs.smoke.result == 'success' && needs.smoke-glibc-floor.result == 'success' && needs.smoke-editor-artifacts.result == 'success' && needs.build-cli.result == 'success' && needs.build-editor-extensions.result == 'success' && (needs.version.outputs.native_runtime != 'true' || needs.smoke-native-runtime.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -581,7 +590,7 @@ jobs:
   # The pre-stamp check is not reused as admission evidence.
   publication-quota:
     name: Admit the immutable release publication
-    needs: [ version, tag ]
+    needs: [version, tag]
     if: ${{ always() && needs.version.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -616,7 +625,7 @@ jobs:
 
   publish-npm:
     name: Publish npm packages
-    needs: [ version, tag, publication-quota ]
+    needs: [version, tag, publication-quota]
     if: ${{ always() && needs.publication-quota.result == 'success' && needs.version.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
@@ -672,7 +681,7 @@ jobs:
 
   publish-crates:
     name: Publish crates
-    needs: [ version, tag, publication-quota ]
+    needs: [version, tag, publication-quota]
     if: ${{ !cancelled() && needs.publication-quota.result == 'success' && needs.publication-quota.outputs.crates == 'publish' && needs.version.result == 'success' && (needs.tag.result == 'success' || (inputs.npm_resume_run != '' && needs.tag.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -728,7 +737,7 @@ jobs:
 
   publish-vscode:
     name: Publish VS Code extension
-    needs: [ version, tag, publication-quota ]
+    needs: [version, tag, publication-quota]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: vscode-marketplace
@@ -749,7 +758,7 @@ jobs:
 
   publish-open-vsx:
     name: Publish Open VSX extension
-    needs: [ version, tag, publication-quota ]
+    needs: [version, tag, publication-quota]
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     environment: open-vsx-registry
@@ -777,7 +786,7 @@ jobs:
   publish-vscode-platforms:
     if: needs.version.outputs.ref != ''
     name: Publish VS Code extension - ${{ matrix.settings.target }}
-    needs: [ version, tag, build-editor-platforms, publication-quota ]
+    needs: [version, tag, build-editor-platforms, publication-quota]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: vscode-marketplace
@@ -808,7 +817,7 @@ jobs:
   publish-open-vsx-platforms:
     if: needs.version.outputs.ref != ''
     name: Publish Open VSX extension - ${{ matrix.settings.target }}
-    needs: [ version, tag, build-editor-platforms, publication-quota ]
+    needs: [version, tag, build-editor-platforms, publication-quota]
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     environment: open-vsx-registry
@@ -924,7 +933,7 @@ jobs:
           if-no-files-found: error
   github-release:
     name: Create GitHub Release
-    needs: [ version, tag, publish-npm, build-editor-platforms, publication-quota, release-sbom ]
+    needs: [version, tag, publish-npm, build-editor-platforms, publication-quota, release-sbom]
     if: ${{ always() && needs.publication-quota.result == 'success' && needs.version.result == 'success' && needs.publish-npm.result == 'success' && needs.release-sbom.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -1057,7 +1066,7 @@ jobs:
   # with it the cadence, ends once every registry has the version.
   dispatch-verify:
     name: Dispatch the release verification
-    needs: [ version, publish-npm ]
+    needs: [version, publish-npm]
     if: ${{ always() && needs.version.result == 'success' && needs.publish-npm.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
