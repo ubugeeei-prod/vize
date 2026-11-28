@@ -1,7 +1,8 @@
 //! The names of the fact-table rows the checker reads.
 //!
 //! Each [`Row`] names one `(kind, name)` row of `whatwg.tsv`; the loader
-//! requires the table to contain exactly these rows, once each.
+//! requires the table to contain exactly these rows, once each, and the
+//! generated tables store them in this order.
 
 /// Every row the checker reads, by `(kind, name)`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -36,6 +37,7 @@ pub enum Row {
     CatScriptSupporting,
 }
 
+#[cfg(test)]
 pub(super) const ROWS: [(Row, &str, &str); 27] = [
     (Row::Special, "set", "special"),
     (Row::Scope, "set", "scope"),
