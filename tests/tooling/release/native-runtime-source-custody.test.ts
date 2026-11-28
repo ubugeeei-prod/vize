@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import {
   chmodSync,
   copyFileSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -167,6 +168,25 @@ test("a sealed packet directory cannot redirect to rewritten mutable producer re
   const sealedDirectory = path.join(f.producerArtifact, "vize-native");
   rmSync(sealedDirectory, { recursive: true });
   symlinkSync(path.join(f.root, ".artifacts/vize-native"), sealedDirectory, "dir");
+  assert.throws(() =>
+    readGeneratedSourceCustody(f.compilerFile, f.compiler, f.source, f.version, f.producerArtifact),
+  );
+});
+
+test("a sealed receipt cannot share a mutable producer inode", (t) => {
+  const f = fixture(t);
+  const filename = "generated-source.x86_64-unknown-linux-gnu.json";
+  const mutable = path.join(f.root, ".artifacts/vize-native", filename);
+  const sealed = path.join(f.producerArtifact, "vize-native", filename);
+  rmSync(sealed);
+  linkSync(mutable, sealed);
+  const foreign = Buffer.from("// changed while the sealed packet aliases a mutable inode\n");
+  writeFileSync("npm/native/index.js", foreign);
+  const packet = structuredClone(f.receipts[0]!);
+  const files = packet.files.map((entry) =>
+    entry.file === "npm/native/index.js" ? { ...entry, after: sourceImage(foreign) } : entry,
+  );
+  writeFileSync(mutable, JSON.stringify({ ...packet, files }));
   assert.throws(() =>
     readGeneratedSourceCustody(f.compilerFile, f.compiler, f.source, f.version, f.producerArtifact),
   );

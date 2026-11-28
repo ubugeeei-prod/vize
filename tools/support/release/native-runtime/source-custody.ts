@@ -138,7 +138,10 @@ export function readGeneratedSourceCustody(
   );
   const receipts = paths.map((file) => {
     const stat = lstatSync(file);
-    assert(stat.isFile() && !stat.isSymbolicLink(), "ordinary producer receipt required");
+    assert(
+      stat.isFile() && !stat.isSymbolicLink() && stat.nlink === 1,
+      "independent ordinary producer receipt required",
+    );
     return JSON.parse(readFileSync(file, "utf8")) as GeneratedSourceReceipt;
   });
   verifyGeneratedSourceReceipts(receipts, compiler, source, version);
