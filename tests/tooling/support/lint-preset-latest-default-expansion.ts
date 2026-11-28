@@ -71,10 +71,19 @@ pub struct BuiltinScriptRuleMeta {
       sha256: "7e19410c1a45b832d6b2c2a87428186ec92d21f704b732a4108e7600a0d30ae3",
     },
     after: {
-      bytes: 10392,
-      sha256: "0c3cf2751e785c214728f2652da7e006badd3eb73715633daa9d6110fa319cea",
+      bytes: 10535,
+      sha256: "07947188ab81157959302a3b09d0e62cdbe6c23384a210e7b422b67b35accb33",
     },
     replacements: [
+      // OXC 0.160 split module and export declarations into separate statements.
+      [
+        "        | Statement::TSExternalModuleDeclaration(_)\n        | Statement::TSNamespaceDeclaration(_)\n",
+        "        | Statement::TSModuleDeclaration(_)\n",
+      ],
+      [
+        "        | Statement::ExportNamedDeclaration(_)\n        | Statement::ExportDeclaration(_)\n        | Statement::ExportFromDeclaration(_) => true,\n",
+        "        | Statement::ExportNamedDeclaration(_) => true,\n",
+      ],
       ["    /// Create a rule that uses the configured compiler-macro ordering.\n", ""],
     ],
   },

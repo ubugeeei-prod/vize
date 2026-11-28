@@ -51,9 +51,10 @@ test("Davinci and OXC share one exact CompactString implementation", () => {
   assert.ok(cartonDependency, "the L0 package must depend on compact_str");
   assert.equal(cartonDependency.req, "=0.10.0");
 
-  const oxcSpan = workspacePackage(metadata, "oxc_span");
+  // Since OXC 0.160 `CompactStr` lives in `oxc_str`, which `oxc_span` re-exports.
+  const oxcStr = workspacePackage(metadata, "oxc_str");
   assert.ok(
-    oxcSpan.dependencies.some((dependency) => dependency.name === "compact_str"),
-    "the pinned OXC span package must share the single compact_str package",
+    oxcStr.dependencies.some((dependency) => dependency.name === "compact_str"),
+    "the pinned OXC string package must share the single compact_str package",
   );
 });
