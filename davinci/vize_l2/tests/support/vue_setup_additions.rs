@@ -98,8 +98,10 @@ impl Additions {
                         .all(|part| matches!(part, Component::Normal(_)))
                 );
                 assert!(path.extension().is_some_and(|extension| extension == "vue"));
-                assert!(
-                    corpus.contains(&root.join(&path)),
+                let absolute = root.join(&path);
+                assert_eq!(
+                    corpus.iter().find(|entry| *entry == &absolute),
+                    Some(&absolute),
                     "registered source missing: {path:?}"
                 );
                 let sha256 = file.sha256;
@@ -178,8 +180,9 @@ impl Additions {
         let Some(expected) = observations.get(name) else {
             return false;
         };
-        assert!(
-            self.seen_sources.contains(path),
+        assert_eq!(
+            self.seen_sources.get(path).map(|source| source.as_path()),
+            Some(path),
             "binding lacks its observed source"
         );
         assert_eq!(
