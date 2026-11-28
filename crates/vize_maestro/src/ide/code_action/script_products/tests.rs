@@ -67,11 +67,12 @@ fn original_setup_products_keep_complete_action_packets() {
         let arena = Allocator::default();
         let owner = produce(&arena, &ctx.content).unwrap();
         let products = SetupActionProducts::new(&ctx, &owner).unwrap();
-        assert!(products.is_reactive_ref("base"));
-        assert!(!products.is_reactive_ref("object"));
-        if products.declares("custom") {
+        assert_eq!(products.is_reactive_ref("base"), Some(true));
+        assert_eq!(products.is_reactive_ref("object"), Some(false));
+        if products.declares("custom") == Some(true) {
             // Croquis encodes customRef as Ref and useTemplateRef as ShallowRef.
-            assert!(products.is_reactive_ref("custom") && products.is_reactive_ref("element"));
+            assert_eq!(products.is_reactive_ref("custom"), Some(true));
+            assert_eq!(products.is_reactive_ref("element"), Some(true));
         }
         let mut offsets: Vec<_> = owner
             .l2ir()
@@ -153,10 +154,11 @@ fn real_original_call_fixture_supplies_script_actions_without_template_admission
     let ctx = IdeContext::testing(&state, &uri, offset, source.into());
     let arena = Allocator::default();
     let owner = produce(&arena, &ctx.content).unwrap();
-    assert!(
+    assert_eq!(
         SetupActionProducts::new(&ctx, &owner)
             .unwrap()
-            .is_reactive_ref("base")
+            .is_reactive_ref("base"),
+        Some(true)
     );
     compare(&ctx, &owner);
     let native_arena = Allocator::default();
@@ -176,9 +178,42 @@ fn real_original_call_fixture_supplies_script_actions_without_template_admission
     let (line, character) = crate::ide::offset_to_position(&ctx.content, offset);
     let at = Position::new(line, character);
     let range = Range::new(at, at);
-    let actual =
-        CodeActionService::code_actions_with_native_setup(&ctx, range, &native_arena, &native)
-            .unwrap();
+    let actual = CodeActionService::code_actions_with_native_setup(&ctx, range, &native).unwrap();
+    assert_eq!(
+        serde_json::to_value(actual).unwrap(),
+        serde_json::to_value(CodeActionService::code_actions(&ctx, range)).unwrap()
+    );
+}
+
+#[test]
+fn cursor_facts_outlive_query_storage_and_refuse_unrequested_names() {
+    let state = ServerState::new();
+    let uri = Url::parse("untitled:CursorFacts.vue").unwrap();
+    let source = "<script setup>import {ref} from 'vue'; const base=ref(0); base.value;</script>";
+    let offset = source.find("base.value").unwrap() + "base.va".len();
+    let ctx = IdeContext::testing(&state, &uri, offset, source.into());
+    let selected = {
+        let arena = Allocator::default();
+        let owner = produce(&arena, &ctx.content).unwrap();
+        SetupActionProducts::new(&ctx, &owner).unwrap().cursor(&ctx)
+    };
+    let products = SetupActionProducts::from_cursor(selected);
+    assert_eq!(products.is_reactive_ref("base"), Some(true));
+    assert_eq!(products.is_reactive_ref("value"), Some(false));
+    assert_eq!(products.declares("value"), Some(false));
+    assert_eq!(products.declares("base"), None);
+    assert_eq!(products.is_reactive_ref("unrequested"), None);
+    let (line, character) = crate::ide::offset_to_position(&ctx.content, offset);
+    let at = Position::new(line, character);
+    let range = Range::new(at, at);
+    let actual = CodeActionService::collect_actions(
+        &ctx,
+        range,
+        &[],
+        #[cfg(feature = "native")]
+        None,
+        Some(&products),
+    );
     assert_eq!(
         serde_json::to_value(actual).unwrap(),
         serde_json::to_value(CodeActionService::code_actions(&ctx, range)).unwrap()

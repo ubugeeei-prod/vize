@@ -120,11 +120,9 @@ fn native_setup_action_resources() {
                 let range = Range::new(at, at);
                 let read = |joined, original: &NativeSfcObservation<'_>| {
                     if joined {
-                        let query_arena = Allocator::default();
                         CodeActionService::code_actions_with_native_setup(
                             black_box(&ctx),
                             range,
-                            &query_arena,
                             black_box(original),
                         )
                         .unwrap()

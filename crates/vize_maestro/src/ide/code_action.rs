@@ -177,10 +177,9 @@ impl CodeActionService {
             return Vec::new();
         };
         #[cfg(feature = "experimental-setup-actions")]
-        let declared = products.map_or_else(
-            || sfc_script_declares(descriptor, identifier),
-            |products| products.declares(identifier),
-        );
+        let declared = products
+            .and_then(|products| products.declares(identifier))
+            .unwrap_or_else(|| sfc_script_declares(descriptor, identifier));
         #[cfg(not(feature = "experimental-setup-actions"))]
         let declared = sfc_script_declares(descriptor, identifier);
         if declared {

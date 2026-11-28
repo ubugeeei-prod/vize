@@ -22,10 +22,23 @@ pub enum SetupActionRefusal {
     Program(VueProgramError),
 }
 
-/// The canonical owner remains borrowed while both name-based readers run.
+/// Complete owner-backed answers, or the sealed queries of one immutable cursor.
 pub(super) struct SetupActionProducts<'f, 'a> {
-    owner: &'f VueL2Ir<'a>,
-    scope: ScopeId,
+    source: SetupActionSource<'f, 'a>,
+}
+
+enum SetupActionSource<'f, 'a> {
+    Borrowed {
+        owner: &'f VueL2Ir<'a>,
+        scope: ScopeId,
+    },
+    Cursor(CursorActionProducts<'a>),
+}
+
+/// Names borrow the request buffer; only proven booleans leave the query owner.
+struct CursorActionProducts<'a> {
+    reactive: [Option<(&'a str, bool)>; 2],
+    declared: Option<(&'a str, bool)>,
 }
 
 impl<'f, 'a> SetupActionProducts<'f, 'a> {
@@ -98,26 +111,64 @@ impl<'f, 'a> SetupActionProducts<'f, 'a> {
             }
         }
         Ok(Self {
-            owner,
-            scope: unit.scope,
+            source: SetupActionSource::Borrowed {
+                owner,
+                scope: unit.scope,
+            },
         })
     }
 
-    pub(super) fn declares(&self, name: &str) -> bool {
-        self.owner
-            .l2ir()
-            .lookup(self.scope, name, Namespace::Value)
-            .is_some()
+    pub(super) fn declares(&self, name: &str) -> Option<bool> {
+        match &self.source {
+            SetupActionSource::Borrowed { owner, scope } => Some(
+                owner
+                    .l2ir()
+                    .lookup(*scope, name, Namespace::Value)
+                    .is_some(),
+            ),
+            SetupActionSource::Cursor(cursor) => cursor
+                .declared
+                .filter(|(selected, _)| *selected == name)
+                .map(|(_, answer)| answer),
+        }
     }
 
-    pub(super) fn is_reactive_ref(&self, name: &str) -> bool {
-        let Some(binding) = self.owner.l2ir().lookup(self.scope, name, Namespace::Value) else {
-            return false;
+    pub(super) fn is_reactive_ref(&self, name: &str) -> Option<bool> {
+        let (owner, scope) = match &self.source {
+            SetupActionSource::Borrowed { owner, scope } => (owner, *scope),
+            SetupActionSource::Cursor(cursor) => {
+                return cursor
+                    .reactive
+                    .iter()
+                    .flatten()
+                    .find(|(selected, _)| *selected == name)
+                    .map(|(_, answer)| *answer);
+            }
         };
-        matches!(self.owner.model().binding_kind(binding), Ok(Some(VueBinding::Setup(binding)))
+        let Some(binding) = owner.l2ir().lookup(scope, name, Namespace::Value) else {
+            return Some(false);
+        };
+        Some(
+            matches!(owner.model().binding_kind(binding), Ok(Some(VueBinding::Setup(binding)))
             if matches!(binding.source, Some(ReactiveSource::Ref | ReactiveSource::ShallowRef
                 | ReactiveSource::ToRef | ReactiveSource::Computed
-                | ReactiveSource::CustomRef | ReactiveSource::TemplateRef)))
+                | ReactiveSource::CustomRef | ReactiveSource::TemplateRef))),
+        )
+    }
+
+    fn cursor<'c>(&self, ctx: &'c IdeContext) -> CursorActionProducts<'c> {
+        let reactive = super::ref_value::requested_ref_names(ctx).map(|name| {
+            name.and_then(|name| self.is_reactive_ref(name).map(|answer| (name, answer)))
+        });
+        let declared = super::identifier_at_cursor(&ctx.content, ctx.offset)
+            .and_then(|(_, name)| self.declares(name).map(|answer| (name, answer)));
+        CursorActionProducts { reactive, declared }
+    }
+
+    fn from_cursor(cursor: CursorActionProducts<'a>) -> Self {
+        Self {
+            source: SetupActionSource::Cursor(cursor),
+        }
     }
 }
 
@@ -125,11 +176,10 @@ impl CodeActionService {
     /// Reuse the actual Programs retained by native SFC observation for this
     /// script-only query. A native File refusal remains a refusal: the separate
     /// canonical setup query certifies only the action facts it consumes.
-    pub fn code_actions_with_native_setup<'a>(
+    pub fn code_actions_with_native_setup(
         ctx: &IdeContext,
         range: Range,
-        arena: &'a Allocator,
-        original: &NativeSfcObservation<'a>,
+        original: &NativeSfcObservation<'_>,
     ) -> Result<Vec<CodeActionOrCommand>, SetupActionRefusal> {
         if !core::ptr::eq(original.l1ir().source(), ctx.content.as_str()) {
             return Err(SetupActionRefusal::SourceMismatch);
@@ -147,20 +197,34 @@ impl CodeActionService {
             .find(|script| script.role() == ScriptRole::Setup)
             .and_then(|script| script.syntax())
             .and_then(|syntax| syntax.admitted_program());
-        let file = VueL2IrProducer::scripts(
-            arena,
-            descriptor,
+        let selected = {
+            let arena = Allocator::default();
+            let file = VueL2IrProducer::scripts(
+                &arena,
+                descriptor,
+                None,
+                setup,
+                VueDemand {
+                    setup: true,
+                    ordinary: None,
+                },
+            )
+            .map_err(SetupActionRefusal::Program)?
+            .finish()
+            .map_err(|_| SetupActionRefusal::Facts(VueQueryError::IncompleteFile))?;
+            SetupActionProducts::new(ctx, &file)?.cursor(ctx)
+        };
+        // Release query storage before unrelated lint and action renderers reach
+        // their own peak. Formation and cleanup remain inside the native request.
+        let products = SetupActionProducts::from_cursor(selected);
+        Ok(Self::collect_actions(
+            ctx,
+            range,
+            &[],
+            #[cfg(feature = "native")]
             None,
-            setup,
-            VueDemand {
-                setup: true,
-                ordinary: None,
-            },
-        )
-        .map_err(SetupActionRefusal::Program)?
-        .finish()
-        .map_err(|_| SetupActionRefusal::Facts(VueQueryError::IncompleteFile))?;
-        Self::code_actions_with_setup_products(ctx, range, &file)
+            Some(&products),
+        ))
     }
 
     /// Read the existing complete action packets with one original setup fact

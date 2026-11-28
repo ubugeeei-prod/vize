@@ -56,12 +56,16 @@ fn original_setup_action_packets() {
         for name in names {
             assert_eq!(
                 products.declares(name),
-                super::super::super::script_bindings::sfc_script_declares(descriptor, name),
+                Some(super::super::super::script_bindings::sfc_script_declares(
+                    descriptor, name
+                )),
                 "{path}: {name}"
             );
             assert_eq!(
                 products.is_reactive_ref(name),
-                super::super::super::ref_value::is_reactive_ref_in_script(&ctx, name, None),
+                Some(super::super::super::ref_value::is_reactive_ref_in_script(
+                    &ctx, name, None
+                )),
                 "{path}: {name}"
             );
             queries += 1;
@@ -84,14 +88,8 @@ fn original_setup_action_packets() {
             let (line, character) = crate::ide::offset_to_position(&ctx.content, offset);
             let position = Position::new(line, character);
             let range = Range::new(position, position);
-            let query_arena = Allocator::default();
-            let actual = CodeActionService::code_actions_with_native_setup(
-                &at,
-                range,
-                &query_arena,
-                &native,
-            )
-            .unwrap_or_else(|reason| panic!("{path}: {offset}: {reason:?}"));
+            let actual = CodeActionService::code_actions_with_native_setup(&at, range, &native)
+                .unwrap_or_else(|reason| panic!("{path}: {offset}: {reason:?}"));
             assert_eq!(
                 serde_json::to_value(actual).unwrap(),
                 serde_json::to_value(CodeActionService::code_actions(&at, range)).unwrap(),
