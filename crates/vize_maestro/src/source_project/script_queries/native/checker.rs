@@ -22,8 +22,23 @@ impl SourceSnapshot {
     ) -> Result<Option<(ScriptQueryProducts, Vec<SfcTypeDiagnostic>)>, ScriptQueryRefusal> {
         let mut diagnostics = Vec::new();
         let editor = self.with_native_script_blocks(state, owner, |out, root, name, block| {
-            let (frame, prefix) = script_frame(root, block)?;
             let checker = ScriptDiagnosticProfile::for_language(block.lang.as_deref());
+            let editor = ScriptQueryProducts::script_type(block.lang.as_deref());
+            if editor.is_unambiguous() || editor.is_jsx() {
+                // Native script Programs use explicit non-JSX Module grammar.
+                // A different editor grammar cannot reuse one; preserve the
+                // existing combined reader without probing retained Programs.
+                let grammar = (!block.content.is_empty()).then_some(checker.source_type());
+                return out.read_script(root, name, block, grammar, |syntax| {
+                    diagnostics.extend(
+                        checker
+                            .diagnostics(syntax)
+                            .map_err(ScriptQueryRefusal::Checker)?,
+                    );
+                    Ok(())
+                });
+            }
+            let (frame, prefix) = script_frame(root, block)?;
             if !out.read_retained_script(frame, prefix, name, block, owner) {
                 // Preserve the existing shared-grammar schedule when native
                 // syntax is unavailable: the editor and checker still parse once.
