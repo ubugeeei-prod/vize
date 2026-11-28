@@ -1,8 +1,15 @@
 /** Fresh-process TypeScript samples; setup and evidence I/O stay outside the timed wall. */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 import { parseHostRun, type HostResult } from "./typecheck-corpus-pair-parse.ts";
 
@@ -24,25 +31,81 @@ const filesIn = (dir: string): number =>
     0,
   );
 
+const within = (root: string, path: string): boolean => {
+  const fromRoot = relative(root, path);
+  return (
+    fromRoot === "" ||
+    (!isAbsolute(fromRoot) && fromRoot !== ".." && !fromRoot.startsWith(`..${sep}`))
+  );
+};
+
+/** Resolve new output paths through their deepest existing physical ancestor. */
+function physicalStoragePath(path: string): string {
+  let ancestor = resolve(path);
+  const tail: string[] = [];
+  for (;;) {
+    try {
+      return join(realpathSync(ancestor), ...tail);
+    } catch (error) {
+      if (lstatSync(ancestor, { throwIfNoEntry: false })?.isSymbolicLink()) {
+        throw new Error("unresolved symbolic link in cache evidence; timing withheld", {
+          cause: error,
+        });
+      }
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT" || dirname(ancestor) === ancestor)
+        throw error;
+      tail.unshift(basename(ancestor));
+      ancestor = dirname(ancestor);
+    }
+  }
+}
+
+function requireExternalStorage(corpusRoot: string, path: string): void {
+  if (within(corpusRoot, path)) {
+    throw new Error("cache evidence must be outside the physical corpus root; timing withheld");
+  }
+}
+
 /**
  * Spawn through exit with empty application caches and no Node compile cache.
  * The OS page cache is not evicted: this is application-cache cold, not disk cold.
  * Raw output and cache evidence survive an invalid sample; no timing is written here.
+ * `corpusRoot` must bind the complete prepared replay tree containing its selected
+ * configs. Arbitrary batch/reference graphs need their own authoritative root set.
+ * Cache fields describe configured policy and physical bounds, not observed native hits.
  */
 export function runColdHost(
   command: string,
   args: string[],
   cwd: string,
   evidence: string,
+  corpusRoot: string,
 ): { result: HostResult; wallMs: number; identity: HostIdentity; receipt: string } {
-  mkdirSync(evidence, { recursive: true });
-  const root = mkdtempSync(join(evidence, "sample-"));
+  const physicalCorpus = realpathSync(corpusRoot);
+  const physicalProject = realpathSync(cwd);
+  if (!within(physicalCorpus, physicalProject)) {
+    throw new Error("host project must be inside the bound physical corpus root");
+  }
+  const physicalEvidence = physicalStoragePath(evidence);
+  // Canon refuses configured cache/temp roots inside its project and can
+  // fall back to a shared sibling. Reject the layout rather than infer cold
+  // storage merely because a child received fresh environment variables.
+  requireExternalStorage(physicalCorpus, physicalEvidence);
+  mkdirSync(physicalEvidence, { recursive: true });
+  requireExternalStorage(physicalCorpus, realpathSync(physicalEvidence));
+  const root = realpathSync(mkdtempSync(join(physicalEvidence, "sample-")));
+  requireExternalStorage(physicalCorpus, root);
   const directories = {
     canon: join(root, "canon"),
     cache: join(root, "cache"),
     tmp: join(root, "tmp"),
   };
-  for (const dir of Object.values(directories)) mkdirSync(dir);
+  for (const dir of Object.values(directories)) {
+    mkdirSync(dir);
+    requireExternalStorage(physicalCorpus, realpathSync(dir));
+  }
+  const initialFiles = Object.values(directories).reduce((count, dir) => count + filesIn(dir), 0);
+  if (initialFiles !== 0) throw new Error("host sample cache roots are not empty");
   const env = { ...process.env };
   delete env.NODE_COMPILE_CACHE;
   Object.assign(env, {
@@ -79,13 +142,17 @@ export function runColdHost(
     freshProcess: true,
     cache: {
       directories,
-      initialFiles: 0,
+      physicalCorpus,
+      physicalProject,
+      physicalEvidence,
+      initialFiles,
       finalFiles: Object.fromEntries(
         Object.entries(directories).map(([key, dir]) => [key, filesIn(dir)]),
       ),
       nodeCompileCacheDisabled: true,
       configCacheDisabled: true,
       osPageCacheEvicted: false,
+      receiverCacheUseObserved: false,
     },
     status: result.status,
     signal: result.signal,

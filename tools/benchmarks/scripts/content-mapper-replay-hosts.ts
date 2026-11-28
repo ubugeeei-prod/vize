@@ -170,14 +170,14 @@ async function main(): Promise<void> {
   if (!values.work || !values.corpora || !values.out || !values.mapper?.length) {
     throw new Error("usage: --work <dir> --corpora a,b --mapper id=path ... --out <dir>");
   }
-  if (!Number.isInteger(Number(values.runs)) || Number(values.runs) < 1) {
-    throw new Error("--runs must be a positive integer");
-  }
   const work = resolve(values.work);
   const out = resolve(values.out);
   mkdirSync(out, { recursive: true });
   // An invalid rerun must not leave an older successful summary at the same path.
   for (const file of ["hosts.json", "hosts.md"]) rmSync(join(out, file), { force: true });
+  if (!Number.isInteger(Number(values.runs)) || Number(values.runs) < 1) {
+    throw new Error("--runs must be a positive integer");
+  }
   const mappers = values.mapper.map((spec) => parseMapper(spec, values.ready));
   const hosts = values.hosts.split(",").map((host) => {
     const bin = host === "tsc" ? values.tsc : values.tsrs;
@@ -217,6 +217,7 @@ async function main(): Promise<void> {
               host.args,
               project,
               join(out, "host-samples", corpus, host.id, mapper.id),
+              work,
             );
             try {
               requireHostIdentity(identity, identities.get(host.id));
