@@ -3,7 +3,7 @@
 use std::{borrow::Cow, path::Path};
 
 use serde_json::{Map, Value};
-use vize_carton::cstr;
+use vize_carton::{FxHashSet, cstr};
 
 use super::super::{
     AUTO_IMPORT_STUBS_FILE, MODULE_AUGMENTATION_STUBS_FILE, PACKAGE_BOUNDARY_FILE,
@@ -32,33 +32,6 @@ pub(super) fn protect_control_file_aliases(
     shared_helpers: &str,
 ) {
     let mut overrides = Vec::new();
-    // A wildcard capture may contain `..`: `~/* -> src/*` also resolves
-    // `~/../package.json` to the authored root manifest. Keep JSON aliases on
-    // their original data inputs so such a capture cannot select Canon's
-    // same-named package boundary instead. Explicit JSON mappings stay owned
-    // by the project and keep their original priority.
-    for (alias, targets) in paths {
-        if !alias.ends_with('*') {
-            continue;
-        }
-        let json_alias = cstr!("{alias}.json");
-        if paths.contains_key(json_alias.as_str()) {
-            continue;
-        }
-        let Some(targets) = targets.as_array() else {
-            continue;
-        };
-        let json_targets = targets
-            .iter()
-            .filter_map(Value::as_str)
-            .filter_map(|target| target_onto_project_root(target, project_root))
-            .filter(|target| target.ends_with('*'))
-            .map(|target| Value::String(cstr!("{project_prefix}{target}.json").into()))
-            .collect::<Vec<_>>();
-        if json_targets.len() == targets.len() && !json_targets.is_empty() {
-            remapped.insert(json_alias.into(), Value::Array(json_targets));
-        }
-    }
     for (alias, targets) in paths {
         let Some(targets) = targets.as_array() else {
             continue;
@@ -72,25 +45,102 @@ pub(super) fn protect_control_file_aliases(
                 .copied()
                 .chain(std::iter::once(shared_helpers))
             {
-                let Some(exact_alias) = exact_alias_for_target(alias, &target, control_file) else {
+                let Some(exact_alias) =
+                    exact_alias_for_target(alias, &target, control_file, project_root)
+                else {
                     continue;
                 };
-                if exact_alias != *alias && paths.contains_key(&exact_alias) {
+                if winning_alias(paths, &exact_alias) != Some(alias.as_str()) {
                     continue;
                 }
-                overrides.push((exact_alias, control_file));
+                let Some(mapped) = remapped.get(alias).and_then(Value::as_array) else {
+                    continue;
+                };
+                let capture = wildcard_capture(alias, &exact_alias);
+                let targets = protected_targets(
+                    mapped,
+                    capture,
+                    project_prefix,
+                    project_root,
+                    shared_helpers,
+                );
+                overrides.push((exact_alias, Value::Array(targets)));
             }
         }
     }
 
-    for (alias, control_file) in overrides {
-        remapped.insert(
-            alias,
-            Value::Array(vec![Value::String(
-                cstr!("{project_prefix}{control_file}").into(),
-            )]),
-        );
+    for (alias, targets) in overrides {
+        remapped.insert(alias, targets);
     }
+}
+
+fn wildcard_capture<'a>(alias: &str, specifier: &'a str) -> Option<&'a str> {
+    let (prefix, suffix) = alias.split_once('*')?;
+    specifier.strip_prefix(prefix)?.strip_suffix(suffix)
+}
+
+/// TypeScript ranks wildcard patterns by literal prefix length, keeping the
+/// first pattern on a tie. A generated suffix-only wildcard cannot win that tie.
+#[expect(clippy::disallowed_types, reason = "serde_json keys are std String")]
+fn winning_alias<'a>(paths: &'a Map<String, Value>, specifier: &str) -> Option<&'a str> {
+    if let Some((alias, _)) = paths.get_key_value(specifier) {
+        return Some(alias);
+    }
+    let mut winner: Option<&str> = None;
+    let mut prefix_length = 0;
+    for alias in paths.keys() {
+        if wildcard_capture(alias, specifier).is_some() {
+            let length = alias.find('*')?;
+            if winner.is_none() || length > prefix_length {
+                winner = Some(alias);
+                prefix_length = length;
+            }
+        }
+    }
+    winner
+}
+
+fn protected_targets(
+    targets: &[Value],
+    capture: Option<&str>,
+    project_prefix: &str,
+    project_root: &Path,
+    shared_helpers: &str,
+) -> Vec<Value> {
+    let mut seen = FxHashSet::default();
+    targets
+        .iter()
+        .filter_map(|target| {
+            let Some(target) = target.as_str() else {
+                return Some(target.clone());
+            };
+            let expanded =
+                capture.map_or_else(|| target.to_owned(), |value| target.replacen('*', value, 1));
+            let relative = target_onto_project_root(&expanded, project_root);
+            let normalized = relative
+                .as_deref()
+                .map(Path::new)
+                .map(super::super::tsconfig_paths::normalize_path_lexically);
+            let control_file = normalized.as_deref().filter(|path| {
+                CONTROL_FILES
+                    .iter()
+                    .any(|control| *path == Path::new(control))
+                    || *path == Path::new(shared_helpers)
+            });
+            let target = match control_file {
+                Some(path) => cstr!(
+                    "{project_prefix}{}",
+                    path.to_string_lossy().replace('\\', "/")
+                )
+                .into(),
+                None => expanded,
+            };
+            seen.insert(super::super::tsconfig_paths::normalize_path_lexically(
+                Path::new(&target),
+            ))
+            .then(|| Value::String(target))
+        })
+        .collect()
 }
 
 // Mirror expansion also translates absolute in-project targets onto the root.
@@ -107,7 +157,12 @@ fn target_onto_project_root<'a>(target: &'a str, project_root: &Path) -> Option<
 }
 
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
-fn exact_alias_for_target(alias: &str, target: &str, control_file: &str) -> Option<String> {
+fn exact_alias_for_target(
+    alias: &str,
+    target: &str,
+    control_file: &str,
+    project_root: &Path,
+) -> Option<String> {
     if Path::new(target).is_absolute() {
         return None;
     }
@@ -115,7 +170,19 @@ fn exact_alias_for_target(alias: &str, target: &str, control_file: &str) -> Opti
     let Some((prefix, suffix)) = target.split_once('*') else {
         return (target == control_file).then(|| alias.to_owned());
     };
-    let capture = control_file.strip_prefix(prefix)?.strip_suffix(suffix)?;
+    let relative;
+    let capture = if let Some(capture) = control_file.strip_prefix(prefix) {
+        capture.strip_suffix(suffix)?
+    } else if prefix.ends_with('/') {
+        let from =
+            super::super::tsconfig_paths::normalize_path_lexically(&project_root.join(prefix));
+        relative = super::remap::relative_path_from(&from, &project_root.join(control_file))
+            .to_string_lossy()
+            .replace('\\', "/");
+        relative.strip_suffix(suffix)?
+    } else {
+        return None;
+    };
     alias.contains('*').then(|| alias.replacen('*', capture, 1))
 }
 
@@ -162,13 +229,59 @@ mod tests {
     #[test]
     fn parent_captures_in_json_aliases_keep_authored_data_inputs() {
         let protected = protect(json!({ "~/*": ["./src/*"], "fallback/*": ["src/*", "data/*"] }));
-        assert_eq!(protected["~/*.json"], json!(["../../.././src/*.json"]));
         assert_eq!(
-            protected["fallback/*.json"],
-            json!(["../../../src/*.json", "../../../data/*.json"])
+            protected["~/../package.json"],
+            json!(["../../../package.json"])
         );
+        assert_eq!(
+            protected["fallback/../package.json"],
+            json!(["../../../package.json"])
+        );
+        assert!(!protected.contains_key("~/*.json"));
         let explicit = protect(json!({ "~/*": ["src/*"], "~/*.json": ["fixtures/*.json"] }));
         assert_eq!(explicit["~/*.json"], json!(["fixtures/*.json"]));
+    }
+
+    #[test]
+    fn exact_control_guards_keep_authored_patterns_with_a_longer_prefix() {
+        let protected = protect(json!({
+            "~/*": ["src/*"],
+            "~/../*": ["fixtures/*"],
+            "~/../package.json": ["explicit.json"]
+        }));
+        assert_eq!(protected["~/../package.json"], json!(["explicit.json"]));
+        let protected = protect(json!({ "~/*": ["src/*"], "~/../*": ["fixtures/*"] }));
+        assert!(!protected.contains_key("~/../package.json"));
+    }
+
+    #[test]
+    fn parent_control_guards_preserve_other_mirror_and_authored_fallbacks() {
+        let paths = json!({ "data/*": ["preferred/sub/*", "src/*"] });
+        let mut remapped = json!({ "data/*": [
+            "./preferred/sub/*", "../../../preferred/sub/*",
+            "./src/*", "../../../src/*",
+            "./preferred/sub/*.vue.ts", "./src/*.vue.ts"
+        ] })
+        .as_object()
+        .unwrap()
+        .clone();
+        protect_control_file_aliases(
+            paths.as_object().unwrap(),
+            &mut remapped,
+            "../../../",
+            Path::new("/source"),
+            "__vize_helpers.d.ts",
+        );
+        assert_eq!(
+            remapped["data/../package.json"],
+            json!([
+                "./preferred/sub/../package.json",
+                "../../../preferred/sub/../package.json",
+                "../../../package.json",
+                "./preferred/sub/../package.json.vue.ts",
+                "./src/../package.json.vue.ts"
+            ])
+        );
     }
 
     #[test]
