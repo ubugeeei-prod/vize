@@ -12,6 +12,8 @@ use vize_l1::{
 use vize_l2::query::vue::{VueDemand, VueL2IrProducer};
 
 mod corpus;
+#[cfg(feature = "micro-profiling")]
+mod profile;
 
 fn produce<'a>(arena: &'a Allocator, source: &'a str) -> Option<VueL2Ir<'a>> {
     let original = Vue.observe_descriptor(
