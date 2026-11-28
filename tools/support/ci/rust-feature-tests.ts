@@ -292,12 +292,14 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
   },
   {
     id: "profile-allocations",
-    packages: ["vize_l0", "vize_carton"],
+    packages: ["vize_l0", "vize_carton", "vize_l1_to_l2"],
     commands: [
       "test -p vize_l0 --features micro-profiling --test profile_allocation_thread_law",
       "test -p vize_l0 --features micro-profiling --doc ProfileGuard",
       "test -p vize_l0 --features micro-profiling --test source_operations_profile",
       "test -p vize_carton --features micro-profiling --test davinci_profile_export per_span_allocation_counts_and_schema_validation",
+      "clippy -p vize_l1_to_l2 --features davinci-benchmark-profile --test provenance_profile_wire --no-deps",
+      "test -p vize_l1_to_l2 --features davinci-benchmark-profile --test provenance_profile_wire",
     ],
   },
   {
