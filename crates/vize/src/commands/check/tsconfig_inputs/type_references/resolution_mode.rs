@@ -17,7 +17,7 @@ pub(super) fn export_entries(
     subpath: Option<&str>,
     mode: &str,
 ) -> Option<Vec<PathBuf>> {
-    let source = vize_l0::cstr!("({source})");
+    let source = vize_l0::cstr!("({source}\n)");
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source.as_str(), SourceType::js()).parse();
     if parsed.panicked || !parsed.diagnostics.is_empty() {
@@ -50,14 +50,18 @@ pub(super) fn export_entries(
 }
 
 fn property<'a, 'b>(object: &'b ObjectExpression<'a>, name: &str) -> Option<&'b Expression<'a>> {
-    object.properties.iter().find_map(|entry| match entry {
-        ObjectPropertyKind::ObjectProperty(entry)
-            if !entry.computed && entry.key.static_name().as_deref() == Some(name) =>
-        {
-            Some(&entry.value)
-        }
-        _ => None,
-    })
+    object
+        .properties
+        .iter()
+        .rev()
+        .find_map(|entry| match entry {
+            ObjectPropertyKind::ObjectProperty(entry)
+                if !entry.computed && entry.key.static_name().as_deref() == Some(name) =>
+            {
+                Some(&entry.value)
+            }
+            _ => None,
+        })
 }
 
 fn collect(value: &Expression<'_>, root: &Path, mode: &str, out: &mut Vec<PathBuf>) {
@@ -76,16 +80,28 @@ fn collect(value: &Expression<'_>, root: &Path, mode: &str, out: &mut Vec<PathBu
             }
         }
         Expression::ObjectExpression(object) => {
+            let mut visited = 0;
             for entry in &object.properties {
                 let ObjectPropertyKind::ObjectProperty(entry) = entry else {
                     continue;
                 };
-                if !entry.computed
-                    && entry.key.static_name().is_some_and(|key| {
-                        matches!(key.as_ref(), "types" | "node" | "default") || key == mode
-                    })
-                {
-                    collect(&entry.value, root, mode, out);
+                let Some(key) = entry.key.static_name().filter(|_| !entry.computed) else {
+                    continue;
+                };
+                let condition = match key.as_ref() {
+                    "types" => 1,
+                    "node" => 2,
+                    "default" => 4,
+                    key if key == mode => 8,
+                    _ => continue,
+                };
+                if visited & condition != 0 {
+                    continue;
+                }
+                visited |= condition;
+                // JSON keeps a duplicate key's first position but last value.
+                if let Some(value) = property(object, key.as_ref()) {
+                    collect(value, root, mode, out);
                 }
             }
         }
