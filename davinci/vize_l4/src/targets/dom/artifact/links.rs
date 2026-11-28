@@ -4,6 +4,8 @@
 //! Each helper writes exactly the bytes of the plain write it replaces; the
 //! link work behind it runs only for a recording sink.
 
+mod static_tree;
+
 use vize_l0::Span;
 use vize_l2::op::Op;
 use vize_l2::op::Region;
@@ -84,6 +86,8 @@ pub(super) fn attribute_value_span(source: &str, span: Span) -> Span {
         return Span::new(start, span.end);
     };
     let value = text.get(eq + 1..).unwrap_or_default();
+    let leading = value.len() - value.trim_start().len();
+    let value = value.trim_start();
     let (skip, inner) = match value.as_bytes().first() {
         Some(quote @ (b'"' | b'\'')) => {
             let inner = value.get(1..).unwrap_or_default();
@@ -95,7 +99,10 @@ pub(super) fn attribute_value_span(source: &str, span: Span) -> Span {
         }
         _ => (0, value),
     };
-    let start = span.start + len32(text.get(..eq + 1).unwrap_or_default()) + skip;
+    let start = span.start
+        + len32(text.get(..eq + 1).unwrap_or_default())
+        + u32::try_from(leading).unwrap_or(0)
+        + skip;
     Span::new(start, start + len32(inner))
 }
 
@@ -357,66 +364,5 @@ impl<L: DomLinks> EmitCx<'_, L> {
         } else {
             self.buf.push(text);
         }
-    }
-}
-
-impl<L: DomLinks> EmitCx<'_, L> {
-    /// Link a static element tree the cache writer serialized at generated
-    /// byte `at`: its tags, static attributes and texts, found in the order
-    /// the writer spells them.
-    #[cold]
-    #[inline(never)]
-    pub(super) fn link_static_tree(&mut self, at: usize, element: &vize_l2::op::ElementOp<'_>) {
-        let mut cursor = at;
-        self.link_static_element(&mut cursor, element);
-    }
-
-    fn link_static_element(&mut self, cursor: &mut usize, element: &vize_l2::op::ElementOp<'_>) {
-        let mut quoted = vize_l0::String::from("\"");
-        quoted.push_str(element.tag);
-        quoted.push('"');
-        if let Some(start) = self.find_written(cursor, quoted.as_str()) {
-            self.link_written(
-                start + 1,
-                start + 1 + element.tag.len(),
-                tag_span(element.span, element.tag),
-                None,
-            );
-        }
-        for attr in super::hoist::unique_attrs(element.attributes.iter()) {
-            self.link_static_attr(cursor, attr);
-        }
-        for op in element.children.ops.iter() {
-            match op {
-                Op::Element(child) => self.link_static_element(cursor, child),
-                Op::Text(text) => {
-                    let escaped = super::js::escape_js_string(text.content);
-                    if escaped.is_empty() {
-                        continue;
-                    }
-                    if let Some(start) = self.find_written(cursor, escaped.as_str()) {
-                        self.link_written(start, start + escaped.len(), text.span, None);
-                    }
-                }
-                _ => {}
-            }
-        }
-    }
-
-    fn link_static_attr(&mut self, cursor: &mut usize, attr: &vize_l2::op::Attribute<'_>) {
-        let mut pair = vize_l0::String::default();
-        super::hoist::push_attr_pair(&mut pair, attr);
-        let Some(at) = self.find_written(cursor, pair.as_str()) else {
-            return;
-        };
-        self.link_attr_pair(at, pair.as_str(), attr.name, attr.value);
-    }
-
-    /// Where `token` is next written at or after `cursor`, moving the cursor
-    /// past it.
-    fn find_written(&self, cursor: &mut usize, token: &str) -> Option<usize> {
-        let found = *cursor + self.buf.code.as_str().get(*cursor..)?.find(token)?;
-        *cursor = found + token.len();
-        Some(found)
     }
 }

@@ -109,7 +109,19 @@ pub(super) fn group_slot_content<'a>(
 fn slot_argument(source: &str, span: Span, name: &str) -> Span {
     let at = source
         .get(span.start as usize..span.end as usize)
-        .and_then(|spelling| spelling.find(name))
+        .and_then(|spelling| {
+            let prefix = if spelling.starts_with("v-slot:") {
+                "v-slot:".len()
+            } else if spelling.starts_with('#') {
+                1
+            } else {
+                0
+            };
+            spelling
+                .get(prefix..)?
+                .find(name)
+                .map(|offset| prefix + offset)
+        })
         .and_then(|offset| u32::try_from(offset).ok())
         .unwrap_or(0);
     let start = span.start + at;

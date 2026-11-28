@@ -23,6 +23,38 @@ pub(super) use root_hoist::{
     cached_root_hoist_props, root_hoist_props, static_vnode_surface_can_hoist,
 };
 
+/// The exact first-occurrence static prop spelling, for the recording-only
+/// pass over an already serialized cached vnode.
+#[inline]
+pub(super) fn recorded_static_prop(
+    pieces: &[Piece<'_>],
+    index: usize,
+    is_ts: bool,
+) -> Option<(String, String)> {
+    let piece = pieces.get(index)?;
+    let mut prop = String::default();
+    // The direct cached-attribute writer can retain `ref`, even though the
+    // general props-hoist predicate declines it.
+    if let Piece::Attr(attr) = piece
+        && attr.name == "ref"
+    {
+        if pieces
+            .get(..index)?
+            .iter()
+            .any(|piece| matches!(piece, Piece::Attr(prior) if prior.name == attr.name))
+        {
+            return None;
+        }
+        push_attr_pair(&mut prop, attr);
+        return Some((String::from(attr.name), prop));
+    }
+    let key = hoist_pair::static_hoist_prop(&mut prop, piece, is_ts).ok()??;
+    if hoist_pair::has_prior_hoist_key(pieces.get(..index)?, key.as_str(), is_ts).ok()? {
+        return None;
+    }
+    Some((String::from(key.as_str()), prop))
+}
+
 #[derive(Clone, Copy)]
 pub(super) enum PropHoistPosition {
     Root,

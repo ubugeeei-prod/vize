@@ -230,6 +230,35 @@ fn recorded_links_rebuild_the_compatibility_map_for_the_dom_batteries() {
 }
 
 #[test]
+fn recorded_links_keep_cached_values_and_directive_arguments_at_their_tokens() {
+    let cases = [
+        ("cached-text-null", "<div><span>null</span></div>"),
+        ("cached-quoted-text", "<div><span>\"null\"</span></div>"),
+        (
+            "cached-constant-bind",
+            "<svg><path :fill=\"'none'\" /></svg>",
+        ),
+        (
+            "cached-constant-bind-array",
+            "<svg><path :fill=\"'none'\" /><path :fill=\"'red'\" /></svg>",
+        ),
+        (
+            "spaced-wrapper-key",
+            "<template v-for=\"item in items\" :key = \"item.id\"><span>{{ item.label }}</span></template>",
+        ),
+        (
+            "slot-name-in-prefix",
+            "<Child><template v-slot:slot>hello</template></Child>",
+        ),
+        (
+            "slot-letter-in-prefix",
+            "<Child><template v-slot:v>hello</template></Child>",
+        ),
+    ];
+    assert_eq!(assert_recorded_maps(&cases), cases.len() * surfaces().len());
+}
+
+#[test]
 fn recorded_links_rebuild_the_compatibility_map_for_the_construct_matrix() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/davinci-matrix");
     let mut files: Vec<(std::string::String, std::string::String)> = std::fs::read_dir(&root)
