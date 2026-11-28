@@ -110,8 +110,10 @@ test(
       path.join(project, "tsconfig.json"),
       '{"extends":"../../tsconfig.base.json","include":["**/*"]}',
     );
-    const source =
-      '<script setup lang="ts">\nimport { exactType } from "../shared";\nexactType(1 as number, {} as number);\n</script>';
+    // The specifier belongs to the generated SFC, not to this module: spelled
+    // as a literal import it would leave the planner's import closure open.
+    const shared = JSON.stringify("../shared");
+    const source = `<script setup lang="ts">\nimport { exactType } from ${shared};\nexactType(1 as number, {} as number);\n</script>`;
     const file = path.join(project, "main.vue");
     try {
       fs.writeFileSync(file, source);
