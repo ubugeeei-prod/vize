@@ -109,6 +109,10 @@ body:not(.entry-page) summary.nav-title:focus-visible {
   body:not(.entry-page) .nav-section::details-content {
     transition: none;
   }
+
+  body:not(.entry-page) .sidebar .nav-link {
+    transition: none !important;
+  }
 }
 
 .content .benchmark-provenance summary {
