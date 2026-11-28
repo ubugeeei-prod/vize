@@ -149,12 +149,7 @@ fn split_with<'a>(
             template = true;
             old
         } else if open.name.eq_ignore_ascii_case("script") {
-            // `<script vapor>` is a setup block too, as `@vue/compiler-sfc` reads it.
-            if open
-                .attrs
-                .iter()
-                .any(|attr| matches!(attr.name, "setup" | "vapor"))
-            {
+            if open.attrs.iter().any(|attr| attr.name == "setup") {
                 let old = setup;
                 setup = true;
                 old
