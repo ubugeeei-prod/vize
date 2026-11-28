@@ -22,6 +22,138 @@ const CORPORA = new Set(["shared-barrel500", "shared-leaf501-default", "generate
 const NAMESPACE = ["compiler-sfc", "compiler-vapor"];
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+// The transaction-local topology helper splits only the original recipe. The
+// complete current file and the exact three-function span must invert to the
+// historical whole-file authority; arbitrary future source changes fail closed.
+const materializedTopologyRecipe = String.raw`    pub(crate) fn cli_build_info_path(&self, config_path: &Path) -> PathBuf {
+        let workspace_alias_plan = self.workspace_alias_plan();
+        let links = self.desired_package_links(&workspace_alias_plan);
+        let fingerprint = self.cli_build_info_topology(links);
+        self.cli_build_info_path_with_topology(config_path, fingerprint.as_deref())
+    }
+
+    /// Hash the exact desired plan used by materialization, including links
+    /// whose best-effort installation is absent from the custody receipt.
+    pub(in crate::batch::virtual_project) fn cli_build_info_topology(
+        &self,
+        links: vize_carton::FxHashMap<PathBuf, PathBuf>,
+    ) -> Option<String> {
+        let typed_router = self.has_typed_router_imports();
+        if !links.is_empty() || !self.package_shadow_manifests.is_empty() || typed_router {
+            let mut links = links.into_iter().collect::<Vec<_>>();
+            links.sort();
+            let mut manifests = self.package_shadow_manifests.iter().collect::<Vec<_>>();
+            manifests.sort();
+            let mut digest = Sha256::new();
+            digest.update(b"vize-cli-build-info-package-topology:v1\0");
+            for (path, target) in links {
+                digest.update(b"link\0");
+                update_path_digest(&mut digest, &path);
+                update_path_digest(&mut digest, &target);
+            }
+            for (path, source) in manifests {
+                digest.update(b"manifest\0");
+                update_path_digest(&mut digest, path);
+                update_path_digest(&mut digest, source);
+            }
+            if typed_router {
+                digest.update(b"typed-router-helper\0");
+            }
+            return Some(super::super::identity::encode_digest(digest.finalize()));
+        }
+        None
+    }
+
+    /// Derive each governing/shard config's own filename from a topology
+    /// already observed by this materialization transaction.
+    pub(in crate::batch::virtual_project) fn cli_build_info_path_with_topology(
+        &self,
+        config_path: &Path,
+        fingerprint: Option<&str>,
+    ) -> PathBuf {
+        let relative = config_path
+            .strip_prefix(&self.virtual_root)
+            .unwrap_or(config_path)
+            .with_extension("tsbuildinfo");
+        let mut name: String = relative
+            .components()
+            .map(|component| component.as_os_str().to_string_lossy())
+            .collect::<Vec<_>>()
+            .join("__")
+            .into();
+        if let Some(fingerprint) = fingerprint
+            && let Some(stem) = name.strip_suffix(".tsbuildinfo")
+        {
+            name = vize_carton::cstr!("{stem}.{fingerprint}.tsbuildinfo");
+        }
+        self.virtual_root
+            .join(CLI_BUILD_INFO_DIR)
+            .join(name.as_str())
+    }
+
+`;
+const historicalBuildInfoRecipe = String.raw`    pub(crate) fn cli_build_info_path(&self, config_path: &Path) -> PathBuf {
+        let relative = config_path
+            .strip_prefix(&self.virtual_root)
+            .unwrap_or(config_path)
+            .with_extension("tsbuildinfo");
+        let mut name: String = relative
+            .components()
+            .map(|component| component.as_os_str().to_string_lossy())
+            .collect::<Vec<_>>()
+            .join("__")
+            .into();
+        let workspace_alias_plan = self.workspace_alias_plan();
+        let links = self.desired_package_links(&workspace_alias_plan);
+        let typed_router = self.has_typed_router_imports();
+        if !links.is_empty() || !self.package_shadow_manifests.is_empty() || typed_router {
+            let mut links = links.into_iter().collect::<Vec<_>>();
+            links.sort();
+            let mut manifests = self.package_shadow_manifests.iter().collect::<Vec<_>>();
+            manifests.sort();
+            let mut digest = Sha256::new();
+            digest.update(b"vize-cli-build-info-package-topology:v1\0");
+            for (path, target) in links {
+                digest.update(b"link\0");
+                update_path_digest(&mut digest, &path);
+                update_path_digest(&mut digest, &target);
+            }
+            for (path, source) in manifests {
+                digest.update(b"manifest\0");
+                update_path_digest(&mut digest, path);
+                update_path_digest(&mut digest, source);
+            }
+            if typed_router {
+                digest.update(b"typed-router-helper\0");
+            }
+            let fingerprint = super::super::identity::encode_digest(digest.finalize());
+            if let Some(stem) = name.strip_suffix(".tsbuildinfo") {
+                name = vize_carton::cstr!("{stem}.{fingerprint}.tsbuildinfo");
+            }
+        }
+        self.virtual_root
+            .join(CLI_BUILD_INFO_DIR)
+            .join(name.as_str())
+    }
+
+`;
+
+export function buildInfoDerivationPredecessor(bytes) {
+  if (sha(bytes) === BUILD_INFO_SOURCE.sha256) return bytes;
+  assert.equal(
+    sha(bytes),
+    "b1eb334717768eb6138c3e3cafd93e4794c54904145da9c96b881d5d6f02dd05",
+    "unknown build-info derivation source",
+  );
+  const source = bytes.toString("utf8");
+  assert.equal(source.split(materializedTopologyRecipe).length, 2, "one exact topology recipe");
+  const original = Buffer.from(
+    source.replace(materializedTopologyRecipe, historicalBuildInfoRecipe),
+  );
+  assert.equal(sha(original), BUILD_INFO_SOURCE.sha256, "original build-info recipe stays sealed");
+  return original;
+}
+
 export function buildInfoTopologyFingerprint(links) {
   const digest = createHash("sha256").update("vize-cli-build-info-package-topology:v1\0");
   for (const { path, target } of links) {
@@ -152,11 +284,7 @@ export function canonicalBuildInfoArgument({
     "adjacent native flags changed",
   );
   assert.equal(args[8], shard.config, "native config argument changed");
-  assert.equal(
-    sha(readFileSync(join(sourceRoot, BUILD_INFO_SOURCE.path))),
-    BUILD_INFO_SOURCE.sha256,
-    "unknown build-info derivation source",
-  );
+  buildInfoDerivationPredecessor(readFileSync(join(sourceRoot, BUILD_INFO_SOURCE.path)));
   const virtualRoot = shard.cwd;
   assert(isAbsolute(virtualRoot) && basename(dirname(virtualRoot)) === "projects");
   const owner = sha(

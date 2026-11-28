@@ -7,6 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   BUILD_INFO_SOURCE,
+  buildInfoDerivationPredecessor,
   buildInfoTopologyFingerprint,
   canonicalBuildInfoArgument,
 } from "./typechecker-native-build-info.mjs";
@@ -427,4 +428,50 @@ await test("controlled no-buildinfo argv is literal and needs no topology except
   const original = structuredClone(shard);
   assert.equal(canonicalBuildInfoArgument({ shard, corpusId: "controlled" }), null);
   assert.deepEqual(shard, original);
+});
+
+await test("the exact split topology recipe retains the historical whole-file pin and argv", () => {
+  const current = fs.readFileSync(path.join(ROOT, BUILD_INFO_SOURCE.path));
+  const original = buildInfoDerivationPredecessor(current);
+  assert.equal(
+    BUILD_INFO_SOURCE.sha256,
+    "797a0745be4eeb820a4661d6cbd3f38e6f239540eb169315a56b93b6b1578fd9",
+  );
+  assert.equal(sha(original), BUILD_INFO_SOURCE.sha256);
+  assert.deepEqual(buildInfoDerivationPredecessor(original), original);
+  const context = fixture();
+  try {
+    const project = context.project("original 雪🙂");
+    const fromCurrent = canonicalBuildInfoArgument(project.options);
+    write(path.join(context.sourceRoot, BUILD_INFO_SOURCE.path), original);
+    assert.equal(canonicalBuildInfoArgument(project.options), fromCurrent);
+  } finally {
+    context.cleanup();
+  }
+});
+
+await test("topology successor refuses changed helper recipes and unrelated source bytes", () => {
+  const current = fs.readFileSync(path.join(ROOT, BUILD_INFO_SOURCE.path), "utf8");
+  for (const [before, after] of [
+    ["vize-cli-build-info-package-topology:v1", "vize-cli-build-info-package-topology:v2"],
+    ["links.sort();", "links.reverse();"],
+    ["manifests.sort();", "manifests.reverse();"],
+    ['digest.update(b"manifest\\0");', 'digest.update(b"manifest2\\0");'],
+    ['digest.update(b"typed-router-helper\\0");', 'digest.update(b"typed-router-other\\0");'],
+    ["(bytes.len() as u64).to_le_bytes()", "(bytes.len() as u32).to_le_bytes()"],
+    ['.with_extension("tsbuildinfo")', '.with_extension("buildinfo")'],
+    ['.join("__")', '.join("_")'],
+    ["{stem}.{fingerprint}.tsbuildinfo", "{stem}.tsbuildinfo"],
+    ["fingerprint.as_deref()", "None"],
+    ["self.package_shadow_manifests.is_empty()", "true"],
+    ['.get_mut("compilerOptions")', '.get_mut("differentOptions")'],
+  ]) {
+    const altered = current.replace(before, after);
+    assert.notEqual(altered, current, before);
+    assert.throws(() => buildInfoDerivationPredecessor(Buffer.from(altered)), /unknown build-info/);
+  }
+  assert.throws(
+    () => buildInfoDerivationPredecessor(Buffer.from(current + "\n// unknown successor\n")),
+    /unknown build-info/,
+  );
 });

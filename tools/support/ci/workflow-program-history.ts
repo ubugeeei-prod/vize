@@ -7,6 +7,31 @@ import transitions from "./workflow-program-history.json" with { type: "json" };
 type WorkflowName = keyof typeof transitions;
 const digest = (bytes: Buffer) => createHash("sha256").update(generatedBody(bytes)).digest("hex");
 
+const cliMaterializationStep =
+  "      - name: Test CLI materialization identities\n" +
+  "        if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'\n" +
+  "        run: cargo test --locked --profile ci -p vize_canon --lib cli_materialization_tests\n";
+const cliMaterializationSlot =
+  "      - name: Test native image token producer\n" +
+  "        if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'\n" +
+  "        run: node --test tests/tooling/native-build-token.test.ts\n";
+const buildCli = "      - name: Build CLI\n";
+
+/** Reverse only the sealed additive CLI identity tests at their canonical producer slot. */
+function registeredProgram(owner: string, current: Buffer): Buffer {
+  if (
+    owner !== "06-native-smoke" ||
+    digest(current) !== "4ecaef4d4c2d11df96e50fd688dd822a0be25899af368db9473fdfbde5e9e452"
+  )
+    return current;
+  const body = generatedBody(current).toString("utf8");
+  const slot = cliMaterializationSlot + cliMaterializationStep + buildCli;
+  assert.equal(body.split(slot).length, 2, "one canonical CLI identity test slot");
+  const previous = Buffer.from(body.replace(slot, cliMaterializationSlot + buildCli));
+  assert.equal(digest(previous), transitions[owner].workflow, "only the additive test step moves");
+  return previous;
+}
+
 /** Follow one reviewed format transition before applying an older whole-workflow byte contract. */
 export function workflowPredecessor(
   owner: string,
@@ -15,7 +40,7 @@ export function workflowPredecessor(
 ): Buffer {
   assert.ok(Object.hasOwn(transitions, owner), "workflow has no registered byte contract");
   const transition = transitions[owner as WorkflowName];
-  const currentDigest = digest(current);
+  const currentDigest = digest(registeredProgram(owner, current));
   if (currentDigest === transition.before) return generatedBody(current);
   assert.equal(currentDigest, transition.workflow, owner + ": unreviewed workflow revision");
 
@@ -41,7 +66,7 @@ export function priorRegisteredWorkflow(
 ): Buffer {
   if (
     !Object.hasOwn(transitions, owner) ||
-    digest(current) !== transitions[owner as WorkflowName].workflow
+    digest(registeredProgram(owner, current)) !== transitions[owner as WorkflowName].workflow
   )
     return current;
   return workflowPredecessor(owner, current, read);
