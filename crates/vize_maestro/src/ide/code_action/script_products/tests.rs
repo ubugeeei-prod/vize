@@ -271,7 +271,29 @@ fn native_declared_name_query_keeps_the_complete_real_auto_import_packet() {
     let at = Position::new(line, character);
     let range = Range::new(at, at);
     let old = CodeActionService::code_actions(&ctx, range);
-    assert!(old.iter().any(|action| matches!(action, CodeActionOrCommand::CodeAction(action) if action.title.starts_with("Auto-import `BaseDialog`"))));
+    let insert = Range::new(Position::new(1, 0), Position::new(1, 0));
+    let expected = vec![CodeActionOrCommand::CodeAction(
+        tower_lsp::lsp_types::CodeAction {
+            title: "Auto-import `BaseDialog` from `./BaseDialog.vue`".into(),
+            kind: Some(tower_lsp::lsp_types::CodeActionKind::QUICKFIX),
+            edit: Some(tower_lsp::lsp_types::WorkspaceEdit {
+                changes: Some(std::collections::HashMap::from([(
+                    uri.clone(),
+                    vec![tower_lsp::lsp_types::TextEdit {
+                        range: insert,
+                        new_text: "import BaseDialog from './BaseDialog.vue'\n".into(),
+                    }],
+                )])),
+                ..Default::default()
+            }),
+            is_preferred: Some(true),
+            ..Default::default()
+        },
+    )];
+    assert_eq!(
+        serde_json::to_value(&old).unwrap(),
+        serde_json::to_value(&expected).unwrap()
+    );
     let arena = Allocator::default();
     let original = vize_l1_to_l2::native_file::lower_sfc_native(
         &arena,
