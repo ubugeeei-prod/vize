@@ -116,6 +116,7 @@ script/no-reserved-props	L1 script	script-oxc	legacy-engine	-	-	script/props_emi
 script/no-restricted-globals	L1 script	script-oxc	legacy-engine	-	-	script/no_restricted_globals.rs
 script/no-restricted-members	L1 script	script-oxc	legacy-engine	-	-	script/no_restricted_members.rs
 script/no-side-effects-in-computed-properties	L1 script	script-oxc	legacy-engine	-	-	script/no_side_effects_in_computed.rs
+script/no-template-ref-outside-instance	L1 script	script-oxc	legacy-engine	-	-	script/no_template_ref_outside_instance.rs
 script/no-top-level-ref-in-script	L1 script	script-oxc	legacy-engine	-	-	script/no_top_level_ref_in_script.rs
 script/no-unstable-nested-components	L2 semantic	script-oxc	legacy-rule	croquis	-	script/no_unstable_nested_components.rs
 script/no-unused-emit-declarations	L1 script	script-oxc	legacy-engine	-	-	script/props_emits/no_unused_emit_declarations.rs
@@ -210,7 +211,8 @@ vue/attribute-order	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/attribute_
 vue/block-lang	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/block_lang.rs
 vue/camelcase	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/compatibility_template/core_rules/camelcase.rs
 vue/comment-directive	L1 syntax	relief-visitor	legacy-engine	-	-	vue/comment_directive.rs
-vue/component-definition-name-casing	L1 syntax	relief-visitor	legacy-rule	relief	yes	vue/component_definition_name_casing.rs
+vue/component-definition-name-casing	L1 syntax	relief-visitor+sfc-descriptor	legacy-engine	-	-	vue/component_definition_name_casing.rs
+vue/component-file-name-casing	L1 syntax	relief-visitor	legacy-rule	relief	yes	vue/component_file_name_casing.rs
 vue/component-name-in-template-casing	L2 semantic	relief-visitor	legacy-rule	croquis,relief	-	opinionated/vue/component_name_in_template_casing.rs
 vue/dot-notation	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	relief	-	vue/compatibility_template/core_rules/dot_notation.rs
 vue/enforce-style-attribute	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/compatibility_sfc/enforce_style_attribute.rs
@@ -220,7 +222,7 @@ vue/html-end-tags	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/html_end_tag
 vue/html-quotes	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	relief	-	vue/html_quotes.rs
 vue/html-self-closing	L1 syntax	relief-visitor	legacy-rule	relief	-	opinionated/vue/html_self_closing.rs
 vue/jsx-uses-vars	L1 script	script-oxc	legacy-engine	-	-	script/jsx_uses_vars.rs
-vue/match-component-file-name	L1 syntax	sfc-descriptor	legacy-rule	atelier_sfc	-	vue/match_component_file_name.rs
+vue/match-component-file-name	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/match_component_file_name.rs
 vue/max-lines-per-block	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/max_lines_per_block.rs
 vue/max-props	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/configured/max_props.rs
 vue/max-template-complexity	L1 syntax	sfc-descriptor	legacy-engine	-	-	facts/max_template_complexity.rs

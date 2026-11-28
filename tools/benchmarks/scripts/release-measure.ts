@@ -17,15 +17,14 @@
  * release codegen (fat LTO, one codegen unit) with Cargo's profile environment
  * variables, so no temporary branch has to edit `Cargo.toml`. The binaries
  * whose bytes ship are built with `--release`.
- *
- * Usage (Actions; see .github/workflows/shipped-profile-measure.yml):
- *   node tools/benchmarks/scripts/release-measure.ts --base <dir> --head <dir> --out <dir> [--no-twins]
- *   node tools/benchmarks/scripts/release-measure.ts --report <out-dir>
+ * Usage: node tools/benchmarks/scripts/release-measure.ts --base <dir> --head <dir> --out <dir> [--no-twins]
+ * Report: node tools/benchmarks/scripts/release-measure.ts --report <out-dir>
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   appendFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -36,6 +35,11 @@ import {
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { glibcFloorTarget } from "../../support/github/glibc-floor.ts";
+import {
+  publishMovedAttribution,
+  retainMeasuredProbes,
+  retainSourceCli,
+} from "./release-measure-attribution.ts";
 
 /** Instruction suites and the instruction-counts.mjs flags that collect them. */
 export const SUITES: ReadonlyArray<readonly [string, readonly string[]]> = [
@@ -241,6 +245,57 @@ function run(executable: string, args: string[], cwd: string, env: NodeJS.Proces
   assert.equal(result.status, 0, `${executable} ${args.join(" ")} failed in ${cwd}`);
 }
 
+/** Keep the actual Valgrind executable path independent of report labels. */
+export function collectInstructionSuite(
+  source: string,
+  scratch: string,
+  destination: string,
+  flags: readonly string[],
+  env: NodeJS.ProcessEnv,
+  collect: typeof run = run,
+): string {
+  // The collector puts executable links beside its output directory. Using
+  // base/head/base-twin/head-twin there changes argv0 length and guest stack
+  // alignment, even when the independently rebuilt executables are identical.
+  const capture = join(scratch, "instruction-capture");
+  rmSync(capture, { recursive: true, force: true });
+  mkdirSync(capture, { recursive: true });
+  const dir = join(capture, "measurement");
+  const failures: unknown[] = [];
+  try {
+    collect(
+      "node",
+      ["tools/benchmarks/scripts/instruction-counts.mjs", ...flags, "--collect", "--out", dir],
+      source,
+      env,
+    );
+  } catch (error) {
+    failures.push(error);
+  } finally {
+    try {
+      if (existsSync(dir))
+        cpSync(dir, destination, { recursive: true, force: false, errorOnExist: true });
+      const probes = join(
+        capture,
+        flags.includes("--formatter") ? "formatter-instruction-probes" : "instruction-probes",
+      );
+      retainMeasuredProbes(dir, probes, join(destination, "probes"));
+    } catch (error) {
+      failures.push(error);
+    } finally {
+      try {
+        rmSync(capture, { recursive: true, force: true });
+      } catch (error) {
+        failures.push(error);
+      }
+    }
+  }
+  if (failures.length === 1) throw failures[0];
+  if (failures.length > 1)
+    throw new AggregateError(failures, "instruction collection or evidence retention failed");
+  return destination;
+}
+
 /**
  * Build and measure one side into `<out>/<label>`. Every side builds in the
  * same, freshly emptied target directory with the pair's pinned build clock.
@@ -268,13 +323,11 @@ export function measureSide(
   const rows: Record<string, InstructionRow> = {};
   const binaries: Record<string, string> = {};
   for (const [suite, flags] of SUITES) {
-    // instruction-counts.mjs keeps its guest links beside the out directory,
-    // so every suite gets its own parent.
-    const dir = join(side, suite, "measurement");
-    run(
-      "node",
-      ["tools/benchmarks/scripts/instruction-counts.mjs", ...flags, "--collect", "--out", dir],
+    const dir = collectInstructionSuite(
       source,
+      scratch,
+      join(side, suite, "measurement"),
+      flags,
       env,
     );
     const folded = foldRuns(JSON.parse(readFileSync(join(dir, "measurement.json"), "utf8")));
@@ -325,6 +378,12 @@ export function measureSide(
       join(target, linuxTarget, "release", "libvize_vitrine.so"),
     ).size,
   };
+  retainSourceCli(
+    join(target, linuxTarget, "release", "vize"),
+    side,
+    gitHead(source),
+    linuxFloorTarget,
+  );
   const result: Side = { rows, sizes, binaries };
   writeFileSync(join(side, "side.json"), JSON.stringify(result, null, 2) + "\n");
   rmSync(target, { recursive: true, force: true });
@@ -415,6 +474,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const summary = join(resolve(publish), "summary.md");
     const destination = process.env.GITHUB_STEP_SUMMARY;
     if (existsSync(summary) && destination) appendFileSync(destination, readFileSync(summary));
+    publishMovedAttribution(resolve(publish), movedRows);
   } else if (reportOnly) {
     report(resolve(reportOnly));
   } else {

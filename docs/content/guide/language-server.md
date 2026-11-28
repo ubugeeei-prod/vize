@@ -25,6 +25,20 @@ with completion and navigation for `.vue` and Musea `.art.vue` files.
 | Formatting  | [Vize formatter](./formatter.md) for `.vue` files                                                   |
 | Ecosystem   | Vue Router route names and params, Vue I18n keys, Nuxt, and Void Vue helpers                        |
 
+### Template ref keys
+
+A template ref key, such as `box` in `useTemplateRef("box")` and `ref="box"`, behaves like one
+name. It is also spelled `$refs.box` or `$refs["box"]` (`this.$refs` in a script) and
+`:ref="'box'"`. Find references on any spelling lists every place the component spells the key,
+and rename rewrites all of them together. The variable the call is assigned to keeps its own
+name. Go to definition on a `useTemplateRef` argument or a `$refs` key reaches the elements that
+register the ref.
+
+The key is renamed only when every spelling is known. When the component also reaches refs
+through a computed `$refs` key, a `:ref` that isn't a plain string, or a `useTemplateRef` argument
+that isn't a plain string, the key gets no rename, so a rename never leaves one spelling behind. A
+key spelled `$refs.box` is renamed only to another identifier.
+
 ## Profiles
 
 Every editor integration starts the same server with one of three profiles. Choose by who owns Vue
@@ -176,6 +190,20 @@ vize lsp --debug
 
 Send the profile switches (`lint`, `typecheck`, `editor`, `ecosystem`, or single features such as
 `hover`) as `initializationOptions`.
+
+The TCP server listens on `127.0.0.1` only and serves the first connection it accepts. On Linux it
+also closes connections opened by other accounts. To make sure it serves the client that launched
+it, give it a token with `--token-file <path>` (or the `VIZE_LSP_TOKEN` environment variable) and
+send the same token as `initializationOptions.vizeToken`. A connection whose first message is not
+that `initialize` is closed, and the server waits for the next one:
+
+```bash
+vize lsp --port 9527 --token-file /path/to/token
+```
+
+```json
+{ "initializationOptions": { "vizeToken": "<contents of the token file>" } }
+```
 
 ## Troubleshooting
 

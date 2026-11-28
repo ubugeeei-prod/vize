@@ -1,9 +1,45 @@
-//! Parsing the committed fact table into [`Facts`].
+//! The fact-table parser: the oracle `tables.rs` is generated from and
+//! checked against (test-only; lints read the generated tables).
 
 use vize_l0::{FxHashMap, String, cstr};
 
-use super::{Attr, Cond, ElemId, Facts, Members, Ns};
+use super::{Attr, Bits, Cond, ElemId, Ns, Row};
 use crate::html_content_model::rows::ROWS;
+
+/// One parsed row (the owned form of [`super::Members`]).
+#[derive(Debug, Clone, Default)]
+pub(in crate::html_content_model) struct Parsed {
+    /// Unconditional members.
+    pub always: Bits,
+    /// Conditional members.
+    pub conditional: Vec<(ElemId, Cond)>,
+    /// Whether `#text` is a member.
+    pub text: bool,
+    /// The row's spec anchor.
+    pub anchor: &'static str,
+}
+
+impl Parsed {
+    fn absorb(&mut self, other: &Self) {
+        self.always.union(&other.always);
+        self.conditional.extend(other.conditional.iter().copied());
+        self.text |= other.text;
+    }
+}
+
+/// A parsed fact table, with the hashed lookups the generated tables replace.
+#[derive(Debug)]
+pub(in crate::html_content_model) struct ParsedFacts {
+    names: Vec<(Ns, &'static str)>,
+    ids: FxHashMap<(Ns, &'static str), ElemId>,
+    /// Names with ASCII uppercase (SVG camelCase): the only names a
+    /// lowercase tag can match without matching exactly.
+    cased: Vec<(Ns, &'static str, ElemId)>,
+    rows: Vec<Parsed>,
+    children: FxHashMap<ElemId, Parsed>,
+    /// Returned for a row the table failed to provide.
+    empty: Parsed,
+}
 
 /// The element universe's width: [`super::Bits`] holds 256 ids.
 const UNIVERSE: usize = 256;
@@ -11,11 +47,11 @@ const UNIVERSE: usize = 256;
 /// Upper bound on `children` rows in the committed table.
 const CHILDREN_ROWS: usize = 64;
 
-impl Facts {
+impl ParsedFacts {
     /// Parse a fact table, skipping malformed, unknown or duplicate rows. The
     /// table is committed data, so the unit tests assert that
     /// the internal `parse_reporting` path finds no defect before any lint runs.
-    pub fn parse(tsv: &'static str) -> Self {
+    pub(in crate::html_content_model) fn parse(tsv: &'static str) -> Self {
         Self::parse_reporting(tsv, &mut Vec::new())
     }
 
@@ -30,12 +66,12 @@ impl Facts {
             names: Vec::with_capacity(UNIVERSE),
             ids: FxHashMap::with_capacity_and_hasher(UNIVERSE, Default::default()),
             cased: Vec::new(),
-            rows: vec![Members::default(); ROWS.len()],
+            rows: vec![Parsed::default(); ROWS.len()],
             children: FxHashMap::with_capacity_and_hasher(CHILDREN_ROWS, Default::default()),
-            empty: Members::default(),
+            empty: Parsed::default(),
         };
         let mut seen = [false; ROWS.len()];
-        let mut categories: FxHashMap<&'static str, Members> =
+        let mut categories: FxHashMap<&'static str, Parsed> =
             FxHashMap::with_capacity_and_hasher(ROWS.len(), Default::default());
         for line in tsv
             .lines()
@@ -52,9 +88,9 @@ impl Facts {
                 defects.push(cstr!("malformed row `{line}`"));
                 continue;
             };
-            let mut row = Members {
+            let mut row = Parsed {
                 anchor,
-                ..Members::default()
+                ..Parsed::default()
             };
             for member in members.split(' ') {
                 if let Err(defect) = facts.add_member(&mut row, member, &categories) {
@@ -102,9 +138,9 @@ impl Facts {
 
     fn add_member(
         &mut self,
-        row: &mut Members,
+        row: &mut Parsed,
         member: &'static str,
-        categories: &FxHashMap<&'static str, Members>,
+        categories: &FxHashMap<&'static str, Parsed>,
     ) -> Result<(), String> {
         if member == "#text" {
             row.text = true;
@@ -156,6 +192,47 @@ impl Facts {
             self.cased.push((ns, local, id));
         }
         Some(id)
+    }
+}
+
+impl ParsedFacts {
+    /// The hashed lookup [`super::Facts::id`] replaced: an exact hit, then an
+    /// ASCII case-insensitive one.
+    pub(in crate::html_content_model) fn id(&self, ns: Ns, tag: &str) -> Option<ElemId> {
+        if let Some(id) = self.ids.get(&(ns, tag)) {
+            return Some(*id);
+        }
+        if !tag.bytes().any(|byte| byte.is_ascii_uppercase()) {
+            return self
+                .cased
+                .iter()
+                .find(|(name_ns, name, _)| *name_ns == ns && name.eq_ignore_ascii_case(tag))
+                .map(|(_, _, id)| *id);
+        }
+        self.names
+            .iter()
+            .position(|(name_ns, name)| *name_ns == ns && name.eq_ignore_ascii_case(tag))
+            .map(|index| index as ElemId)
+    }
+
+    /// A row's members.
+    pub(in crate::html_content_model) fn row(&self, row: Row) -> &Parsed {
+        self.rows.get(row as usize).unwrap_or(&self.empty)
+    }
+
+    /// The content-model row of an HTML element, when the table records one.
+    pub(in crate::html_content_model) fn children(&self, id: ElemId) -> Option<&Parsed> {
+        self.children.get(&id)
+    }
+
+    /// Every element the table names, in id order.
+    pub(in crate::html_content_model) fn universe(
+        &self,
+    ) -> impl Iterator<Item = (ElemId, Ns, &'static str)> + '_ {
+        self.names
+            .iter()
+            .enumerate()
+            .map(|(index, (ns, name))| (index as ElemId, *ns, *name))
     }
 }
 

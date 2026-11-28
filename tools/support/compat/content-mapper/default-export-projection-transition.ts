@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
+import { reviewedSource } from "./reviewed-source.ts";
 
 type Identity = { bytes: number; sha256: string };
 type FileTransition = {
@@ -26,7 +27,7 @@ const bytes = readFileSync(
 );
 assert.equal(
   createHash("sha256").update(bytes).digest("hex"),
-  "7c3d10799a562895a81aa275a15f790ad4071a1083676d012977d09246b2f298",
+  "836573627600cf5674cf494d7bdde89f87b8477ff20bb84a44a333ef2d83b259",
 );
 const record = JSON.parse(bytes.toString("utf8")) as SourceRecord;
 assert.equal(record.schema, "vize.defaultExportProjectionSource.v1");
@@ -48,7 +49,7 @@ export function beforeDefaultExportProjection(
   if (!file || identity(current).sha256 !== file.after.sha256) return current;
   assert.deepEqual(identity(current), file.after);
   for (const source of record.supportingSources) {
-    const path = new URL(source.path, sourceRoot);
+    const path = reviewedSource(source.path, sourceRoot);
     assert.equal(lstatSync(path).isFile(), true);
     const bytes = readFileSync(path);
     assert.equal(bytes.length, source.bytes);

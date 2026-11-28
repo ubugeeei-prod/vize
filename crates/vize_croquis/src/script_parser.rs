@@ -16,6 +16,7 @@
 //! - [`extract`] - Props/emits extraction and reactivity detection
 //! - [`walk`] - Scope walking functions
 
+mod art_target;
 mod async_components;
 mod define_art;
 mod execution_facts;
@@ -45,6 +46,7 @@ mod walk;
 pub use value_binding_origins::ValueBindingOrigins;
 pub(crate) use value_binding_origins::component_binding_reference;
 
+pub use art_target::{ArtTarget, infer_art_target, template_uses_component};
 pub use define_art::{parse_define_art, parse_define_art_meta};
 pub use module_exports::AuthoredModuleExport;
 pub(crate) use module_exports::ModuleExportCapture;
@@ -74,7 +76,7 @@ pub use recovery::{
 };
 pub(crate) use result::{ReactiveGetterContext, ReactiveValueOrigin, RuntimeObjectLiteral};
 pub use result::{ScriptParseResult, ScriptParserOptions};
-pub use shared::{SharedParseScope, SharedProgram, shared_program, with_shared_parse};
+pub use shared::{ScriptParses, SharedProgram, with_shared_parse};
 pub(crate) use typeof_refs::{
     annotation_has_value_reads, arguments_have_value_reads, has_value_type_reads,
     parameters_have_value_reads,

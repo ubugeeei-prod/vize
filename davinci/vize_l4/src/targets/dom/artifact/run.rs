@@ -121,6 +121,7 @@ pub(super) fn emit_dom_observed<'f, P>(
         prefix_identifiers: options.prefix_identifiers,
         untracked_children: lowered.artifact.features.has_child_values(),
         runtime_class: lowered.artifact.features.has_runtime_class_bindings(),
+        escape_names: false,
         hoist_static: options.hoist_static,
         is_ts: options.is_ts,
         strict_slot_params,
@@ -251,7 +252,7 @@ pub(super) fn emit_dom_observed<'f, P>(
     let patch_fact_entries = cx.patch_facts.materialized_len();
     let (preamble, imports_len) = cx.buf.preamble_with_imports_len(options);
     let helpers = cx.buf.helpers();
-    let code = cx.buf.code;
+    let code = cx.buf.code.into_compact();
     Ok(DomEmitObservation {
         emit: DomEmit {
             preamble,
