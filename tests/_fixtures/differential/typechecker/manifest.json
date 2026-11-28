@@ -64102,6 +64102,46 @@
       }
     },
     {
+      "id": "typechecker/generic-constructor-model-payload/bound-instance-payloads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_constructor_model_payload::generic_constructor_listeners_read_the_props_bound_instance",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-constructor-model-payload/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "generic-constructor-model-payload/App.vue.txt",
+          "sha256": "65266e8fdfb49794e24b0c146f5a0e5adc4a9100d2acabb33517b707d9ac2c2d"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-constructor-model-payload/cases.json",
+          "sha256": "dc9623591d6ea2ee83bcd281332eda7ac704ea68589e7aa8f9e0fbe6eb47c53c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_model_payload::generic_constructor_listeners_read_the_props_bound_instance; an unmarked generic constructor intersection, or a lone generic constructor without $emit, is constructed with the bound props as vue-tsc's new Component(props), so its update:modelValue payload is the bound modelValue type instead of the erased unknown, for both listener spellings and under v-if; a non-generic constructor keeps its declared payload. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/generic-hoisted-alias-forwarding",
       "state": "active",
       "targets": [
@@ -64594,6 +64634,78 @@
               "ts"
             ],
             "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/incremental-module-augmentation/warm-runs",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_incremental_augmentation_cli::warm_runs_follow_module_augmentations_joining_changing_and_leaving_the_program",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "incremental-module-augmentation/App.vue.txt",
+          "role": "unchanged-augmentation-consumer",
+          "sha256": "da1fa0290776666e0826f0a1882616d284ba9de2b9a8e5c75c94d688161ca962"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-plain.ts.txt",
+          "role": "entry-without-augmentation",
+          "sha256": "c8cc3b8229cc1798eb1418e32a71060dc19458c8a183dfd071bc43ec94a798a3"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-plugin.ts.txt",
+          "role": "entry-importing-plugin-augmentation",
+          "sha256": "8b7ba4d17237bbe1505b6e50fd74662b4505fd08772a2ee6317ab312b439a03b"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-augmenting.ts.txt",
+          "role": "entry-declaring-augmentation",
+          "sha256": "b97eb6753c7a87e4cc6a4ed6b31af6303bb64dc7593e04fe94c744a88de3cf0f"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-augmenting-other.ts.txt",
+          "role": "entry-declaring-other-augmentation",
+          "sha256": "60083adedff8ceb2cd9957e6c0fc53cd394ed9fab8c447892e6fc9eb45f7232b"
+        },
+        {
+          "file": "node_modules/dayjs/package.json",
+          "path": "incremental-module-augmentation/dayjs-package.json.txt",
+          "role": "augmented-package-manifest",
+          "sha256": "5899cb8ac4da9d68af2d6b48db5fd6137ac780af4494a1332a0d8e7e14c62fdb"
+        },
+        {
+          "file": "node_modules/dayjs/index.d.ts",
+          "path": "incremental-module-augmentation/dayjs-index.d.ts.txt",
+          "role": "augmented-package-declaration",
+          "sha256": "ded93c298ce444c385342ba02496368ce5026be94d0e67de6147dbf1d77c49d7"
+        },
+        {
+          "file": "node_modules/dayjs/plugin/relativeTime.d.ts",
+          "path": "incremental-module-augmentation/dayjs-relativeTime.d.ts.txt",
+          "role": "plugin-augmentation-declaration",
+          "sha256": "e92150708de7f6be401b946e6067b0bc712706d34f9323e76f1b914d1fa2eb7d"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "warm_runs_follow_module_augmentations_joining_changing_and_leaving_the_program; one vize check per step over the same incremental build info: plain entry, unchanged rerun, plugin augmentation import joins, import removed, local augmentation joins, augmentation member changes, unchanged rerun. Each step reports exactly the cold-run TS2339 set for the unchanged App.vue."
           }
         ]
       }
@@ -65457,6 +65569,71 @@
               "ts"
             ],
             "selector": "normalized_typescript_before_route_call_keeps_page_specialization physically consumes these inputs, checks LF/CRLF and decoded/escaped route calls and exact following diagnostic endpoints. Source CLI synthetic-provider clean/wrong-type controls are separate from the unchanged official Router CLI/editor oracle. Input-only registration; no native parity credit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/plugin-augmentation-imports/entry-registered-plugin",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_plugin_augmentation_imports_cli::explicit_check_sees_plugin_augmentations_registered_by_the_entry",
+      "inputs": [
+        {
+          "path": "plugin-augmentation-imports/tsconfig.json.txt",
+          "role": "project-config",
+          "sha256": "5e65fa9277e3b0ba7949df9088e8a33535d8b04970e651297a7a8201ba7dcab0"
+        },
+        {
+          "path": "plugin-augmentation-imports/main.ts.txt",
+          "role": "entry-registering-plugin",
+          "sha256": "70aa2ada8031f7c5decf84ee48bed671c71055081a2222982b57c7f87bbd7919"
+        },
+        {
+          "path": "plugin-augmentation-imports/App.vue.txt",
+          "role": "checked-sfc-using-augmented-member",
+          "sha256": "edfbc64d7b3ed1ef42fb0b5198f0fb167391ef33b8dec508090325dfba934c95"
+        },
+        {
+          "path": "plugin-augmentation-imports/Misuse.vue.txt",
+          "role": "checked-sfc-misusing-augmented-member",
+          "sha256": "9379e9cacc9bae29d6eed6ee9f9b6b2d802afe39b7429e25b9e276a7377d3f64"
+        },
+        {
+          "path": "plugin-augmentation-imports/dayjs-package.json.txt",
+          "role": "host-package-manifest",
+          "sha256": "fc7e8b46730188ac6831a399d759e7e17472b194d2d7e85c0b127c577c102103"
+        },
+        {
+          "path": "plugin-augmentation-imports/dayjs-index.d.ts.txt",
+          "role": "host-package-declaration",
+          "sha256": "e9dd9e1a12ba5c44409045e9eea8a22331443b939ce3f1703363ab8502b37336"
+        },
+        {
+          "path": "plugin-augmentation-imports/dayjs-relativeTime.d.ts.txt",
+          "role": "plugin-augmentation-declaration",
+          "sha256": "de211877c871bfbc36d9a27c176ce2443572c96107cc0e66c15534dd0acfd174"
+        },
+        {
+          "path": "plugin-augmentation-imports/check.observed.json",
+          "role": "complete-current-observation",
+          "sha256": "cb507096e8b80726b0658859dfd52287441a097cb110dc2a9913aa9a6a0d72d7"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "source-built `vize check src/App.vue src/Misuse.vue --tsconfig tsconfig.json` where only src/main.ts imports dayjs/plugin/relativeTime: the entry becomes a program root, so the plugin's `declare module 'dayjs'` augmentation reaches the checked SFCs and the diagnostics equal vue-tsc 3.3.14 -p tsconfig.json (one TS2345, no TS2339)."
           }
         ]
       }
@@ -71504,6 +71681,46 @@
       }
     },
     {
+      "id": "typechecker/slot-condition-outlet-read/declared-slot-conditions",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::slot_condition_outlet_read::slot_conditions_that_render_their_slot_are_not_uncalled_function_checks",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "slot-condition-outlet-read/tsconfig.json.txt",
+          "sha256": "fa4012f10b56094bc621384332dca40f2741193c43334482675fc73c8b50b8e4"
+        },
+        {
+          "file": "src/SlotGuard.vue",
+          "path": "slot-condition-outlet-read/SlotGuard.vue.txt",
+          "sha256": "a9366c690ead152ac2b16966002fff658d41e2ab0b48eab69d55eeb7ce6cf397"
+        },
+        {
+          "file": "cases.json",
+          "path": "slot-condition-outlet-read/cases.json",
+          "sha256": "1e304cb058cb31e536cfc4e0580a8d1982adfeef0884e3121fee2c10f822aad5"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::slot_condition_outlet_read::slot_conditions_that_render_their_slot_are_not_uncalled_function_checks; a v-if or v-else-if that tests a declared slot and renders it through a <slot> outlet in its branch, or on the outlet itself, reads that slot inside its block, so it is not TS2774; a condition whose branch renders no outlet keeps vue-tsc's TS2774. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/slot-type-message-10902",
       "state": "active",
       "targets": [
@@ -71954,6 +72171,51 @@
       }
     },
     {
+      "id": "typechecker/undeclared-listener-index-signature/fallthrough-listeners",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::undeclared_listener_index_signature::undeclared_listeners_stay_clean_under_no_property_access_from_index_signature",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "undeclared-listener-index-signature/tsconfig.json.txt",
+          "sha256": "4bc45e7cfb130cac041c4df2deb3bdf25e8b72b756379157e384f1f4af095d8b"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "undeclared-listener-index-signature/Child.vue.txt",
+          "sha256": "60cd5e578c85995ca4fb8bf05ecca1f4e2edf88aff1f1279f9a36dec08674829"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "undeclared-listener-index-signature/Parent.vue.txt",
+          "sha256": "607e4cfd2a591dca319e2dbd6863d6bca39ae44d42e8b5369b9b5c7ea1a494e8"
+        },
+        {
+          "file": "cases.json",
+          "path": "undeclared-listener-index-signature/cases.json",
+          "sha256": "bf52505ebd6a9332ea82d9a0e43e2f81cac9c8e13c734f77863b6ce92d1d2110"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::undeclared_listener_index_signature::undeclared_listeners_stay_clean_under_no_property_access_from_index_signature; under noPropertyAccessFromIndexSignature a listener for an undeclared event (@click, @blur, kebab @focus-in) reads its navigation key with element access, so it is not TS4111; a declared event keeps its handler check. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/v-slot-parameter-default-13415/semantic-diagnostics-survive",
       "state": "active",
       "targets": [
@@ -71993,6 +72255,66 @@
               "ts"
             ],
             "selector": "defaulted_v_slot_pattern_preserves_the_project_semantic_pass; reported defaulted destructuring stays parseable while a separate semantic error remains visible. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/vapor-sfc-component-type/vapor-default-export",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_default_export_is_a_vapor_component",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "vapor-sfc-component-type/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Plain.vue",
+          "path": "vapor-sfc-component-type/Plain.vue.txt",
+          "sha256": "4a43ec6209f83b4407723632dec45c8656cc31bfde95a4ddc1d82eecb68bbd81"
+        },
+        {
+          "file": "src/Typed.vue",
+          "path": "vapor-sfc-component-type/Typed.vue.txt",
+          "sha256": "3291a2947c66e8a5397111aaaf3fc436f55e60137c01c396eb83ec8c4f388555"
+        },
+        {
+          "file": "src/Slotted.vue",
+          "path": "vapor-sfc-component-type/Slotted.vue.txt",
+          "sha256": "9d9b688dbdd8a09b5e6e4fe16a390a02cf5efbc8d732b3edf61c0dccf66b2121"
+        },
+        {
+          "file": "src/Vdom.vue",
+          "path": "vapor-sfc-component-type/Vdom.vue.txt",
+          "sha256": "525edb826d1b8f00566c8a9632775ead30f9dcf61941c57894d2c71bd7af59b5"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "vapor-sfc-component-type/Parent.vue.txt",
+          "sha256": "c21d51a9e288d5f51601e56ed6bfa3ce48ae29efa8ca33881557455050de9e02"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "vapor-sfc-component-type/main.ts.txt",
+          "sha256": "8fb1fe44470a0e049be970641ac44e45d177fcc3da36e7c053ae840ddb140e4e"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_default_export_is_a_vapor_component; a <script setup vapor> SFC exports the functional component signature vue-tsc 3.3.14 emits for it (language-core reads the vapor attribute as a bare generic), so createVaporApp and VaporComponent accept it with or without props and emits, and a VDOM template still checks its props. A required defineSlots slot and a VDOM SFC stay rejected at the positions vue-tsc reports. Input-only registration; no native parity claim."
           }
         ]
       }

@@ -1,0 +1,3 @@
+import 'dayjs/plugin/relativeTime'
+
+export const ready = true

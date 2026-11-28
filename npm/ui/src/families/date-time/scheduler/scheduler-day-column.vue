@@ -8,12 +8,12 @@ import type { SchedulerDayColumnState } from "./scheduler-types.ts";
 
 const { column } = defineProps<{
   /** Day and timed placements rendered by this column. @default undefined (required) */
-  readonly column: SchedulerDayColumnState<unknown>;
+  readonly column: SchedulerDayColumnState;
 }>();
 
 defineSlots<{
   /** Event content for each placement; defaults to the event title. */
-  event(props: TimeGridPlacement<unknown>): unknown;
+  event(props: TimeGridPlacement): unknown;
 }>();
 
 const context = schedulerContext.use();
