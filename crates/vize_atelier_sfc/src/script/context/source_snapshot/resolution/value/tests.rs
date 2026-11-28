@@ -12,11 +12,26 @@ fn write(root: &Path, name: &str, source: &str) {
 fn type_and_value_routes_keep_their_distinct_positive_and_negative_cells() {
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path().canonicalize().unwrap();
-    write(&root, "tools.js", "export const factory = () => null");
+    write(
+        &root,
+        "Layout.vue",
+        include_str!(
+            "../../../../../../../../tests/_fixtures/differential/compiler/type-and-value-imports-13976/Layout.vue.txt"
+        ),
+    );
+    write(
+        &root,
+        "tools.js",
+        include_str!(
+            "../../../../../../../../tests/_fixtures/differential/compiler/type-and-value-imports-13976/tools.js.txt"
+        ),
+    );
     write(
         &root,
         "tools.d.ts",
-        "export declare const factory: () => null",
+        include_str!(
+            "../../../../../../../../tests/_fixtures/differential/compiler/type-and-value-imports-13976/tools.d.ts.txt"
+        ),
     );
     write(
         &root,
@@ -25,7 +40,7 @@ fn type_and_value_routes_keep_their_distinct_positive_and_negative_cells() {
     );
     for value_first in [false, true] {
         let snapshot = TypeSourceSnapshot::default();
-        let importer = root.join("App.vue");
+        let importer = root.join("Layout.vue");
         let value = || snapshot.resolve_value_import(&importer, "./tools.js");
         let types = || snapshot.resolve_import(&importer, "./tools.js");
         if value_first {
