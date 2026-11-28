@@ -26,7 +26,7 @@ impl<'a> DeclarationProgram<'a> {
     #[must_use]
     pub fn recovered(&self) -> Option<&Program<'a>> {
         let parsed = self.0.parsed();
-        (!parsed.panicked).then_some(&parsed.program)
+        (!parsed.fatal_error).then_some(&parsed.program)
     }
 
     /// Projection and completion require a successful parse without diagnostics.
