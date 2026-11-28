@@ -1,4 +1,4 @@
-/** Source owners for the literal default contracts of direct public SFC exports. */
+/** Source owners for the default contracts of direct public SFC exports. */
 import { readFileSync } from "node:fs";
 import { posix, resolve } from "node:path";
 
@@ -36,6 +36,7 @@ export const frescoSfcDefaultContracts = [
     dependencies: ["../protocol.ts"],
   },
   { name: "Markdown", count: 6, contract: "markdown-types.ts" },
+  { name: "Slider", count: 17, contract: "slider-types.ts" },
 ] as const;
 
 /** Read each source contract from the checkout, preserving real SFC import binding. */

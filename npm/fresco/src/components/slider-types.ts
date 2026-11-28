@@ -3,39 +3,39 @@ export type SliderOrientation = "horizontal" | "vertical";
 
 /** Public props for the controlled Fresco Slider. */
 export interface SliderProps {
-  /** Current controlled value. */
+  /** Current controlled value before range normalization. @default 0 */
   modelValue?: number;
-  /** Inclusive lower bound. */
+  /** Inclusive lower bound. @default 0 */
   min?: number;
-  /** Inclusive upper bound. */
+  /** Inclusive upper bound. @default 100 */
   max?: number;
-  /** Arrow-key and wheel increment. */
+  /** Arrow-key and wheel increment. @default 1 */
   step?: number;
-  /** PageUp/PageDown increment. Defaults to ten steps. */
+  /** PageUp/PageDown increment; absence uses ten normalized steps. @default undefined */
   pageStep?: number;
-  /** Number of terminal cells in the track. */
+  /** Number of terminal cells in the track. @default 20 */
   length?: number;
-  /** Track direction. */
+  /** Track direction. @default "horizontal" */
   orientation?: SliderOrientation;
-  /** Whether the slider owns keyboard and mouse input. */
+  /** Whether the slider owns keyboard and mouse input. @default false */
   focused?: boolean;
-  /** Prevent value changes and render a dimmed track. */
+  /** Prevent value changes and render a dimmed track. @default false */
   disabled?: boolean;
-  /** Glyph before the thumb. */
+  /** Glyph before the thumb. @default "━" */
   filled?: string;
-  /** Glyph after the thumb. */
+  /** Glyph after the thumb. @default "─" */
   empty?: string;
-  /** Thumb glyph. */
+  /** Thumb glyph. @default "●" */
   thumb?: string;
-  /** Unfilled track color. */
+  /** Unfilled track color. @default "gray" */
   fg?: string;
-  /** Filled track color. */
+  /** Filled track color. @default "green" */
   filledFg?: string;
-  /** Thumb color. */
+  /** Thumb color. @default "cyan" */
   thumbFg?: string;
-  /** Accessible label for the slider. */
+  /** Accessible label for the slider. @default "Slider" */
   label?: string;
-  /** Format the current value in the accessible label. */
+  /** Format the normalized value in the accessible label. @default (value) => String(value) */
   formatValue?: (value: number) => string;
 }
 

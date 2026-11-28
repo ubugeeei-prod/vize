@@ -1,4 +1,4 @@
-/** Bind literal script-setup defaults to their exact imported public interface. */
+/** Bind source-checked script-setup defaults to their exact imported public interface. */
 import { dirname, resolve } from "node:path";
 
 import { parse } from "@vue/compiler-sfc";
@@ -13,7 +13,7 @@ import { commentText, memberName } from "./ts-scope.ts";
 import { compiledImplicitPropDefaults } from "./compiled-sfc-defaults.ts";
 import { componentPropInterface } from "./component-prop-interface.ts";
 
-function literal(expression: ts.Expression): string {
+function literal(expression: ts.Expression, member: ts.PropertySignature): string {
   if (ts.isStringLiteralLike(expression)) return JSON.stringify(expression.text);
   if (ts.isNumericLiteral(expression)) return String(Number(expression.text));
   if (expression.kind === ts.SyntaxKind.TrueKeyword) return "true";
@@ -26,6 +26,42 @@ function literal(expression: ts.Expression): string {
     expression.expression.text === "0"
   )
     return "undefined";
+  if (ts.isArrowFunction(expression)) {
+    const parameter = expression.parameters[0];
+    const declared = member.type;
+    const body = expression.body;
+    if (
+      expression.parameters.length === 1 &&
+      !expression.modifiers?.length &&
+      !expression.typeParameters?.length &&
+      !expression.type &&
+      parameter &&
+      ts.isIdentifier(parameter.name) &&
+      parameter.name.text !== "String" &&
+      !parameter.dotDotDotToken &&
+      !parameter.questionToken &&
+      !parameter.initializer &&
+      !parameter.modifiers?.length &&
+      parameter.type?.kind === ts.SyntaxKind.NumberKeyword &&
+      declared &&
+      ts.isFunctionTypeNode(declared) &&
+      !declared.typeParameters?.length &&
+      declared.parameters.length === 1 &&
+      !declared.parameters[0]?.dotDotDotToken &&
+      !declared.parameters[0]?.questionToken &&
+      !declared.parameters[0]?.initializer &&
+      declared.parameters[0]?.type?.kind === ts.SyntaxKind.NumberKeyword &&
+      declared.type.kind === ts.SyntaxKind.StringKeyword &&
+      ts.isCallExpression(body) &&
+      ts.isIdentifier(body.expression) &&
+      body.expression.text === "String" &&
+      !body.typeArguments?.length &&
+      body.arguments.length === 1 &&
+      ts.isIdentifier(body.arguments[0]!) &&
+      body.arguments[0].text === parameter.name.text
+    )
+      return "(value) => String(value)";
+  }
   throw new Error(`Unsupported SFC prop default: ${expression.getText()}`);
 }
 
@@ -69,6 +105,7 @@ function booleanType(
  *
  * Mixed scripts, generic/merged interfaces, unsupported bases, rest/computed bindings,
  * macro shadows, factories, and indirect defaults require their own contract.
+ * The closed number-to-String callback is checked separately from Vue factories.
  * No application code is evaluated.
  */
 export function sfcComponentPropDefaults(
@@ -239,7 +276,11 @@ export function sfcComponentPropDefaults(
         documented: tags[0] ? commentText(tags[0].comment).trim() : null,
         runtime:
           compiled?.get(name) ??
-          (value ? literal(value) : booleanType(member.type!, contracts) ? "false" : "undefined"),
+          (value
+            ? literal(value, member)
+            : booleanType(member.type!, contracts)
+              ? "false"
+              : "undefined"),
       },
     ];
   });

@@ -17,6 +17,7 @@ import {
 
 import { assertFrameBufferProjection, observeStyledFrameBuffer } from "./frame-buffer.ts";
 import { observeMarkdown } from "./markdown.ts";
+import { assertSliderProjection, observeSlider, observeSliderFunctionDefault } from "./slider.ts";
 
 type PublicProps = {
   Select: components.SelectProps<string>;
@@ -41,6 +42,7 @@ type PublicProps = {
   Transform: components.TransformProps;
   FrameBuffer: components.FrameBufferProps;
   Markdown: components.MarkdownProps;
+  Slider: components.SliderProps;
 };
 type ComponentName = keyof PublicProps;
 type BooleanProp<Props> = {
@@ -71,6 +73,7 @@ const fixture = {
   Transform: { transform: (line: string, index: number) => `${index}:${line.toUpperCase()}` },
   FrameBuffer: { lines: Object.freeze(["  padded  ", "", "日本語 🐟"]) },
   Markdown: { source: "# Title" },
+  Slider: {},
 } satisfies PublicProps;
 const names = Object.keys(fixture) as ComponentName[];
 const modes = ["omitted", "undefined", "true", "false"] as const;
@@ -98,6 +101,7 @@ const booleanProps: { [Name in ComponentName]: readonly BooleanProp<PublicProps[
   Transform: [],
   FrameBuffer: ["bold", "dim", "italic", "underline", "inverse"],
   Markdown: [],
+  Slider: ["focused", "disabled"],
 };
 const visibleText: Record<Exclude<ComponentName, "FrameBuffer">, string> = {
   Select: "First",
@@ -121,6 +125,7 @@ const visibleText: Record<Exclude<ComponentName, "FrameBuffer">, string> = {
   Newline: "",
   Transform: "0:FIRST\n1:SECOND",
   Markdown: "Title",
+  Slider: `●${"─".repeat(19)}`,
 };
 const slotText: Partial<Record<ComponentName, string>> = {
   Stack: "Stack content",
@@ -140,6 +145,7 @@ interface Observation {
   wrapperProps: Record<string, string>;
   runtimeProps: Record<string, string>;
   frame: FrescoFrameSnapshot;
+  functionDefault?: ReturnType<typeof observeSliderFunctionDefault>;
 }
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -191,6 +197,7 @@ const transformLabelRows: {
 
 function canonical(value: unknown): string {
   if (value === undefined) return "undefined";
+  if (typeof value === "function") return "[function]";
   const result = JSON.stringify(value);
   assert.ok(typeof result === "string", "observed prop must have a JSON value or be undefined");
   return result;
@@ -266,6 +273,15 @@ async function observe(name: ComponentName, key: string | null, mode: InputMode)
       records.map(({ name: prop }) => [prop, canonical(runtime.props[prop])]),
     );
     const frame = mounted.captureFrame();
+    const functionDefault =
+      name === "Slider" ? observeSliderFunctionDefault(runtime.props.formatValue) : undefined;
+    if (name === "Slider")
+      assertSliderProjection(mounted, {
+        value: 0,
+        focused: props.focused === true,
+        disabled: props.disabled === true,
+        label: "Slider: 0",
+      });
     if (name === "FrameBuffer")
       assertFrameBufferProjection(mounted, { ...fixture.FrameBuffer, ...props }, frame);
     else check(frame.output.includes(visibleText[name]), `${name}: visible label`);
@@ -333,13 +349,22 @@ async function observe(name: ComponentName, key: string | null, mode: InputMode)
         frame.output.includes("─".repeat(80)) === (runtimeProps.borderBottom === "true"),
         `Header/${mode}: bottom border`,
       );
-    rows.push({ component: name, key, mode, wrapperProps, runtimeProps, frame });
+    rows.push({ component: name, key, mode, wrapperProps, runtimeProps, frame, functionDefault });
     if (key === null) {
-      for (const record of records)
+      for (const record of records) {
+        if (name === "Slider" && record.name === "formatValue") {
+          assert.equal(record.documented, "(value) => String(value)");
+          assert.ok(
+            functionDefault,
+            "Function behavior is separate from source-expression evidence",
+          );
+          continue;
+        }
         check(
           runtimeProps[record.name] === record.documented,
           `${name}.${record.name}: documented ${record.documented}, public omission ${runtimeProps[record.name]}`,
         );
+      }
     } else {
       const record = records.find(({ name: prop }) => prop === key);
       assert.ok(record, `${name}.${key}: source-owned default`);
@@ -444,9 +469,18 @@ try {
   );
 }
 check(markdownRows.length === 3, "all three real Markdown extension scenarios must execute");
+let slider: Awaited<ReturnType<typeof observeSlider>> | undefined;
+try {
+  slider = await observeSlider(warnings);
+} catch (error: unknown) {
+  violations.push(
+    `Slider extension path: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+  );
+}
+check(slider?.rows.length === 8, "all eight real Slider interaction scenarios must execute");
 check(
-  rows.length === 122,
-  "all twenty-two public components and twenty-five four-way Boolean probes must execute",
+  rows.length === 131,
+  "all twenty-three public components and twenty-seven four-way Boolean probes must execute",
 );
 check(warnings.length === 0, `Vue warnings: ${warnings.join("; ")}`);
 const nativeAddons = Object.keys(createRequire(import.meta.url).cache).filter((filename) =>
@@ -461,7 +495,7 @@ const entrypoints = Object.fromEntries(
 );
 writeFileSync(
   output,
-  `${JSON.stringify({ nodeEnv: process.env.NODE_ENV, entrypoints, rows, transformLabelRows, styledFrameBuffer, markdownRows, violations, warnings, nativeAddons }, null, 2)}\n`,
+  `${JSON.stringify({ nodeEnv: process.env.NODE_ENV, entrypoints, rows, transformLabelRows, styledFrameBuffer, markdownRows, slider, violations, warnings, nativeAddons }, null, 2)}\n`,
 );
 for (const violation of violations) console.error(violation);
 process.exitCode = violations.length === 0 ? 0 : 1;

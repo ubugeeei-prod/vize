@@ -10,7 +10,7 @@ export interface ComponentPropDefault {
   readonly name: string;
   /** Documented literal, or null when the field has no default tag. */
   readonly documented: string | null;
-  /** Canonical JavaScript literal or undefined, derived from the Vue declaration. */
+  /** Canonical literal or admitted closed callback expression from the Vue declaration. */
   readonly runtime: string;
 }
 
