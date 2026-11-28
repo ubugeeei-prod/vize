@@ -1,7 +1,7 @@
 //! `type/no-unnecessary-type-arguments` for generics declared outside the
 //! script: imported interfaces, functions, classes and overloads, library
 //! packages and `lib.dom.d.ts`, against typescript-eslint v8.72.2.
-use super::{corsa_available, failure_context, lint_sfc_with_corsa};
+use super::super::{corsa_available, failure_context, lint_sfc_with_corsa};
 use crate::{LintPreset, Linter, Severity};
 use std::path::Path;
 
