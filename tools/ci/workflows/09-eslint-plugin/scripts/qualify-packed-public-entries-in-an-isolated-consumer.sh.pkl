@@ -14,9 +14,12 @@ commands {
   cp npm/linter/eslint/test/real-projects.ts "$VIZE_ESLINT_PACKED_CONSUMER/real-projects.ts"
   export VIZE_ESLINT_PROJECT_ROOT="$GITHUB_WORKSPACE"
   export VIZE_ESLINT_PROJECT_EVIDENCE="$VIZE_ESLINT_EVIDENCE/real-projects.json"
-  (cd "$VIZE_ESLINT_PACKED_CONSUMER" && node --experimental-strip-types consumer.ts) > "$VIZE_ESLINT_EVIDENCE/packed-consumer.json"
+  export VIZE_ESLINT_PROVIDER_EVIDENCE="$VIZE_ESLINT_EVIDENCE/packed-providers.json"
+  export VIZE_ESLINT_SOURCE_AUTHORITY="$VIZE_ESLINT_EVIDENCE/source.json"
   cp "$VIZE_ESLINT_PACKED_CONSUMER/package.json" "$VIZE_ESLINT_EVIDENCE/packed-package.json"
   cp "$VIZE_ESLINT_PACKED_CONSUMER/pnpm-lock.yaml" "$VIZE_ESLINT_EVIDENCE/packed-pnpm-lock.yaml"
+  cp "$VIZE_ESLINT_PACKED_CONSUMER/pnpm-workspace.yaml" "$VIZE_ESLINT_EVIDENCE/packed-pnpm-workspace.yaml"
+  (cd "$VIZE_ESLINT_PACKED_CONSUMER" && node --experimental-strip-types consumer.ts) > "$VIZE_ESLINT_EVIDENCE/packed-consumer.json"
   node "$VIZE_CI_FILES/qualify-packed-public-entries-in-an-isolated-consumer-2.ts"
   """#
 }

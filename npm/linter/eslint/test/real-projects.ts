@@ -58,7 +58,6 @@ export async function qualifyRealProjects({
   native,
   projectRoot,
 }: Consumer) {
-  assert.equal(plugin.rules, bridge.rules, "the installed adapter must retain the shared rules");
   const configuration = (selected: ESLint.Plugin): Linter.Config[] => [
     {
       ...plugin.configs.recommended,
@@ -66,23 +65,12 @@ export async function qualifyRealProjects({
       settings: { vize: { helpLevel: "none", locale: "en", preset: "incremental" } },
     },
   ];
-  const installed = new ESLint({
-    overrideConfigFile: true,
-    overrideConfig: configuration(plugin),
-    fix: true,
-  });
-  const reference = new ESLint({
-    overrideConfigFile: true,
-    // The compatibility bridge retains its host's Context type in declarations;
-    // its actual rule objects are the ones exercised by the public adapter.
-    overrideConfig: configuration(bridge as unknown as ESLint.Plugin),
-    fix: true,
-  });
   const report = {
     schema: "vize.eslint.real-projects.v1",
     owner: "linter/vize_patina",
     issue: 13019,
     maturity: "experimental",
+    error: null as unknown,
     projects: [] as { root: string; manifestSha256: string; files: ProjectFile[] }[],
   };
   const original = native.lintPatinaSfc;
@@ -93,6 +81,19 @@ export async function qualifyRealProjects({
     return result;
   };
   try {
+    assert.equal(plugin.rules, bridge.rules, "the installed adapter must retain the shared rules");
+    const installed = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: configuration(plugin),
+      fix: true,
+    });
+    const reference = new ESLint({
+      overrideConfigFile: true,
+      // The compatibility bridge retains its host's Context type in declarations;
+      // its actual rule objects are the ones exercised by the public adapter.
+      overrideConfig: configuration(bridge as unknown as ESLint.Plugin),
+      fix: true,
+    });
     for (const project of projects) {
       const directory = path.join(projectRoot, project.root);
       const manifest = fs.readFileSync(path.join(directory, "package.json"), "utf8");
@@ -174,6 +175,17 @@ export async function qualifyRealProjects({
       }
     }
     return report;
+  } catch (error) {
+    report.error = {
+      name: (error as Error).name,
+      ownProperties: Object.fromEntries(
+        Object.getOwnPropertyNames(error).map((key) => [
+          key,
+          (error as Record<string, unknown>)[key],
+        ]),
+      ),
+    };
+    throw error;
   } finally {
     native.lintPatinaSfc = original;
     if (process.env.VIZE_ESLINT_PROJECT_EVIDENCE) {

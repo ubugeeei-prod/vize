@@ -17,6 +17,7 @@ const files = [
   "npm/linter/oxlint/src/eslint.ts",
   "npm/linter/oxlint/src/eslint-source.ts",
   "npm/linter/oxlint/src/native.ts",
+  "npm/linter/oxlint/dist/eslint.mjs",
 ];
 const inputs = Object.fromEntries(
   files.map((file) => {
