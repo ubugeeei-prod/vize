@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 export const jsxUnionSpreadRecord = "tests/_fixtures/tooling/jsx-union-spread.json";
 export const jsxUnionSpreadRecordSha256 =
-  "1b7bc8591913645b862717138b62342a0d33f82b4a26439ed0cc7f191310ff4d";
+  "1e5d9ca8305e72e759203f260140f93cf5bc9201cf387652895ad11b33baffec";
 
 type Identity = { bytes: number; sha256: string };
 type Hunk = { before: string; after: string };
