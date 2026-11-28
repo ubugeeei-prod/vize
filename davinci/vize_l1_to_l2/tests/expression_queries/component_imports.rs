@@ -40,7 +40,11 @@ fn compare_declarations(owner: &NativeSfcObservation<'_>) {
             let start = script.loc.start as u32;
             originals.insert(
                 (start + local.span.start, start + local.span.end),
-                (local.name.as_str(), import.source.value.as_str(), export),
+                (
+                    local.name.as_str(),
+                    import.source.value.as_str().unwrap(),
+                    export,
+                ),
             );
         }
     }

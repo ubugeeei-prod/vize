@@ -9,8 +9,8 @@
 //! value, not markup, renders as text, as the template's interpolation does.
 
 use oxc_ast::ast::{
-    CallExpression, ConditionalExpression, Expression, FormalParameters, LogicalExpression,
-    LogicalOperator, Statement,
+    ArrowFunctionBody, CallExpression, ConditionalExpression, Expression, FormalParameters,
+    LogicalExpression, LogicalOperator, Statement,
 };
 use oxc_span::GetSpan;
 use vize_l0::{Box, Span, String, Vec};
@@ -266,27 +266,24 @@ fn map_parts<'e, 'x>(
     let [argument] = call.arguments.as_slice() else {
         return None;
     };
-    let (params, statements, expression_body) = match unwrap_parens(argument.as_expression()?) {
-        Expression::ArrowFunctionExpression(arrow) => {
-            (&*arrow.params, &arrow.body.statements, arrow.expression)
-        }
+    let (params, returned) = match unwrap_parens(argument.as_expression()?) {
+        Expression::ArrowFunctionExpression(arrow) => (
+            &*arrow.params,
+            match &arrow.body {
+                ArrowFunctionBody::FunctionBody(body) => only_return(&body.statements),
+                body => body.as_expression(),
+            },
+        ),
         Expression::FunctionExpression(function) => (
             &*function.params,
-            &function.body.as_ref()?.statements,
-            false,
+            only_return(&function.body.as_ref()?.statements),
         ),
         _ => return None,
     };
     if params.items.len() > 2 || params.rest.is_some() {
         return None;
     }
-    let returned = match statements.as_slice() {
-        [Statement::ExpressionStatement(statement)] if expression_body => &statement.expression,
-        [Statement::ReturnStatement(statement)] if !expression_body => {
-            statement.argument.as_ref()?
-        }
-        _ => return None,
-    };
+    let returned = returned?;
     let renders = match unwrap_parens(returned) {
         Expression::JSXElement(_) | Expression::JSXFragment(_) => true,
         inner @ (Expression::LogicalExpression(_)
@@ -295,6 +292,14 @@ fn map_parts<'e, 'x>(
         _ => false,
     };
     renders.then_some((&member.object, params, returned))
+}
+
+/// The argument of a body that is one `return`.
+fn only_return<'e, 'x>(statements: &'e [Statement<'x>]) -> Option<&'e Expression<'x>> {
+    match statements {
+        [Statement::ReturnStatement(statement)] => statement.argument.as_ref(),
+        _ => None,
+    }
 }
 
 fn is_jsx(expression: &Expression<'_>) -> bool {

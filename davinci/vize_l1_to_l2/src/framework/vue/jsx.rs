@@ -186,6 +186,17 @@ impl<'a> Cx<'a, '_> {
         self.features = self.features.observing(family);
     }
 
+    /// A JavaScript string value copied into the arena; a lone surrogate keeps
+    /// the U+FFFD spelling the parser used to give it.
+    fn alloc_js_str(&self, literal: &oxc_ast::ast::StringLiteral<'_>) -> &'a str {
+        match literal.value.as_str() {
+            Some(value) => self.allocator.alloc_str(value),
+            None => self
+                .allocator
+                .alloc_str(&vize_l0::js_string::legacy_lossy(literal.value)),
+        }
+    }
+
     fn slice(&self, span: oxc_span::Span) -> Result<&'a str, JsxRefusal> {
         self.file
             .source

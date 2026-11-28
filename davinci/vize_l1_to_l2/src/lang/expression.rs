@@ -166,6 +166,8 @@ fn contains_module_declaration(cx: &Cx<'_, impl ProvenanceSink>, source: &str) -
             Statement::ImportDeclaration(_)
                 | Statement::ExportAllDeclaration(_)
                 | Statement::ExportDefaultDeclaration(_)
+                | Statement::ExportDeclaration(_)
+                | Statement::ExportFromDeclaration(_)
                 | Statement::ExportNamedDeclaration(_)
         )
     })

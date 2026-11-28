@@ -191,7 +191,8 @@ fn input_type_admits_model(
         let Some(JSXAttributeValue::StringLiteral(value)) = &attribute.value else {
             return Ok(false);
         };
-        let value = value.value.as_str();
+        // JSX attribute strings are raw source text, never a lone surrogate.
+        let value = value.value.as_str().unwrap_or_default();
         if !matches!(value, "checkbox" | "radio" | "text")
             || static_type.is_some_and(|seen| seen != value)
         {

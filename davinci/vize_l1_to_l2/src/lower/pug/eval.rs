@@ -13,8 +13,8 @@ use alloc::vec::Vec as StdVec;
 use oxc_ast::ast::{
     ArrayExpressionElement, BigIntLiteral, BinaryOperator, BindingPattern, ChainExpression,
     Expression, ImportExpression, LogicalExpression, LogicalOperator, NumericLiteral,
-    ObjectPropertyKind, PrivateInExpression, PropertyKey, PropertyKind, Statement, UnaryOperator,
-    VariableDeclarationKind,
+    ObjectPropertyKind, PrivateInExpression, PropertyKey, PropertyKind, Statement, StringLiteral,
+    UnaryOperator, VariableDeclarationKind,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -70,7 +70,7 @@ fn with_expression<T>(
     let wrapped = cstr!("({source}\n)");
     let parsed = Parser::new(allocator.as_oxc(), &wrapped, SourceType::script()).parse();
     let invalid = !parsed.diagnostics.is_empty()
-        || parsed.panicked
+        || parsed.fatal_error
         || parsed
             .program
             .comments
@@ -188,7 +188,7 @@ pub(super) fn bind_parameters(
 pub(super) fn statements(scope: &mut Scope, source: &str) -> Result<(), Refusal> {
     let allocator = Allocator::default();
     let parsed = Parser::new(allocator.as_oxc(), source, SourceType::script()).parse();
-    if !parsed.diagnostics.is_empty() || parsed.panicked {
+    if !parsed.diagnostics.is_empty() || parsed.fatal_error {
         return Err(syntax_error(source));
     }
     for statement in &parsed.program.body {
@@ -249,33 +249,39 @@ impl Evaluator<'_, '_> {
         vize_l0::ensure_sufficient_stack(|| self.eval_inner(expression))
     }
 
+    fn number(&self, literal: &NumericLiteral<'_>) -> Result<Value, Refusal> {
+        let raw = self.text(literal);
+        let legacy_octal = raw.len() > 1
+            && raw.starts_with('0')
+            && raw.as_bytes().get(1).is_some_and(u8::is_ascii_digit);
+        if legacy_octal {
+            return Err(self.unsupported(literal));
+        }
+        Ok(Value::Number(literal.value))
+    }
+
+    fn string(&self, literal: &StringLiteral<'_>) -> Result<Value, Refusal> {
+        let raw = self.text(literal);
+        let quote = raw.chars().next().unwrap_or('"');
+        match string_literal(raw, quote) {
+            Some(text) => Ok(Value::Str(text)),
+            None => Err(self.unsupported(literal)),
+        }
+    }
+
     fn eval_inner(&mut self, expression: &Expression<'_>) -> Result<Value, Refusal> {
         Ok(match expression {
             Expression::BooleanLiteral(literal) => Value::Bool(literal.value),
             Expression::NullLiteral(_) => Value::Null,
-            Expression::NumericLiteral(literal) => {
-                let raw = self.text(&**literal);
-                let legacy_octal = raw.len() > 1
-                    && raw.starts_with('0')
-                    && raw.as_bytes().get(1).is_some_and(u8::is_ascii_digit);
-                if legacy_octal {
-                    return Err(self.unsupported(&**literal));
-                }
-                Value::Number(literal.value)
-            }
-            Expression::StringLiteral(literal) => {
-                let raw = self.text(&**literal);
-                let quote = raw.chars().next().unwrap_or('"');
-                match string_literal(raw, quote) {
-                    Some(text) => Value::Str(text),
-                    None => return Err(self.unsupported(&**literal)),
-                }
-            }
+            Expression::NumericLiteral(literal) => self.number(literal)?,
+            Expression::StringLiteral(literal) => self.string(literal)?,
             Expression::TemplateLiteral(template) => {
                 let mut out = String::default();
                 for (index, quasi) in template.quasis.iter().enumerate() {
                     let raw = quasi.value.raw.as_str();
-                    let cooked = quasi.value.cooked.as_ref().map(|cooked| cooked.as_str());
+                    // A lone surrogate has no UTF-8 text and is refused, as its
+                    // U+FFFD spelling was.
+                    let cooked = quasi.value.cooked.and_then(|cooked| cooked.as_str());
                     match cooked {
                         Some(cooked)
                             if !raw.contains(['\n', '\r']) && !cooked.contains('\u{fffd}') =>
@@ -339,16 +345,14 @@ impl Evaluator<'_, '_> {
                         PropertyKey::PrivateIdentifier(_) => {
                             return Err(self.unsupported(&**object));
                         }
+                        PropertyKey::StaticStringLiteral(key) => self.string(key)?.to_js_string(),
+                        PropertyKey::StaticNumericLiteral(key) => self.number(key)?.to_js_string(),
                         key => match key.as_expression() {
-                            Some(key) if property.computed => {
+                            Some(key) => {
                                 let value = self.eval(key)?;
                                 self.printable(value, &**object)?.to_js_string()
                             }
-                            Some(
-                                key
-                                @ (Expression::StringLiteral(_) | Expression::NumericLiteral(_)),
-                            ) => self.eval(key)?.to_js_string(),
-                            _ => return Err(self.unsupported(&**object)),
+                            None => return Err(self.unsupported(&**object)),
                         },
                     };
                     // Integer-like keys enumerate before the others and

@@ -13,9 +13,9 @@
 //! (`v-slots={slots}`) as `ui.slots-object`, bound after the other props.
 
 use oxc_ast::ast::{
-    Expression, FormalParameters, FunctionBody, JSXAttribute, JSXAttributeItem, JSXAttributeName,
-    JSXAttributeValue, JSXChild, JSXExpression, ObjectExpression, ObjectPropertyKind, PropertyKey,
-    Statement,
+    ArrowFunctionBody, Expression, FormalParameters, FunctionBody, JSXAttribute, JSXAttributeItem,
+    JSXAttributeName, JSXAttributeValue, JSXChild, JSXExpression, ObjectExpression,
+    ObjectPropertyKind, PropertyKey, Statement,
 };
 use oxc_span::GetSpan;
 use vize_l0::{Box, Span, String, Vec};
@@ -74,10 +74,16 @@ fn object_slots<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return Err(JsxRefusal::Child);
         };
+        let legacy;
         let name = match &property.key {
-            _ if property.computed => return Err(JsxRefusal::Child),
             PropertyKey::StaticIdentifier(key) => key.name.as_str(),
-            PropertyKey::StringLiteral(key) => key.value.as_str(),
+            PropertyKey::StaticStringLiteral(key) => match key.value.as_str() {
+                Some(name) => name,
+                None => {
+                    legacy = vize_l0::js_string::legacy_lossy(key.value);
+                    legacy.as_str()
+                }
+            },
             _ => return Err(JsxRefusal::Child),
         };
         let name = cx.allocator.alloc_str(name);
@@ -94,19 +100,23 @@ fn template<'a>(
     name_at: oxc_span::Span,
     function: &Expression<'_>,
 ) -> Result<Op<'a>, JsxRefusal> {
-    let (params, body, expression_body, at) = match function.get_inner_expression() {
-        Expression::ArrowFunctionExpression(arrow) => {
-            (&*arrow.params, &*arrow.body, arrow.expression, arrow.span)
-        }
+    let (params, rendered, at) = match function.get_inner_expression() {
+        Expression::ArrowFunctionExpression(arrow) => (
+            &*arrow.params,
+            match &arrow.body {
+                ArrowFunctionBody::FunctionBody(body) => sole_return(body),
+                body => body.as_expression(),
+            },
+            arrow.span,
+        ),
         Expression::FunctionExpression(function) => (
             &*function.params,
-            function.body.as_deref().ok_or(JsxRefusal::Child)?,
-            false,
+            sole_return(function.body.as_deref().ok_or(JsxRefusal::Child)?),
             function.span,
         ),
         _ => return Err(JsxRefusal::Child),
     };
-    let rendered = returned(params, body, expression_body).ok_or(JsxRefusal::Child)?;
+    let rendered = returned(params, rendered).ok_or(JsxRefusal::Child)?;
     cx.mint();
     let slot = cx.mint();
     let params = params
@@ -164,17 +174,18 @@ fn template<'a>(
 /// at most one plain parameter.
 fn returned<'e, 'x>(
     params: &FormalParameters<'x>,
-    body: &'e FunctionBody<'x>,
-    expression_body: bool,
+    rendered: Option<&'e Expression<'x>>,
 ) -> Option<&'e Expression<'x>> {
     if params.items.len() > 1 || params.rest.is_some() {
         return None;
     }
+    rendered
+}
+
+/// The argument of a function body that is one `return`.
+fn sole_return<'e, 'x>(body: &'e FunctionBody<'x>) -> Option<&'e Expression<'x>> {
     match body.statements.as_slice() {
-        [Statement::ExpressionStatement(statement)] if expression_body => {
-            Some(&statement.expression)
-        }
-        [Statement::ReturnStatement(statement)] if !expression_body => statement.argument.as_ref(),
+        [Statement::ReturnStatement(statement)] => statement.argument.as_ref(),
         _ => None,
     }
 }

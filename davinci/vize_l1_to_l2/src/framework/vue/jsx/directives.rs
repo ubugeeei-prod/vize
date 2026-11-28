@@ -185,14 +185,13 @@ impl<'e, 'x> ArraySpelling<'e, 'x> {
     }
 
     pub(super) fn argument<'a>(&self, cx: &Cx<'a, '_>) -> Option<&'a str> {
-        self.argument
-            .map(|argument| cx.allocator.alloc_str(argument.value.as_str()))
+        self.argument.map(|argument| cx.alloc_js_str(argument))
     }
 
     pub(super) fn modifiers<'a>(&self, cx: &Cx<'a, '_>, out: &mut Vec<'a, &'a str>) {
         for modifier in self.modifiers.iter().flat_map(|listed| &listed.elements) {
             if let ArrayExpressionElement::StringLiteral(modifier) = modifier {
-                out.push(cx.allocator.alloc_str(modifier.value.as_str()));
+                out.push(cx.alloc_js_str(modifier));
             }
         }
     }

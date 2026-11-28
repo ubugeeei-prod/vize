@@ -351,7 +351,12 @@ impl<'x, V: ModuleVisitor<'x>> Visit<'x> for Walker<'_, 'x, V> {
     fn visit_arrow_function_expression(&mut self, it: &ArrowFunctionExpression<'x>) {
         let name = self.pending_name.take();
         let declaration = self.pending_declaration.take();
-        self.enter(FunctionNode::Arrow(it), Some(&it.body), name, declaration);
+        self.enter(
+            FunctionNode::Arrow(it),
+            it.body.as_function_body(),
+            name,
+            declaration,
+        );
         walk::walk_arrow_function_expression(self, it);
         self.exit();
     }

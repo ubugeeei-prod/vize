@@ -110,7 +110,11 @@ fn attribute<'a>(
         Some(JSXAttributeValue::StringLiteral(string)) => {
             out.attributes.push(Attribute {
                 name,
-                value: Some(cx.allocator.alloc_str(string.value.as_str())),
+                // JSX attribute strings are raw source text, never a lone surrogate.
+                value: Some(
+                    cx.allocator
+                        .alloc_str(string.value.as_str().unwrap_or_default()),
+                ),
                 span: span(attribute.span),
             });
             return Ok(());

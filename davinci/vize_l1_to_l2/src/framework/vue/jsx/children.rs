@@ -198,7 +198,7 @@ pub(super) fn push_children<'a>(
                 JSXExpression::EmptyExpression(_) => {}
                 JSXExpression::StringLiteral(string) => {
                     cx.mint();
-                    let content = cx.allocator.alloc_str(string.value.as_str());
+                    let content = cx.alloc_js_str(string);
                     ops.push(text_op(cx, content, string.span));
                 }
                 expression => {

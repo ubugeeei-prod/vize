@@ -1,7 +1,8 @@
 //! Conservative runtime boolean proofs for structural `&&` lowering.
 
 use oxc_ast::ast::{
-    BindingPattern, Expression, Program, UnaryOperator, VariableDeclarationKind, VariableDeclarator,
+    BindingPattern, Expression, Program, UnaryOperator, VariableDeclaration,
+    VariableDeclarationKind, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
@@ -19,6 +20,7 @@ impl BooleanBindings {
         let mut collector = Collector {
             scoping,
             bindings: Self::default(),
+            kind: VariableDeclarationKind::Var,
         };
         collector.visit_program(program);
         collector.bindings
@@ -34,11 +36,19 @@ impl BooleanBindings {
 struct Collector<'s> {
     scoping: Option<&'s Scoping>,
     bindings: BooleanBindings,
+    /// The kind of the declaration whose declarators are being visited.
+    kind: VariableDeclarationKind,
 }
 
 impl<'a> Visit<'a> for Collector<'_> {
+    fn visit_variable_declaration(&mut self, declaration: &VariableDeclaration<'a>) {
+        let outer = core::mem::replace(&mut self.kind, declaration.kind);
+        walk::walk_variable_declaration(self, declaration);
+        self.kind = outer;
+    }
+
     fn visit_variable_declarator(&mut self, declaration: &VariableDeclarator<'a>) {
-        if declaration.kind == VariableDeclarationKind::Const
+        if self.kind == VariableDeclarationKind::Const
             && let BindingPattern::BindingIdentifier(binding) = &declaration.id
             && let Some(symbol) = binding.symbol_id.get()
             && let Some(initializer) = &declaration.init

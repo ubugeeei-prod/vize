@@ -54,7 +54,9 @@ impl<'a> L2IrObserver<'a> for PolicyObserver<'_> {
     }
     fn statement(&mut self, event: StatementEvent<'_, 'a>) {
         let kind = match event.statement {
-            Statement::ExportNamedDeclaration(_)
+            Statement::ExportDeclaration(_)
+            | Statement::ExportFromDeclaration(_)
+            | Statement::ExportNamedDeclaration(_)
             | Statement::ExportAllDeclaration(_)
             | Statement::ExportDefaultDeclaration(_)
                 if self.role == VueScriptRole::Setup =>
