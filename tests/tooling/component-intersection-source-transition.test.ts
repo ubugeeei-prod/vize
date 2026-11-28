@@ -63,3 +63,13 @@ void test("retained current export producer restores the pre-intersection source
   const first = records.at(-1)!.files.find((entry) => entry.path === path)!;
   assert.equal(beforeComponentIntersectionSource(path, actual), first.before.wholeUtf8);
 });
+
+void test("an evidence observer cannot rewrite the cached source authority", () => {
+  const view = componentIntersectionSourceRecords();
+  view[0]!.files.length = 0;
+  assert.equal(componentIntersectionSourceRecords()[0]!.files.length, 2);
+  const path = "crates/vize_canon/src/virtual_ts/generator/component_export.rs";
+  const actual = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  const original = records.at(-1)!.files.find((entry) => entry.path === path)!;
+  assert.equal(beforeComponentIntersectionSource(path, actual), original.before.wholeUtf8);
+});

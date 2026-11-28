@@ -72,7 +72,7 @@ function inverse(text: string, entry: Entry): string {
 let loaded: ComponentIntersectionSourceRecord[] | undefined;
 
 /** Immutable source evidence only; this grants no native, compiled or performance credit. */
-export function componentIntersectionSourceRecords(): readonly ComponentIntersectionSourceRecord[] {
+function loadRecords(): readonly ComponentIntersectionSourceRecord[] {
   return (loaded ??= records.map(([name, schema, digest]) => {
     const raw = readFileSync(
       new URL(`../../../../tests/_fixtures/tooling/${name}`, import.meta.url),
@@ -95,13 +95,18 @@ export function componentIntersectionSourceRecords(): readonly ComponentIntersec
   }));
 }
 
+/** A caller may inspect the evidence but cannot mutate the authenticated cache. */
+export function componentIntersectionSourceRecords(): readonly ComponentIntersectionSourceRecord[] {
+  return structuredClone(loadRecords());
+}
+
 /**
  * Restore a recognized source image before the unchanged historical inverses.
  * Unknown or historical images remain untouched so their existing owning gate
  * must authenticate them; there is no prefix, regex or partial-body admission.
  */
 export function beforeComponentIntersectionSource(path: string, current: string): string {
-  for (const record of componentIntersectionSourceRecords()) {
+  for (const record of loadRecords()) {
     const entry = record.files.find((entry) => entry.path === path);
     if (entry && identity(current).sha256 === entry.after.sha256) {
       current = inverse(current, entry);
