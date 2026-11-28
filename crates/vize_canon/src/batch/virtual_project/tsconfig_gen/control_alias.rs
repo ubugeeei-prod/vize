@@ -340,6 +340,108 @@ mod tests {
     }
 
     #[test]
+    fn multiple_parent_captures_keep_distinct_external_fallback_depths() {
+        for (authored, mapped, expected) in [
+            (
+                json!(["*", "nested/sub/*"]),
+                json!([
+                    "./*",
+                    "../../../*",
+                    "./nested/sub/*",
+                    "../../../nested/sub/*",
+                    "./*.vue.ts",
+                    "./nested/sub/*.vue.ts"
+                ]),
+                json!([
+                    "./../../package.json",
+                    "../../../../../package.json",
+                    "../../../package.json",
+                    "./../../package.json.vue.ts"
+                ]),
+            ),
+            (
+                json!(["a/*", "nested/sub/*"]),
+                json!([
+                    "./a/*",
+                    "../../../a/*",
+                    "./nested/sub/*",
+                    "../../../nested/sub/*",
+                    "./a/*.vue.ts",
+                    "./nested/sub/*.vue.ts"
+                ]),
+                json!([
+                    "./a/../../package.json",
+                    "../../../a/../../package.json",
+                    "../../../package.json",
+                    "./a/../../package.json.vue.ts"
+                ]),
+            ),
+            (
+                json!(["*", "nested/*", "nested/sub/*"]),
+                json!([
+                    "./*",
+                    "../../../*",
+                    "./nested/*",
+                    "../../../nested/*",
+                    "./nested/sub/*",
+                    "../../../nested/sub/*",
+                    "./*.vue.ts",
+                    "./nested/*.vue.ts",
+                    "./nested/sub/*.vue.ts"
+                ]),
+                json!([
+                    "./../../package.json",
+                    "../../../../../package.json",
+                    "./nested/../../package.json",
+                    "../../../nested/../../package.json",
+                    "../../../package.json",
+                    "./../../package.json.vue.ts",
+                    "./nested/../../package.json.vue.ts"
+                ]),
+            ),
+        ] {
+            let paths = json!({ "data/*": authored });
+            let mut remapped = json!({ "data/*": mapped }).as_object().unwrap().clone();
+            protect_control_file_aliases(
+                paths.as_object().unwrap(),
+                &mut remapped,
+                "../../../",
+                Path::new("/source"),
+                "__vize_helpers.d.ts",
+            );
+            assert_eq!(remapped["data/../../package.json"], expected);
+        }
+    }
+
+    #[test]
+    fn triple_parent_capture_keeps_the_external_first_target() {
+        let paths = json!({ "data/*": ["*", "nested/sub/deep/*"] });
+        let mut remapped = json!({ "data/*": [
+            "./*", "../../../*", "./nested/sub/deep/*", "../../../nested/sub/deep/*",
+            "./*.vue.ts", "./nested/sub/deep/*.vue.ts"
+        ] })
+        .as_object()
+        .unwrap()
+        .clone();
+        protect_control_file_aliases(
+            paths.as_object().unwrap(),
+            &mut remapped,
+            "../../../",
+            Path::new("/source"),
+            "__vize_helpers.d.ts",
+        );
+        assert_eq!(
+            remapped["data/../../../package.json"],
+            json!([
+                "./../../../package.json",
+                "../../../../../../package.json",
+                "../../../package.json",
+                "./../../../package.json.vue.ts"
+            ])
+        );
+    }
+
+    #[test]
     fn explicit_aliases_and_unrelated_targets_are_unchanged() {
         let protected = protect(json!({
             "~/*": ["./*"],
