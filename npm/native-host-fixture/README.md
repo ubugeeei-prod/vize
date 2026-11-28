@@ -25,8 +25,10 @@ vp run --filter './npm/native-host-fixture' qualify
 
 Qualification verifies the SDK, builds the actual checkout compiler with its
 existing producer receipt, builds Marquette, checks adapter types, compiles and
-tests the SFC application, tests packet admission, and runs native simulator
-interactions. The simulator used by that invocation is created separately and
+tests the SFC application and development server, tests packet/location admission,
+and runs native simulator interactions. It requires eighteen pure XCTest cases,
+three Debug UI cases, and one Release development-option refusal, with no skipped
+or failing cases. The simulator used by that invocation is created separately and
 removed afterward.
 
 `06-native-application-host.yml` runs those checks on the repository macOS pool.
@@ -46,6 +48,34 @@ through the UI test runner into the target app's `DYLD_FALLBACK_LIBRARY_PATH`.
 The log and qualification receipt record this test-launch workaround. The runtime
 image, production adapter, and iOS 16 deployment target remain unchanged; other
 runtime versions receive no fallback.
+
+## Template refresh
+
+After building the checkout compiler, Marquette, and the compiler integration,
+start the loopback development server:
+
+```sh
+node npm/native-host-fixture/scripts/development.ts --port 5173
+```
+
+Use the printed origin as `VIZE_NATIVE_DEV_URL` in the native app's Debug launch
+environment. The URL must have exactly the form `http://127.0.0.1:<port>/`, with
+port 1 through 65535. Credentials, aliases, extra paths, queries, fragments, and
+noncanonical ports are refused. Release builds refuse the development option.
+The Debug HTTP exception is limited to literal loopback; the Release plist has
+no development networking exception.
+
+Template-only changes use the established SFC HMR path and preserve component
+setup state. The real native fixture first presses to `Count: 1`, changes only a
+temporary copy of the template, observes `Refreshed count: 1` with the same native
+identifier, then presses to `Refreshed count: 2`. Authored sources remain untouched
+by qualification. The copied sources, rerender observation, screenshots, and native
+results provide the evidence.
+
+Document reload and client restart/reconnect workflows remain outside this
+slice. A second development document load is refused until the client restarts;
+there is no implicit native sequence reset. Script changes and complete error
+recovery remain unqualified. Native CSS is refused in development and production.
 
 ## Source and engine boundary
 
@@ -67,6 +97,6 @@ contribution budget. These are initial fixture limits. Simulator correctness and
 size evidence do not qualify physical-device startup, interaction, memory, or
 accessibility budgets.
 
-Create templates, development refresh/clients, physical-device launch, complete
+Create templates, complete fast-refresh/client workflows, physical-device launch, complete
 native UI families, native modules, OTA updates, signing, and distribution remain
 open under #3132. This fixture does not close the managed or universal roadmaps.
