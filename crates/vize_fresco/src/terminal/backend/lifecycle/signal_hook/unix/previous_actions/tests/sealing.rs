@@ -1,7 +1,7 @@
 use super::super::{PreviousAction, PreviousActions, READER, Reader, SEALED};
 use super::{actions, assert_snapshot, reader_count, set_reader_count};
 use std::{
-    sync::{Barrier, atomic::Ordering},
+    sync::{Barrier, atomic::Ordering, mpsc},
     thread,
 };
 
@@ -138,13 +138,16 @@ fn initializing_and_completed_inline_storage_never_make_handler_reads_wait() {
     let table = PreviousActions::new();
     table.publish(actions(1));
     let initializing = Barrier::new(2);
-    let complete = Barrier::new(2);
     thread::scope(|scope| {
+        let (complete, resume) = mpsc::channel::<()>();
         // Pause the actual OnceLock initializer; handler reads use only get.
-        let installer = scope.spawn(|| {
-            table.sealed.get_or_init(|| {
-                initializing.wait();
-                complete.wait();
+        let table_ref = &table;
+        let initializing_ref = &initializing;
+        let installer = scope.spawn(move || {
+            table_ref.sealed.get_or_init(|| {
+                initializing_ref.wait();
+                // Sender drop also releases this wait during assertion unwind.
+                let _ = resume.recv();
                 actions(1)
             })
         });
@@ -161,7 +164,7 @@ fn initializing_and_completed_inline_storage_never_make_handler_reads_wait() {
         drop(outer);
         drop(nested);
         assert_eq!(reader_count(&table), 0);
-        complete.wait();
+        complete.send(()).unwrap();
         assert_snapshot(installer.join().unwrap(), 1);
     });
     // This is the interval after inline completion but before SEALED: reads
@@ -172,4 +175,51 @@ fn initializing_and_completed_inline_storage_never_make_handler_reads_wait() {
         Some(PreviousAction::Simple(0x1010))
     ));
     assert_eq!(reader_count(&table), 0);
+}
+
+#[test]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn sealed_default_keeps_the_complete_native_mask_and_platform_fields() {
+    let table = PreviousActions::new();
+    let mut saved = actions(1);
+    saved[0].sa_sigaction = libc::SIG_DFL;
+    saved[0].sa_flags = 0x1357;
+    // SAFETY: Linux/macOS sigset_t is an integer bitset, with no padding or
+    // invalid bit patterns. This initialized test mask is never sent to an OS.
+    unsafe { std::ptr::write_bytes(&mut saved[0].sa_mask, 0x5a, 1) };
+    #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+    {
+        extern "C" fn restorer() {}
+        saved[0].sa_restorer = Some(restorer);
+    }
+    table.publish(saved);
+    table.seal();
+    for generation in [&table.first, &table.second] {
+        let reclaimed = Reader {
+            generation: Some(generation),
+            sealed: None,
+            state: &table.state,
+            reserved: false,
+        };
+        assert!(reclaimed.actions().is_empty());
+    }
+    let Some(PreviousAction::Default(copied)) = table.read(0) else {
+        panic!("sealed default action must remain complete");
+    };
+    assert_eq!(copied.sa_sigaction, libc::SIG_DFL);
+    assert_eq!(copied.sa_flags, saved[0].sa_flags);
+    // SAFETY: the copied native bitset is fully initialized and has no padding;
+    // borrow its complete byte representation without reading beyond the field.
+    let mask = unsafe {
+        std::slice::from_raw_parts(
+            std::ptr::from_ref(&copied.sa_mask).cast::<u8>(),
+            std::mem::size_of_val(&copied.sa_mask),
+        )
+    };
+    assert!(mask.iter().all(|byte| *byte == 0x5a));
+    #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+    assert_eq!(
+        copied.sa_restorer.map(|function| function as *const ()),
+        saved[0].sa_restorer.map(|function| function as *const ())
+    );
 }
