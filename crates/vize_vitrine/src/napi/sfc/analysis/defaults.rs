@@ -85,14 +85,19 @@ fn static_value(
     *budget -= 1;
     let expression = expression.get_inner_expression();
     match expression {
-        Expression::StringLiteral(value) => Some(Value::String(value.value.as_str().to_owned())),
+        Expression::StringLiteral(value) => {
+            Some(Value::String(js_text(value.value.as_str(), || {
+                vize_l0::js_string::legacy_lossy(value.value)
+            })))
+        }
         Expression::TemplateLiteral(value) if value.expressions.is_empty() => {
             let [quasi] = value.quasis.as_slice() else {
                 return None;
             };
-            Some(Value::String(
-                quasi.value.cooked.as_ref()?.as_str().to_owned(),
-            ))
+            let cooked = quasi.value.cooked?;
+            Some(Value::String(js_text(cooked.as_str(), || {
+                vize_l0::js_string::legacy_lossy(cooked)
+            })))
         }
         Expression::NumericLiteral(value) => Number::from_f64(value.value).map(Value::Number),
         Expression::BooleanLiteral(value) => Some(Value::Bool(value.value)),
@@ -132,8 +137,14 @@ fn static_value(
                 }
                 let name = match &property.key {
                     PropertyKey::StaticIdentifier(name) => name.name.as_str().to_owned(),
-                    PropertyKey::StringLiteral(name) => name.value.as_str().to_owned(),
-                    PropertyKey::NumericLiteral(name) => name.value.to_string(),
+                    PropertyKey::StringLiteral(name) | PropertyKey::StaticStringLiteral(name) => {
+                        js_text(name.value.as_str(), || {
+                            vize_l0::js_string::legacy_lossy(name.value)
+                        })
+                    }
+                    PropertyKey::NumericLiteral(name) | PropertyKey::StaticNumericLiteral(name) => {
+                        name.value.to_string()
+                    }
                     _ => return None,
                 };
                 // Do not turn JavaScript prototype operations into JSON own data.
@@ -153,18 +164,13 @@ fn static_value(
                 && function.params.items.is_empty()
                 && function.params.rest.is_none() =>
         {
-            let [statement] = function.body.statements.as_slice() else {
+            let Some(body) = function.get_function_body() else {
+                return static_value(function.get_expression()?, false, depth + 1, budget);
+            };
+            let [Statement::ReturnStatement(statement)] = body.statements.as_slice() else {
                 return None;
             };
-            match statement {
-                Statement::ExpressionStatement(statement) if function.expression => {
-                    static_value(&statement.expression, false, depth + 1, budget)
-                }
-                Statement::ReturnStatement(statement) if !function.expression => {
-                    static_value(statement.argument.as_ref()?, false, depth + 1, budget)
-                }
-                _ => None,
-            }
+            static_value(statement.argument.as_ref()?, false, depth + 1, budget)
         }
         Expression::FunctionExpression(function)
             if factory
@@ -180,6 +186,15 @@ fn static_value(
             static_value(statement.argument.as_ref()?, false, depth + 1, budget)
         }
         _ => None,
+    }
+}
+
+/// A JavaScript string value as JSON text; a lone surrogate keeps the
+/// U+FFFD spelling OXC 0.142 gave it.
+fn js_text(value: Option<&str>, legacy: impl FnOnce() -> vize_l0::String) -> String {
+    match value {
+        Some(value) => value.to_owned(),
+        None => legacy().as_str().to_owned(),
     }
 }
 

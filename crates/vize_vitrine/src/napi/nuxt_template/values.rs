@@ -84,7 +84,7 @@ impl<'s> Values<'s> {
                 continue;
             };
             if let Some(value) = self.describe(&property.value, scope) {
-                let key = if property.computed {
+                let key = if property.key.is_computed() {
                     None
                 } else {
                     static_key(&property.key)
@@ -195,7 +195,12 @@ fn without_parentheses<'e, 'a>(mut expression: &'e Expression<'a>) -> &'e Expres
 fn static_key(key: &PropertyKey<'_>) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str().into()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str().into()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(match literal.value.as_str() {
+                Some(value) => value.into(),
+                None => vize_l0::js_string::legacy_lossy(literal.value),
+            })
+        }
         _ => None,
     }
 }
@@ -215,7 +220,7 @@ fn setup_declarations(content: &str, lang: Option<&str>) -> FxHashMap<String, &'
     let mut declarations = FxHashMap::default();
     for statement in &parsed.program.body {
         let declaration = match statement {
-            Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+            Statement::ExportDeclaration(export) => Some(&export.declaration),
             statement => statement.as_declaration(),
         };
         match declaration {

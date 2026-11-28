@@ -162,7 +162,7 @@ fn normalized(code: &str) -> Result<(String, Vec<String>), String> {
             ..Default::default()
         })
         .parse();
-    if !parsed.diagnostics.is_empty() || parsed.panicked {
+    if !parsed.diagnostics.is_empty() || parsed.fatal_error {
         return Err("formatter input or output is not valid JavaScript".to_owned());
     }
     let comments = parsed
