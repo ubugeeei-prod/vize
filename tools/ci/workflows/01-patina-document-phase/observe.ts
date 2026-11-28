@@ -17,6 +17,7 @@ const sourceFiles = [
   "crates/vize_patina/src/rules/vue/configured/max_template_depth.rs",
   "crates/vize_patina/src/rules/vue/configured/restricted_html.rs",
   "crates/vize_patina/src/linter/tests/relief_parity/mixed_document_phase.rs",
+  "tests/_fixtures/differential/linter/mixed-document-phase-13015/Mixed.jsx.txt",
   "crates/vize_patina/src/linter/tests/relief_parity/configured_headers/original.rs",
   "crates/vize_patina/src/linter/tests/relief_parity/configured_headers/original/rule.rs",
   "crates/vize_patina/src/linter/tests/relief_parity/configured_headers/original/template_walk.rs",

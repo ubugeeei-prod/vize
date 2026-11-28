@@ -44,7 +44,10 @@ fn orders() -> Vec<Vec<usize>> {
 
 #[test]
 fn mixed_document_phase_keeps_full_original_warning_and_error_order_in_both_registry_directions() {
-    let source = "const View = () => <div legacy v-on:click><span legacy v-on:click><div legacy v-on:click/></span></div>;";
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/linter/mixed-document-phase-13015/Mixed.jsx.txt"
+    ));
     let mut observations = vec![];
     for order in orders() {
         let actual = configured(false, &order);
