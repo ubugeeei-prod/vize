@@ -201,18 +201,14 @@ function prepare(source: string, options: VueTransformOptions) {
 function assertSupported(
   result: SfcCompileResultNapi,
   styles: "inject" | "metadata" | "error",
-  parseCss: (source: string) => ReturnType<typeof import("@vizejs/native")["parseCssAst"]>,
+  parseCss: (source: string) => ReturnType<(typeof import("@vizejs/native"))["parseCssAst"]>,
   client: boolean,
 ): void {
   if (result.errors.length) throw new Error(result.errors.join("\n"));
   if (result.customBlocks.length || result.macroArtifacts.length)
     throw new Error("SFC custom blocks and emitted macro artifacts require a bundler adapter");
   for (const style of result.styles) {
-    if (
-      style.src ||
-      (style.lang && style.lang !== "css") ||
-      style.module
-    ) {
+    if (style.src || (style.lang && style.lang !== "css") || style.module) {
       throw new Error(
         "External styles, preprocessors, CSS modules and CSS @import require a bundler adapter",
       );
