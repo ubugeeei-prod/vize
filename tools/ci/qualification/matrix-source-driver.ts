@@ -95,7 +95,7 @@ function envLines(project: string, reference: string, planner: boolean): string 
       VIZE_MATRIX_WORKFLOW_SHA: \u0024{{ github.workflow_sha }}
       VIZE_MATRIX_INPUTS: \u0024{{ toJSON(inputs) }}
       VIZE_MATRIX_RUNNER_LABEL: ${label}
-      VIZE_MATRIX_RECEIPT_PATH: ${planner ? "\u0024{{ runner.temp }}/matrix16-plan-source-driver.json" : "real-project-results/shard-\u0024{{ matrix.shard }}/qualification-source-driver.json"}
+      VIZE_MATRIX_RECEIPT_PATH: ${planner ? "qualification-results/matrix16-plan-source-driver.json" : "real-project-results/shard-\u0024{{ matrix.shard }}/qualification-source-driver.json"}
 `;
 }
 function replaceExactly(text: string, before: string, after: string, count: number): string {

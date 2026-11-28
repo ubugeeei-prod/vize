@@ -105,7 +105,7 @@ jobs:
       VIZE_MATRIX_WORKFLOW_SHA: ${{ github.workflow_sha }}
       VIZE_MATRIX_INPUTS: ${{ toJSON(inputs) }}
       VIZE_MATRIX_RUNNER_LABEL: blacksmith-16vcpu-ubuntu-2404
-      VIZE_MATRIX_RECEIPT_PATH: ${{ runner.temp }}/matrix16-plan-source-driver.json
+      VIZE_MATRIX_RECEIPT_PATH: qualification-results/matrix16-plan-source-driver.json
     outputs:
       matrix: ${{ steps.projects.outputs.matrix }}
     steps:
