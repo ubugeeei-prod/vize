@@ -3,9 +3,9 @@
 use oxc_ast::ast::{ImportDeclarationSpecifier, Statement};
 use oxc_semantic::SemanticBuilder;
 use vize_atelier_sfc::croquis::SfcScriptParses;
-use vize_carton::{camelize, capitalize};
 use vize_croquis::facts::components::{LocalComponentBinding, local_component_binding};
 use vize_croquis::{Drawer, DrawerOptions, ScopeKind};
+use vize_l0::{camelize, capitalize};
 
 use crate::ide::{IdeContext, template_scope};
 
