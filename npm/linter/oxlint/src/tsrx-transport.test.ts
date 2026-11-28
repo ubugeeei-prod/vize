@@ -255,6 +255,35 @@ void test(
         severity: packet.code === "vize(a11y/alt-text)" ? "error" : packet.severity,
       })),
     );
+    for (const settings of [
+      { vize: { ...base.settings.vize, typeAware: true } },
+      { patina: { ...base.settings.vize, typeAware: true } },
+      { vize: null, patina: { ...base.settings.vize, typeAware: true } },
+    ]) {
+      fs.writeFileSync(configFile, JSON.stringify({ ...base, settings }));
+      const result = invoke(cli, ["-f", "json", "--threads", "1", "src/Avatar.tsrx"]);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /cannot preserve native type-aware execution/u);
+      assert.match(result.stderr, /vize lint/u);
+    }
+    for (const settings of [
+      {
+        vize: { ...base.settings.vize, typeAware: false },
+        patina: { typeAware: true },
+      },
+      { vize: base.settings.vize, patina: { typeAware: true } },
+      { patina: { ...base.settings.vize, pluginRules: true } },
+    ]) {
+      fs.writeFileSync(configFile, JSON.stringify({ ...base, settings }));
+      const result = invoke(cli, ["-f", "json", "--threads", "1", "src/Avatar.tsrx"]);
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stderr, "");
+      assert.deepEqual(
+        JSON.parse(result.stdout).diagnostics,
+        expected("src/Avatar.tsrx", source, nativeAvatar.diagnostics, "full"),
+        "type-aware settings use the actual nullish namespace precedence; pluginRules is vize-only",
+      );
+    }
     for (const parserSeverity of ["off", "warn", "error"]) {
       fs.writeFileSync(
         configFile,

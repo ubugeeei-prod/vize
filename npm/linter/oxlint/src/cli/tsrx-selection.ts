@@ -31,11 +31,15 @@ export function prepareTsrxSelection(
       "TSRX transport requires one regular JSON config directly in the original cwd.",
     );
   const settings = config.value.settings as
-    | { vize?: { pluginRules?: unknown; typeAware?: unknown } }
+    | {
+        vize?: { pluginRules?: unknown; typeAware?: unknown } | null;
+        patina?: { typeAware?: unknown } | null;
+      }
     | undefined;
   if (settings?.vize?.pluginRules === true)
     throw new Error("TSRX transport cannot preserve external vue.plugins execution.");
-  if (settings?.vize?.typeAware === true)
+  // Native settings use the legacy nullish alias; pluginRules remains vize-only.
+  if ((settings?.vize ?? settings?.patina)?.typeAware === true)
     throw new Error("TSRX transport cannot preserve native type-aware execution.");
   const configured = config.value.rules as Record<string, unknown> | undefined;
   if (
