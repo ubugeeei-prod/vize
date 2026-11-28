@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "lsp/regression/script-vapor-moniker",
+  "provenance": {
+    "fixCommit": "60b60f8b12a64375b0f8fee3bb2f432369f0027e",
+    "witnessPath": "crates/vize_maestro/src/ide/moniker.rs",
+    "inputOrigin": "An SFC whose <script vapor> block (a setup block, as @vue/compiler-sfc reads it) comes before a plain <script> that carries a data-setup attribute.",
+    "contractOrigin": "Monikers are named from the plain <script> exports: the template's size is the package export and local stays document-local. The former raw tag-text scan took the <script vapor> body as the module, so size was document-local, and it would have skipped any plain <script> whose tag text contains setup."
+  },
+  "files": [
+    {
+      "source": "package.json.txt",
+      "runtimePath": "package.json",
+      "sha256": "a976a85711cbf3355cf92b3d7528c88ac3a551e30e53ebc2bbc4024d10dfb130"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0"
+    },
+    {
+      "source": "Badge.vue.txt",
+      "runtimePath": "src/Badge.vue",
+      "sha256": "c900bdb5c52dc196e79c37e46851a45671474b807a4041e8a4b7316633de3f1a"
+    }
+  ],
+  "entry": "src/Badge.vue",
+  "expected": {
+    "source": "responses.expected.json",
+    "sha256": "99f2a5527f1a7c8ed9ca00d766018c9798b56ea119f9461746f07c5427f2393b"
+  },
+  "method": "textDocument/moniker",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "scope": "Complete moniker responses for a template use of a plain-script export and of a setup-block binding; source-inspected input custody does not establish native whole-product parity"
+}

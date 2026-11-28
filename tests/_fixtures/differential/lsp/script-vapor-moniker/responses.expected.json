@@ -1,0 +1,30 @@
+[
+  {
+    "position": {
+      "line": 9,
+      "character": 8
+    },
+    "result": [
+      {
+        "identifier": "Badge.vue:local:1:6",
+        "kind": "local",
+        "scheme": "tsc",
+        "unique": "document"
+      }
+    ]
+  },
+  {
+    "position": {
+      "line": 9,
+      "character": 20
+    },
+    "result": [
+      {
+        "identifier": "ui:src/Badge.vue:size",
+        "kind": "export",
+        "scheme": "tsc",
+        "unique": "group"
+      }
+    ]
+  }
+]
