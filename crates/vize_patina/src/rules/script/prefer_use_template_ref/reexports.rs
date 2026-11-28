@@ -21,7 +21,7 @@ use oxc_ast::ast::{ImportDeclarationSpecifier, Program, Statement};
 use oxc_ecmascript::BoundNames;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{CompactString, FxHashMap};
+use vize_l0::{CompactString, FxHashMap, FxHashSet};
 
 use super::declarations::vue_factory;
 use crate::linter::run_type_sources::{ModuleReader, with_module_reader};
@@ -229,6 +229,7 @@ pub(super) fn imported_factory(
             modules,
             tables,
             budget: MAX_MODULES,
+            active: FxHashSet::default(),
         };
         match walk.origin(importer, specifier, export) {
             Origin::Vue(factory) => Some(factory),
@@ -241,12 +242,16 @@ struct Walk<'s> {
     modules: ModuleReader<'s>,
     tables: &'s ReexportTables,
     budget: usize,
+    /// A cycle contributes no binding of its own; its other stars still run.
+    active: FxHashSet<(PathBuf, CompactString)>,
 }
 
 impl Walk<'_> {
     fn origin(&mut self, importer: &Path, specifier: &str, export: &str) -> Origin {
-        if is_composition_api_module(specifier) || reexports_vue_ref_factories(specifier) {
-            return vue_factory(export).map_or(Origin::Other, Origin::Vue);
+        if (is_composition_api_module(specifier) || reexports_vue_ref_factories(specifier))
+            && let Some(factory) = vue_factory(export)
+        {
+            return Origin::Vue(factory);
         }
         if self.budget == 0 {
             return Origin::Other;
@@ -255,13 +260,22 @@ impl Walk<'_> {
         let Some(path) = self.modules.resolve(importer, specifier) else {
             return Origin::Other;
         };
-        match self.tables.lookup(self.modules, &path, export) {
+        let key = (path.clone(), CompactString::new(export));
+        if !self.active.insert(key.clone()) {
+            return Origin::Absent;
+        }
+        // For other Vue names, inspect its actual value exports too. A missing
+        // name may let a later star provide an alias; a real non-factory export
+        // or an unreadable entry must still reject the identity.
+        let origin = match self.tables.lookup(self.modules, &path, export) {
             Lookup::Unreadable | Lookup::Named(Export::Own) => Origin::Other,
             Lookup::Named(Export::Forward { specifier, name }) => {
                 self.origin(&path, specifier.as_str(), name.as_str())
             }
             Lookup::Stars(stars) => self.star_origin(&path, &stars, export),
-        }
+        };
+        self.active.remove(&key);
+        origin
     }
 
     /// An explicit export wins over every star; two stars providing the name

@@ -72,10 +72,10 @@ pub(crate) struct ModuleReader<'s> {
 }
 
 impl ModuleReader<'_> {
-    /// `specifier` resolved from `importer` the way imported macro types
-    /// resolve: relative paths, tsconfig `paths` and package entries.
+    /// `specifier` resolved from `importer` as a runtime value. Declaration
+    /// counterparts never establish the factory's implementation identity.
     pub(crate) fn resolve(&self, importer: &Path, specifier: &str) -> Option<PathBuf> {
-        self.snapshot.resolve_import(importer, specifier)
+        self.snapshot.resolve_value_import(importer, specifier)
     }
 
     /// Run `read` on the text of `path`, when it can be read.

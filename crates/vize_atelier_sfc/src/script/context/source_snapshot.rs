@@ -41,6 +41,8 @@ type PhysicalDirectoryCell = Arc<OnceLock<Option<PathBuf>>>;
 enum ResolutionScope {
     Directory(PathBuf),
     File(PathBuf),
+    ValueDirectory(PathBuf),
+    ValueFile(PathBuf),
 }
 
 #[derive(Debug, Default)]

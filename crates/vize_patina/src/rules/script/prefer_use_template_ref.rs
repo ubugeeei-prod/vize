@@ -83,6 +83,7 @@ use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
 
 mod declarations;
+mod factory_bindings;
 mod native;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod reexport_tests;
@@ -191,10 +192,13 @@ impl ScriptRule for PreferUseTemplateRef {
         let mut writes = ValueWrites::default();
         writes.visit_program(program);
         let owned_semantic;
-        let written = if declarations
+        let has_writes = declarations
             .iter()
-            .any(|declaration| writes.names.contains(&declaration.name))
-        {
+            .any(|declaration| writes.names.contains(&declaration.name));
+        let has_imported = declarations
+            .iter()
+            .any(|declaration| matches!(declaration.callee, Callee::Imported { .. }));
+        let scoping = if has_writes || has_imported {
             let scoping: &Scoping = match (&options_semantic, sfc.semantic_of(program)) {
                 (Some(built), _) => built.semantic.scoping(),
                 (None, Some(shared)) => shared.semantic.scoping(),
@@ -203,10 +207,25 @@ impl ScriptRule for PreferUseTemplateRef {
                     owned_semantic.semantic.scoping()
                 }
             };
-            Some(WrittenBindings::collect(program, scoping, &writes.names))
+            Some(scoping)
         } else {
             None
         };
+        let written = scoping
+            .filter(|_| has_writes)
+            .map(|scoping| WrittenBindings::collect(program, scoping, &writes.names));
+        let bindings = scoping.filter(|_| has_imported).map(|scoping| {
+            factory_bindings::FactoryBindings::collect(
+                program,
+                scoping,
+                declarations
+                    .iter()
+                    .filter_map(|declaration| match declaration.callee {
+                        Callee::Imported { reference, .. } => Some(reference),
+                        Callee::Vue(_) => None,
+                    }),
+            )
+        });
         for declaration in declarations {
             if written.as_ref().is_some_and(|written| {
                 written.contains(&declaration.name, declaration.binding_span)
@@ -215,12 +234,20 @@ impl ScriptRule for PreferUseTemplateRef {
             }
             let callee = match &declaration.callee {
                 Callee::Vue(callee) => Some(*callee),
-                Callee::Imported { local, member } => imported_factory(
-                    program,
-                    sfc,
-                    local.as_str(),
-                    member.as_ref().map(CompactString::as_str),
-                ),
+                Callee::Imported {
+                    local,
+                    member,
+                    reference,
+                } => bindings.as_ref().and_then(|bindings| {
+                    imported_factory(
+                        program,
+                        sfc,
+                        local.as_str(),
+                        member.as_ref().map(CompactString::as_str),
+                        *reference,
+                        bindings,
+                    )
+                }),
             };
             if let Some(callee) = callee {
                 report(&declaration, callee, offset, result);
@@ -236,21 +263,32 @@ fn imported_factory(
     sfc: SfcScriptContext<'_>,
     local: &str,
     member: Option<&str>,
+    reference: Span,
+    bindings: &factory_bindings::FactoryBindings<'_>,
 ) -> Option<&'static str> {
     let file = sfc.importing_file?;
     let import = core::iter::once(program)
         .chain(sfc.sibling_program)
-        .flat_map(|program| &program.body)
-        .find_map(|statement| match statement {
+        .enumerate()
+        .flat_map(|(block, program)| program.body.iter().map(move |statement| (block, statement)))
+        .find_map(|(block, statement)| match statement {
             Statement::ImportDeclaration(import) if !import.import_kind.is_type() => import
                 .specifiers
                 .iter()
                 .flatten()
                 .find(|specifier| specifier.local().name == local)
-                .map(|specifier| (import.source.value.as_str(), specifier)),
+                .map(|specifier| (import.source.value.as_str(), specifier, block)),
             _ => None,
         });
-    let (source, specifier) = import?;
+    let (source, specifier, block) = import?;
+    let reaches_import = if block == 0 {
+        bindings.reaches(reference, specifier.local().span)
+    } else {
+        bindings.unresolved(reference)
+    };
+    if !reaches_import {
+        return None;
+    }
     let export = match (specifier, member) {
         (ImportDeclarationSpecifier::ImportSpecifier(specifier), None)
             if !specifier.import_kind.is_type() =>

@@ -221,3 +221,124 @@ fn concurrent_files_share_one_parse_per_module() {
         .parses();
     assert_eq!(parses, 2);
 }
+
+#[test]
+fn local_setup_bindings_do_not_borrow_an_imports_factory_identity() {
+    let dir = project(&[("tools.ts", "export { ref as makeRef } from 'vue'\n")]);
+    for sfc in [
+        include_str!(
+            "../../../../../../tests/_fixtures/differential/linter/prefer-use-template-ref-identity/ShadowedFactory.vue.txt"
+        ),
+        include_str!(
+            "../../../../../../tests/_fixtures/differential/linter/prefer-use-template-ref-identity/ShadowedNamespace.vue.txt"
+        ),
+    ] {
+        assert_eq!(
+            findings(dir.path(), "Shadow.vue", sfc),
+            at(sfc, "realRef(null)")
+        );
+    }
+}
+
+#[test]
+fn cyclic_stars_keep_searching_without_hiding_an_unambiguous_factory() {
+    let dir = project(&[
+        ("a.ts", "export * from './b'\nexport * from 'vue'\n"),
+        ("b.ts", "export * from './a'\n"),
+        ("empty-a.ts", "export * from './empty-b'\n"),
+        ("empty-b.ts", "export * from './empty-a'\n"),
+    ]);
+    for (module, expected) in [("a", true), ("empty-a", false)] {
+        let sfc = format!(
+            "<script setup lang=\"ts\">\nimport {{ ref }} from './{module}'\nconst root = ref(null)\n</script>\n<template><div ref=\"root\" /></template>\n"
+        );
+        let expected = if expected {
+            at(&sfc, "ref(null)")
+        } else {
+            vec![]
+        };
+        assert_eq!(findings(dir.path(), "Cycle.vue", &sfc), expected);
+    }
+}
+
+#[test]
+fn a_verified_missing_vue_export_allows_an_alias_but_a_competing_export_does_not() {
+    let dir = project(&[
+        ("node_modules/vue/package.json", r#"{"main":"./index.js"}"#),
+        (
+            "node_modules/vue/index.js",
+            "export const ref = () => null\nexport const computed = () => null\n",
+        ),
+        (
+            "aliases.ts",
+            "export { ref as makeRef, ref as computed } from 'vue'\n",
+        ),
+        (
+            "barrel.ts",
+            "export * from 'vue'\nexport * from './aliases'\n",
+        ),
+    ]);
+    let sfc = "<script setup lang=\"ts\">\nimport { makeRef, computed } from './barrel'\nconst root = makeRef(null)\nconst other = computed(null)\n</script>\n<template><div ref=\"root\" /><div ref=\"other\" /></template>\n";
+    assert_eq!(
+        findings(dir.path(), "Aliases.vue", sfc),
+        at(sfc, "makeRef(null)")
+    );
+}
+
+#[test]
+fn runtime_implementations_win_over_declaration_counterparts() {
+    let dir = project(&[
+        ("wrapper.js", "export const makeRef = () => null\n"),
+        ("wrapper.d.ts", "export { ref as makeRef } from 'vue'\n"),
+        ("factory.js", "export { ref as makeRef } from 'vue'\n"),
+        ("factory.d.ts", "export declare const makeRef: () => null\n"),
+    ]);
+    for extension in ["", ".js"] {
+        let sfc = format!(
+            "<script setup lang=\"ts\">\nimport {{ makeRef as wrapper }} from './wrapper{extension}'\nimport {{ makeRef }} from './factory{extension}'\nconst root = wrapper(null)\nconst real = makeRef(null)\n</script>\n<template><div ref=\"root\" /><div ref=\"real\" /></template>\n"
+        );
+        assert_eq!(
+            findings(dir.path(), "Values.vue", &sfc),
+            at(&sfc, "makeRef(null)")
+        );
+    }
+}
+
+#[test]
+fn packages_follow_runtime_exports_and_nested_dependency_hops() {
+    let dir = project(&[
+        (
+            "node_modules/a/package.json",
+            r#"{"exports":{"types":"./types.d.ts","import":"./index.js"}}"#,
+        ),
+        (
+            "node_modules/a/types.d.ts",
+            "export declare const makeRef: () => null\n",
+        ),
+        (
+            "node_modules/a/index.js",
+            "export { ref as makeRef } from 'b'\n",
+        ),
+        (
+            "node_modules/a/node_modules/b/package.json",
+            r#"{"main":"./index.js"}"#,
+        ),
+        (
+            "node_modules/a/node_modules/b/index.js",
+            "export { ref } from 'vue'\n",
+        ),
+        (
+            "node_modules/blocked/package.json",
+            r#"{"exports":{".":null}}"#,
+        ),
+        (
+            "node_modules/blocked/index.js",
+            "export { ref as makeRef } from 'vue'\n",
+        ),
+    ]);
+    let sfc = "<script setup lang=\"ts\">\nimport { makeRef } from 'a'\nimport { makeRef as blocked } from 'blocked'\nconst root = makeRef(null)\nconst other = blocked(null)\n</script>\n<template><div ref=\"root\" /><div ref=\"other\" /></template>\n";
+    assert_eq!(
+        findings(dir.path(), "Packages.vue", sfc),
+        at(sfc, "makeRef(null)")
+    );
+}

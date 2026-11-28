@@ -1,0 +1,201 @@
+//! Value-import identities for rules that inspect runtime factory exports.
+//!
+//! Type-bearing imports retain their separate declaration-first route. Value
+//! lookups prefer existing implementation files, exclude declarations, honor
+//! package exports, and permit dependency-to-dependency hops. They share only
+//! this snapshot's immutable source/directory view, with distinct result keys.
+
+use std::path::{Path, PathBuf};
+
+use vize_carton::{String, ToCompactString};
+
+use super::super::{ResolutionScope, TypeSourceSnapshot};
+use crate::script::context::external_types::resolution::{
+    conditions, project, split_package_specifier,
+};
+
+#[cfg(test)]
+mod tests;
+
+impl TypeSourceSnapshot {
+    /// Resolve a value import for runtime identity, separately from macro types.
+    ///
+    /// Existing JavaScript wins over adjacent declarations or TypeScript
+    /// counterparts. Missing JavaScript may resolve to checked-in TypeScript,
+    /// but a declaration alone never establishes a runtime implementation.
+    pub fn resolve_value_import(&self, current_file: &Path, specifier: &str) -> Option<PathBuf> {
+        let current_file = self.public_identity(current_file);
+        let scope = current_file.parent().map_or_else(
+            || ResolutionScope::ValueFile(current_file.clone()),
+            |directory| ResolutionScope::ValueDirectory(directory.to_path_buf()),
+        );
+        let entry = self
+            .resolutions
+            .lock()
+            .ok()?
+            .entry((scope, specifier.to_compact_string()))
+            .or_default()
+            .clone();
+        entry
+            .get_or_init(|| self.resolve_value_uncached(&current_file, specifier))
+            .clone()
+    }
+
+    fn resolve_value_uncached(&self, current_file: &Path, specifier: &str) -> Option<PathBuf> {
+        let bare = !specifier.starts_with('.') && !Path::new(specifier).is_absolute();
+        let discovered = if self.project.is_none() && bare {
+            project::for_file(current_file).ok().flatten()
+        } else {
+            None
+        };
+        let project = self
+            .project
+            .as_deref()
+            .filter(|project| project.is_configured())
+            .or(discovered.as_deref());
+        if bare
+            && let Some(project) = project
+            && let Some(path) = project.resolve(specifier, |candidate| {
+                self.resolve_value_candidate(&candidate)
+            })
+        {
+            return Some(path);
+        }
+        if specifier.starts_with('.') {
+            return self.resolve_value_candidate(&current_file.parent()?.join(specifier));
+        }
+        if Path::new(specifier).is_absolute() {
+            return self.resolve_value_candidate(Path::new(specifier));
+        }
+        if project.is_none()
+            && let Some(rest) = specifier.strip_prefix("@/")
+        {
+            let src = current_file
+                .parent()?
+                .ancestors()
+                .find(|path| path.file_name().is_some_and(|name| name == "src"))?;
+            return self.resolve_value_candidate(&src.join(rest));
+        }
+        // Virtual package imports need a host-owned runtime route. A type-only
+        // route must not be used as evidence for a value identity.
+        if specifier.starts_with('#') || specifier.starts_with("node:") {
+            return None;
+        }
+        let (package, subpath) = split_package_specifier(specifier)?;
+        let mut active = vec![String::from("import")];
+        if let Some(project) = project {
+            active.extend(
+                project
+                    .package_conditions
+                    .iter()
+                    .filter(|condition| condition.as_str() != "types")
+                    .cloned(),
+            );
+        }
+        for directory in current_file.parent()?.ancestors() {
+            let root = directory.join("node_modules").join(package.as_str());
+            if root.is_dir() {
+                return self.resolve_value_package(&root, subpath.as_str(), &active);
+            }
+        }
+        None
+    }
+
+    fn resolve_value_package(
+        &self,
+        root: &Path,
+        subpath: &str,
+        active: &[String],
+    ) -> Option<PathBuf> {
+        let manifest_path = root.join("package.json");
+        let raw = self.read(&manifest_path);
+        if raw.is_none() && self.exists(&manifest_path).is_some() {
+            return None;
+        }
+        let manifest = raw
+            .as_deref()
+            .map(serde_json::from_str::<serde_json::Value>)
+            .transpose()
+            .ok()?;
+        if let Some(manifest) = &manifest {
+            // Without an explicit environment route, a browser override may
+            // replace this implementation. Do not infer its factory identity.
+            if manifest.get("browser").is_some() {
+                return None;
+            }
+            if manifest.get("exports").is_some() {
+                return match conditions::resolve(
+                    root,
+                    raw.as_deref()?,
+                    subpath,
+                    active,
+                    |candidate| self.resolve_value_candidate(&candidate),
+                )? {
+                    conditions::Selection::Path(path) => Some(path),
+                    conditions::Selection::Excluded => None,
+                };
+            }
+            if subpath.is_empty() {
+                for field in ["module", "main"] {
+                    if let Some(entry) = manifest.get(field).and_then(|entry| entry.as_str())
+                        && let Some(path) = self.resolve_value_candidate(&root.join(entry))
+                    {
+                        return Some(path);
+                    }
+                }
+            }
+        }
+        self.resolve_value_candidate(&root.join(if subpath.is_empty() { "index" } else { subpath }))
+    }
+
+    fn resolve_value_candidate(&self, candidate: &Path) -> Option<PathBuf> {
+        if [".d.ts", ".d.mts", ".d.cts"]
+            .iter()
+            .any(|suffix| candidate.as_os_str().to_string_lossy().ends_with(suffix))
+        {
+            return None;
+        }
+        if let Some(path) = self.exists(candidate) {
+            return Some(path);
+        }
+        let replacements: &[&str] = match candidate
+            .extension()
+            .and_then(|extension| extension.to_str())
+        {
+            Some("js") => &["ts", "tsx"],
+            Some("jsx") => &["tsx", "ts"],
+            Some("mjs") => &["mts", "ts"],
+            Some("cjs") => &["cts", "ts"],
+            _ => &[],
+        };
+        for extension in replacements {
+            if let Some(path) = self.exists(&candidate.with_extension(extension)) {
+                return Some(path);
+            }
+        }
+        for extension in ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts", "vue"] {
+            let mut file = candidate.as_os_str().to_os_string();
+            file.push(".");
+            file.push(extension);
+            if let Some(path) = self.exists(Path::new(&file)) {
+                return Some(path);
+            }
+        }
+        for name in [
+            "index.js",
+            "index.jsx",
+            "index.mjs",
+            "index.cjs",
+            "index.ts",
+            "index.tsx",
+            "index.mts",
+            "index.cts",
+            "index.vue",
+        ] {
+            if let Some(path) = self.exists(&candidate.join(name)) {
+                return Some(path);
+            }
+        }
+        None
+    }
+}

@@ -8,6 +8,8 @@ use crate::script::context::external_types::resolution::{
     project, resolve_import_path_with_project,
 };
 
+mod value;
+
 const EXTENSIONS: &[&str] = &[
     ".ts", ".tsx", ".d.ts", ".mts", ".cts", ".js", ".jsx", ".vue",
 ];

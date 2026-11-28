@@ -58,7 +58,7 @@ impl<'de> Deserialize<'de> for Target {
     }
 }
 
-pub(super) enum Selection {
+pub(in crate::script::context) enum Selection {
     Path(PathBuf),
     Excluded,
 }
@@ -79,7 +79,7 @@ pub(super) fn bundler_entry(
     }
 }
 
-pub(super) fn resolve(
+pub(in crate::script::context) fn resolve(
     package: &Path,
     manifest: &str,
     subpath: &str,

@@ -1,0 +1,123 @@
+use std::{fs, path::Path};
+
+use crate::script::context::source_snapshot::TypeSourceSnapshot;
+
+fn write(root: &Path, name: &str, source: &str) {
+    let path = root.join(name);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, source).unwrap();
+}
+
+#[test]
+fn type_and_value_routes_keep_their_distinct_positive_and_negative_cells() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().canonicalize().unwrap();
+    write(&root, "tools.js", "export const factory = () => null");
+    write(
+        &root,
+        "tools.d.ts",
+        "export declare const factory: () => null",
+    );
+    write(
+        &root,
+        "only.d.ts",
+        "export declare const factory: () => null",
+    );
+    for value_first in [false, true] {
+        let snapshot = TypeSourceSnapshot::default();
+        let importer = root.join("App.vue");
+        let value = || snapshot.resolve_value_import(&importer, "./tools.js");
+        let types = || snapshot.resolve_import(&importer, "./tools.js");
+        if value_first {
+            assert_eq!(value(), Some(root.join("tools.js")));
+            assert_eq!(types(), Some(root.join("tools.d.ts")));
+        } else {
+            assert_eq!(types(), Some(root.join("tools.d.ts")));
+            assert_eq!(value(), Some(root.join("tools.js")));
+        }
+        assert_eq!(snapshot.resolve_value_import(&importer, "./only.js"), None);
+        assert_eq!(
+            snapshot.resolve_import(&importer, "./only.js"),
+            Some(root.join("only.d.ts"))
+        );
+        assert_eq!(snapshot.resolutions.lock().unwrap().len(), 4);
+    }
+}
+
+#[test]
+fn runtime_exports_and_dependency_hops_do_not_change_type_resolution() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().canonicalize().unwrap();
+    write(
+        &root,
+        "node_modules/a/package.json",
+        r#"{"exports":{"types":"./types.d.ts","import":"./index.js"}}"#,
+    );
+    write(&root, "node_modules/a/types.d.ts", "export type T = number");
+    write(&root, "node_modules/a/index.js", "export const value = 1");
+    write(
+        &root,
+        "node_modules/a/node_modules/b/package.json",
+        r#"{"main":"./index.js"}"#,
+    );
+    write(
+        &root,
+        "node_modules/a/node_modules/b/index.js",
+        "export const value = 2",
+    );
+    let snapshot = TypeSourceSnapshot::default();
+    let importer = root.join("App.vue");
+    let a = root.join("node_modules/a/index.js");
+    assert_eq!(
+        snapshot.resolve_value_import(&importer, "a"),
+        Some(a.clone())
+    );
+    assert_eq!(
+        snapshot.resolve_import(&importer, "a"),
+        Some(root.join("node_modules/a/types.d.ts"))
+    );
+    assert_eq!(
+        snapshot.resolve_value_import(&a, "b"),
+        Some(root.join("node_modules/a/node_modules/b/index.js"))
+    );
+    assert_eq!(snapshot.resolve_import(&a, "b"), None);
+}
+
+#[test]
+fn excluded_unproven_or_browser_dependent_implementations_do_not_establish_identity() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().canonicalize().unwrap();
+    for (name, manifest) in [
+        ("blocked", r#"{"exports":{".":null}}"#),
+        ("types-only", r#"{"exports":{"types":"./index.d.ts"}}"#),
+        (
+            "browser",
+            r#"{"main":"./index.js","browser":"./wrapper.js"}"#,
+        ),
+    ] {
+        write(
+            &root,
+            &format!("node_modules/{name}/package.json"),
+            manifest,
+        );
+        write(
+            &root,
+            &format!("node_modules/{name}/index.js"),
+            "export const value = 1",
+        );
+        write(
+            &root,
+            &format!("node_modules/{name}/index.d.ts"),
+            "export declare const value: 1",
+        );
+    }
+    let snapshot = TypeSourceSnapshot::default();
+    let importer = root.join("App.vue");
+    for name in ["blocked", "types-only", "browser"] {
+        assert_eq!(
+            snapshot.resolve_value_import(&importer, name),
+            None,
+            "{name}"
+        );
+    }
+}

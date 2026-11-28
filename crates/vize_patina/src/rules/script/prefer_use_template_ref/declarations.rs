@@ -22,16 +22,25 @@ pub(super) enum Callee<S> {
     /// A name imported from another module (`local`, or `local.member`
     /// through a namespace import). It is Vue's factory only when that module
     /// re-exports one, which [`super::reexports`] decides.
-    Imported { local: S, member: Option<S> },
+    Imported {
+        local: S,
+        member: Option<S>,
+        reference: Span,
+    },
 }
 
 impl Callee<&str> {
     pub(super) fn owned(&self) -> Callee<CompactString> {
         match self {
             Self::Vue(callee) => Callee::Vue(callee),
-            Self::Imported { local, member } => Callee::Imported {
+            Self::Imported {
+                local,
+                member,
+                reference,
+            } => Callee::Imported {
                 local: CompactString::new(local),
                 member: member.map(CompactString::new),
+                reference: *reference,
             },
         }
     }
@@ -104,6 +113,7 @@ impl RefCallees {
                     None if self.foreign.contains(name) => Some(Callee::Imported {
                         local: name,
                         member: None,
+                        reference: identifier.span,
                     }),
                     None => vue_factory(name).map(Callee::Vue),
                 }
@@ -120,6 +130,7 @@ impl RefCallees {
                     Some(Callee::Imported {
                         local: namespace.name.as_str(),
                         member: Some(member.property.name.as_str()),
+                        reference: namespace.span,
                     })
                 }
                 _ => None,

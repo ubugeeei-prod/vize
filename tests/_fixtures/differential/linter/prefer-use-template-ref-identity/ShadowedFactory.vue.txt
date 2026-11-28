@@ -1,0 +1,12 @@
+<script lang="ts">
+import { makeRef, makeRef as realRef } from './tools'
+export default {
+  setup() {
+    function makeRef() { return null }
+    const root = makeRef(null)
+    const real = realRef(null)
+    return { root, real }
+  }
+}
+</script>
+<template><div ref="root" /><div ref="real" /></template>

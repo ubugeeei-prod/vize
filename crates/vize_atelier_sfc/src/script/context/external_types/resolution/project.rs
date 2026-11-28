@@ -32,7 +32,7 @@ pub struct Project {
     root: PathBuf,
     base_url: Option<PathBuf>,
     aliases: Vec<(String, Vec<String>)>,
-    pub(super) package_conditions: Vec<String>,
+    pub(in crate::script::context) package_conditions: Vec<String>,
     inputs: Vec<PathBuf>,
     configuration_diagnostics: Vec<String>,
 }
