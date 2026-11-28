@@ -1,8 +1,18 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
 name = "select ecosystem projects"
-`runs-on` = ci.linux
+`runs-on` = ci.linuxValidation
 `timeout-minutes` = 3
+env {
+  CARGO_BUILD_JOBS = "12"
+  VIZE_MATRIX_REFERENCE_SOURCE = "309e57c1008f75e2e4cf08863b721f6d58ac1e07"
+  VIZE_MATRIX_EXPECTED_PROJECT = "hoppscotch"
+  VIZE_MATRIX_EVENT_SHA = "${{ github.sha }}"
+  VIZE_MATRIX_WORKFLOW_SHA = "${{ github.workflow_sha }}"
+  VIZE_MATRIX_INPUTS = "${{ toJSON(inputs) }}"
+  VIZE_MATRIX_RUNNER_LABEL = ci.linuxValidation
+  VIZE_MATRIX_RECEIPT_PATH = "${{ runner.temp }}/matrix16-plan-source-driver.json"
+}
 outputs { matrix = "${{ steps.projects.outputs.matrix }}" }
 steps = new Listing {
   ci.checkoutAt("${{ github.sha }}")
@@ -14,9 +24,25 @@ steps = new Listing {
     }
   }
   new Dynamic {
+    name = "Authenticate scoped matrix source and driver"
+    shell = "bash"
+    run = "node tools/ci/qualification/matrix-source-driver.ts preflight"
+  }
+  new Dynamic {
     name = "Name every project in its fixture partition"
     id = "projects"
     env { SELECTED_PROJECT = "${{ inputs.project || '' }}" }
     run = #"node tools/support/compat/github/real-project-matrix-plan.ts matrix --project "$SELECTED_PROJECT""#
+  }
+  new Dynamic {
+    name = "Upload scoped matrix source and driver receipt"
+    `if` = "${{ always() }}"
+    uses = ci.uploadArtifact
+    with {
+      name = "matrix16-plan-source-driver-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}"
+      path = "${{ env.VIZE_MATRIX_RECEIPT_PATH }}"
+      `if-no-files-found` = "error"
+      `retention-days` = 30
+    }
   }
 }
