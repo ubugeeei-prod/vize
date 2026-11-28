@@ -1,0 +1,88 @@
+# DO NOT EDIT. Generated from tools/config/pkl/workflows/performance/03-patina-native.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Patina native API observations
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    paths:
+      - .github/workflows/03-patina-native.yml
+      - tools/config/pkl/workflows/performance/03-patina-native.pkl
+      - tools/benchmarks/observers/patina-native*
+      - tools/benchmarks/scripts/patina-native-observation.ts
+      - tools/benchmarks/scripts/patina-native-observation/**
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: Exact baseline product source
+        required: true
+        type: string
+      head_sha:
+        description: Exact changed product source
+        required: true
+        type: string
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: driver
+concurrency:
+  group: patina-native-api-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+env:
+  BASE_SHA: ${{ inputs.base_sha || 'd1af7acf2062a54ab7ece3768187de79d2aa2638' }}
+  HEAD_SHA: ${{ inputs.head_sha || 'b9e07b64da3cdfdd14245a8f238f29ef03dd77c8' }}
+  DRIVER_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  CARGO_INCREMENTAL: "0"
+  CARGO_BUILD_JOBS: "8"
+  RAYON_NUM_THREADS: "1"
+  CARGO_TERM_COLOR: never
+  RUSTUP_TOOLCHAIN: 1.100.0
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  observe:
+    name: Native API packet and resource observations
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'p1/patina-native-observer-20261128'
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: driver
+          ref: ${{ env.DRIVER_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: base
+          ref: ${{ env.BASE_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: head
+          ref: ${{ env.HEAD_SHA }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+      - name: Validate unchanged observer controls
+        run: node --test tools/benchmarks/scripts/patina-native-observation/*.test.ts
+      - name: Build source-owned binaries and observe every fixed coordinate
+        run: node tools/benchmarks/scripts/patina-native-observation.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: patina-native-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}.tgz
+            ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}/**/*.json
+            ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}/**/*.jsonl
+            ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}/**/*.stdout
+            ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}/**/*.stderr
+            ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}/summary.md
+          if-no-files-found: warn
+          retention-days: 90

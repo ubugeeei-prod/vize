@@ -1,0 +1,103 @@
+import "../../../../ci/lib/Actions.pkl" as ci
+
+name = "Patina native API observations"
+
+// Owned measurement only. Existing product, merge and release gates stay intact.
+on {
+  pull_request {
+    types = List("opened", "synchronize", "reopened")
+    paths = List(".github/workflows/03-patina-native.yml", "tools/config/pkl/workflows/performance/03-patina-native.pkl", "tools/benchmarks/observers/patina-native*", "tools/benchmarks/scripts/patina-native-observation.ts", "tools/benchmarks/scripts/patina-native-observation/**")
+  }
+  workflow_dispatch {
+    inputs {
+      base_sha {
+        description = "Exact baseline product source"
+        required = true
+        type = "string"
+      }
+      head_sha {
+        description = "Exact changed product source"
+        required = true
+        type = "string"
+      }
+    }
+  }
+}
+
+permissions { contents = "read" }
+defaults { run { `working-directory` = "driver" } }
+concurrency {
+  group = "patina-native-api-${{ github.event.pull_request.number || github.run_id }}"
+  `cancel-in-progress` = false
+}
+env {
+  BASE_SHA = "${{ inputs.base_sha || 'd1af7acf2062a54ab7ece3768187de79d2aa2638' }}"
+  HEAD_SHA = "${{ inputs.head_sha || 'b9e07b64da3cdfdd14245a8f238f29ef03dd77c8' }}"
+  DRIVER_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+  CARGO_INCREMENTAL = "0"
+  CARGO_BUILD_JOBS = "8"
+  RAYON_NUM_THREADS = "1"
+  CARGO_TERM_COLOR = "never"
+  RUSTUP_TOOLCHAIN = "1.100.0"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
+}
+
+jobs {
+  observe {
+    name = "Native API packet and resource observations"
+    `if` = "github.event_name == 'workflow_dispatch' || github.head_ref == 'p1/patina-native-observer-20261128'"
+    `runs-on` = ci.linuxValidation
+    `timeout-minutes` = 180
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          path = "driver"
+          ref = "${{ env.DRIVER_SHA }}"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          path = "base"
+          ref = "${{ env.BASE_SHA }}"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          path = "head"
+          ref = "${{ env.HEAD_SHA }}"
+          `persist-credentials` = false
+        }
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = ci.setupNode
+        with { `node-version` = "24.14.0" }
+      }
+      ci.command("Validate unchanged observer controls", "node --test tools/benchmarks/scripts/patina-native-observation/*.test.ts")
+      ci.command("Build source-owned binaries and observe every fixed coordinate", "node tools/benchmarks/scripts/patina-native-observation.ts")
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always()"
+        with {
+          name = "patina-native-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = """
+          ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}.tgz
+          ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}/**/*.json
+          ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}/**/*.jsonl
+          ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}/**/*.stdout
+          ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}/**/*.stderr
+          ${{ runner.temp }}/patina-native-observation-${{ github.run_id }}-${{ github.run_attempt }}/summary.md
+
+          """
+          `if-no-files-found` = "warn"
+          `retention-days` = 90
+        }
+      }
+    }
+  }
+}
