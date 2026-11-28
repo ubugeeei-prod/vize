@@ -29,6 +29,7 @@ mod generic_event_specialization;
 mod generic_hoisted_alias;
 mod generic_slot_payload;
 mod guarded_inference_arrow;
+mod inline_component_helper_hygiene;
 mod input_channels;
 mod instance_input_keys;
 mod integrated_source;
@@ -245,6 +246,7 @@ pub(super) fn retain_current(manifest: &mut Value, members: &mut [Value], curren
     emit_member_infer::retain_provenance(manifest);
     entry_package_exports::retain_provenance(manifest);
     props_fallback_segment::retain_provenance(manifest);
+    inline_component_helper_hygiene::retain_provenance(manifest);
     component_intersection_props::retain_provenance(manifest);
 }
 

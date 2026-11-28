@@ -99,6 +99,7 @@ fn restore(path: &str, current: &str, entry: &Value) -> String {
 /// Only an exact successor enters this inverse. Older images remain subject
 /// to the unchanged authentication in the subsequent historical layers.
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::inline_component_helper_hygiene::source_before(path, current);
     match record()["files"]
         .as_array()
         .unwrap()
@@ -122,12 +123,17 @@ pub(super) fn preamble_before(current: &str) -> String {
 }
 
 fn authenticate_physical() {
+    // Authenticate the actual successor first, then retain the unchanged
+    // #13689 identity checks on its exact normalized predecessor image.
+    super::inline_component_helper_hygiene::authenticate_physical();
     let record = record();
     for entry in record["files"].as_array().unwrap() {
-        let path = support::relative(entry["path"].as_str().unwrap());
-        let path = support::repository().join(path);
+        let relative = entry["path"].as_str().unwrap();
+        let path = support::repository().join(support::relative(relative));
         assert!(fs::symlink_metadata(&path).unwrap().is_file());
-        authenticate(&fs::read_to_string(path).unwrap(), &entry["after"]);
+        let current = fs::read_to_string(path).unwrap();
+        let previous = super::inline_component_helper_hygiene::source_before(relative, current);
+        authenticate(&previous, &entry["after"]);
     }
     for source in record["preambleSourceCone"].as_array().unwrap() {
         let path = support::relative(source["path"].as_str().unwrap());
