@@ -101,7 +101,7 @@ impl<'a> OriginalImportFacts<'a> {
         self.statements
             .binary_search_by_key(&span, |statement| statement.span)
             .ok()
-            .map(|index| &self.statements[index])
+            .and_then(|index| self.statements.get(index))
     }
 
     fn names<'f>(
