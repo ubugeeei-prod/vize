@@ -185,7 +185,9 @@ impl<'a> EmbeddingObservation<'a> {
     #[must_use]
     pub fn handler_body(&self) -> Option<&FunctionBody<'a>> {
         (self.hole.is_none() && self.goal == EmbeddingGoal::HandlerBody)
-            .then(|| shapes::arrow(&self.parsed.program).and_then(|arrow| arrow.body.as_function_body()))
+            .then(|| {
+                shapes::arrow(&self.parsed.program).and_then(|arrow| arrow.body.as_function_body())
+            })
             .flatten()
     }
     #[must_use]

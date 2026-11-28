@@ -142,9 +142,7 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
             let parser =
                 ParserImpl::new(allocator, source_text, source_type, options, config, brand_origin);
             let ret = parser.parse_template_parameters_impl(allow_elisions);
-            brand_scope
-                .extend_lifetime::<TemplateParametersReturn>(TemplateParametersReturn(ret))
-                .0
+            brand_scope.extend_lifetime::<TemplateParametersReturn>(TemplateParametersReturn(ret)).0
         })
     }
 

@@ -1447,3 +1447,15 @@ pub fn duplicate_export(name: &str, declared_span: Span, redeclared_span: Span) 
 pub fn duplicate_default_export(spans: Vec<Span>) -> OxcDiagnostic {
     ts_error("2528", "A module cannot have multiple default exports.").with_labels(spans)
 }
+
+/// Whether `diagnostic` is [`top_level`] for an `import` or `export` statement.
+///
+/// The 0.142 parser left that placement to semantic analysis, and the Vize embedding goals
+/// classify such a program as an invalid module context instead of a syntax error.
+pub(crate) fn is_nested_module_declaration(diagnostic: &OxcDiagnostic) -> bool {
+    matches!(
+        diagnostic.message.as_ref(),
+        "'import statement' declaration can only be used at the top level of a module"
+            | "'export statement' declaration can only be used at the top level of a module"
+    )
+}

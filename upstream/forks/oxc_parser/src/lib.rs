@@ -679,9 +679,7 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
             // source text, so they stay valid for `'a` when the grammar keeps them. The cursor
             // borrows the parser only for one `region` call, so the brand cannot escape.
             let grammar = unsafe {
-                std::mem::transmute::<&'a dyn MarkupGrammar<'a>, &'_ dyn MarkupGrammar<'_>>(
-                    grammar,
-                )
+                std::mem::transmute::<&'a dyn MarkupGrammar<'a>, &'_ dyn MarkupGrammar<'_>>(grammar)
             };
             parser.markup = Some(grammar);
             let ret = parser.parse_impl();

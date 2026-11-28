@@ -1,8 +1,8 @@
 //! The existing fixed wrappers and sole context walk, at their language owner.
 
 use oxc_ast::ast::{
-    ArrowFunctionExpression, AwaitExpression, BindingIdentifier, Expression, FormalParameterKind,
-    FormalParameters, FunctionBody, ModuleDeclaration, Program, Statement,
+    ArrowFunctionBody, ArrowFunctionExpression, AwaitExpression, BindingIdentifier, Expression,
+    FormalParameterKind, FormalParameters, FunctionBody, ModuleDeclaration, Program, Statement,
     TSImportEqualsDeclaration, TSTypeAnnotation,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -119,6 +119,14 @@ pub(super) fn context_hole(program: &Program<'_>) -> Option<EmbeddingHole> {
             let outer = core::mem::replace(&mut self.in_parameters, false);
             let runtime = core::mem::replace(&mut self.runtime_formals, false);
             walk::walk_function_body(self, body);
+            self.in_parameters = outer;
+            self.runtime_formals = runtime;
+        }
+        fn visit_arrow_function_body(&mut self, body: &ArrowFunctionBody<'a>) {
+            // An expression body leaves the parameters as a function body does.
+            let outer = core::mem::replace(&mut self.in_parameters, false);
+            let runtime = core::mem::replace(&mut self.runtime_formals, false);
+            walk::walk_arrow_function_body(self, body);
             self.in_parameters = outer;
             self.runtime_formals = runtime;
         }

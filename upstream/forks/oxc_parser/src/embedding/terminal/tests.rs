@@ -87,8 +87,18 @@ fn terminal_lookahead_preserves_the_entire_ordinary_parser_return() {
                 assert_eq!(a.irregular_whitespaces, b.irregular_whitespaces);
                 assert_eq!(format!("{:?}", a.tokens), format!("{:?}", b.tokens));
                 assert_eq!(
-                    (a.fatal_error, a.is_flow_language, a.has_legacy_literals, a.has_jsdoc_comments),
-                    (b.fatal_error, b.is_flow_language, b.has_legacy_literals, b.has_jsdoc_comments)
+                    (
+                        a.fatal_error,
+                        a.is_flow_language,
+                        a.has_legacy_literals,
+                        a.has_jsdoc_comments
+                    ),
+                    (
+                        b.fatal_error,
+                        b.is_flow_language,
+                        b.has_legacy_literals,
+                        b.has_jsdoc_comments
+                    )
                 );
             }
         }
