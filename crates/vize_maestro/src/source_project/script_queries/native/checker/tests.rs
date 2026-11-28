@@ -285,3 +285,5 @@ fn original_native_editor_and_checker_packets() {
 
 #[cfg(feature = "micro-profiling")]
 mod profile;
+
+mod empty_guard;

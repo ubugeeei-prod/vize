@@ -41,7 +41,7 @@ impl SourceSnapshot {
         &self,
         state: &ServerState,
         owner: &NativeSfcObservation<'_>,
-        read: impl FnMut(
+        mut read: impl FnMut(
             &mut ScriptQueryProducts,
             SourceRoot<'_>,
             &'static str,
@@ -57,10 +57,22 @@ impl SourceSnapshot {
             let Some(descriptor) = parsed else {
                 return Ok(ControlFlow::Break(None));
             };
-            if descriptor.script.is_none() && descriptor.script_setup.is_none() {
-                // The entire empty answer is known while this revision's document is locked.
-                SourceRoot::new(self.source()).map_err(ScriptQueryRefusal::Frame)?;
-                return Ok(ControlFlow::Break(Some(ScriptQueryProducts::default())));
+            if descriptor
+                .script
+                .as_ref()
+                .is_none_or(|block| block.content.is_empty())
+                && descriptor
+                    .script_setup
+                    .as_ref()
+                    .is_none_or(|block| block.content.is_empty())
+            {
+                // With no script content the complete answer needs no parsing.
+                // Form it under this revision's existing read guard, including
+                // every original frame/geometry check and block symbol. This
+                // avoids releasing and reacquiring the guard for a final check.
+                return self
+                    .read_descriptor_blocks(Some(&descriptor), &mut read)
+                    .map(ControlFlow::Break);
             }
             Ok(ControlFlow::Continue(descriptor))
         })?;
