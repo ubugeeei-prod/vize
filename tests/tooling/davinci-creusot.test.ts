@@ -121,8 +121,13 @@ test("certificate discovery has a separate manual check and never substitutes fo
       assert.equal(step.if, "always()");
       assert.equal(
         step.with?.path,
-        "tests/formal/creusot/verif/vize_incremental_editor_projection_proofs_rlib/",
+        "tests/formal/creusot/verif/vize_incremental_editor_projection_proofs_rlib/\ntests/formal/creusot/verif/**/proof.json",
       );
+      assert.equal(step.with?.["if-no-files-found"], "error");
+    } else if (step.run?.includes("cargo creusot -p")) {
+      assert.equal(step.if, "${{ !inputs.repair_replay_journals }}");
+    } else if (step.run?.endsWith("cargo creusot -- --locked")) {
+      assert.equal(step.if, "${{ inputs.repair_replay_journals }}");
     } else {
       assert.equal(step.if, undefined);
     }
@@ -133,7 +138,11 @@ test("certificate discovery has a separate manual check and never substitutes fo
     [
       [
         "tests/formal/creusot",
-        "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -- --locked -p vize_incremental_editor_projection_proofs",
+        "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -p vize_incremental_editor_projection_proofs -- --locked",
+      ],
+      [
+        "tests/formal/creusot",
+        "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -- --locked",
       ],
     ],
   );

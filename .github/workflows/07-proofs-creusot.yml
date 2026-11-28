@@ -118,6 +118,10 @@ on:
         description: Generate candidate editor projection certificates for review; grants no replay acceptance
         type: boolean
         required: false
+      repair_replay_journals:
+        description: Also regenerate genuine workspace journals for review; grants no replay acceptance
+        type: boolean
+        required: false
       runner:
         description: Runner size for the unchanged proof and replay commands
         type: choice
@@ -181,12 +185,19 @@ jobs:
       - name: Build the pinned toolchain
         run: nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs
       - name: Search the actual editor projection goals
+        if: ${{ !inputs.repair_replay_journals }}
         working-directory: tests/formal/creusot
-        run: nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -- --locked -p vize_incremental_editor_projection_proofs
+        run: nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -p vize_incremental_editor_projection_proofs -- --locked
+      - name: Regenerate actual workspace replay journals
+        if: ${{ inputs.repair_replay_journals }}
+        working-directory: tests/formal/creusot
+        run: nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -- --locked
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
           name: editor-projection-certificates-${{ github.sha }}
-          path: tests/formal/creusot/verif/vize_incremental_editor_projection_proofs_rlib/
-          if-no-files-found: warn
+          path: |-
+            tests/formal/creusot/verif/vize_incremental_editor_projection_proofs_rlib/
+            tests/formal/creusot/verif/**/proof.json
+          if-no-files-found: error
           retention-days: 30

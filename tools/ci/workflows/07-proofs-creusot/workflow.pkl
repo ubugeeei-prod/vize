@@ -124,6 +124,12 @@ on {
         default = false
         required = false
       }
+      repair_replay_journals {
+        description = "Also regenerate genuine workspace journals for review; grants no replay acceptance"
+        type = "boolean"
+        default = false
+        required = false
+      }
       runner {
         description = "Runner size for the unchanged proof and replay commands"
         type = "choice"
@@ -218,16 +224,23 @@ jobs {
       }
       new Dynamic {
         name = "Search the actual editor projection goals"
+        `if` = "${{ !inputs.repair_replay_journals }}"
         `working-directory` = "tests/formal/creusot"
-        run = "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -- --locked -p vize_incremental_editor_projection_proofs"
+        run = "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -p vize_incremental_editor_projection_proofs -- --locked"
+      }
+      new Dynamic {
+        name = "Regenerate actual workspace replay journals"
+        `if` = "${{ inputs.repair_replay_journals }}"
+        `working-directory` = "tests/formal/creusot"
+        run = "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -- --locked"
       }
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "always()"
         with {
           name = "editor-projection-certificates-${{ github.sha }}"
-          path = "tests/formal/creusot/verif/vize_incremental_editor_projection_proofs_rlib/"
-          `if-no-files-found` = "warn"
+          path = "tests/formal/creusot/verif/vize_incremental_editor_projection_proofs_rlib/\ntests/formal/creusot/verif/**/proof.json"
+          `if-no-files-found` = "error"
           `retention-days` = 30
         }
       }
