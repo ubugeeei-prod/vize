@@ -24,7 +24,8 @@ use crate::template_diagnostic_directives::{DirectivePolicy, TemplateDiagnosticD
 use crate::virtual_ts::component_reference::component_binding_reference;
 use crate::virtual_ts::expressions::{
     ComponentPropCheckContext, ExpressionListEmitContext, generate_component_prop_checks,
-    generate_expressions_in_enclosing_guard,
+    generate_expressions_in_enclosing_guard, generate_isolated_interpolations,
+    should_isolate_interpolations,
 };
 use crate::virtual_ts::types::{VirtualTsCheckOptions, VizeMapping};
 
@@ -245,6 +246,24 @@ impl<'a, 'template> ExpectOwnerSplices<'a, 'template> {
             ctx.checks,
         );
         let access = ctx.template_binding_access;
+        // A listener-only owner can divide a giant plain interpolation stream
+        // into short slices. Keep the full stream's isolation decision so those
+        // slices cannot flatten thousands of reads into the setup flow graph.
+        let isolate = enclosing_guard.is_none() && should_isolate_interpolations(exprs, &context);
+        let emit = |ts: &mut _, mappings: &mut _, slice: &[&TemplateExpression]| {
+            if isolate {
+                generate_isolated_interpolations(ts, mappings, slice, access, &context);
+            } else {
+                generate_expressions_in_enclosing_guard(
+                    ts,
+                    mappings,
+                    slice,
+                    access,
+                    &context,
+                    enclosing_guard,
+                );
+            }
+        };
         let mut first = 0;
         for point in self.points.get(&scope).into_iter().flatten() {
             // A shared guard is stripped from the whole list at once; owners
@@ -256,27 +275,13 @@ impl<'a, 'template> ExpectOwnerSplices<'a, 'template> {
             }
             .max(first);
             if let Some(before) = exprs.get(first..end) {
-                generate_expressions_in_enclosing_guard(
-                    ts,
-                    mappings,
-                    before,
-                    access,
-                    &context,
-                    enclosing_guard,
-                );
+                emit(ts, mappings, before);
             }
             first = end;
             self.emit_point(ts, mappings, ctx, point, indent);
         }
         if let Some(after) = exprs.get(first..) {
-            generate_expressions_in_enclosing_guard(
-                ts,
-                mappings,
-                after,
-                access,
-                &context,
-                enclosing_guard,
-            );
+            emit(ts, mappings, after);
         }
     }
 

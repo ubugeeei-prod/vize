@@ -3,6 +3,7 @@
 
 use super::super::protocol::DIRECTIVE_POLICY_EXPECT;
 use super::transform;
+use vize_carton::String;
 
 const SCRIPT: &str = "<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport Frame from './Frame.vue'\nimport Item from './Item.vue'\nconst items = ref([])\nconst memo = 'x'\nconst onUpdate = (value: string) => console.log(value)\n</script>\n";
 
@@ -202,6 +203,62 @@ fn unknown_prop_name_checks_follow_their_native_owner() {
             owner_covered("<!-- @checkUnknownProps true -->\n", template, &needles),
             [false, true, true],
             "{template}"
+        );
+    }
+}
+
+#[test]
+fn listener_owner_splices_preserve_whole_stream_interpolation_isolation() {
+    for (reads, chunks) in [(511, vec![]), (512, vec![128; 4]), (8192, vec![128; 64])] {
+        let mut template = String::new();
+        for index in 0..reads {
+            template.push_str(&format!("<p>{{{{ memo + {index} }}}}</p>\n"));
+            if (index + 1) % 128 == 0 {
+                template
+                    .push_str("<!-- @vue-expect-error --><input @change=\"() => memo.nope\" />\n");
+            }
+        }
+        let source = format!("{OWNER_SCRIPT}<template>\n{template}</template>\n");
+        let result = super::super::transform_with_diagnostic_ownership(
+            std::path::Path::new("/project/App.vue"),
+            &source,
+            super::super::ContentMapperTransformOptions::default().with_diagnostics_only(true),
+            None,
+            Some(Default::default()),
+        )
+        .unwrap();
+        let actual_chunks = result
+            .text
+            .split("void (() => {\n")
+            .skip(1)
+            .map(|chunk| {
+                chunk
+                    .split_once("});")
+                    .unwrap()
+                    .0
+                    .lines()
+                    .filter(|line| line.trim().starts_with("void (memo + "))
+                    .count()
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(actual_chunks, chunks, "{reads} reads");
+        let actual_reads = result
+            .text
+            .lines()
+            .filter_map(|line| {
+                line.trim()
+                    .strip_prefix("void (memo + ")?
+                    .strip_suffix(");")
+            })
+            .collect::<Vec<_>>();
+        let expected_reads = (0..reads)
+            .map(|index| index.to_string())
+            .collect::<Vec<_>>();
+        assert_eq!(actual_reads, expected_reads, "{reads} authored reads");
+        assert_eq!(
+            result.diagnostic_directives.unwrap().directives.len(),
+            reads / 128,
+            "each listener keeps its expectation"
         );
     }
 }

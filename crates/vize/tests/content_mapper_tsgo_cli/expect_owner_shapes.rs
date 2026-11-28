@@ -6,6 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
+use vize_carton::String;
 
 use super::{
     CompactString, TSGO_ENV, check_project, cstr, install_mapper_manifest, install_vue_package,
@@ -347,5 +348,28 @@ fn expect_owns_native_attribute_name_checks() {
             json!({ "checkUnknownProps": true, "target": 3.5 })
         ),
         rest
+    );
+}
+
+#[test]
+fn giant_listener_owner_stream_keeps_bounded_checker_flow() {
+    let Some(tsgo) = std::env::var_os(TSGO_ENV).map(PathBuf::from) else {
+        eprintln!("skipping exact Content Mapper conformance: {TSGO_ENV} is not set");
+        return;
+    };
+    let mut template = String::new();
+    for index in 0..8192 {
+        template.push_str(&format!("<p>{{{{ memo + {index} }}}}</p>\n"));
+        if (index + 1) % 128 == 0 {
+            template.push_str("<!-- @vue-expect-error --><input @change=\"() => memo.nope\" />\n");
+        }
+    }
+    assert_eq!(
+        diagnostics(
+            &tsgo,
+            &[("GiantListenerOwners", template.as_str())],
+            json!({})
+        ),
+        Vec::<CompactString>::new()
     );
 }
