@@ -11,11 +11,11 @@ const {
   resizable = true,
 } = defineProps<{
   /** Event rendered by this item. @default undefined (required) */
-  readonly event: SchedulerEvent<unknown>;
+  readonly event: SchedulerEvent;
   /** Time-grid placement; drives `--vize-scheduler-*` position variables. @default undefined */
-  readonly placement?: TimeGridPlacement<unknown> | undefined;
+  readonly placement?: TimeGridPlacement | undefined;
   /** Row placement for all-day lanes and month weeks. @default undefined */
-  readonly row?: RowPlacement<unknown> | undefined;
+  readonly row?: RowPlacement | undefined;
   /** Render a resize handle at the end of time-grid events. @default true */
   readonly resizable?: boolean;
 }>();
@@ -23,9 +23,9 @@ const {
 defineSlots<{
   /** Event content. Receives the event and its placement; defaults to the title. */
   default(props: {
-    readonly event: SchedulerEvent<unknown>;
-    readonly placement: TimeGridPlacement<unknown> | undefined;
-    readonly row: RowPlacement<unknown> | undefined;
+    readonly event: SchedulerEvent;
+    readonly placement: TimeGridPlacement | undefined;
+    readonly row: RowPlacement | undefined;
     readonly label: string;
   }): unknown;
 }>();

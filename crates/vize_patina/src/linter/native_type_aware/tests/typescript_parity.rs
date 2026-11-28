@@ -5,6 +5,7 @@ use super::{corsa_available, lint_sfc_with_corsa};
 use crate::{LintDiagnostic, LintPreset, Linter, Severity};
 
 mod no_implied_eval_callable;
+mod no_unnecessary_type_arguments_declared;
 mod no_unnecessary_type_assertion;
 mod restrict_plus_generic_intersection;
 mod unbound_method_lib_members;
