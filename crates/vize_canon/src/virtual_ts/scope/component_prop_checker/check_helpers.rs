@@ -272,8 +272,11 @@ fn append_prop_check_helpers_text(
         "  type $ComponentSourcePropKeys<C> = NoInfer<C> extends { readonly __vizeComponentSelf?: { readonly props: infer P } } ? unknown extends P ? $StaticRawKeys<C> : [P] extends [never] ? never : $SetupPropKeys<P> : $StaticRawKeys<C>;\n",
     );
     ts.push_str("  type $SetupPropKeys<P> = P extends unknown ? keyof P : never;\n");
+    // Type arguments are instantiated before the alias selects its no-key
+    // branch. Keep the constructor-overload walk behind that same guard in
+    // the default itself; an explicit fourth argument retains its contract.
     ts.push_str(
-        "  type $AdditionalComponentProps<C, P, K, U = $ComponentPublicOverloads<C>> = [K] extends [never] ? P : P & Pick<U, Extract<K, keyof U>>;\n",
+        "  type $AdditionalComponentProps<C, P, K, U = [K] extends [never] ? never : $ComponentPublicOverloads<C>> = [K] extends [never] ? P : P & Pick<U, Extract<K, keyof U>>;\n",
     );
     ts.push_str(
         "  type $ExpandedComponentUsageProps<C> = NoInfer<C> extends { readonly __vizeComponentMarker: true; setup?: { (this: void, props: infer A, ...args: any[]): any; (this: void, props: infer B, ...args: any[]): any; (this: void, props: infer D, ...args: any[]): any; (this: void, props: infer E, ...args: any[]): any } } ? $IsAny<A | B | D | E> extends true ? $ComponentRawProps<C> : $AdditionalComponentProps<C, $ComponentRawProps<C>, Exclude<$SetupPropKeys<A> | $SetupPropKeys<B> | $SetupPropKeys<D> | $SetupPropKeys<E>, keyof $ComponentRawProps<C> | $ComponentSourcePropKeys<C>>> : $ComponentRawProps<C>;\n",

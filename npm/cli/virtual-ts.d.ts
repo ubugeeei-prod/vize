@@ -297,9 +297,12 @@ type $ComponentSourcePropKeys<C> =
         : $SetupPropKeys<P>
     : $StaticRawKeys<C>;
 type $SetupPropKeys<P> = P extends unknown ? keyof P : never;
-type $AdditionalComponentProps<C, P, K, U = $ComponentPublicOverloads<C>> = [K] extends [never]
-  ? P
-  : P & Pick<U, Extract<K, keyof U>>;
+type $AdditionalComponentProps<
+  C,
+  P,
+  K,
+  U = [K] extends [never] ? never : $ComponentPublicOverloads<C>,
+> = [K] extends [never] ? P : P & Pick<U, Extract<K, keyof U>>;
 type $ExpandedComponentUsageProps<C> =
   NoInfer<C> extends {
     readonly __vizeComponentMarker: true;
