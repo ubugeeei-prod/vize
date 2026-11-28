@@ -74,6 +74,9 @@ fn known_vue_kind_difference(
 /// without a local, which belong to the props contract.
 #[test]
 fn every_corpus_setup_binding_matches_croquis() {
+    // The unchanged pinned total fails until the exact additions are registered;
+    // keep their actual observations in that failed test's retained output.
+    support::vue_setup_stage_capture::capture_actual_stage_workspace_setup_observations();
     let (root, files) = corpus();
     let mut additions = Additions::load(&root, &files, Walk::Differences);
     let (mut compared, mut bindings, mut patterns) = (0usize, 0usize, 0usize);

@@ -19,8 +19,7 @@ const FILES: &[&str] = &[
     "workbench-styles.vue",
 ];
 
-#[test]
-fn capture_actual_stage_workspace_setup_observations() {
+pub fn capture_actual_stage_workspace_setup_observations() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut admitted = 0;
     for file in FILES {
