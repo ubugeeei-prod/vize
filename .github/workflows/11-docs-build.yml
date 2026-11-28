@@ -23,6 +23,7 @@ on:
       - npm/fresco/vite.config.ts
       - npm/fresco/scripts/public-vue-declarations.ts
       - tests/_fixtures/docs/fresco-public-defaults/**
+      - tests/_fixtures/docs/fresco-markdown-guide/**
       - "tools/support/documentation/**"
       - "tools/support/release/publish_crates/main.ts"
       - "crates/vize_glyph/Cargo.toml"
@@ -84,6 +85,8 @@ jobs:
       - name: Build @vizejs/vite-plugin
         run: node tools/support/github/run-many.ts vp run --filter './npm/native' build:ci -- vp run --filter './npm/cli' build -- vp run --filter './npm/builder/vite' build
 
+      - name: Seal source-built compiler image for displayed SFCs
+        run: node npm/native/scripts/native-build-receipt.mjs
       - name: Check packed Fresco public defaults
         run: node docs/scripts/check-fresco-public-defaults.ts
       - name: Install Japanese rendering fonts

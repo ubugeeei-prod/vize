@@ -73,6 +73,14 @@ const evidence = {
     "docs/scripts/fresco-public-defaults/testing-guide.ts",
     "tools/support/documentation/markdown-recipes.ts",
     "tools/support/documentation/recipe-quality.ts",
+    "docs/fresco/markdown.md",
+    "docs/scripts/fresco-markdown-guide/contracts.ts",
+    "docs/scripts/fresco-markdown-guide/compile.ts",
+    "docs/scripts/fresco-markdown-guide/native-producer.ts",
+    "docs/scripts/fresco-markdown-guide/typecheck.ts",
+    "tests/_fixtures/docs/fresco-markdown-guide/entry.ts",
+    "tests/_fixtures/docs/fresco-markdown-guide/consumer.ts",
+    "tests/tooling/fresco-markdown-guide.test.ts",
     "docs/scripts/check-fresco-public-defaults.ts",
     "tests/_fixtures/docs/fresco-public-defaults/consumer.ts",
     "tests/_fixtures/docs/fresco-public-defaults/slider.ts",
@@ -246,6 +254,12 @@ export function documentationContractMetadata() {
           command: "node docs/scripts/check-fresco-public-defaults.ts",
           artifact: "docs-render-evidence/fresco-public-defaults",
           boundary: "fresh production package exports and actual public Vue wrappers",
+        },
+        frescoMarkdownGuide: {
+          command: "node docs/scripts/check-fresco-public-defaults.ts",
+          artifact: "docs-render-evidence/fresco-public-defaults/markdown-guide",
+          boundary:
+            "one production client/custom-renderer Vize bundle of the displayed SFC/provider; both Vue runtime environments with fresh public Fresco JS renderer/protocol",
         },
       },
       releaseEvidence: {

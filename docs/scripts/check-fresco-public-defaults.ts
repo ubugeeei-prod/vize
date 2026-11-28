@@ -29,6 +29,10 @@ import {
   testingGuide,
   verifyTestingGuideTap,
 } from "./fresco-public-defaults/testing-guide.ts";
+import {
+  markdownGuide,
+  materializeFrescoMarkdownGuide,
+} from "./fresco-markdown-guide/contracts.ts";
 
 const root = realpathSync(resolve(import.meta.dirname, "../.."));
 const evidence = resolve(root, "docs-render-evidence/fresco-public-defaults");
@@ -79,6 +83,12 @@ const sourceInputs = [
   "tests/_fixtures/docs/fresco-public-defaults",
   "docs/scripts/fresco-public-defaults",
   testingGuide,
+  markdownGuide,
+  "docs/scripts/fresco-markdown-guide",
+  "tests/_fixtures/docs/fresco-markdown-guide",
+  "npm/native/scripts/native-build-receipt.mjs",
+  "npm/native/scripts/formatter-history-ci-build.mjs",
+  "npm/native/scripts/formatter-history-build.mts",
   "tools/support/documentation/markdown-recipes.ts",
   "tools/support/documentation/recipe-quality.ts",
   "npm/ui/scripts/reference-docs/component-defaults.ts",
@@ -247,6 +257,19 @@ try {
   copyFileSync(join(evidence, "source-contracts.json"), join(consumer, "contracts.json"));
   const guide = await materializeFrescoTestingGuide(consumer, evidence);
   receipt.testingGuide = guide.identities;
+  const markdown = await materializeFrescoMarkdownGuide(consumer, evidence);
+  receipt.markdownGuide = { sources: markdown.identities, typeProviders: markdown.providers };
+  command(
+    "markdown-guide-types",
+    process.execPath,
+    [
+      join(root, "docs/scripts/fresco-markdown-guide/typecheck.ts"),
+      consumer,
+      markdown.directory,
+      markdown.cli,
+    ],
+    consumer,
+  );
   command(
     "consumer-typecheck",
     process.execPath,
@@ -268,10 +291,20 @@ try {
       "node",
       worker,
       ...guide.modules,
+      join(consumer, "markdown-guide-consumer.ts"),
+      join(root, "docs/scripts/fresco-markdown-guide/compile.ts"),
+      join(root, "docs/scripts/fresco-markdown-guide/typecheck.ts"),
     ],
     consumer,
   );
   const outcomes = [];
+  command("markdown-guide-vize-build", process.execPath, [
+    join(root, "docs/scripts/fresco-markdown-guide/compile.ts"),
+    consumer,
+    markdown.directory,
+  ]);
+  const compiledGuide = join(consumer, "markdown-compiled/markdown-guide.mjs");
+  const compiledGuideSha256 = digest(compiledGuide);
   const executedEntries: Record<string, unknown> = {};
   for (const nodeEnv of ["development", "production"]) {
     const guideOutput = command(
@@ -292,6 +325,32 @@ try {
         digest(join(consumer, filename)),
         sha256,
         `${filename}: executed source changed`,
+      );
+    const markdownObserved = join(markdown.directory, `observations-${nodeEnv}.json`);
+    command(
+      `markdown-guide-render-${nodeEnv}`,
+      process.execPath,
+      [join(consumer, "markdown-guide-consumer.ts"), compiledGuide, markdownObserved],
+      consumer,
+      { ...process.env, NODE_ENV: nodeEnv },
+    );
+    assert.equal(
+      readFileSync(join(evidence, `markdown-guide-render-${nodeEnv}.stderr.log`), "utf8"),
+      "",
+      `${nodeEnv}: the compiled Markdown guide must execute without warnings`,
+    );
+    const markdownObservation = JSON.parse(readFileSync(markdownObserved, "utf8")) as {
+      artifactSha256: string;
+      nodeEnv: string;
+    };
+    assert.equal(markdownObservation.nodeEnv, nodeEnv);
+    assert.equal(markdownObservation.artifactSha256, compiledGuideSha256);
+    assert.equal(digest(compiledGuide), compiledGuideSha256, "Executed Vize artifact changed");
+    for (const { filename, sha256 } of markdown.identities)
+      assert.equal(
+        digest(join(consumer, filename)),
+        sha256,
+        `${filename}: compiled source changed`,
       );
     const observations = join(evidence, `observations-${nodeEnv}.json`);
     rmSync(observations, { force: true });
