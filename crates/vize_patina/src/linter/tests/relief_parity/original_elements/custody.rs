@@ -159,7 +159,7 @@ fn original_and_prepared_tsrx_regions_keep_fixed_complete_packets_and_raw_views_
     let arena = Allocator::new();
     let module = vize_l1::markup::tsrx::parse(&arena, source);
     let artifacts = vize_l2::lang::tsrx::lower(&arena, &module).unwrap();
-    let region = artifacts.regions().next().unwrap();
+    let region = artifacts.regions().first().unwrap();
     let raw = L2Markup::from_artifact(region.artifact());
     assert_eq!(
         format!(
@@ -184,7 +184,7 @@ fn original_and_prepared_tsrx_regions_keep_fixed_complete_packets_and_raw_views_
             let RegionLowering::Ready(artifacts) = prepared.regions() else {
                 panic!("expected supported TSRX");
             };
-            let region = artifacts.regions().next().unwrap();
+            let region = artifacts.regions().first().unwrap();
             let raw = L2Markup::from_artifact(region.artifact());
             assert_eq!(
                 format!(
