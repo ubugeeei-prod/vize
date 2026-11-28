@@ -37,6 +37,7 @@ const createProgram = volar.proxyCreateProgram(
     languagePlugins: [vue.createVueLanguagePlugin(ts, options.options, vueOptions, (id) => id)],
   }),
 );
+assert.equal(parsed.options.noErrorTruncation, true, "Complete compiler type text is required.");
 const program = createProgram({
   rootNames: parsed.fileNames,
   options: parsed.options,
