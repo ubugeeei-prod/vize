@@ -39,7 +39,7 @@
   "scripts": {
     "build": "vp pack",
     "test": "node ./scripts/package-tasks.cjs test",
-    "check": "vp check src vite.config.ts",
+    "check": "vp check src test/packed-consumer.ts test/real-projects.ts test/real-projects.test.ts vite.config.ts",
     "check:fix": "vp check --fix src vite.config.ts"
   },
   "dependencies": {
@@ -64,7 +64,8 @@
   "metadata": {
     "vize": {
       "stability": "experimental",
-      "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers"
+      "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers",
+      "channel": "v2-preview"
     }
   }
 }
