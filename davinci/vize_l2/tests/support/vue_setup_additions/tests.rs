@@ -70,7 +70,7 @@ fn registry_consumes_the_actual_native_and_croquis_observations() {
     differences.source(Path::new(PATH), SOURCE);
     assert_eq!(
         oracle.bindings.get("Child"),
-        Some(&vize_relief::BindingType::SetupMaybeRef)
+        Some(vize_relief::BindingType::SetupMaybeRef)
     );
     assert!(differences.difference(
         Path::new(PATH),
