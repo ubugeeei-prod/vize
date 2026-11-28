@@ -1364,6 +1364,61 @@
       }
     },
     {
+      "id": "compiler/sfc/component-helper-type-reads-13689",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "component-helper-type-reads-13689",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "08b5b1cd4bea56ef3bf28ecdea29ec42da0939be6c9c64dd0a84468df697613b",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "component-helper-type-reads-13689/module.expected.txt",
+        "sha256": "69648204d59a60f05a03d2749ae3f6937ba3063541b26256daadf54cc6e59ca9",
+        "source": "Preserved source65a280aca9684d4577ad04ef75da8da05ad235ff CLI, exact compiler-cli-ssr-v1 raw module oracle; source-inspected crates/vize_atelier_sfc/src/script/import_usage_check/expressions.rs type-read collector coverage. No current-native credit."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC compilation remains unqualified; this is a preserved source65a old-provider SSR module oracle, pending the current source-built Actions adapter."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/component-v-once-10815",
       "state": "active",
       "targets": [

@@ -1,0 +1,51 @@
+import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderList as _ssrRenderList } from "@vue/server-renderer"
+import { createTextVNode as _createTextVNode, toDisplayString as _toDisplayString, withCtx as _withCtx } from "vue"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<section${_ssrRenderAttrs(_attrs)}><h1>${_ssrInterpolate($setup.props.heading ?? 'type reads')}</h1><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.mine.id)}</p><p>${_ssrInterpolate($setup.identity($setup.mine).id)}</p>`)
+  _push(`<!--[-->`)
+  _ssrRenderList($setup.rows, ({ id = $setup.mine.id }) => {
+    _push(`<p>${_ssrInterpolate(id)}</p>`)
+  })
+  _push(`<!--]-->`)
+  _push(_ssrRenderComponent($setup.Panel, null, {
+    default: _withCtx(({ id = $setup.mine.id }, _push, _parent, _scopeId) => {
+      if (_push) {
+        _push(`${_ssrInterpolate(id)}`)
+      } else {
+        return [_createTextVNode(_toDisplayString(id))]
+      }
+    }),
+    _: 1
+  }, _parent))
+  _push(`</section>`)
+}
+import { defineComponent } from 'vue'
+
+
+export default {
+  __name: 'Layout',
+  props: {
+    heading: { type: String, required: false }
+  },
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const props = __props;
+const mine = { id: "authored-type-read" };
+const rows = [{}, { id: "row" }];
+function identity(value) {
+  return value;
+}
+const Panel = defineComponent({ setup(_props, { slots }) {
+  return () => slots.default?.({});
+} });
+
+const __returned__ = { rows, defineComponent, props, Panel, mine, identity }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}

@@ -1,0 +1,50 @@
+<script setup lang="ts">
+import {
+  defineComponent,
+  type HTMLAttributes as $PublicInstanceProps,
+  type HTMLAttributes as $ComponentPublicOverloads,
+} from 'vue';
+import type {
+  HTMLAttributes as $FinitePropKeys,
+  HTMLAttributes as $StaticRawKeys,
+} from 'vue';
+
+type $ComponentSourcePropKeys = { id: string };
+type $SetupPropKeys = { id: string };
+type $AdditionalComponentProps = { id: string };
+type $ExpandedComponentUsageProps = { id: string };
+type $ComponentUsageProps = { id: string };
+type $ComponentUsageProps_1 = { id: string };
+type $ComponentUsageProps_2 = { id: string };
+
+const props = defineProps<{ heading?: string }>();
+const mine = { id: 'authored-type-read' };
+const rows: Array<{ id?: string }> = [{}, { id: 'row' }];
+function identity<T>(value: T): T { return value; }
+const Panel = defineComponent({
+  setup(_props, { slots }) {
+    return () => slots.default?.({});
+  },
+});
+</script>
+
+<template>
+  <section>
+    <h1>{{ props.heading ?? 'type reads' }}</h1>
+    <p>{{ (mine as $PublicInstanceProps).id }}</p>
+    <p>{{ (mine as $ComponentPublicOverloads).id }}</p>
+    <p>{{ (mine as $FinitePropKeys).id }}</p>
+    <p>{{ (mine as $StaticRawKeys).id }}</p>
+    <p>{{ (mine as $ComponentSourcePropKeys).id }}</p>
+    <p>{{ (mine as $SetupPropKeys).id }}</p>
+    <p>{{ (mine as $AdditionalComponentProps).id }}</p>
+    <p>{{ (mine as $ExpandedComponentUsageProps).id }}</p>
+    <p>{{ (mine as $ComponentUsageProps).id }}</p>
+    <p>{{ (mine as $ComponentUsageProps_1).id }}</p>
+    <p>{{ (mine as $ComponentUsageProps_2).id }}</p>
+    <p>{{ (mine satisfies $ComponentSourcePropKeys).id }}</p>
+    <p>{{ identity<$ExpandedComponentUsageProps>(mine).id }}</p>
+    <p v-for="{ id = (mine as $AdditionalComponentProps).id } in rows" :key="id">{{ id }}</p>
+    <Panel #default="{ id = (mine satisfies $SetupPropKeys).id }">{{ id }}</Panel>
+  </section>
+</template>
