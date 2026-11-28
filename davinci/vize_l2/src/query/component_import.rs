@@ -116,9 +116,9 @@ impl<'f, 'a> Model<'f, 'a> {
         // Check the original literal before publishing module or export names.
         for statement in &program.program().body {
             if let Statement::ImportDeclaration(import) = statement
-                && (import.source.lone_surrogates || import.specifiers.iter().flatten().any(|s| {
+                && (import.source.value.has_lone_surrogate() || import.specifiers.iter().flatten().any(|s| {
                     matches!(s, ImportDeclarationSpecifier::ImportSpecifier(named)
-                        if matches!(&named.imported, ModuleExportName::StringLiteral(literal) if literal.lone_surrogates))
+                        if matches!(&named.imported, ModuleExportName::StringLiteral(literal) if literal.value.has_lone_surrogate()))
                 }))
             {
                 return Err(ComponentImportIssue::UnrepresentableImport);

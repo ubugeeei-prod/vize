@@ -1,6 +1,6 @@
 //! Import declaration sites, including their separate type namespace.
 
-use super::Walk;
+use super::{Walk, export_name, string_value};
 use crate::file::build::DeclarationSite;
 use crate::file::{DeclarationKind, Import, InitializerKind, Namespace};
 use crate::lang::js::file::observer::{DeclaredEvent, L2IrObserver};
@@ -16,7 +16,7 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
         let source_site = self.source_site(&import.source);
         self.facts.imports.push(Import {
             unit: self.unit,
-            source: String::from(import.source.value.as_str()),
+            source: string_value(&import.source),
             namespace: declaration_namespace,
             span,
             source_site,
@@ -28,7 +28,7 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
             let (local, imported, namespace) = match specifier {
                 ImportDeclarationSpecifier::ImportSpecifier(value) => (
                     &value.local,
-                    String::from(value.imported.name().as_str()),
+                    String::from(export_name(&value.imported, &mut String::default())),
                     if import.import_kind == ImportOrExportKind::Type {
                         Namespace::Type
                     } else {
@@ -53,7 +53,7 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
                 namespace,
                 kind: DeclarationKind::Import,
                 initializer: InitializerKind::Unknown,
-                import_source: Some(String::from(import.source.value.as_str())),
+                import_source: Some(string_value(&import.source)),
                 imported_name: Some(imported),
                 direct_program: true,
             });

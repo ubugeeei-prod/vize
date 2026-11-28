@@ -8,8 +8,9 @@ use super::super::contract::string_key;
 use super::class::{self, Class};
 use alloc::vec::Vec;
 use oxc_ast::ast::{
-    Argument, ArrayExpressionElement, BindingPattern, CallExpression, ExportDefaultDeclarationKind,
-    Expression, ObjectExpression, ObjectPropertyKind, PropertyKey, Statement,
+    Argument, ArrayExpressionElement, ArrowFunctionBody, BindingPattern, CallExpression,
+    ExportDefaultDeclarationKind, Expression, ObjectExpression, ObjectPropertyKind, PropertyKey,
+    Statement,
 };
 use oxc_span::GetSpan;
 use vize_l0::Span;
@@ -200,7 +201,9 @@ impl<'a> Reads<'a> {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 continue;
             };
-            let Some((name, entry)) = static_key(&property.key, property.computed, authored) else {
+            let Some((name, entry)) =
+                static_key(&property.key, property.key.is_computed(), authored)
+            else {
                 continue;
             };
             keys.push(entry);
@@ -223,7 +226,8 @@ impl<'a> Reads<'a> {
             .iter()
             .filter_map(|property| match property {
                 ObjectPropertyKind::ObjectProperty(property) => {
-                    static_key(&property.key, property.computed, authored).map(|(_, entry)| entry)
+                    static_key(&property.key, property.key.is_computed(), authored)
+                        .map(|(_, entry)| entry)
                 }
                 ObjectPropertyKind::SpreadProperty(_) => None,
             })
@@ -294,13 +298,15 @@ impl<'a> Reads<'a> {
         out: &mut Vec<Target<'a>>,
     ) {
         let statements = match value {
-            Expression::ArrowFunctionExpression(arrow) if arrow.expression => {
-                if let Some(Statement::ExpressionStatement(body)) = arrow.body.statements.first() {
-                    self.candidate(&body.expression, authored, out);
+            Expression::ArrowFunctionExpression(arrow) => match &arrow.body {
+                ArrowFunctionBody::FunctionBody(body) => &body.statements,
+                body => {
+                    if let Some(expression) = body.as_expression() {
+                        self.candidate(expression, authored, out);
+                    }
+                    return;
                 }
-                return;
-            }
-            Expression::ArrowFunctionExpression(arrow) => &arrow.body.statements,
+            },
             Expression::FunctionExpression(function) => match &function.body {
                 Some(body) => &body.statements,
                 None => return,
@@ -413,9 +419,9 @@ pub(super) fn static_key<'a>(
                 key: key_span,
             }),
         )),
-        PropertyKey::StringLiteral(literal) => Some(match string_key(literal) {
+        PropertyKey::StaticStringLiteral(literal) => Some(match string_key(literal) {
             Some(name) => (
-                Some(literal.value.as_str()),
+                literal.value.as_str(),
                 Entry::Key(Key {
                     name: authored(name),
                     key: key_span,

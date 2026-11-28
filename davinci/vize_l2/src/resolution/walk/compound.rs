@@ -42,7 +42,7 @@ impl<'a, S: ReferenceSink<'a>> Resolver<'a, '_, S> {
                         };
                         self.identifier(identifier, Usage::Read, true)?;
                     } else {
-                        if property.computed {
+                        if property.key.is_computed() {
                             let Some(key) = property.key.as_expression() else {
                                 return Err(self
                                     .fail(property.span, ResolutionErrorKind::UnsupportedSyntax));

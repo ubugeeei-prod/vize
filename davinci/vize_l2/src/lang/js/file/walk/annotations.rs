@@ -63,7 +63,7 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
             let Some(annotation) = &property.type_annotation else {
                 return false;
             };
-            if property.computed
+            if property.key.is_computed()
                 || property.optional
                 || property.readonly
                 || !matches!(&property.key, PropertyKey::StaticIdentifier(_))

@@ -45,10 +45,10 @@ fn actual_jsx_and_tsx_elements_keep_original_module_literals_and_reference_rows(
             view.declarations[0].init,
             Some(Expression::JSXFragment(_))
         ));
-        let Statement::ExportNamedDeclaration(export) = &program.body[3] else {
+        let Statement::ExportFromDeclaration(export) = &program.body[3] else {
             panic!("original export")
         };
-        let literals = [&import.source, export.source.as_ref().unwrap()];
+        let literals = [&import.source, &export.source];
         let mut producer = L2IrProducer::new(&arena, source).unwrap();
         producer
             .program(

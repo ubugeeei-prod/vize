@@ -28,7 +28,8 @@ impl<'a> DeclarationStatement<'_, 'a> {
             Declaration::TSEnumDeclaration(_) => Kind::Enum,
             Declaration::TSTypeAliasDeclaration(_) => Kind::TypeAlias,
             Declaration::TSInterfaceDeclaration(_) => Kind::Interface,
-            Declaration::TSModuleDeclaration(_) => Kind::Namespace,
+            Declaration::TSExternalModuleDeclaration(_)
+            | Declaration::TSNamespaceDeclaration(_) => Kind::Namespace,
             Declaration::TSImportEqualsDeclaration(d) => Kind::ImportEquals {
                 type_only: d.import_kind.is_type(),
             },
@@ -59,16 +60,13 @@ impl<'a> ScriptDeclarations<'_, 'a> {
         let start = self.block().start();
         for stmt in &self.original().parsed().program.body {
             let (declaration, export) = match stmt {
-                Statement::ExportNamedDeclaration(named) => {
-                    let Some(declaration) = named.declaration.as_ref() else {
-                        continue;
-                    };
-                    let export = if named.export_kind.is_type() {
+                Statement::ExportDeclaration(named) => {
+                    let export = if named.export_kind().is_type() {
                         DeclarationExport::TypeOnly
                     } else {
                         DeclarationExport::Named
                     };
-                    (declaration, export)
+                    (&named.declaration, export)
                 }
                 stmt => {
                     let Some(declaration) = stmt.as_declaration() else {

@@ -58,9 +58,9 @@ impl<'p, 'a> LiteralAssignments<'p, 'a> {
             let (variables, exported) = match stmt {
                 Statement::EmptyStatement(_) => continue,
                 Statement::VariableDeclaration(v) if !v.declare => (Some(v), false),
-                Statement::ExportNamedDeclaration(e) if !e.export_kind.is_type() => {
-                    match e.declaration.as_ref() {
-                        Some(Declaration::VariableDeclaration(v)) if !v.declare => (Some(v), true),
+                Statement::ExportDeclaration(e) if !e.export_kind().is_type() => {
+                    match &e.declaration {
+                        Declaration::VariableDeclaration(v) if !v.declare => (Some(v), true),
                         _ => (None, false),
                     }
                 }
@@ -71,6 +71,7 @@ impl<'p, 'a> LiteralAssignments<'p, 'a> {
                     check_variable(
                         source,
                         decl,
+                        list.kind,
                         exported,
                         claims.next().ok_or(AssignmentError::Missing)?,
                     )?;
@@ -108,6 +109,7 @@ fn outside(
 fn check_variable(
     source: SourceBlock<'_>,
     decl: &VariableDeclarator<'_>,
+    kind: VariableDeclarationKind,
     exported: bool,
     claim: &Row,
 ) -> Result<(), AssignmentError> {
@@ -119,7 +121,7 @@ fn check_variable(
     let annotation = &ty.type_annotation;
     if decl.definite
         || matches!(
-            decl.kind,
+            kind,
             VariableDeclarationKind::Using | VariableDeclarationKind::AwaitUsing
         )
         || !matches!(
@@ -142,7 +144,7 @@ fn check_variable(
     let Row::Assignment(row) = claim else {
         return Err(AssignmentError::Outside);
     };
-    if row.kind != decl.kind
+    if row.kind != kind
         || row.exported != exported
         || row.binding != absolute(source, id.span)
         || row.annotation != absolute(source, annotation.span())

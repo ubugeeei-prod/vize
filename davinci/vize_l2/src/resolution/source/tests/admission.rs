@@ -102,7 +102,7 @@ fn actual_export_local_leaf_keeps_escaped_name_and_refuses_a_reexport_string() -
     let [
         Statement::VariableDeclaration(_),
         Statement::ExportNamedDeclaration(local),
-        Statement::ExportNamedDeclaration(reexport),
+        Statement::ExportFromDeclaration(reexport),
     ] = source.program().body.as_slice()
     else {
         return Err("actual export fixture");

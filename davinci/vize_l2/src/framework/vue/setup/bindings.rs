@@ -13,7 +13,8 @@ use super::props::{self, PropsDestructure};
 use alloc::vec::Vec;
 use oxc_ast::ast::{
     BindingPattern, CallExpression, Declaration, Expression, ImportDeclaration,
-    ImportDeclarationSpecifier, Statement, VariableDeclarationKind, VariableDeclarator,
+    ImportDeclarationSpecifier, ModuleExportName, Statement, VariableDeclarationKind,
+    VariableDeclarator,
 };
 use vize_l0::Span;
 
@@ -220,10 +221,8 @@ impl<'a> Bindings<'a> {
                 };
                 self.push(base, enumeration.id.span, kind);
             }
-            Statement::ExportNamedDeclaration(export) if !self.script_setup => {
-                if let Some(declaration) = &export.declaration {
-                    self.declaration(base, declaration);
-                }
+            Statement::ExportDeclaration(export) if !self.script_setup => {
+                self.declaration(base, &export.declaration);
             }
             _ => {}
         }
@@ -273,14 +272,19 @@ impl<'a> Bindings<'a> {
                         continue;
                     }
                     let local = named.local.name.as_str();
-                    let imported = named.imported.name();
-                    if from_vue && let Some((api, _, _)) = vue_setup_call(imported.as_str()) {
+                    // A lone surrogate names no Vue API (and `name()` would panic).
+                    let imported = match &named.imported {
+                        ModuleExportName::StringLiteral(literal) => {
+                            literal.value.as_str().unwrap_or("\u{FFFD}")
+                        }
+                        name => name.name().as_str(),
+                    };
+                    if from_vue && let Some((api, _, _)) = vue_setup_call(imported) {
                         self.aliases.push((local, api));
                     }
                     // `{ default as Child }` from a `.vue` file is its
                     // component, as a default specifier is (Vue's rule).
-                    let component =
-                        imported.as_str() == "default" && import.source.value.ends_with(".vue");
+                    let component = imported == "default" && import.source.value.ends_with(".vue");
                     let kind = if from_vue || component {
                         SetupBindingKind::SetupConst
                     } else {

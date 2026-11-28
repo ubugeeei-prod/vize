@@ -4,7 +4,7 @@
 //! source frame, parser grammar and diagnostics belong to the L1 owner.
 use oxc_ast::ast::{
     BindingIdentifier, Declaration, ExportDefaultDeclarationKind, ImportDeclarationSpecifier,
-    Statement, TSModuleDeclarationName, VariableDeclarationKind,
+    Statement, VariableDeclarationKind,
 };
 use vize_l0::{SourceBlock, Span};
 use vize_l1::embed::authored_program::AuthoredProgram;
@@ -56,7 +56,7 @@ pub struct ScriptDeclarations<'p, 'a> {
 impl<'p, 'a> ScriptDeclarations<'p, 'a> {
     pub fn new(original: &'p AuthoredProgram<'a>) -> Result<Self, DeclarationSyntaxError> {
         let parsed = original.parsed();
-        if parsed.panicked {
+        if parsed.fatal_error {
             return Err(DeclarationSyntaxError::Panicked);
         }
         if !parsed.diagnostics.is_empty() {
@@ -111,16 +111,15 @@ impl<'p, 'a> ScriptDeclarations<'p, 'a> {
                         );
                     }
                 }
-                Statement::ExportNamedDeclaration(named) => {
-                    if let Some(decl) = &named.declaration {
-                        let export = if named.export_kind.is_type() {
-                            DeclarationExport::TypeOnly
-                        } else {
-                            DeclarationExport::Named
-                        };
-                        visit_declaration(decl, export, &mut name);
-                    }
+                Statement::ExportDeclaration(named) => {
+                    let export = if named.export_kind().is_type() {
+                        DeclarationExport::TypeOnly
+                    } else {
+                        DeclarationExport::Named
+                    };
+                    visit_declaration(&named.declaration, export, &mut name);
                 }
+                Statement::ExportFromDeclaration(_) | Statement::ExportNamedDeclaration(_) => {}
                 Statement::ExportDefaultDeclaration(default) => {
                     let declared = match &default.declaration {
                         ExportDefaultDeclarationKind::FunctionDeclaration(function) => function
@@ -175,10 +174,8 @@ fn visit_declaration<'a>(
         Declaration::TSEnumDeclaration(enumeration) => Some((&enumeration.id, Kind::Enum)),
         Declaration::TSTypeAliasDeclaration(alias) => Some((&alias.id, Kind::TypeAlias)),
         Declaration::TSInterfaceDeclaration(interface) => Some((&interface.id, Kind::Interface)),
-        Declaration::TSModuleDeclaration(module) => match &module.id {
-            TSModuleDeclarationName::Identifier(id) => Some((id, Kind::Namespace)),
-            TSModuleDeclarationName::StringLiteral(_) => None,
-        },
+        Declaration::TSNamespaceDeclaration(module) => Some((&module.id, Kind::Namespace)),
+        Declaration::TSExternalModuleDeclaration(_) => None,
         Declaration::TSImportEqualsDeclaration(import) => Some((
             &import.id,
             Kind::ImportEquals {

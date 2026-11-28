@@ -68,11 +68,8 @@ impl<'f, 'p, 'a> OriginalModuleSources<'f, 'p, 'a> {
                 ModuleSourceKind::Import,
                 original.import_kind,
             ),
-            (Statement::ExportNamedDeclaration(original), Row::Export(_)) => (
-                original
-                    .source
-                    .as_ref()
-                    .ok_or_else(|| reject(ModuleSourceErrorKind::OriginalSite))?,
+            (Statement::ExportFromDeclaration(original), Row::Export(_)) => (
+                &original.source,
                 ModuleSourceKind::NamedReexport,
                 original.export_kind,
             ),
@@ -83,7 +80,7 @@ impl<'f, 'p, 'a> OriginalModuleSources<'f, 'p, 'a> {
             ),
             _ => return Err(reject(ModuleSourceErrorKind::OriginalSite)),
         };
-        if literal.lone_surrogates {
+        if literal.value.has_lone_surrogate() {
             return Err(reject(ModuleSourceErrorKind::LoneSurrogateRequest));
         }
         let raw = literal
@@ -125,7 +122,7 @@ impl<'f, 'p, 'a> OriginalModuleSources<'f, 'p, 'a> {
             .get(content.start as usize..content.end as usize)
             .ok_or_else(|| reject(ModuleSourceErrorKind::OriginalSite))?;
         let copied = copied.ok_or_else(|| reject(ModuleSourceErrorKind::OriginalSite))?;
-        if copied != literal.value.as_str() {
+        if copied != literal.value {
             return Err(reject(ModuleSourceErrorKind::OriginalSite));
         }
         let declaration = self

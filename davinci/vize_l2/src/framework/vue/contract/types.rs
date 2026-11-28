@@ -12,11 +12,11 @@
 //! Every other part (imports, globals, generics, other type forms) is
 //! unexpanded.
 
-use super::{static_key, string_key};
+use super::{static_key, string_key_text};
 use alloc::vec::Vec;
 use oxc_ast::ast::{
-    Declaration, Expression, FormalParameters, Statement, TSInterfaceDeclaration, TSLiteral,
-    TSSignature, TSType, TSTypeName, TSTypeParameterInstantiation,
+    Declaration, FormalParameters, Statement, TSInterfaceDeclaration, TSLiteral, TSSignature,
+    TSType, TSTypeName, TSTypeParameterInstantiation,
 };
 use oxc_span::GetSpan;
 use vize_l0::Span;
@@ -97,8 +97,8 @@ impl<'a> Call<'a> {
 fn literal_names<'a>(ty: &TSType<'a>, names: &mut Vec<(&'a str, oxc_span::Span)>) -> bool {
     match ty {
         TSType::TSLiteralType(literal) => match &literal.literal {
-            TSLiteral::StringLiteral(key) => string_key(key)
-                .map(|span| names.push((key.value.as_str(), span)))
+            TSLiteral::StringLiteral(key) => string_key_text(key)
+                .map(|entry| names.push(entry))
                 .is_some(),
             _ => false,
         },
@@ -153,7 +153,7 @@ impl<'a> Body<'a> {
             let (key, computed, span, optional, value) = match signature {
                 TSSignature::TSPropertySignature(property) => (
                     &property.key,
-                    property.computed,
+                    property.key.is_computed(),
                     property.span,
                     property.optional,
                     property
@@ -168,7 +168,7 @@ impl<'a> Body<'a> {
                 }
                 TSSignature::TSMethodSignature(method) => (
                     &method.key,
-                    method.computed,
+                    method.key.is_computed(),
                     method.span,
                     method.optional,
                     None,
@@ -254,7 +254,10 @@ impl<'a> Shape<'a> {
 fn literal_keys<'a>(ty: &TSType<'a>) -> Option<Vec<&'a str>> {
     match ty {
         TSType::TSLiteralType(literal) => match &literal.literal {
-            TSLiteral::StringLiteral(key) => Some(alloc::vec![key.value.as_str()]),
+            // A lone surrogate keeps a key that no member's UTF-8 key matches.
+            TSLiteral::StringLiteral(key) => {
+                Some(alloc::vec![key.value.as_str().unwrap_or("\u{FFFD}")])
+            }
             _ => None,
         },
         TSType::TSParenthesizedType(inner) => literal_keys(&inner.type_annotation),
@@ -336,11 +339,11 @@ impl<'a> LocalTypes<'a> {
         authored: &mut dyn FnMut(oxc_span::Span) -> Span,
     ) {
         let declaration = match statement {
-            Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                Some(Declaration::TSInterfaceDeclaration(interface)) => {
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::TSInterfaceDeclaration(interface) => {
                     Some(Self::interface(interface, authored))
                 }
-                Some(Declaration::TSTypeAliasDeclaration(alias)) => Some(Declared {
+                Declaration::TSTypeAliasDeclaration(alias) => Some(Declared {
                     name: alias.id.name.as_str(),
                     generic: alias.type_parameters.is_some(),
                     shape: Shape::of(&alias.type_annotation, authored),
@@ -368,8 +371,8 @@ impl<'a> LocalTypes<'a> {
         let bases = interface
             .extends
             .iter()
-            .map(|heritage| match &heritage.expression {
-                Expression::Identifier(name) => Shape::reference(
+            .map(|heritage| match &heritage.type_name {
+                TSTypeName::IdentifierReference(name) => Shape::reference(
                     name.name.as_str(),
                     heritage.span,
                     heritage.type_arguments.as_deref(),

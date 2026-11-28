@@ -191,7 +191,8 @@ impl<'a, S: ReferenceSink<'a>> Resolver<'a, '_, S> {
                     Some(JSXAttributeValue::StringLiteral(value)) => {
                         self.visit(value.span, next)?;
                         self.syntax(
-                            SyntaxKind::AttributeString(value.value.as_str()),
+                            // JSX attribute strings are raw source text, never a lone surrogate.
+                            SyntaxKind::AttributeString(value.value.as_str().unwrap_or_default()),
                             SyntaxEdge::Leaf,
                             value.span,
                         )?;

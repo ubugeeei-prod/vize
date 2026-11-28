@@ -16,8 +16,8 @@
 use core::cell::RefCell;
 
 use oxc_ast::ast::{
-    CallExpression, ConditionalExpression, Expression, FormalParameters, LogicalExpression,
-    LogicalOperator, Statement, UnaryOperator,
+    ArrowFunctionBody, CallExpression, ConditionalExpression, Expression, FormalParameters,
+    LogicalExpression, LogicalOperator, Statement, UnaryOperator,
 };
 use oxc_span::GetSpan;
 use vize_l0::Span;
@@ -81,14 +81,17 @@ fn map_parts<'e, 'a>(
     let [argument] = call.arguments.as_slice() else {
         return None;
     };
-    let (params, statements, expression) = match unwrap(argument.as_expression()?) {
-        Expression::ArrowFunctionExpression(arrow) if !arrow.r#async => {
-            (&*arrow.params, &arrow.body.statements, arrow.expression)
-        }
+    let (params, returned) = match unwrap(argument.as_expression()?) {
+        Expression::ArrowFunctionExpression(arrow) if !arrow.r#async => (
+            &*arrow.params,
+            match &arrow.body {
+                ArrowFunctionBody::FunctionBody(body) => only_return(&body.statements),
+                body => body.as_expression(),
+            },
+        ),
         Expression::FunctionExpression(function) if !function.r#async && !function.generator => (
             &*function.params,
-            &function.body.as_ref()?.statements,
-            false,
+            only_return(&function.body.as_ref()?.statements),
         ),
         _ => return None,
     };
@@ -98,12 +101,15 @@ fn map_parts<'e, 'a>(
     {
         return None;
     }
-    let returned = match statements.as_slice() {
-        [Statement::ExpressionStatement(statement)] if expression => &statement.expression,
-        [Statement::ReturnStatement(statement)] if !expression => statement.argument.as_ref()?,
-        _ => return None,
-    };
-    Some((&member.object, params, returned))
+    Some((&member.object, params, returned?))
+}
+
+/// The argument of a body that is one `return`.
+fn only_return<'e, 'a>(statements: &'e [Statement<'a>]) -> Option<&'e Expression<'a>> {
+    match statements {
+        [Statement::ReturnStatement(statement)] => statement.argument.as_ref(),
+        _ => None,
+    }
 }
 
 /// Every consequent renders, and so does the last alternate unless it is `null`.

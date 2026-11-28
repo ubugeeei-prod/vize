@@ -2,7 +2,8 @@
 use super::{Context, L2IrObserver, Walk, annotations};
 use crate::file::{DeclarationKind, InitializerKind};
 use oxc_ast::ast::{
-    ArrowFunctionExpression, BindingPattern, FormalParameterKind, Statement, TSTypeAnnotation,
+    ArrowFunctionBody, ArrowFunctionExpression, BindingPattern, FormalParameterKind,
+    TSTypeAnnotation,
 };
 use oxc_span::GetSpan;
 
@@ -16,7 +17,10 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
             || arrow.type_parameters.is_some()
             || arrow.params.kind != FormalParameterKind::ArrowFormalParameters
             || arrow.params.rest.is_some()
-            || !arrow.body.directives.is_empty()
+            || arrow
+                .body
+                .as_function_body()
+                .is_some_and(|body| !body.directives.is_empty())
             || !self.arrow_annotation(arrow.return_type.as_deref())
         {
             self.unsupported(arrow.span);
@@ -60,17 +64,17 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
                 None,
             );
         }
-        if arrow.expression {
-            // OXC stores a concise body in an expression-statement wrapper.
-            // Only the enclosed expression is an authored operand.
-            let [Statement::ExpressionStatement(body)] = arrow.body.statements.as_slice() else {
-                child.unsupported(arrow.body.span);
-                return;
-            };
-            child.expression(&body.expression);
-        } else {
-            for statement in &arrow.body.statements {
-                child.statement(statement);
+        match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => {
+                for statement in &body.statements {
+                    child.statement(statement);
+                }
+            }
+            // A concise body is its expression, the only authored operand.
+            body => {
+                if let Some(expression) = body.as_expression() {
+                    child.expression(expression);
+                }
             }
         }
     }

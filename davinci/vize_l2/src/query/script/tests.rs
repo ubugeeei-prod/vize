@@ -73,7 +73,7 @@ fn parser_recovery_cannot_publish_an_earlier_declaration() {
             SourceType::mjs(),
         );
         let parsed = input.parsed();
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             assert!(ScriptDeclarations::new(&input).is_err());
         } else {
             // Scope diagnostics are a separate semantic demand. The recovered

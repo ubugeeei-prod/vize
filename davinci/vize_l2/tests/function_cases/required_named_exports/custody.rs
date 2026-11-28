@@ -19,10 +19,10 @@ fn original_named_export_nonzero_unicode_crlf_keeps_exact_declaration_and_name_s
     let parsed =
         Parser::new(&arena, block.source(), SourceType::ts().with_module(true)).parse_observed();
     let program = parsed.admitted().unwrap().program();
-    let Statement::ExportNamedDeclaration(export) = &program.body[0] else {
+    let Statement::ExportDeclaration(export) = &program.body[0] else {
         panic!("original named export")
     };
-    let Some(Declaration::FunctionDeclaration(function)) = &export.declaration else {
+    let Declaration::FunctionDeclaration(function) = &export.declaration else {
         panic!("actual function")
     };
     let file = Box::new(finish_block(&arena, &parsed, block).unwrap());
@@ -64,11 +64,11 @@ fn original_named_export_nonzero_unicode_crlf_keeps_exact_declaration_and_name_s
         assert_eq!(scope.scope().id, root);
         assert!(core::ptr::eq(scope.l2ir(), file.as_ref()));
     }
-    let Statement::ExportNamedDeclaration(current) = &parsed.admitted().unwrap().program().body[0]
+    let Statement::ExportDeclaration(current) = &parsed.admitted().unwrap().program().body[0]
     else {
         panic!("same export")
     };
-    let Some(Declaration::FunctionDeclaration(current_function)) = &current.declaration else {
+    let Declaration::FunctionDeclaration(current_function) = &current.declaration else {
         panic!("same function")
     };
     assert!(core::ptr::eq(&**current, &**export));

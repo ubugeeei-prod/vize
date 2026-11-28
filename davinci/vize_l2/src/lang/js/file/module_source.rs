@@ -217,7 +217,7 @@ impl<'f, 'p, 'a> OriginalModuleSource<'f, 'p, 'a> {
     }
     /// Original decoded value; lone-surrogate requests cannot mint this receipt.
     pub fn decoded_request(&self) -> &'a str {
-        self.literal.value.as_str()
+        self.literal.value.as_str().unwrap_or_default()
     }
     /// Existing copied semantic request remains separate from authored geometry.
     pub fn copied_request(&self) -> &'f str {

@@ -77,8 +77,8 @@ impl<'p, 'a> LiteralAssignments<'p, 'a> {
     pub fn visit(&self, mut report: impl FnMut(Row)) {
         let block = self.original.block();
         self.inputs(|input| match input {
-            Input::Variable(decl, exported) => {
-                let row = observe(block, decl, exported)
+            Input::Variable(decl, kind, exported) => {
+                let row = observe(block, decl, kind, exported)
                     .map_or_else(|| Row::Outside(absolute(block, decl.span)), Row::Assignment);
                 report(row);
             }
@@ -96,8 +96,8 @@ impl<'p, 'a> LiteralAssignments<'p, 'a> {
         for statement in &self.original.parsed().program.body {
             let decl = match statement {
                 Statement::VariableDeclaration(d) => Some(d.as_ref()),
-                Statement::ExportNamedDeclaration(named) => match &named.declaration {
-                    Some(Declaration::VariableDeclaration(d)) if !named.export_kind.is_type() => {
+                Statement::ExportDeclaration(named) => match &named.declaration {
+                    Declaration::VariableDeclaration(d) if !named.export_kind().is_type() => {
                         Some(d.as_ref())
                     }
                     _ => None,
@@ -108,13 +108,15 @@ impl<'p, 'a> LiteralAssignments<'p, 'a> {
             if let Some(VariableDeclaration {
                 declarations,
                 declare: false,
+                kind,
                 ..
             }) = decl
             {
                 for variable in declarations {
                     visit(Input::Variable(
                         variable,
-                        matches!(statement, Statement::ExportNamedDeclaration(_)),
+                        *kind,
+                        matches!(statement, Statement::ExportDeclaration(_)),
                     ));
                 }
             } else {
@@ -125,7 +127,7 @@ impl<'p, 'a> LiteralAssignments<'p, 'a> {
 }
 
 enum Input<'p, 'a> {
-    Variable(&'p VariableDeclarator<'a>, bool),
+    Variable(&'p VariableDeclarator<'a>, VariableDeclarationKind, bool),
     Outside(oxc_span::Span),
 }
 
@@ -138,11 +140,12 @@ fn absolute(block: SourceBlock<'_>, span: oxc_span::Span) -> Span {
 fn observe(
     block: SourceBlock<'_>,
     decl: &VariableDeclarator<'_>,
+    kind: VariableDeclarationKind,
     exported: bool,
 ) -> Option<Assignment> {
     if decl.definite
         || !matches!(
-            decl.kind,
+            kind,
             VariableDeclarationKind::Const
                 | VariableDeclarationKind::Let
                 | VariableDeclarationKind::Var
@@ -171,7 +174,7 @@ fn observe(
         _ => return None,
     };
     Some(Assignment {
-        kind: decl.kind,
+        kind,
         exported,
         binding: absolute(block, id.span),
         annotation: absolute(block, annotation.span()),

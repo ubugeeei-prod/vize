@@ -137,7 +137,9 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
         });
         if matches!(
             statement,
-            Statement::ExportNamedDeclaration(_)
+            Statement::ExportDeclaration(_)
+                | Statement::ExportFromDeclaration(_)
+                | Statement::ExportNamedDeclaration(_)
                 | Statement::ExportDefaultDeclaration(_)
                 | Statement::ExportAllDeclaration(_)
         ) && let Some(unit) = self
@@ -163,6 +165,8 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
         match statement {
             Statement::VariableDeclaration(value) => self.variable(value, false),
             Statement::ImportDeclaration(value) => self.import(value),
+            Statement::ExportDeclaration(value) => self.declaration(&value.declaration, true),
+            Statement::ExportFromDeclaration(value) => self.export_from(value),
             Statement::ExportNamedDeclaration(value) => self.export_named(value),
             Statement::ExportDefaultDeclaration(value) => self.export_default(value),
             Statement::ExportAllDeclaration(value) => self.export_all(value),
@@ -322,7 +326,7 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
 
 fn initializer_kind(expression: &Expression<'_>) -> InitializerKind {
     match expression {
-        Expression::StringLiteral(value) if value.lone_surrogates => {
+        Expression::StringLiteral(value) if value.value.has_lone_surrogate() => {
             InitializerKind::PrimitiveStringWithLoneSurrogates
         }
         Expression::StringLiteral(value)
@@ -340,5 +344,31 @@ fn initializer_kind(expression: &Expression<'_>) -> InitializerKind {
         | Expression::BigIntLiteral(_)
         | Expression::StringLiteral(_) => InitializerKind::PrimitiveLiteral,
         _ => InitializerKind::Unknown,
+    }
+}
+
+/// A string literal's value as stored text; a lone surrogate keeps the U+FFFD
+/// spelling the parser used to give it.
+fn string_value(literal: &oxc_ast::ast::StringLiteral<'_>) -> vize_l0::String {
+    match literal.value.as_str() {
+        Some(value) => vize_l0::String::from(value),
+        None => vize_l0::js_string::legacy_lossy(literal.value),
+    }
+}
+
+/// A module export name's text. A string name with a lone surrogate keeps the
+/// U+FFFD spelling, written to `legacy`; `ModuleExportName::name` panics on it.
+fn export_name<'s, 'a: 's>(
+    name: &oxc_ast::ast::ModuleExportName<'a>,
+    legacy: &'s mut vize_l0::String,
+) -> &'s str {
+    match name {
+        oxc_ast::ast::ModuleExportName::StringLiteral(literal)
+            if literal.value.has_lone_surrogate() =>
+        {
+            *legacy = vize_l0::js_string::legacy_lossy(literal.value);
+            legacy.as_str()
+        }
+        name => name.name().as_str(),
     }
 }

@@ -201,7 +201,7 @@ impl<'a> JsExpr<'a> {
                 ..ParseOptions::default()
             })
             .parse();
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             return Err(OpaqueReason::ParseRejected);
         }
         Ok(parsed.program)

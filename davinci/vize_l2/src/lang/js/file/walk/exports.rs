@@ -1,11 +1,12 @@
 //! Source-linked export records; missing reference support stays explicit.
 
-use super::{Context, Walk, imports::namespace};
+use super::{Context, Walk, export_name, imports::namespace, string_value};
 use crate::file::{Export, Namespace};
 use crate::lang::js::file::observer::L2IrObserver;
 use crate::resolution::BindingId;
 use oxc_ast::ast::{
-    ExportAllDeclaration, ExportDefaultDeclaration, ExportNamedDeclaration, Expression,
+    ExportAllDeclaration, ExportDefaultDeclaration, ExportFromDeclaration, ExportNamedDeclaration,
+    ExportSpecifier, Expression, ImportOrExportKind, StringLiteral,
 };
 use oxc_span::GetSpan;
 use vize_l0::{Span, String};
@@ -33,13 +34,9 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
         index
     }
 
-    pub(super) fn export_named(&mut self, export: &ExportNamedDeclaration<'a>) {
-        let source_site = export
-            .source
-            .as_ref()
-            .and_then(|source| self.source_site(source));
-        if export.source.is_some()
-            && export.specifiers.is_empty()
+    pub(super) fn export_from(&mut self, export: &ExportFromDeclaration<'a>) {
+        let source_site = self.source_site(&export.source);
+        if export.specifiers.is_empty()
             && let Some(unit) = self
                 .facts
                 .units
@@ -48,35 +45,50 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
         {
             unit.origin.module_source_gaps |= crate::file::EMPTY_SOURCE_EXPORT;
         }
-        if let Some(declaration) = &export.declaration {
-            self.declaration(declaration, true);
-        }
         if export.with_clause.is_some() {
             self.unsupported(export.span);
         }
-        for specifier in &export.specifiers {
+        self.export_specifiers(
+            &export.specifiers,
+            export.export_kind,
+            Some(&export.source),
+            source_site,
+        );
+    }
+
+    pub(super) fn export_named(&mut self, export: &ExportNamedDeclaration<'a>) {
+        self.export_specifiers(&export.specifiers, export.export_kind, None, None);
+    }
+
+    /// The rows of `export { .. }`, re-exported from `source` when it has one.
+    fn export_specifiers(
+        &mut self,
+        specifiers: &[ExportSpecifier<'a>],
+        export_kind: ImportOrExportKind,
+        source: Option<&StringLiteral<'a>>,
+        source_site: Option<crate::file::SourceSite>,
+    ) {
+        for specifier in specifiers {
             let Some(span) = self.span(specifier.span) else {
                 continue;
             };
-            let namespace = if export.export_kind == oxc_ast::ast::ImportOrExportKind::Type {
+            let namespace = if export_kind == ImportOrExportKind::Type {
                 Namespace::Type
             } else {
                 namespace(specifier.export_kind)
             };
+            let mut legacy = String::default();
             let index = self.push_export(
-                specifier.exported.name().as_str(),
+                export_name(&specifier.exported, &mut legacy),
                 None,
-                export
-                    .source
-                    .as_ref()
-                    .map(|value| String::from(value.value.as_str())),
+                source.map(string_value),
                 namespace,
                 span,
             );
             if let Some(row) = self.facts.exports.get_mut(index) {
                 row.source_site = source_site;
             }
-            if export.source.is_none() {
+            if source.is_none() {
                 let reference = self.export_reference(&specifier.local, namespace);
                 if let Some(export) = self.facts.exports.get_mut(index) {
                     export.local_reference = reference;
@@ -138,13 +150,14 @@ impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
             return;
         };
         let source_site = self.source_site(&export.source);
+        let mut legacy = String::default();
         let index = self.push_export(
             export
                 .exported
                 .as_ref()
-                .map_or("*", |value| value.name().as_str()),
+                .map_or("*", |value| export_name(value, &mut legacy)),
             None,
-            Some(String::from(export.source.value.as_str())),
+            Some(string_value(&export.source)),
             namespace(export.export_kind),
             span,
         );

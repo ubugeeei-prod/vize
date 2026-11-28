@@ -28,7 +28,7 @@ fn moved_original_js_owners_keep_real_operands_rows_and_authored_geometry() {
             _ => panic!("named import"),
         },
         match &body.body[2] {
-            Statement::ExportNamedDeclaration(row) => row.source.as_ref().unwrap(),
+            Statement::ExportFromDeclaration(row) => &row.source,
             _ => panic!("named reexport"),
         },
         match &body.body[3] {

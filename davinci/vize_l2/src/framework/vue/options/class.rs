@@ -64,19 +64,22 @@ pub(super) fn read<'a>(
                     }
                     _ => OptionMemberKind::Method,
                 };
-                (kind, static_key(&method.key, method.computed, authored))
+                (
+                    kind,
+                    static_key(&method.key, method.key.is_computed(), authored),
+                )
             }
             ClassElement::PropertyDefinition(property)
                 if !property.r#static && !property.declare =>
             {
                 (
                     field(&property.decorators),
-                    static_key(&property.key, property.computed, authored),
+                    static_key(&property.key, property.key.is_computed(), authored),
                 )
             }
             ClassElement::AccessorProperty(accessor) if !accessor.r#static => (
                 field(&accessor.decorators),
-                static_key(&accessor.key, accessor.computed, authored),
+                static_key(&accessor.key, accessor.key.is_computed(), authored),
             ),
             _ => continue,
         };

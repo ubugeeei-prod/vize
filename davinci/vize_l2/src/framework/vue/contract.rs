@@ -338,15 +338,17 @@ pub(crate) fn runtime_entries<'o, 'a>(
         Argument::ArrayExpression(array) => {
             for element in &array.elements {
                 entry(match element {
-                    ArrayExpressionElement::StringLiteral(literal) => match string_key(literal) {
-                        Some(name) => RuntimeEntry::Key {
-                            key: literal.value.as_str(),
-                            name,
-                            declaration: literal.span,
-                            value: None,
-                        },
-                        None => RuntimeEntry::Escaped(literal.span),
-                    },
+                    ArrayExpressionElement::StringLiteral(literal) => {
+                        match string_key_text(literal) {
+                            Some((key, name)) => RuntimeEntry::Key {
+                                key,
+                                name,
+                                declaration: literal.span,
+                                value: None,
+                            },
+                            None => RuntimeEntry::Escaped(literal.span),
+                        }
+                    }
                     other => RuntimeEntry::Unread(other.span()),
                 });
             }
@@ -365,9 +367,10 @@ pub(crate) fn runtime_entries<'o, 'a>(
                         declaration,
                         value: Some(&property.value),
                     },
-                    PropertyKey::StringLiteral(literal) => match string_key(literal) {
-                        Some(name) => RuntimeEntry::Key {
-                            key: literal.value.as_str(),
+                    PropertyKey::StringLiteral(literal)
+                    | PropertyKey::StaticStringLiteral(literal) => match string_key_text(literal) {
+                        Some((key, name)) => RuntimeEntry::Key {
+                            key,
                             name,
                             declaration,
                             value: Some(&property.value),
@@ -389,7 +392,7 @@ fn option<'o, 'a>(options: &'o ObjectExpression<'a>, name: &str) -> Option<&'o E
         .iter()
         .find_map(|property| match property {
             ObjectPropertyKind::ObjectProperty(property)
-                if static_key(&property.key, property.computed)
+                if static_key(&property.key, property.key.is_computed())
                     .is_some_and(|(key, _)| key == name) =>
             {
                 Some(&property.value)
@@ -407,7 +410,8 @@ fn static_values<'o, 'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        static_key(&property.key, property.computed).map(|(key, _)| (key, property.value.span()))
+        static_key(&property.key, property.key.is_computed())
+            .map(|(key, _)| (key, property.value.span()))
     })
 }
 
@@ -419,15 +423,28 @@ pub(crate) fn static_key<'a>(
 ) -> Option<(&'a str, oxc_span::Span)> {
     match key {
         PropertyKey::StaticIdentifier(id) if !computed => Some((id.name.as_str(), id.span)),
-        PropertyKey::StringLiteral(literal) if !computed => {
-            string_key(literal).map(|span| (literal.value.as_str(), span))
-        }
+        PropertyKey::StaticStringLiteral(literal) if !computed => string_key_text(literal),
         _ => None,
     }
 }
 
 /// The span of a string literal's contents, when they are its source text.
 pub(crate) fn string_key(literal: &StringLiteral<'_>) -> Option<oxc_span::Span> {
-    (literal.value.len() + 2 == literal.span.size() as usize)
+    let len = if literal.value.has_lone_surrogate() {
+        // The length of the U+FFFD spelling the parser used to give lone surrogates.
+        vize_l0::js_string::legacy_lossy(literal.value).len()
+    } else {
+        literal.value.len()
+    };
+    (len + 2 == literal.span.size() as usize)
         .then(|| oxc_span::Span::new(literal.span.start + 1, literal.span.end - 1))
+}
+
+/// A string key's text and the span of its contents. A value with a lone
+/// surrogate has no UTF-8 text, so it reads as escaped.
+pub(crate) fn string_key_text<'a>(
+    literal: &StringLiteral<'a>,
+) -> Option<(&'a str, oxc_span::Span)> {
+    let text = literal.value.as_str()?;
+    string_key(literal).map(|span| (text, span))
 }

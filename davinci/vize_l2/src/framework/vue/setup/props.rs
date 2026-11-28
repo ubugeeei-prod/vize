@@ -5,7 +5,7 @@
 //! binds a local named like its key as a prop, a renamed local as an aliased
 //! prop, and the rest object as a reactive constant.
 
-use super::super::contract::string_key;
+use super::super::contract::string_key_text;
 use super::bindings::{SetupBinding, SetupBindingKind};
 use alloc::vec::Vec;
 use oxc_ast::ast::{BindingPattern, ObjectPattern, PropertyKey};
@@ -49,8 +49,10 @@ pub(super) fn destructure<'a>(
     let mut defaults = Vec::new();
     for property in &pattern.properties {
         let (key, key_span) = match &property.key {
-            PropertyKey::StaticIdentifier(id) if !property.computed => (id.name.as_str(), id.span),
-            PropertyKey::StringLiteral(literal) => (literal.value.as_str(), string_key(literal)?),
+            PropertyKey::StaticIdentifier(id) => (id.name.as_str(), id.span),
+            PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+                string_key_text(literal)?
+            }
             _ => return None,
         };
         let (local, default) = match &property.value {
