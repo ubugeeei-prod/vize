@@ -13,7 +13,7 @@ const MANIFEST: &str = r#"{
   "files": [{
     "path": "Added.vue",
     "sha256": "aac778156a50da9b66772be0d797a073cd7c35bf7c5914b4732237ecbaa68d58",
-    "differences": [{"name":"Child","native":"Some(SetupConst)","oracle":"Some(SetupMaybeRef)"}],
+    "differences": [{"name":"ref","native":"Some(SetupConst)","oracle":"Some(SetupMaybeRef)"}],
     "reactiveSources": [{"name":"fresh","native":"Some(Ref)","oracle":"Some(Ref)"}]
   }]
 }"#;
@@ -69,14 +69,14 @@ fn registry_consumes_the_actual_native_and_croquis_observations() {
     let mut differences = fixture.load(Walk::Differences);
     differences.source(Path::new(PATH), SOURCE);
     assert_eq!(
-        oracle.bindings.get("Child"),
+        oracle.bindings.get("ref"),
         Some(vize_relief::BindingType::SetupMaybeRef)
     );
     assert!(differences.difference(
         Path::new(PATH),
-        "Child",
-        Some(binding("Child").kind),
-        Some(SetupBindingKind::SetupMaybeRef)
+        "ref",
+        Some(crate::croquis_view(binding("ref").kind)),
+        oracle.bindings.get("ref").and_then(crate::croquis_kind)
     ));
     differences.finish();
 
@@ -110,7 +110,7 @@ fn unregistered_observations_stay_in_the_original_bucket() {
     ));
     assert!(additions.difference(
         Path::new(PATH),
-        "Child",
+        "ref",
         Some(SetupBindingKind::SetupConst),
         Some(SetupBindingKind::SetupMaybeRef)
     ));
@@ -136,7 +136,7 @@ fn source_and_binding_witness_mutants_are_refused() {
         additions.source(Path::new(PATH), SOURCE);
         additions.difference(
             Path::new(PATH),
-            "Child",
+            "ref",
             Some(SetupBindingKind::SetupLet),
             Some(SetupBindingKind::SetupMaybeRef),
         );
@@ -146,7 +146,7 @@ fn source_and_binding_witness_mutants_are_refused() {
         additions.source(Path::new(PATH), SOURCE);
         additions.difference(
             Path::new(PATH),
-            "Child",
+            "ref",
             Some(SetupBindingKind::SetupConst),
             Some(SetupBindingKind::SetupConst),
         );
@@ -197,8 +197,8 @@ fn manifests_refuse_unknown_missing_duplicate_and_foreign_sources() {
             "\"schemaVersion\": 1,",
             "\"schemaVersion\": 1, \"schemaVersion\": 1,",
         ),
-        MANIFEST.replace("\"name\":\"Child\",", ""),
-        MANIFEST.replace("\"name\":\"Child\",", "\"name\":\"Child\",\"extra\":true,"),
+        MANIFEST.replace("\"name\":\"ref\",", ""),
+        MANIFEST.replace("\"name\":\"ref\",", "\"name\":\"ref\",\"extra\":true,"),
     ] {
         assert!(serde_json::from_str::<Manifest>(&input).is_err());
     }

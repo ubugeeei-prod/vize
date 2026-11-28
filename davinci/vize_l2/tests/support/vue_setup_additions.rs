@@ -178,6 +178,9 @@ impl Additions {
             &source.differences
         };
         let Some(expected) = observations.get(name) else {
+            eprintln!(
+                "unregistered setup observation: {path:?} {name} native={native} oracle={oracle} reactive={reactive}"
+            );
             return false;
         };
         assert_eq!(
