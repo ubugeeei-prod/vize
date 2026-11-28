@@ -41,7 +41,7 @@ impl SourceSnapshot {
         &self,
         state: &ServerState,
         owner: &NativeSfcObservation<'_>,
-        mut read: impl FnMut(
+        read: impl FnMut(
             &mut ScriptQueryProducts,
             SourceRoot<'_>,
             &'static str,
@@ -70,8 +70,16 @@ impl SourceSnapshot {
                 // Form it under this revision's existing read guard, including
                 // every original frame/geometry check and block symbol. This
                 // avoids releasing and reacquiring the guard for a final check.
+                // Keep this pure empty reader separate from the nonempty
+                // callback so that callback is not captured by the guard.
                 return self
-                    .read_descriptor_blocks(Some(&descriptor), &mut read)
+                    .read_descriptor_blocks(Some(&descriptor), |out, root, name, block| {
+                        let (_, prefix) = script_frame(root, block)?;
+                        out.push_script_symbol(ScriptQueryProducts::retained_empty_symbol(
+                            name, block, prefix,
+                        ));
+                        Ok(())
+                    })
                     .map(ControlFlow::Break);
             }
             Ok(ControlFlow::Continue(descriptor))
