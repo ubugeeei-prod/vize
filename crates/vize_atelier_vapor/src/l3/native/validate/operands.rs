@@ -42,7 +42,7 @@ pub(super) fn element<'a>(values: &[Operand<'a>], alloc: &'a Allocator) -> Resul
         return Err(LegacyReason::Element.into());
     }
     let mut attributes = Vec::new_in(&alloc);
-    let mut seen = HashSet::with_capacity_in(values.len(), alloc.as_oxc());
+    let mut seen: HashSet<_> = HashSet::with_capacity_in(values.len(), alloc.as_oxc());
     for value in values {
         if value.target.is_some() || value.region.is_some() {
             return Err(LegacyReason::Structure.into());

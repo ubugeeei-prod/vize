@@ -77,7 +77,7 @@ fn static_props<'a>(
     alloc: &'a Allocator,
 ) -> Result<Vec<'a, Prop<'a>>> {
     let mut props = Vec::new_in(&alloc);
-    let mut seen = HashSet::with_capacity_in(values.len(), alloc.as_oxc());
+    let mut seen: HashSet<_> = HashSet::with_capacity_in(values.len(), alloc.as_oxc());
     for value in values {
         if value.target.is_some() || value.region.is_some() {
             return Err(LegacyReason::Structure.into());

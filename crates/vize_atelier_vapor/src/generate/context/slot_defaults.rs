@@ -117,7 +117,7 @@ impl GenerateContext<'_> {
                 }
                 BindingPattern::ObjectPattern(object) => {
                     for property in &object.properties {
-                        if property.computed {
+                        if property.key.is_computed() {
                             let span = property.key.span();
                             spans.push((span.start as usize, span.end as usize));
                         }
@@ -228,7 +228,7 @@ impl GenerateContext<'_> {
                         ));
                     }
                     for property in object.properties.iter().rev() {
-                        let segment = if !property.computed
+                        let segment = if !property.key.is_computed()
                             && let PropertyKey::StaticIdentifier(identifier) = &property.key
                         {
                             cstr!(".{}", identifier.name)
@@ -238,7 +238,7 @@ impl GenerateContext<'_> {
                             else {
                                 continue;
                             };
-                            let key = if property.computed {
+                            let key = if property.key.is_computed() {
                                 self.resolve_expression(key)
                             } else {
                                 String::from(key)
@@ -274,15 +274,24 @@ impl GenerateContext<'_> {
             let Some(text) = source.get(span.start as usize..span.end as usize) else {
                 continue;
             };
-            let key = if property.computed {
+            let key = if property.key.is_computed() {
                 self.resolve_expression(text)
             } else {
                 match &property.key {
                     PropertyKey::StaticIdentifier(identifier) => {
                         cstr!("\"{}\"", identifier.name)
                     }
-                    PropertyKey::StringLiteral(literal) => {
-                        cstr!("\"{}\"", escape_js_string_literal(literal.value.as_str()))
+                    PropertyKey::StringLiteral(literal)
+                    | PropertyKey::StaticStringLiteral(literal) => {
+                        let legacy;
+                        let value = match literal.value.as_str() {
+                            Some(value) => value,
+                            None => {
+                                legacy = vize_carton::js_string::legacy_lossy(literal.value);
+                                legacy.as_str()
+                            }
+                        };
+                        cstr!("\"{}\"", escape_js_string_literal(value))
                     }
                     _ => cstr!("\"{}\"", escape_js_string_literal(text)),
                 }
