@@ -165,11 +165,11 @@ pub trait ExpressionScope<'a>: Visit<'a> + Sized {
         if let Some(parameters) = &class.type_parameters {
             self.visit_ts_type_parameter_declaration(parameters);
         }
-        if let Some(super_class) = &class.super_class {
-            self.visit_expression(super_class);
-        }
-        if let Some(arguments) = &class.super_type_arguments {
-            self.visit_ts_type_parameter_instantiation(arguments);
+        if let Some(heritage) = &class.heritage {
+            self.visit_expression(&heritage.expression);
+            if let Some(arguments) = &heritage.type_arguments {
+                self.visit_ts_type_parameter_instantiation(arguments);
+            }
         }
         self.visit_ts_class_implements_list(&class.implements);
         self.visit_class_body(&class.body);

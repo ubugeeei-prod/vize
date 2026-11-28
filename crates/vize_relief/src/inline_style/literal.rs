@@ -45,15 +45,13 @@ fn evaluate(object: &ObjectExpression<'_>) -> Option<String> {
         if property.kind != PropertyKind::Init
             || property.method
             || property.shorthand
-            || property.computed
+            || property.key.is_computed()
         {
             return None;
         }
         let key = match &property.key {
             PropertyKey::StaticIdentifier(identifier) => identifier.name.as_str(),
-            PropertyKey::StringLiteral(literal) if !literal.lone_surrogates => {
-                literal.value.as_str()
-            }
+            PropertyKey::StaticStringLiteral(literal) => literal.value.as_str()?,
             _ => return None,
         };
         if !style_key(key) {
@@ -62,10 +60,7 @@ fn evaluate(object: &ObjectExpression<'_>) -> Option<String> {
         let Expression::StringLiteral(value) = &property.value else {
             return None;
         };
-        if value.lone_surrogates {
-            return None;
-        }
-        let value = value.value.as_str();
+        let value = value.value.as_str()?;
         if value.is_empty()
             || value.chars().any(|c| {
                 c.is_control()
