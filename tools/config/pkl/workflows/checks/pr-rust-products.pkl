@@ -244,10 +244,14 @@ jobs {
   }
 
   // Experimental Cargo features the workspace suites never enable.
-  `rust-feature-tests` = features.job(
+  `rust-feature-tests` = (features.job(
     "${{ fromJSON(inputs.rust-plan).featureMatrix }}",
     "${{ inputs.run-rust && fromJSON(inputs.rust-plan).featureTests }}"
-  )
+  )) {
+    // Keep the row planner's logical labels and commands. Only Linux source
+    // execution maps to the available validation pool; Windows stays exact.
+    `runs-on` = "${{ matrix.runner == '\(ci.linux)' && '\(ci.linuxValidation)' || matrix.runner }}"
+  }
 
   `rust-product-report` {
     name = "Rust product report"
