@@ -1,0 +1,129 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Native target discovery"
+
+on {
+  pull_request {
+    paths = new Listing {
+      "npm/cli/src/cli.ts"
+      "npm/cli/src/native/**"
+      "npm/cli/tests/native-targets.test.ts"
+      "npm/cli/scripts/package-tasks.cjs"
+      "tools/config/pkl/package-tasks/npm/cli/**"
+      "tools/ci/workflows/06-native-target-discovery/**"
+      ".github/workflows/06-native-target-discovery.yml"
+    }
+  }
+  workflow_dispatch {
+    inputs {
+      base {
+        description = "Exact source predecessor of the additive npm CLI branch"
+        required = true
+        type = "string"
+      }
+    }
+  }
+}
+
+permissions { contents = "read" }
+
+concurrency {
+  group = "native-target-discovery-${{ github.event.pull_request.number || github.ref }}"
+  `cancel-in-progress` = true
+}
+
+env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
+
+jobs {
+  products {
+    name = "Normal native and npm CLI products"
+    `runs-on` = ci.macos
+    `timeout-minutes` = 45
+    env {
+      CARGO_BUILD_JOBS = "8"
+      CARGO_INCREMENTAL = "0"
+      VIZE_NATIVE_TARGET_BASE = "${{ github.event.pull_request.base.sha || inputs.base }}"
+    }
+    steps = new Listing {
+      ci.use(ci.checkout)
+      ci.workspaceVp()
+      ci.rust("stable")
+      new Dynamic {
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with {
+          key = "native-target-discovery"
+          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+        }
+      }
+      new Dynamic {
+        name = "Install the frozen ordinary CLI dependency graph"
+        run = "node tools/support/github/vp-install.ts --filter vize-workspace --filter vize..."
+      }
+      new Dynamic {
+        name = "Build actual native products and normally packed base and head CLIs"
+        run = "node tools/ci/workflows/06-native-target-discovery/scripts/build-products.ts"
+      }
+      new Dynamic {
+        name = "Retain source custody and packed runtime products"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "native-target-products-${{ github.sha }}"
+          path = """
+          ${{ runner.temp }}/vize-native-target-discovery/products
+          ${{ runner.temp }}/vize-native-target-discovery/commands
+          ${{ runner.temp }}/vize-native-target-discovery/source-custody.json
+          """
+          `if-no-files-found` = "error"
+          `compression-level` = 1
+        }
+      }
+    }
+  }
+  consumers {
+    name = "Packed npm CLI on Node ${{ matrix.node }}"
+    needs = "products"
+    `runs-on` = ci.macos
+    `timeout-minutes` = 25
+    strategy {
+      `fail-fast` = false
+      matrix { node = List("22", "24") }
+    }
+    env {
+      VIZE_NATIVE_TARGET_PRODUCTS = "${{ runner.temp }}/vize-native-target-products/products"
+    }
+    steps = new Listing {
+      ci.use(ci.checkout)
+      new Dynamic {
+        uses = ci.setupNode
+        with { `node-version` = "${{ matrix.node }}" }
+      }
+      new Dynamic {
+        uses = ci.downloadArtifact
+        with {
+          name = "native-target-products-${{ github.sha }}"
+          path = "${{ runner.temp }}/vize-native-target-products"
+        }
+      }
+      new Dynamic {
+        name = "Verify installed discovery, ordinary module loads and uninstrumented startup"
+        run = "node tools/ci/workflows/06-native-target-discovery/scripts/qualify-packed.ts"
+      }
+      new Dynamic {
+        name = "Retain installed runtime and raw A/A and A/B evidence"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "native-target-consumer-${{ github.sha }}-node${{ matrix.node }}"
+          path = """
+          ${{ runner.temp }}/vize-native-target-discovery/commands
+          ${{ runner.temp }}/vize-native-target-discovery/*.json
+          ${{ runner.temp }}/vize-native-target-discovery/*.jsonl
+          """
+          `if-no-files-found` = "error"
+          `compression-level` = 1
+        }
+      }
+    }
+  }
+}

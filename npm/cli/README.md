@@ -13,6 +13,24 @@ For the full Rust-native CLI (`lsp`, `ide`, project-backed `check`, and `check-s
 GitHub release binaries or the Nix entry point. The Rust CLI is not published through crates.io for
 v1 alpha.
 
+## Native target discovery
+
+The npm CLI provides read-only discovery of installed iOS simulators on a macOS host:
+
+```bash
+vp exec vize native devices
+vp exec vize native devices --json
+```
+
+The JSON output identifies the `npm-cli` channel and `ios-simulator` target, selected Xcode SDK,
+installed runtimes, and simulator availability. An SDK match describes the installed toolchain;
+application and rendering-engine support require their own qualification. Missing tools,
+unsupported hosts, invalid options, and unavailable compatible targets return a diagnostic and
+exit status one. `vize native --help` describes this command without querying host tools.
+
+Discovery does not create, boot, shut down, erase, or change simulators. This command is available
+through the npm CLI; it is not a command in the standalone Rust release binary.
+
 Need `vp` first? Install Vite+ once from the [Vite+ install guide](https://viteplus.dev/guide/install).
 
 ## Installation

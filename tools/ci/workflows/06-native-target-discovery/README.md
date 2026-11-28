@@ -1,0 +1,34 @@
+# Packed native target discovery qualification
+
+This workflow qualifies the npm CLI's read-only `vize native devices --json` command on macOS.
+It builds the actual current native image with the normal producer, builds the existing CLI at
+the exact PR base and the candidate with their normal pack configuration, and creates npm
+tarballs using the ordinary publish manifest normalization. No package manifest or native
+producer source is changed by the feature.
+
+The source admission removes one exact lazy dispatch branch and compares the complete wrapper
+with its predecessor. Seven negative controls reject unrelated wrapper changes, removed version
+guards, changed native providers, added imports, duplicate branches, and changes to ordinary CLI
+implementation or build configuration. The complete existing CLI source/configuration, native
+Rust source, loader package, CLI package manifest and executable wrapper must match that predecessor.
+
+Node 22 and Node 24 jobs install those actual tarballs into three independent consumers outside
+the checkout. They verify the installed native image hash and its compiled build token, compare
+ordinary command outputs, and observe ESM resolution, CommonJS loads and native image opening.
+Ordinary commands must retain their existing loaded dependency bytes and native image, and
+must not load the separately emitted discovery chunk. The actual discovery runs with a native
+binding poison guard and a fixed four-command read-only allowlist. Ten harmless negative controls
+verify that alternate process APIs and native loading cannot bypass the observer. Independent installed SDK,
+runtime and device queries check its output and verify unchanged device state. A missing SDK
+control and invalid option must refuse with a nonzero status and a diagnostic packet.
+
+Startup evidence uses separate, uninstrumented processes. Each job retains raw interleaved
+A/A and A/B samples for `--version` and `--help`, including wall time, user and system CPU and
+maximum resident bytes. Package tarball and unpacked sizes, the loaded JavaScript closure and
+the common native image are recorded separately. A green execution does not accept a performance
+regression: the raw candidate differences require review against the A/A control before promotion.
+
+This command discovers installed iOS simulators. It does not create or boot devices, build or
+launch an application, qualify a rendering engine, sign or distribute an application, or add a
+command to the standalone Rust release binary. No completion or maturity credit is assigned to
+the native application roadmaps by this workflow alone.
