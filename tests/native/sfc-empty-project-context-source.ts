@@ -91,6 +91,20 @@ function dependencyOwnershipPredecessor(file: string, bytes: Uint8Array): Uint8A
 function supportingSourceForReference(file: string, bytes: Uint8Array): Uint8Array {
   bytes = dependencyOwnershipPredecessor(file, bytes);
   if (
+    file === "crates/vize_atelier_sfc/src/compile/script_context.rs" &&
+    blob(bytes) === "7aaa10296171e647322012a562fca33ea905d892"
+  ) {
+    // Reconstruct the previous buffer extension for the older source law.
+    // Runtime dependency equivalence is checked by the native comparison.
+    const current = "\n        dependencies = collected.dependencies;\n";
+    const text = Buffer.from(bytes).toString("utf8");
+    assert.equal(text.split(current).length, 2, "unique reviewed setup dependency move");
+    bytes = Buffer.from(
+      text.replace(current, "\n        dependencies.extend(collected.dependencies);\n"),
+    );
+    assert.equal(blob(bytes), "def91c11cd7e5c5f5c0531f0a0de67db2c300352");
+  }
+  if (
     file === "crates/vize/src/type_projects.rs" &&
     blob(bytes) === "0adbbb012dba0be8ee90c36c234f0cb12ebba1f2"
   ) {

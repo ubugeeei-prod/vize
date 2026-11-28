@@ -44,7 +44,7 @@ pub(super) fn collect(
             )
             .map_err(error)?;
         imports.extend(collected.imports);
-        dependencies.extend(collected.dependencies);
+        dependencies = collected.dependencies;
         declarations.extend(collected.declarations);
         bindings.extend(collected.bindings);
     }

@@ -230,8 +230,9 @@ impl ScriptCompileContext {
             walked.declarations.push(Arc::clone(declarations));
             count(Step::Dependency, closure.files.len());
             // One closure's names are already sorted and distinct.
-            let files = closure.files.iter().filter_map(|id| name(graph, id));
-            walked.files = sorted_union(std::mem::take(&mut walked.files), files.collect());
+            let mut files = Vec::with_capacity(closure.files.len());
+            files.extend(closure.files.iter().filter_map(|id| name(graph, id)));
+            walked.files = sorted_union(std::mem::take(&mut walked.files), files);
         }
         walked
     }
