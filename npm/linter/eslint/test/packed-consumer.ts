@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -6,6 +7,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import plugin from "eslint-plugin-vize";
+import bridge from "oxlint-plugin-vize/eslint";
+import type { Linter } from "eslint";
+import { qualifyRealProjects } from "./real-projects.ts";
 
 const require = createRequire(import.meta.url);
 const pluginEntry = import.meta.resolve("eslint-plugin-vize");
@@ -22,14 +26,97 @@ if (process.env.VIZE_ESLINT_EXPECTED_NODE) {
 if (process.env.VIZE_ESLINT_EXPECTED_TYPESCRIPT) {
   assert.equal(typescript.version, process.env.VIZE_ESLINT_EXPECTED_TYPESCRIPT);
 }
+
+function bridgeProvider(url: string) {
+  const entry = fs.realpathSync(fileURLToPath(url));
+  let directory = path.dirname(entry);
+  while (true) {
+    const packagePath = path.join(directory, "package.json");
+    if (fs.existsSync(packagePath)) {
+      const packageBytes = fs.readFileSync(packagePath, "utf8");
+      const metadata = JSON.parse(packageBytes) as { name: string; version: string };
+      if (metadata.name === "oxlint-plugin-vize") {
+        const entryBytes = fs.readFileSync(entry);
+        return {
+          entry,
+          entryBytes: entryBytes.toString("utf8"),
+          entrySha256: createHash("sha256").update(entryBytes).digest("hex"),
+          packagePath,
+          packageBytes,
+          packageSha256: createHash("sha256").update(packageBytes).digest("hex"),
+          version: metadata.version,
+        };
+      }
+    }
+    const parent = path.dirname(directory);
+    assert.notEqual(parent, directory, "the resolved bridge must have its actual manifest");
+    directory = parent;
+  }
+}
+
+// An ESM eval in the adapter entry's directory uses Node's actual import resolver
+// at the same anchor, including pnpm's physical dependency graph. It loads no addon.
+const lookup = spawnSync(
+  process.execPath,
+  [
+    "--input-type=module",
+    "--eval",
+    'process.stdout.write(import.meta.resolve("oxlint-plugin-vize/eslint"))',
+  ],
+  { cwd: path.dirname(fileURLToPath(pluginEntry)), encoding: "utf8", timeout: 20_000 },
+);
+const authority = {
+  resolver: {
+    anchor: pluginEntry,
+    node: process.versions.node,
+    status: lookup.status,
+    stdout: lookup.stdout,
+    stderr: lookup.stderr,
+    error: lookup.error?.message,
+  },
+  adapter: null as ReturnType<typeof bridgeProvider> | null,
+  direct: null as ReturnType<typeof bridgeProvider> | null,
+  expectedSourceEntrySha256: null as string | null,
+  error: null as unknown,
+};
+const authorityEvidence = process.env.VIZE_ESLINT_PROVIDER_EVIDENCE;
+assert.ok(authorityEvidence, "the actual installed provider graph must be retained");
+try {
+  assert.ifError(lookup.error);
+  assert.equal(lookup.status, 0, lookup.stderr);
+  authority.adapter = bridgeProvider(lookup.stdout.trim());
+  authority.direct = bridgeProvider(import.meta.resolve("oxlint-plugin-vize/eslint"));
+  const sourceAuthority = process.env.VIZE_ESLINT_SOURCE_AUTHORITY;
+  assert.ok(sourceAuthority, "the built source bridge must own its installed entry");
+  const source = JSON.parse(fs.readFileSync(sourceAuthority, "utf8"));
+  assert.equal(source.sha, process.env.SOURCE_SHA);
+  const expected: string = source.inputs["npm/linter/oxlint/dist/eslint.mjs"].sha256;
+  authority.expectedSourceEntrySha256 = expected;
+  assert.equal(
+    authority.adapter.entry,
+    authority.direct.entry,
+    "one actual shared bridge provider",
+  );
+  assert.equal(authority.adapter.entrySha256, expected, "adapter uses the built source bridge");
+  assert.equal(authority.direct.entrySha256, expected, "reference uses the built source bridge");
+  assert.equal(authority.adapter.packageBytes, authority.direct.packageBytes);
+} catch (error) {
+  authority.error = { name: (error as Error).name, message: (error as Error).message };
+  throw error;
+} finally {
+  fs.writeFileSync(authorityEvidence, JSON.stringify(authority, null, 2) + "\n");
+}
 const native = require("@vizejs/native");
 const nativeImages = Object.values(require.cache)
-  .filter((entry) => entry?.filename.endsWith(".node") && entry.exports === native)
+  .filter((entry): entry is NodeJS.Module =>
+    Boolean(entry?.filename.endsWith(".node") && entry.exports === native),
+  )
   .map((entry) => ({
     path: fs.realpathSync(entry.filename),
     sha256: createHash("sha256").update(fs.readFileSync(entry.filename)).digest("hex"),
   }));
 assert.equal(nativeImages.length, 1);
+assert.ok(plugin.meta);
 assert.equal(plugin.meta.name, "eslint-plugin-vize");
 const eslint = new ESLint({
   overrideConfigFile: true,
@@ -51,13 +138,13 @@ const scripts = {
     '<script>export default {};</script>\r\n<script setup lang="ts">const n: number = 1;</script>\r\n',
 };
 const packets = [];
-function normalized(results) {
-  return JSON.parse(JSON.stringify(results)).map((result) => ({
+function normalized(results: ESLint.LintResult[]): unknown {
+  return (JSON.parse(JSON.stringify(results)) as ESLint.LintResult[]).map((result) => ({
     ...result,
     filePath: path.basename(result.filePath),
   }));
 }
-function expectedResult(filePath, messages, output) {
+function expectedResult(filePath: string, messages: Linter.LintMessage[], output?: string) {
   return {
     filePath,
     messages,
@@ -115,6 +202,9 @@ const providers = Object.fromEntries(
     ];
   }),
 );
+const projectRoot = process.env.VIZE_ESLINT_PROJECT_ROOT;
+assert.ok(projectRoot, "application qualification requires the actual source checkout");
+const realProjects = await qualifyRealProjects({ ESLint, plugin, bridge, native, projectRoot });
 console.log(
   JSON.stringify({
     plugin: plugin.meta,
@@ -126,5 +216,6 @@ console.log(
     nativeImages,
     pluginEntry,
     packets,
+    realProjects,
   }),
 );
