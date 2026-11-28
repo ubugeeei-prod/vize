@@ -42,6 +42,17 @@ export const analysisHostPathLayout = Object.freeze({
   foundation: record.moved.foundation.replace(originalModules, analysisModules),
 });
 
+// OXC's string spelling bridge has no filesystem ownership. Authenticate its
+// complete source before reconstructing the preceding whole-file layout.
+const stringModule = "pub mod js_string;\n";
+const legacyStringModules =
+  "mod js_str_legacy;\npub use js_str_legacy::legacy_lossy;\npub mod js_string;\n";
+assert.equal(analysisHostPathLayout.foundation.split(stringModule).length, 2);
+export const legacyStringHostPathLayout = Object.freeze({
+  ...analysisHostPathLayout,
+  foundation: analysisHostPathLayout.foundation.replace(stringModule, legacyStringModules),
+});
+
 /** Retain the original caller/host law through this one authenticated move. */
 export function hostPathLayoutForOriginalLaw(layout: HostPathLayout): HostPathLayout {
   if (
@@ -54,6 +65,18 @@ export function hostPathLayoutForOriginalLaw(layout: HostPathLayout): HostPathLa
   }
   if (layout.foundation === analysisHostPathLayout.foundation) {
     assert.deepEqual(layout, analysisHostPathLayout, "unknown analysis-module host path layout");
+    return record.reference;
+  }
+  if (layout.foundation === legacyStringHostPathLayout.foundation) {
+    assert.deepEqual(layout, legacyStringHostPathLayout, "unknown legacy-string host path layout");
+    const legacyStringBytes = readFileSync(
+      new URL("../../../davinci/vize_l0/src/js_str_legacy.rs", import.meta.url),
+    );
+    assert.equal(
+      createHash("sha256").update(legacyStringBytes).digest("hex"),
+      "ed333eb9761829c6e9c683b3a965c0c3352e5f5def2ffb1b93e463bc80641af7",
+      "the complete OXC string bridge must retain its authenticated source",
+    );
     return record.reference;
   }
   assert.deepEqual(layout, record.moved, "unknown or mixed host path source layout");

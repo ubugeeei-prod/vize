@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   analysisHostPathLayout,
   hostPathLayoutForOriginalLaw,
+  legacyStringHostPathLayout,
   movedHostPathLayout,
   originalHostPathLayout,
 } from "./support/host-path-project-loader.ts";
@@ -17,6 +18,10 @@ void test("the frozen loader move retains its original layout law", () => {
 });
 
 void test("the exact analysis-module successor reconstructs the original host law", () => {
+  assert.equal(hostPathLayoutForOriginalLaw(analysisHostPathLayout), originalHostPathLayout);
+});
+
+void test("the exact string-bridge successor retains the complete host path ownership law", () => {
   const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
   const actual = {
     foundation: read("davinci/vize_l0/src/lib.rs"),
@@ -24,7 +29,7 @@ void test("the exact analysis-module successor reconstructs the original host la
     lowerPathExists: true,
     lower: read("davinci/vize_l0/src/path.rs"),
   };
-  assert.deepEqual(actual, analysisHostPathLayout);
+  assert.deepEqual(actual, legacyStringHostPathLayout);
   assert.equal(hostPathLayoutForOriginalLaw(actual), originalHostPathLayout);
 });
 
@@ -59,6 +64,31 @@ void test("missing, mixed and unknown source layouts cannot acquire the historic
     { ...analysisHostPathLayout, host: originalHostPathLayout.host },
     { ...analysisHostPathLayout, lower: undefined },
     { ...analysisHostPathLayout, extra: "unknown" },
+    { ...legacyStringHostPathLayout, host: originalHostPathLayout.host },
+    { ...legacyStringHostPathLayout, lower: undefined },
+    { ...legacyStringHostPathLayout, extra: "unknown" },
+    {
+      ...legacyStringHostPathLayout,
+      foundation: `${legacyStringHostPathLayout.foundation}\npub mod path;\n`,
+    },
+    {
+      ...legacyStringHostPathLayout,
+      foundation: legacyStringHostPathLayout.foundation.replace(
+        "mod js_str_legacy;",
+        "pub mod js_str_legacy;",
+      ),
+    },
+    {
+      ...legacyStringHostPathLayout,
+      foundation: legacyStringHostPathLayout.foundation.replace(
+        "pub use js_str_legacy::legacy_lossy;",
+        "pub use js_str_legacy::*;",
+      ),
+    },
+    {
+      ...legacyStringHostPathLayout,
+      foundation: `${legacyStringHostPathLayout.foundation}\nmod js_str_legacy;\n`,
+    },
   ]) {
     assert.throws(() => hostPathLayoutForOriginalLaw(changed), { name: "AssertionError" });
   }

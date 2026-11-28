@@ -4,9 +4,13 @@
 //! surrogate as U+FFFD followed by its four hex digits. Every other value is
 //! borrowed as is.
 
-use oxc_ast::ast::{ModuleExportName, PropertyKey, StringLiteral};
+#[cfg(feature = "native")]
+use oxc_ast::ast::PropertyKey;
+use oxc_ast::ast::{ModuleExportName, StringLiteral};
+use vize_l0::String;
+#[cfg(feature = "native")]
+use vize_l0::cstr;
 use vize_l0::legacy_lossy;
-use vize_l0::{String, cstr};
 
 /// A string literal's text, borrowed unless it holds a lone surrogate; then
 /// the legacy spelling is written to `legacy` and borrowed from there.
@@ -43,6 +47,7 @@ pub(crate) fn export_name_text<'s>(
 
 /// The name 0.142 `PropertyKey::static_name` gave a key, computed or not:
 /// numbers keep Rust's `f64` display and lone surrogates the legacy spelling.
+#[cfg(feature = "native")]
 pub(crate) fn legacy_static_name(key: &PropertyKey<'_>) -> Option<String> {
     Some(match key {
         PropertyKey::StaticIdentifier(identifier) => String::from(identifier.name.as_str()),
