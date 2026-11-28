@@ -13,7 +13,9 @@ void test("generatePreviewModule emits Vue 2 preview runtime when requested", ()
   assert.match(code, /import Vue, \{ reactive, shallowRef \} from 'vue';/);
   assert.match(code, /new Vue\(\{ render: \(h\) => h\(VariantComponent\) \}\)/);
   assert.match(code, /currentApp\.\$destroy\(\);/);
-  assert.match(code, /attrs: __museaRenderedProps\(Component, attrsOverride\.value\)/);
+  assert.match(code, /const attrs = attrsOverride\.value;/);
+  assert.match(code, /const renderedAttrs = __museaRenderedProps\(Component, attrs\);/);
+  assert.match(code, /props: rendered, attrs: renderedAttrs, scopedSlots: slotFns/);
 });
 
 void test("generatePreviewModuleWithProps emits Vue 2 prop binding when requested", () => {
