@@ -16,6 +16,7 @@ use vize_l2::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SetupActionRefusal {
     SourceMismatch,
+    NoQuery,
     ScriptShape,
     Declaration,
     Facts(VueQueryError),
@@ -156,12 +157,15 @@ impl<'f, 'a> SetupActionProducts<'f, 'a> {
         )
     }
 
-    fn cursor<'c>(&self, ctx: &'c IdeContext) -> CursorActionProducts<'c> {
-        let reactive = super::ref_value::requested_ref_names(ctx).map(|name| {
+    fn cursor<'c>(&self, names: [Option<&'c str>; 2]) -> CursorActionProducts<'c> {
+        let reactive = names.map(|name| {
             name.and_then(|name| self.is_reactive_ref(name).map(|answer| (name, answer)))
         });
-        let declared = super::identifier_at_cursor(&ctx.content, ctx.offset)
-            .and_then(|(_, name)| self.declares(name).map(|answer| (name, answer)));
+        let declared = names
+            .first()
+            .copied()
+            .flatten()
+            .and_then(|name| self.declares(name).map(|answer| (name, answer)));
         CursorActionProducts { reactive, declared }
     }
 
@@ -175,7 +179,8 @@ impl<'f, 'a> SetupActionProducts<'f, 'a> {
 impl CodeActionService {
     /// Reuse the actual Programs retained by native SFC observation for this
     /// script-only query. A native File refusal remains a refusal: the separate
-    /// canonical setup query certifies only the action facts it consumes.
+    /// canonical setup query certifies only the action facts it consumes. A
+    /// cursor with no script-name request returns `NoQuery` for the ordinary entry.
     pub fn code_actions_with_native_setup(
         ctx: &IdeContext,
         range: Range,
@@ -190,6 +195,10 @@ impl CodeActionService {
             .map_err(|_| SetupActionRefusal::ScriptShape)?;
         if descriptor.ordinary().is_some() || descriptor.setup().is_none() {
             return Err(SetupActionRefusal::ScriptShape);
+        }
+        let names = super::ref_value::requested_ref_names(ctx);
+        if names.iter().all(Option::is_none) {
+            return Err(SetupActionRefusal::NoQuery);
         }
         let setup = original
             .scripts()
@@ -212,7 +221,7 @@ impl CodeActionService {
             .map_err(SetupActionRefusal::Program)?
             .finish()
             .map_err(|_| SetupActionRefusal::Facts(VueQueryError::IncompleteFile))?;
-            SetupActionProducts::new(ctx, &file)?.cursor(ctx)
+            SetupActionProducts::new(ctx, &file)?.cursor(names)
         };
         // Release query storage before unrelated lint and action renderers reach
         // their own peak. Formation and cleanup remain inside the native request.
@@ -230,11 +239,21 @@ impl CodeActionService {
     /// Read the existing complete action packets with one original setup fact
     /// owner. A refusal leaves the ordinary entry available to the caller. This
     /// admits no template, runtime export, native File or default LSP path.
+    /// `NoQuery` requests no fact family and keeps the ordinary entry available.
     pub fn code_actions_with_setup_products(
         ctx: &IdeContext,
         range: Range,
         owner: &VueL2Ir<'_>,
     ) -> Result<Vec<CodeActionOrCommand>, SetupActionRefusal> {
+        if !core::ptr::eq(owner.l2ir().artifact().source(), ctx.content.as_str()) {
+            return Err(SetupActionRefusal::SourceMismatch);
+        }
+        if super::ref_value::requested_ref_names(ctx)
+            .iter()
+            .all(Option::is_none)
+        {
+            return Err(SetupActionRefusal::NoQuery);
+        }
         let products = SetupActionProducts::new(ctx, owner)?;
         Ok(Self::collect_actions(
             ctx,

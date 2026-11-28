@@ -14,6 +14,26 @@ fn observe_native<'a>(arena: &'a Allocator, source: &'a str) -> NativeSfcObserva
     )
 }
 
+fn resource_input(lang: &str, count: usize) -> (String, Vec<(&'static str, usize)>) {
+    let mut source = format!("<script setup lang='{lang}'>import {{ref}} from 'vue';\n");
+    for index in 0..count {
+        writeln!(source, "const count{index}=ref({index});").unwrap();
+    }
+    let mut actions = Vec::new();
+    if count == 0 {
+        source.push_str("</script><template><span/></template>");
+    } else {
+        source.push_str("count0; count0.value;</script><template><span/></template>");
+        actions.push(("wrap", source.find("count0; count0").unwrap() + 3));
+        actions.push((
+            "unwrap",
+            source.find("count0.value").unwrap() + "count0.va".len(),
+        ));
+    }
+    actions.push(("auto-import", source.rfind("span/>").unwrap() + 1));
+    (source, actions)
+}
+
 #[test]
 #[ignore = "paired complete action packets for an already requested canonical setup owner"]
 fn original_setup_action_resources() {
@@ -23,19 +43,9 @@ fn original_setup_action_resources() {
     // still execute the actual declared-name check and complete action renderers.
     let uri = Url::parse("untitled:SetupActions.vue").unwrap();
     for lang in ["js", "ts"] {
-        for count in [1, 8, 32, 128] {
-            let mut source = format!("<script setup lang='{lang}'>import {{ref}} from 'vue';\n");
-            for index in 0..count {
-                writeln!(source, "const count{index}=ref({index});").unwrap();
-            }
-            source.push_str("count0; count0.value;</script><template><span/></template>");
-            for (name, offset) in [
-                ("wrap", source.find("count0; count0").unwrap() + 3),
-                (
-                    "unwrap",
-                    source.find("count0.value").unwrap() + "count0.va".len(),
-                ),
-            ] {
+        for count in [0, 1, 8, 32, 128] {
+            let (source, actions) = resource_input(lang, count);
+            for (name, offset) in actions {
                 let ctx = IdeContext::testing(&state, &uri, offset, source.clone());
                 let arena = Allocator::default();
                 let owner = produce(&arena, &ctx.content).unwrap();
@@ -98,23 +108,15 @@ fn native_setup_action_resources() {
     let state = ServerState::new();
     let uri = Url::parse("untitled:NativeSetupActions.vue").unwrap();
     for lang in ["js", "ts"] {
-        for count in [1, 8, 32, 128] {
-            let mut source = format!("<script setup lang='{lang}'>import {{ref}} from 'vue';\n");
-            for index in 0..count {
-                writeln!(source, "const count{index}=ref({index});").unwrap();
-            }
-            source.push_str("count0; count0.value;</script><template><span/></template>");
-            for (name, offset) in [
-                ("wrap", source.find("count0; count0").unwrap() + 3),
-                (
-                    "unwrap",
-                    source.find("count0.value").unwrap() + "count0.va".len(),
-                ),
-            ] {
+        for count in [0, 1, 8, 32, 128] {
+            let (source, actions) = resource_input(lang, count);
+            for (name, offset) in actions {
                 let ctx = IdeContext::testing(&state, &uri, offset, source.clone());
                 let native_arena = Allocator::default();
                 let original = observe_native(&native_arena, &ctx.content);
-                assert!(original.admitted().is_none());
+                if count > 0 {
+                    assert!(original.admitted().is_none());
+                }
                 let (line, character) = crate::ide::offset_to_position(&ctx.content, offset);
                 let at = Position::new(line, character);
                 let range = Range::new(at, at);
