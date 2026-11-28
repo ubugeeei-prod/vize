@@ -265,7 +265,7 @@ fn incomplete_template_expression_does_not_drop_sibling_vue_import() {
         )
         .parse();
         assert!(
-            !parsed.panicked && parsed.diagnostics.is_empty(),
+            !parsed.fatal_error && parsed.diagnostics.is_empty(),
             "incomplete template made the editor virtual module unparseable: {:?}\n{}",
             parsed.diagnostics,
             generated.code

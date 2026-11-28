@@ -17,7 +17,11 @@ impl AuthoredSpecifiers<'_> {
                 self.start + literal.span.start + 1,
                 self.start + literal.span.end - 1,
             ),
-            specifier: literal.value.as_str().into(),
+            specifier: crate::utils::js_text::literal_text(
+                literal,
+                &mut vize_l0::String::default(),
+            )
+            .into(),
         });
     }
 }

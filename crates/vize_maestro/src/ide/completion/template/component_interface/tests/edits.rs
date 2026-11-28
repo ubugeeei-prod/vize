@@ -11,7 +11,11 @@ struct Member<'s> {
 
 impl<'a> Visit<'a> for Member<'_> {
     fn visit_ts_property_signature(&mut self, member: &TSPropertySignature<'a>) {
-        if member.key.static_name().as_deref() == Some(self.name) {
+        if member
+            .key
+            .static_name()
+            .is_some_and(|name| name == self.name)
+        {
             assert!(self.span.is_none(), "edit member must be unique");
             self.span = member
                 .type_annotation

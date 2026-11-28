@@ -274,7 +274,7 @@ fn extract_slot_prop_names(ts_type: &str) -> Option<Vec<String>> {
     let source = slot_props_type_source(ts_type);
     let allocator = oxc_allocator::Allocator::default();
     let parsed = oxc_parser::Parser::new(&allocator, &source, oxc_span::SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
 
@@ -329,7 +329,10 @@ fn collect_slot_prop_names_from_ts_type(ts_type: &TSType<'_>, names: &mut Vec<St
 fn slot_prop_key_name(key: &PropertyKey<'_>) -> Option<String> {
     let name = match key {
         PropertyKey::StaticIdentifier(identifier) => identifier.name.as_str(),
-        PropertyKey::StringLiteral(literal) => literal.value.as_str(),
+        // A lone surrogate is no valid destructure key, as its 0.142 U+FFFD spelling was not.
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            literal.value.as_str()?
+        }
         _ => return None,
     };
     is_valid_destructure_key(name).then(|| name.to_string())

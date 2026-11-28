@@ -31,7 +31,7 @@ pub(crate) fn local_binding_reference_position(
     if !parsed.diagnostics.is_empty() {
         parsed = Parser::new(&allocator, code, SourceType::tsx()).parse();
     }
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let semantic = SemanticBuilder::new()
@@ -79,7 +79,7 @@ fn is_reactive_binding_cursor(ctx: &IdeContext<'_>) -> bool {
         _ => SourceType::ts(),
     };
     let parsed = Parser::new(&allocator, &script.content, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return false;
     }
     let semantic = SemanticBuilder::new()

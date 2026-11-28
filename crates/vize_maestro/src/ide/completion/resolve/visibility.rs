@@ -36,11 +36,11 @@ pub(super) fn retain_authored_bindings(
     let mut parsed = Parser::new(&allocator, code, SourceType::ts()).parse();
     if !parsed.diagnostics.is_empty() {
         let tsx = Parser::new(&allocator, code, SourceType::tsx()).parse();
-        if !tsx.panicked && tsx.diagnostics.len() < parsed.diagnostics.len() {
+        if !tsx.fatal_error && tsx.diagnostics.len() < parsed.diagnostics.len() {
             parsed = tsx;
         }
     }
-    if parsed.panicked {
+    if parsed.fatal_error {
         return;
     }
     let semantic = SemanticBuilder::new()

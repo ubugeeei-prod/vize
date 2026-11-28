@@ -80,7 +80,7 @@ fn analyze_projection(
     if !parsed.diagnostics.is_empty() {
         parsed = Parser::new(&allocator, code, SourceType::tsx()).parse();
     }
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let semantic = SemanticBuilder::new()

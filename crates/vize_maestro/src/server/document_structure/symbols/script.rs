@@ -21,13 +21,13 @@ pub(super) fn children(
         _ => SourceType::mjs(),
     };
     let parsed = Parser::new(&allocator, &block.content, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let mut symbols = Vec::new();
     for statement in &parsed.program.body {
         let declaration = match statement {
-            Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+            Statement::ExportDeclaration(export) => Some(&export.declaration),
             other => other.as_declaration(),
         };
         if let Some(declaration) = declaration {

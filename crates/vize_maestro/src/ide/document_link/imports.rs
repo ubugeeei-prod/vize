@@ -1,10 +1,11 @@
 use oxc_allocator::Allocator;
-use oxc_ast::ast::Statement;
+use oxc_ast::ast::{Statement, StringLiteral};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::{DocumentLink, Url};
 
 use super::DocumentLinkService;
+use crate::utils::js_text::literal_text;
 
 #[derive(Debug, PartialEq)]
 struct ModuleSpecifier {
@@ -64,7 +65,7 @@ pub(super) fn script_source_type(lang: Option<&str>) -> SourceType {
 fn collect_static_module_specifiers(script: &str, source_type: SourceType) -> Vec<ModuleSpecifier> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, script, source_type).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return Vec::new();
     }
 
@@ -73,29 +74,19 @@ fn collect_static_module_specifiers(script: &str, source_type: SourceType) -> Ve
         .body
         .iter()
         .filter_map(|statement| match statement {
-            Statement::ImportDeclaration(decl) => Some(module_specifier(
-                decl.source.value.as_str(),
-                decl.source.span.start,
-                decl.source.span.end,
-            )),
-            Statement::ExportNamedDeclaration(decl) => decl.source.as_ref().map(|source| {
-                module_specifier(source.value.as_str(), source.span.start, source.span.end)
-            }),
-            Statement::ExportAllDeclaration(decl) => Some(module_specifier(
-                decl.source.value.as_str(),
-                decl.source.span.start,
-                decl.source.span.end,
-            )),
+            Statement::ImportDeclaration(decl) => Some(module_specifier(&decl.source)),
+            Statement::ExportFromDeclaration(decl) => Some(module_specifier(&decl.source)),
+            Statement::ExportAllDeclaration(decl) => Some(module_specifier(&decl.source)),
             _ => None,
         })
         .collect()
 }
 
-fn module_specifier(path: &str, start: u32, end: u32) -> ModuleSpecifier {
+fn module_specifier(source: &StringLiteral<'_>) -> ModuleSpecifier {
     ModuleSpecifier {
-        path: path.to_string(),
-        start: start as usize,
-        end: end as usize,
+        path: literal_text(source, &mut vize_l0::String::default()).to_string(),
+        start: source.span.start as usize,
+        end: source.span.end as usize,
     }
 }
 

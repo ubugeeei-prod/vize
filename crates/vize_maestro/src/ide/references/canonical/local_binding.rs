@@ -1,7 +1,7 @@
 //! Native shorthand object bindings also refer to the source property.
 
 use oxc_ast::AstKind;
-use oxc_ast::ast::{BindingPattern, Program, Statement};
+use oxc_ast::ast::{BindingPattern, Program, Statement, TSTypeName};
 use oxc_ast_visit::Visit;
 
 /// Rename's initial private surface deliberately excludes every nested scope,
@@ -24,8 +24,18 @@ impl<'a> Visit<'a> for RenameHazard {
             | AstKind::ComputedMemberExpression(_)
             | AstKind::StaticMemberExpression(_)
             | AstKind::PrivateFieldExpression(_) => self.0 = true,
-            AstKind::ObjectProperty(property) => self.0 |= property.shorthand || property.computed,
-            AstKind::BindingProperty(property) => self.0 |= property.shorthand || property.computed,
+            // 0.142 parsed `extends A.B` as a static member expression.
+            AstKind::TSInterfaceHeritage(heritage)
+                if matches!(heritage.type_name, TSTypeName::QualifiedName(_)) =>
+            {
+                self.0 = true;
+            }
+            AstKind::ObjectProperty(property) => {
+                self.0 |= property.shorthand || property.key.is_computed()
+            }
+            AstKind::BindingProperty(property) => {
+                self.0 |= property.shorthand || property.key.is_computed()
+            }
             _ => {}
         }
     }
@@ -87,7 +97,7 @@ mod tests {
             source,
             SourceType::ts(),
         );
-        assert!(!parsed.panicked);
+        assert!(!parsed.fatal_error);
         for (name, expected) in [
             ("local", false),
             ("show", true),

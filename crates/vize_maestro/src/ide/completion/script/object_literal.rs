@@ -92,7 +92,7 @@ fn static_object_members(
 ) -> Option<Vec<StaticMember>> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, script, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
 
@@ -100,8 +100,8 @@ fn static_object_members(
     for statement in &parsed.program.body {
         let declaration = match statement {
             Statement::VariableDeclaration(declaration) => declaration,
-            Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                Some(Declaration::VariableDeclaration(declaration)) => declaration,
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::VariableDeclaration(declaration) => declaration,
                 _ => continue,
             },
             _ => continue,
@@ -129,7 +129,10 @@ fn static_object_members(
                 return None;
             }
             let object = declarator.init.as_ref().and_then(unwrap_object)?;
-            found = Some((collect_static_members(object)?, declarator.span.end));
+            found = Some((
+                collect_static_members(object, &allocator)?,
+                declarator.span.end,
+            ));
         }
     }
     let (members, declaration_end) = found?;
@@ -153,7 +156,10 @@ fn unwrap_object<'a>(expression: &'a Expression<'a>) -> Option<&'a ObjectExpress
     }
 }
 
-fn collect_static_members(object: &ObjectExpression<'_>) -> Option<Vec<StaticMember>> {
+fn collect_static_members<'a>(
+    object: &ObjectExpression<'a>,
+    allocator: &'a Allocator,
+) -> Option<Vec<StaticMember>> {
     let mut members = Vec::new();
     let mut seen = FxHashSet::default();
     for property in &object.properties {
@@ -162,7 +168,7 @@ fn collect_static_members(object: &ObjectExpression<'_>) -> Option<Vec<StaticMem
             // not be authoritative enough to bypass Corsa.
             return None;
         };
-        let name = static_property_name(&property.key)?;
+        let name = static_property_name(&property.key, allocator)?;
         if seen.insert(name) {
             members.push(StaticMember {
                 name: name.into(),
@@ -177,10 +183,16 @@ fn collect_static_members(object: &ObjectExpression<'_>) -> Option<Vec<StaticMem
     Some(members)
 }
 
-fn static_property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
+/// A lone-surrogate string key keeps its 0.142 spelling, copied into `allocator`.
+fn static_property_name<'a>(key: &PropertyKey<'a>, allocator: &'a Allocator) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(match literal.value.as_str() {
+                Some(name) => name,
+                None => allocator.alloc_str(&vize_l0::js_string::legacy_lossy(literal.value)),
+            })
+        }
         _ => None,
     }
 }

@@ -29,7 +29,7 @@ fn semantic_ranges(ctx: &IdeContext<'_>, uri: &Url, source: &str) -> Vec<Range<u
         _ => SourceType::ts(),
     };
     let parsed = Parser::new(&allocator, &script.content, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return Vec::new();
     }
     let semantic = SemanticBuilder::new()

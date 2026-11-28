@@ -27,7 +27,7 @@ pub(super) fn collect(uri: &Url, source: &str, query: &str, symbols: &mut Vec<Sy
     }
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return;
     }
     let mut emit = |name: &str, span: Span, kind: SymbolKind| {
@@ -56,10 +56,8 @@ pub(super) fn collect(uri: &Url, source: &str, query: &str, symbols: &mut Vec<Sy
     };
     for statement in &parsed.program.body {
         match statement {
-            Statement::ExportNamedDeclaration(export) => {
-                if let Some(declaration) = &export.declaration {
-                    collect_declaration(declaration, &mut emit);
-                }
+            Statement::ExportDeclaration(export) => {
+                collect_declaration(&export.declaration, &mut emit);
             }
             Statement::FunctionDeclaration(function) => {
                 if let Some(id) = &function.id {

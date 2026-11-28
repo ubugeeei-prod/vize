@@ -21,10 +21,10 @@ pub(super) fn offset_is_in_literal_text(script: &str, offset: usize) -> bool {
     let allocator = Allocator::default();
     let mut parsed = Parser::new(&allocator, script, SourceType::ts()).parse();
     // `<script lang="tsx">` holds JSX the TypeScript grammar rejects.
-    if parsed.panicked {
+    if parsed.fatal_error {
         parsed = Parser::new(&allocator, script, SourceType::tsx()).parse();
     }
-    if parsed.panicked {
+    if parsed.fatal_error {
         return false;
     }
     let mut finder = LiteralFinder {

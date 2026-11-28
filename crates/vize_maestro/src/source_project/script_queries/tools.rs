@@ -79,7 +79,7 @@ impl SourceSnapshot {
                         out.read_tool_editor_products(role, block, prefix, &syntax);
                     }
                     if ty == checker_type
-                        && (syntax.parsed().panicked || !syntax.parsed().diagnostics.is_empty())
+                        && (syntax.parsed().fatal_error || !syntax.parsed().diagnostics.is_empty())
                     {
                         syntax_diagnostics.extend(
                             checker

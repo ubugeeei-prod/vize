@@ -35,7 +35,7 @@ pub(super) fn is_binding_declaration(ctx: &IdeContext<'_>) -> bool {
     };
     let allocator = oxc_allocator::Allocator::default();
     let parsed = Parser::new(&allocator, &script.content, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return false;
     }
     let semantic = SemanticBuilder::new()

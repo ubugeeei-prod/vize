@@ -38,7 +38,7 @@ pub(super) fn analyze(ctx: &IdeContext<'_>, semantic: &Semantic<'_>) -> Analysis
             let code = cstr!("({expression})");
             let allocator = Allocator::default();
             let parsed = Parser::new(&allocator, &code, SourceType::ts()).parse();
-            if parsed.panicked || !parsed.diagnostics.is_empty() {
+            if parsed.fatal_error || !parsed.diagnostics.is_empty() {
                 continue;
             }
             let css = SemanticBuilder::new()

@@ -158,7 +158,7 @@ impl Collector<'_> {
             }
             _ => {
                 let parsed = Parser::new(&allocator, exp.content, SourceType::ts()).parse();
-                if parsed.panicked || !parsed.diagnostics.is_empty() {
+                if parsed.fatal_error || !parsed.diagnostics.is_empty() {
                     self.spellings.complete = false;
                     return;
                 }
@@ -222,7 +222,9 @@ impl<'a, 's> Visit<'a> for Reads<'s> {
             && let Expression::StringLiteral(literal) = &member.expression
         {
             let (start, end) = (literal.span.start as usize, literal.span.end as usize);
-            match verbatim_key(self.content, start, end, literal.value.as_str()) {
+            // An escaped lone surrogate has no verbatim span either way.
+            let value = literal.value.as_str().unwrap_or("\u{FFFD}");
+            match verbatim_key(self.content, start, end, value) {
                 Some((start, end)) => {
                     if let Some(key) = self.content.get(start..end) {
                         self.refs.push(refs);

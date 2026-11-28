@@ -61,7 +61,7 @@ fn resolve(ctx: &IdeContext<'_>, new_name: Option<&str>) -> Option<Vec<Occurrenc
     if !parsed.diagnostics.is_empty() {
         parsed = Parser::new(&allocator, &code, SourceType::tsx()).parse();
     }
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let semantic = SemanticBuilder::new()
@@ -253,7 +253,7 @@ pub(super) fn symbol_names(code: &str) -> Vec<vize_l0::String> {
     if !parsed.diagnostics.is_empty() {
         parsed = Parser::new(&allocator, code, SourceType::tsx()).parse();
     }
-    assert!(!parsed.panicked && parsed.diagnostics.is_empty());
+    assert!(!parsed.fatal_error && parsed.diagnostics.is_empty());
     let semantic = SemanticBuilder::new()
         .with_build_nodes(true)
         .build(&parsed.program)

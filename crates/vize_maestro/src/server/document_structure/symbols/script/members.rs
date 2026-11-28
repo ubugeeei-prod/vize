@@ -3,7 +3,10 @@
 use oxc_ast::ast::{Class, ClassElement, Expression, ObjectPropertyKind, PropertyKey};
 use oxc_span::GetSpan;
 use tower_lsp::lsp_types::{DocumentSymbol, SymbolKind};
+use vize_l0::String;
 use vize_l0::line_index::LineIndex;
+
+use crate::utils::js_text::literal_text;
 
 pub(super) fn unwrapped<'a>(value: &'a Expression<'a>) -> &'a Expression<'a> {
     match value {
@@ -15,10 +18,13 @@ pub(super) fn unwrapped<'a>(value: &'a Expression<'a>) -> &'a Expression<'a> {
     }
 }
 
-fn name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
+/// A lone-surrogate string key is spelled into `legacy`.
+fn name<'s>(key: &'s PropertyKey<'_>, legacy: &'s mut String) -> Option<&'s str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(value) => Some(value.value.as_str()),
+        PropertyKey::StringLiteral(value) | PropertyKey::StaticStringLiteral(value) => {
+            Some(literal_text(value, legacy))
+        }
         _ => None,
     }
 }
@@ -38,10 +44,11 @@ pub(super) fn object_children(
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 return None;
             };
-            if property.computed {
+            if property.key.is_computed() {
                 return None;
             }
-            let name = name(&property.key)?;
+            let mut legacy = String::default();
+            let name = name(&property.key, &mut legacy)?;
             let value = unwrapped(&property.value);
             let kind = if property.method
                 || matches!(
@@ -79,19 +86,19 @@ pub(super) fn class_children(
                 ClassElement::MethodDefinition(method) => (
                     &method.key,
                     method.span,
-                    method.computed,
+                    method.key.is_computed(),
                     SymbolKind::METHOD,
                 ),
                 ClassElement::PropertyDefinition(property) => (
                     &property.key,
                     property.span,
-                    property.computed,
+                    property.key.is_computed(),
                     SymbolKind::FIELD,
                 ),
                 ClassElement::AccessorProperty(property) => (
                     &property.key,
                     property.span,
-                    property.computed,
+                    property.key.is_computed(),
                     SymbolKind::PROPERTY,
                 ),
                 _ => return None,
@@ -99,8 +106,9 @@ pub(super) fn class_children(
             if computed {
                 return None;
             }
+            let mut legacy = String::default();
             Some(super::super::symbol(
-                name(key)?,
+                name(key, &mut legacy)?,
                 kind,
                 index,
                 base,

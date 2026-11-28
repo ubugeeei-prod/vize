@@ -43,7 +43,7 @@ fn format_long_type(source: &str) -> Option<String> {
     let allocator = oxc_allocator::Allocator::default();
     let parsed =
         oxc_parser::Parser::new(&allocator, &formatted, oxc_span::SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() || parsed.program.body.len() != 1 {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() || parsed.program.body.len() != 1 {
         return None;
     }
     let Statement::TSTypeAliasDeclaration(alias) = parsed.program.body.first()? else {

@@ -11,10 +11,10 @@ impl ScriptQueryProducts {
         syntax: &AuthoredProgram<'_>,
     ) -> DocumentSymbol {
         let parsed = syntax.parsed();
-        let declarations = !parsed.panicked
+        let declarations = !parsed.fatal_error
             && parsed.diagnostics.is_empty()
             && parsed.program.body.iter().any(|statement| match statement {
-                Statement::ExportNamedDeclaration(export) => export.declaration.is_some(),
+                Statement::ExportDeclaration(_) => true,
                 other => other.as_declaration().is_some(),
             });
         if !declarations && let Some((range, selection_range)) = tag_ranges(block, prefix) {

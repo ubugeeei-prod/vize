@@ -2,13 +2,15 @@
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    CallExpression, ExportAllDeclaration, ExportNamedDeclaration, Expression, ImportDeclaration,
+    CallExpression, ExportAllDeclaration, ExportFromDeclaration, Expression, ImportDeclaration,
     ImportExpression, StringLiteral, TSExternalModuleReference, TSImportType,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_l0::{String, ToCompactString};
+
+use crate::utils::js_text::literal_text;
 
 pub(super) fn collect(source: &str, source_type: SourceType) -> Vec<String> {
     let allocator = Allocator::default();
@@ -25,7 +27,8 @@ struct Collector {
 
 impl Collector {
     fn push(&mut self, literal: &StringLiteral<'_>) {
-        let value = literal.value.as_str();
+        let mut legacy = String::default();
+        let value = literal_text(literal, &mut legacy);
         if !self.specifiers.iter().any(|known| known.as_str() == value) {
             self.specifiers.push(value.to_compact_string());
         }
@@ -38,11 +41,9 @@ impl<'a> Visit<'a> for Collector {
         walk::walk_import_declaration(self, declaration);
     }
 
-    fn visit_export_named_declaration(&mut self, declaration: &ExportNamedDeclaration<'a>) {
-        if let Some(source) = &declaration.source {
-            self.push(source);
-        }
-        walk::walk_export_named_declaration(self, declaration);
+    fn visit_export_from_declaration(&mut self, declaration: &ExportFromDeclaration<'a>) {
+        self.push(&declaration.source);
+        walk::walk_export_from_declaration(self, declaration);
     }
 
     fn visit_export_all_declaration(&mut self, declaration: &ExportAllDeclaration<'a>) {

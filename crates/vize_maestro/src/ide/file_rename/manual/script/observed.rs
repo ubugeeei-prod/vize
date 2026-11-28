@@ -55,7 +55,7 @@ impl ScriptQueryProducts {
         let parsed = syntax.parsed();
         let bytes = syntax.block().source().as_bytes();
         parsed.diagnostics.is_empty()
-            && !parsed.panicked
+            && !parsed.fatal_error
             && (!Self::has_specifier_argument_list(bytes)
                 || (!syntax.source_type().is_typescript()
                     && parsed.module_record.dynamic_imports.is_empty()
@@ -81,7 +81,11 @@ impl ScriptQueryProducts {
         };
         self.module_specifiers.push(ScriptModuleSpecifier {
             span: Span::new(base + literal.span.start + 1, base + literal.span.end - 1),
-            specifier: literal.value.as_str().into(),
+            specifier: crate::utils::js_text::literal_text(
+                literal,
+                &mut vize_l0::String::default(),
+            )
+            .into(),
         });
     }
 }

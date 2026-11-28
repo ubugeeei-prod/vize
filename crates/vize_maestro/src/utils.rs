@@ -1,5 +1,6 @@
 //! Utility modules for vize_maestro.
 
+pub(crate) mod js_text;
 pub mod position;
 
 pub use position::{

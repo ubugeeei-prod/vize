@@ -147,7 +147,7 @@ fn template_used_imports(
         _ => SourceType::mjs(),
     };
     let parsed = Parser::new(&allocator, content, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let mut used = Vec::new();

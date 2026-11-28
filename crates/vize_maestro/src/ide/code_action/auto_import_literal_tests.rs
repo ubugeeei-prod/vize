@@ -29,14 +29,14 @@ fn assert_module(source: &str, expected_specifier: &str) {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::mjs()).parse();
     assert!(parsed.diagnostics.is_empty(), "{:#?}", parsed.diagnostics);
-    assert!(!parsed.panicked);
+    assert!(!parsed.fatal_error);
     let Statement::ImportDeclaration(import) = &parsed.program.body[0] else {
         panic!(
             "expected a complete module import, got {:#?}",
             parsed.program
         );
     };
-    assert_eq!(import.source.value.as_str(), expected_specifier);
+    assert_eq!(import.source.value.as_str(), Some(expected_specifier));
 }
 
 fn expected_action(uri: &Url, specifier: &str, statement: &str) -> CodeActionOrCommand {

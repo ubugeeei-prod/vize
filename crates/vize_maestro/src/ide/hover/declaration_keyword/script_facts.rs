@@ -174,8 +174,8 @@ pub(super) fn parse_facts(script: &str, lang: Option<&str>) -> Facts {
             Statement::VariableDeclaration(declaration) => {
                 collect_declaration(declaration, &mut facts.keywords);
             }
-            Statement::ExportNamedDeclaration(export) => {
-                if let Some(Declaration::VariableDeclaration(declaration)) = &export.declaration {
+            Statement::ExportDeclaration(export) => {
+                if let Declaration::VariableDeclaration(declaration) = &export.declaration {
                     collect_declaration(declaration, &mut facts.keywords);
                 }
             }

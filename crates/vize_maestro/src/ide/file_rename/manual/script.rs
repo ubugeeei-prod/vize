@@ -3,13 +3,16 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{CallExpression, Expression, ImportExpression, Statement, TSImportType};
+use oxc_ast::ast::{
+    CallExpression, Expression, ImportExpression, Statement, StringLiteral, TSImportType,
+};
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::TextEdit;
 
 use crate::server::ServerState;
+use crate::utils::js_text::literal_text;
 
 use super::super::alias::Importer;
 use super::{RenameTarget, ScanFiles, offset_range};
@@ -34,11 +37,12 @@ struct ModuleSpecifierCollector {
 }
 
 impl ModuleSpecifierCollector {
-    fn push(&mut self, start: u32, end: u32, specifier: &str) {
+    /// The specifier between the quotes of `literal`.
+    fn push(&mut self, literal: &StringLiteral<'_>) {
         self.specifiers.push(SpecifierOccurrence {
-            start: start as usize,
-            end: end as usize,
-            specifier: specifier.to_string(),
+            start: (literal.span.start + 1) as usize,
+            end: (literal.span.end - 1) as usize,
+            specifier: literal_text(literal, &mut vize_l0::String::default()).to_string(),
         });
     }
 }
@@ -47,29 +51,9 @@ impl<'a> Visit<'a> for ModuleSpecifierCollector {
     fn visit_program(&mut self, program: &oxc_ast::ast::Program<'a>) {
         for statement in &program.body {
             match statement {
-                Statement::ImportDeclaration(decl) => {
-                    self.push(
-                        decl.source.span.start + 1,
-                        decl.source.span.end - 1,
-                        decl.source.value.as_str(),
-                    );
-                }
-                Statement::ExportNamedDeclaration(decl) => {
-                    if let Some(source) = &decl.source {
-                        self.push(
-                            source.span.start + 1,
-                            source.span.end - 1,
-                            source.value.as_str(),
-                        );
-                    }
-                }
-                Statement::ExportAllDeclaration(decl) => {
-                    self.push(
-                        decl.source.span.start + 1,
-                        decl.source.span.end - 1,
-                        decl.source.value.as_str(),
-                    );
-                }
+                Statement::ImportDeclaration(decl) => self.push(&decl.source),
+                Statement::ExportFromDeclaration(decl) => self.push(&decl.source),
+                Statement::ExportAllDeclaration(decl) => self.push(&decl.source),
                 _ => {}
             }
         }
@@ -79,11 +63,7 @@ impl<'a> Visit<'a> for ModuleSpecifierCollector {
 
     fn visit_import_expression(&mut self, expression: &ImportExpression<'a>) {
         if let Expression::StringLiteral(literal) = &expression.source {
-            self.push(
-                literal.span.start + 1,
-                literal.span.end - 1,
-                literal.value.as_str(),
-            );
+            self.push(literal);
         }
 
         walk::walk_import_expression(self, expression);
@@ -95,22 +75,14 @@ impl<'a> Visit<'a> for ModuleSpecifierCollector {
             && let Some(oxc_ast::ast::Argument::StringLiteral(literal)) =
                 expression.arguments.first()
         {
-            self.push(
-                literal.span.start + 1,
-                literal.span.end - 1,
-                literal.value.as_str(),
-            );
+            self.push(literal);
         }
 
         walk::walk_call_expression(self, expression);
     }
 
     fn visit_ts_import_type(&mut self, import_type: &TSImportType<'a>) {
-        self.push(
-            import_type.source.span.start + 1,
-            import_type.source.span.end - 1,
-            import_type.source.value.as_str(),
-        );
+        self.push(&import_type.source);
 
         walk::walk_ts_import_type(self, import_type);
     }

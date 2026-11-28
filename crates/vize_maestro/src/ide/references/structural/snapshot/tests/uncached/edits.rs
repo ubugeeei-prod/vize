@@ -3,6 +3,9 @@
 use oxc_ast::AstKind;
 use oxc_semantic::Semantic;
 use oxc_syntax::node::NodeId;
+use vize_l0::String;
+
+use crate::utils::js_text::export_name_text;
 
 #[derive(Clone, Copy)]
 pub(super) enum Kind {
@@ -24,12 +27,14 @@ pub(super) fn kind(semantic: &Semantic<'_>, node: NodeId) -> Kind {
         AstKind::ObjectProperty(property) if property.shorthand => Kind::ObjectShorthand,
         AstKind::BindingProperty(property) if property.shorthand => Kind::ObjectShorthand,
         AstKind::ImportSpecifier(specifier)
-            if specifier.imported.name() == specifier.local.name =>
+            if export_name_text(&specifier.imported, &mut String::default())
+                == specifier.local.name.as_str() =>
         {
             Kind::ImportShorthand
         }
         AstKind::ExportSpecifier(specifier)
-            if specifier.local.name() == specifier.exported.name() =>
+            if export_name_text(&specifier.local, &mut String::default())
+                == export_name_text(&specifier.exported, &mut String::default()) =>
         {
             Kind::ExportShorthand
         }

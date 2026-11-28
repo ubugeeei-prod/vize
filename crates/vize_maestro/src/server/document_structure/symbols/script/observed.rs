@@ -23,7 +23,7 @@ impl ScriptQueryProducts {
     ) -> DocumentSymbol {
         let parsed = syntax.parsed();
         let program =
-            (!parsed.panicked && parsed.diagnostics.is_empty()).then_some(&parsed.program);
+            (!parsed.fatal_error && parsed.diagnostics.is_empty()).then_some(&parsed.program);
         Self::symbol_from_program(name, block, prefix, program)
     }
 
@@ -39,7 +39,7 @@ impl ScriptQueryProducts {
         if let Some(program) = program {
             for statement in &program.body {
                 let declaration = match statement {
-                    Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+                    Statement::ExportDeclaration(export) => Some(&export.declaration),
                     other => other.as_declaration(),
                 };
                 if let Some(declaration) = declaration {

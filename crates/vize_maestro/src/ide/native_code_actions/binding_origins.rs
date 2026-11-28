@@ -52,11 +52,11 @@ pub(super) fn preserves_binding_origins(
     let mut parsed = Parser::new(&allocator, &edited, SourceType::ts()).parse();
     if !parsed.diagnostics.is_empty() {
         let tsx = Parser::new(&allocator, &edited, SourceType::tsx()).parse();
-        if !tsx.panicked && tsx.diagnostics.len() < parsed.diagnostics.len() {
+        if !tsx.fatal_error && tsx.diagnostics.len() < parsed.diagnostics.len() {
             parsed = tsx;
         }
     }
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let semantic = SemanticBuilder::new()

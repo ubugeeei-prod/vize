@@ -66,7 +66,7 @@ pub(super) fn private_setup_rename_declaration(
         &setup.content,
         source_type,
     );
-    if parsed.panicked
+    if parsed.fatal_error
         || !parsed.diagnostics.is_empty()
         || local_binding::rename_hazard(&parsed.program)
     {
@@ -181,7 +181,7 @@ fn setup_local_binding_type(ctx: &IdeContext<'_>) -> Option<BindingType> {
         &script_setup.content,
         SourceType::from_path("script.ts").unwrap_or_default(),
     );
-    if parsed.panicked
+    if parsed.fatal_error
         || !parsed.diagnostics.is_empty()
         || local_binding::property_linked(&parsed.program, &word)
     {

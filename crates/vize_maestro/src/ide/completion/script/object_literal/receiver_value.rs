@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::{
     ArrayExpressionElement, ArrowFunctionExpression, Expression, FunctionBody, ObjectPropertyKind,
-    ReturnStatement, Statement, YieldExpression,
+    ReturnStatement, YieldExpression,
 };
 use oxc_ast_visit::{
     Visit,
@@ -63,18 +63,12 @@ pub(super) fn carries_receiver(expression: &Expression<'_>, receiver: &str) -> b
 }
 
 fn arrow_returns_receiver(arrow: &ArrowFunctionExpression<'_>, receiver: &str) -> bool {
-    if arrow.expression {
-        return arrow
-            .body
-            .statements
-            .first()
-            .and_then(|statement| match statement {
-                Statement::ExpressionStatement(statement) => Some(&statement.expression),
-                _ => None,
-            })
-            .is_some_and(|expression| carries_receiver(expression, receiver));
+    match arrow.get_function_body() {
+        Some(body) => body_returns_receiver(body, receiver),
+        None => arrow
+            .get_expression()
+            .is_some_and(|expression| carries_receiver(expression, receiver)),
     }
-    body_returns_receiver(&arrow.body, receiver)
 }
 
 fn body_returns_receiver(body: &FunctionBody<'_>, receiver: &str) -> bool {

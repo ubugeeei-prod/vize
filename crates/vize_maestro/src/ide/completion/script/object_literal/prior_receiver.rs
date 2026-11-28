@@ -177,9 +177,9 @@ impl<'a> Visit<'a> for PriorReceiverInexactness<'_> {
         walk_property_definition(self, property);
     }
 
+    /// Only a local `export { receiver }` escapes it; `export … from` names another module.
     fn visit_export_named_declaration(&mut self, declaration: &ExportNamedDeclaration<'a>) {
         if self.is_prior(declaration.span)
-            && declaration.source.is_none()
             && declaration.export_kind == ImportOrExportKind::Value
             && declaration.specifiers.iter().any(|specifier| {
                 specifier.export_kind == ImportOrExportKind::Value

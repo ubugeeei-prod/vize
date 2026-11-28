@@ -33,14 +33,14 @@ impl ScriptQueryProducts {
         } else {
             self.read_specifiers(syntax);
         }
-        if !parsed.panicked && parsed.diagnostics.is_empty() {
+        if !parsed.fatal_error && parsed.diagnostics.is_empty() {
             let start = syntax.block().start();
             for statement in &parsed.program.body {
                 if static_only {
                     self.read_static_specifier(start, statement);
                 }
                 let declaration = match statement {
-                    Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+                    Statement::ExportDeclaration(export) => Some(&export.declaration),
                     other => other.as_declaration(),
                 };
                 if let Some(declaration) = declaration {

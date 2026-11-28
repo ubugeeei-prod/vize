@@ -4,6 +4,7 @@ use std::ops::Range as OffsetRange;
 
 use oxc_ast::ast::{
     ComputedMemberExpression, Expression, IdentifierReference, StaticMemberExpression,
+    TSInterfaceHeritage, TSTypeName,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -184,10 +185,10 @@ fn value_expression_ranges(source: &str) -> Option<Vec<OffsetRange<usize>>> {
     let mut parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
     // Canon's native URI is `.ts` even when authored setup contains JSX.
     // Syntax, rather than that URI suffix, must determine the parser mode.
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
     }
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let mut values = ValueExpressions::default();
@@ -218,6 +219,31 @@ impl<'a> Visit<'a> for ValueExpressions {
                 .push(literal.span.start as usize..literal.span.end as usize);
         }
         walk::walk_computed_member_expression(self, member);
+    }
+
+    /// 0.142 parsed `extends A.B` as a member expression, whose names were
+    /// value ranges in the same order; a qualified type name keeps that.
+    fn visit_ts_interface_heritage(&mut self, heritage: &TSInterfaceHeritage<'a>) {
+        self.heritage_name(&heritage.type_name);
+        if let Some(type_arguments) = &heritage.type_arguments {
+            self.visit_ts_type_parameter_instantiation(type_arguments);
+        }
+    }
+}
+
+impl ValueExpressions {
+    fn heritage_name(&mut self, name: &TSTypeName<'_>) {
+        match name {
+            TSTypeName::IdentifierReference(identifier) => {
+                self.visit_identifier_reference(identifier)
+            }
+            TSTypeName::QualifiedName(name) => {
+                self.ranges
+                    .push(name.right.span.start as usize..name.right.span.end as usize);
+                self.heritage_name(&name.left);
+            }
+            TSTypeName::ThisExpression(_) => {}
+        }
     }
 }
 

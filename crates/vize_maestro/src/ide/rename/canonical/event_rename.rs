@@ -223,7 +223,7 @@ fn query_is_event_source(ctx: &IdeContext<'_>) -> bool {
         &script.content,
         source_type,
     );
-    if parsed.panicked {
+    if parsed.fatal_error {
         return false;
     }
     let mut drawer = Drawer::with_options(DrawerOptions {

@@ -3,7 +3,8 @@ use super::ServerState;
 use futures::{channel::oneshot, lock::Mutex as AsyncMutex};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    Expression, TSInterfaceDeclaration, TSModuleDeclaration, TSModuleDeclarationName, TSSignature,
+    TSExternalModuleDeclaration, TSInterfaceDeclaration, TSNamespaceDeclaration, TSSignature,
+    TSTypeName,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -17,6 +18,8 @@ use std::{
 use tower_lsp::lsp_types::Url;
 use vize_carton::source_io as fs;
 use vize_l0::{String, ToCompactString};
+
+use crate::utils::js_text::legacy_static_name;
 
 #[derive(PartialEq, Eq)]
 enum Stamp {
@@ -156,10 +159,16 @@ struct Declarations {
 }
 
 impl<'a> Visit<'a> for Declarations {
-    fn visit_ts_module_declaration(&mut self, module: &TSModuleDeclaration<'a>) {
+    fn visit_ts_external_module_declaration(&mut self, module: &TSExternalModuleDeclaration<'a>) {
         let previous = self.vue_module;
-        self.vue_module = matches!(&module.id, TSModuleDeclarationName::StringLiteral(name) if matches!(name.value.as_str(), "vue" | "@vue/runtime-core"));
-        walk::walk_ts_module_declaration(self, module);
+        self.vue_module = matches!(module.id.value.as_str(), Some("vue" | "@vue/runtime-core"));
+        walk::walk_ts_external_module_declaration(self, module);
+        self.vue_module = previous;
+    }
+    fn visit_ts_namespace_declaration(&mut self, module: &TSNamespaceDeclaration<'a>) {
+        let previous = self.vue_module;
+        self.vue_module = false;
+        walk::walk_ts_namespace_declaration(self, module);
         self.vue_module = previous;
     }
     fn visit_ts_interface_declaration(&mut self, interface: &TSInterfaceDeclaration<'a>) {
@@ -173,14 +182,14 @@ impl<'a> Visit<'a> for Declarations {
         let info = self.interfaces.entry(name).or_default();
         for member in &interface.body.body {
             if let TSSignature::TSPropertySignature(property) = member
-                && !property.computed
-                && let Some(name) = property.key.static_name()
+                && !property.key.is_computed()
+                && let Some(name) = legacy_static_name(&property.key)
             {
-                info.names.push(name.as_ref().to_compact_string());
+                info.names.push(name);
             }
         }
         for heritage in &interface.extends {
-            if let Expression::Identifier(identifier) = &heritage.expression {
+            if let TSTypeName::IdentifierReference(identifier) = &heritage.type_name {
                 info.extends
                     .push(identifier.name.as_str().to_compact_string());
             }
@@ -191,7 +200,7 @@ impl<'a> Visit<'a> for Declarations {
 fn declared_names(source: &str) -> Vec<String> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::d_ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return Vec::new();
     }
     let mut declarations = Declarations::default();

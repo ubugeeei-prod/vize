@@ -57,7 +57,7 @@ fn may_query_component_prop(ctx: &IdeContext<'_>) -> bool {
         &script.content,
         source_type,
     );
-    if parsed.panicked {
+    if parsed.fatal_error {
         return false;
     }
     let mut analyzer = Drawer::with_options(DrawerOptions::full());

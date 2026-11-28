@@ -11,6 +11,8 @@ use oxc_semantic::SemanticBuilder;
 use oxc_span::{SourceType, Span};
 use vize_l0::String;
 
+use crate::utils::js_text::{export_name_text, literal_string};
+
 pub(super) enum Target {
     Import { specifier: String, exported: String },
     Declaration(Span),
@@ -19,7 +21,7 @@ pub(super) enum Target {
 pub(super) fn target(content: &str, path: &Path) -> Option<Target> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, content, SourceType::from_path(path).ok()?).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let export = parsed.program.body.iter().find_map(|statement| {
@@ -61,15 +63,16 @@ pub(super) fn target(content: &str, path: &Path) -> Option<Target> {
         if import.import_kind.is_type() {
             return None;
         }
+        let mut legacy = String::default();
         let exported = match specifier {
             ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => "default",
             ImportDeclarationSpecifier::ImportSpecifier(named) if !named.import_kind.is_type() => {
-                named.imported.name().as_str()
+                export_name_text(&named.imported, &mut legacy)
             }
             _ => return None,
         };
         return Some(Target::Import {
-            specifier: import.source.value.as_str().into(),
+            specifier: literal_string(&import.source),
             exported: exported.into(),
         });
     }

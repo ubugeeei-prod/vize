@@ -22,6 +22,7 @@ use oxc_span::SourceType;
 use tower_lsp::lsp_types::{Moniker, MonikerKind, Range, UniquenessLevel};
 
 use crate::ide::position_to_offset;
+use crate::utils::js_text::export_name_text;
 
 const SCHEME: &str = "tsc";
 
@@ -116,23 +117,26 @@ fn source_type(path: &Path) -> SourceType {
 fn exported_name(source: &str, source_type: SourceType, local: &str) -> Option<String> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, source_type).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return None;
     }
-    let module_name = |name: &ModuleExportName<'_>| name.name().to_string();
+    let module_name = |name: &ModuleExportName<'_>| {
+        export_name_text(name, &mut vize_l0::String::default()).to_owned()
+    };
     for statement in &parsed.program.body {
         match statement {
-            Statement::ExportNamedDeclaration(export) => {
-                if let Some(declaration) = &export.declaration
-                    && declared_names(declaration).iter().any(|name| name == local)
+            Statement::ExportDeclaration(export) => {
+                if declared_names(&export.declaration)
+                    .iter()
+                    .any(|name| name == local)
                 {
                     return Some(local.to_owned());
                 }
-                if export.source.is_none() {
-                    for specifier in &export.specifiers {
-                        if module_name(&specifier.local) == local {
-                            return Some(module_name(&specifier.exported));
-                        }
+            }
+            Statement::ExportNamedDeclaration(export) => {
+                for specifier in &export.specifiers {
+                    if module_name(&specifier.local) == local {
+                        return Some(module_name(&specifier.exported));
                     }
                 }
             }

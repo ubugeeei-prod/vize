@@ -10,7 +10,10 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 
+use vize_l0::String;
+
 use super::{Site, Spellings, every_refs_is_known, verbatim_key};
+use crate::utils::js_text::export_name_text;
 
 /// Modules whose `useTemplateRef` export is Vue's.
 const VUE_MODULES: [&str; 4] = ["vue", "@vue/runtime-core", "@vue/runtime-dom", "#imports"];
@@ -28,7 +31,7 @@ pub(super) fn collect(content: &str, lang: Option<&str>, base: usize, spellings:
     if !parsed.diagnostics.is_empty() {
         spellings.complete = false;
     }
-    if parsed.panicked {
+    if parsed.fatal_error {
         return;
     }
     let mut collector = Collector {
@@ -52,13 +55,14 @@ fn callee_names<'a>(program: &Program<'a>) -> Vec<&'a str> {
         let Statement::ImportDeclaration(import) = statement else {
             continue;
         };
-        let from_vue = VUE_MODULES.contains(&import.source.value.as_str());
+        // A lone surrogate keeps 0.142's U+FFFD spelling, which names no Vue module.
+        let from_vue = VUE_MODULES.contains(&import.source.value.as_str().unwrap_or("\u{FFFD}"));
         for specifier in import.specifiers.iter().flatten() {
             let local = specifier.local().name.as_str();
             let is_use_template_ref = matches!(
                 specifier,
                 ImportDeclarationSpecifier::ImportSpecifier(named)
-                    if named.imported.name().as_str() == "useTemplateRef"
+                    if export_name_text(&named.imported, &mut String::default()) == "useTemplateRef"
             );
             if from_vue && is_use_template_ref {
                 names.push(local);
@@ -113,7 +117,8 @@ impl<'a> Visit<'a> for Collector<'_, 'a> {
                 Some(Argument::StringLiteral(literal)) => self.push_literal(
                     literal.span.start,
                     literal.span.end,
-                    literal.value.as_str(),
+                    // An escaped lone surrogate has no verbatim span either way.
+                    literal.value.as_str().unwrap_or("\u{FFFD}"),
                     Site::Call,
                 ),
                 _ => self.spellings.complete = false,
@@ -145,7 +150,8 @@ impl<'a> Visit<'a> for Collector<'_, 'a> {
             self.push_literal(
                 literal.span.start,
                 literal.span.end,
-                literal.value.as_str(),
+                // An escaped lone surrogate has no verbatim span either way.
+                literal.value.as_str().unwrap_or("\u{FFFD}"),
                 Site::Index,
             );
             return;
