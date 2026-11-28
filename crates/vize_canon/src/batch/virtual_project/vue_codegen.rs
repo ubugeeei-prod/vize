@@ -328,6 +328,8 @@ pub(super) fn generate_vue_virtual_ts(
         split_script_setup_offsets,
         script_syntax_boundaries: &script_diagnostics.boundaries,
         experimental_strict_slot_children: codegen_options.experimental_strict_slot_children,
+        #[cfg(feature = "original-import-products")]
+        original_imports: None,
     };
     // Keep the authored-name projection active through batch-only suffixes
     // such as duplicate CSS-module declarations. The nested generator binding
