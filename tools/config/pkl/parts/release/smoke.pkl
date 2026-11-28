@@ -4,6 +4,7 @@ name = "Smoke package tarballs"
 needs = List("version", "build-packages", "build-native", "build-wasm")
 `runs-on` = ci.linux
 `timeout-minutes` = 20
+env { RELEASE_JS_PACKAGES = "${{ needs.version.outputs.js_packages }}" }
 steps = new Listing {
   ...ci.stageWorkflowScripts("release")
   ci.checkoutAt("${{ needs.version.outputs.ref }}")

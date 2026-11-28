@@ -20,4 +20,10 @@ steps = new Listing {
       `authorized-release` = "true"
     }
   }
+  new Dynamic {
+    name = "Build experimental npm runtime with this exact Linux GNU compiler"
+    `if` = "matrix.settings.target == 'x86_64-unknown-linux-gnu' && needs.version.outputs.native_runtime == 'true'"
+    uses = "./.github/actions/build-native-runtime"
+    with { `native-receipt` = ".artifacts/vize-native/build-receipt.x86_64-unknown-linux-gnu.json" }
+  }
 }

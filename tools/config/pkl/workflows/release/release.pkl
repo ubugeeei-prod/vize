@@ -59,7 +59,7 @@ env {
   // Release binaries report the plain version; every other build says <version>-dev.
   VIZE_RELEASE_BUILD = "1"
   // JS packages built by ./.github/actions/release-build-packages.
-  RELEASE_JS_PACKAGES = "npm/cli npm/create-fresco npm/builder/vite npm/linter/oxlint npm/builder/unplugin npm/fresco npm/mcp-musea npm/builder/vite-musea npm/builder/rspack npm/framework/musea-nuxt npm/framework/nuxt-lint-config npm/framework/nuxt npm/marquette npm/compose/core npm/compose/router npm/compose/data npm/ui npm/plugin-sdk npm/builder/babel"
+  RELEASE_JS_PACKAGES = "npm/cli npm/create-fresco npm/builder/vite npm/linter/oxlint npm/builder/unplugin npm/fresco npm/mcp-musea npm/builder/vite-musea npm/builder/rspack npm/framework/musea-nuxt npm/framework/nuxt-lint-config npm/framework/nuxt npm/marquette npm/compose/core npm/compose/router npm/compose/data npm/ui npm/plugin-sdk npm/builder/babel npm/native-runtime"
 }
 jobs {
   version = import("../../parts/release/version.pkl")
@@ -76,6 +76,7 @@ jobs {
   // run it. Runs without registry credentials. Every registry waits for it, so
   // a failed build (wasm included) publishes nowhere.
   smoke = import("../../parts/release/smoke.pkl")
+  `smoke-native-runtime` = import("../../parts/release/smoke-native-runtime.pkl")
   // The Linux GNU bindings and CLIs must run on the documented glibc floor
   // (tools/support/github/glibc-floor.ts): Amazon Linux 2023 is the Vercel
   // build image and the Vercel Functions / AWS Lambda runtime.

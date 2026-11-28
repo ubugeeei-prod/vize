@@ -3,6 +3,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { authority, runtimeArtifact, runtimeName } from "../native-runtime/authority.ts";
+import {
+  retainRuntimeArtifact,
+  seedRuntimeManifestMetadata,
+  validateRuntimeBootstrap,
+  type RuntimeBootstrapPlan,
+} from "./native-runtime.ts";
 
 type Json = Record<string, unknown>;
 
@@ -17,6 +24,7 @@ const fullSha = /^[0-9a-f]{40}$/;
 export const bootstrapPackages = new Map([
   ["npm/framework/nuxt-lint-config", "@vizejs/nuxt-lint-config"],
   ["npm/plugin-sdk", "@vizejs/plugin-sdk"],
+  ["npm/native-runtime", runtimeName],
 ] as const);
 
 function requireValue(value: unknown, message: string): asserts value {
@@ -121,7 +129,7 @@ interface Job {
   status?: unknown;
 }
 
-export function validateReleaseJobs(jobs: readonly Job[]): void {
+export function validateReleaseJobs(jobs: readonly Job[], request?: BootstrapRequest): void {
   const required = new Map([
     ["Prepare the release candidate", "success"],
     ["Build npm packages", "success"],
@@ -130,6 +138,10 @@ export function validateReleaseJobs(jobs: readonly Job[]): void {
     ["Admit the immutable release publication", "success"],
     ["Publish npm packages", "failure"],
   ]);
+  if (request?.packageName === runtimeName) {
+    required.set("Build Native - x86_64-unknown-linux-gnu", "success");
+    required.set("Qualify installed native runtime UIKit", "success");
+  }
   for (const [name, conclusion] of required) {
     const matches = jobs.filter((job) => job.name === name);
     requireValue(matches.length === 1, `Release run must contain exactly one ${name} job`);
@@ -158,21 +170,35 @@ export function validateArtifactInventory(
   request: BootstrapRequest,
   parentSha: string,
 ): ReleaseArtifact {
-  const matches = artifacts.filter((artifact) => artifact.name === artifactName);
-  requireValue(matches.length === 1, "Release run must have exactly one npm-packages artifact");
+  return validateNamedArtifactInventory(
+    artifacts,
+    request,
+    parentSha,
+    request.packageName === runtimeName ? runtimeArtifact : artifactName,
+  );
+}
+
+export function validateNamedArtifactInventory(
+  artifacts: readonly Artifact[],
+  request: BootstrapRequest,
+  parentSha: string,
+  name: string,
+): ReleaseArtifact {
+  const matches = artifacts.filter((artifact) => artifact.name === name);
+  requireValue(matches.length === 1, `Release run must have exactly one ${name} artifact`);
   const artifact = matches[0]!;
-  requireValue(artifact.expired === false, "npm-packages artifact must not be expired");
-  const id = positiveId(artifact.id, "npm-packages artifact ID required");
+  requireValue(artifact.expired === false, `${name} artifact must not be expired`);
+  const id = positiveId(artifact.id, `${name} artifact ID required`);
   requireValue(
     typeof artifact.digest === "string" && /^sha256:[0-9a-f]{64}$/.test(artifact.digest),
-    "npm-packages artifact SHA-256 digest required",
+    `${name} artifact SHA-256 digest required`,
   );
-  const source = object(artifact.workflow_run, "npm-packages workflow identity required");
+  const source = object(artifact.workflow_run, `${name} workflow identity required`);
   requireValue(
-    positiveId(source.id, "npm-packages workflow run ID required") === request.releaseRunId &&
+    positiveId(source.id, `${name} workflow run ID required`) === request.releaseRunId &&
       source.head_branch === "main" &&
       source.head_sha === parentSha,
-    "npm-packages artifact is not bound to the exact Release run",
+    `${name} artifact is not bound to the exact Release run`,
   );
   return { digest: artifact.digest, id };
 }
@@ -345,7 +371,7 @@ async function preflight(env: NodeJS.ProcessEnv): Promise<void> {
     "jobs",
     token,
   );
-  validateReleaseJobs(jobs);
+  validateReleaseJobs(jobs, request);
   const artifacts = await githubCollection(
     `actions/runs/${request.releaseRunId}/artifacts`,
     "artifacts",
@@ -362,6 +388,49 @@ async function preflight(env: NodeJS.ProcessEnv): Promise<void> {
     `${runGit(["show", `${candidateSha}:pnpm-workspace.yaml`])}\n`,
     { flag: "wx" },
   );
+  if (request.packageName === runtimeName) {
+    const selected = authority(candidateSha);
+    requireValue(
+      selected.directory === request.packagePath,
+      "SDK must belong to the immutable candidate package authority",
+    );
+    const plan: RuntimeBootstrapPlan = {
+      candidateSha,
+      directory: request.packagePath,
+      artifacts: {
+        sdk: artifact,
+        native: validateNamedArtifactInventory(
+          artifacts,
+          request,
+          candidate.parentSha,
+          "bindings-x86_64-unknown-linux-gnu",
+        ),
+        ui: validateNamedArtifactInventory(
+          artifacts,
+          request,
+          candidate.parentSha,
+          `native-runtime-${candidateSha}`,
+        ),
+      },
+    };
+    fs.writeFileSync(path.join(stageRoot, "sdk-plan.json"), JSON.stringify(plan, null, 2) + "\n", {
+      flag: "wx",
+    });
+    await retainRuntimeArtifact(plan.artifacts.sdk, token, path.join(stageRoot, "sdk"));
+    await retainRuntimeArtifact(plan.artifacts.native, token, path.join(stageRoot, "native"), [
+      "build-receipt.x86_64-unknown-linux-gnu.json",
+      "vize-vitrine.linux-x64-gnu.node",
+    ]);
+    await retainRuntimeArtifact(plan.artifacts.ui, token, path.join(stageRoot, "ui"), [
+      "qualification.json",
+      "interaction-summary.json",
+      "release-interaction-summary.json",
+      "packet-tests.xml",
+      "installed-consumer.json",
+    ]);
+    seedRuntimeManifestMetadata(plan, stageRoot);
+    validateRuntimeBootstrap(plan, stageRoot, false);
+  }
   appendOutputs({
     artifact_digest: artifact.digest,
     artifact_id: artifact.id,
@@ -369,6 +438,8 @@ async function preflight(env: NodeJS.ProcessEnv): Promise<void> {
     package_name: request.packageName,
     package_relative_path: request.packagePath.slice("npm/".length),
     parent_sha: candidate.parentSha,
+    native_runtime: String(request.packageName === runtimeName),
+    artifact_name: request.packageName === runtimeName ? runtimeArtifact : artifactName,
   });
 }
 
@@ -386,6 +457,18 @@ function packageRoot(env: NodeJS.ProcessEnv, request: BootstrapRequest): string 
 
 function validateDownloaded(env: NodeJS.ProcessEnv, prepared: boolean): void {
   const request = requestFromEnvironment(env);
+  if (request.packageName === runtimeName) {
+    const stageRoot = env.BOOTSTRAP_STAGE_ROOT ?? "";
+    const plan = JSON.parse(
+      fs.readFileSync(path.join(stageRoot, "sdk-plan.json"), "utf8"),
+    ) as RuntimeBootstrapPlan;
+    requireValue(
+      plan.directory === request.packagePath &&
+        plan.candidateSha === runGit(["rev-parse", `refs/tags/${request.tagName}^{commit}`]),
+      "SDK handoff source must remain the immutable candidate",
+    );
+    validateRuntimeBootstrap(plan, stageRoot, prepared);
+  }
   const root = packageRoot(env, request);
   const manifestPath = path.join(root, "package.json");
   const stat = fs.lstatSync(manifestPath);

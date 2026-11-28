@@ -22,6 +22,8 @@ outputs {
   native_matrix = "${{ steps.platforms.outputs.native_matrix }}"
   editor_matrix = "${{ steps.platforms.outputs.editor_matrix }}"
   editor_platform_artifacts = "${{ steps.resume.outputs.editor_platform_artifacts }}"
+  native_runtime = "${{ steps.resume.outputs.native_runtime || steps.native-runtime.outputs.required }}"
+  js_packages = "${{ steps.resume.outputs.js_packages || steps.native-runtime.outputs.js_packages }}"
 }
 steps = new Listing {
   ...ci.stageWorkflowScripts("release")
@@ -75,6 +77,13 @@ steps = new Listing {
     id = "channel"
     env { RELEASE_VERSION = "${{ steps.resume.outputs.version || steps.cut.outputs.version }}" }
     run = #". "${{ env.VIZE_CI_FILES }}/resolve-the-release-channel.sh""#
+  }
+  new Dynamic {
+    name = "Read the created candidate's native runtime authority"
+    id = "native-runtime"
+    `if` = "steps.cut.outputs.sha != ''"
+    env { RELEASE_SHA = "${{ steps.cut.outputs.sha }}" }
+    run = #"node "$RUNNER_TEMP/release-quota-tooling/tools/support/release/native-runtime/admit.ts""#
   }
   new Dynamic {
     name = "Emit the actual created candidate's original producer attestation"

@@ -1,0 +1,115 @@
+import "../../../ci/lib/Actions.pkl" as ci
+
+name = "Qualify the installed native runtime"
+description = "Actual Linux SDK product with an independently verified Darwin compiler and real UIKit interactions"
+inputs {
+  `application-compiler-artifact` {
+    required = false
+    ["default"] = ""
+    description = "Existing same-candidate Darwin producer artifact; empty uses this job's fresh source compiler"
+  }
+}
+runs {
+  using = "composite"
+  steps = new Listing {
+    new Dynamic {
+      name = "Bind the actual qualification source"
+      id = "identity"
+      shell = "bash"
+      run = "node tools/ci/workflows/06-native-runtime/scripts/identity.ts"
+    }
+    new Dynamic {
+      name = "Verify actual target SDK and simulator runtime"
+      shell = "bash"
+      run = "node tools/ci/workflows/06-native-runtime/scripts/qualify-sdk.ts"
+    }
+    new Dynamic {
+      name = "Install the frozen runtime qualification graph"
+      shell = "bash"
+      run = "node tools/support/github/vp-install.ts --filter @vizejs/native-runtime... --filter @vizejs/native-host-fixture... --filter @vizejs/vite-plugin..."
+    }
+    new Dynamic {
+      `if` = "inputs.application-compiler-artifact != ''"
+      uses = ci.downloadArtifact
+      with {
+        name = "${{ inputs.application-compiler-artifact }}"
+        path = "${{ runner.temp }}/vize-native-runtime/application-native"
+      }
+    }
+    new Dynamic {
+      name = "Admit the existing Darwin application compiler"
+      `if` = "inputs.application-compiler-artifact != ''"
+      shell = "bash"
+      run = "node tools/ci/workflows/06-native-runtime/scripts/restore-application-compiler.ts"
+    }
+    new Dynamic {
+      name = "Build portable contracts and development integration"
+      shell = "bash"
+      run = "node tools/support/github/run-many.ts vp run --filter './npm/marquette' build -- vp run --filter './npm/builder/vite' build"
+    }
+    new Dynamic {
+      name = "Restore the actual Linux-produced SDK"
+      uses = ci.downloadArtifact
+      with {
+        name = "npm-native-runtime"
+        path = "${{ runner.temp }}/vize-native-runtime/sdk"
+      }
+    }
+    new Dynamic {
+      name = "Restore the independently identified SDK compiler"
+      uses = ci.downloadArtifact
+      with {
+        name = "bindings-x86_64-unknown-linux-gnu"
+        path = "${{ runner.temp }}/vize-native-runtime/sdk-native"
+      }
+    }
+    new Dynamic {
+      name = "Check production runtime source types"
+      shell = "bash"
+      run = "vp run --filter './npm/native-runtime' check"
+    }
+    new Dynamic {
+      name = "Pack normal products and verify stamp, dry run, archive, and baseline SFCs"
+      shell = "bash"
+      run = "node tools/ci/workflows/06-native-runtime/scripts/produce.ts"
+    }
+    new Dynamic {
+      name = "Install actual packages and qualify public SFC props and emits"
+      shell = "bash"
+      run = "node tools/ci/workflows/06-native-runtime/scripts/install.ts"
+    }
+    new Dynamic {
+      name = "Verify original and installed four-SFC behavior parity"
+      shell = "bash"
+      run = "node tools/ci/workflows/06-native-runtime/scripts/parity.ts"
+    }
+    new Dynamic {
+      name = "Qualify installed UIKit Debug, refresh, Release refusal, and resources"
+      shell = "bash"
+      run = "node tools/ci/workflows/06-native-runtime/scripts/qualify-host.ts"
+    }
+    new Dynamic {
+      name = "Retain exact-source installed runtime evidence"
+      `if` = "always()"
+      uses = ci.uploadArtifact
+      with {
+        name = "native-runtime-${{ steps.identity.outputs.source }}"
+        path = """
+        ${{ runner.temp }}/vize-native-runtime/*.json
+        ${{ runner.temp }}/vize-native-runtime/*.log
+        ${{ runner.temp }}/vize-native-runtime/*.xml
+        ${{ runner.temp }}/vize-native-runtime/source.tar.gz
+        ${{ runner.temp }}/vize-native-runtime/packages
+        ${{ runner.temp }}/vize-native-runtime/commands
+        ${{ runner.temp }}/vize-native-runtime/*.xcresult
+        ${{ runner.temp }}/vize-native-runtime/native-crashes
+        ${{ runner.temp }}/vize-native-runtime/consumer/application-build.json
+        ${{ runner.temp }}/vize-native-runtime/consumer/ios/Resources
+        """
+        `include-hidden-files` = true
+        `if-no-files-found` = "warn"
+        `compression-level` = 1
+      }
+    }
+  }
+}

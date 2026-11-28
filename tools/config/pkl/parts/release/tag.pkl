@@ -8,7 +8,11 @@ needs = new Listing {
   "smoke-editor-artifacts"
   "build-cli"
   "build-editor-extensions"
+  "smoke-native-runtime"
 }
+// A source without the npm-only SDK has no UIKit gate. Every pre-existing gate
+// still has to pass; always() only admits that explicitly scoped skipped job.
+`if` = "always() && needs.version.result == 'success' && needs.version.outputs.ref != '' && needs.smoke.result == 'success' && needs.smoke-glibc-floor.result == 'success' && needs.smoke-editor-artifacts.result == 'success' && needs.build-cli.result == 'success' && needs.build-editor-extensions.result == 'success' && (needs.version.outputs.native_runtime != 'true' || needs.smoke-native-runtime.result == 'success')"
 `runs-on` = "ubuntu-24.04"
 `timeout-minutes` = 5
 permissions {

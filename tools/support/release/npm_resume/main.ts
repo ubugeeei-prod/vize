@@ -1,8 +1,9 @@
 import { appendFileSync } from "node:fs";
 import { collectStdout, println, run, runMain, writeStderr } from "../command_io.ts";
-import { cliArgs, nonEmptyEnv, readFileToString } from "../command_runtime.ts";
+import { cliArgs, nonEmptyEnv } from "../command_runtime.ts";
 import { npmRegistryPackagePath } from "../publish_npm_package/registry.ts";
 import { editorArtifactsForResume } from "../editor-platforms.ts";
+import { authority, git, runtimeArtifact } from "../native-runtime/authority.ts";
 import {
   backfillTag,
   higherStableVersions,
@@ -37,10 +38,9 @@ function fail(message: string): number {
   return 1;
 }
 
-function parseManifest(path: string): PackageManifest | null {
-  const content = readFileToString(path);
-  if (content === null) return null;
+function parseManifest(path: string, source: string): PackageManifest | null {
   try {
+    const content = git(["show", `${source}:${path}`]).toString();
     return JSON.parse(content) as PackageManifest;
   } catch {
     return null;
@@ -51,34 +51,33 @@ function stringArray(value: unknown): string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string") ? value : [];
 }
 
-function releasePackageNames(): string[] | null {
-  const native = parseManifest("npm/native/package.json");
+function releasePackageNames(selected: ReturnType<typeof authority>): string[] | null {
+  const native = parseManifest("npm/native/package.json", selected.source);
   if (native === null || typeof native.name !== "string") return null;
   const optional = native.optionalDependencies;
   if (optional === null || typeof optional !== "object" || Array.isArray(optional)) return null;
-  const dirs = [
-    "npm/fresco-native",
-    "npm/wasm",
-    ...(nonEmptyEnv("RELEASE_JS_PACKAGES") ?? "").split(" "),
-  ].filter((value) => value !== "");
+  const dirs = ["npm/fresco-native", "npm/wasm", ...selected.directories].filter(
+    (value) => value !== "",
+  );
   const names = [native.name, ...Object.keys(optional)];
   for (const dir of dirs) {
-    const manifest = parseManifest(`${dir}/package.json`);
+    const manifest = parseManifest(`${dir}/package.json`, selected.source);
     if (manifest === null || typeof manifest.name !== "string") return null;
     if (!names.includes(manifest.name)) names.push(manifest.name);
   }
   return names;
 }
 
-function requiredArtifacts(): string[] | null {
-  const native = parseManifest("npm/native/package.json");
-  const fresco = parseManifest("npm/fresco-native/package.json");
+function requiredArtifacts(selected: ReturnType<typeof authority>): string[] | null {
+  const native = parseManifest("npm/native/package.json", selected.source);
+  const fresco = parseManifest("npm/fresco-native/package.json", selected.source);
   const nativeTargets = stringArray(native?.napi?.targets);
   const frescoTargets = stringArray(fresco?.napi?.targets);
   if (nativeTargets.length === 0 || frescoTargets.length === 0) return null;
   return [
     "npm-packages",
     "npm-package-wasm",
+    ...(selected.directory === undefined ? [] : [runtimeArtifact]),
     ...nativeTargets.map((target) => `bindings-${target}`),
     ...frescoTargets.map((target) => `fresco-bindings-${target}`),
   ];
@@ -106,6 +105,15 @@ function remoteReleaseVersions(output: string): string[] {
     .split("\n")
     .map((line) => /refs\/tags\/v(\d+\.\d+\.\d+)$/.exec(line)?.[1])
     .filter((value): value is string => value !== undefined);
+}
+
+function remoteReleaseSources(output: string): Map<string, string> {
+  return new Map(
+    output.split("\n").flatMap((line) => {
+      const match = /^([a-f0-9]{40})\s+refs\/tags\/v(\d+\.\d+\.\d+)$/.exec(line);
+      return match ? [[match[2]!, match[1]!] as const] : [];
+    }),
+  );
 }
 
 async function visiblePackage(name: string, version: string): Promise<boolean> {
@@ -151,17 +159,53 @@ async function npmResume(version: string, runId: string): Promise<number> {
   const tags = await collectStdout("git", ["ls-remote", "--tags", "--refs", "origin", "v*"]);
   if (tags.status !== 0) return fail("Failed to read release tags");
   const higherVersions = higherStableVersions(version, remoteReleaseVersions(tags.stdout));
-  const packageNames = releasePackageNames();
-  const artifacts = requiredArtifacts();
+  const tagSources = remoteReleaseSources(tags.stdout);
+  if (tagSources.get(version) !== tagSha)
+    return fail("Target release tag changed during resume admission");
+  let selected: ReturnType<typeof authority>;
+  try {
+    selected = authority(tagSha);
+  } catch {
+    return fail("Failed to read immutable release package authority");
+  }
+  const packageNames = releasePackageNames(selected);
+  const artifacts = requiredArtifacts(selected);
   if (packageNames === null || artifacts === null) return fail("Failed to read release manifests");
 
   const incompleteHigherPackages: string[] = [];
   for (const higher of higherVersions) {
-    const visible = await Promise.all(packageNames.map((name) => visiblePackage(name, higher)));
-    for (let index = 0; index < packageNames.length; index++) {
-      if (!visible[index]) incompleteHigherPackages.push(`${packageNames[index]}@${higher}`);
+    if (
+      (await run("git", ["fetch", "--no-tags", "--depth=1", "origin", `refs/tags/v${higher}`])) !==
+      0
+    )
+      return fail(`Failed to fetch immutable higher release v${higher}`);
+    const higherSource = (await collectStdout("git", ["rev-parse", "FETCH_HEAD"])).stdout.trim();
+    if (higherSource !== tagSources.get(higher))
+      return fail(`Higher release v${higher} tag changed during resume admission`);
+    let higherPackages: string[] | null;
+    try {
+      higherPackages = releasePackageNames(authority(higherSource));
+    } catch {
+      return fail(`Failed to read immutable higher release v${higher} package authority`);
+    }
+    if (higherPackages === null)
+      return fail(`Failed to read immutable higher release v${higher} manifests`);
+    const visible = await Promise.all(higherPackages.map((name) => visiblePackage(name, higher)));
+    for (let index = 0; index < higherPackages.length; index++) {
+      if (!visible[index]) incompleteHigherPackages.push(`${higherPackages[index]}@${higher}`);
     }
   }
+  const finalTags = await collectStdout("git", ["ls-remote", "--tags", "--refs", "origin", "v*"]);
+  if (finalTags.status !== 0) return fail("Failed to recheck immutable release tags");
+  const finalSources = remoteReleaseSources(finalTags.stdout);
+  if (
+    [version, ...higherVersions].some(
+      (value) => finalSources.get(value) !== tagSources.get(value),
+    ) ||
+    JSON.stringify(higherStableVersions(version, remoteReleaseVersions(finalTags.stdout))) !==
+      JSON.stringify(higherVersions)
+  )
+    return fail("Release tag authority changed during resume admission");
 
   const runFacts: ReleaseRunFacts = {
     repository:
@@ -214,6 +258,8 @@ async function npmResume(version: string, runId: string): Promise<number> {
       `publish_tag=${publishTag}`,
       `allow_newer_tag=${higherVersions.length === 0 ? "" : "true"}`,
       `editor_platform_artifacts=${editorPlatforms ? "1" : "0"}`,
+      `native_runtime=${selected.directory !== undefined}`,
+      `js_packages=${selected.directories.join(" ")}`,
     ].join("\n") + "\n",
   );
   println(

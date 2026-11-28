@@ -4,6 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+import { files } from "../native-runtime/custody.ts";
 
 const strictVersion =
   /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*)|(?:\d*[A-Za-z-][0-9A-Za-z-]*))(?:\.(?:(?:0|[1-9]\d*)|(?:\d*[A-Za-z-][0-9A-Za-z-]*)))*)?$/;
@@ -91,6 +93,8 @@ function npmPack(
 }
 
 export interface HandoffInput {
+  artifactName?: string;
+  nativeRuntimeEvidence?: string;
   artifactDigest: string;
   artifactId: string;
   candidateSha: string;
@@ -106,6 +110,16 @@ export interface HandoffInput {
 }
 
 function validateInput(input: HandoffInput): void {
+  requireValue(
+    input.artifactName === undefined ||
+      ["npm-packages", "npm-native-runtime"].includes(input.artifactName),
+    "approved producer artifact required",
+  );
+  requireValue(
+    (input.artifactName === "npm-native-runtime") ===
+      (input.packageName === "@vizejs/native-runtime"),
+    "SDK requires its separate producer artifact",
+  );
   required(input.artifactId, /^[1-9]\d*$/, "artifact ID required");
   required(input.releaseRunId, /^[1-9]\d*$/, "Release run ID required");
   required(input.artifactDigest, /^sha256:[0-9a-f]{64}$/, "artifact digest required");
@@ -123,6 +137,44 @@ export function createCliPublishHandoff(input: HandoffInput, pack?: Pack): Recor
   const packageJson = JSON.parse(
     fs.readFileSync(path.join(input.packageRoot, "package.json"), "utf8"),
   ) as Record<string, unknown>;
+  let nativeRuntimeEvidence: Record<string, unknown> | undefined;
+  if (input.packageName === "@vizejs/native-runtime") {
+    requireValue(input.nativeRuntimeEvidence !== undefined, "SDK source evidence required");
+    nativeRuntimeEvidence = JSON.parse(
+      fs.readFileSync(input.nativeRuntimeEvidence, "utf8"),
+    ) as Record<string, unknown>;
+    requireValue(
+      nativeRuntimeEvidence.candidateSha === input.candidateSha,
+      "SDK evidence candidate differs",
+    );
+    requireValue(
+      nativeRuntimeEvidence.rawManifestSha512 === input.originalManifestSha512,
+      "SDK raw manifest identity differs",
+    );
+    requireValue(
+      nativeRuntimeEvidence.preparedManifestSha512 ===
+        createHash("sha512")
+          .update(fs.readFileSync(path.join(input.packageRoot, "package.json")))
+          .digest("hex"),
+      "SDK prepared manifest identity differs",
+    );
+    const artifacts = nativeRuntimeEvidence.artifacts as { sdk?: { id: string; digest: string } };
+    requireValue(
+      artifacts.sdk?.id === input.artifactId && artifacts.sdk.digest === input.artifactDigest,
+      "SDK source artifact identity differs",
+    );
+    const rawFiles = nativeRuntimeEvidence.rawPackageFiles as {
+      file: string;
+      bytes: number;
+      sha256: string;
+    }[];
+    requireValue(Array.isArray(rawFiles), "SDK complete source file inventory required");
+    assert.deepEqual(
+      files(input.packageRoot).filter((file) => file.file !== "package.json"),
+      rawFiles.filter((file) => file.file !== "package.json"),
+      "SDK package changed after preparation",
+    );
+  }
   requireValue(
     packageJson.name === input.packageName && packageJson.version === input.version,
     "prepared artifact package identity differs",
@@ -168,12 +220,13 @@ export function createCliPublishHandoff(input: HandoffInput, pack?: Pack): Recor
       source: {
         artifactDigest: input.artifactDigest,
         artifactId: input.artifactId,
-        artifactName: "npm-packages",
+        artifactName: input.artifactName ?? "npm-packages",
         candidateSha: input.candidateSha,
         originalManifestSha512: input.originalManifestSha512,
         parentSha: input.parentSha,
         releaseRunId: input.releaseRunId,
         tagName: input.tagName,
+        ...(nativeRuntimeEvidence ? { nativeRuntime: nativeRuntimeEvidence } : {}),
       },
       handoffArtifact: artifactName,
       tarball: { file: tarballName, integrity: first.integrity, sha512: first.sha512 },
@@ -197,6 +250,8 @@ export function createCliPublishHandoff(input: HandoffInput, pack?: Pack): Recor
 
 function environmentInput(env: NodeJS.ProcessEnv): HandoffInput {
   return {
+    artifactName: env.SOURCE_ARTIFACT_NAME || undefined,
+    nativeRuntimeEvidence: env.NATIVE_RUNTIME_SOURCE_EVIDENCE || undefined,
     artifactDigest: env.SOURCE_ARTIFACT_DIGEST ?? "",
     artifactId: env.SOURCE_ARTIFACT_ID ?? "",
     candidateSha: env.RELEASE_CANDIDATE_SHA ?? "",

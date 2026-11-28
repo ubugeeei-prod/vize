@@ -27,6 +27,7 @@ type Job = {
   steps?: Array<{
     env?: Record<string, string>;
     id?: string;
+    if?: string;
     uses?: string;
     run?: string;
     with?: Record<string, unknown>;
@@ -167,7 +168,11 @@ test("builds use the prepared candidate; release gates run before tagging", () =
     if (name === "version" || name === "dispatch-verify") continue;
     assert.ok(needs(name).includes("version"), `${name} needs version`);
     const checkout = job.steps?.find((step) => step.uses?.startsWith("actions/checkout@"));
-    const ref = name === "build-editor-platforms" ? "sha" : prePublish(name) ? "ref" : "tag";
+    const ref = ["build-editor-platforms", "smoke-native-runtime"].includes(name)
+      ? "sha"
+      : prePublish(name)
+        ? "ref"
+        : "tag";
     const expected =
       name === "publication-quota"
         ? "${{ github.sha }}"
@@ -208,10 +213,35 @@ test("registries publish in parallel behind one credential-free smoke", () => {
     assert.ok(!needs(name).some((other) => other.startsWith("publish-")), name);
   }
   for (const dir of workflow.env.RELEASE_JS_PACKAGES.split(" ")) {
-    assert.match(
-      readRepoFile(".github", "actions", "release-build-packages", "action.yml"),
-      new RegExp(`^          ${dir}$`, "m"),
-    );
+    const ordinary = readRepoFile(".github", "actions", "release-build-packages", "action.yml");
+    const manifest = JSON.parse(readRepoFile(...dir.split("/"), "package.json")) as {
+      name: string;
+    };
+    const ordinaryRoute = new RegExp(`^          ${dir}$`, "m").test(ordinary);
+    const producerRoutes =
+      workflow.jobs["build-native"].steps?.filter(
+        (step) => step.uses === "./.github/actions/build-native-runtime",
+      ) ?? [];
+    if (manifest.name === "@vizejs/native-runtime") {
+      assert.equal(
+        ordinaryRoute,
+        false,
+        "the runtime must not use a registry compiler in the parallel JS job",
+      );
+      assert.equal(producerRoutes.length, 1, "one source-native SDK producer required");
+      assert.equal(
+        producerRoutes[0]!.if,
+        "matrix.settings.target == 'x86_64-unknown-linux-gnu' && needs.version.outputs.native_runtime == 'true'",
+      );
+      assert.match(
+        readRepoFile(".github", "actions", "build-native-runtime", "action.yml"),
+        /name: npm-native-runtime/,
+      );
+      assert.match(
+        readRepoFile(".github", "actions", "release-npm-artifacts", "action.yml"),
+        /native-runtime\/restore\.ts stage/,
+      );
+    } else assert.equal(ordinaryRoute, true, `${dir} retains its ordinary JS producer`);
   }
 });
 

@@ -75,6 +75,7 @@ pub(crate) fn native_host_qualification_successor(
 #[cfg(test)]
 pub(crate) fn current_lock_before_native_host_importer() -> Vec<u8> {
     let current = std::fs::read(support::repository().join(LOCK)).unwrap();
+    let current = super::before_native_runtime_importer(LOCK, &current).unwrap_or(current);
     before_native_host_importer(LOCK, &current).unwrap_or(current)
 }
 
@@ -84,6 +85,9 @@ mod tests {
 
     fn admitted_locks() -> [String; 2] {
         let current = std::fs::read_to_string(support::repository().join(LOCK)).unwrap();
+        let current = super::super::before_native_runtime_importer(LOCK, current.as_bytes())
+            .map(|bytes| String::from_utf8(bytes).unwrap())
+            .unwrap_or(current);
         assert_eq!(support::hash(current.as_bytes()), ADMISSIONS[1].1);
         let offline = current.replacen(DEVELOPMENT_ADDITION, "", 1);
         assert_eq!(support::hash(offline.as_bytes()), ADMISSIONS[0].1);

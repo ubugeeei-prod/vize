@@ -21,10 +21,10 @@ on {
         type = "string"
       }
       package_path {
-        description = "Explicitly approved package from the npm-packages artifact"
+        description = "Explicitly approved package and its source-bound producer artifact"
         required = true
         type = "choice"
-        options = List("npm/framework/nuxt-lint-config", "npm/plugin-sdk")
+        options = List("npm/framework/nuxt-lint-config", "npm/plugin-sdk", "npm/native-runtime")
       }
     }
   }
@@ -83,6 +83,7 @@ jobs {
       }
       new Dynamic {
         name = "Download the exact npm-packages artifact"
+        `if` = "steps.policy.outputs.native_runtime != 'true'"
         uses = ci.downloadArtifact
         with {
           `artifact-ids` = "${{ steps.policy.outputs.artifact_id }}"
@@ -121,6 +122,8 @@ jobs {
           RELEASE_PARENT_SHA = "${{ steps.policy.outputs.parent_sha }}"
           SOURCE_ARTIFACT_DIGEST = "${{ steps.policy.outputs.artifact_digest }}"
           SOURCE_ARTIFACT_ID = "${{ steps.policy.outputs.artifact_id }}"
+          SOURCE_ARTIFACT_NAME = "${{ steps.policy.outputs.artifact_name }}"
+          NATIVE_RUNTIME_SOURCE_EVIDENCE = "${{ steps.policy.outputs.native_runtime == 'true' && format('{0}/npm-bootstrap-stage/sdk-source-evidence.json', runner.temp) || '' }}"
         }
         run = "node tools/support/release/npm_bootstrap/handoff.ts"
       }

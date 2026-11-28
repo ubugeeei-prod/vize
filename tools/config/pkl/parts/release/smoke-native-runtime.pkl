@@ -1,0 +1,15 @@
+import "../../../../ci/lib/Actions.pkl" as ci
+
+name = "Qualify installed native runtime UIKit"
+needs = List("version", "build-native")
+`if` = "needs.version.outputs.ref != '' && needs.version.outputs.native_runtime == 'true'"
+`runs-on` = ci.macos
+`timeout-minutes` = 35
+steps = new Listing {
+  ci.checkoutAt("${{ needs.version.outputs.sha }}")
+  ci.workspaceVp()
+  new Dynamic {
+    uses = "./.github/actions/qualify-native-runtime"
+    with { `application-compiler-artifact` = "bindings-aarch64-apple-darwin" }
+  }
+}

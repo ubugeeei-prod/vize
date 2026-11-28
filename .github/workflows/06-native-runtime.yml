@@ -1,0 +1,103 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/06-native-runtime/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Installed native runtime
+on:
+  pull_request:
+    paths:
+      - npm/native-runtime/**
+      - npm/native/**
+      - npm/native-host-fixture/**
+      - npm/marquette/**
+      - npm/builder/vite/**
+      - crates/vize_atelier_sfc/**
+      - crates/vize_atelier_core/**
+      - crates/vize_atelier_dom/**
+      - tools/fixtures/native-runtime-consumer/**
+      - tools/ci/workflows/06-native-runtime/**
+      - tools/config/pkl/package-tasks/npm/native-runtime/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/06-native-runtime.yml
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: native-runtime-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  release-runtime:
+    name: Linux source producer and canonical SDK artifact
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - name: Read the actual source package version
+        id: version
+        run: node tools/ci/workflows/06-native-runtime/scripts/version.ts
+      - uses: ./.github/actions/build-release-native
+        with:
+          target: x86_64-unknown-linux-gnu
+          cross-compile: "true"
+          release-version: ${{ steps.version.outputs.version }}
+          authorized-release: "false"
+      - uses: ./.github/actions/build-native-runtime
+        with:
+          native-receipt: .artifacts/vize-native/build-receipt.x86_64-unknown-linux-gnu.json
+  target-sdk:
+    name: Installed runtime target SDK
+    runs-on: blacksmith-12vcpu-macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+      - name: Verify installed SDK and real simulator runtime
+        run: node tools/ci/workflows/06-native-application-host/scripts/qualify-sdk.ts
+      - name: Retain SDK receipt
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native-runtime-sdk-${{ github.sha }}
+          path: ${{ runner.temp }}/native-application-sdk.json
+          if-no-files-found: error
+  installed-runtime:
+    name: Packed SFC and UIKit Debug/Release
+    needs:
+      - target-sdk
+      - release-runtime
+    runs-on: blacksmith-12vcpu-macos-15
+    timeout-minutes: 60
+    env:
+      CARGO_BUILD_JOBS: "8"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: stable
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: native-runtime
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+      - name: Install the frozen source build graph
+        run: node tools/support/github/vp-install.ts --filter @vizejs/native-runtime... --filter @vizejs/native-host-fixture... --filter @vizejs/vite-plugin...
+      - name: Build the exact source compiler and retain its identity
+        run: node npm/native-host-fixture/scripts/build-compiler.ts
+      - uses: ./.github/actions/qualify-native-runtime

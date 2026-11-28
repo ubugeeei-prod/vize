@@ -12,6 +12,7 @@ permissions {
   `id-token` = "write"
 }
 env {
+  RELEASE_JS_PACKAGES = "${{ needs.version.outputs.js_packages }}"
 
   PUBLISH_RESOLUTION_RETRY_LIMIT = "180"
   PUBLISH_RESOLUTION_RETRY_DELAY = "10"

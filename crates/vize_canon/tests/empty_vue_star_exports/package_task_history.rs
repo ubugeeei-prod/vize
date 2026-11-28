@@ -4,12 +4,16 @@ use serde::Deserialize;
 use std::{collections::BTreeMap, fs, io, sync::OnceLock};
 
 mod native_host_importer;
+mod native_runtime_importer;
 mod parser_free_builders;
 mod vite_resolver_importer;
 #[cfg(test)]
 pub(crate) use native_host_importer::current_lock_before_native_host_importer;
 pub(crate) use native_host_importer::{
     before_native_host_importer, native_host_qualification_successor,
+};
+pub(crate) use native_runtime_importer::{
+    before_native_runtime_importer, native_runtime_qualification_successor,
 };
 #[cfg(test)]
 pub(crate) use parser_free_builders::current_lock_before_parser_free_builders;
@@ -45,6 +49,9 @@ fn revisions() -> &'static BTreeMap<String, Vec<PackageRevision>> {
 }
 
 pub(crate) fn restore(path: &str, current: String) -> String {
+    let current = before_native_runtime_importer(path, current.as_bytes())
+        .map(|body| String::from_utf8(body).expect("UTF-8 native runtime importer predecessor"))
+        .unwrap_or(current);
     let current = before_native_host_importer(path, current.as_bytes())
         .map(|body| String::from_utf8(body).expect("UTF-8 native fixture importer predecessor"))
         .unwrap_or(current);
@@ -61,6 +68,8 @@ pub(crate) fn restore(path: &str, current: String) -> String {
 
 /// Only the current, byte-exact dependency graph has the translation-worker predecessor.
 pub(crate) fn before_translation_worker(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    let native_runtime = before_native_runtime_importer(path, body);
+    let body = native_runtime.as_deref().unwrap_or(body);
     let native_host = before_native_host_importer(path, body);
     let body = native_host.as_deref().unwrap_or(body);
     let parser_free = before_parser_free_builders(path, body);

@@ -92,6 +92,39 @@ runs {
       run = ci.actionScript("restore-immutable-native-package-metadata.sh")
     }
     new Dynamic {
+      name = "Plan the immutable native runtime package authority"
+      id = "native-runtime"
+      shell = "bash"
+      env { RELEASE_TAG = "${{ inputs.release-tag }}" }
+      run = "node tools/support/release/native-runtime/restore.ts plan"
+    }
+    new Dynamic {
+      `if` = "steps.native-runtime.outputs.required == 'true' && inputs.run-id == ''"
+      uses = ci.downloadArtifact
+      with {
+        name = "${{ steps.native-runtime.outputs.artifact }}"
+        path = "${{ steps.native-runtime.outputs.path }}"
+      }
+    }
+    new Dynamic {
+      `if` = "steps.native-runtime.outputs.required == 'true' && inputs.run-id != ''"
+      uses = ci.downloadArtifact
+      with {
+        name = "${{ steps.native-runtime.outputs.artifact }}"
+        path = "${{ steps.native-runtime.outputs.path }}"
+        `run-id` = "${{ inputs.run-id }}"
+        `github-token` = "${{ inputs.github-token }}"
+        repository = "${{ github.repository }}"
+      }
+    }
+    new Dynamic {
+      name = "Verify and restore the complete source-bound native runtime"
+      `if` = "steps.native-runtime.outputs.required == 'true'"
+      shell = "bash"
+      env { RELEASE_TAG = "${{ inputs.release-tag }}" }
+      run = "node tools/support/release/native-runtime/restore.ts stage"
+    }
+    new Dynamic {
       name = "Lay out native platform packages"
       shell = "bash"
       `working-directory` = "npm/native"

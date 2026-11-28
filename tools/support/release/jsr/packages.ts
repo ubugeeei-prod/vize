@@ -10,9 +10,14 @@ export interface JsrPackageDescriptor {
 }
 
 /**
- * npm-only launchers whose package-manager integration has no JSR equivalent.
+ * npm-only products with assets or package-manager integration outside the JSR facade.
  */
-export const npmOnlyReleasePackageDirectories = ["npm/create-fresco"] as const;
+export const npmOnlyReleasePackageDirectories = [
+  "npm/create-fresco",
+  // This slice admits only npm installation of the experimental UIKit host;
+  // the existing JSR facade and its Swift payload have not been qualified.
+  "npm/native-runtime",
+] as const;
 
 /**
  * JavaScript packages shipped by the release workflow and mirrored on JSR.

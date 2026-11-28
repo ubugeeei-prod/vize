@@ -1,0 +1,99 @@
+{
+  "name": "@vizejs/native-runtime",
+  "version": "0.474.0",
+  "description": "Experimental canonical Vue SFC runtime and iOS UIKit host",
+  "keywords": [
+    "ios",
+    "native",
+    "runtime",
+    "vize",
+    "vue"
+  ],
+  "homepage": "https://github.com/ubugeeei-prod/vize",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ubugeeei-prod/vize.git",
+    "directory": "npm/native-runtime"
+  },
+  "files": [
+    "dist",
+    "ios/Package.swift",
+    "ios/Sources",
+    "ios/PacketTests",
+    "resources/index.html",
+    "src/components",
+    "src/host-contract.ts",
+    "scripts/package-tasks.cjs"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./renderer": {
+      "types": "./dist/native-renderer.d.mts",
+      "import": "./dist/native-renderer.mjs"
+    },
+    "./build": {
+      "types": "./dist/build.d.mts",
+      "import": "./dist/build.mjs"
+    },
+    "./dev": {
+      "types": "./dist/development.d.mts",
+      "import": "./dist/development.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ./scripts/package-tasks.cjs build",
+    "check": "node ./scripts/package-tasks.cjs check",
+    "check:types": "vue-tsc --noEmit -p tsconfig.json",
+    "check:package": "node scripts/check-package.ts"
+  },
+  "dependencies": {
+    "@vizejs/marquette": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:typescript",
+    "@vizejs/native": "workspace:*",
+    "@vizejs/vite-plugin": "workspace:*",
+    "typescript": "catalog:typescript",
+    "vite-plus": "catalog:vite-stack",
+    "vue": "catalog:vue-production",
+    "vue-tsc": "catalog:typescript"
+  },
+  "peerDependencies": {
+    "@vizejs/native": "workspace:*",
+    "@vizejs/vite-plugin": "workspace:*",
+    "vite-plus": "catalog:vite-stack",
+    "vue": "^3.5.42"
+  },
+  "peerDependenciesMeta": {
+    "@vizejs/native": {
+      "optional": true
+    },
+    "@vizejs/vite-plugin": {
+      "optional": true
+    },
+    "vite-plus": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "metadata": {
+    "vize": {
+      "stability": "experimental",
+      "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers"
+    }
+  }
+}

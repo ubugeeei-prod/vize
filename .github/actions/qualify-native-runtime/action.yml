@@ -1,0 +1,78 @@
+# DO NOT EDIT. Generated from tools/config/pkl/actions/qualify-native-runtime.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Qualify the installed native runtime
+description: Actual Linux SDK product with an independently verified Darwin compiler and real UIKit interactions
+inputs:
+  application-compiler-artifact:
+    required: false
+    description: Existing same-candidate Darwin producer artifact; empty uses this job's fresh source compiler
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Bind the actual qualification source
+      id: identity
+      shell: bash
+      run: node tools/ci/workflows/06-native-runtime/scripts/identity.ts
+    - name: Verify actual target SDK and simulator runtime
+      shell: bash
+      run: node tools/ci/workflows/06-native-runtime/scripts/qualify-sdk.ts
+    - name: Install the frozen runtime qualification graph
+      shell: bash
+      run: node tools/support/github/vp-install.ts --filter @vizejs/native-runtime... --filter @vizejs/native-host-fixture... --filter @vizejs/vite-plugin...
+    - if: inputs.application-compiler-artifact != ''
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      with:
+        name: ${{ inputs.application-compiler-artifact }}
+        path: ${{ runner.temp }}/vize-native-runtime/application-native
+    - name: Admit the existing Darwin application compiler
+      if: inputs.application-compiler-artifact != ''
+      shell: bash
+      run: node tools/ci/workflows/06-native-runtime/scripts/restore-application-compiler.ts
+    - name: Build portable contracts and development integration
+      shell: bash
+      run: node tools/support/github/run-many.ts vp run --filter './npm/marquette' build -- vp run --filter './npm/builder/vite' build
+    - name: Restore the actual Linux-produced SDK
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      with:
+        name: npm-native-runtime
+        path: ${{ runner.temp }}/vize-native-runtime/sdk
+    - name: Restore the independently identified SDK compiler
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      with:
+        name: bindings-x86_64-unknown-linux-gnu
+        path: ${{ runner.temp }}/vize-native-runtime/sdk-native
+    - name: Check production runtime source types
+      shell: bash
+      run: vp run --filter './npm/native-runtime' check
+    - name: Pack normal products and verify stamp, dry run, archive, and baseline SFCs
+      shell: bash
+      run: node tools/ci/workflows/06-native-runtime/scripts/produce.ts
+    - name: Install actual packages and qualify public SFC props and emits
+      shell: bash
+      run: node tools/ci/workflows/06-native-runtime/scripts/install.ts
+    - name: Verify original and installed four-SFC behavior parity
+      shell: bash
+      run: node tools/ci/workflows/06-native-runtime/scripts/parity.ts
+    - name: Qualify installed UIKit Debug, refresh, Release refusal, and resources
+      shell: bash
+      run: node tools/ci/workflows/06-native-runtime/scripts/qualify-host.ts
+    - name: Retain exact-source installed runtime evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: native-runtime-${{ steps.identity.outputs.source }}
+        path: |-
+          ${{ runner.temp }}/vize-native-runtime/*.json
+          ${{ runner.temp }}/vize-native-runtime/*.log
+          ${{ runner.temp }}/vize-native-runtime/*.xml
+          ${{ runner.temp }}/vize-native-runtime/source.tar.gz
+          ${{ runner.temp }}/vize-native-runtime/packages
+          ${{ runner.temp }}/vize-native-runtime/commands
+          ${{ runner.temp }}/vize-native-runtime/*.xcresult
+          ${{ runner.temp }}/vize-native-runtime/native-crashes
+          ${{ runner.temp }}/vize-native-runtime/consumer/application-build.json
+          ${{ runner.temp }}/vize-native-runtime/consumer/ios/Resources
+        include-hidden-files: true
+        if-no-files-found: warn
+        compression-level: 1

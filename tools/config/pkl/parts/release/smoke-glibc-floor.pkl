@@ -5,6 +5,7 @@ needs = List("version", "build-packages", "build-native", "build-cli")
 `if` = "needs.version.outputs.ref != ''"
 `runs-on` = "${{ matrix.runner }}"
 `timeout-minutes` = 30
+env { RELEASE_JS_PACKAGES = "${{ needs.version.outputs.js_packages }}" }
 strategy {
   `fail-fast` = false
   matrix {

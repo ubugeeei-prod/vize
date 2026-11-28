@@ -26,6 +26,7 @@ const CORPUS: &[&str] = &[
     "playground",
     "examples",
     "npm",
+    "tools/fixtures/native-runtime-consumer",
 ];
 const SKIPPED_DIRECTORIES: &[&str] = &["node_modules", "target", "dist", ".git"];
 

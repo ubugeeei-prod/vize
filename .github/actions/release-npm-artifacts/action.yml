@@ -62,6 +62,31 @@ runs:
       env:
         RELEASE_TAG: ${{ inputs.release-tag }}
       run: . "$GITHUB_ACTION_PATH/scripts/restore-immutable-native-package-metadata.sh"
+    - name: Plan the immutable native runtime package authority
+      id: native-runtime
+      shell: bash
+      env:
+        RELEASE_TAG: ${{ inputs.release-tag }}
+      run: node tools/support/release/native-runtime/restore.ts plan
+    - if: steps.native-runtime.outputs.required == 'true' && inputs.run-id == ''
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      with:
+        name: ${{ steps.native-runtime.outputs.artifact }}
+        path: ${{ steps.native-runtime.outputs.path }}
+    - if: steps.native-runtime.outputs.required == 'true' && inputs.run-id != ''
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+      with:
+        name: ${{ steps.native-runtime.outputs.artifact }}
+        path: ${{ steps.native-runtime.outputs.path }}
+        run-id: ${{ inputs.run-id }}
+        github-token: ${{ inputs.github-token }}
+        repository: ${{ github.repository }}
+    - name: Verify and restore the complete source-bound native runtime
+      if: steps.native-runtime.outputs.required == 'true'
+      shell: bash
+      env:
+        RELEASE_TAG: ${{ inputs.release-tag }}
+      run: node tools/support/release/native-runtime/restore.ts stage
     - name: Lay out native platform packages
       shell: bash
       working-directory: npm/native
