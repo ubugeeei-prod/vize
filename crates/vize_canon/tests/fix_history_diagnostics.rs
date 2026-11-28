@@ -98,6 +98,7 @@ fn template_expression_syntax_preserves_complete_authored_diagnostics() {
             "authored-errors",
             "syntax-error-keeps-sfc-module",
             "template-value-operators",
+            "template-value-listeners",
         ],
     );
 }
