@@ -1,6 +1,7 @@
 //! Authenticate a setup import at this component use before querying its module.
 
 use oxc_ast::ast::{ImportDeclarationSpecifier, Statement};
+use oxc_semantic::SemanticBuilder;
 use vize_atelier_sfc::croquis::SfcScriptParses;
 use vize_carton::{camelize, capitalize};
 use vize_croquis::facts::components::{LocalComponentBinding, local_component_binding};
@@ -52,6 +53,16 @@ pub(super) fn default_import_offset(ctx: &IdeContext<'_>, component_name: &str) 
     );
     let parsed = scripts.script_setup()?;
     if parsed.panicked || !parsed.diagnostics.is_empty() {
+        return None;
+    }
+    // The parser accepts duplicate value declarations in an editor buffer.
+    // Neither the last recorded span nor a static-import inventory can prove
+    // which binding owns that name until semantic early errors are checked.
+    if !SemanticBuilder::new_compiler()
+        .build(&parsed.program)
+        .diagnostics
+        .is_empty()
+    {
         return None;
     }
     let mut drawer = Drawer::with_options(DrawerOptions::full());
