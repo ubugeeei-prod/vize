@@ -224,7 +224,7 @@ mod tests {
 
     #[test]
     fn every_chunk_uses_the_existing_mapper_even_for_foreign_and_virtual_spellings() {
-        let names = Arc::new(vec![
+        let names: Arc<Vec<vize_l0::CompactString>> = Arc::new(vec![
             "/project/tsconfig.json".into(),
             "/project/link/../types.ts".into(),
             "virtual:component.vue".into(),
