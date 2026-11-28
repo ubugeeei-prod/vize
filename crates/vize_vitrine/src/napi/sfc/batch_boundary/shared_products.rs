@@ -119,3 +119,55 @@ pub(super) fn with_results<'env>(env: &'env Env, packet: SharedBatch) -> Result<
     }
     .packet(&mut RowConversion::new(env)?, packet)
 }
+
+/// Preserve target-field and callback order while transferring shared names.
+pub(super) fn for_targets<'env>(
+    env: &'env Env,
+    packet: super::super::batch_target_products::SharedTargetsBatch,
+) -> Result<Object<'env>> {
+    let super::super::batch_target_products::SharedTargetsBatch {
+        targets,
+        dependencies_shared,
+        time_ms,
+    } = packet;
+    if targets
+        .iter()
+        .flat_map(|target| &target.results)
+        .all(|row| row.paths.is_none())
+    {
+        return super::for_targets(
+            env,
+            super::BatchCompileTargetsResultNapi {
+                targets: targets
+                    .into_iter()
+                    .map(|target| super::BatchCompileResultWithFilesNapi {
+                        results: target.results.into_iter().map(|row| row.row).collect(),
+                        success_count: target.success_count,
+                        failed_count: target.failed_count,
+                        time_ms: target.time_ms,
+                    })
+                    .collect(),
+                dependencies_shared,
+                time_ms,
+            },
+        );
+    }
+    let mut array = env.create_array(length(targets.len())?)?;
+    let mut conversion = RowConversion::new(env)?;
+    let mut strings = Strings {
+        env,
+        previous: None,
+    };
+    for (index, target) in targets.into_iter().enumerate() {
+        let target = strings.packet(&mut conversion, target)?;
+        array.set(index as u32, target)?;
+    }
+    fields(
+        env,
+        &[
+            field(env, "targets", array)?,
+            field(env, "dependenciesShared", dependencies_shared)?,
+            field(env, "timeMs", time_ms)?,
+        ],
+    )
+}

@@ -24,6 +24,13 @@ pub(super) fn with_shared_results<'env>(
     shared_products::with_results(env, packet)
 }
 
+pub(super) fn with_shared_targets<'env>(
+    env: &'env Env,
+    packet: super::batch_target_products::SharedTargetsBatch,
+) -> Result<Object<'env>> {
+    shared_products::for_targets(env, packet)
+}
+
 fn required<T>(value: Option<T>, message: &'static str) -> Result<T> {
     value.ok_or_else(|| Error::new(Status::GenericFailure, message))
 }
