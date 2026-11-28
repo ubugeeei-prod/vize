@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -12,7 +13,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 
 const root = realpathSync(resolve(import.meta.dirname, "../.."));
@@ -76,6 +77,7 @@ function refused(directory: string, temp: string) {
   const receipt = JSON.parse(readFileSync(join(attempt, "receipt.json"), "utf8")) as {
     status: string;
     error: string;
+    consumer?: string;
   };
   assert.equal(receipt.status, "failed");
   return { receipt, attempt };
@@ -109,6 +111,8 @@ void test("an edited canonical schema refuses before packing even when the packa
   const directory = copiedSource();
   const temp = mkdtempSync(join(tmpdir(), "vize-marquette-docs-outside-"));
   try {
+    const marker = join(temp, "preexisting-owner.txt");
+    writeFileSync(marker, "Keep unrelated runner files intact.\n");
     const filename = join(directory, schema);
     writeFileSync(filename, `${readFileSync(filename, "utf8")}\n`);
     const { receipt, attempt } = refused(directory, temp);
@@ -122,11 +126,16 @@ void test("an edited canonical schema refuses before packing even when the packa
       readFileSync(filename, "utf8"),
       "Refused schema bytes must remain in the raw evidence",
     );
+    assert.ok(receipt.consumer, "The refusal must identify the actual allocated consumer");
+    assert.equal(dirname(receipt.consumer), realpathSync(temp));
+    assert.match(basename(receipt.consumer), /^vize-marquette-docs-/u);
+    assert.equal(existsSync(receipt.consumer), false, "The allocated consumer must be cleaned");
     assert.deepEqual(
-      readdirSync(temp),
+      readdirSync(temp).filter((name) => name.startsWith("vize-marquette-docs-")),
       [],
-      "Dirty-source refusal must clean its external consumer",
+      "No owned consumer allocation may leak into the shared parent",
     );
+    assert.equal(readFileSync(marker, "utf8"), "Keep unrelated runner files intact.\n");
   } finally {
     rmSync(temp, { recursive: true, force: true });
     rmSync(directory, { recursive: true, force: true });
