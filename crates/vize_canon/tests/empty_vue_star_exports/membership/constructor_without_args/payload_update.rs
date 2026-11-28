@@ -55,6 +55,7 @@ mod shared_kebab_case;
 mod shared_usage_gates;
 mod static_emit_gate;
 mod strict_extra_keys;
+mod summary_component_helper_hygiene;
 mod template_ref_targets;
 mod template_ref_unwrap;
 mod union_host_slot_payload;
@@ -246,6 +247,7 @@ pub(super) fn retain_current(manifest: &mut Value, members: &mut [Value], curren
     emit_member_infer::retain_provenance(manifest);
     entry_package_exports::retain_provenance(manifest);
     props_fallback_segment::retain_provenance(manifest);
+    summary_component_helper_hygiene::retain_provenance(manifest);
     inline_component_helper_hygiene::retain_provenance(manifest);
     component_intersection_props::retain_provenance(manifest);
 }

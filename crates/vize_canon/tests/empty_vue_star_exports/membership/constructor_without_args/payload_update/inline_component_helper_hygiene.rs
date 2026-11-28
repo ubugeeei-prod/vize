@@ -136,6 +136,7 @@ fn restore(path: &str, current: &str, entry: &Value) -> String {
 /// The exact new successor is normalized before the unchanged #13689 inverse.
 /// Older images remain subject to their existing historical authentication.
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::summary_component_helper_hygiene::source_before(path, current);
     match record()["files"]
         .as_array()
         .unwrap()
@@ -149,14 +150,20 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 
 fn authenticate_physical_in(root: &Path) {
     for entry in record()["files"].as_array().unwrap() {
-        let path = root.join(support::relative(entry["path"].as_str().unwrap()));
+        let relative = entry["path"].as_str().unwrap();
+        let path = root.join(support::relative(relative));
         assert!(fs::symlink_metadata(&path).unwrap().is_file());
-        authenticate(&fs::read_to_string(path).unwrap(), &entry["after"]);
+        let current = fs::read_to_string(path).unwrap();
+        let previous = super::summary_component_helper_hygiene::source_before(relative, current);
+        authenticate(&previous, &entry["after"]);
     }
 }
 
 /// Admit only the actual five physical successor owners, never frozen fallbacks.
 pub(super) fn authenticate_physical() {
+    // Admit the actual summary-only successor before retaining the unchanged
+    // inline-helper identities on its exact normalized predecessor image.
+    super::summary_component_helper_hygiene::authenticate_physical();
     authenticate_physical_in(&support::repository());
     for (actual, identity) in [
         (
@@ -187,6 +194,8 @@ mod tests {
         for entry in record()["files"].as_array().unwrap() {
             let path = entry["path"].as_str().unwrap();
             let actual = fs::read_to_string(support::repository().join(path)).unwrap();
+            let actual =
+                super::super::summary_component_helper_hygiene::source_before(path, actual);
             let previous = source_before(path, actual.clone());
             assert_eq!(previous, entry["before"]["wholeUtf8"]);
             let mut round_trip = previous.clone();
