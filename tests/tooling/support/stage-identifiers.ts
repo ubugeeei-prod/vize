@@ -15,7 +15,7 @@ import {
 import { inspectStageDependencies } from "../../../tools/support/compat/davinci/stage-dependencies.ts";
 
 interface Package extends CargoPackage {
-  readonly targets: readonly { readonly name: string }[];
+  readonly targets: readonly { readonly name: string; readonly kind: readonly string[] }[];
 }
 interface Metadata extends CargoMetadata {
   readonly packages: readonly Package[];
@@ -27,6 +27,11 @@ interface Declaration {
   readonly kind?: "build" | "dev";
   readonly optional?: boolean;
   readonly target?: string;
+}
+interface Target {
+  readonly kind: "lib" | "bin" | "test" | "example" | "bench";
+  readonly name: string;
+  readonly procMacro?: boolean;
 }
 
 const policy = {
@@ -41,6 +46,7 @@ function withMetadata(
   names: readonly string[],
   declarations: readonly Declaration[],
   check: (metadata: Metadata) => void,
+  targets: Readonly<Record<string, Target>> = {},
 ): void {
   const root = mkdtempSync(path.join(tmpdir(), "vize-stage-identifiers-"));
   const directories = names.map((_, index) => `p${index}`);
@@ -51,10 +57,18 @@ function withMetadata(
       `[workspace]\nmembers=${quote(directories)}\nresolver="3"\n`,
     );
     for (const [index, name] of names.entries()) {
-      const directory = path.join(root, directories[index]!);
+      const directory = path.join(root, `p${index}`);
       mkdirSync(path.join(directory, "src"), { recursive: true });
-      writeFileSync(path.join(directory, "src/lib.rs"), "");
+      const target = targets[name];
+      if (target?.kind !== "bin") writeFileSync(path.join(directory, "src/lib.rs"), "");
       let manifest = `[package]\nname=${quote(name)}\nversion="0.0.0"\nedition="2024"\n`;
+      if (target?.kind === "lib") {
+        manifest += `[lib]\nname=${quote(target.name)}\n`;
+        if (target.procMacro) manifest += "proc-macro=true\n";
+      } else if (target) {
+        writeFileSync(path.join(directory, "target.rs"), "fn main() {}\n");
+        manifest += `[[${target.kind}]]\nname=${quote(target.name)}\npath="target.rs"\n`;
+      }
       const groups = new Map<string, string[]>();
       for (const declaration of declarations.filter((entry) => entry.from === name)) {
         const section = declaration.kind ? `${declaration.kind}-dependencies` : "dependencies";
@@ -289,3 +303,197 @@ test("a real dev-only hyphen alias remains an excluded differential oracle", () 
     },
   );
 });
+
+test("an unregistered library target retains its actual Cargo package owner", () => {
+  withMetadata(
+    ["vize_l0", "helper"],
+    [{ from: "vize_l0", to: "helper" }],
+    (metadata) => {
+      const report = inspectLevelDependencies(metadata, policy);
+      assert.deepEqual(report.aliases, {});
+      assert.deepEqual(
+        report.stageViolations.toSorted((a, b) => a.root.localeCompare(b.root)),
+        [
+          {
+            root: "helper",
+            path: ["helper"],
+            kind: null,
+            target: null,
+            reason: "unregistered-stage",
+          },
+          {
+            root: "vize_l0",
+            path: ["vize_l0", "helper"],
+            kind: null,
+            target: null,
+            reason: "forbidden-stage-edge",
+          },
+        ],
+      );
+      assert.throws(() => assertDependencyReport(report), /forbidden level dependency direction/u);
+    },
+    { helper: { kind: "lib", name: "vize_l5" } },
+  );
+});
+
+for (const alias of [undefined, "vize-l0"]) {
+  test(`a registered library target keeps its actual owner with alias ${alias ?? "absent"}`, () => {
+    withMetadata(
+      ["vize_l1", "helper"],
+      [{ from: "vize_l1", to: "helper", alias }],
+      (metadata) => {
+        const report = inspectLevelDependencies(metadata, policy);
+        assert.deepEqual(report.aliases, alias ? { [alias]: "helper" } : {});
+        assert.deepEqual(
+          report.roots.map((root) => root.name),
+          ["helper", "vize_l1"],
+        );
+        assert.deepEqual(report.stageViolations, []);
+        assertDependencyReport(report);
+        assert.throws(
+          () => inspectLevelDependencies(metadata, policy, ["helper"]),
+          /level root cannot be repeated as a product root/u,
+        );
+      },
+      { helper: { kind: "lib", name: "vize_l0" } },
+    );
+  });
+}
+
+test("a library target cannot replace another physical stage owner", () => {
+  withMetadata(
+    ["vize_l0", "helper"],
+    [],
+    (metadata) => {
+      assert.throws(
+        () => inspectLevelDependencies(metadata, policy),
+        /ambiguous physical stage owner/u,
+      );
+    },
+    { helper: { kind: "lib", name: "vize_l0" } },
+  );
+});
+
+test("a physical package and its library cannot claim different stage roles", () => {
+  withMetadata(
+    ["vize_l1"],
+    [],
+    (metadata) => {
+      assert.throws(
+        () => inspectLevelDependencies(metadata, policy),
+        /conflicting physical stage identities/u,
+      );
+    },
+    { vize_l1: { kind: "lib", name: "vize_l2" } },
+  );
+});
+
+test("a renamed dependency cannot hide the actual library-target owner", () => {
+  withMetadata(
+    ["vize_l1", "owner", "helper"],
+    [{ from: "vize_l1", to: "helper", alias: "vize_l0" }],
+    (metadata) => {
+      assert.throws(() => inspectLevelDependencies(metadata, policy), /physical stage owner/u);
+    },
+    { owner: { kind: "lib", name: "vize_l0" } },
+  );
+});
+
+test("a library target and a renamed dependency cannot assign one owner two roles", () => {
+  withMetadata(
+    ["vize_l2", "helper"],
+    [{ from: "vize_l2", to: "helper", alias: "vize_l1" }],
+    (metadata) => {
+      assert.throws(
+        () => inspectLevelDependencies(metadata, policy),
+        /ambiguous level alias owner/u,
+      );
+    },
+    { helper: { kind: "lib", name: "vize_l0" } },
+  );
+});
+
+for (const kind of ["bin", "test", "example", "bench"] as const) {
+  test(`a Cargo ${kind} target cannot invent a shipping library stage`, () => {
+    withMetadata(
+      ["vize_l0", "helper"],
+      [],
+      (metadata) => {
+        const report = inspectLevelDependencies(metadata, policy);
+        assert.deepEqual(report.stageViolations, []);
+        assert.deepEqual(
+          report.roots.map((root) => root.name),
+          ["vize_l0"],
+        );
+        assertDependencyReport(report);
+      },
+      { helper: { kind, name: "vize_l5" } },
+    );
+  });
+}
+
+for (const name of ["vize_l0_derive", "vize_l5_derive"]) {
+  test(`real proc-macro target ${name} retains its declared role boundary`, () => {
+    withMetadata(
+      ["vize_l0", "helper"],
+      [{ from: "vize_l0", to: "helper" }],
+      (metadata) => {
+        assert.deepEqual(metadata.packages.find((pkg) => pkg.name === "helper")?.targets[0]?.kind, [
+          "proc-macro",
+        ]);
+        const report = inspectLevelDependencies(metadata, policy);
+        if (name === "vize_l0_derive") {
+          assert.deepEqual(report.stageViolations, []);
+          assertDependencyReport(report);
+        } else {
+          assert.deepEqual(
+            report.stageViolations.toSorted((a, b) => a.root.localeCompare(b.root)),
+            [
+              {
+                root: "helper",
+                path: ["helper"],
+                kind: null,
+                target: null,
+                reason: "unregistered-stage",
+              },
+              {
+                root: "vize_l0",
+                path: ["vize_l0", "helper"],
+                kind: null,
+                target: null,
+                reason: "forbidden-stage-edge",
+              },
+            ],
+          );
+          assert.throws(
+            () => assertDependencyReport(report),
+            /forbidden level dependency direction/u,
+          );
+        }
+      },
+      { helper: { kind: "lib", name, procMacro: true } },
+    );
+  });
+}
+
+for (const missing of ["targets", "kind"]) {
+  test(`missing real Cargo ${missing} evidence fails closed`, () => {
+    withMetadata(["vize_l0", "helper"], [], (metadata) => {
+      const incomplete = structuredClone(metadata);
+      const owner = incomplete.packages.find((pkg) => pkg.name === "helper");
+      assert.ok(owner);
+      if (missing === "targets") Reflect.deleteProperty(owner, "targets");
+      else Reflect.deleteProperty(owner.targets[0]!, "kind");
+      if (missing === "targets") {
+        assert.throws(
+          () => inspectStageDependencies(incomplete),
+          /missing workspace package targets/u,
+        );
+      }
+      assert.throws(
+        () => inspectLevelDependencies(incomplete, policy),
+        /invalid workspace package targets/u,
+      );
+    });
+  });
+}

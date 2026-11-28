@@ -1,4 +1,4 @@
-import type { CargoMetadata } from "./directory-dependencies.ts";
+import type { CargoMetadata, CargoPackage } from "./directory-dependencies.ts";
 
 /** Direct level roles. Conversion packages consume both sides of their boundary. */
 export const stageDependencies: Readonly<Record<string, readonly string[]>> = {
@@ -18,6 +18,26 @@ const levelName = /^vize_l[0-9]+(?:_to_l[0-9]+|_derive)?$/u;
 /** Cargo retains package/rename spellings; Rust crate identifiers use underscores. */
 export const cargoIdentifier = (name: string): string => name.replaceAll("-", "_");
 export const isLevelName = (name: string): boolean => levelName.test(cargoIdentifier(name));
+
+/** Library target names are Rust crate identities even without a dependency rename. */
+export function packageStageRole(pkg: Pick<CargoPackage, "name" | "targets">): string | null {
+  if (!pkg.targets?.length) throw new Error("missing workspace package targets: " + pkg.name);
+  const names = [pkg.name];
+  const nonLibraryKinds = ["bin", "test", "example", "bench", "custom-build"];
+  for (const target of pkg.targets) {
+    if (target.kind.some((kind) => !nonLibraryKinds.includes(kind))) names.push(target.name);
+  }
+  let selected: string | null = null;
+  for (const name of names) {
+    const role = cargoIdentifier(name);
+    if (!isLevelName(role) && role !== "vize_carton") continue;
+    if (selected && selected !== role) {
+      throw new Error("conflicting physical stage identities: " + pkg.name);
+    }
+    selected = role;
+  }
+  return selected;
+}
 
 export interface StageDependencyViolation {
   readonly root: string;
@@ -54,8 +74,8 @@ export function inspectStageDependencies(
   const roles = new Map(Object.keys(stageDependencies).map((name) => [name, name]));
   const physicalOwners = new Map<string, string>();
   for (const pkg of packages) {
-    const role = cargoIdentifier(pkg.name);
-    if (!isLevelName(role) && role !== "vize_carton") continue;
+    const role = packageStageRole(pkg);
+    if (!role) continue;
     const previous = physicalOwners.get(role);
     if (previous && previous !== pkg.name) {
       throw new Error("ambiguous physical stage owner: " + previous + " / " + pkg.name);
@@ -75,7 +95,7 @@ export function inspectStageDependencies(
     }
     ownersByAlias.set(alias, owner);
     if (alias === cargoIdentifier(owner)) continue;
-    if (physicalOwners.has(alias) || isLevelName(owner)) {
+    if ((physicalOwners.has(alias) && physicalOwners.get(alias) !== owner) || isLevelName(owner)) {
       throw new Error("level alias changes a physical stage owner: " + rawAlias + " -> " + owner);
     }
     const previous = roles.get(owner);

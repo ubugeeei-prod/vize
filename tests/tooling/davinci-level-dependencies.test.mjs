@@ -120,13 +120,7 @@ void test("inactive optional normal dependencies remain prohibited", () => {
 
 void test("a newly introduced level root cannot inherit a known legacy exception", () => {
   const value = fixture();
-  value.metadata.packages.push({
-    id: "vize_l4@1",
-    name: "vize_l4",
-    manifest_path: "/fixtures/crates/vize_l4/Cargo.toml",
-    dependencies: [],
-  });
-  value.metadata.workspace_members.push("vize_l4@1");
+  value.addPackage("vize_l4");
   value.add("vize_l4", "vize_l1");
   const report = value.report();
   assert.deepEqual(

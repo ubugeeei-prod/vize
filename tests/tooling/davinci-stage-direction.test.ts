@@ -29,6 +29,7 @@ function fixture() {
     id: name,
     name,
     manifest_path: `/fixture/davinci/${name}/Cargo.toml`,
+    targets: [{ name, kind: ["lib"] }],
     dependencies: (stageDependencies[name] ?? []).map((target): Declaration => ({
       name: target,
       kind: null,
@@ -127,6 +128,7 @@ test("a new physical stage requires a declared dependency role", () => {
     id: name,
     name,
     manifest_path: `/fixture/davinci/${name}/Cargo.toml`,
+    targets: [{ name, kind: ["lib"] }],
     dependencies: [],
   });
   value.metadata.workspace_members.push(name);
@@ -193,6 +195,7 @@ test("unregistered aliases preserve physical-owner and ambiguity checks", () => 
     id: name,
     name,
     manifest_path: `/fixture/davinci/${name}/Cargo.toml`,
+    targets: [{ name, kind: ["lib"] }],
     dependencies: [],
   });
   value.metadata.workspace_members.push(name);

@@ -7,6 +7,7 @@ import {
   cargoIdentifier,
   inspectStageDependencies,
   isLevelName,
+  packageStageRole,
   type StageDependencyViolation,
 } from "./stage-dependencies.ts";
 
@@ -71,6 +72,7 @@ interface Package {
   readonly id: string;
   readonly name: string;
   readonly manifest_path: string;
+  readonly targets: readonly { readonly name: string; readonly kind: readonly string[] }[];
   readonly dependencies: readonly unknown[];
 }
 interface Declaration {
@@ -153,10 +155,25 @@ function workspacePackage(pkg: Record_): Package {
       Array.isArray(pkg.dependencies),
     "invalid workspace package identity",
   );
+  requireEvidence(
+    Array.isArray(pkg.targets) &&
+      pkg.targets.length > 0 &&
+      pkg.targets.every(
+        (target) =>
+          isRecord(target) &&
+          typeof target.name === "string" &&
+          target.name.length > 0 &&
+          Array.isArray(target.kind) &&
+          target.kind.length > 0 &&
+          target.kind.every((kind) => typeof kind === "string" && kind.length > 0),
+      ),
+    "invalid workspace package targets: " + pkg.name,
+  );
   return {
     id: pkg.id,
     name: pkg.name,
     manifest_path: pkg.manifest_path,
+    targets: pkg.targets as Package["targets"],
     dependencies: pkg.dependencies as readonly unknown[],
   };
 }
@@ -205,7 +222,8 @@ export function inspectLevelDependencies(
     seenIds.add(pkg.id);
     byName.set(pkg.name, pkg);
     byDirectory.set(directory, pkg);
-    if (isLevelName(pkg.name)) roots.add(pkg.name);
+    const role = packageStageRole(pkg);
+    if (role && isLevelName(role)) roots.add(pkg.name);
   }
   const edges = new Map<string, Declaration[]>();
   for (const pkg of packages) {
@@ -260,8 +278,10 @@ export function inspectLevelDependencies(
     "duplicate protected product root",
   );
   for (const product of protectedProducts) {
-    requireEvidence(byName.has(product), "missing protected product root: " + product);
-    requireEvidence(!isLevelName(product), "level root cannot be repeated as a product root");
+    const owner = byName.get(product);
+    requireEvidence(owner, "missing protected product root: " + product);
+    const role = packageStageRole(owner);
+    requireEvidence(!role || !isLevelName(role), "level root cannot be repeated as a product root");
     roots.add(product);
   }
   requireEvidence(roots.size > 0, "no level roots found in workspace metadata");
