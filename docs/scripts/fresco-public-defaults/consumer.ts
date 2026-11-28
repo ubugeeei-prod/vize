@@ -15,6 +15,17 @@ import {
   type VNode,
 } from "vue";
 
+type PublicProps = {
+  Select: components.SelectProps<string>;
+  List: components.ListProps<string>;
+  Menu: components.MenuProps<string>;
+  Tabs: components.TabsProps<string>;
+  Tree: components.TreeProps<string>;
+};
+type ComponentName = keyof PublicProps;
+type BooleanProp<Props> = {
+  [Key in keyof Props]-?: NonNullable<Props[Key]> extends boolean ? Key : never;
+}[keyof Props];
 const fixture = {
   Select: { options: [{ label: "First", value: "first" }] },
   List: { items: [{ key: "first", label: "First", value: "first" }] },
@@ -23,12 +34,11 @@ const fixture = {
   Tree: {
     data: [{ key: "parent", label: "Parent", children: [{ key: "child", label: "Child" }] }],
   },
-};
-type ComponentName = keyof typeof fixture;
+} satisfies PublicProps;
 const names = Object.keys(fixture) as ComponentName[];
 const modes = ["omitted", "undefined", "true", "false"] as const;
 type InputMode = (typeof modes)[number];
-const booleanProps: Record<ComponentName, readonly string[]> = {
+const booleanProps: { [Name in ComponentName]: readonly BooleanProp<PublicProps[Name]>[] } = {
   Select: ["focused"],
   List: ["focused"],
   Menu: ["focused"],
