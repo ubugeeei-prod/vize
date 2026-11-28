@@ -111,18 +111,32 @@ const COMPONENT_HELPERS: &[&str] = &[
 /// Called only for inline projections with component usages, before any root
 /// constructor-pair declarations. The cached bindings table owns the lookup;
 /// neither authored text nor unrelated generated helper names are scanned.
-pub(crate) fn prepare_component_helpers(summary: &Croquis) {
+pub(crate) fn prepare_component_helpers(summary: &Croquis, additional: impl Fn(&str) -> bool) {
     CURRENT.with_borrow_mut(|projection| {
         for &base in COMPONENT_HELPERS {
             if let Some(local) =
                 super::helpers::hygiene::fresh_private_alias(summary, base, |name| {
-                    projection.bound.iter().any(|bound| bound == name)
+                    projection.bound.iter().any(|bound| bound == name) || additional(name)
                 })
             {
                 projection.component_helpers.push((base, local));
             }
         }
     });
+}
+
+/// Include suffix candidates when an existing syntax-fact collector observes
+/// namespace or import-equals bindings the Croquis value table does not own.
+pub(crate) fn component_helper_family(name: &str) -> bool {
+    name.starts_with('$')
+        && COMPONENT_HELPERS.iter().any(|base| {
+            name == *base
+                || name.strip_prefix(*base).is_some_and(|suffix| {
+                    suffix.strip_prefix('_').is_some_and(|digits| {
+                        !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit())
+                    })
+                })
+        })
 }
 
 pub(crate) fn rewrites_component_helpers() -> bool {
@@ -549,14 +563,13 @@ mod tests {
         for &name in COMPONENT_HELPERS {
             for script in [
                 cstr!("type {name} = {{ authored: string }};"),
-                cstr!("namespace {name} {{ export type Authored = string; }}"),
                 cstr!("import type {{ Authored as {name} }} from './authored';"),
                 cstr!("import {{ mine as {name} }} from './authored';"),
                 cstr!("import * as {name} from './authored';"),
             ] {
                 let summary = component_summary(&script);
                 let _binding = bind(None, &summary);
-                prepare_component_helpers(&summary);
+                prepare_component_helpers(&summary, |_| false);
                 let selected = component_helper(name, false);
                 assert_eq!(cstr!("{selected}"), cstr!("{name}_1"), "{script}");
                 assert_eq!(cstr!("{}", component_helper(name, true)), name);
@@ -575,11 +588,11 @@ mod tests {
     #[test]
     fn private_component_names_respect_suffixes_generics_and_projection_lifetimes() {
         let summary = component_summary(
-            "type $ComponentUsageProps = string; type $ComponentUsageProps_1 = number; type $ComponentUsageProps_3 = boolean;",
+            "type $ComponentUsageProps = string; type $ComponentUsageProps_1 = number;",
         );
         let parameters = GenericParameters::parse("$ComponentUsageProps_2");
         let _outer = bind(Some(&parameters), &summary);
-        prepare_component_helpers(&summary);
+        prepare_component_helpers(&summary, |name| name == "$ComponentUsageProps_3");
         assert_eq!(
             cstr!("{}", component_helper("$ComponentUsageProps", false)),
             "$ComponentUsageProps_4",
@@ -587,7 +600,7 @@ mod tests {
         {
             let clean = component_summary("const mine = 'yes';");
             let _inner = bind(None, &clean);
-            prepare_component_helpers(&clean);
+            prepare_component_helpers(&clean, |_| false);
             assert!(!rewrites_component_helpers());
             assert_eq!(
                 cstr!("{}", component_helper("$ComponentUsageProps", false)),

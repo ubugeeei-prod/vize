@@ -9,6 +9,8 @@ namespace $SetupPropKeys { export type Authored = { authored: string }; }
 namespace $AdditionalComponentProps { export type Authored = { authored: string }; }
 namespace $ExpandedComponentUsageProps { export type Authored = { authored: string }; }
 namespace $ComponentUsageProps { export type Authored = { authored: string }; }
+namespace $ComponentUsageProps_1 { export type Authored = { authored: string }; }
+namespace $ComponentUsageProps_2 { export type Authored = { authored: string }; }
 const mine = { authored: 'yes' };
 </script>
 <template>
@@ -21,4 +23,6 @@ const mine = { authored: 'yes' };
   <Child :label="(mine as $AdditionalComponentProps.Authored).authored" />
   <Child :label="(mine as $ExpandedComponentUsageProps.Authored).authored" />
   <Child :label="(mine as $ComponentUsageProps.Authored).authored" />
+  <Child :label="(mine as $ComponentUsageProps_1.Authored).authored" />
+  <Child :label="(mine as $ComponentUsageProps_2.Authored).authored" />
 </template>
