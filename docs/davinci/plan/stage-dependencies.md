@@ -24,6 +24,13 @@ fit the package's role. A helper cannot hide a reverse path. The policy graph
 itself must be acyclic, and newly numbered stages need an explicit role.
 Dev-only differential oracles remain permitted.
 
+Role reservations follow Rust crate identifiers: Cargo's `vize-l5` spelling
+reserves the same role as `vize_l5`. The gate validates library and proc-macro
+target names as well as package names and dependency aliases, while retaining
+actual package owners, raw dependency fingerprints and diagnostic paths.
+Conflicting owners, conflicting roles and missing target evidence fail closed.
+Binary, test, example and benchmark targets do not create library-stage roles.
+
 The broader [level dependency gate](../../../tools/support/compat/davinci/level-dependencies.ts)
 also rejects stage-to-product paths and new legacy debt. Existing legacy
 permissions can only shrink. Its five-minute Actions job runs mutation controls

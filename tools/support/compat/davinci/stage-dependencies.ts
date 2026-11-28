@@ -25,6 +25,16 @@ export function packageStageRole(pkg: Pick<CargoPackage, "name" | "targets">): s
   const names = [pkg.name];
   const nonLibraryKinds = ["bin", "test", "example", "bench", "custom-build"];
   for (const target of pkg.targets) {
+    if (
+      !target ||
+      typeof target.name !== "string" ||
+      !target.name.length ||
+      !Array.isArray(target.kind) ||
+      !target.kind.length ||
+      !target.kind.every((kind) => typeof kind === "string" && kind.length > 0)
+    ) {
+      throw new Error("invalid workspace package targets: " + pkg.name);
+    }
     if (target.kind.some((kind) => !nonLibraryKinds.includes(kind))) names.push(target.name);
   }
   let selected: string | null = null;

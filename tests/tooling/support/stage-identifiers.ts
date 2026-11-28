@@ -476,20 +476,16 @@ for (const name of ["vize_l0_derive", "vize_l5_derive"]) {
   });
 }
 
-for (const missing of ["targets", "kind"]) {
+for (const missing of ["targets", "kind", "empty-kind"]) {
   test(`missing real Cargo ${missing} evidence fails closed`, () => {
     withMetadata(["vize_l0", "helper"], [], (metadata) => {
       const incomplete = structuredClone(metadata);
       const owner = incomplete.packages.find((pkg) => pkg.name === "helper");
       assert.ok(owner);
       if (missing === "targets") Reflect.deleteProperty(owner, "targets");
-      else Reflect.deleteProperty(owner.targets[0]!, "kind");
-      if (missing === "targets") {
-        assert.throws(
-          () => inspectStageDependencies(incomplete),
-          /missing workspace package targets/u,
-        );
-      }
+      else if (missing === "kind") Reflect.deleteProperty(owner.targets[0]!, "kind");
+      else Reflect.set(owner.targets[0]!, "kind", []);
+      assert.throws(() => inspectStageDependencies(incomplete), /workspace package targets/u);
       assert.throws(
         () => inspectLevelDependencies(incomplete, policy),
         /invalid workspace package targets/u,
