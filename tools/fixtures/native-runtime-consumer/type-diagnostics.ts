@@ -24,13 +24,11 @@ const parsed = typescript.parseJsonConfigFileContent(
   {},
   configPath,
   undefined,
-  vue
-    .getAllExtensions(vueOptions)
-    .map((extension) => ({
-      extension,
-      isMixedContent: true,
-      scriptKind: typescript.ScriptKind.Deferred,
-    })),
+  vue.getAllExtensions(vueOptions).map((extension) => ({
+    extension,
+    isMixedContent: true,
+    scriptKind: typescript.ScriptKind.Deferred,
+  })),
 );
 const createProgram = volar.proxyCreateProgram(
   typescript,
