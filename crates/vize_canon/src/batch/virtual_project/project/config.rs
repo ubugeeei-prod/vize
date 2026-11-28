@@ -65,7 +65,7 @@ impl VirtualProject {
     /// Set the tsconfig path to extend.
     pub fn set_tsconfig_path(&mut self, tsconfig_path: Option<PathBuf>) {
         self.tsconfig_path = tsconfig_path.map(vize_carton::path::normalize_windows_verbatim_path);
-        self.preserve_unused_diagnostics = self.resolve_tsconfig_preserves_unused_diagnostics();
+        self.refresh_tsconfig_diagnostic_options();
         self.source_policy = self.resolve_source_file_policy();
         self.alias_rewrite_policy = self.resolve_alias_rewrite_policy();
         self.refresh_vue_compiler_options();
@@ -80,7 +80,7 @@ impl VirtualProject {
     /// own the graph rebuild: changing `paths`, package conditions, or JS
     /// membership is a topology event, not an in-place option tweak.
     pub(crate) fn refresh_compiler_configuration(&mut self) {
-        self.preserve_unused_diagnostics = self.resolve_tsconfig_preserves_unused_diagnostics();
+        self.refresh_tsconfig_diagnostic_options();
         self.source_policy = self.resolve_source_file_policy();
         self.alias_rewrite_policy = self.resolve_alias_rewrite_policy();
         self.refresh_vue_compiler_options();
@@ -231,6 +231,19 @@ impl VirtualProject {
     /// Enable opt-in type-checking of `.jsx`/`.tsx` Vue components (#1497).
     pub(crate) fn set_jsx_typecheck(&mut self, enabled: bool) {
         self.jsx_typecheck = enabled;
+    }
+
+    pub(crate) fn set_module_augmentation_probe(
+        &mut self,
+        probe: crate::batch::ModuleAugmentationProbe,
+    ) {
+        self.module_augmentation_probe = Some(probe);
+    }
+
+    pub(crate) fn module_augmentation_probe(
+        &self,
+    ) -> Option<&super::super::ModuleAugmentationCheck> {
+        self.module_augmentation_probe.as_deref()
     }
 
     /// Set the configured Vue dialect (default [`VueVersion::V3`]).
