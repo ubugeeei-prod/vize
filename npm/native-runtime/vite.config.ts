@@ -1,4 +1,3 @@
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 import { nativeCompiler, nativeSfcPlugin, type CompiledNativeSource } from "./src/compiler.js";
