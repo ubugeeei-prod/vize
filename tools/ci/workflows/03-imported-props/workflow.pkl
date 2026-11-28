@@ -100,7 +100,7 @@ jobs {
       }
       new Dynamic {
         name = "Test measurement controls"
-        run = "node --test tools/benchmarks/scripts/imported-props-worker.test.mjs"
+        run = "node --test tools/benchmarks/scripts/imported-props-worker.test.ts"
       }
       new Dynamic {
         name = "Test config membership against the previous normalization"
@@ -109,7 +109,7 @@ jobs {
       new Dynamic {
         name = "Compare exact source images across threads and chunk sizes"
         shell = "bash"
-        run = #"node tools/benchmarks/scripts/imported-props.mjs baseline . "$RUNNER_TEMP/imported-props""#
+        run = #"node tools/benchmarks/scripts/imported-props.ts baseline . "$RUNNER_TEMP/imported-props""#
       }
       new Dynamic {
         name = "Retain sources, input inventories, per-file output fingerprints and timings"

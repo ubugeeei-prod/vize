@@ -6,13 +6,44 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
-import { compatibility } from "./imported-props-compat.mjs";
+import { compatibility } from "./imported-props-compat.ts";
+import type { BinaryLike } from "node:crypto";
+import type {
+  NativeApi,
+  MeasureApi,
+  Measurement,
+  FileInput,
+  FileResult,
+  ExpectedDependencies,
+  OutputFingerprint,
+  FreshnessApi,
+  PrototypeApi,
+  NativePhase,
+  VuePhase,
+} from "./imported-props-types.ts";
+import type * as VueCompiler from "@vue/compiler-sfc";
 
-const hash = (value) => createHash("sha256").update(value).digest("hex");
+const hash = (value: BinaryLike): string => createHash("sha256").update(value).digest("hex");
+
+function assertNativeApi(value: unknown): asserts value is NativeApi {
+  assert(value !== null && typeof value === "object");
+  for (const name of [
+    "beginTypeResolutionBatch",
+    "compileSfcBatchWithResults",
+    "compileSfcBatchForTargets",
+    "getNativeBuildToken",
+  ] as const) {
+    assert(name in value && typeof Reflect.get(value, name) === "function");
+  }
+}
 
 /** The timed section includes argument and result conversion and window retirement. */
-export function measureNative(native, files, chunkSize) {
-  const packets = [];
+export function measureNative<Row>(
+  native: MeasureApi<Row>,
+  files: FileInput[],
+  chunkSize: number,
+): Measurement<Row> {
+  const packets: Row[][] = [];
   let calls = 0;
   let nativeCoreMs = 0;
   const startNs = process.hrtime.bigint();
@@ -21,7 +52,7 @@ export function measureNative(native, files, chunkSize) {
   const window = native.beginTypeResolutionBatch();
   try {
     for (const ssr of [false, true, false]) {
-      const results = [];
+      const results: Row[] = [];
       for (let offset = 0; offset < files.length; offset += chunkSize) {
         const packet = native.compileSfcBatchWithResults(files.slice(offset, offset + chunkSize), {
           ssr,
@@ -58,13 +89,17 @@ export function measureNative(native, files, chunkSize) {
   };
 }
 
-function validate(packets, files, expectedDependencies) {
+function validate(
+  packets: FileResult[][],
+  files: FileInput[],
+  expectedDependencies: ExpectedDependencies,
+): OutputFingerprint {
   const complete = createHash("sha256");
   assert.equal(packets.length, 3);
   for (const results of packets) {
     assert.equal(results.length, files.length);
     for (const [index, result] of results.entries()) {
-      assert.equal(result.path, files[index].path);
+      assert.equal(result.path, files.at(index)?.path);
       assert.deepEqual(result.errors, []);
       assert.deepEqual(result.warnings, []);
       assert.equal(typeof result.code, "string");
@@ -84,7 +119,11 @@ function validate(packets, files, expectedDependencies) {
   // dependency names, diagnostics and maps. No payload is dropped for measurement.
   return {
     sha256: complete.digest("hex"),
-    first: packets.map((results) => results[0]),
+    first: packets.map((results) => {
+      const first = results.at(0);
+      assert(first);
+      return first;
+    }),
     files: packets.map((results) =>
       results.map((result) => ({
         path: result.path,
@@ -95,8 +134,10 @@ function validate(packets, files, expectedDependencies) {
 }
 
 /** Sharing immutable string values must never alias a caller's mutable arrays. */
-export function arrayIsolation(results) {
-  const [left, right] = results.map((result) => result.dependencies).filter(Array.isArray);
+export function arrayIsolation(results: Pick<FileResult, "dependencies">[]): void {
+  const [left, right] = results
+    .map((result) => result.dependencies)
+    .filter((paths): paths is string[] => Array.isArray(paths));
   if (!left || !right) return;
   assert.notEqual(left, right);
   assert.equal(Object.getPrototypeOf(left), Array.prototype);
@@ -109,7 +150,7 @@ export function arrayIsolation(results) {
   left.splice(0, left.length, ...original);
 }
 
-export function targetParity(native, files) {
+export function targetParity(native: NativeApi, files: FileInput[]) {
   const input = files.slice(0, 2);
   const options = { inlineTemplate: true, isProd: true, vueVersion: "3", includeSourceMap: true };
   const combined = native.compileSfcBatchForTargets(input, options, [
@@ -118,7 +159,9 @@ export function targetParity(native, files) {
   ]);
   assert.equal(combined.targets.length, 2);
   assert.equal(combined.dependenciesShared.length, input.length);
-  arrayIsolation(combined.targets[0].results);
+  const firstCombined = combined.targets.at(0);
+  assert(firstCombined);
+  arrayIsolation(firstCombined.results);
   const restored = structuredClone(combined);
   for (const [index, target] of restored.targets.entries()) {
     const separate = native.compileSfcBatchWithResults(input, { ...options, ssr: index === 1 });
@@ -126,8 +169,11 @@ export function targetParity(native, files) {
     assert.equal(target.failedCount, separate.failedCount);
     for (const [file, shared] of restored.dependenciesShared.entries()) {
       if (shared && index > 0) {
-        assert.equal(target.results[file].dependencies, undefined);
-        target.results[file].dependencies = [...restored.targets[0].results[file].dependencies];
+        const row = target.results.at(file);
+        const paths = restored.targets.at(0)?.results.at(file)?.dependencies;
+        assert(row && paths);
+        assert.equal(row.dependencies, undefined);
+        row.dependencies = [...paths];
       }
     }
     assert.deepEqual(target.results, separate.results);
@@ -138,7 +184,7 @@ export function targetParity(native, files) {
   };
 }
 
-export function prototypeIsolation(native, files) {
+export function prototypeIsolation(native: PrototypeApi, files: FileInput[]) {
   let intercepted = 0;
   assert.equal(Object.getOwnPropertyDescriptor(Object.prototype, "packet"), undefined);
   Object.defineProperty(Object.prototype, "packet", {
@@ -153,13 +199,13 @@ export function prototypeIsolation(native, files) {
     native.compileSfcBatchWithResults(input, { isProd: true });
     native.compileSfcBatchForTargets(input, { isProd: true }, [{ ssr: false }, { ssr: true }]);
   } finally {
-    delete Object.prototype.packet;
+    Reflect.deleteProperty(Object.prototype, "packet");
   }
   assert.equal(intercepted, 0);
   return { intercepted };
 }
 
-export function freshness(native, root) {
+export function freshness(native: FreshnessApi, root: string) {
   const filename = path.join(root, "freshness.vue");
   const source =
     '<script setup lang="ts">import type { Model0 } from "./src/models/Model0"; defineProps<Model0>();</script><template><div /></template>';
@@ -179,6 +225,7 @@ export function freshness(native, root) {
         mode: "function",
         vueVersion: "3",
       }).results[0];
+      assert(result);
       assert.deepEqual(result.errors, []);
       return result;
     } finally {
@@ -216,7 +263,7 @@ export function freshness(native, root) {
   };
 }
 
-function measureVue(compiler, files) {
+function measureVue(compiler: typeof VueCompiler, files: FileInput[]): VuePhase {
   const products = [];
   const startCpu = process.cpuUsage();
   const start = performance.now();
@@ -255,20 +302,25 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   assert.equal(files.length, 1000);
   const require = createRequire(import.meta.url);
   if (kind === "vue") {
-    const compiler = require(path.join(provider, "node_modules/@vue/compiler-sfc"));
-    compiler.registerTS(() => require(path.join(provider, "node_modules/typescript")));
+    const compiler = require(
+      path.join(provider, "node_modules/@vue/compiler-sfc"),
+    ) as typeof VueCompiler;
+    compiler.registerTS(
+      () => require(path.join(provider, "node_modules/typescript")) as typeof import("typescript"),
+    );
     fs.writeFileSync(
       output,
       JSON.stringify({ cold: measureVue(compiler, files), warm: measureVue(compiler, files) }),
     );
   } else {
     assert.equal(kind, "native");
-    const native = require(provider);
+    const native: unknown = require(provider);
+    assertNativeApi(native);
     const expectedDependencies = JSON.parse(
       fs.readFileSync(path.join(fixture, "dependencies.json"), "utf8"),
-    );
-    const phases = {};
-    for (const phase of ["cold", "warm"]) {
+    ) as ExpectedDependencies;
+    const phases: Partial<Record<"cold" | "warm", NativePhase>> = {};
+    for (const phase of ["cold", "warm"] as const) {
       const measured = measureNative(native, files, Number(chunk));
       phases[phase] = {
         ...measured,
@@ -276,6 +328,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         output: validate(measured.packets, files, expectedDependencies),
       };
     }
+    assert(phases.cold && phases.warm);
     assert.equal(phases.cold.output.sha256, phases.warm.output.sha256);
     fs.writeFileSync(
       output,
