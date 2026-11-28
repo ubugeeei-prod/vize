@@ -64443,6 +64443,78 @@
       }
     },
     {
+      "id": "typechecker/incremental-module-augmentation/warm-runs",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_incremental_augmentation_cli::warm_runs_follow_module_augmentations_joining_changing_and_leaving_the_program",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "incremental-module-augmentation/App.vue.txt",
+          "role": "unchanged-augmentation-consumer",
+          "sha256": "da1fa0290776666e0826f0a1882616d284ba9de2b9a8e5c75c94d688161ca962"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-plain.ts.txt",
+          "role": "entry-without-augmentation",
+          "sha256": "c8cc3b8229cc1798eb1418e32a71060dc19458c8a183dfd071bc43ec94a798a3"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-plugin.ts.txt",
+          "role": "entry-importing-plugin-augmentation",
+          "sha256": "8b7ba4d17237bbe1505b6e50fd74662b4505fd08772a2ee6317ab312b439a03b"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-augmenting.ts.txt",
+          "role": "entry-declaring-augmentation",
+          "sha256": "b97eb6753c7a87e4cc6a4ed6b31af6303bb64dc7593e04fe94c744a88de3cf0f"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "incremental-module-augmentation/main-augmenting-other.ts.txt",
+          "role": "entry-declaring-other-augmentation",
+          "sha256": "60083adedff8ceb2cd9957e6c0fc53cd394ed9fab8c447892e6fc9eb45f7232b"
+        },
+        {
+          "file": "node_modules/dayjs/package.json",
+          "path": "incremental-module-augmentation/dayjs-package.json.txt",
+          "role": "augmented-package-manifest",
+          "sha256": "5899cb8ac4da9d68af2d6b48db5fd6137ac780af4494a1332a0d8e7e14c62fdb"
+        },
+        {
+          "file": "node_modules/dayjs/index.d.ts",
+          "path": "incremental-module-augmentation/dayjs-index.d.ts.txt",
+          "role": "augmented-package-declaration",
+          "sha256": "ded93c298ce444c385342ba02496368ce5026be94d0e67de6147dbf1d77c49d7"
+        },
+        {
+          "file": "node_modules/dayjs/plugin/relativeTime.d.ts",
+          "path": "incremental-module-augmentation/dayjs-relativeTime.d.ts.txt",
+          "role": "plugin-augmentation-declaration",
+          "sha256": "e92150708de7f6be401b946e6067b0bc712706d34f9323e76f1b914d1fa2eb7d"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "warm_runs_follow_module_augmentations_joining_changing_and_leaving_the_program; one vize check per step over the same incremental build info: plain entry, unchanged rerun, plugin augmentation import joins, import removed, local augmentation joins, augmentation member changes, unchanged rerun. Each step reports exactly the cold-run TS2339 set for the unchanged App.vue."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/jsx-child-expression-control-6890",
       "state": "active",
       "targets": [

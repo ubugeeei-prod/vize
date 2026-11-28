@@ -10,6 +10,7 @@ use crate::batch::executor::diagnostics::DiagnosticMapper;
 use vize_carton::{FxHashMap, profile};
 use vize_carton::{String, cstr};
 
+mod build_info_receipt;
 #[cfg(feature = "cache-custody")]
 mod cache_custody_receipt;
 mod checkers;
@@ -29,11 +30,11 @@ mod shard_sizing;
 mod syntax_abort;
 mod union_find;
 
+use build_info_receipt::BuildInfoReceipt;
 use checkers::rejects_checkers_flag;
 pub(super) use checkers::{checker_count, program_concurrency_limit, unsharded_checker_count};
 use diagnostic_paths::CliPathResolver;
 use file_diagnostics::{Decoded, parse_cli_diagnostic_line};
-use global_scope::RecordedBuildInfo;
 
 #[cfg(test)]
 use output::parse_cli_diagnostics;
@@ -76,15 +77,16 @@ fn run_cli_for_config(
     owns: &dyn Fn(&Path) -> bool,
 ) -> CliCheckResult {
     let build_info = project.cli_build_info_path(config_path);
-    let recorded = RecordedBuildInfo::read(&build_info);
+    let receipt = profile!(
+        "canon.corsa.cli.build_info_receipt",
+        BuildInfoReceipt::prepare(&build_info, config_path, corsa_path, checkers)
+    )?;
     let mut output = run_cli_command(corsa_path, project, config_path, &build_info, checkers)?;
-    if recorded.is_some_and(|recorded| {
-        profile!(
-            "canon.corsa.cli.build_info_global_scope",
-            recorded.global_scope_changed(&build_info)
-        )
-    }) {
-        // Corsa reused diagnostics computed without the new globals.
+    if profile!(
+        "canon.corsa.cli.build_info_global_scope",
+        receipt.reused_stale_diagnostics(&build_info)
+    )? {
+        // Corsa reused diagnostics computed without the new declarations.
         std::fs::remove_file(&build_info)?;
         output = run_cli_command(corsa_path, project, config_path, &build_info, checkers)?;
     }
