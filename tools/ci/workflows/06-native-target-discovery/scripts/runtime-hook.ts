@@ -33,7 +33,7 @@ module._load = (...args: unknown[]) => {
   return Reflect.apply(load, module, args);
 };
 
-const dlopen = process.dlopen;
+const dlopen = process.dlopen.bind(process);
 process.dlopen = ((...args: unknown[]) => {
   record("dlopen", { filename: String(args[1]) });
   if (poisonNative) throw new Error("Native discovery attempted to open a native image.");
