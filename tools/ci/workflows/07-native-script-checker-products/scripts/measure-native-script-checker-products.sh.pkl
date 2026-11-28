@@ -8,6 +8,7 @@ commands {
   report="$RUNNER_TEMP/native-script-checker-products"
   mkdir -p "$report"
   git rev-parse HEAD > "$report/revision.txt"
+  printf 'workflow_sha=%s\nworkflow_ref=%s\nevent_commit=%s\n' "$GITHUB_WORKFLOW_SHA" "$GITHUB_WORKFLOW_REF" "$GITHUB_SHA" > "$report/workflow.txt"
   rustc --version --verbose > "$report/rustc.txt"
   uname -a > "$report/host.txt"
   printf 'runner=%s\nos=%s\narch=%s\nbuild_jobs=%s\n' "$RUNNER_NAME" "$RUNNER_OS" "$RUNNER_ARCH" "$CARGO_BUILD_JOBS" > "$report/runner.txt"

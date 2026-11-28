@@ -62,7 +62,7 @@ jobs {
         uses = ci.uploadArtifact
         `if` = "always()"
         with {
-          name = "native-script-checker-products-${{ github.sha }}-${{ github.run_attempt }}"
+          name = "native-script-checker-products-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}"
           path = "${{ runner.temp }}/native-script-checker-products"
           `if-no-files-found` = "error"
           `retention-days` = 30
