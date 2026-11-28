@@ -7,7 +7,11 @@ import { pathToFileURL } from "node:url";
 
 export const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 export function read(command: string, args: string[]) {
-  const result = spawnSync(command, args, { encoding: "utf8" });
+  const result = spawnSync(command, args, {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
   return result.stdout.trimEnd();
 }

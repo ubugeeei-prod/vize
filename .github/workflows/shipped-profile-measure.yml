@@ -54,6 +54,8 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24.14.0
+      - name: Validate complete custody capture and original child failure semantics
+        run: node --test .unsafe-driver/tools/ci/unsafe-baseline-correctness/custody.test.ts .unsafe-driver/tools/ci/unsafe-baseline-correctness/capture-child.test.ts
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: 1.100.1

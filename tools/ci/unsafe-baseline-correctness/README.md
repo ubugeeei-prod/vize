@@ -42,3 +42,11 @@ Compare exact assertion names/payloads and complete retained packets, rather
 than only an exit code or failure count. A shared observed failure does not
 exercise assertions hidden after that first failure. No baseline failure,
 source check, correctness gate or performance gate is waived.
+
+The first producer run 46158042898 failed before product commands: its full
+tracked source manifest exceeds Node's default 1 MiB synchronous capture limit.
+The corrected custody reader has an explicit 64 MiB bound and rejects spawn
+errors. All four cells run controls for complete 2 MiB output, real command
+failure, passive capture, spawn errors and signal termination before product
+commands. The failed producer log remains retained; it grants no baseline or
+correctness attribution.
