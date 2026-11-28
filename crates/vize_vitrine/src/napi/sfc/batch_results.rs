@@ -1,11 +1,8 @@
 use super::codegen_options::sfc_codegen_options;
 use napi::{Env, Result, Status, bindgen_prelude::Object};
 use napi_derive::napi;
-use rayon::prelude::{IntoParallelIterator, ParallelIterator};
-use std::{
-    sync::atomic::{AtomicUsize, Ordering},
-    time::Instant,
-};
+use rayon::prelude::{IntoParallelIterator, ParallelExtend, ParallelIterator};
+use std::time::Instant;
 use vize_atelier_sfc::module_shape::finalize_module_output_with_map;
 use vize_l0::cstr;
 
@@ -22,6 +19,18 @@ use super::{
 };
 use crate::template_syntax::resolve_template_syntax;
 use crate::whitespace::resolve_whitespace;
+
+/// Rayon combines task-local counts while its other unzip consumer fills the
+/// indexed result vector. This does not materialize a second vector or write
+/// one shared atomic from every component.
+#[derive(Default)]
+struct SuccessCount(usize);
+
+impl ParallelExtend<bool> for SuccessCount {
+    fn par_extend<I: IntoParallelIterator<Item = bool>>(&mut self, values: I) {
+        self.0 += values.into_par_iter().map(usize::from).sum::<usize>();
+    }
+}
 
 #[napi(
     js_name = "compileSfcBatchWithResults",
@@ -61,7 +70,6 @@ fn compile_sfc_batch_with_results_inner(
     );
 
     let total_count = files.len();
-    let success_count = AtomicUsize::new(0);
     let ssr = opts.ssr.unwrap_or(false);
     let vapor = opts.vapor.unwrap_or(false);
     let directive_contracts =
@@ -105,7 +113,7 @@ fn compile_sfc_batch_with_results_inner(
 
     // Indexed parallel map keeps results in input order (deterministic) and
     // collects lock-free, replacing the previous contended `Mutex<Vec>`.
-    let results: Vec<BatchFileResultNapi> = files
+    let (results, success): (Vec<BatchFileResultNapi>, SuccessCount) = files
         .into_par_iter()
         .map(|file| {
             let scope_id: vize_l0::String = file.scope_id.as_deref().map_or_else(
@@ -122,25 +130,28 @@ fn compile_sfc_batch_with_results_inner(
             ) {
                 Ok(descriptor) => descriptor,
                 Err(error) => {
-                    return BatchFileResultNapi {
-                        path: file.path,
-                        code: String::new(),
-                        map: None,
-                        css: None,
-                        scope_id: scope_id.into(),
-                        has_scoped: false,
-                        errors: vec![error.message.into()],
-                        warnings: vec![],
-                        template_hash: None,
-                        style_hash: None,
-                        script_hash: None,
-                        styles: vec![],
-                        custom_blocks: vec![],
-                        macro_artifacts: vec![],
-                        dependencies: None,
-                        module_shape: None,
-                        type_project: None,
-                    };
+                    return (
+                        BatchFileResultNapi {
+                            path: file.path,
+                            code: String::new(),
+                            map: None,
+                            css: None,
+                            scope_id: scope_id.into(),
+                            has_scoped: false,
+                            errors: vec![error.message.into()],
+                            warnings: vec![],
+                            template_hash: None,
+                            style_hash: None,
+                            script_hash: None,
+                            styles: vec![],
+                            custom_blocks: vec![],
+                            macro_artifacts: vec![],
+                            dependencies: None,
+                            module_shape: None,
+                            type_project: None,
+                        },
+                        false,
+                    );
                 }
             };
 
@@ -244,7 +255,6 @@ fn compile_sfc_batch_with_results_inner(
 
             match compile_result {
                 Ok((result, type_project)) => {
-                    success_count.fetch_add(1, Ordering::Relaxed);
                     // Empty diagnostic vectors are the common case; skip the
                     // per-element map/collect (and the empty-array boundary
                     // crossing) when there is nothing to report.
@@ -284,50 +294,56 @@ fn compile_sfc_batch_with_results_inner(
                     let code: String = code.into();
                     let module_shape = shape.map(ModuleShapeNapi::from);
                     let map = map.and_then(|map| serde_json::to_string(&map).ok());
+                    (
+                        BatchFileResultNapi {
+                            path: file.path,
+                            module_shape,
+                            type_project,
+                            code,
+                            map,
+                            css: result.css.map(Into::into),
+                            scope_id: scope_id.into(),
+                            has_scoped,
+                            errors,
+                            warnings,
+                            template_hash,
+                            style_hash,
+                            script_hash,
+                            styles,
+                            custom_blocks,
+                            macro_artifacts,
+                            dependencies: dependencies_to_napi(result.dependencies),
+                        },
+                        true,
+                    )
+                }
+                Err(error) => (
                     BatchFileResultNapi {
                         path: file.path,
-                        module_shape,
-                        type_project,
-                        code,
-                        map,
-                        css: result.css.map(Into::into),
+                        code: String::new(),
+                        map: None,
+                        css: None,
                         scope_id: scope_id.into(),
                         has_scoped,
-                        errors,
-                        warnings,
+                        errors: vec![error.message.into()],
+                        warnings: vec![],
                         template_hash,
                         style_hash,
                         script_hash,
                         styles,
                         custom_blocks,
-                        macro_artifacts,
-                        dependencies: dependencies_to_napi(result.dependencies),
-                    }
-                }
-                Err(error) => BatchFileResultNapi {
-                    path: file.path,
-                    code: String::new(),
-                    map: None,
-                    css: None,
-                    scope_id: scope_id.into(),
-                    has_scoped,
-                    errors: vec![error.message.into()],
-                    warnings: vec![],
-                    template_hash,
-                    style_hash,
-                    script_hash,
-                    styles,
-                    custom_blocks,
-                    macro_artifacts: vec![],
-                    dependencies: None,
-                    module_shape: None,
-                    type_project: None,
-                },
+                        macro_artifacts: vec![],
+                        dependencies: None,
+                        module_shape: None,
+                        type_project: None,
+                    },
+                    false,
+                ),
             }
         })
-        .collect();
+        .unzip();
 
-    let success = success_count.load(Ordering::Relaxed);
+    let success = success.0;
 
     Ok(BatchCompileResultWithFilesNapi {
         results,
