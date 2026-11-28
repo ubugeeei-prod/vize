@@ -417,7 +417,7 @@ mod tests {
     fn triple_parent_capture_keeps_the_external_first_target() {
         let paths = json!({ "data/*": ["*", "nested/sub/deep/*"] });
         let mut remapped = json!({ "data/*": [
-            "./*", "../../../*", "./nested/sub/deep/*", "../../../nested/sub/deep/*",
+            "./*", "../../../../*", "./nested/sub/deep/*", "../../../../nested/sub/deep/*",
             "./*.vue.ts", "./nested/sub/deep/*.vue.ts"
         ] })
         .as_object()
