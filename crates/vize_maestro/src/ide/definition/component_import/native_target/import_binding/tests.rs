@@ -193,3 +193,88 @@ fn art_variant_component_scopes_do_not_inherit_a_siblings_loop_alias() {
         );
     }
 }
+
+#[test]
+fn attribute_values_cannot_impersonate_parsed_component_tags_or_props() {
+    for (template, needle) in [
+        ("<Child depth=\"1\" title=\"<Child/>\" />", "<Child"),
+        ("<Child :depth=\"1\" :title=\"'<Child/>'\" />", "<Child"),
+        (
+            "<Child depth=\"1\" title=\"<Child depth=ghost/>\" />",
+            "depth=ghost",
+        ),
+        (
+            "<Child :depth=\"1\" :title=\"'<Child depth=ghost/>'\" />",
+            "depth=ghost",
+        ),
+        ("<Child :depth=\"1\" :title=\"'ChildText'\" />", "ChildText"),
+        (
+            "<Child :depth=\"1\"><Child :depth=\"2\" :title=\"'<Child/>'\" /></Child>",
+            "<Child",
+        ),
+        ("<Child :depth=\"1\"><!-- <Child/> --></Child>", "<Child"),
+        ("<Child :depth=\"1\"></Child>", "</Child"),
+    ] {
+        let source = vize_l0::cstr!(
+            "<script setup lang=\"ts\">\n{IMPORT}\n</script>\n<template>{template}</template>"
+        );
+        let state = ServerState::new();
+        let uri = Url::parse("file:///native-binding-proof/App.vue").unwrap();
+        let cursor = source.rfind(needle).unwrap() + 1;
+        let ctx = IdeContext::testing(&state, &uri, cursor, source.into());
+        assert_eq!(default_import_offset(&ctx, "Child"), None, "{template}");
+    }
+}
+
+#[test]
+fn genuine_tag_and_prop_tokens_survive_neighboring_attribute_strings() {
+    let template = "<Child :depth=\"1\" :title=\"'<Child/>'\" />";
+    for needle in ["<Child", ":depth"] {
+        let source = vize_l0::cstr!(
+            "<script setup lang=\"ts\">\n{IMPORT}\n</script>\n<template>{template}</template>"
+        );
+        let state = ServerState::new();
+        let uri = Url::parse("file:///native-binding-proof/App.vue").unwrap();
+        let cursor = source.find(needle).unwrap() + 1;
+        let expected = source.find("@scope/ui/Level11.vue").unwrap();
+        let ctx = IdeContext::testing(&state, &uri, cursor, source.into());
+        assert_eq!(
+            default_import_offset(&ctx, "Child"),
+            Some(expected),
+            "{needle}"
+        );
+    }
+}
+
+#[test]
+fn pug_attribute_values_cannot_impersonate_component_tokens() {
+    for (template, needle, expected) in [
+        ("Child(:depth=\"1\" :title=\"'<Child/>'\")", "<Child", false),
+        (
+            "Child(depth=\"1\" title=\"<Child depth=ghost/>\")",
+            "depth=ghost",
+            false,
+        ),
+        (
+            "Child(:depth=\"1\" :title=\"'<Child depth=ghost/>'\")",
+            "depth=ghost",
+            false,
+        ),
+        ("Child(:depth=\"1\")", "\nChild", true),
+        ("Child(:depth=\"1\")", ":depth", true),
+    ] {
+        let source = vize_l0::cstr!(
+            "<script setup lang=\"ts\">\n{IMPORT}\n</script>\n<template lang=\"pug\">\n{template}\n</template>"
+        );
+        let state = ServerState::new();
+        let uri = Url::parse("file:///native-binding-proof/App.vue").unwrap();
+        let cursor = source.rfind(needle).unwrap() + 1;
+        let offset = source.find("@scope/ui/Level11.vue").unwrap();
+        let ctx = IdeContext::testing(&state, &uri, cursor, source.into());
+        assert_eq!(
+            default_import_offset(&ctx, "Child"),
+            expected.then_some(offset),
+            "{template} {needle}"
+        );
+    }
+}

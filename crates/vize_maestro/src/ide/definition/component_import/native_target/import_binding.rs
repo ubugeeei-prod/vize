@@ -16,13 +16,15 @@ pub(super) fn default_import_offset(ctx: &IdeContext<'_>, component_name: &str) 
     let descriptor = ctx.descriptor()?;
     let setup = descriptor.script_setup.as_ref()?;
     let ordinary;
-    let (croquis, offset) = if template_scope::pug::is_pug(ctx) {
-        template_scope::pug::analyzed(ctx)?
+    let (croquis, offset, template_start) = if template_scope::pug::is_pug(ctx) {
+        let (croquis, offset) = template_scope::pug::analyzed(ctx)?;
+        (croquis, offset, None)
     } else {
         ordinary = template_scope::analyze(ctx)?;
         (
             &ordinary.0,
             u32::try_from(ctx.offset.checked_sub(ordinary.1)?).ok()?,
+            Some(ordinary.1),
         )
     };
     if !croquis.pattern_diagnostics.is_empty() {
@@ -37,6 +39,21 @@ pub(super) fn default_import_offset(ctx: &IdeContext<'_>, component_name: &str) 
                 && super::super::component_names_match(usage.name.as_str(), component_name)
         })
         .min_by_key(|usage| usage.end.saturating_sub(usage.start))?;
+    // A lexical `<Child/>` inside an attribute string is not this element's
+    // tag. Authenticate the parsed tag token or a property this use owns.
+    let name_start = usage.start.checked_add(1)?;
+    let name_end = name_start.checked_add(u32::try_from(usage.name.len()).ok()?)?;
+    if !(name_start..=name_end).contains(&offset) {
+        let authored =
+            crate::ide::definition::helpers::raw_attribute_with_source_span_at_offset(ctx)?;
+        let property_start = match template_start {
+            Some(start) => u32::try_from(authored.name_start.checked_sub(start)?).ok()?,
+            None => template_scope::pug::source_offset_to_html(ctx, authored.name_start)?,
+        };
+        if !usage.props.iter().any(|prop| prop.start == property_start) {
+            return None;
+        }
+    }
     let tag = usage.name.as_str();
     if vize_croquis::builtins::is_runtime_builtin_component(tag)
         || matches!(tag, "Component" | "component")

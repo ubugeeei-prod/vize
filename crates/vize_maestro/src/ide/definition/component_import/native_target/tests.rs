@@ -265,3 +265,53 @@ fn native_module_augmentation_keeps_every_selected_contract_owner() {
         bridge.shutdown().await.unwrap();
     });
 }
+
+#[test]
+fn attribute_string_markup_does_not_become_a_native_component_request() {
+    crate::runtime::block_on(async {
+        let Some(runtime) = crate::test_support::tsgo() else {
+            return;
+        };
+        let workspace = Workspace::new(false);
+        let state = ServerState::new();
+        let bridge = workspace.bridge(runtime).await;
+        for (index, (template, token)) in [
+            ("<Child :depth=\"1\" :title=\"'<Child/>'\" />", "<Child"),
+            (
+                "<Child :depth=\"1\" :title=\"'<Child depth=ghost/>'\" />",
+                "depth=ghost",
+            ),
+            ("<Child depth=\"1\" title=\"<Child/>\" />", "<Child"),
+            ("<Child :depth=\"1\"><!-- <Child/> --></Child>", "<Child"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let source = Workspace::source("Level11").replace("<Child :depth=\"1\" />", template);
+            workspace.open(&state, &source, index as i32 + 1);
+            let ctx =
+                IdeContext::new(&state, &workspace.uri, source.rfind(token).unwrap() + 2).unwrap();
+            assert_eq!(
+                resolve_native_component_file(&ctx, "Child", &bridge).await,
+                None
+            );
+            assert_eq!(
+                serde_json::to_value(
+                    DefinitionService::definition_with_corsa(&ctx, Some(Arc::clone(&bridge))).await
+                )
+                .unwrap(),
+                json!(null),
+                "{template}",
+            );
+            assert_eq!(
+                serde_json::to_value(
+                    HoverService::hover_with_corsa(&ctx, Some(Arc::clone(&bridge))).await
+                )
+                .unwrap(),
+                json!(null),
+                "{template}",
+            );
+        }
+        bridge.shutdown().await.unwrap();
+    });
+}
