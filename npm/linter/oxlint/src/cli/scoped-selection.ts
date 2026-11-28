@@ -17,7 +17,7 @@ import {
   splitProjectConfig,
   writeOriginalProjectConfig,
 } from "./project-checks.ts";
-import { prepareTsrxSelection, type TsrxHost } from "./tsrx-selection.ts";
+import type { TsrxHost } from "./tsrx-selection.ts";
 import { projectOutputFormat, unavailableProjectTransport } from "./project-output.ts";
 
 export interface OxlintProcessResult {
@@ -167,7 +167,13 @@ async function prepareScopedSelectionInner(
   validateSelectionPaths(cwd, candidates);
 
   const tsrx = vueFiles.some(isTsrxFile)
-    ? prepareTsrxSelection(cwd, originalArgs, config, candidates, tsrxHost)
+    ? (await import("./tsrx-selection.ts")).prepareTsrxSelection(
+        cwd,
+        originalArgs,
+        config,
+        candidates,
+        tsrxHost,
+      )
     : undefined;
   // Stock --debug files runs after original CLI/VCS/config ignore selection and
   // config validation, before linting or fixing. The engine owns this predicate.
