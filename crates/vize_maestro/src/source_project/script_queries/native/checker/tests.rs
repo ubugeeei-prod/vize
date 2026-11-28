@@ -141,6 +141,22 @@ fn exact_original_profiles_keep_complete_editor_and_public_checker_packets() {
 }
 
 #[test]
+fn empty_original_tags_keep_complete_utf16_editor_and_checker_packets() {
+    let state = ServerState::new();
+    let uri = Url::parse("file:///native/EmptyGeometry.vue").unwrap();
+    let mut counts = Coverage::default();
+    for source in [
+        "<!-- 🌱雪 --><script></script>",
+        "<!-- 🌱雪 --><script></script\n>",
+        "<!-- 🌱雪 -->\r\n<script\n setup></script>",
+        "<!-- 🌱雪 -->\r\n<script\n lang='ts'></script\r\n>",
+        "<script></script><script setup lang='ts'></script>",
+    ] {
+        compare(&state, &uri, source, source, &mut counts);
+    }
+}
+
+#[test]
 fn unavailable_original_programs_keep_complete_existing_reader_packets() {
     let state = ServerState::new();
     let uri = Url::parse("file:///native/Unavailable.vue").unwrap();

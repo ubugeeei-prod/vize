@@ -26,9 +26,14 @@ impl SourceSnapshot {
         let editor = self.with_native_script_blocks(state, owner, |out, root, name, block| {
             if block.content.is_empty() {
                 // An empty block has no syntax diagnostics in any grammar.
-                // Keep the original validated empty reader without preparing
-                // a checker/editor profile or consulting a retained Program.
-                return out.read_script(root, name, block, None, |_| Ok(()));
+                // Validate its original frame, then reuse native tag geometry
+                // without constructing a whole-prefix line index or preparing
+                // a checker/editor profile or retained Program query.
+                let (_, prefix) = script_frame(root, block)?;
+                out.push_script_symbol(ScriptQueryProducts::retained_empty_symbol(
+                    name, block, prefix,
+                ));
+                return Ok(());
             }
             let checker = ScriptDiagnosticProfile::for_language(block.lang.as_deref());
             let editor = ScriptQueryProducts::script_type(block.lang.as_deref());
