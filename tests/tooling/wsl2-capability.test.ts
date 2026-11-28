@@ -34,9 +34,13 @@ test("an unsupported host retains an unqualified artifact with no measurements",
       new URL("../../tools/benchmarks/scripts/wsl2-capability.ts", import.meta.url),
     );
     const mode = process.platform === "win32" ? "linux" : "windows";
-    const result = spawnSync(process.execPath, [driver, mode, out, "a".repeat(64), "D"], {
-      encoding: "utf8",
-    });
+    const result = spawnSync(
+      process.execPath,
+      [driver, mode, out, "a".repeat(64), "D", join(out, "argument path with spaces")],
+      {
+        encoding: "utf8",
+      },
+    );
     assert.equal(result.status, 1);
     const receipt = JSON.parse(readFileSync(join(out, "status.json"), "utf8")) as {
       status: string;

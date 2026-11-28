@@ -164,7 +164,7 @@ async function descendantProbe() {
   }
 }
 
-async function linux(out: string, nonce: string, drive: string) {
+async function linux(out: string, nonce: string, drive: string, argumentPath: string) {
   assert.equal(process.platform, "linux");
   assert.equal(process.arch, "x64");
   const kernel = readFileSync("/proc/sys/kernel/osrelease", "utf8").trim();
@@ -176,6 +176,7 @@ async function linux(out: string, nonce: string, drive: string) {
     "the provider must be a Linux ELF",
   );
   requireRoundTrip(nonce, readFileSync(join(out, "windows-nonce.txt"), "utf8"));
+  requireRoundTrip(nonce, readFileSync(join(argumentPath, "nonce.txt"), "utf8"));
   const ext4Root = join(homedir(), "vize-wsl2-capability", nonce);
   const windowsRoot = join(out, "mounted-project");
   mkdirSync(ext4Root, { recursive: true });
@@ -219,6 +220,7 @@ async function linux(out: string, nonce: string, drive: string) {
     processTree,
     linuxNonceSha256: sha(linuxNonce),
     windowsNonceSha256: sha(nonce),
+    argumentFidelity: { path: realpathSync(argumentPath), nonceSha256: sha(nonce) },
     procVersion: readFileSync("/proc/version", "utf8"),
     mountInfo: readFileSync("/proc/self/mountinfo", "utf8"),
   });
@@ -268,14 +270,44 @@ function windows(out: string, captureOnly: boolean) {
   const list = rawWslCommand(out, "wsl-list", ["--list", "--verbose"]).stdout.text.trim();
   writeFileSync(join(out, "wsl-list.txt"), list);
   requireDistro2(list);
-  const wsl = (args: string[]) =>
-    command("wsl.exe", ["--distribution", DISTRO, "--user", "root", "--", ...args]);
-  const translated = wsl(["wslpath", "-a", "-u", out]);
-  const script = wsl(["wslpath", "-a", "-u", fileURLToPath(import.meta.url)]);
+  const wsl = (name: string, args: string[]) =>
+    rawWslCommand(out, name, [
+      "--distribution",
+      DISTRO,
+      "--user",
+      "root",
+      "--exec",
+      ...args,
+    ]).stdout.text.trim();
+  const translated = wsl("wslpath-output", ["wslpath", "-a", "-u", out]);
+  const script = wsl("wslpath-script", ["wslpath", "-a", "-u", fileURLToPath(import.meta.url)]);
   const nonce = randomBytes(32).toString("hex");
   writeFileSync(join(out, "windows-nonce.txt"), nonce);
+  const argumentPath = join(out, "argument path with spaces");
+  mkdirSync(argumentPath);
+  writeFileSync(join(argumentPath, "nonce.txt"), nonce);
+  const translatedArgument = wsl("wslpath-spaces", ["wslpath", "-a", "-u", argumentPath]);
+  const returnedArgument = wsl("wslpath-spaces-return", [
+    "wslpath",
+    "-a",
+    "-w",
+    translatedArgument,
+  ]);
+  assert.equal(
+    realpathSync(returnedArgument),
+    realpathSync(argumentPath),
+    "WSL must preserve Windows backslashes and spaces",
+  );
   const drive = resolve(out).slice(0, 1);
-  wsl(["/usr/local/bin/node", script, "linux", translated, nonce, drive]);
+  wsl("linux-probe", [
+    "/usr/local/bin/node",
+    script,
+    "linux",
+    translated,
+    nonce,
+    drive,
+    translatedArgument,
+  ]);
   const receipt = JSON.parse(readFileSync(join(out, "linux.json"), "utf8")) as {
     sources: Record<string, string>;
     linuxNonceSha256: string;
@@ -299,7 +331,7 @@ function windows(out: string, captureOnly: boolean) {
 }
 
 async function main() {
-  const [mode, directory, nonce, drive] = process.argv.slice(2);
+  const [mode, directory, nonce, drive, argumentPath] = process.argv.slice(2);
   if (mode === "probe-parent" || mode === "probe-leaf") {
     assert.equal(process.platform, "linux");
     if (mode === "probe-leaf") console.log(process.pid);
@@ -321,8 +353,8 @@ async function main() {
   const out = resolve(directory);
   try {
     if (mode === "linux") {
-      assert.ok(nonce && drive);
-      await linux(out, nonce, drive);
+      assert.ok(nonce && drive && argumentPath);
+      await linux(out, nonce, drive, argumentPath);
     } else {
       assert.ok(mode === "windows" || mode === "capture");
       windows(out, mode === "capture");
