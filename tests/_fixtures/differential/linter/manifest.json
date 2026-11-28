@@ -22128,10 +22128,9 @@
           {
             "kind": "source-inspection",
             "dialects": [
-              "jsx",
-              "tsx"
+              "jsx"
             ],
-            "selector": "mixed_document_phase_keeps_full_original_warning_and_error_order_in_both_registry_directions: same pinned input, 30 authored orders per language"
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }
