@@ -53,8 +53,11 @@ function lockPackages(file: string): CargoLockPackage[] {
     .split(/^\[\[package\]\]\s*$/m)
     .slice(1)
     .map((block) => {
+      // A following TOML table (notably [[patch.unused]]) is not part of
+      // this package's identity. Only actual [[package]] tables are eligible.
+      const fields = block.split(/^[\t ]*\[/m, 1)[0] ?? "";
       const row: Partial<CargoLockPackage> = {};
-      for (const match of block.matchAll(/^(name|version|source|checksum) = ("[^\n]*")$/gm)) {
+      for (const match of fields.matchAll(/^(name|version|source|checksum) = ("[^\n]*")$/gm)) {
         const field = match[1];
         const encoded = match[2];
         assert.ok(field && isCargoLockField(field), "invalid Cargo lock identity field");

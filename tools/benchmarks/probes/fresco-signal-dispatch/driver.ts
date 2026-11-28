@@ -300,11 +300,12 @@ try {
       env: buildEnv,
     });
     fs.writeFileSync(path.join(dir, "metadata.json"), metadata);
+    // Preserve the exact resolved lock even when its identity check rejects it.
+    fs.cpSync(pkg, path.join(dir, "package"), { recursive: true });
     const resolvedDependencyIdentity = dependencyIdentity(
       path.join(repo, "Cargo.lock"),
       path.join(pkg, "Cargo.lock"),
     );
-    fs.cpSync(pkg, path.join(dir, "package"), { recursive: true });
     const build = command(
       "cargo",
       [`+${toolchain}`, "build", "--locked", "--release", "--message-format=json"],
