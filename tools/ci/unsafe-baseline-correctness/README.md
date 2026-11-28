@@ -30,6 +30,16 @@ runner prefers over PATH. Retain the original summary command, full -vv diff
 run, original writer custody controls, stdout, stderr and coverage-report.txt.
 Custody-control fake Cargo is test-only and never product evidence.
 
+The npm command is a JavaScript launcher. Bind its published 0.27.2 launcher
+and loader bytes, wrapper/native package manifests, actual resolved x86_64
+ELF bytes and native version independently. Retain the actual Pkl ELF and
+repeat complete identity checks after all coverage commands. The launcher SHA
+alone grants no native-provider identity credit.
+Partial provider observations remain in `pkl-candidates.jsonl`; a recheck
+failure is recorded while the remaining source/corpus/result receipts finish.
+The native ELF hash binds observed bytes; it does not claim an independent
+verification of the native package tarball's SRI.
+
 The observer preserves returned synchronous child stdout/stderr, arguments,
 input, status, signal and thrown errors without changing the invocation or
 result. It addresses first assertions that fail before .snap.actual exists.

@@ -3,7 +3,15 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { sha, read, fileManifest, originalPkl, verifyCli, coverageImage } from "./custody.ts";
+import {
+  sha,
+  read,
+  fileManifest,
+  capturePkl,
+  recheckPkl,
+  verifyCli,
+  coverageImage,
+} from "./custody.ts";
 
 const source = process.env.UNSAFE_BASELINE_SOURCE;
 const mode = process.env.UNSAFE_BASELINE_MODE;
@@ -111,7 +119,7 @@ function run(label: string, command: string, args: string[], env = process.env) 
 let passed = true;
 try {
   if (mode === "coverage") {
-    json("pkl.json", originalPkl(root, protectedPaths));
+    capturePkl(root, protectedPaths, out);
     passed =
       run("coverage-original", "node", ["tools/ci/commands/github/write-coverage-summary.ts"]) &&
       passed;
@@ -233,6 +241,7 @@ try {
   });
   throw error;
 } finally {
+  if (mode === "coverage") passed = recheckPkl(root, protectedPaths, out) && passed;
   // Materialized snapshot fixtures may intentionally change during their tests.
   // Product/harness/lock bytes must remain the exact checked-out source.
   const after = manifest();
