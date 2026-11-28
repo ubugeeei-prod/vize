@@ -65,7 +65,7 @@ impl ScriptRule for NoDeprecatedModelDefinition {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     continue;
                 };
-                if property.computed || property_key_name(&property.key) != Some("model") {
+                if property.key.is_computed() || property_key_name(&property.key) != Some("model") {
                     continue;
                 }
                 if matches!(

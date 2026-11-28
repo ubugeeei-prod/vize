@@ -12,7 +12,8 @@ use oxc_ast::ast::{BindingPattern, Declaration, ImportDeclarationSpecifier, Prog
 pub(super) fn binds_non_vue(program: &Program<'_>, name: &str) -> bool {
     program.body.iter().any(|statement| match statement {
         Statement::ImportDeclaration(declaration) => {
-            let vue = super::owners::is_vue_module(&declaration.source.value);
+            let vue =
+                super::owners::is_vue_module(crate::string_literal::text(&declaration.source));
             declaration
                 .specifiers
                 .iter()
@@ -32,10 +33,7 @@ pub(super) fn binds_non_vue(program: &Program<'_>, name: &str) -> bool {
                     }
                 })
         }
-        Statement::ExportNamedDeclaration(export) => export
-            .declaration
-            .as_ref()
-            .is_some_and(|declaration| declares(declaration, name)),
+        Statement::ExportDeclaration(export) => declares(&export.declaration, name),
         _ => statement
             .as_declaration()
             .is_some_and(|declaration| declares(declaration, name)),

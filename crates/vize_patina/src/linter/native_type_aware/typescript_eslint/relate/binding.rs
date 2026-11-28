@@ -64,7 +64,11 @@ pub(super) fn resolve(program: &Program<'_>, references: &[(u32, u32)]) -> Vec<B
             if !matches!(declarator.id, BindingPattern::BindingIdentifier(_)) {
                 return Binding::Assigned;
             }
-            if declarator.kind == VariableDeclarationKind::Var {
+            let statement = match nodes.parent_kind(declaration.id()) {
+                AstKind::VariableDeclaration(statement) => Some(statement),
+                _ => None,
+            };
+            if statement.is_some_and(|statement| statement.kind == VariableDeclarationKind::Var) {
                 let use_scope = use_node.scope_id();
                 let mut scope = scoping.scope_parent_id(declaration.scope_id());
                 while let Some(current) = scope {
@@ -74,10 +78,7 @@ pub(super) fn resolve(program: &Program<'_>, references: &[(u32, u32)]) -> Vec<B
                     scope = scoping.scope_parent_id(current);
                 }
             }
-            let declared = matches!(
-                nodes.parent_kind(declaration.id()),
-                AstKind::VariableDeclaration(statement) if statement.declare
-            );
+            let declared = statement.is_some_and(|statement| statement.declare);
             match (&declarator.id, &declarator.type_annotation) {
                 (BindingPattern::BindingIdentifier(name), Some(_))
                     if declarator.init.is_none() && !declarator.definite && !declared =>

@@ -8,7 +8,8 @@
 use std::cell::Cell;
 
 use oxc_ast::ast::{
-    BindingIdentifier, BindingPattern, Expression, VariableDeclarationKind, VariableDeclarator,
+    BindingIdentifier, BindingPattern, Expression, VariableDeclaration, VariableDeclarationKind,
+    VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_syntax::scope::{ScopeFlags, ScopeId};
@@ -80,26 +81,18 @@ struct Collector {
     trail: ScopeTrail,
 }
 
-impl<'a> Visit<'a> for Collector {
-    fn enter_scope(&mut self, flags: ScopeFlags, _: &Cell<Option<ScopeId>>) {
-        self.trail.enter(flags);
-    }
-
-    fn leave_scope(&mut self) {
-        self.trail.leave();
-    }
-
-    fn visit_variable_declarator(&mut self, declarator: &VariableDeclarator<'a>) {
+impl Collector {
+    fn declarator(&mut self, declarator: &VariableDeclarator<'_>, kind: VariableDeclarationKind) {
         let BindingPattern::BindingIdentifier(binding) = &declarator.id else {
             walk::walk_variable_declarator(self, declarator);
             return;
         };
-        let scope = if declarator.kind == VariableDeclarationKind::Var {
+        let scope = if kind == VariableDeclarationKind::Var {
             self.trail.innermost_var()
         } else {
             self.trail.innermost()
         };
-        let this_alias = declarator.kind == VariableDeclarationKind::Const
+        let this_alias = kind == VariableDeclarationKind::Const
             && matches!(
                 declarator
                     .init
@@ -111,6 +104,22 @@ impl<'a> Visit<'a> for Collector {
             .declare(scope, binding.name.as_str(), this_alias);
         if let Some(init) = &declarator.init {
             self.visit_expression(init);
+        }
+    }
+}
+
+impl<'a> Visit<'a> for Collector {
+    fn enter_scope(&mut self, flags: ScopeFlags, _: &Cell<Option<ScopeId>>) {
+        self.trail.enter(flags);
+    }
+
+    fn leave_scope(&mut self) {
+        self.trail.leave();
+    }
+
+    fn visit_variable_declaration(&mut self, declaration: &VariableDeclaration<'a>) {
+        for declarator in &declaration.declarations {
+            self.declarator(declarator, declaration.kind);
         }
     }
 

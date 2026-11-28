@@ -104,7 +104,7 @@ fn binding_value<'a>(binding: &MarkupBinding<'a>) -> AttrValue<'a> {
 
 fn expression_value<'a>(expression: &'a Expression<'a>) -> AttrValue<'a> {
     match expression {
-        Expression::StringLiteral(literal) => AttrValue::Str(literal.value.as_str()),
+        Expression::StringLiteral(literal) => AttrValue::Str(crate::string_literal::text(literal)),
         Expression::NumericLiteral(literal) => AttrValue::Num(literal.value),
         Expression::BooleanLiteral(literal) => AttrValue::Bool(literal.value),
         Expression::NullLiteral(_) => AttrValue::Null,

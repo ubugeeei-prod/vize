@@ -69,7 +69,7 @@ impl NoMutatingProps {
         if let Some(parsed) = ctx
             .sfc_scripts()
             .and_then(|scripts| scripts.script_setup())
-            .filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+            .filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
         {
             let (runtime_props, runtime_locals) = script_mutations::runtime_prop_scope(
                 &parsed.program,
@@ -249,7 +249,7 @@ impl Rule for NoMutatingProps {
             let Some(parsed) = ctx
                 .sfc_scripts()
                 .and_then(|scripts| scripts.script_setup())
-                .filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+                .filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
             else {
                 return;
             };

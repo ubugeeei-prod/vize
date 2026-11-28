@@ -275,10 +275,14 @@ impl Visitor<'_, '_> {
                 self.bind_ref_properties(object, depth);
                 return;
             }
-            let copies_value = object
-                .properties
-                .iter()
-                .any(|property| property.key.static_name().as_deref() == Some("value"));
+            let copies_value = object.properties.iter().any(|property| {
+                property
+                    .key
+                    .static_name()
+                    .as_ref()
+                    .map(crate::string_literal::name_text)
+                    == Some("value")
+            });
             if copies_value && init.is_some_and(|expr| self.same_scope_ref(expr)) {
                 self.report(object.span);
             }
@@ -310,7 +314,7 @@ impl Visitor<'_, '_> {
 
     pub(super) fn record_import(&mut self, import: &ImportDeclaration<'_>) {
         let vue = crate::rules::script::composition_api::is_composition_api_module(
-            import.source.value.as_str(),
+            crate::string_literal::text(&import.source),
         );
         let Some(specifiers) = &import.specifiers else {
             return;

@@ -8,9 +8,10 @@ use oxc_ast::ast::{
     ArrowFunctionExpression, BindingIdentifier, BindingPattern, CatchClause, Class, ClassElement,
     Expression, ForInStatement, ForOfStatement, ForStatementLeft, FormalParameters, Function,
     ImportDeclaration, ImportDeclarationSpecifier, ObjectProperty, PropertyKind, Statement,
-    TSEnumDeclaration, TSGlobalDeclaration, TSImportEqualsDeclaration, TSInterfaceDeclaration,
-    TSModuleDeclaration, TSModuleDeclarationBody, TSModuleDeclarationName, TSTypeAliasDeclaration,
-    TSTypeParameterDeclaration, VariableDeclarationKind, VariableDeclarator,
+    TSEnumDeclaration, TSExternalModuleDeclaration, TSGlobalDeclaration, TSImportEqualsDeclaration,
+    TSInterfaceDeclaration, TSNamespaceDeclaration, TSNamespaceDeclarationBody,
+    TSTypeAliasDeclaration, TSTypeParameterDeclaration, VariableDeclaration,
+    VariableDeclarationKind,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_ecmascript::BoundNames;
@@ -306,37 +307,39 @@ impl<'a> Visit<'a> for Classifier {
         walk::walk_object_property(self, property);
     }
 
-    fn visit_variable_declarator(&mut self, declarator: &VariableDeclarator<'a>) {
-        let kind = match declarator.kind {
+    fn visit_variable_declaration(&mut self, declaration: &VariableDeclaration<'a>) {
+        let kind = match declaration.kind {
             VariableDeclarationKind::Let => Kind::Let,
             VariableDeclarationKind::Var => Kind::Var,
             VariableDeclarationKind::Const
             | VariableDeclarationKind::Using
             | VariableDeclarationKind::AwaitUsing => Kind::Const,
         };
-        self.group += 1;
-        let ids = self.record_pattern(
-            &declarator.id,
-            kind,
-            declarator.init.is_some(),
-            false,
-            self.group,
-        );
-        // `const a = () => a()` reads `a` only from inside its own value.
-        if let (BindingPattern::BindingIdentifier(_), Some(init)) =
-            (&declarator.id, &declarator.init)
-            && matches!(
-                init.without_parentheses(),
-                Expression::FunctionExpression(_) | Expression::ArrowFunctionExpression(_)
-            )
-        {
-            for id in ids {
-                if let Some(info) = self.infos.get_mut(&id) {
-                    info.self_spans.push(init.span());
+        for declarator in &declaration.declarations {
+            self.group += 1;
+            let ids = self.record_pattern(
+                &declarator.id,
+                kind,
+                declarator.init.is_some(),
+                false,
+                self.group,
+            );
+            // `const a = () => a()` reads `a` only from inside its own value.
+            if let (BindingPattern::BindingIdentifier(_), Some(init)) =
+                (&declarator.id, &declarator.init)
+                && matches!(
+                    init.without_parentheses(),
+                    Expression::FunctionExpression(_) | Expression::ArrowFunctionExpression(_)
+                )
+            {
+                for id in ids {
+                    if let Some(info) = self.infos.get_mut(&id) {
+                        info.self_spans.push(init.span());
+                    }
                 }
             }
+            walk::walk_variable_declarator(self, declarator);
         }
-        walk::walk_variable_declarator(self, declarator);
     }
 
     fn visit_for_in_statement(&mut self, statement: &ForInStatement<'a>) {
@@ -454,25 +457,23 @@ impl<'a> Visit<'a> for Classifier {
         walk::walk_ts_enum_declaration(self, declaration);
     }
 
-    fn visit_ts_module_declaration(&mut self, declaration: &TSModuleDeclaration<'a>) {
-        let dotted = self.dotted.contains(&declaration.span);
-        if let TSModuleDeclarationName::Identifier(id) = &declaration.id
-            && !dotted
-        {
-            self.note(id, Note::owning(Kind::Type, declaration.span));
+    fn visit_ts_namespace_declaration(&mut self, declaration: &TSNamespaceDeclaration<'a>) {
+        if !self.dotted.contains(&declaration.span) {
+            self.note(&declaration.id, Note::owning(Kind::Type, declaration.span));
         }
-        if let Some(TSModuleDeclarationBody::TSModuleDeclaration(inner)) = &declaration.body {
+        if let TSNamespaceDeclarationBody::TSNamespaceDeclaration(inner) = &declaration.body {
             self.dotted.push(inner.span);
         }
-        let ambient = declaration.declare
-            || matches!(declaration.id, TSModuleDeclarationName::StringLiteral(_));
-        if ambient {
-            self.ambient += 1;
-        }
-        walk::walk_ts_module_declaration(self, declaration);
-        if ambient {
-            self.ambient -= 1;
-        }
+        let ambient = u32::from(declaration.declare);
+        self.ambient += ambient;
+        walk::walk_ts_namespace_declaration(self, declaration);
+        self.ambient -= ambient;
+    }
+
+    fn visit_ts_external_module_declaration(&mut self, it: &TSExternalModuleDeclaration<'a>) {
+        self.ambient += 1;
+        walk::walk_ts_external_module_declaration(self, it);
+        self.ambient -= 1;
     }
 
     fn visit_ts_global_declaration(&mut self, declaration: &TSGlobalDeclaration<'a>) {

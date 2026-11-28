@@ -117,7 +117,9 @@ fn aliased_prop<'a>(
                     .is_some_and(|argument| is_props(argument, semantic, props))
             {
                 return match call.arguments.get(1) {
-                    Some(Argument::StringLiteral(key)) => Some(key.value.as_str().into()),
+                    Some(Argument::StringLiteral(key)) => {
+                        Some(crate::string_literal::text(key).into())
+                    }
                     _ => None,
                 };
             }
@@ -127,7 +129,10 @@ fn aliased_prop<'a>(
     if !is_props(skip_as(expression.object()), semantic, props) {
         return None;
     }
-    expression.static_property_name().map(Into::into)
+    expression
+        .static_property_name()
+        .map(crate::string_literal::js_text)
+        .map(Into::into)
 }
 
 /// `props` itself or `toRefs(props)`.

@@ -4,8 +4,9 @@ use crate::context::LintContext;
 use crate::linter::sfc_scripts::BlockSemantic;
 use crate::rules::script::vue_object::VueObjects;
 use oxc_ast::ast::{
-    ArrayExpressionElement, BindingPattern, Expression, ImportDeclarationSpecifier,
-    ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
+    ArrayExpressionElement, ArrowFunctionBody, BindingPattern, Expression,
+    ImportDeclarationSpecifier, ObjectExpression, ObjectPropertyKind, Program, PropertyKey,
+    Statement,
 };
 use oxc_ast_visit::{Visit, walk::walk_object_expression};
 use oxc_semantic::SemanticBuilderReturn;
@@ -150,7 +151,7 @@ fn collect_options_object(object: &ObjectExpression<'_>, names: &mut FxHashSet<C
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         match property_key_name(&property.key) {
@@ -171,7 +172,7 @@ fn collect_array_or_object(expression: &Expression<'_>, names: &mut FxHashSet<Co
         Expression::ArrayExpression(array) => {
             for element in &array.elements {
                 if let ArrayExpressionElement::StringLiteral(literal) = element {
-                    names.insert(CompactString::new(literal.value.as_str()));
+                    names.insert(crate::string_literal::owned(literal));
                 }
             }
         }
@@ -194,7 +195,7 @@ fn collect_object_keys_from_object(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if !property.computed
+        if !property.key.is_computed()
             && let Some(name) = property_key_name(&property.key)
         {
             names.insert(CompactString::new(name));
@@ -210,17 +211,12 @@ fn returned_object<'a>(expression: &'a Expression<'a>) -> Option<&'a ObjectExpre
             .statements
             .iter()
             .find_map(returned_object_statement),
-        Expression::ArrowFunctionExpression(arrow) if arrow.expression => {
-            let Statement::ExpressionStatement(statement) = arrow.body.statements.first()? else {
-                return None;
-            };
-            object_expression(&statement.expression)
-        }
-        Expression::ArrowFunctionExpression(arrow) => arrow
-            .body
-            .statements
-            .iter()
-            .find_map(returned_object_statement),
+        Expression::ArrowFunctionExpression(arrow) => match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => {
+                body.statements.iter().find_map(returned_object_statement)
+            }
+            body => object_expression(body.as_expression()?),
+        },
         _ => None,
     }
 }
@@ -242,7 +238,9 @@ fn object_expression<'a>(expression: &'a Expression<'a>) -> Option<&'a ObjectExp
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

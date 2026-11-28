@@ -63,7 +63,7 @@ pub(super) fn check(
             ..ParseOptions::default()
         })
         .parse();
-    if !parsed.panicked && parsed.diagnostics.is_empty() {
+    if !parsed.fatal_error && parsed.diagnostics.is_empty() {
         visitor.visit_program(&parsed.program);
     }
 }
@@ -158,8 +158,10 @@ impl<'a> Visit<'a> for ThisMembers<'_, '_> {
     }
 
     fn visit_computed_member_expression(&mut self, member: &ComputedMemberExpression<'a>) {
-        let property = member.static_property_name();
-        self.check_member(&member.object, property.as_ref().map(|name| name.as_str()));
+        let property = member
+            .static_property_name()
+            .map(crate::string_literal::js_text);
+        self.check_member(&member.object, property);
         walk::walk_computed_member_expression(self, member);
     }
 }

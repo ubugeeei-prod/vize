@@ -18,12 +18,12 @@
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::{
-    BindingPattern, CallExpression, Declaration, Expression, ExpressionStatement, Program,
-    Statement, TSType, TSTypeName, VariableDeclarator,
+    ArrowFunctionBody, BindingPattern, CallExpression, Declaration, Expression,
+    ExpressionStatement, Program, Statement, TSType, TSTypeName, VariableDeclarator,
 };
 use oxc_ast_visit::{
     Visit,
-    walk::{walk_expression_statement, walk_variable_declarator},
+    walk::{walk_arrow_function_body, walk_expression_statement, walk_variable_declarator},
 };
 use oxc_span::{GetSpan, Span};
 use vize_l0::config::PropsDestructureMode;
@@ -126,6 +126,13 @@ impl DefinePropsDestructuringVisitor<'_, '_> {
         self.result
             .add_diagnostic(LintDiagnostic::warn(META.name, message, start, end).with_help(help));
     }
+    fn check_statement_expression(&mut self, expression: &Expression<'_>) {
+        if self.mode == PropsDestructureMode::Always
+            && let Some(call) = define_props_call(expression, self.program, self.source)
+        {
+            self.prefer_destructuring(call.call_span);
+        }
+    }
     fn prefer_destructuring(&mut self, span: Span) {
         self.report(span, "Prefer destructuring the return value of defineProps().", "Use `const { prop = defaultValue } = defineProps<Props>()`; Vue 3.5+ preserves reactivity.");
     }
@@ -152,12 +159,16 @@ impl<'a> Visit<'a> for DefinePropsDestructuringVisitor<'a, '_> {
     }
 
     fn visit_expression_statement(&mut self, it: &ExpressionStatement<'a>) {
-        if self.mode == PropsDestructureMode::Always
-            && let Some(call) = define_props_call(&it.expression, self.program, self.source)
-        {
-            self.prefer_destructuring(call.call_span);
-        }
+        self.check_statement_expression(&it.expression);
         walk_expression_statement(self, it);
+    }
+
+    // A concise arrow body is checked like an expression statement.
+    fn visit_arrow_function_body(&mut self, it: &ArrowFunctionBody<'a>) {
+        if let Some(expression) = it.as_expression() {
+            self.check_statement_expression(expression);
+        }
+        walk_arrow_function_body(self, it);
     }
 }
 
@@ -265,7 +276,7 @@ fn type_declares_props(ty: &TSType<'_>, program: &Program<'_>, source: &str, dep
 
 fn declaration<'a>(statement: &'a Statement<'a>) -> Option<&'a Declaration<'a>> {
     match statement {
-        Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+        Statement::ExportDeclaration(export) => Some(&export.declaration),
         _ => statement.as_declaration(),
     }
 }

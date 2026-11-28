@@ -49,7 +49,7 @@ pub(super) fn plan(
             SourceType::ts()
         };
         let parsed = Parser::new(&allocator, &block.content, source_type).parse();
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             continue;
         }
         let mut collector = queries::Collector {

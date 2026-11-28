@@ -66,7 +66,7 @@ pub(super) fn collect_with<R: Default>(
         SourceType::ts()
     };
     let parsed = Parser::new(&allocator, source, source_type).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         let empty = Collected {
             program: Value::Null,
             nodes: Vec::new(),

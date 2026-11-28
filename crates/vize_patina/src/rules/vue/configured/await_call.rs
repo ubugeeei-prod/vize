@@ -8,7 +8,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::{
-    Argument, AwaitExpression, CallExpression, Expression, FunctionBody,
+    Argument, ArrowFunctionBody, AwaitExpression, CallExpression, Expression,
     ImportDeclarationSpecifier, ObjectExpression, ObjectPropertyKind, Program, Statement,
 };
 use oxc_ast_visit::{
@@ -100,7 +100,7 @@ fn imports(program: &Program<'_>) -> Vec<(String, Vec<Binding>)> {
         if import.import_kind.is_type() {
             continue;
         }
-        let module = String::from(import.source.value.as_str());
+        let module = crate::string_literal::owned(&import.source);
         let slot = grouped
             .iter_mut()
             .find(|(name, _)| name == module)
@@ -186,24 +186,33 @@ impl Components<'_> {
             match &property.value {
                 Expression::FunctionExpression(function) => {
                     if let Some(body) = &function.body {
-                        self.scan_setup(body);
+                        self.scan_setup(&body.statements, None);
                     }
                 }
-                Expression::ArrowFunctionExpression(arrow) => self.scan_setup(&arrow.body),
+                Expression::ArrowFunctionExpression(arrow) => match &arrow.body {
+                    ArrowFunctionBody::FunctionBody(body) => {
+                        self.scan_setup(&body.statements, None)
+                    }
+                    body => self.scan_setup(&[], body.as_expression()),
+                },
                 _ => {}
             }
         }
     }
 
-    fn scan_setup(&mut self, body: &FunctionBody<'_>) {
+    /// Scan a setup body: its statements, or a concise arrow's expression.
+    fn scan_setup(&mut self, statements: &[Statement<'_>], concise: Option<&Expression<'_>>) {
         let mut scan = Scan {
             restrictions: self.restrictions,
             bindings: self.bindings,
             after_await: false,
             findings: Vec::new(),
         };
-        for statement in &body.statements {
+        for statement in statements {
             scan.visit_statement(statement);
+        }
+        if let Some(expression) = concise {
+            scan.visit_expression(expression);
         }
         self.findings.append(&mut scan.findings);
     }

@@ -68,7 +68,7 @@ fn descriptor_type_array<'a>(object: &'a ObjectExpression<'a>) -> Option<&'a Arr
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed || property_key_name(&property.key) != Some("type") {
+        if property.key.is_computed() || property_key_name(&property.key) != Some("type") {
             continue;
         }
         return match &property.value {

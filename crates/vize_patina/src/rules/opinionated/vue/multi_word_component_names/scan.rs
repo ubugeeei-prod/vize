@@ -26,7 +26,7 @@ pub(super) struct NameFinding {
 }
 
 pub(super) fn scan_normal_script(parsed: &ParserReturn<'_>, offset: u32, scan: &mut Scan) {
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return;
     }
     scan.has_non_vue_program |= !parsed.program.body.is_empty();
@@ -41,7 +41,7 @@ pub(super) fn scan_normal_script(parsed: &ParserReturn<'_>, offset: u32, scan: &
 }
 
 pub(super) fn scan_setup_script(parsed: &ParserReturn<'_>, offset: u32, scan: &mut Scan) {
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return;
     }
     scan.has_vue = true;
@@ -73,7 +73,7 @@ impl Scanner<'_, '_> {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 return None;
             };
-            is_name_key(property.computed, &property.key).then_some(property)
+            is_name_key(property.key.is_computed(), &property.key).then_some(property)
         }) else {
             return;
         };
@@ -95,7 +95,12 @@ impl Scanner<'_, '_> {
         let Some(member) = call.callee.get_inner_expression().as_member_expression() else {
             return false;
         };
-        if member.static_property_name() != Some("component") || call.arguments.len() != 2 {
+        if member
+            .static_property_name()
+            .map(crate::string_literal::js_text)
+            != Some("component")
+            || call.arguments.len() != 2
+        {
             return false;
         }
         self.scan.has_vue = true;
@@ -144,7 +149,12 @@ impl<'a> Visit<'a> for Scanner<'a, '_> {
         {
             self.note_name_property(object);
         } else if let Some(member) = call.callee.get_inner_expression().as_member_expression()
-            && matches!(member.static_property_name(), Some("extend" | "mixin"))
+            && matches!(
+                member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text),
+                Some("extend" | "mixin")
+            )
             && identifier_name(member.object()) == Some("Vue")
             && let Some(object) = call.arguments.last().and_then(object_argument)
         {
@@ -197,10 +207,10 @@ fn static_argument_name(argument: &Argument<'_>) -> Option<(String, Span)> {
 fn static_name(expression: &Expression<'_>) -> Option<(String, Span)> {
     match expression.get_inner_expression() {
         Expression::StringLiteral(literal) => {
-            Some((literal.value.as_str().to_compact_string(), literal.span))
+            Some((crate::string_literal::owned(literal), literal.span))
         }
         Expression::TemplateLiteral(template) => Some((
-            template.single_quasi()?.as_str().to_compact_string(),
+            crate::string_literal::js_owned(template.single_quasi()?),
             template.span,
         )),
         Expression::NumericLiteral(literal) => {
@@ -225,10 +235,12 @@ fn identifier_name<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
 fn is_name_key(computed: bool, key: &PropertyKey<'_>) -> bool {
     match key {
         PropertyKey::StaticIdentifier(identifier) if !computed => identifier.name == "name",
-        PropertyKey::StringLiteral(literal) => literal.value == "name",
-        PropertyKey::TemplateLiteral(template) => template
-            .single_quasi()
-            .is_some_and(|value| value.as_str() == "name"),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            literal.value == "name"
+        }
+        PropertyKey::TemplateLiteral(template) => {
+            template.single_quasi().is_some_and(|value| value == "name")
+        }
         _ => false,
     }
 }

@@ -204,7 +204,7 @@ fn is_slots_source(object: &Expression<'_>) -> bool {
             matches!(&member.object, Expression::ThisExpression(_))
                 && matches!(
                     &member.expression,
-                    Expression::StringLiteral(key) if is_dollar_slots(key.value.as_str())
+                    Expression::StringLiteral(key) if is_dollar_slots(crate::string_literal::text(key))
                 )
         }
         Expression::CallExpression(call) => is_use_slots_call(call),

@@ -64,7 +64,7 @@ impl ScriptRule for OrderInComponents {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     continue;
                 };
-                if property.computed {
+                if property.key.is_computed() {
                     continue;
                 }
                 let Some(name) = property_key_name(&property.key) else {

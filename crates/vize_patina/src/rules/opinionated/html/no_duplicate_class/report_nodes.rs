@@ -143,7 +143,10 @@ fn record_nodes(expression: &Expression<'_>, parent: Option<Span>, nodes: &mut N
                 };
                 let key = match &property.key {
                     PropertyKey::StaticIdentifier(identifier) => Some(identifier.span),
-                    PropertyKey::StringLiteral(literal) => Some(literal.span),
+                    PropertyKey::StringLiteral(literal)
+                    | PropertyKey::StaticStringLiteral(literal) => Some(literal.span),
+                    PropertyKey::StaticNumericLiteral(literal) => Some(literal.span),
+                    PropertyKey::StaticBigIntLiteral(literal) => Some(literal.span),
                     key => key
                         .as_expression()
                         .map(|key| key.without_parentheses().span()),

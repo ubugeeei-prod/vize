@@ -142,10 +142,12 @@ fn static_array_element_name<'a>(
 ) -> Option<(&'a str, Span)> {
     let expression = element.as_expression()?.get_inner_expression();
     match expression {
-        Expression::StringLiteral(literal) => Some((literal.value.as_str(), literal.span)),
+        Expression::StringLiteral(literal) => {
+            Some((crate::string_literal::text(literal), literal.span))
+        }
         Expression::TemplateLiteral(template) => {
             let name = template.single_quasi()?;
-            Some((name.as_str(), template.span()))
+            Some((crate::string_literal::js_text(name), template.span()))
         }
         _ => None,
     }
@@ -154,15 +156,17 @@ fn static_array_element_name<'a>(
 fn static_property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         PropertyKey::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
+            template.single_quasi().map(crate::string_literal::js_text)
         }
         PropertyKey::ParenthesizedExpression(parenthesized) => {
             match parenthesized.expression.get_inner_expression() {
-                Expression::StringLiteral(literal) => Some(literal.value.as_str()),
+                Expression::StringLiteral(literal) => Some(crate::string_literal::text(literal)),
                 Expression::TemplateLiteral(template) => {
-                    template.single_quasi().map(|value| value.as_str())
+                    template.single_quasi().map(crate::string_literal::js_text)
                 }
                 _ => None,
             }
@@ -193,7 +197,7 @@ fn runtime_names<'s, 'a>(
                 match property {
                     ObjectPropertyKind::ObjectProperty(property) => {
                         if let Some(name) = property.key.static_name() {
-                            names.push(CompactString::new(name.as_ref()));
+                            names.push(crate::string_literal::js_owned(name));
                         }
                     }
                     ObjectPropertyKind::SpreadProperty(spread) => {
@@ -279,7 +283,7 @@ fn named_type<'s, 'a>(
             for interface in interfaces {
                 signature_names(&interface.body.body, names);
                 for heritage in &interface.extends {
-                    if let Expression::Identifier(identifier) = &heritage.expression {
+                    if let TSTypeName::IdentifierReference(identifier) = &heritage.type_name {
                         named_type(identifier.name.as_str(), inputs, depth + 1, names);
                     }
                 }
@@ -310,7 +314,7 @@ fn signature_names(members: &[TSSignature<'_>], names: &mut Vec<CompactString>) 
             _ => continue,
         };
         if let Some(name) = key.static_name() {
-            names.push(CompactString::new(name.as_ref()));
+            names.push(crate::string_literal::js_owned(name));
         }
     }
 }
@@ -341,8 +345,7 @@ fn local_type<'a>(program: &'a Program<'a>, name: &str) -> LocalType<'a> {
                 Declaration::TSImportEqualsDeclaration(import) if import.id.name == name => {
                     return LocalType::Other;
                 }
-                Declaration::TSModuleDeclaration(module) if matches!(&module.id, oxc_ast::ast::TSModuleDeclarationName::Identifier(id) if id.name == name) =>
-                {
+                Declaration::TSNamespaceDeclaration(module) if module.id.name == name => {
                     return LocalType::Other;
                 }
                 _ => {}
@@ -397,7 +400,7 @@ fn local_constant<'s, 'a>(scope: Scope<'s, 'a>, name: &str) -> Binding<'a> {
 
 fn declaration<'a>(statement: &'a Statement<'a>) -> Option<&'a Declaration<'a>> {
     match statement {
-        Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+        Statement::ExportDeclaration(export) => Some(&export.declaration),
         _ => statement.as_declaration(),
     }
 }

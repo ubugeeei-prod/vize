@@ -138,7 +138,10 @@ impl<'a> Collector<'_, 'a> {
                 let Expression::Identifier(object) = skip_ts_as(member.object()) else {
                     return false;
                 };
-                match member.static_property_name() {
+                match member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text)
+                {
                     Some("component" | "mixin") => true,
                     Some("extend") => object.name == "Vue",
                     _ => false,
@@ -167,7 +170,7 @@ impl<'a> Collector<'_, 'a> {
             AstKind::ImportSpecifier(specifier) if specifier.imported.is_identifier() => {
                 matches!(
                     nodes.parent_kind(declaration.id()),
-                    AstKind::ImportDeclaration(import) if vue_module(&import.source.value)
+                    AstKind::ImportDeclaration(import) if vue_module(crate::string_literal::text(&import.source))
                 )
             }
             AstKind::VariableDeclarator(declarator)
@@ -182,7 +185,7 @@ impl<'a> Collector<'_, 'a> {
                     {
                         matches!(
                             call.arguments.first(),
-                            Some(Argument::StringLiteral(source)) if vue_module(&source.value)
+                            Some(Argument::StringLiteral(source)) if vue_module(crate::string_literal::text(source))
                         )
                     }
                     _ => true,

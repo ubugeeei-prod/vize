@@ -13,7 +13,7 @@ impl<'a> MarkupBinding<'a> {
             && let Some(JSXAttributeValue::ExpressionContainer(container)) = &node.value
             && let JSXExpression::StringLiteral(value) = &container.expression
         {
-            return Some(value.value.as_str());
+            return Some(crate::string_literal::text(value));
         }
         self.expression().and_then(string_literal_value)
     }

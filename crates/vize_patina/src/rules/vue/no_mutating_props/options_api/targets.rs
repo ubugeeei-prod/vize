@@ -31,7 +31,9 @@ fn member<'a>(
     loop {
         let object = member.object().get_inner_expression();
         if matches!(object, Expression::ThisExpression(_)) {
-            let name = member.static_property_name()?;
+            let name = member
+                .static_property_name()
+                .map(crate::string_literal::js_text)?;
             return props.contains(name).then_some((name, deep));
         }
         member = object.get_member_expr()?;
@@ -41,7 +43,7 @@ fn member<'a>(
 
 pub(super) fn object_assign(expression: &Expression<'_>) -> bool {
     expression.get_member_expr().is_some_and(|member| {
-        member.static_property_name() == Some("assign")
+        member.static_property_name().map(crate::string_literal::js_text) == Some("assign")
             && matches!(member.object().get_inner_expression(), Expression::Identifier(identifier) if identifier.name.as_str() == "Object")
     })
 }

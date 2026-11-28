@@ -68,7 +68,8 @@ impl ScriptRule for RequireRenderReturn {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     continue;
                 };
-                if property.computed || property_key_name(&property.key) != Some("render") {
+                if property.key.is_computed() || property_key_name(&property.key) != Some("render")
+                {
                     continue;
                 }
                 if render_returns(&property.value) == Some(false) {
@@ -83,11 +84,13 @@ impl ScriptRule for RequireRenderReturn {
 /// its body does not, and `None` when the value is not an inline function.
 fn render_returns(value: &Expression<'_>) -> Option<bool> {
     match value.get_inner_expression() {
-        Expression::ArrowFunctionExpression(arrow) if arrow.expression => Some(true),
-        Expression::ArrowFunctionExpression(arrow) => Some(body_returns_value(
-            &arrow.body.statements,
-            declared_type(arrow.return_type.as_deref()),
-        )),
+        Expression::ArrowFunctionExpression(arrow) => match arrow.body.as_function_body() {
+            None => Some(true),
+            Some(body) => Some(body_returns_value(
+                &body.statements,
+                declared_type(arrow.return_type.as_deref()),
+            )),
+        },
         Expression::FunctionExpression(function) => function.body.as_ref().map(|body| {
             body_returns_value(
                 &body.statements,

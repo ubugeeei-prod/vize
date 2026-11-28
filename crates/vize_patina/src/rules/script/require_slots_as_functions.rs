@@ -287,7 +287,12 @@ fn member_of<'a>(expression: &'a Expression<'a>) -> Option<&'a MemberExpression<
 
 fn slot_property_span(member: &MemberExpression<'_>) -> Option<Span> {
     let slots = member_of(member.object())?;
-    if slots.static_property_name() != Some("$slots") || !is_this(slots.object()) {
+    if slots
+        .static_property_name()
+        .map(crate::string_literal::js_text)
+        != Some("$slots")
+        || !is_this(slots.object())
+    {
         return None;
     }
     match member {

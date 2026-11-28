@@ -2,8 +2,8 @@
 //! No aliases, control flow, factory names or other option groups are resolved.
 
 use oxc_ast::ast::{
-    ArrayExpressionElement, ExportDefaultDeclarationKind, Expression, ObjectExpression,
-    ObjectPropertyKind, Program, PropertyKey, Statement,
+    ArrayExpressionElement, ArrowFunctionBody, ExportDefaultDeclarationKind, Expression,
+    ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
 };
 
 const MAX_ITEMS: usize = 4096;
@@ -13,7 +13,10 @@ pub(super) fn normal_setup_is_complete(program: &Program<'_>) -> bool {
         // Named/default re-exports are not a direct, authenticated options object.
         if matches!(
             statement,
-            Statement::ExportNamedDeclaration(_) | Statement::ExportAllDeclaration(_)
+            Statement::ExportNamedDeclaration(_)
+                | Statement::ExportDeclaration(_)
+                | Statement::ExportFromDeclaration(_)
+                | Statement::ExportAllDeclaration(_)
         ) {
             return false;
         }
@@ -31,12 +34,14 @@ pub(super) fn normal_setup_is_complete(program: &Program<'_>) -> bool {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 return false;
             };
-            if property.computed {
+            if property.key.is_computed() {
                 return false;
             }
             let name = match &property.key {
                 PropertyKey::StaticIdentifier(key) => key.name.as_str(),
-                PropertyKey::StringLiteral(key) => key.value.as_str(),
+                PropertyKey::StringLiteral(key) | PropertyKey::StaticStringLiteral(key) => {
+                    crate::string_literal::text(key)
+                }
                 _ => return false,
             };
             match name {
@@ -76,14 +81,10 @@ fn returned_keys_complete(value: &Expression<'_>) -> bool {
             };
             &body.statements
         }
-        Expression::ArrowFunctionExpression(arrow) if arrow.expression => {
-            let [Statement::ExpressionStatement(statement)] = arrow.body.statements.as_slice()
-            else {
-                return false;
-            };
-            return static_return_keys(&statement.expression);
-        }
-        Expression::ArrowFunctionExpression(arrow) => &arrow.body.statements,
+        Expression::ArrowFunctionExpression(arrow) => match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => &body.statements,
+            body => return body.as_expression().is_some_and(static_return_keys),
+        },
         _ => return false,
     };
     if statements.len() > MAX_ITEMS {
@@ -133,7 +134,7 @@ fn object_keys_complete(object: &ObjectExpression<'_>) -> bool {
     object.properties.len() <= MAX_ITEMS
         && object.properties.iter().all(|property| {
             matches!(property, ObjectPropertyKind::ObjectProperty(property)
-            if !property.computed && matches!(&property.key,
-                PropertyKey::StaticIdentifier(_) | PropertyKey::StringLiteral(_)))
+            if !property.key.is_computed() && matches!(&property.key,
+                PropertyKey::StaticIdentifier(_) | PropertyKey::StringLiteral(_) | PropertyKey::StaticStringLiteral(_)))
         })
 }

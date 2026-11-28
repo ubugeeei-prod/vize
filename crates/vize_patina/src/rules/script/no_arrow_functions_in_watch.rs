@@ -98,7 +98,7 @@ fn check_watch_object(watch: &ObjectExpression<'_>, offset: usize, result: &mut 
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         match &property.value {
@@ -136,7 +136,7 @@ fn object_form_arrow_handler<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if !matches!(property_key_name(&property.key), Some("handler")) {
@@ -173,7 +173,7 @@ fn find_watch_object<'a>(options: &'a ObjectExpression<'a>) -> Option<&'a Object
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if matches!(property_key_name(&property.key), Some("watch"))
@@ -188,7 +188,9 @@ fn find_watch_object<'a>(options: &'a ObjectExpression<'a>) -> Option<&'a Object
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

@@ -142,7 +142,7 @@ impl<'a> Visit<'a> for PreferUseIdVisitor<'_> {
             }
             AssignmentTarget::ComputedMemberExpression(member) => {
                 matches!(member.expression.get_inner_expression(),
-                    Expression::StringLiteral(string) if is_id_name(string.value.as_str()))
+                    Expression::StringLiteral(string) if is_id_name(crate::string_literal::text(string)))
             }
             _ => false,
         };
@@ -154,17 +154,21 @@ impl<'a> Visit<'a> for PreferUseIdVisitor<'_> {
         self.visit_property_key(&property.key);
         let previous_id_context = self.id_context;
         let previous_use_id_context = self.use_id_context;
-        self.id_context |= !property.computed
+        self.id_context |= !property.key.is_computed()
             && match &property.key {
                 PropertyKey::StaticIdentifier(identifier) => is_id_name(identifier.name.as_str()),
-                PropertyKey::StringLiteral(string) => is_id_name(string.value.as_str()),
+                PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+                    is_id_name(crate::string_literal::text(string))
+                }
                 _ => false,
             };
         self.use_id_context |= self.allow_setup_properties
-            && !property.computed
+            && !property.key.is_computed()
             && match &property.key {
                 PropertyKey::StaticIdentifier(identifier) => identifier.name == "setup",
-                PropertyKey::StringLiteral(string) => string.value == "setup",
+                PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+                    string.value == "setup"
+                }
                 _ => false,
             };
         self.visit_expression(&property.value);

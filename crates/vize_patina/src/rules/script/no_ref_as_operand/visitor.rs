@@ -178,7 +178,8 @@ impl<'a> Visit<'a> for RefOperandVisitor<'_> {
         // Static keys follow the same value/effect exemptions as dot access.
         if it
             .static_property_name()
-            .is_some_and(|name| !matches!(name.as_ref(), "value" | "effect"))
+            .map(crate::string_literal::js_text)
+            .is_some_and(|name| !matches!(name, "value" | "effect"))
             || matches!(&it.expression, Expression::NumericLiteral(_))
         {
             self.check_operand(&it.object);

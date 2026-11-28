@@ -272,12 +272,15 @@ fn is_skipped_statement(statement: &Statement<'_>) -> bool {
         Statement::ImportDeclaration(_)
         | Statement::TSEnumDeclaration(_)
         | Statement::TSGlobalDeclaration(_)
-        | Statement::TSModuleDeclaration(_)
+        | Statement::TSExternalModuleDeclaration(_)
+        | Statement::TSNamespaceDeclaration(_)
         | Statement::TSInterfaceDeclaration(_)
         | Statement::TSTypeAliasDeclaration(_)
         | Statement::DebuggerStatement(_)
         | Statement::EmptyStatement(_)
-        | Statement::ExportNamedDeclaration(_) => true,
+        | Statement::ExportNamedDeclaration(_)
+        | Statement::ExportDeclaration(_)
+        | Statement::ExportFromDeclaration(_) => true,
         Statement::VariableDeclaration(decl) => decl.declare,
         Statement::ClassDeclaration(class) => class.declare,
         Statement::FunctionDeclaration(function) => function.declare,

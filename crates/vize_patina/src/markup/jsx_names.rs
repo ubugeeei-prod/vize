@@ -67,7 +67,7 @@ pub(super) fn jsx_value_is_dynamic(value: Option<&JSXAttributeValue<'_>>) -> boo
 #[inline]
 pub(super) fn jsx_static_value<'a>(attr: &'a JSXAttribute<'a>) -> Option<&'a str> {
     match attr.value.as_ref() {
-        Some(JSXAttributeValue::StringLiteral(value)) => Some(value.value.as_str()),
+        Some(JSXAttributeValue::StringLiteral(value)) => Some(crate::string_literal::text(value)),
         _ => None,
     }
 }

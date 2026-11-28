@@ -287,13 +287,13 @@ pub(super) fn note_expression(source: &str, shadow: &[CompactString], uses: &mut
     let allocator = Allocator::default();
     let wrapped = cstr!("({source})");
     let wrapped_parse = Parser::new(&allocator, &wrapped, SourceType::tsx()).parse();
-    let wrapped_ok = !wrapped_parse.panicked && wrapped_parse.diagnostics.is_empty();
+    let wrapped_ok = !wrapped_parse.fatal_error && wrapped_parse.diagnostics.is_empty();
     let parsed = if wrapped_ok {
         wrapped_parse
     } else {
         Parser::new(&allocator, source, SourceType::tsx()).parse()
     };
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return;
     }
     let built = SemanticBuilder::new()

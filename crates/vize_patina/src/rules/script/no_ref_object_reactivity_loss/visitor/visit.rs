@@ -137,7 +137,11 @@ impl<'a> Visit<'a> for Visitor<'_, 'a> {
         &mut self,
         it: &oxc_ast::ast::ComputedMemberExpression<'a>,
     ) {
-        if it.static_property_name().as_deref() == Some("value") && self.same_scope_ref(&it.object)
+        if it
+            .static_property_name()
+            .map(crate::string_literal::js_text)
+            == Some("value")
+            && self.same_scope_ref(&it.object)
         {
             self.report(it.object.span());
         }
@@ -279,7 +283,12 @@ fn copies_value(property: &AssignmentTargetProperty<'_>) -> bool {
             property.binding.name == "value"
         }
         AssignmentTargetProperty::AssignmentTargetPropertyProperty(property) => {
-            property.name.static_name().as_deref() == Some("value")
+            property
+                .name
+                .static_name()
+                .as_ref()
+                .map(crate::string_literal::name_text)
+                == Some("value")
         }
     }
 }

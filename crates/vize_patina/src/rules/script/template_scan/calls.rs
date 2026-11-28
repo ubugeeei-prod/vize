@@ -74,7 +74,7 @@ pub(super) fn for_each_call(source: &DecodedSource<'_>, visit: &mut impl FnMut(T
         SourceType::default().with_typescript(true),
     )
     .parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return;
     }
     let mut collector = CallCollector {
@@ -143,14 +143,14 @@ impl<'a> Visit<'a> for CallCollector<'a> {
                     .map(Expression::without_parentheses)
                 {
                     Some(Expression::StringLiteral(literal)) => {
-                        Some((literal.value.as_str(), literal.span))
+                        Some((crate::string_literal::text(literal), literal.span))
                     }
                     Some(Expression::TemplateLiteral(literal))
                         if literal.expressions.is_empty() =>
                     {
                         literal
                             .single_quasi()
-                            .map(|quasi| (quasi.as_str(), literal.span))
+                            .map(|quasi| (crate::string_literal::js_text(quasi), literal.span))
                     }
                     _ => None,
                 },

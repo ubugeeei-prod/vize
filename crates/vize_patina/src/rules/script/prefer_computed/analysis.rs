@@ -1,8 +1,9 @@
 //! Conservative derived-state proof; ambiguity suppresses advice.
 use super::unwrap_expression;
 use oxc_ast::ast::{
-    AssignmentTargetPropertyIdentifier, BindingIdentifier, BindingPattern, CallExpression,
-    Expression, IdentifierReference, Program, SimpleAssignmentTarget, Statement, UnaryExpression,
+    ArrowFunctionBody, AssignmentTargetPropertyIdentifier, BindingIdentifier, BindingPattern,
+    CallExpression, Expression, FunctionBody, IdentifierReference, Program, SimpleAssignmentTarget,
+    Statement, UnaryExpression,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_syntax::operator::{AssignmentOperator, UnaryOperator};
@@ -183,27 +184,22 @@ pub(super) fn derived_assignment<'a, 'b>(
         return None;
     }
     let callback = unwrap_expression(call.arguments.get(1)?.as_expression()?);
-    let (params, body) = match callback {
-        Expression::ArrowFunctionExpression(arrow) if !arrow.r#async => {
-            (&arrow.params, &arrow.body)
-        }
-        Expression::FunctionExpression(function) if !function.r#async && !function.generator => {
-            (&function.params, function.body.as_ref()?)
-        }
+    // The body is one expression statement; a concise arrow body is one.
+    let (params, expression) = match callback {
+        Expression::ArrowFunctionExpression(arrow) if !arrow.r#async => match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => (&arrow.params, single_expression(body)?),
+            body => (&arrow.params, body.as_expression()?),
+        },
+        Expression::FunctionExpression(function) if !function.r#async && !function.generator => (
+            &function.params,
+            single_expression(function.body.as_ref()?)?,
+        ),
         _ => return None,
     };
-    if body.statements.len() != 1
-        || !body.directives.is_empty()
-        || params.items.len() > 1
-        || params.rest.is_some()
-    {
+    if params.items.len() > 1 || params.rest.is_some() {
         return None;
     }
-    let Statement::ExpressionStatement(statement) = body.statements.first()? else {
-        return None;
-    };
-    let Expression::AssignmentExpression(assignment) = unwrap_expression(&statement.expression)
-    else {
+    let Expression::AssignmentExpression(assignment) = unwrap_expression(expression) else {
         return None;
     };
     let oxc_ast::ast::AssignmentTarget::StaticMemberExpression(member) = &assignment.left else {
@@ -240,6 +236,13 @@ pub(super) fn derived_assignment<'a, 'b>(
     (proof.pure && proof.depends).then_some((target.name.as_str(), assignment.span))
 }
 
+fn single_expression<'b, 'a>(body: &'b FunctionBody<'a>) -> Option<&'b Expression<'a>> {
+    match (body.directives.is_empty(), body.statements.as_slice()) {
+        (true, [Statement::ExpressionStatement(statement)]) => Some(&statement.expression),
+        _ => None,
+    }
+}
+
 fn member_path(expression: &Expression<'_>) -> Option<CompactString> {
     match unwrap_expression(expression) {
         Expression::Identifier(identifier) => Some(CompactString::new(identifier.name.as_str())),
@@ -256,11 +259,8 @@ fn member_path(expression: &Expression<'_>) -> Option<CompactString> {
 fn source_path(expression: &Expression<'_>) -> Option<CompactString> {
     match unwrap_expression(expression) {
         Expression::Identifier(identifier) => Some(vize_l0::cstr!("{}.value", identifier.name)),
-        Expression::ArrowFunctionExpression(arrow) if !arrow.r#async && arrow.expression => {
-            let Statement::ExpressionStatement(statement) = arrow.body.statements.first()? else {
-                return None;
-            };
-            member_path(&statement.expression)
+        Expression::ArrowFunctionExpression(arrow) if !arrow.r#async => {
+            member_path(arrow.get_expression()?)
         }
         _ => None,
     }

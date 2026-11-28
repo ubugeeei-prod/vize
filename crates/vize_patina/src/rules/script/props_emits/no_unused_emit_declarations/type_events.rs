@@ -115,11 +115,11 @@ fn top_level_type<'a>(program: &'a Program<'a>, name: &str) -> Option<LocalType<
         let declaration = match statement {
             Statement::TSInterfaceDeclaration(interface) => LocalType::Interface(interface),
             Statement::TSTypeAliasDeclaration(alias) => LocalType::Alias(alias),
-            Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                Some(Declaration::TSInterfaceDeclaration(interface)) => {
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::TSInterfaceDeclaration(interface) => {
                     LocalType::Interface(interface)
                 }
-                Some(Declaration::TSTypeAliasDeclaration(alias)) => LocalType::Alias(alias),
+                Declaration::TSTypeAliasDeclaration(alias) => LocalType::Alias(alias),
                 _ => continue,
             },
             _ => continue,
@@ -161,7 +161,7 @@ fn collect_event_names_from_type(
         TSType::TSLiteralType(literal_type) => {
             if let TSLiteral::StringLiteral(string) = &literal_type.literal {
                 events.push(DeclaredEvent {
-                    name: CompactString::new(string.value.as_str()),
+                    name: crate::string_literal::owned(string),
                     span,
                     origin_offset,
                 });
@@ -189,7 +189,7 @@ fn collect_event_from_signature(
     events: &mut Vec<DeclaredEvent>,
 ) {
     match member {
-        TSSignature::TSPropertySignature(property) if !property.computed => {
+        TSSignature::TSPropertySignature(property) if !property.key.is_computed() => {
             if let Some(name) = property_key_name(&property.key) {
                 events.push(DeclaredEvent {
                     name: CompactString::new(name),
@@ -198,7 +198,7 @@ fn collect_event_from_signature(
                 });
             }
         }
-        TSSignature::TSMethodSignature(method) if !method.computed => {
+        TSSignature::TSMethodSignature(method) if !method.key.is_computed() => {
             if let Some(name) = property_key_name(&method.key) {
                 events.push(DeclaredEvent {
                     name: CompactString::new(name),

@@ -83,13 +83,13 @@ fn script_programs<'a>(ctx: &'a LintContext<'a>) -> Vec<(&'a Program<'a>, u32)> 
         return found;
     };
     if let (Some(block), Some(parsed)) = (descriptor.script.as_ref(), scripts.script())
-        && !parsed.panicked
+        && !parsed.fatal_error
         && parsed.diagnostics.is_empty()
     {
         found.push((&parsed.program, block.loc.start as u32));
     }
     if let (Some(block), Some(parsed)) = (descriptor.script_setup.as_ref(), scripts.script_setup())
-        && !parsed.panicked
+        && !parsed.fatal_error
         && parsed.diagnostics.is_empty()
     {
         found.push((&parsed.program, block.loc.start as u32));

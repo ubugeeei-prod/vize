@@ -165,7 +165,7 @@ impl NoReservedComponentNames {
         }
 
         let Some(parsed) =
-            parse().filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+            parse().filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
         else {
             return;
         };
@@ -216,7 +216,7 @@ impl NoReservedComponentNames {
         }
 
         let Some(parsed) =
-            parse().filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+            parse().filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
         else {
             return;
         };

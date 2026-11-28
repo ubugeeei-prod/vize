@@ -178,7 +178,7 @@ impl NoUnusedComponents {
             let Some(parsed) = ctx.sfc_scripts().and_then(|scripts| scripts.script()) else {
                 return;
             };
-            if parsed.panicked
+            if parsed.fatal_error
                 || !parsed.diagnostics.is_empty()
                 || raw_template_may_resolve_dynamic_component(template.content.as_ref())
             {

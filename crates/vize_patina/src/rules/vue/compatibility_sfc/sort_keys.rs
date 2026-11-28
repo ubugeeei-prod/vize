@@ -104,7 +104,7 @@ impl Rule for SortKeys {
             let (Some(block), Some(parsed)) = (block, parsed) else {
                 continue;
             };
-            if parsed.panicked || !parsed.diagnostics.is_empty() {
+            if parsed.fatal_error || !parsed.diagnostics.is_empty() {
                 continue;
             }
             let mut visitor = SortedKeys::new(self, &parsed.program, block.loc.start as u32, setup);
@@ -156,7 +156,7 @@ impl<'r> SortedKeys<'r> {
             let Statement::ImportDeclaration(import) = statement else {
                 continue;
             };
-            let from_vue = import.source.value.as_str() == "vue";
+            let from_vue = crate::string_literal::text(&import.source) == "vue";
             for specifier in import.specifiers.iter().flatten() {
                 let local = match specifier {
                     ImportDeclarationSpecifier::ImportSpecifier(specifier) => &specifier.local,
@@ -220,7 +220,10 @@ impl<'r> SortedKeys<'r> {
                 let Expression::Identifier(object) = skip_ts_as(member.object()) else {
                     return false;
                 };
-                match member.static_property_name() {
+                match member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text)
+                {
                     Some("component" | "mixin") => true,
                     Some("extend") => object.name == "Vue",
                     _ => false,
@@ -239,7 +242,7 @@ impl<'r> SortedKeys<'r> {
                 previous = None;
                 continue;
             };
-            let Some(current) = sort_name(&property.key, property.computed) else {
+            let Some(current) = sort_name(&property.key, property.key.is_computed()) else {
                 continue;
             };
             if let Some(before) = &previous
@@ -341,7 +344,8 @@ impl<'a> Visit<'a> for SortedKeys<'_> {
                         Expression::ObjectExpression(child) if state.within => Some((
                             key(child.span),
                             state.clone(),
-                            static_name(&property.key, property.computed).unwrap_or_default(),
+                            static_name(&property.key, property.key.is_computed())
+                                .unwrap_or_default(),
                         )),
                         _ => None,
                     };
@@ -384,10 +388,20 @@ fn static_name(key: &PropertyKey<'_>, computed: bool) -> Option<String> {
         PropertyKey::StaticIdentifier(identifier) if !computed => {
             Some(String::from(identifier.name.as_str()))
         }
-        PropertyKey::StringLiteral(literal) => Some(String::from(literal.value.as_str())),
-        PropertyKey::NumericLiteral(literal) if literal.value == 0.0 => Some(String::from("0")),
-        PropertyKey::NumericLiteral(literal) => Some(String::from(literal.value.to_js_string())),
-        PropertyKey::BigIntLiteral(literal) => Some(String::from(literal.value.as_str())),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::owned(literal))
+        }
+        PropertyKey::NumericLiteral(literal) | PropertyKey::StaticNumericLiteral(literal)
+            if literal.value == 0.0 =>
+        {
+            Some(String::from("0"))
+        }
+        PropertyKey::NumericLiteral(literal) | PropertyKey::StaticNumericLiteral(literal) => {
+            Some(String::from(literal.value.to_js_string()))
+        }
+        PropertyKey::BigIntLiteral(literal) | PropertyKey::StaticBigIntLiteral(literal) => {
+            Some(String::from(literal.value.as_str()))
+        }
         PropertyKey::BooleanLiteral(literal) => {
             Some(String::from(if literal.value { "true" } else { "false" }))
         }
@@ -395,8 +409,8 @@ fn static_name(key: &PropertyKey<'_>, computed: bool) -> Option<String> {
         PropertyKey::TemplateLiteral(template) if template.expressions.is_empty() => template
             .quasis
             .first()
-            .and_then(|quasi| quasi.value.cooked.as_ref())
-            .map(|cooked| String::from(cooked.as_str())),
+            .and_then(|quasi| quasi.value.cooked)
+            .map(crate::string_literal::js_owned),
         _ => None,
     }
 }

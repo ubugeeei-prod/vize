@@ -3,8 +3,10 @@
 use crate::diagnostic::{HelpRenderTarget, LintDiagnostic, Severity, render_help};
 use crate::linter::LintResult;
 use crate::output::rule_docs_path;
-use miette::{Diagnostic, SourceCode};
-use oxc_diagnostics::{GraphicalReportHandler, GraphicalTheme, NamedSource, OxcDiagnostic};
+use oxc_diagnostics::{
+    Diagnostic, GraphicalReportHandler, GraphicalTheme, LabeledSpan, NamedSource, OxcDiagnostic,
+    SourceCode,
+};
 use oxc_span::Span;
 use std::borrow::Cow;
 use vize_l0::FxHashMap;
@@ -100,14 +102,12 @@ fn render_file(
     output
 }
 
-/// A diagnostic and its file's source, rendered without a `miette::Report`.
+/// A diagnostic and its file's source, rendered without boxing.
 ///
-/// `OxcDiagnostic::with_source_code` wraps the diagnostic in two `Report`s,
-/// and creating each one runs miette's handler hook, which reads half a dozen
-/// environment variables under std's process-wide environment lock. The
-/// renderer only reads the diagnostic and its source, so this wrapper gives it
-/// exactly what miette's own `WithSourceCode` would: every method delegates,
-/// and `source_code` falls back to the file's source.
+/// `OxcDiagnostic::with_source_code` boxes the diagnostic for every report.
+/// The renderer only reads the diagnostic and its source, so this wrapper
+/// gives it exactly what that box would: every method delegates, and
+/// `source_code` falls back to the file's source.
 struct SourcedDiagnostic<'a> {
     diagnostic: OxcDiagnostic,
     source: &'a dyn SourceCode,
@@ -133,39 +133,31 @@ impl std::error::Error for SourcedDiagnostic<'_> {
 
 impl Diagnostic for SourcedDiagnostic<'_> {
     fn code(&self) -> Option<Cow<'_, str>> {
-        self.diagnostic.code()
+        Diagnostic::code(&self.diagnostic)
     }
 
-    fn severity(&self) -> Option<miette::Severity> {
-        self.diagnostic.severity()
+    fn severity(&self) -> Option<oxc_diagnostics::Severity> {
+        Diagnostic::severity(&self.diagnostic)
     }
 
     fn help(&self) -> Option<Cow<'_, str>> {
-        self.diagnostic.help()
+        Diagnostic::help(&self.diagnostic)
     }
 
     fn note(&self) -> Option<Cow<'_, str>> {
-        self.diagnostic.note()
+        Diagnostic::note(&self.diagnostic)
     }
 
     fn url(&self) -> Option<Cow<'_, str>> {
-        self.diagnostic.url()
+        Diagnostic::url(&self.diagnostic)
     }
 
-    fn labels(&self) -> miette::Labels {
-        self.diagnostic.labels()
+    fn labels(&self) -> &[LabeledSpan] {
+        Diagnostic::labels(&self.diagnostic)
     }
 
     fn source_code(&self) -> Option<&dyn SourceCode> {
-        self.diagnostic.source_code().or(Some(self.source))
-    }
-
-    fn related(&self) -> miette::Related<'_> {
-        self.diagnostic.related()
-    }
-
-    fn diagnostic_source(&self) -> Option<&dyn Diagnostic> {
-        self.diagnostic.diagnostic_source()
+        Diagnostic::source_code(&self.diagnostic).or(Some(self.source))
     }
 }
 

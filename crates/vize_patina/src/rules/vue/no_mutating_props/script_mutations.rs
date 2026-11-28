@@ -182,10 +182,15 @@ pub(super) fn runtime_prop_scope<'a>(
                         continue;
                     };
                     let name = match &property.key {
-                        PropertyKey::StaticIdentifier(identifier) if !property.computed => {
+                        PropertyKey::StaticIdentifier(identifier)
+                            if !property.key.is_computed() =>
+                        {
                             Some(identifier.name.as_str())
                         }
-                        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+                        PropertyKey::StringLiteral(literal)
+                        | PropertyKey::StaticStringLiteral(literal) => {
+                            Some(crate::string_literal::text(literal))
+                        }
                         _ => None,
                     };
                     if let Some(name) = name {
@@ -448,13 +453,14 @@ fn static_call_member<'a>(callee: &'a Expression<'a>) -> Option<(&'a Expression<
         Expression::StaticMemberExpression(member) => {
             Some((&member.object, member.property.name.as_str()))
         }
-        Expression::ComputedMemberExpression(member) => match member
-            .expression
-            .get_inner_expression()
-        {
-            Expression::StringLiteral(property) => Some((&member.object, property.value.as_str())),
-            _ => None,
-        },
+        Expression::ComputedMemberExpression(member) => {
+            match member.expression.get_inner_expression() {
+                Expression::StringLiteral(property) => {
+                    Some((&member.object, crate::string_literal::text(property)))
+                }
+                _ => None,
+            }
+        }
         _ => None,
     }
 }

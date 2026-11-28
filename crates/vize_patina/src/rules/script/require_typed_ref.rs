@@ -126,7 +126,7 @@ fn collect_ref_aliases(program: &Program<'_>) -> FxHashSet<CompactString> {
         let oxc_ast::ast::Statement::ImportDeclaration(import) = statement else {
             continue;
         };
-        if import.source.value.as_str() != "vue" {
+        if crate::string_literal::text(&import.source) != "vue" {
             continue;
         }
         for specifier in import.specifiers.iter().flatten() {
@@ -153,7 +153,7 @@ struct RequireTypedRefVisitor<'result> {
 
 impl<'a> Visit<'a> for RequireTypedRefVisitor<'_> {
     fn visit_import_declaration(&mut self, it: &ImportDeclaration<'a>) {
-        if it.source.value.as_str() == "vue"
+        if crate::string_literal::text(&it.source) == "vue"
             && let Some(specifiers) = &it.specifiers
         {
             for specifier in specifiers {

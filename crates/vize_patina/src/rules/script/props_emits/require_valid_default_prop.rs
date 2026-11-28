@@ -58,7 +58,8 @@
 //! ```
 
 use oxc_ast::ast::{
-    Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
+    ArrowFunctionBody, Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey,
+    Statement,
 };
 use oxc_span::GetSpan;
 
@@ -246,7 +247,10 @@ fn default_kind(expression: &Expression<'_>) -> Option<DefaultKind> {
                 .and_then(|body| returned_kind(&body.statements)),
         )),
         Expression::ArrowFunctionExpression(arrow) => {
-            Some(DefaultKind::Function(returned_kind(&arrow.body.statements)))
+            Some(DefaultKind::Function(match &arrow.body {
+                ArrowFunctionBody::FunctionBody(body) => returned_kind(&body.statements),
+                body => body.as_expression().and_then(value_kind),
+            }))
         }
         _ => None,
     }
@@ -277,21 +281,17 @@ fn native_type_names(type_value: &Expression<'_>) -> Vec<&'static str> {
 
 fn returned_kind(statements: &[Statement<'_>]) -> Option<&'static str> {
     statements.iter().find_map(|statement| match statement {
-        Statement::ReturnStatement(statement) => {
-            statement
-                .argument
-                .as_ref()
-                .and_then(|value| match default_kind(value) {
-                    Some(DefaultKind::Value(kind)) => Some(kind),
-                    _ => None,
-                })
-        }
-        Statement::ExpressionStatement(statement) => match default_kind(&statement.expression) {
-            Some(DefaultKind::Value(kind)) => Some(kind),
-            _ => None,
-        },
+        Statement::ReturnStatement(statement) => statement.argument.as_ref().and_then(value_kind),
+        Statement::ExpressionStatement(statement) => value_kind(&statement.expression),
         _ => None,
     })
+}
+
+fn value_kind(value: &Expression<'_>) -> Option<&'static str> {
+    match default_kind(value) {
+        Some(DefaultKind::Value(kind)) => Some(kind),
+        _ => None,
+    }
 }
 
 /// The canonical `'static` spelling of a native constructor name, or `None` if
@@ -309,7 +309,7 @@ fn descriptor_member<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some(key) {
+        if property.key.is_computed() || property_key_name(&property.key) != Some(key) {
             return None;
         }
         Some(&property.value)
@@ -382,7 +382,9 @@ fn expected_types(type_names: &[&'static str], factory_return: bool) -> CompactS
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

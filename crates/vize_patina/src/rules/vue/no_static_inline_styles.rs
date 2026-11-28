@@ -112,14 +112,16 @@ fn findings_for_objects<'a>(
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 return findings_from_properties(properties);
             };
-            if property.computed {
+            if property.key.is_computed() {
                 return findings_from_properties(properties);
             }
             if matches!(
                 property.key,
                 PropertyKey::StaticIdentifier(_)
                     | PropertyKey::StringLiteral(_)
+                    | PropertyKey::StaticStringLiteral(_)
                     | PropertyKey::NumericLiteral(_)
+                    | PropertyKey::StaticNumericLiteral(_)
             ) && value_is_static(&property.value)
             {
                 properties.push(property.span);
@@ -135,14 +137,16 @@ fn findings_for_objects<'a>(
                     let ObjectPropertyKind::ObjectProperty(candidate) = candidate else {
                         break;
                     };
-                    if candidate.computed {
+                    if candidate.key.is_computed() {
                         break;
                     }
                     if matches!(
                         candidate.key,
                         PropertyKey::StaticIdentifier(_)
                             | PropertyKey::StringLiteral(_)
+                            | PropertyKey::StaticStringLiteral(_)
                             | PropertyKey::NumericLiteral(_)
+                            | PropertyKey::StaticNumericLiteral(_)
                     ) && value_is_static(&candidate.value)
                     {
                         properties.push(candidate.span);

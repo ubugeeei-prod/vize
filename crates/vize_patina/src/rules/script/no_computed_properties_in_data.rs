@@ -32,7 +32,9 @@
 use super::component_options::{component_definitions, property_key_name, static_property};
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, Program, Statement};
+use oxc_ast::ast::{
+    ArrowFunctionBody, Expression, ObjectExpression, ObjectPropertyKind, Program, Statement,
+};
 use oxc_ast_visit::{
     Visit,
     walk::{walk_arrow_function_expression, walk_function, walk_static_member_expression},
@@ -81,7 +83,7 @@ impl ScriptRule for NoComputedPropertiesInData {
             let Some(value) = static_property(options, "data") else {
                 continue;
             };
-            let Some(statements) = data_statements(value) else {
+            let Some((statements, concise)) = data_body(value) else {
                 continue;
             };
             let mut visitor = DataVisitor {
@@ -92,6 +94,9 @@ impl ScriptRule for NoComputedPropertiesInData {
             };
             for statement in statements {
                 visitor.visit_statement(statement);
+            }
+            if let Some(expression) = concise {
+                visitor.visit_expression(expression);
             }
         }
     }
@@ -109,7 +114,7 @@ fn computed_names<'a>(options: &'a ObjectExpression<'a>) -> FxHashSet<&'a str> {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if let Some(name) = property_key_name(&property.key) {
@@ -119,13 +124,19 @@ fn computed_names<'a>(options: &'a ObjectExpression<'a>) -> FxHashSet<&'a str> {
     names
 }
 
-fn data_statements<'a>(value: &'a Expression<'a>) -> Option<&'a [Statement<'a>]> {
+/// A `data` function's statements, or a concise arrow's expression.
+fn data_body<'a>(
+    value: &'a Expression<'a>,
+) -> Option<(&'a [Statement<'a>], Option<&'a Expression<'a>>)> {
     match value.get_inner_expression() {
         Expression::FunctionExpression(function) => function
             .body
             .as_ref()
-            .map(|body| body.statements.as_slice()),
-        Expression::ArrowFunctionExpression(arrow) => Some(arrow.body.statements.as_slice()),
+            .map(|body| (body.statements.as_slice(), None)),
+        Expression::ArrowFunctionExpression(arrow) => Some(match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => (body.statements.as_slice(), None),
+            body => (&[], body.as_expression()),
+        }),
         _ => None,
     }
 }

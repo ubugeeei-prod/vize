@@ -88,7 +88,12 @@ impl ScriptRule for RequirePropTypes {
         for source in collect_all_runtime_props(program) {
             // Array-form entries declare only a name — always untyped.
             for literal in source.array_names() {
-                report(literal.value.as_str(), literal.span, offset, result);
+                report(
+                    crate::string_literal::text(literal),
+                    literal.span,
+                    offset,
+                    result,
+                );
             }
             // Object-form entries are typed unless their value is `null` / an
             // empty-or-typeless descriptor.
@@ -125,7 +130,7 @@ fn check_define_model(call: &CallExpression<'_>, offset: usize, result: &mut Scr
     let mut name = "modelValue";
     let mut options_index = 0;
     if let Some(Argument::StringLiteral(literal)) = call.arguments.first() {
-        name = literal.value.as_str();
+        name = crate::string_literal::text(literal);
         options_index = 1;
     }
     let Some(options) = call
@@ -174,7 +179,7 @@ fn descriptor_has_type(descriptor: &ObjectExpression<'_>) -> bool {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return false;
         };
-        if property.computed {
+        if property.key.is_computed() {
             return false;
         }
         match property_key_name(&property.key) {
@@ -209,7 +214,9 @@ fn report(name: &str, span: oxc_span::Span, offset: usize, result: &mut ScriptLi
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

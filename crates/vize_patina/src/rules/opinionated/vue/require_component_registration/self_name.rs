@@ -102,15 +102,10 @@ pub(super) fn component_factory_bindings<'a>(program: &'a Program<'a>) -> Vec<&'
     for statement in &program.body {
         let declaration = match statement {
             Statement::VariableDeclaration(declaration) => Some(declaration.as_ref()),
-            Statement::ExportNamedDeclaration(export) => {
-                export
-                    .declaration
-                    .as_ref()
-                    .and_then(|declaration| match declaration {
-                        Declaration::VariableDeclaration(declaration) => Some(declaration.as_ref()),
-                        _ => None,
-                    })
-            }
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::VariableDeclaration(declaration) => Some(declaration.as_ref()),
+                _ => None,
+            },
             _ => None,
         };
         if let Some(declaration) = declaration {
@@ -159,19 +154,21 @@ fn object_name<'a>(object: &'a ObjectExpression<'_>) -> Option<&'a str> {
             continue;
         };
         let name_key = match &property.key {
-            PropertyKey::StaticIdentifier(identifier) if !property.computed => {
+            PropertyKey::StaticIdentifier(identifier) if !property.key.is_computed() => {
                 identifier.name == "name"
             }
-            PropertyKey::StringLiteral(literal) => literal.value == "name",
+            PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+                literal.value == "name"
+            }
             _ => false,
         };
         if !name_key {
             continue;
         }
         return match property.value.get_inner_expression() {
-            Expression::StringLiteral(literal) => Some(literal.value.as_str()),
+            Expression::StringLiteral(literal) => Some(crate::string_literal::text(literal)),
             Expression::TemplateLiteral(template) => {
-                template.single_quasi().map(|value| value.as_str())
+                template.single_quasi().map(crate::string_literal::js_text)
             }
             _ => None,
         };

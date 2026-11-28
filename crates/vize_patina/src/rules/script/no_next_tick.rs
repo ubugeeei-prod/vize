@@ -81,7 +81,7 @@ struct NoNextTickVisitor<'result> {
 
 impl<'a> Visit<'a> for NoNextTickVisitor<'_> {
     fn visit_import_declaration(&mut self, it: &ImportDeclaration<'a>) {
-        if it.source.value.as_str() == "vue"
+        if crate::string_literal::text(&it.source) == "vue"
             && let Some(specifiers) = &it.specifiers
         {
             for specifier in specifiers {
@@ -142,7 +142,11 @@ fn next_tick_call_span(
         }
         expression if expression.is_member_expression() => expression
             .as_member_expression()
-            .and_then(|member| member.static_property_name())
+            .and_then(|member| {
+                member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text)
+            })
             .filter(|name| *name == "$nextTick")
             .map(|_| expression.span()),
         Expression::ParenthesizedExpression(paren) => {
@@ -176,7 +180,11 @@ fn next_tick_expression_span(
         }
         member if member.is_member_expression() => member
             .as_member_expression()
-            .and_then(|member| member.static_property_name())
+            .and_then(|member| {
+                member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text)
+            })
             .filter(|name| *name == "$nextTick")
             .map(|_| member.span()),
         Expression::ParenthesizedExpression(paren) => {

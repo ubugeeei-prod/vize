@@ -129,7 +129,11 @@ fn registered_component<'a>(
     bindings: &FxHashMap<&'a str, &'a ObjectExpression<'a>>,
 ) -> Option<&'a ObjectExpression<'a>> {
     let member = call.callee.get_inner_expression().as_member_expression()?;
-    if member.static_property_name() != Some("component") {
+    if member
+        .static_property_name()
+        .map(crate::string_literal::js_text)
+        != Some("component")
+    {
         return None;
     }
     let argument = call.arguments.get(1)?;
@@ -145,7 +149,7 @@ pub(super) fn static_property<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if property_key_name(&property.key) == Some(name) {
@@ -158,7 +162,10 @@ pub(super) fn static_property<'a>(
 pub(super) fn property_key_name<'a>(key: &'a oxc_ast::ast::PropertyKey<'a>) -> Option<&'a str> {
     match key {
         oxc_ast::ast::PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        oxc_ast::ast::PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        oxc_ast::ast::PropertyKey::StringLiteral(string)
+        | oxc_ast::ast::PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

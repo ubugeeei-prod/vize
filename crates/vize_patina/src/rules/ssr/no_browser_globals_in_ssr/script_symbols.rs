@@ -18,7 +18,8 @@ pub(super) fn runtime_shadow(semantic: &Semantic<'_>, symbol: SymbolId) -> bool 
             AstKind::VariableDeclaration(declaration) => declaration.declare,
             AstKind::Function(function) => function.declare,
             AstKind::Class(class) => class.declare,
-            AstKind::TSModuleDeclaration(module) => module.declare,
+            AstKind::TSExternalModuleDeclaration(module) => module.declare,
+            AstKind::TSNamespaceDeclaration(module) => module.declare,
             _ => false,
         })
 }

@@ -143,14 +143,14 @@ impl<'a> Visit<'a> for CoreVisitor<'_, '_> {
 
     fn visit_method_definition(&mut self, method: &MethodDefinition<'a>) {
         if self.kind == CoreKind::Camelcase {
-            self.camelcase_class_key(&method.key, method.computed);
+            self.camelcase_class_key(&method.key, method.key.is_computed());
         }
         walk::walk_method_definition(self, method);
     }
 
     fn visit_property_definition(&mut self, property: &PropertyDefinition<'a>) {
         if self.kind == CoreKind::Camelcase {
-            self.camelcase_class_key(&property.key, property.computed);
+            self.camelcase_class_key(&property.key, property.key.is_computed());
         }
         walk::walk_property_definition(self, property);
     }
@@ -440,13 +440,14 @@ impl<'a> Visit<'a> for CoreVisitor<'_, '_> {
                 continue;
             };
             // `{ __proto__: value }` sets the prototype; the shorthand forms define an own property.
-            let proto_key = !property.computed && property_name(&property.key) == Some("__proto__");
+            let proto_key =
+                !property.key.is_computed() && property_name(&property.key) == Some("__proto__");
             let value = property.value.without_parentheses();
             match self.kind {
                 CoreKind::ObjectShorthand
                     if !property.shorthand
                         && !property.method
-                        && !property.computed
+                        && !property.key.is_computed()
                         && !proto_key
                         && property_name(&property.key).is_some_and(|key| {
                             matches!(value, Expression::Identifier(value) if value.name == key)
@@ -464,10 +465,10 @@ impl<'a> Visit<'a> for CoreVisitor<'_, '_> {
                     self.report(property.span);
                 }
                 CoreKind::QuoteProps
-                    if !property.computed
+                    if !property.key.is_computed()
                         && !property.method
-                        && matches!(&property.key, PropertyKey::StringLiteral(literal)
-                            if can_unquote_property(literal.value.as_str())) =>
+                        && matches!(&property.key, PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal)
+                            if can_unquote_property(crate::string_literal::text(literal))) =>
                 {
                     self.report(property.key.span());
                 }
@@ -479,9 +480,9 @@ impl<'a> Visit<'a> for CoreVisitor<'_, '_> {
 
     fn visit_binding_property(&mut self, property: &BindingProperty<'a>) {
         if self.kind == CoreKind::QuoteProps
-            && !property.computed
-            && matches!(&property.key, PropertyKey::StringLiteral(literal)
-                if can_unquote_property(literal.value.as_str()))
+            && !property.key.is_computed()
+            && matches!(&property.key, PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal)
+                if can_unquote_property(crate::string_literal::text(literal)))
         {
             self.report(property.key.span());
         }

@@ -10,8 +10,8 @@
 
 use crate::context::LintContext;
 use oxc_ast::ast::{
-    Argument, ArrayExpression, ArrayExpressionElement, Expression, ObjectExpression,
-    ObjectPropertyKind, Program, PropertyKey, Statement,
+    Argument, ArrayExpression, ArrayExpressionElement, ArrowFunctionBody, Expression,
+    ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
 };
 use vize_croquis::croquis::{OptionsDescriptor, normalize_options_template_binding_name};
 use vize_croquis::script_parser::collect_options_object;
@@ -135,7 +135,7 @@ fn resolve_members(
             // `...base` can carry any option.
             return false;
         };
-        if property.computed {
+        if property.key.is_computed() {
             return false;
         }
         let Some(key) = key_name(&property.key) else {
@@ -170,7 +170,8 @@ fn literal_strings(array: &ArrayExpression<'_>, mut names: Option<&mut Vec<Strin
             return false;
         };
         if let Some(names) = names.as_deref_mut()
-            && let Some(name) = normalize_options_template_binding_name(string.value.as_str())
+            && let Some(name) =
+                normalize_options_template_binding_name(crate::string_literal::text(string))
         {
             names.push(name);
         }
@@ -188,18 +189,15 @@ fn returned_members(value: &Expression<'_>, mut names: Option<&mut Vec<String>>)
             Some(body) => &body.statements,
             None => return true,
         },
-        Expression::ArrowFunctionExpression(arrow) if arrow.expression => {
-            return match arrow.body.statements.first() {
-                Some(Statement::ExpressionStatement(statement)) => {
-                    match unwrap_expression(&statement.expression) {
-                        Expression::ObjectExpression(object) => literal_keys(object, names),
-                        _ => false,
-                    }
-                }
-                _ => false,
-            };
-        }
-        Expression::ArrowFunctionExpression(arrow) => &arrow.body.statements,
+        Expression::ArrowFunctionExpression(arrow) => match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => &body.statements,
+            body => {
+                return match body.as_expression().map(unwrap_expression) {
+                    Some(Expression::ObjectExpression(object)) => literal_keys(object, names),
+                    _ => false,
+                };
+            }
+        },
         _ => return false,
     };
     statements.iter().all(|statement| {
@@ -224,7 +222,7 @@ fn literal_keys(object: &ObjectExpression<'_>, mut names: Option<&mut Vec<String
             // `...mapState([...])` and other spreads.
             return false;
         };
-        let Some(key) = key_name(&property.key).filter(|_| !property.computed) else {
+        let Some(key) = key_name(&property.key).filter(|_| !property.key.is_computed()) else {
             return false;
         };
         if let Some(names) = names.as_deref_mut()
@@ -239,7 +237,9 @@ fn literal_keys(object: &ObjectExpression<'_>, mut names: Option<&mut Vec<String
 fn key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

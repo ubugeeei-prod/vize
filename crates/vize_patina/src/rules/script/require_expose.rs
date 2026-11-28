@@ -118,10 +118,10 @@ impl<'r, 'a> Visitor<'r, 'a> {
                 continue;
             };
             let name = property.key.static_name();
-            if !property.computed && name.as_deref() == Some("expose") {
+            if !property.key.is_computed() && name.as_ref().is_some_and(|name| name == "expose") {
                 exposed = true;
             }
-            if name.as_deref() == Some("setup") {
+            if name.as_ref().is_some_and(|name| name == "setup") {
                 exempt |= setup::is_exempt(&property.value, self.semantic);
             }
         }

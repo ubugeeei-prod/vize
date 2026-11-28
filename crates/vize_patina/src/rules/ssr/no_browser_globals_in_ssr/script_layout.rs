@@ -5,10 +5,10 @@ use super::NoBrowserGlobalsInSsr;
 use oxc_allocator::{Allocator, ArenaVec};
 use oxc_ast::{
     ast::{
-        Expression, FormalParameterKind, FormalParameters, FunctionBody, ImportDeclaration,
-        ImportDeclarationSpecifier, Program, Statement,
+        ArrowFunctionBody, Expression, FormalParameterKind, FormalParameters, FunctionBody,
+        ImportDeclaration, ImportDeclarationSpecifier, Program, Statement,
     },
-    builder::{AstBuilder, NONE},
+    builder::AstBuilder,
 };
 use oxc_span::{GetSpan, SourceType, Span};
 use vize_atelier_sfc::SfcDescriptor;
@@ -114,6 +114,8 @@ impl Source {
                 match statement {
                     Statement::ImportDeclaration(_) => setup_imports.push(statement),
                     Statement::ExportNamedDeclaration(_)
+                    | Statement::ExportDeclaration(_)
+                    | Statement::ExportFromDeclaration(_)
                     | Statement::ExportDefaultDeclaration(_)
                     | Statement::ExportAllDeclaration(_) => return None,
                     _ => setup.push(statement),
@@ -155,7 +157,7 @@ impl Source {
             if let Some(specifiers) = import.specifiers.take() {
                 let mut retained = ArenaVec::new_in(&builder);
                 for specifier in specifiers {
-                    let key = import_key(&specifier, import.source.value.as_str());
+                    let key = import_key(&specifier, crate::string_literal::text(&import.source));
                     if let Some(previous) = imports.iter().find(|previous| previous.0 == key.0) {
                         if *previous != key {
                             return None;
@@ -175,17 +177,23 @@ impl Source {
             setup_span,
             FormalParameterKind::ArrowFormalParameters,
             ArenaVec::new_in(&builder),
-            NONE,
+            None,
             &builder,
         );
         let body = FunctionBody::boxed(setup_span, setup_directives, setup, &builder);
         let arrow = Expression::new_arrow_function_expression(
-            setup_span, false, true, NONE, params, NONE, body, &builder,
+            setup_span,
+            true,
+            None,
+            params,
+            None,
+            ArrowFunctionBody::FunctionBody(body),
+            &builder,
         );
         let call = Expression::new_call_expression(
             setup_span,
             arrow,
-            NONE,
+            None,
             ArenaVec::new_in(&builder),
             false,
             &builder,
@@ -208,7 +216,10 @@ fn import_keys(import: &ImportDeclaration<'_>, keys: &mut Vec<ImportKey>) -> Opt
         return None;
     }
     for specifier in import.specifiers.iter().flatten() {
-        keys.push(import_key(specifier, import.source.value.as_str()));
+        keys.push(import_key(
+            specifier,
+            crate::string_literal::text(&import.source),
+        ));
     }
     Some(())
 }

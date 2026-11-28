@@ -22,7 +22,7 @@ impl SetupLinter {
     ) -> ScriptLintResult {
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, source, script_source_type()).parse();
-        assert!(!parsed.panicked && parsed.diagnostics.is_empty());
+        assert!(!parsed.fatal_error && parsed.diagnostics.is_empty());
         let mut result = ScriptLintResult::default();
         self.0.check_program_with_sfc(
             &parsed.program,

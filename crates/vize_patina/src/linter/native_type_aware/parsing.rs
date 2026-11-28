@@ -1,12 +1,9 @@
 use oxc_allocator::Allocator as OxcAllocator;
 use oxc_ast::ast::{
-    Argument, ArrowFunctionExpression, CallExpression, ChainElement, Expression,
-    ExpressionStatement, ObjectExpression, ObjectPropertyKind, PropertyKey, Statement,
+    Argument, CallExpression, ChainElement, Expression, ExpressionStatement, ObjectExpression,
+    ObjectPropertyKind, PropertyKey, Statement,
 };
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_arrow_function_expression, walk_expression_statement},
-};
+use oxc_ast_visit::{Visit, walk::walk_expression_statement};
 use oxc_parser::Parser as OxcParser;
 use oxc_span::{GetSpan, SourceType};
 use oxc_syntax::operator::UnaryOperator;
@@ -39,7 +36,7 @@ pub(super) fn extract_runtime_object_property_values(source: &str) -> Vec<String
         "patina.type_aware.runtime_object.parse",
         OxcParser::new(&allocator, wrapped.as_str(), source_type).parse()
     );
-    if parsed.panicked {
+    if parsed.fatal_error {
         return Vec::new();
     }
 
@@ -96,7 +93,7 @@ pub(super) fn collect_floating_candidates_from(
         "patina.type_aware.floating_candidates.parse",
         OxcParser::new(&allocator, source, source_type).parse()
     );
-    if parsed.panicked {
+    if parsed.fatal_error {
         return Vec::new();
     }
 
@@ -110,6 +107,9 @@ struct FloatingCandidateCollector {
     candidates: Vec<FloatingCandidate>,
 }
 
+// A concise arrow body (`() => fetch(url)`) is the function's return value,
+// not a floating call: the walker visits it as an expression, never as an
+// expression statement. Nested functions inside it are still walked.
 impl<'a> Visit<'a> for FloatingCandidateCollector {
     fn visit_expression_statement(&mut self, statement: &ExpressionStatement<'a>) {
         if !is_explicitly_handled(&statement.expression) {
@@ -123,31 +123,6 @@ impl<'a> Visit<'a> for FloatingCandidateCollector {
         }
 
         walk_expression_statement(self, statement);
-    }
-
-    fn visit_arrow_function_expression(&mut self, arrow: &ArrowFunctionExpression<'a>) {
-        if !arrow.expression {
-            walk_arrow_function_expression(self, arrow);
-            return;
-        }
-
-        // Oxc wraps a concise body in an expression statement. That statement
-        // is the function's return value (`() => fetch(url)`), not a floating
-        // call. Nested functions inside the expression are still walked.
-        if let Some(type_parameters) = &arrow.type_parameters {
-            self.visit_ts_type_parameter_declaration(type_parameters);
-        }
-        self.visit_formal_parameters(&arrow.params);
-        if let Some(return_type) = &arrow.return_type {
-            self.visit_ts_type_annotation(return_type);
-        }
-        for statement in &arrow.body.statements {
-            if let Statement::ExpressionStatement(statement) = statement {
-                self.visit_expression(&statement.expression);
-            } else {
-                self.visit_statement(statement);
-            }
-        }
     }
 }
 
@@ -171,7 +146,9 @@ fn unwrap_object_expression<'a>(
 fn property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }
@@ -209,7 +186,10 @@ fn is_handled_call(call: &CallExpression<'_>) -> bool {
         return false;
     };
 
-    match member.static_property_name() {
+    match member
+        .static_property_name()
+        .map(crate::string_literal::js_text)
+    {
         Some("then") => has_present_handler_argument(call, 1),
         Some("catch") => has_present_handler_argument(call, 0),
         Some("finally") => is_handled_promise_chain(member.object()),

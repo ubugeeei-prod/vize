@@ -115,6 +115,7 @@ mod preset;
 mod rule;
 pub mod rule_contracts;
 pub mod rules;
+mod string_literal;
 pub mod style;
 mod tag_policy;
 pub mod telegraph;

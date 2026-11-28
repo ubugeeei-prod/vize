@@ -216,7 +216,9 @@ fn object_expression<'a>(expression: &'a Expression<'a>) -> Option<&'a ObjectExp
 fn is_static_key(key: &PropertyKey<'_>) -> bool {
     match key {
         PropertyKey::StaticIdentifier(identifier) => identifier.name == "key",
-        PropertyKey::StringLiteral(literal) => literal.value == "key",
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            literal.value == "key"
+        }
         _ => false,
     }
 }

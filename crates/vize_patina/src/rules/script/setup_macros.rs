@@ -107,7 +107,7 @@ pub(crate) fn skip_ts_as<'b, 'a>(expression: &'b Expression<'a>) -> &'b Expressi
 /// `String(value)` of an ESTree `Literal` (not a template literal).
 fn literal_name(expression: &Expression<'_>) -> Option<CompactString> {
     let name = match expression {
-        Expression::StringLiteral(literal) => literal.value.to_compact_string(),
+        Expression::StringLiteral(literal) => crate::string_literal::owned(literal),
         Expression::NumericLiteral(literal) => literal.value.to_compact_string(),
         Expression::BooleanLiteral(literal) => literal.value.to_compact_string(),
         Expression::NullLiteral(_) => CompactString::new("null"),

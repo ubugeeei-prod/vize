@@ -77,7 +77,7 @@ fn check_import(
     offset: usize,
     result: &mut ScriptLintResult,
 ) {
-    let specifier = import.source.value.as_str();
+    let specifier = crate::string_literal::text(&import.source);
     if !is_vue_import(specifier) || !is_internal_import(specifier) {
         return;
     }

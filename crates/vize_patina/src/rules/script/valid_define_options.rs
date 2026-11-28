@@ -122,7 +122,7 @@ impl ValidDefineOptionsVisitor<'_> {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 continue;
             };
-            if property.computed {
+            if property.key.is_computed() {
                 continue;
             }
             let Some(name) = property_key_name(&property.key) else {
@@ -185,7 +185,9 @@ fn is_define_options_call(call: &CallExpression<'_>) -> bool {
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

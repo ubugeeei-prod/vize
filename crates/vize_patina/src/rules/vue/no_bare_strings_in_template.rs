@@ -261,7 +261,7 @@ const RAW_TEXT_ELEMENTS: &[&str] = &[
 /// its value with escapes decoded.
 fn v_text_string(ctx: &mut LintContext<'_>, binding: &MarkupBinding<'_>) -> Option<String> {
     let string = |expression: &Expression<'_>| match expression.without_parentheses() {
-        Expression::StringLiteral(literal) => Some(String::from(literal.value.as_str())),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::owned(literal)),
         _ => None,
     };
     if let Some(retained) = binding.retained_expression() {

@@ -105,7 +105,7 @@ fn check_props_object(props: &ObjectExpression<'_>, offset: usize, result: &mut 
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         // Each prop declaration must itself be an object to carry a
@@ -129,7 +129,7 @@ fn check_prop_declaration(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let Some(name) = property_key_name(&property.key) else {
@@ -164,7 +164,7 @@ fn prop_has_function_type(declaration: &ObjectExpression<'_>) -> bool {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return false;
         };
-        if property.computed || property_key_name(&property.key) != Some("type") {
+        if property.key.is_computed() || property_key_name(&property.key) != Some("type") {
             return false;
         }
         match &property.value {
@@ -221,7 +221,9 @@ impl ThisVisitor<'_> {
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }
@@ -231,7 +233,7 @@ fn find_props_object<'a>(options: &'a ObjectExpression<'a>) -> Option<&'a Object
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if matches!(property_key_name(&property.key), Some("props"))

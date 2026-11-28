@@ -169,7 +169,10 @@ impl<'a> EmitCallVisitor<'_, 'a> {
             None => return false,
         };
         let object = member.object().without_parentheses();
-        match member.static_property_name() {
+        match member
+            .static_property_name()
+            .map(crate::string_literal::js_text)
+        {
             Some("emit") => {
                 context.is_some()
                     && matches!(object, Expression::Identifier(id) if self.symbol(id) == context)
@@ -197,10 +200,15 @@ impl<'a> EmitCallVisitor<'_, 'a> {
         {
             return false;
         }
+        let declaration = self.semantic.symbol_declaration(symbol);
         matches!(
-            self.semantic.symbol_declaration(symbol).kind(),
+            declaration.kind(),
             AstKind::VariableDeclarator(declarator)
-                if declarator.kind == VariableDeclarationKind::Const
+                if matches!(
+                    self.semantic.nodes().parent_kind(declaration.id()),
+                    AstKind::VariableDeclaration(statement)
+                        if statement.kind == VariableDeclarationKind::Const
+                )
                     && matches!(declarator.id, BindingPattern::BindingIdentifier(_))
                     && matches!(
                         declarator.init.as_ref().map(Expression::without_parentheses),
@@ -233,7 +241,13 @@ pub(crate) fn setup_context(object: &ObjectExpression<'_>) -> (Option<SymbolId>,
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.key.static_name().as_deref() != Some("setup") {
+        if property
+            .key
+            .static_name()
+            .as_ref()
+            .map(crate::string_literal::name_text)
+            != Some("setup")
+        {
             continue;
         }
         let params = match property.value.without_parentheses() {
@@ -256,10 +270,14 @@ fn context_parameter(params: &FormalParameters<'_>) -> (Option<SymbolId>, Option
     match &context.pattern {
         BindingPattern::BindingIdentifier(identifier) => (None, identifier.symbol_id.get()),
         BindingPattern::ObjectPattern(pattern) => {
-            let emit = pattern
-                .properties
-                .iter()
-                .find(|property| property.key.static_name().as_deref() == Some("emit"));
+            let emit = pattern.properties.iter().find(|property| {
+                property
+                    .key
+                    .static_name()
+                    .as_ref()
+                    .map(crate::string_literal::name_text)
+                    == Some("emit")
+            });
             match emit.map(|property| &property.value) {
                 Some(BindingPattern::BindingIdentifier(identifier)) => {
                     (identifier.symbol_id.get(), None)
@@ -280,10 +298,10 @@ fn literal_event(call: &CallExpression<'_>) -> Option<(CompactString, Span)> {
         .without_parentheses()
     {
         Expression::StringLiteral(literal) => {
-            Some((CompactString::new(literal.value.as_str()), literal.span))
+            Some((crate::string_literal::owned(literal), literal.span))
         }
         Expression::TemplateLiteral(literal) if literal.expressions.is_empty() => Some((
-            CompactString::new(literal.single_quasi()?.as_str()),
+            crate::string_literal::js_owned(literal.single_quasi()?),
             literal.span,
         )),
         _ => None,

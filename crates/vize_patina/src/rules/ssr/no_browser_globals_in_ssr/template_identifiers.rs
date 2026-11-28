@@ -46,7 +46,7 @@ fn free_reads(source: &str, statements: bool) -> Option<Vec<String>> {
             ..ParseOptions::default()
         })
         .parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     // A wrapper must stay one expression; `a); (b` must not escape it.

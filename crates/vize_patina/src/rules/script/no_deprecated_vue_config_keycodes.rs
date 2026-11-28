@@ -77,7 +77,11 @@ fn is_vue_config(expression: &Expression<'_>) -> bool {
     let Some(member) = member_of(expression) else {
         return false;
     };
-    member.static_property_name() == Some("config") && is_vue(member.object())
+    member
+        .static_property_name()
+        .map(crate::string_literal::js_text)
+        == Some("config")
+        && is_vue(member.object())
 }
 
 fn is_vue(expression: &Expression<'_>) -> bool {

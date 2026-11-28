@@ -4,7 +4,7 @@ use super::Kind;
 use oxc_ast::AstKind;
 use oxc_ast::ast::{
     Argument, ArrowFunctionExpression, BindingPattern, Expression, FormalParameters, Function,
-    IdentifierReference, ObjectPattern, Statement,
+    IdentifierReference, ObjectPattern,
 };
 use oxc_ast_visit::Visit;
 use oxc_semantic::{AstNodes, Semantic};
@@ -77,7 +77,10 @@ pub(super) fn classify<'a>(semantic: &Semantic<'a>, callee: &Expression<'a>) -> 
             let Expression::Identifier(object) = skip_wrappers(member.object()) else {
                 return None;
             };
-            match member.static_property_name() {
+            match member
+                .static_property_name()
+                .map(crate::string_literal::js_text)
+            {
                 Some("mixin") => Some(Kind::Mixin),
                 Some("component") => Some(Kind::Component),
                 Some("extend") if object.name == "Vue" => Some(Kind::Component),
@@ -109,7 +112,13 @@ fn calls_expose<'a>(params: &FormalParameters<'a>, semantic: &Semantic<'a>) -> b
 
 fn expose_symbol(pattern: &ObjectPattern<'_>) -> Option<SymbolId> {
     let property = pattern.properties.iter().find(|property| {
-        !property.computed && property.key.static_name().as_deref() == Some("expose")
+        !property.key.is_computed()
+            && property
+                .key
+                .static_name()
+                .as_ref()
+                .map(crate::string_literal::name_text)
+                == Some("expose")
     })?;
     let BindingPattern::BindingIdentifier(identifier) = &property.value else {
         return None;
@@ -167,13 +176,10 @@ fn invoked(nodes: &AstNodes<'_>, node_id: NodeId, span: Span) -> bool {
 }
 
 fn arrow_returns_render(arrow: &ArrowFunctionExpression<'_>, semantic: &Semantic<'_>) -> bool {
-    if arrow.expression {
-        let Some(Statement::ExpressionStatement(statement)) = arrow.body.statements.first() else {
-            return false;
-        };
-        return is_function(&statement.expression, semantic, &mut FxHashSet::default());
+    if let Some(expression) = arrow.get_expression() {
+        return is_function(expression, semantic, &mut FxHashSet::default());
     }
-    returns_render(Some(&arrow.body), semantic)
+    returns_render(arrow.body.as_function_body(), semantic)
 }
 
 fn returns_render(body: Option<&oxc_ast::ast::FunctionBody<'_>>, semantic: &Semantic<'_>) -> bool {
@@ -257,7 +263,7 @@ fn vue_global(semantic: &Semantic<'_>, identifier: &IdentifierReference<'_>) -> 
             matches!(
                 nodes.parent_kind(declaration.id()),
                 AstKind::ImportDeclaration(import)
-                    if matches!(import.source.value.as_str(), "vue" | "@vue/composition-api")
+                    if matches!(crate::string_literal::text(&import.source), "vue" | "@vue/composition-api")
             )
         }
         AstKind::VariableDeclarator(declarator)
@@ -273,7 +279,7 @@ fn vue_global(semantic: &Semantic<'_>, identifier: &IdentifierReference<'_>) -> 
                     matches!(
                         call.arguments.first(),
                         Some(Argument::StringLiteral(source))
-                            if matches!(source.value.as_str(), "vue" | "@vue/composition-api")
+                            if matches!(crate::string_literal::text(source), "vue" | "@vue/composition-api")
                     )
                 }
                 _ => true,

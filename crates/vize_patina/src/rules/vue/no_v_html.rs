@@ -150,9 +150,9 @@ fn bound_sink_argument(directive: &DirectiveNode<'_>) -> Option<(u32, u32)> {
 
 fn literal_name<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
     match expression.get_inner_expression() {
-        Expression::StringLiteral(literal) => Some(literal.value.as_str()),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::text(literal)),
         Expression::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
+            template.single_quasi().map(crate::string_literal::js_text)
         }
         _ => None,
     }
@@ -242,7 +242,7 @@ fn collect_object_sinks(
 }
 
 fn property_is_sink(property: &ObjectProperty<'_>) -> bool {
-    let name = if property.computed {
+    let name = if property.key.is_computed() {
         computed_key_name(&property.key)
     } else {
         static_key_name(&property.key)
@@ -253,9 +253,11 @@ fn property_is_sink(property: &ObjectProperty<'_>) -> bool {
 fn static_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         PropertyKey::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
+            template.single_quasi().map(crate::string_literal::js_text)
         }
         _ => None,
     }
@@ -263,9 +265,11 @@ fn static_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
 
 fn computed_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         PropertyKey::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
+            template.single_quasi().map(crate::string_literal::js_text)
         }
         _ => None,
     }

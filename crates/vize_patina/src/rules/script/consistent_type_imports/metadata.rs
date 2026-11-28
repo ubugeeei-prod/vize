@@ -64,7 +64,7 @@ fn note_class(class: &Class<'_>, found: &mut FxHashSet<ReferenceId>) {
                                     other.kind,
                                     MethodDefinitionKind::Get | MethodDefinitionKind::Set
                                 ) && other.r#static == method.r#static
-                                    && other.key.is_specific_static_name(&key)
+                                    && other.key.static_name().as_ref() == Some(&key)
                                     && is_decorated(other)
                             })
                         });

@@ -43,7 +43,7 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use oxc_ast::ast::{Declaration, ExportNamedDeclaration, Program, Statement};
+use oxc_ast::ast::{Declaration, ExportSpecifier, ImportOrExportKind, Program, Statement};
 use oxc_span::Span;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
@@ -100,8 +100,22 @@ impl ScriptRule for NoExportInScriptSetup {
 /// `<script setup>`.
 fn export_statement(statement: &Statement<'_>) -> Option<(Span, &'static str)> {
     match statement {
+        Statement::ExportDeclaration(export) => {
+            if is_type_only_declaration(&export.declaration) {
+                None
+            } else {
+                Some((export.span, "named export"))
+            }
+        }
         Statement::ExportNamedDeclaration(export) => {
-            if is_type_only_named_export(export) {
+            if is_type_only_specifiers(export.export_kind, &export.specifiers) {
+                None
+            } else {
+                Some((export.span, "named export"))
+            }
+        }
+        Statement::ExportFromDeclaration(export) => {
+            if is_type_only_specifiers(export.export_kind, &export.specifiers) {
                 None
             } else {
                 Some((export.span, "named export"))
@@ -119,35 +133,25 @@ fn export_statement(statement: &Statement<'_>) -> Option<(Span, &'static str)> {
     }
 }
 
-/// Whether a named export lives entirely in type space.
+/// Whether an exported declaration lives entirely in type space.
 ///
 /// `@vue/compiler-sfc` only rejects exports that would have to survive into
-/// the compiled `setup()` function. `export type ...`, `export interface`,
-/// ambient `export declare ...`, and specifier lists where every specifier is
-/// `type` are all erased by the TypeScript compiler, so they never produce a
-/// runtime export. Enums are excluded: they emit a runtime object.
-fn is_type_only_named_export(export: &ExportNamedDeclaration<'_>) -> bool {
-    if export.export_kind.is_type() {
-        return true;
-    }
-    match &export.declaration {
-        Some(Declaration::TSTypeAliasDeclaration(_) | Declaration::TSInterfaceDeclaration(_)) => {
-            true
-        }
-        Some(Declaration::VariableDeclaration(declaration)) => declaration.declare,
-        Some(Declaration::FunctionDeclaration(declaration)) => declaration.declare,
-        Some(Declaration::ClassDeclaration(declaration)) => declaration.declare,
-        Some(Declaration::TSEnumDeclaration(declaration)) => declaration.declare,
-        Some(Declaration::TSModuleDeclaration(declaration)) => declaration.declare,
-        Some(_) => false,
-        None => {
-            !export.specifiers.is_empty()
-                && export
-                    .specifiers
-                    .iter()
-                    .all(|specifier| specifier.export_kind.is_type())
-        }
-    }
+/// the compiled `setup()` function. `export type ...`, `export interface` and
+/// ambient `export declare ...` are all erased by the TypeScript compiler, so
+/// they never produce a runtime export. Enums are excluded: they emit a
+/// runtime object.
+fn is_type_only_declaration(declaration: &Declaration<'_>) -> bool {
+    declaration.declare() || declaration.is_type()
+}
+
+/// Whether a specifier list exports only types: `export type { .. }`, or a
+/// non-empty list whose every specifier is `type`.
+fn is_type_only_specifiers(kind: ImportOrExportKind, specifiers: &[ExportSpecifier<'_>]) -> bool {
+    kind.is_type()
+        || (!specifiers.is_empty()
+            && specifiers
+                .iter()
+                .all(|specifier| specifier.export_kind.is_type()))
 }
 
 fn report(kind: &str, span: Span, offset: usize, result: &mut ScriptLintResult) {

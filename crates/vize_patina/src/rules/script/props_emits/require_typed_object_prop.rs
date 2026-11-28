@@ -176,7 +176,7 @@ fn find_type_value<'a>(descriptor: &'a ObjectExpression<'a>) -> Option<&'a Expre
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some("type") {
+        if property.key.is_computed() || property_key_name(&property.key) != Some("type") {
             return None;
         }
         Some(&property.value)
@@ -218,7 +218,9 @@ fn report(
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

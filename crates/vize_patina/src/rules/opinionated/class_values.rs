@@ -28,7 +28,7 @@ fn collect_possible_static_parts<'a>(
 ) {
     match expression.get_inner_expression() {
         Expression::StringLiteral(literal) => parts.push(StaticClassPart {
-            text: literal.value.as_str(),
+            text: crate::string_literal::text(literal),
             span: literal.span,
             unconditional,
             shared_group,
@@ -80,7 +80,8 @@ fn collect_possible_static_parts<'a>(
                 let ObjectPropertyKind::ObjectProperty(property) = entry else {
                     continue;
                 };
-                if let Some(mut part) = static_property_key(&property.key, property.computed, false)
+                if let Some(mut part) =
+                    static_property_key(&property.key, property.key.is_computed(), false)
                 {
                     part.unconditional = false;
                     parts.push(part);
@@ -117,7 +118,7 @@ pub(crate) fn unconditional_static_parts<'a>(
 ) {
     match expression.get_inner_expression() {
         Expression::StringLiteral(literal) => parts.push(StaticClassPart {
-            text: literal.value.as_str(),
+            text: crate::string_literal::text(literal),
             span: literal.span,
             unconditional: true,
             shared_group: None,
@@ -125,7 +126,7 @@ pub(crate) fn unconditional_static_parts<'a>(
         Expression::TemplateLiteral(template) if template.expressions.is_empty() => {
             if let Some(text) = template.single_quasi() {
                 parts.push(StaticClassPart {
-                    text: text.as_str(),
+                    text: crate::string_literal::js_text(text),
                     span: template.span,
                     unconditional: true,
                     shared_group: None,
@@ -169,7 +170,7 @@ pub(crate) fn unconditional_static_parts<'a>(
                 };
                 if value.value
                     && let Some(mut part) =
-                        static_property_key(&property.key, property.computed, true)
+                        static_property_key(&property.key, property.key.is_computed(), true)
                 {
                     part.unconditional = true;
                     parts.push(part);
@@ -181,11 +182,10 @@ pub(crate) fn unconditional_static_parts<'a>(
 }
 
 fn template_element_text<'a>(element: &'a TemplateElement<'a>) -> &'a str {
-    element
-        .value
-        .cooked
-        .as_ref()
-        .map_or_else(|| element.value.raw.as_str(), |value| value.as_str())
+    element.value.cooked.as_ref().map_or_else(
+        || element.value.raw.as_str(),
+        |value| crate::string_literal::js_text(*value),
+    )
 }
 
 fn starts_with_ascii_whitespace(text: &str) -> bool {
@@ -235,10 +235,13 @@ fn static_property_key<'a>(
 ) -> Option<StaticClassPart<'a>> {
     let (text, span) = if computed {
         match key.as_expression()?.without_parentheses() {
-            Expression::StringLiteral(literal) => (literal.value.as_str(), literal.span),
-            Expression::TemplateLiteral(template) if computed_template => {
-                (template.single_quasi()?.as_str(), template.span)
+            Expression::StringLiteral(literal) => {
+                (crate::string_literal::text(literal), literal.span)
             }
+            Expression::TemplateLiteral(template) if computed_template => (
+                crate::string_literal::js_text(template.single_quasi()?),
+                template.span,
+            ),
             _ => return None,
         }
     } else {
@@ -246,7 +249,9 @@ fn static_property_key<'a>(
             PropertyKey::StaticIdentifier(identifier) => {
                 (identifier.name.as_str(), identifier.span)
             }
-            PropertyKey::StringLiteral(literal) => (literal.value.as_str(), literal.span),
+            PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+                (crate::string_literal::text(literal), literal.span)
+            }
             _ => return None,
         }
     };

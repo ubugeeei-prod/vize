@@ -145,7 +145,7 @@ fn check_emits_object(emits: &ObjectExpression<'_>, offset: usize, result: &mut 
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if let Some(validator) = validator_from_value(&property.value) {
@@ -173,8 +173,10 @@ fn check_validator(validator: Validator<'_>, offset: usize, result: &mut ScriptL
         },
         // A concise-body arrow (`(p) => expr`) implicitly returns its
         // expression; only block bodies can be missing a return.
-        Validator::Arrow(arrow) if arrow.expression => return,
-        Validator::Arrow(arrow) => (arrow.span, &arrow.body.statements),
+        Validator::Arrow(arrow) => match arrow.body.as_function_body() {
+            Some(body) => (arrow.span, &body.statements),
+            None => return,
+        },
     };
 
     if body_returns_value(statements) {

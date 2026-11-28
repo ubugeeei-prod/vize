@@ -203,7 +203,7 @@ fn option_props_source<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some("props") {
+        if property.key.is_computed() || property_key_name(&property.key) != Some("props") {
             return None;
         }
         if let Expression::Identifier(identifier) = &property.value {
@@ -356,9 +356,11 @@ fn unwrap_call<'a, 'b>(expression: &'b Expression<'a>) -> Option<&'b CallExpress
 pub(super) fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         PropertyKey::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
+            template.single_quasi().map(crate::string_literal::js_text)
         }
         PropertyKey::ParenthesizedExpression(parenthesized) => {
             static_expression_name(&parenthesized.expression)
@@ -369,9 +371,9 @@ pub(super) fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str>
 
 fn static_expression_name<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
     match expression.get_inner_expression() {
-        Expression::StringLiteral(literal) => Some(literal.value.as_str()),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::text(literal)),
         Expression::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
+            template.single_quasi().map(crate::string_literal::js_text)
         }
         _ => None,
     }

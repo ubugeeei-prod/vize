@@ -64,20 +64,15 @@ fn declaration_props(
         Statement::TSTypeAliasDeclaration(alias) if alias.id.name == name => {
             Some(props_from_type(program, &alias.type_annotation, depth))
         }
-        Statement::ExportNamedDeclaration(export) => {
-            export
-                .declaration
-                .as_ref()
-                .and_then(|declaration| match declaration {
-                    Declaration::TSInterfaceDeclaration(interface) if interface.id.name == name => {
-                        Some(members(&interface.body.body))
-                    }
-                    Declaration::TSTypeAliasDeclaration(alias) if alias.id.name == name => {
-                        Some(props_from_type(program, &alias.type_annotation, depth))
-                    }
-                    _ => None,
-                })
-        }
+        Statement::ExportDeclaration(export) => match &export.declaration {
+            Declaration::TSInterfaceDeclaration(interface) if interface.id.name == name => {
+                Some(members(&interface.body.body))
+            }
+            Declaration::TSTypeAliasDeclaration(alias) if alias.id.name == name => {
+                Some(props_from_type(program, &alias.type_annotation, depth))
+            }
+            _ => None,
+        },
         _ => None,
     }
 }
@@ -85,7 +80,9 @@ fn declaration_props(
 pub(super) fn named(key: &PropertyKey<'_>) -> Option<(String, Span)> {
     let name = match key {
         PropertyKey::StaticIdentifier(identifier) => identifier.name.as_str(),
-        PropertyKey::StringLiteral(literal) => literal.value.as_str(),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            crate::string_literal::text(literal)
+        }
         _ => return None,
     };
     Some((String::from(name), key.span()))

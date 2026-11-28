@@ -10,8 +10,8 @@ use oxc_ast::{
     AstKind,
     ast::{
         Argument, ArrowFunctionExpression, CallExpression, ConditionalExpression, Expression,
-        Function, FunctionBody, IdentifierReference, IfStatement, ImportDeclarationSpecifier,
-        LogicalExpression, PropertyDefinition, Statement, TSType, UnaryExpression,
+        Function, IdentifierReference, IfStatement, ImportDeclarationSpecifier, LogicalExpression,
+        PropertyDefinition, Statement, TSType, UnaryExpression,
     },
 };
 use oxc_ast_visit::{Visit, walk::walk_call_expression};
@@ -68,7 +68,7 @@ fn analyze(
     }
     let allocator = Allocator::default();
     let mut parsed = Parser::new(&allocator, source, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return Vec::new();
     }
     if let Some(layout) = layout
@@ -144,12 +144,16 @@ impl<'a> RuntimeReads<'_, 'a> {
 
     fn execute(&mut self, expression: &Expression<'a>) {
         match expression.get_inner_expression() {
-            Expression::ArrowFunctionExpression(arrow) => self.body(&arrow.body, arrow.span),
+            Expression::ArrowFunctionExpression(arrow) => {
+                self.body(arrow.span, |reads| {
+                    reads.visit_arrow_function_body(&arrow.body)
+                });
+            }
             Expression::FunctionExpression(function) => {
                 if !function.generator
                     && let Some(body) = &function.body
                 {
-                    self.body(body, function.span);
+                    self.body(function.span, |reads| reads.visit_function_body(body));
                 }
             }
             Expression::Identifier(id) => {
@@ -168,7 +172,7 @@ impl<'a> RuntimeReads<'_, 'a> {
                         if !function.generator
                             && let Some(body) = &function.body
                         {
-                            self.body(body, function.span);
+                            self.body(function.span, |reads| reads.visit_function_body(body));
                         }
                     }
                     AstKind::VariableDeclarator(variable) => {
@@ -191,12 +195,12 @@ impl<'a> RuntimeReads<'_, 'a> {
         }
     }
 
-    fn body(&mut self, body: &FunctionBody<'a>, span: Span) {
+    fn body(&mut self, span: Span, visit: impl FnOnce(&mut Self)) {
         if self.active.contains(&span) {
             return;
         }
         self.active.push(span);
-        self.visit_function_body(body);
+        visit(self);
         self.active.pop();
     }
 }

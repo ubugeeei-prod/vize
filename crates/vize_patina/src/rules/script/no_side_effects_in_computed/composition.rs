@@ -65,7 +65,7 @@ pub(super) fn check_program<'a>(
 fn is_vue_import(import: &ImportDeclaration<'_>) -> bool {
     !import.import_kind.is_type()
         && crate::rules::script::composition_api::is_composition_api_module(
-            import.source.value.as_str(),
+            crate::string_literal::text(&import.source),
         )
 }
 
@@ -117,7 +117,10 @@ impl Bindings<'_> {
                     .then_some(VueBinding::Computed)
             }
             Expression::ComputedMemberExpression(member)
-                if member.static_property_name().as_deref() == Some("computed") =>
+                if member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text)
+                    == Some("computed") =>
             {
                 (self.identity(&member.object) == Some(VueBinding::Namespace))
                     .then_some(VueBinding::Computed)
@@ -140,12 +143,12 @@ impl<'a> Visit<'a> for ComputedVisitor<'_> {
             && let Some(argument) = call.arguments.first().and_then(|arg| arg.as_expression())
             && let Some(getter) = getter(argument.get_inner_expression())
         {
-            let (span, statements) = match getter {
+            let (span, statements, arrow_body) = match getter {
                 GetterBody::Function(function) => match &function.body {
-                    Some(body) => (function.span, &body.statements),
+                    Some(body) => (function.span, Some(&body.statements), None),
                     None => return,
                 },
-                GetterBody::Arrow(arrow) => (arrow.span, &arrow.body.statements),
+                GetterBody::Arrow(arrow) => (arrow.span, None, Some(&arrow.body)),
             };
             let mut visitor = SideEffectVisitor {
                 offset: self.offset,
@@ -153,8 +156,11 @@ impl<'a> Visit<'a> for ComputedVisitor<'_> {
                 scoping: Some(self.scoping),
                 getter_span: span,
             };
-            for statement in statements {
+            for statement in statements.into_iter().flatten() {
                 visitor.visit_statement(statement);
+            }
+            if let Some(body) = arrow_body {
+                visitor.visit_arrow_function_body(body);
             }
         }
         walk_call_expression(self, call);

@@ -32,13 +32,13 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::string_literal::text;
 use oxc_ast::ast::{
     Argument, BindingPattern, ExportDefaultDeclarationKind, Expression, ImportDeclarationSpecifier,
     ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
 };
 use oxc_span::GetSpan;
-use vize_l0::dialect::is_petite_vue_module;
-use vize_l0::{CompactString, FxHashMap, FxHashSet};
+use vize_l0::{CompactString, FxHashMap, FxHashSet, dialect::is_petite_vue_module};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-options-api",
@@ -429,7 +429,7 @@ fn collect_petite_vue_imports<'a>(
     let Statement::ImportDeclaration(import) = statement else {
         return;
     };
-    if !is_petite_vue_module(import.source.value.as_str()) {
+    if !is_petite_vue_module(text(&import.source)) {
         return;
     }
 
@@ -527,7 +527,7 @@ fn build_component_options_match(object: &ObjectExpression<'_>) -> ComponentOpti
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let Some(name) = property_key_name(&property.key) else {
@@ -551,7 +551,7 @@ fn build_component_options_match(object: &ObjectExpression<'_>) -> ComponentOpti
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(s) | PropertyKey::StaticStringLiteral(s) => Some(text(s)),
         _ => None,
     }
 }
@@ -562,7 +562,7 @@ fn has_component_option_key(object: &ObjectExpression<'_>) -> bool {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return false;
         };
-        if property.computed {
+        if property.key.is_computed() {
             return false;
         }
         property_key_name(&property.key).is_some_and(is_component_option_name)

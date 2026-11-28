@@ -219,7 +219,7 @@ impl<'a> Visit<'a> for ReturnTypeVisitor<'a, '_, '_> {
         {
             let tail = self
                 .source
-                .get(end..arrow.body.span.start as usize)
+                .get(end..arrow.body.span().start as usize)
                 .unwrap_or_default();
             if let Some(operator) = tail.find("=>") {
                 self.result.add_diagnostic(

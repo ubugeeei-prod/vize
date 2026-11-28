@@ -27,8 +27,8 @@ impl ConstEventNames {
         for statement in &program.body {
             let declaration = match statement {
                 Statement::VariableDeclaration(declaration) => declaration,
-                Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                    Some(Declaration::VariableDeclaration(declaration)) => declaration,
+                Statement::ExportDeclaration(export) => match &export.declaration {
+                    Declaration::VariableDeclaration(declaration) => declaration,
                     _ => continue,
                 },
                 _ => continue,
@@ -48,7 +48,7 @@ impl ConstEventNames {
                         let ObjectPropertyKind::ObjectProperty(property) = property else {
                             continue;
                         };
-                        if property.computed {
+                        if property.key.is_computed() {
                             continue;
                         }
                         let (Some(key), Some(names)) = (
@@ -79,12 +79,12 @@ impl ConstEventNames {
 
     fn resolve(&self, expression: &Expression<'_>) -> Option<Vec<CompactString>> {
         match expression.get_inner_expression() {
-            Expression::StringLiteral(literal) => {
-                Some(vec![CompactString::new(literal.value.as_str())])
-            }
+            Expression::StringLiteral(literal) => Some(vec![CompactString::new(
+                crate::string_literal::text(literal),
+            )]),
             Expression::TemplateLiteral(literal) => literal
                 .single_quasi()
-                .map(|quasi| vec![CompactString::new(quasi.as_str())]),
+                .map(|quasi| vec![crate::string_literal::js_owned(quasi)]),
             Expression::ConditionalExpression(conditional) => {
                 let mut names = self.resolve(&conditional.consequent)?;
                 names.extend(self.resolve(&conditional.alternate)?);

@@ -33,7 +33,7 @@ fn option_emits_object<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some("emits") {
+        if property.key.is_computed() || property_key_name(&property.key) != Some("emits") {
             return None;
         }
         resolve_object_or_binding(&property.value, bindings)
@@ -144,7 +144,9 @@ fn unwrap_object_expression<'a>(
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

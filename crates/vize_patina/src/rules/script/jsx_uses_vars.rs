@@ -70,7 +70,7 @@ impl ScriptRule for JsxUsesVars {
 /// `<Foo />` and `<Foo.Bar />` contribute `Foo`. Namespaced tags and `<this.Foo />`
 /// contribute nothing, matching eslint-plugin-vue.
 pub(crate) fn jsx_referenced_names(parsed: &ParserReturn<'_>) -> FxHashSet<CompactString> {
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return FxHashSet::default();
     }
     referenced_in_program(&parsed.program)

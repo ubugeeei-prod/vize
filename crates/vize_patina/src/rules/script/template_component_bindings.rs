@@ -206,7 +206,7 @@ fn clean_block<'source, 'borrow, 'ast>(
             .lang
             .as_deref()
             .is_none_or(|lang| matches!(lang, "js" | "ts" | "jsx" | "tsx"))
-        && !parsed.panicked
+        && !parsed.fatal_error
         && parsed.diagnostics.is_empty()
         && parsed.program.body.len() <= MAX_DECLARATIONS
         && core::ptr::eq(parsed.program.source_text, block.content.as_ref()))
@@ -316,7 +316,7 @@ mod tests {
         let arena = Allocator::default();
         let block = descriptor.script_setup.as_ref().unwrap();
         let parsed = Parser::new(&arena, &block.content, SourceType::ts()).parse();
-        assert!(parsed.panicked || !parsed.diagnostics.is_empty());
+        assert!(parsed.fatal_error || !parsed.diagnostics.is_empty());
         let bindings = TemplateComponentBindings::from_parsed_sfc(&descriptor, Some(&parsed), None);
         assert!(!bindings.can_report_component_reference("$listeners"));
     }
@@ -335,7 +335,7 @@ mod tests {
             let block = descriptor.script_setup.as_ref().unwrap();
             let parsed = Parser::new(&arena, &block.content, SourceType::ts()).parse();
             assert!(
-                !parsed.panicked && parsed.diagnostics.is_empty(),
+                !parsed.fatal_error && parsed.diagnostics.is_empty(),
                 "{}",
                 case["id"]
             );
@@ -360,7 +360,7 @@ mod tests {
             let arena = Allocator::default();
             let block = descriptor.script.as_ref().unwrap();
             let parsed = Parser::new(&arena, &block.content, SourceType::ts()).parse();
-            assert!(!parsed.panicked && parsed.diagnostics.is_empty());
+            assert!(!parsed.fatal_error && parsed.diagnostics.is_empty());
             let bindings =
                 TemplateComponentBindings::from_parsed_sfc(&descriptor, None, Some(&parsed));
             assert!(
@@ -381,7 +381,7 @@ mod tests {
             let arena = Allocator::default();
             let block = descriptor.script.as_ref().unwrap();
             let parsed = Parser::new(&arena, &block.content, SourceType::ts()).parse();
-            assert!(!parsed.panicked && parsed.diagnostics.is_empty());
+            assert!(!parsed.fatal_error && parsed.diagnostics.is_empty());
             let bindings =
                 TemplateComponentBindings::from_parsed_sfc(&descriptor, None, Some(&parsed));
             assert!(

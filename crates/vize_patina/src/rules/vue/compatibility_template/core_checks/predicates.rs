@@ -34,15 +34,15 @@ fn is_identifier_name(name: &str) -> bool {
 pub(super) fn dot_notation_key<'a>(key: &'a Expression<'a>) -> Option<&'a Expression<'a>> {
     let key = key.without_parentheses();
     let name = match key {
-        Expression::StringLiteral(literal) => literal.value.as_str(),
+        Expression::StringLiteral(literal) => crate::string_literal::text(literal),
         Expression::BooleanLiteral(literal) if literal.value => "true",
         Expression::BooleanLiteral(_) => "false",
         Expression::NullLiteral(_) => "null",
         Expression::TemplateLiteral(template) if template.expressions.is_empty() => template
             .quasis
             .first()
-            .and_then(|quasi| quasi.value.cooked.as_ref())
-            .map(|cooked| cooked.as_str())?,
+            .and_then(|quasi| quasi.value.cooked)
+            .map(crate::string_literal::js_text)?,
         _ => return None,
     };
     is_identifier_name(name).then_some(key)
@@ -161,7 +161,11 @@ pub(super) fn is_index_of_call(expression: &Expression<'_>) -> bool {
         callee => callee.as_member_expression(),
     };
     member
-        .and_then(|member| member.static_property_name())
+        .and_then(|member| {
+            member
+                .static_property_name()
+                .map(crate::string_literal::js_text)
+        })
         .is_some_and(|property| matches!(property, "indexOf" | "lastIndexOf"))
 }
 
@@ -216,7 +220,9 @@ pub(super) fn property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
         PropertyKey::Identifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

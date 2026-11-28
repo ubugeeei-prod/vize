@@ -183,7 +183,7 @@ pub trait ScriptRule: Send + Sync {
     fn check(&self, source: &str, offset: usize, result: &mut ScriptLintResult) {
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, source, script_source_type()).parse();
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             return;
         }
         self.check_program(&parsed.program, source, offset, result);

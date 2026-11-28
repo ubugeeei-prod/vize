@@ -60,10 +60,10 @@ use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::AstKind;
 use oxc_ast::ast::{
-    Argument, BindingPattern, CallExpression, ComputedMemberExpression, Declaration, Expression,
-    ForInStatement, IdentifierReference, ImportDeclarationSpecifier, ObjectExpression,
-    ObjectPropertyKind, Program, PropertyKey, ReturnStatement, Statement, StaticMemberExpression,
-    VariableDeclarationKind, VariableDeclarator,
+    Argument, ArrowFunctionBody, BindingPattern, CallExpression, ComputedMemberExpression,
+    Declaration, Expression, ForInStatement, IdentifierReference, ImportDeclarationSpecifier,
+    ObjectExpression, ObjectPropertyKind, Program, PropertyKey, ReturnStatement, Statement,
+    StaticMemberExpression, VariableDeclarationKind, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::{Semantic, SemanticBuilder};

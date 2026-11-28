@@ -132,7 +132,7 @@ fn binding_shadows_attrs(pattern: &str) -> bool {
     let allocator = Allocator::default();
     let wrapped = cstr!("({pattern}) => {{}}");
     let parsed = Parser::new(&allocator, &wrapped, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return true;
     }
     let mut visitor = AttrsBinding {
@@ -173,7 +173,7 @@ fn first_attrs_reference(source: &str) -> Option<(u32, u32)> {
     let allocator = Allocator::default();
     let wrapped = cstr!("({source})");
     let parsed = Parser::new(&allocator, &wrapped, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return None;
     }
     let built = SemanticBuilder::new()

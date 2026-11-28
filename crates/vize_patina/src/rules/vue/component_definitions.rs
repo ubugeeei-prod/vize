@@ -40,7 +40,7 @@ pub(super) fn scan_block(
     if block.src.is_some() || block.content.is_empty() {
         return;
     }
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return;
     }
     let mut scanner = Scanner {
@@ -68,7 +68,7 @@ impl<S: DefinitionSink> Scanner<'_, S> {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 continue;
             };
-            if !is_name_key(property.computed, &property.key) {
+            if !is_name_key(property.key.is_computed(), &property.key) {
                 continue;
             }
             if let Some((name, span)) = static_name(&property.value) {
@@ -122,7 +122,10 @@ impl<S: DefinitionSink> Scanner<'_, S> {
         if registration && call.arguments.len() == 2 {
             self.verify_argument(call.arguments.first());
         }
-        let Some(prop) = member.static_property_name() else {
+        let Some(prop) = member
+            .static_property_name()
+            .map(crate::string_literal::js_text)
+        else {
             return;
         };
         let defines_component = if object_name == "Vue" {
@@ -190,10 +193,12 @@ fn object_argument<'a>(argument: &'a Argument<'a>) -> Option<&'a ObjectExpressio
 
 fn static_name<'a>(expression: &Expression<'a>) -> Option<(&'a str, Span)> {
     match expression.get_inner_expression() {
-        Expression::StringLiteral(literal) => Some((literal.value.as_str(), literal.span)),
+        Expression::StringLiteral(literal) => {
+            Some((crate::string_literal::text(literal), literal.span))
+        }
         Expression::TemplateLiteral(template) => {
             let value = template.single_quasi()?;
-            Some((value.as_str(), template.span))
+            Some((crate::string_literal::js_text(value), template.span))
         }
         _ => None,
     }
@@ -209,10 +214,12 @@ fn identifier_name<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
 fn is_name_key(computed: bool, key: &PropertyKey<'_>) -> bool {
     match key {
         PropertyKey::StaticIdentifier(identifier) if !computed => identifier.name == "name",
-        PropertyKey::StringLiteral(literal) => literal.value == "name",
-        PropertyKey::TemplateLiteral(template) => template
-            .single_quasi()
-            .is_some_and(|value| value.as_str() == "name"),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            literal.value == "name"
+        }
+        PropertyKey::TemplateLiteral(template) => {
+            template.single_quasi().is_some_and(|value| value == "name")
+        }
         _ => false,
     }
 }

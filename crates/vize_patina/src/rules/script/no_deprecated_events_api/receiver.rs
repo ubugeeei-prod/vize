@@ -92,8 +92,12 @@ impl<'a> Receivers<'a> {
 
     /// `$root` / `$parent` are public instances of a proven instance.
     fn relation(&self, member: &MemberExpression<'a>, depth: u8) -> bool {
-        matches!(member.static_property_name(), Some("$root" | "$parent"))
-            && self.instance(member.object(), depth + 1)
+        matches!(
+            member
+                .static_property_name()
+                .map(crate::string_literal::js_text),
+            Some("$root" | "$parent")
+        ) && self.instance(member.object(), depth + 1)
     }
 
     fn constructor(&self, expression: &Expression<'a>, depth: u8) -> bool {
@@ -114,7 +118,10 @@ impl<'a> Receivers<'a> {
                 .get_inner_expression()
                 .as_member_expression()
                 .is_some_and(|member| {
-                    member.static_property_name() == Some("extend")
+                    member
+                        .static_property_name()
+                        .map(crate::string_literal::js_text)
+                        == Some("extend")
                         && self.constructor(member.object(), depth + 1)
                 }),
             _ => false,
@@ -200,7 +207,9 @@ impl<'a> Receivers<'a> {
             }
             AstKind::ComputedMemberExpression(member) => (
                 member.object.span(),
-                member.static_property_name().map(|name| name.as_str()),
+                member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text),
             ),
             AstKind::NewExpression(new) => return new.callee.span() == span,
             _ => return false,
@@ -221,7 +230,11 @@ fn method_index(method: &str) -> Option<usize> {
 
 fn mounted<'b, 'a>(call: &'b CallExpression<'a>) -> Option<&'b Expression<'a>> {
     let member = call.callee.get_inner_expression().as_member_expression()?;
-    (member.static_property_name() == Some("$mount")).then(|| member.object())
+    (member
+        .static_property_name()
+        .map(crate::string_literal::js_text)
+        == Some("$mount"))
+    .then(|| member.object())
 }
 
 /// Whether a member at `span` is the target of a write in `parent`.
@@ -259,10 +272,10 @@ impl DefinitionScan<'_, '_> {
     fn arguments(&mut self, callee: &Expression<'_>, arguments: &[Argument<'_>]) {
         for argument in arguments {
             if let Some(Expression::StringLiteral(literal)) = argument.as_expression() {
-                self.define(Some(literal.value.as_str()));
+                self.define(Some(crate::string_literal::text(literal)));
             }
             if let Some(Expression::TemplateLiteral(literal)) = argument.as_expression() {
-                self.define(literal.single_quasi().as_deref());
+                self.define(literal.single_quasi().map(crate::string_literal::js_text));
             }
         }
         // A merge-shaped call (`extend(this, options)`) may copy unseen methods
@@ -317,18 +330,31 @@ impl DefinitionScan<'_, '_> {
 
 impl<'a> Visit<'a> for DefinitionScan<'_, 'a> {
     fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
-        self.define(it.key.static_name().as_deref());
+        self.define(
+            it.key
+                .static_name()
+                .as_ref()
+                .map(crate::string_literal::name_text),
+        );
         walk_object_property(self, it);
     }
 
     fn visit_class_element(&mut self, it: &ClassElement<'a>) {
-        self.define(it.static_name().as_deref());
+        self.define(
+            it.static_name()
+                .as_ref()
+                .map(crate::string_literal::name_text),
+        );
         walk_class_element(self, it);
     }
 
     fn visit_simple_assignment_target(&mut self, it: &SimpleAssignmentTarget<'a>) {
         if let Some(member) = it.as_member_expression() {
-            self.define(member.static_property_name());
+            self.define(
+                member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text),
+            );
         }
         walk_simple_assignment_target(self, it);
     }

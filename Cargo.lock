@@ -2190,20 +2190,6 @@ dependencies = [
 
 [[package]]
 name = "oxc-miette"
-version = "3.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e0df30faa68797917ca4263e7a2f889ec829e4da2dcb3d6dc752f7a494180f3"
-dependencies = [
- "cfg-if",
- "memchr",
- "oxc-miette-derive",
- "thiserror 2.0.21",
- "unicode-segmentation",
- "unicode-width",
-]
-
-[[package]]
-name = "oxc-miette"
 version = "4.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330e07b3807046e0afa8fcc94f1fe976e93831b370d148bfe1168cb53da1b913"
@@ -2214,17 +2200,6 @@ dependencies = [
  "textwrap",
  "unicode-segmentation",
  "unicode-width",
-]
-
-[[package]]
-name = "oxc-miette-derive"
-version = "3.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "acc072d11d45ebe7801459b4e829184ba0934d68027fdc51d327335b53a95a49"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.117",
 ]
 
 [[package]]
@@ -5264,7 +5239,6 @@ dependencies = [
  "insta",
  "libc",
  "memchr",
- "oxc-miette 3.0.1",
  "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",
@@ -5339,7 +5313,7 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
- "oxc-miette 4.0.0",
+ "oxc-miette",
  "oxc_ast",
  "oxc_codegen",
  "oxc_sourcemap",

@@ -304,7 +304,7 @@ fn string_literal_keys(ty: &TSType<'_>, names: &mut FxHashSet<CompactString>) ->
     match ty {
         TSType::TSLiteralType(literal) => match &literal.literal {
             TSLiteral::StringLiteral(string) => {
-                names.insert(CompactString::new(string.value.as_str()));
+                names.insert(crate::string_literal::owned(string));
                 true
             }
             _ => false,
@@ -336,7 +336,7 @@ fn resolved_from_world(
 
 fn statement_declaration<'a>(statement: &'a Statement<'a>) -> Option<&'a Declaration<'a>> {
     match statement {
-        Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+        Statement::ExportDeclaration(export) => Some(&export.declaration),
         _ => statement.as_declaration(),
     }
 }
@@ -349,8 +349,10 @@ fn declared_from_members(
     let mut names = FxHashSet::default();
     for member in members {
         let key = match member {
-            TSSignature::TSPropertySignature(property) if !property.computed => &property.key,
-            TSSignature::TSMethodSignature(method) if !method.computed => &method.key,
+            TSSignature::TSPropertySignature(property) if !property.key.is_computed() => {
+                &property.key
+            }
+            TSSignature::TSMethodSignature(method) if !method.key.is_computed() => &method.key,
             // Index signatures and unresolved/computed members contribute no
             // enumerable name, but do not erase explicit siblings.
             _ => continue,
@@ -375,7 +377,9 @@ fn declared_from_members(
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

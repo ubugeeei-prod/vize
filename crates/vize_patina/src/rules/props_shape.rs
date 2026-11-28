@@ -38,10 +38,9 @@ fn with_defaults_declares(program: &Program<'_>, name: &str) -> bool {
         .is_some_and(|object| {
             object.properties.iter().any(|property| match property {
                 ObjectPropertyKind::SpreadProperty(_) => true,
-                ObjectPropertyKind::ObjectProperty(property) => property
-                    .key
-                    .static_name()
-                    .is_none_or(|key| key.as_ref() == name),
+                ObjectPropertyKind::ObjectProperty(property) => {
+                    property.key.static_name().is_none_or(|key| key == name)
+                }
             })
         })
 }

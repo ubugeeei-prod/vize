@@ -93,7 +93,9 @@ fn is_router_navigation_call(call: &CallExpression<'_>) -> bool {
 
 fn static_path_argument_span(argument: Option<&Argument<'_>>) -> Option<Span> {
     match argument? {
-        Argument::StringLiteral(literal) if is_internal_path(literal.value.as_str()) => {
+        Argument::StringLiteral(literal)
+            if is_internal_path(crate::string_literal::text(literal)) =>
+        {
             Some(literal.span)
         }
         Argument::ObjectExpression(object) => object_path_literal_span(object),
@@ -106,13 +108,13 @@ fn object_path_literal_span(object: &ObjectExpression<'_>) -> Option<Span> {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed || property_key_name(&property.key) != Some("path") {
+        if property.key.is_computed() || property_key_name(&property.key) != Some("path") {
             continue;
         }
         let Expression::StringLiteral(literal) = &property.value else {
             continue;
         };
-        if is_internal_path(literal.value.as_str()) {
+        if is_internal_path(crate::string_literal::text(literal)) {
             return Some(literal.span);
         }
     }
@@ -122,7 +124,9 @@ fn object_path_literal_span(object: &ObjectExpression<'_>) -> Option<Span> {
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

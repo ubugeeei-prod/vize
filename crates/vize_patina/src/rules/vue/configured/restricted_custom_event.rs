@@ -109,9 +109,9 @@ impl<'a> Visit<'a> for EmitVisitor<'a> {
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
         if is_emit(&call.callee)
             && let Some(Argument::StringLiteral(literal)) = call.arguments.first()
-            && hits(self.names, literal.value.as_str())
+            && hits(self.names, crate::string_literal::text(literal))
         {
-            let name = literal.value.as_str();
+            let name = crate::string_literal::owned(literal);
             self.findings.push((
                 cstr!("Using `{name}` event is not allowed."),
                 self.base + literal.span.start,

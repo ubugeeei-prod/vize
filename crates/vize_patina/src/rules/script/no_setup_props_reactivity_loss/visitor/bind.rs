@@ -182,7 +182,7 @@ impl Visitor<'_> {
 
     pub(super) fn record_import(&mut self, import: &oxc_ast::ast::ImportDeclaration<'_>) {
         let vue = matches!(
-            import.source.value.as_str(),
+            crate::string_literal::text(&import.source),
             "vue" | "@vue/composition-api" | "#imports"
         );
         let Some(specifiers) = &import.specifiers else {

@@ -1,8 +1,11 @@
 //! Statement ranges for plain TypeScript modules.
 
 use oxc_allocator::Allocator as OxcAllocator;
-use oxc_ast::ast::Statement;
-use oxc_ast_visit::{Visit, walk::walk_statement};
+use oxc_ast::ast::{ArrowFunctionBody, Statement};
+use oxc_ast_visit::{
+    Visit,
+    walk::{walk_arrow_function_body, walk_statement},
+};
 use oxc_parser::Parser as OxcParser;
 use oxc_span::{GetSpan, SourceType};
 
@@ -10,7 +13,7 @@ pub(super) fn statement_spans(source: &str, filename: &str) -> Vec<(u32, u32)> {
     let allocator = OxcAllocator::default();
     let source_type = SourceType::from_path(filename).unwrap_or_default();
     let parsed = OxcParser::new(&allocator, source, source_type).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return Vec::new();
     }
     let mut collector = StatementSpans::default();
@@ -28,6 +31,15 @@ impl<'a> Visit<'a> for StatementSpans {
         let span = statement.span();
         self.spans.push((span.start, span.end));
         walk_statement(self, statement);
+    }
+
+    // A concise arrow body spans a statement of its own.
+    fn visit_arrow_function_body(&mut self, body: &ArrowFunctionBody<'a>) {
+        if let Some(expression) = body.as_expression() {
+            let span = expression.span();
+            self.spans.push((span.start, span.end));
+        }
+        walk_arrow_function_body(self, body);
     }
 }
 

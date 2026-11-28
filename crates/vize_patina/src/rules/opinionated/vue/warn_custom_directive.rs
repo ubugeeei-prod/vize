@@ -174,7 +174,7 @@ fn script_block_registers(
     };
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, source_type).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return false;
     }
     top_level_value_binding(&parsed.program, binding)
@@ -235,12 +235,11 @@ fn top_level_value_binding(program: &Program<'_>, name: &str) -> bool {
                     return true;
                 }
             }
-            Statement::ExportNamedDeclaration(export)
-                if !export.export_kind.is_type()
-                    && export
-                        .declaration
-                        .as_ref()
-                        .is_some_and(|declaration| declaration_declares(declaration, name)) =>
+            // `export declare ...` and exported types are type-only.
+            Statement::ExportDeclaration(export)
+                if !export.declaration.declare()
+                    && !export.declaration.is_type()
+                    && declaration_declares(&export.declaration, name) =>
             {
                 return true;
             }
@@ -307,10 +306,10 @@ impl<'a> Visit<'a> for DirectiveOptionFinder<'_, '_> {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     return false;
                 };
-                !property.computed
+                !property.key.is_computed()
                     && property_key_name(&property.key) == Some("directives")
                     && matches!(property.value.without_parentheses(), Expression::ObjectExpression(directives) if directives.properties.iter().any(|entry| {
-                        matches!(entry, ObjectPropertyKind::ObjectProperty(entry) if !entry.computed && property_key_name(&entry.key) == Some(self.name))
+                        matches!(entry, ObjectPropertyKind::ObjectProperty(entry) if !entry.key.is_computed() && property_key_name(&entry.key) == Some(self.name))
                     }))
             });
         }
@@ -321,7 +320,9 @@ impl<'a> Visit<'a> for DirectiveOptionFinder<'_, '_> {
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

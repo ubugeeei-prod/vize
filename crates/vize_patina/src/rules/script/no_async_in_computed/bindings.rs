@@ -23,7 +23,7 @@ impl ComputedBindings {
                 continue;
             }
             let is_vue = crate::rules::script::composition_api::is_composition_api_module(
-                import.source.value.as_str(),
+                crate::string_literal::text(&import.source),
             );
             for specifier in import.specifiers.iter().flatten() {
                 if !is_vue {
@@ -76,7 +76,10 @@ impl ComputedBindings {
         let Some(member) = member_expression(callee) else {
             return false;
         };
-        member.static_property_name() == Some("computed")
+        member
+            .static_property_name()
+            .map(crate::string_literal::js_text)
+            == Some("computed")
             && matches!(member.object().get_inner_expression(), Expression::Identifier(identifier)
                 if self.namespaces.contains(identifier.name.as_str()))
     }

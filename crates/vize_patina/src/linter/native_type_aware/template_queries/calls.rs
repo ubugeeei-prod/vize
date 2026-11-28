@@ -1,8 +1,10 @@
 use oxc_allocator::Allocator as OxcAllocator;
-use oxc_ast::ast::{Argument, CallExpression, ChainElement, Expression, ExpressionStatement};
+use oxc_ast::ast::{
+    Argument, ArrowFunctionBody, CallExpression, ChainElement, Expression, ExpressionStatement,
+};
 use oxc_ast_visit::{
     Visit,
-    walk::{walk_call_expression, walk_expression_statement},
+    walk::{walk_arrow_function_body, walk_call_expression, walk_expression_statement},
 };
 use oxc_parser::Parser as OxcParser;
 use oxc_span::{GetSpan, SourceType, Span};
@@ -208,7 +210,7 @@ fn collect_statement_template_call_ranges(
         "patina.type_aware.template_calls.parse_statement",
         OxcParser::new(allocator, wrapped.as_str(), source_type).parse()
     );
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return TemplateCallRanges::default();
     }
 
@@ -314,6 +316,14 @@ impl<'a> Visit<'a> for FloatingPromiseCollector {
     fn visit_expression_statement(&mut self, statement: &ExpressionStatement<'a>) {
         collect_floating_promise_ranges_for_expression(&statement.expression, &mut self.ranges);
         walk_expression_statement(self, statement);
+    }
+
+    // A concise arrow body is collected like an expression statement.
+    fn visit_arrow_function_body(&mut self, body: &ArrowFunctionBody<'a>) {
+        if let Some(expression) = body.as_expression() {
+            collect_floating_promise_ranges_for_expression(expression, &mut self.ranges);
+        }
+        walk_arrow_function_body(self, body);
     }
 }
 
@@ -432,7 +442,10 @@ fn is_handled_call(call: &CallExpression<'_>) -> bool {
         return false;
     };
 
-    match member.static_property_name() {
+    match member
+        .static_property_name()
+        .map(crate::string_literal::js_text)
+    {
         Some("then") => has_present_handler_argument(call, 1),
         Some("catch") => has_present_handler_argument(call, 0),
         Some("finally") => is_handled_promise_chain(member.object()),

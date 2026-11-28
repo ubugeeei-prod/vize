@@ -164,7 +164,7 @@ fn check_object(
             let ObjectPropertyKind::ObjectProperty(property) = entry else {
                 return None;
             };
-            (!property.computed)
+            (!property.key.is_computed())
                 .then(|| declaration_key(&property.key))
                 .flatten()
         })
@@ -182,10 +182,10 @@ fn check_type_literal(
         .members
         .iter()
         .filter_map(|member| match member {
-            TSSignature::TSPropertySignature(property) if !property.computed => {
+            TSSignature::TSPropertySignature(property) if !property.key.is_computed() => {
                 declaration_key(&property.key)
             }
-            TSSignature::TSMethodSignature(method) if !method.computed => {
+            TSSignature::TSMethodSignature(method) if !method.key.is_computed() => {
                 declaration_key(&method.key)
             }
             _ => None,
@@ -199,18 +199,22 @@ fn declaration_key(key: &PropertyKey<'_>) -> Option<DeclarationKey> {
         PropertyKey::StaticIdentifier(_)
         | PropertyKey::Identifier(_)
         | PropertyKey::NumericLiteral(_)
+        | PropertyKey::StaticNumericLiteral(_)
         | PropertyKey::BooleanLiteral(_)
         | PropertyKey::BigIntLiteral(_)
+        | PropertyKey::StaticBigIntLiteral(_)
         | PropertyKey::NullLiteral(_) => Some(DeclarationKey {
             span: key.span(),
             quoted: false,
             requires_quotes: false,
         }),
-        PropertyKey::StringLiteral(literal) => Some(DeclarationKey {
-            span: literal.span,
-            quoted: true,
-            requires_quotes: !is_identifier_name(literal.value.as_str()),
-        }),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(DeclarationKey {
+                span: literal.span,
+                quoted: true,
+                requires_quotes: !is_identifier_name(crate::string_literal::text(literal)),
+            })
+        }
         _ => None,
     }
 }

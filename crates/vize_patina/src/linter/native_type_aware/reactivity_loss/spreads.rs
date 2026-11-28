@@ -6,6 +6,7 @@ use super::{
     VariableDeclarator, Visit, profile, walk_arrow_function_expression, walk_call_expression,
     walk_function, walk_import_declaration, walk_spread_element, walk_variable_declarator,
 };
+use oxc_ast::ast::ArrowFunctionBody;
 
 mod diagnostic;
 pub(super) use diagnostic::{diagnostic_key, reactivity_loss_diagnostic};
@@ -17,7 +18,7 @@ pub(super) fn computed_value_spread_spans(script: &str) -> FxHashSet<(u32, u32)>
         "patina.type_aware.computed_spread.parse",
         OxcParser::new(&allocator, script, source_type).parse()
     );
-    if parsed.panicked {
+    if parsed.fatal_error {
         return FxHashSet::default();
     }
 
@@ -78,7 +79,18 @@ impl ComputedValueSpreadCollector {
         if let Some(return_type) = &arrow.return_type {
             self.visit_ts_type_annotation(return_type);
         }
-        self.visit_getter_body(&arrow.body);
+        match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => self.visit_getter_body(body),
+            // A concise body is its one expression statement.
+            body => {
+                if let Some(expression) = body.as_expression() {
+                    let previous = self.in_getter;
+                    self.in_getter = true;
+                    self.visit_expression(expression);
+                    self.in_getter = previous;
+                }
+            }
+        }
     }
 
     fn visit_function_getter(&mut self, function: &Function<'_>) {
@@ -120,7 +132,7 @@ impl ComputedValueSpreadCollector {
 
 impl<'a> Visit<'a> for ComputedValueSpreadCollector {
     fn visit_import_declaration(&mut self, declaration: &ImportDeclaration<'a>) {
-        if declaration.source.value.as_str() == "vue"
+        if crate::string_literal::text(&declaration.source) == "vue"
             && let Some(specifiers) = &declaration.specifiers
         {
             for specifier in specifiers {
@@ -130,7 +142,7 @@ impl<'a> Visit<'a> for ComputedValueSpreadCollector {
                 let imported = match &specifier.imported {
                     ModuleExportName::IdentifierName(name) => name.name.as_str(),
                     ModuleExportName::IdentifierReference(name) => name.name.as_str(),
-                    ModuleExportName::StringLiteral(name) => name.value.as_str(),
+                    ModuleExportName::StringLiteral(name) => crate::string_literal::text(name),
                 };
                 if imported == "computed" {
                     self.remember_alias(specifier.local.name.as_str());
@@ -221,7 +233,9 @@ fn identifier_name<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
 fn property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

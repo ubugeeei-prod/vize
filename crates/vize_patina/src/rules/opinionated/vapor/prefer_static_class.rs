@@ -282,8 +282,10 @@ fn whole_literal_value<'a>(source: &'a str, parsed: Option<&'a Expression<'a>>) 
             .flatten();
     };
     match parsed.without_parentheses() {
-        Expression::StringLiteral(literal) => Some(literal.value.as_str()),
-        Expression::TemplateLiteral(template) => template.single_quasi().map(|text| text.as_str()),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::text(literal)),
+        Expression::TemplateLiteral(template) => {
+            template.single_quasi().map(crate::string_literal::js_text)
+        }
         _ => None,
     }
 }

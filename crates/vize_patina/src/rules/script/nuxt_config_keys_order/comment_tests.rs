@@ -19,7 +19,7 @@ export default defineNuxtConfig({
   ssr: false,
 });";
     assert_eq!(fix_until_stable(source), expected);
-    assert!(lint(&expected).diagnostics.is_empty());
+    assert!(lint(expected).diagnostics.is_empty());
 }
 
 #[test]
@@ -35,7 +35,7 @@ export default defineNuxtConfig({
   ssr: false, // client-only app
 });";
     assert_eq!(fix_until_stable(source), expected);
-    assert!(lint(&expected).diagnostics.is_empty());
+    assert!(lint(expected).diagnostics.is_empty());
 }
 
 #[test]

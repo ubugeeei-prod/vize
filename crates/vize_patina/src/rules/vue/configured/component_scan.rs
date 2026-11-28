@@ -21,7 +21,7 @@ pub(super) fn component_names(program: &oxc_ast::ast::Program<'_>) -> Vec<(Strin
             let Expression::StringLiteral(literal) = &property.value else {
                 continue;
             };
-            names.push((String::from(literal.value.as_str()), literal.span));
+            names.push((crate::string_literal::owned(literal), literal.span));
         }
     });
     names
@@ -87,7 +87,9 @@ pub(super) fn callee_span(callee: &Expression<'_>) -> Span {
 fn property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

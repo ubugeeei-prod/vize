@@ -92,7 +92,7 @@ struct DeleteSetVisitor<'result> {
 
 impl<'a> Visit<'a> for DeleteSetVisitor<'_> {
     fn visit_import_declaration(&mut self, it: &oxc_ast::ast::ImportDeclaration<'a>) {
-        if it.source.value.as_str() == "vue"
+        if crate::string_literal::text(&it.source) == "vue"
             && let Some(specifiers) = &it.specifiers
         {
             for specifier in specifiers {
@@ -226,14 +226,17 @@ fn is_vue_require_call(call: &oxc_ast::ast::CallExpression<'_>) -> bool {
     }
     matches!(
         call.arguments.first(),
-        Some(oxc_ast::ast::Argument::StringLiteral(literal)) if literal.value.as_str() == "vue"
+        Some(oxc_ast::ast::Argument::StringLiteral(literal)) if crate::string_literal::text(literal) == "vue"
     )
 }
 
 fn binding_key<'a>(key: &'a oxc_ast::ast::PropertyKey<'a>) -> Option<&'a str> {
     match key {
         oxc_ast::ast::PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        oxc_ast::ast::PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        oxc_ast::ast::PropertyKey::StringLiteral(string)
+        | oxc_ast::ast::PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

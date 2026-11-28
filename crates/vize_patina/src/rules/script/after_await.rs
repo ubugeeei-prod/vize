@@ -14,8 +14,8 @@
 use oxc_ast::ast::{
     Argument, ArrayExpression, ArrayExpressionElement, AssignmentExpression, AwaitExpression,
     BindingPattern, CallExpression, ChainElement, Class, ExportDefaultDeclarationKind, Expression,
-    FormalParameters, Function, FunctionBody, ImportDeclarationSpecifier, ObjectExpression,
-    ObjectProperty, ObjectPropertyKind, Program, PropertyKey, Statement, VariableDeclarator,
+    FormalParameters, Function, ImportDeclarationSpecifier, ObjectExpression, ObjectProperty,
+    ObjectPropertyKind, Program, PropertyKey, Statement, VariableDeclarator,
 };
 use oxc_ast_visit::{
     Visit,
@@ -31,6 +31,7 @@ use vize_l0::{CompactString, FxHashMap, FxHashSet};
 use super::SfcScriptContext;
 
 mod shadowed;
+use shadowed::SetupBody;
 
 /// Modules whose Composition API exports the rules track: eslint-plugin-vue's
 /// and `@vue/runtime-core`.
@@ -135,7 +136,7 @@ impl Imports {
                 continue;
             };
             if declaration.import_kind.is_type()
-                || !is_vue_module(declaration.source.value.as_str())
+                || !is_vue_module(crate::string_literal::text(&declaration.source))
             {
                 continue;
             }
@@ -207,7 +208,8 @@ fn expose_bindings(params: &FormalParameters<'_>) -> ExposeBindings {
         }
         BindingPattern::ObjectPattern(object) => {
             for property in &object.properties {
-                if property.computed || property_key_name(&property.key) != Some("expose") {
+                if property.key.is_computed() || property_key_name(&property.key) != Some("expose")
+                {
                     continue;
                 }
                 if let BindingPattern::BindingIdentifier(identifier) = &property.value {
@@ -267,29 +269,27 @@ impl Components<'_> {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 continue;
             };
-            if property.computed || property_key_name(&property.key) != Some("setup") {
+            if property.key.is_computed() || property_key_name(&property.key) != Some("setup") {
                 continue;
             }
             match &property.value {
                 Expression::FunctionExpression(function) => {
                     if let Some(body) = &function.body {
-                        self.scan_setup(&function.params, body);
+                        self.scan_setup(&function.params, SetupBody::Function(body));
                     }
                 }
                 Expression::ArrowFunctionExpression(arrow) => {
-                    self.scan_setup(&arrow.params, &arrow.body);
+                    self.scan_setup(&arrow.params, SetupBody::Arrow(&arrow.body));
                 }
                 _ => {}
             }
         }
     }
 
-    fn scan_setup(&mut self, params: &FormalParameters<'_>, body: &FunctionBody<'_>) {
+    fn scan_setup(&mut self, params: &FormalParameters<'_>, body: SetupBody<'_, '_>) {
         let mut scan = Scan::new(self.target, self.imports, expose_bindings(params));
         scan.shadowed = shadowed::declared_names(params, body);
-        for statement in &body.statements {
-            scan.visit_statement(statement);
-        }
+        body.walk(&mut scan);
         self.findings.append(&mut scan.findings);
     }
 }
@@ -481,7 +481,9 @@ fn object_of<'s, 'a>(expression: &'s Expression<'a>) -> Option<&'s ObjectExpress
 fn property_key_name<'k>(key: &'k PropertyKey<'_>) -> Option<&'k str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

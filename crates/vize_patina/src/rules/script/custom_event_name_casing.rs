@@ -274,7 +274,10 @@ impl<'a> CustomEventNameCasingVisitor<'a, '_> {
         let Some(member) = member else {
             return false;
         };
-        match member.static_property_name() {
+        match member
+            .static_property_name()
+            .map(crate::string_literal::js_text)
+        {
             // Matches eslint-plugin-vue's script-wide `$emit` visitor.
             Some("$emit") => self.is_sfc,
             Some("emit") => {
@@ -312,10 +315,13 @@ impl<'a> CustomEventNameCasingVisitor<'a, '_> {
 
 fn static_event_name<'a>(argument: &'a Argument<'a>) -> Option<(&'a str, Span)> {
     match argument.as_expression()?.without_parentheses() {
-        Expression::StringLiteral(literal) => Some((literal.value.as_str(), literal.span)),
-        Expression::TemplateLiteral(literal) if literal.expressions.is_empty() => {
-            Some((literal.single_quasi()?.as_str(), literal.span))
+        Expression::StringLiteral(literal) => {
+            Some((crate::string_literal::text(literal), literal.span))
         }
+        Expression::TemplateLiteral(literal) if literal.expressions.is_empty() => Some((
+            crate::string_literal::js_text(literal.single_quasi()?),
+            literal.span,
+        )),
         _ => None,
     }
 }

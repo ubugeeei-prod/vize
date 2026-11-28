@@ -127,13 +127,13 @@ fn collect_local_callables(program: &Program<'_>) -> FxHashSet<CompactString> {
             Statement::VariableDeclaration(declaration) => {
                 collect_callable_variables(declaration, &mut names);
             }
-            Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                Some(Declaration::FunctionDeclaration(function)) => {
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::FunctionDeclaration(function) => {
                     if let Some(identifier) = &function.id {
                         names.insert(CompactString::new(identifier.name.as_str()));
                     }
                 }
-                Some(Declaration::VariableDeclaration(declaration)) => {
+                Declaration::VariableDeclaration(declaration) => {
                     collect_callable_variables(declaration, &mut names);
                 }
                 _ => {}
@@ -205,7 +205,11 @@ fn is_pinia_store_call(
         }
         expression if expression.is_member_expression() => expression
             .as_member_expression()
-            .and_then(|member| member.static_property_name())
+            .and_then(|member| {
+                member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text)
+            })
             .is_some_and(is_store_composable_name),
         _ => false,
     }

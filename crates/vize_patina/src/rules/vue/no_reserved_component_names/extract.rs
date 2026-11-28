@@ -24,7 +24,7 @@ pub(super) fn options_name(options: &ObjectExpression<'_>) -> Option<ComponentRe
             continue;
         };
         if !matches!(
-            object_property_key_name(property.computed, &property.key),
+            object_property_key_name(property.key.is_computed(), &property.key),
             Some("name")
         ) {
             continue;
@@ -44,7 +44,7 @@ pub(super) fn component_registration_names<'a>(
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 return None;
             };
-            let name = object_property_key_name(property.computed, &property.key)?;
+            let name = object_property_key_name(property.key.is_computed(), &property.key)?;
             Some(ComponentRegistrationName {
                 name: String::from(name),
                 span: property.span,
@@ -66,7 +66,7 @@ fn components_object<'a>(options: &'a ObjectExpression<'a>) -> Option<&'a Object
             continue;
         };
         if !matches!(
-            object_property_key_name(property.computed, &property.key),
+            object_property_key_name(property.key.is_computed(), &property.key),
             Some("components")
         ) {
             continue;
@@ -129,11 +129,11 @@ fn static_argument_name<'a>(
 ) -> Option<ComponentRegistrationName> {
     match argument? {
         Argument::StringLiteral(literal) => Some(ComponentRegistrationName {
-            name: String::from(literal.value.as_str()),
+            name: crate::string_literal::owned(literal),
             span: literal.span,
         }),
         Argument::TemplateLiteral(template) => Some(ComponentRegistrationName {
-            name: String::from(template.single_quasi()?.as_str()),
+            name: crate::string_literal::js_owned(template.single_quasi()?),
             span: template.span,
         }),
         _ => None,
@@ -171,9 +171,11 @@ fn object_property_key_name<'a>(computed: bool, key: &'a PropertyKey<'a>) -> Opt
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         PropertyKey::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
+            template.single_quasi().map(crate::string_literal::js_text)
         }
         _ => None,
     }
@@ -181,9 +183,11 @@ fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
 
 fn computed_property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         PropertyKey::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
+            template.single_quasi().map(crate::string_literal::js_text)
         }
         _ => None,
     }
@@ -192,11 +196,11 @@ fn computed_property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
 fn static_expression_name(expression: &Expression<'_>) -> Option<ComponentRegistrationName> {
     match expression {
         Expression::StringLiteral(literal) => Some(ComponentRegistrationName {
-            name: String::from(literal.value.as_str()),
+            name: crate::string_literal::owned(literal),
             span: literal.span,
         }),
         Expression::TemplateLiteral(template) => Some(ComponentRegistrationName {
-            name: String::from(template.single_quasi()?.as_str()),
+            name: crate::string_literal::js_owned(template.single_quasi()?),
             span: template.span,
         }),
         _ => None,

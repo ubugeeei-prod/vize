@@ -7,7 +7,7 @@ use oxc_ast_visit::walk::{
     walk_program,
 };
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::{CompactString, FxHashMap};
+use vize_l0::FxHashMap;
 
 impl<'a> Visit<'a> for Visitor<'_> {
     fn visit_program(&mut self, it: &Program<'a>) {
@@ -53,7 +53,7 @@ impl<'a> Visit<'a> for Visitor<'_> {
                 frame.key = property
                     .key
                     .static_name()
-                    .map(|name| CompactString::from(name.as_ref()));
+                    .map(crate::string_literal::js_owned);
             }
             self.visit_expression(&property.value);
             if let Some(frame) = self.objects.last_mut() {

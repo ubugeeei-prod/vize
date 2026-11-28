@@ -213,7 +213,7 @@ fn run_builtin_script_rule(
         let Some(parsed) = parsed else {
             return;
         };
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
+        if parsed.fatal_error || !parsed.diagnostics.is_empty() {
             return;
         }
         if let Some(module) =

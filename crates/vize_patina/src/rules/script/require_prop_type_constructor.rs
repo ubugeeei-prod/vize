@@ -130,7 +130,7 @@ fn find_type_value<'a>(object: &'a ObjectExpression<'a>) -> Option<&'a Expressio
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if matches!(property_key_name(&property.key), Some("type")) {
@@ -143,7 +143,9 @@ fn find_type_value<'a>(object: &'a ObjectExpression<'a>) -> Option<&'a Expressio
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }
@@ -218,7 +220,8 @@ fn report(literal: &StringLiteral<'_>, offset: usize, result: &mut ScriptLintRes
     let start = offset as u32 + literal.span.start;
     let end = offset as u32 + literal.span.end;
 
-    let type_name = literal.value.as_str();
+    let type_name = crate::string_literal::owned(literal);
+    let type_name = type_name.as_str();
     let mut message = CompactString::with_capacity(type_name.len() + 40);
     message.push_str("Prop type \"");
     message.push_str(type_name);

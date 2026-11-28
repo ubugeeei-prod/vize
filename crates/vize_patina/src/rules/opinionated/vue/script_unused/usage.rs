@@ -174,7 +174,10 @@ impl<'s, 'a> Usage<'s, 'a> {
         let span = self.span(node);
         let parent = self.parent(node);
         match self.nodes.kind(parent) {
+            // An expression-bodied arrow's body counts as an expression
+            // statement, the shape these facts were defined against.
             AstKind::ExpressionStatement(_) => true,
+            AstKind::ArrowFunctionExpression(arrow) => arrow.is_expression(),
             AstKind::SequenceExpression(sequence) => {
                 let last = sequence
                     .expressions
@@ -260,10 +263,21 @@ impl<'s, 'a> Usage<'s, 'a> {
         let mut current = function;
         loop {
             let parent = self.nodes.parent_id(current);
-            if parent == current || !contains(rhs, self.span(parent)) {
+            if parent == current {
                 return false;
             }
             let kind = self.nodes.kind(parent);
+            // An expression-bodied arrow's body is a statement of its own.
+            if let AstKind::ArrowFunctionExpression(arrow) = kind
+                && arrow
+                    .get_expression()
+                    .is_some_and(|body| body.span() == self.span(current))
+            {
+                return contains(rhs, self.span(current));
+            }
+            if !contains(rhs, self.span(parent)) {
+                return false;
+            }
             match kind {
                 AstKind::ParenthesizedExpression(_) => {
                     current = parent;
@@ -321,8 +335,12 @@ impl<'s, 'a> Usage<'s, 'a> {
                         return false;
                     }
                     let statement = self.parent(parent);
-                    if !matches!(self.nodes.kind(statement), AstKind::ExpressionStatement(_)) {
-                        return false;
+                    match self.nodes.kind(statement) {
+                        // An expression-bodied arrow's body is a function-body
+                        // statement.
+                        AstKind::ArrowFunctionExpression(arrow) => return arrow.is_expression(),
+                        AstKind::ExpressionStatement(_) => {}
+                        _ => return false,
                     }
                     return matches!(
                         self.nodes.parent_kind(statement),

@@ -192,7 +192,7 @@ fn collect_define_model_events(program: &Program<'_>, used: &mut FxHashSet<Compa
                 continue;
             }
             let model = match call.arguments.first() {
-                Some(Argument::StringLiteral(literal)) => literal.value.as_str(),
+                Some(Argument::StringLiteral(literal)) => crate::string_literal::text(literal),
                 Some(Argument::ObjectExpression(_)) | None => "modelValue",
                 _ => continue,
             };
@@ -317,7 +317,7 @@ fn collect_declared_events(
             for element in &array.elements {
                 if let ArrayExpressionElement::StringLiteral(literal) = element {
                     events.push(DeclaredEvent {
-                        name: CompactString::new(literal.value.as_str()),
+                        name: crate::string_literal::owned(literal),
                         span: literal.span,
                         origin_offset: None,
                     });
@@ -327,7 +327,7 @@ fn collect_declared_events(
         Some(Argument::ObjectExpression(object)) => {
             for property in &object.properties {
                 if let ObjectPropertyKind::ObjectProperty(property) = property
-                    && !property.computed
+                    && !property.key.is_computed()
                     && let Some(name) = property_key_name(&property.key)
                 {
                     events.push(DeclaredEvent {

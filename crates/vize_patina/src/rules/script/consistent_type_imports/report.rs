@@ -2,7 +2,8 @@
 
 use oxc_ast::AstKind;
 use oxc_ast::ast::{
-    ImportDeclaration, ImportDeclarationSpecifier, Program, Statement, TSModuleDeclarationBody,
+    ImportDeclaration, ImportDeclarationSpecifier, Program, Statement, TSModuleBlock,
+    TSNamespaceDeclarationBody,
 };
 use oxc_span::Span;
 use vize_l0::{CompactString, String, cstr};
@@ -115,20 +116,31 @@ fn imports<'p, 'a>(program: &'p Program<'a>) -> Vec<(&'p ImportDeclaration<'a>, 
     for statement in &program.body {
         match statement {
             Statement::ImportDeclaration(declaration) => found.push((&**declaration, true)),
-            Statement::TSModuleDeclaration(module) => {
-                let Some(TSModuleDeclarationBody::TSModuleBlock(block)) = &module.body else {
-                    continue;
-                };
-                for statement in &block.body {
-                    if let Statement::ImportDeclaration(declaration) = statement {
-                        found.push((&**declaration, false));
-                    }
+            Statement::TSExternalModuleDeclaration(module) => {
+                if let Some(block) = &module.body {
+                    block_imports(block, &mut found);
+                }
+            }
+            Statement::TSNamespaceDeclaration(module) => {
+                if let TSNamespaceDeclarationBody::TSModuleBlock(block) = &module.body {
+                    block_imports(block, &mut found);
                 }
             }
             _ => {}
         }
     }
     found
+}
+
+fn block_imports<'p, 'a>(
+    block: &'p TSModuleBlock<'a>,
+    found: &mut Vec<(&'p ImportDeclaration<'a>, bool)>,
+) {
+    for statement in &block.body {
+        if let Statement::ImportDeclaration(declaration) = statement {
+            found.push((&**declaration, false));
+        }
+    }
 }
 
 /// `prefer: "type-imports"`: one declaration against the component's uses.

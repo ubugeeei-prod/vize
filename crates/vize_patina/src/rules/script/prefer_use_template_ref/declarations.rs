@@ -36,7 +36,7 @@ impl RefCallees {
                 continue;
             }
             if !super::super::composition_api::is_composition_api_module(
-                import.source.value.as_str(),
+                crate::string_literal::text(&import.source),
             ) {
                 for specifier in import.specifiers.iter().flatten() {
                     callees

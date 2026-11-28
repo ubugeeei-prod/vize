@@ -225,7 +225,7 @@ pub(super) fn push_script_references(
     let source_type = SourceType::from_path(path).unwrap_or_else(|_| SourceType::ts());
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, script, source_type).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         let (start, end) = excluded.unwrap_or((script.len() as u32, script.len() as u32));
         if let Some(before) = script.get(..start as usize) {
             push_identifier_tokens(before, names, &FxHashSet::default());

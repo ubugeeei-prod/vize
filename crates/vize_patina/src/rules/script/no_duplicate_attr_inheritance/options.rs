@@ -41,7 +41,9 @@ fn inherit_attrs_property<'a>(options: &'a ObjectExpression<'a>) -> Option<Inher
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed || !matches!(property_key_name(&property.key), Some("inheritAttrs")) {
+        if property.key.is_computed()
+            || !matches!(property_key_name(&property.key), Some("inheritAttrs"))
+        {
             continue;
         }
         return Some(match &property.value {
@@ -77,7 +79,9 @@ fn define_options_object<'a>(program: &'a Program<'a>) -> Option<&'a ObjectExpre
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

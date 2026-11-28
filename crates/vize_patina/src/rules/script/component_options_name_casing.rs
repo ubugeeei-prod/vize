@@ -81,7 +81,7 @@ fn check_registered_components(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed || property_key_name(&property.key) != Some("components") {
+        if property.key.is_computed() || property_key_name(&property.key) != Some("components") {
             continue;
         }
         let Expression::ObjectExpression(components) = &property.value else {
@@ -91,7 +91,7 @@ fn check_registered_components(
             let ObjectPropertyKind::ObjectProperty(registration) = registration else {
                 continue;
             };
-            if registration.computed {
+            if registration.key.is_computed() {
                 continue;
             }
             let Some((name, start, end)) = static_property_key(&registration.key) else {
@@ -148,9 +148,11 @@ fn static_property_key<'a>(key: &'a PropertyKey<'a>) -> Option<(&'a str, u32, u3
             identifier.span.start,
             identifier.span.end,
         )),
-        PropertyKey::StringLiteral(literal) => {
-            Some((literal.value.as_str(), literal.span.start, literal.span.end))
-        }
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => Some((
+            crate::string_literal::text(literal),
+            literal.span.start,
+            literal.span.end,
+        )),
         _ => None,
     }
 }
@@ -158,7 +160,9 @@ fn static_property_key<'a>(key: &'a PropertyKey<'a>) -> Option<(&'a str, u32, u3
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

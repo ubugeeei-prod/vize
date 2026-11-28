@@ -161,7 +161,12 @@ impl<'a> Visit<'a> for Visitor<'_> {
             };
             self.visit_property_key(&property.key);
             if is_vue
-                && property.key.static_name().as_deref() == Some("beforeRouteEnter")
+                && property
+                    .key
+                    .static_name()
+                    .as_ref()
+                    .map(crate::string_literal::name_text)
+                    == Some("beforeRouteEnter")
                 && matches!(property.value, Expression::FunctionExpression(_))
             {
                 self.pending_guard = true;

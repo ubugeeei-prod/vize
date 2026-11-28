@@ -70,7 +70,7 @@ fn collect_expression_writes(text: &str, writes: &mut FxHashSet<CompactString>) 
         SourceType::default().with_typescript(true),
     )
     .parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         // Unknown expressions cannot establish absence of writes.
         collect_tokens(text, writes);
     } else {

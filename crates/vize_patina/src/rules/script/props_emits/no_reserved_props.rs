@@ -88,8 +88,13 @@ impl ScriptRule for NoReservedProps {
                 }
             }
             for literal in source.array_names() {
-                if is_reserved(literal.value.as_str()) {
-                    report(literal.value.as_str(), literal.span, offset, result);
+                if is_reserved(crate::string_literal::text(literal)) {
+                    report(
+                        crate::string_literal::text(literal),
+                        literal.span,
+                        offset,
+                        result,
+                    );
                 }
             }
             if let PropsSource::Array(array) = source {
@@ -104,8 +109,9 @@ impl ScriptRule for NoReservedProps {
                     let Some(name) = template.single_quasi() else {
                         continue;
                     };
-                    if is_reserved(name.as_str()) {
-                        report(name.as_str(), template.span(), offset, result);
+                    let name = crate::string_literal::js_text(name);
+                    if is_reserved(name) {
+                        report(name, template.span(), offset, result);
                     }
                 }
             }

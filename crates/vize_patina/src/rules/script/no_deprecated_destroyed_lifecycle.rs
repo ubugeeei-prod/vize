@@ -85,7 +85,7 @@ impl ScriptRule for NoDeprecatedDestroyedLifecycle {
 }
 
 fn property_has_static_name(property: &ObjectProperty<'_>, expected: &str) -> bool {
-    if property.computed && !is_static_computed_key(&property.key) {
+    if property.key.is_computed() && !is_static_computed_key(&property.key) {
         return false;
     }
     property.key.is_specific_static_name(expected)
@@ -93,7 +93,7 @@ fn property_has_static_name(property: &ObjectProperty<'_>, expected: &str) -> bo
 
 fn is_static_computed_key(key: &PropertyKey<'_>) -> bool {
     match key {
-        PropertyKey::StringLiteral(_) => true,
+        PropertyKey::StringLiteral(_) | PropertyKey::StaticStringLiteral(_) => true,
         PropertyKey::TemplateLiteral(template) => template.expressions.is_empty(),
         _ => false,
     }
@@ -133,7 +133,7 @@ fn replacement_edit(
     offset: usize,
 ) -> Option<TextEdit> {
     let span = property.key.span();
-    let (start, end, new_text): (u32, u32, CompactString) = if property.computed {
+    let (start, end, new_text): (u32, u32, CompactString) = if property.key.is_computed() {
         let key = source.get(span.start as usize..span.end as usize)?;
         let delimiter = key.as_bytes().first().copied()?;
         if key.len() < 2
@@ -196,7 +196,7 @@ mod tests {
 
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, &fixed, script_source_type()).parse();
-        assert!(!parsed.panicked, "{fixed}");
+        assert!(!parsed.fatal_error, "{fixed}");
         assert!(
             parsed.diagnostics.is_empty(),
             "{fixed}: {:?}",

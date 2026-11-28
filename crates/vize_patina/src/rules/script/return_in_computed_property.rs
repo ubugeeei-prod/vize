@@ -94,13 +94,13 @@ impl<'a> Visit<'a> for ComputedVisitor<'_> {
     /// reaches this object regardless of how the component is declared
     /// (`export default {}`, `defineComponent({})`, an identifier-bound object).
     fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
-        if !it.computed
+        if !it.key.is_computed()
             && matches!(property_key_name(&it.key), Some("computed"))
             && let Expression::ObjectExpression(object) = &it.value
         {
             for property in &object.properties {
                 if let ObjectPropertyKind::ObjectProperty(entry) = property
-                    && !entry.computed
+                    && !entry.key.is_computed()
                     && let Some(getter) = getter_from_value(&entry.value)
                 {
                     check_getter(getter, None, self.offset, self.result);
@@ -136,7 +136,7 @@ fn accessor_get<'a>(object: &'a ObjectExpression<'a>) -> Option<Getter<'a>> {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let is_get = property.kind == PropertyKind::Get
@@ -169,8 +169,10 @@ fn check_getter(
         },
         // An expression-bodied arrow (`() => expr`) implicitly returns its
         // expression; only block bodies can be missing a return.
-        Getter::Arrow(arrow) if arrow.expression => return,
-        Getter::Arrow(arrow) => (arrow.span, &arrow.body.statements, &arrow.return_type),
+        Getter::Arrow(arrow) => match arrow.body.as_function_body() {
+            Some(body) => (arrow.span, &body.statements, &arrow.return_type),
+            None => return,
+        },
     };
     let declared = declared.or_else(|| declared_type(return_type.as_deref()));
 
@@ -241,7 +243,9 @@ fn unwrap_expression<'a, 'b>(expression: &'b Expression<'a>) -> &'b Expression<'
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

@@ -202,11 +202,13 @@ fn static_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
             .is_empty()
             .then(|| template.quasis.first())
             .flatten()
-            .and_then(|quasi| quasi.value.cooked.as_ref().map(|value| value.as_str()));
+            .and_then(|quasi| quasi.value.cooked.map(crate::string_literal::js_text));
     }
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

@@ -74,7 +74,7 @@ impl<'a> Visit<'a> for OptionsUnusedCollector<'_, '_, 'a> {
             && let Some(Argument::StringLiteral(event)) = call.arguments.first()
             && let Some(frame) = self.frames.last_mut()
         {
-            frame.used.insert(CompactString::new(event.value.as_str()));
+            frame.used.insert(crate::string_literal::owned(event));
         }
         let escaped = self.frames.last().is_some_and(|frame| {
             [frame.emit, frame.context]
@@ -117,7 +117,7 @@ impl<'a> OptionsUnusedCollector<'_, '_, 'a> {
                 let Some(member) = expression.as_member_expression() else {
                     return false;
                 };
-                match member.static_property_name() {
+                match member.static_property_name().map(crate::string_literal::js_text) {
                     Some("emit") => {
                         frame.context.is_some()
                             && matches!(
@@ -183,16 +183,16 @@ fn collect_inline_template_emits(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed || property_key_name(&property.key) != Some("template") {
+        if property.key.is_computed() || property_key_name(&property.key) != Some("template") {
             continue;
         }
         match property.value.without_parentheses() {
             Expression::StringLiteral(template) => {
-                collect_template_emitted_events(template.value.as_str(), "", used);
+                collect_template_emitted_events(crate::string_literal::text(template), "", used);
             }
             Expression::TemplateLiteral(template) if template.expressions.is_empty() => {
                 if let Some(template) = template.single_quasi() {
-                    collect_template_emitted_events(template.as_str(), "", used);
+                    collect_template_emitted_events(crate::string_literal::js_text(template), "", used);
                 }
             }
             _ => {}
@@ -205,7 +205,7 @@ fn collect_options_declared_events(object: &ObjectExpression<'_>) -> Option<Vec<
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        (!property.computed && property_key_name(&property.key) == Some("emits"))
+        (!property.key.is_computed() && property_key_name(&property.key) == Some("emits"))
             .then_some(&property.value)
     })?;
     let mut events = Vec::new();
@@ -219,7 +219,7 @@ fn collect_options_declared_events(object: &ObjectExpression<'_>) -> Option<Vec<
                     continue;
                 };
                 events.push(DeclaredEvent {
-                    name: CompactString::new(literal.value.as_str()),
+                    name: crate::string_literal::owned(literal),
                     span: literal.span,
                     origin_offset: None,
                 });
@@ -230,7 +230,7 @@ fn collect_options_declared_events(object: &ObjectExpression<'_>) -> Option<Vec<
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     continue;
                 };
-                if property.computed {
+                if property.key.is_computed() {
                     continue;
                 }
                 let Some(name) = property_key_name(&property.key) else {

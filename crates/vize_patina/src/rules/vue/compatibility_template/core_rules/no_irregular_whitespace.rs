@@ -53,7 +53,7 @@ impl Rule for NoIrregularWhitespace {
             // A failed parse has no reliable string ranges, so that block is
             // left alone. The other script block is still scanned.
             let Some(parsed) =
-                parsed.filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+                parsed.filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
             else {
                 continue;
             };

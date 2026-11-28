@@ -1,7 +1,7 @@
 use super::{MarkupElement, MarkupNode, MarkupText, span_to_range};
 use oxc_ast::ast::{
-    ArrowFunctionExpression, CallExpression, ConditionalExpression, Expression, Function, JSXChild,
-    JSXExpression, LogicalOperator, Statement,
+    ArrowFunctionBody, ArrowFunctionExpression, CallExpression, ConditionalExpression, Expression,
+    Function, JSXChild, JSXExpression, LogicalOperator, Statement,
 };
 
 impl<'a> MarkupNode<'a> {
@@ -19,7 +19,7 @@ impl<'a> MarkupNode<'a> {
                     Self::Comment(span_to_range(container.span, offset))
                 }
                 JSXExpression::StringLiteral(string) => Self::Text(MarkupText::from_static(
-                    string.value.as_str(),
+                    crate::string_literal::text(string),
                     span_to_range(string.span, offset),
                 )),
                 expression if jsx_expression_is_conditional_markup(expression) => {
@@ -81,13 +81,11 @@ fn map_call_returns_render_child(call: &CallExpression<'_>) -> bool {
 }
 
 fn arrow_returns_render_child(arrow: &ArrowFunctionExpression<'_>) -> bool {
-    if arrow.expression {
-        let Some(Statement::ExpressionStatement(statement)) = arrow.body.statements.first() else {
-            return false;
-        };
-        expression_returns_render_child(&statement.expression)
-    } else {
-        statements_return_render_child(&arrow.body.statements)
+    match &arrow.body {
+        ArrowFunctionBody::FunctionBody(body) => statements_return_render_child(&body.statements),
+        body => body
+            .as_expression()
+            .is_some_and(expression_returns_render_child),
     }
 }
 

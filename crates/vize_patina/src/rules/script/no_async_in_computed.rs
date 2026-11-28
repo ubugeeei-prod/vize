@@ -90,7 +90,7 @@ impl ScriptRule for NoAsyncInComputed {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     continue;
                 };
-                if property.computed {
+                if property.key.is_computed() {
                     continue;
                 }
                 let Some(getter) = computed_getter_body(property) else {
@@ -174,11 +174,7 @@ fn check_getter(getter: GetterBody<'_>, offset: usize, result: &mut ScriptLintRe
                 visitor.visit_function_body(body);
             }
         }
-        GetterBody::Arrow(arrow) => {
-            for statement in &arrow.body.statements {
-                visitor.visit_statement(statement);
-            }
-        }
+        GetterBody::Arrow(arrow) => visitor.visit_arrow_function_body(&arrow.body),
     }
 }
 
@@ -265,7 +261,10 @@ fn is_async_call(call: &CallExpression<'_>) -> bool {
             let Some(member) = member_expression(callee) else {
                 return false;
             };
-            let Some(property) = member.static_property_name() else {
+            let Some(property) = member
+                .static_property_name()
+                .map(crate::string_literal::js_text)
+            else {
                 return false;
             };
             matches!(property, "$nextTick" | "then" | "catch" | "finally")

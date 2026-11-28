@@ -80,7 +80,7 @@ struct PreferUseSlotsVisitor<'result> {
 
 impl<'a> Visit<'a> for PreferUseSlotsVisitor<'_> {
     fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
-        if !it.computed
+        if !it.key.is_computed()
             && property_key_name(&it.key) == Some("setup")
             && let Some(params) = setup_parameters(&it.value)
             && let Some(span) = setup_context_property_span(params, "slots")
@@ -131,7 +131,7 @@ fn setup_context_property_span(params: &FormalParameters<'_>, name: &str) -> Opt
     };
 
     for property in &object.properties {
-        if !property.computed && property_key_name(&property.key) == Some(name) {
+        if !property.key.is_computed() && property_key_name(&property.key) == Some(name) {
             return Some(property.span);
         }
     }
@@ -141,7 +141,9 @@ fn setup_context_property_span(params: &FormalParameters<'_>, name: &str) -> Opt
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

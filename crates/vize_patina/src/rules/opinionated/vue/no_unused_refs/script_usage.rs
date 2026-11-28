@@ -114,10 +114,11 @@ impl ScriptRefUses {
                         self.used.insert(specifier.local().name.as_str().into());
                     }
                 }
-                Statement::ExportNamedDeclaration(export) if !export.export_kind.is_type() => {
-                    if let Some(declaration) = &export.declaration {
-                        self.collect_setup_declaration(declaration, semantic);
-                    }
+                // `export declare ...` and exported types are type-only.
+                Statement::ExportDeclaration(export)
+                    if !export.declaration.declare() && !export.declaration.is_type() =>
+                {
+                    self.collect_setup_declaration(&export.declaration, semantic);
                 }
                 _ => {
                     if let Some(declaration) = statement.as_declaration() {
@@ -206,7 +207,7 @@ fn is_vue_use_template_ref(callee: &Expression<'_>, semantic: &Semantic<'_>) -> 
                 && matches!(
                     semantic.nodes().parent_kind(declaration.id()),
                     AstKind::ImportDeclaration(import)
-                        if !import.import_kind.is_type() && is_vue_api_module(import.source.value.as_str())
+                        if !import.import_kind.is_type() && is_vue_api_module(crate::string_literal::text(&import.source))
                 ),
         )
     };
@@ -229,22 +230,24 @@ fn is_vue_use_template_ref(callee: &Expression<'_>, semantic: &Semantic<'_>) -> 
 /// one. `None` means the key is only known at runtime.
 fn static_key(key: &Expression<'_>, semantic: &Semantic<'_>, depth: u8) -> Option<CompactString> {
     match key.get_inner_expression() {
-        Expression::StringLiteral(literal) => Some(literal.value.as_str().into()),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::owned(literal)),
         Expression::TemplateLiteral(literal) => {
-            literal.single_quasi().map(|quasi| quasi.as_str().into())
+            literal.single_quasi().map(crate::string_literal::js_owned)
         }
         Expression::Identifier(identifier) if depth < 8 => {
             let symbol = semantic
                 .scoping()
                 .get_reference(identifier.reference_id.get()?)
                 .symbol_id()?;
-            let AstKind::VariableDeclarator(declarator) =
-                semantic.symbol_declaration(symbol).kind()
-            else {
+            let declaration = semantic.symbol_declaration(symbol);
+            let AstKind::VariableDeclarator(declarator) = declaration.kind() else {
                 return None;
             };
-            if declarator.kind != VariableDeclarationKind::Const
-                || !matches!(declarator.id, BindingPattern::BindingIdentifier(_))
+            if !matches!(
+                semantic.nodes().parent_kind(declaration.id()),
+                AstKind::VariableDeclaration(statement)
+                    if statement.kind == VariableDeclarationKind::Const
+            ) || !matches!(declarator.id, BindingPattern::BindingIdentifier(_))
             {
                 return None;
             }
@@ -266,7 +269,7 @@ impl RefUseVisitor<'_, '_, '_> {
             Expression::Identifier(identifier) => identifier.name == "$refs",
             Expression::StaticMemberExpression(member) => member.property.name == "$refs",
             Expression::ComputedMemberExpression(member) => {
-                member.static_property_name().as_deref() == Some("$refs")
+                member.static_property_name().map(crate::string_literal::js_text) == Some("$refs")
             }
             _ => false,
         }
@@ -285,7 +288,7 @@ impl<'a> Visit<'a> for RefUseVisitor<'_, '_, 'a> {
             if let BindingPattern::ObjectPattern(pattern) = &declarator.id {
                 for property in &pattern.properties {
                     match property_key_name(&property.key) {
-                        Some(name) if !property.computed => self.use_name(name),
+                        Some(name) if !property.key.is_computed() => self.use_name(name),
                         _ => self.uses.opaque = true,
                     }
                 }
@@ -303,7 +306,7 @@ impl<'a> Visit<'a> for RefUseVisitor<'_, '_, 'a> {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     continue;
                 };
-                if property.computed || property_key_name(&property.key) != Some("setup") {
+                if property.key.is_computed() || property_key_name(&property.key) != Some("setup") {
                     continue;
                 }
                 let Some(returned) = returned_object(&property.value) else {
@@ -311,7 +314,7 @@ impl<'a> Visit<'a> for RefUseVisitor<'_, '_, 'a> {
                 };
                 for property in &returned.properties {
                     if let ObjectPropertyKind::ObjectProperty(property) = property
-                        && !property.computed
+                        && !property.key.is_computed()
                         && let Some(name) = property_key_name(&property.key)
                     {
                         self.use_name(name);
@@ -360,8 +363,8 @@ impl<'a> Visit<'a> for RefUseVisitor<'_, '_, 'a> {
 
     fn visit_computed_member_expression(&mut self, member: &ComputedMemberExpression<'a>) {
         if Self::refs_object(&member.object) {
-            match member.static_property_name() {
-                Some(property) => self.use_name(&property),
+            match member.static_property_name().map(crate::string_literal::js_text) {
+                Some(property) => self.use_name(property),
                 None => self.uses.opaque = true,
             }
         }
@@ -391,17 +394,12 @@ fn returned_object<'a>(expression: &'a Expression<'a>) -> Option<&'a ObjectExpre
             .statements
             .iter()
             .find_map(returned_object_statement),
-        Expression::ArrowFunctionExpression(arrow) if arrow.expression => {
-            let Statement::ExpressionStatement(statement) = arrow.body.statements.first()? else {
-                return None;
-            };
-            object_expression(&statement.expression)
-        }
-        Expression::ArrowFunctionExpression(arrow) => arrow
-            .body
-            .statements
-            .iter()
-            .find_map(returned_object_statement),
+        Expression::ArrowFunctionExpression(arrow) => match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => {
+                body.statements.iter().find_map(returned_object_statement)
+            }
+            body => object_expression(body.as_expression()?),
+        },
         _ => None,
     }
 }
@@ -423,7 +421,7 @@ fn object_expression<'a>(expression: &'a Expression<'a>) -> Option<&'a ObjectExp
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => Some(crate::string_literal::text(literal)),
         _ => None,
     }
 }

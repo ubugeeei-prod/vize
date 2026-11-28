@@ -279,15 +279,17 @@ impl<'a> Visit<'a> for SetupRefCollector<'_, '_, '_> {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     continue;
                 };
-                if !property.computed && property_key_is_setup(&property.key) {
+                if !property.key.is_computed() && property_key_is_setup(&property.key) {
                     match &property.value {
                         Expression::FunctionExpression(function) => {
                             if let Some(body) = &function.body {
                                 self.collector.collect(&body.statements);
                             }
                         }
-                        Expression::ArrowFunctionExpression(arrow) if !arrow.expression => {
-                            self.collector.collect(&arrow.body.statements);
+                        Expression::ArrowFunctionExpression(arrow) => {
+                            if let Some(body) = arrow.body.as_function_body() {
+                                self.collector.collect(&body.statements);
+                            }
                         }
                         _ => {}
                     }
@@ -301,7 +303,9 @@ impl<'a> Visit<'a> for SetupRefCollector<'_, '_, '_> {
 fn property_key_is_setup(key: &PropertyKey<'_>) -> bool {
     match key {
         PropertyKey::StaticIdentifier(identifier) => identifier.name.as_str() == "setup",
-        PropertyKey::StringLiteral(literal) => literal.value.as_str() == "setup",
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            crate::string_literal::text(literal) == "setup"
+        }
         _ => false,
     }
 }

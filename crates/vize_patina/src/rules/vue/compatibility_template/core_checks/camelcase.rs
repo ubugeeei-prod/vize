@@ -89,7 +89,7 @@ impl CoreVisitor<'_, '_> {
             let ObjectPropertyKind::ObjectProperty(property) = entry else {
                 continue;
             };
-            if property.computed {
+            if property.key.is_computed() {
                 continue;
             }
             if import_attributes {

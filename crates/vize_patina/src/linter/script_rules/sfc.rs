@@ -211,7 +211,7 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
     let needs_emits_module = inline_emits_blocks
         && emits_setup_rule.is_some()
         && script_setup_parsed.is_some_and(|parsed| {
-            !parsed.panicked
+            !parsed.fatal_error
                 && parsed.diagnostics.is_empty()
                 && ReturnInEmitsValidator::setup_needs_module(&parsed.program)
         });
@@ -223,7 +223,7 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
     let needs_dupe_module = inline_emits_blocks
         && dupe_setup_rule.is_some()
         && script_setup_parsed.is_some_and(|parsed| {
-            !parsed.panicked
+            !parsed.fatal_error
                 && parsed.diagnostics.is_empty()
                 && NoDupeKeys::setup_needs_module(&parsed.program)
         });
@@ -283,7 +283,7 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
         (false, _, _) => EmitsModuleScript::Unavailable,
         (true, None, _) => EmitsModuleScript::Absent,
         (true, Some((_, offset)), Some(parsed))
-            if !parsed.panicked && parsed.diagnostics.is_empty() =>
+            if !parsed.fatal_error && parsed.diagnostics.is_empty() =>
         {
             EmitsModuleScript::Parsed {
                 program: &parsed.program,
@@ -297,7 +297,7 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
         (false, _, _) => NoDupeKeysModuleScript::Unavailable,
         (true, None, _) => NoDupeKeysModuleScript::Absent,
         (true, Some((_, offset)), Some(parsed))
-            if !parsed.panicked && parsed.diagnostics.is_empty() =>
+            if !parsed.fatal_error && parsed.diagnostics.is_empty() =>
         {
             NoDupeKeysModuleScript::Parsed {
                 program: &parsed.program,
@@ -353,10 +353,10 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
     };
 
     let setup_program = script_setup_parsed
-        .filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+        .filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
         .map(|parsed| &parsed.program);
     let normal_program = script_parsed
-        .filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+        .filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
         .map(|parsed| &parsed.program);
     for (entry, script_matches, setup_matches) in planned {
         let rule = resolved_rule(linter, entry);

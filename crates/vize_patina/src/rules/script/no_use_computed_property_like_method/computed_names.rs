@@ -5,8 +5,8 @@
 //! optionally through TS expression wrappers.
 
 use oxc_ast::ast::{
-    Argument, BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression,
-    ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
+    Argument, ArrowFunctionBody, BindingPattern, CallExpression, ExportDefaultDeclarationKind,
+    Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
 };
 use vize_l0::{CompactString, FxHashMap, FxHashSet};
 
@@ -24,7 +24,7 @@ pub(super) fn collect_computed_names<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if let Some(name) = property_key_name(&property.key)
@@ -45,27 +45,19 @@ fn computed_directly_returns_function(value: &Expression<'_>) -> bool {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     return None;
                 };
-                (!property.computed && property_key_name(&property.key) == Some("get"))
+                (!property.key.is_computed() && property_key_name(&property.key) == Some("get"))
                     .then_some(&property.value)
             })
             .unwrap_or(value),
         value => value,
     };
     match value.get_inner_expression() {
-        Expression::ArrowFunctionExpression(arrow) if arrow.expression => arrow
-            .body
-            .statements
-            .first()
-            .and_then(|statement| match statement {
-                Statement::ExpressionStatement(statement) => Some(&statement.expression),
-                _ => None,
-            })
-            .is_some_and(expression_may_be_function),
-        Expression::ArrowFunctionExpression(arrow) => arrow
-            .body
-            .statements
-            .iter()
-            .any(statement_may_return_function),
+        Expression::ArrowFunctionExpression(arrow) => match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => {
+                body.statements.iter().any(statement_may_return_function)
+            }
+            body => body.as_expression().is_some_and(expression_may_be_function),
+        },
         Expression::FunctionExpression(function) => function
             .body
             .as_ref()
@@ -127,7 +119,7 @@ fn find_computed_object<'a>(options: &'a ObjectExpression<'a>) -> Option<&'a Obj
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if matches!(property_key_name(&property.key), Some("computed"))
@@ -142,7 +134,9 @@ fn find_computed_object<'a>(options: &'a ObjectExpression<'a>) -> Option<&'a Obj
 pub(super) fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

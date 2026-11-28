@@ -176,7 +176,7 @@ fn vue_imports(program: &Program<'_>) -> (Vec<SymbolId>, Vec<SymbolId>) {
         let Statement::ImportDeclaration(import) = statement else {
             continue;
         };
-        if import.import_kind.is_type() || import.source.value.as_str() != "vue" {
+        if import.import_kind.is_type() || crate::string_literal::text(&import.source) != "vue" {
             continue;
         }
         for specifier in import.specifiers.iter().flatten() {
@@ -271,12 +271,8 @@ fn promise_consumed(nodes: &AstNodes<'_>, call: NodeId) -> bool {
         | AstKind::ReturnStatement(_)
         | AstKind::VariableDeclarator(_)
         | AstKind::AssignmentExpression(_) => true,
-        // An expression-bodied arrow returns its single expression statement.
-        AstKind::ExpressionStatement(_) => {
-            let body = nodes.parent_id(parent_id);
-            matches!(nodes.kind(body), AstKind::FunctionBody(_))
-                && matches!(nodes.parent_kind(body), AstKind::ArrowFunctionExpression(arrow) if arrow.expression)
-        }
+        // An expression-bodied arrow returns its body expression.
+        AstKind::ArrowFunctionExpression(arrow) => arrow.is_expression(),
         AstKind::StaticMemberExpression(member) => member.property.name == "then",
         AstKind::ArrayExpression(_) => matches!(
             nodes.kind(parent(nodes, parent_id)),

@@ -28,7 +28,7 @@ pub(super) fn async_component_names(script: &SfcScriptBlock<'_>) -> Vec<CompactS
     };
     let source_type = SourceType::from_path(path).unwrap_or_else(|_| SourceType::ts());
     let parsed = Parser::new(&allocator, source, source_type).parse();
-    if parsed.panicked {
+    if parsed.fatal_error {
         return Vec::new();
     }
 
@@ -83,7 +83,7 @@ pub(super) fn async_component_names(script: &SfcScriptBlock<'_>) -> Vec<CompactS
                 callee if callee.is_member_expression() => callee
                     .as_member_expression()
                     .is_some_and(|member| {
-                        member.static_property_name() == Some("defineAsyncComponent")
+                        member.static_property_name().map(crate::string_literal::js_text) == Some("defineAsyncComponent")
                             && matches!(member.object(), Expression::Identifier(identifier) if namespaces.contains(identifier.name.as_str()))
                     }),
                 _ => false,

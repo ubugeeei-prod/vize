@@ -1,5 +1,5 @@
 use oxc_ast::ast::{
-    CallExpression, ExportAllDeclaration, ExportNamedDeclaration, Expression, ImportDeclaration,
+    CallExpression, ExportAllDeclaration, ExportFromDeclaration, Expression, ImportDeclaration,
     ImportExpression, StringLiteral, TSExternalModuleReference, TSImportType,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -13,7 +13,7 @@ impl Specifiers {
         self.0.push((
             literal.span.start + 1,
             literal.span.end - 1,
-            literal.value.as_str().into(),
+            crate::string_literal::owned(literal),
         ));
     }
 }
@@ -24,11 +24,9 @@ impl<'a> Visit<'a> for Specifiers {
         walk::walk_import_declaration(self, declaration);
     }
 
-    fn visit_export_named_declaration(&mut self, declaration: &ExportNamedDeclaration<'a>) {
-        if let Some(source) = &declaration.source {
-            self.push(source);
-        }
-        walk::walk_export_named_declaration(self, declaration);
+    fn visit_export_from_declaration(&mut self, declaration: &ExportFromDeclaration<'a>) {
+        self.push(&declaration.source);
+        walk::walk_export_from_declaration(self, declaration);
     }
 
     fn visit_export_all_declaration(&mut self, declaration: &ExportAllDeclaration<'a>) {

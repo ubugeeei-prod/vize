@@ -83,7 +83,7 @@ impl<'a> Visit<'a> for SetupDefaults<'a, '_, '_> {
         {
             let props = prop_types(self.program, self.source, call, self.world);
             for property in &pattern.properties {
-                if property.computed {
+                if property.key.is_computed() {
                     continue;
                 }
                 let Some(name) = key_name(&property.key) else {
@@ -184,7 +184,7 @@ fn check_with_defaults(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let Some(name) = key_name(&property.key) else {
@@ -269,7 +269,7 @@ fn runtime_prop_types(object: &ObjectExpression<'_>) -> Vec<(CompactString, Vec<
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let Some(name) = key_name(&property.key) else {
@@ -317,9 +317,9 @@ fn object_expr<'a>(expression: &'a Expression<'a>) -> Option<&'a ObjectExpressio
 
 fn static_string<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
     match expression.get_inner_expression() {
-        Expression::StringLiteral(literal) => Some(literal.value.as_str()),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::text(literal)),
         Expression::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
+            template.single_quasi().map(crate::string_literal::js_text)
         }
         _ => None,
     }
@@ -328,9 +328,12 @@ fn static_string<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
 fn key_name<'a>(key: &'a oxc_ast::ast::PropertyKey<'a>) -> Option<&'a str> {
     match key {
         oxc_ast::ast::PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        oxc_ast::ast::PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        oxc_ast::ast::PropertyKey::StringLiteral(literal)
+        | oxc_ast::ast::PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         oxc_ast::ast::PropertyKey::TemplateLiteral(template) => {
-            template.single_quasi().map(|value| value.as_str())
+            template.single_quasi().map(crate::string_literal::js_text)
         }
         _ => None,
     }

@@ -78,13 +78,15 @@ impl Resolver<'_, '_, '_> {
             {
                 return false;
             }
-            let AstKind::VariableDeclarator(declarator) =
-                self.semantic.symbol_declaration(symbol).kind()
-            else {
+            let declaration = self.semantic.symbol_declaration(symbol);
+            let AstKind::VariableDeclarator(declarator) = declaration.kind() else {
                 return false;
             };
-            if declarator.kind != VariableDeclarationKind::Const
-                || !matches!(declarator.id, BindingPattern::BindingIdentifier(_))
+            if !matches!(
+                self.semantic.nodes().parent_kind(declaration.id()),
+                AstKind::VariableDeclaration(statement)
+                    if statement.kind == VariableDeclarationKind::Const
+            ) || !matches!(declarator.id, BindingPattern::BindingIdentifier(_))
             {
                 return false;
             }
@@ -289,11 +291,11 @@ fn top_level_type<'b, 'x>(program: &'b Program<'x>, name: &str) -> Option<TypeDe
         let declaration = match statement {
             Statement::TSInterfaceDeclaration(interface) => TypeDeclaration::Interface(interface),
             Statement::TSTypeAliasDeclaration(alias) => TypeDeclaration::Alias(alias),
-            Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                Some(Declaration::TSInterfaceDeclaration(interface)) => {
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::TSInterfaceDeclaration(interface) => {
                     TypeDeclaration::Interface(interface)
                 }
-                Some(Declaration::TSTypeAliasDeclaration(alias)) => TypeDeclaration::Alias(alias),
+                Declaration::TSTypeAliasDeclaration(alias) => TypeDeclaration::Alias(alias),
                 _ => continue,
             },
             _ => continue,
@@ -317,8 +319,8 @@ fn top_level_const<'b, 'x>(program: &'b Program<'x>, name: &str) -> Option<&'b E
     program.body.iter().find_map(|statement| {
         let declaration = match statement {
             Statement::VariableDeclaration(declaration) => declaration,
-            Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                Some(Declaration::VariableDeclaration(declaration)) => declaration,
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::VariableDeclaration(declaration) => declaration,
                 _ => return None,
             },
             _ => return None,
@@ -376,10 +378,16 @@ fn type_key(key: &PropertyKey<'_>) -> Option<CompactString> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.to_compact_string()),
         PropertyKey::Identifier(identifier) => Some(identifier.name.to_compact_string()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.to_compact_string()),
-        PropertyKey::NumericLiteral(literal) => Some(literal.value.to_compact_string()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::owned(literal))
+        }
+        PropertyKey::NumericLiteral(literal) | PropertyKey::StaticNumericLiteral(literal) => {
+            Some(literal.value.to_compact_string())
+        }
         PropertyKey::BooleanLiteral(literal) => Some(literal.value.to_compact_string()),
-        PropertyKey::BigIntLiteral(literal) => Some(literal.value.to_compact_string()),
+        PropertyKey::BigIntLiteral(literal) | PropertyKey::StaticBigIntLiteral(literal) => {
+            Some(literal.value.to_compact_string())
+        }
         PropertyKey::NullLiteral(_) => Some(CompactString::new("null")),
         _ => None,
     }
@@ -419,7 +427,7 @@ fn literal_type(ty: &TSType<'_>) -> Option<CompactString> {
         return None;
     };
     match &literal.literal {
-        TSLiteral::StringLiteral(literal) => Some(literal.value.to_compact_string()),
+        TSLiteral::StringLiteral(literal) => Some(crate::string_literal::owned(literal)),
         TSLiteral::NumericLiteral(literal) => Some(literal.value.to_compact_string()),
         TSLiteral::BooleanLiteral(literal) => Some(literal.value.to_compact_string()),
         TSLiteral::BigIntLiteral(literal) => Some(literal.value.to_compact_string()),

@@ -151,7 +151,7 @@ fn exports_option(program: &Program<'_>, option: &str) -> bool {
         };
         object.properties.iter().any(|property| {
             matches!(property, ObjectPropertyKind::ObjectProperty(property)
-                if property.key.static_name().as_deref() == Some(option))
+                if property.key.static_name().as_ref().map(crate::string_literal::name_text) == Some(option))
         })
     })
 }

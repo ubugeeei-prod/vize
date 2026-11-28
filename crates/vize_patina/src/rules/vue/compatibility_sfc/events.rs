@@ -87,7 +87,7 @@ fn report(ctx: &mut LintContext<'_>, findings: Vec<(String, ByteRange)>) {
 
 fn clean<'p>(parsed: Option<&'p ParserReturn<'p>>) -> Option<&'p Program<'p>> {
     parsed
-        .filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+        .filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
         .map(|parsed| &parsed.program)
 }
 

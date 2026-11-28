@@ -212,7 +212,10 @@ impl<'a> PayloadCalls<'_, 'a> {
     }
 
     fn member_dispatches(&self, member: &MemberExpression<'a>) -> bool {
-        match member.static_property_name() {
+        match member
+            .static_property_name()
+            .map(crate::string_literal::js_text)
+        {
             Some("$emit") => true,
             Some("emit") => match member.object().without_parentheses() {
                 Expression::Identifier(object) => {
@@ -248,10 +251,10 @@ fn argument_span(argument: &Argument<'_>) -> Span {
 
 fn event_name(argument: Option<&Argument<'_>>) -> Option<String> {
     match argument?.as_expression()?.without_parentheses() {
-        Expression::StringLiteral(literal) => Some(String::from(literal.value.as_str())),
-        Expression::TemplateLiteral(literal) if literal.expressions.is_empty() => literal
-            .single_quasi()
-            .map(|quasi| String::from(quasi.as_str())),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::owned(literal)),
+        Expression::TemplateLiteral(literal) if literal.expressions.is_empty() => {
+            literal.single_quasi().map(crate::string_literal::js_owned)
+        }
         _ => None,
     }
 }

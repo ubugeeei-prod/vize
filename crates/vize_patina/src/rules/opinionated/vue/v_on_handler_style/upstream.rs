@@ -12,8 +12,8 @@
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    Argument, BindingPattern, Expression, FormalParameters, FunctionBody, IdentifierReference,
-    Statement, TSType,
+    Argument, ArrowFunctionBody, BindingPattern, Expression, FormalParameters, FunctionBody,
+    IdentifierReference, Statement, TSType,
 };
 use oxc_ast_visit::Visit;
 use oxc_parser::{Parser, ParserReturn};
@@ -157,7 +157,13 @@ pub(super) fn analyze(text: &str) -> Option<Handler> {
         let (function_params, call) = match expression {
             Expression::ArrowFunctionExpression(arrow) => (
                 Some(param_count(&arrow.params)),
-                body_call(&arrow.body, Some(&arrow.params)),
+                match &arrow.body {
+                    ArrowFunctionBody::FunctionBody(body) => body_call(body, Some(&arrow.params)),
+                    // A concise body is its one expression statement.
+                    body => body.as_expression().and_then(|expression| {
+                        identifier_call(expression.without_parentheses(), Some(&arrow.params))
+                    }),
+                },
             ),
             Expression::FunctionExpression(function) => (
                 Some(param_count(&function.params)),
@@ -188,7 +194,7 @@ pub(super) fn analyze(text: &str) -> Option<Handler> {
 
 fn parse<'a>(allocator: &'a Allocator, text: &'a str) -> Option<ParserReturn<'a>> {
     let parsed = Parser::new(allocator, text, SourceType::ts()).parse();
-    (!parsed.panicked && parsed.diagnostics.is_empty()).then_some(parsed)
+    (!parsed.fatal_error && parsed.diagnostics.is_empty()).then_some(parsed)
 }
 
 fn param_count(params: &FormalParameters<'_>) -> usize {

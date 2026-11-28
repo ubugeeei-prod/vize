@@ -42,7 +42,7 @@ pub(super) fn declarations(ctx: &LintContext<'_>) -> Vec<Declaration> {
             _ => script_source_type(),
         };
         let parsed = Parser::new(&allocator, script.content.as_ref(), source_type).parse();
-        if !parsed.panicked
+        if !parsed.fatal_error
             && parsed.diagnostics.is_empty()
             && let Some(props) = collect_options_props(&parsed.program)
         {
@@ -56,7 +56,7 @@ pub(super) fn declarations(ctx: &LintContext<'_>) -> Vec<Declaration> {
             }
             for name in props.array_names() {
                 declarations.push(Declaration {
-                    name: name.value.as_str().into(),
+                    name: crate::string_literal::owned(name),
                     start: offset + name.span.start,
                     end: offset + name.span.end,
                 });
@@ -113,7 +113,7 @@ pub(super) fn declarations(ctx: &LintContext<'_>) -> Vec<Declaration> {
     }
     if let (Some(block), Some(scripts)) = (script_setup, ctx.sfc_scripts())
         && let Some(parsed) = scripts.script_setup()
-        && !parsed.panicked
+        && !parsed.fatal_error
         && parsed.diagnostics.is_empty()
     {
         let built = SemanticBuilder::new()

@@ -33,7 +33,7 @@ pub(super) fn prop_names<'a>(options: &'a ObjectExpression<'a>) -> FxHashSet<Str
                 if let ObjectPropertyKind::ObjectProperty(property) = property
                     && let Some(name) = property.key.static_name()
                 {
-                    names.insert(String::from(name.as_ref()));
+                    names.insert(crate::string_literal::js_owned(name));
                 }
             }
         }
@@ -43,7 +43,7 @@ pub(super) fn prop_names<'a>(options: &'a ObjectExpression<'a>) -> FxHashSet<Str
                     .as_expression()
                     .map(Expression::get_inner_expression)
                 {
-                    names.insert(String::from(name.value.as_str()));
+                    names.insert(crate::string_literal::owned(name));
                 }
             }
         }
@@ -117,7 +117,9 @@ pub(super) fn visit_instance_functions<'a>(
             let Some(key) = property.key.static_name() else {
                 continue;
             };
-            if !option(group, &key).is_some_and(|last| std::ptr::eq(last, &**property)) {
+            if !option(group, crate::string_literal::name_text(&key))
+                .is_some_and(|last| std::ptr::eq(last, &**property))
+            {
                 continue;
             }
             if let Some(function) = ordinary(property) {

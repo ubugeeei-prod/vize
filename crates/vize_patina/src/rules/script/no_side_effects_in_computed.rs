@@ -156,7 +156,7 @@ fn check_computed_object(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if let Some(getter) = computed_getter_body(property) {
@@ -186,7 +186,7 @@ pub(super) fn accessor_object_getter<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let is_get = property.kind == PropertyKind::Get
@@ -225,11 +225,7 @@ fn check_getter(getter: GetterBody<'_>, offset: usize, result: &mut ScriptLintRe
                 visitor.visit_function_body(body);
             }
         }
-        GetterBody::Arrow(arrow) => {
-            for statement in &arrow.body.statements {
-                visitor.visit_statement(statement);
-            }
-        }
+        GetterBody::Arrow(arrow) => visitor.visit_arrow_function_body(&arrow.body),
     }
 }
 
@@ -362,7 +358,7 @@ pub(super) fn find_computed_object<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         if matches!(property_key_name(&property.key), Some("computed"))
@@ -377,7 +373,9 @@ pub(super) fn find_computed_object<'a>(
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

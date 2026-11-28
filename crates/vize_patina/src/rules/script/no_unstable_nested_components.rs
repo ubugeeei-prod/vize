@@ -6,9 +6,7 @@
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use oxc_ast::ast::{
-    CallExpression, Expression, FunctionBody, ObjectProperty, Program, PropertyKey,
-};
+use oxc_ast::ast::{CallExpression, Expression, ObjectProperty, Program, PropertyKey};
 use oxc_ast_visit::{
     Visit,
     walk::{walk_call_expression, walk_object_property},
@@ -71,14 +69,22 @@ struct OptionsMethodVisitor<'rule> {
 
 impl<'a> Visit<'a> for OptionsMethodVisitor<'_> {
     fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
-        if key_matches(it, self.target_keys)
-            && let Some(body) = property_function_body(it)
-        {
-            NestedComponentVisitor {
+        if key_matches(it, self.target_keys) {
+            let mut nested = NestedComponentVisitor {
                 offset: self.offset,
                 result: self.result,
+            };
+            match &it.value {
+                Expression::FunctionExpression(function) => {
+                    if let Some(body) = &function.body {
+                        nested.visit_function_body(body);
+                    }
+                }
+                Expression::ArrowFunctionExpression(arrow) => {
+                    nested.visit_arrow_function_body(&arrow.body);
+                }
+                _ => {}
             }
-            .visit_function_body(body);
         }
         walk_object_property(self, it);
     }
@@ -119,21 +125,15 @@ impl NestedComponentVisitor<'_> {
 }
 
 fn key_matches(property: &ObjectProperty<'_>, targets: &[(u32, u32)]) -> bool {
-    if property.computed || !matches!(property_key_name(&property.key), Some("setup" | "render")) {
+    if property.key.is_computed()
+        || !matches!(property_key_name(&property.key), Some("setup" | "render"))
+    {
         return false;
     }
     let span = property.key.span();
     targets
         .iter()
         .any(|(start, end)| span.start == *start && span.end == *end)
-}
-
-fn property_function_body<'a>(property: &'a ObjectProperty<'a>) -> Option<&'a FunctionBody<'a>> {
-    match &property.value {
-        Expression::FunctionExpression(function) => function.body.as_deref(),
-        Expression::ArrowFunctionExpression(arrow) => Some(&arrow.body),
-        _ => None,
-    }
 }
 
 fn is_component_definition_callee(expression: &Expression<'_>) -> bool {
@@ -163,7 +163,9 @@ fn is_component_definition_callee(expression: &Expression<'_>) -> bool {
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

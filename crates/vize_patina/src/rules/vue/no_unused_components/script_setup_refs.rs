@@ -29,7 +29,7 @@ pub(super) fn script_setup_component_import_references(
     let Some(parsed) = ctx.sfc_scripts().and_then(|scripts| scripts.script_setup()) else {
         return FxHashSet::default();
     };
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return FxHashSet::default();
     }
 
@@ -83,7 +83,9 @@ impl<'a> Visit<'a> for ScriptSetupComponentImportVisitor {
 
     fn visit_import_declaration(&mut self, it: &ImportDeclaration<'a>) {
         if it.import_kind.is_type()
-            || !NoUnusedComponents::is_component_import_source(it.source.value.as_str())
+            || !NoUnusedComponents::is_component_import_source(crate::string_literal::text(
+                &it.source,
+            ))
         {
             return;
         }

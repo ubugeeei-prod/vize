@@ -62,8 +62,8 @@ fn statement_calls<'a>(statement: &'a Statement<'a>) -> Vec<&'a CallExpression<'
             .filter_map(|declarator| declarator.init.as_ref())
             .filter_map(expression_call)
             .collect(),
-        Statement::ExportNamedDeclaration(export) => match export.declaration.as_ref() {
-            Some(Declaration::VariableDeclaration(declaration)) => declaration
+        Statement::ExportDeclaration(export) => match &export.declaration {
+            Declaration::VariableDeclaration(declaration) => declaration
                 .declarations
                 .iter()
                 .filter_map(|declarator| declarator.init.as_ref())
@@ -179,7 +179,7 @@ fn collect_named(
             }
             Declaration::TSInterfaceDeclaration(interface) if interface.id.name == name => {
                 for heritage in &interface.extends {
-                    if let Expression::Identifier(identifier) = &heritage.expression {
+                    if let TSTypeName::IdentifierReference(identifier) = &heritage.type_name {
                         collect_named(identifier.name.as_str(), program, depth + 1, seen, names);
                     }
                 }
@@ -194,8 +194,10 @@ fn collect_named(
 fn collect_signatures(members: &[TSSignature<'_>], names: &mut Vec<(CompactString, Span)>) {
     for member in members {
         let key = match member {
-            TSSignature::TSPropertySignature(property) if !property.computed => &property.key,
-            TSSignature::TSMethodSignature(method) if !method.computed => &method.key,
+            TSSignature::TSPropertySignature(property) if !property.key.is_computed() => {
+                &property.key
+            }
+            TSSignature::TSMethodSignature(method) if !method.key.is_computed() => &method.key,
             _ => continue,
         };
         let Some(name) = property_key_name(key) else {
@@ -220,7 +222,7 @@ fn imported(program: &Program<'_>, name: &str) -> bool {
 
 fn statement_declaration<'a>(statement: &'a Statement<'a>) -> Option<&'a Declaration<'a>> {
     match statement {
-        Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+        Statement::ExportDeclaration(export) => Some(&export.declaration),
         _ => statement.as_declaration(),
     }
 }

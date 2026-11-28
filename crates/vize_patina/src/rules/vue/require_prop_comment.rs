@@ -198,12 +198,10 @@ impl<'resolver, 'ctx, 'ast> PropVisitor<'resolver, 'ctx, 'ast> {
             let ArrayExpressionElement::StringLiteral(literal) = element else {
                 continue;
             };
-            self.note(
-                &literal.value,
-                literal.span,
-                literal.span.start,
-                self.current,
-            );
+            let block = self.current;
+            crate::string_literal::with_text(literal, |name| {
+                self.note(name, literal.span, literal.span.start, block);
+            });
         }
     }
 
@@ -274,20 +272,17 @@ impl<'ctx, 'ast> TypeResolver<'ctx, 'ast> {
                         alias.id.name.as_str(),
                         LocalTypeDeclaration::Alias(block, alias),
                     )),
-                    Statement::ExportNamedDeclaration(export) => export
-                        .declaration
-                        .as_ref()
-                        .and_then(|declaration| match declaration {
-                            Declaration::TSInterfaceDeclaration(interface) => Some((
-                                interface.id.name.as_str(),
-                                LocalTypeDeclaration::Interface(block, interface),
-                            )),
-                            Declaration::TSTypeAliasDeclaration(alias) => Some((
-                                alias.id.name.as_str(),
-                                LocalTypeDeclaration::Alias(block, alias),
-                            )),
-                            _ => None,
-                        }),
+                    Statement::ExportDeclaration(export) => match &export.declaration {
+                        Declaration::TSInterfaceDeclaration(interface) => Some((
+                            interface.id.name.as_str(),
+                            LocalTypeDeclaration::Interface(block, interface),
+                        )),
+                        Declaration::TSTypeAliasDeclaration(alias) => Some((
+                            alias.id.name.as_str(),
+                            LocalTypeDeclaration::Alias(block, alias),
+                        )),
+                        _ => None,
+                    },
                     _ => None,
                 };
                 if let Some((name, declaration)) = declaration {
@@ -422,7 +417,7 @@ impl<'ctx, 'ast> TypeResolver<'ctx, 'ast> {
         }
         let mut seen = FxHashSet::default();
         for heritage in &interface.extends {
-            let Expression::Identifier(identifier) = &heritage.expression else {
+            let TSTypeName::IdentifierReference(identifier) = &heritage.type_name else {
                 continue;
             };
             if !seen.insert(identifier.name.as_str()) {
@@ -452,7 +447,9 @@ fn extend_unique(props: &mut Vec<Prop>, incoming: Vec<Prop>) {
 fn named(key: &PropertyKey<'_>, node: Span, block: usize) -> Option<Prop> {
     let name = match key {
         PropertyKey::StaticIdentifier(identifier) => identifier.name.as_str(),
-        PropertyKey::StringLiteral(literal) => literal.value.as_str(),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            crate::string_literal::text(literal)
+        }
         _ => return None,
     };
     Some(Prop {
@@ -491,7 +488,9 @@ fn callee_name<'a>(callee: &'a Expression<'a>) -> Option<&'a str> {
 fn property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

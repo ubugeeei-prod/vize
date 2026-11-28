@@ -120,7 +120,7 @@ fn check_props_object(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let (Some(name), Expression::ObjectExpression(declaration)) =
@@ -155,7 +155,7 @@ fn prop_required_true_span(declaration: &ObjectExpression<'_>) -> Option<(u32, u
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some("required") {
+        if property.key.is_computed() || property_key_name(&property.key) != Some("required") {
             return None;
         }
         let Expression::BooleanLiteral(boolean) = &property.value else {
@@ -173,7 +173,7 @@ fn prop_member_span(declaration: &ObjectExpression<'_>, key: &str) -> Option<(u3
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some(key) {
+        if property.key.is_computed() || property_key_name(&property.key) != Some(key) {
             return None;
         }
         Some((property.key.span().start, property.value.span().end))
@@ -308,7 +308,7 @@ fn option_object_property<'a>(
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if property.computed || property_key_name(&property.key) != Some(key_name) {
+        if property.key.is_computed() || property_key_name(&property.key) != Some(key_name) {
             return None;
         }
         resolve_object_or_binding(&property.value, object_bindings)
@@ -343,7 +343,9 @@ fn unwrap_object_expression<'a>(
 fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(string) => Some(string.value.as_str()),
+        PropertyKey::StringLiteral(string) | PropertyKey::StaticStringLiteral(string) => {
+            Some(crate::string_literal::text(string))
+        }
         _ => None,
     }
 }

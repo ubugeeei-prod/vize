@@ -120,18 +120,16 @@ pub(super) fn record_declaration(
                 let kind = match binding {
                     Binding::RefNamespace => ref_kind,
                     Binding::Namespace
-                        if property
-                            .key
-                            .static_name()
-                            .is_some_and(|name| REF_FACTORIES.contains(&name.as_ref())) =>
+                        if property.key.static_name().is_some_and(|name| {
+                            REF_FACTORIES.contains(&crate::string_literal::name_text(&name))
+                        }) =>
                     {
                         Binding::Factory
                     }
                     Binding::Namespace
-                        if property
-                            .key
-                            .static_name()
-                            .is_some_and(|name| REF_OBJECT_FACTORIES.contains(&name.as_ref())) =>
+                        if property.key.static_name().is_some_and(|name| {
+                            REF_OBJECT_FACTORIES.contains(&crate::string_literal::name_text(&name))
+                        }) =>
                     {
                         Binding::RefObjectFactory
                     }
@@ -218,7 +216,9 @@ pub(super) fn expression_binding(
         ),
         Expression::ComputedMemberExpression(member) => namespace_member(
             &member.object,
-            member.static_property_name().as_deref(),
+            member
+                .static_property_name()
+                .map(crate::string_literal::js_text),
             local,
             outer,
         ),
@@ -277,7 +277,7 @@ pub(super) fn prime_scope_bindings(statements: &[Statement<'_>], frame: &mut Fra
             Statement::ImportDeclaration(import) => {
                 if let Some(specifiers) = &import.specifiers {
                     let vue = crate::rules::script::composition_api::is_composition_api_module(
-                        import.source.value.as_str(),
+                        crate::string_literal::text(&import.source),
                     );
                     for specifier in specifiers {
                         let (name, binding) = match specifier {
@@ -321,7 +321,7 @@ fn imported_ref_type_names(statements: &[Statement<'_>]) -> vize_l0::FxHashSet<C
             continue;
         };
         if !crate::rules::script::composition_api::is_composition_api_module(
-            import.source.value.as_str(),
+            crate::string_literal::text(&import.source),
         ) {
             continue;
         }

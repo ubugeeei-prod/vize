@@ -131,7 +131,7 @@ fn object_property_value<'a>(
             value?;
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             value?;
             continue;
         }
@@ -159,7 +159,9 @@ fn static_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
         PropertyKey::Identifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         PropertyKey::ParenthesizedExpression(parenthesized) => {
             static_expression_name(&parenthesized.expression)
         }
@@ -170,7 +172,7 @@ fn static_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
 fn static_expression_name<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
     match expression {
         Expression::Identifier(identifier) => Some(identifier.name.as_str()),
-        Expression::StringLiteral(literal) => Some(literal.value.as_str()),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::text(literal)),
         Expression::ParenthesizedExpression(parenthesized) => {
             static_expression_name(&parenthesized.expression)
         }

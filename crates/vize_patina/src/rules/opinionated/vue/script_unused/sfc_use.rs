@@ -39,7 +39,7 @@ fn note_generic(generic: &str, uses: &mut TemplateUse) {
     let allocator = Allocator::default();
     let source = cstr!("type __VizeGeneric<{generic}> = 0;");
     let parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return;
     }
     let built = SemanticBuilder::new()

@@ -81,7 +81,7 @@ struct NoGetCurrentInstanceVisitor<'result> {
 
 impl<'a> Visit<'a> for NoGetCurrentInstanceVisitor<'_> {
     fn visit_import_declaration(&mut self, it: &ImportDeclaration<'a>) {
-        if is_vue_module(it.source.value.as_str())
+        if is_vue_module(crate::string_literal::text(&it.source))
             && let Some(specifiers) = &it.specifiers
         {
             for specifier in specifiers {
@@ -155,7 +155,12 @@ fn get_current_instance_call_span(
         }
         expression if expression.is_member_expression() => expression
             .as_member_expression()
-            .filter(|member| member.static_property_name() == Some("getCurrentInstance"))
+            .filter(|member| {
+                member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text)
+                    == Some("getCurrentInstance")
+            })
             .and_then(|member| expression_identifier_name(member.object()))
             .filter(|name| namespace_aliases.contains(*name))
             .map(|_| expression.span()),
@@ -199,7 +204,12 @@ fn get_current_instance_expression_span(
         }
         member if member.is_member_expression() => member
             .as_member_expression()
-            .filter(|member| member.static_property_name() == Some("getCurrentInstance"))
+            .filter(|member| {
+                member
+                    .static_property_name()
+                    .map(crate::string_literal::js_text)
+                    == Some("getCurrentInstance")
+            })
             .and_then(|member| expression_identifier_name(member.object()))
             .filter(|name| namespace_aliases.contains(*name))
             .map(|_| member.span()),

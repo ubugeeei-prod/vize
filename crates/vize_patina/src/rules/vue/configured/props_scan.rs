@@ -125,7 +125,7 @@ fn array_names(array: &oxc_ast::ast::ArrayExpression<'_>) -> Vec<(String, Span)>
             let ArrayExpressionElement::StringLiteral(literal) = element else {
                 return None;
             };
-            Some((String::from(literal.value.as_str()), literal.span))
+            Some((crate::string_literal::owned(literal), literal.span))
         })
         .collect()
 }
@@ -147,7 +147,9 @@ fn callee_span(callee: &Expression<'_>) -> Span {
 fn property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

@@ -229,13 +229,13 @@ fn model_candidates<'a>(
 
 fn model_name(call: &CallExpression<'_>) -> (CompactString, Span) {
     if let Some(Argument::StringLiteral(literal)) = call.arguments.first() {
-        return (CompactString::new(literal.value.as_str()), literal.span);
+        return (crate::string_literal::owned(literal), literal.span);
     }
     if let Some(Argument::TemplateLiteral(literal)) = call.arguments.first()
         && literal.expressions.is_empty()
         && let Some(name) = literal.single_quasi()
     {
-        return (CompactString::new(name.as_str()), literal.span);
+        return (crate::string_literal::js_owned(name), literal.span);
     }
     (CompactString::new("modelValue"), call.span)
 }
@@ -358,7 +358,12 @@ fn renamed(pattern: Option<&BindingPattern<'_>>, name: &str) -> bool {
         return false;
     };
     pattern.properties.iter().any(|property| {
-        property.key.static_name().as_deref() == Some(name)
+        property
+            .key
+            .static_name()
+            .as_ref()
+            .map(crate::string_literal::name_text)
+            == Some(name)
             && property
                 .value
                 .get_binding_identifiers()

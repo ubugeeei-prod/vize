@@ -91,10 +91,7 @@ fn statement_defines_component(statement: &Statement<'_>) -> bool {
             .declarations
             .iter()
             .any(|declarator| declarator.init.as_ref().is_some_and(expr_is_component)),
-        Statement::ExportNamedDeclaration(export) => export
-            .declaration
-            .as_ref()
-            .is_some_and(declaration_defines_component),
+        Statement::ExportDeclaration(export) => declaration_defines_component(&export.declaration),
         Statement::ExpressionStatement(statement) => expr_is_component(&statement.expression),
         _ => false,
     }
@@ -147,7 +144,10 @@ fn callee_name<'a>(callee: &'a Expression<'a>) -> Option<&'a str> {
 fn property_name<'a>(key: &'a oxc_ast::ast::PropertyKey<'a>) -> Option<&'a str> {
     match key {
         oxc_ast::ast::PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        oxc_ast::ast::PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        oxc_ast::ast::PropertyKey::StringLiteral(literal)
+        | oxc_ast::ast::PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

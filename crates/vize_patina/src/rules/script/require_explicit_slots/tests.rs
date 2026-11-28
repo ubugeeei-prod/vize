@@ -12,7 +12,7 @@ mod third_party;
 fn lint_setup_script(source: &str, offset: usize) -> ScriptLintResult {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, script_source_type()).parse();
-    assert!(!parsed.panicked && parsed.diagnostics.is_empty());
+    assert!(!parsed.fatal_error && parsed.diagnostics.is_empty());
     let mut result = ScriptLintResult::default();
     RequireExplicitSlots.check_program_with_sfc(
         &parsed.program,

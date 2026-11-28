@@ -43,7 +43,7 @@ where
     let Some(parsed) = ctx
         .sfc_scripts()
         .and_then(|scripts| scripts.script_setup())
-        .filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+        .filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
     else {
         return T::default();
     };
@@ -62,7 +62,7 @@ pub(super) fn collect_script_programs(
         return;
     };
     if let (Some(block), Some(parsed)) = (descriptor.script.as_ref(), scripts.script())
-        && !parsed.panicked
+        && !parsed.fatal_error
         && parsed.diagnostics.is_empty()
     {
         collect(
@@ -72,7 +72,7 @@ pub(super) fn collect_script_programs(
         );
     }
     if let (Some(block), Some(parsed)) = (descriptor.script_setup.as_ref(), scripts.script_setup())
-        && !parsed.panicked
+        && !parsed.fatal_error
         && parsed.diagnostics.is_empty()
     {
         collect(
@@ -95,7 +95,9 @@ pub(super) fn property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
         PropertyKey::Identifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::text(literal))
+        }
         _ => None,
     }
 }

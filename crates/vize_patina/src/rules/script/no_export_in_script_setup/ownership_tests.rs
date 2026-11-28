@@ -6,7 +6,7 @@ use oxc_span::SourceType;
 fn lint_context(source: &str, offset: usize, context: SfcScriptContext<'_>) -> ScriptLintResult {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
-    assert!(!parsed.panicked && parsed.diagnostics.is_empty());
+    assert!(!parsed.fatal_error && parsed.diagnostics.is_empty());
     let mut result = ScriptLintResult::default();
     NoExportInScriptSetup.check_program_with_sfc(
         &parsed.program,

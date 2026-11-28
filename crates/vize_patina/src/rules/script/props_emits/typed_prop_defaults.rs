@@ -195,7 +195,7 @@ fn declaration_from_expression<'a>(
     let uses_destructure = matches!(binding, Some(BindingPattern::ObjectPattern(_)));
     if let Some(BindingPattern::ObjectPattern(pattern)) = binding {
         for property in &pattern.properties {
-            if property.computed {
+            if property.key.is_computed() {
                 continue;
             }
             let Some(name) = property_key_name(&property.key) else {
@@ -233,7 +233,7 @@ fn collect_object_defaults(
     for property in &object.properties {
         match property {
             ObjectPropertyKind::ObjectProperty(property) => {
-                if property.computed {
+                if property.key.is_computed() {
                     continue;
                 }
                 let Some(name) = property_key_name(&property.key) else {
@@ -392,7 +392,7 @@ fn collect_named_type(
                 }
                 Declaration::TSInterfaceDeclaration(interface) if interface.id.name == name => {
                     for heritage in &interface.extends {
-                        if let Expression::Identifier(identifier) = &heritage.expression {
+                        if let TSTypeName::IdentifierReference(identifier) = &heritage.type_name {
                             collect_named_type(
                                 identifier.name.as_str(),
                                 sources,
@@ -430,7 +430,7 @@ fn collect_signatures(
         let TSSignature::TSPropertySignature(property) = member else {
             continue;
         };
-        if property.computed {
+        if property.key.is_computed() {
             continue;
         }
         let Some(name) = property_key_name(&property.key) else {
@@ -492,7 +492,7 @@ fn is_boolean_type(ty: &TSType<'_>, sources: &[(&Program<'_>, usize)], depth: us
 
 fn statement_declaration<'a>(statement: &'a Statement<'a>) -> Option<&'a Declaration<'a>> {
     match statement {
-        Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+        Statement::ExportDeclaration(export) => Some(&export.declaration),
         _ => statement.as_declaration(),
     }
 }

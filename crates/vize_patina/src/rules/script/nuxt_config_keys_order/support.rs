@@ -197,7 +197,9 @@ fn display_key_name(key: &PropertyKey<'_>, source: &str) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.to_compact_string()),
         PropertyKey::Identifier(identifier) => Some(identifier.name.to_compact_string()),
-        PropertyKey::StringLiteral(literal) => Some(literal.value.to_compact_string()),
+        PropertyKey::StringLiteral(literal) | PropertyKey::StaticStringLiteral(literal) => {
+            Some(crate::string_literal::owned(literal))
+        }
         PropertyKey::ParenthesizedExpression(parenthesized) => {
             display_expression_key_name(&parenthesized.expression, source)
         }
@@ -208,7 +210,7 @@ fn display_key_name(key: &PropertyKey<'_>, source: &str) -> Option<String> {
 fn display_expression_key_name(expression: &Expression<'_>, source: &str) -> Option<String> {
     match expression {
         Expression::Identifier(identifier) => Some(identifier.name.to_compact_string()),
-        Expression::StringLiteral(literal) => Some(literal.value.to_compact_string()),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::owned(literal)),
         Expression::ParenthesizedExpression(parenthesized) => {
             display_expression_key_name(&parenthesized.expression, source)
         }
@@ -221,8 +223,11 @@ fn key_name(key: &PropertyKey<'_>, source: &str) -> Option<String> {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.to_compact_string()),
         PropertyKey::Identifier(identifier) => Some(identifier.name.to_compact_string()),
         PropertyKey::StringLiteral(_)
+        | PropertyKey::StaticStringLiteral(_)
         | PropertyKey::NumericLiteral(_)
+        | PropertyKey::StaticNumericLiteral(_)
         | PropertyKey::BigIntLiteral(_)
+        | PropertyKey::StaticBigIntLiteral(_)
         | PropertyKey::BooleanLiteral(_)
         | PropertyKey::NullLiteral(_)
         | PropertyKey::RegExpLiteral(_) => span_text(key.span(), source),

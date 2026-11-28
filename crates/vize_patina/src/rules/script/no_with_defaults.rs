@@ -149,7 +149,7 @@ mod tests {
         assert_eq!(setup.content, source);
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, setup.content.as_ref(), script_source_type()).parse();
-        assert!(!parsed.panicked && parsed.diagnostics.is_empty());
+        assert!(!parsed.fatal_error && parsed.diagnostics.is_empty());
         let mut result = ScriptLintResult::default();
         NoWithDefaults.check_program_with_sfc(
             &parsed.program,

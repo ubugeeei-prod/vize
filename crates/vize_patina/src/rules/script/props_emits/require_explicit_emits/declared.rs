@@ -110,7 +110,8 @@ pub(super) fn options_emits(object: &ObjectExpression<'_>) -> Emits {
         .iter()
         .find_map(|property| match property {
             ObjectPropertyKind::ObjectProperty(property)
-                if property_name(&property.key, property.computed).as_deref() == Some("emits") =>
+                if property_name(&property.key, property.key.is_computed()).as_deref()
+                    == Some("emits") =>
             {
                 Some(property)
             }
@@ -205,7 +206,7 @@ pub(super) fn define_value_into(expression: &Expression<'_>, collect: &mut Colle
             for property in &object.properties {
                 let (name, extra_payload) = match property {
                     ObjectPropertyKind::ObjectProperty(property) => (
-                        property_name(&property.key, property.computed),
+                        property_name(&property.key, property.key.is_computed()),
                         validator_payload(&property.value),
                     ),
                     ObjectPropertyKind::SpreadProperty(_) => (None, None),
@@ -278,7 +279,7 @@ pub(crate) fn options_emits_entries(object: &ObjectExpression<'_>) -> Vec<MacroE
     let mut collect = Collect::default();
     for property in &object.properties {
         if let ObjectPropertyKind::ObjectProperty(property) = property
-            && property_name(&property.key, property.computed).as_deref() == Some("emits")
+            && property_name(&property.key, property.key.is_computed()).as_deref() == Some("emits")
         {
             define_value_into(&property.value, &mut collect);
         }
@@ -292,6 +293,10 @@ fn property_name(key: &PropertyKey<'_>, computed: bool) -> Option<CompactString>
         PropertyKey::StaticIdentifier(identifier) if !computed => {
             Some(identifier.name.to_compact_string())
         }
+        // Non-computed literal keys stringify as their computed forms do.
+        PropertyKey::StaticStringLiteral(literal) => Some(crate::string_literal::owned(literal)),
+        PropertyKey::StaticNumericLiteral(literal) => Some(literal.value.to_compact_string()),
+        PropertyKey::StaticBigIntLiteral(literal) => Some(literal.value.to_compact_string()),
         key => literal_value(key.as_expression()?),
     }
 }
@@ -299,10 +304,10 @@ fn property_name(key: &PropertyKey<'_>, computed: bool) -> Option<CompactString>
 /// Upstream's `getStringLiteralValue`, which also stringifies other literals.
 fn literal_value(expression: &Expression<'_>) -> Option<CompactString> {
     match expression.without_parentheses() {
-        Expression::StringLiteral(literal) => Some(literal.value.to_compact_string()),
-        Expression::TemplateLiteral(literal) if literal.expressions.is_empty() => literal
-            .single_quasi()
-            .map(|quasi| quasi.to_compact_string()),
+        Expression::StringLiteral(literal) => Some(crate::string_literal::owned(literal)),
+        Expression::TemplateLiteral(literal) if literal.expressions.is_empty() => {
+            literal.single_quasi().map(crate::string_literal::js_owned)
+        }
         Expression::NumericLiteral(literal) => Some(literal.value.to_compact_string()),
         Expression::BooleanLiteral(literal) => Some(literal.value.to_compact_string()),
         Expression::BigIntLiteral(literal) => Some(literal.value.to_compact_string()),

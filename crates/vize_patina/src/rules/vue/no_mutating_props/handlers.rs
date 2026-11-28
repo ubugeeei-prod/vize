@@ -102,7 +102,7 @@ pub(super) fn for_each_mutation_target(
         SourceType::default().with_typescript(true),
     )
     .parse();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
+    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
         return;
     }
     let mut collector = MutationTargetCollector {
@@ -170,7 +170,7 @@ impl<'a> Visit<'a> for MutationTargetCollector<'a> {
     fn visit_arrow_function_expression(&mut self, it: &ArrowFunctionExpression<'a>) {
         let depth = self.shadowed.len();
         DeclaredNames(&mut self.shadowed).visit_formal_parameters(&it.params);
-        DeclaredNames(&mut self.shadowed).visit_function_body(&it.body);
+        DeclaredNames(&mut self.shadowed).visit_arrow_function_body(&it.body);
         walk_arrow_function_expression(self, it);
         self.shadowed.truncate(depth);
     }
@@ -313,13 +313,14 @@ fn static_call_member<'a>(callee: &'a Expression<'a>) -> Option<(&'a Expression<
         MemberExpression::StaticMemberExpression(member) => {
             Some((&member.object, member.property.name.as_str()))
         }
-        MemberExpression::ComputedMemberExpression(member) => match member
-            .expression
-            .get_inner_expression()
-        {
-            Expression::StringLiteral(property) => Some((&member.object, property.value.as_str())),
-            _ => None,
-        },
+        MemberExpression::ComputedMemberExpression(member) => {
+            match member.expression.get_inner_expression() {
+                Expression::StringLiteral(property) => {
+                    Some((&member.object, crate::string_literal::text(property)))
+                }
+                _ => None,
+            }
+        }
         MemberExpression::PrivateFieldExpression(_) => None,
     }
 }

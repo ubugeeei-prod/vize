@@ -154,7 +154,7 @@ impl<'a> SfcScriptContext<'a> {
         } else {
             scripts.script_setup()
         }?;
-        (!parsed.panicked && parsed.diagnostics.is_empty()).then_some(&parsed.program)
+        (!parsed.fatal_error && parsed.diagnostics.is_empty()).then_some(&parsed.program)
     }
 }
 

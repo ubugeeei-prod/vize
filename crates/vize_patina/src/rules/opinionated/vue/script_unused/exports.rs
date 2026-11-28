@@ -2,7 +2,8 @@
 
 use oxc_ast::ast::{
     BindingIdentifier, BindingPattern, Declaration, ExportDefaultDeclarationKind, Statement,
-    TSModuleDeclaration, TSModuleDeclarationBody, TSModuleDeclarationName, VariableDeclaration,
+    TSExternalModuleDeclaration, TSNamespaceDeclaration, TSNamespaceDeclarationBody,
+    VariableDeclaration,
 };
 use oxc_syntax::symbol::SymbolId;
 use vize_l0::FxHashMap;
@@ -19,26 +20,34 @@ pub(super) fn mark_exports(
 fn mark_statements(statements: &[Statement<'_>], infos: &mut FxHashMap<SymbolId, BindingInfo>) {
     for statement in statements {
         match statement {
-            Statement::ExportNamedDeclaration(export) => {
-                if let Some(declaration) = &export.declaration {
-                    mark_declaration(declaration, infos);
-                }
-            }
+            Statement::ExportDeclaration(export) => mark_declaration(&export.declaration, infos),
             Statement::ExportDefaultDeclaration(export) => {
                 mark_default(&export.declaration, infos);
             }
             // `namespace Foo { export const bar = 1; }` exports `bar` from `Foo`.
-            Statement::TSModuleDeclaration(module) => mark_module(module, infos),
+            Statement::TSNamespaceDeclaration(module) => mark_namespace(module, infos),
+            Statement::TSExternalModuleDeclaration(module) => mark_external(module, infos),
             _ => {}
         }
     }
 }
 
-fn mark_module(module: &TSModuleDeclaration<'_>, infos: &mut FxHashMap<SymbolId, BindingInfo>) {
+fn mark_namespace(
+    module: &TSNamespaceDeclaration<'_>,
+    infos: &mut FxHashMap<SymbolId, BindingInfo>,
+) {
     match &module.body {
-        Some(TSModuleDeclarationBody::TSModuleBlock(block)) => mark_statements(&block.body, infos),
-        Some(TSModuleDeclarationBody::TSModuleDeclaration(inner)) => mark_module(inner, infos),
-        None => {}
+        TSNamespaceDeclarationBody::TSModuleBlock(block) => mark_statements(&block.body, infos),
+        TSNamespaceDeclarationBody::TSNamespaceDeclaration(inner) => mark_namespace(inner, infos),
+    }
+}
+
+fn mark_external(
+    module: &TSExternalModuleDeclaration<'_>,
+    infos: &mut FxHashMap<SymbolId, BindingInfo>,
+) {
+    if let Some(block) = &module.body {
+        mark_statements(&block.body, infos);
     }
 }
 
@@ -53,12 +62,11 @@ fn mark_declaration(declaration: &Declaration<'_>, infos: &mut FxHashMap<SymbolI
         Declaration::TSImportEqualsDeclaration(declaration) => {
             mark_id(Some(&declaration.id), infos)
         }
-        Declaration::TSModuleDeclaration(module) => {
-            if let TSModuleDeclarationName::Identifier(id) = &module.id {
-                mark_id(Some(id), infos);
-            }
-            mark_module(module, infos);
+        Declaration::TSNamespaceDeclaration(module) => {
+            mark_id(Some(&module.id), infos);
+            mark_namespace(module, infos);
         }
+        Declaration::TSExternalModuleDeclaration(module) => mark_external(module, infos),
         Declaration::TSGlobalDeclaration(_) => {}
     }
 }

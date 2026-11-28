@@ -3,7 +3,7 @@
 use oxc_ast::ast::{
     ArrowFunctionExpression, BindingPattern, Class, Declaration, ExportDefaultDeclarationKind,
     Expression, Function, ImportDeclarationSpecifier, ImportOrExportKind, Program, Statement,
-    TSGlobalDeclaration, TSModuleDeclaration, TSModuleDeclarationName, VariableDeclaration,
+    TSExternalModuleDeclaration, TSGlobalDeclaration, TSNamespaceDeclaration, VariableDeclaration,
     VariableDeclarationKind,
 };
 use oxc_ast_visit::Visit;
@@ -81,7 +81,7 @@ pub(super) fn shadowed(program: &Program<'_>, name: &str) -> bool {
 
 pub(super) fn declaration<'a>(statement: &'a Statement<'a>) -> Option<&'a Declaration<'a>> {
     match statement {
-        Statement::ExportNamedDeclaration(export) => export.declaration.as_ref(),
+        Statement::ExportDeclaration(export) => Some(&export.declaration),
         _ => statement.as_declaration(),
     }
 }
@@ -100,9 +100,8 @@ pub(super) fn declaration_binds(declaration: &Declaration<'_>, name: &str) -> bo
         Declaration::TSEnumDeclaration(enumeration) => {
             !enumeration.declare && enumeration.id.name == name
         }
-        Declaration::TSModuleDeclaration(namespace) => {
-            !namespace.declare
-                && matches!(&namespace.id, TSModuleDeclarationName::Identifier(id) if id.name == name)
+        Declaration::TSNamespaceDeclaration(namespace) => {
+            !namespace.declare && namespace.id.name == name
         }
         Declaration::TSImportEqualsDeclaration(import) => {
             import.import_kind == ImportOrExportKind::Value && import.id.name == name
@@ -193,7 +192,8 @@ impl<'a> Visit<'a> for HoistedVar<'_> {
     fn visit_function(&mut self, _: &Function<'a>, _: ScopeFlags) {}
     fn visit_arrow_function_expression(&mut self, _: &ArrowFunctionExpression<'a>) {}
     fn visit_class(&mut self, _: &Class<'a>) {}
-    fn visit_ts_module_declaration(&mut self, _: &TSModuleDeclaration<'a>) {}
+    fn visit_ts_external_module_declaration(&mut self, _: &TSExternalModuleDeclaration<'a>) {}
+    fn visit_ts_namespace_declaration(&mut self, _: &TSNamespaceDeclaration<'a>) {}
     fn visit_ts_global_declaration(&mut self, _: &TSGlobalDeclaration<'a>) {}
     fn visit_variable_declaration(&mut self, declaration: &VariableDeclaration<'a>) {
         if declaration.kind == VariableDeclarationKind::Var && !declaration.declare {

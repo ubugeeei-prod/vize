@@ -82,7 +82,7 @@ fn check_import(
     offset: usize,
     result: &mut ScriptLintResult,
 ) {
-    let specifier = import.source.value.as_str();
+    let specifier = crate::string_literal::text(&import.source);
     if !INTERNAL_PACKAGES.contains(&specifier) {
         return;
     }

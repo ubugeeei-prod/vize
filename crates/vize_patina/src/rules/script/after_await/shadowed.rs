@@ -2,8 +2,8 @@
 //! same name, so a call through them is not Vue's API.
 
 use oxc_ast::ast::{
-    ArrowFunctionExpression, BindingIdentifier, Class, Expression, FormalParameters, Function,
-    FunctionBody,
+    ArrowFunctionBody, ArrowFunctionExpression, BindingIdentifier, Class, Expression,
+    FormalParameters, Function, FunctionBody,
 };
 use oxc_ast_visit::Visit;
 use oxc_syntax::scope::ScopeFlags;
@@ -14,12 +14,40 @@ use vize_l0::{CompactString, FxHashSet};
 /// name counts for the whole function, which can only drop a report.
 pub(super) fn declared_names(
     params: &FormalParameters<'_>,
-    body: &FunctionBody<'_>,
+    body: SetupBody<'_, '_>,
 ) -> FxHashSet<CompactString> {
     let mut declared = Declared::default();
     declared.visit_formal_parameters(params);
-    declared.visit_function_body(body);
+    body.walk(&mut declared);
     declared.names
+}
+
+/// A setup function's body.
+#[derive(Clone, Copy)]
+pub(super) enum SetupBody<'b, 'a> {
+    Function(&'b FunctionBody<'a>),
+    Arrow(&'b ArrowFunctionBody<'a>),
+}
+
+impl<'a> SetupBody<'_, 'a> {
+    /// Visit each statement; a concise arrow body is its one expression.
+    pub(super) fn walk(self, visitor: &mut impl Visit<'a>) {
+        let body = match self {
+            Self::Function(body) => body,
+            Self::Arrow(body) => match body.as_function_body() {
+                Some(body) => body,
+                None => {
+                    if let Some(expression) = body.as_expression() {
+                        visitor.visit_expression(expression);
+                    }
+                    return;
+                }
+            },
+        };
+        for statement in &body.statements {
+            visitor.visit_statement(statement);
+        }
+    }
 }
 
 impl super::Scan<'_> {

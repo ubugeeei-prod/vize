@@ -97,7 +97,7 @@ impl ScriptLinter {
         };
         // AST rules only run when parsing succeeded, as per-rule guards did.
         let program = parsed.as_ref().and_then(|parsed| {
-            if parsed.panicked || !parsed.diagnostics.is_empty() {
+            if parsed.fatal_error || !parsed.diagnostics.is_empty() {
                 None
             } else {
                 Some(&parsed.program)

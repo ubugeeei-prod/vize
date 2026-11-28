@@ -44,7 +44,7 @@ impl Rule for NoPropsShadow {
         let sibling = ctx
             .sfc_scripts()
             .and_then(|scripts| scripts.script())
-            .filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+            .filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
             .map(|parsed| &parsed.program);
         let findings = setup_program(ctx, |program, offset, _source| {
             let mut props = semantic_props;
@@ -84,11 +84,11 @@ fn collect_runtime_props(program: &Program<'_>, props: &mut FxHashSet<String>) {
                                 .map(Expression::get_inner_expression)
                             {
                                 Some(Expression::StringLiteral(prop)) => {
-                                    self.props.insert(prop.value.as_str().into());
+                                    self.props.insert(crate::string_literal::owned(prop));
                                 }
                                 Some(Expression::TemplateLiteral(template)) => {
                                     if let Some(name) = template.single_quasi() {
-                                        self.props.insert(name.as_str().into());
+                                        self.props.insert(crate::string_literal::js_owned(name));
                                     }
                                 }
                                 _ => {}
@@ -189,10 +189,8 @@ fn collect_statement_shadow(
                 push_shadow(local.name.as_str(), local.span, offset, props, findings);
             }
         }
-        Statement::ExportNamedDeclaration(export) => {
-            if let Some(declaration) = &export.declaration {
-                collect_declaration_shadow(declaration, offset, props, findings);
-            }
+        Statement::ExportDeclaration(export) => {
+            collect_declaration_shadow(&export.declaration, offset, props, findings);
         }
         Statement::ExportDefaultDeclaration(export) => match &export.declaration {
             ExportDefaultDeclarationKind::FunctionDeclaration(function) => {

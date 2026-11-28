@@ -131,7 +131,9 @@ impl<'s> Walk<'s> {
             let Statement::ImportDeclaration(declaration) = statement else {
                 continue;
             };
-            if declaration.import_kind.is_type() || !is_vue_module(&declaration.source.value) {
+            if declaration.import_kind.is_type()
+                || !is_vue_module(crate::string_literal::text(&declaration.source))
+            {
                 continue;
             }
             for specifier in declaration.specifiers.iter().flatten() {
@@ -194,7 +196,14 @@ impl<'s> Walk<'s> {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 continue;
             };
-            if property.computed || property.key.static_name().as_deref() != Some("setup") {
+            if property.key.is_computed()
+                || property
+                    .key
+                    .static_name()
+                    .as_ref()
+                    .map(crate::string_literal::name_text)
+                    != Some("setup")
+            {
                 continue;
             }
             if let Some(start) = function_start(&property.value) {

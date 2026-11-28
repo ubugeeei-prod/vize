@@ -28,7 +28,7 @@ pub(super) fn run(
     sfc: SfcScriptContext<'_>,
     result: &mut LintResult,
 ) {
-    let Some(parsed) = parsed.filter(|parsed| !parsed.panicked && parsed.diagnostics.is_empty())
+    let Some(parsed) = parsed.filter(|parsed| !parsed.fatal_error && parsed.diagnostics.is_empty())
     else {
         return;
     };
