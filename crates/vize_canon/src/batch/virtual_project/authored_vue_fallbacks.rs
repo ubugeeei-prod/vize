@@ -275,7 +275,11 @@ mod tests {
         )
         .unwrap();
         let options = r#""compilerOptions":{"module":"ESNext","moduleResolution":"bundler","paths":{"@/*":["src/*"]}}"#;
-        std::fs::write(&config, cstr!("{{{options},\"include\":[\"src\"]}}")).unwrap();
+        std::fs::write(
+            &config,
+            cstr!("{{{options},\"include\":[\"src\"]}}").as_bytes(),
+        )
+        .unwrap();
         let mut project = VirtualProject::new(&root).unwrap();
         project.set_tsconfig_path(Some(config.clone()));
         project.register_path(&entry).unwrap();
@@ -291,7 +295,7 @@ mod tests {
         );
         std::fs::write(
             &config,
-            cstr!("{{{options},\"include\":[\"src\",\"outside\"]}}"),
+            cstr!("{{{options},\"include\":[\"src\",\"outside\"]}}").as_bytes(),
         )
         .unwrap();
         project.set_tsconfig_path(Some(config));

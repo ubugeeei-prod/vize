@@ -111,6 +111,8 @@ impl VirtualProject {
                 })
                 .collect::<Vec<_>>()
         };
+        let observed =
+            std::sync::Mutex::new(super::authored_vue_fallbacks::AmbientBindings::default());
         // Files rewrite independently once their contexts are known.
         let rewrites = files
             .into_par_iter()
@@ -127,11 +129,9 @@ impl VirtualProject {
                     })
                 })?;
                 let preserved = RefCell::new(FxHashSet::default());
+                let ambient_bindings = ambient.get(&file.original_path);
                 let resolver = |specifier: &str, mode| {
-                    if ambient
-                        .get(&file.original_path)
-                        .is_some_and(|bindings| bindings.contains(specifier))
-                    {
+                    if ambient_bindings.is_some_and(|bindings| bindings.contains(specifier)) {
                         preserved.borrow_mut().insert(specifier.into());
                         return Some(specifier.to_owned());
                     }
@@ -209,20 +209,20 @@ impl VirtualProject {
                         self.known_vue_star_target(file, specifier, projected)
                     },
                 );
-                Some((
-                    file.virtual_path.clone(),
-                    file.original_path.clone(),
-                    rewritten,
-                    preserved.into_inner(),
-                ))
+                let preserved = preserved.into_inner();
+                if !preserved.is_empty() {
+                    observed
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner)
+                        .insert(file.original_path.clone(), preserved);
+                }
+                Some((file.virtual_path.clone(), rewritten))
             })
             .collect::<Vec<_>>();
-        self.authored_vue_ambient_bindings.clear();
-        for (path, original, rewritten, preserved) in rewrites.into_iter().flatten() {
-            if !preserved.is_empty() {
-                self.authored_vue_ambient_bindings
-                    .insert(original, preserved);
-            }
+        self.authored_vue_ambient_bindings = observed
+            .into_inner()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        for (path, rewritten) in rewrites.into_iter().flatten() {
             if self
                 .virtual_files
                 .get(&path)

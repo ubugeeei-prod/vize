@@ -100,6 +100,29 @@ fn authored_vue_ambient_does_not_widen_present_sfc_or_companion_types() {
 }
 
 #[test]
+fn authored_vue_ambient_preserves_exact_module_identity_before_wildcards() {
+    let Some(native) = resolve_test_tsgo_binary() else {
+        return;
+    };
+    let app = "<script setup lang=\"ts\">import { marker } from '@/Exact.vue'; const value: 'wildcard' = marker; void value;</script><template />";
+    let shim = "declare module '*.vue' { export const marker: 'wildcard'; }\ndeclare module '@/Exact.vue' { export const marker: 'literal'; }";
+    let root = super::real_vue::create_project_case(
+        "authored-vue-ambient-exact-identity",
+        &[("src/App.vue", app), ("src/shims.d.ts", shim)],
+    );
+    std::fs::write(root.join("tsconfig.json"), r#"{"compilerOptions":{"strict":true,"target":"ES2022","module":"ESNext","moduleResolution":"bundler","skipLibCheck":true,"paths":{"@/*":["src/*"]}},"include":["src"]}"#).unwrap();
+    let actual = snapshot_project_diagnostics(&root).expect("actual native project result");
+    eprintln!(
+        "authored ambient native={} exact module actual={actual:?}",
+        native.display()
+    );
+    assert_eq!(actual.len(), 1);
+    assert_eq!(actual[0].1, Some(2322));
+    assert!(actual[0].2.contains("literal") && actual[0].2.contains("wildcard"));
+    let _ = std::fs::remove_dir_all(root);
+}
+
+#[test]
 fn authored_vue_ambient_freshness_revokes_source_and_configuration_fallbacks() {
     let Some(native) = resolve_test_tsgo_binary() else {
         return;
