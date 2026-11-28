@@ -51,7 +51,7 @@ use super::config::{LintResult, Linter};
 
 use ecosystem_hint::source_may_contain_ecosystem_template_rule;
 pub(crate) use offset::offset_result;
-use rule_sets::{SEMANTIC_TEMPLATE_RULES, SHARED_SFC_DESCRIPTOR_RULES};
+use rule_sets::SHARED_SFC_DESCRIPTOR_RULES;
 
 pub(crate) enum TemplateAnalysis<'a> {
     Disabled,
@@ -218,13 +218,6 @@ impl Linter {
             .diagnostics
             .sort_unstable_by_key(|diagnostic| (diagnostic.start, diagnostic.end));
         template_result
-    }
-
-    fn has_active_semantic_template_rules(&self) -> bool {
-        SEMANTIC_TEMPLATE_RULES
-            .iter()
-            .copied()
-            .any(|rule_name| self.registry.has_rule(rule_name) && self.is_rule_enabled(rule_name))
     }
 
     pub(crate) fn has_resolved_macro_type_demand(&self) -> bool {

@@ -79,7 +79,7 @@ impl<'a> LintListener<'a> {
     }
 
     pub(crate) fn tag(&self) -> &str {
-        match self.element {
+        match &self.element {
             ListenerElement::Surface(element) => element.tag(),
             ListenerElement::Markup(element) => element.tag(),
         }

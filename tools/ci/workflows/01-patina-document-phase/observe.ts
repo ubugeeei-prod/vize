@@ -10,6 +10,8 @@ const sourceFiles = [
   "Cargo.lock",
   ".cargo/config.toml",
   "crates/vize_patina/src/linter/engine.rs",
+  "crates/vize_patina/src/linter/engine/rule_sets.rs",
+  "crates/vize_patina/src/markup/batch.rs",
   "crates/vize_patina/src/markup/rule.rs",
   "crates/vize_patina/src/rules/vue/configured/restricted_static_attribute.rs",
   "crates/vize_patina/src/rules/vue/configured/max_template_depth.rs",
