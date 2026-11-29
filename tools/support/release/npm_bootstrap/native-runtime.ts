@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { readZipEntry, zipEntries } from "../../archive/zip.ts";
 import { authority, git } from "../native-runtime/authority.ts";
-import { admitNegativePackets, type Packet } from "../native-runtime/type-contract.ts";
+import { replaySourceTypeAdmission } from "../native-runtime/source-type-admission.ts";
 import {
   compiler,
   files,
@@ -171,13 +171,13 @@ export function validateRuntimeBootstrap(
   ) as {
     source: string;
     positiveSfcTypes: boolean;
-    negativeTypeAdmission: { installedPacket: Packet; sourcePacket: Packet };
+    negativeTypeAdmission: unknown;
   };
   assert.equal(installed.source, plan.candidateSha);
   assert.equal(installed.positiveSfcTypes, true);
-  const negativeTypeAdmission = admitNegativePackets(
-    installed.negativeTypeAdmission.installedPacket,
-    installed.negativeTypeAdmission.sourcePacket,
+  const negativeTypeAdmission = replaySourceTypeAdmission(
+    installed.negativeTypeAdmission,
+    { files: receipt.files, canonical: (file) => readFileSync(path.join(raw, file)) },
     (file) =>
       git([
         "show",

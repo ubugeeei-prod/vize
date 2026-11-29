@@ -7,12 +7,11 @@ import {
   verifyRuntime,
   type RuntimeReceipt,
 } from "../../../../support/release/native-runtime/custody.ts";
-import { admitDeclarationOrigins } from "../../../../support/release/native-runtime/declaration-origins.ts";
-import type { Packet } from "../../../../support/release/native-runtime/type-contract.ts";
+import type { OriginReader } from "../../../../support/release/native-runtime/declaration-origins.ts";
 import { consumer, json, output, source, type Products } from "./common.ts";
 
 /** Reuse the original producer's full source/image authority before mapping any note. */
-export function installedDeclarationOrigins(runtime: string, installed: Packet) {
+export function installedTypeOriginReader(runtime: string): OriginReader {
   const products = json<Products>(path.join(output, "products.json"));
   assert.equal(source(), products.source);
   const sdk = path.join(output, "sdk");
@@ -39,10 +38,10 @@ export function installedDeclarationOrigins(runtime: string, installed: Packet) 
     assert(inside(realpathSync(base), realpathSync(target)));
     return readFileSync(target);
   }
-  return admitDeclarationOrigins(installed, {
+  return {
     files: receipt.files,
     installed: (file) => read(runtime, file),
     canonical: (file) => read(canonical, file),
     oracle: () => read(consumer, "source-oracle/host-contract.ts"),
-  });
+  };
 }

@@ -15,6 +15,13 @@ interface Located extends Diagnostic {
   readonly startLocation: Position;
   readonly endLocation: Position;
 }
+export interface DeclarationAsset {
+  readonly role: "installed" | "canonical" | "source-oracle";
+  readonly file: string;
+  readonly bytes: number;
+  readonly sha256: string;
+  readonly contents: string;
+}
 export interface OriginReader {
   readonly files: readonly FileImage[];
   readonly installed: (file: string) => Buffer;
@@ -46,7 +53,7 @@ function offset(lines: readonly string[], point: Position): number {
 export function admitDeclarationOrigins(packet: Packet, reader: OriginReader) {
   const files = new Map(reader.files.map((file) => [file.file, file]));
   assert.equal(files.size, reader.files.length);
-  const assets: { file: string; bytes: number; sha256: string }[] = [];
+  const assets: DeclarationAsset[] = [];
   const read = (file: string, installed: boolean) => {
     const expected = files.get(file);
     assert(expected, "original GNU receipt must own every declaration asset");
@@ -59,16 +66,20 @@ export function admitDeclarationOrigins(packet: Packet, reader: OriginReader) {
     assert.deepEqual(actual, { bytes: expected.bytes, sha256: expected.sha256 }, file);
     const text = bytes.toString("utf8");
     assert.deepEqual(Buffer.from(text), bytes, "authentic UTF-8 declaration assets required");
-    assets.push({ file, ...actual });
+    assets.push({ role: installed ? "installed" : "canonical", file, ...actual, contents: text });
     return text;
   };
   const authored = read(sourceFile, false);
   assert.equal(read(sourceFile, true), authored);
-  assert.deepEqual(
-    reader.oracle(),
-    Buffer.from(authored),
-    "source facade must retain canonical bytes",
-  );
+  const oracle = reader.oracle();
+  assert.deepEqual(oracle, Buffer.from(authored), "source facade must retain canonical bytes");
+  assets.push({
+    role: "source-oracle",
+    file: oracleFile,
+    bytes: oracle.byteLength,
+    sha256: createHash("sha256").update(oracle).digest("hex"),
+    contents: authored,
+  });
   const sourceLines = authored.split("\n");
   const origins: { raw: Diagnostic; mapped: Diagnostic; declaration: string; map: string }[] = [];
   const prepared = new Map<

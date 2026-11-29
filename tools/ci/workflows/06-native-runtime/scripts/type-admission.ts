@@ -1,12 +1,9 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { isDeepStrictEqual } from "node:util";
 import { command, consumer, json, output, save } from "./common.ts";
-import { installedDeclarationOrigins } from "./type-origins.ts";
-import {
-  admitNegativePackets,
-  type Packet,
-} from "../../../../support/release/native-runtime/type-contract.ts";
+import { installedTypeOriginReader } from "./type-origins.ts";
+import { admitSourceTypePackets } from "../../../../support/release/native-runtime/source-type-admission.ts";
+import { type Packet } from "../../../../support/release/native-runtime/type-contract.ts";
 
 export function collectInstalledTypePackets(runtime: string) {
   const oracle = path.join(consumer, "source-oracle");
@@ -49,21 +46,12 @@ export function admitInstalledTypePackets(
   packets: ReturnType<typeof collectInstalledTypePackets>,
   runtime: string,
 ) {
-  const origins = installedDeclarationOrigins(runtime, packets.installed);
-  const comparison = admitNegativePackets(origins.installed, packets.source, (file) =>
-    readFileSync(path.join(consumer, file), "utf8"),
+  const admission = admitSourceTypePackets(
+    packets.installed,
+    packets.source,
+    installedTypeOriginReader(runtime),
+    (file) => readFileSync(path.join(consumer, file), "utf8"),
   );
-  const admission = {
-    ...comparison,
-    formatVersion: 2,
-    diagnosticCoordinateSystem: "authenticated-canonical-source-origins",
-    rawPacketsEqual: isDeepStrictEqual(packets.installed, packets.source),
-    installedPacket: packets.installed,
-    sourcePacket: packets.source,
-    sourceOriginInstalledPacket: origins.installed,
-    declarationOrigins: origins.origins,
-    declarationAssets: origins.assets,
-  };
   save(path.join(output, "negative-type-admission.json"), admission);
   return admission;
 }

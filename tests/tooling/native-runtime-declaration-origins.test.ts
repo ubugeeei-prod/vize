@@ -4,6 +4,10 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { admitDeclarationOrigins } from "../../tools/support/release/native-runtime/declaration-origins.ts";
 import {
+  admitSourceTypePackets,
+  replaySourceTypeAdmission,
+} from "../../tools/support/release/native-runtime/source-type-admission.ts";
+import {
   admitNegativePackets,
   type Packet,
 } from "../../tools/support/release/native-runtime/type-contract.ts";
@@ -198,4 +202,93 @@ void test("mapping never softens primary or related codes, causes, text, ranges 
     change(value);
     assert.throws(() => compare(value), `full packet refusal ${index}`);
   }
+});
+
+void test("release recomputes the real v2 admission from raw packets and original staged SDK assets", () => {
+  const value = witness();
+  const fixture = (file: string) => value.fixtures[file]!;
+  const admission = admitSourceTypePackets(value.installed, value.source, reader(value), fixture);
+  assert.equal(admission.formatVersion, 2);
+  assert.equal(admission.rawPacketsEqual, false);
+  assert.deepEqual(admission.installedPacket, original.installed);
+  assert.deepEqual(admission.sourceOriginInstalledPacket, original.source);
+  assert.deepEqual(replaySourceTypeAdmission(admission, reader(value), fixture), admission);
+  assert.throws(() =>
+    replaySourceTypeAdmission(
+      admission,
+      {
+        files: value.files,
+        canonical: (file) => Buffer.from(value.assets[file]! + "changed original source"),
+      },
+      fixture,
+    ),
+  );
+  const controls = [
+    (item: Mutable<typeof admission>) => {
+      item.rawPacketsEqual = true;
+    },
+    (item: Mutable<typeof admission>) => {
+      item.sourceOriginInstalledPacket.diagnostics[0]!.message = "forged mapped claim";
+    },
+    (item: Mutable<typeof admission>) => {
+      item.declarationOrigins[0]!.mapped.start++;
+    },
+    (item: Mutable<typeof admission>) => {
+      item.declarationOrigins[0]!.raw.message = "forged original claim";
+    },
+    (item: Mutable<typeof admission>) => {
+      item.declarationAssets.find(
+        (asset) => asset.role === "installed" && asset.file === mapFile,
+      )!.contents += " ";
+    },
+    (item: Mutable<typeof admission>) => {
+      item.declarationAssets.find((asset) => asset.role === "source-oracle")!.contents += " ";
+    },
+    (item: Mutable<typeof admission>) => {
+      item.declarationAssets.find((asset) => asset.role === "canonical")!.contents += " ";
+    },
+    (item: Mutable<typeof admission>) => {
+      item.declarationAssets = item.declarationAssets.filter((asset) => asset.file !== mapFile);
+    },
+    (item: Mutable<typeof admission>) => {
+      item.declarationAssets.push(structuredClone(item.declarationAssets[0]!));
+    },
+    (item: Mutable<typeof admission>) => {
+      item.installedPacket = structuredClone(item.sourceOriginInstalledPacket);
+    },
+  ];
+  for (const [index, change] of controls.entries()) {
+    const corrupted = structuredClone(admission) as Mutable<typeof admission>;
+    change(corrupted);
+    assert.throws(
+      () => replaySourceTypeAdmission(corrupted, reader(value), fixture),
+      `release replay refusal ${index}`,
+    );
+  }
+  assert.throws(() =>
+    replaySourceTypeAdmission({ ...admission, formatVersion: 1 }, reader(value), fixture),
+  );
+  assert.throws(() =>
+    replaySourceTypeAdmission({ ...admission, formatVersion: 3 }, reader(value), fixture),
+  );
+});
+
+void test("the historical v1 release path remains exactly the original raw-equality contract", () => {
+  const value = witness();
+  const fixture = (file: string) => value.fixtures[file]!;
+  const originalAdmission = admitNegativePackets(value.source, value.source, fixture);
+  assert.deepEqual(
+    replaySourceTypeAdmission(originalAdmission, reader(value), fixture),
+    originalAdmission,
+  );
+  assert.throws(() =>
+    replaySourceTypeAdmission(
+      { ...originalAdmission, installedPacket: value.installed },
+      reader(value),
+      fixture,
+    ),
+  );
+  assert.throws(() =>
+    replaySourceTypeAdmission({ ...originalAdmission, unsupported: true }, reader(value), fixture),
+  );
 });
