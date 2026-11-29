@@ -138,14 +138,19 @@ fn a_canonicalized_relief_name_preserves_matching_message_and_original_name_or_a
 }
 
 #[test]
-fn direct_oxc_namespace_names_keep_their_complete_original_spelling() {
+fn projected_namespace_names_keep_their_complete_original_spelling() {
     let source = "const View = () => <div other:legacy='x'/>;";
     let arena = Allocator::new();
-    let parsed =
-        oxc_parser::Parser::new(arena.as_oxc(), source, oxc_span::SourceType::tsx()).parse();
-    assert!(parsed.diagnostics.is_empty());
+    let output = vize_atelier_jsx::lower_source_with_lint_syntax(
+        &arena,
+        arena.as_oxc(),
+        source,
+        vize_atelier_jsx::JsxLang::Tsx,
+    );
+    assert!(output.diagnostics().is_empty());
+    let markup = crate::markup::L2Markup::from_syntax_root(output.roots().next().unwrap()).unwrap();
+    let document = MarkupDocument::from_l2(&markup, TemplateSyntax::Vue);
     let (actual, baseline) = policies(&["other:legacy"]);
-    let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
     let mut context = LintContext::new(&arena, source, "Namespace.tsx");
     document.visit_with(
         actual.as_markup_rule().unwrap(),

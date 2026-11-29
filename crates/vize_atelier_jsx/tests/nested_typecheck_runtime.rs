@@ -62,7 +62,8 @@ fn nested_analysis_keeps_complete_normal_vdom_and_vapor_packets() {
             let historical: Value =
                 serde_json::from_slice(&std::fs::read(fixture.join(&output)).unwrap()).unwrap();
             // Refusal successors retain the original complete producer packet.
-            // VDOM continues to compare the original whole module unchanged.
+            // The direct embedded-JSX correction below has separate successors;
+            // these historical module and refusal packets remain unchanged.
             let refusal_packet = if label == "vapor" {
                 successors["cases"]
                     .as_array()
@@ -89,7 +90,9 @@ fn nested_analysis_keeps_complete_normal_vdom_and_vapor_packets() {
                 &std::fs::read(fixture.join(&previous_expected_packet)).unwrap(),
             )
             .unwrap();
-            let expected_packet = if label == "vapor" {
+            let expected_packet = if name == "AfsStepperDialog.stories" {
+                format!("{name}.{label}.embedded-jsx-11714.runtime.json.txt")
+            } else if label == "vapor" {
                 format!("{name}.vapor.child-values-6890.inert-template.runtime.json.txt")
             } else {
                 previous_expected_packet.clone()

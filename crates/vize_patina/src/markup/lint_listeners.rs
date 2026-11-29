@@ -102,7 +102,6 @@ impl<'a> MarkupDocument<'a> {
             // Public Relief hooks read the actual supplied nodes, including
             // caller canonicalizations; source slices cannot override them.
             MarkupDocumentInner::Relief(_) => true,
-            MarkupDocumentInner::Jsx { .. } => false,
             MarkupDocumentInner::L2(markup) => markup.has_original_listener_syntax(ctx.source),
         };
         if !supported {
