@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   leaked,
+  leftovers,
   parseArguments,
   parseTimes,
   percentile,
@@ -63,14 +64,30 @@ test("a lane that leaves Vize storage in its temp directory fails with the sizes
       files: 2,
       bytes: 6,
       entries: [
-        { name: "other", files: 1, bytes: 1 },
-        { name: "vize-node-abc", files: 1, bytes: 5 },
+        { name: "other", files: 1, bytes: 1, locks: 0 },
+        { name: "vize-node-abc", files: 1, bytes: 5, locks: 0 },
       ],
       leaked: ["vize-node-abc"],
     },
   );
   assert.equal(typeof report.wallMs, "number");
   if (process.platform !== "win32") assert.equal(typeof report.sysMs, "number");
+});
+
+test("a retained root may keep its empty sweep lock and nothing else", () => {
+  const lock = "vize-canon/editor/sessions/.gc.lock";
+  for (const [files, kept] of [
+    [{ [lock]: "" }, true],
+    [{ [lock]: "x" }, false],
+    [{ [lock]: "", "vize-canon/editor/sessions/session-a/App.vue.ts": "" }, false],
+    [{ "vize-canon/editor/.gc.lock": "" }, false],
+    [{ "vize-node-abc/editor/sessions/.gc.lock": "" }, false],
+  ] as const) {
+    const result = lane(write(files));
+    const [name] = Object.keys(files)[0].split("/");
+    assert.deepEqual(result.reports[0].leaked, kept ? [] : [name]);
+    assert.equal(result.status, kept ? 0 : 1);
+  }
 });
 
 test("empty retained roots and foreign entries pass; repeats report percentiles", () => {
@@ -97,8 +114,25 @@ test("the lane's own failure status wins over a leak", () => {
   assert.deepEqual(result.reports[0].leaked, [".vize-vp-1.json"]);
 });
 
+test("a lane that removes its own temp directory left nothing and keeps its status", () => {
+  const remove = `require("node:fs").rmSync(require("node:os").tmpdir(), { recursive: true });`;
+  for (const status of [0, 7]) {
+    const result = lane(`${remove}\nprocess.exit(${status});`);
+    assert.equal(result.status, status);
+    assert.equal(result.stderr, "");
+    assert.deepEqual(
+      result.reports.map((report) => [report.status, report.entries, report.leaked]),
+      [[status, [], []]],
+    );
+  }
+});
+
+test("inspection errors other than a removed directory are reported", () => {
+  assert.throws(() => leftovers(gate), { code: "ENOTDIR" });
+});
+
 test("ownership, CPU times and percentiles are parsed exactly", () => {
-  const entry = (name: string, files: number) => ({ name, files, bytes: files });
+  const entry = (name: string, files: number) => ({ name, files, bytes: files, locks: 0 });
   assert.deepEqual(
     leaked([
       entry("vize-canon", 0),

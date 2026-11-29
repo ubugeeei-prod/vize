@@ -8,7 +8,8 @@
 // reported with its file count and bytes, beside the run's wall time and the
 // command's user/sys CPU time; repeated runs also report p50 and p95. An entry
 // Vize owns (named vize*, .vize*, or oxlint-vize*) fails the gate unless it
-// is one of the shared roots that Vize keeps on purpose and it holds no file.
+// is one of the shared roots that Vize keeps on purpose and it holds no file
+// but the empty lock those roots keep.
 // The private directory is removed afterwards. The command's own failure wins
 // over a leak.
 
@@ -24,6 +25,8 @@ export interface Entry {
   readonly name: string;
   readonly files: number;
   readonly bytes: number;
+  /** Empty lock files that a retained root keeps; counted in `files` too. */
+  readonly locks: number;
 }
 
 export interface RunReport {
@@ -42,6 +45,8 @@ export interface RunReport {
 const ownedName = /^(?:\.?vize|oxlint-vize)/u;
 // Per-user roots that hold per-session entries; an empty tree is expected.
 const retainedRoot = /^vize-(?:canon|oxlint)(?:-\d+)?$/u;
+// The lock that serializes editor-session sweeps stays beside the sessions.
+const retainedLock = path.join("editor", "sessions", ".gc.lock");
 const marker = "vize-temp-leak";
 
 export function measure(target: string): { files: number; bytes: number } {
@@ -57,18 +62,31 @@ export function measure(target: string): { files: number; bytes: number } {
   return { files, bytes };
 }
 
+function lockCount(root: string): number {
+  const stat = fs.lstatSync(path.join(root, retainedLock), { throwIfNoEntry: false });
+  return stat?.isFile() && stat.size === 0 ? 1 : 0;
+}
+
+/** The entries of `directory`; a command may have removed the directory itself. */
 export function leftovers(directory: string): Entry[] {
-  return fs
-    .readdirSync(directory)
-    .sort()
-    .map((name) => ({ name, ...measure(path.join(directory, name)) }));
+  let names: string[];
+  try {
+    names = fs.readdirSync(directory);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return [];
+  }
+  return names.sort().map((name) => {
+    const target = path.join(directory, name);
+    return { name, ...measure(target), locks: retainedRoot.test(name) ? lockCount(target) : 0 };
+  });
 }
 
 /** Leftover entries that Vize owns and did not keep on purpose. */
 export function leaked(entries: readonly Entry[]): string[] {
   return entries
     .filter((entry) => ownedName.test(entry.name))
-    .filter((entry) => !(retainedRoot.test(entry.name) && entry.files === 0))
+    .filter((entry) => !(retainedRoot.test(entry.name) && entry.files === entry.locks))
     .map((entry) => entry.name);
 }
 
