@@ -1,6 +1,13 @@
 name: Vapor render-once source API performance
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        type: string
+        default: 4c473f861455cd2438e66c68ecec6d723ae68ae3
+      head:
+        type: string
+        default: e82ceed7e6b39e5534d1f67d90b6c0443c3fc711
 permissions:
   contents: read
 env:
@@ -22,11 +29,11 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 46c7ce089a7246f7b96445532bb586a167f338d4
+          ref: ${{ inputs.base || '4c473f861455cd2438e66c68ecec6d723ae68ae3' }}
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 2ce1a49dc630c04ddabaa919b22c3ba33ecb08a6
+          ref: ${{ inputs.head || 'e82ceed7e6b39e5534d1f67d90b6c0443c3fc711' }}
           path: head
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
