@@ -40,7 +40,7 @@ jobs:
             while true; do
               date --iso-8601=ns
               awk '/MemTotal:|MemAvailable:|SwapTotal:|SwapFree:/{print}' /proc/meminfo
-              ps -eo pid,ppid,etimes,pcpu,pmem,rss,nlwp,stat,comm --sort=-rss | head -65
+              ps -eo pid,ppid,etimes,pcpu,pmem,rss,nlwp,stat,comm --sort=-rss
               sleep 2
             done
           ) > target/vue-tsc-resource-diagnostic/resources.log 2>&1 &
