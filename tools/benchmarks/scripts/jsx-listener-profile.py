@@ -14,7 +14,7 @@ for role in ['base','head']:
     patch=''
     if role=='head':
         modifier='crates/vize_atelier_jsx/src/lower/attr/compat.rs'
-        (source/modifier).write_bytes(subprocess.check_output(['git','show',f'346ac66c24fc81b59bb6eecc8c8c4c0eb4fa07f7:{modifier}'],cwd=source))
+        (source/modifier).write_bytes((root/'base'/modifier).read_bytes())
         patch=subprocess.check_output(['git','diff','--',modifier],cwd=source,text=True)
         (out/'head-source.patch').write_text(patch)
     env = dict(os.environ, CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/jsx-listener-'+role)
