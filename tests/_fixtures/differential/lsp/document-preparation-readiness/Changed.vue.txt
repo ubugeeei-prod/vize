@@ -1,0 +1,6 @@
+<script setup lang="ts">
+
+const total = 2
+const caption = 'reopened'
+</script>
+<template>{{ caption }}</template>

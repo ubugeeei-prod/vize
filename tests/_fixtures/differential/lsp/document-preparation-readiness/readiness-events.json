@@ -1,0 +1,42 @@
+{
+  "schema": "vize.lsp.document-preparation.readiness-events",
+  "version": 1,
+  "initialSource": "App.vue.txt",
+  "changedSource": "Changed.vue.txt",
+  "initialVersion": 1,
+  "changeVersion": 2,
+  "reopenVersion": 1,
+  "method": "textDocument/codeLens",
+  "saturation": {
+    "queueCapacity": 100,
+    "concurrency": 4,
+    "readerIds": [10, 11, 12],
+    "changedReplyId": 13
+  },
+  "cancelledCode": -32800,
+  "supersededCode": -32801,
+  "phases": [
+    "admitted-before-occurrences",
+    "ready-before-diagnostic-tail",
+    "close-enqueued-before-tail",
+    "claimed-before-first-enqueue"
+  ],
+  "changedExpected": [
+    {
+      "command": {
+        "command": "vize.findReferences",
+        "title": "1 template/style reference"
+      },
+      "range": {
+        "start": {
+          "line": 3,
+          "character": 0
+        },
+        "end": {
+          "line": 3,
+          "character": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "lsp/regression/document-preparation-readiness",
+  "provenance": {
+    "fixCommit": "6872745b7bd58eba5db4799a6484039d0cbe955b",
+    "witnessPath": "crates/vize_maestro/src/server/document_readiness/tests/milestones.rs",
+    "witnessTest": "actual_default_queue_saturation_keeps_ingress_stamps_before_later_unpolled_change",
+    "inputOrigin": "New authored Vue source pair for the retained7086 null-initial-response readiness regression; original7086 fixture stays byte-exact.",
+    "contractOrigin": "Complete source-derived initial and changed codeLens packets plus explicit controlled-event transcript; native execution remains pending actual Actions."
+  },
+  "files": [
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "App.vue",
+      "sha256": "c69103347da5a1d40094deec56c81c8a28bfd9a4246e8c8f8b564c27af68200d"
+    },
+    {
+      "source": "Changed.vue.txt",
+      "runtimePath": "Changed.vue",
+      "sha256": "93d17257ed3e38c2b9714cc3dfc2985850ac3738e242e3da1daf346e581b9fd2"
+    },
+    {
+      "source": "readiness-events.json",
+      "runtimePath": "protocol/readiness-events.json",
+      "sha256": "621c95e4656031ac5295dfde18e5fd06780ae8d9defa44e194cc2113d1c756dd"
+    }
+  ],
+  "entry": "App.vue",
+  "documentVersion": 1,
+  "method": "textDocument/codeLens",
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false,
+    "codeLens": true
+  },
+  "readinessControl": {
+    "version": 1,
+    "events": "protocol/readiness-events.json",
+    "nativeExecutor": "crates/vize_maestro/src/server/document_readiness/tests/milestones.rs",
+    "scope": "admitted occurrence publication, diagnostic tails, receive-order saturation and same-version close/reopen"
+  },
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "b2c22ad5ef7343f13427c258d2f9c4197ac75699497eb561f3fbd37dc8a8dc99"
+  },
+  "scope": "Generic stdio adapter observes the whole initial codeLens response after its normal diagnostics fence. Dedicated native Rust transport controls consume the same pinned source pair and event transcript with forced readiness/tail interleavings; no whole-product native or performance qualification."
+}

@@ -1,0 +1,9 @@
+<script setup lang="ts">
+const total = 1
+const caption = 'prepared'
+total + 1
+</script>
+<template>{{ total }} {{ total }} {{ caption }}</template>
+<style>
+.ready { color: v-bind(caption); }
+</style>
