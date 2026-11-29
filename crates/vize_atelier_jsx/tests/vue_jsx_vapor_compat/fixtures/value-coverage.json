@@ -66,6 +66,11 @@
     "props/ref-callback": "props/ref-value",
     "tsx/typed-expressions": "tsx/child-value",
     "directives/v-once": "children/dynamic-value",
-    "directives/v-once-nested-values": "children/dynamic-value"
+    "directives/v-once-nested-values": "children/dynamic-value",
+    "events/capture-modifier": "events/capture-modifier-values",
+    "events/once-modifier": "events/once-modifier-values",
+    "events/stop-modifier": "events/stop-modifier-values",
+    "events/prevent-modifier": "events/prevent-modifier-values",
+    "directives/custom-modifiers": "directives/custom-argument-modifier-values"
   }
 }

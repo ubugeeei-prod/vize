@@ -1,0 +1,11 @@
+const vMark = () => {};
+function App() {
+  return <main>
+    <button onClick_capture={() => state.log += "capture;"}>capture</button>
+    <button onClick_once={() => state.log += "once;"}>once</button>
+    <button onClick_stop_prevent={() => state.log += "guard;"}>guard</button>
+    <input onKeyup_enter={() => state.log += "enter;"}/>
+    <p v-mark:left_a_b={state.value}/>
+    <p v-mark_a_b={state.value}/>
+  </main>;
+}

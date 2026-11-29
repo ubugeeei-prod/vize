@@ -9,6 +9,7 @@
 
 mod compat;
 mod static_style;
+mod underscore;
 mod value;
 
 use compat::split_on_event_modifiers;
@@ -147,6 +148,17 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                     // `name={}` behaves like a boolean attribute.
                     None => self.boolean_attr(name, name_loc, loc),
                     Some(span) => {
+                        if self.vapor_client_active
+                            && let Some(prop) = self.vapor_underscore_event(
+                                name,
+                                attr.name.span(),
+                                span,
+                                &container.expression,
+                                &loc,
+                            )
+                        {
+                            return Some(prop);
+                        }
                         if let Some((ev, mods)) = split_on_event_modifiers(name) {
                             // JSX listener values need runtime normalization
                             // and replacement. Literal callbacks retain direct
@@ -258,6 +270,12 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                 (raw_name, None)
             }
         };
+
+        if self.vapor_client_active
+            && let Some(prop) = self.vapor_underscore_directive(attr, raw_name, arg, loc)
+        {
+            return DirectiveAttributeLowering::Lowered(prop);
+        }
 
         // Babel encodes `v-model:foo.trim` as `v-model:foo_trim` because JSX
         // attribute names cannot contain dots. This spelling is special only
