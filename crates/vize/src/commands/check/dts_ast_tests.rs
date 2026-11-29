@@ -244,3 +244,28 @@ declare global {
         )]
     );
 }
+
+#[test]
+fn inherited_global_components_are_separate_from_own_members() {
+    let components = super::dts_ast::parse_global_components_content(
+        r#"
+interface _GlobalComponents {
+  Own: typeof import("./shadowed.vue")['default']
+  Lazy: LazyComponent<typeof import("./a.vue")['default']>
+}
+declare module 'vue' {
+  export interface GlobalComponents extends _GlobalComponents {
+    Own: typeof import("./own.vue")['default']
+  }
+}
+"#,
+    );
+    assert_eq!(
+        components.own,
+        [(
+            "Own".into(),
+            r#"typeof import("./own.vue")['default']"#.into()
+        )]
+    );
+    assert_eq!(components.inherited, ["Lazy"]);
+}
