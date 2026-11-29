@@ -142,7 +142,7 @@ fn isolated_name_mappings_keep_unicode_offsets_and_later_expression_ranges() {
         .collect();
     assert_eq!(
         mapped_template_labels(&output, offset),
-        expected_labels,
+        Some(expected_labels.clone()),
         "all later binding/interpolation ranges"
     );
     let refused_script = format!("{SCRIPT}\nconst __vize_native_key_refusal = 0;\n");
@@ -150,7 +150,7 @@ fn isolated_name_mappings_keep_unicode_offsets_and_later_expression_ranges() {
     assert_eq!(refused.code.matches(OPEN).count(), 0);
     assert_eq!(
         mapped_template_labels(&refused, offset),
-        expected_labels,
+        Some(expected_labels),
         "the unchanged template's unsplit mapping contract"
     );
 }
@@ -158,7 +158,10 @@ fn isolated_name_mappings_keep_unicode_offsets_and_later_expression_ranges() {
 /// Bound native values are exact sub-spans of their whole-declaration row;
 /// interpolations can be whole rows. Exercise the public sub-span-aware
 /// diagnostic mapper for every retained value, including both endpoints.
-fn mapped_template_labels(output: &VirtualTsOutput, offset: u32) -> Vec<std::ops::Range<usize>> {
+fn mapped_template_labels(
+    output: &VirtualTsOutput,
+    offset: u32,
+) -> Option<Vec<std::ops::Range<usize>>> {
     let mut labels: Vec<_> = output
         .mapping
         .spans()
@@ -182,7 +185,7 @@ fn mapped_template_labels(output: &VirtualTsOutput, offset: u32) -> Vec<std::ops
                 .diagnostic_range_to_authored(generated.start, generated.end),
             Some((source.start, source.end))
         );
-        let owner = output.mapping.span_at_generated(generated.start).unwrap();
+        let owner = output.mapping.span_at_generated(generated.start)?;
         assert_eq!(
             crate::virtual_ts::mapping::map_generated_offset_to_source(owner, generated.start),
             source.start
@@ -192,7 +195,7 @@ fn mapped_template_labels(output: &VirtualTsOutput, offset: u32) -> Vec<std::ops
             source.end
         );
     }
-    labels.into_iter().map(|(_, source)| source).collect()
+    Some(labels.into_iter().map(|(_, source)| source).collect())
 }
 
 #[test]
