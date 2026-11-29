@@ -54,7 +54,7 @@ void test("a script-less SFC gets the same dev HMR block as a script setup SFC",
         const dev = generateOutput(compiled, { ...base, isDev: true, hmrUpdateType: updateType });
         assert.equal(
           dev,
-          `${withoutHmr}${generateHmrCode(compiled.scopeId, updateType)}`,
+          `${withoutHmr}${generateHmrCode(compiled.scopeId, updateType, compiled.code)}`,
           `${filePath} (${kind}) must register, accept and ${updateType === "template-only" ? "rerender" : "reload"} itself`,
         );
       }

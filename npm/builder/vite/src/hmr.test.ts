@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 
+import { compileFile } from "./compiler.ts";
 import type { CompiledModule } from "./types.ts";
 import { detectHmrUpdateType, hasHmrChanges } from "./hmr.ts";
+import { generateOutput } from "./utils/index.ts";
 
 const baseModule: CompiledModule = {
   code: "export default {}",
@@ -98,5 +100,29 @@ assert.equal(
   "full-reload",
   "Style pipeline metadata changes can affect imports or CSS modules and should reload",
 );
+
+// A Vapor component renders through its hoisted render alias, which a rerender can swap.
+function emittedUpdateType(script: string, isProduction: boolean) {
+  const compiled = compileFile(
+    "/src/Counter.vue",
+    new Map(),
+    { sourceMap: false, ssr: false, vapor: false, isProd: isProduction },
+    `<script setup vapor lang="ts">
+import { ref } from "vue";
+const clicks = ref(0);${script}
+</script>
+<template><button @click="clicks++">{{ clicks }}</button></template>`,
+  );
+  const output = generateOutput(compiled, {
+    isProduction,
+    isDev: !isProduction,
+    hmrUpdateType: "template-only",
+  });
+  return /_sfc_main\.__hmrUpdateType = "([^"]*)"/.exec(output)?.[1];
+}
+assert.equal(emittedUpdateType("", false), "template-only");
+// A binding that takes the alias's name moves the alias, not the update type.
+assert.equal(emittedUpdateType("\nconst __vaporRender = 1;", false), "template-only");
+assert.equal(emittedUpdateType("", true), undefined);
 
 console.log("✅ vite-plugin-vize hmr tests passed!");
