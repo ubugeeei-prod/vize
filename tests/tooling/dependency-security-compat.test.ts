@@ -18,10 +18,7 @@ await test("production dependency upgrades retain genuine Nuxt Git RPC and safe 
   try {
     const child = spawnSync(
       process.execPath,
-      [
-        fileURLToPath(new URL("./support/dependency-security-compat.mjs", import.meta.url)),
-        fixture,
-      ],
+      [fileURLToPath(new URL("./support/dependency-security-compat.ts", import.meta.url)), fixture],
       {
         env,
         encoding: "utf8",

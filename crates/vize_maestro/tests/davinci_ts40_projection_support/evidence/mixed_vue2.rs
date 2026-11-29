@@ -235,8 +235,10 @@ fn public_instance_mixed_vue2_packets_remain_authenticated() {
             component_metadata::mixed_vue2(unowned_successor),
             default_expression,
         );
+        let record = capture_fixture(fixture).render();
+        davinci_test_support::golden_capture::capture_golden("mixed-vue2.record", &record);
         assert_eq!(
-            capture_fixture(fixture).render().as_str(),
+            record.as_str(),
             super::shared_dom_types::mixed_vue2(super::jsx_union_spread::mixed_vue2(
                 default_expression
             ))

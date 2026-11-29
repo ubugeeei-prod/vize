@@ -133,6 +133,10 @@ impl SourceMapBuilder {
     /// document and generated column reset per line). Segments that carry a
     /// source symbol add a 5th field: the name-index delta (relative to the
     /// previous named segment across the whole document).
+    ///
+    /// Out of line, so a generator that can build a map carries none of this
+    /// in the function an unmapped compile runs.
+    #[inline(never)]
     pub fn finish(mut self, generated_code: &str, filename: &str, source_content: &str) -> String {
         // Resolve byte offsets to (line, col). Sort by generated offset first so
         // the generated-side scan cursor advances monotonically; the source side
@@ -179,9 +183,10 @@ struct ResolvedSegment {
 /// (line, column) pairs.
 ///
 /// The generated side uses a single monotonic forward scan (segments are sorted
-/// by generated offset by the caller). The source side uses a precomputed table
-/// of line-start byte offsets plus binary search, since segments are not sorted
-/// by source offset.
+/// by generated offset by the caller) that carries its line and column, so a
+/// long line is counted once however many segments it holds. The source side
+/// uses a precomputed table of line-start byte offsets plus binary search, since
+/// segments are not sorted by source offset.
 ///
 /// Columns are counted in UTF-16 code units to match what source-map consumers
 /// (browsers, the `source-map` npm package) expect. Both the generated render
@@ -195,20 +200,26 @@ fn resolve_positions(code: &str, source: &str, segments: &[Segment]) -> Vec<Reso
 
     let mut cursor = 0usize; // byte index into the generated code
     let mut gen_line = 0u32;
-    let mut gen_line_start = 0usize;
+    let mut gen_column = 0u32;
 
     for seg in segments {
         // Generated side: advance the forward scan to this segment's offset.
         let target =
             floor_char_boundary(code, (seg.generated_offset as usize).min(code_bytes.len()));
-        while cursor < target {
-            if code_bytes.get(cursor) == Some(&b'\n') {
-                gen_line += 1;
-                gen_line_start = cursor + 1;
-            }
-            cursor += 1;
+        // Only the bytes past the gap's last line break are on this
+        // segment's line.
+        while let Some(at) = code_bytes
+            .get(cursor..target)
+            .unwrap_or_default()
+            .iter()
+            .position(|byte| *byte == b'\n')
+        {
+            cursor += at + 1;
+            gen_line += 1;
+            gen_column = 0;
         }
-        let generated_column = utf16_len(code.get(gen_line_start..target).unwrap_or_default());
+        gen_column += utf16_len(code.get(cursor..target).unwrap_or_default());
+        cursor = target;
 
         // Source side: binary search the line-start table.
         let (source_line, source_column) =
@@ -216,7 +227,7 @@ fn resolve_positions(code: &str, source: &str, segments: &[Segment]) -> Vec<Reso
 
         resolved.push(ResolvedSegment {
             generated_line: gen_line,
-            generated_column,
+            generated_column: gen_column,
             source_line,
             source_column,
             name: seg.name,

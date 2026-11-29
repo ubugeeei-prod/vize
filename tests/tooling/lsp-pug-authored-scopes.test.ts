@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
+import type { CompletionResponse } from "./support/lsp/assertions.ts";
 import {
   completionLabels,
   isDiagnosticsForUri,
@@ -10,8 +11,6 @@ import {
 } from "./support/lsp/assertions.ts";
 import { testOutputRoot } from "./support/lsp/paths.ts";
 import { LspSession } from "./support/lsp/session.ts";
-
-type CompletionResponse = Parameters<typeof completionLabels>[0];
 
 test("Pug authored scopes preserve local identity, nearest shadowing and exact hover excerpts", async () => {
   fs.mkdirSync(testOutputRoot, { recursive: true });

@@ -217,5 +217,5 @@ test("formatter caps fail closed on every source and are enforced for every actu
   );
   assert.equal(enforce?.["continue-on-error"], undefined);
   assert.doesNotMatch(enforce?.run ?? "", /hashFiles|\|\| true|continue-on-error/);
-  assert.ok(steps.indexOf(enforce) > steps.indexOf(verify));
+  assert.ok(steps.indexOf(enforce!) > steps.indexOf(verify!));
 });

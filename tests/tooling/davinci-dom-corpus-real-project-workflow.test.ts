@@ -203,12 +203,12 @@ test("L2 DOM corpus hydrate falls back from bulk shallow failures", () => {
     { length: expectedGitlinks },
     (_, index) => `tests/_fixtures/_git/project-${index}`,
   );
-  const calls = [];
-  const jobCount = (args) => {
+  const calls: [string, readonly string[]][] = [];
+  const jobCount = (args: readonly string[]) => {
     const index = args.indexOf("--jobs");
     return index === -1 ? undefined : args[index + 1];
   };
-  const runCommand = (command, args) => {
+  const runCommand = (command: string, args: readonly string[]) => {
     calls.push([command, args]);
     if (args[0] === "ls-files") {
       return fixturePaths

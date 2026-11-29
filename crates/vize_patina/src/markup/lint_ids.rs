@@ -43,8 +43,7 @@ impl MarkupDocument<'_> {
             }
             _ => self.walk_branched_elements(&mut |element, branches| {
                 element.walk_attributes(&mut |attribute| {
-                    if attribute.is_plain_static()
-                        && attribute.name() == "id"
+                    if attribute.name() == "id"
                         && let Some(value) = attribute.value()
                     {
                         ids.push(LintStaticId {

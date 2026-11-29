@@ -8,7 +8,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
-import { fixedSource, loadCases, RULE, sha256, wholeJson } from "./slot-style-fix-reference.mjs";
+import { fixedSource, loadCases, RULE, sha256, wholeJson } from "./slot-style-fix-reference.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 

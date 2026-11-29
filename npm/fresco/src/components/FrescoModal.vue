@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 
+import { createFocusId } from "../composables/focusId.js";
 import { provideFocusScope, useFocus, useFocusManager } from "../composables/useFocus.js";
 import { useInput } from "../composables/useInput.js";
 import { Box } from "./Box.js";
@@ -16,7 +17,8 @@ const {
   titleFg = "white",
   borderFg,
   bg,
-  focusId = `modal-${Math.random().toString(36).slice(2)}`,
+  // A call becomes a per-instance prop factory; a template literal is evaluated once per module.
+  focusId = createFocusId("modal"),
   initialFocusId,
   trapFocus = true,
   restoreFocus = true,
