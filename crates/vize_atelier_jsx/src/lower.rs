@@ -147,7 +147,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             object_slots_helper: babel.object_slots_helper.map(String::from),
             babel_vdom_compat_allowed: babel.vdom_compat,
             babel_vdom_compat_active: false,
-            vapor_client_target: babel.literal_styles,
+            vapor_client_target: babel.vapor_client,
             vapor_client_active: false,
             diagnostics: std::vec::Vec::new(),
             pending_styles: std::vec::Vec::new(),
