@@ -75,6 +75,19 @@ try {
     { env: environment, stdio: "pipe" },
   );
   assert.equal(git("rev-parse", `${authority.source}^{tree}`).trim(), authority.tree);
+  if (authority.providerKind === "private-release") {
+    const frozen = authority.privateSource!;
+    for (const [file, expected] of Object.entries({
+      ...frozen.sourceFiles,
+      ...frozen.sdkSources,
+      ...frozen.emitterSources,
+    }))
+      assert.equal(
+        hash(git("show", `${authority.source}:${file}`)),
+        expected,
+        `private source receipt differs from Git: ${file}`,
+      );
+  }
   const actualCommit = git("cat-file", "-p", authority.source);
   const parents = actualCommit
     .split("\n\n", 1)[0]!

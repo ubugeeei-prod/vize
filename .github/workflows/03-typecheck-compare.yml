@@ -17,6 +17,7 @@ on:
           - content-mapper
           - content-mapper-replay
           - existing-provider
+          - private-release-provider
         default: generated
       base:
         description: Full before SHA; existing-provider mode requires the exact reviewed observer SHA
@@ -129,9 +130,18 @@ on:
       - tools/benchmarks/scripts/content-mapper-pair*.ts
       - tools/benchmarks/scripts/content-mapper-burst-windows.ps1
       - tools/benchmarks/scripts/content-mapper-replay*.ts
+      - tools/benchmarks/scripts/content-mapper-existing-provider*
+      - tools/benchmarks/scripts/content-mapper-provider-*.ts
+      - tools/benchmarks/scripts/content-mapper-private-release*
+      - tools/benchmarks/scripts/content-mapper-release-provider.ts
+      - tools/benchmarks/scripts/content-mapper-native-packet.ts
+      - tools/benchmarks/scripts/content-mapper-packet-proxy.ts
       - tests/tooling/typecheck-cold-pair.test.ts
       - tests/tooling/content-mapper-pair*.test.ts
       - tests/tooling/content-mapper-replay*.test.ts
+      - tests/tooling/content-mapper-existing-provider.test.ts
+      - tests/tooling/content-mapper-private-release-producer.test.ts
+      - tests/tooling/content-mapper-release-provider.test.ts
 permissions:
   contents: read
 concurrency:
@@ -157,6 +167,12 @@ jobs:
         env:
           VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
         run: . "${{ env.VIZE_CI_FILES }}/test-the-pair-planners.sh"
+      - name: Test the source-only private provider and receiver controls
+        shell: bash
+        run: |-
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/mapper-observer-tools" --ignore-scripts --no-audit --no-fund --save-exact --registry=https://registry.npmjs.org typescript@6.0.3
+          VIZE_OBSERVER_TS6="$RUNNER_TEMP/mapper-observer-tools/node_modules/typescript/lib/typescript.js" node --test tests/tooling/content-mapper-existing-provider.test.ts tests/tooling/content-mapper-private-release-producer.test.ts tests/tooling/content-mapper-release-provider.test.ts
   build-linux:
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'generated' && (contains(format(',{0},', inputs.platforms), ',linux,') || contains(format(',{0},', inputs.platforms), ',wsl2,'))
     needs: test
@@ -848,7 +864,72 @@ jobs:
         if: always()
         with:
           name: existing-provider-observer-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: "${{ runner.temp }}/existing-provider-observer/\n!${{ runner.temp }}/existing-provider-observer/consumers/**/node_modules\n!${{ runner.temp }}/existing-provider-observer/consumers/**/node_modules/**\n!${{ runner.temp }}/existing-provider-observer/provider.zip"
+          path: "${{ runner.temp }}/existing-provider-observer/
+
+            !${{ runner.temp }}/existing-provider-observer/consumers/**/node_modules
+
+            !${{ runner.temp }}/existing-provider-observer/consumers/**/node_modules/**
+
+            !${{ runner.temp }}/existing-provider-observer/provider.zip"
           if-no-files-found: error
           retention-days: 14
           compression-level: 1
+  private-release-provider:
+    name: Build one private Linux release mapper package without publication
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'private-release-provider'
+    needs: test
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      REVIEWED_OBSERVER_SHA: ${{ inputs.base }}
+      EXPECTED_PROVIDER_HEAD: ${{ inputs.head }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.1
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: private-release-mapper
+          reuse-target: "true"
+          restore-trusted: "false"
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406
+        with:
+          version: 0.15.1
+      - uses: ./.github/actions/setup-cargo-zigbuild
+      - name: Fetch only the frozen provider source
+        shell: bash
+        run: |-
+          set -euo pipefail
+          [[ "$EXPECTED_PROVIDER_HEAD" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$(git rev-parse HEAD)" == "$REVIEWED_OBSERVER_SHA" ]]
+          git fetch --no-tags --depth=1 origin "$EXPECTED_PROVIDER_HEAD"
+          git worktree add --detach "$RUNNER_TEMP/private-mapper-source" "$EXPECTED_PROVIDER_HEAD"
+      - name: Build the single release NAPI and same-source CLI SDK packages
+        run: node tools/benchmarks/scripts/content-mapper-private-release-producer.ts --source-config tools/benchmarks/scripts/content-mapper-private-release-source.json --source "$RUNNER_TEMP/private-mapper-source" --out "$RUNNER_TEMP/private-release-mapper"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: private-release-mapper-${{ inputs.head }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/private-release-mapper/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

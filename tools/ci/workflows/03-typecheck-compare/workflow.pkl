@@ -21,7 +21,7 @@ on {
       mode {
         description = "What to compare"
         type = "choice"
-        options = List("generated", "corpus", "content-mapper", "content-mapper-replay", "existing-provider")
+        options = List("generated", "corpus", "content-mapper", "content-mapper-replay", "existing-provider", "private-release-provider")
         ["default"] = "generated"
       }
       base {
@@ -158,9 +158,18 @@ on {
       "tools/benchmarks/scripts/content-mapper-pair*.ts"
       "tools/benchmarks/scripts/content-mapper-burst-windows.ps1"
       "tools/benchmarks/scripts/content-mapper-replay*.ts"
+      "tools/benchmarks/scripts/content-mapper-existing-provider*"
+      "tools/benchmarks/scripts/content-mapper-provider-*.ts"
+      "tools/benchmarks/scripts/content-mapper-private-release*"
+      "tools/benchmarks/scripts/content-mapper-release-provider.ts"
+      "tools/benchmarks/scripts/content-mapper-native-packet.ts"
+      "tools/benchmarks/scripts/content-mapper-packet-proxy.ts"
       "tests/tooling/typecheck-cold-pair.test.ts"
       "tests/tooling/content-mapper-pair*.test.ts"
       "tests/tooling/content-mapper-replay*.test.ts"
+      "tests/tooling/content-mapper-existing-provider.test.ts"
+      "tests/tooling/content-mapper-private-release-producer.test.ts"
+      "tests/tooling/content-mapper-release-provider.test.ts"
     }
   }
 }
@@ -194,6 +203,15 @@ jobs {
         name = "Test the pair planners"
         env { VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts" }
         run = ci.workflowScript("test-the-pair-planners.sh")
+      }
+      new Dynamic {
+        name = "Test the source-only private provider and receiver controls"
+        shell = "bash"
+        run = """
+        set -euo pipefail
+        npm install --prefix "$RUNNER_TEMP/mapper-observer-tools" --ignore-scripts --no-audit --no-fund --save-exact --registry=https://registry.npmjs.org typescript@6.0.3
+        VIZE_OBSERVER_TS6="$RUNNER_TEMP/mapper-observer-tools/node_modules/typescript/lib/typescript.js" node --test tests/tooling/content-mapper-existing-provider.test.ts tests/tooling/content-mapper-private-release-producer.test.ts tests/tooling/content-mapper-release-provider.test.ts
+        """
       }
     }
   }
@@ -474,4 +492,5 @@ jobs {
   `replay-build` = import("jobs/replay-build.pkl")
   replay = import("jobs/replay.pkl")
   `existing-provider` = import("jobs/existing-provider.pkl")
+  `private-release-provider` = import("jobs/private-release-provider.pkl")
 }

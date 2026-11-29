@@ -4,6 +4,12 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import {
+  validatePrivateReleaseAuthority,
+  validatePrivateReleasePackages,
+  validatePrivateReleaseProducer,
+  type PrivateReleaseSource,
+} from "./content-mapper-release-provider.ts";
 
 export const hash = (bytes: string | Uint8Array): string =>
   createHash("sha256").update(bytes).digest("hex");
@@ -30,6 +36,9 @@ export type ProviderAuthority = {
   image: { filename: string; sha256: string; bytes: number; token: string };
   emitterSources: Record<string, string>;
   buildProfile: string;
+  providerKind?: "source-check" | "private-release";
+  producerDriver?: string;
+  privateSource?: PrivateReleaseSource;
 };
 
 const sha = (value: unknown): void => assert.match(String(value), /^[a-f0-9]{64}$/u);
@@ -38,13 +47,23 @@ export function validateAuthority(value: any): asserts value is ProviderAuthorit
   assert.equal(value.schema, "vize.existing-mapper-provider.v1");
   assert.equal(value.ready, true, "provider receipts are not frozen; dispatch refused");
   assert.equal(value.repository, "ubugeeei-prod/vize");
+  assert.ok(
+    value.providerKind === undefined ||
+      value.providerKind === "source-check" ||
+      value.providerKind === "private-release",
+    "unknown provider kind",
+  );
+  if (value.providerKind !== "private-release") {
+    assert.equal(value.producerDriver, undefined, "producerDriver is private-release only");
+    assert.equal(value.privateSource, undefined, "privateSource is private-release only");
+  }
   for (const key of ["sourceHead", "source", "tree", "releaseSource"]) revision(value[key]);
   for (const key of ["runId", "attempt"])
     assert.ok(Number.isSafeInteger(value[key]) && value[key] > 0);
   assert.ok(Number.isSafeInteger(value.artifact.id) && value.artifact.id > 0);
   assert.equal(
     value.artifact.name,
-    `source-child-props-${value.source}-${value.runId}-${value.attempt}`,
+    `${value.providerKind === "private-release" ? "private-release-mapper" : "source-child-props"}-${value.source}-${value.runId}-${value.attempt}`,
   );
   assert.match(value.artifact.digest, /^sha256-[a-f0-9]{64}$|^sha256:[a-f0-9]{64}$/u);
   for (const key of ["source", "producer", "archive-platform", "archive-native", "archive-cli"]) {
@@ -74,6 +93,7 @@ export function validateAuthority(value: any): asserts value is ProviderAuthorit
     sha(value.emitterSources[file]);
   }
   assert.ok(typeof value.buildProfile === "string" && value.buildProfile.length > 0);
+  if (value.providerKind === "private-release") validatePrivateReleaseAuthority(value);
 }
 
 export function safeMember(file: string): void {
@@ -82,7 +102,23 @@ export function safeMember(file: string): void {
   assert.ok(file.split("/").every((part) => part !== ".." && part !== "." && part !== ""));
 }
 
-export function validateProducer(authority: ProviderAuthority, source: any, producer: any): void {
+export function validateProducer(
+  authority: ProviderAuthority,
+  source: any,
+  producer: any,
+  releaseBuild?: any,
+  privateBuild?: any,
+): void {
+  assert.ok(
+    authority.providerKind === undefined ||
+      authority.providerKind === "source-check" ||
+      authority.providerKind === "private-release",
+    "unknown provider kind",
+  );
+  if (authority.providerKind === "private-release") {
+    validatePrivateReleaseProducer(authority, source, producer, releaseBuild, privateBuild);
+    return;
+  }
   assert.equal(source.source, authority.source);
   assert.equal(source.tree, authority.tree);
   assert.equal(source.workingDiff, hash(""), "producer had tracked source changes");
@@ -163,7 +199,9 @@ export async function retainProvider(
   const token = process.env.GITHUB_TOKEN;
   assert.ok(token, "read-only Actions token required");
   const run = await (await github(authority, `actions/runs/${authority.runId}`, token)).json();
-  assert.equal(run.head_sha, authority.sourceHead);
+  const runHead =
+    authority.providerKind === "private-release" ? authority.producerDriver : authority.sourceHead;
+  assert.equal(run.head_sha, runHead);
   assert.equal(run.run_attempt, authority.attempt);
   assert.equal(
     run.conclusion,
@@ -176,7 +214,7 @@ export async function retainProvider(
   assert.equal(artifact.name, authority.artifact.name);
   assert.equal(artifact.expired, false);
   assert.equal(artifact.workflow_run.id, authority.runId);
-  assert.equal(artifact.workflow_run.head_sha, authority.sourceHead);
+  assert.equal(artifact.workflow_run.head_sha, runHead);
   assert.equal(artifact.digest, authority.artifact.digest.replace("sha256-", "sha256:"));
   save(join(output, "producer-run.json"), run);
   save(join(output, "producer-artifact.json"), artifact);
@@ -201,7 +239,17 @@ export async function retainProvider(
   extractProviderZip(zip, stage, selected);
   for (const [key, member] of Object.entries(authority.members))
     assert.equal(hash(readFileSync(join(stage, `${key}.json`))), member.sha256);
-  validateProducer(authority, json(join(stage, "source.json")), json(join(stage, "producer.json")));
+  validateProducer(
+    authority,
+    json(join(stage, "source.json")),
+    json(join(stage, "producer.json")),
+    authority.providerKind === "private-release"
+      ? json(join(stage, "release-build.json"))
+      : undefined,
+    authority.providerKind === "private-release"
+      ? json(join(stage, "private-build.json"))
+      : undefined,
+  );
   for (const [key, pack] of Object.entries(authority.packs)) {
     const bytes = readFileSync(join(stage, `packs/${key}.tgz`));
     const receipt = json(join(stage, `archive-${key}.json`));
@@ -210,6 +258,8 @@ export async function retainProvider(
     assert.equal(receipt.integrity, pack.integrity);
     assert.equal(`sha512-${createHash("sha512").update(bytes).digest("base64")}`, pack.integrity);
   }
+  if (authority.providerKind === "private-release")
+    validatePrivateReleasePackages(authority, stage);
   for (const [file, expected] of Object.entries(authority.emitterSources)) {
     const response = await github(authority, `contents/${file}?ref=${authority.source}`, token);
     const object = await response.json();

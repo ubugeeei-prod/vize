@@ -1,17 +1,57 @@
 {
   "schema": "vize.existing-mapper-provider.v1",
   "ready": false,
+  "providerKind": "private-release",
   "repository": "ubugeeei-prod/vize",
-  "sourceHead": "bb440d5e141f9835378086f4457308f79972a2c3",
-  "source": "68b5409844c2b0f2947adac3197a55102c3d8a5c",
+  "sourceHead": "7225d5fc548b9d042ec2e43bb621643877e385e3",
+  "source": "7225d5fc548b9d042ec2e43bb621643877e385e3",
+  "tree": "f089d2f9d446f37f3a21d869ed94df031553158f",
   "releaseSource": "aa24a3e02eeee6d7365a51f739ce61ad237c81ea",
-  "runId": 46211045089,
-  "attempt": 1,
+  "privateSource": {
+    "schema": "vize.private-release-source.v1",
+    "source": "7225d5fc548b9d042ec2e43bb621643877e385e3",
+    "tree": "f089d2f9d446f37f3a21d869ed94df031553158f",
+    "releaseSource": "aa24a3e02eeee6d7365a51f739ce61ad237c81ea",
+    "version": "0.474.0",
+    "sourceFiles": {
+      "Cargo.toml": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d",
+      "rust-toolchain.toml": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7",
+      "Cargo.lock": "62ea1bba86c290ff89aa8026faefb84e8f07f6ea6a48d74cd2b6c8564e0d0c57",
+      "npm/native/package.json": "ccce7aeaa4f5fd5b2c8027d57dcdb8c23f0b59c4ad614c5039d4cc0dd67a2f89",
+      "npm/native/index.js": "f8fed9b3b34b4ef7fd2ac048ec00b02d4cc708697a98fbe03d7f1cc14db024c4",
+      "npm/native/index.d.ts": "2e24eb02b41344c99eefe67d8c6692a5bdd86228dc5f718f2ba44e524fd9f61b",
+      "npm/native/native-binding.js": "71b4a0d09c9e6fd6e565cd242118a339d924b8b27445416ed2a5effdcdb1a86c",
+      "npm/native/native-binding-identity.js": "77174fd3b02313bd0cdd9ba781e4a87f74b4e22c1d386cfef775aa3fd81e7039",
+      "npm/native/native-targets.js": "0c10b80b3f712c81f7fa3271de6dea12fc2e13cdf79c041e2a3b921b6cd16524",
+      "npm/native/scripts/native-build-receipt.mjs": "2fb41a27406bd9669a89122f494d1a294039c223f37d4ba136124a7a0944ea7a",
+      "npm/cli/package.json": "0fe343f7ba147aa7cf08f495b09d5f81ff7b469b2a062695c004651638bb6616",
+      "npm/cli/scripts/package-tasks.cjs": "074eb971ab572a3d1e4f6d65855b72a4852ec6841fe40f1cf619ad44fcc98779",
+      "npm/cli/vite.config.ts": "d2db8cf36f9c63acff2e4c9c8281c5bbb46ba524143e8534fc9434b478f22c88",
+      "tools/support/github/build-napi-package.ts": "db56fe37f60c0f2ef821335a175e990a7efacb1431382346c9c4004911244bc8",
+      "tools/support/github/native-build-receipt.ts": "e6a51f99b82cbf4efa5eb7d54346dd85f495b884771f2a6511e54acecda7f7ff",
+      "tools/support/github/glibc-floor.ts": "a9e2d56b11232d783d56bcec6ff794d1dd600921ed77d4e20a753e9d17510b30",
+      "tools/support/command-runtime.ts": "d92427dbdd6a892734532745828d90c8f378a143a9fc0e85ef1693fc76466921",
+      "tools/support/release/smoke_release_install/prepare.ts": "3d17a9e2050801b91ec8cc41db22a456e5065f7aa60b9d7c7904da2c1f59e1b5",
+      "tools/support/compat/content-mapper/direct-child-props-runtime-11809.ts": "e48246ea493afd1f98454a6fb1125e7e62a82d9f513f1620b137a8a28745d576",
+      "pnpm-workspace.yaml": "2919acbce3e8946d4f51862ffbf992a4c0a04b89ad7a52998651851ffd54e455"
+    },
+    "sdkSources": {
+      "npm/cli/content-mapper-helpers.d.ts": "561fd0ad08013b3d2e80eb8255e7a55bfea529ec3f9e4c460b8fd5cbbcec24b0",
+      "npm/cli/content-mapper-helpers.d.mts": "561fd0ad08013b3d2e80eb8255e7a55bfea529ec3f9e4c460b8fd5cbbcec24b0",
+      "npm/cli/content-mapper-helpers.d.cts": "561fd0ad08013b3d2e80eb8255e7a55bfea529ec3f9e4c460b8fd5cbbcec24b0",
+      "npm/cli/generated/content-mapper-types.d.ts": "e20333cdd467f335b327b588904fe9749d3cc9949bfcf3e4bc31b25d54b30575"
+    },
+    "emitterSources": {
+      "crates/vize_canon/src/virtual_ts/scope/native_prop_names/isolation.rs": "e55f9ddc1599feb12237c835255afffea5fa388cb744471d2ae1797a61eefde4",
+      "crates/vize_canon/src/virtual_ts/scope/native_prop_names.rs": "0df204e61ddd2e7f0fcdf42c1ff111c9290f9a1963f87ffce512009fe12cc625",
+      "crates/vize_canon/src/virtual_ts/scope/closures.rs": "4fc69be0b70b85f8375fded69c75d4d7880dae06349fac26181ae1a62a6a2141"
+    }
+  },
   "emitterSources": {
     "crates/vize_canon/src/virtual_ts/scope/native_prop_names/isolation.rs": "e55f9ddc1599feb12237c835255afffea5fa388cb744471d2ae1797a61eefde4",
     "crates/vize_canon/src/virtual_ts/scope/native_prop_names.rs": "0df204e61ddd2e7f0fcdf42c1ff111c9290f9a1963f87ffce512009fe12cc625",
     "crates/vize_canon/src/virtual_ts/scope/closures.rs": "4fc69be0b70b85f8375fded69c75d4d7880dae06349fac26181ae1a62a6a2141"
   },
-  "metadataScope": "Read-only PR/API and exact source-object proposal; these are not compiled-provider receipts. Actual merge source/tree must be confirmed from the producer after it runs.",
-  "reason": "Not dispatchable. Root must select the successor and freeze a passing source Check, actual source/tree/native token, artifact ID/digest, exact receipt member hashes and three package SRI/image identities before ready becomes true. No prior c09/b9 runtime proof transfers."
+  "buildProfile": "Private source Linux GNU release: opt3/fatLTO/codegen-units1; package metadata0.474.0; no published release or500ms qualification",
+  "reason": "Not dispatchable. Root must review the final exact producer/receiver commit, permit one producer-only run, then freeze actual successful producerDriver/run/attempt/artifact ZIP/member/pack/native-token receipts. Source identity and full exact two-binding generated patch are required; no generic dirty-source exception. One receiver dispatch still requires root selection."
 }
