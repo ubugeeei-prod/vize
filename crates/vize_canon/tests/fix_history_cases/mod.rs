@@ -217,6 +217,7 @@ pub(super) mod synthetic_vif_guard_diagnostics_5852;
 pub(super) mod template_callback_parameter_typing_4264;
 pub(super) mod template_dollar_globals_custom_properties_849;
 pub(super) mod template_dollar_props_4242;
+pub(super) mod template_expression_syntax;
 pub(super) mod template_key_expression_typing_4240;
 pub(super) mod template_loop_narrowing_3149;
 pub(super) mod template_parser_attribute_recovery_347;
