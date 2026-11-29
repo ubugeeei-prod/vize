@@ -2,7 +2,7 @@
 
 use std::{
     path::{Path, PathBuf},
-    sync::OnceLock,
+    sync::{Mutex, PoisonError},
 };
 
 use crate::config::{
@@ -19,7 +19,27 @@ use super::{
 /// Each load still uses a fresh Node process and all original input observations.
 #[derive(Default)]
 pub struct ConfigEvaluationSession {
-    compile_cache: OnceLock<Option<tempfile::TempDir>>,
+    compile_cache: Mutex<CompileCache>,
+}
+
+#[derive(Default)]
+enum CompileCache {
+    #[default]
+    Unused,
+    Opened(Option<tempfile::TempDir>),
+    Retired,
+}
+
+impl CompileCache {
+    fn directory(&mut self) -> Option<PathBuf> {
+        if matches!(self, Self::Unused) {
+            *self = Self::Opened(create_compile_cache());
+        }
+        match self {
+            Self::Opened(directory) => directory.as_ref().map(|owner| owner.path().to_path_buf()),
+            Self::Unused | Self::Retired => None,
+        }
+    }
 }
 
 fn create_compile_cache() -> Option<tempfile::TempDir> {
@@ -35,6 +55,15 @@ fn create_compile_cache() -> Option<tempfile::TempDir> {
 }
 
 impl ConfigEvaluationSession {
+    /// Remove the compiled-code storage when the server stops. Threads that still hold
+    /// the session then never run their destructors; a later load only misses the cache.
+    pub fn retire(&self) {
+        *self
+            .compile_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = CompileCache::Retired;
+    }
+
     /// Observe one fresh evaluation, sharing only Node's compiled code with this session.
     pub fn load_snapshot_observed(
         &self,
@@ -55,12 +84,12 @@ impl ConfigEvaluationSession {
         let directory = (!externally_configured)
             .then(|| {
                 self.compile_cache
-                    .get_or_init(create_compile_cache)
-                    .as_ref()
-                    .map(|directory| directory.path())
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .directory()
             })
             .flatten();
-        load_snapshot(path, Some(before_read), directory)
+        load_snapshot(path, Some(before_read), directory.as_deref())
     }
 }
 
@@ -201,21 +230,26 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn compiled_code_directory_is_private_and_removed_with_its_session() {
-        use super::{ConfigEvaluationSession, create_compile_cache};
+        use super::ConfigEvaluationSession;
         use std::os::unix::fs::PermissionsExt;
-        let session = ConfigEvaluationSession::default();
-        let directory = session
-            .compile_cache
-            .get_or_init(create_compile_cache)
-            .as_ref()
-            .unwrap();
-        let path = directory.path().to_path_buf();
-        assert_eq!(
-            std::fs::metadata(&path).unwrap().permissions().mode() & 0o077,
-            0
-        );
+        let opened = || {
+            let session = ConfigEvaluationSession::default();
+            let path = session.compile_cache.lock().unwrap().directory().unwrap();
+            assert_eq!(
+                std::fs::metadata(&path).unwrap().permissions().mode() & 0o077,
+                0
+            );
+            (session, path)
+        };
+        let (session, path) = opened();
         drop(session);
         assert!(!path.exists());
+
+        // A stopping server retires its session while other threads still hold it.
+        let (session, path) = opened();
+        session.retire();
+        assert!(!path.exists());
+        assert_eq!(session.compile_cache.lock().unwrap().directory(), None);
     }
 
     #[test]

@@ -190,6 +190,8 @@ where
     O: futures::io::AsyncWrite,
 {
     let (service, socket) = server::build_lsp_service();
+    #[cfg(feature = "native")]
+    let _configuration_storage = service.inner().configuration_storage_lease();
     // Declared before the transport: cancellation is safe only after its future
     // and response dispatcher have been dropped, not merely on LSP shutdown.
     #[cfg(feature = "native")]
