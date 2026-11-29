@@ -151,3 +151,42 @@ fn has_payload(
                 .is_some_and(|payload| payload.kind == payload_kind && payload.source == source)
     })
 }
+#[test]
+fn host_empty_is_a_typed_refusal_without_corrupting_the_partition_cursor() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
+    ));
+    let allocator = Allocator::new();
+    let module = vize_l1::markup::tsrx::parse(&allocator, source);
+    let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+    let root = lowered.regions()[0].artifact().root();
+    let partition = lower(&allocator, root);
+    let plan = lower_l2_to_string_plan(&allocator, root, &partition.partition);
+    assert_eq!(
+        plan.errors
+            .iter()
+            .map(|error| error.kind)
+            .collect::<std::vec::Vec<_>>(),
+        [
+            SsrStringPlanErrorKind::UnsupportedHostFor,
+            SsrStringPlanErrorKind::UnsupportedClientChildValue,
+            SsrStringPlanErrorKind::UnsupportedClientChildValue,
+            SsrStringPlanErrorKind::UnsupportedClientChildValue,
+            SsrStringPlanErrorKind::UnsupportedClientChildValue
+        ]
+    );
+    let tags: std::vec::Vec<_> = plan
+        .plan
+        .segments
+        .iter()
+        .filter(|segment| segment.kind == SsrStringSegmentKind::OpenElement)
+        .map(|segment| segment.payload.unwrap().source)
+        .collect();
+    assert_eq!(
+        tags,
+        [
+            "main", "p", "section", "svg", "title", "circle", "p", "aside"
+        ]
+    );
+}
