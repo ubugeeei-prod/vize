@@ -276,6 +276,19 @@ where
         self.inner.poll_ready(context)
     }
     fn call(&mut self, request: Request) -> Self::Future {
+        if request.id().is_none() && request.method() == "$/cancelRequest" {
+            // The pinned router invokes even its native cancellation callback
+            // lazily. Poll this exact notification once before the four-slot
+            // queue: otherwise all slots can wait for a cancellation behind them.
+            let mut future = context::run(self.inner.call(request), None).boxed();
+            let mut poll = Context::from_waker(futures::task::noop_waker_ref());
+            return match std::future::Future::poll(future.as_mut(), &mut poll) {
+                Poll::Ready(outcome) => futures::future::ready(outcome).boxed(),
+                // Keep the same pinned future and its native outcome if a
+                // future service layer needs ordinary asynchronous polling.
+                Poll::Pending => future,
+            };
+        }
         let uri = request
             .params()
             .and_then(|params| params.pointer("/textDocument/uri"))

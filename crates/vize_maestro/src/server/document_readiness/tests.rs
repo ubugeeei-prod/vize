@@ -10,6 +10,7 @@ use super::*;
 use serde_json::{Value, json};
 use std::{cell::RefCell, sync::atomic::Ordering};
 
+mod ingress;
 mod io;
 mod milestones;
 mod scopes;
