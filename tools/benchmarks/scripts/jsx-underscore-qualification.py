@@ -57,6 +57,18 @@ if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1':
     (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
     assert run.returncode != 0
     assert 'babel-blocks/elements-fragment-updates' in run.stdout+run.stderr
+    copied_test = 'crates/vize_atelier_jsx/tests/babel_block_children.rs'
+    shutil.copyfile(root/'head'/copied_test,root/'base'/copied_test)
+    env['VIZE_BABEL_BLOCK_CAPTURE'] = str(out/'base-block-controls')
+    argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx','--test','babel_block_children','--','--nocapture']
+    run = subprocess.run(argv,cwd=root/'base',env=env,capture_output=True,text=True,timeout=600)
+    (out/'base-block-negative.stdout.txt').write_text(run.stdout)
+    (out/'base-block-negative.stderr.txt').write_text(run.stderr)
+    receipt['baseBlockNegative'] = {'argv':argv,'status':run.returncode,'testSha256':hashlib.sha256((root/'head'/copied_test).read_bytes()).hexdigest()}
+    (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+    assert run.returncode != 0
+    assert (out/'base-block-controls/modules.json').exists()
+    assert (out/'base-block-controls/trace.json').exists()
     env = dict(os.environ,CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/underscore-head',INSTA_UPDATE='always')
     argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx','--test','babel_compat_oracle','--','--nocapture']
     run = subprocess.run(argv,cwd=root/'head',env=env,capture_output=True,text=True,timeout=600)
@@ -71,10 +83,11 @@ if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1':
         dest.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(root/'head'/relative,dest)
     env.pop('INSTA_UPDATE')
-    for target in [['--test','babel_compat_oracle'],['--lib']]:
+    env['VIZE_BABEL_BLOCK_CAPTURE'] = str(out/'head-block-controls')
+    for target in [['--test','babel_compat_oracle'],['--test','babel_block_children'],['--lib']]:
         argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx',*target,'--','--nocapture']
         run = subprocess.run(argv,cwd=root/'head',env=env,capture_output=True,text=True,timeout=600)
-        name = 'head-babel-verified' if target[0] == '--test' else 'head-lib'
+        name = 'head-'+target[1]+'-verified' if target[0] == '--test' else 'head-lib'
         (out/(name+'.stdout.txt')).write_text(run.stdout)
         (out/(name+'.stderr.txt')).write_text(run.stderr)
         assert run.returncode == 0, run.stderr[-4000:]+run.stdout[-4000:]
