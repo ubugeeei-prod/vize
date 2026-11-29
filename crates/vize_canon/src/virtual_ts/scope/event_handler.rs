@@ -12,6 +12,8 @@ use crate::virtual_ts::types::{VizeMapping, VizeSubSpan};
 
 use super::context::{EventHandlerExprContext, ScopeMappings};
 mod contextual_listener;
+#[cfg(test)]
+mod unfinished_tail_tests;
 use super::handler_shape::is_single_expression_statement;
 use super::vif_guard::append_ignored_vif_guard_open;
 use super::vif_guard::callback_vif_guard;
