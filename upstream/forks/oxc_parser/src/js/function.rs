@@ -268,8 +268,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let optional = self.is_ts && self.eat(Kind::Question);
         let type_annotation = self.parse_ts_type_annotation();
         let init = if self.eat(Kind::Eq) {
-            let init =
-                self.context_add(Context::In, ParserImpl::parse_assignment_expression_or_higher);
+            // Method parameters re-enter object literals through their initializers.
+            let init = stacker::maybe_grow(512 * 1024, 4 * 1024 * 1024, || {
+                self.context_add(Context::In, ParserImpl::parse_assignment_expression_or_higher)
+            });
             if optional {
                 self.error(diagnostics::a_parameter_cannot_have_question_mark_and_initializer(
                     pattern.span(),

@@ -72,7 +72,9 @@ authenticated Vize #7805 Program reproducer. Empty arrays leave the original
 delimited list before that callback; nonempty arrays check each element,
 including flat scalars and elisions. Token, grammar, recovery and diagnostic
 work stay on the same parser. The complete original tuple body retains the
-same guard. These guards cover array and tuple descent only;
+same guard, and so do type literals and formal-parameter initializers (a JS
+method parameter re-enters an object literal there). These guards cover array,
+tuple, type-literal and parameter-default descent only;
 other recursive grammar paths, unsupported stacker targets and hostile-input
 quotas remain separate. The original source is retained in the Program fuzz
 regressions and seeded in all eight explicit source profiles.
