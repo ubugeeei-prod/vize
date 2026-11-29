@@ -2,10 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import {
-  beforeIslandRawProps,
-  beforeIslandRawPropsIn,
-} from "./island-raw-props-transition.ts";
+import { beforeIslandRawProps, beforeIslandRawPropsIn } from "./island-raw-props-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
