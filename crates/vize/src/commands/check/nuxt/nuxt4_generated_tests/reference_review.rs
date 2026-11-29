@@ -208,19 +208,15 @@ fn explicit_modes_use_the_effective_project_conditions_in_ambient_and_snapshot_w
                 expected_target.display()
             )
         );
-        let ambient = super::super::super::tsconfig_inputs::collect_ambient_declaration_files(
+        let mut ambient = super::super::super::tsconfig_inputs::collect_ambient_declaration_files(
             &root,
             Some(&root.join("tsconfig.json")),
             &mut Default::default(),
         );
-        for target in ["node", "default", "browser"] {
-            assert_eq!(
-                ambient.contains(
-                    &root.join(vize_l0::cstr!("node_modules/mode-kit/{target}.d.ts").as_str())
-                ),
-                target == selected
-            );
-        }
+        ambient.sort();
+        let mut expected_ambient = vec![root.join(".nuxt/types/components.d.ts"), expected_target];
+        expected_ambient.sort();
+        assert_eq!(ambient, expected_ambient);
         std::fs::remove_dir_all(root).unwrap();
     }
 }
