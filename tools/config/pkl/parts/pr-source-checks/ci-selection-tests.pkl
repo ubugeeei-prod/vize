@@ -31,17 +31,6 @@ steps = new Listing {
     run = #"node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/support/compat/github/test-case-reporter.ts --test-reporter-destination="$RUNNER_TEMP/test-cases-ci-selection.json" tests/tooling/ci-iteration-plans.test.ts tests/tooling/pr-required-rust.test.ts tests/tooling/rust-test-cohorts.test.ts tests/tooling/rust-build-evidence.test.mjs tests/tooling/pinned-fixture-hydration.test.ts tests/tooling/native-preparation-identity.test.ts tests/tooling/native-formatter-build-custody.test.mjs tests/tooling/native-ci-formatter-custody.test.mjs tests/tooling/native-history-profile.test.ts tests/tooling/native-history-toolchain.test.ts tests/tooling/publish-npm-package*.test.ts tests/tooling/davinci-canonical-corpus-kernel-prefix.test.ts"#
   }
   new Dynamic {
-    name = "Retain complete kernel prefix unit observations"
-    `if` = "${{ !cancelled() && steps.cases.outcome != 'skipped' }}"
-    uses = ci.uploadArtifact
-    with {
-      name = "kernel-prefix-unit-${{ github.run_id }}-${{ github.run_attempt }}"
-      path = "target/ci-evidence/kernel-prefix/"
-      `if-no-files-found` = "error"
-      `retention-days` = 14
-    }
-  }
-  new Dynamic {
     name = "Upload CI selection test cases"
     `if` = "${{ !cancelled() && steps.cases.outcome != 'skipped' }}"
     uses = ci.uploadArtifact
@@ -50,6 +39,17 @@ steps = new Listing {
       path = "${{ runner.temp }}/test-cases-ci-selection.json"
       `if-no-files-found` = "error"
       `retention-days` = 7
+    }
+  }
+  new Dynamic {
+    name = "Retain complete kernel prefix unit observations"
+    `if` = "${{ !cancelled() && steps.cases.outcome != 'skipped' }}"
+    uses = ci.uploadArtifact
+    with {
+      name = "kernel-prefix-unit-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "target/ci-evidence/kernel-prefix/"
+      `if-no-files-found` = "error"
+      `retention-days` = 14
     }
   }
 }
