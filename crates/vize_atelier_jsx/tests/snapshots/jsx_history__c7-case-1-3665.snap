@@ -25,7 +25,7 @@ Case {
     errors: 0,
 }
 Observation {
-    module: "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nconst A = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    t\n  ]))\n})(undefined, [])\n})();\n",
+    module: "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst A = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"div\", null, [\n    t\n  ]))\n})(undefined, [])\n})();\n",
     module_map: None,
     components: [
         Component {
@@ -34,8 +34,8 @@ Observation {
             ),
             mode: Vdom,
             setup: None,
-            preamble: "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n",
-            code: "export function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    t\n  ]))\n}",
+            preamble: "import { createElementVNode as _createElementVNode } from \"vue\"\n",
+            code: "export function render(_ctx, _cache) {\n  return (_createElementVNode(\"div\", null, [\n    t\n  ]))\n}",
             map: None,
         },
     ],
