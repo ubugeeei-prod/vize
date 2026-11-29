@@ -20,7 +20,11 @@ test("source ARIA consumers copy every declared physical SDK file without alteri
   try {
     const files = sourceAriaDeclarationFiles(manifest);
     assert.deepEqual(files, declared);
-    assert.equal(files.length, 16);
+    assert.equal(files.length, 18);
+    assert.deepEqual(
+      files.filter((file) => file.startsWith("virtual-ts-component-props.")),
+      ["virtual-ts-component-props.d.ts", "virtual-ts-component-props.d.cts"],
+    );
     copyAriaDeclarations(source, scratch, files);
     for (const file of declared) {
       assert.deepEqual(

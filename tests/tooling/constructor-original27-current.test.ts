@@ -17,15 +17,21 @@ test("the current mapper graph preserves complete source bodies, dependencies an
     graph = captureDeclarationGraph(root);
   assertCurrentGraph(graph, root);
   assertSameGraph(graph, root, graph, root);
-  assert.equal(graph.files.length, 14);
-  assert.equal(graph.edges.length, 26);
-  for (const module of ["virtual-ts-emits", "virtual-ts-emit-overloads", "virtual-ts-listeners"]) {
+  assert.equal(graph.files.length, 16);
+  assert.equal(graph.edges.length, 31);
+  for (const [file, specifier] of [
+    ["virtual-ts-emits.d.ts", "./virtual-ts-emits.js"],
+    ["virtual-ts-emit-overloads.d.ts", "./virtual-ts-emit-overloads.js"],
+    ["virtual-ts-listeners.d.ts", "./virtual-ts-listeners.js"],
+    ["virtual-ts-component-props.d.ts", "./virtual-ts-component-props.js"],
+    ["virtual-ts-component-props.d.cts", "./virtual-ts-component-props.cjs"],
+  ]) {
     const missingLeaf = structuredClone(graph);
-    missingLeaf.files = missingLeaf.files.filter((file) => !file.path.endsWith(`${module}.d.ts`));
+    missingLeaf.files = missingLeaf.files.filter((entry) => !entry.path.endsWith(file));
     assert.throws(() => assertCurrentGraph(missingLeaf, root));
     const missingDependency = structuredClone(graph);
     missingDependency.edges = missingDependency.edges.filter(
-      (edge) => edge.specifier !== `./${module}.js`,
+      (edge) => edge.specifier !== specifier,
     );
     assert.throws(() => assertCurrentGraph(missingDependency, root));
   }

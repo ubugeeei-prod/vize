@@ -120,7 +120,11 @@ for (const mode of ["Node16", "NodeNext"] as const)
           fs.mkdirSync(path.dirname(path.join(pkg, file)), { recursive: true });
           fs.copyFileSync(path.join(root, "npm/cli", file), path.join(pkg, file));
         }
-        fs.symlinkSync(path.join(root, "node_modules"), path.join(pkg, "node_modules"), "dir");
+        fs.symlinkSync(
+          fs.realpathSync(path.join(root, "npm/cli/node_modules")),
+          path.join(pkg, "node_modules"),
+          "dir",
+        );
         const input = path.join(directory, `consumer.${extension}`);
         fs.writeFileSync(
           input,
