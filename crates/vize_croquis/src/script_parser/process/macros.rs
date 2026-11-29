@@ -413,8 +413,9 @@ pub(in crate::script_parser) fn process_variable_declarator(
                 }
             }
 
-            // If defineProps, process it first to extract prop definitions
-            if is_define_props && let Some(Expression::CallExpression(call)) = &declarator.init {
+            // Macro calls belong to the initializer, independently of its
+            // binding pattern. Props still keep their special binding policy.
+            if let Some(call) = declarator.init.as_ref().and_then(extract_call_expression) {
                 process_call_expression(result, call, source);
             }
 

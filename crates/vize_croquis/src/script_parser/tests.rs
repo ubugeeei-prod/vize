@@ -1,5 +1,6 @@
 mod async_setup;
 mod destructure_spans;
+mod destructured_macros;
 mod reactivity_offsets;
 
 use self::reactivity_offsets::assert_reactive_source;
