@@ -19,7 +19,9 @@ pub(super) fn internal_field_ranges(program: &Program<'_>) -> Vec<Range<usize>> 
         {
             continue;
         }
-        let declarator = &declaration.declarations[0];
+        let Some(declarator) = declaration.declarations.first() else {
+            continue;
+        };
         let BindingPattern::BindingIdentifier(binding) = &declarator.id else {
             continue;
         };
@@ -98,11 +100,11 @@ fn original_name<'a>(kind: &'a TSType<'_>) -> Option<&'a str> {
         return None;
     }
     let arguments = &equal.type_arguments.as_ref()?.params;
-    if arguments.len() != 2 {
+    let [original, named] = arguments.as_slice() else {
         return None;
-    }
-    let original = reference_name(&arguments[0])?;
-    let named = reference_name(&arguments[1])?;
+    };
+    let original = reference_name(original)?;
+    let named = reference_name(named)?;
     let prefix = original.strip_suffix("Original")?;
     let index: usize = prefix
         .strip_prefix("__vizeComponent")?
