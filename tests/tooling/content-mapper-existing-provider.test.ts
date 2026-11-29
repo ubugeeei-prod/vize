@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -295,4 +295,34 @@ test("measured child environments remove provider, host-width and credential ove
   for (const key of keys) assert.equal(env[key], undefined);
   assert.equal(env.NODE_DISABLE_COMPILE_CACHE, "1");
   assert.equal(env.VIZE_CONFIG_CACHE, "0");
+});
+
+test("actual invalid and unknown-option reruns remove both successful summary formats and preserve raw evidence", (t) => {
+  const output = mkdtempSync(join(tmpdir(), "mapper-observer-stale-"));
+  t.after(() => rmSync(output, { recursive: true, force: true }));
+  writeFileSync(join(output, "raw-observations.json"), "retained original evidence");
+  const driver = new URL(
+    "../../tools/benchmarks/scripts/content-mapper-existing-provider.ts",
+    import.meta.url,
+  );
+  for (const extra of [[], ["--unsupported"]]) {
+    writeFileSync(join(output, "summary.json"), '{"oldSuccessfulTiming":true}');
+    writeFileSync(join(output, "summary.md"), "# Old successful timing table\n");
+    const result = spawnSync(
+      process.execPath,
+      [driver.pathname, "--authority", "not-used.json", "--out", output, ...extra],
+      { encoding: "utf8", env: cleanEnvironment() },
+    );
+    assert.notEqual(result.status, 0);
+    assert.equal(existsSync(join(output, "summary.json")), false);
+    assert.equal(existsSync(join(output, "summary.md")), false);
+    assert.equal(
+      readFileSync(join(output, "raw-observations.json"), "utf8"),
+      "retained original evidence",
+    );
+    assert.equal(
+      JSON.parse(readFileSync(join(output, "failure.json"), "utf8")).timingSummaryWithheld,
+      true,
+    );
+  }
 });

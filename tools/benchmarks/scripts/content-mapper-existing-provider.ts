@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { cpus, totalmem } from "node:os";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -27,15 +27,26 @@ import { generateScaleProject, writeProject } from "./scale-project-generator.ts
 import { gate } from "./typecheck-scaling-gate.ts";
 import { requireNativeInverse, refusalSource } from "./content-mapper-native-packet.ts";
 
-const { values } = parseArgs({
-  options: { authority: { type: "string" }, out: { type: "string" } },
-});
-assert.ok(values.authority && values.out);
-const output = resolve(values.out);
-// A failed rerun cannot leave an earlier successful cohort eligible.
-if (existsSync(output)) rmSync(join(output, "summary.json"), { force: true });
+// Discover only the explicitly named output before strict validation, so even
+// an unknown-option rerun cannot leave that output's old success table eligible.
+const hinted = parseArgs({
+  options: { out: { type: "string" } },
+  strict: false,
+  allowPositionals: true,
+}).values.out;
+assert.ok(typeof hinted === "string");
+const output = resolve(hinted);
+// A failed rerun cannot leave either earlier successful presentation eligible.
+const invalidate = (): void => {
+  for (const file of ["summary.json", "summary.md"]) rmSync(join(output, file), { force: true });
+};
+if (existsSync(output)) invalidate();
 
 try {
+  const { values } = parseArgs({
+    options: { authority: { type: "string" }, out: { type: "string" } },
+  });
+  assert.ok(values.authority && values.out);
   mkdirSync(output, { recursive: false });
   assert.equal(process.platform, "linux");
   assert.equal(process.arch, "x64");
@@ -163,6 +174,13 @@ try {
       "tsrs-fast",
       "first-image",
     );
+    save(join(dirname(sample.receipt), "raw-observation.json"), {
+      consumer: consumer.id,
+      host: "tsrs-fast",
+      corpus: "vue-35",
+      ...sample,
+      cohortAdmissionPending: true,
+    });
     admit("tsrs-fast", "vue-35", sample);
     observations.push({ consumer: consumer.id, host: "tsrs-fast", corpus: "vue-35", ...sample });
     save(join(output, "raw-observations.json"), observations);
@@ -181,6 +199,14 @@ try {
             host,
             "balanced",
           );
+          save(join(dirname(sample.receipt), "raw-observation.json"), {
+            consumer: consumer.id,
+            host,
+            corpus: item.id,
+            order,
+            ...sample,
+            cohortAdmissionPending: true,
+          });
           admit(host, item.id, sample);
           observations.push({ consumer: consumer.id, host, corpus: item.id, order, ...sample });
           save(join(output, "raw-observations.json"), observations);
@@ -340,7 +366,7 @@ try {
   }
   writeFileSync(join(output, "summary.md"), `${lines.join("\n")}\n`);
 } catch (error) {
-  rmSync(join(output, "summary.json"), { force: true });
+  invalidate();
   save(join(output, "failure.json"), {
     error: String(error),
     stack: (error as Error).stack,
