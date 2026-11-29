@@ -31,6 +31,7 @@ mod generic_slot_payload;
 mod guarded_inference_arrow;
 mod input_channels;
 mod instance_input_keys;
+mod instance_props;
 mod integrated_source;
 mod jsx_exact_keys;
 mod jsx_shared_helpers;
