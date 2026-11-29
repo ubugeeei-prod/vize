@@ -12,7 +12,7 @@ defineSlots<{
   /** Day number content. */
   day(props: SchedulerDay): unknown;
   /** Event bar content. */
-  event(props: RowPlacement<unknown>): unknown;
+  event(props: RowPlacement): unknown;
   /** Overflow indicator content. */
   more(props: { readonly count: number; readonly day: SchedulerDay }): unknown;
 }>();
@@ -55,7 +55,7 @@ const headerDays = computed(() => state.value.weeks[0]?.days ?? []);
           <template #day="dayState: SchedulerDay"
             ><slot name="day" v-bind="dayState">{{ dayState.dayLabel }}</slot></template
           >
-          <template #event="placement: RowPlacement<unknown>"
+          <template #event="placement: RowPlacement"
             ><slot name="event" v-bind="placement">{{ placement.event.title }}</slot></template
           >
           <template #more="more: { readonly count: number; readonly day: SchedulerDay }"
