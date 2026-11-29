@@ -11,6 +11,7 @@ use crate::{
     },
 };
 use vize_carton::{FxHashSet, append, is_native_tag};
+use vize_croquis::script_parser::ScriptParses;
 use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 
 mod isolation;
@@ -22,7 +23,11 @@ pub(super) fn emit(
     root: &RootNode<'_>,
     offset: u32,
     vue3_compiler_target: bool,
-    summary: &vize_croquis::Croquis,
+    (summary, script, parses): (
+        &vize_croquis::Croquis,
+        Option<&str>,
+        Option<&ScriptParses<'_>>,
+    ),
 ) {
     let expected_native_owners =
         if vue3_compiler_target && root.source.contains("@vue-expect-error") {
@@ -49,7 +54,7 @@ pub(super) fn emit(
             offset,
             (vue3_compiler_target, &expected_native_owners),
             &mut chunks,
-            (root, summary),
+            (root, summary, script, parses),
         );
     }
     chunks.finish_run(ts);
@@ -62,7 +67,12 @@ fn visit(
     offset: u32,
     native_options: (bool, &FxHashSet<(usize, usize)>),
     chunks: &mut NameCheckChunks,
-    owner: (&RootNode<'_>, &vize_croquis::Croquis),
+    owner: (
+        &RootNode<'_>,
+        &vize_croquis::Croquis,
+        Option<&str>,
+        Option<&ScriptParses<'_>>,
+    ),
 ) {
     let (vue3_compiler_target, expected_native_owners) = native_options;
     let TemplateChildNode::Element(element) = child else {

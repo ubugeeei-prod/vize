@@ -1,4 +1,4 @@
-use super::{SCRIPT, generate_template, generate_template_with_script};
+use super::{SCRIPT, generate_template, generate_template_at, generate_template_with_script};
 
 const ELEMENT: &str = "<div class=\"ok\"></div>\n";
 const OPEN: &str = "  void (() => {\n";
@@ -36,40 +36,156 @@ fn native_name_isolation_preserves_every_key_mapping_at_the_boundary() {
 fn native_name_isolation_refuses_non_owned_and_unsupported_preludes() {
     let base = ELEMENT.repeat(512);
     let short = ELEMENT.repeat(300);
-    for (script, template) in [
+    for (script, template, expected_names) in [
         (
             format!("{SCRIPT}\nconst __vize_native_key_0 = 1;"),
             base.clone(),
+            513,
         ),
-        (format!("{SCRIPT}\nlet undefined: number;"), base.clone()),
+        (
+            format!("{SCRIPT}\nlet undefined: number;"),
+            base.clone(),
+            512,
+        ),
         (
             SCRIPT.to_owned(),
             format!("{base}{{{{ __vize_native_key_0 }}}}"),
+            512,
         ),
         (
             SCRIPT.to_owned(),
             format!("{short}<video :srcObject.prop=\"null\" />{short}"),
+            601,
         ),
         (
             SCRIPT.to_owned(),
             format!("{short}<template v-if=\"true\" unknown=\"x\" />{short}"),
+            600,
+        ),
+        (
+            SCRIPT.to_owned(),
+            format!(r"{base}{{{{ __vize_native_ke\u0079_0 }}}}"),
+            512,
+        ),
+        (
+            SCRIPT.to_owned(),
+            format!(r#"{base}<div :id="__vize_native_ke&#x79;_0" />"#),
+            513,
+        ),
+        (
+            format!("{SCRIPT}\nnamespace __vize_native_key_0 {{ export const value = 1; }}"),
+            base.clone(),
+            512,
+        ),
+        (
+            format!("{SCRIPT}\nenum __vize_native_key_0 {{ Value }}"),
+            base.clone(),
+            512,
+        ),
+        (
+            format!("{SCRIPT}\ntype __vize_native_key_0 = number;"),
+            base.clone(),
+            512,
         ),
     ] {
         let output = generate_template_with_script(&template, false, &script);
         assert_eq!(output.code.matches(OPEN).count(), 0);
         let native_names = output.code.matches("const __vize_native_key_").count();
         // The authored same-prefix binding remains in the setup scope too.
-        assert_eq!(
-            native_names,
-            if script.contains("const __vize_native_key_") {
-                513
-            } else if template.contains("srcObject") {
-                601
-            } else if template.contains("<template") {
-                600
-            } else {
-                512
-            }
-        );
+        assert_eq!(native_names, expected_names);
+    }
+}
+
+#[test]
+fn isolated_name_mappings_keep_unicode_offsets_and_later_expression_ranges() {
+    let prefix = "<div class=\"🧪\" élément=\"x\" />\n".repeat(300);
+    let template = format!("{prefix}<span :id=\"label\">{{{{ label }}}}</span>");
+    let offset = 4096;
+    let output = generate_template_at(&template, false, SCRIPT, offset);
+    assert_eq!(output.code.matches(OPEN).count(), 3);
+    let names = ["class", "élément", "id"];
+    let mut expected: Vec<_> = names
+        .iter()
+        .flat_map(|name| {
+            template.match_indices(*name).map(move |(start, _)| {
+                (
+                    (offset as usize + start)..(offset as usize + start + name.len()),
+                    format!("\"{name}\""),
+                )
+            })
+        })
+        .collect();
+    expected.sort_by_key(|(range, _)| range.start);
+    let actual: Vec<_> = output
+        .mapping
+        .spans()
+        .iter()
+        .filter(|span| {
+            matches!(
+                &output.code[span.gen_range.clone()],
+                "\"class\"" | "\"élément\"" | "\"id\""
+            )
+        })
+        .map(|span| {
+            (
+                span.src_range.clone(),
+                output.code[span.gen_range.clone()].to_owned(),
+            )
+        })
+        .collect();
+    assert_eq!(actual, expected, "complete UTF-8 native-name ranges");
+    let label_ranges: Vec<_> = output
+        .mapping
+        .spans()
+        .iter()
+        .filter(|span| &output.code[span.gen_range.clone()] == "label")
+        .map(|span| span.src_range.clone())
+        .collect();
+    let expected_labels: Vec<_> = template
+        .match_indices("label")
+        .map(|(start, _)| (offset as usize + start)..(offset as usize + start + "label".len()))
+        .collect();
+    assert_eq!(
+        label_ranges, expected_labels,
+        "all later binding/interpolation ranges"
+    );
+}
+
+#[test]
+fn enabled_name_runs_do_not_move_dom_or_fragment_key_mappings() {
+    for barrier in [
+        "<video :srcObject.prop=\"null\" />",
+        "<template v-if=\"true\" unknown=\"x\" />",
+    ] {
+        let template = format!("{}{barrier}{}", ELEMENT.repeat(512), ELEMENT.repeat(512));
+        let output = generate_template(&template, false);
+        assert_eq!(output.code.matches(OPEN).count(), 4);
+        let actual: Vec<_> = output
+            .mapping
+            .spans()
+            .iter()
+            .filter(|span| {
+                matches!(
+                    &output.code[span.gen_range.clone()],
+                    "\"class\"" | "\"srcObject\"" | "\"unknown\""
+                )
+            })
+            .map(|span| {
+                (
+                    span.src_range.clone(),
+                    output.code[span.gen_range.clone()].to_owned(),
+                )
+            })
+            .collect();
+        let mut expected: Vec<_> = ["class", "srcObject", "unknown"]
+            .iter()
+            .flat_map(|name| {
+                template
+                    .match_indices(name)
+                    .map(move |(start, _)| (start..start + name.len(), format!("\"{name}\"")))
+            })
+            .collect();
+        expected.sort_by_key(|(range, _)| range.start);
+        assert_eq!(actual, expected, "complete normal and barrier key mappings");
     }
 }
