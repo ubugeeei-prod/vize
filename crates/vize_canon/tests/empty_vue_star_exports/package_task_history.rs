@@ -40,6 +40,7 @@ fn revisions() -> &'static BTreeMap<String, Vec<PackageRevision>> {
 }
 
 pub(crate) fn restore(path: &str, current: String) -> String {
+    let current = crate::membership::before_qualification_layout(path, current);
     let current = docs_source_contracts::before_docs_source_contracts(path, current.as_bytes())
         .map(|body| String::from_utf8(body).expect("UTF-8 docs source-contract predecessor"))
         .unwrap_or(current);
@@ -56,6 +57,10 @@ pub(crate) fn restore(path: &str, current: String) -> String {
 
 /// Only the current, byte-exact dependency graph has the translation-worker predecessor.
 pub(crate) fn before_translation_worker(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    let layout = std::str::from_utf8(body)
+        .ok()
+        .map(|text| crate::membership::before_qualification_layout(path, text.to_owned()));
+    let body = layout.as_deref().map(str::as_bytes).unwrap_or(body);
     let docs = docs_source_contracts::before_docs_source_contracts(path, body);
     let body = docs.as_deref().unwrap_or(body);
     let parser_free = before_parser_free_builders(path, body);
@@ -98,4 +103,17 @@ fn altered_launchers_and_unrelated_bytes_cannot_reconstruct_a_frozen_manifest() 
     ] {
         assert!(std::panic::catch_unwind(|| restore(path, changed)).is_err());
     }
+}
+
+#[test]
+fn current_manifest_enters_original_history_through_authenticated_layout() {
+    let path = "npm/cli/package.json";
+    let current = fs::read_to_string(support::repository().join(path)).unwrap();
+    let before = crate::membership::before_qualification_layout(path, current.clone());
+    assert_ne!(current, before);
+    assert_eq!(
+        support::hash(before.as_bytes()),
+        revisions()[path][0].current_sha256
+    );
+    assert_eq!(restore(path, current), restore(path, before));
 }

@@ -112,9 +112,45 @@ export function authenticateComponentIntersectionLayoutPhysical(root: URL = repo
   }
 }
 
+let producerLoaded: { files: Entry[] } | undefined;
+function producerRecord(): { files: Entry[] } {
+  if (producerLoaded) return producerLoaded;
+  const raw = readFileSync(
+    new URL("tests/_fixtures/tooling/component-usage-producer-source.json", repository),
+    "utf8",
+  );
+  assert.equal(
+    identity(raw).sha256,
+    "87e1f048291c04a61127db79ff879eaa8bff97bad4e28de817d7b9987230edc8",
+  );
+  const value = JSON.parse(raw);
+  assert.equal(value.schema, "vize.componentUsageProducerSource.v1");
+  assert.equal(value.beforeSourceRevision, "6a4cb592d6025390db3b1c7bb109566526aff3ea");
+  assert.equal(value.sourceRevision, "9a0e34bd132d047293551c692c5163f658c50920");
+  assert.deepEqual(value.credit, { compiled: false, native: false, performance: false });
+  assert.deepEqual(value.preservedLayoutRecord, { path: recordPath, sha256: recordSha });
+  assert.deepEqual(
+    value.files.map((entry: Entry) => entry.path),
+    ["npm/cli/scripts/generate-content-mapper-types.ts"],
+  );
+  const physical = record().physicalDependencies.find(
+    (entry) => entry.path === value.files[0].path,
+  )!;
+  assert.deepEqual(value.files[0].after, physical.after);
+  assert.equal(
+    restore(value.files[0].after.wholeUtf8, value.files[0]),
+    value.files[0].before.wholeUtf8,
+  );
+  return (producerLoaded = value);
+}
+
+export function componentUsageProducerSourceRecord(): { files: Entry[] } {
+  return structuredClone(producerRecord());
+}
+
 /** Unknown or historical images remain subject to their existing owning gates. */
 export function beforeComponentIntersectionLayoutSource(path: string, current: string): string {
-  const entry = record().files.find((entry) => entry.path === path);
+  const entry = [...record().files, ...producerRecord().files].find((entry) => entry.path === path);
   if (!entry || identity(current).sha256 !== entry.after.sha256) return current;
   authenticateComponentIntersectionLayoutPhysical();
   return restore(current, entry);

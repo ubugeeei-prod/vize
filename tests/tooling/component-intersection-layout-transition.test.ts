@@ -8,6 +8,7 @@ import {
   authenticateComponentIntersectionLayoutPhysical,
   beforeComponentIntersectionLayoutSource,
   componentIntersectionLayoutSourceRecord,
+  componentUsageProducerSourceRecord,
 } from "../../tools/support/compat/content-mapper/component-intersection-layout-transition.ts";
 import {
   beforeComponentIntersectionSource,
@@ -97,4 +98,43 @@ void test("observation cannot mutate the cached layout authority", () => {
   assert.equal(componentIntersectionLayoutSourceRecord().files.length, 6);
   assert.equal(componentIntersectionLayoutSourceRecord().physicalDependencies.length, 7);
   authenticateComponentIntersectionLayoutPhysical();
+});
+
+void test("the real component-usage producer retains its independently recorded predecessor", () => {
+  const producer = componentUsageProducerSourceRecord();
+  assert.equal(producer.files.length, 1);
+  const entry = producer.files[0]!;
+  assert.equal(entry.before.bytes, 19675);
+  assert.equal(entry.after.bytes, 19851);
+  assert.equal(entry.hunks.length, 2);
+  const actual = fs.readFileSync(new URL(`../../${entry.path}`, import.meta.url), "utf8");
+  assert.equal(beforeComponentIntersectionLayoutSource(entry.path, actual), entry.before.wholeUtf8);
+  const legacy = JSON.parse(
+    fs.readFileSync(
+      new URL(
+        "../_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/forwarded-slot-exports-13420.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const oldOwner = legacy.files.find((file: { path: string }) => file.path === entry.path);
+  assert.deepEqual(entry.before, {
+    bytes: oldOwner.after.bytes,
+    sha256: oldOwner.after.sha256,
+    wholeUtf8: oldOwner.after.wholeUtf8,
+  });
+  for (const changed of [
+    actual + "\n",
+    actual + actual,
+    entry.before.wholeUtf8,
+    ...entry.hunks.flatMap((hunk) => [
+      actual.replace(hunk.after, ""),
+      actual.replace(hunk.after, hunk.before),
+    ]),
+  ]) {
+    assert.equal(beforeComponentIntersectionLayoutSource(entry.path, changed), changed);
+  }
+  componentUsageProducerSourceRecord().files.length = 0;
+  assert.equal(componentUsageProducerSourceRecord().files.length, 1);
 });

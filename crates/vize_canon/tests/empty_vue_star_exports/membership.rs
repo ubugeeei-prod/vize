@@ -435,3 +435,7 @@ pub(super) fn validate(packet: &Value, files: &Value) -> Value {
 }
 
 pub(super) use controls::controls;
+
+pub(crate) fn before_qualification_layout(path: &str, current: String) -> String {
+    constructor_without_args::before_qualification_layout(path, current)
+}

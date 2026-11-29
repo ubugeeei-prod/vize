@@ -341,3 +341,7 @@ mod tests {
         }
     }
 }
+
+pub(crate) fn before_qualification_layout(path: &str, current: String) -> String {
+    component_qualification_layout::source_before(path, current)
+}

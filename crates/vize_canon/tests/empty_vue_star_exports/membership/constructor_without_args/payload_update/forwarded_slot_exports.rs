@@ -65,6 +65,7 @@ fn load_uncached() -> Value {
 }
 
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::component_qualification_layout::source_before(path, current);
     let record = load();
     let Some(entry) = record["files"]
         .as_array()
@@ -84,6 +85,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 }
 
 pub(super) fn source_edits_before(path: &str, current: String) -> String {
+    let current = super::component_qualification_layout::source_before(path, current);
     let record = load();
     let Some(entry) = record["files"]
         .as_array()

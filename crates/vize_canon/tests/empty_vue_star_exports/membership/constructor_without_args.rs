@@ -175,3 +175,7 @@ fn constructor_postimage_rejects_missing_duplicate_unknown_and_extra_bytes() {
         assert!(std::panic::catch_unwind(|| previous(current, &changed)).is_err());
     }
 }
+
+pub(crate) fn before_qualification_layout(path: &str, current: String) -> String {
+    payload_update::before_qualification_layout(path, current)
+}

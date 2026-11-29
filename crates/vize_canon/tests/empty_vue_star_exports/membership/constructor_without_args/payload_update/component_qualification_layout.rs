@@ -86,15 +86,40 @@ fn record() -> &'static Value {
     })
 }
 
+fn producer_record() -> &'static Value {
+    static VALUE: OnceLock<Value> = OnceLock::new();
+    VALUE.get_or_init(|| {
+        let bytes = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/tooling/component-usage-producer-source.json"));
+        assert_eq!(support::hash(bytes), "87e1f048291c04a61127db79ff879eaa8bff97bad4e28de817d7b9987230edc8");
+        let value: Value = serde_json::from_slice(bytes).unwrap();
+        assert_eq!(value["schema"], "vize.componentUsageProducerSource.v1");
+        assert_eq!(value["beforeSourceRevision"], "6a4cb592d6025390db3b1c7bb109566526aff3ea");
+        assert_eq!(value["sourceRevision"], "9a0e34bd132d047293551c692c5163f658c50920");
+        assert_eq!(value["credit"], json!({ "compiled": false, "native": false, "performance": false }));
+        assert_eq!(value["preservedLayoutRecord"], json!({ "path": "tests/_fixtures/tooling/component-intersection-qualification-layout-13689-source.json", "sha256": RECORD_SHA }));
+        let entries = value["files"].as_array().unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0]["path"], "npm/cli/scripts/generate-content-mapper-types.ts");
+        let physical = record()["physicalDependencies"].as_array().unwrap().iter().find(|owner| owner["path"] == entries[0]["path"]).unwrap();
+        assert_eq!(entries[0]["after"], physical["after"]);
+        assert_eq!(restore(entries[0]["path"].as_str().unwrap(), entries[0]["after"]["wholeUtf8"].as_str().unwrap(), &entries[0]), entries[0]["before"]["wholeUtf8"]);
+        value
+    })
+}
+
 /// Unknown and historical images still have to pass their existing owning gate.
 pub(super) fn source_before(path: &str, current: String) -> String {
     match record()["files"]
         .as_array()
         .unwrap()
         .iter()
+        .chain(producer_record()["files"].as_array().unwrap())
         .find(|entry| entry["path"] == path)
     {
-        Some(entry) if is_after(&current, entry) => restore(path, &current, entry),
+        Some(entry) if is_after(&current, entry) => {
+            authenticate_physical();
+            restore(path, &current, entry)
+        }
         _ => current,
     }
 }
@@ -182,6 +207,37 @@ mod tests {
             fs::remove_dir(&path).unwrap();
             fs::write(&path, after).unwrap();
             authenticate_physical_in(root.path());
+        }
+    }
+    #[test]
+    fn actual_sdk_producer_restores_exact_source_before_unchanged_forwarded_slots() {
+        let entry = &producer_record()["files"][0];
+        let path = entry["path"].as_str().unwrap();
+        let current = fs::read_to_string(support::repository().join(path)).unwrap();
+        assert_eq!(current.len(), 19851);
+        let before = source_before(path, current.clone());
+        assert_eq!(before.len(), 19675);
+        assert_eq!(before, entry["before"]["wholeUtf8"]);
+        let legacy = support::value("malformed-membership/forwarded-slot-exports-13420.json");
+        let owner = legacy["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|owner| owner["path"] == path)
+            .unwrap();
+        authenticate(&before, &owner["after"]);
+        for hunk in entry["hunks"].as_array().unwrap() {
+            for changed in [
+                current.replacen(hunk["after"].as_str().unwrap(), "", 1),
+                current.replacen(
+                    hunk["after"].as_str().unwrap(),
+                    hunk["before"].as_str().unwrap(),
+                    1,
+                ),
+            ] {
+                assert_eq!(source_before(path, changed.clone()), changed);
+                assert!(std::panic::catch_unwind(|| restore(path, &changed, entry)).is_err());
+            }
         }
     }
 }
