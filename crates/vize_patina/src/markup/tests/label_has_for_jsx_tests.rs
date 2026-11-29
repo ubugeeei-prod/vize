@@ -57,7 +57,11 @@ mod tests {
             ),
         ] {
             for lang in [JsxLang::Jsx, JsxLang::Tsx] {
-                let diagnostics = crate::markup::tests::visit_jsx(&LabelHasFor, source, lang);
+                let mut registry = crate::RuleRegistry::new();
+                registry.register(Box::new(LabelHasFor));
+                let actual =
+                    crate::Linter::with_registry(registry).lint_jsx(source, "test.jsx", lang);
+                let diagnostics = actual.diagnostics;
                 let allocator = Allocator::new();
                 let lint = LintContext::new(&allocator, source, "test.jsx");
 
