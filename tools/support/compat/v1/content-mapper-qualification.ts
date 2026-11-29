@@ -163,6 +163,7 @@ const semanticObligations = [
     requirement: "An SFC transform failure never hides diagnostics from another project file.",
     issues: [13018],
     evidenceCandidates: [
+      "crates/vize/tests/content_mapper_tsgo_cli/sfc_failure_isolation.rs",
       "crates/vize/tests/content_mapper_tsgo_cli/semantic_compile_errors_12522.rs",
       "crates/vize/tests/content_mapper_tsgo_cli/incomplete_tags.rs",
     ],
@@ -180,7 +181,7 @@ const diagnosticObligations = [
     id: "authored-packets-and-spans",
     requirement:
       "Codes, categories, messages, files, authored spans, ordering and exit status are exact.",
-    issues: [11655, 13037],
+    issues: [11655, 13018],
     evidenceCandidates: [
       "tests/tooling/content-mapper-replay.test.ts",
       "crates/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs",
@@ -190,7 +191,7 @@ const diagnosticObligations = [
     id: "related-information",
     requirement:
       "Related information retains its authored file and range without generated leakage.",
-    issues: [13018, 13037],
+    issues: [13018],
     evidenceCandidates: [
       ".github/workflows/04-content-mapper-conformance.yml",
       "tests/tooling/content-mapper-admission-hosts.test.ts",
@@ -209,7 +210,7 @@ const diagnosticObligations = [
   {
     id: "generated-file-filtering",
     requirement: "Generated helpers and virtual files never replace source diagnostics.",
-    issues: [13018, 13037],
+    issues: [13018],
     evidenceCandidates: [
       "tests/tooling/content-mapper-instance-globals-packet-authority.test.ts",
       "crates/vize/tests/content_mapper_tsgo_cli/semantic_compile_errors_12522.rs",
@@ -279,6 +280,11 @@ function bind<T extends ReturnType<typeof unbound>>(
       ...receipt,
       steps: [...receipt.steps],
       cases: [...receipt.cases],
+      log: receipt.log && {
+        ...receipt.log,
+        environment: { ...receipt.log.environment },
+        cases: [...receipt.log.cases],
+      },
     })),
     qualification: "bound",
   };
@@ -309,6 +315,7 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
         issues: [12102, 13018],
         evidenceCandidates: [
           "crates/vize/src/commands/content_mapper/project.rs",
+          "crates/vize/src/commands/content_mapper/project_revision_tests.rs",
           "tests/tooling/real-project-lsp-file-lifecycle.test.ts",
         ],
       },
@@ -336,7 +343,7 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
     unbound(
       {
         id: "node-bun-hosts",
-        issues: [13038],
+        issues: [13011, 13018],
         evidenceCandidates: [
           ".github/workflows/pr-js-checks.yml",
           "npm/cli/tests/content-mapper-bun.test.ts",
