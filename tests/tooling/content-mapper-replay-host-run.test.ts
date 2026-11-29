@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import test, { type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
+import { readToolingProgram } from "./support/program-path.ts";
 
 import {
   requireHostIdentity,
@@ -26,6 +27,19 @@ function scratch(t: TestContext): string {
   const dir = mkdtempSync(join(tmpdir(), "mapper-host-cold-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
+}
+
+function namedHostProgram(
+  dir: string,
+  name: string,
+  values: Readonly<Record<string, unknown>> = {},
+): string {
+  const file = join(mkdtempSync(join(dir, "child-program-")), name);
+  writeFileSync(
+    file,
+    readToolingProgram("process/content-mapper-replay-host-run/" + name + ".in", values),
+  );
+  return file;
 }
 
 const statistics = "Files: 1\nTotal time: 0.010s\n";
@@ -40,37 +54,11 @@ test("each real child starts with empty cache roots and cannot reuse the previou
     if (inherited === undefined) delete process.env.NODE_COMPILE_CACHE;
     else process.env.NODE_COMPILE_CACHE = inherited;
   });
-  const script = `
-    const assert = require('node:assert/strict');
-    const fs = require('node:fs');
-    const path = require('node:path');
-    assert.equal(process.env.NODE_COMPILE_CACHE, undefined);
-    assert.equal(process.env.NODE_DISABLE_COMPILE_CACHE, '1');
-    const module = require('node:module');
-    assert.equal(module.enableCompileCache().status, module.constants.compileCacheStatus.DISABLED);
-    assert.equal(process.env.VIZE_CONFIG_CACHE, '0');
-    assert.equal(process.env.TMPDIR, process.env.TMP);
-    assert.equal(process.env.TMPDIR, process.env.TEMP);
-    for (const key of ['VIZE_CANON_CACHE_ROOT', 'XDG_CACHE_HOME', 'TMPDIR']) {
-      assert.deepEqual(fs.readdirSync(process.env[key]), []);
-      fs.writeFileSync(path.join(process.env[key], 'cache-used'), 'one process');
-    }
-    process.stdout.write(${JSON.stringify(statistics)});
-  `;
-  const first = runColdHost(
-    process.execPath,
-    ["-e", script],
-    project,
-    join(dir, "evidence"),
-    project,
-  );
-  const second = runColdHost(
-    process.execPath,
-    ["-e", script],
-    project,
-    join(dir, "evidence"),
-    project,
-  );
+  const script = namedHostProgram(dir, "empty-caches.cjs", {
+    STATISTICS: JSON.stringify(statistics),
+  });
+  const first = runColdHost(process.execPath, [script], project, join(dir, "evidence"), project);
+  const second = runColdHost(process.execPath, [script], project, join(dir, "evidence"), project);
   assert.notEqual(first.receipt, second.receipt);
   requireHostIdentity(second.identity, first.identity);
   for (const sample of [first, second]) {
@@ -94,8 +82,10 @@ test("exact diagnostics, locations and status must stay stable under the same ho
     runColdHost(
       process.execPath,
       [
-        "-e",
-        `process.stdout.write(${JSON.stringify(diagnostic + statistics)});process.exitCode=${status}`,
+        namedHostProgram(dir, "diagnostic.cjs", {
+          OUTPUT: JSON.stringify(diagnostic + statistics),
+          STATUS: status,
+        }),
       ],
       project,
       join(dir, "evidence"),
@@ -127,12 +117,12 @@ test("a crashed or malformed host retains its output and cannot produce an admit
   mkdirSync(project);
   const evidence = join(dir, "evidence");
   for (const script of [
-    `process.stdout.write(${JSON.stringify(statistics)});process.exitCode=70`,
-    "process.stdout.write('unrecognized host output')",
-    `process.stdout.write(${JSON.stringify(statistics)});process.stderr.write('fatal host warning')`,
+    namedHostProgram(dir, "status-seventy.cjs", { STATISTICS: JSON.stringify(statistics) }),
+    namedHostProgram(dir, "unrecognized-output.cjs"),
+    namedHostProgram(dir, "fatal-warning.cjs", { STATISTICS: JSON.stringify(statistics) }),
   ]) {
     assert.throws(
-      () => runColdHost(process.execPath, ["-e", script], project, evidence, project),
+      () => runColdHost(process.execPath, [script], project, evidence, project),
       /timing withheld/,
     );
   }
@@ -151,7 +141,10 @@ test("physical cache bounds reject equality, nested and symlinked corpus paths b
   const project = join(work, "demo");
   mkdirSync(project, { recursive: true });
   const marker = join(dir, "child-ran");
-  const script = `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'ran');process.stdout.write(${JSON.stringify(statistics)})`;
+  const script = namedHostProgram(dir, "mark-child-ran.cjs", {
+    MARKER: JSON.stringify(marker),
+    STATISTICS: JSON.stringify(statistics),
+  });
   const rejected = [work, project, join(work, "shared", "uncreated", "cache")];
   if (process.platform !== "win32") {
     const alias = join(dir, "evidence-alias");
@@ -160,7 +153,7 @@ test("physical cache bounds reject equality, nested and symlinked corpus paths b
     const dangling = join(dir, "dangling-evidence");
     symlinkSync(join(work, "not-created"), dangling, "dir");
     assert.throws(
-      () => runColdHost(process.execPath, ["-e", script], project, join(dangling, "deeper"), work),
+      () => runColdHost(process.execPath, [script], project, join(dangling, "deeper"), work),
       /unresolved symbolic link in cache evidence; timing withheld/,
     );
     assert.equal(existsSync(join(work, "not-created")), false);
@@ -168,7 +161,7 @@ test("physical cache bounds reject equality, nested and symlinked corpus paths b
   }
   for (const evidence of rejected) {
     assert.throws(
-      () => runColdHost(process.execPath, ["-e", script], project, evidence, work),
+      () => runColdHost(process.execPath, [script], project, evidence, work),
       /outside the physical corpus root; timing withheld/,
     );
     assert.equal(
@@ -179,7 +172,7 @@ test("physical cache bounds reject equality, nested and symlinked corpus paths b
   }
   assert.equal(existsSync(join(work, "shared")), false, "reject before creating nested evidence");
   const external = join(dir, "work-sibling", "new", "evidence");
-  const accepted = runColdHost(process.execPath, ["-e", script], project, external, work);
+  const accepted = runColdHost(process.execPath, [script], project, external, work);
   const receipt = JSON.parse(readFileSync(accepted.receipt, "utf8"));
   assert.equal(receipt.cache.physicalCorpus, realpathSync(work));
   assert.equal(receipt.cache.physicalProject, realpathSync(project));
@@ -188,7 +181,7 @@ test("physical cache bounds reject equality, nested and symlinked corpus paths b
   }
   assert.equal(readFileSync(marker, "utf8"), "ran");
   assert.throws(
-    () => runColdHost(process.execPath, ["-e", script], dir, external, work),
+    () => runColdHost(process.execPath, [script], dir, external, work),
     /host project must be inside the bound physical corpus root/,
   );
 });
@@ -212,26 +205,12 @@ test(
     const host = join(dir, "fake-host.cjs");
     writeFileSync(
       host,
-      `#!${process.execPath}
-    const assert = require('node:assert/strict');
-    const fs = require('node:fs');
-    const path = require('node:path');
-    const exec = JSON.parse(fs.readFileSync(${JSON.stringify(manifest)}, 'utf8')).typescript.contentMapper.exec;
-    assert.equal(process.argv[process.argv.indexOf('--incremental') + 1], 'false');
-    for (const key of ['XDG_CACHE_HOME', 'VIZE_CANON_CACHE_ROOT', 'TMPDIR']) {
-      assert.deepEqual(fs.readdirSync(process.env[key]), []);
-      fs.writeFileSync(path.join(process.env[key], 'used'), 'fresh');
-    }
-    const timeline = [
-      {t:0,dir:'req',id:'1',method:'initialize'}, {t:1,dir:'rep',id:'1'},
-      {t:2,dir:'req',id:'2',method:'transform'}, {t:3,dir:'rep',id:'2'}
-    ];
-    fs.writeFileSync(exec[3], timeline.map(row => JSON.stringify(row)).join('\\n'));
-    const changed = fs.readFileSync(${JSON.stringify(mode)}, 'utf8') === 'changed' && exec[5].endsWith('/head');
-    process.stdout.write('App.vue(1,' + (changed ? '3' : '2') + '): error TS2322: Wrong type.\\n');
-    process.stdout.write('Files: 1\\nParse time: 0.010s\\nTotal time: 0.010s\\n');
-    process.exitCode = 1;
-  `,
+      readToolingProgram("process/content-mapper-replay-host-run/fake-host.cjs.in", {
+        NODE: process.execPath,
+        MANIFEST: JSON.stringify(manifest),
+        MODE: JSON.stringify(mode),
+        END: "",
+      }),
     );
     chmodSync(host, 0o755);
     const out = join(dir, "out");

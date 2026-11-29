@@ -1,0 +1,1 @@
+process.stdout.write(@@STATISTICS@@);process.stderr.write('fatal host warning')
