@@ -51,7 +51,7 @@
   "method": "textDocument/foldingRange",
   "expected": {
     "source": "response.expected.json",
-    "sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed"
+    "sha256": "0b88519dd662703bc8eccafd5452f7c5f6ed81fe895444f954d2918c92a51e6a"
   },
   "scope": "The initial diagnostic packet proves that the config and the native checker both ran; the storage contract is observed by the lsp_cli exit_storage test."
 }
