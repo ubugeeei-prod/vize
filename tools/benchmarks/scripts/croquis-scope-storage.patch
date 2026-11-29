@@ -1,0 +1,103 @@
+diff --git a/crates/vize_croquis/src/scope/chain.rs b/crates/vize_croquis/src/scope/chain.rs
+index c60a9935..d907898c 100644
+--- a/crates/vize_croquis/src/scope/chain.rs
++++ b/crates/vize_croquis/src/scope/chain.rs
+@@ -31,6 +31,13 @@ use super::types::{
+     UniversalScopeData, VForScopeData, VSlotScopeData, VueGlobalScopeData,
+ };
+ 
++static EMPTY_SCOPE_DATA: ScopeData = ScopeData::None;
++
++enum ScopeDataStorage {
++    Shared(&'static ScopeData),
++    Owned(std::boxed::Box<ScopeData>),
++}
++
+ /// A single scope in the scope chain
+ pub struct Scope {
+     /// Unique identifier
+@@ -44,7 +51,7 @@ pub struct Scope {
+     /// shared table until the first write.
+     bindings: Cow<'static, BindingMap>,
+     /// Scope-specific data
+-    data: Cow<'static, ScopeData>,
++    data: ScopeDataStorage,
+     /// Source span
+     pub span: Span,
+ }
+@@ -73,7 +80,7 @@ impl fmt::Debug for Scope {
+             .field("parents", &self.parents)
+             .field("kind", &self.kind)
+             .field("bindings", &SortedBindings(&self.bindings))
+-            .field("data", &self.data)
++            .field("data", self.data())
+             .field("span", &self.span)
+             .finish()
+     }
+@@ -88,7 +95,7 @@ impl Scope {
+             parents: parent.map(|p| smallvec![p]).unwrap_or_default(),
+             kind,
+             bindings: Cow::Owned(BindingMap::default()),
+-            data: Cow::Owned(ScopeData::None),
++            data: ScopeDataStorage::Shared(&EMPTY_SCOPE_DATA),
+             span: Span::default(),
+         }
+     }
+@@ -101,7 +108,7 @@ impl Scope {
+             parents,
+             kind,
+             bindings: Cow::Owned(BindingMap::default()),
+-            data: Cow::Owned(ScopeData::None),
++            data: ScopeDataStorage::Shared(&EMPTY_SCOPE_DATA),
+             span: Span::default(),
+         }
+     }
+@@ -120,7 +127,7 @@ impl Scope {
+             parents: parent.map(|p| smallvec![p]).unwrap_or_default(),
+             kind,
+             bindings: Cow::Owned(BindingMap::default()),
+-            data: Cow::Owned(ScopeData::None),
++            data: ScopeDataStorage::Shared(&EMPTY_SCOPE_DATA),
+             span: Span::new(start, end),
+         }
+     }
+@@ -139,7 +146,7 @@ impl Scope {
+             parents,
+             kind,
+             bindings: Cow::Owned(BindingMap::default()),
+-            data: Cow::Owned(ScopeData::None),
++            data: ScopeDataStorage::Shared(&EMPTY_SCOPE_DATA),
+             span: Span::new(start, end),
+         }
+     }
+@@ -156,7 +163,7 @@ impl Scope {
+             parents: parent.map(|p| smallvec![p]).unwrap_or_default(),
+             kind: globals.kind,
+             bindings: Cow::Borrowed(&globals.bindings),
+-            data: Cow::Borrowed(&globals.data),
++            data: ScopeDataStorage::Shared(&globals.data),
+             span: Span::default(),
+         }
+     }
+@@ -178,13 +185,19 @@ impl Scope {
+     /// Set scope-specific data
+     #[inline]
+     pub fn set_data(&mut self, data: ScopeData) {
+-        self.data = Cow::Owned(data);
++        self.data = match data {
++            ScopeData::None => ScopeDataStorage::Shared(&EMPTY_SCOPE_DATA),
++            data => ScopeDataStorage::Owned(std::boxed::Box::new(data)),
++        };
+     }
+ 
+     /// Get scope-specific data
+     #[inline]
+     pub fn data(&self) -> &ScopeData {
+-        &self.data
++        match &self.data {
++            ScopeDataStorage::Shared(data) => data,
++            ScopeDataStorage::Owned(data) => data,
++        }
+     }
+ 
+     /// Add a binding to this scope

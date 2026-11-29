@@ -22,19 +22,14 @@ for role in ['base','head']:
     assert subprocess.check_output(['git','diff','--name-only'],cwd=source,text=True)==''
     patch=''
     if role=='head' and not stack_profile:
-        capacity='davinci/vize_l2_to_l3/src/lower/capacity.rs'
-        (source/capacity).write_bytes((root/'tools/benchmarks/scripts/l3-operand-capacity.rs').read_bytes())
-        binding='davinci/vize_l2_to_l3/src/lower/binding_operands.rs'
-        with (source/binding).open('a') as stream:
-            stream.write('\n'+(root/'tools/benchmarks/scripts/l3-binding-operand-capacity.rs').read_text())
-        lower='davinci/vize_l2_to_l3/src/lower.rs'
-        content=(source/lower).read_text().replace('mod operands;\n','mod operands;\nmod capacity;\n')
-        anchor="    fn finish(mut self, root: &l2::Region<'_>) -> Lowered<'a> {\n"
-        assert content.count(anchor)==1
-        content=content.replace(anchor,anchor+'        self.l3ir.operands = vize_l0::Vec::with_capacity_in(capacity::operand_count(root), &self.allocator);\n')
-        (source/lower).write_text(content)
-        subprocess.run(['git','add','--intent-to-add',capacity],cwd=source,check=True)
-        patch=subprocess.check_output(['git','diff','--',capacity,binding,lower],cwd=source,text=True)
+        patch_path = root/'tools/benchmarks/scripts/croquis-scope-storage.patch'
+        subprocess.run(['git','apply',str(patch_path)],cwd=source,check=True)
+        paths = ['crates/vize_croquis/src/scope/chain.rs','crates/vize_croquis/src/script_parser/parse.rs','crates/vize_croquis/src/script_parser/parse_plain.rs']
+        for relative in paths[1:]:
+            content = (source/relative).read_text()
+            assert content.count('reserve_scopes(16)') == 1
+            (source/relative).write_text(content.replace('reserve_scopes(16)','reserve_scopes(8)'))
+        patch=subprocess.check_output(['git','diff','--',*paths],cwd=source,text=True)
         (out/'head-source.patch').write_text(patch)
     env = dict(os.environ, CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/jsx-listener-'+role)
     argv = ['cargo','test','--locked','--profile','ci-opt','-p','vize_atelier_jsx','--test','listener_profile','--no-run','--message-format=json-render-diagnostics']
