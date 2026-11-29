@@ -1,41 +1,50 @@
 import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 
-function stop(child, signal) {
+export interface DownloadBudget {
+  readonly attempts?: number;
+  readonly attemptTimeoutMs?: number;
+  readonly totalTimeoutMs?: number;
+  readonly teardownMs?: number;
+  readonly environment?: NodeJS.ProcessEnv;
+}
+
+function stop(child: ChildProcess, signal: NodeJS.Signals): void {
   try {
     if (process.platform === "win32") child.kill(signal);
-    else process.kill(-child.pid, signal);
+    else process.kill(-child.pid!, signal);
   } catch (error) {
-    if (error.code !== "ESRCH") throw error;
+    if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
   }
 }
 
 /** Reap each real acquisition before another attempt; inherit both raw streams. */
 export async function downloadAttempts(
-  command,
-  args,
+  command: string,
+  args: readonly string[],
   {
     attempts = 2,
     attemptTimeoutMs = 140_000,
     totalTimeoutMs = 285_000,
     teardownMs = 1_000,
     environment = process.env,
-  } = {},
-) {
+  }: DownloadBudget = {},
+): Promise<number> {
   const deadline = performance.now() + totalTimeoutMs;
   let result = 1;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const remaining = deadline - performance.now() - teardownMs;
     if (remaining <= 0) return 124;
     console.error(`VS Code acquisition attempt ${attempt}/${attempts}`);
-    result = await new Promise((resolve, reject) => {
+    result = await new Promise<number>((resolve, reject) => {
       const child = spawn(command, args, {
         env: environment,
         stdio: "inherit",
         detached: process.platform !== "win32",
       });
       let expired = false;
-      let escalation;
-      const interrupt = (signal) => {
+      let escalation: ReturnType<typeof setTimeout> | undefined;
+      const interrupt = (signal: NodeJS.Signals) => {
         stop(child, "SIGKILL");
         process.exit(signal === "SIGINT" ? 130 : 143);
       };

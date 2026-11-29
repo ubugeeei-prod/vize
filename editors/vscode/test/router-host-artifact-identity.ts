@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { validateBuildReceipt } from "../../../tests/differential/build-receipt.ts";
 
-export function fileIdentity(file) {
+export function fileIdentity(file: string) {
   const bytes = fs.readFileSync(file);
   return {
     path: fs.realpathSync(file),
@@ -14,10 +14,24 @@ export function fileIdentity(file) {
   };
 }
 
-export function recordRouterHostIdentity({ output, root, server, corsa, vsix, vscodeVersion }) {
+export function recordRouterHostIdentity({
+  output,
+  root,
+  server,
+  corsa,
+  vsix,
+  vscodeVersion,
+}: {
+  readonly output: string;
+  readonly root: string;
+  readonly server: string;
+  readonly corsa: string;
+  readonly vsix: string;
+  readonly vscodeVersion: string;
+}) {
   const receiptPath = `${server}.differential-build.json`;
   assert.ok(fs.existsSync(receiptPath), "the native artifact must retain its source receipt");
-  const receipt = JSON.parse(fs.readFileSync(receiptPath, "utf8"));
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, "utf8")) as { readonly recipe?: unknown };
   const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" });
   assert.equal(head.status, 0);
   const native = fileIdentity(server);
@@ -33,7 +47,7 @@ export function recordRouterHostIdentity({ output, root, server, corsa, vsix, vs
     },
     receipt.recipe,
   );
-  const packagedManifest = JSON.parse(
+  const packagedManifest: unknown = JSON.parse(
     run("unzip", ["-p", vsix, "extension/package.json"], output).toString("utf8"),
   );
   const bundle = run("unzip", ["-p", vsix, "extension/dist/extension.cjs"], output);
@@ -61,7 +75,7 @@ export function recordRouterHostIdentity({ output, root, server, corsa, vsix, vs
   return value;
 }
 
-function run(executable, args, output) {
+function run(executable: string, args: readonly string[], output: string): Buffer {
   const result = spawnSync(executable, args, { timeout: 30_000, maxBuffer: 32 * 1024 * 1024 });
   fs.appendFileSync(
     path.join(output, "identity-processes.jsonl"),

@@ -4,7 +4,11 @@ import path from "node:path";
 // VS Code's existing ordinary OutputChannel writes these native files. Copy
 // Vize's complete bytes after the host exits, before removing its profile.
 // The original fake-host diagnostic additionally keeps the existing logs subtree.
-export function retainHostOutput(profilePath, destination, retainAllLogs = false) {
+export function retainHostOutput(
+  profilePath: string,
+  destination: string,
+  retainAllLogs = false,
+): void {
   const logsRoot = path.join(profilePath, "user-data", "logs");
   for (const directory of [profilePath, path.join(profilePath, "user-data"), logsRoot]) {
     if (fs.lstatSync(directory).isSymbolicLink()) {
@@ -12,7 +16,7 @@ export function retainHostOutput(profilePath, destination, retainAllLogs = false
     }
   }
   let copied = 0;
-  function visit(directory) {
+  function visit(directory: string): void {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const source = path.join(directory, entry.name);
       if (entry.isSymbolicLink()) {
@@ -36,7 +40,11 @@ export function retainHostOutput(profilePath, destination, retainAllLogs = false
   if (copied === 0) throw new Error("No native Vize OutputChannel log was retained");
 }
 
-export function retainHostOutputBeforeCleanup(profilePath, destination, retainAllLogs = false) {
+export function retainHostOutputBeforeCleanup(
+  profilePath: string,
+  destination: string,
+  retainAllLogs = false,
+): void {
   try {
     retainHostOutput(profilePath, destination, retainAllLogs);
   } catch (error) {

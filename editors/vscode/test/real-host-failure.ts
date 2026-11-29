@@ -26,11 +26,11 @@ const files = [
   ".vscode/settings.json",
 ];
 
-export function retainRealHostFailure(workspacePath, destination, error) {
+export function retainRealHostFailure(workspacePath: string, destination: string, error: unknown) {
   const workspace = fs.realpathSync(workspacePath);
   fs.mkdirSync(destination, { recursive: true });
-  const captured = [];
-  const missing = [];
+  const captured: { file: string; output: string; bytes: number; sha256: string }[] = [];
+  const missing: string[] = [];
   for (const file of files) {
     const input = path.join(workspace, file);
     if (!fs.existsSync(input)) {

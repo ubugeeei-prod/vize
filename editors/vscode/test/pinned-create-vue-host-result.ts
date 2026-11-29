@@ -2,6 +2,18 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
+interface ServerInfo {
+  readonly extensionVersion: string;
+  readonly path: string;
+  readonly source: string;
+  readonly status: string;
+  readonly version: string;
+}
+
+export type PinnedCreateVueHostResult = typeof expectedResult & {
+  readonly serverInfo: ServerInfo;
+};
+
 const expectedResult = {
   brokenDiagnostics: [
     {
@@ -19,15 +31,18 @@ const expectedResult = {
   schemaVersion: 1,
 };
 
-export function readPinnedCreateVueHostResult(resultPath, expectedServerPath) {
+export function readPinnedCreateVueHostResult(
+  resultPath: string,
+  expectedServerPath: string,
+): PinnedCreateVueHostResult {
   assert.ok(fs.existsSync(resultPath), `packaged host did not write its result: ${resultPath}`);
-  const actual = JSON.parse(fs.readFileSync(resultPath, "utf8"));
+  const actual = JSON.parse(fs.readFileSync(resultPath, "utf8")) as PinnedCreateVueHostResult;
   assertServerInfo(actual.serverInfo, expectedServerPath);
   assert.deepEqual(actual, { ...expectedResult, serverInfo: actual.serverInfo });
   return actual;
 }
 
-function assertServerInfo(serverInfo, expectedServerPath) {
+function assertServerInfo(serverInfo: ServerInfo, expectedServerPath: string): void {
   assert.equal(serverInfo?.source, "configured");
   assert.equal(serverInfo?.status, "ready");
   assert.equal(typeof serverInfo?.path, "string");
