@@ -13,6 +13,7 @@ use vize_atelier_core::{
 };
 use vize_l0::dump::capture::{CaptureOutcome, CaptureSink, NoCapture};
 use vize_l0::{Allocator, String, profile};
+use vize_l4::targets::dom::artifact::SurfacePreflight;
 
 mod p_end;
 mod selector;
@@ -76,7 +77,7 @@ pub(super) fn compile_template_inner_for_sfc_with_sections_captured<'a, C: Captu
     no_slotted: bool,
     development: bool,
     capture: &mut C,
-    mut preflight: Option<&mut dyn vize_l4::targets::dom::artifact::SurfacePreflight>,
+    mut preflight: Option<&mut dyn SurfacePreflight>,
 ) -> (Vec<CompilerError>, CodegenResultWithSections) {
     let codegen_opts = stage_options::codegen_options(&options, codegen_options.clone());
     let experimental_self_component = codegen_experimental_options.self_component;
@@ -99,6 +100,40 @@ pub(super) fn compile_template_inner_for_sfc_with_sections_captured<'a, C: Captu
                 &options.directive_contracts,
             ));
 
+    // A map-requested compile takes the fast path too: the L2 emitter
+    // records its own template links, so the map needs neither the shipped
+    // parse and transform nor a second codegen pass.
+    let mut recorded_map_refused = false;
+    if use_l2_emit
+        && codegen_opts.source_map
+        && !C::RECORDING
+        && !super::recorded_map::compatibility_maps_forced()
+        && selector::l2_sfc_fast_path_supported_source(source)
+    {
+        if let Some(result) = super::recorded_map::try_emit_l2_with_recorded_map(
+            allocator,
+            source,
+            template_syntax,
+            &options,
+            &codegen_opts,
+            &custom_elements,
+            hoisted_scope_id.as_deref(),
+            codegen_experimental_options.component_name.as_deref(),
+            stage_options::SlotEmitPolicy {
+                strict_slot_params: true,
+                no_slotted,
+                development,
+            },
+            preflight
+                .as_mut()
+                .map(|preflight| &mut **preflight as &mut dyn SurfacePreflight),
+        ) {
+            selection::record(Ok(()));
+            capture.finish(|| CaptureOutcome::Accepted);
+            return (Vec::new(), result);
+        }
+        recorded_map_refused = true;
+    }
     let force_compat_sections = if use_l2_emit
         && !codegen_opts.source_map
         && selector::l2_sfc_fast_path_supported_source(source)
@@ -143,7 +178,7 @@ pub(super) fn compile_template_inner_for_sfc_with_sections_captured<'a, C: Captu
         false
     };
 
-    let mut pipeline_options = if force_compat_sections {
+    let mut pipeline_options = if force_compat_sections || recorded_map_refused {
         DomCompilePipelineOptions::after_refusal_with_experimental_options(
             custom_elements,
             codegen_options,

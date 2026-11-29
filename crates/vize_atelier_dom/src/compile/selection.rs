@@ -136,6 +136,7 @@ pub mod differential {
 
     std::thread_local! {
         static FORCE_LEGACY: Cell<bool> = const { Cell::new(false) };
+        static FORCE_COMPAT_MAPS: Cell<bool> = const { Cell::new(false) };
         static EMIT_REFUSAL: Cell<Option<EmitError>> = const { Cell::new(None) };
     }
 
@@ -159,6 +160,24 @@ pub mod differential {
 
     pub(in crate::compile) fn legacy_forced() -> bool {
         FORCE_LEGACY.with(Cell::get)
+    }
+
+    /// Run `f` with every map-requested SFC template compile on this thread
+    /// building its map with the compatibility codegen pass, as before the
+    /// L2 emitter recorded its own links.
+    pub fn with_compatibility_maps<R>(f: impl FnOnce() -> R) -> R {
+        struct Reset(bool);
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                FORCE_COMPAT_MAPS.with(|flag| flag.set(self.0));
+            }
+        }
+        let _reset = Reset(FORCE_COMPAT_MAPS.with(|flag| flag.replace(true)));
+        f()
+    }
+
+    pub(in crate::compile) fn compatibility_maps_forced() -> bool {
+        FORCE_COMPAT_MAPS.with(Cell::get)
     }
 
     /// Take the typed error L2 returned for this thread's latest DOM

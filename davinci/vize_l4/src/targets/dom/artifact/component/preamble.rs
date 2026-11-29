@@ -101,8 +101,7 @@ fn push_linked_name<L: DomLinks>(cx: &mut EmitCx<'_, L>, name: &str, root: &Regi
     let at = cx.buf.code.len();
     cx.buf.push_string_literal(name);
     let end = cx.buf.code.len();
-    if let Some(span) = crate::targets::dom::artifact::links::first_tag_span(root, cx.source, name)
-    {
+    if let Some(span) = crate::targets::dom::artifact::links::first_tag_span(root, name) {
         cx.link_written(at + 1, end.saturating_sub(1), span, None);
     }
 }

@@ -146,6 +146,10 @@ required-features = ["legacy-differential"]
 name = "davinci_production_reach"
 required-features = ["legacy-dom-differential"]
 
+[[test]]
+name = "recorded_template_maps"
+required-features = ["legacy-dom-differential"]
+
 [[example]]
 name = "css_engine_recovery"
 required-features = ["native"]

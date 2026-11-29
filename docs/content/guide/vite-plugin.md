@@ -189,24 +189,19 @@ changes only the map: the emitted module is byte-identical either way.
 vize({ templateSourceMap: true });
 ```
 
-It is opt-in for now because a mapped compile builds the template map in a
-second template lane. The cost of one compile with a map, measured on the
-compiler benchmark fixtures (instructions per compile; main and the default
-are equal):
+It is opt-in because the template map still costs a compile with a map
+extra work. The client lane builds it from links the native emitter records
+while it writes the render function, with no second template lane; the server
+and Vapor lanes still build it in a second lane. The client lane's cost against
+the default script-only map, measured on the compiler benchmark fixtures
+(instructions per compile, render function beside `setup`):
 
-| Fixture       | Lane   | Main (instructions) | `templateSourceMap: true` |
-| ------------- | ------ | ------------------: | ------------------------: |
-| small         | client |             852,786 |                    +15.2% |
-| small         | server |             920,223 |                     +4.1% |
-| medium        | client |           2,201,178 |                    +55.4% |
-| medium        | server |           3,736,790 |                     +3.5% |
-| large         | client |          20,008,335 |                     +8.0% |
-| large         | server |          20,367,200 |                    −10.5% |
-| stress-interp | client |           6,507,941 |                   +106.6% |
-| stress-interp | server |          11,252,086 |                    +29.3% |
-
-Template source maps become the default once the native template emitter
-records its own links, which removes the second lane.
+| Fixture       | Lane   | Script-only map (instructions) | `templateSourceMap: true` |
+| ------------- | ------ | -----------------------------: | ------------------------: |
+| small         | client |                        835,421 |                     +9.7% |
+| medium        | client |                      2,173,038 |                    +29.6% |
+| large         | client |                     19,940,745 |                    +11.2% |
+| stress-interp | client |                      6,468,881 |                    +68.7% |
 
 ## How It Works
 

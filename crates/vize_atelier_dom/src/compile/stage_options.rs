@@ -334,7 +334,7 @@ pub(super) fn dom_compat_caps(
     }
     caps
 }
-const fn l2_codegen_sections(sections: DomEmitSections) -> CodegenSections {
+pub(super) const fn l2_codegen_sections(sections: DomEmitSections) -> CodegenSections {
     CodegenSections {
         imports_len: sections.imports_len,
         assets_start: sections.assets_start,
@@ -366,7 +366,7 @@ const fn l2_binding_kind(kind: BindingType) -> BindingKind {
     }
 }
 
-fn record_l2_budget(
+pub(super) fn record_l2_budget(
     budget: vize_l4::targets::dom::artifact::DomEmitBudget,
     pre_s2_walks: Option<WalkCounts>,
 ) {

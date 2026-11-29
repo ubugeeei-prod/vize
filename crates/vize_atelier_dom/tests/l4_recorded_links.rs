@@ -159,6 +159,8 @@ fn recorded(source: &str, surface: &Surface) -> Option<(String, String)> {
         false,
         true,
         TemplateSyntaxMode::Standard,
+        None,
+        false,
     )
     .ok()?;
     let plain = emit_dom_source_with_options_captured_slot_scope_environment_and_syntax(

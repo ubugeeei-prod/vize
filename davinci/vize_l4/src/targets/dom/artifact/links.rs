@@ -106,37 +106,46 @@ pub(super) fn attribute_value_span(source: &str, span: Span) -> Span {
     Span::new(start, start + len32(inner))
 }
 
+/// Where a loop's value, key and index aliases were authored, for a composed
+/// map. The compatibility parser decodes a `v-for` value that holds a
+/// character reference into a copy, whose aliases map to nothing.
+#[inline]
+pub(super) fn alias_spans(source: &str, binding: &vize_l2::op::ForBinding<'_>) -> [Span; 3] {
+    let value = binding.value.span();
+    let end = binding.source.span().end.max(value.end);
+    if source
+        .get(value.start as usize..end as usize)
+        .is_none_or(|authored| authored.contains('&'))
+    {
+        return [UNAUTHORED; 3];
+    }
+    [
+        value,
+        binding.key.map_or(UNAUTHORED, |key| key.span()),
+        binding.index.map_or(UNAUTHORED, |index| index.span()),
+    ]
+}
+
 /// The tag name of the first element, in document order, authored with
 /// exactly `tag`: where a resolved asset is linked, since every use shares
 /// one resolution.
 #[inline]
-pub(super) fn first_tag_span(region: &Region<'_>, source: &str, tag: &str) -> Option<Span> {
+pub(super) fn first_tag_span(region: &Region<'_>, tag: &str) -> Option<Span> {
     region.ops.iter().find_map(|op| match op {
         Op::Element(element) if element.tag == tag => Some(tag_span(element.span, tag)),
-        Op::Element(element) => first_tag_span(&element.children, source, tag),
-        Op::Component(component) => {
-            let authored = tag_span(component.span, tag);
-            if source.get(authored.start as usize..authored.end as usize) == Some(tag)
-                && source
-                    .as_bytes()
-                    .get(authored.end as usize)
-                    .is_some_and(|next| {
-                        !next.is_ascii_alphanumeric() && !matches!(next, b'-' | b'_' | b'.' | b':')
-                    })
-            {
-                Some(authored)
-            } else {
-                first_tag_span(&component.children, source, tag)
-            }
-        }
+        Op::Element(element) => first_tag_span(&element.children, tag),
+        // A component is found by the name it resolves (a `vue:` selector's
+        // included), and linked at its tag, as the compatibility pass does.
+        Op::Component(component) if component.name == tag => Some(tag_span(component.span, tag)),
+        Op::Component(component) => first_tag_span(&component.children, tag),
         Op::If(if_op) => if_op
             .branches
             .iter()
-            .find_map(|branch| first_tag_span(&branch.region, source, tag)),
-        Op::For(for_op) => first_tag_span(&for_op.region, source, tag),
-        Op::OriginalFor(for_op) => first_tag_span(&for_op.region, source, tag),
-        Op::Slot(slot) => first_tag_span(&slot.fallback, source, tag),
-        Op::And(and) => first_tag_span(&and.region, source, tag),
+            .find_map(|branch| first_tag_span(&branch.region, tag)),
+        Op::For(for_op) => first_tag_span(&for_op.region, tag),
+        Op::OriginalFor(for_op) => first_tag_span(&for_op.region, tag),
+        Op::Slot(slot) => first_tag_span(&slot.fallback, tag),
+        Op::And(and) => first_tag_span(&and.region, tag),
         Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => None,
     })
 }
@@ -364,5 +373,85 @@ impl<L: DomLinks> EmitCx<'_, L> {
         } else {
             self.buf.push(text);
         }
+    }
+}
+
+impl<L: DomLinks> EmitCx<'_, L> {
+    /// In a composed map, anchor what is written next at the template slice
+    /// `authored` (a component tag read through its setup binding).
+    #[inline(always)]
+    pub(super) fn anchor_composed(&mut self, authored: &str) {
+        if L::RECORDING {
+            self.record_composed_anchor(authored);
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn record_composed_anchor(&mut self, authored: &str) {
+        if let Some(span) = authored_span(self.source, authored) {
+            let at = u32::try_from(self.buf.code.len()).unwrap_or(u32::MAX);
+            self.buf.push_composed(crate::write::SpanLink {
+                generated: Span::new(at, at),
+                authored: Span::new(span.start, span.start),
+                name: None,
+                segment: true,
+            });
+        }
+    }
+
+    /// Push a `v-for` alias authored at `span`. In a composed map an alias
+    /// spelled as authored maps to its own bytes; a rewritten one to nothing.
+    #[inline(always)]
+    pub(super) fn push_alias(&mut self, text: &str, span: Span) {
+        if L::RECORDING {
+            self.record_composed_alias(text, span);
+        }
+        self.buf.push(text);
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn record_composed_alias(&mut self, text: &str, span: Span) {
+        // Only the authored bytes themselves: an alias the lowering copied
+        // (decoded, erased) was rewritten and maps to nothing.
+        if authored_span(self.source, text).is_none_or(|authored| authored != span) {
+            return;
+        }
+        let at = u32::try_from(self.buf.code.len()).unwrap_or(u32::MAX);
+        self.buf.push_composed(crate::write::SpanLink {
+            generated: Span::new(at, at + len32(text)),
+            authored: span,
+            name: None,
+            segment: true,
+        });
+    }
+}
+
+impl<L: DomLinks> EmitCx<'_, L> {
+    /// Push a prefixed handler. A cached reference is guarded and forwarded
+    /// (`(...args) => (f && f(...args))`), and the compatibility codegen
+    /// links both reads, not the callback around them.
+    #[cold]
+    #[inline(never)]
+    pub(super) fn push_prefixed_handler(&mut self, text: &str, expr: &vize_l2::expr::ExprRef<'_>) {
+        let span = self.node_span(expr.source(), expr.span());
+        let guarded = text
+            .strip_prefix("(...args) => (")
+            .and_then(|rest| rest.strip_suffix("(...args))"))
+            .and_then(|reads| {
+                let half = reads.len().checked_sub(4)? / 2;
+                let (first, rest) = (reads.get(..half)?, reads.get(half..)?);
+                (rest.strip_prefix(" && ")? == first).then_some(first)
+            });
+        let Some(read) = guarded else {
+            self.push_expr(text, span);
+            return;
+        };
+        self.buf.push("(...args) => (");
+        self.push_expr(read, span);
+        self.buf.push(" && ");
+        self.push_expr(read, span);
+        self.buf.push("(...args))");
     }
 }

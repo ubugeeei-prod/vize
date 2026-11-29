@@ -57,6 +57,9 @@ pub(in crate::targets::dom::artifact) fn push_tag<L: DomLinks>(
     else {
         return false;
     };
+    // A composed map anchors the binding read at its tag: a resolved asset
+    // is anchored where it resolves, a binding is read in place.
+    cx.anchor_composed(component);
     // `push_component_binding_tag`: an inlined render function reads the
     // binding straight from the closure, through `_unref` when the script
     // may have rebound it.

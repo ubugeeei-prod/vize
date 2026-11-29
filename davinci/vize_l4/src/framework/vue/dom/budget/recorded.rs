@@ -3,8 +3,8 @@
 use alloc::vec::Vec;
 
 use super::{
-    DomEmit, DomEmitOptions, EmitError, LegacyCaps, NoObserver,
-    emit_dom_source_with_options_and_observer_linked,
+    BudgetObserver, DomEmit, DomEmitBudget, DomEmitOptions, EmitError, LegacyCaps, NoObserver,
+    SurfacePreflight, emit_dom_source_with_options_and_observer_linked,
 };
 use crate::write::SpanLink;
 
@@ -20,6 +20,30 @@ pub struct RecordedDomEmit {
     /// Links from [`DomEmit::code`] bytes to `source` bytes, in emission
     /// order: the links the compatibility codegen's document keeps.
     pub links: Vec<SpanLink>,
+    /// The links only a map composed into a Vue file's carries (setup-binding
+    /// tag reads, `v-for` aliases), each with the number of [`Self::links`]
+    /// recorded before it.
+    pub composed: Vec<(usize, SpanLink)>,
+    /// The emit's walk budget, when it was observed.
+    pub budget: Option<DomEmitBudget>,
+}
+
+impl RecordedDomEmit {
+    /// [`Self::links`] with [`Self::composed`] merged in, in emission order:
+    /// the links of a map composed into a Vue file's.
+    #[must_use]
+    pub fn composed_links(&self) -> Vec<SpanLink> {
+        let mut links = Vec::with_capacity(self.links.len() + self.composed.len());
+        let mut composed = self.composed.iter().peekable();
+        for (index, link) in self.links.iter().enumerate() {
+            while let Some((_, extra)) = composed.next_if(|(at, _)| *at <= index) {
+                links.push(extra.clone());
+            }
+            links.push(link.clone());
+        }
+        links.extend(composed.map(|(_, extra)| extra.clone()));
+        links
+    }
 }
 
 /// [`super::emit_dom_source_with_options_captured_slot_scope_environment_and_syntax`]
@@ -40,21 +64,48 @@ pub fn emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax(
     no_slotted: bool,
     development: bool,
     syntax: TemplateSyntaxMode,
+    preflight: Option<&mut dyn SurfacePreflight>,
+    observe: bool,
 ) -> Result<RecordedDomEmit, EmitError> {
-    emit_dom_source_with_options_and_observer_linked::<_, DomRecorded>(
-        allocator,
-        source,
-        caps,
-        options,
-        &mut NoObserver,
-        syntax,
-        strict_slot_params,
-        no_slotted,
-        development,
-        None,
-    )
-    .map(|(observed, links)| RecordedDomEmit {
-        emit: observed.emit,
-        links: links.into_recorded().into_links(),
+    let mut transform = BudgetObserver::new();
+    let emitted = if observe {
+        emit_dom_source_with_options_and_observer_linked::<_, DomRecorded>(
+            allocator,
+            source,
+            caps,
+            options,
+            &mut transform,
+            syntax,
+            strict_slot_params,
+            no_slotted,
+            development,
+            preflight,
+        )
+    } else {
+        emit_dom_source_with_options_and_observer_linked::<_, DomRecorded>(
+            allocator,
+            source,
+            caps,
+            options,
+            &mut NoObserver,
+            syntax,
+            strict_slot_params,
+            no_slotted,
+            development,
+            preflight,
+        )
+    };
+    emitted.map(|(observed, links)| {
+        let (links, composed) = links.into_parts();
+        RecordedDomEmit {
+            budget: observe.then_some(DomEmitBudget {
+                transform,
+                emit_walks: 1,
+                emit_visits: observed.emit_visits,
+            }),
+            emit: observed.emit,
+            links: links.into_links(),
+            composed,
+        }
     })
 }
