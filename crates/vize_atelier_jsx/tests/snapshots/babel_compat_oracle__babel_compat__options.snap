@@ -228,12 +228,12 @@ const A = defineComponent((props: {
   foo: string;
 }) => () => _createVNode("div", null, [props.foo]));
 ### vize (vdom, babel compat)
-import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+import { createElementVNode as _createElementVNode } from "vue"
 
 import { defineComponent } from 'vue';
 const A = defineComponent((props: { foo: string }) => () => (() => {
 return ((_ctx, _cache) => {
-  return (_openBlock(), _createElementBlock("div", null, [
+  return (_createElementVNode("div", null, [
     props.foo
   ]))
 })(undefined, [])
@@ -261,12 +261,12 @@ const A = defineComponent((props: {
   name: "A"
 });
 ### vize (vdom, babel compat)
-import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+import { createElementVNode as _createElementVNode } from "vue"
 
 import { defineComponent } from 'vue';
 const A = defineComponent((props: { foo: string }) => () => (() => {
 return ((_ctx, _cache) => {
-  return (_openBlock(), _createElementBlock("div", null, [
+  return (_createElementVNode("div", null, [
     props.foo
   ]))
 })(undefined, [])
