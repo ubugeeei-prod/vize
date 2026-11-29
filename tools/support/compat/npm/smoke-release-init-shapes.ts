@@ -2,6 +2,10 @@ import { VITE_VUE_JS_CHECKJS_SHAPE } from "./smoke-release-init-js-shapes.ts";
 import type { PackageManager, PackageManagerId } from "./smoke-release-init-managers.ts";
 import type { CheckReportFile } from "./smoke-release-init-outcome.ts";
 
+// Generated-project imports spell their specifiers through JSON.stringify: a
+// quoted `.vue` specifier after `from` reads to the tooling planner as a
+// missing module of this file and would leave every importer's closure open.
+
 /**
  * Matrix data for the fresh-project release smoke (#3956).
  *
@@ -80,7 +84,7 @@ function appSource(broken: boolean): string {
     "</template>",
     "",
     '<script setup lang="ts">',
-    'import HelloWorld from "./components/HelloWorld.vue";',
+    `import HelloWorld from ${JSON.stringify("./components/HelloWorld.vue")};`,
     "",
     broken ? APP_TITLE_BROKEN : APP_TITLE_CLEAN,
     "</script>",
@@ -147,7 +151,7 @@ function viteVueTsFiles(peers: Peers): Record<string, string> {
     ].join("\n"),
     "src/main.ts": [
       'import { createApp } from "vue";',
-      'import App from "./App.vue";',
+      `import App from ${JSON.stringify("./App.vue")};`,
       "",
       'createApp(App).mount("#app");',
       "",

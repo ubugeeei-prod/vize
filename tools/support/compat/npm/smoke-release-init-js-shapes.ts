@@ -1,13 +1,17 @@
 import type { PackageManager } from "./smoke-release-init-managers.ts";
 import type { Peers, ProjectShape } from "./smoke-release-init-shapes.ts";
 
+// Generated-project imports spell their specifiers through JSON.stringify: a
+// quoted `.vue` specifier after `from` reads to the tooling planner as a
+// missing module of this file and would leave every importer's closure open.
+
 const MAIN_LABEL_CLEAN = '"root"';
 const MAIN_LABEL_BROKEN = "42";
 
 function mainJsSource(broken: boolean): string {
   return [
     'import { createApp } from "vue";',
-    'import App from "./App.vue";',
+    `import App from ${JSON.stringify("./App.vue")};`,
     "",
     "/** @type {string} */",
     `const mountLabel = ${broken ? MAIN_LABEL_BROKEN : MAIN_LABEL_CLEAN};`,
@@ -25,7 +29,7 @@ function appJsSource(): string {
     "</template>",
     "",
     "<script setup>",
-    'import HelloWorld from "./components/HelloWorld.vue";',
+    `import HelloWorld from ${JSON.stringify("./components/HelloWorld.vue")};`,
     "",
     'const message = "vize";',
     "</script>",

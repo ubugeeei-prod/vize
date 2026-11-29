@@ -254,8 +254,7 @@ test("runtime writer preserves the complete stable Node project fixture", () =>
         'import { defineConfig } from "vite";\nimport vize from "@vizejs/vite-plugin";\n\nexport default defineConfig({\n  plugins: [vize()],\n  build: { outDir: "dist", emptyOutDir: true },\n});\n',
       "App.vue":
         '<template>\n  <button class="smoke" @click="count++">{{ label }} {{ count }}</button>\n</template>\n\n<script setup lang="ts">\nimport { ref } from "vue";\n\nconst label: string = "vize smoke";\nconst count = ref(0);\n</script>\n\n<style scoped>\n.smoke {\n  color: #0f766e;\n}\n</style>\n',
-      "main.ts":
-        'import { createApp } from "vue";\nimport App from "./App.vue";\n\ncreateApp(App).mount("#app");\n',
+      "main.ts": `import { createApp } from "vue";\nimport App from ${JSON.stringify("./App.vue")};\n\ncreateApp(App).mount("#app");\n`,
       "Format.vue":
         '<template><p>{{message}}</p></template><script setup lang="ts">const message:string="format"</script>\n',
       "Oxlint.vue":

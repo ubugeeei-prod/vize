@@ -315,7 +315,7 @@ export function writeRuntimeSmokeProject(installDir: string): void {
   );
   writeText(
     path.join(sourceDir, "main.ts"),
-    'import { createApp } from "vue";\nimport App from "./App.vue";\n\ncreateApp(App).mount("#app");\n',
+    `import { createApp } from "vue";\nimport App from ${JSON.stringify("./App.vue")};\n\ncreateApp(App).mount("#app");\n`,
   );
   writeText(
     path.join(sourceDir, "Format.vue"),
