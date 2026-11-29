@@ -12,7 +12,7 @@ type GoldenEntry = { file: string; sha256: string };
 type Identity = { file: string; sha256: string; bytes: number };
 type Edit = { before: string; after: string };
 
-const receiptSha256 = "8669be0601b3dfe6e489c10f0829c693fd0018b12d23dee710ad3ec31871509b";
+const receiptSha256 = "28c0ba9d6acfe4b0a77e0f0dac8799e5ec45cd656f430d57daa4ae2dacd2bdcb";
 const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 
 /** Every byte offset at which an edit starts, with the bytes it adds. */
@@ -37,7 +37,7 @@ function editSites(text: string, helper: Edit, generated: Edit[]) {
  */
 export function applyJsxRequiredKeys(previous: Buffer): Buffer {
   const text = previous.toString("utf8");
-  const sites = editSites(text, jsxRequiredKeysHelperEdit(), [jsxRequiredKeysOwnerExportEdit()]);
+  const sites = editSites(text, jsxRequiredKeysHelperEdit(), [jsxRequiredKeysOwnerExportEdit]);
   const starts = sites.map(({ at }) => Buffer.byteLength(text.slice(0, at)));
   const growth = sites.map(
     ({ edit }) => Buffer.byteLength(edit.after) - Buffer.byteLength(edit.before),
@@ -95,7 +95,7 @@ export function jsxRequiredKeysPredecessor(
   assert.deepEqual(applyJsxRequiredKeys(previous), bytes);
   // Completion data positions sit after every edit and move by their growth.
   const text = previous.toString("utf8");
-  const sites = editSites(text, jsxRequiredKeysHelperEdit(), [jsxRequiredKeysOwnerExportEdit()]);
+  const sites = editSites(text, jsxRequiredKeysHelperEdit(), [jsxRequiredKeysOwnerExportEdit]);
   for (const moved of Object.values(receipt.completionDataPositions) as Array<{
     before: number;
     after: number;

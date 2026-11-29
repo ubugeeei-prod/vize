@@ -13,7 +13,7 @@ pub(super) fn slots(predecessor: &'static str) -> &'static str {
         include_str!(
             "../fixtures/public-instance-options-api-slots/successor-jsx-required-keys/receipt.json"
         ),
-        "0bcd4fe10f0fe85069de0766450541c4355ed7be90fa4697cd17be160857369f",
+        "21ced05cabc0f07ec2bdb815c3cc8e55e095d73f9468b0c93f626da43beb653a",
         PULL_REQUEST,
         predecessor,
         successor,
@@ -29,7 +29,7 @@ pub(super) fn mixed_vue2(predecessor: &'static str) -> &'static str {
         include_str!(
             "../fixtures/public-instance-mixed-vue2/successor-jsx-required-keys/receipt.json"
         ),
-        "7ab646594631a4e0acd31fbd3fb591bf375167884016679a25e38b88dabdd823",
+        "53b6211477de7e2fa3727c32ad9ec0c2874682efd45e1910b0f6a26412081717",
         PULL_REQUEST,
         predecessor,
         successor,

@@ -4,17 +4,17 @@
   "predecessor": {
     "path": "successor-shared-dom-types/projection-record.txt",
     "bytes": 2234,
-    "sha256": "25f6f69340784410617f49417fc856f6af6449a9bfdc48dc0061f8b04f5ee5a6"
+    "sha256": "7f5c09cb02eb9f9ae708c7577490b019917e937cf750af8317b79298996094e0"
   },
   "successor": {
     "path": "successor-jsx-required-keys/projection-record.txt",
     "bytes": 2234,
-    "sha256": "58c3cb292fabb929f425991318bb3965adb826921c7b8d1fae185ae40cda24e5"
+    "sha256": "be34534f7798dc7f938dc4d997cf306e983a5648c3f3710b40e7aeb1492bd357"
   },
   "delta": {
-    "canonGeneratedTextBytes": 1365,
-    "contentMapperGeneratedTextBytes": 1365,
-    "maestroGeneratedTextBytes": 1365,
+    "canonGeneratedTextBytes": -43,
+    "contentMapperGeneratedTextBytes": -43,
+    "maestroGeneratedTextBytes": -43,
     "contentMapperMappings": 0,
     "contentMapperAuthoredHits": 0
   },

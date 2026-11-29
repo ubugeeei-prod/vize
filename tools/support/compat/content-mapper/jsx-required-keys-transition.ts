@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 export const jsxRequiredKeysRecord = "tests/_fixtures/tooling/jsx-required-keys.json";
 export const jsxRequiredKeysRecordSha256 =
-  "72f49c8729f7af574f77d5b8f7844a015d252235fa1a1ac5c266874b18fb0d7f";
+  "0017b64670c1749be32a3a22b28c5294c5aaddc548176f3ad78ca92a0bd40a55";
 
 type Identity = { bytes: number; sha256: string };
 type Hunk = { before: string; after: string };
@@ -14,7 +14,6 @@ interface Transition {
   credit: { compiled: boolean; native: boolean; performance: boolean };
   files: Array<{ path: string; before: Identity; after: Identity; hunks: Hunk[] }>;
   generatedEdits: Hunk[];
-  ownerExportEdit: Hunk;
 }
 
 const identity = (text: string): Identity => ({
@@ -94,6 +93,7 @@ export function jsxRequiredKeysGeneratedEdits(): Hunk[] {
 }
 
 /** The export list edit of an editor module that keeps the helpers module-local. */
-export function jsxRequiredKeysOwnerExportEdit(): Hunk {
-  return load().ownerExportEdit;
-}
+export const jsxRequiredKeysOwnerExportEdit: Hunk = {
+  before: "$ComponentFallthroughProps, $RelaxedDynamicUnionExtra };",
+  after: "$ComponentFallthroughProps };",
+};
