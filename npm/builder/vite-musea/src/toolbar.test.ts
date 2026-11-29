@@ -7,7 +7,6 @@ import { normalizeToolbar, parseToolbarGlobals, resolveToolbarGlobals } from "./
 import { generatePreviewGlobals } from "./preview/globals.ts";
 import { generateGalleryGlobalsScript } from "./gallery/globals.ts";
 import { generatePreviewModule, generatePreviewModuleWithProps } from "./preview/index.ts";
-import { previewFeedbackSuccessor } from "./preview-feedback-successor.ts";
 import type { ArtFileInfo } from "./types/art.ts";
 
 const toolbar = normalizeToolbar([
@@ -143,39 +142,13 @@ void test("dev/static config safely serializes controls and preview snapshots re
     );
     assert.equal(
       code,
-      previewFeedbackSuccessor(
-        readFileSync(
-          new URL(
-            `../../../../tests/_fixtures/differential/musea/preview-prop-snapshots-${name}.js.txt`,
-            import.meta.url,
-          ),
-          "utf8",
+      readFileSync(
+        new URL(
+          `../../../../tests/_fixtures/differential/musea/preview-prop-snapshots-${name}.js.txt`,
+          import.meta.url,
         ),
-        name as "default" | "props",
+        "utf8",
       ),
-    );
-  }
-});
-
-void test("preview feedback successors refuse altered or already-updated frozen packets", () => {
-  for (const name of ["default", "props"] as const) {
-    const predecessor = readFileSync(
-      new URL(
-        `../../../../tests/_fixtures/differential/musea/preview-prop-snapshots-${name}.js.txt`,
-        import.meta.url,
-      ),
-      "utf8",
-    );
-    const successor = previewFeedbackSuccessor(predecessor, name);
-    assert.notEqual(successor, predecessor);
-    for (const changed of [
-      `${predecessor}\n`,
-      predecessor.replace("musea:ready", "musea:other"),
-      successor,
-    ])
-      assert.throws(() => previewFeedbackSuccessor(changed, name));
-    assert.throws(() =>
-      previewFeedbackSuccessor(predecessor, name === "default" ? "props" : "default"),
     );
   }
 });
