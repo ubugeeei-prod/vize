@@ -17,6 +17,7 @@ jobs:
       VIZE_CAPTURE_NEGATIVE_CASE: children/embedded-element
       VIZE_CAPTURE_CHANGED_TARGET: all
       VIZE_CAPTURE_EMBEDDED_REVIEW: '1'
+      VIZE_EXPECT_NESTED_RUNTIME_SUCCESS: '1'
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -25,7 +26,7 @@ jobs:
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: c22d137d0efa86de904056a0b098060ceda7eaf6
+          ref: cd5fb9c39e4a5479545aefa284f932de7bdade3a
           path: head
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with: { version: 1.8.0, node-version: 24.14.0, run-install: false }

@@ -65,12 +65,14 @@ if os.environ.get('VIZE_CAPTURE_EMBEDDED_REVIEW') == '1':
     (out/'head-nested-runtime.stdout.txt').write_text(run.stdout)
     (out/'head-nested-runtime.stderr.txt').write_text(run.stderr)
     assert (out/'head-nested-runtime.json').exists(), run.stderr[-5000:]
+    if os.environ.get('VIZE_EXPECT_NESTED_RUNTIME_SUCCESS') == '1':
+        assert run.returncode == 0, run.stderr[-5000:]+run.stdout[-3000:]
     packet = json.loads((out/'head-nested-runtime.json').read_text())
     assert len(packet['cases']) == 4
     receipt['nestedRuntimeCapture'] = {'argv':argv,'status':run.returncode,'changed':[[row['name'],row['mode']] for row in packet['cases'] if row['current'] != row['expected']]}
     env.pop('VIZE_JSX_NESTED_RUNTIME_CAPTURE')
-    env['INSTA_UPDATE'] = 'always'
-    for target in ['jsx_history','babel_compat_oracle','control_flow','parity_vdom','parity_vapor','parity_tsx']:
+    env['INSTA_UPDATE'] = 'no' if os.environ.get('VIZE_EXPECT_NESTED_RUNTIME_SUCCESS') == '1' else 'always'
+    for target in ['jsx_history','babel_compat_oracle','control_flow','parity_vdom','parity_vapor','parity_tsx','compiler_corpus']:
         argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx','--test',target,'--','--nocapture']
         run = subprocess.run(argv,cwd=root/'head',env=env,capture_output=True,text=True,timeout=600)
         (out/('head-'+target+'.stdout.txt')).write_text(run.stdout)
