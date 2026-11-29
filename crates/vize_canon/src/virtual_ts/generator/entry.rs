@@ -1,13 +1,37 @@
 //! Public entry points for virtual TypeScript generation: thin wrappers that
 //! fix offsets and generation flags before delegating to
-//! [`super::generate_virtual_ts_with_offsets_and_checks`].
+//! [`super::generate_virtual_ts_with_shared_parses`].
 
 use vize_croquis::Croquis;
 
 use crate::virtual_ts::generic_parameters::GenericParameters;
 use crate::virtual_ts::types::{VirtualTsGenerationOptions, VirtualTsOptions, VirtualTsOutput};
 
-use super::generate_virtual_ts_with_offsets_and_checks;
+use super::generate_virtual_ts_with_shared_parses;
+#[cfg(feature = "original-import-products")]
+pub use super::imports::{OriginalImportError, OriginalImportFacts};
+
+/// [`generate_virtual_ts_with_shared_parses`] with every script read parsed
+/// privately, for callers outside a projection that shares its parses.
+pub(crate) fn generate_virtual_ts_with_offsets_and_checks(
+    summary: &Croquis,
+    script_content: Option<&str>,
+    template_ast: Option<&vize_relief::RootNode<'_>>,
+    script_offset: u32,
+    template_offset: u32,
+    options: &VirtualTsOptions,
+    generation_options: VirtualTsGenerationOptions<'_>,
+) -> VirtualTsOutput {
+    generate_virtual_ts_with_shared_parses(
+        summary,
+        script_content,
+        template_ast,
+        script_offset,
+        template_offset,
+        options,
+        (generation_options, None),
+    )
+}
 
 /// Generate virtual TypeScript from Vue SFC analysis.
 ///
@@ -51,6 +75,38 @@ pub fn generate_virtual_ts_with_offsets(
         options,
         VirtualTsGenerationOptions::default(),
     )
+}
+
+/// Generate the complete ordinary Canon document while original L2 import
+/// declarations replace its compatibility import-slice parses. The facts must
+/// belong to this exact script buffer and every selected import statement.
+/// This explicit entry does not choose a production backend or admit a File.
+#[cfg(feature = "original-import-products")]
+#[inline]
+pub fn generate_virtual_ts_with_original_imports(
+    summary: &Croquis,
+    script_content: &str,
+    template_ast: Option<&vize_relief::RootNode<'_>>,
+    script_offset: u32,
+    template_offset: u32,
+    options: &VirtualTsOptions,
+    original: &OriginalImportFacts<'_>,
+) -> Result<VirtualTsOutput, OriginalImportError> {
+    original.validate(summary, Some(script_content))?;
+    Ok(generate_virtual_ts_with_offsets_and_checks(
+        summary,
+        Some(script_content),
+        template_ast,
+        script_offset,
+        template_offset,
+        options,
+        VirtualTsGenerationOptions {
+            original_imports: (!summary.import_statements.is_empty()
+                || original.whitespace_source().is_some())
+            .then_some(original),
+            ..Default::default()
+        },
+    ))
 }
 
 /// Generate virtual TypeScript for a Croquis analyzed on merged script text.

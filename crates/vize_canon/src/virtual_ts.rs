@@ -89,13 +89,20 @@ mod types;
 #[cfg(test)]
 mod unknown_props_tests;
 
+#[cfg(feature = "original-import-products")]
+pub use generator::entry::{
+    OriginalImportError, OriginalImportFacts, generate_virtual_ts_with_original_imports,
+};
 pub use generator::setup_helpers::owned_emit_navigation_source_ranges;
 pub use generator::{
     entry::generate_virtual_ts_with_generic, entry::generate_virtual_ts_with_split_offsets,
     generate_virtual_ts, generate_virtual_ts_with_offsets,
     generate_virtual_ts_with_offsets_legacy_vue2, generate_virtual_ts_with_offsets_options_api,
 };
-pub(crate) use generator::{extract_declared_name, generate_virtual_ts_with_offsets_and_checks};
+pub(crate) use generator::{
+    extract_declared_name, generate_virtual_ts_with_offsets_and_checks,
+    generate_virtual_ts_with_shared_parses,
+};
 #[cfg(feature = "native")]
 pub(crate) use helpers::ERROR_COMPONENT_STUB;
 pub use helpers::{
