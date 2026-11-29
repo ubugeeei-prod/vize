@@ -71,6 +71,8 @@ pub(super) struct Transport {
     pub(super) state: Arc<ServerState>,
     pub(super) readiness: super::super::SharedReadiness,
     answered: Vec<Value>,
+    sent: Mutex<Vec<Value>>,
+    phase: Option<(&'static str, usize)>,
     _configuration: Option<super::super::super::ConfigurationWatchTransportLease>,
     #[cfg(feature = "experimental-source-navigation")]
     _module: Option<super::super::super::ModuleLinkTerminationLease>,
@@ -114,6 +116,8 @@ impl Transport {
             state,
             readiness,
             answered: Vec::new(),
+            sent: Mutex::new(Vec::new()),
+            phase: None,
             _configuration: configuration,
             #[cfg(feature = "experimental-source-navigation")]
             _module: module,
@@ -126,6 +130,7 @@ impl Transport {
     }
     pub(super) fn send(&self, value: Value) {
         let body = serde_json::to_vec(&value).unwrap();
+        self.sent.lock().push(value);
         let header = vize_l0::cstr!("Content-Length: {}\r\n\r\n", body.len());
         let wake = {
             let mut input = self.input.lock();
@@ -185,9 +190,48 @@ impl Transport {
             self.send(serde_json::json!({"jsonrpc":"2.0","id":message["id"],"result":result}));
         }
     }
+    pub(super) fn phase(&mut self, phase: &'static str, baseline_reads: usize) {
+        self.phase = Some((phase, baseline_reads));
+    }
+    fn report_failure(&self) {
+        let Some((phase, baseline_reads)) = self.phase else {
+            return;
+        };
+        let producers: Vec<_> = self
+            .readiness
+            .current
+            .lock()
+            .iter()
+            .map(|(uri, generation)| {
+                serde_json::json!({
+                    "uri": uri,
+                    "prepared": generation.completion.peek().map(Option::is_some),
+                    "finished": generation.finished.load(std::sync::atomic::Ordering::SeqCst)
+                })
+            })
+            .collect();
+        let reads = self
+            .readiness
+            .reads
+            .load(std::sync::atomic::Ordering::SeqCst);
+        eprintln!(
+            "{}",
+            serde_json::json!({
+                "schema": "vize.lsp.controlled-transport.failure",
+                "version": 1,
+                "phase": phase,
+                "baselineReadEntries": baseline_reads,
+                "currentReadEntries": reads,
+                "readEntryDelta": reads.saturating_sub(baseline_reads),
+                "producers": producers,
+                "sent": self.sent.lock().clone(),
+                "received": self.messages()
+            })
+        );
+    }
     pub(super) fn until(&mut self, condition: impl Fn(&Self) -> bool) {
         crate::runtime::block_on(async {
-            crate::runtime::timeout(
+            let outcome = crate::runtime::timeout(
                 Duration::from_secs(10),
                 poll_fn(|cx| {
                     if let Some(extra) = &mut self.extra
@@ -208,8 +252,11 @@ impl Transport {
                     }
                 }),
             )
-            .await
-            .expect("controlled transport made no progress");
+            .await;
+            if outcome.is_err() {
+                self.report_failure();
+            }
+            outcome.expect("controlled transport made no progress");
         });
     }
 }

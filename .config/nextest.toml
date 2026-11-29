@@ -249,3 +249,12 @@ slow-timeout = "60s"
 path = "junit.xml"
 store-success-output = false
 store-failure-output = true
+
+# Retain concrete future layout from the two unchanged completion regressions.
+# This changes JUnit output only, never selection, stacks or retry behavior.
+[[profile.default.overrides]]
+filter = '''package(=vize_maestro) & (
+  test(=server::handlers::tests::css::jsx_style_elements_keep_completion_and_hover_opt_in_precedence) |
+  test(=server::handlers::tests::requests::responses::root_completion_returns_block_snippet_labels)
+)'''
+junit.store-success-output = true

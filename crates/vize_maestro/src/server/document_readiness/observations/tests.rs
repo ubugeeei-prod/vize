@@ -1,5 +1,4 @@
 //! Weak/live and raw-empty fallbacks must remain distinct.
-#![expect(clippy::unwrap_used, reason = "authored URI is a pinned test literal")]
 use super::*;
 #[test]
 fn expired_live_authority_refuses_and_untracked_source_fallbacks_keep_their_raw_revision() {

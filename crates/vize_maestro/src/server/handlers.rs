@@ -121,11 +121,29 @@ impl LanguageServer for MaestroServer {
     }
 
     async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {
-        self.prepared_request(async {
+        let operation = async {
             let server = self.for_pos(&params.text_document_position).await;
             server.completion_response(params).await
-        })
-        .await
+        };
+        #[cfg(test)]
+        let inline_operation_bytes = std::mem::size_of_val(&operation);
+        let operation = Box::pin(operation);
+        #[cfg(test)]
+        let pinned_handle_bytes = std::mem::size_of_val(&operation);
+        let guarded = self.prepared_request(operation);
+        #[cfg(test)]
+        eprintln!(
+            "{}",
+            serde_json::json!({
+                "schema": "vize.lsp.completion.readiness-future-layout",
+                "version": 1,
+                "inlineOperationBytes": inline_operation_bytes,
+                "pinnedOperationHandleBytes": pinned_handle_bytes,
+                "guardedWithPinnedOperationBytes": std::mem::size_of_val(&guarded),
+                "measurement": "concrete future layout; not peak stack or runtime cause"
+            })
+        );
+        guarded.await
     }
 
     async fn completion_resolve(&self, item: CompletionItem) -> Result<CompletionItem> {

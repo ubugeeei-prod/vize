@@ -67,14 +67,21 @@ fn all_three_formatter_waits_cancel_in_four_slots_while_unrelated_source_progres
     .unwrap();
     let other = Url::from_file_path(root.path().join("Warm.vue")).unwrap();
     let mut t = Transport::new(true);
+    t.phase("initialize", 0);
     initialize(&mut t, root.path(), case["initializationOptions"].clone());
+    t.phase("warm source reply", 0);
     open(&t, &other, &Value::String("<template/>\n".into()), 1);
     lens(&t, &other, 2);
     assert_eq!(result(&mut t, 2), Value::Null);
+    t.phase(
+        "cold source admission held",
+        t.readiness.reads.load(Ordering::SeqCst),
+    );
     let held = hold(&uri, false);
     open(&t, &uri, &case["files"]["App.vue"], 1);
     t.until(|_| held.entered.lock().is_some());
     let before = t.readiness.reads.load(Ordering::SeqCst);
+    t.phase("three formatter wait entries", before);
     let methods = events["readers"]["formatters"].as_array().unwrap();
     assert_eq!(methods.len(), 3);
     for (index, method) in methods.iter().enumerate() {
@@ -88,6 +95,7 @@ fn all_three_formatter_waits_cancel_in_four_slots_while_unrelated_source_progres
         );
     }
     t.until(|t| t.readiness.reads.load(Ordering::SeqCst) >= before + 3);
+    t.phase("three cancellation responses", before);
     for id in 20..23 {
         assert_eq!(t.response(id), None);
         t.send(json!({"jsonrpc":"2.0","method":"$/cancelRequest","params":{"id":id}}));
@@ -99,6 +107,7 @@ fn all_three_formatter_waits_cancel_in_four_slots_while_unrelated_source_progres
             events["cancelledCode"]
         );
     }
+    t.phase("unrelated warm source reply while cold source held", before);
     lens(&t, &other, 30);
     assert_eq!(result(&mut t, 30), Value::Null);
     held.release.send(()).unwrap();
