@@ -13,99 +13,10 @@
       "id": 15294637256,
       "sha256": "2abf20d9de749002dfed2e56300b1d82f84a639622fbc213a977eed7a2a8e04c"
     },
-    "scope": "Original real diagnostic and emitted-source-map witness; no SDK/native build or installed/UI pass inferred."
+    "scope": "Original real diagnostic and emitted-source-map witness; no SDK/native build or installed/UI pass inferred.",
+    "retainedReceiptFiles": "Exact original hashes for the retained DTS/map/host-contract assets and the other declared map-source membership; complete original receipt remains bound by SDKArtifact SHA."
   },
   "files": [
-    {
-      "file": ".gitignore",
-      "bytes": 46,
-      "sha256": "94bf04f29902f5665b60d7665217b9aeedbe902e7b0c24c4414eec7a0b05689f"
-    },
-    {
-      "file": "README.md",
-      "bytes": 4498,
-      "sha256": "f8686fb48f628796575d035d5f7a96eae6807971a6e392deb11c0d61faee05d0"
-    },
-    {
-      "file": "dist/build-BXx1ZSZj.d.mts",
-      "bytes": 1402,
-      "sha256": "c1d22b8f4fbd8f4771f3b49bd2893247ed23fad497f7bdbed33388d52ee898f3"
-    },
-    {
-      "file": "dist/build-BXx1ZSZj.d.mts.map",
-      "bytes": 245,
-      "sha256": "49a800c6a9bd8a81b1c246e231d48fc188c94972a62c181ad958736f3d842e3b"
-    },
-    {
-      "file": "dist/build-CCAFUfLW.mjs",
-      "bytes": 5422,
-      "sha256": "c55daee9a68e38e9825347c8e6247aae55e13c39d017b5a89848a1c30e265c37"
-    },
-    {
-      "file": "dist/build-CCAFUfLW.mjs.map",
-      "bytes": 10576,
-      "sha256": "f798de84b17a9f671f3734398974a711bcbc191338bc4acf66212e559477489c"
-    },
-    {
-      "file": "dist/build.d.mts",
-      "bytes": 234,
-      "sha256": "1035886fd788187812bbf0a9c4aab1604cb47208ece7cfad57e9bd80f6bbb482"
-    },
-    {
-      "file": "dist/build.mjs",
-      "bytes": 103,
-      "sha256": "b342f10b2fe8bc47664bf4152cc8418ed149716a1cfc8775a7657e675f0c0366"
-    },
-    {
-      "file": "dist/development.d.mts",
-      "bytes": 1451,
-      "sha256": "d728626f83aa01c2140991232bba967db84171fe5f13908171a22680b40de9f8"
-    },
-    {
-      "file": "dist/development.d.mts.map",
-      "bytes": 213,
-      "sha256": "397a3a87f1aa1a5134bce405394302965da8f7b361a21d1c441052b8ae228eac"
-    },
-    {
-      "file": "dist/development.mjs",
-      "bytes": 7890,
-      "sha256": "8cec15b7515317aca17b9ed4e65a7eef8dd88a69102e5c381aa817abc9e4ca64"
-    },
-    {
-      "file": "dist/development.mjs.map",
-      "bytes": 14834,
-      "sha256": "96ba7e0ee5d430ef81cb8f0ef1370c580755d9b12836be5da21ff708fec12f66"
-    },
-    {
-      "file": "dist/index.d.mts",
-      "bytes": 3966,
-      "sha256": "799d62a43ab3de159e6ab2c1b614069ac330f028f41ed45f5be336ce2eab8932"
-    },
-    {
-      "file": "dist/index.d.mts.map",
-      "bytes": 577,
-      "sha256": "6d3cac0c6cac537c10f2d45dc7ddd58b3f93c8280a7b9240bc4a6faeff4f231a"
-    },
-    {
-      "file": "dist/index.mjs",
-      "bytes": 3487,
-      "sha256": "3ca1535af38067b4b476d8fd74fffd69c5a355a3d5f60e747ee4d862596253ed"
-    },
-    {
-      "file": "dist/index.mjs.map",
-      "bytes": 5889,
-      "sha256": "3bc2af28477b45e75c7b55ccf99dc252a4bc188b11a0b3145affb4821088f3be"
-    },
-    {
-      "file": "dist/native-renderer-CxTL2btU.mjs",
-      "bytes": 8274,
-      "sha256": "7b8c2ad37bf32c8c3f5d71b4637f87f85ecb8ec75f327601ccbec83bc2f4142c"
-    },
-    {
-      "file": "dist/native-renderer-CxTL2btU.mjs.map",
-      "bytes": 18082,
-      "sha256": "f7a0116cdbed69892cc7d58ebb96ec0ba927b2c43da4e1e9a2744e3d1ccbdcb4"
-    },
     {
       "file": "dist/native-renderer-DdDXmfFJ.d.mts",
       "bytes": 4215,
@@ -117,154 +28,14 @@
       "sha256": "cd3baf868fac25f28f9039593fda684d58a16f7919dac3c6b00e894725d26b2b"
     },
     {
-      "file": "dist/native-renderer.d.mts",
-      "bytes": 157,
-      "sha256": "daedd73202a755a57a4f1612bd786762a2530ed18fe1ab87738cbdbeddeaf8de"
-    },
-    {
-      "file": "dist/native-renderer.mjs",
-      "bytes": 115,
-      "sha256": "aa6437a298b553c94219ce5f91533677a47a6100d0f6844bedcb5016fe215295"
-    },
-    {
-      "file": "dist/sfc-build.json",
-      "bytes": 581,
-      "sha256": "7c8c51507e0537e4ad17206a521ef9810d9ce55a4d6920d4c6c7a72a7b8f94c6"
-    },
-    {
-      "file": "ios/Package.swift",
-      "bytes": 533,
-      "sha256": "2b719bb80bd06897c7dfa7a1a096b0364990abc1e84cc04d1307ceef68a1e712"
-    },
-    {
-      "file": "ios/PacketTests/NativeBootstrapTests.swift",
-      "bytes": 864,
-      "sha256": "0add7a87ded4338df7c01a3fa59c0f553dd89dc5cad61d02c89c962e8ae61f6a"
-    },
-    {
-      "file": "ios/PacketTests/NativeBridgePacketTests.swift",
-      "bytes": 6828,
-      "sha256": "eb52af813f99cf8a2626136fdbb94dcab51a38edec8c7800f674edae4648b3f5"
-    },
-    {
-      "file": "ios/PacketTests/NativeHostLocationTests.swift",
-      "bytes": 6218,
-      "sha256": "05496eb8085f735d6f76b8cc4b96ccc2a0678637cf7701bad1dd2e6054810995"
-    },
-    {
-      "file": "ios/Sources/NativeBootstrap.swift",
-      "bytes": 525,
-      "sha256": "ee528951ec3921ce125a8bdbc85a0d05bbe899876207ceaaaee99dde2d6473df"
-    },
-    {
-      "file": "ios/Sources/NativeBridgePacket.swift",
-      "bytes": 9995,
-      "sha256": "2fed68e1f51bb39f7eecf734a61909dd6853b1eba80b488e2ebfbbc7e77b695c"
-    },
-    {
-      "file": "ios/Sources/NativeHostLocation.swift",
-      "bytes": 4364,
-      "sha256": "d3546cb31ec72a21348d540de3de5f31196b737bc2715fb8c60a0ddc710b96fa"
-    },
-    {
-      "file": "ios/Sources/NativeHostViewController.swift",
-      "bytes": 11926,
-      "sha256": "f9eff03ca54bb6aca8bb8419076375f6fdbd5f1e01a5436eaa7ea85919a57876"
-    },
-    {
-      "file": "package.json",
-      "bytes": 2542,
-      "sha256": "0177319c7c45dcd4eac8d054deaa1415892f1b657b885107ded3b4cd29fad46d"
-    },
-    {
-      "file": "resources/index.html",
-      "bytes": 387,
-      "sha256": "f45fa9dbdbce123f96272960e89b420f3955cd6250cde623b5563303a91f11d6"
-    },
-    {
-      "file": "scripts/check-package.ts",
-      "bytes": 2335,
-      "sha256": "aea8a6811bdcafb63de3e86f5f255750c5f94f7bfd41a91f38d586e11b605df7"
-    },
-    {
-      "file": "scripts/package-tasks.cjs",
-      "bytes": 6688,
-      "sha256": "82c243b161b240781a54ff093f8d67b9247fb58af8205e695b3f0ef36f841f03"
-    },
-    {
-      "file": "src/application.ts",
-      "bytes": 1953,
-      "sha256": "f8ab416b9ac4e22d7bd839597097162f20e4554eaac19b545f3f694ed60eb913"
-    },
-    {
-      "file": "src/build.ts",
-      "bytes": 4248,
-      "sha256": "fafca8cabc6fe606aed0898de88478dbeb3302c9002398336d2b5b34d07b1536"
-    },
-    {
-      "file": "src/capabilities.ts",
-      "bytes": 597,
-      "sha256": "70b54d7a538868affa5d5498b7afeed76c8c5ee56289142be06b561517fde6a9"
-    },
-    {
-      "file": "src/compiler-source.ts",
-      "bytes": 168,
-      "sha256": "6cb389adf458224aede8b893a69374c2394e49900a2b447b4b72377b3f2ea2f5"
-    },
-    {
-      "file": "src/compiler.ts",
-      "bytes": 2666,
-      "sha256": "f20ea6977d740d7719305811298d386069e89c8a5ca6c7a99cca53c9c00c6d54"
-    },
-    {
-      "file": "src/components/NativeButton.vue",
-      "bytes": 338,
-      "sha256": "d61e4fda9d0fd48d8f7a2da3db110c87f34ce4f3e203259234ecba3263797199"
-    },
-    {
-      "file": "src/components/NativeText.vue",
-      "bytes": 265,
-      "sha256": "ffb94ffa92c37827406b445aee0c1ea2379dd025e0d4e5b425bb8ac7cbefdf83"
-    },
-    {
-      "file": "src/components/NativeView.vue",
-      "bytes": 365,
-      "sha256": "7d36674ac53451c154e4f34dce687508f2ae6e48fa78e45e27233dc9823f5ef3"
-    },
-    {
-      "file": "src/development.ts",
-      "bytes": 10392,
-      "sha256": "39944571a06dd93a8b0cb09a665785f4041af4431d9a7d1b3002ea7bfc958f17"
-    },
-    {
       "file": "src/host-contract.ts",
       "bytes": 3018,
       "sha256": "c74badc56bb73c9720de50edf0671dfc69ebc1b9cbf90a6ba51c48a1eea73847"
     },
     {
-      "file": "src/index.ts",
-      "bytes": 549,
-      "sha256": "ce4e2fe45dd87f77d9887bd60cde681e42b447e11513f87a2485acdf26a35c13"
-    },
-    {
       "file": "src/native-renderer.ts",
       "bytes": 9799,
       "sha256": "50e62c3b476b00703faabcd10afce439e31eb92cbfa4f1f49d704212bad3b1dc"
-    },
-    {
-      "file": "src/native-style.ts",
-      "bytes": 217,
-      "sha256": "421222ea710398b8cdbc23a382ecc2ffea0a8e11e0a16e89c3c31c8799b3e084"
-    },
-    {
-      "file": "tsconfig.json",
-      "bytes": 507,
-      "sha256": "c840f58ee3c7ae360b6dc5f0f8ead02a7f28115cdc2aab0924eb86c666b6e030"
-    },
-    {
-      "file": "vite.config.ts",
-      "bytes": 1822,
-      "sha256": "770c2415bebeb886b5bd55ef362dc34f2244e716eaf1f77ae94413a1f5d7df12"
     }
   ],
   "assets": {

@@ -298,3 +298,8 @@ tools/fixtures/native-runtime-consumer/types/negative.vue text eol=lf
 npm/native-host-fixture/src/components/NativeButton.vue text eol=lf
 npm/native-host-fixture/src/components/NativeText.vue text eol=lf
 npm/native-host-fixture/src/components/NativeView.vue text eol=lf
+
+# Original declaration-origin witnesses retain source bytes on every host.
+npm/native-runtime/src/host-contract.ts text eol=lf
+npm/native-runtime/src/native-renderer.ts text eol=lf
+npm/native-host-fixture/src/host-contract.ts text eol=lf
