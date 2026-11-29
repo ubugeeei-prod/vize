@@ -216,6 +216,7 @@ pub(super) fn emit_scope_closures(
         crate::virtual_ts::generator::fallthrough_component_root_starts(
             summary,
             options.template_ast,
+            check_options,
         )
         .into_iter()
         .collect()

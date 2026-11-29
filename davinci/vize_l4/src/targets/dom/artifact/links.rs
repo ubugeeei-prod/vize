@@ -133,7 +133,9 @@ pub(super) fn first_tag_span(region: &Region<'_>, source: &str, tag: &str) -> Op
             .branches
             .iter()
             .find_map(|branch| first_tag_span(&branch.region, source, tag)),
-        Op::For(for_op) => first_tag_span(&for_op.region, source, tag),
+        Op::For(for_op) => for_op
+            .regions()
+            .find_map(|region| first_tag_span(region, source, tag)),
         Op::OriginalFor(for_op) => first_tag_span(&for_op.region, source, tag),
         Op::Slot(slot) => first_tag_span(&slot.fallback, source, tag),
         Op::And(and) => first_tag_span(&and.region, source, tag),
