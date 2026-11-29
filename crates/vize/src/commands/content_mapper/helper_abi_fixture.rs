@@ -68,6 +68,18 @@ impl InstalledSdk {
     }
 
     pub fn assert_projection_of(&self, source: &str, mode: Mode, compiler_options: Value) {
+        let file = self.config.parent().unwrap().join("Options.vue");
+        self.assert_projection_at(&file, source, mode, compiler_options);
+    }
+
+    /// Project `source` as the file TypeScript would name in its request.
+    pub fn assert_projection_at(
+        &self,
+        file: &Path,
+        source: &str,
+        mode: Mode,
+        compiler_options: Value,
+    ) {
         let (configuration, _) = ContentMapperProjectConfiguration::load_with_compiler_options(
             &self.config,
             compiler_options.as_object().unwrap(),
@@ -80,7 +92,7 @@ impl InstalledSdk {
             .with_external_component_type_helpers(core)
             .with_shared_virtual_module(matches!(mode, Mode::Shared));
         let expected = generate_vue_content_mapper_transform_with_project_context(
-            Path::new("/project/Options.vue"),
+            file,
             source,
             options,
             &configuration.project_context,
@@ -88,11 +100,9 @@ impl InstalledSdk {
         .unwrap();
         let mut open = open_project_request(2, Value::Null, compiler_options);
         open["params"]["configFileName"] = json!(self.config);
-        let responses = exchange(&frames(&[
-            initialize_request(),
-            open,
-            transform_request(3, source),
-        ]));
+        let mut transform = transform_request(3, source);
+        transform["params"]["fileName"] = json!(file);
+        let responses = exchange(&frames(&[initialize_request(), open, transform]));
         assert_eq!(
             responses[2],
             json!({ "id": 3, "jsonrpc": "2.0", "result": super::dispatch::wire_value(&expected.with_semantic_diagnostics()) })
