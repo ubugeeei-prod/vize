@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics in returned order",
+    "missingFields": [
+      "end",
+      "relatedInformation",
+      "raw backend diagnostics"
+    ],
+    "native": "unsupported"
+  },
+  "cases": [
+    {
+      "id": "merge-props",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "merge.ts",
+          "source": "merge.ts.txt"
+        },
+        {
+          "file": "Bar.vue",
+          "source": "Bar.vue.txt"
+        },
+        {
+          "file": "Foo.vue",
+          "source": "MergeProps.vue.txt"
+        },
+        {
+          "file": "App.vue",
+          "source": "Attribute.vue.txt"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "unknown-attribute",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "merge.ts",
+          "source": "merge.ts.txt"
+        },
+        {
+          "file": "Bar.vue",
+          "source": "Bar.vue.txt"
+        },
+        {
+          "file": "Foo.vue",
+          "source": "MergeProps.vue.txt"
+        },
+        {
+          "file": "App.vue",
+          "source": "UnknownAttribute.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "App.vue",
+          "line": 6,
+          "column": 8,
+          "severity": 1,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"nope\"' does not exist in type '$ComponentCheckProps<Props, $PublicComponentAttrs & { about?: unknown; accesskey?: unknown; \"aria-activedescendant\"?: unknown; \"aria-atomic\"?: unknown; \"aria-autocomplete\"?: unknown; \"aria-busy\"?: unknown; \"aria-checked\"?: unknown; \"aria-colcount\"?: unknown; ... 187 more ...; vocab?: unknown; }>'."
+        }
+      ]
+    },
+    {
+      "id": "aliased-merge-props",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "merge.ts",
+          "source": "merge.ts.txt"
+        },
+        {
+          "file": "Bar.vue",
+          "source": "Bar.vue.txt"
+        },
+        {
+          "file": "Foo.vue",
+          "source": "AliasedMergeProps.vue.txt"
+        },
+        {
+          "file": "App.vue",
+          "source": "Attribute.vue.txt"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "foreign-merge-props",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "merge.ts",
+          "source": "merge.ts.txt"
+        },
+        {
+          "file": "Bar.vue",
+          "source": "Bar.vue.txt"
+        },
+        {
+          "file": "Foo.vue",
+          "source": "ForeignMergeProps.vue.txt"
+        },
+        {
+          "file": "App.vue",
+          "source": "Attribute.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "App.vue",
+          "line": 6,
+          "column": 8,
+          "severity": 1,
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"disabled\"' does not exist in type '$ComponentCheckProps<Props, $PublicComponentAttrs>'."
+        }
+      ]
+    }
+  ]
+}

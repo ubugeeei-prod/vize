@@ -74,7 +74,9 @@ fn project_op<D: ExprDialect>(document: &mut EmitDocument, dialect: &D, op: &Op<
         }
         Op::For(for_op) => {
             project_expr(document, dialect, for_op.binding.source);
-            project_region(document, dialect, &for_op.region);
+            for region in for_op.regions() {
+                project_region(document, dialect, region);
+            }
         }
         // Original head expressions remain with their File owner.
         Op::OriginalFor(for_op) => project_region(document, dialect, &for_op.region),
