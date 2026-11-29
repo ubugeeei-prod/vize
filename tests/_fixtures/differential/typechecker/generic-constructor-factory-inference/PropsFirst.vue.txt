@@ -1,0 +1,14 @@
+<script setup lang="ts">
+declare const PropsFirst: new <T>(props: { value: T }) => {
+  $props: typeof props & { onFooBar?: (value: boolean) => void };
+  $emit: (event: 'fooBar', value: T) => void;
+};
+function takeBoolean(value: boolean) { return value; }
+function takeString(value: string) { return value; }
+</script>
+<template>
+  <PropsFirst value="text" @fooBar="takeBoolean($event)" />
+  <PropsFirst value="text" @foo-bar="takeBoolean($event)" />
+  <PropsFirst value="text" @fooBar="takeString($event)" />
+  <PropsFirst value="text" @foo-bar="takeString($event)" />
+</template>

@@ -1,0 +1,106 @@
+{
+  "scope": "Source-extracted shared-SDK structural model; no native SFC or release qualification credit",
+  "shapes": [
+    {
+      "name": "plainC4",
+      "component": "new<T>(props:{value:T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void}",
+      "props": "{value:'one'}",
+      "expected": "string"
+    },
+    {
+      "name": "knownPropsFirst",
+      "component": "new<T>(props:{value:T})=>{$props:typeof props & {onFooBar?:(value:boolean)=>void};$emit:(event:'fooBar',value:T)=>void}",
+      "props": "{value:'one'}",
+      "expected": "boolean"
+    },
+    {
+      "name": "intersectionEmitsOnly",
+      "component": "(new()=>{$props:{value:unknown};$emit:(event:'fooBar',value:unknown)=>void}) & (new<T>(props:{value:T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void})",
+      "props": "{value:'one'}",
+      "expected": "string"
+    },
+    {
+      "name": "intersectionReversed",
+      "component": "(new<T>(props:{value:T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void}) & (new()=>{$props:{};$emit:(event:'other',value:number)=>void})",
+      "props": "{value:'one'}",
+      "expected": "string"
+    },
+    {
+      "name": "intersectionKnownProps",
+      "component": "(new()=>{$props:{value:unknown;onFooBar?:(value:unknown)=>void}}) & (new<T>(props:{value:T})=>{$props:typeof props & {onFooBar?:(value:T)=>void}})",
+      "props": "{value:['one']}",
+      "expected": "string[]"
+    },
+    {
+      "name": "overloadedEmits",
+      "component": "new<T>(props:{value:T})=>{$props:typeof props;$emit:{(event:'fooBar',value:T):void;(event:'close',value:number):void}}",
+      "props": "{value:'one'}",
+      "expected": "string"
+    },
+    {
+      "name": "overloadedConstructorResolver",
+      "component": "(new(props:{value:string|number})=>{$props:{value:string|number};$emit:(event:'fooBar',value:unknown)=>void}) & {__vizeResolveEmitProps:{(props:{value:string}):{onFooBar?:(value:string)=>void};(props:{value:number}):{onFooBar?:(value:number)=>void}}}",
+      "props": "{value:'one'}",
+      "expected": "string"
+    },
+    {
+      "name": "callbackC4",
+      "component": "new<T>(props:{value:T;format:(value:T)=>T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void}",
+      "props": "{value:'one',format:value=>value.toUpperCase()}",
+      "expected": "string"
+    },
+    {
+      "name": "constrainedC4",
+      "component": "new<T extends string | number>(props:{value:T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void}",
+      "props": "{value:'one'}",
+      "expected": "\"one\""
+    }
+  ],
+  "guards": [
+    {
+      "name": "libraryConstructor",
+      "component": "new<T>(props:{value:T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void}",
+      "library": "true"
+    },
+    {
+      "name": "libraryFunction",
+      "component": "<T>(props:{value:T})=>{__ctx:{props:{onFooBar?:(value:T)=>void}}}",
+      "library": "true"
+    },
+    {
+      "name": "any",
+      "component": "any",
+      "library": "false"
+    },
+    {
+      "name": "never",
+      "component": "never",
+      "library": "false"
+    },
+    {
+      "name": "marked",
+      "component": "{readonly __vizeComponentMarker:true} & (new(props:{value:string})=>{$props:{value:string};$emit:(event:'fooBar',value:string)=>void})",
+      "library": "false"
+    },
+    {
+      "name": "function",
+      "component": "(props:{value:string})=>void",
+      "library": "false"
+    },
+    {
+      "name": "closedResolver",
+      "component": "{__vizeResolveEmitProps:(props:{value:string})=>{onFooBar?:(value:string)=>void}}",
+      "library": "false"
+    },
+    {
+      "name": "genericResolver",
+      "component": "{__vizeResolveEmitProps:<T>(props:{value:T})=>{onFooBar?:(value:T)=>void}}",
+      "library": "false"
+    },
+    {
+      "name": "overloadedResolver",
+      "component": "{__vizeResolveEmitProps:{(props:{value:string}):{onFooBar?:(value:string)=>void};(props:{value:number}):{onFooBar?:(value:number)=>void}}}",
+      "library": "false"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+<script setup lang="ts">
+type Zero = new () => { $props: {}; $emit: (event: 'other', value: number) => void };
+type Generic = new <T>(props: { value: T }) => {
+  $props: typeof props;
+  $emit: (event: 'fooBar', value: T) => void;
+};
+declare const GenericLast: Zero & Generic;
+declare const GenericFirst: Generic & Zero;
+function takeString(value: string) { return value; }
+function takeNumber(value: number) { return value; }
+</script>
+<template>
+  <GenericLast value="text" @fooBar="takeString($event)" />
+  <GenericLast value="text" @foo-bar="takeString($event)" />
+  <GenericLast :value="123" @fooBar="takeNumber($event)" />
+  <GenericLast :value="123" @foo-bar="takeNumber($event)" />
+  <GenericFirst value="text" @fooBar="takeString($event)" />
+  <GenericFirst value="text" @foo-bar="takeString($event)" />
+  <GenericFirst :value="123" @fooBar="takeNumber($event)" />
+  <GenericFirst :value="123" @foo-bar="takeNumber($event)" />
+  <GenericLast value="text" @fooBar="takeNumber($event)" />
+  <GenericLast value="text" @foo-bar="takeNumber($event)" />
+  <GenericFirst :value="123" @fooBar="takeString($event)" />
+  <GenericFirst :value="123" @foo-bar="takeString($event)" />
+  <GenericLast @fooBar="takeString($event)" />
+</template>
