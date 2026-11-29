@@ -20,8 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [blacksmith-4vcpu-ubuntu-2404, blacksmith-16vcpu-ubuntu-2404]
-        sample: [1, 2, 3, 4]
+        runner: [blacksmith-4vcpu-ubuntu-2404]
+        sample: [1, 2]
     env:
       VIZE_SOURCE_CLI_RECEIPT_SHA256: ${{ needs.cli.outputs.receipt-sha256 }}
       VIZE_TEST_REQUIRE_TSGO: "1"
@@ -41,6 +41,10 @@ jobs:
           key: test-scripts
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}-shard-1
       - uses: ./.github/actions/setup-rust-script
+      - name: Install the native debugger for a blocked-thread backtrace
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdb
       - name: Install the identical locked provider
         run: vp install --frozen-lockfile --prefer-offline
       - uses: ./.github/actions/restore-source-cli
