@@ -113,7 +113,8 @@ function caseResolver(): (path: string) => string {
   return resolveCase;
 }
 
-const isSfc = (path: string) => path.endsWith(".vue") || path.endsWith(".vue.tsx");
+const isSfc = (path: string) =>
+  path.endsWith(".vue") || path.endsWith(".vue.ts") || path.endsWith(".vue.tsx");
 const isHelper = (path: string) => /[\\/]node_modules[\\/]vize[\\/]/u.test(path);
 const OWNED = /^(helper|sfc|local-generic)\t/u;
 
