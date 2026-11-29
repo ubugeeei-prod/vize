@@ -53,12 +53,15 @@ handler still read it. Its safety argument no longer depends on rollback
 providing that quiescence.
 
 `signal_hook/unix/previous_actions.rs` keeps two bounded generations. Publication
-and sealing share the installation mutex. The installer reuses an inactive
-allocation after reserved readers drain, then publishes the complete action
-array. An initial reader borrows no generation; later readers reserve the
-publication they observed and validate it before borrowing any bytes. The
-reservation counter rejects overflow. Sequentially consistent reservation,
-validation and publication make a late reservation either accept a complete
+and sealing require a writer capability holding this table's installation
+mutex. The existing process installation lock lives in the table; no additional
+lock runs on the signal path. The installer reuses an inactive allocation after
+that generation's reserved readers drain, then publishes the complete action
+array. Current-generation readers do not block reuse of a free inactive table.
+An initial reader borrows no generation; later readers reserve the generation
+selected by their observed publication and validate that exact state before
+borrowing any bytes. Each generation's reservation counter rejects overflow.
+Sequentially consistent reservation, validation and publication make a late reservation either accept a complete
 new publication or reject the inactive generation without reading it.
 
 Successful installation seals the current generation permanently. New handlers
@@ -76,6 +79,10 @@ The `fresco-signal-actions` Miri job exercises this actual shipped cell: a
 retained reader across two publications, repeated reuse under concurrent
 readers, late and exhausted reservations, initial empty guards, sealing and
 inactive reclamation, allocation reuse, and release before foreign dispatch.
+The source tests also require exact snapshot cardinality, separate current
+readers from inactive-generation drain, and serialize concurrent writers.
+New source composition requires fresh native, Miri and cost qualification;
+measurements from earlier commits do not qualify this successor.
 Existing subprocess tests still exercise native signal chaining, flags, masks,
 errno, default termination and terminal restoration. These are dynamic checks
 of the publication protocol, not a deductive proof of POSIX signal delivery.

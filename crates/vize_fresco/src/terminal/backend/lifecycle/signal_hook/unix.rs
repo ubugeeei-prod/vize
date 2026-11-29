@@ -9,14 +9,11 @@ use std::{
     io,
     mem::{self, MaybeUninit},
     ptr,
-    sync::{
-        Mutex,
-        atomic::{AtomicBool, Ordering, compiler_fence},
-    },
+    sync::atomic::{AtomicBool, Ordering, compiler_fence},
 };
 
 mod previous_actions;
-use previous_actions::{PreviousAction, PreviousActions};
+use previous_actions::{PreviousAction, PreviousActions, Writer};
 
 use super::{
     TerminalSignalHookError, TerminalSignalHookInstallation, TerminalSignalRollbackFailure,
@@ -30,7 +27,6 @@ use crate::terminal::backend::lifecycle::{
 pub(super) const SUPERVISED_SIGNALS: [libc::c_int; 4] =
     [libc::SIGINT, libc::SIGTERM, libc::SIGHUP, libc::SIGQUIT];
 
-static SIGNAL_HOOK_INSTALLATION: Mutex<()> = Mutex::new(());
 static SIGNAL_HOOK_INSTALLED: AtomicBool = AtomicBool::new(false);
 static SIGNAL_HOOK_UNCERTAIN: AtomicBool = AtomicBool::new(false);
 static PREVIOUS_ACTIONS: PreviousActions = PreviousActions::new();
@@ -43,8 +39,8 @@ pub(super) fn install() -> Result<TerminalSignalHookInstallation, TerminalSignal
         return Err(TerminalSignalHookError::InstallationStateUncertain);
     }
 
-    let _installation = SIGNAL_HOOK_INSTALLATION
-        .lock()
+    let mut installation = PREVIOUS_ACTIONS
+        .writer()
         .map_err(|_| TerminalSignalHookError::InstallationPoisoned)?;
     if SIGNAL_HOOK_INSTALLED.load(Ordering::Acquire) {
         return Ok(TerminalSignalHookInstallation::AlreadyInstalled);
@@ -53,12 +49,14 @@ pub(super) fn install() -> Result<TerminalSignalHookInstallation, TerminalSignal
         return Err(TerminalSignalHookError::InstallationStateUncertain);
     }
 
-    install_actions()
+    install_actions(&mut installation)
 }
 
-fn install_actions() -> Result<TerminalSignalHookInstallation, TerminalSignalHookError> {
+fn install_actions(
+    installation: &mut Writer<'_>,
+) -> Result<TerminalSignalHookInstallation, TerminalSignalHookError> {
     let [first, second, third, fourth] = SUPERVISED_SIGNALS;
-    let previous = PREVIOUS_ACTIONS.publish([
+    let previous = installation.publish([
         inspect_action(first)?,
         inspect_action(second)?,
         inspect_action(third)?,
@@ -85,7 +83,7 @@ fn install_actions() -> Result<TerminalSignalHookInstallation, TerminalSignalHoo
     }
 
     drop(previous);
-    PREVIOUS_ACTIONS.seal();
+    installation.seal();
     SIGNAL_HOOK_INSTALLED.store(true, Ordering::Release);
     Ok(TerminalSignalHookInstallation::Installed)
 }

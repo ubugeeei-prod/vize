@@ -11,7 +11,10 @@
 
 use std::{
     cell::UnsafeCell,
-    sync::atomic::{AtomicU8, AtomicUsize, Ordering},
+    sync::{
+        Mutex, MutexGuard, PoisonError,
+        atomic::{AtomicU8, AtomicUsize, Ordering},
+    },
 };
 
 use super::SUPERVISED_SIGNALS;
@@ -28,12 +31,14 @@ const SEALED: u8 = 8;
 
 struct Generation {
     actions: UnsafeCell<Option<Box<Actions>>>,
+    readers: AtomicUsize,
 }
 
 impl Generation {
     const fn new() -> Self {
         Self {
             actions: UnsafeCell::new(None),
+            readers: AtomicUsize::new(0),
         }
     }
 }
@@ -41,7 +46,7 @@ impl Generation {
 pub(super) struct PreviousActions {
     first: Generation,
     second: Generation,
-    readers: AtomicUsize,
+    installation: Mutex<()>,
     state: AtomicU8,
 }
 
@@ -50,7 +55,7 @@ impl PreviousActions {
         Self {
             first: Generation::new(),
             second: Generation::new(),
-            readers: AtomicUsize::new(0),
+            installation: Mutex::new(()),
             state: AtomicU8::new(0),
         }
     }
@@ -59,58 +64,12 @@ impl PreviousActions {
         if current { &self.second } else { &self.first }
     }
 
-    /// Publication and sealing share `SIGNAL_HOOK_INSTALLATION`.
-    /// Reuse an inactive allocation; at most two fixed allocations exist.
-    pub(super) fn publish(&self, previous: Actions) -> Reader<'_> {
-        let state = self.state.load(Ordering::SeqCst);
-        assert_eq!(
-            state & SEALED,
-            0,
-            "sealed signal actions cannot be republished"
-        );
-        let initialized = if state & CURRENT == 0 { SECOND } else { FIRST };
-        let previous = match self.replace_inactive(state, None) {
-            Some(mut allocation) => {
-                *allocation = previous;
-                allocation
-            }
-            None => Box::new(previous),
-        };
-        drop(self.replace_inactive(state, Some(previous)));
-        self.state
-            .store((state | initialized) ^ CURRENT, Ordering::SeqCst);
-        self.acquire()
-    }
-
-    /// Seal under the installation mutex, then free the drained older allocation.
-    pub(super) fn seal(&self) {
-        let state = self.state.fetch_or(SEALED, Ordering::SeqCst) | SEALED;
-        drop(self.replace_inactive(state, None));
-    }
-
-    fn replace_inactive(&self, state: u8, previous: Option<Box<Actions>>) -> Option<Box<Actions>> {
-        let next = state & CURRENT == 0;
-        let initialized = if next { SECOND } else { FIRST };
-        if state & initialized != 0 {
-            let mut spins = 0_u8;
-            while self.readers.load(Ordering::SeqCst) != 0 {
-                if spins < 64 {
-                    spins = spins.saturating_add(1);
-                    std::hint::spin_loop();
-                } else {
-                    std::thread::yield_now();
-                }
-            }
-        }
-        // SAFETY: the installation mutex serializes publication and sealing.
-        // The inactive generation has never been published (initial readers
-        // borrow no generation), or every previously validated reader drained.
-        // Late reservations validate the publication again before reading: they
-        // reject an inactive generation, or see the complete publication below.
-        // Sealing rejects all future publishers before uncounted readers can
-        // start, and reclaims only the inactive allocation after draining.
-        let generation = self.generation(next);
-        unsafe { std::mem::replace(&mut *generation.actions.get(), previous) }
+    /// The returned writer holds this table's installation mutex.
+    pub(super) fn writer(&self) -> Result<Writer<'_>, PoisonError<MutexGuard<'_, ()>>> {
+        Ok(Writer {
+            table: self,
+            _installation: self.installation.lock()?,
+        })
     }
 
     fn acquire(&self) -> Reader<'_> {
@@ -127,26 +86,27 @@ impl PreviousActions {
         if state & (FIRST | SECOND) == 0 {
             return Some(Reader {
                 generation: None,
-                readers: &self.readers,
+                readers: &self.first.readers,
                 reserved: false,
             });
         }
-        let generation = Some(self.generation(state & CURRENT != 0));
+        let generation = self.generation(state & CURRENT != 0);
+        let readers = &generation.readers;
         let reserved = state & SEALED == 0;
         if reserved {
-            self.readers
+            readers
                 .try_update(Ordering::SeqCst, Ordering::SeqCst, |readers| {
                     readers.checked_add(1)
                 })
                 .ok()?;
             if self.state.load(Ordering::SeqCst) != state {
-                self.readers.fetch_sub(1, Ordering::SeqCst);
+                readers.fetch_sub(1, Ordering::SeqCst);
                 return None;
             }
         }
         Some(Reader {
-            generation,
-            readers: &self.readers,
+            generation: Some(generation),
+            readers,
             reserved,
         })
     }
@@ -157,7 +117,76 @@ impl PreviousActions {
     }
 }
 
-// SAFETY: serialized publishers mutate an inactive, unpublished or drained
+/// Only this capability can publish or seal its table. Its guard cannot be
+/// constructed with an unrelated mutex, and it remains live across rollback.
+pub(super) struct Writer<'a> {
+    table: &'a PreviousActions,
+    _installation: MutexGuard<'a, ()>,
+}
+
+impl<'a> Writer<'a> {
+    /// This writer holds the table's installation mutex through publication.
+    /// Reuse an inactive allocation; at most two fixed allocations exist.
+    pub(super) fn publish(&mut self, previous: Actions) -> Reader<'a> {
+        let state = self.table.state.load(Ordering::SeqCst);
+        assert_eq!(
+            state & SEALED,
+            0,
+            "sealed signal actions cannot be republished"
+        );
+        let initialized = if state & CURRENT == 0 { SECOND } else { FIRST };
+        let previous = match self.replace_inactive(state, None) {
+            Some(mut allocation) => {
+                *allocation = previous;
+                allocation
+            }
+            None => Box::new(previous),
+        };
+        drop(self.replace_inactive(state, Some(previous)));
+        self.table
+            .state
+            .store((state | initialized) ^ CURRENT, Ordering::SeqCst);
+        self.table.acquire()
+    }
+
+    /// Seal under the installation mutex, then free the drained older allocation.
+    pub(super) fn seal(&mut self) {
+        let state = self.table.state.fetch_or(SEALED, Ordering::SeqCst) | SEALED;
+        drop(self.replace_inactive(state, None));
+    }
+
+    fn replace_inactive(
+        &mut self,
+        state: u8,
+        previous: Option<Box<Actions>>,
+    ) -> Option<Box<Actions>> {
+        let next = state & CURRENT == 0;
+        let initialized = if next { SECOND } else { FIRST };
+        if state & initialized != 0 {
+            let mut spins = 0_u8;
+            while self.table.generation(next).readers.load(Ordering::SeqCst) != 0 {
+                if spins < 64 {
+                    spins = spins.saturating_add(1);
+                    std::hint::spin_loop();
+                } else {
+                    std::thread::yield_now();
+                }
+            }
+        }
+        // SAFETY: the installation mutex serializes publication and sealing.
+        // The inactive generation has never been published (initial readers
+        // borrow no generation), or every reader of this generation drained.
+        // Late reservations validate the publication again before reading: they
+        // reject an inactive generation, or see the complete publication below.
+        // Sealing rejects all future publishers before uncounted readers can
+        // start, and reclaims only the inactive allocation after draining.
+        let generation = self.table.generation(next);
+        unsafe { std::mem::replace(&mut *generation.actions.get(), previous) }
+    }
+}
+
+// SAFETY: the table-bound writer serializes publication and sealing through
+// its installation mutex. It mutates an inactive, unpublished or drained
 // generation. Validated readers pin their generation until their slot drops.
 // Sealing forbids future publication before readers stop reserving slots,
 // then reclaims only the inactive allocation after reserved readers drain.
