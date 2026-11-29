@@ -36,3 +36,38 @@ void test("bridge reads late unimport and build state while retaining SSR behavi
   build = false;
   assert.equal(await plugin.transform.handler.call({}, source, id), undefined);
 });
+
+void test("bridge leaves composable auto-imports to Nuxt's own transform when it runs", async () => {
+  let calls = 0;
+  const context: NuxtUnimportContext = {
+    async injectImports(code) {
+      calls++;
+      return {
+        code: `import { useHead } from "#app/composables/head";\n${code}`,
+        s: null,
+        imports: ["useHead"],
+      };
+    },
+  };
+  const plugin = createNuxtTransformBridge({
+    bridge: { autoImports: true, components: false, i18n: false, stableInjectedKeys: false },
+    components: null,
+    getUnimportContext: () => context,
+    isBuild: () => false,
+    isSsrTransform: () => false,
+  });
+  const source = "useSeoMeta({ robots: 'noindex' });";
+  const id = "/app/pages/index.vue?vue&vize";
+  // unhead's head transforms run before `nuxt:imports-transform` and read an
+  // undeclared head composable, as in a @vitejs/plugin-vue build.
+  plugin.configResolved({
+    plugins: [{ name: "vite-plugin-vize:sfc" }, { name: "nuxt:imports-transform" }],
+  });
+  assert.equal(await plugin.transform.handler.call({}, source, id), undefined);
+  assert.equal(calls, 0);
+
+  plugin.configResolved({ plugins: [{ name: "vite-plugin-vize:sfc" }, null] });
+  const injected = await plugin.transform.handler.call({}, source, id);
+  assert.equal(injected?.code, `import { useHead } from "#app/composables/head";\n${source}`);
+  assert.equal(calls, 1);
+});

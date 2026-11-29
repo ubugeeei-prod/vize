@@ -45,7 +45,9 @@ impl ForwardedRoots {
         };
         let mut starts = Vec::new();
         let mut authored_keys = Vec::new();
-        for target in fallthrough_targets(scope.summary, template_ast).unwrap_or_default() {
+        for target in
+            fallthrough_targets(scope.summary, template_ast, scope.checks).unwrap_or_default()
+        {
             let FallthroughRootTarget::Component(root) = target else {
                 continue;
             };

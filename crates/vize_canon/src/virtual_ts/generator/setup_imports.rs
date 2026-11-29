@@ -54,7 +54,7 @@ impl SetupImportPlan {
             let mut ty = String::from("import('vue').ComponentPublicInstance['$attrs']");
             if checks.fallthrough_attributes
                 && let Some(inherited) =
-                    super::fallthrough::fallthrough_attrs_type_ref(summary, template)
+                    super::fallthrough::fallthrough_attrs_type_ref(summary, template, checks)
             {
                 append!(ty, " & {inherited}");
             }

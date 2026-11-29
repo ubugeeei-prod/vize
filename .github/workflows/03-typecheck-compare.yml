@@ -128,6 +128,9 @@ on:
       - tools/benchmarks/scripts/content-mapper-pair*.ts
       - tools/benchmarks/scripts/content-mapper-burst-windows.ps1
       - tools/benchmarks/scripts/content-mapper-replay*.ts
+      - tools/benchmarks/scripts/content-mapper-normalize-*
+      - crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize.rs
+      - crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize/**
       - tests/tooling/typecheck-cold-pair.test.ts
       - tests/tooling/content-mapper-pair*.test.ts
       - tests/tooling/content-mapper-replay*.test.ts
@@ -141,6 +144,34 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
 jobs:
+  normalization-micro:
+    if: github.event_name == 'pull_request'
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 10
+    env:
+      MICRO_BASE: ${{ github.event.pull_request.base.sha }}
+      MICRO_HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - name: Compare exact source normalizers and separate allocation probes
+        run: node tools/benchmarks/scripts/content-mapper-normalize-micro.ts --base "$MICRO_BASE" --head "$MICRO_HEAD" --out "$RUNNER_TEMP/mapper-normalize" --runs 8
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: mapper-normalize-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/mapper-normalize/
+          if-no-files-found: error
+          retention-days: 30
   test:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 10
