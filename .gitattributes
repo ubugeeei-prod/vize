@@ -292,3 +292,6 @@ tools/benchmarks/fixtures/client-vue-resolution-13795/** -text
 tests/_fixtures/differential/compiler/imported-props-aliased-specifier/** -text
 tests/_fixtures/differential/compiler/imported-props-module-scoped-names/** -text
 tests/_fixtures/differential/compiler/vue-declaration-props-13577/** -text
+
+# The native host setup witness authenticates the exact LF source bytes.
+npm/native-host-fixture/src/App.vue text eol=lf

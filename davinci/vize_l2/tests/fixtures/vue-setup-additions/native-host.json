@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "npm/native-host-fixture/src/App.vue",
+      "sha256": "7d7a89845f0cbab3be6eb572ed59159f94260c66137def20901999dcafcd6f7f",
+      "differences": [
+        {
+          "name": "ref",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "reactiveSources": [
+        {
+          "name": "count",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        }
+      ]
+    }
+  ]
+}
