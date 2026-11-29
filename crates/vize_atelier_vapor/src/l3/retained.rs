@@ -18,6 +18,9 @@ use vize_l2::{
     op::{BindingOp, DynamicName, Op, Region},
 };
 
+#[cfg(test)]
+mod host_empty_tests;
+
 pub(crate) struct Retained<'s, 'a> {
     allocator: &'a Allocator,
     // Arena tables: one compile owns them, so they never touch the heap.

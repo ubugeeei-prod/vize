@@ -81928,5 +81928,37 @@
       ],
       "nativeQualification": false
     }
+  ],
+  "levelConsumerCases": [
+    {
+      "id": "typechecker/l2-host-empty-12557",
+      "state": "active",
+      "adapter": "l2-region-consumer-v1",
+      "fixture": {
+        "path": "tests/_fixtures/tsrx/mount/empty-consumers.tsrx",
+        "sha256": "d193b6b19f5dcf4882567536b96904978c7af2b744608289547692e83a2fa185"
+      },
+      "sources": [
+        {
+          "path": "crates/vize_canon/src/projection/expr.rs",
+          "before": "aa3bf4320cf46062d4c8635763a808dd62b89d585a74d19ef5e74d767afed64d",
+          "after": "c0a867ee80e8a32940eb3c13bfdcf5efc5e21a94072cbedec0ba837021c4c3dc"
+        },
+        {
+          "path": "crates/vize_canon/src/projection/expr/tests.rs",
+          "before": "9a3d47271f4469b649a83309d0d9642a6740c3b847b761106ad6ff85c6b3b586",
+          "after": "02579bc6adacc53f15e23634e07db54a64ae960acd0213dadb46dd242794fd4a"
+        }
+      ],
+      "tests": [
+        {
+          "package": "vize_canon",
+          "target": "lib",
+          "selector": "projection::expr::tests::host_empty_expressions_and_following_sibling_keep_their_authored_links",
+          "source": "crates/vize_canon/src/projection/expr/tests.rs",
+          "sha256": "02579bc6adacc53f15e23634e07db54a64ae960acd0213dadb46dd242794fd4a"
+        }
+      ]
+    }
   ]
 }
