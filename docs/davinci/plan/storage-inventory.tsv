@@ -562,4 +562,4 @@ l2	-	davinci/vize_l2/src/resolution/sink/arena.rs	0	0	0	0	1	2	0	0
 l4	emit	davinci/vize_l4/src/framework/vue/dom/budget/recorded.rs	1	1	0	0	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/buf/links.rs	1	2	1	0	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/links.rs	0	0	1	0	0	0	0	0
-l4	-	davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs	0	0	1	0	0	0	0	0
+l4	-	davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs	0	0	2	0	0	0	0	0
