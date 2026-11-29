@@ -14,7 +14,7 @@ receipt['host']={
     'allocatorEnvironment':{key:os.environ.get(key) for key in ['GLIBC_TUNABLES','MALLOC_TRIM_THRESHOLD_','MALLOC_ARENA_MAX','MALLOC_MMAP_THRESHOLD_']},
 }
 stack_profile=os.environ.get('VIZE_LISTENER_STACK_PROFILE')=='1'
-receipt['purpose']='instrumented frame-pointer attribution only' if stack_profile else 'normal native comparison plus separate attribution'
+receipt['purpose']='instrumented frame-pointer attribution only' if stack_profile else 'avoid unused listener modifier allocations; normal three-way comparison plus separate attribution'
 roles = ['base','head'] if stack_profile else ['base','control','head']
 for role in roles:
     source = root / role
@@ -23,16 +23,10 @@ for role in roles:
     assert subprocess.check_output(['git','diff','--name-only'],cwd=source,text=True)==''
     patch=''
     if role=='head' and not stack_profile:
-        relative = 'davinci/vize_l0/src/allocator.rs'
-        content = (source/relative).read_text()
-        anchor = 'impl Allocator {\n'
-        assert content.count(anchor) == 1
-        content = content.replace(anchor, 'impl Drop for Allocator {\n    fn drop(&mut self) {\n        self.parked.get_mut().clear();\n        self.oxc.reset();\n    }\n}\n\n'+anchor)
-        old = '            oxc: oxc_allocator::Allocator::with_capacity(capacity),\n            ..Self::default()'
-        new = '            oxc: oxc_allocator::Allocator::with_capacity(capacity),\n            parked: RefCell::default(),\n            #[cfg(debug_assertions)]\n            identity: generation::ArenaIdentity::default(),'
-        assert content.count(old) == 1
-        (source/relative).write_text(content.replace(old,new))
-        patch=subprocess.check_output(['git','diff','--',relative],cwd=source,text=True)
+        patch_path = root / 'tools/benchmarks/scripts/jsx-listener-no-unused-modifiers.patch'
+        subprocess.run(['git','apply','--check',str(patch_path)],cwd=source,check=True)
+        subprocess.run(['git','apply',str(patch_path)],cwd=source,check=True)
+        patch=subprocess.check_output(['git','diff'],cwd=source,text=True)
         (out/'head-source.patch').write_text(patch)
     env = dict(os.environ, CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/jsx-listener-'+role)
     argv = ['cargo','test','--locked','--profile','ci-opt','-p','vize_atelier_jsx','--test','listener_profile','--no-run','--message-format=json-render-diagnostics']

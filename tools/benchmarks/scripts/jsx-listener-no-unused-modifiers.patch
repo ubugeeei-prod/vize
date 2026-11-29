@@ -1,0 +1,72 @@
+--- a/crates/vize_atelier_jsx/src/lower/attr.rs
++++ b/crates/vize_atelier_jsx/src/lower/attr.rs
+@@ -11,7 +11,7 @@
+ mod static_style;
+ mod value;
+ 
+-use compat::split_on_event_modifiers;
++use compat::{has_on_event_modifiers, split_on_event_modifiers};
+ 
+ use oxc_ast::ast::{
+     Expression, JSXAttribute, JSXAttributeItem, JSXAttributeName, JSXAttributeValue,
+@@ -147,23 +147,19 @@
+                     // `name={}` behaves like a boolean attribute.
+                     None => self.boolean_attr(name, name_loc, loc),
+                     Some(span) => {
+-                        if let Some((ev, mods)) = split_on_event_modifiers(name) {
+-                            // JSX listener values need runtime normalization
+-                            // and replacement. Literal callbacks retain direct
+-                            // attachment without a reactive value effect.
+-                            let listener_value = self.vapor_client_active
+-                                && !container.expression.as_expression().is_some_and(|value| {
+-                                    matches!(
+-                                        value.get_inner_expression(),
+-                                        Expression::ArrowFunctionExpression(_)
+-                                            | Expression::FunctionExpression(_)
+-                                    )
+-                                });
+-                            if listener_value {
+-                                self.bind_prop(name, attr.name.span(), span, loc)
+-                            } else {
+-                                self.von_modifier_prop(&ev, attr.name.span(), span, &mods, loc)
+-                            }
++                        let listener_value = self.vapor_client_active
++                            && !container.expression.as_expression().is_some_and(|value| {
++                                matches!(
++                                    value.get_inner_expression(),
++                                    Expression::ArrowFunctionExpression(_)
++                                        | Expression::FunctionExpression(_)
++                                )
++                            })
++                            && has_on_event_modifiers(name);
++                        if listener_value {
++                            self.bind_prop(name, attr.name.span(), span, loc)
++                        } else if let Some((ev, mods)) = split_on_event_modifiers(name) {
++                            self.von_modifier_prop(&ev, attr.name.span(), span, &mods, loc)
+                         } else {
+                             self.bind_prop(name, attr.name.span(), span, loc)
+                         }
+--- a/crates/vize_atelier_jsx/src/lower/attr/compat.rs
++++ b/crates/vize_atelier_jsx/src/lower/attr/compat.rs
+@@ -149,3 +149,21 @@
+     lowered.push_str(chars.as_str());
+     Some((lowered, mods))
+ }
++
++/// Whether the event has a nonempty name followed by option modifiers.
++/// Listener values preserve their complete key and need no modifier vector.
++pub(super) fn has_on_event_modifiers(name: &str) -> bool {
++    let Some(mut event) = name.strip_prefix("on") else { return false; };
++    if !event.chars().next().is_some_and(|first| first.is_ascii_uppercase()) {
++        return false;
++    }
++    let mut modified = false;
++    while let Some(head) = event.strip_suffix("Capture")
++        .or_else(|| event.strip_suffix("Once"))
++        .or_else(|| event.strip_suffix("Passive"))
++    {
++        event = head;
++        modified = true;
++    }
++    modified && !event.is_empty()
++}
