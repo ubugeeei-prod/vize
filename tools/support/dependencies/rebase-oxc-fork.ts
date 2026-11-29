@@ -4,7 +4,7 @@
 //   vp node tools/support/dependencies/rebase-oxc-fork.ts OXC_CLONE CRATE FROM_REV TO_REV
 //
 // OXC_CLONE is a local clone of https://github.com/oxc-project/oxc that contains
-// both revisions. CRATE is `oxc_parser` or `oxc_formatter`. FROM_REV is the
+// both revisions. CRATE is `oxc_parser`, `oxc_formatter` or `oxc_semantic`. FROM_REV is the
 // upstream revision the fork was taken from; TO_REV is the new one.
 //
 // The merge base is upstream FROM_REV, "ours" is the current `upstream/forks/CRATE`,
@@ -22,7 +22,7 @@ const [clone, crate, fromRev, toRev] = process.argv.slice(2);
 if (!clone || !crate || !fromRev || !toRev) {
   throw new Error("usage: rebase-oxc-fork.ts OXC_CLONE CRATE FROM_REV TO_REV");
 }
-if (!["oxc_parser", "oxc_formatter"].includes(crate)) {
+if (!["oxc_parser", "oxc_formatter", "oxc_semantic"].includes(crate)) {
   throw new Error(`unsupported crate: ${crate}`);
 }
 const vendor = path.resolve("upstream", "forks", crate);
