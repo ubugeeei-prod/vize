@@ -262,6 +262,18 @@ test("no completed stderr or unknown-write mutation can become this zero-credit 
       },
     ],
     [
+      "warning before EOF entry",
+      (a) => {
+        a[5].unknownWrites[0]!.at = at(1);
+      },
+    ],
+    [
+      "warning at EOF entry",
+      (a) => {
+        a[5].unknownWrites[0]!.at = at(40);
+      },
+    ],
+    [
       "invented newline",
       (a) => {
         a[3] = [...a[3], { ...a[3][0]!, op: "write", fd: 2, data: Buffer.from("\n") }];

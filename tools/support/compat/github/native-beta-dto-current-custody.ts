@@ -127,8 +127,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.ts",
-    "1dab59c49d95363a4f21338420cadd0d49cff1197a6f99ba674059cda4b7e495",
-    "64809e1200d3bbbdba690c1fdef56e36f4456e0d0656d9122b416bc2732217bf",
+    "02efc752c05cd49d641b8bd4c23778fadf7ceb30ac1320e1972780229ca38228",
+    "eed36ffb852718991d09c5283af79cdf9cc2e00a94e6a1edc2fb93ff2eea182b",
   ],
   [
     "tests/tooling/support/native-beta-dto/exit-teardown.ts",

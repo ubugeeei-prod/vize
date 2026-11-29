@@ -131,6 +131,10 @@ function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
   assert.equal(attempt.completion, undefined);
   assert.deepEqual(attempt.data, historicalRootWarning);
   assert.equal(attempt.requestedBytes, historicalRootWarning.length);
+  if (sdkBoundary) {
+    assert.ok(micros(eof.at) < micros(attempt.at));
+    requireObservedEntryBefore(eof, attempt);
+  }
   if (stderr) {
     assert.equal(stderr.tid, attempt.tid);
     requireCompletedBefore(stderr, attempt);
