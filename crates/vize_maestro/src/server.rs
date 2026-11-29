@@ -18,6 +18,7 @@ mod client_capabilities;
 mod code_actions;
 mod diagnostic_publishing;
 mod document_changes;
+mod document_readiness;
 mod document_structure;
 mod format;
 mod handlers;
@@ -43,6 +44,7 @@ mod workspace_folder_events;
 mod workspace_symbols;
 
 pub use capabilities::server_capabilities;
+pub(crate) use document_readiness::with_document_readiness;
 #[cfg(feature = "experimental-source-navigation")]
 pub(crate) use module_input::ModuleLinkInput;
 #[cfg(feature = "experimental-source-navigation")]
@@ -85,6 +87,7 @@ type ConfigurationWatchControl = std::sync::Arc<workspace_files::config_watchers
 pub struct MaestroServer {
     /// LSP client for sending notifications
     client: Client,
+    document_readiness: document_readiness::SharedReadiness,
     /// Server state
     #[expect(
         clippy::disallowed_types,
@@ -149,6 +152,7 @@ impl MaestroServer {
 
         Self {
             client,
+            document_readiness: Default::default(),
             state,
             #[cfg(feature = "native")]
             initial_diagnostics,
@@ -200,6 +204,7 @@ impl MaestroServer {
     fn diagnostic_worker(client: Client, state: std::sync::Arc<ServerState>) -> Self {
         Self {
             client,
+            document_readiness: Default::default(),
             state,
             initial_diagnostics: None,
             configuration_watchers: None,

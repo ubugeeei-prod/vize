@@ -199,6 +199,7 @@ where
     #[cfg(feature = "experimental-source-navigation")]
     let read = server::ModuleLinkInput::new(read, service.inner().module_link_transport_lease());
     let (read, input_termination) = transport_input::observe(read);
+    let service = server::with_document_readiness(service);
     let (service, exit_notification) = server::with_exit_signal(service);
     let transport = Server::new(read, write, socket).serve(service);
 

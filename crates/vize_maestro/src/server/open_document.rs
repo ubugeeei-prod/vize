@@ -34,6 +34,8 @@ impl MaestroServer {
             not(feature = "experimental-source-navigation")
         ))]
         self.notify_retained_navigation(&uri);
+        #[cfg(all(test, feature = "native"))]
+        super::document_readiness::tests::pause(false, &uri, &self.state).await;
         self.state.update_virtual_docs(&uri, &content);
         // Prepare the owner's disk view at the open boundary. A delayed
         // importer pass must not invalidate this same owner after an editor
@@ -77,6 +79,8 @@ impl MaestroServer {
     }
 
     async fn finish_close_document(&self, uri: tower_lsp::lsp_types::Url) {
+        #[cfg(all(test, feature = "native"))]
+        super::document_readiness::tests::pause(true, &uri, &self.state).await;
         if self.state.documents.contains(&uri) {
             return;
         }

@@ -67,11 +67,18 @@ impl MaestroServer {
         &self,
         params: CodeLensParams,
     ) -> Result<Option<Vec<CodeLens>>> {
+        let prepared = self
+            .document_readiness
+            .before_read(&params.text_document.uri)
+            .await?;
         let server = self.for_document(&params.text_document.uri).await;
+        prepared.check()?;
         if !server.state.lsp_features().code_lens {
             return Ok(None);
         }
-        Ok(super::super::annotations::code_lens(&server.state, &params))
+        let response = super::super::annotations::code_lens(&server.state, &params);
+        prepared.check()?;
+        Ok(response)
     }
 
     pub(super) async fn document_link_request(
