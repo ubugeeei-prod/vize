@@ -45,10 +45,12 @@ pub(crate) fn generate_expressions(
     template_binding_access: &TemplateBindingAccess,
     context: &ExpressionListEmitContext<'_>,
 ) {
-    if should_isolate_interpolations(exprs, context)
-        || native_literals::should_isolate_native_literals(exprs, context)
-    {
+    if should_isolate_interpolations(exprs, context) {
         generate_isolated_interpolations(ts, mappings, exprs, template_binding_access, context);
+        return;
+    }
+    if native_literals::should_isolate_native_literals(exprs, context) {
+        native_literals::generate(ts, mappings, exprs, template_binding_access, context);
         return;
     }
 
@@ -342,6 +344,7 @@ fn emit_expression_statement(
                 mapped_bounds.0,
                 mapped_bounds.1,
                 map_recovery_terminator,
+                checks.compact_native_reads,
             ),
             template_offset,
             indent,

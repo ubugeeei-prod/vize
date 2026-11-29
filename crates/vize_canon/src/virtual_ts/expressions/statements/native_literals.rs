@@ -2,6 +2,7 @@
 
 use super::super::value_checks::NATIVE_LITERAL_ISOLATION_THRESHOLD;
 use super::ExpressionListEmitContext;
+use crate::virtual_ts::{VizeMapping, template_binding_access::TemplateBindingAccess};
 use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
 
 fn independent_literal(value: &str) -> bool {
@@ -23,12 +24,6 @@ pub(super) fn should_isolate_native_literals(
     }
     let mut active = 0;
     for expression in expressions {
-        if context
-            .skipped_expression_ranges
-            .contains(&(expression.start, expression.end))
-        {
-            continue;
-        }
         if expression.kind != TemplateExpressionKind::VBind
             || expression.vif_guard.is_some()
             || !independent_literal(expression.content.as_str())
@@ -39,9 +34,32 @@ pub(super) fn should_isolate_native_literals(
         {
             return false;
         }
+        if context
+            .skipped_expression_ranges
+            .contains(&(expression.start, expression.end))
+        {
+            continue;
+        }
         active += 1;
     }
     active >= NATIVE_LITERAL_ISOLATION_THRESHOLD
+}
+
+pub(super) fn generate(
+    ts: &mut crate::virtual_ts::TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    expressions: &[&TemplateExpression],
+    access: &TemplateBindingAccess,
+    context: &ExpressionListEmitContext<'_>,
+) {
+    let isolated = ExpressionListEmitContext {
+        checks: super::TemplateValueChecks {
+            compact_native_reads: true,
+            ..context.checks
+        },
+        ..*context
+    };
+    super::generate_isolated_interpolations(ts, mappings, expressions, access, &isolated);
 }
 
 #[cfg(test)]

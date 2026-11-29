@@ -8,7 +8,9 @@
     "lib": [
       "ESNext",
       "DOM"
-    ]
+    ],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
   },
   "vueCompilerOptions": {
     "checkUnknownProps": true

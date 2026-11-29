@@ -21,7 +21,15 @@ fn literal_native_values_keep_every_value_mapping_across_chunks() {
                 .code
                 .matches("void __vize_native_prop_check_")
                 .count(),
-            checks
+            if chunks == 0 { checks } else { 0 }
+        );
+        assert_eq!(
+            output
+                .code
+                .lines()
+                .filter(|line| line.trim_start().starts_with("__vize_native_prop_check_"))
+                .count(),
+            if chunks == 0 { 0 } else { checks }
         );
         let actual = output
             .mapping
@@ -46,7 +54,7 @@ fn literal_native_values_keep_every_value_mapping_across_chunks() {
 #[test]
 fn native_literal_isolation_retains_dynamic_and_ambiguous_scopes() {
     let literal = ELEMENT.repeat(512);
-    for template in [
+    for (case, template) in [
         format!("{literal}<video :srcObject.prop=\"value\" />"),
         format!("{literal}<video :srcObject.prop=\"undefined\" />"),
         format!("{literal}<video :srcObject.prop=\"(value = null)\" />"),
@@ -57,9 +65,12 @@ fn native_literal_isolation_retains_dynamic_and_ambiguous_scopes() {
         format!("{literal}<!-- __vize_native_prop_check_31 -->"),
         format!("{literal}<!-- \\u005f -->"),
         format!("{literal}<!-- &amp; -->"),
-    ] {
+    ]
+    .into_iter()
+    .enumerate()
+    {
         let output = generate_template_at(&template, true, "let value = null;", 0);
-        assert_eq!(output.code.matches(OPEN).count(), 0);
+        assert_eq!(output.code.matches(OPEN).count(), 0, "mixed scope {case}");
         assert_eq!(
             output
                 .code

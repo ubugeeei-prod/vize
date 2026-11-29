@@ -64750,12 +64750,12 @@
         {
           "file": "tsconfig.json",
           "path": "giant-native-literal-isolation/tsconfig.json.txt",
-          "sha256": "99bc4a9b8433cb7d1d375b1ae160ff04e00a8acb12ee88c266b41fe9445503c9"
+          "sha256": "ebb48bc172e8c7abc077d9c58ce3fc3705f037c4975cf90845d4806d989c4bbc"
         },
         {
           "file": "src/App.vue",
           "path": "giant-native-literal-isolation/App.vue.txt",
-          "sha256": "c2f1786ff26a5b7ae4c48bb692aaa2963883047142d33f7a3bafaf2c4f845531"
+          "sha256": "af10e8dad59bb074ff1d130f9381d8159f9cfe5c80ac6bfa73cb4bbdea345123"
         },
         {
           "file": "cases.json",

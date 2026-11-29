@@ -279,10 +279,11 @@ pub(super) fn generate_native_prop_statement(
     mappings: &mut Vec<VizeMapping>,
     expr: &TemplateExpression,
     native_prop: &NativePropBinding,
-    (generated_expression, mapped_start, mapped_len, map_recovery_terminator): (
+    (generated_expression, mapped_start, mapped_len, map_recovery_terminator, compact_read): (
         &str,
         usize,
         usize,
+        bool,
         bool,
     ),
     template_offset: u32,
@@ -338,9 +339,10 @@ pub(super) fn generate_native_prop_statement(
     } else {
         ts.len()
     };
+    let read_prefix = if compact_read { "" } else { "void " };
     append!(
         *ts,
-        "{indent}void __vize_native_prop_check_{}; // VBind\n",
+        "{indent}{read_prefix}__vize_native_prop_check_{}; // VBind\n",
         expr.start
     );
 

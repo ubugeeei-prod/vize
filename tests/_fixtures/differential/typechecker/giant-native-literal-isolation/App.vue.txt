@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const planted: number = "wrong";
+const planted: number = "wrong"; void planted;
 </script>
 <template>
 <main>
