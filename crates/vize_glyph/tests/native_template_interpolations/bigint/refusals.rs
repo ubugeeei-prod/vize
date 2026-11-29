@@ -266,7 +266,12 @@ fn bigint_leaf_depth_and_whole_wrapper_unit_budgets_remain_independent_and_immut
         };
         assert_eq!(
             (
-                bigint_base(literal),
+                bigint_base(
+                    literal
+                        .raw
+                        .expect("a parsed BigInt retains its raw spelling")
+                        .as_str()
+                ),
                 literal.value.as_str(),
                 literal.raw.unwrap().as_str()
             ),

@@ -23,7 +23,12 @@ pub(super) struct BigIntFingerprint {
 impl BigIntFingerprint {
     pub(super) fn from_literal(literal: &BigIntLiteral<'_>, authored: std::string::String) -> Self {
         Self {
-            base: bigint_base(literal),
+            base: bigint_base(
+                literal
+                    .raw
+                    .expect("a parsed BigInt retains its raw spelling")
+                    .as_str(),
+            ),
             value: literal.value.as_str().to_owned(),
             raw: literal.raw.map(|raw| raw.as_str().to_owned()),
             authored,
@@ -220,7 +225,7 @@ fn original_bigint_sequence_descriptor_and_language_profile_require_actual_physi
             panic!("actual Sequence")
         };
         assert!(
-            matches!(sequence.expressions.first().unwrap(), Expression::BigIntLiteral(literal) if literal.value.as_str() == "1" && bigint_base(literal) == BigintBase::Decimal)
+            matches!(sequence.expressions.first().unwrap(), Expression::BigIntLiteral(literal) if literal.value.as_str() == "1" && bigint_base(literal.raw.expect("a parsed BigInt retains its raw spelling").as_str()) == BigintBase::Decimal)
         );
         for terminator in ["", "\r", "&#10;"] {
             let source = vize_l0::cstr!(

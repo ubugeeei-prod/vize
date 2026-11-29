@@ -8,11 +8,10 @@ use vize_l1::container::vue::DescriptorOptions;
 use vize_l1::markup::{ChildrenView, InterpolationOperand, SelectedTemplateComponent};
 use vize_l1::markup::{SurfaceChild, SurfaceParseOptions};
 
+use davinci_test_support::bigint_base;
 mod array;
 mod authored_newlines;
 mod bigint;
-#[path = "../support/bigint_base.rs"]
-mod bigint_base;
 mod call;
 mod conditional;
 mod layout;

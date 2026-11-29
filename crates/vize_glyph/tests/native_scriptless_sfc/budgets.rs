@@ -21,7 +21,11 @@ fn fingerprint(expression: &Expression<'_>) -> std::string::String {
     match expression {
         Expression::BigIntLiteral(node) => format!(
             "{:?}:{:?}:{:?}",
-            bigint_base(node),
+            bigint_base(
+                node.raw
+                    .expect("a parsed BigInt retains its raw spelling")
+                    .as_str()
+            ),
             node.value.as_str(),
             node.raw.map(|raw| raw.as_str().to_owned())
         ),

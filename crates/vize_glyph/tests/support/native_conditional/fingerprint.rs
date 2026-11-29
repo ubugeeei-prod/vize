@@ -77,7 +77,12 @@ pub(crate) fn fingerprint(
         }
         Expression::NumericLiteral(number) => Syntax::Numeric(number.value.to_bits(), spelling),
         Expression::BigIntLiteral(bigint) => Syntax::BigInt(
-            bigint_base(bigint),
+            bigint_base(
+                bigint
+                    .raw
+                    .expect("a parsed BigInt retains its raw spelling")
+                    .as_str(),
+            ),
             bigint.value.as_str().to_owned(),
             bigint.raw.as_ref().map(|raw| raw.as_str().to_owned()),
             spelling,
