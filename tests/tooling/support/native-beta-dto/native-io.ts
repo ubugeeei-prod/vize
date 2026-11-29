@@ -10,6 +10,7 @@ import {
   type MergedTracePoint,
 } from "./merged-trace.ts";
 import {
+  registerExplicitIoSpan,
   registerMergedCompletion,
   registerMergedPoint,
   type NativeCompletion,
@@ -351,6 +352,8 @@ export async function readNativeTrace(
           completionLine: currentMerged.line,
         });
         registerMergedCompletion(completion.merged);
+        const at = call.at;
+        registerExplicitIoSpan({ tid, at, line: lineNumber, startedLine, completion, mergedEntry });
       }
       const provenance = mergedEntry ? { mergedEntry } : {};
       if (call.outcome !== "unknown" && !resumed) unbounded = completion;

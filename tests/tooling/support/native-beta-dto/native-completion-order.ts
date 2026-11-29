@@ -30,6 +30,36 @@ export const registerMergedPoint = (point: object) => verifiedMergedPoints.add(p
 export const registerMergedCompletion = (completion: object) =>
   verifiedMergedCompletions.add(completion);
 
+const explicitIoSpans = new WeakMap<
+  object,
+  Readonly<
+    NativeTimedObservation & { completion: NativeCompletion; sourceCompletion: NativeCompletion }
+  >
+>();
+
+/** Parser-only side channel; serialized rows cannot recreate these endpoint identities. */
+export function registerExplicitIoSpan(row: NativeTimedObservation) {
+  const { completion, mergedEntry } = row;
+  if (completion?.merged)
+    assert.equal(explicitIoSpans.has(completion.merged), false, "one original endpoint binding");
+  if (completion?.returnedBy?.basis !== "explicit-resume") return;
+  assert.ok(mergedEntry && verifiedMergedPoints.has(mergedEntry));
+  assert.ok(completion.merged && verifiedMergedCompletions.has(completion.merged));
+  assert.equal(mergedEntry.captureSha256, completion.merged.captureSha256);
+  assert.equal(mergedEntry.line, completion.merged.entryLine);
+  explicitIoSpans.set(
+    completion.merged,
+    Object.freeze({
+      ...row,
+      sourceCompletion: completion,
+      completion: Object.freeze({
+        ...completion,
+        returnedBy: Object.freeze({ ...completion.returnedBy }),
+      }),
+    }),
+  );
+}
+
 /** An observed syscall overlap, never an inferred kernel return or lifecycle pass. */
 export function observeExplicitIoOverlap(
   first: NativeTimedObservation,
@@ -51,6 +81,15 @@ export function observeExplicitIoOverlap(
     "one original overlap capture required",
   );
   for (const [index, row] of [first, second].entries()) {
+    const original = explicitIoSpans.get(completions[index]!);
+    assert.ok(original, "original parser endpoint identity required");
+    assert.equal(row.mergedEntry, original.mergedEntry);
+    assert.equal(row.completion, original.sourceCompletion);
+    for (const key of ["tid", "at", "line", "startedLine"] as const)
+      assert.equal(row[key], original[key], `original endpoint ${key} required`);
+    assert.equal(row.completion?.merged, original.completion.merged);
+    assert.equal(row.completion?.returnedAt, original.completion.returnedAt);
+    assert.deepEqual(row.completion?.returnedBy, original.completion.returnedBy);
     assert.equal(completions[index]!.entryLine, entries[index]!.line);
     assert.ok(row.completion && row.completion.returnedAt !== null);
     const returned = row.completion.returnedBy;
