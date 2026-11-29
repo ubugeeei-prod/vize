@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { certifyFallthroughSourceFields } from "../../../../tools/support/compat/content-mapper/shared-usage-gates-transition.ts";
+import { jsxRequiredKeysPredecessor } from "./experimental-router-jsx-required-keys.ts";
 import { jsxUnionSpreadPredecessor } from "./experimental-router-jsx-union-spread.ts";
 import { withDefaultsUndefinedPredecessor } from "./experimental-router-with-defaults-undefined.ts";
 
@@ -24,6 +25,7 @@ export function sharedUsageGatesPredecessor(
   entry: GoldenEntry,
   bytes: Buffer,
 ): { entry: GoldenEntry; bytes: Buffer } {
+  ({ entry, bytes } = jsxRequiredKeysPredecessor(custody, entry, bytes));
   ({ entry, bytes } = jsxUnionSpreadPredecessor(custody, entry, bytes));
   ({ entry, bytes } = withDefaultsUndefinedPredecessor(custody, entry, bytes));
   if (!entry.file.includes(".shared-usage-gates")) return { entry, bytes };

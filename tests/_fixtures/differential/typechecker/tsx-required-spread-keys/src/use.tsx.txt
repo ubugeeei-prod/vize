@@ -1,0 +1,21 @@
+import KebabProps from './KebabProps.vue'
+import RequiredProps from './RequiredProps.vue'
+import UnionProps from './UnionProps.vue'
+
+declare const maybe: { count?: number }
+declare const withCount: { count: number }
+declare const c: boolean
+
+export const both = <UnionProps a={1} b={2} />
+export const one = <UnionProps a={1} />
+export const present = <RequiredProps {...withCount} />
+export const camel = <KebabProps fooBar={1} />
+export const optionalSpread = <RequiredProps {...maybe} />
+export const optionalBranch = <RequiredProps {...(c ? { count: 1 } : undefined)} />
+export const kebabSpread = <KebabProps {...{ 'foo-bar': 1 }} />
+export const kebabAttr = <KebabProps foo-bar={1} />
+export const neither = <UnionProps />
+declare const maybeKebab: { 'foo-bar'?: number }
+export const kebabWrong = <KebabProps foo-bar="x" />
+export const kebabSpreadWrong = <KebabProps {...{ 'foo-bar': 'x' }} />
+export const kebabOptional = <KebabProps {...maybeKebab} />

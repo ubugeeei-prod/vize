@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { beforeJsxRequiredKeys } from "./jsx-required-keys-transition.ts";
 
 export const jsxUnionSpreadRecord = "tests/_fixtures/tooling/jsx-union-spread.json";
 export const jsxUnionSpreadRecordSha256 =
@@ -42,6 +43,7 @@ function load(): Transition {
  * images pass through; the layers below authenticate them.
  */
 export function beforeJsxUnionSpread(path: string, current: string): string {
+  current = beforeJsxRequiredKeys(path, current);
   const file = load().files.find((entry) => entry.path === path);
   if (!file || identity(current).sha256 !== file.after.sha256) return current;
   assert.equal(Buffer.byteLength(current), file.after.bytes, `JSX union spread helper: ${path}`);

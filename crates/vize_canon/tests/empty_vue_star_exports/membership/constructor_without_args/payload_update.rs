@@ -33,6 +33,7 @@ mod input_channels;
 mod instance_input_keys;
 mod integrated_source;
 mod jsx_exact_keys;
+mod jsx_required_keys;
 mod jsx_shared_helpers;
 mod jsx_union_spread;
 mod lib_type_qualification;

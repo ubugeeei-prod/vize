@@ -258,12 +258,6 @@ declare global {
           readonly extra: $ExtraInputKeys<T, Declared, Authored, Allowed>;
         };
       };
-  type $ComponentInputGuard<T, Declared, Authored> =
-    $UsePublicInstance<Authored> extends true
-      ? {}
-      : T extends unknown
-        ? $ComponentInputGuardFor<T, Declared, Authored, $ComponentInputProps<T, Declared>>
-        : never;
   type $ComponentInputFor<T, Declared, Authored, Allowed> = Allowed &
     $ComponentInputGuardFor<T, Declared, Authored, Allowed>;
   type $ComponentInput<T, Declared, Authored> =
@@ -273,10 +267,20 @@ declare global {
         ? $ComponentInputFor<T, Declared, Authored, $ComponentInputProps<T, Declared>>
         : never;
   type $AuthoredKeyWitness<T> = { [K in keyof T]: unknown };
+  // A required TSX prop needs its camel or kebab key; an optional authored key is checked as required,
+  // and a non-discriminated props union admits keys of every member, as TypeScript does.
+  // prettier-ignore
+  type $JsxMissingKeys<T, Authored, K extends $RequiredKeys<T> & string = $RequiredKeys<T> & string> = K extends unknown ? K extends keyof Authored ? never : $KebabCase<K> extends keyof Authored ? never : K : never;
+  // prettier-ignore
+  type $JsxOptionalKeys<T, Authored, K extends $RequiredKeys<T> & string = $RequiredKeys<T> & string> = K extends unknown ? K extends keyof Authored ? Authored extends { readonly [P in K]: unknown } ? never : K : never : never;
+  // prettier-ignore
+  type $ComponentInputGuard<T, Declared, Authored, Allowed, U, M = $JsxMissingKeys<T, Authored>, X = U extends true ? never : $ExtraInputKeys<T, Declared, Authored, Allowed>, O = $JsxOptionalKeys<T, Authored>> = ([M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } }) & ([O] extends [never] ? {} : Pick<T, O & keyof T>);
+  // prettier-ignore
+  type $JsxLooseUnion<T, K = keyof T> = true extends $IsPropKeyUnion<T> ? [K extends keyof T ? false extends (T extends unknown ? string extends T[K] ? false : number extends T[K] ? false : boolean extends T[K] ? false : T[K] extends string | number | boolean ? true : false : never) ? never : K : never] extends [never] ? true : false : false;
   // Constructor arguments (templates, `new`) bind `Authored`; TSX binds `Jsx` through `$props` (#11629).
   // `Src` is the TSX attribute type; each member of a union of spreads may also meet the declared props.
   // prettier-ignore
-  type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, [Src] extends [unknown] ? (Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof Partial<T> | keyof Partial<$KebabProps<T>> | keyof Declared | keyof $FallthroughAttrs | keyof $PublicComponentInputProps : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx> : never)) | (true extends $IsPropKeyUnion<Src> ? T extends unknown ? $ComponentInputProps<T, Declared> & T : never : never) : Src> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;
+  type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, [Src] extends [unknown] ? (Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof Partial<T> | keyof Partial<$KebabProps<T>> | keyof Declared | keyof $FallthroughAttrs | keyof $PublicComponentInputProps : never)> & ($JsxLooseUnion<T> extends true ? T extends unknown ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx, $ComponentInputProps<T, Declared>, true> : never : T extends unknown ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx, $ComponentInputProps<T, Declared>, false> : never)) | (true extends $IsPropKeyUnion<Src> ? T extends unknown ? $ComponentInputProps<T, Declared> & T : never : never) : Src> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;
   type $IsUnknown<T> = unknown extends T ? ([keyof T] extends [never] ? true : false) : false;
   type $UsePublicInstance<T> = $IsAny<T> extends true ? true : $IsUnknown<T>;
   type $LiteralKeys<T> = keyof {

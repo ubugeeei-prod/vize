@@ -237,7 +237,9 @@ fn public_instance_mixed_vue2_packets_remain_authenticated() {
         );
         assert_eq!(
             capture_fixture(fixture).render().as_str(),
-            super::jsx_union_spread::mixed_vue2(default_expression)
+            super::jsx_required_keys::mixed_vue2(super::jsx_union_spread::mixed_vue2(
+                default_expression
+            ))
         );
     }
 }
