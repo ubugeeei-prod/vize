@@ -1,6 +1,7 @@
 //! Native HTML `ui.if` (`v-if` / `v-else-if` / `v-else`) and `ui.and`
 //! emission.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::id::NodeId;
 use vize_l0::{Span, ToCompactString};
 use vize_l2::expr::ExprRef;
@@ -13,8 +14,8 @@ use super::buf::Buf;
 use super::prefix::Site;
 pub(super) mod keys;
 
-pub(super) fn emit_if(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_if<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     if_op: &IfOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
@@ -30,7 +31,11 @@ pub(super) fn emit_if(
     emit_chain(cx, if_op, id)
 }
 
-fn emit_chain(cx: &mut EmitCx<'_>, if_op: &IfOp<'_>, id: Option<NodeId>) -> Result<(), EmitError> {
+fn emit_chain<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    if_op: &IfOp<'_>,
+    id: Option<NodeId>,
+) -> Result<(), EmitError> {
     cx.use_open_block();
     cx.buf.use_create_comment();
     let facts = id.and_then(|id| cx.if_facts.get(id));
@@ -59,6 +64,9 @@ fn emit_chain(cx: &mut EmitCx<'_>, if_op: &IfOp<'_>, id: Option<NodeId>) -> Resu
             cx.buf.push(": ");
         }
         let key = keys.emit(cx, facts, i, branch, allocated)?;
+        if L::RECORDING {
+            note_branch_key(cx, facts, i, branch, key.as_str());
+        }
         let saved = cx.if_branch_key;
         cx.if_branch_key = 0;
         let from_template = id
@@ -99,7 +107,10 @@ fn emit_chain(cx: &mut EmitCx<'_>, if_op: &IfOp<'_>, id: Option<NodeId>) -> Resu
 /// region's root, keyed like a one-branch `ui.if`. Kept out of line: template
 /// dispatchers never reach it.
 #[inline(never)]
-pub(super) fn emit_and(cx: &mut EmitCx<'_>, and: &AndOp<'_>) -> Result<(), EmitError> {
+pub(super) fn emit_and<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    and: &AndOp<'_>,
+) -> Result<(), EmitError> {
     let key = next_if_key(cx).to_compact_string();
     let left = cx.prefixed_expr(&and.left, Site::Expression)?;
     cx.buf.push("(");
@@ -116,14 +127,52 @@ pub(super) fn emit_and(cx: &mut EmitCx<'_>, and: &AndOp<'_>) -> Result<(), EmitE
     result
 }
 
-fn next_if_key(cx: &mut EmitCx<'_>) -> u32 {
+/// Note where a branch's dynamic key was authored, for the props object that
+/// writes it.
+#[cold]
+#[inline(never)]
+fn note_branch_key<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    facts: Option<&vize_l2::analysis::if_facts::IfAnalysis>,
+    index: usize,
+    branch: &vize_l2::op::IfBranch<'_>,
+    key: &str,
+) {
+    let Some(branch_key) = facts
+        .and_then(|facts| facts.branches.get(index))
+        .and_then(Option::as_ref)
+    else {
+        return;
+    };
+    let vize_l2::analysis::if_facts::BranchKeyKind::Dynamic { bind_index, .. } = &branch_key.kind
+    else {
+        return;
+    };
+    let retained = bind_index.and_then(|index| match branch.region.ops.first() {
+        Some(Op::Element(element)) => element.bindings.get(index),
+        Some(Op::Component(component)) => component.bindings.get(index),
+        _ => None,
+    });
+    let span = match retained {
+        Some(vize_l2::op::BindingOp::Bind(bind)) => bind
+            .value
+            .map(|value| cx.node_span(value.source(), value.span())),
+        _ => None,
+    }
+    .unwrap_or_else(|| {
+        crate::targets::dom::artifact::links::attribute_value_span(cx.source, branch_key.span)
+    });
+    cx.buf.note(key, span);
+}
+
+fn next_if_key<L: DomLinks>(cx: &mut EmitCx<'_, L>) -> u32 {
     let key = cx.if_branch_key;
     cx.if_branch_key = cx.if_branch_key.saturating_add(1);
     key
 }
 
-fn emit_condition(
-    cx: &mut EmitCx<'_>,
+fn emit_condition<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     condition: &ExprRef<'_>,
     branch_span: Span,
 ) -> Result<(), EmitError> {
@@ -150,11 +199,9 @@ fn emit_condition(
                     })
                     .or_else(|| authored_condition_quote_padding(cx.source, js.source, js.span))
             {
-                cx.buf.push(leading);
-                cx.buf.push(emitted);
-                cx.buf.push(trailing);
+                cx.push_padded_expr(leading, emitted, trailing, js.span);
             } else {
-                cx.buf.push(emitted);
+                cx.push_expr(emitted, js.span);
             }
             Ok(())
         }
@@ -182,11 +229,9 @@ fn emit_condition(
                     raw.as_str(),
                     condition.span(),
                 ) {
-                    cx.buf.push(leading);
-                    cx.buf.push(emitted);
-                    cx.buf.push(trailing);
+                    cx.push_padded_expr(leading, emitted, trailing, condition.span());
                 } else {
-                    cx.buf.push(emitted);
+                    cx.push_expr(emitted, condition.span());
                 }
                 Ok(())
             } else {
@@ -270,8 +315,8 @@ fn authored_condition_quote_padding<'a>(
     .then_some((leading, trailing))
 }
 
-fn emit_branch(
-    cx: &mut EmitCx<'_>,
+fn emit_branch<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     region: &Region<'_>,
     span: Span,
     key: &str,
@@ -304,11 +349,11 @@ fn emit_branch(
         [] => Err(EmitError::unsupported_at(Reason::IfBranchShape, span)),
         // A region with no single root (a conditional, text or several
         // nodes) is one keyed fragment, as Vue wraps a multi-root branch.
-        ops => super::tpl::emit_branch_fragment(cx, ops, key),
+        ops => super::tpl::emit_branch_fragment(cx, ops, key, L::at(|| span)),
     }
 }
 
-fn authored_template_branch(cx: &EmitCx<'_>, span: Span) -> bool {
+fn authored_template_branch<L: DomLinks>(cx: &EmitCx<'_, L>, span: Span) -> bool {
     let Ok(start) = usize::try_from(span.start) else {
         return false;
     };

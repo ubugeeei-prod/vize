@@ -65,17 +65,70 @@ pub(super) fn emit_scope_closures(
     let checks = check_tables.as_checks(options.template_ast.map(|root| root.source));
     check_tables.emit_valueless_directives(ts, mappings, template_offset);
 
+    let expressions_by_scope: FxHashMap<u32, Vec<_>> =
+        profile!("canon.virtual_ts.group_template_expressions", {
+            super::listener_values::group_expressions(
+                summary,
+                check_options.check_template_bindings && check_options.check_event_handlers(),
+            )
+        });
+    let slot_outlets = if check_options.check_props {
+        profile!("canon.virtual_ts.collect_slot_outlets", {
+            SlotOutletChecks::collect(summary, options.template_ast, options.generic_parameters)
+        })
+    } else {
+        SlotOutletChecks::default()
+    };
+    let expression_plan = profile!("canon.virtual_ts.component_prop_expression_ranges", {
+        collect_component_prop_expression_ranges(summary, &options, &slot_outlets)
+    });
+    let skipped_expression_ranges = expression_plan.skipped;
+    let vfor_enclosing_guards: FxHashMap<u32, String> =
+        profile!("canon.virtual_ts.vfor_enclosing_guards", {
+            if !check_options.check_template_bindings {
+                FxHashMap::default()
+            } else {
+                summary
+                    .scopes
+                    .iter()
+                    .filter(|scope| matches!(scope.kind, ScopeKind::VFor))
+                    .filter_map(|scope| {
+                        let scope_id = scope.id.as_u32();
+                        expressions_by_scope
+                            .get(&scope_id)
+                            .and_then(|exprs| {
+                                common_vif_guard_prefix_outside_v_for_scope(exprs, scope)
+                            })
+                            .map(|guard| (scope_id, guard))
+                    })
+                    .collect()
+            }
+        });
+    let streams = (
+        &expressions_by_scope,
+        &skipped_expression_ranges,
+        &vfor_enclosing_guards,
+    );
+    let mut moved_names = FxHashSet::default();
     if check_options.check_props
         && check_options.check_unknown_props
         && !options.legacy_vue2
         && let Some(root) = options.template_ast
     {
+        let enabled = pack_root_owners
+            && check_options.check_template_bindings
+            && !virtual_ts_options.strict_instance_globals
+            && !options.experimental_strict_slot_children;
+        moved_names =
+            super::expect_owner_splices::native_name_owners(root, summary, enabled, streams);
+        let target = check_options.accepts_vue3_intrinsic_attrs();
         super::native_prop_names::emit(
             ts,
             mappings,
             root,
             template_offset,
-            check_options.accepts_vue3_intrinsic_attrs(),
+            (target, &moved_names),
+            (summary, options.script_content, parses),
         );
     }
     let dynamic_aliases = super::dynamic_component::DynamicComponentAliases::collect(
@@ -104,27 +157,9 @@ pub(super) fn emit_scope_closures(
         },
     );
 
-    let expressions_by_scope: FxHashMap<u32, Vec<_>> =
-        profile!("canon.virtual_ts.group_template_expressions", {
-            super::listener_values::group_expressions(
-                summary,
-                check_options.check_template_bindings && check_options.check_event_handlers(),
-            )
-        });
     let event_inference_usages = std::cell::RefCell::new(FxHashSet::default());
     let event_contracts = std::cell::RefCell::new(FxHashMap::default());
-    let slot_outlets = if check_options.check_props {
-        profile!("canon.virtual_ts.collect_slot_outlets", {
-            SlotOutletChecks::collect(summary, options.template_ast, options.generic_parameters)
-        })
-    } else {
-        SlotOutletChecks::default()
-    };
     slot_outlets.emit_helpers(ts);
-    let expression_plan = profile!("canon.virtual_ts.component_prop_expression_ranges", {
-        collect_component_prop_expression_ranges(summary, &options, &slot_outlets)
-    });
-    let skipped_expression_ranges = expression_plan.skipped;
     let checks = checks
         .with_diagnostic_ownership(options.diagnostic_ownership, &expression_plan.owners)
         .with_slot_condition_reads(slot_outlets.condition_reads());
@@ -141,28 +176,6 @@ pub(super) fn emit_scope_closures(
                 }
             }
             children_map
-        });
-
-    let vfor_enclosing_guards: FxHashMap<u32, String> =
-        profile!("canon.virtual_ts.vfor_enclosing_guards", {
-            if !check_options.check_template_bindings {
-                FxHashMap::default()
-            } else {
-                summary
-                    .scopes
-                    .iter()
-                    .filter(|scope| matches!(scope.kind, ScopeKind::VFor))
-                    .filter_map(|scope| {
-                        let scope_id = scope.id.as_u32();
-                        expressions_by_scope
-                            .get(&scope_id)
-                            .and_then(|exprs| {
-                                common_vif_guard_prefix_outside_v_for_scope(exprs, scope)
-                            })
-                            .map(|guard| (scope_id, guard))
-                    })
-                    .collect()
-            }
         });
 
     let nested_scope_ids: FxHashSet<ScopeId> =
@@ -284,7 +297,8 @@ pub(super) fn emit_scope_closures(
         ExpectOwnerSplices::collect(
             &props_ctx,
             usages.as_deref(),
-            &expressions_by_scope,
+            streams,
+            &moved_names,
             &callback_owners,
             check_options,
             options.script_content,
@@ -348,7 +362,7 @@ pub(super) fn emit_scope_closures(
             expect_splices: &expect_splices,
         };
 
-        if nested_scope_ids.contains(&scope.id) || expect_splices.moves_handler(scope_id) {
+        if nested_scope_ids.contains(&scope.id) || expect_splices.moves_scope(scope_id) {
             continue;
         }
 
@@ -360,6 +374,7 @@ pub(super) fn emit_scope_closures(
                 | ScopeKind::VueGlobal
         ) || callback_owners.has_scope(scope_id)
         {
+            expect_splices.emit_stranded_names(ts, mappings, (scope_id, template_offset));
             if expect_splices.has_scope(scope_id) {
                 expect_splices.generate_expressions(ts, mappings, &ctx, scope_id, "  ", None);
             } else if let Some(exprs) = expressions_by_scope.get(&scope_id)

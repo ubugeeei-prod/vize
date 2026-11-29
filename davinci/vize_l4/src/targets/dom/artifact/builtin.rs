@@ -5,6 +5,7 @@
 //! child). KeepAlive always carries `DYNAMIC_SLOTS`. Teleport / KeepAlive
 //! / Suspense stay `createBlock` even when nested.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::{BindingOp, ComponentOp, DynamicName, Namespace, Op, Region};
 
 use super::EmitCx;
@@ -69,8 +70,8 @@ pub(super) fn is_is_bind(binding: &BindingOp<'_>) -> bool {
     )
 }
 
-pub(super) fn emit_dynamic_tag(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_dynamic_tag<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
 ) -> Result<bool, EmitError> {
     if !is_dynamic_component(component, cx.source) {
@@ -145,8 +146,8 @@ fn is_static_nested(op: &Op<'_>) -> bool {
     }
 }
 
-pub(super) fn emit_array_children(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_array_children<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     children: &Region<'_>,
     compact: bool,
 ) -> Result<(), EmitError> {

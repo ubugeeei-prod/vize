@@ -1,5 +1,6 @@
 //! Shared emitter context helpers kept out of `emit.rs` for the source budget.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::id::NodeId;
 use vize_l0::{String, ToCompactString};
 use vize_l2::expr::{ExprRef, JsExpr};
@@ -20,7 +21,7 @@ enum ContentShape {
     Trimmed,
 }
 
-impl EmitCx<'_> {
+impl<L: DomLinks> EmitCx<'_, L> {
     pub(super) fn scope_mark(&self) -> usize {
         self.scope_names.len()
     }
@@ -132,9 +133,9 @@ impl EmitCx<'_> {
 
     /// Push a captured slot body back into the buffer, re-registering the
     /// `_cache` sites it carries at their new offsets.
-    pub(super) fn push_captured(&mut self, piece: &super::slots::SlotPiece) {
+    pub(super) fn push_captured(&mut self, piece: &super::slots::SlotPiece<L>) {
         let base = self.buf.code.len();
-        self.buf.push(piece.as_str());
+        self.buf.push_piece(piece.as_str(), piece.links());
         for (offset, order_key, slot) in piece.sites().iter().copied() {
             self.cache_sites
                 .push((base + offset, base + order_key, slot));
@@ -278,7 +279,7 @@ impl EmitCx<'_> {
         site: Site,
     ) -> Result<(), EmitError> {
         let text = self.prefixed_js(js, site)?;
-        self.buf.push(text.as_str());
+        self.push_node_expr(text.as_str(), js.source, js.span);
         Ok(())
     }
 
@@ -335,7 +336,7 @@ impl EmitCx<'_> {
         site: Site,
     ) -> Result<(), EmitError> {
         let text = self.prefixed_expr(expr, site)?;
-        self.buf.push(text.as_str());
+        self.push_node_expr(text.as_str(), expr.source(), expr.span());
         Ok(())
     }
 
@@ -345,12 +346,12 @@ impl EmitCx<'_> {
         site: Site,
     ) -> Result<(), EmitError> {
         let text = self.prefixed_expr_content(expr, site, ContentShape::Decoded)?;
-        self.buf.push(text.as_str());
+        self.push_node_expr(text.as_str(), expr.source(), expr.span());
         Ok(())
     }
 }
 
-impl<'facts> EmitCx<'facts> {
+impl<'facts, L: DomLinks> EmitCx<'facts, L> {
     pub(super) fn scope_id_here(&self) -> Option<&'facts str> {
         (!self.skip_scope_id).then_some(self.scope_id).flatten()
     }

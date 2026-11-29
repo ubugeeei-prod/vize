@@ -135,6 +135,11 @@ required-features = ["legacy-differential"]
 name = "davinci_remarks_corpus"
 required-features = ["legacy-differential"]
 
+# Its own binary: it toggles the process-wide profiler, which parallel tests would share.
+[[test]]
+name = "provenance_profile_wire"
+required-features = ["davinci-benchmark-profile"]
+
 # Ordinary integration tests link as one binary; see tests/main.rs.
 [[test]]
 name = "integration"

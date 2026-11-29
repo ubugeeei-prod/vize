@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import "./support/stage-identifiers.ts";
+import "./support/carton-role-aliases.ts";
 import {
   assertAllowlistRatchet,
   assertProductAllowlistRatchet,
@@ -76,6 +78,19 @@ void test("renaming a legacy package to a level alias cannot hide its identity",
   assert.throws(value.report, /level alias hides a legacy/u);
 });
 
+void test("a build dependency cannot hide a legacy package behind a stage alias", () => {
+  const value = fixture();
+  value.add("vize_l2", "vize_relief", { kind: "build", rename: "vize_l4" });
+  assert.throws(value.report, /level alias hides a legacy/u);
+});
+
+void test("an external build declaration cannot invent an unowned stage", () => {
+  const value = fixture();
+  value.add("vize_l2", "vize_l5", { kind: "build" });
+  delete value.pkg("vize_l2").dependencies.at(-1).path;
+  assert.throws(value.report, /missing level alias owner/u);
+});
+
 void test("a registry declaration cannot reuse a measured workspace exception", () => {
   rejectsPath(
     ({ pkg }) => {
@@ -106,13 +121,7 @@ void test("inactive optional normal dependencies remain prohibited", () => {
 
 void test("a newly introduced level root cannot inherit a known legacy exception", () => {
   const value = fixture();
-  value.metadata.packages.push({
-    id: "vize_l4@1",
-    name: "vize_l4",
-    manifest_path: "/fixtures/crates/vize_l4/Cargo.toml",
-    dependencies: [],
-  });
-  value.metadata.workspace_members.push("vize_l4@1");
+  value.addPackage("vize_l4");
   value.add("vize_l4", "vize_l1");
   const report = value.report();
   assert.deepEqual(

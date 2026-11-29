@@ -1,5 +1,6 @@
 //! `ui.bind` value admission for emitter-only JS edge cases.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::Span;
 use vize_l2::expr::{ExprRef, JsExpr};
 use vize_l2::op::BindOp;
@@ -15,34 +16,44 @@ pub(super) enum BindValue<'a> {
 }
 
 impl BindValue<'_> {
-    pub(super) fn emit(&self, cx: &mut EmitCx<'_>, bind: &BindOp<'_>) -> Result<(), EmitError> {
+    pub(super) fn emit<L: DomLinks>(
+        &self,
+        cx: &mut EmitCx<'_, L>,
+        bind: &BindOp<'_>,
+    ) -> Result<(), EmitError> {
         if cx.prefixing() {
             return self.emit_prefixed(cx, bind);
         }
         match self {
-            Self::Js(js) => cx.buf.push(bind_js_source(js).as_str()),
-            Self::RawJs(source) => cx.buf.push(source.as_str()),
+            Self::Js(js) => cx.push_expr(bind_js_source(js).as_str(), js.span),
+            Self::RawJs(source) => cx.push_expr(source.as_str(), value_span(bind)),
         }
         Ok(())
     }
 
     /// `generate_expression` over the transform-prefixed value.
-    fn emit_prefixed(&self, cx: &mut EmitCx<'_>, bind: &BindOp<'_>) -> Result<(), EmitError> {
-        let text = match (self, bind.value) {
-            (Self::Js(js), _) => cx.prefixed_bind_js(js)?,
-            (Self::RawJs(_), Some(expr)) => cx.prefixed_bind_expr(&expr)?,
+    fn emit_prefixed<L: DomLinks>(
+        &self,
+        cx: &mut EmitCx<'_, L>,
+        bind: &BindOp<'_>,
+    ) -> Result<(), EmitError> {
+        let (text, source, span) = match (self, bind.value) {
+            (Self::Js(js), _) => (cx.prefixed_bind_js(js)?, js.source, js.span),
+            (Self::RawJs(_), Some(expr)) => {
+                (cx.prefixed_bind_expr(&expr)?, expr.source(), expr.span())
+            }
             (Self::RawJs(source), None) => {
                 cx.buf.push(source.as_str());
                 return Ok(());
             }
         };
-        cx.buf.push(text.as_str());
+        cx.push_node_expr(text.as_str(), source, span);
         Ok(())
     }
 
-    pub(super) fn emit_authored(
+    pub(super) fn emit_authored<L: DomLinks>(
         &self,
-        cx: &mut EmitCx<'_>,
+        cx: &mut EmitCx<'_, L>,
         bind: &BindOp<'_>,
     ) -> Result<(), EmitError> {
         if cx.prefixing() {
@@ -51,7 +62,7 @@ impl BindValue<'_> {
         // Admission has already retained the AST or safely converted a refused
         // trailing line comment. Layout comes from the original expression's
         // span, never from the converted block comment's byte length.
-        let (raw_source, padding, ends_in_line_comment) = match self {
+        let (raw_source, padding, ends_in_line_comment, span) = match self {
             Self::Js(js) => {
                 let source = js_expr_source(js);
                 let ends_in_line_comment = source.ends_in_line_comment();
@@ -59,6 +70,7 @@ impl BindValue<'_> {
                     source,
                     authored_value_padding(cx.source, bind, js.source, js.span),
                     ends_in_line_comment,
+                    js.span,
                 )
             }
             Self::RawJs(source) => (
@@ -67,6 +79,7 @@ impl BindValue<'_> {
                     authored_value_padding(cx.source, bind, expr.source(), expr.span())
                 }),
                 source.ends_in_line_comment(),
+                value_span(bind),
             ),
         };
         let decoded = raw_source
@@ -83,11 +96,9 @@ impl BindValue<'_> {
             } else {
                 trailing
             };
-            cx.buf.push(leading);
-            cx.buf.push(source);
-            cx.buf.push(trailing);
+            cx.push_padded_expr(leading, source, trailing, span);
         } else {
-            cx.buf.push(source);
+            cx.push_expr(source, span);
         }
         Ok(())
     }
@@ -98,6 +109,14 @@ impl BindValue<'_> {
             Self::RawJs(_) => None,
         }
     }
+}
+
+/// The authored range of `bind`'s value, when it has one.
+fn value_span(bind: &BindOp<'_>) -> Span {
+    bind.value
+        .map_or(crate::targets::dom::artifact::links::UNAUTHORED, |expr| {
+            expr.span()
+        })
 }
 
 pub(super) fn bind_js_source<'a>(js: &JsExpr<'a>) -> RawJs<'a> {

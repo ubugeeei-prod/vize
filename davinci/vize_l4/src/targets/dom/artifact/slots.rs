@@ -9,6 +9,7 @@ mod capture;
 mod group;
 mod params;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use oxc_ast::ast as js;
@@ -119,7 +120,10 @@ pub(super) fn has_dynamic_names(facts: &SlotAnalysis) -> bool {
 /// Whether a component's slot functions read an active template-scope binding.
 /// Such closures must be replaced when their parent slot is invoked again even
 /// when the component's ordinary props compare equal (#10169).
-pub(super) fn references_current_scope(cx: &EmitCx<'_>, children: &Region<'_>) -> bool {
+pub(super) fn references_current_scope<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    children: &Region<'_>,
+) -> bool {
     cx.scope.has_codegen_scope_params() && region_references_scope(&cx.scope, children)
 }
 
@@ -380,13 +384,14 @@ fn is_inert_slot_binding(binding: &BindingOp<'_>) -> bool {
     }
 }
 
-pub(super) fn emit_slots(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_slots<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     children: &Region<'_>,
     facts: &SlotAnalysis,
     spread: Option<&RawJs<'_>>,
     component_bindings: &[BindingOp<'_>],
     captures_scope: bool,
+    component_at: L::At,
 ) -> Result<(), EmitError> {
     if let Some(group) = facts.groups.iter().find(|group| group.name.text() == "_") {
         if let SlotName::Static {
@@ -401,7 +406,7 @@ pub(super) fn emit_slots(
     cx.buf.use_with_ctx();
     cx.buf.indent();
     cx.buf.indent();
-    let mut buckets: StdVec<StdVec<SlotPiece>> =
+    let mut buckets: StdVec<StdVec<SlotPiece<L>>> =
         facts.groups.iter().map(|_| StdVec::new()).collect();
     let start_walk = cx.walk.clone();
     group::collect_pieces(cx, children, facts, &mut buckets)?;
@@ -414,9 +419,21 @@ pub(super) fn emit_slots(
             continue;
         }
         cx.buf.newline();
-        emit_slot_key(cx, &group.name);
+        if L::RECORDING {
+            let content =
+                group_slot_content(&start_walk, children, component_bindings, group.carrier);
+            params::emit_linked_slot_key(cx, &group.name, group.carrier, content);
+        } else {
+            emit_slot_key(cx, &group.name);
+        }
         cx.buf.push(": ");
-        cx.buf.push(Buf::with_ctx_alias());
+        if L::RECORDING {
+            let component_span =
+                L::span(component_at).unwrap_or(crate::targets::dom::artifact::links::UNAUTHORED);
+            params::push_slot_function(cx, &start_walk, children, group.carrier, component_span);
+        } else {
+            cx.buf.push(Buf::with_ctx_alias());
+        }
         cx.buf.push("(");
         let content = group_slot_content(&start_walk, children, component_bindings, group.carrier);
         emit_slot_params(cx, &group.params, content)?;

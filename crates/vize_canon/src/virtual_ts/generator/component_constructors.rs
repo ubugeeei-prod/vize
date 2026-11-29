@@ -194,7 +194,9 @@ pub(super) fn emit_component_constructors<'a>(
         // inferred, so the authored contract is unchanged.
         // Constructor arguments (templates, `new`) bind `$AuthoredProps` and
         // leave undeclared attributes to the consumer's own excess-property
-        // check; TSX binds `$JsxProps` and stays exact (#11629).
+        // check; TSX binds `$JsxProps` and stays exact (#11629), while
+        // `$JsxSource` receives the attribute type itself so that a union of
+        // spreads is checked member by member.
         // The public instance is chosen inline and the bound instance sits in
         // `NoInfer`: relations and `new` would otherwise infer both
         // parameters from the instance, instantiating every
@@ -216,7 +218,7 @@ pub(super) fn emit_component_constructors<'a>(
         };
         append!(
             *ts,
-            "type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : {no_infer}<$ComponentInstanceFor<$ComponentInstance, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps>>{public_instance};\n"
+            "type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : {no_infer}<$ComponentInstanceFor<$ComponentInstance, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps, $JsxSource>>{public_instance};\n"
         );
     }
 

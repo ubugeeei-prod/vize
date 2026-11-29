@@ -31,7 +31,9 @@ use vize_croquis::drawer::{
 
 mod comment_spans;
 mod giant_interpolations;
-use giant_interpolations::{generate_isolated_interpolations, should_isolate_interpolations};
+pub(crate) use giant_interpolations::{
+    generate_isolated_interpolations, should_isolate_interpolations,
+};
 
 pub(crate) fn guarded_callback_reads(expr: &TemplateExpression) -> Vec<CompactString> {
     let Some(guard) = expr.vif_guard.as_deref() else {

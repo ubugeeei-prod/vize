@@ -30,18 +30,25 @@ export function fixture() {
     "vize_patina",
     "helper",
   ];
-  const packages = names.map((name) => ({
+  const packageFor = (name) => ({
     id: name + "@1",
     name,
     manifest_path: "/fixtures/crates/" + name + "/Cargo.toml",
+    targets: [{ name, kind: ["lib"] }],
     dependencies: [],
-  }));
+  });
+  const packages = names.map(packageFor);
   const metadata = {
     workspace_root: "/fixtures",
     workspace_members: packages.map((pkg) => pkg.id),
     packages,
   };
   const pkg = (name) => packages.find((entry) => entry.name === name);
+  const addPackage = (name) => {
+    const added = packageFor(name);
+    packages.push(added);
+    metadata.workspace_members.push(added.id);
+  };
   const add = (from, to, options = {}) => {
     pkg(from).dependencies.push({
       name: to,
@@ -73,7 +80,14 @@ export function fixture() {
       reason: "Test existing debt removal.",
     })),
   };
-  return { metadata, policy, pkg, add, report: () => inspectLevelDependencies(metadata, policy) };
+  return {
+    metadata,
+    policy,
+    pkg,
+    add,
+    addPackage,
+    report: () => inspectLevelDependencies(metadata, policy),
+  };
 }
 
 export function rejectsPath(change, expected) {

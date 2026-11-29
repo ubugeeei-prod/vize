@@ -1,27 +1,47 @@
 //! Static attribute and `ui.bind` pair emission inside a props object.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::{Attribute, BindOp};
 
-use super::super::js::{escape_js_string, push_ident_key};
 use super::super::props_bind::{self, StaticBindKeyCasing};
 use super::super::{EmitCx, EmitError, props_value, style};
 use super::Piece;
 
-pub(super) fn emit_static_pair(cx: &mut EmitCx<'_>, attr: &Attribute<'_>) {
+pub(super) fn emit_static_pair<L: DomLinks>(cx: &mut EmitCx<'_, L>, attr: &Attribute<'_>) {
     emit_ref_for(cx, attr.name);
     if emit_template_ref_pair(cx, attr) {
         return;
     }
-    push_ident_key(cx, attr.name);
+    cx.push_named_key(attr.name, attr.name);
     cx.buf.push(": \"");
     if let Some(value) = attr.value {
-        cx.buf.push(escape_js_string(value).as_str());
+        cx.push_attr_value(value);
     }
     cx.buf.push("\"");
 }
 
-pub(super) fn emit_bind_pair(
-    cx: &mut EmitCx<'_>,
+/// [`emit_static_pair`] without links.
+#[cold]
+#[inline(never)]
+pub(in crate::targets::dom::artifact) fn emit_unlinked_static_pair<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    attr: &Attribute<'_>,
+) {
+    emit_ref_for(cx, attr.name);
+    if emit_template_ref_pair(cx, attr) {
+        return;
+    }
+    super::super::js::push_ident_key(cx, attr.name);
+    cx.buf.push(": \"");
+    if let Some(value) = attr.value {
+        cx.buf
+            .push(super::super::js::escape_js_string(value).as_str());
+    }
+    cx.buf.push("\"");
+}
+
+pub(super) fn emit_bind_pair<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     pieces: &[Piece<'_>],
     bind: &BindOp<'_>,
     skip_normalize: bool,
@@ -43,7 +63,7 @@ pub(super) fn emit_bind_pair(
             &cx.scope,
         );
     emit_ref_for(cx, key.as_str());
-    push_ident_key(cx, key.as_str());
+    cx.push_named_key(key.as_str(), raw_name);
     cx.buf.push(": ");
     match raw_name {
         "class" if crate::targets::dom::artifact::props_class::is_runtime_class(cx, pieces) => {
@@ -91,7 +111,7 @@ pub(super) fn emit_bind_pair(
 /// setup binding becomes `ref_key: "name", ref: name` instead of the
 /// attribute's own string value. `ref_for` is already written when this
 /// runs, matching the shipped order.
-fn emit_template_ref_pair(cx: &mut EmitCx<'_>, attr: &Attribute<'_>) -> bool {
+fn emit_template_ref_pair<L: DomLinks>(cx: &mut EmitCx<'_, L>, attr: &Attribute<'_>) -> bool {
     if attr.name != "ref" {
         return false;
     }
@@ -105,7 +125,7 @@ fn emit_template_ref_pair(cx: &mut EmitCx<'_>, attr: &Attribute<'_>) -> bool {
     true
 }
 
-fn emit_ref_for(cx: &mut EmitCx<'_>, name: &str) {
+fn emit_ref_for<L: DomLinks>(cx: &mut EmitCx<'_, L>, name: &str) {
     if cx.in_v_for && name == "ref" {
         cx.buf.push("ref_for: true, ");
     }
