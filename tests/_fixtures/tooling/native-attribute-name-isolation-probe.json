@@ -1,0 +1,334 @@
+{
+  "schema": "vize.nativeAttributeNameIsolationProbe.v1",
+  "credit": {
+    "compiledSource": false,
+    "nativeProductParity": false,
+    "fullColdStart": false,
+    "release": false
+  },
+  "scope": "advisory local checker-only private one-variant probe; direct exact public projection, no mapper IPC/transform or full native product/500ms qualification",
+  "producer": {
+    "package": "vize@0.815.0",
+    "nativeImageSha256": "77ac7d419c8e159ea287e3ec1a3924284598865232032b08c39b6864898b4253",
+    "tsrs": "0.23.0-ts7.1.0-beta",
+    "typescriptCommit": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a",
+    "checkerBinarySha256": "5329fd6a7f4053ce576471c1c038ea7fcd63544d02337f42a3b195d0cc192489",
+    "node": "24.14.1",
+    "hardware": "Apple M2 Max,12 logical CPUs,96GiB",
+    "projectionSha256": "1cac97e07610e223fb9ce2013363cf9cc14c5937320e72e01416c79efee2c6fd",
+    "projectionBytes": 1351750,
+    "projectionLines": 31134
+  },
+  "probe": {
+    "pureOwnedChecks": 5002,
+    "contiguousRun": true,
+    "threshold": 512,
+    "chunk": 256,
+    "chunks": 20,
+    "inverseRestoresEntireOriginalProjection": true,
+    "authoredValueExpressionsMoved": false,
+    "sdkChanged": false
+  },
+  "correctness": [
+    {
+      "case": "original",
+      "sourceHash": "1cac97e07610e223fb9ce2013363cf9cc14c5937320e72e01416c79efee2c6fd",
+      "candidateHash": "c81b2189ed01ca5874d79ca63486b74fcb0278206ab703618e0981e679194574",
+      "fullTs6FieldsEqual": true,
+      "fullNativeCliDiagnosticsEqual": true,
+      "beforeDiagnosticCount": 1,
+      "note": "exact insertion positions inverted; all other diagnostic fields retained",
+      "beforeTs6DiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "code": 2322,
+          "category": 1,
+          "start": 963,
+          "length": 8,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "afterTs6DiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "code": 2322,
+          "category": 1,
+          "start": 963,
+          "length": 8,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "beforeNativeCliDiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "start": 963,
+          "severity": "error",
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "afterNativeCliDiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "start": 963,
+          "severity": "error",
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ]
+    },
+    {
+      "case": "unknownName",
+      "sourceHash": "36eb430ef3bbd889950cff71f7e0dd4ec056e306bf2f14b484d95effff905a8c",
+      "candidateHash": "96b7e2719a7e7bf848cd3409d8984ee0a478b4d19e5c6f545f0ab0442cebd3f6",
+      "fullTs6FieldsEqual": true,
+      "fullNativeCliDiagnosticsEqual": true,
+      "beforeDiagnosticCount": 2,
+      "note": "exact insertion positions inverted; all other diagnostic fields retained",
+      "beforeTs6DiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "code": 2322,
+          "category": 1,
+          "start": 963,
+          "length": 8,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "giant-projection.ts",
+          "code": 2353,
+          "category": 1,
+          "start": 2914,
+          "length": 33,
+          "message": "Object literal may only specify known properties, and '\"__vize_unknown_native_attribute\"' does not exist in type 'Partial<HTMLAttributes & ReservedProps>'."
+        }
+      ],
+      "afterTs6DiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "code": 2322,
+          "category": 1,
+          "start": 963,
+          "length": 8,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "giant-projection.ts",
+          "code": 2353,
+          "category": 1,
+          "start": 2914,
+          "length": 33,
+          "message": "Object literal may only specify known properties, and '\"__vize_unknown_native_attribute\"' does not exist in type 'Partial<HTMLAttributes & ReservedProps>'."
+        }
+      ],
+      "beforeNativeCliDiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "start": 963,
+          "severity": "error",
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "giant-projection.ts",
+          "start": 2914,
+          "severity": "error",
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"__vize_unknown_native_attribute\"' does not exist in type 'Partial<HTMLAttributes & ReservedProps>'."
+        }
+      ],
+      "afterNativeCliDiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "start": 963,
+          "severity": "error",
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "giant-projection.ts",
+          "start": 2914,
+          "severity": "error",
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"__vize_unknown_native_attribute\"' does not exist in type 'Partial<HTMLAttributes & ReservedProps>'."
+        }
+      ]
+    },
+    {
+      "case": "unknownTag",
+      "sourceHash": "8a14fb16dcdb9c9832c2abc5f538519f75020286332c11b85b38fe83cf1240b3",
+      "candidateHash": "1e58eb59228e0ce55046de8caea0f1ad2e2f86abbc7d5ba3e416d8b0a232e7fe",
+      "fullTs6FieldsEqual": true,
+      "fullNativeCliDiagnosticsEqual": true,
+      "beforeDiagnosticCount": 1,
+      "note": "unknownName is the genuine negative; unknownTag preserves the existing permissive fallback and is not a negative oracle",
+      "beforeTs6DiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "code": 2322,
+          "category": 1,
+          "start": 963,
+          "length": 8,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "afterTs6DiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "code": 2322,
+          "category": 1,
+          "start": 963,
+          "length": 8,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "beforeNativeCliDiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "start": 963,
+          "severity": "error",
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ],
+      "afterNativeCliDiagnosticFields": [
+        {
+          "file": "giant-projection.ts",
+          "start": 963,
+          "severity": "error",
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ]
+    }
+  ],
+  "eligibilityRefusals": [
+    "non-undefined-as-never initializer",
+    "external consumer of generated native key"
+  ],
+  "freshProcesses": true,
+  "osPageCacheEvicted": false,
+  "noMapperOrIpc": true,
+  "orders": [
+    ["before", "after"],
+    ["after", "before"],
+    ["before", "after"],
+    ["after", "before"]
+  ],
+  "rows": [
+    {
+      "round": 0,
+      "side": "before",
+      "wallMs": 1129.0957079999998,
+      "checkMs": 1089.0,
+      "rssBytes": 81756160,
+      "cpuUserS": 1.13,
+      "cpuSysS": 0.03,
+      "status": 2,
+      "diagnosticCount": 1,
+      "instantiations": "1876"
+    },
+    {
+      "round": 0,
+      "side": "after",
+      "wallMs": 215.35983400000003,
+      "checkMs": 180.0,
+      "rssBytes": 81477632,
+      "cpuUserS": 0.22,
+      "cpuSysS": 0.02,
+      "status": 2,
+      "diagnosticCount": 1,
+      "instantiations": "1876"
+    },
+    {
+      "round": 1,
+      "side": "after",
+      "wallMs": 212.57333299999993,
+      "checkMs": 178.0,
+      "rssBytes": 81641472,
+      "cpuUserS": 0.22,
+      "cpuSysS": 0.02,
+      "status": 2,
+      "diagnosticCount": 1,
+      "instantiations": "1876"
+    },
+    {
+      "round": 1,
+      "side": "before",
+      "wallMs": 1125.0907080000002,
+      "checkMs": 1091.0,
+      "rssBytes": 81854464,
+      "cpuUserS": 1.13,
+      "cpuSysS": 0.03,
+      "status": 2,
+      "diagnosticCount": 1,
+      "instantiations": "1876"
+    },
+    {
+      "round": 2,
+      "side": "before",
+      "wallMs": 1115.7395000000001,
+      "checkMs": 1082.0,
+      "rssBytes": 81788928,
+      "cpuUserS": 1.12,
+      "cpuSysS": 0.02,
+      "status": 2,
+      "diagnosticCount": 1,
+      "instantiations": "1876"
+    },
+    {
+      "round": 2,
+      "side": "after",
+      "wallMs": 211.04887500000035,
+      "checkMs": 178.0,
+      "rssBytes": 81657856,
+      "cpuUserS": 0.22,
+      "cpuSysS": 0.02,
+      "status": 2,
+      "diagnosticCount": 1,
+      "instantiations": "1876"
+    },
+    {
+      "round": 3,
+      "side": "after",
+      "wallMs": 213.90620900000013,
+      "checkMs": 180.0,
+      "rssBytes": 81657856,
+      "cpuUserS": 0.22,
+      "cpuSysS": 0.02,
+      "status": 2,
+      "diagnosticCount": 1,
+      "instantiations": "1876"
+    },
+    {
+      "round": 3,
+      "side": "before",
+      "wallMs": 1120.6248750000007,
+      "checkMs": 1087.0,
+      "rssBytes": 81870848,
+      "cpuUserS": 1.12,
+      "cpuSysS": 0.02,
+      "status": 2,
+      "diagnosticCount": 1,
+      "instantiations": "1876"
+    }
+  ],
+  "medians": {
+    "before": {
+      "wallMs": 1122.8577915000005,
+      "checkMs": 1088.0,
+      "rssBytes": 81821696.0,
+      "cpuUserS": 1.125,
+      "cpuSysS": 0.025
+    },
+    "after": {
+      "wallMs": 213.23977100000002,
+      "checkMs": 179.0,
+      "rssBytes": 81649664.0,
+      "cpuUserS": 0.22,
+      "cpuSysS": 0.02
+    }
+  },
+  "sourceImplementationQualification": "Pending fresh GitHub Actions; measured private generated-text probe is not the new Rust producer or whole-product timing.",
+  "sourceImplementationPlan": "Single walk: actual contiguous512-check admission, one bounded prefix copy with exact owned mapping shifts, then stream256-check chunks; DOM/fragment barriers start new runs. Private text probe remains the measured evidence, not the new Rust producer."
+}

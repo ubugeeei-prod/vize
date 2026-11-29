@@ -16,7 +16,7 @@ const INTERPOLATION_CFA_ISOLATION_THRESHOLD: usize = INTERPOLATION_CFA_CHUNK * 2
 /// checker lifecycle: from one O(N) control-flow graph to O(N / chunk) small
 /// graphs. Keep `await` in the setup function that established its async
 /// context instead of accidentally making it legal or illegal in a new arrow.
-pub(super) fn should_isolate_interpolations(
+pub(crate) fn should_isolate_interpolations(
     exprs: &[&TemplateExpression],
     context: &ExpressionListEmitContext<'_>,
 ) -> bool {
@@ -39,12 +39,32 @@ pub(super) fn should_isolate_interpolations(
     active >= INTERPOLATION_CFA_ISOLATION_THRESHOLD
 }
 
-pub(super) fn generate_isolated_interpolations(
+pub(crate) fn generate_isolated_interpolations(
+    ts: &mut crate::virtual_ts::TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    exprs: &[&TemplateExpression],
+    access: &TemplateBindingAccess,
+    context: &ExpressionListEmitContext<'_>,
+) {
+    generate_isolated_expression_chunks(
+        ts,
+        mappings,
+        exprs,
+        access,
+        context,
+        INTERPOLATION_CFA_CHUNK,
+    );
+}
+
+/// Emit independent checks after the caller has established that a new
+/// function boundary cannot change their authored value semantics.
+pub(crate) fn generate_isolated_expression_chunks(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     exprs: &[&TemplateExpression],
     template_binding_access: &TemplateBindingAccess,
     context: &ExpressionListEmitContext<'_>,
+    chunk_size: usize,
 ) {
     let inner_indent = cstr!("{}  ", context.indent);
     let mut emitted = 0;
@@ -55,7 +75,7 @@ pub(super) fn generate_isolated_interpolations(
         {
             continue;
         }
-        if emitted % INTERPOLATION_CFA_CHUNK == 0 {
+        if emitted % chunk_size == 0 {
             append!(*ts, "{}void (() => {{\n", context.indent);
         }
         generate_expression(
@@ -68,11 +88,11 @@ pub(super) fn generate_isolated_interpolations(
             context.checks,
         );
         emitted += 1;
-        if emitted % INTERPOLATION_CFA_CHUNK == 0 {
+        if emitted % chunk_size == 0 {
             append!(*ts, "{}}});\n", context.indent);
         }
     }
-    if emitted % INTERPOLATION_CFA_CHUNK != 0 {
+    if emitted % chunk_size != 0 {
         append!(*ts, "{}}});\n", context.indent);
     }
 }

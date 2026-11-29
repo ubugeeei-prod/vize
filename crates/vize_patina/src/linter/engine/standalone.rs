@@ -51,16 +51,16 @@ impl Linter {
             .lint_template_with_allocator_config(&allocator, source, filename, false, false, env);
 
         if super::super::script_rules::has_active_builtin_script_rules(self) {
-            super::super::script_rules::append_builtin_script_diagnostics_from_html(
-                self,
-                source,
-                &mut result,
-            );
+            result.append_rules_with(|ordinary| {
+                super::super::script_rules::append_builtin_script_diagnostics_from_html(
+                    self, source, ordinary,
+                );
+            });
             result
                 .diagnostics
                 .sort_unstable_by_key(|diagnostic| (diagnostic.start, diagnostic.end));
         }
 
-        self.apply_diagnostic_policy(result)
+        self.apply_diagnostic_policy(result.into_public())
     }
 }

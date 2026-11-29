@@ -1,7 +1,7 @@
 //! Shared fallthrough targets with public type names for editor-facing context.
 
 use super::{
-    FallthroughRootTarget, explicit_attrs_targets, possible_single_root_targets,
+    AttrsScan, FallthroughRootTarget, explicit_attrs_targets, possible_single_root_targets,
     push_ts_string_literal,
 };
 use vize_carton::{CompactString, FxHashSet, String, cstr};
@@ -11,7 +11,7 @@ use vize_relief::RootNode;
 use crate::virtual_ts::{
     component_reference::{global_component_type_as, resolved_component_binding_reference},
     generated_names as names,
-    types::VirtualTsOptions,
+    types::{VirtualTsCheckOptions, VirtualTsOptions},
 };
 
 /// The bindings a component root resolves through. A root that is not a
@@ -31,7 +31,7 @@ pub(in crate::virtual_ts::generator) struct FallthroughComponentScope<'a> {
     /// are declared, minus the ones the root binds itself, instead of making
     /// every forwarded prop optional.
     pub(in crate::virtual_ts::generator) check_required: bool,
-    pub(in crate::virtual_ts::generator) checks: crate::virtual_ts::types::VirtualTsCheckOptions,
+    pub(in crate::virtual_ts::generator) checks: VirtualTsCheckOptions,
 }
 
 impl<'a> FallthroughComponentScope<'a> {
@@ -39,7 +39,7 @@ impl<'a> FallthroughComponentScope<'a> {
         summary: &'a Croquis,
         options: &'a VirtualTsOptions,
         syntactic_type_only_imported_names: &'a FxHashSet<CompactString>,
-        checks: crate::virtual_ts::types::VirtualTsCheckOptions,
+        checks: VirtualTsCheckOptions,
     ) -> Self {
         Self {
             summary,
@@ -58,11 +58,12 @@ impl<'a> FallthroughComponentScope<'a> {
 pub(crate) fn fallthrough_component_root_starts(
     summary: &Croquis,
     template_ast: Option<&RootNode<'_>>,
+    checks: VirtualTsCheckOptions,
 ) -> Vec<u32> {
     let Some(template_ast) = template_ast else {
         return Vec::new();
     };
-    fallthrough_targets(summary, template_ast)
+    fallthrough_targets(summary, template_ast, checks)
         .unwrap_or_default()
         .iter()
         .filter_map(|target| match target {
@@ -75,21 +76,37 @@ pub(crate) fn fallthrough_component_root_starts(
 pub(super) fn fallthrough_targets(
     summary: &Croquis,
     template_ast: &RootNode<'_>,
+    checks: VirtualTsCheckOptions,
 ) -> Option<Vec<FallthroughRootTarget>> {
+    let scan = AttrsScan {
+        root: template_ast,
+        merge_props: checks.strict_component_attrs().then_some(summary),
+    };
     if summary.template_info.inherit_attrs_disabled {
-        return explicit_attrs_targets(template_ast);
+        return explicit_attrs_targets(scan);
     }
-    explicit_attrs_targets(template_ast).or_else(|| possible_single_root_targets(template_ast))
+    explicit_attrs_targets(scan).or_else(|| possible_single_root_targets(template_ast))
 }
 
-pub(in crate::virtual_ts::generator) fn has_only_native_fallthrough_targets(
+impl FallthroughComponentScope<'_> {
+    /// Every element the attributes may land on is native.
+    pub(in crate::virtual_ts::generator) fn has_only_native_targets(
+        &self,
+        template_ast: Option<&RootNode<'_>>,
+    ) -> bool {
+        has_only_native_fallthrough_targets(self.summary, template_ast, self.checks)
+    }
+}
+
+pub(super) fn has_only_native_fallthrough_targets(
     summary: &Croquis,
     template_ast: Option<&RootNode<'_>>,
+    checks: VirtualTsCheckOptions,
 ) -> bool {
     let Some(template_ast) = template_ast else {
         return false;
     };
-    fallthrough_targets(summary, template_ast).is_some_and(|targets| {
+    fallthrough_targets(summary, template_ast, checks).is_some_and(|targets| {
         !targets.is_empty()
             && targets
                 .iter()
@@ -105,27 +122,35 @@ pub(in crate::virtual_ts::generator) fn fallthrough_props_type_ref(
     if legacy_vue2 || (scope.checks.strict_component_attrs() && !scope.resolve_component_roots) {
         return None;
     }
-    fallthrough_type_ref(scope.summary, template_ast, false, Some(scope))
+    fallthrough_type_ref(
+        scope.summary,
+        template_ast,
+        scope.checks,
+        false,
+        Some(scope),
+    )
 }
 
 /// Use public Vue types in the hook signature displayed by the editor.
 pub(in crate::virtual_ts::generator) fn fallthrough_attrs_type_ref(
     summary: &Croquis,
     template_ast: Option<&RootNode<'_>>,
+    checks: VirtualTsCheckOptions,
 ) -> Option<String> {
-    fallthrough_type_ref(summary, template_ast, true, None)
+    fallthrough_type_ref(summary, template_ast, checks, true, None)
 }
 
 fn fallthrough_type_ref(
     summary: &Croquis,
     template_ast: Option<&RootNode<'_>>,
+    checks: VirtualTsCheckOptions,
     public_types: bool,
     scope: Option<&FallthroughComponentScope<'_>>,
 ) -> Option<String> {
     let Some(template_ast) = template_ast else {
         return Some(open_attrs());
     };
-    let targets = fallthrough_targets(summary, template_ast)?;
+    let targets = fallthrough_targets(summary, template_ast, checks)?;
     Some(targets_type_ref(&targets, public_types, scope))
 }
 

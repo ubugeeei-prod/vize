@@ -4,6 +4,7 @@ mod constness;
 mod static_expr;
 mod ts_view;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::{Attribute, BindingOp};
 
 use super::EmitCx;
@@ -94,8 +95,8 @@ fn admit_bindings_inner(bindings: &[BindingOp<'_>], allow_once: bool) -> Result<
     Ok(())
 }
 
-pub(super) fn emit_bind_props(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_bind_props<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     attributes: &[Attribute<'_>],
     bindings: &[BindingOp<'_>],
     options: BindPropsOptions<'_>,
@@ -107,8 +108,8 @@ pub(super) fn emit_bind_props(
     result
 }
 
-fn emit_owned_bind_props(
-    cx: &mut EmitCx<'_>,
+fn emit_owned_bind_props<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     attributes: &[Attribute<'_>],
     bindings: &[BindingOp<'_>],
     options: BindPropsOptions<'_>,

@@ -1,0 +1,11 @@
+{
+  "profile": [],
+  "proofs": {
+    "Coma": {
+      "vc_a_scalar_length_fits_its_range": {
+        "prover": "alt-ergo",
+        "time": 0.018
+      }
+    }
+  }
+}

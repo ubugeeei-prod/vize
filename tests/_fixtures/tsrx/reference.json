@@ -240,6 +240,11 @@
       "error": null
     },
     {
+      "file": "tests/_fixtures/tsrx/mount/empty-consumers.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const EmptyConsumers = defineVaporComponent(function EmptyConsumers(\n\t{ rows, label }: { rows: { id: number; text: string }[]; label: string }\n) {\n\treturn <main>{rows.length === 0\n\t\t\t? (() => {\n\t\t\t\treturn <section title={label}><svg><title>{label}</title><circle cx=\"1\" cy=\"2\" r=\"3\" /></svg><Badge text={label} /><p>{label.length}</p></section>;\n\t\t\t})()\n\t\t\t: rows.map((row) => {\n\t\t\t\treturn <p key={row.id}>{row.text}</p>;\n\t\t\t})}<aside title={label}>{label}</aside></main>;\n});\n\nconst Badge = defineVaporComponent(function Badge({ text }: { text: string }) {\n\treturn <b>{text}</b>;\n});",
+      "error": null
+    },
+    {
       "file": "tests/_fixtures/tsrx/mount/empty.tsrx",
       "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst List__static1 = <li class=\"none\">none</li>;\n\nexport const List = defineVaporComponent(function List({ items }: { items: string[] }) {\n\treturn <ul>{items.length === 0\n\t\t\t? (() => {\n\t\t\t\treturn List__static1;\n\t\t\t})()\n\t\t\t: items.map((item) => {\n\t\t\t\treturn <li key={item}>{item}</li>;\n\t\t\t})}</ul>;\n});\n\nexport const Cards = defineVaporComponent(function Cards({ rows }: { rows: { id: number; text: string }[] }) {\n\treturn <><h1>{rows.length}</h1>{rows.length === 0\n\t\t\t? (() => {\n\t\t\t\treturn <Card text=\"nothing\" />;\n\t\t\t})()\n\t\t\t: rows.map((row: { id: number; text: string }) => {\n\t\t\t\treturn <Card text={row.text} key={row.id} />;\n\t\t\t})}</>;\n});\n\nconst Card = defineVaporComponent(function Card({ text }: { text: string }) {\n\treturn <p class=\"card\">{text}</p>;\n});",
       "error": null

@@ -11,6 +11,7 @@ use super::super::{
     typescript_eslint,
 };
 use super::probes::{self, ProbeBatch};
+use crate::linter::PendingLintResult;
 use vize_l0::String;
 
 pub(super) struct SfcQueryPlan {
@@ -26,7 +27,7 @@ pub(super) struct SfcQueryPlan {
 
 /// A complete preparation retains no descriptor, AST or allocator references.
 pub(in crate::linter) struct PreparedSfc {
-    result: LintResult,
+    result: PendingLintResult,
     plan: Option<SfcQueryPlan>,
     css: LintResult,
     should_warn_for_props: bool,
@@ -34,7 +35,11 @@ pub(in crate::linter) struct PreparedSfc {
 }
 
 impl PreparedSfc {
-    pub(super) fn new(result: LintResult, plan: Option<SfcQueryPlan>, css: LintResult) -> Self {
+    pub(super) fn new(
+        result: PendingLintResult,
+        plan: Option<SfcQueryPlan>,
+        css: LintResult,
+    ) -> Self {
         Self {
             result,
             plan,
@@ -58,39 +63,41 @@ impl PreparedSfc {
         let Some(plan) = self.plan.as_ref() else {
             return Ok(());
         };
-        probes::evaluate(
-            session,
-            ProbeBatch {
-                content: &plan.content,
-                script_offset: plan.script_offset,
-                macros: &plan.macros,
-                templates: &plan.templates,
-                promises: &plan.promises,
-                reactivities: &plan.reactivities,
-            },
-            &mut self.result,
-            &mut self.should_warn_for_props,
-            &mut self.should_warn_for_emits,
-        )?;
+        let should_warn_for_props = &mut self.should_warn_for_props;
+        let should_warn_for_emits = &mut self.should_warn_for_emits;
+        self.result.append_rules_with(|rules| {
+            probes::evaluate(
+                session,
+                ProbeBatch {
+                    content: &plan.content,
+                    script_offset: plan.script_offset,
+                    macros: &plan.macros,
+                    templates: &plan.templates,
+                    promises: &plan.promises,
+                    reactivities: &plan.reactivities,
+                },
+                rules,
+                should_warn_for_props,
+                should_warn_for_emits,
+            )
+        })?;
         // Script-statement findings (no-floating-promises among them) keep
         // their place ahead of strict-boolean-expressions.
         if let Some(typescript) = &plan.typescript {
-            typescript_eslint::evaluate(
-                session,
-                typescript,
-                &plan.content,
-                linter,
-                &mut self.result,
-            )?;
+            self.result.append_rules_with(|rules| {
+                typescript_eslint::evaluate(session, typescript, &plan.content, linter, rules)
+            })?;
         }
         if let Some(boolean) = &plan.boolean {
-            strict_boolean::evaluate(
-                session,
-                &plan.content,
-                boolean,
-                linter.strict_boolean_options,
-                &mut self.result,
-            )?;
+            self.result.append_rules_with(|rules| {
+                strict_boolean::evaluate(
+                    session,
+                    &plan.content,
+                    boolean,
+                    linter.strict_boolean_options,
+                    rules,
+                )
+            })?;
         }
         Ok(())
     }
@@ -101,13 +108,14 @@ impl PreparedSfc {
         mut self,
         _linter: &Linter,
         failure: Option<TypeAwareFailure>,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         if let Some(plan) = self.plan {
+            self.result.append_rules_with(|rules| {
             if let Some(failure) = failure {
-                super::super::push_type_aware_failure(&mut self.result, failure);
+                super::super::push_type_aware_failure(rules, failure);
             }
             push_macro_warning(
-                &mut self.result,
+                rules,
                 &plan.macros,
                 MacroWarning {
                     kind: QueryKind::PropType,
@@ -119,7 +127,7 @@ impl PreparedSfc {
                 },
             );
             push_macro_warning(
-                &mut self.result,
+                rules,
                 &plan.macros,
                 MacroWarning {
                     kind: QueryKind::EmitValidator,
@@ -130,10 +138,9 @@ impl PreparedSfc {
                     should_warn: self.should_warn_for_emits,
                 },
             );
+            });
         }
-        self.result.error_count += self.css.error_count;
-        self.result.warning_count += self.css.warning_count;
-        self.result.diagnostics.extend(self.css.diagnostics);
+        self.result.append_rules(self.css);
         self.result
     }
 }

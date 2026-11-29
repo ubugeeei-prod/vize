@@ -15,6 +15,7 @@
 //! `v-memo` items, `<template>` wrappers), and an `@empty` region of other
 //! shapes or on a loop that is itself a branch.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use oxc_span::GetSpan;
 use vize_l0::id::NodeId;
 use vize_l0::{String, ToCompactString};
@@ -26,8 +27,8 @@ use super::super::prefix::Site;
 use super::super::{EmitCx, EmitError, UnsupportedReason as Reason};
 use super::{emit_for_scoped, js_source};
 
-pub(super) fn emit_for(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_for<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     for_op: &ForOp<'_>,
     host: &HostFor<'_>,
     id: Option<NodeId>,
@@ -103,8 +104,8 @@ pub(super) fn emit_for(
     Ok(())
 }
 
-fn emit_loop(
-    cx: &mut EmitCx<'_>,
+fn emit_loop<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     for_op: &ForOp<'_>,
     id: Option<NodeId>,
     fragment_key: Option<&str>,
@@ -120,7 +121,7 @@ fn emit_loop(
 }
 
 /// The next key of the enclosing `v-if` chain counter.
-fn next_branch_key(cx: &mut EmitCx<'_>) -> String {
+fn next_branch_key<L: DomLinks>(cx: &mut EmitCx<'_, L>) -> String {
     let key = cx.if_branch_key;
     cx.if_branch_key = cx.if_branch_key.saturating_add(1);
     key.to_compact_string()
@@ -128,8 +129,8 @@ fn next_branch_key(cx: &mut EmitCx<'_>) -> String {
 
 /// The item's key: the head's `key` (which the item must not repeat), the
 /// item's own, the `index` binding, or the item value's binding.
-pub(super) fn item_key(
-    cx: &EmitCx<'_>,
+pub(super) fn item_key<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     host: &HostFor<'_>,
     own: Option<String>,
     span: vize_l0::Span,

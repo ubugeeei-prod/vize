@@ -20,6 +20,7 @@ use super::{
     rule_queries::{collect_emit_queries, collect_prop_queries},
     template_queries::collect_template_query_sets,
 };
+use crate::linter::PendingLintResult;
 use planning::{
     collect_emit_static_warning_or_probe_need, collect_prop_static_warning_or_probe_need,
     is_type_rule_active,
@@ -36,7 +37,7 @@ pub(super) fn lint_with_descriptor<'a>(
     filename: &str,
     descriptor: &vize_atelier_sfc::SfcDescriptor<'a>,
     derived: bool,
-) -> LintResult {
+) -> PendingLintResult {
     let mut prepared: super::PreparedSfc =
         super::prepare_with_descriptor(linter, source, filename, descriptor, derived);
     let failure = if prepared.virtual_content().is_some() {
@@ -141,10 +142,8 @@ pub(in crate::linter) fn prepare_with_descriptor<'a>(
         );
         super::super::engine::offset_result(&mut parse_result, template.loc.start as u32);
         linter.append_style_parse_diagnostics(&mut parse_result, &allocator, &descriptor.styles);
-        let mut result = Linter::merge_lint_results(parse_result, lint_result);
-        result.error_count += scripts.error_count;
-        result.warning_count += scripts.warning_count;
-        result.diagnostics.extend(scripts.diagnostics);
+        let mut result = Linter::merge_pending_results(parse_result, lint_result);
+        result.append_rules(scripts);
         result
     } else {
         let mut result = LintResult {
@@ -160,7 +159,7 @@ pub(in crate::linter) fn prepare_with_descriptor<'a>(
             &mut result,
             None,
         );
-        result
+        result.into()
     };
     let script_block = descriptor
         .script_setup
@@ -175,10 +174,14 @@ pub(in crate::linter) fn prepare_with_descriptor<'a>(
     }
 
     let needs_prop_probe = profile!("patina.type_aware.plan_prop_queries", {
-        collect_prop_static_warning_or_probe_need(linter, &analysis, &mut result, descriptor)
+        result.append_rules_with(|rules| {
+            collect_prop_static_warning_or_probe_need(linter, &analysis, rules, descriptor)
+        })
     });
     let needs_emit_probe = profile!("patina.type_aware.plan_emit_queries", {
-        collect_emit_static_warning_or_probe_need(linter, &analysis, &mut result, descriptor)
+        result.append_rules_with(|rules| {
+            collect_emit_static_warning_or_probe_need(linter, &analysis, rules, descriptor)
+        })
     });
     let include_template_queries = !template_has_fatal_parse_errors
         && is_type_rule_active(linter, RULE_NO_UNSAFE_TEMPLATE_BINDING);
@@ -231,27 +234,27 @@ pub(in crate::linter) fn prepare_with_descriptor<'a>(
     if needs_prop_probe {
         profile!(
             "patina.type_aware.collect_prop_queries",
-            collect_prop_queries(
+            result.append_rules_with(|rules| collect_prop_queries(
                 linter,
                 &analysis,
-                &mut result,
+                rules,
                 descriptor,
                 &mut virtual_ts,
                 &mut macro_queries,
-            )
+            ))
         )
     }
     if needs_emit_probe {
         profile!(
             "patina.type_aware.collect_emit_queries",
-            collect_emit_queries(
+            result.append_rules_with(|rules| collect_emit_queries(
                 linter,
                 &analysis,
-                &mut result,
+                rules,
                 descriptor,
                 &mut virtual_ts,
                 &mut macro_queries,
-            )
+            ))
         );
     }
 
@@ -273,14 +276,16 @@ pub(in crate::linter) fn prepare_with_descriptor<'a>(
     }
 
     let reactivity_loss_queries = profile!("patina.type_aware.collect_reactivity_loss_queries", {
-        collect_reactivity_loss_queries(
-            linter,
-            &mut result,
-            &parse_result,
-            script_content,
-            script_offset,
-            &mut virtual_ts,
-        )
+        result.append_rules_with(|rules| {
+            collect_reactivity_loss_queries(
+                linter,
+                rules,
+                &parse_result,
+                script_content,
+                script_offset,
+                &mut virtual_ts,
+            )
+        })
     });
 
     // Template type rules share one AST walk. The collector fans out into

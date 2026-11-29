@@ -270,6 +270,9 @@ fn prefer_op_helpers<'a>(
                 slot_context,
                 suppress_root_directives,
             );
+            if let Some(empty) = for_op.empty_region() {
+                prefer_if_branch_helpers(buf, cx, walk, names, empty, slot_context);
+            }
         }
         Op::OriginalFor(for_op) => {
             prefer_region_helpers(buf, cx, walk, names, &for_op.region, slot_context, false);

@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import { mergeProps as merge } from "vue";
+import Bar from "./Bar.vue";
+
+defineOptions({ inheritAttrs: false });
+
+const activatorProps = { "aria-haspopup": "menu" as const };
+</script>
+
+<template>
+  <Bar v-bind="merge(activatorProps, $attrs)" />
+</template>

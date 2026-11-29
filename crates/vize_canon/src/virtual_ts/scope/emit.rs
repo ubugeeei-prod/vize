@@ -227,6 +227,13 @@ pub(super) fn emit_v_for_loop_open<M>(
                     let (mapped_start, mapped_len) = isolated_source.mapped_bounds();
                     let source_gen_end = source_gen_start + mapped_start + mapped_len;
                     if let Some(source_offset) = source_offset {
+                        // A replay of this loop repairs the same source again.
+                        if map_aliases && isolated_source.is_owned() {
+                            crate::virtual_ts::repaired_values::record(
+                                source_offset,
+                                source_offset + data.source.len() as u32,
+                            );
+                        }
                         let source_start = (template_offset + source_offset) as usize;
                         mappings.as_mappings().push(VizeMapping {
                             gen_range: source_gen_start..source_gen_end,
