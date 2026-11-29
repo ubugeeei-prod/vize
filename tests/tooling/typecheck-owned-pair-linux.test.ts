@@ -7,6 +7,7 @@ import { test } from "node:test";
 
 import { processResultArgs } from "./support/program-path.ts";
 import { runLinuxInvocation } from "../../tools/benchmarks/scripts/typecheck-owned-pair-run.ts";
+import { assertCacheEviction } from "../../tools/benchmarks/scripts/typecheck-owned-os-cache.ts";
 
 const enabled = process.platform === "linux" && process.env.GITHUB_ACTIONS === "true";
 test(
@@ -21,9 +22,15 @@ test(
         out: join(out, "sample"),
         native: null,
         memory: true,
+        dropOsCaches: true,
         timeoutMs: 10_000,
       });
       assert.equal(run.raw.status, 0);
+      assertCacheEviction(run.receipt.osCacheEviction!);
+      assert.deepEqual(
+        JSON.parse(readFileSync(join(out, "sample/os-cache-eviction.json"), "utf8")),
+        run.receipt.osCacheEviction,
+      );
       assert.deepEqual(run.raw.stdout, Buffer.from([0, 255, 10]));
       assert.deepEqual(readFileSync(join(out, "sample/stdout.raw")), run.raw.stdout);
       assert.equal(run.raw.stderr.length, 0);

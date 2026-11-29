@@ -1,6 +1,6 @@
 import "../../../lib/Actions.pkl" as ci
 
-`if` = "github.event_name == 'workflow_dispatch' && inputs.mode == 'corpus'"
+`if` = "github.event_name == 'workflow_dispatch' && (inputs.mode == 'corpus' || inputs.mode == 'corpus-os-cold')"
 `runs-on` = ci.linux
 `timeout-minutes` = "${{ inputs.owned_pair && 240 || 120 }}"
 env {
@@ -11,6 +11,7 @@ env {
   RUNS = "${{ inputs.runs }}"
   BATCH = "${{ inputs.batch }}"
   OWNED_PAIR = "${{ inputs.owned_pair }}"
+  VIZE_PAIR_DROP_OS_CACHES = "${{ inputs.mode == 'corpus-os-cold' && '1' || '0' }}"
   OWNED_WORKLOADS = "${{ inputs.workloads }}"
   OWNED_LANES = "${{ inputs.lanes }}"
   FLOORS = "${{ inputs.floors }}"
