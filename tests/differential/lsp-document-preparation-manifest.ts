@@ -68,6 +68,8 @@ export function loadDocumentPreparationReadiness(
       acceptedVersion: 3,
       rejectedVersion: 2,
       rejectedText: "<template>rejected stale mutation</template>\n",
+      duplicateClosePreservesAcceptedOwner: true,
+      orphanLiveOwnerRetires: true,
     },
     readers: {
       formatters: [

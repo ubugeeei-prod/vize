@@ -22,7 +22,7 @@
     {
       "source": "readiness-events.json",
       "runtimePath": "protocol/readiness-events.json",
-      "sha256": "4cbc00bf2593dc4e6c4142ee7dde14508fbd074de1d845912f32433c3556a6ce"
+      "sha256": "4ea206c0accd5ce516eef81aa12f4cc254ba6bcb3834ebfb6f733e42a37313d7"
     }
   ],
   "entry": "App.vue",

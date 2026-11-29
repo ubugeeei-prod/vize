@@ -91,9 +91,11 @@ impl MaestroServer {
             if removed {
                 preparation.accepted();
             } else {
-                preparation.already_closed();
+                preparation.retire_absent_live_owner(&self.state.documents);
             }
         }
+        // A duplicate close retains the accepted close's importer-restoration
+        // authority. Its own ingress still fences legacy cleanup/first enqueue.
         #[cfg(feature = "native")]
         self.state.invalidate_workspace_project_source_contents();
         #[cfg(feature = "native")]
@@ -104,7 +106,7 @@ impl MaestroServer {
         #[cfg(feature = "native")]
         project.state.note_corsa_document_boundary();
         project
-            .finish_close_document(uri, preparation.clone())
+            .finish_close_document(uri, preparation.clone(), removed)
             .await;
         #[cfg(feature = "native")]
         if document_readiness::current(&preparation) {
@@ -116,6 +118,7 @@ impl MaestroServer {
         &self,
         uri: tower_lsp::lsp_types::Url,
         preparation: NotificationOwner,
+        removed: bool,
     ) {
         #[cfg(all(test, feature = "native"))]
         super::document_readiness::tests::pause(true, &uri, &self.state).await;
@@ -145,7 +148,11 @@ impl MaestroServer {
                 // The pinned client enqueues on first poll, before any flush
                 // backpressure. New opens therefore follow this close payload.
                 if let Some(preparation) = &preparation {
-                    preparation.prepared();
+                    if removed {
+                        preparation.prepared();
+                    } else {
+                        preparation.unchanged();
+                    }
                 }
             }
             result

@@ -155,11 +155,29 @@ impl OwnedNotification {
             .lock()
             .insert(self.uri.clone(), self.generation.clone());
     }
-    pub(super) fn already_closed(&self) {
-        // No raw document was removed and no new source owner is minted.
-        // The predecessor chain still fences cleanup and the first empty
-        // enqueue before a subsequent open can mutate this URI.
-        self.owner.accepted.lock().remove(&self.uri);
+    pub(super) fn retire_absent_live_owner(&self, documents: &crate::document::DocumentStore) {
+        let previous = self
+            .owner
+            .accepted
+            .lock()
+            .get(&self.uri)
+            .filter(|generation| !generation.closed.load(Ordering::Acquire))
+            .cloned();
+        if let Some(previous) = previous {
+            // A workspace move/delete can orphan the prior LIVE owner. Keep
+            // its Arc outside the raw vacancy guard: removing the map entry
+            // cannot drop the last owner or wake a task while that guard is held.
+            documents.while_uri_absent(&self.uri, || {
+                let mut accepted = self.owner.accepted.lock();
+                if accepted.get(&self.uri).is_some_and(|current| {
+                    Arc::ptr_eq(current, &previous) && !current.closed.load(Ordering::Acquire)
+                }) {
+                    accepted.remove(&self.uri);
+                }
+            });
+        }
+        // A prior CLOSED authority keeps its restoration continuation. Absence
+        // does not authorize deleting that accepted close or minting a new one.
     }
     pub(super) fn prepared(&self) {
         self.generation.prepare(true);

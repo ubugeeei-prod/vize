@@ -21,6 +21,7 @@ enum Phase {
     BeforeClose,
     OpenTail,
     CloseTail,
+    CloseImporters,
     Publication,
 }
 struct Hook {
@@ -118,6 +119,9 @@ pub(in crate::server) async fn pause_publication(
     claimed: bool,
 ) {
     pause_phase(Phase::Publication, uri, owner, claimed).await;
+}
+pub(in crate::server) async fn pause_close_importers(uri: &Url, owner: &Arc<ServerState>) {
+    pause_phase(Phase::CloseImporters, uri, owner, false).await;
 }
 
 fn fixture() -> (Value, Value) {

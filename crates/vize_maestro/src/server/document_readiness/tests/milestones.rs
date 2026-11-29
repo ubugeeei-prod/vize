@@ -3,6 +3,7 @@ use super::*;
 use crate::server::diagnostic_publishing::CollectedDiagnostics;
 use tower_lsp::lsp_types::Diagnostic;
 mod corrections;
+mod duplicate_close;
 mod readers;
 
 fn change(transport: &Transport, uri: &Url, case: &Value) {

@@ -4,11 +4,13 @@ use super::*;
 fn request(t: &Transport, id: i64, method: &str, params: Value) {
     t.send(json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}));
 }
+#[cfg(feature = "glyph")]
 fn historical_6276() -> (Value, Value) {
     (serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/lsp-history/incremental-unicode-separators-6276/case.json"))).unwrap(),
      serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/lsp-history/incremental-unicode-separators-6276/expected.json"))).unwrap())
 }
 #[test]
+#[cfg(feature = "glyph")]
 fn held_preparation_preserves_original_6276_whole_formatting_and_folding_packets() {
     let (case, expected) = historical_6276();
     assert_eq!(
@@ -17,6 +19,11 @@ fn held_preparation_preserves_original_6276_whole_formatting_and_folding_packets
     );
     let root = tempfile::tempdir().unwrap();
     let uri = Url::from_file_path(root.path().join("App.vue")).unwrap();
+    std::fs::write(
+        root.path().join("App.vue"),
+        case["files"]["App.vue"].as_str().unwrap(),
+    )
+    .unwrap();
     let mut t = Transport::new(true);
     initialize(&mut t, root.path(), case["initializationOptions"].clone());
     let held = hold(&uri, false);
@@ -53,6 +60,11 @@ fn all_three_formatter_waits_cancel_in_four_slots_while_unrelated_source_progres
     let events = readiness_events();
     let root = tempfile::tempdir().unwrap();
     let uri = Url::from_file_path(root.path().join("App.vue")).unwrap();
+    std::fs::write(
+        root.path().join("App.vue"),
+        case["files"]["App.vue"].as_str().unwrap(),
+    )
+    .unwrap();
     let other = Url::from_file_path(root.path().join("Warm.vue")).unwrap();
     let mut t = Transport::new(true);
     initialize(&mut t, root.path(), case["initializationOptions"].clone());
@@ -97,6 +109,11 @@ fn workspace_predecessor_vector_never_waits_for_a_later_unpolled_writer() {
     let (case, expected) = readiness_fixture();
     let root = tempfile::tempdir().unwrap();
     let uri = Url::from_file_path(root.path().join("App.vue")).unwrap();
+    std::fs::write(
+        root.path().join("App.vue"),
+        case["files"]["App.vue"].as_str().unwrap(),
+    )
+    .unwrap();
     let mut t = Transport::new(true);
     initialize(&mut t, root.path(), case["initializationOptions"].clone());
     let tail = hold_phase(&uri, Phase::OpenTail);

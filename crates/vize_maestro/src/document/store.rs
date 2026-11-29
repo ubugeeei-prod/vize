@@ -12,6 +12,7 @@ mod structural_navigation;
 mod text_batches;
 mod text_snapshot;
 mod uri_snapshot;
+mod vacancy;
 
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};

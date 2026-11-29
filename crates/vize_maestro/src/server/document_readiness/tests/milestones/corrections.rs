@@ -10,6 +10,11 @@ fn accepted_v3_then_rejected_v2_keeps_complete_diagnostics_and_closed_reopen_own
     assert_eq!((accepted, rejected), (3, 2));
     let root = tempfile::tempdir().unwrap();
     let uri = Url::from_file_path(root.path().join("App.vue")).unwrap();
+    std::fs::write(
+        root.path().join("App.vue"),
+        case["files"]["App.vue"].as_str().unwrap(),
+    )
+    .unwrap();
     let mut transport = Transport::new(true);
     initialize(
         &mut transport,
@@ -124,8 +129,86 @@ fn dropped_workspace_predecessor_resolves_refusal_without_minting_source_authori
         tower_lsp::jsonrpc::ErrorCode::ContentModified
     );
     assert!(owner.accepted.lock().is_empty());
+    let (_, no_op) = owner.begin(uri.clone(), true);
+    no_op.scope(false).unchanged();
+    assert_eq!(
+        crate::runtime::block_on(owner.before_read(&uri))
+            .err()
+            .unwrap()
+            .code,
+        tower_lsp::jsonrpc::ErrorCode::ContentModified
+    );
+    drop(no_op);
+    assert!(owner.accepted.lock().is_empty());
     let (_, next) = owner.begin(uri.clone(), false);
     next.scope(false).accepted();
     next.scope(false).prepared();
     assert!(crate::runtime::block_on(owner.before_read(&uri)).is_ok());
+}
+
+#[test]
+fn renamed_raw_uri_retires_only_its_absent_live_authority_and_rejected_change_stays_closed() {
+    let (case, expected) = readiness_fixture();
+    assert_eq!(
+        readiness_events()["authority"]["orphanLiveOwnerRetires"],
+        true
+    );
+    let root = tempfile::tempdir().unwrap();
+    let uri = Url::from_file_path(root.path().join("App.vue")).unwrap();
+    let moved = Url::from_file_path(root.path().join("Moved.vue")).unwrap();
+    std::fs::write(
+        root.path().join("App.vue"),
+        case["files"]["App.vue"].as_str().unwrap(),
+    )
+    .unwrap();
+    let mut t = Transport::new(true);
+    initialize(&mut t, root.path(), case["initializationOptions"].clone());
+    let admitted = hold(&uri, false);
+    open(&t, &uri, &case["files"]["App.vue"], 1);
+    t.until(|_| admitted.entered.lock().is_some());
+    let state = admitted.entered.lock().as_ref().unwrap().clone();
+    admitted.release.send(()).unwrap();
+    lens(&t, &uri, 2);
+    assert_eq!(result(&mut t, 2), expected[0]["result"]);
+    let old = t.readiness.accepted.lock().get(&uri).unwrap().clone();
+    // Exercise the production raw rename which lies outside these three
+    // lifecycle hooks. This is not full workspace-rename/backend qualification.
+    assert!(state.rename_document(&uri, moved.clone()));
+    assert_eq!(state.documents.text_snapshot(&uri), None);
+    assert_eq!(state.documents.version(&moved), Some(1));
+    t.send(json!({"jsonrpc":"2.0","method":"textDocument/didClose","params":{"textDocument":{"uri":uri}}}));
+    lens(&t, &uri, 3);
+    assert_eq!(result(&mut t, 3), Value::Null);
+    assert!(t.readiness.accepted.lock().get(&uri).is_none());
+    t.send(
+        json!({"jsonrpc":"2.0","method":"textDocument/didChange","params":{
+            "textDocument":{"uri":uri,"version":2},"contentChanges":[{"text":"rejected"}]
+        }}),
+    );
+    lens(&t, &uri, 4);
+    assert_eq!(result(&mut t, 4), Value::Null);
+    t.until(|t| t.readiness.current.lock().get(&uri).is_none());
+    assert_eq!(
+        state.documents.text_snapshot(&moved).unwrap().as_str(),
+        case["files"]["App.vue"].as_str().unwrap()
+    );
+    open(&t, &uri, &case["steps"][2]["contentChanges"][0]["text"], 1);
+    lens(&t, &uri, 5);
+    assert_eq!(result(&mut t, 5), expected[1]["result"]);
+    assert!(!Arc::ptr_eq(
+        &old,
+        t.readiness.accepted.lock().get(&uri).unwrap()
+    ));
+    let live = t.readiness.accepted.lock().get(&uri).unwrap().clone();
+    let stale = OwnedNotification {
+        owner: t.readiness.clone(),
+        uri: uri.clone(),
+        generation: old,
+        inherited: true,
+    };
+    stale.retire_absent_live_owner(&state.documents);
+    assert!(Arc::ptr_eq(
+        &live,
+        t.readiness.accepted.lock().get(&uri).unwrap()
+    ));
 }

@@ -60,6 +60,13 @@ impl MaestroServer {
         if !super::document_readiness::current(&trigger) {
             return refreshed;
         }
+        #[cfg(all(test, feature = "native"))]
+        if version.is_none() {
+            super::document_readiness::tests::pause_close_importers(uri, &self.state).await;
+            if !super::document_readiness::current(&trigger) {
+                return refreshed;
+            }
+        }
         tracing::info!(
             "finding open typecheck dependents for {} version {:?}",
             uri,
