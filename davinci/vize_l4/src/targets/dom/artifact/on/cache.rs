@@ -1,3 +1,4 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::expr::ExprRef;
 use vize_l2::op::OnOp;
 
@@ -6,16 +7,16 @@ use super::super::{EmitCx, options::BindingKind};
 /// `needs_von_handler_cache`: the option is on, no template-scope param
 /// is in play, the directive has an expression, and that expression is
 /// not a bare `SetupConst` reference.
-pub(in crate::targets::dom::artifact) fn needs_handler_cache(
-    cx: &EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn needs_handler_cache<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     on: &OnOp<'_>,
 ) -> bool {
     caches_owned_handler(cx, on, cx.component_props)
 }
 
 /// [`needs_handler_cache`] for an owner known to be a component or not.
-pub(in crate::targets::dom::artifact) fn caches_owned_handler(
-    cx: &EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn caches_owned_handler<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     on: &OnOp<'_>,
     is_component: bool,
 ) -> bool {
@@ -32,8 +33,8 @@ pub(in crate::targets::dom::artifact) fn caches_owned_handler(
 /// A component receives a method reference as the authored function, so a
 /// cached wrapper cannot hide its arity. Options API refs keep their
 /// live-lookup wrapper.
-pub(in crate::targets::dom::artifact) fn bypasses_component_cache(
-    cx: &EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn bypasses_component_cache<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     expr: &ExprRef<'_>,
 ) -> bool {
     super::super::prefix::handler_bypasses_component_cache(&cx.scope, cx.source, expr)
@@ -42,7 +43,7 @@ pub(in crate::targets::dom::artifact) fn bypasses_component_cache(
 /// `is_setup_const_handler`: the processed handler text is a simple
 /// identifier the binding table records as `SetupConst`. Only an inlined
 /// render function leaves the name bare enough to read.
-fn is_setup_const_handler(cx: &EmitCx<'_>, expr: &ExprRef<'_>) -> bool {
+fn is_setup_const_handler<L: DomLinks>(cx: &EmitCx<'_, L>, expr: &ExprRef<'_>) -> bool {
     let source = match expr {
         ExprRef::Js(js) => js.source,
         ExprRef::Opaque(opaque) => opaque.source,

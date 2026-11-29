@@ -1,10 +1,11 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::ensure_sufficient_stack;
 use vize_l2::op::Op;
 
 use super::super::{EmitCx, EmitError, UnsupportedReason as Reason};
 
-pub(in crate::targets::dom::artifact) fn emit_array_child(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_array_child<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     op: &Op<'_>,
     hoist_static_children: bool,
     cache_static_children: bool,
@@ -74,8 +75,8 @@ pub(in crate::targets::dom::artifact) fn emit_array_child(
 /// A conditional slot entry's branch-root element (`if_branch_root`): the
 /// shipped hoist walk leaves the element itself inline and hoists only its
 /// children (P3-17).
-pub(in crate::targets::dom::artifact) fn emit_branch_root_element(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_branch_root_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &vize_l2::op::ElementOp<'_>,
 ) -> Result<(), EmitError> {
     let id = cx.walk.mint();

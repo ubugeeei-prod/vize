@@ -1,6 +1,7 @@
 //! Runtime-directive entry pieces: authored value padding, `v-show`
 //! entries and dynamic arguments.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::{DynamicName, VueShowOp};
 
 use super::super::buf::Buf;
@@ -47,7 +48,10 @@ pub(super) fn authored_value_padding<'a>(
     .then_some((leading, trailing))
 }
 
-pub(super) fn emit_show_entry(cx: &mut EmitCx<'_>, show: &VueShowOp<'_>) -> Result<(), EmitError> {
+pub(super) fn emit_show_entry<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    show: &VueShowOp<'_>,
+) -> Result<(), EmitError> {
     cx.buf.use_v_show();
     cx.buf.push("  [");
     cx.buf.push(Buf::v_show_alias());
@@ -58,18 +62,16 @@ pub(super) fn emit_show_entry(cx: &mut EmitCx<'_>, show: &VueShowOp<'_>) -> Resu
     } else if let Some((leading, trailing)) =
         authored_value_padding(cx.source, show.span, source.as_str(), show.value.span())
     {
-        cx.buf.push(leading);
-        cx.buf.push(source.as_str());
-        cx.buf.push(trailing);
+        cx.push_padded_expr(leading, source.as_str(), trailing, show.value.span());
     } else {
-        cx.buf.push(source.as_str());
+        cx.push_expr(source.as_str(), show.value.span());
     }
     cx.buf.push("]");
     Ok(())
 }
 
-pub(super) fn emit_argument(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_argument<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     argument: DynamicName<'_>,
 ) -> Result<(), EmitError> {
     match argument {
@@ -79,8 +81,11 @@ pub(super) fn emit_argument(
         }
         DynamicName::Dynamic(expr) => {
             let source = super::js_expr(expr)?;
+            // A directive argument is written, not linked.
             if cx.prefixing() {
-                return cx.push_prefixed_expr(&expr, Site::Raw);
+                let text = cx.prefixed_expr(&expr, Site::Raw)?;
+                cx.buf.push(text.as_str());
+                return Ok(());
             }
             cx.buf.push(source.as_str());
             Ok(())

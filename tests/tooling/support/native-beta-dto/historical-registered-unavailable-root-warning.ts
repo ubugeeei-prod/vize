@@ -3,12 +3,15 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import {
   historicalWarningTranscript,
+  historicalSdkWarningTranscript,
   type HistoricalWarningArgs as Args,
 } from "./historical-inflight-transcript.ts";
 import { historicalRootWarning } from "./historical-inflight-root-warning.ts";
 import { requireCompletedBefore, requireObservedEntryBefore } from "./native-io.ts";
 import { micros, timedPackets } from "./stable-watcher-timing.ts";
 import { requireExitTeardownUnfinished } from "./exit-teardown.ts";
+import { verifyNativeRelations } from "./stable-watcher-boundary.ts";
+import { observeExplicitIoOverlap } from "./native-completion-order.ts";
 
 const one = <T>(rows: readonly T[]): T => {
   assert.equal(rows.length, 1);
@@ -20,8 +23,21 @@ const one = <T>(rows: readonly T[]): T => {
  * but strace never observes the warning write's result.
  */
 export function observeRegisteredUnavailableRootWarning(...args: Args) {
+  const relation = verifyNativeRelations(args[0], args[1], args[2]);
+  return relation?.boundary === "post-shutdown-sdk-program-files"
+    ? observeRegisteredUnavailableSdkRootWarning(...args)
+    : registeredUnavailableRootWarning(args, false);
+}
+
+/** Zero delivered stderr plus one unknown write is never a completed newline. */
+export function observeRegisteredUnavailableSdkRootWarning(...args: Args) {
+  return registeredUnavailableRootWarning(args, true);
+}
+
+function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
   const [client, server, context, io, eofReads, owner, api] = args;
-  const proof = historicalWarningTranscript(client, server, context, api, "required");
+  const transcript = sdkBoundary ? historicalSdkWarningTranscript : historicalWarningTranscript;
+  const proof = transcript(client, server, context, api, "required");
   assert.ok(proof.watchLog);
   assert.equal(api.precedingNonProtocolBytes, 5);
   assert.ok(server.indexOf(proof.configuration) < server.indexOf(proof.watcher));
@@ -87,16 +103,46 @@ export function observeRegisteredUnavailableRootWarning(...args: Args) {
   const eof = one(eofReads);
   assert.equal(eof.fd, 0);
   assert.ok(members.has(eof.tid));
-  assert.ok(eof.completion && eof.completion.returnedAt === null);
-  assert.ok(eof.completion.returnedBy);
+  if (sdkBoundary) {
+    assert.ok(eof.completion && eof.completion.returnedAt !== null);
+    const returned = eof.completion.returnedBy;
+    assert.ok(returned);
+    assert.equal(returned.basis, "explicit-resume");
+    assert.equal(returned.at, eof.completion.returnedAt);
+    assert.equal(returned.line, eof.line);
+    assert.ok(typeof eof.startedLine === "number" && eof.startedLine < eof.line);
+    assert.ok(micros(eof.at) < micros(returned.at));
+  } else {
+    assert.ok(eof.completion && eof.completion.returnedAt === null);
+    assert.ok(eof.completion.returnedBy);
+  }
   for (const part of watcherAck.parts) requireCompletedBefore(part, eof);
-  for (const part of shutdownAck.parts) requireCompletedBefore(part, eof);
+  const shutdownEofOverlap = sdkBoundary
+    ? observeExplicitIoOverlap(one(shutdownAck.parts), eof)
+    : null;
+  let shutdownAckWrite: (typeof io)[number] | undefined;
+  if (shutdownEofOverlap) {
+    const ack = shutdownEofOverlap.first;
+    const write = one(io.filter((row) => row.tid === ack.tid && row.line === ack.line));
+    assert.equal(write.op, "write");
+    assert.equal(write.fd, 1);
+    assert.equal(write.completion, ack.completion);
+    const body = Buffer.from(JSON.stringify(proof.shutdownAck));
+    const frame = Buffer.concat([Buffer.from(`Content-Length: ${body.length}\r\n\r\n`), body]);
+    assert.equal(frame.length, 60);
+    assert.deepEqual(Buffer.from(write.data), frame);
+    shutdownAckWrite = write;
+  } else for (const part of shutdownAck.parts) requireCompletedBefore(part, eof);
   assert.ok(micros(eof.at) < micros(watchLog.at));
 
-  const stderr = one(io.filter((row) => row.op === "write" && row.fd === 2));
-  assert.deepEqual(Buffer.from(stderr.data), Buffer.from("\n"));
-  assert.ok(stderr.completion);
-  assert.ok(micros(eof.at) < micros(stderr.at));
+  const stderrRows = io.filter((row) => row.op === "write" && row.fd === 2);
+  const stderr = sdkBoundary ? null : one(stderrRows);
+  if (sdkBoundary) assert.deepEqual(stderrRows, []);
+  if (stderr) {
+    assert.deepEqual(Buffer.from(stderr.data), Buffer.from("\n"));
+    assert.ok(stderr.completion);
+    assert.ok(micros(eof.at) < micros(stderr.at));
+  }
   const attempt = one(owner.unknownWrites);
   assert.ok(members.has(attempt.tid));
   assert.equal(attempt.file, `syscalls.${attempt.tid}`);
@@ -112,15 +158,28 @@ export function observeRegisteredUnavailableRootWarning(...args: Args) {
   assert.equal(attempt.completion, undefined);
   assert.deepEqual(attempt.data, historicalRootWarning);
   assert.equal(attempt.requestedBytes, historicalRootWarning.length);
-  assert.equal(stderr.tid, attempt.tid);
-  requireCompletedBefore(stderr, attempt);
+  if (sdkBoundary) {
+    assert.ok(micros(eof.at) < micros(attempt.at));
+    assert.ok(micros(eof.completion!.returnedAt!) < micros(attempt.at));
+    assert.ok(micros(attempt.at) < micros(group.at));
+    requireObservedEntryBefore(eof, attempt);
+    requireCompletedBefore(eof, attempt);
+    assert.equal(attempt.tid, shutdownEofOverlap!.first.tid);
+    assert.ok(shutdownEofOverlap!.first.line < (attempt.startedLine ?? attempt.line));
+  }
+  if (stderr) {
+    assert.equal(stderr.tid, attempt.tid);
+    requireCompletedBefore(stderr, attempt);
+  }
   requireObservedEntryBefore(attempt, { ...group, line: group.line });
   assert.ok(micros(group.at) < micros(exits.get(attempt.tid)!.at));
 
-  const completed = Buffer.from(stderr.data);
+  const completed = stderr ? Buffer.from(stderr.data) : Buffer.alloc(0);
   return {
     schema: "vize.nativeStableWatcher.registeredUnavailableRootWarning.v1",
-    kind: "registered-unavailable-root-warning" as const,
+    kind: sdkBoundary
+      ? ("registered-unavailable-sdk-shutdown-overlap" as const)
+      : ("registered-unavailable-root-warning" as const),
     context,
     nativeQualification: false,
     candidateFunctionalPass: false,
@@ -139,7 +198,7 @@ export function observeRegisteredUnavailableRootWarning(...args: Args) {
       sha256: createHash("sha256").update(completed).digest("hex"),
       hex: completed.toString("hex"),
     },
-    completedStderrWrites: [stderr],
+    completedStderrWrites: stderr ? [stderr] : [],
     unknownAttempts: [
       {
         sourceRow: attempt,
@@ -154,7 +213,12 @@ export function observeRegisteredUnavailableRootWarning(...args: Args) {
     clientPackets: client,
     serverPackets: server,
     api,
-    scope:
-      "Immutable baseline refusal only: the RPC watch log is complete, but the 32-byte stderr write result and delivery remain unknown. Merged order proves only completed newline before warning entry before exit-request entry.",
+    ...(proof.postShutdownSdkObservation
+      ? { postShutdownSdkObservation: proof.postShutdownSdkObservation }
+      : {}),
+    ...(shutdownEofOverlap ? { shutdownEofOverlap, shutdownAckWrite } : {}),
+    scope: sdkBoundary
+      ? "Immutable baseline refusal only: observed ACK-write/EOF-read entry overlap with explicit returns, zero completed stderr, one unknown 32-byte warning and the exact unanswered SDK watcher. No newline, EOF return, delivery or cancellation is inferred."
+      : "Immutable baseline refusal only: the RPC watch log is complete, but the 32-byte stderr write result and delivery remain unknown. Merged order proves only completed newline before warning entry before exit-request entry.",
   };
 }

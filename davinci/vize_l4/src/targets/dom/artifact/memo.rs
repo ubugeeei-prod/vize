@@ -1,5 +1,6 @@
 //! `vue.memo` (`v-memo`) realization.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::{BindingOp, VueMemoOp};
 
 use super::helper::Helper;
@@ -26,8 +27,8 @@ pub(super) fn js_value<'a>(memo: &'a VueMemoOp<'a>) -> Result<RawJs<'a>, EmitErr
 
 /// The `v-memo` dependency array as the shipped codegen wrote it
 /// (`generate_expression` over the transform-prefixed value).
-pub(super) fn deps_source(
-    cx: &EmitCx<'_>,
+pub(super) fn deps_source<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     memo: &VueMemoOp<'_>,
 ) -> Result<vize_l0::String, EmitError> {
     let raw = js_value(memo)?;
@@ -37,10 +38,10 @@ pub(super) fn deps_source(
     Ok(vize_l0::String::from(raw.as_str()))
 }
 
-pub(super) fn emit_cached(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_cached<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     bindings: &[BindingOp<'_>],
-    emit: impl FnOnce(&mut EmitCx<'_>) -> Result<(), EmitError>,
+    emit: impl FnOnce(&mut EmitCx<'_, L>) -> Result<(), EmitError>,
 ) -> Result<(), EmitError> {
     let Some(memo) = first(bindings) else {
         return emit(cx);
@@ -55,11 +56,11 @@ pub(super) fn emit_cached(
 
 /// [`emit_cached_with_key`] over a real cache slot, whose number is
 /// recorded so the printed-order renumbering can move it.
-pub(super) fn emit_cached_slot(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_cached_slot<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     memo: &VueMemoOp<'_>,
     slot: u32,
-    emit: impl FnOnce(&mut EmitCx<'_>) -> Result<(), EmitError>,
+    emit: impl FnOnce(&mut EmitCx<'_, L>) -> Result<(), EmitError>,
 ) -> Result<(), EmitError> {
     // The shipped codegen takes the slot before it writes the wrapper, so
     // the ordering key is the `_withMemo(` position, not the digits at
@@ -72,16 +73,16 @@ pub(super) fn emit_cached_slot(
 }
 
 /// `_withMemo(deps, () => …, _cache, ` — everything up to the index.
-fn emit_cached_prefix(
-    cx: &mut EmitCx<'_>,
+fn emit_cached_prefix<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     memo: &VueMemoOp<'_>,
-    emit: impl FnOnce(&mut EmitCx<'_>) -> Result<(), EmitError>,
+    emit: impl FnOnce(&mut EmitCx<'_, L>) -> Result<(), EmitError>,
 ) -> Result<(), EmitError> {
     let deps = deps_source(cx, memo)?;
     cx.buf.use_helper(Helper::WithMemo);
     cx.buf.push(Helper::WithMemo.alias());
     cx.buf.push("(");
-    cx.buf.push(deps.as_str());
+    cx.push_node_expr(deps.as_str(), memo.value.source(), memo.value.span());
     cx.buf.push(", () => ");
     emit(cx)?;
     cx.buf.push(", _cache, ");
@@ -90,11 +91,11 @@ fn emit_cached_prefix(
 
 /// The `v-for` shape, whose index is the loop's own — a render-list
 /// position, not a cache slot, so it is not renumbered.
-pub(super) fn emit_cached_with_key(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_cached_with_key<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     memo: &VueMemoOp<'_>,
     cache_index: &str,
-    emit: impl FnOnce(&mut EmitCx<'_>) -> Result<(), EmitError>,
+    emit: impl FnOnce(&mut EmitCx<'_, L>) -> Result<(), EmitError>,
 ) -> Result<(), EmitError> {
     emit_cached_prefix(cx, memo, emit)?;
     cx.buf.push(cache_index);

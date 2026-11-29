@@ -5,6 +5,7 @@
 //! props destructure never resolves), and a dotted `Foo.Bar` suffix
 //! carried through.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::{String, camelize, capitalize};
 
 use super::super::EmitCx;
@@ -34,7 +35,10 @@ pub(in crate::targets::dom::artifact) fn resolve<'a>(
 }
 
 /// Whether the emit resolves `component` through the binding table.
-pub(in crate::targets::dom::artifact) fn resolves(cx: &EmitCx<'_>, component: &str) -> bool {
+pub(in crate::targets::dom::artifact) fn resolves<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    component: &str,
+) -> bool {
     cx.scope
         .bindings()
         .is_some_and(|table| resolve(table, component).is_some())
@@ -42,7 +46,10 @@ pub(in crate::targets::dom::artifact) fn resolves(cx: &EmitCx<'_>, component: &s
 
 /// Push the `$setup["Name"]` (`.suffix`) tag; `false` when the tag is not a
 /// binding and the caller falls back to the resolved asset.
-pub(in crate::targets::dom::artifact) fn push_tag(cx: &mut EmitCx<'_>, component: &str) -> bool {
+pub(in crate::targets::dom::artifact) fn push_tag<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    component: &str,
+) -> bool {
     let Some(binding) = cx
         .scope
         .bindings()
@@ -94,7 +101,11 @@ pub(in crate::targets::dom::artifact) fn push_tag(cx: &mut EmitCx<'_>, component
 /// never takes this path.
 #[cold]
 #[inline(never)]
-fn push_prop_tag(cx: &mut EmitCx<'_>, binding: &ComponentBinding<'_>, inline: bool) {
+fn push_prop_tag<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    binding: &ComponentBinding<'_>,
+    inline: bool,
+) {
     cx.buf.use_helper(Helper::Unref);
     cx.buf.push(Helper::Unref.alias());
     cx.buf

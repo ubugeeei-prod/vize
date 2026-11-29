@@ -31,13 +31,23 @@ const id = (value: unknown) => {
   return `${typeof value}:${value}`;
 };
 
+type TranscriptArgs = [Args[0], Args[1], Args[2], Args[6], ("absent" | "required")?];
+export const historicalWarningTranscript = (
+  ...[client, server, context, api, log = "absent"]: TranscriptArgs
+) => historicalTranscript(client, server, context, api, log, false);
+/** Only the registered-unavailable consumer selects this distinct historical negative. */
+export const historicalSdkWarningTranscript = (
+  ...[client, server, context, api, log = "absent"]: TranscriptArgs
+) => historicalTranscript(client, server, context, api, log, true);
+
 /** Whole saved RPC facts can be checked independently of a bounded timed trace subset. */
-export function historicalWarningTranscript(
+function historicalTranscript(
   clientValue: Args[0],
   serverValue: Args[1],
   context: Args[2],
   api: Args[6],
   rootWatchLog: "absent" | "required" = "absent",
+  sdkBoundary = false,
 ) {
   assert.equal(context.role, "before");
   assert.equal(context.source, historicalSource);
@@ -49,7 +59,12 @@ export function historicalWarningTranscript(
   );
   const client = clientValue.map(object),
     server = serverValue.map(object);
-  assert.equal(verifyNativeRelations(clientValue, serverValue, context), null);
+  const relation = verifyNativeRelations(clientValue, serverValue, context);
+  if (sdkBoundary) {
+    assert.ok(relation);
+    assert.equal(relation.boundary, "post-shutdown-sdk-program-files");
+    assert.equal(server[relation.requestIndex], relation.request);
+  } else assert.equal(relation, null);
   assert.equal(verifyNativeRelations(api.client, api.server, context), null);
   for (const row of [...client, ...server, ...api.client.map(object), ...api.server.map(object)]) {
     assert.equal(row.jsonrpc, "2.0");
@@ -102,7 +117,9 @@ export function historicalWarningTranscript(
   assert.ok(
     Number.isSafeInteger(api.precedingNonProtocolBytes) && api.precedingNonProtocolBytes >= 0,
   );
-  const registrations = server.filter((row) => "id" in row && "method" in row);
+  const registrations = server.filter(
+    (row, index) => "id" in row && "method" in row && index !== relation?.requestIndex,
+  );
   assert.equal(registrations.length, 2);
   const watcher = one(
     registrations.filter(
@@ -173,5 +190,6 @@ export function historicalWarningTranscript(
     shutdown,
     shutdownAck,
     configuration,
+    ...(relation ? { postShutdownSdkObservation: relation } : {}),
   };
 }

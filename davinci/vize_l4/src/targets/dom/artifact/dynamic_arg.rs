@@ -1,11 +1,12 @@
 //! Dynamic directive argument consumption in the existing DOM emit walk.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::{String, cstr};
 use vize_l2::expr::{ExprRef, JsExpr};
 
 use super::{EmitCx, EmitError, prefix};
 
-impl EmitCx<'_> {
+impl<L: DomLinks> EmitCx<'_, L> {
     /// `emit_dynamic_directive_arg` under `prefix_identifiers`.
     pub(super) fn prefixed_dynamic_arg(&self, js: &JsExpr<'_>) -> Result<String, EmitError> {
         if !self.scope.is_script_setup() {

@@ -133,6 +133,17 @@ runs {
       }
     }
     new Dynamic {
+      name = "Retain complete kernel prefix unit observations"
+      `if` = "${{ always() && hashFiles('target/ci-evidence/kernel-prefix/**/*.json') != '' }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "kernel-prefix-unit-tooling-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"
+        path = "target/ci-evidence/kernel-prefix/"
+        `if-no-files-found` = "error"
+        `retention-days` = 14
+      }
+    }
+    new Dynamic {
       name = "Retain complete compiler and setup-export packets"
       `if` = "${{ always() && hashFiles('target/differential/compiler-default.json', 'target/differential/lint-setup-export-defaults.json') != '' }}"
       uses = ci.uploadArtifact
