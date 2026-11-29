@@ -27,6 +27,7 @@ import {
   type RuntimeBootstrapPlan,
 } from "../../../tools/support/release/npm_bootstrap/native-runtime.ts";
 import { writeZip } from "../../../tools/support/archive/zip.ts";
+import { admitSourceTypePackets } from "../../../tools/support/release/native-runtime/source-type-admission.ts";
 import { createHash } from "node:crypto";
 import {
   admitNegativePackets,
@@ -248,6 +249,35 @@ test("SDK archive digest and traversal controls run before any payload is accept
 
 test("SDK bootstrap refuses skipped UIKit, mixed compiler roles, and changed prepared payloads", (t) => {
   const f = fixture(t);
+  // Archived real diagnostics/maps exercise this inert metadata fixture; only
+  // Actions supplies actual installed compiler, Vue and UIKit qualification.
+  const original = JSON.parse(
+    readFileSync(
+      new URL("../../_fixtures/native-runtime/declaration-origins-bbe.json", import.meta.url),
+      "utf8",
+    ),
+  ) as {
+    assets: Record<string, string>;
+    installed: Packet;
+    source: Packet;
+  };
+  for (const [file, contents] of Object.entries(original.assets)) {
+    const destination = path.join(f.sdk, file);
+    if (file === "src/host-contract.ts") assert.equal(readFileSync(destination, "utf8"), contents);
+    else writeFileSync(destination, contents);
+  }
+  const read = (file: string) => readFileSync(path.join(f.sdk, file));
+  const negativeTypeAdmission = admitSourceTypePackets(
+    original.installed,
+    original.source,
+    {
+      files: f.receipt().files,
+      installed: read,
+      canonical: read,
+      oracle: () => read("src/host-contract.ts"),
+    },
+    (file) => readFileSync(path.join("tools/fixtures/native-runtime-consumer", file), "utf8"),
+  );
   const stage = path.join(f.root, "stage");
   for (const directory of ["sdk", "native", "ui"])
     mkdirSync(path.join(stage, directory), { recursive: true });
@@ -299,11 +329,7 @@ test("SDK bootstrap refuses skipped UIKit, mixed compiler roles, and changed pre
     JSON.stringify({
       source: f.source,
       positiveSfcTypes: true,
-      negativeTypeAdmission: admitNegativePackets(
-        authoredTypePackets(),
-        authoredTypePackets(),
-        (file) => readFileSync(path.join("tools/fixtures/native-runtime-consumer", file), "utf8"),
-      ),
+      negativeTypeAdmission,
     }),
   );
   const artifact = { id: "1", digest: "sha256:" + "c".repeat(64) };
@@ -314,6 +340,24 @@ test("SDK bootstrap refuses skipped UIKit, mixed compiler roles, and changed pre
   };
   seedRuntimeManifestMetadata(plan, stage);
   validateRuntimeBootstrap(plan, stage, false);
+  const installedFile = path.join(stage, "ui/installed-consumer.json");
+  const originalConsumer = readFileSync(installedFile, "utf8");
+  const forged = JSON.parse(originalConsumer) as {
+    negativeTypeAdmission: { sourceOriginInstalledPacket: { diagnostics: { message: unknown }[] } };
+  };
+  forged.negativeTypeAdmission.sourceOriginInstalledPacket.diagnostics[0]!.message =
+    "forged mapped admission";
+  writeFileSync(installedFile, JSON.stringify(forged));
+  assert.throws(() => validateRuntimeBootstrap(plan, stage, true));
+  const downgraded = JSON.parse(originalConsumer) as { negativeTypeAdmission: unknown };
+  downgraded.negativeTypeAdmission = admitNegativePackets(
+    original.source,
+    original.source,
+    (file) => readFileSync(path.join("tools/fixtures/native-runtime-consumer", file), "utf8"),
+  );
+  writeFileSync(installedFile, JSON.stringify(downgraded));
+  assert.throws(() => validateRuntimeBootstrap(plan, stage, true));
+  writeFileSync(installedFile, originalConsumer);
   writeFileSync(interactionFile, JSON.stringify({ ...summary(3), skippedTests: 1 }));
   assert.throws(() => validateRuntimeBootstrap(plan, stage, true));
   writeFileSync(interactionFile, JSON.stringify(summary(3)));
