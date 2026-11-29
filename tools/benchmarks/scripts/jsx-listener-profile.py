@@ -35,7 +35,7 @@ for pair in range(5):
         (out/f'{role}-{pair}.stderr.txt').write_text(run.stderr)
         assert run.returncode==0,run.stderr
 rows=[]
-for index in range(24):
+for index in range(36):
     base=[json.loads((out/f'base-{pair}.json').read_text())[index] for pair in range(5)]
     head=[json.loads((out/f'head-{pair}.json').read_text())[index] for pair in range(5)]
     for a,b in zip(base,head):
@@ -43,7 +43,7 @@ for index in range(24):
         if a['callbacks'] or a['mode'] in ['vdom','vapor-ssr']: assert a['output']==b['output']
     a=[statistics.median(row['samplesNs'])/row['iterations'] for row in base]
     b=[statistics.median(row['samplesNs'])/row['iterations'] for row in head]
-    rows.append({'count':base[0]['count'],'callbacks':base[0]['callbacks'],'mode':base[0]['mode'],'baseMedianNs':statistics.median(a),'headMedianNs':statistics.median(b),'pairedRatio':statistics.median([y/x for x,y in zip(a,b)]),'baseProcessMediansNs':a,'headProcessMediansNs':b,'baseOutputBytes':len(base[0]['output'].encode()),'headOutputBytes':len(head[0]['output'].encode())})
+    rows.append({'count':base[0]['count'],'kind':base[0]['kind'],'callbacks':base[0]['callbacks'],'mode':base[0]['mode'],'baseMedianNs':statistics.median(a),'headMedianNs':statistics.median(b),'pairedRatio':statistics.median([y/x for x,y in zip(a,b)]),'baseProcessMediansNs':a,'headProcessMediansNs':b,'baseOutputBytes':len(base[0]['output'].encode()),'headOutputBytes':len(head[0]['output'].encode())})
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
 (out/'summary.json').write_text(json.dumps(rows,indent=2)+'\n')
 print(json.dumps(rows,indent=2))

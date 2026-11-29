@@ -34,8 +34,11 @@ fn emit(source: &str, mode: &str) -> String {
 fn capture_listener_profile() {
     let mut rows = Vec::new();
     for count in [1, 32, 128] {
-        for callbacks in [false, true] {
-            let children = (0..count).map(|i| if callbacks {
+        for kind in ["values", "callbacks", "once"] {
+            let callbacks = kind == "callbacks";
+            let children = (0..count).map(|i| if kind == "once" {
+            "<section v-once title={label}><p>{label}</p></section>".to_string()
+        } else if callbacks {
             "<button onClickCapture={() => action()} onClickOnce={(e) => action(e)} onClickCapturePassive={function(e) { action(e) }}>x</button>".to_string()
         } else {
             format!("<button onClickCapture={{handlers[{i}]}} onClickOnce={{once[{i}]}} onClickCapturePassive={{passive[{i}]}}>x</button>")
@@ -55,7 +58,7 @@ fn capture_listener_profile() {
                     samples.push(start.elapsed().as_nanos() as u64);
                 }
                 assert_eq!(output, emit(&source, mode));
-                rows.push(json!({"count":count,"callbacks":callbacks,"mode":mode,"source":source,"output":output,"iterations":100,"samplesNs":samples}));
+                rows.push(json!({"count":count,"kind":kind,"callbacks":callbacks,"mode":mode,"source":source,"output":output,"iterations":100,"samplesNs":samples}));
             }
         }
     }
