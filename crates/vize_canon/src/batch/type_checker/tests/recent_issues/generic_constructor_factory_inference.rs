@@ -100,23 +100,30 @@ fn constructor_callback_copies_have_only_narrow_inert_value_ownership() {
             "missing exact inert callback value: {expected:?}; {output:#?}"
         );
     }
-    // The private value ranges must not suppress every mapped authored copy.
-    assert!(
-        output.mappings.iter().any(|span| {
-            let [start, length, authored, authored_length, _, _] = span.0;
-            authored <= original
-                && original + CALLBACK.len() <= authored + authored_length
-                && output
-                    .text
-                    .get(start..start + length)
-                    .is_some_and(|text| text.contains(CALLBACK))
-                && !directives.iter().any(|directive| {
-                    directive.0[4] == 0
-                        && directive.0[2] <= start
-                        && start + length <= directive.0[3]
-                })
-        }),
-        "the canonical callback retains an unsuppressed authored mapping"
+    // Keep exactly one complete, unsuppressed verbatim authored callback.
+    let callbacks: Vec<_> = output
+        .mappings
+        .iter()
+        .filter_map(|span| {
+            let [start, length, authored, authored_length, kind, _] = span.0;
+            (authored == original && authored_length == CALLBACK.len() && kind == 0).then(|| {
+                (
+                    output.text.get(start..start + length),
+                    authored,
+                    authored_length,
+                    directives.iter().any(|directive| {
+                        directive.0[4] == 0
+                            && directive.0[2] <= start
+                            && start + length <= directive.0[3]
+                    }),
+                )
+            })
+        })
+        .collect();
+    assert_eq!(
+        callbacks,
+        vec![(Some(CALLBACK), original, CALLBACK.len(), false)],
+        "the canonical callback retains its complete authored mapping"
     );
 }
 
