@@ -2,7 +2,7 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-typecheck-compare/scripts/measure-ext4-and-the-windows-mount.sh.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 set -euo pipefail
-[[ "$PROJECTS" =~ ^(vue|monorepo):[0-9]+(,(vue|monorepo):[0-9]+)*$ ]] && [[ "$RUNS" =~ ^[1-9][0-9]?$ ]]
+[[ "$PROJECTS" =~ ^((vue|monorepo):[0-9]+|options:[0-9]+:[0-9]+)(,((vue|monorepo):[0-9]+|options:[0-9]+:[0-9]+))*$ ]] && [[ "$RUNS" =~ ^[1-9][0-9]?$ ]]
 [[ "$RUNTIME" =~ ^(tsgo|tsrs)$ ]] && [[ "$CHECKERS" =~ ^(1|8)$ ]]
 # Binaries and the cache root stay on ext4 in both cells; only the project location differs.
 bin="$HOME/pair-bin"

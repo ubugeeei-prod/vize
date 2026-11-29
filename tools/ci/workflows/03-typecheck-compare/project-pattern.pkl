@@ -1,0 +1,3 @@
+module vize.TypecheckColdPairProjects
+
+value = #"^((vue|monorepo):[0-9]+|options:[0-9]+:[0-9]+)(,((vue|monorepo):[0-9]+|options:[0-9]+:[0-9]+))*$"#

@@ -2,7 +2,7 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-typecheck-compare/scripts/measure.sh.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 set -euo pipefail
-[[ "$PROJECTS" =~ ^(vue|monorepo):[0-9]+(,(vue|monorepo):[0-9]+)*$ ]] && [[ "$RUNS" =~ ^[1-9][0-9]?$ ]]
+[[ "$PROJECTS" =~ ^((vue|monorepo):[0-9]+|options:[0-9]+:[0-9]+)(,((vue|monorepo):[0-9]+|options:[0-9]+:[0-9]+))*$ ]] && [[ "$RUNS" =~ ^[1-9][0-9]?$ ]]
 [[ "$RUNTIME" =~ ^(tsgo|tsrs)$ ]] && [[ "$CHECKERS" =~ ^(1|8)$ ]]
 sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends time strace
 chmod +x pair-bin/*/vize
