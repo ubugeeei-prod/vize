@@ -24,6 +24,10 @@ pub fn decode_ssr_static_text(source: &str) -> String {
 }
 
 fn decode_html_entities_inner(source: &str, escaped_parens: bool) -> String {
+    decode_entities(source, Context::General, escaped_parens)
+}
+
+fn decode_entities(source: &str, context: Context, escaped_parens: bool) -> String {
     if !source.contains('&') {
         return String::from(source);
     }
@@ -31,6 +35,14 @@ fn decode_html_entities_inner(source: &str, escaped_parens: bool) -> String {
     let mut out = String::with_capacity(source.len());
     let mut rest = source;
     while !rest.is_empty() {
+        let Some(ampersand) = rest.find('&') else {
+            out.push_str(rest);
+            break;
+        };
+        // An ASCII delimiter always falls on a UTF-8 character boundary.
+        let (literal, reference) = rest.split_at(ampersand);
+        out.push_str(literal);
+        rest = reference;
         let decoded = if escaped_parens {
             decode_escaped_numeric_parenthesis(rest.as_bytes())
         } else {
@@ -39,7 +51,7 @@ fn decode_html_entities_inner(source: &str, escaped_parens: bool) -> String {
         rest = push_decoded(
             &mut out,
             rest,
-            decoded.or_else(|| try_decode_entity(rest.as_bytes(), Context::General)),
+            decoded.or_else(|| try_decode_entity(rest.as_bytes(), context)),
         );
     }
     out
@@ -50,17 +62,7 @@ fn decode_html_entities_inner(source: &str, escaped_parens: bool) -> String {
 /// alphanumeric stays literal) — the same decoding the template parser
 /// applies to every attribute value.
 pub fn decode_html_attribute_entities(source: &str) -> String {
-    if !source.contains('&') {
-        return String::from(source);
-    }
-
-    let mut out = String::with_capacity(source.len());
-    let mut rest = source;
-    while !rest.is_empty() {
-        let decoded = try_decode_entity(rest.as_bytes(), Context::Attribute);
-        rest = push_decoded(&mut out, rest, decoded);
-    }
-    out
+    decode_entities(source, Context::Attribute, false)
 }
 
 /// Push one decoded reference, or else the next authored char, and return
@@ -228,7 +230,8 @@ fn correct_numeric_entity(number: u32) -> char {
 
 #[cfg(test)]
 mod tests {
-    use super::decode_html_entities;
+    use super::{decode_html_attribute_entities, decode_html_entities, decode_ssr_static_text};
+    use vize_l0::cstr;
 
     #[test]
     fn decodes_named_entities_like_text_tokenization() {
@@ -241,5 +244,24 @@ mod tests {
     fn applies_html_numeric_correction_table() {
         assert_eq!(decode_html_entities("&#128;"), "\u{20ac}");
         assert_eq!(decode_html_entities("&#55296;"), "\u{fffd}");
+    }
+
+    #[test]
+    fn sparse_references_keep_unicode_and_context_specific_decoding() {
+        let prefix = "雪😀<text ".repeat(4096);
+        let suffix = " Ελληνικά😀 ".repeat(4096);
+        let source = cstr!("{prefix}&amp;#40;&timesX|&amp;=|&#128;|&unknown;{suffix}");
+        assert_eq!(
+            decode_html_entities(&source),
+            cstr!("{prefix}(×X|&=|€|&unknown;{suffix}")
+        );
+        assert_eq!(
+            decode_ssr_static_text(&source),
+            cstr!("{prefix}&#40;×X|&=|€|&unknown;{suffix}")
+        );
+        assert_eq!(
+            decode_html_attribute_entities(&source),
+            cstr!("{prefix}&#40;&timesX|&=|€|&unknown;{suffix}")
+        );
     }
 }
