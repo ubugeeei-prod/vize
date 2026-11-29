@@ -36,7 +36,7 @@ fn reused_dom_target_reports_every_first_middle_and_last_bad_key() {
     );
     let actual = snapshot_project_diagnostics(&root).unwrap();
     std::fs::remove_dir_all(root).unwrap();
-    let expected = bad.iter().map(|(_, key)| {
+    let expected: Vec<(String, Option<u32>, String)> = bad.iter().map(|(_, key)| {
         let at = source.find(*key).unwrap();
         let prefix = source.get(..at).unwrap();
         let line = prefix.bytes().filter(|&byte| byte == b'\n').count()+1;
