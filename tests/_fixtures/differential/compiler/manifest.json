@@ -7917,7 +7917,7 @@
       },
       "reference": {
         "path": "jsx-underscore-values-12313/modules.expected.json",
-        "sha256": "4e7ebce706e1b4c5922821783a1cd2e31817a35f2bdebc2abc794556d0572035",
+        "sha256": "e5e653b4bcde3e87bd4d57cecd60a770298d457b2d04b5a7a4fe1e6c9cd05b43",
         "source": "Complete source-built packets at d2e684b for custom underscore literal tuple precedence and mount-time nonliteral native-event handler values; source-built 154-case mounted replay passes with all original 136 reference records unchanged. All four targets are captured; only client Vapor changes against the reviewed parent."
       }
     }
