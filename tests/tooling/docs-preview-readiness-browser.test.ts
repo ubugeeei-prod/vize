@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -199,6 +199,126 @@ test(
           server.close((error) => (error ? reject(error) : resolve())),
         );
       }
+    }
+  },
+);
+
+test(
+  "source sidebar links suppress real hover transitions under reduced motion",
+  { timeout: 30_000 },
+  async () => {
+    const root = path.resolve(import.meta.dirname, "../..");
+    const sources = await Promise.all(
+      ["style.css", "navigation.css"].map(async (filename) => ({
+        filename,
+        source: await readFile(path.join(root, "docs/theme", filename), "utf8"),
+      })),
+    );
+    const html = `<!doctype html><html><meta name="viewport" content="width=device-width">
+    <style>:root { --octc-color-text: #111; --octc-color-text-muted: #777;
+    --octc-color-bg: #fff; --octc-color-bg-alt: #ddd; --octc-color-border: #bbb; }</style>
+    ${sources.map(({ source }) => `<style>${source}</style>`).join("\n")}
+    <body><aside class="sidebar open"><details class="nav-section" open>
+    <summary class="nav-title">Guide</summary><ul class="nav-list"><li class="nav-item">
+    <a class="nav-link" href="#testing">Testing</a></li></ul></details></aside></body></html>`;
+    const evidence = path.join(root, "docs-render-evidence/sidebar-reduced-motion");
+    const observations: unknown[] = [];
+    const browser = await chromium.launch({ executablePath: resolvePuppeteerExecutablePath() });
+    try {
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      const sample = () =>
+        page.locator(".nav-link").evaluate((element: Element) => ({
+          reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+          transitionDuration: getComputedStyle(element).transitionDuration,
+          background: getComputedStyle(element).backgroundColor,
+          color: getComputedStyle(element).color,
+          animations: element
+            .parentElement!.parentElement!.getAnimations({ subtree: true })
+            .map((animation) => ({
+              type: animation.constructor.name,
+              playState: animation.playState,
+              frames:
+                animation.effect instanceof KeyframeEffect ? animation.effect.getKeyframes() : [],
+            })),
+        }));
+      const requireReduced = (value: Awaited<ReturnType<typeof sample>>) => {
+        assert.equal(value.reduced, true);
+        assert.equal(
+          value.transitionDuration,
+          "0s",
+          "Reduced links must have no transition duration",
+        );
+        assert.deepEqual(value.animations, [], "Reduced links must not animate");
+      };
+      const hover = async () => {
+        await page.mouse.move(389, 843);
+        await page.locator(".nav-link").hover();
+        return sample();
+      };
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setContent(html);
+      const normal = await hover();
+      observations.push({ name: "normal", ...normal });
+      assert.equal(normal.transitionDuration, "0.14s, 0.14s");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const reduced = await hover();
+      observations.push({ name: "reduced", ...reduced });
+      requireReduced(reduced);
+
+      // Remove only the real reduced-link override in CSSOM. The same verifier
+      // must detect the original defect, even if a slow browser has finished it.
+      const removed = await page.evaluate(() => {
+        let removed = 0;
+        for (const sheet of document.styleSheets)
+          for (const rule of sheet.cssRules) {
+            if (
+              !(rule instanceof CSSMediaRule) ||
+              rule.conditionText !== "(prefers-reduced-motion: reduce)"
+            )
+              continue;
+            for (const nested of rule.cssRules) {
+              if (
+                !(nested instanceof CSSStyleRule) ||
+                nested.selectorText !== "body:not(.entry-page) .sidebar .nav-link"
+              )
+                continue;
+              if (
+                nested.style.getPropertyValue("transition") === "none" &&
+                nested.style.getPropertyPriority("transition") === "important"
+              ) {
+                nested.style.removeProperty("transition");
+                removed += 1;
+              }
+            }
+          }
+        return removed;
+      });
+      assert.equal(removed, 1, "The control must remove exactly the current source override");
+      const refused = await hover();
+      observations.push({ name: "refused-without-reduced-override", ...refused });
+      assert.throws(() => requireReduced(refused), /no transition duration/u);
+      await page.setContent(html);
+      const restored = await hover();
+      observations.push({ name: "restored", ...restored });
+      requireReduced(restored);
+    } finally {
+      await browser.close();
+      await mkdir(evidence, { recursive: true });
+      await writeFile(path.join(evidence, "source.html"), html);
+      await writeFile(
+        path.join(evidence, "receipt.json"),
+        JSON.stringify(
+          {
+            scope:
+              "Actual source CSS and native browser hover transitions; full generated pages remain a separate gate",
+            source: process.env.GITHUB_SHA ?? null,
+            sources,
+            observations,
+          },
+          null,
+          2,
+        ) + "\n",
+      );
     }
   },
 );

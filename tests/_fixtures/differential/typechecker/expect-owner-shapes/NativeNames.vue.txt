@@ -1,0 +1,29 @@
+<!-- @checkUnknownProps true -->
+<script setup lang="ts">
+import { ref } from "vue"
+import Frame from "./Frame.vue"
+import Item from "./Item.vue"
+import Field from "./Field.vue"
+import Fmt from "./Fmt.vue"
+import Box from "./Box.vue"
+const items = ref([])
+const typed = ref([{ id: 1 }])
+const memo = "x"
+const title = "y"
+const flag = Math.random() > 0.5
+const attrs = { label: "z" }
+const onPick = (value: string) => console.log(value)
+const onUpdate = (value: string) => console.log(value)
+</script>
+<template>
+  <div>
+    <p :title="title" :bogus="memo" />
+    <!-- @vue-expect-error --><input :nope="memo" :value="memo" />
+    <!-- @vue-expect-error --><input nope="a" :value="memo.nope" />
+    <!-- @vue-expect-error --><input :value="memo" />
+  </div>
+  <ul><li v-for="row in typed" :key="row.id">
+    <p :title="title" />
+    <!-- @vue-expect-error --><input :nope="memo" :value="row.id" />
+  </li></ul>
+</template>

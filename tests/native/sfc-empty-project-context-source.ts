@@ -89,7 +89,7 @@ function dependencyOwnershipPredecessor(file: string, bytes: Uint8Array): Uint8A
 }
 
 function supportingSourceForReference(file: string, bytes: Uint8Array): Uint8Array {
-  bytes = dependencyOwnershipPredecessor(file, bytes);
+  bytes = dependencyOwnershipPredecessor(file, templateSourceMapPredecessor(file, bytes));
   if (
     file === "crates/vize/src/type_projects.rs" &&
     blob(bytes) === "0adbbb012dba0be8ee90c36c234f0cb12ebba1f2"
@@ -273,6 +273,25 @@ function setupOwnerPredecessor(file: string, bytes: Uint8Array): Uint8Array {
 }
 
 /** Later reviewed edits to an integrated source, removed before its law is checked. */
+/** The reviewed opt-in template-map option, removed from both napi option objects. */
+function templateSourceMapPredecessor(file: string, bytes: Uint8Array): Uint8Array {
+  if (
+    file !== "crates/vize_vitrine/src/napi/sfc/types.rs" ||
+    blob(bytes) !== "89a3fbd8e23146c02bbb62e751f830e2fef6f5e1"
+  )
+    return bytes;
+  const edit =
+    "    /// Map the render code back to the template as well as the script. Off by\n" +
+    "    /// default: composing the template's map costs a requested-map compile a\n" +
+    "    /// second template lane until the native emitter records its own links.\n" +
+    "    pub template_source_map: Option<bool>,\n";
+  const text = Buffer.from(bytes).toString("utf8");
+  assert.equal(text.split(edit).length, 3, "the reviewed option on both napi option objects");
+  const predecessor = Buffer.from(text.split(edit).join(""));
+  assert.equal(blob(predecessor), "0399155317ff085588b2cfc8e52fc261dac0efae");
+  return predecessor;
+}
+
 function reviewedSourceSuccessor(file: string, bytes: Uint8Array): Uint8Array {
   bytes = dependencyOwnershipPredecessor(file, setupOwnerPredecessor(file, bytes));
   // The levels name the component render binding by concept (`_sfc_render` is
