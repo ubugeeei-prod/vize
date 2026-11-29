@@ -11,7 +11,7 @@ const corpus = fileURLToPath(
 
 // Contract hover describes an existing imported component. Create that exact
 // project topology before the real client registers file watchers.
-export function prepareScenarioContracts(workspacePath) {
+export function prepareScenarioContracts(workspacePath: string): void {
   fs.mkdirSync(path.join(workspacePath, "src"), { recursive: true });
   for (const file of ["ContractChild.vue", "ContractHost.vue"]) {
     fs.copyFileSync(path.join(corpus, `${file}.txt`), path.join(workspacePath, "src", file));

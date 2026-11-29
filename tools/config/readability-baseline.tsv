@@ -6055,7 +6055,7 @@ editors/vscode/test/css-hover-literal-current-packets.mjs	0	0	1	0	0	1	0
 editors/vscode/test/css-hover-source-custody.mjs	0	1	1	0	0	0	0
 editors/vscode/test/css-hover-visual-capture.mjs	0	1	0	0	0	1	0
 editors/vscode/test/download-vscode.mjs	0	0	0	0	0	1	0
-editors/vscode/test/router-host-artifact-identity.mjs	0	0	0	0	0	1	0
+editors/vscode/test/router-host-artifact-identity.ts	0	0	0	0	0	1	0
 editors/vscode/test/router-host-workspace.mjs	0	0	0	0	0	1	0
 editors/vscode/test/run-css-hover-visual.mjs	0	0	0	0	0	1	0
 editors/vscode/test/run-existing-config-host-real.mjs	0	0	0	0	0	1	0

@@ -5,7 +5,13 @@
     "fixtures/typechecker/page-route-types/provider-archive.ts",
     "fixtures/typechecker/page-route-types/provider-archive.test.ts"
   ],
-  "include": ["**/*.ts", "**/*.mts", "**/*.cts"],
+  "include": [
+    "**/*.ts",
+    "**/*.mts",
+    "**/*.cts",
+    "../editors/vscode/test/host-output.ts",
+    "../editors/vscode/test/router-host-artifact-identity.ts"
+  ],
   "exclude": [
     "**/node_modules/**",
     "**/fixtures/**",

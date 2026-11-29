@@ -7,7 +7,7 @@ import vm from "node:vm";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { prepareScenarioContracts } from "../../editors/vscode/test/prepare-scenario-contracts.mjs";
+import { prepareScenarioContracts } from "../../editors/vscode/test/prepare-scenario-contracts.ts";
 import { runPackagedExtensionHost } from "../../editors/vscode/test/packaged-host-contract.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));

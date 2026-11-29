@@ -1,7 +1,7 @@
 import { writeSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
-import { downloadAttempts } from "./download-attempts.mjs";
+import { downloadAttempts } from "./download-attempts.ts";
 
 const version = process.env.VIZE_TEST_VSCODE_VERSION ?? "1.107.1";
 if (process.argv[2] === "--attempt") {
