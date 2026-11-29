@@ -84,7 +84,7 @@ const compiled = 'export default { __name: "Bar", setup() {} };';
 const renamed = 'export default { __name: "FooBar", setup() {} };';
 
 for (const { version } of provenance.upstream) {
-  test(`Nuxt ${version} uses registered names for compiled Vize components`, () => {
+  void test(`Nuxt ${version} uses registered names for compiled Vize components`, () => {
     const components = [
       { filePath: "/app/components/Foo/Bar.vue", pascalName: "FooBar" },
       { filePath: "C:/app/components/Foo/Bar.vue", pascalName: "FooBar" },
@@ -114,7 +114,7 @@ for (const { version } of provenance.upstream) {
   });
 }
 
-test("registered host paths and exact component membership retain their behavior", () => {
+void test("registered host paths and exact component membership retain their behavior", () => {
   const plugin = upstreamPlugin([
     { filePath: "/app/components/Foo/Bar.vue", pascalName: "FooBar" },
   ]);
@@ -136,7 +136,7 @@ test("registered host paths and exact component membership retain their behavior
   }
 });
 
-test("component naming preserves hook receiver, arguments and original filters", () => {
+void test("component naming preserves hook receiver, arguments and original filters", () => {
   const receiver = { host: true };
   const metadata = { ssr: true };
   const extra = { extension: true };
@@ -179,7 +179,7 @@ test("component naming preserves hook receiver, arguments and original filters",
   assert.equal(hostCalls(plugin as unknown as Plugin, "/app/A.vue?vue&vize", "plain"), false);
 });
 
-test("function-form hooks adapt only Vize component IDs", () => {
+void test("function-form hooks adapt only Vize component IDs", () => {
   const plugin = {
     name: "nuxt:component-name-plugin",
     transform: (_code: string, id: string) => id,
@@ -191,7 +191,7 @@ test("function-form hooks adapt only Vize component IDs", () => {
   }
 });
 
-test("other consumers retain canonical CSS/HMR IDs and their original hooks", () => {
+void test("other consumers retain canonical CSS/HMR IDs and their original hooks", () => {
   for (const name of ["third-party:transform", "vite:css", "unhead:use-seo-meta-transform"]) {
     const handler = (_code: string, id: string) => id;
     const filter = { id: [/\.vue$/] };
