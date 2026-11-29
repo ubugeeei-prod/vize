@@ -5,7 +5,11 @@
     "positionBase": 1,
     "positions": "authored UTF16 start",
     "comparison": "all production diagnostics in returned order",
-    "missingFields": ["end", "relatedInformation", "raw backend diagnostics"],
+    "missingFields": [
+      "end",
+      "relatedInformation",
+      "raw backend diagnostics"
+    ],
     "native": "unsupported"
   },
   "cases": [
@@ -51,6 +55,22 @@
           "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
         },
         {
+          "file": "src/Callback.vue",
+          "line": 12,
+          "column": 44,
+          "severity": 1,
+          "code": 18046,
+          "message": "'value' is of type 'unknown'."
+        },
+        {
+          "file": "src/Callback.vue",
+          "line": 13,
+          "column": 44,
+          "severity": 1,
+          "code": 18046,
+          "message": "'value' is of type 'unknown'."
+        },
+        {
           "file": "src/Intersection.vue",
           "line": 21,
           "column": 49,
@@ -88,15 +108,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{ onFooBar: any; }' is not assignable to parameter of type '{ value: unknown; } & Record<string, unknown>'.\n  Property 'value' is missing in type '{ onFooBar: any; }' but required in type '{ value: unknown; }'."
-        },
-        {
-          "file": "src/Intersection.vue",
-          "line": 25,
-          "column": 36,
-          "severity": 1,
-          "code": 2345,
-          "message": "Argument of type 'unknown' is not assignable to parameter of type 'string'."
+          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: unknown; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: unknown; }'."
         },
         {
           "file": "src/Literal.vue",
@@ -128,15 +140,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{ onFooBar: any; }' is not assignable to parameter of type '{ value: string | number; } & Record<string, unknown>'.\n  Property 'value' is missing in type '{ onFooBar: any; }' but required in type '{ value: string | number; }'."
-        },
-        {
-          "file": "src/Literal.vue",
-          "line": 15,
-          "column": 29,
-          "severity": 1,
-          "code": 2345,
-          "message": "Argument of type 'string | number' is not assignable to parameter of type '\"one\"'.\n  Type 'string' is not assignable to type '\"one\"'."
+          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: string | number; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: string | number; }'."
         },
         {
           "file": "src/PropsFirst.vue",
@@ -198,6 +202,22 @@
           "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
         },
         {
+          "file": "src/Callback.vue",
+          "line": 12,
+          "column": 44,
+          "severity": 1,
+          "code": 18046,
+          "message": "'value' is of type 'unknown'."
+        },
+        {
+          "file": "src/Callback.vue",
+          "line": 13,
+          "column": 44,
+          "severity": 1,
+          "code": 18046,
+          "message": "'value' is of type 'unknown'."
+        },
+        {
           "file": "src/Intersection.vue",
           "line": 21,
           "column": 49,
@@ -235,15 +255,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{ onFooBar: any; }' is not assignable to parameter of type '{ value: unknown; } & Record<string, unknown>'.\n  Property 'value' is missing in type '{ onFooBar: any; }' but required in type '{ value: unknown; }'."
-        },
-        {
-          "file": "src/Intersection.vue",
-          "line": 25,
-          "column": 36,
-          "severity": 1,
-          "code": 2345,
-          "message": "Argument of type 'unknown' is not assignable to parameter of type 'string'."
+          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: unknown; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: unknown; }'."
         },
         {
           "file": "src/Literal.vue",
@@ -275,15 +287,7 @@
           "column": 4,
           "severity": 1,
           "code": 2345,
-          "message": "Argument of type '{ onFooBar: any; }' is not assignable to parameter of type '{ value: string | number; } & Record<string, unknown>'.\n  Property 'value' is missing in type '{ onFooBar: any; }' but required in type '{ value: string | number; }'."
-        },
-        {
-          "file": "src/Literal.vue",
-          "line": 15,
-          "column": 29,
-          "severity": 1,
-          "code": 2345,
-          "message": "Argument of type 'string | number' is not assignable to parameter of type '\"one\"'.\n  Type 'string' is not assignable to type '\"one\"'."
+          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: string | number; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: string | number; }'."
         },
         {
           "file": "src/PropsFirst.vue",

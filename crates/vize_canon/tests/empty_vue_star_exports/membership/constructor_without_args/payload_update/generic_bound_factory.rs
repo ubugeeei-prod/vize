@@ -4,8 +4,10 @@ use serde_json::{Value, json};
 use std::{fs, sync::OnceLock};
 
 const RECORD_SHA: &str = "f6ab00d7a20c4316cceacda4179222462bcfafde05545262c852ac709f087850";
-const PATHS: [&str; 1] =
-    ["crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference/bound_instance.rs"];
+const PATHS: [&str; 2] = [
+    "crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference.rs",
+    "crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference/bound_instance.rs",
+];
 
 fn authenticate(current: &str, identity: &Value) {
     assert_eq!(json!(current.len()), identity["bytes"]);

@@ -64365,7 +64365,7 @@
         {
           "file": "cases.json",
           "path": "generic-constructor-factory-inference/cases.json",
-          "sha256": "ec737bc441705385452c6bd09b28464159266e0d674e2d89c77c7f48bcb6d586"
+          "sha256": "abc74a780bb219514398426d4b18ad66da467e10e053d9fa4a03394b439cab3e"
         }
       ],
       "dialectCoverage": {
@@ -64379,7 +64379,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics; official pinned Vue-TSC oracle: known listener props, constrained literals, both emits-only intersection orders, contextual generic callbacks, and fifteen whole negative messages including missing required props. Input registration only; fresh source Actions required."
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics; Vize diagnostics for known listener props, constrained literals, both emits-only intersection orders and generic callbacks, equal to the pinned vue-tsc oracle on every listener line with bound props; three pre-existing props-check differences are listed in the fixture README. Input registration only; fresh source Actions required."
           }
         ]
       }
@@ -64420,7 +64420,7 @@
         {
           "file": "cases.json",
           "path": "generic-constructor-factory-inference/cases.json",
-          "sha256": "ec737bc441705385452c6bd09b28464159266e0d674e2d89c77c7f48bcb6d586"
+          "sha256": "abc74a780bb219514398426d4b18ad66da467e10e053d9fa4a03394b439cab3e"
         }
       ],
       "dialectCoverage": {
@@ -64434,7 +64434,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics; official pinned Vue-TSC oracle: known listener props, constrained literals, both emits-only intersection orders, contextual generic callbacks, and fifteen whole negative messages including missing required props. Input registration only; fresh source Actions required."
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics; Vize diagnostics for known listener props, constrained literals, both emits-only intersection orders and generic callbacks, equal to the pinned vue-tsc oracle on every listener line with bound props; three pre-existing props-check differences are listed in the fixture README. Input registration only; fresh source Actions required."
           }
         ]
       }

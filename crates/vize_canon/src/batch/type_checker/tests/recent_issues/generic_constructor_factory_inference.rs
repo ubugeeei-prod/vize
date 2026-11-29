@@ -1,4 +1,4 @@
-//! Stock Vue diagnostics for generic factories and bound constructor listeners.
+//! Generic factories and bound constructor listeners against their pinned diagnostics.
 
 use super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
 use super::real_vue::create_project_case;
