@@ -82,12 +82,22 @@ test("a retained root may keep its empty sweep lock and nothing else", () => {
     [{ [lock]: "", "vize-canon/editor/sessions/session-a/App.vue.ts": "" }, false],
     [{ "vize-canon/editor/.gc.lock": "" }, false],
     [{ "vize-node-abc/editor/sessions/.gc.lock": "" }, false],
+    [{ "vize-canon": "a file where the root belongs" }, false],
   ] as const) {
     const result = lane(write(files));
     const [name] = Object.keys(files)[0].split("/");
     assert.deepEqual(result.reports[0].leaked, kept ? [] : [name]);
     assert.equal(result.status, kept ? 0 : 1);
   }
+});
+
+test("a lock behind a symbolic link is not a retained lock", () => {
+  if (process.platform === "win32") return;
+  const link = `fs.mkdirSync(path.join(os.tmpdir(), "vize-canon"));
+fs.symlinkSync("../foreign", path.join(os.tmpdir(), "vize-canon/editor"));`;
+  const result = lane(`${write({ "foreign/sessions/.gc.lock": "" })}\n${link}`);
+  assert.equal(result.status, 1);
+  assert.deepEqual(result.reports[0].leaked, ["vize-canon"]);
 });
 
 test("empty retained roots and foreign entries pass; repeats report percentiles", () => {

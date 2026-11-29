@@ -25,7 +25,7 @@ export interface Entry {
   readonly name: string;
   readonly files: number;
   readonly bytes: number;
-  /** Empty lock files that a retained root keeps; counted in `files` too. */
+  /** The empty sweep lock of an editor session root; counted in `files` too. */
   readonly locks: number;
 }
 
@@ -49,22 +49,23 @@ const retainedRoot = /^vize-(?:canon|oxlint)(?:-\d+)?$/u;
 const retainedLock = path.join("editor", "sessions", ".gc.lock");
 const marker = "vize-temp-leak";
 
-export function measure(target: string): { files: number; bytes: number } {
+/** Counts without following links, so only real storage below `target` is seen. */
+export function measure(target: string, relative = ""): Omit<Entry, "name"> {
   const stat = fs.lstatSync(target);
-  if (!stat.isDirectory()) return { files: 1, bytes: stat.size };
+  if (!stat.isDirectory()) {
+    const lock = relative === retainedLock && stat.isFile() && stat.size === 0;
+    return { files: 1, bytes: stat.size, locks: lock ? 1 : 0 };
+  }
   let files = 0;
   let bytes = 0;
+  let locks = 0;
   for (const name of fs.readdirSync(target)) {
-    const inner = measure(path.join(target, name));
+    const inner = measure(path.join(target, name), path.join(relative, name));
     files += inner.files;
     bytes += inner.bytes;
+    locks += inner.locks;
   }
-  return { files, bytes };
-}
-
-function lockCount(root: string): number {
-  const stat = fs.lstatSync(path.join(root, retainedLock), { throwIfNoEntry: false });
-  return stat?.isFile() && stat.size === 0 ? 1 : 0;
+  return { files, bytes, locks };
 }
 
 /** The entries of `directory`; a command may have removed the directory itself. */
@@ -76,10 +77,7 @@ export function leftovers(directory: string): Entry[] {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     return [];
   }
-  return names.sort().map((name) => {
-    const target = path.join(directory, name);
-    return { name, ...measure(target), locks: retainedRoot.test(name) ? lockCount(target) : 0 };
-  });
+  return names.sort().map((name) => ({ name, ...measure(path.join(directory, name)) }));
 }
 
 /** Leftover entries that Vize owns and did not keep on purpose. */
