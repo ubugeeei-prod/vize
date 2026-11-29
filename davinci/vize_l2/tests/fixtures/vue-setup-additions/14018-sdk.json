@@ -4,13 +4,7 @@
     {
       "path": "npm/native-runtime/src/components/NativeButton.vue",
       "sha256": "d61e4fda9d0fd48d8f7a2da3db110c87f34ce4f3e203259234ecba3263797199",
-      "differences": [
-        {
-          "name": "emit",
-          "native": "Some(SetupConst)",
-          "oracle": "Some(SetupMaybeRef)"
-        }
-      ],
+      "differences": [],
       "reactiveSources": []
     },
     {
@@ -28,7 +22,13 @@
     {
       "path": "tools/fixtures/native-runtime-consumer/src/App.vue",
       "sha256": "8d0b593d03efcf8f2d19ad5e1dcc72eabe51187611972f7869b75b13605851f7",
-      "differences": [],
+      "differences": [
+        {
+          "name": "ref",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
       "reactiveSources": [
         {
           "name": "count",
