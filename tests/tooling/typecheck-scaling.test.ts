@@ -152,6 +152,15 @@ void test("scaling evidence preserves complete output and a compact receipt", ()
     assert.equal(readFileSync(join(raw, "sample-1.stderr"), "utf8"), "timing\n");
     const receipt = JSON.parse(readFileSync(join(raw, "sample-1.json"), "utf8"));
     assert.equal(receipt.tool, "vize-check-servers-1");
+    assert.deepEqual(receipt.env, {
+      FORCE_COLOR: "0",
+      NO_COLOR: "1",
+      NODE_OPTIONS: "--max-old-space-size=98304",
+      XDG_CACHE_HOME: "/cache",
+      TMPDIR: "/cache",
+      NODE_DISABLE_COMPILE_CACHE: "1",
+      VIZE_CONFIG_CACHE: "0",
+    });
     assert.equal("stdout" in receipt, false);
     assert.equal("stderr" in receipt, false);
   } finally {
