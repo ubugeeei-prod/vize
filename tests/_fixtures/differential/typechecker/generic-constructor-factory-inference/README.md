@@ -1,19 +1,29 @@
 # Generic constructor factories and bound listeners
 
-`cases.json` pins the diagnostics Vize reports for these files.
-`tests/_fixtures/tooling/bound-constructor-factory-vue-oracle.json` keeps the
-vue-tsc 3.3.14 packet for the same sources.
+`cases.json` requires the complete thirteen-diagnostic Vize packet: eleven
+wrong-listener payload errors and both primary missing-required-prop errors,
+with their full messages and authored starts. All valid callbacks must be
+clean. `stock-vue-tsc-cases.json` retains the original pinned Vue-TSC 3.3.14 /
+TypeScript 6.0.3 / Vue 3.5.46 fifteen-diagnostic oracle byte for byte.
 
-Every listener line with bound props reports exactly what vue-tsc reports:
-known listener props, constrained literals, both emits-only intersection
-orders, and generic callbacks. Three differences remain, and the published
-Vize 0.812.0 reports them the same way, so they are not listener-payload
-behavior:
+The two extra stock diagnostics are secondary listener-body cascades on the
+already-invalid missing-required tags at `Intersection.vue` 25 and
+`Literal.vue` 15. Vize reports the primary errors through its existing
+`$ComponentCheckProps` contract, with its own complete messages. The no-valued
+prop inference branch and shared listener helpers are unchanged from before
+13954. The source proof and actual old-source packet are separate evidence;
+this does not assert an observed pre-13954 native run or a published-package
+replay. No runtime diagnostic filter or general missing-prop waiver is used.
 
-- `Callback.vue` 12 and 13: the canonical props call still types the
-  `:format` callback from the constructor's erased props, so `value` is
-  `unknown` (TS18046). vue-tsc infers `T` there.
-- `Intersection.vue` 25 and `Literal.vue` 15: a use without props reports
-  the missing required prop against `$ComponentCheckProps`, and its listener
-  has no bound props to infer a payload from. vue-tsc reports the missing prop
-  against its own props type and the `unknown` or `string | number` payload.
+`Multiline.vue` is a positive two-listener control: every listener of one
+usage must agree on whether the shared inference value is a scalar or a pair.
+
+The candidate separately repairs the canonical callback context that caused
+`Callback.vue` 12/13 to report TS18046. Fresh native execution must prove these
+positives remain clean. Historical old-runtime snapshots and foreign oracle
+records remain historical; they do not qualify the new constructor witness.
+
+An otherwise-valid listener-only constrained constructor with an optional
+value still has a separate unresolved inference gap. It is not waived or
+claimed fixed here. No full C4, alpha, default-path, performance or release
+qualification follows from this fixture alone.
