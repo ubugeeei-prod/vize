@@ -29,6 +29,38 @@ pub(super) fn compile_sfc_inner(
     type_project: Option<&crate::script::SfcTypeProject>,
     capture: Option<&mut StageCapture>,
 ) -> Result<SfcCompileResult, SfcError> {
+    compile_sfc_inner_with_dependency_capture(
+        descriptor,
+        options,
+        template_syntax,
+        custom_elements,
+        codegen_options,
+        script_output,
+        experimental_options,
+        nuxt_page_meta,
+        type_project,
+        capture,
+        None,
+    )
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "explicit dependency output parameter"
+)]
+pub(super) fn compile_sfc_inner_with_dependency_capture(
+    descriptor: &SfcDescriptor,
+    options: SfcCompileOptions,
+    template_syntax: TemplateSyntaxMode,
+    custom_elements: CustomElementMatcher,
+    codegen_options: CodegenOptions,
+    script_output: SfcScriptOutputMode,
+    experimental_options: SfcCompileExperimentalOptions,
+    nuxt_page_meta: bool,
+    type_project: Option<&crate::script::SfcTypeProject>,
+    capture: Option<&mut StageCapture>,
+    dependency_capture: Option<&crate::compile::dependency_products::DependencyCapture<'_>>,
+) -> Result<SfcCompileResult, SfcError> {
     let descriptor = prepare_root_patterned_template(
         descriptor,
         options
@@ -45,7 +77,7 @@ pub(super) fn compile_sfc_inner(
     )?;
     let (descriptor, mut dependencies, pug_source_map, pug_warnings) =
         super::pug::prepare_pug_template(&descriptor)?;
-    let mut result = super::super::compile_sfc_inner(
+    let mut result = super::super::compile_sfc_inner_with_dependency_capture(
         &descriptor,
         options,
         template_syntax,
@@ -57,6 +89,7 @@ pub(super) fn compile_sfc_inner(
         type_project,
         pug_source_map.as_ref(),
         capture,
+        dependency_capture,
     )?;
     dependencies.extend(result.dependencies);
     result.dependencies = dependencies;

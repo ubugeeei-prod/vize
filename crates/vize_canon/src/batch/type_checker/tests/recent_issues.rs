@@ -2,6 +2,7 @@ use super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diag
 mod allow_importing_ts_extensions;
 mod art_variant;
 mod art_variant_implicit_component;
+mod authored_vue_ambient;
 mod auto_imported_type_reexports;
 mod beyond_vue_tsc;
 mod component_event_assignment_scope;
@@ -54,6 +55,7 @@ mod imported_component_ref_expose;
 mod imported_runtime_props;
 mod instance_input_keys;
 mod javascript_sfc_membership;
+mod json_alias_parent_boundaries;
 mod jsx_map_template_refs;
 mod large_declaration_identity;
 mod legacy_js_mixin_receiver;

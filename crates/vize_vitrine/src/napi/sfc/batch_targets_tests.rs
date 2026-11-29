@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 mod cases;
 mod dependencies;
 mod fields;
+mod shared;
 mod window;
 use fields::{custom_blocks, macro_artifacts, module_shape, styles, type_project};
 
@@ -136,8 +137,17 @@ fn assert_order_compiles_apart(
                 .expect("separate batch")
         })
         .collect();
+    let shared_order = order
+        .iter()
+        .map(|target| super::BatchCompileTargetNapi {
+            ssr: target.ssr,
+            vapor: target.vapor,
+            inline_template: target.inline_template,
+        })
+        .collect();
     let together = compile_sfc_batch_for_targets(inputs(files), Some(options(build, None)), order)
         .expect("multi-target batch");
+    shared::assert_shared_products(files, build, shared_order, &together);
     assert_eq!(together.targets.len(), apart.len());
     let together = with_shared_dependencies(together);
     for (index, (together, apart)) in together.targets.iter().zip(&apart).enumerate() {

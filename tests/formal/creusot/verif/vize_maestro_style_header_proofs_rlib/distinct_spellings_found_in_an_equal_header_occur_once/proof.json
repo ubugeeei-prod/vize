@@ -8,10 +8,17 @@
           {
             "tactic": "split_vc",
             "children": [
+              { "prover": "z3", "time": 0.005 },
+              { "prover": "z3", "time": 0.011 },
+              { "prover": "z3", "time": 0.005 },
+              { "prover": "cvc5", "time": 0.009 },
+              { "prover": "z3", "time": 0.002 },
+              { "prover": "z3", "time": 0.003 },
+              { "prover": "z3", "time": 0.003 },
               { "prover": "z3", "time": 0.006 },
               { "prover": "z3", "time": 0.006 },
-              { "prover": "z3", "time": 0.01 },
-              { "prover": "cvc5", "time": 0.241 }
+              { "prover": "z3", "time": 0.006 },
+              { "prover": "z3", "time": 0.005 }
             ]
           }
         ]

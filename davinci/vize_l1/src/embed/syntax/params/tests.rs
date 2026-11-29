@@ -24,13 +24,13 @@ fn original_parameter_roots_and_descendants_outlive_the_observation_owner() {
         let BindingPattern::ObjectPattern(object) = &view.parameters()[0].pattern else {
             panic!("expected actual binding pattern")
         };
-        let object = &**object as *const _;
+        let object = &raw const **object;
         let initializer = view.parameters()[1].initializer.as_deref().unwrap() as *const _;
         let BindingPattern::BindingIdentifier(identifier) = &view.rest().unwrap().rest.argument
         else {
             panic!("expected actual rest binding")
         };
-        let identifier = &**identifier as *const _;
+        let identifier = &raw const **identifier;
         let retained = tree.into_slot_params().unwrap();
         assert_eq!(retained.hole(), None);
         let parameters = retained.parameters().unwrap();
@@ -39,7 +39,7 @@ fn original_parameter_roots_and_descendants_outlive_the_observation_owner() {
         let BindingPattern::ObjectPattern(moved) = &parameters[0].pattern else {
             panic!("expected original object binding")
         };
-        assert_eq!(&**moved as *const _, object);
+        assert_eq!(&raw const **moved, object);
         assert_eq!(
             parameters[1].initializer.as_deref().unwrap() as *const _,
             initializer
@@ -47,7 +47,7 @@ fn original_parameter_roots_and_descendants_outlive_the_observation_owner() {
         let BindingPattern::BindingIdentifier(moved) = &rest.rest.argument else {
             panic!("expected original rest identifier")
         };
-        assert_eq!(&**moved as *const _, identifier);
+        assert_eq!(&raw const **moved, identifier);
         assert_eq!(
             retained.decoded_span(parameters[0].span),
             Ok(Span::new(0, 6))

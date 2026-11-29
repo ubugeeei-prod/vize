@@ -62,6 +62,31 @@ export function restoreHistoryToolchainSelection(job: Job, original: Job) {
   assert.deepEqual(current, previous);
   const steps = job.steps;
   assert(steps);
+  const kernel = steps.flatMap((step, index) =>
+    step.name === "Retain complete kernel prefix unit observations" ? [{ step, index }] : [],
+  );
+  if (kernel.length > 0) {
+    assert.equal(kernel.length, 1, "one exact kernel observation artifact");
+    const retained = kernel[0];
+    const cases = selectedStep(job, "Upload CI selection test cases");
+    assert.equal(
+      retained.index,
+      cases.index + 1,
+      "kernel observations follow original case upload",
+    );
+    assert.deepEqual(retained.step, {
+      name: "Retain complete kernel prefix unit observations",
+      if: "${{ !cancelled() && steps.cases.outcome != 'skipped' }}",
+      uses: "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+      with: {
+        name: "kernel-prefix-unit-${{ github.run_id }}-${{ github.run_attempt }}",
+        path: "target/ci-evidence/kernel-prefix/",
+        "if-no-files-found": "error",
+        "retention-days": 14,
+      },
+    });
+    steps.splice(retained.index, 1);
+  }
   const upload = selectedStep(job, "Upload CI selection test cases");
   assert.equal(upload.index, steps.indexOf(current) + 1);
   assert.deepEqual(upload.step, {
