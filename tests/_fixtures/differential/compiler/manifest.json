@@ -3456,7 +3456,7 @@
         "sha256": "953b1cc2871d125a7274ff2babd1a787c6b97e4df2d19574a9cf1f38d49ac45b",
         "cssPath": "scoped-css-string-ends/style.expected.css",
         "cssSha256": "b50e3f4fafe34258c4b3a3436a810d6389dd5888ed3cbee68279be510c7b7107",
-        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"\u0122\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
+        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"Ģ\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",
@@ -7919,6 +7919,33 @@
         "path": "jsx-v-once-12312/modules.expected.json",
         "sha256": "fafdd0e1077288193b023c8e2e6844afd7aab3abf6f0f7094c1ac086d1abe22e",
         "source": "Source-built compile_jsx: an existing DOM child inherits its once scope through bound attributes, child normalization and descendants; the following sibling stays reactive. All code, diagnostics and styles are pinned for client and server modes; complete mounted nested-value and listener traces match the real reference."
+      }
+    },
+    {
+      "id": "compiler/jsx/underscore-modifiers-12313",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "native",
+      "targets": [
+        "vdom",
+        "vapor",
+        "vdom-ssr",
+        "vapor-ssr"
+      ],
+      "inputs": {
+        "root": "jsx-underscore-modifiers-12313",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "e3f1c95d88034986e2bf2519553644f97bd01d66ce3219e4ef49c67b801923ed"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-underscore-modifiers-12313/modules.expected.json",
+        "sha256": "d8ea6463656f1e40a5bc47d074f04c25d06621fd82b11680a985578b0bb6effb",
+        "source": "Source-built compile_jsx packets for underscore event options, event/key guards, and custom directive name/argument modifiers. Independently mounted 140 semantic cases pass. Exact parent controls keep complete VDOM and both SSR packets byte-identical; only client Vapor changes."
       }
     }
   ],
