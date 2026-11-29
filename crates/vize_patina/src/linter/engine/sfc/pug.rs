@@ -159,9 +159,11 @@ impl Linter {
         // Rejected `v-bind()` expressions in styles do not depend on the
         // template grammar.
         let style_allocator = vize_l0::Allocator::default();
-        result.append_rules_with(|rules| {
-            self.append_style_parse_diagnostics(rules, &style_allocator, &descriptor.styles)
-        });
+        self.append_pending_style_parse_diagnostics(
+            &mut result,
+            &style_allocator,
+            &descriptor.styles,
+        );
         let body_start = descriptor
             .template
             .as_ref()

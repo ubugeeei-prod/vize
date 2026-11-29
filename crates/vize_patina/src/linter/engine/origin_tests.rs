@@ -190,3 +190,53 @@ fn musea_global_sort_moves_the_owned_origin_with_the_same_public_packet() {
     assert_eq!(tagged.diagnostics[0].start, 200);
     assert_eq!((tagged.error_count, tagged.warning_count), (1, 0));
 }
+
+#[test]
+fn style_parse_dedupe_reads_the_owned_prefix_before_appending_ordinary_findings() {
+    let source = "<template><div/></template>\n<style>.box { color: v-bind(theme +); }</style>";
+    let descriptor = super::super::script_rules::parse_sfc_for_lint(source, "Style.vue").unwrap();
+    let linter = Linter::new();
+    let arena = Allocator::new();
+    let mut baseline = sfc::empty_lint_result("Style.vue");
+    linter.append_style_parse_diagnostics(&mut baseline, &arena, &descriptor.styles);
+    assert_eq!(
+        baseline.diagnostics.len(),
+        1,
+        "the real style expression must be rejected"
+    );
+    for duplicate in [true, false] {
+        let mut prefix = baseline.diagnostics[0].clone();
+        prefix.rule_name = META.name;
+        prefix.message = "owned prefix".into();
+        if !duplicate {
+            prefix.start += 1;
+            prefix.end += 1;
+        }
+        let mut ctx = LintContext::new(&arena, source, "Style.vue");
+        ctx.report_operational(prefix.clone());
+        let mut tagged = PendingLintResult {
+            filename: "Style.vue".into(),
+            diagnostics: ctx.into_entries(),
+            error_count: 1,
+            warning_count: 0,
+        };
+        let mut ordinary = LintResult {
+            filename: "Style.vue".into(),
+            diagnostics: vec![prefix.clone()],
+            error_count: 1,
+            warning_count: 0,
+        };
+        linter.append_style_parse_diagnostics(&mut ordinary, &arena, &descriptor.styles);
+        linter.append_pending_style_parse_diagnostics(&mut tagged, &arena, &descriptor.styles);
+        assert_eq!(tagged.diagnostics.len(), if duplicate { 1 } else { 2 });
+        assert_eq!(format!("{tagged:#?}"), format!("{ordinary:#?}"));
+        tagged.diagnostics.retain_rules(|_| false);
+        tagged.recount();
+        assert_eq!(tagged.diagnostics.len(), 1);
+        assert_eq!(
+            format!("{:?}", tagged.diagnostics[0]),
+            format!("{prefix:?}")
+        );
+        assert_eq!((tagged.error_count, tagged.warning_count), (1, 0));
+    }
+}
