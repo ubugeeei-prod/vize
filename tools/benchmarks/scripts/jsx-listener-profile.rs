@@ -1,6 +1,8 @@
 use serde_json::json;
 use std::{hint::black_box, time::Instant};
-use vize_atelier_jsx::{compile_jsx, compile_to_vapor, JsxCompileConfig, JsxLang, JsxOutputMode, VaporCompileOptions};
+use vize_atelier_jsx::{
+    JsxCompileConfig, JsxLang, JsxOutputMode, VaporCompileOptions, compile_jsx, compile_to_vapor,
+};
 use vize_l0::Allocator;
 
 fn emit(source: &str, mode: &str) -> String {
@@ -8,10 +10,18 @@ fn emit(source: &str, mode: &str) -> String {
     if mode == "composed-vapor" {
         let output = compile_to_vapor(&arena, source, JsxLang::Jsx, VaporCompileOptions::default());
         assert!(!output.has_errors(), "{:?}", output.diagnostics);
-        return output.components.into_iter().map(|part| part.code.to_string()).collect();
+        return output
+            .components
+            .into_iter()
+            .map(|part| part.code.to_string())
+            .collect();
     }
     let config = JsxCompileConfig {
-        default_mode: if mode == "vdom" { JsxOutputMode::Vdom } else { JsxOutputMode::Vapor },
+        default_mode: if mode == "vdom" {
+            JsxOutputMode::Vdom
+        } else {
+            JsxOutputMode::Vapor
+        },
         ssr: mode == "vapor-ssr",
         ..Default::default()
     };
@@ -24,20 +34,34 @@ fn emit(source: &str, mode: &str) -> String {
 fn capture_listener_profile() {
     let mut rows = Vec::new();
     for count in [1, 32, 128] {
-        let children = (0..count).map(|i| format!("<button onClickCapture={{handlers[{i}]}} onClickOnce={{once[{i}]}} onClickCapturePassive={{passive[{i}]}}>x</button>")).collect::<String>();
-        let source = format!("const App = () => <main>{children}</main>;");
-        for mode in ["vapor", "composed-vapor", "vdom", "vapor-ssr"] {
-            let output = emit(&source, mode);
-            for _ in 0..20 { black_box(emit(black_box(&source), mode)); }
-            let mut samples = Vec::new();
-            for _ in 0..9 {
-                let start = Instant::now();
-                for _ in 0..100 { black_box(emit(black_box(&source), mode)); }
-                samples.push(start.elapsed().as_nanos() as u64);
+        for callbacks in [false, true] {
+            let children = (0..count).map(|i| if callbacks {
+            "<button onClickCapture={() => action()} onClickOnce={(e) => action(e)} onClickCapturePassive={function(e) { action(e) }}>x</button>".to_string()
+        } else {
+            format!("<button onClickCapture={{handlers[{i}]}} onClickOnce={{once[{i}]}} onClickCapturePassive={{passive[{i}]}}>x</button>")
+        }).collect::<String>();
+            let source = format!("const App = () => <main>{children}</main>;");
+            for mode in ["vapor", "composed-vapor", "vdom", "vapor-ssr"] {
+                let output = emit(&source, mode);
+                for _ in 0..20 {
+                    black_box(emit(black_box(&source), mode));
+                }
+                let mut samples = Vec::new();
+                for _ in 0..9 {
+                    let start = Instant::now();
+                    for _ in 0..100 {
+                        black_box(emit(black_box(&source), mode));
+                    }
+                    samples.push(start.elapsed().as_nanos() as u64);
+                }
+                assert_eq!(output, emit(&source, mode));
+                rows.push(json!({"count":count,"callbacks":callbacks,"mode":mode,"source":source,"output":output,"iterations":100,"samplesNs":samples}));
             }
-            assert_eq!(output, emit(&source, mode));
-            rows.push(json!({"count":count,"mode":mode,"source":source,"output":output,"iterations":100,"samplesNs":samples}));
         }
     }
-    std::fs::write(std::env::var_os("VIZE_LISTENER_PROFILE").unwrap(), serde_json::to_vec_pretty(&rows).unwrap()).unwrap();
+    std::fs::write(
+        std::env::var_os("VIZE_LISTENER_PROFILE").unwrap(),
+        serde_json::to_vec_pretty(&rows).unwrap(),
+    )
+    .unwrap();
 }
