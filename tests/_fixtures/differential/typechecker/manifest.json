@@ -72333,6 +72333,61 @@
       }
     },
     {
+      "id": "typechecker/tsx-inline-union-spread/inline-union-literal-spread",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "tsx-inline-union-spread/tsconfig.json.txt",
+          "role": "strict-tsx-content-mapper-config",
+          "sha256": "55637d38a4a56a8ae111408268920c2e7f098fed56a369506386b433d254451f"
+        },
+        {
+          "path": "tsx-inline-union-spread/src/ExclusiveProps.vue.txt",
+          "role": "exclusive-union-props-component",
+          "sha256": "5453f602ecd493331dde57d620bd405dbbf0640de9dc384c1fcefb5cd42f1fa8"
+        },
+        {
+          "path": "tsx-inline-union-spread/src/OptionalProps.vue.txt",
+          "role": "optional-props-component",
+          "sha256": "2fef07dc0ff04f1ca9c12cfa0e3e6c79784b95f544f9376d81675abe66c804cd"
+        },
+        {
+          "path": "tsx-inline-union-spread/src/RequiredProps.vue.txt",
+          "role": "required-props-component",
+          "sha256": "1f3cb06398e34372b73dae0d24a144c8e3e201667dff06bfced7419b1ba27f74"
+        },
+        {
+          "path": "tsx-inline-union-spread/src/UnionProps.vue.txt",
+          "role": "union-props-component",
+          "sha256": "707b7d1b4f2c9f0448f2dc0eb732290fd1a853aec327f9f1e027465393dc7674"
+        },
+        {
+          "path": "tsx-inline-union-spread/src/use.tsx.txt",
+          "role": "issue-authored-tsx-inline-union-spread-regression",
+          "sha256": "e3ecaf5936dcfd16a3bdc26de34e64dfe5374bc79947edab742898e6b4ce867a"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx"
+            ],
+            "selector": "content_mapper_tsgo_cli::tsx_inline_union_spread::standard_tsgo_checks_inline_union_spreads_member_by_member; TSX spreads of inline, non-normalized unions of object literals into optional, union, required and exclusive-union SFC props, with missing, mistyped, unmatched and conflicting members that stay rejected exactly as in vue-tsc 3.3.13. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/tsx-script-syntax-projection/typescript-only-syntax",
       "state": "active",
       "targets": [
@@ -72373,6 +72428,51 @@
               "ts"
             ],
             "selector": "content_mapper_tsgo_cli::tsx_script_syntax::standard_tsgo_checks_ts_only_generic_arrows_and_assertions; input-only registration, source/native/public qualification remains independent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/tsx-union-props-spread/exact-optional-union-spread",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "tsx-union-props-spread/tsconfig.json.txt",
+          "role": "issue-authored-exact-optional-config",
+          "sha256": "5de9772d8413f7733efa852692e3b514c35bb1bc46690b62b7f4eb730471d46d"
+        },
+        {
+          "path": "tsx-union-props-spread/src/UnionProps.vue.txt",
+          "role": "issue-authored-union-props-component",
+          "sha256": "5453f602ecd493331dde57d620bd405dbbf0640de9dc384c1fcefb5cd42f1fa8"
+        },
+        {
+          "path": "tsx-union-props-spread/src/OptionalProps.vue.txt",
+          "role": "optional-props-union-spread-control",
+          "sha256": "6cd965fc3de4e5691268696d13af8a746295b77f007c3cd4fc9225518d920ecf"
+        },
+        {
+          "path": "tsx-union-props-spread/src/use.tsx.txt",
+          "role": "issue-authored-tsx-union-spread-regression",
+          "sha256": "e0c48960878c327a2214056c765521b92981b4b32dbda4369e528fd8bc48918e"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx"
+            ],
+            "selector": "content_mapper_tsgo_cli::tsx_union_props_spread::standard_tsgo_accepts_union_props_spread_under_exact_optional_property_types; a TSX spread of a normalized named union of props objects into union and all-optional SFC props under exactOptionalPropertyTypes, with missing, conflicting and mistyped uses that stay rejected exactly as in vue-tsc 3.3.13. Input-only registration; no native parity claim."
           }
         ]
       }

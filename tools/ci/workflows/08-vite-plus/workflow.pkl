@@ -123,6 +123,7 @@ jobs {
   }
 
   `task-cache` {
+    needs = "cli"
     strategy {
       `fail-fast` = false
       matrix {
@@ -154,6 +155,9 @@ jobs {
     `timeout-minutes` = 12
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-vite-plus/scripts"
+      VIZE_SOURCE_CLI_RECEIPT_SHA256 = "${{ needs.cli.outputs.receipt-sha256 }}"
+      VIZE_TASK_CACHE_SOURCE_CLI = "${{ github.workspace }}/target/ci/vize"
+      VIZE_TASK_CACHE_SOURCE_RECEIPT = "${{ github.workspace }}/target/ci/vize.differential-build.json"
     }
     steps = new Listing {
       ci.use(ci.checkout)
@@ -169,6 +173,19 @@ jobs {
         uses = ci.setupBun
         `if` = "${{ matrix.runtime == 'bun' }}"
         with { `bun-version` = "1.3.14" }
+      }
+      ci.rust("stable")
+      new Dynamic {
+        uses = "./.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = "./.github/actions/restore-source-cli"
+        with { producer = "${{ toJSON(needs.cli.outputs) }}" }
+      }
+      new Dynamic {
+        name = "Bind the task-cache executable to the authenticated source producer"
+        run = "node npm/builder/vite/scripts/prepare-task-cache-source-cli.ts"
       }
       new Dynamic {
         name = "Check real installed tasks and cache invalidation"

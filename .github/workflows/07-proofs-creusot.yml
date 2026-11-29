@@ -13,6 +13,7 @@ on:
     paths:
       - ".github/workflows/07-proofs-creusot.yml"
       - "tools/nix/creusot/**"
+      - tools/ci/commands/editor-projection-mutants.ts
       - "tests/formal/creusot/**"
       - crates/vize_atelier_core/src/codegen/helpers/creusot.rs
       - crates/vize_atelier_core/src/codegen/helpers/escape_gate.rs
@@ -20,6 +21,8 @@ on:
       - crates/vize_croquis/src/scope/chain/rows.rs
       - crates/vize_incremental/providers/graph/src/recovery/positions/creusot.rs
       - crates/vize_incremental/providers/graph/src/recovery/positions/window.rs
+      - crates/vize_incremental/src/template/creusot.rs
+      - crates/vize_incremental/src/template/projection.rs
       - crates/vize_maestro/src/source_project/style_format/creusot.rs
       - crates/vize_maestro/src/source_project/style_format/header.rs
       - crates/vize_glyph/src/template/formatter/suppression/creusot.rs
@@ -63,6 +66,7 @@ on:
     paths:
       - ".github/workflows/07-proofs-creusot.yml"
       - "tools/nix/creusot/**"
+      - tools/ci/commands/editor-projection-mutants.ts
       - "tests/formal/creusot/**"
       - crates/vize_atelier_core/src/codegen/helpers/creusot.rs
       - crates/vize_atelier_core/src/codegen/helpers/escape_gate.rs
@@ -70,6 +74,8 @@ on:
       - crates/vize_croquis/src/scope/chain/rows.rs
       - crates/vize_incremental/providers/graph/src/recovery/positions/creusot.rs
       - crates/vize_incremental/providers/graph/src/recovery/positions/window.rs
+      - crates/vize_incremental/src/template/creusot.rs
+      - crates/vize_incremental/src/template/projection.rs
       - crates/vize_maestro/src/source_project/style_format/creusot.rs
       - crates/vize_maestro/src/source_project/style_format/header.rs
       - crates/vize_glyph/src/template/formatter/suppression/creusot.rs
@@ -109,7 +115,19 @@ on:
       - tests/davinci_test_support/src/l3_reference/trace.rs
       - tests/formal/creusot/unicode/creusot.rs
   workflow_dispatch:
-
+    inputs:
+      discover_editor_projection:
+        description: Generate candidate editor projection certificates for review; grants no replay acceptance
+        type: boolean
+        required: false
+      repair_replay_journals:
+        description: Also regenerate genuine workspace journals for review; grants no replay acceptance
+        type: boolean
+        required: false
+      check_editor_projection_mutants:
+        description: Reject defects in the actual product kernel; never substitutes for full replay
+        type: boolean
+        required: false
 permissions:
   contents: read
 
@@ -143,3 +161,81 @@ jobs:
         # for new ones; why3find exits non-zero on any unproved goal.
         working-directory: tests/formal/creusot
         run: nix develop 'path:../../../tools/nix/creusot' --command cargo creusot --replay -- --locked
+  editor-projection-discovery:
+    name: Discover editor projection certificates
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.discover_editor_projection }}
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3
+        with:
+          extra_nix_config: |
+            keep-derivations = true
+            keep-outputs = true
+      - name: Cache the Creusot toolchain
+        uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569
+        with:
+          primary-key: creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}
+          restore-prefixes-first-match: creusot-${{ runner.os }}-${{ runner.arch }}-
+          gc-max-store-size-linux: 8G
+      - name: Build the pinned toolchain
+        run: nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs
+      - name: Search the actual editor projection goals
+        if: ${{ !inputs.repair_replay_journals }}
+        working-directory: tests/formal/creusot
+        run: nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -p vize_incremental_editor_projection_proofs -- --locked
+      - name: Regenerate actual workspace replay journals
+        if: ${{ inputs.repair_replay_journals }}
+        working-directory: tests/formal/creusot
+        run: nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -- --locked
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: editor-projection-certificates-${{ github.sha }}
+          path: |-
+            tests/formal/creusot/verif/vize_incremental_editor_projection_proofs_rlib/
+            tests/formal/creusot/verif/**/proof.json
+          if-no-files-found: error
+          retention-days: 30
+  editor-projection-mutants:
+    name: Reject actual editor projection mutants
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.check_editor_projection_mutants }}
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+      - uses: cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3
+        with:
+          extra_nix_config: |
+            keep-derivations = true
+            keep-outputs = true
+      - name: Cache the Creusot toolchain
+        uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569
+        with:
+          primary-key: creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}
+          restore-prefixes-first-match: creusot-${{ runner.os }}-${{ runner.arch }}-
+          gc-max-store-size-linux: 8G
+      - name: Build the pinned toolchain
+        run: nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs
+      - name: Check fresh proofs and exact product mutants
+        run: nix develop 'path:./tools/nix/creusot' --command node tools/ci/commands/editor-projection-mutants.ts
+      - name: Restore the exact checked-out kernel and certificates
+        if: always()
+        run: node tools/ci/commands/editor-projection-mutants.ts --restore
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: editor-projection-mutant-evidence-${{ github.sha }}
+          path: |-
+            ${{ runner.temp }}/editor-projection-mutants/**
+            !${{ runner.temp }}/editor-projection-mutants/*-target/**
+          if-no-files-found: error
+          retention-days: 30
