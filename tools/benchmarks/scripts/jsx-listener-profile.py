@@ -68,3 +68,19 @@ for index,reference in enumerate(mixed['base'][0]):
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
 (out/'summary.json').write_text(json.dumps(rows,indent=2)+'\n')
 print(json.dumps(rows,indent=2))
+
+# Attribute the unchanged SSR controls independently of native wall timing.
+# Keep every native comparison above; instruction profiles explain differences
+# without changing the optimized build or selecting a favorable timing table.
+for count in [32,128]:
+    for role in ['base','head']:
+        prefix=f'callgrind-{count}-{role}'
+        env=dict(os.environ,VIZE_LISTENER_PROFILE=str(out/(prefix+'.json')),VIZE_LISTENER_FILTER=f'{count}:values:vapor-ssr')
+        argv=['valgrind','--tool=callgrind','--cache-sim=no',f'--callgrind-out-file={out/(prefix+".out")}',receipt['roles'][role]['binary'],'--exact','capture_listener_profile','--nocapture']
+        run=subprocess.run(argv,cwd=root/role,env=env,capture_output=True,text=True,timeout=300)
+        (out/(prefix+'.stdout.txt')).write_text(run.stdout)
+        (out/(prefix+'.stderr.txt')).write_text(run.stderr)
+        assert run.returncode==0,run.stderr
+        for inclusive in ['no','yes']:
+            annotated=subprocess.run(['callgrind_annotate',f'--inclusive={inclusive}','--threshold=99',str(out/(prefix+'.out'))],capture_output=True,text=True,check=True)
+            (out/(prefix+'-inclusive-'+inclusive+'.txt')).write_text(annotated.stdout)
