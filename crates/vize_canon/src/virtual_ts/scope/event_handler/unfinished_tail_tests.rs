@@ -18,21 +18,35 @@ fn rejected_handler_tails_keep_one_complete_authored_diagnostic_and_parseable_pr
         ("Child", "save", "(value: number) => value +"),
         ("button", "click", "() => count."),
     ] {
-        check_projection(&vize_carton::cstr!("<{tag} @{event}=\"{value}\" />"), value);
+        check_projection(
+            &vize_carton::cstr!("<{tag} @{event}=\"{value}\" />"),
+            value,
+            "Error parsing JavaScript expression: Unexpected token",
+        );
     }
 }
 
 #[test]
 fn rejected_chain_conditions_keep_one_complete_authored_diagnostic_and_parseable_projection() {
-    for value in ["load(", "count + ++"] {
+    for (value, message) in [
+        (
+            "load(",
+            "Error parsing JavaScript expression: Expected `)` but found `EOF`",
+        ),
+        (
+            "count + ++",
+            "Error parsing JavaScript expression: Unexpected token",
+        ),
+    ] {
         check_projection(
             &vize_carton::cstr!("<p v-if=\"ready\" /><p v-else-if=\"{value}\" />"),
             value,
+            message,
         );
     }
 }
 
-fn check_projection(template: &str, value: &str) {
+fn check_projection(template: &str, value: &str, expected_message: &str) {
     let source = vize_carton::cstr!(
         "<script setup lang=\"ts\">\nimport Child from './Child.vue';\nconst café = 'é'; let count = 1; const ready = true; const load = () => true; void café;\n</script>\n<template>\n{template}\n</template>\n"
     );
@@ -53,12 +67,7 @@ fn check_projection(template: &str, value: &str) {
     let byte_start = source.find(value).expect("authored value");
     assert_eq!(
         diagnostics,
-        [(
-            100002,
-            byte_start,
-            1,
-            "Error parsing JavaScript expression: Unexpected token"
-        )],
+        [(100002, byte_start, 1, expected_message)],
         "{template} {value}: {transformed:#?}"
     );
     let allocator = Allocator::default();

@@ -91,7 +91,7 @@ fn native_and_component_callback_tails_report_once() {
         (
             "<p v-if=\"ready\" /><p v-else-if=\"load(\" />",
             vec![
-                "src/App.vue(6,33): error vize100002: Error parsing JavaScript expression: Unexpected token",
+                "src/App.vue(6,33): error vize100002: Error parsing JavaScript expression: Expected `)` but found `EOF`",
             ],
         ),
         (
