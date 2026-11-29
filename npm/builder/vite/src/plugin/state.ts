@@ -65,6 +65,8 @@ export interface VizePluginState {
    */
   viteBuildSourcemap?: boolean;
   root: string;
+  /** The root Vite serves; `root` can be a project directory above it. */
+  viteRoot?: string;
   /**
    * Vite's resolved `cacheDir`; pre-bundled dependencies live in its `deps`
    * directories. Vitest moves it under `node_modules/.vite/vitest/<hash>`, so
