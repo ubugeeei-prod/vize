@@ -8,6 +8,9 @@ crates/vize/tests/programs/*.cmd text eol=lf
 *.sed text eol=lf
 # Dependency patch filenames must retain LF when Windows checks out the repository.
 patches/*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
+# Historical Nuxt producer source identities retain LF on Windows.
+Cargo.toml text eol=lf
+rust-toolchain.toml text eol=lf
 # Strict extra-key transition custody authenticates these exact LF bytes.
 crates/vize_canon/src/virtual_ts/helpers/** text eol=lf
 crates/vize_canon/src/virtual_ts/component_prop_helpers.txt text eol=lf
