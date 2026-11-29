@@ -190,11 +190,11 @@ impl Transport {
             crate::runtime::timeout(
                 Duration::from_secs(10),
                 poll_fn(|cx| {
-                    if let Some(extra) = &mut self.extra {
-                        if std::future::Future::poll(extra.as_mut(), cx).is_ready() {
-                            self.extra = None;
-                            self.extra_finished = true;
-                        }
+                    if let Some(extra) = &mut self.extra
+                        && std::future::Future::poll(extra.as_mut(), cx).is_ready()
+                    {
+                        self.extra = None;
+                        self.extra_finished = true;
                     }
                     assert!(
                         std::future::Future::poll(self.future.as_mut(), cx).is_pending(),

@@ -1,4 +1,10 @@
 //! Forced admitted-open overlap and same-version reopen over real JSON-RPC IO.
+#![expect(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    reason = "pinned JSON packets and controlled transport barriers are exact test fixtures"
+)]
 use super::super::ServerState;
 use super::*;
 use serde_json::{Value, json};
@@ -223,7 +229,15 @@ fn real_transport_7086_waits_for_admitted_publication_without_blocking_other_doc
         open(&transport, &uri, &case["files"]["App.vue"], 1);
         transport.until(|_| held.entered.lock().is_some());
         let owner = held.entered.lock().as_ref().unwrap().clone();
-        assert!(owner.documents.contains(&uri));
+        assert_eq!(owner.documents.version(&uri), Some(1));
+        assert_eq!(
+            owner
+                .documents
+                .text_snapshot(&uri)
+                .as_deref()
+                .map(String::as_str),
+            case["files"]["App.vue"].as_str()
+        );
         assert!(
             owner
                 .binding_occurrence_facts(&uri, case["files"]["App.vue"].as_str().unwrap())
@@ -284,7 +298,8 @@ fn real_transport_close_then_same_version_reopen_preserves_the_new_live_generati
     transport.send(json!({"jsonrpc":"2.0","method":"textDocument/didClose","params":{"textDocument":{"uri":uri}}}));
     transport.until(|_| held.entered.lock().is_some());
     let owner = held.entered.lock().as_ref().unwrap().clone();
-    assert!(!owner.documents.contains(&uri));
+    assert_eq!(owner.documents.version(&uri), None);
+    assert_eq!(owner.documents.text_snapshot(&uri), None);
     let old = transport
         .readiness
         .current
@@ -305,10 +320,12 @@ fn real_transport_close_then_same_version_reopen_preserves_the_new_live_generati
         .unwrap()
         .clone();
     assert!(!Arc::ptr_eq(&old, &new));
-    assert!(
-        !owner.documents.contains(&uri),
-        "reopen must not overtake the held close"
+    assert_eq!(
+        owner.documents.version(&uri),
+        None,
+        "reopen overtook held close"
     );
+    assert_eq!(owner.documents.text_snapshot(&uri), None);
     held.release.send(()).unwrap();
     assert_eq!(result(&mut transport, 3), expected[1]["result"]);
     let current = transport
@@ -329,7 +346,8 @@ fn real_transport_close_then_same_version_reopen_preserves_the_new_live_generati
     );
     transport.send(json!({"jsonrpc":"2.0","method":"textDocument/didClose","params":{"textDocument":{"uri":uri}}}));
     transport.until(|transport| transport.readiness.current.lock().get(&uri).is_none());
-    assert!(!owner.documents.contains(&uri));
+    assert_eq!(owner.documents.version(&uri), None);
+    assert_eq!(owner.documents.text_snapshot(&uri), None);
 }
 
 #[test]
