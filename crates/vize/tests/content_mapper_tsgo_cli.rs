@@ -47,6 +47,7 @@ mod optional_prop_spacing;
 mod options_api_diagnostics;
 mod options_array_native_root_13113;
 mod packaged_generic_data_attrs;
+mod project_contracts;
 mod project_declarations;
 mod projection_modes;
 mod props_binding;
