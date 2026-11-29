@@ -136,7 +136,6 @@ crates/vize_canon/src/virtual_ts/generator/emits.rs	sha256:df5d93bdbd6261b6ce720
 crates/vize_canon/src/virtual_ts/generator/irregular_default.rs	sha256:74035b326949ab4a9f7c5e58167ba34bcdb548c7965c74f1e8bfc56483f94b19	enforced	tests/_fixtures/tooling/default-export-projection-13693.json
 crates/vize_canon/src/virtual_ts/generator/options_api_props_identifiers.rs	sha256:a724da9589e18ed70574882a35a072d6d19bb488362a34850330c71788df8d05	enforced	tests/_fixtures/tooling/default-export-projection-13693.json
 crates/vize_canon/src/virtual_ts/generator/options_api_support.rs	sha256:002b0baa078cd5e8f67c82fb777e29c74f6e090a207da18f3f4fc08d4bddc245	enforced	tests/_fixtures/tooling/default-export-projection-13693.json
-crates/vize_canon/src/virtual_ts/generator/setup_imports.rs	sha256:d3b59b4556e49a6b4e3b2193832768bd768b901cc6c97f0602c90149ce34b9cd	enforced	tests/_fixtures/tooling/typed-use-slots-13578.json
 crates/vize_canon/src/virtual_ts/generator/spans.rs	sha256:7134c27bebcaf3e59b736bbd086afbe10366867e70423c1b7c761146127bfa0b	enforced	tests/_fixtures/tooling/default-export-projection-13693.json
 crates/vize_canon/src/virtual_ts/generator/standard_default.rs	sha256:ecd494141f1d2d06630438a115960964b5aad1be0adb4669da9ed4aba712bc24	enforced	tests/_fixtures/tooling/default-export-projection-13693.json
 crates/vize_canon/src/virtual_ts/generator/template_ref_keys.rs	sha256:60e67bba73bfcaed5258d5db7950a70ee139481934aee1a9cfc5e2201e0f24c7	enforced	tests/_fixtures/tooling/default-export-projection-13693.json
