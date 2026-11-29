@@ -7813,6 +7813,33 @@
         "sha256": "edd19b1ac7b7f56935d3dfa2ffe8e4a5e61f894b7ff4bfdd82af752e78735c5c",
         "source": "Source-built vize_atelier_jsx compile_jsx: an optional-chain v-model target (`state?.val`) cannot be assigned to, so it is an error diagnostic on every target instead of a backend failure with no render code. @vue/babel-plugin-jsx and Vue templates emit `state?.val = $event`, which does not parse. The issue reproduction is the entry; the reference was reviewed against the issue."
       }
+    },
+    {
+      "id": "compiler/jsx/embedded-controls-11714",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "native",
+      "targets": [
+        "vdom",
+        "vapor",
+        "vdom-ssr",
+        "vapor-ssr"
+      ],
+      "inputs": {
+        "root": "jsx-embedded-controls-11714",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "6fe5ce0b36ef45373d70bf5493b6ea70c6f97cf201bc977861906562025d20db"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-embedded-controls-11714/modules.expected.json",
+        "sha256": "512f450f12f76fe839f2cddd57f96ca8cca2c89103014fcddcac14bd6e35d91d",
+        "source": "Source-built vize_atelier_jsx compile_jsx at c22d137d0efa86de904056a0b098060ceda7eaf6: directly expression-contained elements/fragments reuse structural child lowering. Native VDOM no longer retains raw JSX; Vapor and Vapor SSR emit the input/span subtree. The existing expression-bodied VDOM SSR refusal stays pinned. Complete code, errors, warnings and scoped styles were reviewed against the source; mounted independent references and the actual-parent negative control are retained in Actions run 46292394045."
+      }
     }
   ],
   "levelConsumerCases": [
