@@ -3,7 +3,7 @@ pub(super) fn source_contains_expression_ampersand(source: &str) -> bool {
     expressions::source_contains_expression_ampersand(source)
 }
 
-pub(super) fn l2_sfc_fast_path_supported_source(source: &str) -> bool {
+pub(in crate::compile) fn l2_sfc_fast_path_supported_source(source: &str) -> bool {
     !source_contains_parser_recovery(source)
         && !source_contains_expression_ampersand(source)
         && !super::p_end::source_has_invalid_p_end_tag(source)

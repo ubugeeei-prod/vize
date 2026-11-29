@@ -88,6 +88,7 @@ export const rustDifferentialLanes: readonly Lane[] = [
     name: "sfc",
     steps: [
       corpus("vize_atelier_sfc", ["davinci_production_reach"], "legacy-dom-differential"),
+      corpus("vize_atelier_sfc", ["recorded_template_maps"], "legacy-dom-differential"),
       test("vize_atelier_sfc", [
         "--features",
         "legacy-dom-differential",

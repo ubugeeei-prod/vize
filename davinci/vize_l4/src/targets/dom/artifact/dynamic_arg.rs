@@ -27,4 +27,15 @@ impl<L: DomLinks> EmitCx<'_, L> {
             text
         })
     }
+
+    /// Whether [`Self::prefixed_dynamic_arg`] writes `js` as an expression,
+    /// which the compatibility codegen links, rather than a bare slot name.
+    pub(super) fn dynamic_arg_is_expression(&self, js: &JsExpr<'_>) -> bool {
+        self.scope.is_script_setup()
+            && !js
+                .source
+                .strip_prefix("_ctx.")
+                .is_some_and(|local| self.scope.is_slot_param(local))
+            && !self.scope.is_slot_param(js.source)
+    }
 }
