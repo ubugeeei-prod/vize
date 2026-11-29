@@ -27,11 +27,11 @@ pub fn is_setup_script(attrs: &BlockAttrs<'_>) -> bool {
     attrs.contains_key("setup") || has_vapor_attribute(attrs)
 }
 
-/// Out of line and cold: `vapor` without `setup` is rare, and a `<script
-/// setup>` block keeps the descriptor walk's code.
+/// The `vapor` half of [`is_setup_script`]. Out of line and cold: `vapor`
+/// without `setup` is rare, and callers on a hot path test `setup` first.
 #[cold]
 #[inline(never)]
-fn has_vapor_attribute(attrs: &BlockAttrs<'_>) -> bool {
+pub fn has_vapor_attribute(attrs: &BlockAttrs<'_>) -> bool {
     attrs.contains_key("vapor")
 }
 
