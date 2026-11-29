@@ -53,13 +53,23 @@ fn imports_sfc(summary: &Croquis, component_ref: &str) -> bool {
     })
 }
 
-/// The gate input `input` with the props literal's type captured on the
-/// unmarked-constructor routes. Their factory takes the props alone and is not
-/// generic, so a type parameter bounded by its input takes the literal's type,
-/// and contextual typing still reads that input.
-fn capture(library: &str, component_ref: &str, input: &str) -> String {
+/// Closed factories capture the props literal with their existing contextual
+/// input. Generic factories keep TypeScript's higher-order inference through
+/// the captured value below. A transformed last overload cannot replace an
+/// overloaded factory: it must still satisfy every original call signature.
+fn capture(library: &str, component_ref: &str, input: &str, usage_idx: usize) -> String {
     cstr!(
-        "({input} extends infer __F ? [{library}] extends [true] ? __F : 0 extends (1 & typeof {component_ref}) ? __F : typeof {component_ref} extends {{ readonly __vizeComponentMarker: true }} ? __F : typeof {component_ref} extends abstract new (...args: any) => any ? __F extends (props: infer __P) => infer __R ? <__A extends __P>(props: __A) => __R & {{ readonly __vizeBoundProps: [__A] }} : __F : __F : never)"
+        "({input} extends infer __F ? [{library}] extends [true] ? __F : 0 extends (1 & typeof {component_ref}) ? __F : typeof {component_ref} extends {{ readonly __vizeComponentMarker: true }} ? __F : typeof {component_ref} extends abstract new (...args: any) => any ? [__F] extends [(props: infer __P) => infer __R] ? (<__G>() => __G extends __F ? 1 : 2) extends <__G>() => __G extends (props: __P) => __R ? 1 : 2 ? <__A extends __P>(props: __A) => __R & {{ readonly __vizeBoundProps: [__A] }} : typeof __vize_emit_captured_{usage_idx} extends __F ? typeof __vize_emit_captured_{usage_idx} : __F : __F : __F : never)"
+    )
+}
+
+/// A value-level higher-order call propagates the factory's own type parameters
+/// and contextual callback input; conditional `infer` alone erases them. This
+/// stays on the existing ignored inference-call line, whose canonical props
+/// call owns authored errors. The capture guards keep excluded routes unchanged.
+fn captured_factory(usage_idx: usize) -> String {
+    cstr!(
+        "const __vize_emit_captured_{usage_idx} = (undefined as unknown as <__P, __R>(factory: (props: __P) => __R) => (props: __P) => __R & {{ readonly __vizeBoundProps: [__P] }})(__vize_emit_factory_{usage_idx}); "
     )
 }
 
@@ -71,6 +81,7 @@ fn input_type(library: &str, component_ref: &str, usage_idx: usize, hoisted: boo
         &cstr!(
             "{input}<{library}, typeof {component_ref}, typeof __vize_emit_factory_{usage_idx}>"
         ),
+        usage_idx,
     )
 }
 
@@ -94,9 +105,10 @@ pub(super) fn append_gated_call(
     }
     let resolver = crate::virtual_ts::helpers::shared_types::EMIT_GATE_RESOLVER.select(hoisted);
     let input = input_type(library, component_ref, usage_idx, hoisted);
+    let captured = captured_factory(usage_idx);
     append!(
         *ts,
-        "{indent}const __vize_emit_factory_{usage_idx} = (undefined as unknown as {resolver}<{library}, typeof {component_ref}>)({component_ref}); const {emit_props} = (undefined as unknown as {input})(",
+        "{indent}const __vize_emit_factory_{usage_idx} = (undefined as unknown as {resolver}<{library}, typeof {component_ref}>)({component_ref}); {captured}const {emit_props} = (undefined as unknown as {input})(",
     );
 }
 
@@ -119,9 +131,10 @@ pub(super) fn append_guarded_input(
         return;
     }
     let input = input_type(library, component_ref, usage_idx, hoisted);
+    let captured = captured_factory(usage_idx);
     append!(
         *ts,
-        "{indent}if ({guard}) return (undefined as unknown as {input})(",
+        "{indent}{captured}if ({guard}) return (undefined as unknown as {input})(",
     );
 }
 
