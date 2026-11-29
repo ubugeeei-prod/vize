@@ -1,0 +1,35 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Canon vue-tsc oracle pins"
+on {
+  // PR and merge-group runs replay pinned vue-tsc verdicts. This rerun keeps
+  // the pins honest: it runs vue-tsc live on every pin's exact inputs.
+  schedule = new Listing {
+    new Dynamic { cron = "41 4 * * *" }
+  }
+  workflow_dispatch = null
+}
+permissions { contents = "read" }
+concurrency {
+  group = "vue-tsc-oracle-pins-${{ github.ref }}"
+  `cancel-in-progress` = true
+}
+jobs {
+  drift {
+    name = "Rerun every pinned vue-tsc verdict live"
+    `runs-on` = ci.linux
+    `timeout-minutes` = 20
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with { `persist-credentials` = false }
+      }
+      ci.workspaceVp()
+      new Dynamic { run = "vp install --frozen-lockfile --prefer-offline" }
+      new Dynamic {
+        name = "Fail when vue-tsc no longer agrees with a pin"
+        run = "node tools/commands/fixtures/vue-tsc-oracle-pins.ts check"
+      }
+    }
+  }
+}

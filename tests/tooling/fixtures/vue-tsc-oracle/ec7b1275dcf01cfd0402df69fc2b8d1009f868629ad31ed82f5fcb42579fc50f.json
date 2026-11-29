@@ -1,0 +1,28 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "@vue": "node_modules/.pnpm/vue@3.6.0-rc.6_typescript@6.0.3/node_modules/@vue",
+    "vue": "node_modules/.pnpm/vue@3.6.0-rc.6_typescript@6.0.3/node_modules/vue"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\ntype Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;\nconst optional = defineModel<string>('optional');\nconst defaulted = defineModel('defaulted', { default: 1 });\nconst numeric = defineModel('numeric', { type: Number, default: 1 });\nconst [transformed, modifiers] = defineModel<number, 'trim', string, string>('transformed', {\n  required: true,\n  get(value) { return value.toFixed(); },\n  set(value) { return Number(value); },\n});\nconst types: [true, true, true, true, true] = [\n  true as Equal<typeof optional.value, string | undefined>,\n  true as Equal<typeof defaulted.value, 1>,\n  true as Equal<typeof numeric.value, number>,\n  true as Equal<typeof transformed.value, string>,\n  true as Equal<typeof modifiers, Record<'trim', true | undefined>>,\n];\nvoid types;\ntransformed.value = '2';\nnumeric.value = 2;\n</script><template>{{ transformed.toUpperCase() }} {{ defaulted.toUpperCase() }}</template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"skipLibCheck\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\"},\"include\":[\"*.vue\"]}"
+  },
+  "vizeOnly": [
+    "vite.config.mjs",
+    "node_modules/.vize"
+  ],
+  "resolution": "d79e609e4a6d3e769c676241e6512d5a3e8dbb03753bb7b74379dc4f072b79c0",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(21,65): error TS2339: Property 'toUpperCase' does not exist on type '1'.\n",
+    "stderr": ""
+  }
+}

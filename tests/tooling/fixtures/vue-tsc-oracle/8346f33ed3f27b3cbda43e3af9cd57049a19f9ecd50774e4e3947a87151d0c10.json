@@ -1,0 +1,27 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport Forwarding from './Forwarding.vue';\nconst takesString = (value: string) => value;\nconst takesNumber = (value: number) => value;\n</script>\n<template>\n  <Forwarding bar=\"text\" @other=\"(values) => takesNumber(values[0]!)\" /></template>",
+    "Forwarding.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport Root from './Root.vue';\nimport Other from './Other.vue';\ndefineProps<{ bar?: T; flip?: boolean }>();\n</script>\n<template><Root v-if=\"flip\" :foo=\"bar\" label=\"root\" /><Other v-else :other=\"bar\" /></template>",
+    "Other.vue": "<script setup lang=\"ts\" generic=\"T\">\ndefineProps<{ other?: T }>();\ndefineEmits<{ other: [value: T[]] }>();\n</script>\n<template><span /></template>",
+    "Root.vue": "<script setup lang=\"ts\" generic=\"T\">\ndefineProps<{ foo?: T; label: string }>();\ndefineEmits<{ foo: [value: T]; close: [] }>();\n</script>\n<template><span /></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"skipLibCheck\":true,\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\"},\"include\":[\"*.vue\"],\"vueCompilerOptions\":{\"strictTemplates\":true,\"fallthroughAttributes\":true}}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(7,58): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\n",
+    "stderr": ""
+  }
+}

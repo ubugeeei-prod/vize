@@ -1,0 +1,28 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">import Generic from './Generic.vue';</script><template>\n<Generic /><Generic :model-value=\"123\" /><Generic :disabled=\"123\" />\n</template>",
+    "Generic.vue": "<script lang=\"ts\">\nimport type { Base } from './base';\nexport interface Props<T> extends Pick<Base<T>, 'modelValue' | 'defaultValue' | 'disabled'> {}\n</script><script setup lang=\"ts\" generic=\"T = boolean\">\nconst props = withDefaults(defineProps<Props<T>>(), { disabled: false });\n</script><template>{{ props.disabled.valueOf() }}</template>",
+    "Proxy.vue": "<script setup lang=\"ts\">\ninterface Props { loading?: boolean; }\nconst defaults = withDefaults(defineProps<Props>(), { loading: false });\nfunction proxy<T extends object>(props: T): T { return props; }\nconst props = proxy<Props>(defaults);\ndefineSlots<{ submit(props: { loading: boolean }): unknown }>();\n</script><template><slot name=\"submit\" :loading=\"props.loading\" /></template>",
+    "base.ts": "export interface Base<T> { modelValue?: T; defaultValue?: T; disabled?: boolean; }",
+    "consumer.ts": "import Generic from './Generic.vue';\ntype Props = Parameters<typeof Generic<number>>[0];\nconst optional: Props = {};\nconst valid: Props = { modelValue: 123 };\n// @ts-expect-error\nconst invalid: Props = { modelValue: 'wrong' };",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"jsx\":\"preserve\",\"noEmit\":true,\"skipLibCheck\":true},\"vueCompilerOptions\":{\"jsxSlots\":true,\"strictTemplates\":true},\"include\":[\"*.vue\",\"*.ts\",\"*.tsx\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(2,52): error TS2322: Type 'number' is not assignable to type 'boolean | undefined'.\nProxy.vue(7,41): error TS2322: Type 'boolean | undefined' is not assignable to type 'boolean'.\n  Type 'undefined' is not assignable to type 'boolean'.\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport { useTemplateRef as templateRef, useTemplateRef as unused } from 'vue';\nconst button = templateRef('button');\nbutton.value?.focus();\n</script>\n<template><button ref=\"button\" /></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"skipLibCheck\":true,\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"noUnusedLocals\":true},\"include\":[\"*.vue\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(2,59): error TS6133: 'unused' is declared but its value is never read.\n",
+    "stderr": ""
+  }
+}

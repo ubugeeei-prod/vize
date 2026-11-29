@@ -1,0 +1,25 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport { useTemplateRef as r } from 'vue';\nconst __vizeInferRef = 7;\nconst explicit = r<{ custom: number }, 'not-registered'>('not-registered');\nconst inferred = r('button');\nfunction nested() { return r('not-registered'); }\nexplicit.value?.custom.toFixed();\ninferred.value?.focus();\n__vizeInferRef.toFixed();\nvoid nested;\nexplicit.value = null;\ninferred.value?.missing;\nnested().value?.focus();\nconst missing = r('absent'); void missing;\n</script>\n<template><button ref=\"button\" /></template>",
+    "Shadowed.vue": "<script setup lang=\"ts\">\nfunction useTemplateRef<T>(_key: string): { value: T | null } { return { value: null }; }\nconst local = useTemplateRef<{ own: number }>('not-registered');\nlocal.value?.own.toFixed();\n</script>\n<template><div ref=\"other\" /></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"skipLibCheck\":true,\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\"},\"include\":[\"*.vue\"],\"vueCompilerOptions\":{\"composables\":{\"useTemplateRef\":[\"useTemplateRef\",\"templateRef\",\"r\"]}}}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(11,10): error TS2540: Cannot assign to 'value' because it is a read-only property.\nApp.vue(12,17): error TS2339: Property 'missing' does not exist on type 'HTMLButtonElement'.\nApp.vue(13,17): error TS2339: Property 'focus' does not exist on type '{}'.\nApp.vue(14,19): error TS2339: Property 'absent' does not exist on type '{ button: HTMLButtonElement; }'.\n",
+    "stderr": ""
+  }
+}

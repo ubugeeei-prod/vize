@@ -1,0 +1,28 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "Child.vue": "<script setup lang=\"ts\">\nimport Host from './Host.vue';\ndefineProps<{ rows: { id: number }[] }>();\n</script><template>\n<slot name=\"activator\" :isActive=\"false\" />\n<div v-for=\"row in rows\"><slot name=\"row\" :item=\"row\" /></div>\n<Host v-slot=\"{ item }\"><slot name=\"nested\" :value=\"item.name\" /></Host>\n<slot name=\"empty\" />\n</template>",
+    "Generic.vue": "<script setup lang=\"ts\" generic=\"T\">defineProps<{ item: T }>();</script><template><slot :value=\"item\" /></template>",
+    "Host.vue": "<script setup lang=\"ts\">defineSlots<{ default(props: { item: { name: string } }): unknown }>();</script>",
+    "consumer.tsx": "/// <reference types=\"vue/jsx\" />\nimport Child from './Child.vue';\nimport Generic from './Generic.vue';\nimport type { ComponentSlots } from 'vue-component-type-helpers';\ntype Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;\ntype Assert<T extends true> = T;\ntype Slots = ComponentSlots<typeof Child>;\ntype Row = Assert<Equal<Parameters<NonNullable<Slots['row']>>[0], { item: { id: number } }>>;\ntype Nested = Assert<Equal<Parameters<NonNullable<Slots['nested']>>[0], { value: string }>>;\ntype Empty = Assert<Equal<Parameters<NonNullable<Slots['empty']>>[0], {}>>;\ntype GenericSlots = ComponentSlots<typeof Generic<number>>;\ntype GenericValue = Assert<Equal<Parameters<NonNullable<GenericSlots['default']>>[0], { value: number }>>;\nconst child = <Child rows={[]}>{{ activator: props => props.isActive.valueOf(), row: props => props.item.id.toFixed(), nested: props => props.value.toUpperCase() }}</Child>;\n// @ts-expect-error\nconst wrong = <Child rows={[]}>{{ activator: (props: { isActive: string }) => props.isActive }}</Child>;\n",
+    "env.d.ts": "declare namespace JSX { interface ElementChildrenAttribute { children: {}; } }",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"jsx\":\"preserve\",\"noEmit\":true,\"skipLibCheck\":true},\"vueCompilerOptions\":{\"jsxSlots\":true,\"strictTemplates\":true},\"include\":[\"*.vue\",\"*.ts\",\"*.tsx\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "ca53f004297fcdf7637494b543fb63ea3665087dbb96f1222cd678d17f456b11",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport Child from './Child.vue';\n</script><template>\n<Child :count=\"2\" label=\"hello\" @update:count=\"value => value.toFixed()\" @update:label=\"value => value.toUpperCase()\" />\n</template>",
+    "Child.vue": "<script setup lang=\"ts\">\nimport { initialLabel } from './defaults';\ndefineModel('count', { default: 1 });\nconst label = defineModel('label', { default: initialLabel });\n</script><template>{{ label }}</template>",
+    "defaults.ts": "export const initialLabel = 'hello';\n",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"skipLibCheck\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\"},\"include\":[\"*.vue\"]}"
+  },
+  "vizeOnly": [
+    "vite.config.mjs"
+  ],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

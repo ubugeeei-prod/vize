@@ -1,0 +1,27 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "Probe.vue": "<script setup lang=\"ts\">\nimport type { Assert, Exact, IsAny, IsNever, IsUnknown, IsReadonly } from './proofs';\nconst unicode = '🌱'; void unicode;\nconst target = useTemplateRef('not-a-template-ref');\nconst explicit = useTemplateRef<{ count: number }>('target');\ntype targetValue = typeof target.value;\ntype targetExact = Assert<Exact<targetValue, string | null>>;\ntype targetAny = Assert<Exact<IsAny<targetValue>, false>>;\ntype targetUnknown = Assert<Exact<IsUnknown<targetValue>, false>>;\ntype targetNever = Assert<Exact<IsNever<targetValue>, false>>;\ntype targetReadonly = Assert<Exact<IsReadonly<typeof target, 'value'>, false>>;\nvoid (null as unknown as [targetExact, targetAny, targetUnknown, targetNever, targetReadonly]);\ntype explicitValue = typeof explicit.value;\ntype explicitExact = Assert<Exact<explicitValue, { count: number } | null>>;\ntype explicitAny = Assert<Exact<IsAny<explicitValue>, false>>;\ntype explicitUnknown = Assert<Exact<IsUnknown<explicitValue>, false>>;\ntype explicitNever = Assert<Exact<IsNever<explicitValue>, false>>;\ntype explicitReadonly = Assert<Exact<IsReadonly<typeof explicit, 'value'>, false>>;\nvoid (null as unknown as [explicitExact, explicitAny, explicitUnknown, explicitNever, explicitReadonly]);\ntarget.value = 'mutable';\nexplicit.value = { count: 2 };\ntarget.value.toUpperCase();\ntype AuthoredProofIsChecked = Assert<true>;\nvoid (null as unknown as AuthoredProofIsChecked);\n</script>\n<template><button ref=\"target\" /></template>\n",
+    "proofs.ts": "export type Assert<T extends true> = T;\ndeclare global { const useTemplateRef: <T = string, K extends string = string>(key: K) => import('vue').ShallowRef<T | null>; }\nexport type Exact<A, B> =\n  (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2)\n    ? (<T>() => T extends B ? 1 : 2) extends (<T>() => T extends A ? 1 : 2) ? true : false\n    : false;\nexport type IsAny<T> = 0 extends 1 & T ? true : false;\nexport type IsNever<T> = [T] extends [never] ? true : false;\nexport type IsUnknown<T> = IsAny<T> extends true ? false\n  : unknown extends T ? [keyof T] extends [never] ? true : false : false;\nexport type IsReadonly<T, K extends keyof T> =\n  Exact<Pick<T, K>, { -readonly [P in K]: T[P] }> extends true ? false : true;\n",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"skipLibCheck\":true,\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"target\":\"ES2024\",\"lib\":[\"ES2024\",\"DOM\"],\"types\":[]},\"vueCompilerOptions\":{\"composables\":{\"useTemplateRef\":[]}},\"include\":[\"*.vue\",\"*.ts\"]}"
+  },
+  "vizeOnly": [
+    "vite.config.mjs"
+  ],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

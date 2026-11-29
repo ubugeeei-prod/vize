@@ -1,0 +1,26 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">import Required from './Required.vue';</script><template>\n<Required><template #last-columns />\n<!-- @vue-expect-error -->\n<template #last-columns-absent />\n</Required>\n</template>",
+    "Required.vue": "<script setup lang=\"ts\" generic>\ndefineSlots<{ required(props: { item: number }): unknown; empty(): unknown; 'last-columns'(props: {}): unknown }>();\n</script><template>\n<slot name=\"empty\" />\n<slot name=\"required\" :item=\"1\" />\n<!-- @vue-expect-error -->\n<slot name=\"required\" />\n<!-- @vue-expect-error -->\n<slot name=\"required\" :item=\"'wrong'\" />\n</template>",
+    "Slots.vue": "<script setup lang=\"ts\" generic=\"T extends object, F\">\nimport type { VNode } from 'vue';\ntype DynamicFieldSlots<T, F> = Record<`${keyof T extends string ? keyof T : never}-field` | (string & {}), (props: { field: F; state: T }) => VNode[]>;\ntype DynamicFormFieldSlots<T> = Record<`${keyof T extends string ? keyof T : never}-label` | (string & {}), (props?: {}) => VNode[]>;\ntype Slots = { header?(props?: {}): VNode[] } & DynamicFieldSlots<T, F> & DynamicFormFieldSlots<T>;\nconst slots = defineSlots<Slots>();\n</script><template><slot name=\"header\" /></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"jsx\":\"preserve\",\"noEmit\":true,\"skipLibCheck\":true},\"vueCompilerOptions\":{\"jsxSlots\":true,\"strictTemplates\":true},\"include\":[\"*.vue\",\"*.ts\",\"*.tsx\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport Forwarding from './Forwarding.vue';\nconst takesString = (value: string) => value;\nconst takesNumber = (value: number) => value;\n</script>\n<template><Forwarding :bar=\"1\" :extra=\"'text'\" @close=\"() => {}\" /></template>",
+    "Forwarding.vue": "<script setup lang=\"ts\">\nimport Root from './Root.vue';\ndefineProps<{ 'bar'?: number }>();\ndefineEmits<{ close: [] }>();\n</script><template><Root /></template>",
+    "Root.vue": "<script setup lang=\"ts\">\ndefineProps<{ [key: string]: string }>();\n</script><template><span /></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"skipLibCheck\":true,\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\"},\"include\":[\"*.vue\"],\"vueCompilerOptions\":{\"strictTemplates\":true,\"fallthroughAttributes\":true,\"checkUnknownProps\":false}}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

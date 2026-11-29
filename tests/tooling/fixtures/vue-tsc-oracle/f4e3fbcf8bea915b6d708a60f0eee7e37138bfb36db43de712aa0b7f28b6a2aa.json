@@ -1,0 +1,26 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\ndeclare const name: 'item';\ndeclare const Comp: (props: {}, context: { slots: { [name: string]: (props: { value: string }) => void; } }) => {};\n</script><template><Comp><template #item=\"{ value }\">\n{{ value.toFixed() }}\n</template></Comp></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"skipLibCheck\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\"},\"include\":[\"*.vue\"]}"
+  },
+  "vizeOnly": [
+    "vite.config.mjs"
+  ],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(5,10): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+    "stderr": ""
+  }
+}

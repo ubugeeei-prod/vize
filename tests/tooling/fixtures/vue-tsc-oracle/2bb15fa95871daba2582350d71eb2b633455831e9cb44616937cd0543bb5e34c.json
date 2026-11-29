@@ -1,0 +1,30 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "Ignored.vue": "<script setup lang=\"ts\">\nconst loader = () => ({ title: \"x\" });\ndefineProps<ReturnType<typeof loader>>();\n</script><template>\n<!-- @vue-expect-error -->\n<h1 :title=\"titel\" />\n</template>",
+    "Infer.vue": "<script setup lang=\"ts\">\nimport type { InferProps } from './props';\nconst loader = async () => ({ title: \"x\" });\ntype Props = InferProps<typeof loader>;\ndefineProps<Props>();\n</script><template><h1>{{ titel }}</h1><p :title=\"titel\">{{ title }}{{ plugin.name }}</p>\n<div v-for=\"item in [title]\" :key=\"item\">{{ item }}{{ titel }}</div></template>",
+    "Pick.vue": "<script setup lang=\"ts\">\ntype Props = Pick<{ title: string; count: number }, \"title\">;\ndefineProps<Props>();\n</script><template><h1>{{ titel }}</h1><p :title=\"titel\">{{ title }}{{ plugin.name }}</p>\n<div v-for=\"item in [title]\" :key=\"item\">{{ item }}{{ titel }}</div></template>",
+    "PluginMember.vue": "<script setup lang=\"ts\">\nconst loader = () => ({ title: \"x\" });\ndefineProps<ReturnType<typeof loader>>();\n</script><template>{{ plugin.unknownMember }}</template>",
+    "Return.vue": "<script setup lang=\"ts\">\nconst loader = () => ({ title: \"x\" });\ntype Props = ReturnType<typeof loader>;\ndefineProps<Props>();\n</script><template><h1>{{ titel }}</h1><p :title=\"titel\">{{ title }}{{ plugin.name }}</p>\n<div v-for=\"item in [title]\" :key=\"item\">{{ item }}{{ titel }}</div></template>",
+    "plugins.d.ts": "import 'vue';\ndeclare module 'vue' { interface ComponentCustomProperties { plugin: { name: string } } }",
+    "props.ts": "export type InferProps<T extends (...args: any[]) => any> = Awaited<ReturnType<T>>;",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"jsx\":\"preserve\",\"noEmit\":true,\"skipLibCheck\":true},\"vueCompilerOptions\":{\"strictTemplates\":true},\"include\":[\"*.vue\",\"*.ts\",\"*.tsx\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "Infer.vue(6,27): error TS2551: Property 'titel' does not exist on type '{ title: string; $props: DefineProps<LooseRequired<{ title: string; }>, never>; $: ComponentInternalInstance; $data: {}; $attrs: Attrs; ... 11 more ...; plugin: { ...; }; }'. Did you mean 'title'?\nInfer.vue(6,51): error TS2551: Property 'titel' does not exist on type '{ title: string; $props: DefineProps<LooseRequired<{ title: string; }>, never>; $: ComponentInternalInstance; $data: {}; $attrs: Attrs; ... 11 more ...; plugin: { ...; }; }'. Did you mean 'title'?\nInfer.vue(7,55): error TS2551: Property 'titel' does not exist on type '{ title: string; $props: DefineProps<LooseRequired<{ title: string; }>, never>; $: ComponentInternalInstance; $data: {}; $attrs: Attrs; ... 11 more ...; plugin: { ...; }; }'. Did you mean 'title'?\nPick.vue(4,27): error TS2551: Property 'titel' does not exist on type '{ title: string; $props: DefineProps<LooseRequired<Props>, never>; $: ComponentInternalInstance; $data: {}; $attrs: Attrs; ... 11 more ...; plugin: { ...; }; }'. Did you mean 'title'?\nPick.vue(4,51): error TS2551: Property 'titel' does not exist on type '{ title: string; $props: DefineProps<LooseRequired<Props>, never>; $: ComponentInternalInstance; $data: {}; $attrs: Attrs; ... 11 more ...; plugin: { ...; }; }'. Did you mean 'title'?\nPick.vue(5,55): error TS2551: Property 'titel' does not exist on type '{ title: string; $props: DefineProps<LooseRequired<Props>, never>; $: ComponentInternalInstance; $data: {}; $attrs: Attrs; ... 11 more ...; plugin: { ...; }; }'. Did you mean 'title'?\nPluginMember.vue(4,30): error TS2339: Property 'unknownMember' does not exist on type '{ name: string; }'.\nReturn.vue(5,27): error TS2551: Property 'titel' does not exist on type '{ title: string; $props: DefineProps<LooseRequired<{ title: string; }>, never>; $: ComponentInternalInstance; $data: {}; $attrs: Attrs; ... 11 more ...; plugin: { ...; }; }'. Did you mean 'title'?\nReturn.vue(5,51): error TS2551: Property 'titel' does not exist on type '{ title: string; $props: DefineProps<LooseRequired<{ title: string; }>, never>; $: ComponentInternalInstance; $data: {}; $attrs: Attrs; ... 11 more ...; plugin: { ...; }; }'. Did you mean 'title'?\nReturn.vue(6,55): error TS2551: Property 'titel' does not exist on type '{ title: string; $props: DefineProps<LooseRequired<{ title: string; }>, never>; $: ComponentInternalInstance; $data: {}; $attrs: Attrs; ... 11 more ...; plugin: { ...; }; }'. Did you mean 'title'?\n",
+    "stderr": ""
+  }
+}

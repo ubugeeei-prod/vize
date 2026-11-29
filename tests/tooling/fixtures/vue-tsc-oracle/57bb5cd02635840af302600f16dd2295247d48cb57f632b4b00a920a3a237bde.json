@@ -1,0 +1,28 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport { useTemplateRef } from 'vue';\nimport Child from './Child.vue';\nimport Generic from './Generic.vue';\nimport Fragment from './Fragment.vue';\nimport type { ComponentExposed } from 'vue-component-type-helpers';\ntype Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;\ntype Assert<T extends true> = T;\ntype ChildEl = Assert<Equal<InstanceType<typeof Child>['$el'], HTMLAnchorElement | HTMLImageElement>>;\ntype GenericEl = Assert<Equal<ComponentExposed<typeof Generic>['$el'], SVGSVGElement>>;\ntype FragmentExposed = Assert<Equal<ComponentExposed<typeof Fragment>, {}>>;\nconst child = useTemplateRef('child');\nconst generic = useTemplateRef('generic');\ntype RefEl = Assert<Equal<NonNullable<typeof generic.value>['$el'], SVGSVGElement>>;\ngeneric.value?.run();\n// @ts-expect-error\ngeneric.value?.missing;\n// @ts-expect-error\nchild.value?.$el.notAnElementProperty;\n</script><template><Child ref=\"child\" /><Generic ref=\"generic\" /></template>",
+    "Base.vue": "<!-- @inferComponentDollarEl true --><script setup lang=\"ts\"></script><template><a /></template>",
+    "Child.vue": "<!-- @inferComponentDollarEl true --><script setup lang=\"ts\">import Base from './Base.vue';</script><template><Base v-if=\"true\" /><Transition v-else><img /></Transition></template>",
+    "Fragment.vue": "<!-- @inferComponentDollarEl true --><script setup lang=\"ts\" generic></script><template><a /><img /></template>",
+    "Generic.vue": "<!-- @inferComponentDollarEl true --><script setup lang=\"ts\" generic>defineExpose({ run() {} });</script><template><svg><a /></svg></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"jsx\":\"preserve\",\"noEmit\":true,\"skipLibCheck\":true},\"vueCompilerOptions\":{\"jsxSlots\":true,\"strictTemplates\":true},\"include\":[\"*.vue\",\"*.ts\",\"*.tsx\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "ca53f004297fcdf7637494b543fb63ea3665087dbb96f1222cd678d17f456b11",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

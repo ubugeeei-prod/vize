@@ -1,0 +1,27 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "Generic.vue": "<script setup lang=\"ts\" generic=\"T\">\nimport { ref, type Ref } from 'vue';\ndefineProps<{ foo: T }>();\ndefineEmits<{ (e: 'bar', value: T): void }>();\ndefineSlots<{ default?: (props: T) => unknown }>();\ndefineExpose({ baz: {} as T, buz: ref(1) as Ref<1> });\n</script>",
+    "consumer.tsx": "import Generic from './Generic.vue';\nimport type { ComponentExposed, ComponentProps, ComponentSlots, ComponentEmit } from 'vue-component-type-helpers';\ntype Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;\ntype Assert<T extends true> = T;\ntype Exposed = Assert<Equal<ComponentExposed<typeof Generic>, { baz: unknown; buz: 1 }>>;\ntype NumberExposed = Assert<Equal<ComponentExposed<typeof Generic<number>>, { baz: number; buz: 1 }>>;\ntype Props = Assert<Equal<ComponentProps<typeof Generic<number>>['foo'], number>>;\ntype Emit = Assert<Equal<ComponentEmit<typeof Generic<number>>, (e: 'bar', value: number) => void>>;\ntype Slots = Assert<Equal<ComponentSlots<typeof Generic<number>>, { default?: (props: number) => unknown }>>;\nGeneric({ foo: 1, onBar(value) { value.toFixed(); } });\nconst rendered = <Generic foo={1} onBar={value => value.toFixed()} />;\n// @ts-expect-error\nnew Generic();\n// @ts-expect-error\nGeneric.props;\n// @ts-expect-error\nGeneric({ foo: 1, onBar(value: string) {} });\n// @ts-expect-error\nconst invalid = <Generic foo={1} onBar={(value: string) => {}} />;\nvoid rendered;\n",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"module\":\"ESNext\",\"target\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"jsx\":\"preserve\",\"jsxImportSource\":\"vue\",\"noEmit\":true,\"skipLibCheck\":true},\"include\":[\"*.vue\",\"*.tsx\"]}"
+  },
+  "vizeOnly": [
+    "vite.config.mjs"
+  ],
+  "resolution": "ca53f004297fcdf7637494b543fb63ea3665087dbb96f1222cd678d17f456b11",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport Forwarding from './Forwarding.vue';\nconst takesString = (value: string) => value;\nconst takesNumber = (value: number) => value;\n</script>\n<template>\n  <Forwarding bar=\"text\" />\n  <Forwarding bar=\"text\" label=\"from the parent\" @close=\"(reason) => takesNumber(reason)\" /></template>",
+    "Forwarding.vue": "<script setup lang=\"ts\" generic=\"T extends string\">\nimport Root from './Root.vue';\ndefineProps<{ bar?: T }>();\n</script>\n<template><Root :foo=\"bar\" /></template>",
+    "Root.vue": "<script setup lang=\"ts\">\ndefineProps<{ foo?: string; label: string }>();\ndefineEmits<{ close: [reason: string] }>();\n</script>\n<template><span /></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"skipLibCheck\":true,\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\"},\"include\":[\"*.vue\"],\"vueCompilerOptions\":{\"strictTemplates\":true,\"fallthroughAttributes\":true,\"checkRequiredFallthroughAttributes\":true}}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(7,4): error TS2345: Argument of type '{ bar: \"text\"; }' is not assignable to parameter of type 'VNodeProps & AllowedComponentProps & ComponentCustomProps & { bar?: \"text\" | undefined; readonly label: string; readonly onClose?: ((reason: string) => any) | undefined; ... 196 more ...; onVnodeUnmounted?: VNodeMountHook | ... 1 more ... | undefined; }'.\n  Property 'label' is missing in type '{ bar: \"text\"; }' but required in type '{ bar?: \"text\" | undefined; readonly label: string; readonly onClose?: ((reason: string) => any) | undefined; style?: StyleValue; readonly title?: string | undefined; readonly onCopy?: ((payload: ClipboardEvent) => void) | undefined; ... 193 more ...; onVnodeUnmounted?: VNodeMountHook | ... 1 more ... | undefined; }'.\nApp.vue(8,82): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\n",
+    "stderr": ""
+  }
+}

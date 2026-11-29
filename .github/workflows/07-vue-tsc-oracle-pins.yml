@@ -1,0 +1,30 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/07-vue-tsc-oracle-pins/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Canon vue-tsc oracle pins
+on:
+  schedule:
+    - cron: 41 4 * * *
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: vue-tsc-oracle-pins-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  drift:
+    name: Rerun every pinned vue-tsc verdict live
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - run: vp install --frozen-lockfile --prefer-offline
+      - name: Fail when vue-tsc no longer agrees with a pin
+        run: node tools/commands/fixtures/vue-tsc-oracle-pins.ts check

@@ -1,0 +1,25 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<!-- @inferTemplateDollarRefs true -->\n<script setup lang=\"ts\">\nimport { useTemplateRef } from 'vue';\nimport Generic from './Generic.vue';\nconst takesString = (value: string) => value;\nconst takesNumber = (value: number) => value;\n\n</script>\n<template>\n  <Generic ref=\"one\" :foo=\"1\" /><a ref=\"link\" />\n  {{ takesString($refs.one!.foo) }}{{ takesNumber($refs.link.href) }}{{ $refs.missing }}</template>",
+    "Generic.vue": "<script setup lang=\"ts\" generic=\"const T\">\nconst { foo } = defineProps<{ foo: T }>();\ndefineExpose({ foo });\n</script>\n<template><div /></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"skipLibCheck\":true,\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\"},\"include\":[\"*.vue\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(11,18): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.\nApp.vue(11,51): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nApp.vue(11,79): error TS2339: Property 'missing' does not exist on type '{ one: { foo: 1; } | null; } & { link: HTMLAnchorElement; }'.\n",
+    "stderr": ""
+  }
+}

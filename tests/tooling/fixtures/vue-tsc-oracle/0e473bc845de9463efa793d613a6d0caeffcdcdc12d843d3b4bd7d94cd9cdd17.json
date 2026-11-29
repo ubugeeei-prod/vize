@@ -1,0 +1,24 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "Empty.vue": "<script setup lang=\"ts\">\nimport { useCssModule } from 'vue';\n// @ts-expect-error\nuseCssModule();\n// @ts-expect-error\nuseCssModule('none');\n</script>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"module\":\"esnext\",\"moduleResolution\":\"bundler\",\"skipLibCheck\":true},\"vueCompilerOptions\":{},\"include\":[\"*.vue\",\"*.ts\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

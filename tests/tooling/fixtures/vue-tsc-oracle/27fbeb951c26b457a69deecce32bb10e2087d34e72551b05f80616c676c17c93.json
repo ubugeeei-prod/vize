@@ -1,0 +1,24 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nconst fallback = ref(0);\ndeclare const Child: new () => { $slots: { item: (props: { value: number }) => unknown } };\n</script><template>\n<Child #item=\"{ value: local = fallback + 1 }\">{{ local.toFixed() }}</Child>\n<Child #item=\"{ absent: local }\">{{ local }}</Child>\n<Child><template #item=\"{ absent: local }\">{{ local }}</template></Child>\n</template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"jsx\":\"preserve\",\"noEmit\":true,\"skipLibCheck\":true},\"vueCompilerOptions\":{\"jsxSlots\":true,\"strictTemplates\":true},\"include\":[\"*.vue\",\"*.ts\",\"*.tsx\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(7,17): error TS2339: Property 'absent' does not exist on type '{ value: number; }'.\nApp.vue(8,27): error TS2339: Property 'absent' does not exist on type '{ value: number; }'.\n",
+    "stderr": ""
+  }
+}

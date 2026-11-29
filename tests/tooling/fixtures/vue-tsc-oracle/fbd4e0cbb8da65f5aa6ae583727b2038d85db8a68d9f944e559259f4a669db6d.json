@@ -1,0 +1,25 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport { useCssModule } from 'vue';\ntype Equal<X, Y> = (<T>() => T extends X ? 1 : 2) extends (<T>() => T extends Y ? 1 : 2) ? X : never;\ndeclare function exact<X, Y>(actual: X & Equal<X, Y>, expected: Y & Equal<X, Y>): void;\nconst styles = useCssModule();\nexact(styles, {} as Record<string, string> & { root: string });\nstyles.root = 'writable';\nstyles.missing;\nconst named = useCssModule('tokens');\nexact(named, {} as Record<string, string> & { active: string });\n// @ts-expect-error\nuseCssModule('missing-module');\n</script>\n<template><div :class=\"$style.root\" /><div :class=\"$style.missing\" /></template>\n<style module>.root {}</style>\n<style module=\"tokens\">.active {}</style>",
+    "base.json": "{\"vueCompilerOptions\":{\"strictCssModules\":false}}",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"module\":\"esnext\",\"moduleResolution\":\"bundler\",\"skipLibCheck\":true},\"vueCompilerOptions\":{},\"include\":[\"*.vue\",\"*.ts\"],\"extends\":\"./base.json\"}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

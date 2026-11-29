@@ -1,0 +1,26 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport { computed, useTemplateRef } from 'vue';\nimport Plain from './Plain.vue';\nconst target = useTemplateRef('target');\nconst config = computed(() => (target.value?.size ?? 0) + 1);\n</script>\n<template><Plain ref=\"target\" :foo=\"config\" /></template>",
+    "Generic.vue": "<script setup lang=\"ts\" generic=\"const T\">\nconst { foo } = defineProps<{ foo: T }>();\ndefineExpose({ foo, size: 1 });\n</script>\n<template><div /></template>",
+    "Plain.vue": "<script setup lang=\"ts\">\ndefineProps<{ foo: number }>();\ndefineExpose({ size: 1 });\n</script>\n<template><div /></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"skipLibCheck\":true,\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\"},\"include\":[\"*.vue\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(4,7): error TS7022: 'target' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.\nApp.vue(5,7): error TS7022: 'config' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.\nApp.vue(5,25): error TS7024: Function implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.\nApp.vue(7,11): error TS7022: '__VLS_2' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "Child.vue": "<script lang=\"ts\">export default { inheritAttrs: false, name: \"Child\" };</script>\n<script setup lang=\"ts\">\ndefineProps<{ name: string }>();\ndefineEmits<{ change: [value: string] }>();\ndefineSlots<{ default(props: { value: string }): unknown }>();\n</script>",
+    "NoEmits.vue": "<script setup lang=\"ts\">defineExpose({ ping: () => \"pong\" });</script>",
+    "main.ts": "import Child from './Child.vue';\nimport NoEmits from './NoEmits.vue';\nimport type { Component, ComponentPublicInstance } from 'vue';\ntype Emit<C> = C extends new (...args: any[]) => { $emit: infer E } ? E : never;\ndeclare function listen<C>(component: C, handler: Emit<C>): void;\nlisten(Child, (event, value) => {\n  const name: 'change' = event;\n  const text: string = value;\n  // @ts-expect-error An inferred string must not silently become any.\n  const invalid: number = value;\n  return [name, text, invalid];\n});\ndeclare const child: InstanceType<typeof Child>;\nconst component: Component = Child;\n// @ts-expect-error Vue's strict emit contract is not an unconstrained public instance.\nconst base: ComponentPublicInstance = child;\nvoid component; void base;\nchild.$slots.default({ value: \"text\" });\n// @ts-expect-error A declared slot must not silently accept a wrong payload.\nchild.$slots.default({ value: 42 });\n// @ts-expect-error A closed slot map must not gain a compatibility index signature.\nchild.$slots.missing({ value: \"text\" });\ndeclare const noEmits: InstanceType<typeof NoEmits>;\nnoEmits.$emit(\"any-event\", 42);",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"module\":\"esnext\",\"moduleResolution\":\"bundler\",\"skipLibCheck\":true},\"include\":[\"*.vue\",\"*.ts\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

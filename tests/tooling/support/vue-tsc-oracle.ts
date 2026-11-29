@@ -2,29 +2,57 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
-import { spawnSync } from "node:child_process";
-import { createRequire } from "node:module";
 import path from "node:path";
 import type { Diagnostic } from "./upstream/vue-language-tools.ts";
-
-const require = createRequire(import.meta.url);
+import {
+  listProgram,
+  liveRun,
+  normalize,
+  pinnedRun,
+  readPin,
+  recordPin,
+  vueTscArgv,
+  vueTscPackage,
+  type OracleRun,
+} from "./vue-tsc-oracle-pins.ts";
 
 export function assertVueTsc(directory: string): void {
   assert.deepEqual(vueTscDiagnostics(directory), []);
+}
+
+// PR and merge-group runs replay the pinned vue-tsc verdict for the exact
+// inputs (see vue-tsc-oracle-pins.ts). VIZE_VUE_TSC_ORACLE=live spawns vue-tsc
+// and also requires it to agree with the pin; =record spawns it and (re)writes
+// the pin. The scheduled drift check reruns every pin live.
+function oracleRun(directory: string): OracleRun {
+  const mode = process.env.VIZE_VUE_TSC_ORACLE ?? "pinned";
+  if (mode === "pinned") return pinnedRun(directory);
+  assert.ok(mode === "live" || mode === "record", `VIZE_VUE_TSC_ORACLE=${mode}`);
+  const run = liveRun(directory);
+  if (mode === "record") recordPin(directory, run, listProgram(directory));
+  else {
+    const pin = readPin(run.pin);
+    assert.ok(
+      pin,
+      `vue-tsc oracle has no pin ${run.pin}; record it with VIZE_VUE_TSC_ORACLE=record`,
+    );
+    assert.deepEqual(
+      { status: run.status, stdout: normalize(run.stdout, directory) },
+      { status: pin.result.status, stdout: pin.result.stdout },
+      `vue-tsc drifted from pin ${run.pin}`,
+    );
+  }
+  return run;
 }
 
 export function vueTscDiagnostics(
   directory: string,
   captureName?: string,
 ): Pick<Diagnostic, "file" | "line" | "column" | "code">[] {
-  const cli = path.join(path.dirname(require.resolve("vue-tsc/package.json")), "bin/vue-tsc.js");
+  const cli = path.join(vueTscPackage(), "bin/vue-tsc.js");
   if (captureName) assert.match(captureName, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-  const argv = [cli, "--noEmit", "--pretty", "false"];
-  const result = spawnSync(process.execPath, argv, {
-    cwd: directory,
-    encoding: "utf8",
-    timeout: 60_000,
-  });
+  const argv = [cli, ...vueTscArgv];
+  const result = oracleRun(directory);
   let captureError: unknown;
   if (captureName) {
     try {
@@ -43,7 +71,8 @@ export function vueTscDiagnostics(
           executable: process.execPath,
           argv,
           cwd: directory,
-          pid: result.pid,
+          pid: result.pid ?? null,
+          pin: result.pin,
           status: result.status,
           signal: result.signal,
           sourceRevision: process.env.GITHUB_SHA,

@@ -1,0 +1,31 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport Entry, { marker } from '@/entry';\nmarker.toUpperCase();\n</script><template><Entry count=\"bad\" /></template>",
+    "Child.tsx": "export default (props: { count: number }) => <div>{props.count}</div>;\n",
+    "barrel.ts": "export { default, marker } from './entry.js';\n",
+    "consumer.ts": "import Entry from '@/entry';\nconst props: Parameters<typeof Entry>[0] = { count: 1 };\nvoid props;\nconst lazy = import('@/entry');\nvoid lazy;\n",
+    "entry.tsx": "import Child from './Child.js';\nexport const marker = 123;\nexport default (props: { count: number }) => <Child count={props.count} />;\n",
+    "nested/index.tsx": "export { default, marker } from '../entry';\n",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"skipLibCheck\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"jsx\":\"preserve\",\"jsxImportSource\":\"vue\",\"allowImportingTsExtensions\":true,\"noEmit\":true,\"paths\":{\"@/*\":[\"./*\"]}},\"include\":[\"**/*.vue\",\"**/*.ts\",\"**/*.tsx\"]}"
+  },
+  "vizeOnly": [
+    "vite.config.mjs"
+  ],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 2,
+    "stdout": "App.vue(3,8): error TS2339: Property 'toUpperCase' does not exist on type '123'.\nApp.vue(4,27): error TS2322: Type 'string' is not assignable to type 'number'.\n",
+    "stderr": ""
+  }
+}

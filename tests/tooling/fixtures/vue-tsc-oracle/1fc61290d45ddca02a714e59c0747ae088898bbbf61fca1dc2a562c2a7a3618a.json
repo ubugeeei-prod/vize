@@ -1,0 +1,25 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<!-- @inferTemplateDollarRefs true -->\n<script setup lang=\"ts\">\nimport { useTemplateRef } from 'vue';\nimport Generic from './Generic.vue';\nconst takesString = (value: string) => value;\nconst takesNumber = (value: number) => value;\n\n</script>\n<template>\n  <Generic ref=\"one\" :foo=\"1\" /><a ref=\"link\" />\n  {{ takesNumber($refs.one!.foo) }}{{ takesString($refs.link.href) }}</template>",
+    "Generic.vue": "<script setup lang=\"ts\" generic=\"const T\">\nconst { foo } = defineProps<{ foo: T }>();\ndefineExpose({ foo });\n</script>\n<template><div /></template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"skipLibCheck\":true,\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\"},\"include\":[\"*.vue\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

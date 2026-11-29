@@ -1,0 +1,30 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "Child.tsx": "export default (props: { count: number }) => <div>{props.count}</div>;\n",
+    "barrel.ts": "export { default, marker } from './entry.js';\n",
+    "consumer.ts": "import Entry from './entry.js';\nexport const props: Parameters<typeof Entry>[0] = { count: 1 };\n",
+    "entry.tsx": "import Child from './Child.js';\nexport const marker = 123;\nexport default (props: { count: number }) => <Child count={props.count} />;\n",
+    "package.json": "{\"type\":\"module\"}",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"skipLibCheck\":true,\"target\":\"ESNext\",\"module\":\"NodeNext\",\"moduleResolution\":\"NodeNext\",\"jsx\":\"preserve\",\"jsxImportSource\":\"vue\",\"allowImportingTsExtensions\":true,\"noEmit\":true,\"paths\":{\"@/*\":[\"./*\"]}},\"include\":[\"**/*.vue\",\"**/*.ts\",\"**/*.tsx\"]}"
+  },
+  "vizeOnly": [
+    "vite.config.mjs"
+  ],
+  "resolution": "d22546f0dae78295adcd198c1f75786148256b9e9305b61746b6b7f243485840",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

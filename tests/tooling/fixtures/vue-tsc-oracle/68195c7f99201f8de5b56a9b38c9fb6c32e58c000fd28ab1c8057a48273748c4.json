@@ -1,0 +1,29 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport Child from './Child.vue';\nimport Emitter from './Emitter.vue';\nimport Rows from './Rows.vue';\nimport Dynamic from './Dynamic.vue';\nimport { exactType } from './exact';\nconst str: string = '';\nconst num: number = 1;\nconst rows: { id: number }[] = [];\nconst columns: { key: string; title: string }[] = [];\n</script><template>\n<Child type=\"select\" :type-definition=\"str\" :value=\"value => exactType(value, {} as string[])\" />\n<Child type=\"input\" :type-definition=\"num\" :value=\"value => exactType(value, {} as number)\" />\n<Emitter model-value=\"text\" @update:model-value=\"value => exactType(value, {} as string)\" />\n<Dynamic :columns=\"columns\" :rows=\"rows\">\n<template #col(count)=\"column\">{{ exactType(column, {} as { key: string; title: string }) }}</template>\n<template #row(0)=\"row\">{{ exactType(row, {} as { id: number }) }}</template>\n</Dynamic>\n<Rows :rows=\"rows\" v-slot:row=\"{ item }\">{{ exactType(item, {} as { id: number }) }}\n<!-- @vue-expect-error -->\n{{ item.missing }}\n</Rows>\n<!-- @vue-expect-error -->\n<Child type=\"select\" :type-definition=\"str\" :value=\"(value: number[]) => {}\" />\n</template>",
+    "Child.vue": "<script setup lang=\"ts\" generic=\"T extends string | number\">\ntype InputProps = { type?: 'input'; value: (value: T) => void; typeDefinition: T };\ntype SelectProps = { type: 'select'; value: (value: T[]) => void; typeDefinition: T };\ndefineProps<InputProps | SelectProps>();\n</script>",
+    "Dynamic.vue": "<script setup lang=\"ts\" generic=\"T extends { key: string }, U\">\ntype Props = { columns: T[]; rows: U[] };\ndefineProps<Props>();\n</script><template>\n<div v-for=\"column in columns\"><slot :name=\"`col(${column.key})`\" v-bind=\"column\" /></div>\n<div v-for=\"(row, index) in rows\"><slot :name=\"`row(${index})`\" v-bind=\"row\" /></div>\n</template>",
+    "Emitter.vue": "<script setup lang=\"ts\" generic=\"T\">\ndefineProps<{ modelValue: T }>();\ndefineEmits<{ (event: 'update:model-value', value: T): void }>();\n</script>",
+    "Rows.vue": "<script setup lang=\"ts\" generic=\"T\">\ntype Props = { rows: T[] };\ndefineProps<Props>();\n</script><template><div v-for=\"row in rows\"><slot name=\"row\" :item=\"row\" /></div></template>",
+    "exact.ts": "type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;\nexport declare function exactType<A, B>(actual: A, expected: B & (Equal<A, B> extends true ? unknown : never)): void;",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"module\":\"ESNext\",\"target\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"noEmit\":true,\"skipLibCheck\":true},\"include\":[\"*.vue\",\"*.ts\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

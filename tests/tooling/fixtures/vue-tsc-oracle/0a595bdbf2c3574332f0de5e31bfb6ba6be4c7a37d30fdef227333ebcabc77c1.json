@@ -1,0 +1,24 @@
+{
+  "schema": "vize.vue-tsc-oracle.pin",
+  "version": 1,
+  "argv": [
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "vueTsc": "node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+  "modules": {
+    "": "tests/node_modules"
+  },
+  "files": {
+    "App.vue": "<script setup lang=\"ts\">\nimport type { ObjectDirective, FunctionDirective } from 'vue';\nconst vZero = () => {};\nconst vOne = (_element: HTMLElement) => {};\nconst vObject = {\n  created<T extends number>(_el: HTMLElement, _binding: { value: [T, (a: T) => void] }) {},\n  mounted<T extends number>(_el: HTMLElement, _binding: { value: [T, (a: T) => void] }, _vNode: any) {},\n};\nfunction vFunction<T extends number>(_el: HTMLElement, _binding: { value: [T, (a: T) => void] }) {}\ndeclare const vDeclaredObject: ObjectDirective<HTMLElement, [1, (a: 1) => void]>;\ndeclare const vDeclaredFunction: FunctionDirective<HTMLElement, [1, (a: 1) => void]>;\n</script><template>\n<div v-zero=\"123\" /><div v-one=\"123\" />\n<div v-object=\"[1, (_a: 1) => {}]\" />\n<div v-function=\"[1, (_a: 1) => {}]\" />\n<div v-declared-object=\"[1, (_a: 1) => {}]\" />\n<div v-declared-function=\"[1, (_a: 1) => {}]\" />\n</template>",
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ESNext\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"noEmit\":true,\"skipLibCheck\":true},\"include\":[\"*.vue\"]}"
+  },
+  "vizeOnly": [],
+  "resolution": "49d306d42a486c8088e2cf15c8a98532ae693c86925d268e5a5071a0000f3a45",
+  "result": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}
