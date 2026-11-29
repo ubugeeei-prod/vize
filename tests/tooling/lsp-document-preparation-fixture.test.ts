@@ -83,6 +83,8 @@ test("the new contract rejects missing packets, weakened saturation and foreign 
   for (const mutate of [
     (events: { authority: { acceptedVersion: number } }) => (events.authority.acceptedVersion = 2),
     (events: { readers: { formatters: string[] } }) => events.readers.formatters.pop(),
+    (events: { saves: { expiredLiveWeakRefuses: boolean } }) =>
+      (events.saves.expiredLiveWeakRefuses = false),
   ]) {
     const altered = new Map(files);
     const events = JSON.parse(altered.get("protocol/readiness-events.json")!.toString());

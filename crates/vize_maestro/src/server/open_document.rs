@@ -57,7 +57,7 @@ impl MaestroServer {
         #[cfg(feature = "native")]
         super::workspace_files::invalidate_changed_document_disk_project_state(self, &uri).await;
         if let Some(preparation) = &preparation {
-            preparation.prepared();
+            preparation.prepared(&self.state.documents);
         }
         #[cfg(all(test, feature = "native"))]
         super::document_readiness::tests::pause_tail(false, &uri, &self.state).await;
@@ -149,9 +149,9 @@ impl MaestroServer {
                 // backpressure. New opens therefore follow this close payload.
                 if let Some(preparation) = &preparation {
                     if removed {
-                        preparation.prepared();
+                        preparation.prepared(&self.state.documents);
                     } else {
-                        preparation.unchanged();
+                        preparation.unchanged(&self.state.documents);
                     }
                 }
             }

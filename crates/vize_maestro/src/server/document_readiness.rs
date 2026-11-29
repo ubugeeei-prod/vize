@@ -26,7 +26,9 @@ use tower_lsp::{
 use vize_l0::FxHashMap;
 
 mod context;
+mod observations;
 mod requests;
+use observations::SourceWitness;
 pub(super) type SharedReadiness = Arc<Readiness>;
 pub(super) type NotificationOwner = Option<Arc<OwnedNotification>>;
 pub(super) fn current(owner: &NotificationOwner) -> bool {
@@ -34,20 +36,20 @@ pub(super) fn current(owner: &NotificationOwner) -> bool {
         .as_ref()
         .map_or_else(context::observer_is_current, |owner| owner.is_current())
 }
-type Completion = Shared<BoxFuture<'static, bool>>;
+type Completion = Shared<BoxFuture<'static, Option<SourceWitness>>>;
 
 struct Generation {
     completion: Completion,
-    sender: Mutex<Option<oneshot::Sender<bool>>>,
+    sender: Mutex<Option<oneshot::Sender<Option<SourceWitness>>>>,
     closed: AtomicBool,
     #[cfg(test)]
     finished: std::sync::atomic::AtomicBool,
 }
 impl Generation {
-    fn prepare(&self, ready: bool) {
+    fn prepare(&self, witness: Option<SourceWitness>) {
         let sender = self.sender.lock().take();
         if let Some(sender) = sender {
-            let _ = sender.send(ready);
+            let _ = sender.send(witness);
         }
     }
 }
@@ -80,7 +82,7 @@ impl Readiness {
         let (sender, receiver) = oneshot::channel();
         let generation = Arc::new(Generation {
             completion: receiver
-                .map(|result| result.unwrap_or(false))
+                .map(|result| result.ok().flatten())
                 .boxed()
                 .shared(),
             sender: Mutex::new(Some(sender)),
@@ -119,7 +121,7 @@ impl Readiness {
         self.reads.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         let stamp = context::read(self, uri)?.unwrap_or_else(|| self.capture_read(uri));
         if let Some(generation) = &stamp.generation
-            && !generation.completion.clone().await
+            && generation.completion.clone().await.is_none()
         {
             return Err(Error::content_modified());
         }
@@ -179,18 +181,22 @@ impl OwnedNotification {
         // A prior CLOSED authority keeps its restoration continuation. Absence
         // does not authorize deleting that accepted close or minting a new one.
     }
-    pub(super) fn prepared(&self) {
-        self.generation.prepare(true);
+    pub(super) fn prepared(&self, documents: &crate::document::DocumentStore) {
+        self.generation.prepare(Some(SourceWitness::capture(
+            &self.owner,
+            documents,
+            &self.uri,
+        )));
     }
-    pub(super) fn unchanged(&self) {
-        let closed = self
-            .owner
-            .accepted
-            .lock()
-            .get(&self.uri)
-            .is_none_or(|generation| generation.closed.load(Ordering::Acquire));
-        self.generation.closed.store(closed, Ordering::Release);
-        self.generation.prepare(self.inherited);
+    pub(super) fn unchanged(&self, documents: &crate::document::DocumentStore) {
+        // The next actual writer still waits this milestone. This is the
+        // inherited accepted source, including a proven orphan/closed fallback,
+        // not a later source fetched by a reader after awaiting preparation.
+        let witness = SourceWitness::capture(&self.owner, documents, &self.uri);
+        self.generation
+            .closed
+            .store(witness.is_closed(), Ordering::Release);
+        self.generation.prepare(self.inherited.then_some(witness));
     }
     pub(super) fn is_current(&self) -> bool {
         self.owner
@@ -214,7 +220,7 @@ impl Drop for Notification {
     fn drop(&mut self) {
         // Only an unprepared generation is failed. An old tail cannot relabel
         // readiness, or remove a distinct queued/reopened generation.
-        self.generation.prepare(false);
+        self.generation.prepare(None);
         #[cfg(test)]
         self.generation
             .finished
@@ -241,14 +247,17 @@ impl Drop for Notification {
 pub(crate) struct ReadyService<S> {
     inner: S,
     readiness: SharedReadiness,
+    documents: crate::document::DocumentStore,
 }
 pub(crate) fn with_document_readiness(
     service: LspService<MaestroServer>,
 ) -> ReadyService<LspService<MaestroServer>> {
     let readiness = service.inner().document_readiness.clone();
+    let documents = service.inner().state.documents.clone();
     ReadyService {
         inner: service,
         readiness,
+        documents,
     }
 }
 impl<S> Service<Request> for ReadyService<S>
@@ -281,12 +290,16 @@ where
             self.readiness
                 .begin(uri, request.method() == "textDocument/didClose")
         });
-        let read = requests::capture(&self.readiness, &request);
+        let read = if request.id().is_none() && request.method() == "textDocument/didSave" {
+            observations::capture(&self.readiness, &self.documents, &request)
+        } else {
+            requests::capture(&self.readiness, &request)
+        };
         let actual = self.inner.call(request);
         async move {
             if let Some((previous, notification)) = tracked {
                 let inherited = match previous {
-                    Some(previous) => previous.await,
+                    Some(previous) => previous.await.is_some(),
                     None => true,
                 };
                 let scope = notification.scope(inherited);

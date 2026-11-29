@@ -22,7 +22,7 @@
     {
       "source": "readiness-events.json",
       "runtimePath": "protocol/readiness-events.json",
-      "sha256": "4ea206c0accd5ce516eef81aa12f4cc254ba6bcb3834ebfb6f733e42a37313d7"
+      "sha256": "4345941fefde3fa7adc464a435a858ff938d34462cbf559b98802fd5a9e93823"
     }
   ],
   "entry": "App.vue",
@@ -38,7 +38,7 @@
     "version": 1,
     "events": "protocol/readiness-events.json",
     "nativeExecutor": "crates/vize_maestro/src/server/document_readiness/tests/milestones.rs",
-    "scope": "admitted occurrence publication, diagnostic tails, receive-order saturation, accepted-source authority, cancelled readers, workspace predecessors and same-version close/reopen"
+    "scope": "admitted occurrence publication, diagnostic tails, receive-order saturation, accepted-source authority, explicit-save continuations, cancelled readers, workspace predecessors and same-version close/reopen"
   },
   "expected": {
     "source": "response.expected.json",

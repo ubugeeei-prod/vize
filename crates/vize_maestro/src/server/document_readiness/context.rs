@@ -1,4 +1,5 @@
 //! A scope belongs to one actual future poll, never to a worker or an await.
+use super::observations::{ObservationStamp, SaveInput};
 use super::requests::{RequestStamp, WorkspaceStamp};
 use super::{Arc, Error, OwnedNotification, ReadStamp, Result, SharedReadiness, Url};
 use futures::{Future, future::poll_fn};
@@ -8,7 +9,16 @@ use std::cell::RefCell;
 pub(super) enum Scope {
     Read(Arc<ReadStamp>),
     Workspace(Arc<WorkspaceStamp>),
+    Save(Arc<SaveInput>),
+    Observation(Arc<ObservationStamp>),
     Notification(Arc<OwnedNotification>),
+}
+pub(super) fn saved(owner: &SharedReadiness) -> Result<Option<Arc<SaveInput>>> {
+    match CURRENT.with(|slot| slot.borrow().clone()) {
+        Some(Scope::Save(input)) if input.belongs_to(owner) => Ok(Some(input)),
+        Some(_) => Err(Error::content_modified()),
+        None => Ok(None),
+    }
 }
 pub(super) fn request(owner: &SharedReadiness) -> Result<Option<RequestStamp>> {
     match CURRENT.with(|slot| slot.borrow().clone()) {
@@ -26,6 +36,8 @@ pub(super) fn observer_is_current() -> bool {
     match CURRENT.with(|slot| slot.borrow().clone()) {
         Some(Scope::Read(stamp)) => stamp.check().is_ok(),
         Some(Scope::Workspace(stamp)) => RequestStamp::Workspace(stamp).check().is_ok(),
+        Some(Scope::Observation(stamp)) => stamp.is_current(),
+        Some(Scope::Save(_)) => false,
         _ => true,
     }
 }

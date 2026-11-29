@@ -5,6 +5,7 @@ use tower_lsp::lsp_types::Diagnostic;
 mod corrections;
 mod duplicate_close;
 mod readers;
+mod saves;
 
 fn change(transport: &Transport, uri: &Url, case: &Value) {
     transport.send(json!({"jsonrpc":"2.0","method":"textDocument/didChange","params":{

@@ -130,7 +130,9 @@ fn dropped_workspace_predecessor_resolves_refusal_without_minting_source_authori
     );
     assert!(owner.accepted.lock().is_empty());
     let (_, no_op) = owner.begin(uri.clone(), true);
-    no_op.scope(false).unchanged();
+    no_op
+        .scope(false)
+        .unchanged(&crate::document::DocumentStore::new());
     assert_eq!(
         crate::runtime::block_on(owner.before_read(&uri))
             .err()
@@ -142,7 +144,8 @@ fn dropped_workspace_predecessor_resolves_refusal_without_minting_source_authori
     assert!(owner.accepted.lock().is_empty());
     let (_, next) = owner.begin(uri.clone(), false);
     next.scope(false).accepted();
-    next.scope(false).prepared();
+    next.scope(false)
+        .prepared(&crate::document::DocumentStore::new());
     assert!(crate::runtime::block_on(owner.before_read(&uri)).is_ok());
 }
 

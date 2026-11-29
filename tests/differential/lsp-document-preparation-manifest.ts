@@ -27,7 +27,7 @@ export function loadDocumentPreparationReadiness(
     events: "protocol/readiness-events.json",
     nativeExecutor: "crates/vize_maestro/src/server/document_readiness/tests/milestones.rs",
     scope:
-      "admitted occurrence publication, diagnostic tails, receive-order saturation, accepted-source authority, cancelled readers, workspace predecessors and same-version close/reopen",
+      "admitted occurrence publication, diagnostic tails, receive-order saturation, accepted-source authority, explicit-save continuations, cancelled readers, workspace predecessors and same-version close/reopen",
   });
   assert.deepEqual([...files.keys()], ["App.vue", "Changed.vue", "protocol/readiness-events.json"]);
   const read = (name: string) => {
@@ -70,6 +70,14 @@ export function loadDocumentPreparationReadiness(
       rejectedText: "<template>rejected stale mutation</template>\n",
       duplicateClosePreservesAcceptedOwner: true,
       orphanLiveOwnerRetires: true,
+    },
+    saves: {
+      rejectedVersion: 0,
+      capturedPreparationOnly: true,
+      noOpInheritsAcceptedSource: true,
+      refuseSameVersionReopenBeforeNewPreparation: true,
+      untrackedLiveRevisionFallback: true,
+      expiredLiveWeakRefuses: true,
     },
     readers: {
       formatters: [

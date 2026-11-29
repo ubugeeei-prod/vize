@@ -23,6 +23,7 @@ enum Phase {
     CloseTail,
     CloseImporters,
     Publication,
+    SaveReady,
 }
 struct Hook {
     uri: Url,
@@ -30,17 +31,20 @@ struct Hook {
     entered: Arc<Mutex<Option<Arc<ServerState>>>>,
     claimed: Arc<std::sync::atomic::AtomicBool>,
     release: oneshot::Receiver<()>,
+    finished: Arc<std::sync::atomic::AtomicBool>,
 }
 struct Hold {
     entered: Arc<Mutex<Option<Arc<ServerState>>>>,
     claimed: Arc<std::sync::atomic::AtomicBool>,
     release: oneshot::Sender<()>,
+    finished: Arc<std::sync::atomic::AtomicBool>,
 }
 thread_local! { static HOLD: RefCell<Option<Hook>> = const { RefCell::new(None) }; }
 fn hold_phase(uri: &Url, phase: Phase) -> Hold {
     let (sender, receiver) = oneshot::channel();
     let entered = Arc::new(Mutex::new(None));
     let claimed = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let finished = Arc::new(std::sync::atomic::AtomicBool::new(false));
     HOLD.with(|slot| {
         assert!(slot.borrow().is_none());
         *slot.borrow_mut() = Some(Hook {
@@ -49,12 +53,14 @@ fn hold_phase(uri: &Url, phase: Phase) -> Hold {
             entered: entered.clone(),
             claimed: claimed.clone(),
             release: receiver,
+            finished: finished.clone(),
         });
     });
     Hold {
         entered,
         claimed,
         release: sender,
+        finished,
     }
 }
 fn hold(uri: &Url, closed: bool) -> Hold {
@@ -68,7 +74,17 @@ fn hold(uri: &Url, closed: bool) -> Hold {
     )
 }
 async fn pause_phase(phase: Phase, uri: &Url, owner: &Arc<ServerState>, claimed: bool) {
-    let hook = HOLD.with(|slot| {
+    let hook = take_hook(phase, uri);
+    if let Some(hook) = hook {
+        hook.claimed.store(claimed, Ordering::SeqCst);
+        *hook.entered.lock() = Some(owner.clone());
+        hook.release
+            .await
+            .expect("controlled source boundary was not released");
+    }
+}
+fn take_hook(phase: Phase, uri: &Url) -> Option<Hook> {
+    HOLD.with(|slot| {
         let mut slot = slot.borrow_mut();
         if slot
             .as_ref()
@@ -78,14 +94,24 @@ async fn pause_phase(phase: Phase, uri: &Url, owner: &Arc<ServerState>, claimed:
         } else {
             None
         }
-    });
-    if let Some(hook) = hook {
-        hook.claimed.store(claimed, Ordering::SeqCst);
-        *hook.entered.lock() = Some(owner.clone());
-        hook.release
-            .await
-            .expect("controlled source boundary was not released");
+    })
+}
+pub(in crate::server) struct SaveCompletion(Arc<std::sync::atomic::AtomicBool>);
+impl Drop for SaveCompletion {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::SeqCst);
     }
+}
+pub(in crate::server) async fn pause_save_ready(
+    uri: &Url,
+    owner: &Arc<ServerState>,
+) -> Option<SaveCompletion> {
+    let hook = take_hook(Phase::SaveReady, uri)?;
+    *hook.entered.lock() = Some(owner.clone());
+    hook.release
+        .await
+        .expect("controlled saved-source boundary was not released");
+    Some(SaveCompletion(hook.finished))
 }
 pub(in crate::server) async fn pause(closed: bool, uri: &Url, owner: &Arc<ServerState>) {
     pause_phase(
@@ -364,12 +390,14 @@ fn abandoned_or_superseded_preparation_refuses_instead_of_hanging_or_reusing_a_c
     let mut context = Context::from_waker(noop_waker_ref());
     assert!(matches!(read.as_mut().poll(&mut context), Poll::Pending));
     let (_, new) = readiness.begin(uri.clone(), false);
-    old.scope(true).prepared();
+    old.scope(true)
+        .prepared(&crate::document::DocumentStore::new());
     drop(old);
     assert!(
         matches!(crate::runtime::block_on(read), Err(error) if error == Error::content_modified())
     );
-    new.scope(true).prepared();
+    new.scope(true)
+        .prepared(&crate::document::DocumentStore::new());
     drop(new);
     let stamp = crate::runtime::block_on(readiness.before_read(&uri)).unwrap();
     let (_, abandoned) = readiness.begin(uri.clone(), false);

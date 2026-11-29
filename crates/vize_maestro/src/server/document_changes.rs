@@ -41,7 +41,7 @@ impl MaestroServer {
         let preparation = self.document_readiness.notification();
         if !self.state.documents.apply_changes(uri, changes, version) {
             if let Some(preparation) = &preparation {
-                preparation.unchanged();
+                preparation.unchanged(&self.state.documents);
             }
             return;
         }
@@ -80,7 +80,7 @@ impl MaestroServer {
         #[cfg(feature = "native")]
         super::workspace_files::invalidate_changed_document_disk_project_state(self, uri).await;
         if let Some(preparation) = &preparation {
-            preparation.prepared();
+            preparation.prepared(&self.state.documents);
         }
         if !document_readiness::current(&preparation) {
             return;

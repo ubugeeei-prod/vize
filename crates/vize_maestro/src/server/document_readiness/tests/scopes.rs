@@ -35,7 +35,9 @@ fn exact_ingress_scope_survives_pending_and_restores_nested_or_foreign_polls() {
         Some(context::Scope::Read(other)),
     ));
     assert!(context::empty());
-    notification.scope(true).prepared();
+    notification
+        .scope(true)
+        .prepared(&crate::document::DocumentStore::new());
     assert!(crate::runtime::block_on(pending).is_ok());
     assert!(context::empty());
     let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -71,7 +73,7 @@ fn old_same_version_trigger_cannot_adopt_a_new_current_native_stamp() {
     let (_, old) = transport.readiness.begin(uri.clone(), false);
     let trigger = old.scope(true);
     trigger.accepted();
-    trigger.prepared();
+    trigger.prepared(&owner.documents);
     owner.documents.close(&uri);
     owner.documents.open(
         uri.clone(),
@@ -84,7 +86,7 @@ fn old_same_version_trigger_cannot_adopt_a_new_current_native_stamp() {
     );
     let (_, current) = transport.readiness.begin(uri.clone(), false);
     current.scope(true).accepted();
-    current.scope(true).prepared();
+    current.scope(true).prepared(&owner.documents);
     let fresh = owner.corsa_request_stamp();
     assert!(fresh.is_current(&owner));
     let result = crate::runtime::block_on(context::run(

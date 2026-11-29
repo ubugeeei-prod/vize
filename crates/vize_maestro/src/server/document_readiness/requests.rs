@@ -42,14 +42,14 @@ impl RequestStamp {
         match self {
             Self::Document(stamp) => {
                 if let Some(generation) = &stamp.generation
-                    && !generation.completion.clone().await
+                    && generation.completion.clone().await.is_none()
                 {
                     return Err(Error::content_modified());
                 }
             }
             Self::Workspace(stamp) => {
                 for predecessor in &stamp.predecessors {
-                    if !predecessor.completion.clone().await {
+                    if predecessor.completion.clone().await.is_none() {
                         return Err(Error::content_modified());
                     }
                 }
@@ -71,14 +71,6 @@ impl MaestroServer {
             stamp.check()?;
         }
         result
-    }
-    pub(in crate::server) async fn prepared_observation(
-        &self,
-        operation: impl Future<Output = ()>,
-    ) {
-        if self.document_readiness.before_request().await.is_ok() {
-            operation.await;
-        }
     }
 }
 impl super::Readiness {
@@ -141,10 +133,9 @@ pub(super) fn capture(owner: &SharedReadiness, request: &Request) -> Option<cont
         | "vize/nativeDocumentHighlight"
         | "vize/nativeTemplateDocumentHighlight"
         | "vize/nativeModuleDocumentLinks" => "/textDocument/uri",
-        "textDocument/didSave" if request.id().is_none() => "/textDocument/uri",
         _ => return None,
     };
-    if request.id().is_none() && method != "textDocument/didSave" {
+    if request.id().is_none() {
         return None;
     }
     let uri = request.params()?.pointer(pointer)?.as_str()?;

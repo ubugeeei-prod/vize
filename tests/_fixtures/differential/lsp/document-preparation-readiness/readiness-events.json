@@ -54,5 +54,13 @@
     ],
     "historicalSource": "lsp/fix-history/incremental-unicode-separators-6276",
     "workspaceMethods": ["workspace/symbol", "workspace/willRenameFiles"]
+  },
+  "saves": {
+    "rejectedVersion": 0,
+    "capturedPreparationOnly": true,
+    "noOpInheritsAcceptedSource": true,
+    "refuseSameVersionReopenBeforeNewPreparation": true,
+    "untrackedLiveRevisionFallback": true,
+    "expiredLiveWeakRefuses": true
   }
 }
