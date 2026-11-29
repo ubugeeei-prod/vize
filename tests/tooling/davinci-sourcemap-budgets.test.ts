@@ -54,7 +54,7 @@ function inlineTableLines(section: string): string[] {
 
 function assertPercent(value: unknown, field: string, id: string): asserts value is number {
   assert.ok(
-    Number.isSafeInteger(value) && value >= 0 && value <= 100,
+    typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= 100,
     `[sourcemap.${id}] ${field} must be a 0..100 integer, got ${String(value)}`,
   );
 }

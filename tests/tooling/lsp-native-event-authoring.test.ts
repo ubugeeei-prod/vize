@@ -50,8 +50,8 @@ for (const component of ["Native", "Generic"]) {
         assert.deepEqual(
           (await editor.update(text)).map((d) => ({
             file: "App.vue",
-            line: d.range.start.line + 1,
-            column: d.range.start.character + 1,
+            line: d.range!.start!.line! + 1,
+            column: d.range!.start!.character! + 1,
             code: Number(d.code),
           })),
           expected,

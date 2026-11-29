@@ -6,7 +6,7 @@ import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-b
 import { readRepoFile } from "./support/github-workflows.ts";
 
 function taskCommand(name: string): string {
-  return (testAndBenchmarkTasks[name] as { command: string }).command;
+  return (testAndBenchmarkTasks as Readonly<Record<string, { command: string }>>)[name].command;
 }
 
 test("the Zed real-server scenario has a task that runs its Rust Script launcher", () => {

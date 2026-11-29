@@ -17,7 +17,7 @@ test("real-project workflow gates every measured surface on one verdict", () => 
   const summaryIndex = steps.indexOf(findStep(steps, "Publish shard summary"));
 
   assert.ok(divergenceIndex < verdictIndex && verdictIndex < summaryIndex);
-  assert.equal(divergence.env.VIZE_TYPECHECK_DIVERGENCE_PROGRESS, "1");
+  assert.equal(divergence.env?.VIZE_TYPECHECK_DIVERGENCE_PROGRESS, "1");
   assert.equal(verdict.if, "${{ always() }}");
   assert.equal(verdict.shell, "bash");
   assert.deepEqual(verdict.env, {

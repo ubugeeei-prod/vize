@@ -10,6 +10,7 @@ import {
   renderDocument,
   renderMarkdown,
 } from "../../tools/benchmarks/scripts/compare-tools.mjs";
+import type { NativeBatchCompiler } from "../../tools/benchmarks/scripts/native-batch-types.ts";
 import { createNativeBatchSequenceVariants } from "../../tools/benchmarks/scripts/native-batch.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -182,7 +183,7 @@ test("legacy typecheck benchmark does not publish cross-engine ratios", () => {
 
 test("native batch sequence variants require parallel capacity", () => {
   const options = {
-    native: {},
+    native: {} as NativeBatchCompiler,
     pattern: "fixtures/*.vue",
     expectedFiles: 1,
   };
