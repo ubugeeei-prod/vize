@@ -244,7 +244,7 @@ fn earliest_dynamic_keeps_its_original_index_and_retained_ast() -> Check<()> {
         return Err(String::from("real key AST"));
     };
     let original = original as *const JsExpr<'_>;
-    let key_pointer = &**key as *const BindOp<'_>;
+    let key_pointer = &raw const **key;
     assert_eq!(
         take(&mut tree)?,
         Some(BranchKey {
