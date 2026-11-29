@@ -3,6 +3,10 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
+  beforeNamedComponent,
+  namedComponentSource,
+} from "../../tools/support/compat/content-mapper/named-component-transition.ts";
+import {
   beforeConstructorExport,
   constructorExportSource,
   readHistoricalConstructorSource,
@@ -10,6 +14,19 @@ import {
 
 const root = new URL("../../", import.meta.url);
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
+
+test("the complete named-component source and helper restore the original export producer", () => {
+  const current = readFileSync(new URL(namedComponentSource, root), "utf8");
+  const frozen = readFileSync(
+    new URL(`tests/_fixtures/byte-custody/${namedComponentSource}`, root),
+    "utf8",
+  );
+  assert.equal(sha(frozen), "2312f07fb9aad9a1882414dab249e73fd469f28c956a7a15e6aa2cb9f7c9fd04");
+  assert.equal(beforeNamedComponent(namedComponentSource, current), frozen);
+  assert.equal(beforeNamedComponent(namedComponentSource, frozen), frozen);
+  const modified = `${current}\n`;
+  assert.notEqual(beforeNamedComponent(namedComponentSource, modified), frozen);
+});
 
 test("the mirror export preserves the entire predecessor producer without changing historical pins", () => {
   const current = readFileSync(new URL(constructorExportSource, root), "utf8");

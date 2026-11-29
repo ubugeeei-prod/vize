@@ -42,6 +42,7 @@ fn restore_if_current(current: String, file: &Value) -> String {
 /// The pre-rewrite bytes of a recorded helper's current image. Older images
 /// pass through; the layers below authenticate them.
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::constructor_export::source_before(path, current);
     let record = record();
     match record["files"]
         .as_array()

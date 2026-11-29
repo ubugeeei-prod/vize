@@ -23,6 +23,7 @@ use crate::batch::TypeChecker;
 
 mod constructor_scaling;
 mod fixtures;
+mod type_identity;
 
 const VUE2: &str = r#"<script lang="ts">
 import { defineComponent } from 'vue';

@@ -89,7 +89,7 @@ void [label{index}, metric{index}, revision{index}, exact{index}, props{index}, 
     source
 }
 
-fn assert_strict_consumer(compiler: &Path, downstream: &Path) {
+pub(super) fn assert_strict_consumer(compiler: &Path, downstream: &Path) {
     let output = std::process::Command::new(compiler)
         .args([
             "--ignoreConfig",

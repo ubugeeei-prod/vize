@@ -218,7 +218,10 @@ pub(super) fn emit_component_constructors<'a>(
         };
         // Declaration consumers can name the signature instead of recursively
         // serializing its conditional return through every registered child.
-        if aliases.hoist_shared_preamble && aliases.has_authored_default {
+        if aliases.hoist_shared_preamble
+            && aliases.has_authored_default
+            && !aliases.named_component_export
+        {
             ts.push_str("export ");
         }
         append!(
