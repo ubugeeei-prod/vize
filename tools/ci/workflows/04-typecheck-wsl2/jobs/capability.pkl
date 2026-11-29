@@ -1,0 +1,62 @@
+import "../../../lib/Actions.pkl" as ci
+
+name = "WSL2 filesystem and process capability (performance HOLD)"
+`runs-on` = "windows-2025"
+`timeout-minutes` = 25
+env {
+  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/04-typecheck-wsl2/scripts"
+}
+steps = new Listing {
+  new Dynamic {
+    uses = ci.checkout
+    with { `persist-credentials` = false }
+  }
+  new Dynamic {
+    name = "Retain unqualified status before provider setup"
+    shell = "pwsh"
+    run = ci.workflowScript("initialize-capability.ps1")
+  }
+  new Dynamic {
+    uses = ci.setupNode
+    with { `node-version` = "24.14.0" }
+  }
+  new Dynamic {
+    name = "Exercise refusal fixtures"
+    run = "node --test tests/tooling/wsl2-capability.test.ts"
+  }
+  new Dynamic {
+    name = "Retain source and provider custody before WSL setup"
+    shell = "pwsh"
+    run = ci.workflowScript("probe-capability.ps1") + " -CaptureOnly"
+  }
+  new Dynamic {
+    uses = "Vampire/setup-wsl@d1da7f2c0322a5ee4f24975344f67fc0f5baf364"
+    with {
+      distribution = "Ubuntu-24.04"
+      `wsl-version` = "2"
+      `wsl-shell-user` = "root"
+      `additional-packages` = "ca-certificates curl time xz-utils util-linux"
+    }
+  }
+  new Dynamic {
+    name = "Install the pinned Linux Node provider"
+    shell = "wsl-bash {0}"
+    env { WSLENV = "VIZE_CI_FILES/p" }
+    run = ci.wslScript("install-node-24-in-wsl2.sh")
+  }
+  new Dynamic {
+    name = "Prove actual WSL2 mounts, round trips and descendant PSS"
+    shell = "pwsh"
+    run = ci.workflowScript("probe-capability.ps1")
+  }
+  new Dynamic {
+    uses = ci.uploadArtifact
+    `if` = "always()"
+    with {
+      name = "wsl2-capability-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "${{ runner.temp }}/vize-wsl2/capability/"
+      `if-no-files-found` = "error"
+      `retention-days` = 30
+    }
+  }
+}

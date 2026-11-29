@@ -3,6 +3,7 @@
 //! `withDirectives` + `vModelText`-family helpers. The L2 contract
 //! itself is never expanded; this module is the P2-11 spelling.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l0::String;
@@ -122,8 +123,8 @@ pub(super) fn first_runtime_model<'a>(element: &'a ElementOp<'a>) -> Option<&'a 
     })
 }
 
-pub(super) fn emit_element_entry(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_element_entry<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     model: &ModelOp<'_>,
 ) -> Result<(), EmitError> {
@@ -135,18 +136,22 @@ pub(super) fn emit_element_entry(
         cx.buf.push("  [");
         cx.buf.push(helper.alias());
         cx.buf.push(", ");
-        cx.buf.push(source.as_str());
+        let read = model.contract.read;
+        cx.push_node_expr(source.as_str(), read.source(), read.span());
         cx.buf.push("]");
     } else {
-        emit_modified_entry(cx, helper, &source, &modifiers);
+        let read = model.contract.read;
+        let read_at = L::at(|| cx.node_span(read.source(), read.span()));
+        emit_modified_entry(cx, helper, &source, read_at, &modifiers);
     }
     Ok(())
 }
 
-fn emit_modified_entry(
-    cx: &mut EmitCx<'_>,
+fn emit_modified_entry<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     helper: Helper,
     source: &RawJs<'_>,
+    read_at: L::At,
     modifiers: &[&str],
 ) {
     cx.buf.push("  [");
@@ -156,7 +161,7 @@ fn emit_modified_entry(
     cx.buf.push(",");
     cx.buf.newline();
     cx.buf.push("    ");
-    cx.buf.push(source.as_str());
+    cx.push_expr_at(source.as_str(), read_at);
     cx.buf.push(",");
     cx.buf.newline();
     cx.buf.push("    void 0,");
@@ -207,8 +212,8 @@ fn static_type<'a>(element: &'a ElementOp<'a>) -> Option<&'a str> {
 /// The model's read expression as the shipped lane wrote it at `site`:
 /// the transform-prefixed content, then `generate_expression`
 /// (`Expression`) or a raw push (`Raw`, the dynamic-argument spelling).
-pub(super) fn value_source(
-    cx: &EmitCx<'_>,
+pub(super) fn value_source<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     model: &ModelOp<'_>,
     site: Site,
 ) -> Result<String, EmitError> {
@@ -224,7 +229,10 @@ pub(super) fn value_source(
 /// inside the quotes (`v-model=" msg "` → `[_vModelText,  msg ]`); the
 /// component `modelValue` value is trimmed by the shipped transform and
 /// stays on [`value_source`].
-fn element_read_source(cx: &EmitCx<'_>, model: &ModelOp<'_>) -> Result<String, EmitError> {
+fn element_read_source<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    model: &ModelOp<'_>,
+) -> Result<String, EmitError> {
     let raw = js_source(model)?;
     if cx.prefixing() {
         return cx.prefixed_expr(&model.contract.read, Site::Expression);

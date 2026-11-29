@@ -41,4 +41,15 @@ steps = new Listing {
       `retention-days` = 7
     }
   }
+  new Dynamic {
+    name = "Retain complete kernel prefix unit observations"
+    `if` = "${{ !cancelled() && steps.cases.outcome != 'skipped' }}"
+    uses = ci.uploadArtifact
+    with {
+      name = "kernel-prefix-unit-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "target/ci-evidence/kernel-prefix/"
+      `if-no-files-found` = "error"
+      `retention-days` = 14
+    }
+  }
 }

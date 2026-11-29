@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { rustCachePolicy } from "../../.github/actions/setup-rust-sticky-cache/cache-policy.ts";
-import { cacheFixture } from "./support/rust-cache-fixture.mjs";
+import { cacheFixture } from "./support/rust-cache-fixture.ts";
 
 type Plan = Record<string, string>;
 type Context = { sourceSha: string; runnerEnvironment: string };

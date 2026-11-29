@@ -16,7 +16,7 @@ const INTERPOLATION_CFA_ISOLATION_THRESHOLD: usize = INTERPOLATION_CFA_CHUNK * 2
 /// checker lifecycle: from one O(N) control-flow graph to O(N / chunk) small
 /// graphs. Keep `await` in the setup function that established its async
 /// context instead of accidentally making it legal or illegal in a new arrow.
-pub(super) fn should_isolate_interpolations(
+pub(crate) fn should_isolate_interpolations(
     exprs: &[&TemplateExpression],
     context: &ExpressionListEmitContext<'_>,
 ) -> bool {
@@ -39,7 +39,7 @@ pub(super) fn should_isolate_interpolations(
     active >= INTERPOLATION_CFA_ISOLATION_THRESHOLD
 }
 
-pub(super) fn generate_isolated_interpolations(
+pub(crate) fn generate_isolated_interpolations(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     exprs: &[&TemplateExpression],

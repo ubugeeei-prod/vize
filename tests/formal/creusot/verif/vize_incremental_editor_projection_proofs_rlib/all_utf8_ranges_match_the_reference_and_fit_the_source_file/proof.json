@@ -1,0 +1,12 @@
+{
+  "profile": [],
+  "proofs": {
+    "Coma": {
+      "vc_all_utf8_ranges_match_the_reference_and_fit_the_source_file": {
+        "prover": "alt-ergo",
+        "time": 0.019
+      },
+      "vc_authored": { "prover": "alt-ergo", "time": 0.011 }
+    }
+  }
+}

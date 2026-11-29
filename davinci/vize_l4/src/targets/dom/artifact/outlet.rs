@@ -3,6 +3,7 @@
 //! Matches `vize_atelier_core::codegen/slots/outlet.rs` plus the if/for
 //! branch shapes. Static prop keys are camelized.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::expr::{ExprRef, OpaqueReason};
 use vize_l2::op::{BindingOp, CommentOp, DynamicName, InterpolationOp, Op, Region, SlotOp};
 
@@ -46,10 +47,10 @@ fn op_forwards(op: &Op<'_>) -> bool {
 /// props text when the slot is scoped (`None` for a bare slot). The
 /// depth tracks `has_slot_params`; the prefix scope tracks the transform's
 /// `enter_v_slot_scope` names and the codegen's `add_slot_params`.
-pub(super) fn with_slot_params<T>(
-    cx: &mut EmitCx<'_>,
+pub(super) fn with_slot_params<T, L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     params: Option<&str>,
-    write: impl FnOnce(&mut EmitCx<'_>) -> Result<T, EmitError>,
+    write: impl FnOnce(&mut EmitCx<'_, L>) -> Result<T, EmitError>,
 ) -> Result<T, EmitError> {
     let scoped = params.is_some();
     if scoped {
@@ -64,8 +65,8 @@ pub(super) fn with_slot_params<T>(
     result
 }
 
-pub(super) fn emit_outlet(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_outlet<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     slot: &SlotOp<'_>,
     key: Option<&str>,
     compact_fallback: bool,
@@ -105,7 +106,7 @@ pub(super) fn emit_outlet(
     Ok(())
 }
 
-fn finish_outlet(cx: &mut EmitCx<'_>, fallback: bool, props: bool) {
+fn finish_outlet<L: DomLinks>(cx: &mut EmitCx<'_, L>, fallback: bool, props: bool) {
     if cx.no_slotted {
         if !fallback {
             if !props {
@@ -118,7 +119,7 @@ fn finish_outlet(cx: &mut EmitCx<'_>, fallback: bool, props: bool) {
     cx.buf.push(")");
 }
 
-fn emit_name(cx: &mut EmitCx<'_>, slot: &SlotOp<'_>) -> Result<(), EmitError> {
+fn emit_name<L: DomLinks>(cx: &mut EmitCx<'_, L>, slot: &SlotOp<'_>) -> Result<(), EmitError> {
     match &slot.name {
         DynamicName::Static(name) => {
             cx.buf.push("\"");
@@ -137,7 +138,7 @@ fn emit_name(cx: &mut EmitCx<'_>, slot: &SlotOp<'_>) -> Result<(), EmitError> {
                 return cx.push_prefixed_expr(expr, Site::Expression);
             }
             if let Some(source) = super::js::expr_source(expr, false) {
-                cx.buf.push(source.as_str());
+                cx.push_node_expr(source.as_str(), expr.source(), expr.span());
             }
             Ok(())
         }
@@ -165,8 +166,8 @@ pub(super) enum FallbackTextMode {
     BuiltinArray,
 }
 
-pub(super) fn emit_fallback(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_fallback<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     region: &Region<'_>,
     compact: bool,
     text_mode: FallbackTextMode,
@@ -192,7 +193,7 @@ pub(super) fn emit_fallback(
     Ok(())
 }
 
-fn start_fallback_item(cx: &mut EmitCx<'_>, compact: bool, first: &mut bool) {
+fn start_fallback_item<L: DomLinks>(cx: &mut EmitCx<'_, L>, compact: bool, first: &mut bool) {
     if !*first {
         cx.buf.push(",");
     }
@@ -202,8 +203,8 @@ fn start_fallback_item(cx: &mut EmitCx<'_>, compact: bool, first: &mut bool) {
     }
 }
 
-fn emit_fallback_units(
-    cx: &mut EmitCx<'_>,
+fn emit_fallback_units<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     op: &Op<'_>,
     compact: bool,
     text_mode: FallbackTextMode,
@@ -237,7 +238,10 @@ fn emit_fallback_units(
     }
 }
 
-fn emit_fallback_element(cx: &mut EmitCx<'_>, op: &Op<'_>) -> Result<(), EmitError> {
+fn emit_fallback_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    op: &Op<'_>,
+) -> Result<(), EmitError> {
     let previous = cx.static_cache;
     cx.static_cache = true;
     let result = emit_array_child(cx, op, false, false);
@@ -245,8 +249,8 @@ fn emit_fallback_element(cx: &mut EmitCx<'_>, op: &Op<'_>) -> Result<(), EmitErr
     result
 }
 
-fn emit_fallback_comment(
-    cx: &mut EmitCx<'_>,
+fn emit_fallback_comment<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     comment: &CommentOp<'_>,
     compact: bool,
     first: &mut bool,
@@ -260,8 +264,8 @@ fn emit_fallback_comment(
 /// Slot outlets normalize text entries to VNodes. Builtin component arrays use
 /// Vue's older `generate_node` shape instead: lone expressions stay raw and a
 /// compound run keeps its original child boundaries.
-fn emit_fallback_interp(
-    cx: &mut EmitCx<'_>,
+fn emit_fallback_interp<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     interp: &InterpolationOp<'_>,
     compact: bool,
     text_mode: FallbackTextMode,
@@ -307,9 +311,15 @@ fn emit_fallback_interp(
                 for part in parts.iter() {
                     start_fallback_item(cx, compact, first);
                     if part.dynamic {
-                        emit_dynamic_part(cx, part.text.as_str(), part.raw_html, Site::Expression)?;
+                        emit_dynamic_part(
+                            cx,
+                            part.text.as_str(),
+                            L::at(|| part.span),
+                            part.raw_html,
+                            Site::Expression,
+                        )?;
                     } else {
-                        emit_plain_text_vnode(cx, part.text.as_str());
+                        emit_plain_text_vnode(cx, part.text.as_str(), L::at(|| part.span));
                     }
                 }
                 Ok(())
@@ -323,7 +333,7 @@ fn emit_fallback_interp(
             if normalize_text {
                 emit_fallback_interpolation_vnode(cx, interp, id)
             } else {
-                emit_to_display_string(cx, "");
+                emit_to_display_string(cx, "", L::unauthored());
                 Ok(())
             }
         }
@@ -334,8 +344,8 @@ fn emit_fallback_interp(
     }
 }
 
-fn emit_fallback_interpolation_vnode(
-    cx: &mut EmitCx<'_>,
+fn emit_fallback_interpolation_vnode<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     interp: &InterpolationOp<'_>,
     id: Option<vize_l0::id::NodeId>,
 ) -> Result<(), EmitError> {
@@ -367,13 +377,13 @@ fn opens_v_pre(slot: &SlotOp<'_>, source: &str) -> bool {
     })
 }
 
-fn skip_region(cx: &mut EmitCx<'_>, region: &Region<'_>) {
+fn skip_region<L: DomLinks>(cx: &mut EmitCx<'_, L>, region: &Region<'_>) {
     for op in region.ops.iter() {
         skip_op(cx, op);
     }
 }
 
-fn skip_op(cx: &mut EmitCx<'_>, op: &Op<'_>) {
+fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
     let _id = cx.walk.mint();
     match op {
         Op::Element(element) => {

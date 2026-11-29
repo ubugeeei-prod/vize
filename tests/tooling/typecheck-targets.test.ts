@@ -99,6 +99,59 @@ test("a shared baseline prepare gives every unit its own baseline config", () =>
   );
 });
 
+test("the real Vuetify registry validates with a baseline config owned by each target", () => {
+  type Registered = ReturnType<typeof targeted> & {
+    typecheckPerformance: {
+      baseline: { provider: string; prepare: string[][]; tsconfig?: string };
+    };
+  };
+  const registry = JSON.parse(
+    fs.readFileSync(new URL("../_fixtures/vue-ecosystem-fixtures.json", import.meta.url), "utf8"),
+  ) as { projects: Registered[] };
+  const project = registry.projects.find((project) => project.id === "vuetify");
+  assert.ok(project);
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vize-real-vuetify-targets-"));
+  try {
+    // These files exercise registry validation only; they do not qualify an upstream program.
+    for (const config of typecheckUnitTsconfigs(project)) {
+      fs.mkdirSync(path.dirname(path.join(fixtureRoot, config)), { recursive: true });
+      fs.writeFileSync(path.join(fixtureRoot, config), "{}\n");
+    }
+    fs.writeFileSync(path.join(fixtureRoot, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+    assert.doesNotThrow(() => validateTypecheckPerformanceTarget(project, fixtureRoot));
+    assert.deepEqual(
+      typecheckUnits(project).map((unit) => [
+        unit.id,
+        unit.tsconfig,
+        unit.typecheckPerformance.baseline.tsconfig,
+        unit.typecheckPerformance.baseline.provider,
+      ]),
+      [
+        [
+          "vuetify",
+          "packages/vuetify/tsconfig.json",
+          "packages/vuetify/tsconfig.json",
+          "vue-language-tools-6371",
+        ],
+        [
+          "vuetify@docs",
+          "packages/docs/tsconfig.json",
+          "packages/docs/tsconfig.json",
+          "vue-language-tools-6371",
+        ],
+      ],
+    );
+    const invalid = structuredClone(project);
+    invalid.typecheckPerformance.baseline.tsconfig = invalid.tsconfig;
+    assert.throws(() => validateTypecheckPerformanceTarget(invalid, fixtureRoot), {
+      message:
+        "Invalid typecheck performance target for vuetify: baseline.tsconfig belongs to each target when targets are present",
+    });
+  } finally {
+    fs.rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
+
 test("typecheck targets are validated before their units", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vize-typecheck-targets-"));
   try {
