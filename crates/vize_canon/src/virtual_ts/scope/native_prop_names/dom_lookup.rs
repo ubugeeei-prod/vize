@@ -1,6 +1,6 @@
 //! One structural DOM-name lookup per template, rather than per attribute.
 use crate::virtual_ts::{TextBuf, generated_names, helpers::push_ts_string_literal};
-use vize_carton::{String, append};
+use vize_carton::{FxHashMap, String, append};
 use vize_relief::Namespace;
 
 const NAME: &str = "__vize_dom_name";
@@ -20,7 +20,7 @@ pub(super) struct DomNameLookup {
     eligible: Option<bool>,
     emitted: bool,
     reuse_eligible: Option<bool>,
-    last_target: Option<(String, Namespace, u32)>,
+    targets: FxHashMap<(String, u8), u32>,
 }
 
 impl DomNameLookup {
@@ -57,13 +57,16 @@ impl DomNameLookup {
         // generated checks read no authored value, and admission excludes
         // authored references to their private bindings. Read the variable
         // once at its declaration, so later writes need no flow-type reads.
-        if let Some((previous_tag, previous_namespace, previous_id)) = &self.last_target
-            && previous_tag.as_str() == tag
-            && *previous_namespace == namespace
-        {
+        let namespace_key = match namespace {
+            Namespace::Svg => 1,
+            Namespace::MathMl => 2,
+            _ => 0,
+        };
+        let key = (String::from(tag), namespace_key);
+        if let Some(previous_id) = self.targets.get(&key) {
             return NameTarget::Reuse(*previous_id);
         }
-        self.last_target = Some((String::from(tag), namespace, id));
+        self.targets.insert(key, id);
         NameTarget::Declare
     }
 }

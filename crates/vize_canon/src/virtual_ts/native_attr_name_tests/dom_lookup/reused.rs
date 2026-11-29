@@ -8,13 +8,13 @@ fn reused_dom_name_targets_keep_namespace_and_tag_boundaries() {
     );
     let output = generate_template_at(&template, false, "const ready = true;", 0);
     let code = output.code;
-    assert_eq!(code.matches("  let __vize_native_key_").count(), 4);
-    assert_eq!(code.matches("// __vize_native_key_site_").count(), 2);
-    assert_eq!(code.matches("  void __vize_native_key_").count(), 4);
+    assert_eq!(code.matches("  let __vize_native_key_").count(), 3);
+    assert_eq!(code.matches("// __vize_native_key_site_").count(), 3);
+    assert_eq!(code.matches("  void __vize_native_key_").count(), 3);
     assert_eq!(
         code.matches("Partial<__vize_dom_name<HTMLElementTagNameMap, \"video\">>")
             .count(),
-        2
+        1
     );
     assert_eq!(
         code.matches("Partial<__vize_dom_name<SVGElementTagNameMap, \"a\">>")
@@ -25,6 +25,32 @@ fn reused_dom_name_targets_keep_namespace_and_tag_boundaries() {
         code.matches("Partial<__vize_dom_name<HTMLElementTagNameMap, \"a\">>")
             .count(),
         1
+    );
+    let ids = template
+        .match_indices(".prop=")
+        .map(|(end, _)| template.get(..end).unwrap().rfind(':').unwrap() + 1)
+        .collect::<Vec<_>>();
+    let writes = code
+        .lines()
+        .filter_map(|line| line.split_once("// __vize_native_key_site_").map(|_| line))
+        .collect::<Vec<_>>();
+    let expected = [
+        format!(
+            "  __vize_native_key_{} = {{ \"width\": undefined as never }}; // __vize_native_key_site_{}",
+            ids[0], ids[1]
+        ),
+        format!(
+            "  __vize_native_key_{} = {{ \"id\": undefined as never }}; // __vize_native_key_site_{}",
+            ids[2], ids[3]
+        ),
+        format!(
+            "  __vize_native_key_{} = {{ \"width\": undefined as never }}; // __vize_native_key_site_{}",
+            ids[0], ids[5]
+        ),
+    ];
+    assert_eq!(
+        writes, expected,
+        "every write keeps its original namespace/tag target"
     );
 }
 
