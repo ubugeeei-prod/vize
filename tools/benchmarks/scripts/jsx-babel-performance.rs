@@ -16,7 +16,7 @@ fn emit(source: &str, mode: &str) -> String {
     let arena = Allocator::new();
     let result = compile_jsx(&arena, source, JsxLang::Jsx, &config(mode));
     assert!(!result.has_errors(), "{:?}", result.diagnostics);
-    result.module_code()
+    result.module_code().to_string()
 }
 
 #[test]
