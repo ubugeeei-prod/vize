@@ -1,0 +1,3 @@
+declare namespace dayjs { interface Dayjs { format(): string } }
+declare function dayjs(): dayjs.Dayjs
+export = dayjs
