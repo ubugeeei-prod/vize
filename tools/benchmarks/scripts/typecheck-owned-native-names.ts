@@ -1,5 +1,10 @@
 /** Independent complete native-key census for the two admitted output layouts. */
 import assert from "node:assert/strict";
+import {
+  assertNativeSourceMapping,
+  type NativeMappingIndex,
+} from "./typecheck-native-mapping-index.ts";
+export { nativeMappingIndex, assertNativeSourceMapping } from "./typecheck-native-mapping-index.ts";
 
 const sharedType = 'Partial<__vize_dom_name<HTMLElementTagNameMap, "video">>';
 const types = new Set([
@@ -11,6 +16,8 @@ export function assertNativeNameProjection(
   text: string,
   spans: ReadonlySet<number>,
   ids: number[],
+  mappings?: NativeMappingIndex,
+  templateOffset = 0,
 ) {
   const declarations = [
     ...text.matchAll(
@@ -19,7 +26,7 @@ export function assertNativeNameProjection(
   ];
   const writes = [
     ...text.matchAll(
-      /^[ \t]*__vize_native_key_(\d+) = \{ "srcObject": undefined as never \}; \/\/ __vize_native_key_site_(\d+)[ \t]*$/gm,
+      /^[ \t]*__vize_native_key_(\d+) = \{ "srcObject": undefined as never \};[ \t]*$/gm,
     ),
   ];
   assert.equal(
@@ -45,7 +52,14 @@ export function assertNativeNameProjection(
       assert.equal(Number(row[1]), first, "write escaped its explicit DOM target");
       assert.ok(row.index > declarations[0]!.index, "write precedes its typed target");
     }
-    nameIds = [first, ...writes.map((row) => Number(row[2]))];
+    assert.ok(mappings, "reused names require lossless source mapping tuples");
+    nameIds = [...declarations, ...writes].map((row) => {
+      const inner = row.index + row[0].lastIndexOf('"srcObject"') + 1;
+      const owners = mappings.get(inner);
+      assert.ok(owners?.length, "missing native key source owner");
+      assert.equal(typeof owners[0]![2], "number");
+      return Number(owners[0]![2]) - templateOffset;
+    });
     readIds = [first];
   } else {
     assert.equal(writes.length, 0);
@@ -61,8 +75,9 @@ export function assertNativeNameProjection(
     readIds,
     "complete name reads",
   );
-  for (const row of [...declarations, ...writes]) {
+  for (const [index, row] of [...declarations, ...writes].entries()) {
     const at = row.index + row[0].lastIndexOf('"srcObject"');
     assert.ok(spans.has(at) && spans.has(at + 1), "unmapped native name");
+    if (mappings) assertNativeSourceMapping(mappings, at + 1, templateOffset + ids[index]!, 9);
   }
 }

@@ -1,7 +1,11 @@
 /** Independent DOM-property value checks with a separately planted script error. */
 import assert from "node:assert/strict";
 import { generateScaleProject, PLANT_CODES, type ScaleProject } from "./scale-project-generator.ts";
-import { assertNativeNameProjection } from "./typecheck-owned-native-names.ts";
+import {
+  assertNativeNameProjection,
+  nativeMappingIndex,
+  assertNativeSourceMapping,
+} from "./typecheck-owned-native-names.ts";
 
 export function generateNativeLiteralProject(checks: number): ScaleProject {
   assert.ok(Number.isSafeInteger(checks) && checks > 0, "positive native check count");
@@ -20,6 +24,7 @@ export function assertNativeLiteralProjection(
   text: string,
   spans: readonly number[],
   expected: number,
+  mappings?: readonly (readonly unknown[])[],
 ) {
   assert.equal(Buffer.byteLength(source), source.length, "ASCII source fixture");
   assert.equal(Buffer.byteLength(text), text.length, "ASCII projection fixture");
@@ -42,10 +47,18 @@ export function assertNativeLiteralProjection(
     "every authored value is checked once in order",
   );
   const mapped = new Set(spans);
-  assertNativeNameProjection(text, mapped, nameIds);
-  for (const row of values) {
+  const sourceMappings = nativeMappingIndex(mappings);
+  assertNativeNameProjection(text, mapped, nameIds, sourceMappings, offset);
+  for (const [index, row] of values.entries()) {
     assert.ok(valueTypes.has(row[2]!), "value target was widened or changed");
     assert.ok(mapped.has(row.index + row[0].lastIndexOf("null")), "unmapped native value");
+    if (sourceMappings)
+      assertNativeSourceMapping(
+        sourceMappings,
+        row.index + row[0].lastIndexOf("null"),
+        offset + valueIds[index]!,
+        4,
+      );
   }
   const valueReads = [
     ...text.matchAll(/^[ \t]*(?:void )?__vize_native_prop_check_(\d+);(?: \/\/ VBind)?[ \t]*$/gm),
@@ -60,5 +73,6 @@ export function assertNativeLiteralProjection(
     checkedNames: expected,
     mappedValues: expected,
     mappedNames: expected,
+    ...(sourceMappings ? { sourceOwnersVerified: expected * 2 } : {}),
   };
 }

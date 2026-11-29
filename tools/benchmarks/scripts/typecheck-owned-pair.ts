@@ -250,6 +250,9 @@ async function main() {
                 VIZE_MAPPER_PROBE_RECORD: join(directory, "projection.jsonl"),
                 VIZE_MAPPER_PROBE_DUMP: join(directory, "virtual-ts"),
                 VIZE_MAPPER_PROBE_ROOT: workload.directory,
+                VIZE_MAPPER_PROBE_FULL_MAPPINGS: workload.id.startsWith("native-literals-")
+                  ? "1"
+                  : "0",
               },
             }
           : {}),
@@ -328,6 +331,7 @@ async function main() {
       if (probe && !vue && workload.id.startsWith("native-literals-")) {
         const file = join(directory, "virtual-ts/src/App.vue.tsx");
         const shape = JSON.parse(readFileSync(`${file}.shape.json`, "utf8"));
+        assert.ok(Array.isArray(shape.mappings), "lossless native source mappings missing");
         writeJson(
           join(directory, "native-literal-checks.json"),
           assertNativeLiteralProjection(
@@ -335,6 +339,7 @@ async function main() {
             readFileSync(file, "utf8"),
             shape.spans,
             workload.generated!.features,
+            shape.mappings,
           ),
         );
       }
