@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
+import { beforeGenericBoundFactory } from "./generic-bound-factory-transition.ts";
 
 type Identity = { bytes: number; sha256: string; wholeUtf8: string };
 type Entry = {
@@ -81,10 +82,11 @@ export function authenticateBoundConstructorContextPhysical(directory: URL = roo
   for (const entry of record().files) {
     const file = new URL(entry.path, directory);
     assert.ok(lstatSync(file).isFile(), entry.path);
-    authenticate(readFileSync(file, "utf8"), entry.after);
+    authenticate(beforeGenericBoundFactory(entry.path, readFileSync(file, "utf8")), entry.after);
   }
 }
 export function beforeBoundConstructorContext(path: string, current: string): string {
+  current = beforeGenericBoundFactory(path, current);
   const entry = record().files.find((entry) => entry.path === path);
   if (!entry || identity(current).sha256 !== entry.after.sha256) return current;
   authenticateBoundConstructorContextPhysical();

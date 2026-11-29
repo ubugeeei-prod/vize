@@ -10,11 +10,16 @@ import {
   boundConstructorContextSourceRecord,
 } from "../../tools/support/compat/content-mapper/bound-constructor-context-transition.ts";
 
+import { beforeGenericBoundFactory } from "../../tools/support/compat/content-mapper/generic-bound-factory-transition.ts";
+
 const record = boundConstructorContextSourceRecord();
 void test("the exact two physical context owners restore unchanged emitter strings and source images", () => {
   authenticateBoundConstructorContextPhysical();
   for (const entry of record.files) {
-    const actual = fs.readFileSync(new URL(`../../${entry.path}`, import.meta.url), "utf8");
+    const actual = beforeGenericBoundFactory(
+      entry.path,
+      fs.readFileSync(new URL(`../../${entry.path}`, import.meta.url), "utf8"),
+    );
     assert.equal(actual, entry.after.wholeUtf8);
     assert.equal(beforeBoundConstructorContext(entry.path, actual), entry.before.wholeUtf8);
     assert.deepEqual(
