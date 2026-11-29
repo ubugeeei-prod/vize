@@ -40,6 +40,13 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import {
+  type CheckerWidth,
+  assertCheckerEnvironment,
+  checkArguments,
+  parseCheckerWidth,
+} from "./typecheck-cold-pair-checkers.ts";
+
 import { generateOptionsApiScaleFixture } from "./options-api-scale-fixture.ts";
 
 import {
@@ -167,19 +174,6 @@ function treeSize(dir: string): { files: number; bytes: number } {
   return { files, bytes };
 }
 
-const checkArgs = (project: Project, checker: Checker, checkers: number) => [
-  "check",
-  "--format",
-  "json",
-  "--quiet",
-  "--tsconfig",
-  project.tsconfig,
-  "--corsa-path",
-  checker.path,
-  "--checkers",
-  String(checkers),
-];
-
 function checkCache(
   cacheRoot: string,
   tag: string,
@@ -202,7 +196,7 @@ async function runOnce(
   build: Build,
   project: Project,
   checker: Checker,
-  checkers: number,
+  checkers: CheckerWidth,
   root: string,
   cacheRoot: string,
   cacheRun: CacheRun,
@@ -223,7 +217,7 @@ async function runOnce(
   if (windows) {
     // Windows PowerShell passes Start-Process one command line. Quote each CRT argument
     // before handing it across, including embedded quotes and trailing backslashes.
-    const commandLine = checkArgs(project, checker, checkers)
+    const commandLine = checkArguments(project.tsconfig, checker.path, checkers)
       .map((arg) => '"' + arg.replace(/(\\*)"/gu, '$1$1\\"').replace(/(\\+)$/u, "$1$1") + '"')
       .join(" ");
     const result = spawnSync(
@@ -263,7 +257,7 @@ async function runOnce(
     const timer = linux ? ["-f", "%U %S %M", "-o", metrics] : ["-l"];
     const child = spawn(
       "/usr/bin/time",
-      [...timer, build.bin, ...checkArgs(project, checker, checkers)],
+      [...timer, build.bin, ...checkArguments(project.tsconfig, checker.path, checkers)],
       {
         cwd: project.dir,
         env: cache.env,
@@ -316,7 +310,7 @@ async function traceOnce(
   build: Build,
   project: Project,
   checker: Checker,
-  checkers: number,
+  checkers: CheckerWidth,
   cacheRoot: string,
   out: string,
 ): Promise<Attribution> {
@@ -342,7 +336,7 @@ async function traceOnce(
       "-o",
       log,
       build.bin,
-      ...checkArgs(project, checker, checkers),
+      ...checkArguments(project.tsconfig, checker.path, checkers),
     ],
     { cwd: project.dir, env: cache.env, stdio: ["ignore", "ignore", "pipe"], encoding: "utf8" },
   );
@@ -400,10 +394,8 @@ async function main(): Promise<void> {
   const out = resolve(values.out);
   const cacheRoot = resolve(values["cache-root"] ?? join(root, "cache"));
   const runs = Number(values.runs);
-  const checkers = Number(values.checkers);
-  if (!Number.isInteger(checkers) || checkers < 1 || checkers > 64) {
-    throw new Error(`--checkers wants an integer from 1 to 64, got ${values.checkers}`);
-  }
+  const checkers = parseCheckerWidth(values.checkers);
+  assertCheckerEnvironment(checkers);
   mkdirSync(root, { recursive: true });
   mkdirSync(out, { recursive: true });
   const workspace = readFileSync(join(REPO, "pnpm-workspace.yaml"), "utf8");

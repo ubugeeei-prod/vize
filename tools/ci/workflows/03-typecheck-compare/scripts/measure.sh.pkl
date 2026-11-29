@@ -8,7 +8,7 @@ commands {
   module.strictMode
   #"""
   [[ "$PROJECTS" =~ \#(projects.value) ]] && [[ "$RUNS" =~ ^[1-9][0-9]?$ ]]
-  [[ "$RUNTIME" =~ ^(tsgo|tsrs)$ ]] && [[ "$CHECKERS" =~ ^(1|8)$ ]]
+  [[ "$RUNTIME" =~ ^(tsgo|tsrs)$ ]] && [[ "$CHECKERS" =~ ^(auto|1|8)$ ]]
   sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends time strace
   chmod +x pair-bin/*/vize
   node tools/benchmarks/scripts/typecheck-cold-pair.ts \

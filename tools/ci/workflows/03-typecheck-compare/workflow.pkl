@@ -56,9 +56,9 @@ on {
         ["default"] = "tsgo"
       }
       checkers {
-        description = "generated: explicit checker width used by both builds"
+        description = "generated: checker width; auto uses the product's program/worker budget"
         type = "choice"
-        options = List("1", "8")
+        options = List("1", "8", "auto")
         ["default"] = "8"
       }
       strace {
