@@ -18,11 +18,18 @@ serde_json.workspace = true
 oxc_sourcemap.workspace = true
 vize_atelier_jsx.workspace = true
 vize_carton.workspace = true
+# The convenience plugin feature also enables SWC's unused testing bundle.
+# These exact-pinned guest components retain schema-v1 and production components;
+# their internal names must be reviewed with any SWC version update.
 swc_core = { version = "=85.1.1", features = [
-  "ecma_plugin_transform",
+  "__ecma_plugin_transform",
+  "__plugin_transform_schema_v1",
   "ecma_codegen",
   "ecma_parser_typescript",
+  "ecma_transforms",
+  "transform_common",
 ] }
+swc_transform_common = { version = "=22.0.0", default-features = false, features = ["plugin-mode"] }
 
 [lints]
 workspace = true
