@@ -17,13 +17,17 @@ use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 mod isolation;
 use isolation::NameCheckChunks;
 
+/// `moved` holds the expectation owners whose checks are emitted at their
+/// splice point (`expect_owner_splices`) instead: a name check reads no
+/// binding, so any position in the template body keeps its result.
 pub(super) fn emit(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     root: &RootNode<'_>,
     offset: u32,
-    vue3_compiler_target: bool,
-    (summary, script, parses): (
+    (vue3_compiler_target, moved): (bool, &FxHashSet<(u32, u32)>),
+    owner: (
+        &RootNode<'_>,
         &vize_croquis::Croquis,
         Option<&str>,
         Option<&ScriptParses<'_>>,
@@ -45,44 +49,66 @@ pub(super) fn emit(
         } else {
             FxHashSet::default()
         };
+    let context = VisitContext {
+        offset,
+        vue3_compiler_target,
+        expected_native_owners: &expected_native_owners,
+        moved,
+    };
     let mut chunks = NameCheckChunks::default();
     for child in &root.children {
-        visit(
-            ts,
-            mappings,
-            child,
-            offset,
-            (vue3_compiler_target, &expected_native_owners),
-            &mut chunks,
-            (root, summary, script, parses),
-        );
+        visit(ts, mappings, child, &context, &mut chunks, owner);
     }
     chunks.finish_run(ts);
+}
+
+struct VisitContext<'a> {
+    offset: u32,
+    vue3_compiler_target: bool,
+    expected_native_owners: &'a FxHashSet<(usize, usize)>,
+    moved: &'a FxHashSet<(u32, u32)>,
+}
+
+type IsolationOwner<'a, 'template, 'script> = (
+    &'a RootNode<'template>,
+    &'a vize_croquis::Croquis,
+    Option<&'a str>,
+    Option<&'a ScriptParses<'script>>,
+);
+
+/// Only ordinary direct emission carries chunks. Relocated expectation owners
+/// use the public helper unchanged and keep all their checks in one interval.
+struct NameChunkContext<'a, 'template, 'script> {
+    chunks: &'a mut NameCheckChunks,
+    owner: IsolationOwner<'a, 'template, 'script>,
+}
+
+/// Whether `element` has its own attribute-name checks.
+pub(super) fn checks_names(element: &vize_relief::ElementNode<'_>) -> bool {
+    is_native_tag(element.tag) && !is_fragment(element)
+}
+
+fn is_fragment(element: &vize_relief::ElementNode<'_>) -> bool {
+    element.tag == "template" && element.props.iter().any(|prop| {
+        matches!(prop,
+            PropNode::Directive(d) if matches!(d.name, "for" | "if" | "else-if" | "else" | "slot")
+        )
+    })
 }
 
 fn visit(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     child: &TemplateChildNode<'_>,
-    offset: u32,
-    native_options: (bool, &FxHashSet<(usize, usize)>),
+    context: &VisitContext<'_>,
     chunks: &mut NameCheckChunks,
-    owner: (
-        &RootNode<'_>,
-        &vize_croquis::Croquis,
-        Option<&str>,
-        Option<&ScriptParses<'_>>,
-    ),
+    owner: IsolationOwner<'_, '_, '_>,
 ) {
-    let (vue3_compiler_target, expected_native_owners) = native_options;
     let TemplateChildNode::Element(element) = child else {
         return;
     };
-    let fragment = element.tag == "template" && element.props.iter().any(|prop| {
-        matches!(prop,
-            PropNode::Directive(d) if matches!(d.name, "for" | "if" | "else-if" | "else" | "slot")
-        )
-    });
+    let offset = context.offset;
+    let fragment = is_fragment(element);
     let slot_template = element
         .props
         .iter()
@@ -98,73 +124,112 @@ fn visit(
     // consumes it without rejecting permissive Vue 3 attributes elsewhere.
     // Assigning the name to `never` was TS2322 and anchored the binding note
     // on a neighboring attribute.
-    let expected_owner = expected_native_owners.contains(&(
-        element.loc.span.start as usize,
-        element.loc.span.end as usize,
-    ));
-    if is_native_tag(element.tag) && !fragment && (!vue3_compiler_target || expected_owner) {
-        for prop in &element.props {
-            let (name, location) = match prop {
-                PropNode::Attribute(attribute) => (attribute.name, &attribute.name_loc),
-                PropNode::Directive(directive) if directive.name == "bind" => {
-                    let Some(ExpressionNode::Simple(argument)) = &directive.arg else {
-                        continue;
-                    };
-                    if !argument.is_static {
-                        continue;
-                    }
-                    if binds_dom_property(directive) {
-                        chunks.finish_run(ts);
-                        emit_dom_property_name(
-                            ts,
-                            mappings,
-                            element,
-                            &dom_property_key(directive, argument.content),
-                            &argument.loc,
-                            offset,
-                        );
-                        continue;
-                    }
-                    (argument.content, &argument.loc)
-                }
-                _ => continue,
-            };
-            // Vue accepts user data attributes independently of DOM typings.
-            if name.starts_with("data-") {
-                continue;
-            }
-            let (Ok(tag), Ok(key)) = (
-                serde_json::to_string(element.tag),
-                serde_json::to_string(name),
-            ) else {
-                continue;
-            };
-            chunks.before_check(ts, mappings.len());
-            let partial = crate::virtual_ts::generated_names::lib("Partial");
-            append!(
-                *ts,
-                "  const __vize_native_key_{}: {partial}<$NativeElement<{tag}>> = {{ ",
-                location.span.start
-            );
-            let key_start = ts.len();
-            ts.push_str(key.as_str());
-            let key_end = ts.len();
-            append!(
-                *ts,
-                ": undefined as never }};\n  void __vize_native_key_{};\n",
-                location.span.start
-            );
-            mappings.push(VizeMapping {
-                gen_range: key_start..key_end,
-                src_range: (offset + location.span.start) as usize
-                    ..(offset + location.span.end) as usize,
-                sub_spans: Vec::new(),
-            });
-            chunks.after_check(ts, mappings, owner);
-        }
+    let span = (element.loc.span.start, element.loc.span.end);
+    let expected_owner = context
+        .expected_native_owners
+        .contains(&(span.0 as usize, span.1 as usize));
+    if is_native_tag(element.tag)
+        && !fragment
+        && (!context.vue3_compiler_target || expected_owner)
+        && (context.moved.is_empty() || !context.moved.contains(&span))
+    {
+        emit_element_names_inner(
+            ts,
+            mappings,
+            element,
+            offset,
+            Some(NameChunkContext {
+                chunks: &mut *chunks,
+                owner,
+            }),
+        );
     }
     for child in &element.children {
-        visit(ts, mappings, child, offset, native_options, chunks, owner);
+        visit(ts, mappings, child, context, chunks, owner);
+    }
+}
+
+/// The name checks of one native element.
+pub(super) fn emit_element_names(
+    ts: &mut crate::virtual_ts::TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    element: &vize_relief::ElementNode<'_>,
+    offset: u32,
+) {
+    emit_element_names_inner(ts, mappings, element, offset, None);
+}
+
+fn emit_element_names_inner(
+    ts: &mut crate::virtual_ts::TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    element: &vize_relief::ElementNode<'_>,
+    offset: u32,
+    mut isolation: Option<NameChunkContext<'_, '_, '_>>,
+) {
+    for prop in &element.props {
+        let (name, location) = match prop {
+            PropNode::Attribute(attribute) => (attribute.name, &attribute.name_loc),
+            PropNode::Directive(directive) if directive.name == "bind" => {
+                let Some(ExpressionNode::Simple(argument)) = &directive.arg else {
+                    continue;
+                };
+                if !argument.is_static {
+                    continue;
+                }
+                if binds_dom_property(directive) {
+                    if let Some(context) = &mut isolation {
+                        context.chunks.finish_run(ts);
+                    }
+                    emit_dom_property_name(
+                        ts,
+                        mappings,
+                        element,
+                        &dom_property_key(directive, argument.content),
+                        &argument.loc,
+                        offset,
+                    );
+                    continue;
+                }
+                (argument.content, &argument.loc)
+            }
+            _ => continue,
+        };
+        // Vue accepts user data attributes independently of DOM typings.
+        if name.starts_with("data-") {
+            continue;
+        }
+        let (Ok(tag), Ok(key)) = (
+            serde_json::to_string(element.tag),
+            serde_json::to_string(name),
+        ) else {
+            continue;
+        };
+        if let Some(context) = &mut isolation {
+            context.chunks.before_check(ts, mappings.len());
+        }
+        let partial = crate::virtual_ts::generated_names::lib("Partial");
+        append!(
+            *ts,
+            "  const __vize_native_key_{}: {partial}<$NativeElement<{tag}>> = {{ ",
+            location.span.start
+        );
+        let key_start = ts.len();
+        ts.push_str(key.as_str());
+        let key_end = ts.len();
+        append!(
+            *ts,
+            ": undefined as never }};\n  void __vize_native_key_{};\n",
+            location.span.start
+        );
+        mappings.push(VizeMapping {
+            gen_range: key_start..key_end,
+            src_range: (offset + location.span.start) as usize
+                ..(offset + location.span.end) as usize,
+            sub_spans: Vec::new(),
+        });
+        if let Some(context) = &mut isolation {
+            context.chunks.after_check(ts, mappings, context.owner);
+        }
     }
 }
 

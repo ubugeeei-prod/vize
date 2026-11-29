@@ -1,6 +1,8 @@
 //! Exact #7832 inputs with explicit, independent reference-path variants.
-#![expect(clippy::unwrap_used, reason = "fixture assertions panic")]
-#![expect(
+// Clippy's relative tests/ input heuristic can suppress these lints, so these
+// existing fixture permissions cannot require a diagnostic.
+#![allow(clippy::unwrap_used, reason = "fixture assertions panic")]
+#![allow(
     clippy::indexing_slicing,
     reason = "test support fails on malformed authored fixture fields"
 )]

@@ -23,6 +23,7 @@ import { automationShellPath, readAutomationPrograms } from "./support/automatio
 import { parse } from "yaml";
 
 import { aggregateNeedsResults } from "../../tools/support/compat/github/require-needs-success.ts";
+import { restoreMarquetteHistoryEvidence } from "./support/marquette-docs-workflow.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const workflow = parse(
@@ -272,9 +273,11 @@ void test("PR and merge queue preserve package tests, native declaration, type a
 void test("public native evidence remains reachable after prior build or package test failure", () => {
   // Scheduled and manual qualification retain the complete package history.
   assert.equal(history.runs.using, "composite");
-  assert.equal(history.runs.steps.length, 10);
+  const original = structuredClone(history.runs);
+  restoreMarquetteHistoryEvidence(original);
+  assert.equal(original.steps.length, 10);
   assert.equal(history.inputs.partition.default, "all");
-  const [, execute, , , qualification, upload, style, oxlint, cleanup, fault] = history.runs.steps;
+  const [, execute, , , qualification, upload, style, oxlint, cleanup, fault] = original.steps;
   assert.equal(
     execute.if,
     "${{ success() && job.status == 'success' && inputs.partition == 'all' }}",

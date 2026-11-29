@@ -77,10 +77,11 @@ pub(crate) use reserved_props::{
 };
 pub(crate) use statements::{
     ExpressionListEmitContext, generate_expressions, generate_expressions_in_enclosing_guard,
-    guarded_callback_reads,
+    generate_isolated_interpolations, guarded_callback_reads, should_isolate_interpolations,
 };
 pub(crate) use ts_suppression_comments::{
     CallbackParameterRewrite, callback_parameters_on_ignored_line,
     callback_parameters_on_ignored_line_with_ranges,
 };
 pub(crate) use value_checks::{TemplateValueCheckTables, TemplateValueChecks};
+pub(crate) use vif_chain::is_v_if_chain_boundary;

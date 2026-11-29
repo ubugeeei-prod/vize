@@ -3,8 +3,9 @@
 //! Slot outlet spreads intentionally follow the shipped lane's fixed order:
 //! first object `v-bind`, then first object `v-on`, then entry props.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::camelize;
-use vize_l2::op::{BindOp, BindingOp, OnOp, SlotOp};
+use vize_l2::op::{BindOp, BindingOp, DynamicName, OnOp, SlotOp};
 
 use super::buf::Buf;
 use super::js::{escape_js_string, is_valid_js_identifier};
@@ -16,8 +17,8 @@ use super::props_bind::is_emitted_key_bind;
 use super::{EmitCx, EmitError};
 use super::{UnsupportedReason as Reason, merge, style};
 
-pub(super) fn emit_props(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_props<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     slot: &SlotOp<'_>,
     key: Option<&str>,
 ) -> Result<(), EmitError> {
@@ -27,8 +28,8 @@ pub(super) fn emit_props(
     emit_props_object(cx, slot, key)
 }
 
-fn emit_spread_props(
-    cx: &mut EmitCx<'_>,
+fn emit_spread_props<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     slot: &SlotOp<'_>,
     key: Option<&str>,
 ) -> Result<(), EmitError> {
@@ -97,18 +98,24 @@ fn first_on_spread<'a>(bindings: &'a [BindingOp<'a>]) -> Option<&'a OnOp<'a>> {
     })
 }
 
-fn push_spread_separator(cx: &mut EmitCx<'_>, first: &mut bool) {
+fn push_spread_separator<L: DomLinks>(cx: &mut EmitCx<'_, L>, first: &mut bool) {
     if !*first {
         cx.buf.push(", ");
     }
     *first = false;
 }
 
-fn emit_bind_spread_expr(cx: &mut EmitCx<'_>, bind: &BindOp<'_>) -> Result<(), EmitError> {
+fn emit_bind_spread_expr<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    bind: &BindOp<'_>,
+) -> Result<(), EmitError> {
     bind_value(bind)?.emit_authored(cx, bind)
 }
 
-fn emit_on_spread_expr(cx: &mut EmitCx<'_>, on: &OnOp<'_>) -> Result<(), EmitError> {
+fn emit_on_spread_expr<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    on: &OnOp<'_>,
+) -> Result<(), EmitError> {
     let source = match on.expression() {
         Some(expr) => super::js::expr_source(&expr, false)
             .ok_or_else(|| EmitError::unsupported_at(Reason::ObjectOnHandlerNotJs, expr.span()))?,
@@ -127,14 +134,19 @@ fn emit_on_spread_expr(cx: &mut EmitCx<'_>, on: &OnOp<'_>) -> Result<(), EmitErr
     {
         cx.push_prefixed_expr(&expr, Site::Expression)?;
     } else {
-        cx.buf.push(source.as_str());
+        let span = on
+            .expression()
+            .map_or(crate::targets::dom::artifact::links::UNAUTHORED, |expr| {
+                cx.node_span(expr.source(), expr.span())
+            });
+        cx.push_expr(source.as_str(), span);
     }
     cx.buf.push(", true)");
     Ok(())
 }
 
-fn emit_props_object(
-    cx: &mut EmitCx<'_>,
+fn emit_props_object<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     slot: &SlotOp<'_>,
     key: Option<&str>,
 ) -> Result<(), EmitError> {
@@ -143,7 +155,7 @@ fn emit_props_object(
     let mut first = true;
     if let Some(key) = key {
         cx.buf.push(" key: ");
-        cx.buf.push(key);
+        cx.push_noted(key);
         first = false;
     }
     for piece in list.iter() {
@@ -152,6 +164,8 @@ fn emit_props_object(
         }
         push_prop_separator(cx, &mut first);
         match piece {
+            // The compatibility codegen links an outlet's bound props, not
+            // its static ones.
             Piece::Attr(attr) => {
                 push_camel_key(cx, attr.name);
                 cx.buf.push(": \"");
@@ -164,7 +178,12 @@ fn emit_props_object(
                 if !emit_dynamic_bind_pair(cx, bind)? {
                     let value = bind_value(bind)?;
                     let key = static_bind_key(bind, StaticBindKeyCasing::Camelize)?;
-                    push_key(cx, key.as_str());
+                    match bind.name {
+                        Some(DynamicName::Static(name)) if L::RECORDING => {
+                            push_named_key(cx, key.as_str(), name);
+                        }
+                        _ => push_key(cx, key.as_str()),
+                    }
                     cx.buf.push(": ");
                     if key.as_str() == "class" {
                         cx.buf.use_normalize_class();
@@ -221,7 +240,7 @@ fn is_object_spread_piece(piece: &Piece<'_>) -> bool {
     }
 }
 
-fn push_prop_separator(cx: &mut EmitCx<'_>, first: &mut bool) {
+fn push_prop_separator<L: DomLinks>(cx: &mut EmitCx<'_, L>, first: &mut bool) {
     if !*first {
         cx.buf.push(",");
     }
@@ -229,12 +248,30 @@ fn push_prop_separator(cx: &mut EmitCx<'_>, first: &mut bool) {
     *first = false;
 }
 
-fn push_camel_key(cx: &mut EmitCx<'_>, name: &str) {
+fn push_camel_key<L: DomLinks>(cx: &mut EmitCx<'_, L>, name: &str) {
     let key = camelize(name);
     push_key(cx, key.as_str());
 }
 
-fn push_key(cx: &mut EmitCx<'_>, key: &str) {
+/// [`push_key`] generated from the authored name `name`.
+#[cold]
+#[inline(never)]
+fn push_named_key<L: DomLinks>(cx: &mut EmitCx<'_, L>, key: &str, name: &str) {
+    let Some(span) = crate::targets::dom::artifact::links::authored_span(cx.source, name) else {
+        push_key(cx, key);
+        return;
+    };
+    if is_valid_js_identifier(key) {
+        cx.buf.push_named(key, span, name);
+    } else {
+        cx.buf.push("\"");
+        cx.buf
+            .push_named(escape_js_string(key).as_str(), span, name);
+        cx.buf.push("\"");
+    }
+}
+
+fn push_key<L: DomLinks>(cx: &mut EmitCx<'_, L>, key: &str) {
     if is_valid_js_identifier(key) {
         cx.buf.push(key);
     } else {

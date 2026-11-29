@@ -11,6 +11,7 @@ export interface CargoPackage {
   readonly id: string;
   readonly name: string;
   readonly manifest_path: string;
+  readonly targets?: readonly { readonly name: string; readonly kind: readonly string[] }[];
   readonly dependencies: readonly CargoDependency[];
 }
 export interface CargoMetadata {

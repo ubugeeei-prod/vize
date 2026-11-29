@@ -11,6 +11,7 @@ mod storage;
 #[cfg(test)]
 mod tests;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 use vize_l0::id::NodeId;
 use vize_l0::{Span, String};
@@ -34,7 +35,7 @@ pub(super) struct PatchAnalysis {
     pub dynamic_props: StdVec<String>,
 }
 
-impl super::EmitCx<'_> {
+impl<L: DomLinks> super::EmitCx<'_, L> {
     pub(super) fn materialize_patch_facts<'a>(
         &mut self,
         owner: Option<NodeId>,

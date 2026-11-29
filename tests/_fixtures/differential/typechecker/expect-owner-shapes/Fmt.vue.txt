@@ -1,0 +1,4 @@
+<script setup lang="ts">
+defineProps<{ format: (value: string) => string; label?: string }>()
+</script>
+<template><p>{{ format("a") }}</p></template>

@@ -1,5 +1,6 @@
 //! Annotations remain in L2 for analysis and are omitted only from rendered children.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::Op;
 
 pub(super) fn is_annotation(op: &Op<'_>) -> bool {
@@ -27,7 +28,7 @@ pub(super) fn is_annotation(op: &Op<'_>) -> bool {
 }
 
 /// Omitted children still consume their L2 page id, keeping later facts aligned.
-pub(super) fn skip(cx: &mut super::EmitCx<'_>, op: &Op<'_>) -> bool {
+pub(super) fn skip<L: DomLinks>(cx: &mut super::EmitCx<'_, L>, op: &Op<'_>) -> bool {
     if is_annotation(op) {
         let _id = cx.walk.mint();
         true
