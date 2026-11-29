@@ -1,3 +1,4 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::ComponentOp;
 
 use vize_l2::analysis::slot_facts::SlotAnalysis;
@@ -17,8 +18,8 @@ pub(super) struct Args<'a> {
     pub(super) captures_scope: bool,
 }
 
-pub(super) fn emit(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     args: Args<'_>,
 ) -> Result<(), EmitError> {
@@ -53,6 +54,7 @@ pub(super) fn emit(
                 args.spread,
                 &component.bindings,
                 args.captures_scope,
+                L::at(|| component.span),
             );
             cx.transition_slot_root = previous;
             result

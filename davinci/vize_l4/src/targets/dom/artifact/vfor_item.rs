@@ -1,5 +1,6 @@
 //! Native element v-for item wrappers.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::id::NodeId;
 use vize_l2::op::ElementOp;
 
@@ -7,8 +8,8 @@ use super::buf::Buf;
 use super::props_static::PropHoistPosition;
 use super::{EmitCx, EmitError, directive, vnode};
 
-pub(super) fn emit_element(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     id: Option<NodeId>,
     stable: bool,
@@ -36,8 +37,8 @@ pub(super) fn emit_element(
     })
 }
 
-fn emit_block(
-    cx: &mut EmitCx<'_>,
+fn emit_block<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     key: Option<&str>,
     id: Option<NodeId>,
@@ -66,8 +67,8 @@ fn emit_block(
     })
 }
 
-fn register_props_hoist(
-    cx: &mut EmitCx<'_>,
+fn register_props_hoist<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {

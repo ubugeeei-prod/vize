@@ -1,3 +1,4 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::expr::{ExprRef, OpaqueReason};
 use vize_l2::op::{InterpolationOp, Op};
 
@@ -23,8 +24,8 @@ pub(super) enum ChildMode {
     GenerateNode,
 }
 
-pub(in crate::targets::dom::artifact) fn emit_inline(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_inline<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     ops: &[Op<'_>],
 ) -> Result<(), EmitError> {
     match ops {
@@ -43,23 +44,28 @@ pub(in crate::targets::dom::artifact) fn emit_inline(
     }
 }
 
-pub(super) fn emit_inner_fragment(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_inner_fragment<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     ops: &[Op<'_>],
     key: Option<&str>,
     attributes: &[FragmentAttr],
     class: Option<&FragmentClass>,
     mode: ChildMode,
+    unit: L::At,
 ) -> Result<(), EmitError> {
     cx.use_open_block();
     cx.use_element_block();
     cx.buf.use_fragment();
-    cx.buf.push("(");
+    match L::span(unit) {
+        Some(span) => cx.buf.push_mapped("(", span.start),
+        None => cx.buf.push("("),
+    }
     if !cx.untracked_children {
         cx.buf.push(Buf::open_block_alias());
         cx.buf.push("(), ");
     }
-    cx.buf.push(cx.element_block_alias());
+    let alias = cx.element_block_alias();
+    cx.buf.push(alias);
     cx.buf.push("(");
     cx.buf.push(Buf::fragment_alias());
     emit_fragment_props(cx, key, attributes, class)?;
@@ -68,8 +74,8 @@ pub(super) fn emit_inner_fragment(
     Ok(())
 }
 
-fn emit_fragment_props(
-    cx: &mut EmitCx<'_>,
+fn emit_fragment_props<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     key: Option<&str>,
     attributes: &[FragmentAttr],
     class: Option<&FragmentClass>,
@@ -89,7 +95,7 @@ fn emit_fragment_props(
     if let Some(key) = key {
         start_fragment_prop(cx, &mut first, multiline);
         cx.buf.push("key: ");
-        cx.buf.push(key);
+        cx.push_noted(key);
     }
     for attr in attributes {
         start_fragment_prop(cx, &mut first, multiline);
@@ -114,7 +120,7 @@ fn emit_fragment_props(
     Ok(())
 }
 
-fn start_fragment_prop(cx: &mut EmitCx<'_>, first: &mut bool, multiline: bool) {
+fn start_fragment_prop<L: DomLinks>(cx: &mut EmitCx<'_, L>, first: &mut bool, multiline: bool) {
     if !*first {
         cx.buf.push(",");
         if !multiline {
@@ -127,7 +133,10 @@ fn start_fragment_prop(cx: &mut EmitCx<'_>, first: &mut bool, multiline: bool) {
     *first = false;
 }
 
-fn emit_wrapper_class(cx: &mut EmitCx<'_>, class: &FragmentClass) -> Result<(), EmitError> {
+fn emit_wrapper_class<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    class: &FragmentClass,
+) -> Result<(), EmitError> {
     let prefixed;
     let dynamic_source = match &class.dynamic_source {
         Some(source) if cx.prefixing() => {
@@ -170,7 +179,7 @@ fn emit_wrapper_class(cx: &mut EmitCx<'_>, class: &FragmentClass) -> Result<(), 
     Ok(())
 }
 
-fn push_static_key(cx: &mut EmitCx<'_>, key: &str) {
+fn push_static_key<L: DomLinks>(cx: &mut EmitCx<'_, L>, key: &str) {
     if is_valid_js_identifier(key) {
         cx.buf.push(key);
         return;
@@ -180,8 +189,8 @@ fn push_static_key(cx: &mut EmitCx<'_>, key: &str) {
     cx.buf.push("\"");
 }
 
-fn emit_fragment_children(
-    cx: &mut EmitCx<'_>,
+fn emit_fragment_children<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     ops: &[Op<'_>],
     mode: ChildMode,
 ) -> Result<(), EmitError> {
@@ -201,7 +210,7 @@ fn emit_fragment_children(
     Ok(())
 }
 
-fn emit_force_array(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Result<(), EmitError> {
+fn emit_force_array<L: DomLinks>(cx: &mut EmitCx<'_, L>, ops: &[Op<'_>]) -> Result<(), EmitError> {
     let mut rest = ops;
     let mut first = true;
     while let Some((op, tail)) = rest.split_first() {
@@ -223,7 +232,10 @@ fn emit_force_array(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Result<(), EmitError
     Ok(())
 }
 
-fn emit_generate_node(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Result<(), EmitError> {
+fn emit_generate_node<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    ops: &[Op<'_>],
+) -> Result<(), EmitError> {
     let mut first = true;
     for op in ops {
         if crate::targets::dom::artifact::annotations::skip(cx, op) {
@@ -251,8 +263,8 @@ fn emit_generate_node(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Result<(), EmitErr
     Ok(())
 }
 
-fn emit_gen_interp(
-    cx: &mut EmitCx<'_>,
+fn emit_gen_interp<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     interp: &InterpolationOp<'_>,
     first: &mut bool,
 ) -> Result<(), EmitError> {
@@ -280,16 +292,22 @@ fn emit_gen_interp(
             for part in parts.iter() {
                 start_item(cx, first);
                 if part.dynamic {
-                    emit_dynamic_part(cx, part.text.as_str(), part.raw_html, Site::Expression)?;
+                    emit_dynamic_part(
+                        cx,
+                        part.text.as_str(),
+                        L::at(|| part.span),
+                        part.raw_html,
+                        Site::Expression,
+                    )?;
                 } else {
-                    emit_plain_text_vnode(cx, part.text.as_str());
+                    emit_plain_text_vnode(cx, part.text.as_str(), L::at(|| part.span));
                 }
             }
             Ok(())
         }
         ExprRef::Opaque(opaque) if is_empty_interpolation(opaque) => {
             start_item(cx, first);
-            emit_to_display_string(cx, "");
+            emit_to_display_string(cx, "", L::unauthored());
             Ok(())
         }
         _ => {
@@ -299,7 +317,7 @@ fn emit_gen_interp(
     }
 }
 
-fn emit_node_child(cx: &mut EmitCx<'_>, op: &Op<'_>) -> Result<(), EmitError> {
+fn emit_node_child<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) -> Result<(), EmitError> {
     match op {
         Op::Element(element) if cx.hoist_static && is_hoistable(element, cx.is_ts) => {
             emit_hoisted_element(cx, element)
@@ -308,7 +326,7 @@ fn emit_node_child(cx: &mut EmitCx<'_>, op: &Op<'_>) -> Result<(), EmitError> {
     }
 }
 
-fn emit_inline_child(cx: &mut EmitCx<'_>, op: &Op<'_>) -> Result<(), EmitError> {
+fn emit_inline_child<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) -> Result<(), EmitError> {
     match op {
         Op::Text(_) => emit_create_text_vnode(cx, core::slice::from_ref(op)),
         Op::Interpolation(interp) => {
@@ -324,7 +342,7 @@ fn emit_inline_child(cx: &mut EmitCx<'_>, op: &Op<'_>) -> Result<(), EmitError> 
     }
 }
 
-fn start_item(cx: &mut EmitCx<'_>, first: &mut bool) {
+fn start_item<L: DomLinks>(cx: &mut EmitCx<'_, L>, first: &mut bool) {
     if !*first {
         cx.buf.push(",");
     }

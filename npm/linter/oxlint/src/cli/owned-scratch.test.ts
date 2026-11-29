@@ -5,10 +5,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { createOwnedScratch } from "./owned-scratch.ts";
 
-const moduleUrl = new URL("./owned-scratch.ts", import.meta.url).href;
+const exitedProgram = fileURLToPath(new URL("./test-programs/exited-pid.ts", import.meta.url));
+const killedProgram = fileURLToPath(
+  new URL("./test-programs/owned-scratch-and-kill.ts", import.meta.url),
+);
 const host = createHash("sha256").update(os.hostname()).digest("hex").slice(0, 8);
 
 function withBase(run: (base: string) => void): void {
@@ -22,7 +26,7 @@ function withBase(run: (base: string) => void): void {
 
 /** A pid that has exited: the child is reaped before spawnSync returns. */
 function exitedPid(): number {
-  const child = spawnSync(process.execPath, ["-e", ""]);
+  const child = spawnSync(process.execPath, ["--experimental-strip-types", exitedProgram]);
   assert.equal(child.status, 0);
   return child.pid;
 }
@@ -61,14 +65,7 @@ void test("entries of exited runs on this host are reaped; live and foreign ones
 void test("a killed run's scratch is removed by the next run", () => {
   withBase((base) => {
     const root = path.join(base, "root");
-    const script = [
-      `const { createOwnedScratch } = await import(${JSON.stringify(moduleUrl)});`,
-      `const scratch = createOwnedScratch(${JSON.stringify(root)}, "");`,
-      `(await import("node:fs")).writeFileSync(scratch + "/copy.vue", "<template />");`,
-      `process.stdout.write(scratch);`,
-      `process.kill(process.pid, "SIGKILL");`,
-    ].join("\n");
-    const child = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+    const child = spawnSync(process.execPath, ["--experimental-strip-types", killedProgram, root], {
       encoding: "utf8",
     });
     assert.equal(child.signal, process.platform === "win32" ? null : "SIGKILL");

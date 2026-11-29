@@ -1,3 +1,4 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::id::NodeId;
 use vize_l2::op::{BindingOp, ElementOp, Op};
 
@@ -56,8 +57,8 @@ pub(super) fn has_dynamic_key_binding(element: &ElementOp<'_>) -> bool {
     })
 }
 
-pub(super) fn direct_static_children_hoisted(
-    cx: &EmitCx<'_>,
+pub(super) fn direct_static_children_hoisted<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     element: &ElementOp<'_>,
     id: Option<NodeId>,
 ) -> bool {

@@ -1,10 +1,14 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::{BindingOp, ElementOp, Op};
 
 use super::buf::Buf;
 use super::props_static::PropHoistPosition;
 use super::{EmitCx, EmitError};
 
-pub(super) fn emit_transition_child(cx: &mut EmitCx<'_>, op: &Op<'_>) -> Result<bool, EmitError> {
+pub(super) fn emit_transition_child<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    op: &Op<'_>,
+) -> Result<bool, EmitError> {
     if !cx.transition_slot_root {
         return Ok(false);
     }

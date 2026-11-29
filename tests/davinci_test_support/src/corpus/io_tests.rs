@@ -89,7 +89,7 @@ fn removed_selected_source_fails_instead_of_omitting_corpus_evidence() {
         .expect("selected corpus source");
     let mut files = Vec::new();
     collect_vue_files(scratch.path(), &mut files);
-    assert_eq!(files, [path.clone()]);
+    assert_eq!(files.as_slice(), std::slice::from_ref(&path));
     fs::remove_file(&path).expect("remove selected corpus source");
     let error = fs::read_to_string(&path).expect_err("selected source was removed");
     assert_eq!(error.kind(), io::ErrorKind::NotFound);

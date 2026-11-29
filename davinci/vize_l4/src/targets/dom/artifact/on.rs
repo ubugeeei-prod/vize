@@ -8,6 +8,7 @@ mod wrapped;
 #[cfg(test)]
 mod tests;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 pub(super) use cache::{
     bypasses_component_cache, caches_owned_handler, needs_handler_cache as caches_handler,
 };
@@ -138,21 +139,29 @@ pub(super) fn is_inline_handler_source(source: &str) -> bool {
         || source.contains(' ')
 }
 
-pub(super) fn emit_on_pair(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_on_pair<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     on: &OnOp<'_>,
     is_plain_element: bool,
 ) -> Result<(), EmitError> {
     if super::on_dynamic::is_dynamic_on_name(on) {
         return super::on_dynamic::emit_pair(cx, on, is_plain_element);
     }
-    super::js::push_ident_key(cx, event_key_for(on, is_plain_element)?.as_str());
+    {
+        let key = event_key_for(on, is_plain_element)?;
+        match on.name {
+            Some(vize_l2::op::DynamicName::Static(name)) if L::RECORDING => {
+                cx.push_named_key(key.as_str(), name);
+            }
+            _ => super::js::push_ident_key(cx, key.as_str()),
+        }
+    }
     cx.buf.push(": ");
     emit_on_value(cx, on, is_plain_element)
 }
 
-pub(super) fn emit_on_value(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_on_value<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     on: &OnOp<'_>,
     is_plain_element: bool,
 ) -> Result<(), EmitError> {
