@@ -73507,6 +73507,71 @@
       }
     },
     {
+      "id": "typechecker/tsx-union-required-props/one-union-member",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "tsx-union-required-props/tsconfig.json.txt",
+          "role": "strict-tsx-check-config",
+          "sha256": "447a4d7223dc0fc59220f8817ccd78975ce8df79720c82cf9e89e139534cd6a3"
+        },
+        {
+          "path": "tsx-union-required-props/tsconfig.exact.json.txt",
+          "role": "exact-optional-check-config",
+          "sha256": "9656561e46a1b1209afea30b456835daca2ed7b80434961d0b95910221799fea"
+        },
+        {
+          "path": "tsx-union-required-props/src/ClassProps.vue.txt",
+          "role": "fallthrough-named-union-props-component",
+          "sha256": "d51a7ad12f6a70336b3b8607ea3a33f1f6db33922a1b8db7ce0cb5d7929f00b0"
+        },
+        {
+          "path": "tsx-union-required-props/src/KebabProps.vue.txt",
+          "role": "kebab-declared-union-props-component",
+          "sha256": "37aa3933748d17460abd88545960fa6ac53ae65d7e64be920477f56aedf2f5fe"
+        },
+        {
+          "path": "tsx-union-required-props/src/KindProps.vue.txt",
+          "role": "discriminated-union-props-component",
+          "sha256": "321efb1e5e18a3aaf72be2b3cd98191d70098084e96c2be80753d3249f9c9d0d"
+        },
+        {
+          "path": "tsx-union-required-props/src/RequiredProps.vue.txt",
+          "role": "required-props-component",
+          "sha256": "ffb71a4f30659c27d2a4d49ce8cdcb2ebfef3aa09c17293cf9001e4a2beb3127"
+        },
+        {
+          "path": "tsx-union-required-props/src/UnionProps.vue.txt",
+          "role": "issue-authored-union-props-component",
+          "sha256": "707b7d1b4f2c9f0448f2dc0eb732290fd1a853aec327f9f1e027465393dc7674"
+        },
+        {
+          "path": "tsx-union-required-props/src/use.tsx.txt",
+          "role": "issue-authored-tsx-required-union-props-regression",
+          "sha256": "4c41a5b48b3a840f555712ee96d59051bdb24e40a3e5de6940de50166afdd1fb"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx"
+            ],
+            "selector": "check_tsx_union_required_props_cli::check_tsx_requires_the_props_of_one_union_member; a TSX element of a union-props component satisfies the required props of one member as in vue-tsc 3.3.14, under both exactOptionalPropertyTypes modes, and a spread value another member declares is checked, which vue-tsc leaves unchecked. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/typed-use-slots-13578/inferred-dollar-slots",
       "state": "active",
       "targets": [
