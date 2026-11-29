@@ -283,6 +283,9 @@ crates/vize/src/commands/content_mapper/helper-abi.json text eol=lf
 tests/_fixtures/differential/typechecker/static-template-ref-runtime-11377/StaticRef.vue.txt -text
 tests/_fixtures/differential/typechecker/static-template-ref-uninitialized-runtime-11377/StaticRef.vue.txt -text
 
+# The native host setup witness authenticates the exact LF source bytes.
+npm/native-host-fixture/src/App.vue text eol=lf
+
 # Frozen source copies are hashed byte for byte.
 tests/_fixtures/byte-custody/** -text
 
@@ -292,6 +295,3 @@ tools/benchmarks/fixtures/client-vue-resolution-13795/** -text
 tests/_fixtures/differential/compiler/imported-props-aliased-specifier/** -text
 tests/_fixtures/differential/compiler/imported-props-module-scoped-names/** -text
 tests/_fixtures/differential/compiler/vue-declaration-props-13577/** -text
-
-# The native host setup witness authenticates the exact LF source bytes.
-npm/native-host-fixture/src/App.vue text eol=lf
