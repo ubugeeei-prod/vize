@@ -19,7 +19,7 @@ const record = componentIntersectionLayoutSourceRecord();
 void test("the complete physical layout restores the six exact original source images", () => {
   authenticateComponentIntersectionLayoutPhysical();
   assert.equal(record.files.length, 6);
-  assert.equal(record.physicalDependencies.length, 6);
+  assert.equal(record.physicalDependencies.length, 7);
   for (const entry of record.files) {
     const actual = fs.readFileSync(new URL(`../../${entry.path}`, import.meta.url), "utf8");
     assert.equal(actual, entry.after.wholeUtf8);
@@ -95,6 +95,6 @@ void test("observation cannot mutate the cached layout authority", () => {
   view.files.length = 0;
   view.physicalDependencies.length = 0;
   assert.equal(componentIntersectionLayoutSourceRecord().files.length, 6);
-  assert.equal(componentIntersectionLayoutSourceRecord().physicalDependencies.length, 6);
+  assert.equal(componentIntersectionLayoutSourceRecord().physicalDependencies.length, 7);
   authenticateComponentIntersectionLayoutPhysical();
 });

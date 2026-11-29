@@ -24,7 +24,7 @@ type LayoutRecord = {
 const repository = new URL("../../../../", import.meta.url);
 const recordPath =
   "tests/_fixtures/tooling/component-intersection-qualification-layout-13689-source.json";
-const recordSha = "c4a4d3316e5f2e3b39b852448d43a1e48c5998d6e18005a79c4afe9d77fe100c";
+const recordSha = "262b9cc31c86874896ee49de7d653d8732e11128230f2cc4b8dfcbb087bb7def";
 const paths = [
   "crates/vize_canon/src/virtual_ts/generated_names.rs",
   "crates/vize_canon/src/virtual_ts/generator.rs",
@@ -38,6 +38,7 @@ const dependencies = [
   "crates/vize_canon/src/virtual_ts/generated_names/tests.rs",
   "crates/vize_canon/src/virtual_ts/generator/name_bindings.rs",
   "npm/cli/virtual-ts-component-props.d.ts",
+  "npm/cli/virtual-ts-component-props.d.cts",
   "npm/cli/scripts/component-usage-exports.ts",
   "npm/cli/scripts/generate-content-mapper-types.ts",
 ];
@@ -70,7 +71,7 @@ function record(): LayoutRecord {
   assert.equal(value.issue, 13689);
   assert.equal(value.pullRequest, 13912);
   assert.equal(value.beforeSourceRevision, "6a4cb592d6025390db3b1c7bb109566526aff3ea");
-  assert.equal(value.sourceRevision, "668cd917c3bf8335afa768597fe72de8ac72d6a8");
+  assert.equal(value.sourceRevision, "9a0e34bd132d047293551c692c5163f658c50920");
   assert.deepEqual(value.credit, { compiled: false, native: false, performance: false });
   assert.deepEqual(
     value.files.map((entry) => entry.path),
