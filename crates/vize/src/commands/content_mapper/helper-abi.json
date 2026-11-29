@@ -46,6 +46,7 @@
     "$TemplateRefUnwrap",
     "$TemplateRefUnwrapNarrowed",
     "$UsageEmitPropsBox",
+    "$UsageInstanceProps",
     "$UsageLibrary",
     "$UsageNativeFallthroughBox",
     "$UsageProps",
@@ -131,15 +132,15 @@
         },
         {
           "path": "virtual-ts.d.cts",
-          "sha256": "e9d74e7eccd5201a4662b072fb2cd8317a204858ad8874ed8a31f569874485cc"
+          "sha256": "467b9eb2b5dd8b7a756d28c389f6a68295464e842f3a27d590ae9db9f68ceff7"
         },
         {
           "path": "virtual-ts.d.mts",
-          "sha256": "e9d74e7eccd5201a4662b072fb2cd8317a204858ad8874ed8a31f569874485cc"
+          "sha256": "467b9eb2b5dd8b7a756d28c389f6a68295464e842f3a27d590ae9db9f68ceff7"
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "e9d74e7eccd5201a4662b072fb2cd8317a204858ad8874ed8a31f569874485cc"
+          "sha256": "467b9eb2b5dd8b7a756d28c389f6a68295464e842f3a27d590ae9db9f68ceff7"
         }
       ]
     },
@@ -191,7 +192,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "e9d74e7eccd5201a4662b072fb2cd8317a204858ad8874ed8a31f569874485cc"
+          "sha256": "467b9eb2b5dd8b7a756d28c389f6a68295464e842f3a27d590ae9db9f68ceff7"
         }
       ]
     },
@@ -239,7 +240,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "e9d74e7eccd5201a4662b072fb2cd8317a204858ad8874ed8a31f569874485cc"
+          "sha256": "467b9eb2b5dd8b7a756d28c389f6a68295464e842f3a27d590ae9db9f68ceff7"
         }
       ]
     }

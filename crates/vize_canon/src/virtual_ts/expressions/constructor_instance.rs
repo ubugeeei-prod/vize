@@ -113,7 +113,15 @@ pub(crate) fn append_usage_props(
 ) {
     let is_any = shared_types::IS_ANY.select(hoisted);
     let record = crate::virtual_ts::generated_names::lib("Record");
-    if let Some(pair) = pair {
+    if let Some(pair) = pair.filter(|_| hoisted) {
+        // Preserve the captured constructor result, while sharing the same
+        // non-distributive component/instance predicates across every usage.
+        let usage_props = shared_types::USAGE_INSTANCE_PROPS.select(true);
+        append!(
+            *ts,
+            "{usage_props}<typeof {component}, (typeof {pair}.withArguments extends {{ $props: unknown }} ? typeof {pair}.withArguments : typeof {pair}.withoutArguments)>;\n"
+        );
+    } else if let Some(pair) = pair {
         let props = usage_raw_props(component, pair, hoisted);
         append!(
             *ts,

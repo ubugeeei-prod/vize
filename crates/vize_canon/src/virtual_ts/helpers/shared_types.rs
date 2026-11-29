@@ -40,6 +40,7 @@ shared_type_refs! {
     COMPONENT_EVENTS => ("$ComponentEvents", "$ComponentEvents"),
     IS_LIBRARY_GENERIC_EXPORT => ("$IsLibraryGenericExport", "$IsLibraryGenericExport"),
     USAGE_PROPS => ("$UsageProps", "$UsageProps"),
+    USAGE_INSTANCE_PROPS => ("$UsageInstanceProps", "$UsageInstanceProps"),
     USAGE_REQUIRED_FALLTHROUGH => ("$UsageRequiredFallthrough", "$UsageRequiredFallthrough"),
     USAGE_LIBRARY => ("$UsageLibrary", "$UsageLibrary"),
     USAGE_PROPS_BOX => ("$UsagePropsBox", "$UsagePropsBox"),
