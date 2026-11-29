@@ -87,6 +87,32 @@ function segmentForLine(map: SourceMapV3, code: string, text: string): DecodedSe
   return decodeMappings(map.mappings).find((segment) => segment.generatedLine === generatedLine);
 }
 
+/**
+ * The authored position a stack frame resolves to for the code that follows
+ * `before`: the last segment at or before that generated position on its line.
+ */
+function frameAfter(
+  map: SourceMapV3,
+  code: string,
+  before: string,
+): { sourceLine: number; sourceColumn: number } | undefined {
+  const found = code.indexOf(before);
+  assert.notEqual(found, -1, `emitted module should contain ${JSON.stringify(before)}`);
+  const at = found + before.length;
+  const generatedLine = code.slice(0, at).split("\n").length - 1;
+  const generatedColumn = at - (code.lastIndexOf("\n", at - 1) + 1);
+  const segment = decodeMappings(map.mappings)
+    .filter(
+      (candidate) =>
+        candidate.generatedLine === generatedLine && candidate.generatedColumn <= generatedColumn,
+    )
+    .at(-1);
+  return segment && { sourceLine: segment.sourceLine, sourceColumn: segment.sourceColumn };
+}
+
+// `{{ message }}` is authored on line 1 (0-based), and `message` starts at column 22.
+const TEMPLATE_EXPRESSION = { sourceLine: 1, sourceColumn: 22 };
+
 // ---------------------------------------------------------------------------
 // shiftMappedLines / MappedModule
 // ---------------------------------------------------------------------------
@@ -178,7 +204,23 @@ fs.writeFileSync(sfcPath, SFC_SOURCE);
 const withoutMap = compileFile(sfcPath, new Map(), { sourceMap: false, ssr: false, vapor: false });
 assert.equal(withoutMap.map ?? null, null, "sourceMap: false must not produce a map");
 
-const compiled = compileFile(sfcPath, new Map(), { sourceMap: true, ssr: false, vapor: false });
+// Template maps are opt-in: by default the map covers the script only.
+const scriptOnly = compileFile(sfcPath, new Map(), { sourceMap: true, ssr: false, vapor: false });
+const scriptOnlyMap = parseSourceMap(scriptOnly.map);
+assert.ok(scriptOnlyMap, "sourceMap: true must produce a parseable v3 map");
+assert.notDeepEqual(
+  frameAfter(scriptOnlyMap, scriptOnly.code, "_toDisplayString("),
+  TEMPLATE_EXPRESSION,
+  "without templateSourceMap the render is not mapped to the template",
+);
+
+const compiled = compileFile(sfcPath, new Map(), {
+  sourceMap: true,
+  templateSourceMap: true,
+  ssr: false,
+  vapor: false,
+});
+assert.equal(compiled.code, scriptOnly.code, "templateSourceMap changes only the map");
 const compiledMap = parseSourceMap(compiled.map);
 assert.ok(compiledMap, "sourceMap: true must produce a parseable v3 map");
 assert.equal(compiledMap.version, 3);
@@ -198,6 +240,26 @@ assert.deepEqual(
     sourceColumn: 0,
   },
   "the copied statement resolves to its authored line and column",
+);
+// The render maps back to the template too: a frame, a breakpoint or
+// a coverage range in a template expression is not left on generated code.
+assert.deepEqual(
+  frameAfter(compiledMap, compiled.code, "_toDisplayString("),
+  TEMPLATE_EXPRESSION,
+  "a template expression resolves to its authored line and column",
+);
+const compiledForServer = compileFile(sfcPath, new Map(), {
+  sourceMap: true,
+  templateSourceMap: true,
+  ssr: true,
+  vapor: false,
+});
+const serverMap = parseSourceMap(compiledForServer.map);
+assert.ok(serverMap, "the server module must be mapped too");
+assert.deepEqual(
+  frameAfter(serverMap, compiledForServer.code, "_ssrInterpolate("),
+  TEMPLATE_EXPRESSION,
+  "a template expression of the server render resolves to its authored line and column",
 );
 
 // ---------------------------------------------------------------------------
@@ -223,6 +285,11 @@ assert.deepEqual(
   },
   "prepending the inline <style> injection moves the mapping with the code",
 );
+assert.deepEqual(
+  frameAfter(generated.map, generated.code, "_toDisplayString("),
+  TEMPLATE_EXPRESSION,
+  "the template mapping moves with the render code as well",
+);
 
 // ---------------------------------------------------------------------------
 // loadHook: a production build with build.sourcemap resolves to the .vue file
@@ -244,7 +311,7 @@ const productionState: VizePluginState = {
   scanPatterns: ["**/*.vue"],
   precompileBatchSize: 128,
   ignorePatterns: [],
-  mergedOptions: {},
+  mergedOptions: { templateSourceMap: true },
   initialized: true,
   dynamicImportAliasRules: [],
   cssAliasRules: [],
@@ -277,6 +344,18 @@ assert.equal(
   "an explicit compiler option still wins over build.sourcemap",
 );
 
+assert.equal(
+  getCompileOptionsForRequest({ ...productionState, mergedOptions: {} }, false).templateSourceMap,
+  undefined,
+  "template maps stay off unless asked for",
+);
+assert.equal(
+  getCompileOptionsForRequest({ ...productionState, viteBuildSourcemap: false }, false)
+    .templateSourceMap,
+  undefined,
+  "a template map is not asked for without a source map",
+);
+
 const loaded = await loadSfcModule(productionState, toVirtualId(sfcPath), { ssr: false });
 assert.ok(loaded && typeof loaded === "object", "the virtual SFC module should load");
 const loadedMap = loaded.map as SourceMapV3 | null;
@@ -296,6 +375,11 @@ assert.deepEqual(
     sourceColumn: 0,
   },
   "a frame in the loaded module resolves to the authored .vue line",
+);
+assert.deepEqual(
+  frameAfter(loadedMap, loaded.code, "_toDisplayString("),
+  TEMPLATE_EXPRESSION,
+  "a frame in the loaded module's inlined render resolves to the authored template",
 );
 
 fs.rmSync(projectRoot, { recursive: true, force: true });

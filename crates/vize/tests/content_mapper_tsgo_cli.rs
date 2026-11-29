@@ -19,6 +19,7 @@ mod directive_tables;
 mod dynamic_component_event_names;
 mod dynamic_template_refs;
 mod expect_element_coverage_11486;
+mod expect_owner_shapes;
 mod expect_unpacketed_owners_6258;
 mod fallthrough_value_12458;
 mod generic_component_cast_11966;

@@ -103,7 +103,7 @@ fn moved_owner_and_many_genuine_siblings_keep_exact_head_and_parameter_storage()
                 .resolution()
                 .unwrap();
             (
-                &**original as *const _,
+                &raw const **original,
                 resolution.input().aliases().as_ptr(),
                 resolution.input().collection() as *const _,
             )

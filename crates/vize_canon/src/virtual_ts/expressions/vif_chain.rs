@@ -108,6 +108,29 @@ impl<'a> VifControlFlowChain<'a> {
     }
 }
 
+/// Whether `end` is a statement boundary of `generate_expressions(exprs)`:
+/// every v-if chain the walk opens before it also closes before it. Emitting
+/// `exprs[..end]` and `exprs[end..]` as two lists then writes the same
+/// statements, so another check can be placed between them.
+pub(crate) fn is_v_if_chain_boundary(
+    exprs: &[&TemplateExpression],
+    skipped: &vize_carton::FxHashSet<(u32, u32)>,
+    end: usize,
+) -> bool {
+    let mut index = 0;
+    while index < end {
+        let Some(expr) = exprs.get(index) else {
+            return false;
+        };
+        index = if skipped.contains(&(expr.start, expr.end)) {
+            index + 1
+        } else {
+            VifControlFlowChain::collect(exprs, index).map_or(index + 1, |chain| chain.end)
+        };
+    }
+    index == end
+}
+
 struct GuardGroup<'a> {
     guard: &'a str,
     start: usize,
