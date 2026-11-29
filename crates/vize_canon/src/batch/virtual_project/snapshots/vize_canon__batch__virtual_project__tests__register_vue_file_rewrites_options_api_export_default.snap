@@ -1,5 +1,6 @@
 ---
 source: crates/vize_canon/src/batch/virtual_project/tests.rs
+assertion_line: 291
 expression: virtual_file.content.as_str()
 ---
 /// <reference lib="es2022" />
@@ -77,7 +78,7 @@ type $ComponentInstance = Omit<$AuthoredInstance, '$props' | '$emit' | '$slots'>
   $emit: $PublicEmit<Emits>;
   $slots: $PublicSlots<$Slots>;
 } & $ComponentPublicBase;
-type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<Props, {}, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : NoInfer<$ComponentInstanceFor<$ComponentInstance, {
+export type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<Props, {}, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : NoInfer<$ComponentInstanceFor<$ComponentInstance, {
   $props: Props;
   readonly __vizeRawProps?: Props;
   $emit: $PublicEmit<Emits>;
@@ -108,5 +109,11 @@ type $VueComponentOptions = {
   __isKeepAlive?: boolean;
   __isBuiltIn?: boolean;
 };
-declare const __vize_component__: $AuthoredComponent extends infer A extends object ? { readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<$NativeElement<"div">>; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Partial<$NativeElement<"div">>, Props, {}>; } & A & $ComponentConstructor & $VueComponentOptions : $AuthoredComponent;
+type __vizeComponent0_Original = $AuthoredComponent extends infer A extends object ? { readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props; readonly __vizeNativeFallthroughRoot: true; readonly __vizeFallthroughSource?: Partial<$NativeElement<"div">>; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Partial<$NativeElement<"div">>, Props, {}>; } & A & $ComponentConstructor & $VueComponentOptions : $AuthoredComponent;
+type __vizeComponent0_Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? (<T>() => T extends B ? 1 : 2) extends (<T>() => T extends A ? 1 : 2) ? true : false : false;
+type __vizeComponent0_Intersection<T> = (T extends unknown ? (value: T) => void : never) extends (value: infer I) => void ? I : never;
+type __vizeComponent0_CanName<T, I = __vizeComponent0_Intersection<T>> = 0 extends 1 & T ? false : [T] extends [never] ? false : [I] extends [never] ? false : [T] extends [object] ? __vizeComponent0_Equal<T, I> : false;
+type __vizeComponent0_Base = __vizeComponent0_CanName<__vizeComponent0_Original> extends true ? __vizeComponent0_Intersection<__vizeComponent0_Original> : {};
+export interface __vizeComponent0_Named extends __vizeComponent0_Base {}
+declare const __vize_component__: __vizeComponent0_Equal<__vizeComponent0_Original, __vizeComponent0_Named> extends true ? __vizeComponent0_Named : __vizeComponent0_Original;
 export default __vize_component__;
