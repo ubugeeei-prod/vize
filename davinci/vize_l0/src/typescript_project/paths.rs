@@ -175,14 +175,19 @@ fn path_to_tsconfig_target(path: &Path) -> CompactString {
 }
 
 pub fn normalize_path_lexically(path: &Path) -> PathBuf {
-    // Dropping `.`, `..` and repeated separators never lengthens a path, so
-    // one buffer of the input's length holds every pushed component.
+    // Removing resolved components and repeated separators never lengthens a
+    // path; unresolved parents retain their original depth in the same buffer.
     let mut normalized = PathBuf::with_capacity(path.as_os_str().len());
     for component in path.components() {
         match component {
             std::path::Component::CurDir => {}
             std::path::Component::ParentDir => {
-                if !normalized.pop() {
+                if matches!(
+                    normalized.components().next_back(),
+                    Some(std::path::Component::Normal(_))
+                ) {
+                    normalized.pop();
+                } else if !normalized.has_root() {
                     normalized.push(component.as_os_str());
                 }
             }
@@ -312,4 +317,83 @@ fn strip_trailing_commas(content: &str) -> CompactString {
     }
 
     output
+}
+
+#[cfg(test)]
+mod lexical_normalization_tests {
+    use super::normalize_path_lexically;
+    use std::path::{Path, PathBuf};
+
+    #[test]
+    fn unresolved_parent_depth_is_preserved() {
+        for (input, expected) in [
+            ("", ""),
+            (".", ""),
+            ("a/b/../c/./file.ts", "a/c/file.ts"),
+            ("../../package.json", "../../package.json"),
+            ("../../../package.json", "../../../package.json"),
+            ("a/../../../package.json", "../../package.json"),
+            ("../a/../../package.json", "../../package.json"),
+            ("a/../../b/../package.json", "../package.json"),
+            ("../a/..", ".."),
+            ("a/..", ""),
+        ] {
+            let actual = normalize_path_lexically(Path::new(input));
+            assert_eq!(actual, PathBuf::from(expected), "normalizing {input}");
+            assert_eq!(
+                normalize_path_lexically(&actual),
+                actual,
+                "idempotence for {input}"
+            );
+        }
+    }
+
+    #[test]
+    fn parent_traversal_cannot_cross_a_root() {
+        for (input, expected) in [
+            ("/../package.json", "/package.json"),
+            ("/../../package.json", "/package.json"),
+            ("/a/../../../package.json", "/package.json"),
+            ("/a/../../b/../package.json", "/package.json"),
+            ("/a/..", "/"),
+        ] {
+            let actual = normalize_path_lexically(Path::new(input));
+            assert_eq!(actual, PathBuf::from(expected), "normalizing {input}");
+            assert_eq!(
+                normalize_path_lexically(&actual),
+                actual,
+                "idempotence for {input}"
+            );
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_drive_relative_and_rooted_prefixes_keep_distinct_boundaries() {
+        for (input, expected) in [
+            (r"C:..\..\package.json", r"C:..\..\package.json"),
+            (r"C:folder\..\..\package.json", r"C:..\package.json"),
+            (r"C:folder\..\..\..\package.json", r"C:..\..\package.json"),
+            (r"C:\..\..\package.json", r"C:\package.json"),
+            (r"\..\..\package.json", r"\package.json"),
+            (
+                r"\\server\share\..\..\package.json",
+                r"\\server\share\package.json",
+            ),
+            (
+                r"\\?\UNC\server\share\..\..\package.json",
+                r"\\?\UNC\server\share\package.json",
+            ),
+            (r"\\?\C:\folder\..\..\package.json", r"\\?\C:\package.json"),
+            (r"\\.\C:\folder\..\..\package.json", r"\\.\C:\package.json"),
+        ] {
+            let actual = normalize_path_lexically(Path::new(input));
+            assert_eq!(actual, PathBuf::from(expected), "normalizing {input}");
+            assert_eq!(
+                normalize_path_lexically(&actual),
+                actual,
+                "idempotence for {input}"
+            );
+        }
+    }
 }
