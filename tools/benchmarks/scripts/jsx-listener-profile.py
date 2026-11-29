@@ -84,3 +84,24 @@ for count in [32,128]:
         for inclusive in ['no','yes']:
             annotated=subprocess.run(['callgrind_annotate',f'--inclusive={inclusive}','--threshold=99',str(out/(prefix+'.out'))],capture_output=True,text=True,check=True)
             (out/(prefix+'-inclusive-'+inclusive+'.txt')).write_text(annotated.stdout)
+
+# Sample the native allocator/kernel behavior too: Callgrind's instruction
+# totals are lower on head, while native wall time remains materially higher.
+perf=os.environ['PERF_BIN']
+for count in [32,128]:
+    for role in ['base','head']:
+        prefix=f'native-{count}-{role}'
+        env=dict(os.environ,VIZE_LISTENER_PROFILE=str(out/(prefix+'.json')),VIZE_LISTENER_FILTER=f'{count}:values:vapor-ssr',VIZE_LISTENER_ITERATIONS='10000')
+        binary=receipt['roles'][role]['binary']
+        argv=[perf,'record','-e','cpu-clock','-F','999','--call-graph','dwarf','-o',str(out/(prefix+'.data')),'--',binary,'--exact','capture_listener_profile','--nocapture']
+        run=subprocess.run(argv,cwd=root/role,env=env,capture_output=True,text=True,timeout=180)
+        (out/(prefix+'.stdout.txt')).write_text(run.stdout)
+        (out/(prefix+'.stderr.txt')).write_text(run.stderr)
+        assert run.returncode==0,run.stderr
+        report=subprocess.run([perf,'report','--stdio','--no-children','--percent-limit','0.5','--sort','symbol,dso','-i',str(out/(prefix+'.data'))],capture_output=True,text=True,check=True)
+        (out/(prefix+'-report.txt')).write_text(report.stdout)
+        env['VIZE_LISTENER_ITERATIONS']='100'
+        trace=subprocess.run(['strace','-f','-c',binary,'--exact','capture_listener_profile','--nocapture'],cwd=root/role,env=env,capture_output=True,text=True,timeout=60)
+        (out/(prefix+'-strace.stdout.txt')).write_text(trace.stdout)
+        (out/(prefix+'-strace.stderr.txt')).write_text(trace.stderr)
+        assert trace.returncode==0,trace.stderr

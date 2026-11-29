@@ -34,6 +34,8 @@ fn emit(source: &str, mode: &str) -> String {
 fn capture_listener_profile() {
     let mut rows = Vec::new();
     let selected = std::env::var("VIZE_LISTENER_FILTER").ok();
+    let iterations: usize = std::env::var("VIZE_LISTENER_ITERATIONS")
+        .ok().map(|value| value.parse().unwrap()).unwrap_or(100);
     for count in [1, 32, 128] {
         for kind in ["values", "callbacks", "once"] {
             let callbacks = kind == "callbacks";
@@ -59,13 +61,13 @@ fn capture_listener_profile() {
                 let mut samples = Vec::new();
                 for _ in 0..9 {
                     let start = Instant::now();
-                    for _ in 0..100 {
+                    for _ in 0..iterations {
                         black_box(emit(black_box(&source), mode));
                     }
                     samples.push(start.elapsed().as_nanos() as u64);
                 }
                 assert_eq!(output, emit(&source, mode));
-                rows.push(json!({"count":count,"kind":kind,"callbacks":callbacks,"mode":mode,"source":source,"output":output,"iterations":100,"samplesNs":samples}));
+                rows.push(json!({"count":count,"kind":kind,"callbacks":callbacks,"mode":mode,"source":source,"output":output,"iterations":iterations,"samplesNs":samples}));
             }
         }
     }
