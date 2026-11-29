@@ -20,8 +20,58 @@ pub(super) struct HelperCapability {
     pub virtual_module: bool,
     pub watched_files: Vec<CompactString>,
     pub fingerprint: CompactString,
-    /// The directory whose descendants resolve both admitted packages.
-    pub scope: Option<PathBuf>,
+    /// Where a source file's own lookups reach both admitted packages.
+    pub scope: Option<HelperScope>,
+}
+
+/// The admitted packages, as a source file's own lookups must find them.
+#[derive(Clone, Debug)]
+pub(super) struct HelperScope {
+    sdk: InstalledPackage,
+    vue: InstalledPackage,
+    /// TypeScript then identifies a package by the path that reached it.
+    preserve_symlinks: bool,
+}
+
+#[derive(Clone, Debug)]
+struct InstalledPackage {
+    name: &'static str,
+    /// The `node_modules/<name>` directory the tsconfig's lookup found.
+    logical: PathBuf,
+    canonical: PathBuf,
+}
+
+impl HelperScope {
+    /// Whether TypeScript resolves `vize` and `vue` from `file` to the
+    /// admitted packages. It resolves a generated import from the SFC, so
+    /// the nearest install above the file decides, not the tsconfig's.
+    pub fn admits(&self, file: &Path) -> bool {
+        let Some(directory) = file.parent().filter(|_| file.is_absolute()) else {
+            return false;
+        };
+        [&self.sdk, &self.vue].into_iter().all(|package| {
+            nearest_install(directory, package.name).is_some_and(|nearest| {
+                if self.preserve_symlinks {
+                    nearest == package.logical
+                } else {
+                    std::fs::canonicalize(nearest).ok().as_ref() == Some(&package.canonical)
+                }
+            })
+        })
+    }
+}
+
+/// The nearest `node_modules/<name>` above `directory`, when it is a package.
+fn nearest_install(directory: &Path, name: &str) -> Option<PathBuf> {
+    directory
+        .ancestors()
+        // TypeScript does not probe `node_modules/node_modules`.
+        .filter(|ancestor| ancestor.file_name().is_none_or(|last| last != "node_modules"))
+        .map(|ancestor| ancestor.join("node_modules").join(name))
+        .find(|installed| std::fs::symlink_metadata(installed).is_ok())
+        // A nearer directory without a manifest can still supply a subpath
+        // declaration, so it ends the search instead of deferring to an ancestor.
+        .filter(|installed| std::fs::metadata(installed.join("package.json")).is_ok())
 }
 
 #[derive(Deserialize)]
@@ -109,7 +159,8 @@ pub(super) fn installed_helpers(
     // A pnpm package's peer dependencies belong to that physical package, not
     // to the project's logical node_modules symlink. preserveSymlinks opts in
     // to the latter authority for both TypeScript and this capability gate.
-    let helper_root = if compiler_options.get("preserveSymlinks") == Some(&Value::Bool(true)) {
+    let preserve_symlinks = compiler_options.get("preserveSymlinks") == Some(&Value::Bool(true));
+    let helper_root = if preserve_symlinks {
         package
     } else {
         package_identity.as_path()
@@ -157,7 +208,22 @@ pub(super) fn installed_helpers(
         && qualified("./virtual-ts-checker-strict");
     capability.scope = capability
         .core_types
-        .then(|| helper_scope(&manifest_path, project_vue.as_ref()?.0.as_path()))
+        .then(|| {
+            let (vue_manifest, vue) = project_vue.as_ref()?;
+            Some(HelperScope {
+                sdk: InstalledPackage {
+                    name: "vize",
+                    logical: package.to_path_buf(),
+                    canonical: package_identity.clone(),
+                },
+                vue: InstalledPackage {
+                    name: "vue",
+                    logical: vue_manifest.parent()?.to_path_buf(),
+                    canonical: vue.clone(),
+                },
+                preserve_symlinks,
+            })
+        })
         .flatten();
     if capability.scope.is_none() {
         capability.core_types = false;
@@ -264,24 +330,6 @@ fn verify_declarations<'a>(
         }
     }
     declarations
-}
-
-/// TypeScript resolves a generated import from the importing file, not from
-/// the tsconfig. The lookups walked the config directory's ancestors, so only
-/// files below both winning `node_modules` owners reach the same packages.
-fn helper_scope(sdk_manifest: &Path, project_vue_manifest: &Path) -> Option<PathBuf> {
-    let sdk_scope = node_modules_owner(sdk_manifest)?;
-    let vue_scope = node_modules_owner(project_vue_manifest)?;
-    Some(if vue_scope.starts_with(sdk_scope) {
-        vue_scope.to_path_buf()
-    } else {
-        sdk_scope.to_path_buf()
-    })
-}
-
-/// The directory owning `node_modules/<package>/package.json`.
-fn node_modules_owner(manifest: &Path) -> Option<&Path> {
-    manifest.parent()?.parent()?.parent()
 }
 
 fn resolve_node_package(
