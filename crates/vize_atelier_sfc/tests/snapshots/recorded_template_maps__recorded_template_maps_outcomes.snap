@@ -1,0 +1,239 @@
+---
+source: crates/vize_atelier_sfc/tests/recorded_template_maps.rs
+expression: report
+---
+_fixtures/differential/compiler/build-sfc-errors/Options.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/build-sfc-errors/TemplateOnly.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Template compilation errors: [CompilerError { code: InvalidExpression, message: "Error parsing JavaScript expression: Unexpected token", loc: Some(SourceLocation { start: Position { offset: 11, line: 2, column: 11 }, end: Position { offset: 14, line: 2, column: 14 }, source: "a +" }) }]
+
+_fixtures/differential/compiler/build-sfc-errors/VIf.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/build-sfc-errors/WithScript.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/imported-props-aliased-specifier/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `Alias`.
+
+_fixtures/differential/compiler/imported-props-path-alias-11794/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `FooProps`.
+
+_fixtures/differential/compiler/imported-props-referenced-extends-13090/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `FooProps`.
+
+_fixtures/differential/compiler/imported-props-referenced-paths-13090/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `FooProps`.
+
+_fixtures/differential/compiler/imported-props-source-exports-13110/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `Props`.
+
+_fixtures/differential/compiler/legacy-for-alias-initializers-10811/Layout.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/macro-export-conditions-11918/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `Props`.
+
+_fixtures/differential/compiler/n8n-default-slot-loop/template.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: At least one <template> or <script> is required in a single file component.
+
+_fixtures/differential/compiler/ordered-object-props-10458/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native:   return (_openBlock(), _createElementBlock("div", _mergeProps({ class: "base" }, _ctx.first, {
+  native:     title: _ctx.title
+  native:   }, _ctx.last), null, 16 /* FULL_PROPS */, ["title"]))
+  native map: 3:9 "(_openBlock(), _" <- 0:10 "<div class=\"base"
+  native map: 3:45 "div\", _mergeProp" <- 0:11 "div class=\"base\""
+  native map: 3:65 "class: \"base\" }," <- 0:15 "class=\"base\" v-b"
+  native map: 3:73 "base\" }, _ctx.fi" <- 0:22 "base\" v-bind=\"fi"
+  native map: 3:82 "_ctx.first, {" <- 0:36 "first\" :title=\"t"
+  native map: 4:4 "title: _ctx.titl" <- 0:44 "title=\"title\" v-"
+  native map: 4:11 "_ctx.title" <- 0:51 "title\" v-bind=\"l"
+  native map: 5:5 "_ctx.last), null" <- 0:66 "last\"></div></te"
+  compat:   return (_openBlock(), _createElementBlock("div", _mergeProps({ class: "base" }, _ctx.first, { title: _ctx.title }, _ctx.last), null, 16 /* FULL_PROPS */, ["title"]))
+  compat map: 3:9 "(_openBlock(), _" <- 0:10 "<div class=\"base"
+  compat map: 3:45 "div\", _mergeProp" <- 0:11 "div class=\"base\""
+  compat map: 3:65 "class: \"base\" }," <- 0:15 "class=\"base\" v-b"
+  compat map: 3:73 "base\" }, _ctx.fi" <- 0:22 "base\" v-bind=\"fi"
+  compat map: 3:82 "_ctx.first, { ti" <- 0:36 "first\" :title=\"t"
+  compat map: 3:96 "title: _ctx.titl" <- 0:44 "title=\"title\" v-"
+  compat map: 3:103 "_ctx.title }, _c" <- 0:51 "title\" v-bind=\"l"
+  compat map: 3:117 "_ctx.last), null" <- 0:66 "last\"></div></te"
+
+_fixtures/differential/compiler/qualification-20261105/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native:     [_directive_x, _ctx.x, _ctx.a]
+  native map: 6:19 "_ctx.x, _ctx.a]" <- 0:27 "x\"></div></templ"
+  compat:     [_directive_x, _ctx.x, "foo"]
+  compat map: 6:19 "_ctx.x, \"foo\"]" <- 0:27 "x\"></div></templ"
+
+_fixtures/differential/compiler/scoped-union-props/Imported.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `Props`.
+
+_fixtures/differential/compiler/sfc-entry-grammar-11869/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: `v-match` / `v-when` patterned templates require `experimentals.patternedTemplate`.
+
+_fixtures/differential/compiler/sfc-entry-grammar-11869/spaced-control.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: `v-match` / `v-when` patterned templates require `experimentals.patternedTemplate`.
+
+_fixtures/differential/compiler/star-export-shadow-pruning-12059/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `Props`.
+
+_fixtures/differential/compiler/v-pre-literal-boundary/literal-other.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: const _hoisted_1 = { "v-bindkeys'name'": "literal" }
+  compat: const _hoisted_1 = { "v-bindkeys['name]']": "literal" }
+
+_fixtures/differential/compiler/v-pre-literal-boundary/order-1.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: const _hoisted_1 = { "v-bindkeys'name'": "literal" }
+  compat: const _hoisted_1 = { "v-bindkeys['name]']": "literal" }
+
+_fixtures/differential/compiler/v-pre-literal-boundary/order-2.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: const _hoisted_1 = { "v-bindkeys'name'.camel": "literal" }
+  compat: const _hoisted_1 = { "v-bindkeys['name]']": "literal" }
+
+_fixtures/differential/compiler/v-pre-literal-boundary/order-3.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: const _hoisted_1 = { "v-bindkeys'name'.camel": "literal" }
+  compat: const _hoisted_1 = { "v-bindkeys['name]']": "literal" }
+
+_fixtures/differential/compiler/v-pre-literal-boundary/order-4.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Template compilation errors: [CompilerError { code: UnexpectedCharacterInAttributeName, message: "Attribute name contains an invalid character; inferred the nearest attribute boundary and continued.", loc: Some(SourceLocation { start: Position { offset: 31, line: 1, column: 32 }, end: Position { offset: 32, line: 1, column: 33 }, source: "'" }) }, CompilerError { code: MissingWhitespaceBetweenAttributes, message: "Missing whitespace between attributes; inferred a new attribute boundary.", loc: Some(SourceLocation { start: Position { offset: 38, line: 1, column: 39 }, end: Position { offset: 39, line: 1, column: 40 }, source: "]" }) }]
+
+_fixtures/differential/compiler/v-pre-literal-boundary/original-1.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: const _hoisted_1 = { "v-bindkeys'name'": "literal" }
+  compat: const _hoisted_1 = { "v-bindkeys['name]']": "literal" }
+
+_fixtures/differential/compiler/v-pre-literal-boundary/original-2.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Template compilation errors: [CompilerError { code: UnexpectedCharacterInAttributeName, message: "Attribute name contains an invalid character; inferred the nearest attribute boundary and continued.", loc: Some(SourceLocation { start: Position { offset: 25, line: 1, column: 26 }, end: Position { offset: 26, line: 1, column: 27 }, source: "'" }) }, CompilerError { code: MissingWhitespaceBetweenAttributes, message: "Missing whitespace between attributes; inferred a new attribute boundary.", loc: Some(SourceLocation { start: Position { offset: 32, line: 1, column: 33 }, end: Position { offset: 33, line: 1, column: 34 }, source: "]" }) }]
+
+_fixtures/differential/compiler/vapor-attribute-modifiers/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-attribute-modifiers/Reactive.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-listeners/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-listeners/Callbacks.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-listeners/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-listeners/Spread.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-template-refs-7882/computed-prop-and-callback.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-template-refs-7882/loop-and-scalar.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-css-vars/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-css-vars/typed.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-dynamic-template-refs/Layout.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/loop-only.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/Counter.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/element.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/if-attrs.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/nested-attrs.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/nested-if-attrs.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/root-attrs.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/stable.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-root-fallthrough-8625/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-root-fallthrough-8625/reported.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  parse: SFC can only contain one <script setup> block
+
+_fixtures/differential/compiler/vapor-setup-resolution/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-setup-resolution/Imported.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-setup-resolution/Mixed.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-setup-resolution/Tree.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-slot-defaults-7886/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-slot-defaults-7886/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-slot-destructure-8626/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-slot-destructure-8626/reported.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  parse: SFC can only contain one <script setup> block
+
+_fixtures/differential/compiler/vapor-svg-8624/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-svg-8624/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-svg-8624/reported.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-svg-namespace-8624/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-typed-element-handler-8627/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-typed-element-handler-8627/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-typed-element-handler-8627/reported.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vue-declaration-props-13577/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `NavbarProps`.
+
+_fixtures/differential/compiler/vue2-duplicate-attribute-vue2-elm/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+fixtures/davinci-matrix/slot--custom.vue [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Template compilation errors: [CompilerError { code: VSlotUnexpectedDirectiveOnSlotOutlet, message: "Unexpected custom directive on <slot> outlet.", loc: Some(SourceLocation { start: Position { offset: 9, line: 2, column: 9 }, end: Position { offset: 28, line: 2, column: 28 }, source: "v-example=\"payload\"" }) }]
+
+fixtures/davinci-matrix/slot--v-memo.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: import { renderSlot as _renderSlot } from "vue"
+  native: 
+  native: export function render(_ctx, _cache) {
+  native:   return _renderSlot(_ctx.$slots, "default")
+  native map: 2:0 "export function " <- 4:10 ""
+  compat: import { renderSlot as _renderSlot, withMemo as _withMemo } from "vue"
+  compat: 
+  compat: export function render(_ctx, _cache) {
+  compat:   return _withMemo([_ctx.dep], () => _renderSlot(_ctx.$slots, "default"), _cache, 0)
+  compat map: 2:0 "export function " <- 4:10 ""
+  compat map: 3:19 "[_ctx.dep], () =" <- 5:16 "[dep]\"></slot>"
+  compat map: 3:20 "_ctx.dep], () =>" <- 5:17 "dep]\"></slot>"
+
+fixtures/davinci-matrix/slot--v-model.vue [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+fixtures/davinci-matrix/slot--v-once.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: import { renderSlot as _renderSlot } from "vue"
+  native: 
+  native: export function render(_ctx, _cache) {
+  native:   return _renderSlot(_ctx.$slots, "default")
+  native map: 2:0 "export function " <- 4:10 ""
+  compat: import { createElementVNode as _createElementVNode, setBlockTracking as _setBlockTracking } from "vue"
+  compat: 
+  compat: export function render(_ctx, _cache) {
+  compat:   return _cache[0] || (
+  compat:     _setBlockTracking(-1, true),
+  compat:     (_cache[0] = _createElementVNode("slot")).cacheIndex = 0,
+  compat:     _setBlockTracking(1),
+  compat:     _cache[0]
+  compat:   )
+  compat map: 2:0 "export function " <- 4:10 ""
+  compat map: 5:38 "slot\")).cacheInd" <- 5:3 "slot v-once></sl"
+
+fixtures/davinci-matrix/slot--v-show.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: import { renderSlot as _renderSlot } from "vue"
+  native: 
+  native: export function render(_ctx, _cache) {
+  native:   return _renderSlot(_ctx.$slots, "default")
+  native map: 2:0 "export function " <- 4:10 ""
+  compat: import { withDirectives as _withDirectives, renderSlot as _renderSlot, vShow as _vShow } from "vue"
+  compat: 
+  compat: export function render(_ctx, _cache) {
+  compat:   return _withDirectives(_renderSlot(_ctx.$slots, "default")
+  compat map: 2:0 "export function " <- 4:10 ""
+
+fixtures/davinci-matrix/template--v-for.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native:     return (_openBlock(), _createElementBlock(_Fragment, null, null, 64 /* STABLE_FRAGMENT */))
+  compat:     return (_openBlock(), _createElementBlock(_Fragment, 64 /* STABLE_FRAGMENT */))

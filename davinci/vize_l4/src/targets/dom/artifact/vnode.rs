@@ -294,7 +294,11 @@ pub(super) fn emit_call<L: DomLinks>(
         )?;
     } else if !element.attributes.is_empty() {
         cx.buf.push(", ");
+        // The compatibility codegen writes a loop item's static props
+        // without links.
+        let quiet = cx.buf.set_quiet_static(for_item);
         super::props_static::emit_inline(cx, element.attributes.iter(), false);
+        cx.buf.set_quiet_static(quiet);
     } else if let Some(scope_id) = cx.scope_id_here().filter(|_| cx.in_v_for) {
         cx.buf.push(", ");
         let props = super::hoist::compact_props_object(element.attributes.iter(), Some(scope_id));

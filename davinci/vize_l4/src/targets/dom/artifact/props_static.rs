@@ -283,7 +283,7 @@ pub(super) fn emit_inline<'a, L: DomLinks>(
         push_attr_pair(&mut pair, attr);
         let at = cx.buf.code.len();
         cx.buf.push(pair.as_str());
-        if L::RECORDING {
+        if L::RECORDING && !cx.buf.quiet_static() {
             cx.link_attr_pair(at, pair.as_str(), attr.name, attr.value);
         }
     }

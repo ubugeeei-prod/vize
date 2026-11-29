@@ -39,7 +39,7 @@ impl DomRecorded {
             source,
             code,
             self.links.links(),
-            &self.loops,
+            &mut self.loops,
             &mut self.composed,
         );
         (self.links, self.composed)

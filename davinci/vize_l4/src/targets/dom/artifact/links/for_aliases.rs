@@ -73,16 +73,23 @@ pub(in crate::targets::dom::artifact) fn compose(
     source: &str,
     code: &str,
     links: &[SpanLink],
-    loops: &[ForSource],
+    loops: &mut [ForSource],
     composed: &mut Vec<(usize, SpanLink)>,
 ) {
     if loops.is_empty() {
         return;
     }
     let before = composed.len();
+    loops.sort_by_key(|found| found.source.start);
     let mut at = 0;
     while let Some(link) = links.get(at) {
-        let Some(found) = loops.iter().find(|found| found.source == link.authored) else {
+        let first = loops.partition_point(|found| found.source.start < link.authored.start);
+        let Some(found) = loops
+            .iter()
+            .skip(first)
+            .take_while(|found| found.source.start == link.authored.start)
+            .find(|found| found.source == link.authored)
+        else {
             at += 1;
             continue;
         };
@@ -122,11 +129,15 @@ fn push_aliases(
     };
     let mut at = end + 3;
     for alias in found.aliases.iter().flatten() {
-        let len = alias_len(rest);
-        let written = rest.get(..len).unwrap_or_default();
-        if *alias != UNAUTHORED
-            && source.get(alias.start as usize..alias.end as usize) == Some(written)
-        {
+        let authored = (*alias != UNAUTHORED)
+            .then(|| source.get(alias.start as usize..alias.end as usize))
+            .flatten()
+            .filter(|authored| {
+                rest.strip_prefix(authored)
+                    .is_some_and(|after| after.starts_with([',', ')']))
+            });
+        let len = authored.map_or_else(|| alias_len(rest), str::len);
+        if authored.is_some() {
             let start = at as u32;
             composed.push((
                 index,
@@ -146,8 +157,8 @@ fn push_aliases(
     }
 }
 
-/// The length of the alias `text` starts with: up to its first top-level
-/// `,` or `)`, past brackets and string literals.
+/// The length of the rewritten alias `text` starts with: up to its first
+/// top-level `,` or `)`, past brackets and string literals.
 #[inline]
 fn alias_len(text: &str) -> usize {
     let mut depth = 0u32;
