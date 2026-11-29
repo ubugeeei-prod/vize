@@ -392,7 +392,11 @@ export function validatePrivateReleasePackages(authority: any, stage: string): v
   const manifest = JSON.parse(cli["package/package.json"]!.toString("utf8"));
   assert.equal(manifest.name, "vize");
   assert.equal(manifest.version, authority.privateSource.version);
-  assert.deepEqual(manifest.typescript.contentMapper.exec, ["node", "bin/vize", "content-mapper"]);
+  assert.deepEqual(manifest.typescript.contentMapper.exec, [
+    "node",
+    "./bin/vize",
+    "content-mapper",
+  ]);
   for (let index = 0; index < PRIVATE_SDK.length; index++)
     assert.equal(
       hash(cli[sdkMembers[index]!]!),

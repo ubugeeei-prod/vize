@@ -222,7 +222,7 @@ export function installConsumers(providerStage: string, out: string): Consumer[]
     }
     const manifest = join(root, "node_modules/vize/package.json");
     const value = json(manifest);
-    assert.deepEqual(value.typescript.contentMapper.exec, ["node", "bin/vize", "content-mapper"]);
+    assert.deepEqual(value.typescript.contentMapper.exec, ["node", "./bin/vize", "content-mapper"]);
     const scoped = join(root, "node_modules/@vizejs");
     const nativePackages = readdirSync(scoped).filter(
       (name) => name === "native" || name.startsWith("native-"),

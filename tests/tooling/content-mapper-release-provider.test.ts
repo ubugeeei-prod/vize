@@ -296,7 +296,7 @@ with tarfile.open(sys.argv[1], 'w:gz') as tar:
   cli["package/package.json"] = JSON.stringify({
     name: "vize",
     version: "0.474.0",
-    typescript: { contentMapper: { exec: ["node", "bin/vize", "content-mapper"] } },
+    typescript: { contentMapper: { exec: ["node", "./bin/vize", "content-mapper"] } },
   });
   const native = Object.fromEntries(
     PRIVATE_BINDINGS.map((file) => [
@@ -323,6 +323,9 @@ with tarfile.open(sys.argv[1], 'w:gz') as tar:
   pack("native", native);
   const changed = JSON.parse(cli["package/package.json"]!);
   changed.typescript.contentMapper.exec.push("--different-default");
+  pack("cli", { ...cli, "package/package.json": JSON.stringify(changed) });
+  assert.throws(() => validatePrivateReleasePackages(value.authority, stage));
+  changed.typescript.contentMapper.exec = ["node", "bin/vize", "content-mapper"];
   pack("cli", { ...cli, "package/package.json": JSON.stringify(changed) });
   assert.throws(() => validatePrivateReleasePackages(value.authority, stage));
 });
