@@ -140,6 +140,24 @@ void test("a killed task's directory is removed by the next task; a live one sta
   });
 });
 
+void test("an abandoned directory that cannot be removed never fails the task", async (t) => {
+  if (process.platform === "win32" || process.getuid?.() === 0) return t.skip("needs modes");
+  await withProject(async (base) => {
+    const child = spawnSync(process.execPath, ["--experimental-strip-types", killedProgram, base], {
+      encoding: "utf8",
+    });
+    const abandoned = child.stdout;
+    fs.chmodSync(abandoned, 0o500);
+    try {
+      const scratch = await createOwnedScratch(base);
+      assert.deepEqual(fs.readdirSync(abandoned), ["tsconfig-0.json"]);
+      assert.deepEqual(fs.readdirSync(scratch), []);
+    } finally {
+      fs.chmodSync(abandoned, 0o700);
+    }
+  });
+});
+
 /** This process's entries: a concurrent task may own others in the same directory. */
 function ownedScratches(): string[] {
   return fs

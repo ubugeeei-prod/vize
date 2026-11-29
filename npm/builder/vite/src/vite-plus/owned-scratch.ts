@@ -15,17 +15,17 @@ export async function createOwnedScratch(base = os.tmpdir()): Promise<string> {
   return mkdtemp(path.join(base, `${stem}${process.pid}-`));
 }
 
+/** Best effort: another task may reap the same entry, or a scanner may hold it open. */
 async function reapAbandoned(base: string, stem: string): Promise<void> {
-  for (const entry of await readdir(base)) {
+  for (const entry of await readdir(base).catch(() => [])) {
     if (!entry.startsWith(stem)) continue;
     const pid = Number(entry.slice(stem.length).split("-")[0]);
     if (!Number.isSafeInteger(pid) || pid <= 0 || isAlive(pid)) continue;
     const directory = path.join(base, entry);
-    // Another task may be reaping the same entry.
     const stat = await lstat(directory).catch(() => undefined);
     const user = process.getuid?.();
     if (!stat?.isDirectory() || (user !== undefined && stat.uid !== user)) continue;
-    await rm(directory, { recursive: true, force: true });
+    await rm(directory, { recursive: true, force: true }).catch(() => undefined);
   }
 }
 

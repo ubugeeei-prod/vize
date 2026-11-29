@@ -59,6 +59,7 @@ export async function emitDeclarations(
     const status = await check(args);
     if (status !== 0) throw new Error(`Vize declaration generation failed (exit ${status})`);
   } finally {
-    if (scratch) await rm(scratch, { recursive: true, force: true });
+    // Windows can report a just-closed file as busy for a moment.
+    if (scratch) await rm(scratch, { recursive: true, force: true, maxRetries: 3 });
   }
 }
