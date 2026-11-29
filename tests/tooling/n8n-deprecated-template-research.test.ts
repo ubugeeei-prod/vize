@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
-import { sha256 } from "./support/bound-slot-attribute-oracle.mjs";
+import { sha256 } from "./support/bound-slot-attribute-oracle.ts";
 
 const dir = path.resolve(
   import.meta.dirname,

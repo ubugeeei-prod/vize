@@ -1,12 +1,13 @@
 //! Native element child-list emission.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::{Op, Region};
 
 use super::children::{emit_comment_vnode, emit_create_text_vnode, emit_text_like};
 use super::{EmitCx, EmitError};
 
-pub(super) fn emit_children(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_children<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     children: &Region<'_>,
     force_array: bool,
     hoist_static_children: bool,
@@ -23,8 +24,8 @@ pub(super) fn emit_children(
     })
 }
 
-fn emit_children_inner(
-    cx: &mut EmitCx<'_>,
+fn emit_children_inner<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     children: &Region<'_>,
     force_array: bool,
     hoist_static_children: bool,

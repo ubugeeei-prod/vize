@@ -56,6 +56,9 @@ fn visit_region_guarded(
                 );
                 score(for_op.binding.source, id, depth, facts);
                 visit_nested(walk, &for_op.region.ops, depth + 1, facts);
+                if let Some(empty) = for_op.empty_region() {
+                    visit_nested(walk, &empty.ops, depth, facts);
+                }
             }
             Op::OriginalFor(for_op) => {
                 // The original head remains File-qualified; score only real structure.

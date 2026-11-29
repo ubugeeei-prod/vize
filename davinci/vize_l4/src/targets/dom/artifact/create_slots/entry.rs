@@ -1,3 +1,4 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l0::{Span, String, ToCompactString};
@@ -14,7 +15,10 @@ use crate::targets::dom::artifact::slots::emit_template_pieces;
 use crate::targets::dom::artifact::vfor;
 use crate::targets::dom::artifact::{EmitCx, EmitError, UnsupportedReason as Reason};
 
-pub(super) fn emit_if_entry(cx: &mut EmitCx<'_>, if_op: &IfOp<'_>) -> Result<(), EmitError> {
+pub(super) fn emit_if_entry<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    if_op: &IfOp<'_>,
+) -> Result<(), EmitError> {
     let id = cx.walk.mint();
     let mut keys = crate::targets::dom::artifact::vif::keys::SlotKeys::new(cx, id, if_op);
     for (i, branch) in if_op.branches.iter().enumerate() {
@@ -57,8 +61,8 @@ pub(super) fn emit_if_entry(cx: &mut EmitCx<'_>, if_op: &IfOp<'_>) -> Result<(),
     Ok(())
 }
 
-fn emit_condition(
-    cx: &mut EmitCx<'_>,
+fn emit_condition<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     condition: &ExprRef<'_>,
     branch_span: Span,
 ) -> Result<(), EmitError> {
@@ -69,11 +73,9 @@ fn emit_condition(
     if let Some((leading, trailing)) =
         authored_expr_padding(cx.source, branch_span, source.as_str(), condition.span())
     {
-        cx.buf.push(leading);
-        cx.buf.push(source.as_str());
-        cx.buf.push(trailing);
+        cx.push_padded_expr(leading, source.as_str(), trailing, condition.span());
     } else {
-        cx.buf.push(source.as_str());
+        cx.push_expr(source.as_str(), condition.span());
     }
     Ok(())
 }
@@ -118,8 +120,8 @@ fn authored_expr_padding<'a>(
     .then_some((leading, trailing))
 }
 
-pub(super) fn emit_for_entry(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_for_entry<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     for_op: &ForOp<'_>,
     site: &SlotTemplateSite<'_>,
 ) -> Result<(), EmitError> {
@@ -136,15 +138,20 @@ pub(super) fn emit_for_entry(
     let index = vfor::optional_ident(&for_op.binding.index)?;
     let id = cx.walk.mint();
     let prefix_mark = cx.enter_for_scope(for_op, id);
-    let body = emit_loop_body(cx, site, source, [Some(value), key, index]);
+    let body = emit_loop_body(
+        cx,
+        site,
+        (source, L::at(|| for_op.binding.source.span())),
+        [Some(value), key, index],
+    );
     cx.leave_scope(prefix_mark);
     body
 }
 
-fn emit_loop_body(
-    cx: &mut EmitCx<'_>,
+fn emit_loop_body<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     site: &SlotTemplateSite<'_>,
-    source: &str,
+    (source, source_at): (&str, L::At),
     aliases: [Option<&str>; 3],
 ) -> Result<(), EmitError> {
     let mut texts = [None, None, None];
@@ -156,7 +163,7 @@ fn emit_loop_body(
     cx.buf.use_render_list();
     cx.buf.push(Buf::render_list_alias());
     cx.buf.push("(");
-    cx.buf.push(source);
+    cx.push_expr_at(source, source_at);
     cx.buf.push(", (");
     for (index, alias) in texts.iter().flatten().enumerate() {
         if index > 0 {
@@ -178,8 +185,8 @@ fn emit_loop_body(
     Ok(())
 }
 
-pub(super) fn emit_slot_object(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_slot_object<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     content: &SlotContentOp<'_>,
     key: Option<u32>,
@@ -236,18 +243,18 @@ pub(super) fn emit_slot_object(
     Ok(())
 }
 
-fn emit_entry_name(cx: &mut EmitCx<'_>, content: &SlotContentOp<'_>) {
+fn emit_entry_name<L: DomLinks>(cx: &mut EmitCx<'_, L>, content: &SlotContentOp<'_>) {
     cx.buf.push("name: ");
     match &content.name {
         Some(DynamicName::Dynamic(expr)) if cx.prefixing() => {
             let text = cx.prefixed_expr(expr, Site::Expression).unwrap_or_default();
-            cx.buf.push(text.as_str());
+            cx.push_expr(text.as_str(), expr.span());
         }
         Some(DynamicName::Dynamic(expr)) => {
             if let Some(source) = expr_source(expr, false) {
-                cx.buf.push(source.as_str());
+                cx.push_expr(source.as_str(), expr.span());
             } else {
-                cx.buf.push(expr.source());
+                cx.push_expr(expr.source(), expr.span());
             }
         }
         Some(DynamicName::Static(base)) => {
@@ -265,7 +272,10 @@ fn emit_entry_name(cx: &mut EmitCx<'_>, content: &SlotContentOp<'_>) {
     }
 }
 
-fn emit_params(cx: &mut EmitCx<'_>, content: &SlotContentOp<'_>) -> Result<(), EmitError> {
+fn emit_params<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    content: &SlotContentOp<'_>,
+) -> Result<(), EmitError> {
     match &content.params {
         Some(expr) if !expr.source().is_empty() => {
             if cx.strict_slot_params

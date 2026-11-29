@@ -21,7 +21,7 @@ pub(crate) fn append_with_rule_overrides(
 }
 
 pub(crate) fn apply_severity_overrides(
-    result: &mut LintResult,
+    result: &mut super::PendingLintResult,
     overrides: &FxHashMap<String, Severity>,
 ) {
     if overrides.is_empty() || result.diagnostics.is_empty() {
@@ -29,7 +29,7 @@ pub(crate) fn apply_severity_overrides(
     }
 
     let mut changed = false;
-    for diagnostic in &mut result.diagnostics {
+    result.diagnostics.map_rules(|diagnostic| {
         if diagnostic.rule_name.starts_with("type/")
             && let Some(severity) = overrides.get(diagnostic.rule_name)
             && diagnostic.severity != *severity
@@ -37,9 +37,9 @@ pub(crate) fn apply_severity_overrides(
             diagnostic.severity = *severity;
             changed = true;
         }
-    }
+    });
     if changed {
-        recount(result);
+        result.recount();
     }
 }
 

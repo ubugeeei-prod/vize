@@ -153,7 +153,7 @@ impl VirtualProject {
     }
 }
 
-fn relative_path_from(from_dir: &Path, target: &Path) -> PathBuf {
+pub(super) fn relative_path_from(from_dir: &Path, target: &Path) -> PathBuf {
     let from = path_components(from_dir);
     let to = path_components(target);
     let common = from

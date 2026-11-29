@@ -1,0 +1,10 @@
+amends "../../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  #"""
+  printf "%s\n" "$*" >> "$VIZE_TEST_SUDO_LOG"
+  exit "${VIZE_TEST_SUDO_STATUS:-0}"
+  """#
+}

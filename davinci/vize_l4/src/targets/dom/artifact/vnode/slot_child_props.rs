@@ -1,13 +1,14 @@
 //! The scoped-slot child-props exception the vnode hoist gate consults.
 //! Split out of `vnode.rs` to keep it inside the source budget.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::{BindingOp, ElementOp, Op};
 
 use super::super::EmitCx;
 use super::super::props_static::PropHoistPosition;
 
-pub(super) fn scoped_for_slot_component_slot_child_props(
-    cx: &EmitCx<'_>,
+pub(super) fn scoped_for_slot_component_slot_child_props<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     element: &ElementOp<'_>,
     prop_hoist: PropHoistPosition,
 ) -> bool {

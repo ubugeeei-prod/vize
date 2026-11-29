@@ -6,6 +6,7 @@
 
 mod args;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l0::{Span, String};
@@ -160,8 +161,8 @@ pub(super) fn object_patch<'a>(
     }
 }
 
-pub(super) fn emit_spread_props(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_spread_props<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     attributes: &[Attribute<'_>],
     bindings: &[BindingOp<'_>],
     if_key: Option<&str>,
@@ -219,6 +220,17 @@ pub(super) fn emit_spread_props(
     // segment.
     let previous_skip = cx.skip_scope_id;
     cx.skip_scope_id = true;
+    let quiet = L::RECORDING
+        && args.iter().any(|arg| {
+            matches!(
+                arg,
+                Arg::Object {
+                    if_key: Some(_),
+                    ..
+                }
+            )
+        });
+    let previous_quiet = cx.buf.set_quiet_static(quiet);
     for (i, arg) in args.iter().enumerate() {
         if i > 0 {
             cx.buf.push(", ");
@@ -244,6 +256,7 @@ pub(super) fn emit_spread_props(
         }
     }
     cx.skip_scope_id = previous_skip;
+    cx.buf.set_quiet_static(previous_quiet);
     if let Some(sid) = scope_id {
         cx.buf.push(", ");
         push_scope_object(cx, sid);
@@ -256,13 +269,16 @@ pub(super) fn emit_spread_props(
 }
 
 /// The trailing `{ "data-v-x": "" }` argument a scoped SFC merges in.
-fn push_scope_object(cx: &mut EmitCx<'_>, scope_id: &str) {
+fn push_scope_object<L: DomLinks>(cx: &mut EmitCx<'_, L>, scope_id: &str) {
     cx.buf.push("{ \"");
     cx.buf.push(scope_id);
     cx.buf.push("\": \"\" }");
 }
 
-fn emit_normalize_guard(cx: &mut EmitCx<'_>, bind: &BindOp<'_>) -> Result<(), EmitError> {
+fn emit_normalize_guard<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    bind: &BindOp<'_>,
+) -> Result<(), EmitError> {
     let value = bind_value(bind)?;
     cx.buf.use_normalize_props();
     cx.buf.use_guard_reactive_props();
@@ -275,8 +291,8 @@ fn emit_normalize_guard(cx: &mut EmitCx<'_>, bind: &BindOp<'_>) -> Result<(), Em
     Ok(())
 }
 
-fn emit_to_handlers(
-    cx: &mut EmitCx<'_>,
+fn emit_to_handlers<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     on: &OnOp<'_>,
     is_plain_element: bool,
 ) -> Result<(), EmitError> {
@@ -309,11 +325,23 @@ fn emit_to_handlers(
         source.as_str(),
         on.expression().map(|expr| expr.span()).unwrap_or(on.span),
     ) {
-        cx.buf.push(leading);
-        cx.buf.push(source.as_str());
-        cx.buf.push(trailing);
+        cx.push_padded_expr(
+            leading,
+            source.as_str(),
+            trailing,
+            on.expression()
+                .map_or(crate::targets::dom::artifact::links::UNAUTHORED, |expr| {
+                    expr.span()
+                }),
+        );
     } else {
-        cx.buf.push(source.as_str());
+        cx.push_expr(
+            source.as_str(),
+            on.expression()
+                .map_or(crate::targets::dom::artifact::links::UNAUTHORED, |expr| {
+                    expr.span()
+                }),
+        );
     }
     if is_plain_element {
         cx.buf.push(", true");

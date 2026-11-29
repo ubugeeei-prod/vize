@@ -3,7 +3,9 @@
 //! SFC assembly delegates template, script and style compilation to their compiler lanes.
 
 mod bindings;
+mod dependency_products;
 mod diagnostics;
+pub use dependency_products::{SfcSharedCompileResult, SfcSharedTargetsCompileResult};
 mod empty_component;
 mod entry;
 mod helpers;
@@ -54,6 +56,39 @@ use vize_l1_to_l2::lower::pug::PugSourceMap;
 #[expect(clippy::too_many_arguments, reason = "optional stage capture")]
 fn compile_sfc_inner(
     descriptor: &SfcDescriptor,
+    options: SfcCompileOptions,
+    template_syntax: TemplateSyntaxMode,
+    custom_elements: CustomElementMatcher,
+    codegen_options: CodegenOptions,
+    script_output: SfcScriptOutputMode,
+    experimental_options: SfcCompileExperimentalOptions,
+    nuxt_page_meta: bool,
+    type_project: Option<&crate::script::SfcTypeProject>,
+    pug_source_map: Option<&PugSourceMap>,
+    capture: Option<&mut StageCapture>,
+) -> Result<SfcCompileResult, SfcError> {
+    compile_sfc_inner_with_dependency_capture(
+        descriptor,
+        options,
+        template_syntax,
+        custom_elements,
+        codegen_options,
+        script_output,
+        experimental_options,
+        nuxt_page_meta,
+        type_project,
+        pug_source_map,
+        capture,
+        None,
+    )
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "explicit optional dependency product"
+)]
+fn compile_sfc_inner_with_dependency_capture(
+    descriptor: &SfcDescriptor,
     mut options: SfcCompileOptions,
     template_syntax: TemplateSyntaxMode,
     custom_elements: CustomElementMatcher,
@@ -64,6 +99,7 @@ fn compile_sfc_inner(
     type_project: Option<&crate::script::SfcTypeProject>,
     pug_source_map: Option<&PugSourceMap>,
     mut capture: Option<&mut StageCapture>,
+    dependency_capture: Option<&dependency_products::DependencyCapture<'_>>,
 ) -> Result<SfcCompileResult, SfcError> {
     empty_component::validate_component(descriptor)?;
     let mut warnings = Vec::new();
@@ -102,6 +138,7 @@ fn compile_sfc_inner(
         nuxt_page_meta,
         type_project,
         pug_source_map,
+        dependency_capture,
     );
     let target = Target {
         options: &options,

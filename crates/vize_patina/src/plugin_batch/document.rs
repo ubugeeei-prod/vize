@@ -18,7 +18,9 @@
 )]
 
 use serde::Serialize;
-use vize_croquis::sfc::{SfcParseOptions, parse_sfc};
+// The compiler's descriptor: `<script vapor>` is the setup block there.
+use vize_atelier_sfc::parse_sfc;
+use vize_croquis::sfc::SfcParseOptions;
 use vize_l0::id::NodeId;
 use vize_l0::{Allocator, SourceRoot, Span};
 use vize_l1_to_l2::lower_source_block;
@@ -249,6 +251,10 @@ impl Walk {
                     });
                 });
                 self.region(&for_op.region, Some(at as u32));
+                if let Some(empty) = for_op.empty_region() {
+                    // Empty content has no per-item aliases.
+                    self.region(empty, parent);
+                }
             }
             Op::OriginalFor(for_op) => {
                 // This region-only view cannot export the File-owned head.
@@ -342,6 +348,9 @@ fn binding_parts(binding: &BindingOp<'_>) -> (Span, Option<String>, Option<Strin
         BindingOp::VueCloak(op) => (op.span, None, None),
     }
 }
+
+#[cfg(test)]
+mod host_empty_tests;
 
 #[cfg(test)]
 mod tests {

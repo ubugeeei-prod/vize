@@ -87,6 +87,10 @@ pub struct SfcCompileOptionsNapi {
     pub experimental_self_component: Option<bool>,
     pub experimental_strict_slot_children: Option<bool>,
     pub experimental_server_script: Option<bool>,
+    /// Map the render code back to the template as well as the script. Off by
+    /// default: composing the template's map costs a requested-map compile a
+    /// second template lane until the native emitter records its own links.
+    pub template_source_map: Option<bool>,
     /// Source of compiler-generated Vue helper imports. Authored module imports
     /// and the SSR renderer module retain their independently selected sources.
     pub runtime_module_name: Option<String>,
@@ -221,6 +225,10 @@ pub struct BatchCompileOptionsNapi {
     pub experimental_self_component: Option<bool>,
     pub experimental_strict_slot_children: Option<bool>,
     pub experimental_server_script: Option<bool>,
+    /// Map the render code back to the template as well as the script. Off by
+    /// default: composing the template's map costs a requested-map compile a
+    /// second template lane until the native emitter records its own links.
+    pub template_source_map: Option<bool>,
     /// Source of compiler-generated Vue helper imports. Authored module imports
     /// and the SSR renderer module retain their independently selected sources.
     pub runtime_module_name: Option<String>,

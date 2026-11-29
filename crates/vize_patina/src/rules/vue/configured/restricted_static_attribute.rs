@@ -2,13 +2,16 @@
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
+use crate::ir::TemplateSyntax;
+use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_l0::config::RestrictedNames;
 use vize_l0::{String, cstr};
-use vize_relief::{PropNode, RootNode};
+use vize_relief::RootNode;
 
-use super::template_walk::walk;
 use super::{hits, listed, report_template};
+
+mod native;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-restricted-static-attribute",
@@ -39,31 +42,63 @@ impl Rule for NoRestrictedStaticAttribute {
     }
 
     fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
+        self.check_document(ctx, &MarkupDocument::new(root, TemplateSyntax::Vue));
+    }
+
+    fn as_markup_rule(&self) -> Option<&dyn MarkupRule> {
+        Some(self)
+    }
+
+    fn as_native_template_rule(&self) -> Option<&dyn crate::native::template::NativeTemplateRule> {
+        Some(self)
+    }
+
+    fn jsx_needs_lowering(&self) -> bool {
+        true
+    }
+}
+
+impl NoRestrictedStaticAttribute {
+    fn message_for(&self, name: &str) -> Option<String> {
+        hits(&self.names, name).then(|| cstr!("Using `{name}` is not allowed."))
+    }
+
+    fn check_document(&self, ctx: &mut LintContext<'_>, document: &MarkupDocument<'_>) {
         if self.names.is_empty() {
             return;
         }
         let mut findings = Vec::new();
-        walk(&root.children, 1, &mut |element, _depth| {
-            for prop in &element.props {
-                let PropNode::Attribute(attribute) = prop else {
-                    continue;
+        document.walk_lint_headers(&mut |element| {
+            element.walk_static_attributes(ctx.source, &mut |attribute| {
+                let Some(message) = self.message_for(attribute.name) else {
+                    return;
                 };
-                if !hits(&self.names, attribute.name) {
-                    continue;
-                }
-                let span = if attribute.name_loc.span.end > attribute.name_loc.span.start {
-                    attribute.name_loc.span
+                let span = if attribute.name_range.end > attribute.name_range.start {
+                    attribute.name_range
                 } else {
-                    attribute.loc.span
+                    attribute.range
                 };
-                let name = attribute.name;
-                findings.push((
-                    cstr!("Using `{name}` is not allowed."),
-                    span.start,
-                    span.end,
-                ));
-            }
+                findings.push((message, span.start, span.end));
+            });
         });
         report_template(ctx, META.name, findings);
+    }
+}
+
+impl MarkupRule for NoRestrictedStaticAttribute {
+    fn name(&self) -> &'static str {
+        META.name
+    }
+
+    fn traversal(&self) -> MarkupTraversal {
+        MarkupTraversal::Document
+    }
+
+    fn retains_original_jsx_template_phase(&self) -> bool {
+        true
+    }
+
+    fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {
+        self.check_document(ctx.lint(), document);
     }
 }

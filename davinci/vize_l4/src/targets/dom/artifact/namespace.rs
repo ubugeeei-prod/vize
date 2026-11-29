@@ -4,6 +4,7 @@
 //! a boundary element must open its own block, while descendants that remain
 //! in the same namespace stay plain VNodes.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::ensure_sufficient_stack;
 use vize_l2::op::{ElementOp, Namespace, Op, Region};
 
@@ -26,8 +27,8 @@ pub(super) fn child_namespace(element: &ElementOp<'_>) -> Namespace {
     }
 }
 
-pub(super) fn crosses_boundary(
-    cx: &EmitCx<'_>,
+pub(super) fn crosses_boundary<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     element: &ElementOp<'_>,
     direct_static_children_hoisted: bool,
 ) -> bool {
@@ -60,7 +61,9 @@ fn structural_children_cross_boundary(
             })
         }),
         Op::And(and) => ensure_sufficient_stack(|| children_cross_boundary(ns, &and.region)),
-        Op::For(for_op) => ensure_sufficient_stack(|| children_cross_boundary(ns, &for_op.region)),
+        Op::For(for_op) => for_op
+            .regions()
+            .any(|region| ensure_sufficient_stack(|| children_cross_boundary(ns, region))),
         Op::OriginalFor(for_op) => {
             ensure_sufficient_stack(|| children_cross_boundary(ns, &for_op.region))
         }
@@ -97,7 +100,9 @@ fn child_crosses(ns: Namespace, child: &Op<'_>) -> bool {
             .iter()
             .any(|branch| ensure_sufficient_stack(|| children_cross_boundary(ns, &branch.region))),
         Op::And(and) => ensure_sufficient_stack(|| children_cross_boundary(ns, &and.region)),
-        Op::For(for_op) => ensure_sufficient_stack(|| children_cross_boundary(ns, &for_op.region)),
+        Op::For(for_op) => for_op
+            .regions()
+            .any(|region| ensure_sufficient_stack(|| children_cross_boundary(ns, region))),
         Op::OriginalFor(for_op) => {
             ensure_sufficient_stack(|| children_cross_boundary(ns, &for_op.region))
         }
@@ -132,10 +137,10 @@ fn authored_template_branch(source: &str, branch: &vize_l2::op::IfBranch<'_>) ->
         .is_some_and(|source| source.trim_start().starts_with("<template"))
 }
 
-pub(super) fn with_child<T>(
-    cx: &mut EmitCx<'_>,
+pub(super) fn with_child<T, L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
-    f: impl FnOnce(&mut EmitCx<'_>) -> Result<T, EmitError>,
+    f: impl FnOnce(&mut EmitCx<'_, L>) -> Result<T, EmitError>,
 ) -> Result<T, EmitError> {
     let saved = cx.parent_ns;
     cx.parent_ns = child_namespace(element);

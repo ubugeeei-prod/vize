@@ -17,7 +17,7 @@ impl Linter {
             true,
             TemplateRuleEnv::relief(VueDialect::Vue),
         );
-        self.apply_diagnostic_policy(result)
+        self.apply_diagnostic_policy(result.into_public())
     }
 
     pub(crate) fn lint_template_rules_only(&self, source: &str, filename: &str) -> LintResult {
@@ -32,5 +32,6 @@ impl Linter {
             true,
             TemplateRuleEnv::bare(VueDialect::Vue),
         )
+        .into_public()
     }
 }

@@ -368,3 +368,104 @@ void test("#11641 Nuxt's isVue-gated SFC source transforms admit Vize modules un
     false,
   );
 });
+
+// Nuxt 5 nightly `nuxt:component-name-plugin` and `nuxt:page-component-name-plugin`
+// (dist/index.mjs), ordered after the compiler: a `/\.vue$/` filter, then a
+// lookup by the normalized file path.
+const VUE_FILE_RE = /\.vue$/;
+const SX_RE = /\.[tj]sx$/;
+function nuxtNamePlugin(name: string, names: Map<string, string>, calls: string[]) {
+  return {
+    name,
+    enforce: "post",
+    transform: {
+      filter: { id: { include: [VUE_FILE_RE, SX_RE] } },
+      handler(_code: string, id: string) {
+        calls.push(id);
+        return names.get(id) ?? null;
+      },
+    },
+  };
+}
+
+void test("Nuxt's name transforms find a Vize module by its file path", () => {
+  const names = new Map([
+    ["/app/components/Foo/Bar.vue", "FooBar"],
+    ["C:/app/pages/deep/deep.vue", "named-route"],
+  ]);
+  for (const name of ["nuxt:component-name-plugin", "nuxt:page-component-name-plugin"]) {
+    const calls: string[] = [];
+    const plugin = nuxtNamePlugin(name, names, calls);
+    const vizeId = "/app/components/Foo/Bar.vue?vue&vize";
+    assert.equal(hostCalls(plugin.transform.filter, vizeId, ""), false, name);
+
+    patchNuxtVueTypeGatedTransform(plugin);
+    const { filter } = plugin.transform;
+    const handler = (id: string) => plugin.transform.handler("", id);
+    for (const id of [vizeId, "/app/components/Foo/Bar.vue?vue&vize-ssr"]) {
+      assert.equal(hostCalls(filter, id, ""), true, id);
+      assert.equal(handler(id), "FooBar", id);
+    }
+    // A Windows path keys Nuxt's lookup with forward slashes, as a Vite id does.
+    assert.equal(handler("C:\\app\\pages\\deep\\deep.vue?vue&vize"), "named-route", name);
+    assert.deepEqual(calls, [
+      "/app/components/Foo/Bar.vue",
+      "/app/components/Foo/Bar.vue",
+      "C:/app/pages/deep/deep.vue",
+    ]);
+    // Negative controls: the host's own matches and refusals are unchanged.
+    assert.equal(hostCalls(filter, "/app/components/Foo/Bar.vue", ""), true);
+    assert.equal(
+      hostCalls(filter, "/app/components/Foo/Bar.vue?vue&type=style&index=0", ""),
+      false,
+    );
+    assert.equal(hostCalls(filter, "/app/components/Foo/Bar.vue?raw", ""), false);
+    assert.equal(handler("/app/components/Foo/Bar.vue"), "FooBar");
+  }
+});
+
+// unhead 3.5 `@unhead/bundler` transform gates (dist/shared/bundler.*.mjs).
+const JS_VUE_RE = /\.(?:[cm]?[jt]sx?|vue)(?:$|\?)/;
+function isUnheadVueScriptRequest(id: string): boolean {
+  const queryIndex = id.indexOf("?");
+  const pathname = queryIndex === -1 ? id : id.slice(0, queryIndex);
+  const query = queryIndex === -1 ? "" : id.slice(queryIndex + 1);
+  return (
+    pathname.endsWith(".vue") && (!query || new URLSearchParams(query).get("type") === "script")
+  );
+}
+
+void test("unhead and Nuxt head transforms read the script identity of a Vize module", () => {
+  const gates: Array<[string, unknown]> = [
+    ["unhead:use-seo-meta-transform", { id: { include: [JS_VUE_RE] } }],
+    ["unhead:remove-server-composables", { id: { include: [JS_VUE_RE] } }],
+    ["unhead:server-only-crawler-tags", { id: { include: [JS_VUE_RE] } }],
+    ["unhead:minify-transform", { id: { include: [JS_VUE_RE] } }],
+    [
+      "nuxt:head:remove-server-composables",
+      { id: { include: [...VUE_SCRIPT_ID_FILTER, JS_ID_RE], exclude: [VUE_NON_SCRIPT_BLOCK_RE] } },
+    ],
+    ["nuxt:head:client-eager", { id: { include: [...VUE_SCRIPT_ID_FILTER, JS_ID_RE] } }],
+  ];
+  const vizeId = "/app/pages/index.vue?vue&vize";
+  for (const [name, filter] of gates) {
+    const calls: string[] = [];
+    const plugin = {
+      name,
+      transform: {
+        filter,
+        handler(_code: string, id: string) {
+          calls.push(id);
+          return isUnheadVueScriptRequest(id) ? "rewritten" : null;
+        },
+      },
+    };
+    assert.equal(plugin.transform.handler("", vizeId), null, name);
+    patchNuxtVueTypeGatedTransform(plugin);
+    assert.equal(hostCalls(plugin.transform.filter, vizeId, ""), true, name);
+    assert.equal(plugin.transform.handler("", vizeId), "rewritten", name);
+    assert.deepEqual(calls, [vizeId, "/app/pages/index.vue?vue&type=script&vize"], name);
+    // Negative control: a style block keeps its own identity, which the gate refuses.
+    assert.equal(plugin.transform.handler("", "/app/pages/index.vue?vue&type=style&index=0"), null);
+  }
+});

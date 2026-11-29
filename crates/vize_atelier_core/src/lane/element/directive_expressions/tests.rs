@@ -59,7 +59,7 @@ mod original_argument_ownership {
                         _ => None,
                     })
                     .expect("original button owner");
-                let owner = &**el as *const _;
+                let owner = &raw const **el;
                 let original: std::vec::Vec<_> = el
                     .props
                     .iter()

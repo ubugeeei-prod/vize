@@ -5,29 +5,29 @@ use crate::linter::engine::sfc::{
 };
 use crate::{
     context::SfcSuppression,
-    linter::{LintResult, Linter, native_type_aware},
+    linter::{LintResult, Linter, PendingLintResult, native_type_aware},
 };
 use vize_l0::ToCompactString;
 
 pub(super) struct SfcTail {
-    level: LintResult,
-    musea: LintResult,
-    art: LintResult,
+    level: PendingLintResult,
+    musea: PendingLintResult,
+    art: PendingLintResult,
     suppressions: Option<SfcSuppression>,
     pug: Option<PugView>,
 }
 
 impl SfcTail {
-    pub(super) fn finish(self, linter: &Linter, mut result: LintResult) -> LintResult {
+    pub(super) fn finish(self, linter: &Linter, mut result: PendingLintResult) -> LintResult {
         super::super::super::severity::apply_severity_overrides(
             &mut result,
             &linter.severity_overrides,
         );
-        result = Linter::merge_lint_results(result, self.level);
+        result = Linter::merge_pending_results(result, self.level);
         result.error_count += self.musea.error_count;
         result.warning_count += self.musea.warning_count;
-        result.diagnostics.extend(self.musea.diagnostics);
-        result = Linter::merge_lint_results(result, self.art);
+        result.diagnostics.append(self.musea.diagnostics);
+        result = Linter::merge_pending_results(result, self.art);
         let suppression_changed = !linter.no_inline_config
             && self.suppressions.as_ref().is_some_and(|state| {
                 let retained = state.retain(&mut result.diagnostics);
@@ -50,9 +50,9 @@ impl SfcTail {
                 .count();
         }
         if let Some(view) = self.pug {
-            result = pug::map_result(&view, result);
+            result = pug::map_pending_result(&view, result);
         }
-        linter.apply_diagnostic_policy(result)
+        linter.apply_diagnostic_policy(result.into_public())
     }
 }
 
@@ -64,7 +64,7 @@ impl Linter {
         }
         match self.route_pug_sfc(source, filename) {
             Some(PugRoute::Complete(result)) => {
-                PreparedLint::complete(self.apply_diagnostic_policy(result))
+                PreparedLint::complete(self.apply_diagnostic_policy(result.into_public()))
             }
             Some(PugRoute::View(view)) => self
                 .prepare_sfc_view(&view.view.source, filename, true)
@@ -85,10 +85,12 @@ impl Linter {
                     let result = self.append_sfc_document_rule_diagnostics(
                         source,
                         filename,
-                        Self::merge_lint_results(template, level),
+                        Self::merge_pending_results(template, level),
                         None,
                     );
-                    return PreparedLint::complete(self.apply_diagnostic_policy(result));
+                    return PreparedLint::complete(
+                        self.apply_diagnostic_policy(result.into_public()),
+                    );
                 }
             };
         // The type-aware plan re-reads scripts later, past this scope.
@@ -102,11 +104,11 @@ impl Linter {
             &descriptor,
             derived,
         );
-        let mut musea = empty_lint_result(filename);
+        let mut musea: PendingLintResult = empty_lint_result(filename).into();
         super::super::super::musea_rules::append_builtin_musea_diagnostics(
             self, source, filename, &mut musea,
         );
-        let mut art = empty_lint_result(filename);
+        let mut art: PendingLintResult = empty_lint_result(filename).into();
         self.append_art_variant_template_diagnostics(source, filename, &mut art, Some(&descriptor));
         let suppressions = (!self.no_inline_config
             && (source.contains("eslint-")

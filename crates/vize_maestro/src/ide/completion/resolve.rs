@@ -56,6 +56,19 @@ impl CompletionService {
         line: u32,
         character: u32,
     ) -> Vec<CompletionItem> {
+        Self::request_presented(ctx, bridge, uri, line, character, |_, _| {}).await
+    }
+
+    /// [`Self::request_resolvable`] with a presentation step that sees the
+    /// whole native item beside the converted one.
+    pub(super) async fn request_presented(
+        ctx: &IdeContext<'_>,
+        bridge: &CorsaBridge,
+        uri: &str,
+        line: u32,
+        character: u32,
+        present: impl Fn(&Value, &mut CompletionItem),
+    ) -> Vec<CompletionItem> {
         let revision = ctx.state.documents.get(ctx.uri).and_then(|document| {
             document
                 .has_text(ctx.content.as_str())
@@ -82,6 +95,7 @@ impl CompletionService {
                         "uri": ctx.uri, "revision": revision, "requestUri": uri, "item": raw,
                     }}));
                 }
+                present(&raw, &mut item);
                 Some(item)
             })
             .collect()

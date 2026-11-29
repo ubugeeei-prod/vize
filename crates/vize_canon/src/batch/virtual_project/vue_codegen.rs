@@ -34,6 +34,7 @@ pub(super) mod generic_attribute;
 mod generic_syntax;
 mod style_modules;
 mod template;
+mod template_values;
 mod tsx_syntax;
 mod types;
 pub(super) use types::{GeneratedVueFile, VueCodegenOptions};
@@ -334,6 +335,7 @@ pub(super) fn generate_vue_virtual_ts(
     // restores this scope before those suffixes are appended.
     let _generated_names =
         crate::virtual_ts::generated_names::bind(generic_parameters.as_ref(), &croquis);
+    let repaired_values = crate::virtual_ts::repaired_values::collect();
     let mut output = if let Some(plan) = generic_parameters
         .as_ref()
         .filter(|plan| !plan.diagnostics.is_empty())
@@ -374,6 +376,17 @@ pub(super) fn generate_vue_virtual_ts(
             )
         )
     };
+
+    template_values::push_diagnostics(
+        path,
+        source,
+        template_text.map(|text| template_values::TemplateText {
+            text,
+            offset: template_offset,
+        }),
+        &repaired_values.finish(),
+        &mut diagnostics,
+    );
 
     let typed_router_import = typed_router.apply(
         &mut output,

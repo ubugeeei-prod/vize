@@ -1,0 +1,1 @@
+type __vize_dom_name<Map, Tag extends string | number | symbol> = [Map] extends [{ [K in Tag]: infer Element }] ? Element : { [key: string]: unknown };

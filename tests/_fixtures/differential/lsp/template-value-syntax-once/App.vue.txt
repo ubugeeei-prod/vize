@@ -1,0 +1,9 @@
+<script setup lang="ts">
+const count = 1
+const total: number = 'x'
+</script>
+<template>
+  <p>{{ count + }}</p>
+  <p>{{ count + 1 }}</p>
+  <p v-for="item of" :key="1">x</p>
+</template>

@@ -7,6 +7,8 @@ use vize_l0::{String, ToCompactString, string_builder::TextBuf};
 use super::helper::{Helper, RuntimeHelpers};
 
 mod alias;
+mod links;
+pub(super) use links::{DomLinks, DomRecorded, LinkedBuf};
 mod call_position;
 mod helper_order;
 mod preamble;

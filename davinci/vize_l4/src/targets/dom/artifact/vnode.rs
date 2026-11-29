@@ -3,6 +3,7 @@
 mod array_child;
 mod checks;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 pub(super) use array_child::{emit_array_child, emit_branch_root_element};
 use vize_l0::id::NodeId;
 use vize_l2::op::ElementOp;
@@ -27,8 +28,8 @@ use checks::{
     has_interpolation_descendant, has_prop_bindings,
 };
 
-pub(super) fn emit_unique_element(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_unique_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
@@ -39,7 +40,7 @@ pub(super) fn emit_unique_element(
         directive::wrap_element(cx, element, |cx| {
             cx.use_open_block();
             cx.use_element_block();
-            cx.buf.push("(");
+            cx.buf.push_mapped("(", element.span.start);
             if !cx.untracked_children {
                 cx.buf.push(Buf::open_block_alias());
                 cx.buf.push("(), ");
@@ -59,8 +60,8 @@ pub(super) fn emit_unique_element(
     })
 }
 
-fn emit_block(
-    cx: &mut EmitCx<'_>,
+fn emit_block<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     if_key: Option<&str>,
     for_item: bool,
@@ -69,7 +70,7 @@ fn emit_block(
     directive::wrap_element(cx, element, |cx| {
         cx.use_open_block();
         cx.use_element_block();
-        cx.buf.push("(");
+        cx.buf.push_mapped("(", element.span.start);
         if !cx.untracked_children {
             cx.buf.push(Buf::open_block_alias());
             cx.buf.push("(), ");
@@ -80,8 +81,8 @@ fn emit_block(
     })
 }
 
-pub(super) fn emit_fragment_element(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_fragment_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
@@ -118,8 +119,8 @@ pub(super) fn emit_fragment_element(
     })
 }
 
-fn emit_nested(
-    cx: &mut EmitCx<'_>,
+fn emit_nested<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
@@ -148,8 +149,8 @@ fn emit_nested(
     })
 }
 
-fn emit_nested_block(
-    cx: &mut EmitCx<'_>,
+fn emit_nested_block<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
@@ -164,8 +165,8 @@ fn emit_nested_block(
     })
 }
 
-pub(super) fn emit_if_branch_element(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_if_branch_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     key: &str,
     id: Option<NodeId>,
@@ -179,8 +180,8 @@ pub(super) fn emit_if_branch_element(
     )
 }
 
-pub(super) fn emit_call(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_call<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     block: bool,
     if_key: Option<&str>,
@@ -201,7 +202,10 @@ pub(super) fn emit_call(
     };
     cx.buf.push(alias);
     cx.buf.push("(\"");
-    cx.buf.push(element.tag);
+    cx.buf.push_linked(
+        element.tag,
+        crate::targets::dom::artifact::links::tag_span(element.span, element.tag),
+    );
     cx.buf.push("\"");
     let has_children = !element.children.ops.is_empty();
     let hoist_static_children = super::vnode_static::should_hoist_static_children(
