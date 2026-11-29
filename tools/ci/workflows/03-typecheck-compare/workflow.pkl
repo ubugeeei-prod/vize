@@ -210,7 +210,7 @@ jobs {
         run = """
         set -euo pipefail
         npm install --prefix "$RUNNER_TEMP/mapper-observer-tools" --ignore-scripts --no-audit --no-fund --save-exact --registry=https://registry.npmjs.org typescript@6.0.3
-        VIZE_OBSERVER_TS6="$RUNNER_TEMP/mapper-observer-tools/node_modules/typescript/lib/typescript.js" node --test tests/tooling/content-mapper-existing-provider.test.ts tests/tooling/content-mapper-private-release-producer.test.ts tests/tooling/content-mapper-release-provider.test.ts
+        VIZE_OBSERVER_TS6="$RUNNER_TEMP/mapper-observer-tools/node_modules/typescript/lib/typescript.js" node --test tests/tooling/content-mapper-existing-provider.test.ts tests/tooling/content-mapper-private-release-producer.test.ts tests/tooling/content-mapper-release-provider.test.ts tests/tooling/native-binding-identity.test.ts tests/tooling/native-loader.test.ts
         """
       }
     }

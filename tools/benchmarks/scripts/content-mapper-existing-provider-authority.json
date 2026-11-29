@@ -33,7 +33,8 @@
       "tools/support/command-runtime.ts": "d92427dbdd6a892734532745828d90c8f378a143a9fc0e85ef1693fc76466921",
       "tools/support/release/smoke_release_install/prepare.ts": "3d17a9e2050801b91ec8cc41db22a456e5065f7aa60b9d7c7904da2c1f59e1b5",
       "tools/support/compat/content-mapper/direct-child-props-runtime-11809.ts": "e48246ea493afd1f98454a6fb1125e7e62a82d9f513f1620b137a8a28745d576",
-      "pnpm-workspace.yaml": "2919acbce3e8946d4f51862ffbf992a4c0a04b89ad7a52998651851ffd54e455"
+      "pnpm-workspace.yaml": "2919acbce3e8946d4f51862ffbf992a4c0a04b89ad7a52998651851ffd54e455",
+      "npm/native/scripts/sync-entrypoint.mjs": "4cb5f3d30f21457dc6f1c9b149fb6b3427e9128fba723c28c335af33392374a7"
     },
     "sdkSources": {
       "npm/cli/content-mapper-helpers.d.ts": "561fd0ad08013b3d2e80eb8255e7a55bfea529ec3f9e4c460b8fd5cbbcec24b0",

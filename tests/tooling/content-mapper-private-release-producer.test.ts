@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -7,8 +7,10 @@ import test from "node:test";
 import {
   main,
   privateBuildEnvironment,
+  retainDiagnosticNativeBuild,
 } from "../../tools/benchmarks/scripts/content-mapper-private-release-producer.ts";
 import { PRIVATE_RELEASE_RECIPE } from "../../tools/benchmarks/scripts/content-mapper-release-provider.ts";
+import { hash } from "../../tools/benchmarks/scripts/content-mapper-provider-custody.ts";
 
 test("private release builds replace inherited profile, wrapper, binding and credential overrides", () => {
   const before = process.env;
@@ -56,4 +58,33 @@ test("unknown producer inputs refuse before any build and invalidate an earlier 
   await assert.rejects(main(["--out", output, "--unreviewed-option"]), /Unknown option/u);
   assert.equal(existsSync(join(output, "complete.json")), false);
   assert.equal(readFileSync(join(output, "raw.stdout"), "utf8"), "preserve");
+});
+
+test("raw compilation artifacts survive a later failure without authorizing a product", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "private-release-diagnostic-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const source = join(root, "source"),
+    output = join(root, "output"),
+    native = join(source, "npm/native");
+  mkdirSync(native, { recursive: true });
+  mkdirSync(output);
+  const filename = "vize-vitrine.linux-x64-gnu.node",
+    image = Buffer.from("fixture bytes, never a native provider");
+  writeFileSync(join(native, filename), image);
+  writeFileSync(join(native, "index.js"), "raw generated binding");
+  writeFileSync(join(native, "index.d.ts"), "raw generated declarations");
+  const receipt = JSON.stringify({ nodeFile: filename, bytes: image.length, sha256: hash(image) });
+  writeFileSync(join(output, "release-build.json"), receipt);
+  assert.throws(() => {
+    retainDiagnosticNativeBuild(source, output);
+    throw new Error("later identity failure");
+  }, /later identity failure/u);
+  const diagnostic = join(output, "diagnostic-native-build");
+  assert.deepEqual(readFileSync(join(diagnostic, filename)), image);
+  assert.equal(readFileSync(join(diagnostic, "release-build.json"), "utf8"), receipt);
+  assert.equal(readFileSync(join(diagnostic, "index.js"), "utf8"), "raw generated binding");
+  assert.equal(readFileSync(join(diagnostic, "index.d.ts"), "utf8"), "raw generated declarations");
+  assert.equal(JSON.parse(readFileSync(join(diagnostic, "scope.json"), "utf8")).qualified, false);
+  assert.equal(existsSync(join(output, "complete.json")), false);
+  assert.equal(existsSync(join(output, "producer-native.json")), false);
 });

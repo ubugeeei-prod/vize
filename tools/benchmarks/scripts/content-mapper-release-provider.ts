@@ -17,6 +17,7 @@ export const PRIVATE_RELEASE_RECIPE = Object.freeze({
     "x86_64-unknown-linux-gnu",
     "--cross-compile",
   ]),
+  syncCommand: Object.freeze(["node", "npm/native/scripts/sync-entrypoint.mjs"]),
   cliCommand: Object.freeze(["vp", "run", "--filter", "./npm/cli", "build"]),
   profile: Object.freeze({
     name: "release",
@@ -132,6 +133,7 @@ export function validatePrivateSource(value: any): asserts value is PrivateRelea
     "npm/native/package.json",
     "tools/support/github/build-napi-package.ts",
     "tools/support/github/native-build-receipt.ts",
+    "npm/native/scripts/sync-entrypoint.mjs",
   ])
     sha(value.sourceFiles[file]);
   const all = { ...value.sourceFiles };

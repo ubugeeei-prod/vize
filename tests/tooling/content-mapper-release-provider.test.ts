@@ -62,6 +62,7 @@ function fixture(): any {
         "npm/native/package.json",
         "tools/support/github/build-napi-package.ts",
         "tools/support/github/native-build-receipt.ts",
+        "npm/native/scripts/sync-entrypoint.mjs",
         ...PRIVATE_BINDINGS,
       ].map((file) => [file, bindings[file]?.beforeSha256 ?? hash(file)]),
     ),
@@ -227,6 +228,12 @@ test("generated bindings cannot hide a third tracked file, a changed preimage, p
     },
     (v: any) => {
       v.privateBuild.recipe.profile.lto = "thin";
+    },
+    (v: any) => {
+      delete v.privateBuild.recipe.syncCommand;
+    },
+    (v: any) => {
+      delete v.authority.privateSource.sourceFiles["npm/native/scripts/sync-entrypoint.mjs"];
     },
     (v: any) => {
       v.privateBuild.recipe.profileEnvironment.CARGO_PROFILE_RELEASE_DEBUG = "true";

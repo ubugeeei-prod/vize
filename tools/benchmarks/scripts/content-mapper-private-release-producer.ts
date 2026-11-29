@@ -42,6 +42,33 @@ export function privateBuildEnvironment(extra: NodeJS.ProcessEnv = {}): NodeJS.P
   };
 }
 
+/** Preserve raw successful compilation before any normalization, JS build or identity check. */
+export function retainDiagnosticNativeBuild(source: string, output: string): void {
+  const receiptPath = join(output, "release-build.json"),
+    filename = "vize-vitrine.linux-x64-gnu.node";
+  const diagnostic = join(output, "diagnostic-native-build");
+  mkdirSync(diagnostic);
+  copyFileSync(join(source, "npm/native", filename), join(diagnostic, filename));
+  copyFileSync(receiptPath, join(diagnostic, "release-build.json"));
+  for (const file of ["index.js", "index.d.ts"])
+    copyFileSync(join(source, "npm/native", file), join(diagnostic, file));
+  const image = readFileSync(join(diagnostic, filename)),
+    receipt = json(receiptPath);
+  save(join(diagnostic, "scope.json"), {
+    scope:
+      "Raw compilation diagnostics before entrypoint normalization; no functional, native-load, performance, cold or admission credit",
+    image: { bytes: image.length, sha256: hash(image) },
+    releaseBuildSha256: hash(readFileSync(receiptPath)),
+    generated: Object.fromEntries(
+      ["index.js", "index.d.ts"].map((file) => [file, hash(readFileSync(join(diagnostic, file)))]),
+    ),
+    qualified: false,
+  });
+  assert.equal(receipt.nodeFile, filename);
+  assert.equal(image.length, receipt.bytes);
+  assert.equal(hash(image), receipt.sha256);
+}
+
 export async function main(args = process.argv.slice(2)): Promise<void> {
   const hinted = parseArgs({
     args,
@@ -179,6 +206,8 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
     targetDirectory: env.CARGO_TARGET_DIR ?? null,
   });
   run("native-build", process.execPath, PRIVATE_RELEASE_RECIPE.nativeCommand.slice(1));
+  retainDiagnosticNativeBuild(source, output);
+  run("native-entrypoint-sync", process.execPath, PRIVATE_RELEASE_RECIPE.syncCommand.slice(1));
   run("cli-build", "vp", PRIVATE_RELEASE_RECIPE.cliCommand.slice(1));
   // Reuse the source producer's actual native-load/token receipt, not a synthetic token.
   run("native-token", process.execPath, ["npm/native/scripts/native-build-receipt.mjs"], source, {
