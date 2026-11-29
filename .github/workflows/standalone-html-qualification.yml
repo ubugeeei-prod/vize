@@ -6,11 +6,11 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   CARGO_INCREMENTAL: '0'
-  CARGO_BUILD_JOBS: '4'
+  CARGO_BUILD_JOBS: '12'
   RUSTUP_TOOLCHAIN: '1.100.0'
 jobs:
   compare:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -20,7 +20,7 @@ jobs:
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: e2c5a9681a0912cec3b39e918a0a3066ad5271e8
+          ref: 7a0f35b06842cc94c6ef8369343aa9da5f63140e
           path: head
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
