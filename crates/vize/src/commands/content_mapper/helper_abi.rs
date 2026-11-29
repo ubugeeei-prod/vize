@@ -25,7 +25,7 @@ pub(super) struct HelperCapability {
 
 /// ABI bytes belong to the opened project's existing watched snapshot. A
 /// source may use those bytes only through the same SDK and Vue directories.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(super) struct SourceHelperAuthority {
     package: PathBuf,
     vue: PathBuf,

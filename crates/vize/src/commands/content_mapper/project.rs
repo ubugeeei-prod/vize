@@ -9,7 +9,6 @@
 //! failing the request, so TypeScript can surface them in the tsconfig.
 
 use std::path::Path;
-use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -44,7 +43,7 @@ pub(super) struct ProjectSettings {
     /// The tsconfig the host opened; imported prop types resolve through it.
     pub type_config: Option<std::path::PathBuf>,
     /// Reuse the opened SDK ABI only where this source resolves its authority.
-    pub source_helpers: Option<Arc<super::helper_abi::SourceHelperAuthority>>,
+    pub source_helpers: Option<super::helper_abi::SourceHelperAuthority>,
 }
 
 impl ProjectSettings {
@@ -257,7 +256,7 @@ pub(super) fn resolve_open_project(
     );
     Ok((
         ProjectSettings {
-            source_helpers: shared_helpers.source_authority.map(Arc::new),
+            source_helpers: shared_helpers.source_authority,
             skip_lib_check: params.compiler_options.get("skipLibCheck") == Some(&Value::Bool(true)),
             no_emit: params.compiler_options.get("noEmit") == Some(&Value::Bool(true)),
             type_config: (!params.config_file_name.is_empty())
