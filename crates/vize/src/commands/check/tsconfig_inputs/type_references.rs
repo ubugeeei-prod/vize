@@ -11,6 +11,7 @@ use vize_l0::{FxHashMap, FxHashSet};
 use super::jsonc::parse_jsonc_value;
 
 mod resolution_mode;
+pub(crate) use resolution_mode::TypeReferenceContext;
 mod tsconfig_types;
 
 pub(crate) use tsconfig_types::collect_tsconfig_type_packages;
@@ -73,6 +74,7 @@ pub(crate) fn resolve_type_reference_declaration_files_reading(
         search_start,
         reference,
         None,
+        &TypeReferenceContext::default(),
         contents,
     )
 }
@@ -83,6 +85,7 @@ pub(crate) fn resolve_type_reference_declaration_files_with_mode_reading(
     search_start: &Path,
     reference: &str,
     mode: Option<&str>,
+    context: &TypeReferenceContext,
     contents: &mut DeclarationContents,
 ) -> Vec<PathBuf> {
     if mode.is_some_and(|mode| !matches!(mode, "import" | "require")) {
@@ -92,9 +95,17 @@ pub(crate) fn resolve_type_reference_declaration_files_with_mode_reading(
         return Vec::new();
     };
 
+    let conditions = if mode.is_some() {
+        let Some(conditions) = context.conditions() else {
+            return Vec::new();
+        };
+        Some(conditions)
+    } else {
+        None
+    };
     for package_root in type_package_roots(search_start, reference.package.as_str()) {
         if let Some(files) =
-            package_declaration_files(&package_root, reference.subpath, mode, contents)
+            package_declaration_files(&package_root, reference.subpath, mode, conditions, contents)
         {
             return files;
         }
@@ -215,9 +226,10 @@ fn package_declaration_files(
     package_root: &Path,
     subpath: Option<&str>,
     mode: Option<&str>,
+    conditions: Option<&resolution_mode::ReferenceConditions>,
     contents: &mut DeclarationContents,
 ) -> Option<Vec<PathBuf>> {
-    for entry in package_declaration_entry_candidates(package_root, subpath, mode) {
+    for entry in package_declaration_entry_candidates(package_root, subpath, mode, conditions) {
         if is_declaration_path(&entry) && entry.is_file() {
             return Some(collect_package_declaration_graph(
                 &entry,
@@ -234,6 +246,7 @@ fn package_declaration_entry_candidates(
     package_root: &Path,
     subpath: Option<&str>,
     mode: Option<&str>,
+    conditions: Option<&resolution_mode::ReferenceConditions>,
 ) -> Vec<PathBuf> {
     let mut candidates = Vec::new();
     let package_json_path = package_root.join("package.json");
@@ -241,8 +254,9 @@ fn package_declaration_entry_candidates(
         && let Ok(package_json) = parse_jsonc_value(&content)
     {
         if let Some(mode) = mode
+            && let Some(conditions) = conditions
             && let Some(entries) =
-                resolution_mode::export_entries(&content, package_root, subpath, mode)
+                resolution_mode::export_entries(&content, package_root, subpath, mode, conditions)
         {
             return entries;
         }

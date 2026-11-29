@@ -9,7 +9,7 @@ use super::super::glob::normalize_input_path;
 use super::super::loader::TsconfigInputCache;
 use super::super::matching::{is_nuxt_import_manifest_path, matches_tsconfig_patterns};
 use super::super::spec::{InputSelection, ProgramInputOptions};
-use super::super::type_references::DeclarationContents;
+use super::super::type_references::{DeclarationContents, TypeReferenceContext};
 use super::super::{collect_default_check_files_for_tsconfig, tsconfig_selects_any_input};
 use super::collect_tsconfig_type_declaration_files_reading;
 use super::graph::collect_declaration_reference_graph_reading;
@@ -91,15 +91,20 @@ pub(crate) fn collect_content_mapper_ambient_declarations(
     roots.extend(manifests);
     let mut declares_vue_template_ref = false;
     let mut read = FxHashSet::default();
-    let mut files =
-        collect_declaration_reference_graph_reading(&roots, contents, |path, content| {
+    let reference_context = TypeReferenceContext::new(&project_root, Some(tsconfig_path));
+    let mut files = collect_declaration_reference_graph_reading(
+        &roots,
+        contents,
+        &reference_context,
+        |path, content| {
             read.insert(path.to_path_buf());
             declares_vue_template_ref = declares_vue_template_ref
                 || vize_canon::batch::declares_vue_template_ref_global(content);
-        })
-        .into_iter()
-        .filter(|path| read.contains(path) || path.is_file())
-        .collect::<Vec<_>>();
+        },
+    )
+    .into_iter()
+    .filter(|path| read.contains(path) || path.is_file())
+    .collect::<Vec<_>>();
     files.sort();
     ContentMapperAmbientDeclarations {
         files,

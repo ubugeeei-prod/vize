@@ -60,8 +60,8 @@ pub(crate) use ownership::{
 };
 pub(crate) use spec::TsconfigDeclarationOptions;
 pub(crate) use type_references::{
-    collect_tsconfig_type_packages, reference_attribute, reference_type_packages,
-    resolve_type_package_declaration_files,
+    TypeReferenceContext, collect_tsconfig_type_packages, reference_attribute,
+    reference_type_packages, resolve_type_package_declaration_files,
 };
 
 #[cfg(test)]
@@ -112,11 +112,18 @@ pub(crate) fn tsconfig_project_graph_allows_js(
 
 /// Whether the selected program declares the global `useTemplateRef` as
 /// Vue's own export. Declaration reference edges are part of the program too.
-pub(crate) fn declares_vue_template_ref_global(files: &[PathBuf]) -> bool {
-    collect_declaration_reference_graph(files)
-        .iter()
-        .filter_map(|path| std::fs::read_to_string(path).ok())
-        .any(|source| vize_canon::batch::declares_vue_template_ref_global(&source))
+pub(crate) fn declares_vue_template_ref_global(
+    files: &[PathBuf],
+    project_root: &Path,
+    tsconfig_path: Option<&Path>,
+) -> bool {
+    collect_declaration_reference_graph(
+        files,
+        &TypeReferenceContext::new(project_root, tsconfig_path),
+    )
+    .iter()
+    .filter_map(|path| std::fs::read_to_string(path).ok())
+    .any(|source| vize_canon::batch::declares_vue_template_ref_global(&source))
 }
 
 /// Whether the program's `#imports` alias resolves to a module that

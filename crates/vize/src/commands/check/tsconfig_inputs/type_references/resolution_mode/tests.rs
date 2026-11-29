@@ -16,6 +16,7 @@ fn resolve(root: &Path, name: &str, mode: &str) -> Vec<String> {
         root,
         name,
         Some(mode),
+        &super::TypeReferenceContext::new(root, None),
         &mut DeclarationContents::default(),
     )
     .into_iter()
@@ -126,5 +127,22 @@ fn duplicate_keys_keep_json_values_and_position_with_trailing_comments() {
     assert_eq!(
         resolve(root, "mode-kit", "require"),
         ["node_modules/mode-kit/last.d.cts"]
+    );
+}
+
+#[test]
+fn default_context_uses_the_typescript_bundler_conditions() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    write(
+        root,
+        "node_modules/mode-kit/package.json",
+        r#"{"exports":{".":{"node":"./node.d.ts","default":"./default.d.ts"}}}"#,
+    );
+    write(root, "node_modules/mode-kit/node.d.ts", "export {};\n");
+    write(root, "node_modules/mode-kit/default.d.ts", "export {};\n");
+    assert_eq!(
+        resolve(root, "mode-kit", "require"),
+        ["node_modules/mode-kit/default.d.ts"]
     );
 }

@@ -13,7 +13,7 @@ use super::glob::normalize_input_path;
 use super::loader::TsconfigInputCache;
 use super::matching::{is_nuxt_import_manifest_path, path_has_component};
 use super::type_references::{
-    DeclarationContents, collect_tsconfig_type_packages, reference_attribute,
+    DeclarationContents, TypeReferenceContext, collect_tsconfig_type_packages, reference_attribute,
     reference_directive_lines, resolve_type_package_declaration_files,
     resolve_type_reference_declaration_files_reading,
     resolve_type_reference_declaration_files_with_mode_reading,
@@ -72,6 +72,7 @@ pub(crate) fn collect_ambient_declaration_files(
         files,
         explicit_type_declarations,
         contents,
+        tsconfig_path,
         None,
     )
 }
@@ -98,6 +99,7 @@ pub(crate) fn collect_hidden_ambient_declaration_files(
         files,
         explicit_type_declarations,
         contents,
+        tsconfig_path,
         Some(&visible),
     )
     .into_iter()
@@ -110,8 +112,10 @@ fn collect_ambient_declaration_files_from(
     mut files: Vec<PathBuf>,
     explicit_type_declarations: Vec<PathBuf>,
     mut contents: DeclarationContents,
+    tsconfig_path: Option<&Path>,
     visible_files: Option<&FxHashSet<PathBuf>>,
 ) -> Vec<PathBuf> {
+    let reference_context = TypeReferenceContext::new(&project_root, tsconfig_path);
     let configured_file_count = files.len();
     let explicit_type_declarations = explicit_type_declarations
         .into_iter()
@@ -177,9 +181,13 @@ fn collect_ambient_declaration_files_from(
                 files.push(referenced);
             }
         }
-        for referenced in
-            reference_type_declaration_files(&path, &content, &mut contents, |_, _, _| {})
-        {
+        for referenced in reference_type_declaration_files(
+            &path,
+            &content,
+            &mut contents,
+            &reference_context,
+            |_, _, _| {},
+        ) {
             if seen.insert(referenced.clone()) {
                 files.push(referenced);
             }
@@ -366,6 +374,7 @@ fn reference_type_declaration_files(
     path: &Path,
     content: &str,
     contents: &mut DeclarationContents,
+    context: &TypeReferenceContext,
     mut record: impl FnMut(&str, Option<&str>, &[PathBuf]),
 ) -> Vec<PathBuf> {
     let Some(base_dir) = path.parent() else {
@@ -376,7 +385,7 @@ fn reference_type_declaration_files(
         .flat_map(|(line, reference)| {
             let mode = reference_attribute(line, "resolution-mode");
             let targets = resolve_type_reference_declaration_files_with_mode_reading(
-                base_dir, reference, mode, contents,
+                base_dir, reference, mode, context, contents,
             );
             record(reference, mode, &targets);
             targets

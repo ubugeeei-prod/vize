@@ -145,6 +145,7 @@ pub(in crate::commands::check) fn detect(
             super::tsconfig_inputs::collect_installed_declaration_reference_graph_reading(
                 &roots,
                 Default::default(),
+                &super::tsconfig_inputs::TypeReferenceContext::new(cwd, tsconfig_path),
                 |path, content| {
                     if super::tsconfig_inputs::declares_shadowing_ambient_module(content) {
                         shadowing_declarations.insert(path.to_path_buf());

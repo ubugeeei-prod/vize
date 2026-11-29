@@ -3,7 +3,9 @@
 use std::path::Path;
 
 use super::collect_content_mapper_ambient_declarations;
-use crate::commands::check::tsconfig_inputs::type_references::DeclarationContents;
+use crate::commands::check::tsconfig_inputs::type_references::{
+    DeclarationContents, TypeReferenceContext,
+};
 use crate::commands::check::tsconfig_inputs::{
     TsconfigInputCache, declares_vue_template_ref_global,
 };
@@ -26,7 +28,11 @@ fn collect(root: &Path, tsconfig: &str) -> Vec<std::path::PathBuf> {
     // The single read pass decides what re-reading the returned graph does.
     assert_eq!(
         declarations.declares_vue_template_ref,
-        declares_vue_template_ref_global(&declarations.files),
+        declares_vue_template_ref_global(
+            &declarations.files,
+            root,
+            Some(&root.join("tsconfig.json"))
+        ),
         "{tsconfig}: {:?}",
         declarations.files
     );
@@ -72,7 +78,7 @@ fn every_selected_nuxt_import_manifest_owns_the_vue_template_ref() {
                 "{manifest} via {form}: {files:?}"
             );
             assert!(
-                declares_vue_template_ref_global(&files),
+                declares_vue_template_ref_global(&files, &root, Some(&root.join("tsconfig.json"))),
                 "{manifest} via {form}: {files:?}"
             );
         }
@@ -101,7 +107,7 @@ fn unselected_or_excluded_nuxt_import_manifests_do_not_own_the_vue_template_ref(
             "{tsconfig}: {files:?}"
         );
         assert!(
-            !declares_vue_template_ref_global(&files),
+            !declares_vue_template_ref_global(&files, &root, Some(&root.join("tsconfig.json"))),
             "{tsconfig}: {files:?}"
         );
     }
@@ -142,7 +148,7 @@ fn referenced_projects_select_nuxt_import_manifests_like_input_collection() {
             "{root_config}: {files:?}"
         );
         assert_eq!(
-            declares_vue_template_ref_global(&files),
+            declares_vue_template_ref_global(&files, &root, Some(&root.join("tsconfig.json"))),
             owned,
             "{root_config}: {files:?}"
         );
@@ -174,7 +180,10 @@ fn wildcard_prefixed_nuxt_includes_select_each_app_manifest() {
         1,
         "{files:?}"
     );
-    assert!(declares_vue_template_ref_global(&files), "{files:?}");
+    assert!(
+        declares_vue_template_ref_global(&files, &root, Some(&root.join("tsconfig.json"))),
+        "{files:?}"
+    );
 }
 
 /// A declaration a package graph walk already read is taken from the kept
@@ -192,6 +201,7 @@ fn the_reference_walk_takes_kept_declaration_text_instead_of_reading_again() {
     let files = super::graph::collect_declaration_reference_graph_reading(
         std::slice::from_ref(&kept),
         contents,
+        &TypeReferenceContext::new(&root, None),
         |path, content| visited.push((path.to_path_buf(), content.to_owned())),
     );
     assert_eq!(files.into_iter().collect::<Vec<_>>(), vec![kept.clone()]);

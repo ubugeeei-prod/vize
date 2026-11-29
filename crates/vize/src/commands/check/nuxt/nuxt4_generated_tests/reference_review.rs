@@ -138,3 +138,89 @@ fn same_package_require_and_import_references_keep_distinct_ordered_targets() {
     );
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn explicit_modes_use_the_effective_project_conditions_in_ambient_and_snapshot_walks() {
+    for (name, resolution, custom, selected) in [
+        ("node-conditions", "NodeNext", false, "node"),
+        ("bundler-conditions", "Bundler", false, "default"),
+        ("node-custom-conditions", "NodeNext", true, "browser"),
+        ("bundler-custom-conditions", "Bundler", true, "browser"),
+    ] {
+        let (root, program) = nuxt4_project(name);
+        write(
+            &root,
+            "first.json",
+            r#"{"compilerOptions":{"moduleResolution":"NodeNext","customConditions":["browser"]}}"#,
+        );
+        write(
+            &root,
+            "second.json",
+            &serde_json::json!({
+                "compilerOptions": {
+                    "moduleResolution": resolution,
+                    "module": if resolution == "NodeNext" { "NodeNext" } else { "ESNext" },
+                    "customConditions": if custom { vec!["browser"] } else { Vec::new() }
+                }
+            })
+            .to_string(),
+        );
+        write(
+            &root,
+            "tsconfig.json",
+            r#"{"extends":["./first.json","./second.json"],"include":[".nuxt/nuxt.d.ts","app/**/*"]}"#,
+        );
+        let parent = write(
+            &root,
+            "node_modules/nitro-kit/index.d.ts",
+            "/// <reference types=\"mode-kit\" resolution-mode=\"require\" />\nexport {};\n",
+        );
+        write(
+            &root,
+            "node_modules/mode-kit/package.json",
+            r#"{"exports":{".":{"browser":"./browser.d.ts","node":"./node.d.ts","default":"./default.d.ts"}}}"#,
+        );
+        for target in ["node", "default", "browser"] {
+            write(
+                &root,
+                &vize_l0::cstr!("node_modules/mode-kit/{target}.d.ts"),
+                &vize_l0::cstr!(
+                    "/// <reference path=\"shim.d.ts\" />\nexport {{}}; declare global {{ const {target}Mode: true }}\n"
+                ),
+            );
+        }
+        write(
+            &root,
+            "node_modules/mode-kit/shim.d.ts",
+            "declare module 'vue' { const wrong: unknown; export default wrong; }\n",
+        );
+        let expected_target =
+            root.join(vize_l0::cstr!("node_modules/mode-kit/{selected}.d.ts").as_str());
+        let snapshots = snapshots(&root, &program);
+        assert_eq!(
+            snapshots
+                .iter()
+                .find(|(path, _)| path == &parent)
+                .unwrap()
+                .1,
+            vize_l0::cstr!(
+                "/// <reference path=\"{}\" />\nexport {{}};\n",
+                expected_target.display()
+            )
+        );
+        let ambient = super::super::super::tsconfig_inputs::collect_ambient_declaration_files(
+            &root,
+            Some(&root.join("tsconfig.json")),
+            &mut Default::default(),
+        );
+        for target in ["node", "default", "browser"] {
+            assert_eq!(
+                ambient.contains(
+                    &root.join(vize_l0::cstr!("node_modules/mode-kit/{target}.d.ts").as_str())
+                ),
+                target == selected
+            );
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}

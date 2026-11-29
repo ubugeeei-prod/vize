@@ -290,6 +290,8 @@ pub(super) fn prepare_program(
                     .chain(&selected_manifests)
                     .cloned()
                     .collect::<Vec<_>>(),
+                &input.program_root,
+                input.tsconfig_path.as_deref(),
             ),
     );
     checker.set_imports_alias_vue_template_ref(input.tsconfig_path.as_deref().is_some_and(

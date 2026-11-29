@@ -7,18 +7,21 @@ use std::{
 use vize_l0::{FxHashMap, FxHashSet};
 
 use super::{
-    DeclarationContents, NODE_MODULES_DIR, ReferenceRealpaths, is_declaration_file,
-    path_has_component, reference_path_declaration_files, reference_type_declaration_files,
+    DeclarationContents, NODE_MODULES_DIR, ReferenceRealpaths, TypeReferenceContext,
+    is_declaration_file, path_has_component, reference_path_declaration_files,
+    reference_type_declaration_files,
 };
 
 /// Configured declaration membership before ambient-only filtering. Nuxt's
 /// generated stubs must not invent globals from unrelated hidden siblings.
 pub(crate) fn collect_declaration_reference_graph(
     configured_files: &[PathBuf],
+    context: &TypeReferenceContext,
 ) -> FxHashSet<PathBuf> {
     collect_declaration_reference_graph_reading(
         configured_files,
         DeclarationContents::default(),
+        context,
         |_, _| {},
     )
 }
@@ -30,9 +33,10 @@ pub(crate) fn collect_declaration_reference_graph(
 pub(crate) fn collect_declaration_reference_graph_reading(
     configured_files: &[PathBuf],
     contents: DeclarationContents,
+    context: &TypeReferenceContext,
     read: impl FnMut(&Path, &str),
 ) -> FxHashSet<PathBuf> {
-    reference_graph_reading(configured_files, contents, false, read).files
+    reference_graph_reading(configured_files, contents, false, context, read).files
 }
 
 /// [`collect_declaration_reference_graph_reading`], following `path`
@@ -75,23 +79,26 @@ impl DeclarationReference {
 pub(crate) fn collect_installed_declaration_reference_graph_reading(
     configured_files: &[PathBuf],
     contents: DeclarationContents,
+    context: &TypeReferenceContext,
     read: impl FnMut(&Path, &str),
 ) -> InstalledDeclarationGraph {
-    reference_graph_reading(configured_files, contents, true, read)
+    reference_graph_reading(configured_files, contents, true, context, read)
 }
 
 fn reference_graph_reading(
     configured_files: &[PathBuf],
     mut contents: DeclarationContents,
     installed: bool,
+    context: &TypeReferenceContext,
     mut read: impl FnMut(&Path, &str),
 ) -> InstalledDeclarationGraph {
-    // Reuse the program's already collected roots. Do not walk the workspace
-    // or parse its configuration again for generated-stub discovery.
+    // Reuse the program's already collected roots without a workspace walk.
+    // Explicit reference modes lazily load the selected project's conditions.
     let mut files = configured_files.to_vec();
     // Configured roots may live outside the app (Nuxt's custom buildDir).
     // Their explicit references retain membership across that boundary.
-    let mut graph = follow_declaration_references(installed, &mut files, &mut contents, &mut read);
+    let mut graph =
+        follow_declaration_references(installed, &mut files, &mut contents, context, &mut read);
     let mut pending = graph.installed.iter().cloned().collect::<Vec<_>>();
     while let Some(parent) = pending.pop() {
         for target in graph.references.get(&parent).into_iter().flatten() {
@@ -111,6 +118,7 @@ fn follow_declaration_references(
     installed: bool,
     files: &mut Vec<PathBuf>,
     contents: &mut DeclarationContents,
+    context: &TypeReferenceContext,
     read: &mut dyn FnMut(&Path, &str),
 ) -> InstalledDeclarationGraph {
     let mut seen = files.iter().cloned().collect::<FxHashSet<_>>();
@@ -158,6 +166,7 @@ fn follow_declaration_references(
             &path,
             &content,
             contents,
+            context,
             |specifier, resolution_mode, targets| {
                 if installed {
                     resolved.push(DeclarationReference::Types {
