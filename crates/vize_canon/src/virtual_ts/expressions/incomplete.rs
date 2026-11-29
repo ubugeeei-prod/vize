@@ -14,8 +14,14 @@ pub(crate) enum IsolatedExpression<'a> {
     Borrowed(&'a str),
     Owned {
         text: String,
+        /// Where the retained authored bytes start in `text`.
         mapped_start: usize,
         mapped_len: usize,
+        /// Where the same bytes start in the authored source, leading
+        /// whitespace included. Generated and authored offsets differ by the
+        /// `any` grouping and by trimmed whitespace, so callers that slice the
+        /// authored value read this one.
+        authored_start: usize,
     },
 }
 
@@ -34,6 +40,7 @@ impl<'a> IsolatedExpression<'a> {
                 text,
                 mapped_start,
                 mapped_len,
+                ..
             } => {
                 let end = mapped_start.saturating_add(*mapped_len);
                 text.as_str()
@@ -43,6 +50,7 @@ impl<'a> IsolatedExpression<'a> {
         }
     }
 
+    /// The retained bytes' `(start, len)` in the generated text.
     pub(crate) fn mapped_bounds(&self) -> (usize, usize) {
         match self {
             Self::Borrowed(text) => (0, text.len()),
@@ -51,6 +59,18 @@ impl<'a> IsolatedExpression<'a> {
                 mapped_len,
                 ..
             } => (*mapped_start, *mapped_len),
+        }
+    }
+
+    /// The retained bytes' `(start, len)` in the authored source.
+    pub(crate) fn authored_bounds(&self) -> (usize, usize) {
+        match self {
+            Self::Borrowed(text) => (0, text.len()),
+            Self::Owned {
+                authored_start,
+                mapped_len,
+                ..
+            } => (*authored_start, *mapped_len),
         }
     }
 
@@ -78,15 +98,19 @@ pub(crate) fn isolate_incomplete_expression(source: &str) -> IsolatedExpression<
     // The repair is typed `any`, so it adds no type error of its own: `run(`
     // read as `run` is not a function in a condition or a string attribute.
     // The compiler error the caller reports is the only diagnostic.
+    // The whole repair is grouped before the assertion: in `() => run as any`
+    // the assertion would type only the arrow's body.
     match isolate_incomplete_statement(source) {
         IsolatedExpression::Owned {
             text,
             mapped_start,
             mapped_len,
+            authored_start,
         } => IsolatedExpression::Owned {
-            text: cstr!("({text} as any)"),
-            mapped_start: mapped_start + 1,
+            text: cstr!("(({text}) as any)"),
+            mapped_start: mapped_start + 2,
             mapped_len,
+            authored_start,
         },
         borrowed => borrowed,
     }
@@ -99,11 +123,13 @@ pub(crate) fn isolate_incomplete_statement(source: &str) -> IsolatedExpression<'
     if trimmed.is_empty() || !looks_incomplete(trimmed) || expression_parses(trimmed) {
         return IsolatedExpression::Borrowed(source);
     }
-    let (text, mapped_start, mapped_len) = repair_incomplete(trimmed);
+    let leading = source.len() - source.trim_start().len();
+    let repair = repair_incomplete(trimmed);
     IsolatedExpression::Owned {
-        text,
-        mapped_start,
-        mapped_len,
+        text: repair.text,
+        mapped_start: repair.mapped_start,
+        mapped_len: repair.mapped_len,
+        authored_start: leading + repair.authored_start,
     }
 }
 
@@ -147,30 +173,56 @@ pub(crate) fn ends_unfinished(source: &str) -> bool {
         && isolate_incomplete_expression(trimmed).is_owned()
 }
 
-fn repair_incomplete(trimmed: &str) -> (String, usize, usize) {
-    if let Some((open, close, inner)) = outermost_inner(trimmed) {
-        let (repaired_inner, inner_start, inner_len) =
-            if looks_incomplete(inner.as_str()) && !expression_parses(inner.as_str()) {
-                repair_incomplete(inner.as_str())
-            } else {
-                let len = inner.len();
-                (inner, 0, len)
-            };
-        let mut wrapped = String::from("");
-        wrapped.push(open);
-        wrapped.push_str(repaired_inner.as_str());
-        wrapped.push(close);
-        if expression_parses(wrapped.as_str()) {
-            let placeholder = inner_start + inner_len < repaired_inner.len();
-            if placeholder {
-                return (wrapped, 1 + inner_start, inner_len);
-            }
-            let len = wrapped.len();
-            return (wrapped, 0, len);
+/// A repaired value: `text` retains `mapped_len` authored bytes at
+/// `mapped_start`, which are at `authored_start` of the trimmed value.
+struct Repair {
+    text: String,
+    mapped_start: usize,
+    mapped_len: usize,
+    authored_start: usize,
+}
+
+impl Repair {
+    fn prefix(text: String, mapped_len: usize) -> Self {
+        Self {
+            text,
+            mapped_start: 0,
+            mapped_len,
+            authored_start: 0,
         }
     }
-    if let Some(repaired) = member_placeholder(trimmed) {
-        return repaired;
+}
+
+fn repair_incomplete(trimmed: &str) -> Repair {
+    if let Some((open, close, inner, inner_offset)) = outermost_inner(trimmed) {
+        let inner_repair = if looks_incomplete(inner.as_str()) && !expression_parses(inner.as_str())
+        {
+            repair_incomplete(inner.as_str())
+        } else {
+            let len = inner.len();
+            Repair::prefix(inner, len)
+        };
+        let mut wrapped = String::from("");
+        wrapped.push(open);
+        wrapped.push_str(inner_repair.text.as_str());
+        wrapped.push(close);
+        if expression_parses(wrapped.as_str()) {
+            let placeholder =
+                inner_repair.mapped_start + inner_repair.mapped_len < inner_repair.text.len();
+            if placeholder {
+                return Repair {
+                    mapped_start: 1 + inner_repair.mapped_start,
+                    mapped_len: inner_repair.mapped_len,
+                    authored_start: inner_offset + inner_repair.authored_start,
+                    text: wrapped,
+                };
+            }
+            let len = wrapped.len();
+            return Repair::prefix(wrapped, len);
+        }
+    }
+    if let Some((text, mapped_len)) = member_placeholder(trimmed) {
+        return Repair::prefix(text, mapped_len);
     }
     let mut current = String::from(trimmed);
     let limit = trimmed.len();
@@ -186,20 +238,21 @@ fn repair_incomplete(trimmed: &str) -> (String, usize, usize) {
         if expression_parses(candidate) {
             let repaired = String::from(candidate);
             let len = repaired.len();
-            return (repaired, 0, len);
+            return Repair::prefix(repaired, len);
         }
         if candidate.len() != current.len() {
             current = String::from(candidate);
         }
     }
-    // A call, not `undefined`: TypeScript judges a literal condition through
-    // the `any` assertion and reports it as always falsy.
-    let fallback = String::from("Object()");
+    // Nothing authored survives. `undefined` would be judged an always-falsy
+    // condition through the `any` assertion, and a global such as `Object`
+    // can be shadowed by a `v-for` alias; an element access names nothing.
+    let fallback = String::from("[][0]");
     let len = fallback.len();
-    (fallback, 0, len)
+    Repair::prefix(fallback, len)
 }
 
-fn member_placeholder(trimmed: &str) -> Option<(String, usize, usize)> {
+fn member_placeholder(trimmed: &str) -> Option<(String, usize)> {
     let bytes = trimmed.as_bytes();
     if bytes.last() != Some(&b'.') {
         return None;
@@ -213,11 +266,12 @@ fn member_placeholder(trimmed: &str) -> Option<(String, usize, usize)> {
     if !expression_parses(candidate.as_str()) {
         return None;
     }
-    let mapped_len = trimmed.len();
-    Some((candidate, 0, mapped_len))
+    Some((candidate, trimmed.len()))
 }
 
-fn outermost_inner(source: &str) -> Option<(char, char, String)> {
+/// The delimiters wrapping all of `source`, its trimmed inner text, and the
+/// inner text's byte offset in `source`.
+fn outermost_inner(source: &str) -> Option<(char, char, String, usize)> {
     let mut chars = source.chars();
     let open = chars.next()?;
     let close = match open {
@@ -240,7 +294,8 @@ fn outermost_inner(source: &str) -> Option<(char, char, String)> {
     if trimmed.is_empty() {
         return None;
     }
-    Some((open, close, String::from(trimmed)))
+    let offset = open.len_utf8() + inner.len() - inner.trim_start().len();
+    Some((open, close, String::from(trimmed), offset))
 }
 
 fn wrapper_covers_all(source: &str, open: char, close: char) -> bool {
@@ -422,5 +477,7 @@ fn is_identifier_char(ch: char) -> bool {
     ch.is_ascii_alphanumeric() || ch == '_' || ch == '$'
 }
 
+#[cfg(test)]
+mod mapping_tests;
 #[cfg(test)]
 mod tests;

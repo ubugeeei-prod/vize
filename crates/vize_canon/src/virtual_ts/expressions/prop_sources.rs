@@ -192,6 +192,7 @@ fn generated_prop_span_with_comment_policy<'a>(
             text,
             mapped_start,
             mapped_len,
+            ..
         } => PropSpan {
             text,
             mapped_start,

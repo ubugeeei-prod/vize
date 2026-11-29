@@ -3,12 +3,12 @@ use super::isolate_incomplete_expression;
 #[test]
 fn trailing_member_dot_keeps_a_completion_position() {
     for (source, emitted, mapped) in [
-        ("foo.", "(foo. x as any)", "foo."),
-        ("foo.bar.", "(foo.bar. x as any)", "foo.bar."),
-        ("foo?.", "(foo?. x as any)", "foo?."),
-        ("getApi().", "(getApi(). x as any)", "getApi()."),
-        ("(foo.)", "((foo. x) as any)", "foo."),
-        ("((foo.))", "(((foo. x)) as any)", "foo."),
+        ("foo.", "((foo. x) as any)", "foo."),
+        ("foo.bar.", "((foo.bar. x) as any)", "foo.bar."),
+        ("foo?.", "((foo?. x) as any)", "foo?."),
+        ("getApi().", "((getApi(). x) as any)", "getApi()."),
+        ("(foo.)", "(((foo. x)) as any)", "foo."),
+        ("((foo.))", "((((foo. x))) as any)", "foo."),
     ] {
         let isolated = isolate_incomplete_expression(source);
         assert_eq!(isolated.as_str(), emitted, "{source}");
@@ -29,15 +29,15 @@ fn valid_numeric_literal_and_non_null_assertion_stay() {
 fn unclosed_call_drops_the_incomplete_argument() {
     assert_eq!(
         isolate_incomplete_expression("foo(bar").as_str(),
-        "(foo as any)"
+        "((foo) as any)"
     );
     assert_eq!(
         isolate_incomplete_expression("foo(").as_str(),
-        "(foo as any)"
+        "((foo) as any)"
     );
     assert_eq!(
         isolate_incomplete_expression("foo..").as_str(),
-        "(foo as any)"
+        "((foo) as any)"
     );
 }
 
@@ -49,7 +49,7 @@ fn dangling_operators_remain_with_the_diagnostic_owner() {
         assert!(!isolated.is_owned(), "{source}");
         assert!(isolated.has_unrepaired_syntax_error(), "{source}");
     }
-    for (source, emitted) in [("foo.", "(foo. x as any)"), ("foo(", "(foo as any)")] {
+    for (source, emitted) in [("foo.", "((foo. x) as any)"), ("foo(", "((foo) as any)")] {
         let isolated = super::isolate_diagnostic_expression(source);
         assert_eq!(isolated.as_str(), emitted, "{source}");
         assert!(!isolated.has_unrepaired_syntax_error(), "{source}");
@@ -83,5 +83,35 @@ fn only_rejected_tails_end_unfinished() {
         ("", false),
     ] {
         assert_eq!(super::ends_unfinished(source), unfinished, "{source}");
+    }
+}
+
+#[test]
+fn the_whole_repair_is_typed_any_and_its_fallback_names_nothing() {
+    for (source, emitted, mapped) in [
+        ("() => run(", "((() => run) as any)", "() => run"),
+        ("(", "(([][0]) as any)", "[][0]"),
+    ] {
+        let isolated = isolate_incomplete_expression(source);
+        assert_eq!(isolated.as_str(), emitted, "{source}");
+        assert_eq!(isolated.mapped_str(), mapped, "{source}");
+    }
+}
+
+#[test]
+fn authored_bounds_count_trimmed_and_regrouped_whitespace() {
+    for (source, authored) in [
+        ("  run(count", (2, 3)),
+        ("\t( foo. )", (3, 4)),
+        ("run(", (0, 3)),
+    ] {
+        let isolated = isolate_incomplete_expression(source);
+        assert_eq!(isolated.authored_bounds(), authored, "{source}");
+        let (start, len) = authored;
+        assert_eq!(
+            source.get(start..start + len),
+            Some(isolated.mapped_str()),
+            "{source}"
+        );
     }
 }

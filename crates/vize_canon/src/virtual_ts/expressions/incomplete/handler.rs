@@ -50,7 +50,7 @@ mod tests {
         }
         let fallback = super::isolate_incomplete_handler(" (missing +");
         assert!(fallback.is_owned());
-        assert_eq!(fallback.as_str(), "Object()");
-        assert_eq!(fallback.mapped_str(), "Object()");
+        assert_eq!(fallback.as_str(), "[][0]");
+        assert_eq!(fallback.mapped_str(), "[][0]");
     }
 }

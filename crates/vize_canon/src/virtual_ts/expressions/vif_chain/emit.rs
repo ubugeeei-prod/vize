@@ -133,7 +133,7 @@ fn append_guard_condition(
     let projected = isolated.as_ref().map_or(condition, |value| value.as_str());
     let (mapped_offset, mapped_len) = isolated
         .as_ref()
-        .map_or((0, condition.len()), |value| value.mapped_bounds());
+        .map_or((0, condition.len()), |value| value.authored_bounds());
     let source = condition
         .get(mapped_offset..mapped_offset.saturating_add(mapped_len))
         .filter(|source| {
@@ -162,15 +162,23 @@ fn append_guard_condition(
             crate::virtual_ts::repaired_values::record(expr.start, expr.end);
         }
         let src_start = (template_offset + expr.start) as usize + mapped_offset;
+        // The retained bytes start after the repair's own grouping in the
+        // generated text, which the authored offset above does not include.
+        let retained_start = isolated.as_ref().map_or(gen_start, |value| {
+            let prefix = projected.get(..value.mapped_bounds().0).unwrap_or_default();
+            let len = rewrite_reserved_template_binding(prefix, ctx.bindings)
+                .map_or(prefix.len(), |value| value.len());
+            gen_start.saturating_add(len).min(gen_end)
+        });
         let mapped_end = if unfinished {
             let len = rewrite_reserved_template_binding(source, ctx.bindings)
                 .map_or(source.len(), |value| value.len());
-            gen_start.saturating_add(len).min(gen_end)
+            retained_start.saturating_add(len).min(gen_end)
         } else {
             gen_end
         };
         mappings.push(VizeMapping {
-            gen_range: gen_start..mapped_end,
+            gen_range: retained_start..mapped_end,
             src_range: src_start..if unfinished {
                 src_start + source.len()
             } else {
@@ -178,7 +186,14 @@ fn append_guard_condition(
             },
             sub_spans: Vec::new(),
         });
-        map_rewritten_template_binding(ts, mappings, gen_start, src_start, source, ctx.bindings);
+        map_rewritten_template_binding(
+            ts,
+            mappings,
+            retained_start,
+            src_start,
+            source,
+            ctx.bindings,
+        );
     }
 }
 
