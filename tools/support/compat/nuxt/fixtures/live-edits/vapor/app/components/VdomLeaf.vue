@@ -10,7 +10,7 @@ const identities = [
   `router ${inject(routerKey) === useRouter()}`,
   `global ${app?.config.globalProperties.$router === useRouter()}`,
   `vapor ${(VaporLeaf as { __vapor?: boolean }).__vapor === true}`,
-  `vdom ${(getCurrentInstance()?.type as { __vapor?: boolean }).__vapor === undefined}`,
+  `vdom ${(getCurrentInstance()?.type as { __vapor?: boolean } | undefined)?.__vapor === undefined}`,
 ].join(", ");
 </script>
 

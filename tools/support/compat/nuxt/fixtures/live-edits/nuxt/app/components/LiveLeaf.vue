@@ -5,7 +5,7 @@ import { late, shared } from "../shared";
 const props = defineProps<{ label: string }>();
 const script = "script-one";
 const clicks = ref(0);
-const note = (getCurrentInstance()?.type as { note?: string }).note;
+const note = (getCurrentInstance()?.type as { note?: string } | undefined)?.note;
 </script>
 
 <template>

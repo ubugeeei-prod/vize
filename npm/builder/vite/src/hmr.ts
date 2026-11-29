@@ -76,7 +76,7 @@ function setupBindings(code: string): string[] {
   const list = code.slice(start + SETUP_BINDINGS.length, code.indexOf(" }\n", start));
   return list
     .split(", ")
-    .filter((entry) => !entry.startsWith("set "))
+    .filter((entry) => entry !== "" && !entry.startsWith("set "))
     .map((entry) => /^get ([^(]+)\(/.exec(entry)?.[1] ?? entry);
 }
 

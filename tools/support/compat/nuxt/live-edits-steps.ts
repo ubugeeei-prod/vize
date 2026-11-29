@@ -182,7 +182,10 @@ export async function runEdits(
   }
   const routes = cohort.vapor ? [`${host.origin}/vapor`, home] : [home];
   for (const url of routes) await page.goto(url, { waitUntil: "networkidle" });
+  const settled = Date.now() + 60_000;
   for (let stable = 0; stable < 10;) {
+    assert.ok(host.running(), `${cohort.id} development server exited; see ${host.log}`);
+    assert.ok(Date.now() < settled, `${cohort.id} kept reloading its first page`);
     await new Promise((resolve) => setTimeout(resolve, 100));
     const marked = await observe(page).then(
       ({ samePage }) => samePage,

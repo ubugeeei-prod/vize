@@ -162,4 +162,20 @@ let last = 1;
   );
 }
 
+// A Vapor setup with nothing left to return needs no binding either.
+{
+  const compiled = (template: string) =>
+    compileFile(
+      vueFile,
+      new Map(),
+      { root: "/src", sourceMap: false, ssr: false, vapor: false },
+      `<script setup vapor lang="ts">\nimport { format } from "./format";\n</script>\n<template>${template}</template>`,
+    ).code;
+  const hmrId = "empty123";
+  const { send, execute } = browserModule(hmrId);
+  execute("full-reload", compiled("<p>{{ format(1) }}</p>"));
+  send([hmrId]);
+  assert.equal(execute("template-only", compiled("<p>static</p>")), "template-only");
+}
+
 console.log("✅ vite-plugin-vize dependency re-run HMR tests passed!");
