@@ -6,6 +6,8 @@
 //! - [`formatting`]: Markdown rendering and help text formatting
 
 mod compact_help;
+mod entries;
+pub(crate) use entries::DiagnosticBatch;
 pub mod formatting;
 mod types;
 

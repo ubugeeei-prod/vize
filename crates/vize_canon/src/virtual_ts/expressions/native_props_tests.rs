@@ -182,7 +182,7 @@ fn native_prop_check_ignores_dynamic_names_and_components() {
 fn native_element_table_is_guarded_and_kept_referenced() {
     const GUARD: &str = "// @ts-ignore TS2694/TS2307: a `vue` without `NativeElements` must degrade native prop checks to unchecked, never error. See virtual_ts/expressions/native_props.rs.";
     const ALIAS: &str = "type $NativeElements = import('vue').NativeElements;";
-    const REFERENCE: &str = "declare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>): void;";
+    const REFERENCE: &str = "declare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey, __Map = never>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>, __dom?: $DomElementProp<__Map, __Tag, __Prop>): void;";
 
     for (name, text) in [
         (

@@ -1,0 +1,11 @@
+<script setup lang="ts">
+import Counter from './Counter.vue'
+import Generic from './Generic.vue'
+</script>
+
+<template>
+  <Counter :step="1" />
+  <Counter step="1" />
+  <Generic item="ok" />
+  <Generic :item="1" />
+</template>

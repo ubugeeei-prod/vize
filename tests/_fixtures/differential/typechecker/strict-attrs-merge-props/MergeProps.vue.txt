@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import { mergeProps } from "vue";
+import Bar from "./Bar.vue";
+
+defineOptions({ inheritAttrs: false });
+</script>
+
+<template>
+  <Bar :="mergeProps($attrs)" />
+</template>

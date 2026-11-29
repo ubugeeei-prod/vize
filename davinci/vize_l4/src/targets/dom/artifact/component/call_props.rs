@@ -1,5 +1,6 @@
 mod scans;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l0::id::NodeId;
@@ -69,8 +70,8 @@ pub(super) fn hoistable_static_props(
     props_static::component_hoist_props(&component.attributes, &component.bindings, is_ts, scope_id)
 }
 
-pub(super) fn can_hoist_static_props(
-    cx: &EmitCx<'_>,
+pub(super) fn can_hoist_static_props<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     id: Option<NodeId>,
     position: props_static::PropHoistPosition,
@@ -172,7 +173,7 @@ fn has_nested_component_key(region: &Region<'_>) -> bool {
             .iter()
             .any(|branch| has_nested_component_key(&branch.region)),
         Op::And(and) => has_nested_component_key(&and.region),
-        Op::For(for_op) => has_nested_component_key(&for_op.region),
+        Op::For(for_op) => for_op.regions().any(has_nested_component_key),
         Op::OriginalFor(for_op) => has_nested_component_key(&for_op.region),
         Op::Slot(slot) => has_nested_component_key(&slot.fallback),
         Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,

@@ -1,7 +1,8 @@
 //! Script binding seeds and one all-variant unused conclusion.
 
 use crate::context::LintContext;
-use crate::linter::config::{LintResult, Linter};
+use crate::linter::PendingLintResult;
+use crate::linter::config::Linter;
 use crate::rules::facts::{NoUnusedSetupBindings, v_for_source_reads};
 use vize_atelier_sfc::SfcDescriptor;
 use vize_croquis::{Croquis, Drawer, DrawerOptions};
@@ -80,7 +81,7 @@ pub(super) fn report_unused<'a>(
     filename: &'a str,
     descriptor: &'a SfcDescriptor<'a>,
     summary: &'a Croquis,
-) -> LintResult {
+) -> PendingLintResult {
     let allocator = Allocator::default();
     let mut ctx = LintContext::with_locale(
         &allocator,
@@ -99,10 +100,10 @@ pub(super) fn report_unused<'a>(
     ctx.set_sfc_descriptor(descriptor);
     ctx.set_analysis(summary);
     NoUnusedSetupBindings::report(&mut ctx, None);
-    LintResult {
+    PendingLintResult {
         filename: filename.into(),
         error_count: ctx.error_count(),
         warning_count: ctx.warning_count(),
-        diagnostics: ctx.into_diagnostics(),
+        diagnostics: ctx.into_entries(),
     }
 }

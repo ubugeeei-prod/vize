@@ -16,10 +16,21 @@ type WorkflowJob = {
   strategy?: { matrix?: Record<string, unknown> };
 };
 
-test("apt-based CI setup pins Blacksmith to the canonical Ubuntu archive", () => {
+test("apt-based CI setup pins Blacksmith to official Ubuntu archives in fallback order", () => {
   const action = readAutomationPrograms(".github", "actions", "setup-ubuntu-archive", "action.yml");
   assert.match(action, /\/etc\/apt\/blacksmith-ubuntu-mirrors\.txt/);
-  assert.match(action, /https:\/\/archive\.ubuntu\.com\/ubuntu/);
+  const mirrorList = [
+    "  printf '%s\\tpriority:%s\\n' \\",
+    "    'https://archive.ubuntu.com/ubuntu' 1 \\",
+    "    'https://azure.archive.ubuntu.com/ubuntu' 2 \\",
+    "    'https://mirrors.edge.kernel.org/ubuntu' 3 \\",
+    '    | sudo tee "$mirror_list" >/dev/null',
+  ].join("\n");
+  assert.ok(
+    readRepoFile(".github/actions/setup-ubuntu-archive/scripts/configure-apt.sh").includes(
+      mirrorList,
+    ),
+  );
   const mirrorFilter = "secure-ubuntu-mirrors.sed";
   assert.ok(action.includes(' -f "$GITHUB_ACTION_PATH/scripts/' + mirrorFilter + '"'));
   const rewrites = readRepoFile(".github/actions/setup-ubuntu-archive/scripts", mirrorFilter);

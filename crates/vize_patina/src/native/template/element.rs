@@ -106,6 +106,9 @@ impl<'o, 'a> NativeTemplateAttribute<'o, 'a> {
     pub fn range(&self) -> Span {
         self.checked.range()
     }
+    pub(in crate::native) fn name_range(&self) -> Span {
+        self.checked.name_range()
+    }
     /// The exact once-computed original name/prefix/argument/modifier record.
     #[must_use]
     pub fn directive(&self) -> Option<DirectiveName> {

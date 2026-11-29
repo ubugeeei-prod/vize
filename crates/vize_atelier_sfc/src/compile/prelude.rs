@@ -14,6 +14,7 @@ use crate::types::{
 };
 
 use super::SfcScriptOutputMode;
+use super::dependency_products::DependencyCapture;
 use super::styles::{self, CompiledStyles, compile_styles};
 use super::template_context::SfcTemplateContext;
 
@@ -116,6 +117,7 @@ pub(super) struct Prelude<'a> {
     pub(super) experimental_self_component: bool,
     pub(super) nuxt_page_meta: bool,
     pub(super) type_project: Option<&'a crate::script::SfcTypeProject>,
+    pub(super) dependency_capture: Option<&'a DependencyCapture<'a>>,
     pub(super) pug_source_map: Option<&'a PugSourceMap>,
     pub(super) template_context: SfcTemplateContext<'a>,
 }
@@ -136,6 +138,7 @@ impl<'a> Prelude<'a> {
         nuxt_page_meta: bool,
         type_project: Option<&'a crate::script::SfcTypeProject>,
         pug_source_map: Option<&'a PugSourceMap>,
+        dependency_capture: Option<&'a DependencyCapture<'a>>,
     ) -> Self {
         let template_is_ts = super::template_is_ts(descriptor, options);
         Self {
@@ -153,6 +156,7 @@ impl<'a> Prelude<'a> {
             experimental_self_component,
             nuxt_page_meta,
             type_project,
+            dependency_capture,
             pug_source_map,
             template_context: SfcTemplateContext {
                 scope_id: &styles.scope_id,

@@ -57,9 +57,11 @@ const take = (value: unknown) => value
         r#"<component :is="'span'" @pick="(v) => take(v)"></component>"#,
     );
     let code = generate(script, template);
+    // The successor golden is observed in the current Rust unit producer;
+    // the original artifact and producer receipt remain frozen beside it.
     assert_eq!(
         code.as_str(),
-        include_str!("loose_is_listener_tests/current_output/loose-targets.ts.txt"),
+        include_str!("loose_is_listener_tests/current_output/loose-targets-dom-types.ts.txt"),
         "complete loose-targets projection from the current unit producer",
     );
 

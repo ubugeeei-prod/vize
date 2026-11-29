@@ -1,0 +1,11 @@
+{
+  "profile": [],
+  "proofs": {
+    "Coma": {
+      "vc_matching_ranges_have_matching_tails": {
+        "prover": "z3",
+        "time": 0.006
+      }
+    }
+  }
+}

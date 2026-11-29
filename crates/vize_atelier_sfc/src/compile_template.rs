@@ -5,10 +5,13 @@
 
 use vize_l0::dump::capture::StageCapture;
 use vize_l0::{String, ToCompactString, profile};
+mod composed;
 mod duplicates;
 mod error_list;
 mod extraction;
+mod fatal_location;
 mod plugin_outputs;
+mod render_map;
 mod ssr_direct;
 mod string_tracking;
 mod vapor;
@@ -19,9 +22,13 @@ mod section_offsets_tests;
 mod tests;
 
 pub use error_list::{TEMPLATE_ERRORS_PREFIX, template_error_details};
-pub(crate) use extraction::{extract_template_parts, slice_template_parts, template_parts_full};
+pub(crate) use extraction::{
+    extract_template_parts, render_fn_runs, slice_template_parts, slice_template_parts_runs,
+    template_parts_full,
+};
 pub(crate) use vapor::compile_template_block_vapor;
 
+use fatal_location::fatal_location;
 use vize_atelier_core::TemplateSyntaxMode;
 use vize_atelier_core::{CodegenExperimentalOptions, CodegenOptions};
 use vize_l0::Allocator;
@@ -29,23 +36,23 @@ use vize_l0::Allocator;
 use vize_atelier_core::CompilerErrorWithSource;
 use vize_l1_to_l2::lower::pug::PugSourceMap;
 
-use crate::module_map::{Runs, source_map_points};
-use crate::types::{
-    BindingMetadata, BlockLocation, SfcError, SfcTemplateBlock, TemplateCompileOptions,
-};
+use crate::module_map::Runs;
+use crate::types::{BindingMetadata, SfcError, SfcTemplateBlock, TemplateCompileOptions};
 use vize_atelier_core::options::CustomElementMatcher;
 use vize_l4::module::OutputModule;
 
 pub(crate) struct TemplateBlockCompileResult {
     pub(crate) code: String,
-    /// Generated-module byte positions mapped into `template.content`.
-    /// The enclosing SFC assembly composes these with the authored Pug map.
+    /// Bytes of `code` mapped to the authored SFC bytes they were generated
+    /// from, when the compile asked for a source map and the lane records one.
     pub(crate) map: Option<Runs>,
     pub(crate) warnings: std::vec::Vec<SfcError>,
     /// Section boundaries of `code`, recorded while the render module was
     /// emitted. `None` for the SSR/Vapor lanes (they re-scan via
     /// `extract_template_parts_full`) and for codegen error paths.
     pub(crate) sections: Option<TemplateCodeSections>,
+    /// Where the render function starts in `code`, for placing `map`.
+    pub(crate) render_at: usize,
 }
 
 /// Byte ranges into [`TemplateBlockCompileResult::code`] marking the sections
@@ -82,7 +89,10 @@ pub(crate) struct TemplateBlockCompileContext<'a> {
     pub(crate) experimental_self_component: bool,
     pub(crate) bindings: Option<&'a BindingMetadata>,
     pub(crate) script_tables: Option<vize_atelier_core::lane::ScriptTables>,
-    /// Whether the caller will compose the backend template map into its result.
+    /// Whether the caller composes the backend template map into its result
+    /// without one being asked for: the authored Pug a template-only
+    /// assembly maps back to. Otherwise a template map is composed only when
+    /// [`vize_atelier_dom::DomCompilerOptions::source_map`] asks for one.
     pub(crate) collect_map: bool,
     /// The complete authored SFC, used only when a template diagnostic needs
     /// an exact host-file location.
@@ -152,6 +162,15 @@ pub(crate) fn compile_template_block_with_capture(
         authored_source,
         pug_source_map,
     } = ctx;
+    // A template map is opt-in: composing it into a component's map costs
+    // the compile a second template lane until the native emitter records
+    // its own links.
+    let compose_map = codegen_options.source_map
+        && options
+            .compiler_options
+            .as_ref()
+            .is_some_and(|compiler| compiler.source_map);
+    let collect_map = collect_map || compose_map;
     let compiler_options = options.compiler_options.as_ref();
     let scope_attr = if apply_scope_id {
         let mut attr = String::with_capacity(scope_id.len() + 7);
@@ -186,6 +205,7 @@ pub(crate) fn compile_template_block_with_capture(
         let ssr_experimental_options = vize_atelier_ssr::SsrCompilerExperimentalOptions {
             component_name: component_name.map(|name| name.to_compact_string()),
             self_component: experimental_self_component,
+            source_map: compose_map,
             ..vize_atelier_ssr::SsrCompilerExperimentalOptions::default()
         };
         // SFC callers own the build target (Vite forwards isProduction here).
@@ -195,22 +215,23 @@ pub(crate) fn compile_template_block_with_capture(
         let ssr_context =
             vize_atelier_ssr::SsrSfcContext::new(slotted).with_development(!options.is_prod);
 
+        // A requested map is composed into the component's, which needs links
+        // a template's own map does not carry.
+        let composing = compose_map.then(|| composed::ComposedScope::begin(&template.content));
         let (errors, result) = profile!(
             "atelier.sfc.template.ssr",
             if let Some(capture) = capture {
-                let (_, errors, result) =
-                    vize_atelier_ssr::compile_ssr_with_sfc_context_codegen_options_and_capture(
-                        allocator,
-                        &template.content,
-                        ssr_opts,
-                        template_syntax,
-                        custom_elements.clone(),
-                        ssr_experimental_options,
-                        ssr_context,
-                        codegen_options,
-                        capture,
-                    );
-                (errors, result)
+                ssr_direct::compile_captured(
+                    allocator,
+                    &template.content,
+                    ssr_opts,
+                    template_syntax,
+                    custom_elements.clone(),
+                    ssr_experimental_options,
+                    ssr_context,
+                    codegen_options,
+                    capture,
+                )
             } else {
                 ssr_direct::compile(
                     allocator,
@@ -249,10 +270,19 @@ pub(crate) fn compile_template_block_with_capture(
             });
         }
 
-        let output = OutputModule::from_render_chunks(result.preamble, result.code).into_code();
+        let points = composing.and_then(|composing| composing.take_points());
+        let output = OutputModule::from_render_chunks(result.preamble, result.code);
+        let map = render_map::render_map(
+            result.map.as_deref(),
+            points.as_deref(),
+            &output,
+            template,
+            pug_source_map,
+        );
         return Ok(TemplateBlockCompileResult {
-            code: output,
-            map: None,
+            render_at: output.function_base_offset(),
+            code: output.into_code(),
+            map,
             warnings: recoverable_template_warnings(&errors),
             sections: None,
         });
@@ -262,10 +292,11 @@ pub(crate) fn compile_template_block_with_capture(
     let mut dom_opts = options.compiler_options.clone().unwrap_or_default();
     dom_opts.mode = vize_atelier_core::options::CodegenMode::Module;
     dom_opts.prefix_identifiers = true;
-    // Template-only assembly composes these anchors into the complete SFC map.
-    // Script-bearing assembly owns its map separately and does not consume this map.
-    if collect_map {
-        dom_opts.source_map = codegen_options.source_map;
+    // Template-only assembly composes these anchors into the complete SFC map,
+    // and so does any assembly whose template map was asked for. A template
+    // map asked for without a module map is not built.
+    if collect_map || dom_opts.source_map {
+        dom_opts.source_map = collect_map && codegen_options.source_map;
     }
     // Vue applies SFC scope IDs at runtime. Only module-level hoisted VNodes
     // need an explicit scope attr baked into their props.
@@ -325,6 +356,9 @@ pub(crate) fn compile_template_block_with_capture(
     // result stops before the legacy entry. Only appended option metadata
     // needs rollback to preserve the eager preflight's exact error boundary.
     let before_preflight = capture.as_deref().map(|capture| capture.options.len());
+    // A requested map is composed into the component's, which needs links a
+    // template's own map does not carry.
+    let composing = compose_map.then(|| composed::ComposedScope::begin(&template.content));
     let (errors, result) = profile!(
         "atelier.sfc.template.dom",
         vize_atelier_dom::compile_sfc_template_with_preflight_and_environment(
@@ -342,6 +376,7 @@ pub(crate) fn compile_template_block_with_capture(
             !options.is_prod,
         )
     );
+    let points = composing.and_then(|composing| composing.take_points());
     let finish_preflight = true;
     #[cfg(all(test, feature = "legacy-dom-differential"))]
     let finish_preflight = finish_preflight && !duplicates::original_preflight_requested();
@@ -375,15 +410,7 @@ pub(crate) fn compile_template_block_with_capture(
         });
     }
 
-    let template_map = if collect_map {
-        result
-            .result
-            .map
-            .as_deref()
-            .and_then(|map| source_map_points(map, &result.result.code, &template.content))
-    } else {
-        None
-    };
+    let template_map = result.result.map;
 
     // Translate the emission-recorded section offsets into the concatenated
     // output: `output = preamble + '\n' + code + '\n'`, where `preamble` is
@@ -393,11 +420,13 @@ pub(crate) fn compile_template_block_with_capture(
     let preamble_len = output_module.imports.len();
     let fn_base = output_module.function_base_offset();
     let fn_end = fn_base + output_module.functions.len();
-    let map = template_map.map(|map| {
-        let mut placed = Runs::default();
-        placed.append(fn_base, &map);
-        placed
-    });
+    let map = render_map::render_map(
+        template_map.as_deref(),
+        points.as_deref(),
+        &output_module,
+        template,
+        pug_source_map,
+    );
     let sections = result.sections.map(|s| TemplateCodeSections {
         imports: (0, s.imports_len),
         hoisted: if preamble_len > s.imports_len {
@@ -416,70 +445,8 @@ pub(crate) fn compile_template_block_with_capture(
         map,
         warnings: recoverable_template_warnings(&errors),
         sections,
+        render_at: fn_base,
     })
-}
-
-fn fatal_location(
-    errors: &[vize_atelier_core::CompilerError],
-    template: &SfcTemplateBlock<'_>,
-    authored_source: Option<&str>,
-    pug_source_map: Option<&PugSourceMap>,
-) -> BlockLocation {
-    let Some(pug_source_map) = pug_source_map else {
-        return template.loc.clone();
-    };
-    let Some(source) = authored_source else {
-        return template.loc.clone();
-    };
-    let Some(span) = errors
-        .iter()
-        .find(|error| !error.is_recoverable())
-        .and_then(|error| error.loc.as_ref())
-        .map(|location| location.span)
-    else {
-        return template.loc.clone();
-    };
-    let span = pug_source_map.to_pug(span);
-    block_location(
-        source,
-        template.loc.start + span.start as usize,
-        template.loc.start + span.end as usize,
-    )
-}
-
-fn block_location(source: &str, start: usize, end: usize) -> BlockLocation {
-    fn line_column(source: &str, offset: usize) -> (usize, usize) {
-        let target = offset.min(source.len());
-        let mut line = 1;
-        let mut column = 1;
-        for (index, ch) in source.char_indices() {
-            if index >= target {
-                break;
-            }
-            if ch == '\n' {
-                line += 1;
-                column = 1;
-            } else {
-                column += ch.len_utf8();
-            }
-        }
-        (line, column)
-    }
-
-    let start = start.min(source.len());
-    let end = end.clamp(start, source.len());
-    let (start_line, start_column) = line_column(source, start);
-    let (end_line, end_column) = line_column(source, end);
-    BlockLocation {
-        start,
-        end,
-        tag_start: start,
-        tag_end: end,
-        start_line,
-        start_column,
-        end_line,
-        end_column,
-    }
 }
 
 pub(crate) fn recoverable_template_warnings(

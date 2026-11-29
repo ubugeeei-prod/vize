@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const expectedCounts = { tests: 8, pass: 8, fail: 0, cancelled: 0, skipped: 0, todo: 0 };
+// The original eight resource checks plus the real source-CSS motion regression.
+const expectedCounts = { tests: 9, pass: 9, fail: 0, cancelled: 0, skipped: 0, todo: 0 };
 
 export function parseTapCounts(tap: string): Record<string, number> {
   return Object.fromEntries(
@@ -18,6 +19,16 @@ export function writePreviewReadinessReceipt(tapPath: string, outputDirectory: s
   const tap = readFileSync(tapPath, "utf8");
   const counts = parseTapCounts(tap);
   assert.deepEqual(counts, expectedCounts);
+  assert.equal(
+    [...tap.matchAll(/^# tests /gmu)].length,
+    1,
+    "One complete Node test run is required",
+  );
+  assert.match(
+    tap,
+    /^ok \d+ - source sidebar links suppress real hover transitions under reduced motion$/mu,
+    "The actual sidebar motion test body must pass",
+  );
   const sourceSha = process.env.GITHUB_SHA;
   assert.match(sourceSha ?? "", /^[a-f0-9]{40}$/, "GITHUB_SHA must identify the exact source");
   writeFileSync(

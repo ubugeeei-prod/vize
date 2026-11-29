@@ -1,0 +1,51 @@
+<script setup lang="ts">
+import { ref, type ComponentPublicInstance, type VNodeRef } from 'vue'
+import { Fn, Lazy } from './components'
+import Emits from './Emits.vue'
+import Generic from './Generic.vue'
+import Options from './Options.vue'
+import Plain from './Plain.vue'
+
+type RefValue = Element | ComponentPublicInstance | null
+
+const values = ref<RefValue[]>([])
+const items = [1, 2]
+const flag = ref(true)
+const nodeRef: VNodeRef = () => {}
+
+function set(el: RefValue, refs?: Record<string, any>) {
+  values.value = [el, refs?.el]
+}
+function setOne(el: RefValue) {
+  values.value = [el]
+}
+</script>
+
+<template>
+  <Emits :ref="(el: RefValue) => setOne(el)" />
+  <Emits :ref="(el: RefValue, refs: Record<string, any>) => set(el, refs)" />
+  <Emits :ref="(el?: RefValue) => { values = [el ?? null] }" />
+  <Emits :ref="function (el: RefValue) { values = [el] }" />
+  <Emits :ref="(el: unknown) => { void el }" />
+  <Emits :ref="(el: any) => { void el }" />
+  <Emits :ref="(el) => setOne(el)" />
+  <Emits :ref="(el, refs) => set(el, refs)" />
+  <Emits :ref="(el) => { values = [el as ComponentPublicInstance | null] }" />
+  <Emits :ref="set" />
+  <Emits :ref="setOne" />
+  <Emits :ref="nodeRef" />
+  <Emits :ref="flag ? setOne : undefined" />
+  <Emits v-for="item in items" :key="item" :ref="(el: RefValue) => { values[item] = el }" />
+  <Emits v-for="item in items" :key="item" :ref="(el) => { values[item] = el }" />
+  <Emits v-for="item in items" :key="item" :ref="setOne" />
+  <Emits><Emits :ref="(el: RefValue) => setOne(el)" /></Emits>
+  <Plain :ref="(el: RefValue) => setOne(el)" />
+  <Plain :ref="(el) => setOne(el)" />
+  <Generic :item="1" :ref="(el: RefValue) => setOne(el)" />
+  <Options :ref="(el: RefValue) => setOne(el)" />
+  <Lazy :ref="(el: RefValue) => setOne(el)" />
+  <Lazy :ref="(el) => setOne(el)" />
+  <Fn :ref="(el: RefValue) => setOne(el)" />
+  <Fn :ref="(el: HTMLElement | null) => { void el }" />
+  <component :is="flag ? Emits : Plain" :ref="(el: RefValue) => setOne(el)" />
+</template>

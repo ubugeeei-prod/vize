@@ -3,6 +3,7 @@
 
 use crate::context::LintContext;
 use crate::ir::TemplateSyntax;
+use crate::linter::PendingLintResult;
 use crate::linter::config::{LintResult, Linter};
 use crate::markup::{L2Markup, MarkupContext, MarkupDocument, MarkupRules};
 use vize_croquis::Croquis;
@@ -24,7 +25,7 @@ impl Linter {
             None,
             MarkupRules::new(&rules),
         );
-        self.apply_diagnostic_policy(result)
+        self.apply_diagnostic_policy(result.into_public())
     }
 
     /// One markup walk over an L2 artifact.
@@ -36,7 +37,7 @@ impl Linter {
         markup: &'a L2Markup<'a>,
         analysis: Option<&'a Croquis>,
         rules: MarkupRules<'_>,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let document = MarkupDocument::from_l2(markup, TemplateSyntax::Vue);
         self.lint_markup_document(allocator, source, filename, document, analysis, rules)
     }
@@ -51,7 +52,7 @@ impl Linter {
         root: &'a RootNode<'a>,
         analysis: Option<&'a Croquis>,
         rules: MarkupRules<'_>,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let document = MarkupDocument::new(root, TemplateSyntax::Vue);
         self.lint_markup_document(allocator, source, filename, document, analysis, rules)
     }
@@ -64,7 +65,7 @@ impl Linter {
         mut document: MarkupDocument<'a>,
         analysis: Option<&'a Croquis>,
         rules: MarkupRules<'_>,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let mut ctx = self.markup_context(allocator, source, filename);
         if let Some(analysis) = analysis {
             ctx.set_analysis(analysis);
@@ -99,12 +100,12 @@ impl Linter {
     }
 }
 
-pub(super) fn finish_markup(filename: &str, ctx: LintContext<'_>) -> LintResult {
+pub(super) fn finish_markup(filename: &str, ctx: LintContext<'_>) -> PendingLintResult {
     let error_count = ctx.error_count();
     let warning_count = ctx.warning_count();
-    LintResult {
+    PendingLintResult {
         filename: filename.to_compact_string(),
-        diagnostics: ctx.into_diagnostics(),
+        diagnostics: ctx.into_entries(),
         error_count,
         warning_count,
     }

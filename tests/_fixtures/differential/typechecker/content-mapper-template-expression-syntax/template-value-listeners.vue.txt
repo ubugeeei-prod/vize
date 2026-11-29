@@ -1,0 +1,11 @@
+<script setup lang="ts">
+let count = 1;
+const ready = true;
+</script>
+
+<template>
+  <p v-if="ready"></p>
+  <p v-else-if="ready ||"></p>
+  <button @click="count +"></button>
+  <button @click="count++"></button>
+</template>

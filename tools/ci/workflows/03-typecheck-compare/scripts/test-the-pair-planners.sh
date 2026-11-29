@@ -4,4 +4,5 @@
 node --test \
   tests/tooling/typecheck-cold-pair.test.ts \
   tests/tooling/content-mapper-pair.test.ts \
-  tests/tooling/content-mapper-replay.test.ts
+  tests/tooling/content-mapper-replay.test.ts \
+  tests/tooling/content-mapper-replay-host-run.test.ts

@@ -1,5 +1,6 @@
 //! Static child vnode hoist gates for native element emission.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::ensure_sufficient_stack;
 use vize_l0::id::NodeId;
 use vize_l2::op::{ElementOp, Namespace, Op};
@@ -7,8 +8,8 @@ use vize_l2::op::{ElementOp, Namespace, Op};
 use super::EmitCx;
 use vize_l2::analysis::static_facts::StaticLevel;
 
-pub(super) fn should_hoist_static_children(
-    cx: &EmitCx<'_>,
+pub(super) fn should_hoist_static_children<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     element: &ElementOp<'_>,
     id: Option<NodeId>,
     allow_hoist: bool,

@@ -1,0 +1,9 @@
+{
+  "profile": [],
+  "proofs": {
+    "Coma": {
+      "vc_at_boundary": { "prover": "alt-ergo", "time": 0.011 },
+      "vc_authored": { "prover": "z3", "time": 0.022 }
+    }
+  }
+}

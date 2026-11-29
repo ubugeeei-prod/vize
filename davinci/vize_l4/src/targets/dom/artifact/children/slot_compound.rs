@@ -1,3 +1,4 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::Span;
 
 use vize_l2::analysis::text_facts::TextPart;
@@ -6,8 +7,8 @@ use super::{EmitCx, EmitError, Reason, emit_compound_parts};
 use crate::targets::dom::artifact::buf::Buf;
 use crate::targets::dom::artifact::prefix::Site;
 
-pub(in crate::targets::dom::artifact) fn emit_slot_compound_parts(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_slot_compound_parts<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     parts: &[TextPart],
     span: Span,
 ) -> Result<(), EmitError> {

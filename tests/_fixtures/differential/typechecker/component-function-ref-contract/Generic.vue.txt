@@ -1,0 +1,9 @@
+<script setup lang="ts" generic="T">
+defineProps<{ item: T }>()
+defineEmits<{ pick: [item: T] }>()
+defineExpose({ focus: (): void => {} })
+</script>
+
+<template>
+  <p>{{ item }}</p>
+</template>

@@ -52,3 +52,95 @@ const identity = (value: HTMLElement) => value
         )]
     );
 }
+
+/// Independent uninvoked name-check bodies still report the unknown name at
+/// the 512-check boundary and the unrelated authored script error.
+#[test]
+fn giant_native_name_checks_keep_complete_authored_diagnostics() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let root = super::real_vue::create_project_case(
+        "giant-native-name-isolation",
+        &[
+            (
+                "tsconfig.json",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/giant-native-name-isolation/tsconfig.json.txt"
+                ),
+            ),
+            (
+                "src/App.vue",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/giant-native-name-isolation/App.vue.txt"
+                ),
+            ),
+        ],
+    );
+    let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+    std::fs::remove_dir_all(root).unwrap();
+    let diagnostics: Vec<_> = diagnostics
+        .iter()
+        .map(|(file, code, message)| (file.as_str(), *code, message.as_str()))
+        .collect();
+    assert_eq!(
+        diagnostics,
+        vec![
+            (
+                "src/App.vue",
+                Some(2322),
+                "2:7:error Type 'string' is not assignable to type 'number'."
+            ),
+            (
+                "src/App.vue",
+                Some(2353),
+                "517:9:error Object literal may only specify known properties, and '\"bad-native-name\"' does not exist in type 'Partial<HTMLAttributes & ReservedProps>'."
+            ),
+        ]
+    );
+}
+
+#[test]
+fn giant_native_literal_chunks_keep_the_complete_value_diagnostics() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let root = super::real_vue::create_project_case(
+        "giant-native-literal-isolation",
+        &[
+            (
+                "tsconfig.json",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/giant-native-literal-isolation/tsconfig.json.txt"
+                ),
+            ),
+            (
+                "src/App.vue",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/giant-native-literal-isolation/App.vue.txt"
+                ),
+            ),
+        ],
+    );
+    let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+    std::fs::remove_dir_all(root).unwrap();
+    let diagnostics = diagnostics
+        .iter()
+        .map(|(file, code, message)| (file.as_str(), *code, message.as_str()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        diagnostics,
+        vec![
+            (
+                "src/App.vue",
+                Some(2322),
+                "2:7:error Type 'string' is not assignable to type 'number'."
+            ),
+            (
+                "src/App.vue",
+                Some(2322),
+                "518:9:error Type 'null' is not assignable to type 'number'."
+            ),
+        ]
+    );
+}

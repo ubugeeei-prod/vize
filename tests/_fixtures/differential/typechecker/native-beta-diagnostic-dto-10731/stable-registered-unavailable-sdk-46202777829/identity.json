@@ -1,0 +1,92 @@
+{
+  "schema": "vize.nativeStableWatcher.unavailableSdkRawFixture.v1",
+  "qualified": false,
+  "scope": "Complete original framed RPC streams only. Causal unit controls are constructed separately; actual full merged-source replay is independent evidence. No native, lifecycle or registration qualification.",
+  "artifact": {
+    "id": 15288313237,
+    "run": 46202777829,
+    "head": "f2d066ccbe30e39f7db99ba7e805155186b21cf8",
+    "bytes": 239723712,
+    "sha256": "85eebe63af61bc5e27b6fc7f8462d7d946266c5fb7a9beb8815fffaede9cabb4"
+  },
+  "rawNativeOwner": 19967,
+  "context": {
+    "source": "13fa41356d075047a229f580014b637d3bbeb57f",
+    "role": "before",
+    "sdkVersion": "7.0.2",
+    "sdkSha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+    "sdkExecutable": "/home/runner/_work/_temp/native-dto-sdk-7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+    "projectRoots": ["/tmp/.tmpxfKXEM", "/tmp/.tmpJCECmV"]
+  },
+  "apiPrecedingNonProtocolBytes": 5,
+  "lspPackets": [7, 27],
+  "apiPackets": [2, 2],
+  "sdkRequestIndex": 26,
+  "shutdownAckIndex": 21,
+  "completedStderrBytes": 0,
+  "unknownWarningBytes": 32,
+  "files": [
+    {
+      "path": "client.bin",
+      "sourcePath": "before-7.0.2/raw-streams/owner-19967-fd-0.client.bin",
+      "bytes": 1488,
+      "sha256": "3b4c00739acf3f6c49d793d893c97fff7f4147ddbc94e294856226d767d3fea1"
+    },
+    {
+      "path": "server.bin",
+      "sourcePath": "before-7.0.2/raw-streams/owner-19967-fd-1.server.bin",
+      "bytes": 8195,
+      "sha256": "cf4fa0701a99c299419d2823c05188ccb83a4db969947d2887520e0b7cfcf5f9"
+    },
+    {
+      "path": "api-client.bin",
+      "sourcePath": "before-7.0.2/raw-streams/owner-19967-fd-7.client.bin",
+      "bytes": 239,
+      "sha256": "81df9f7db26571c9e42092e611a62412017ca6cc1565bedb21e937d37a441c80"
+    },
+    {
+      "path": "api-server.bin",
+      "sourcePath": "before-7.0.2/raw-streams/owner-19967-fd-7.server.bin",
+      "bytes": 623,
+      "sha256": "3a3d44e9df4259f5ef2d4cc797fe5e689f2090f1fe12db0a8e2e6f0c77930a12"
+    }
+  ],
+  "actualEof": {
+    "tid": 19974,
+    "sourcePath": "before-7.0.2/native-trace-derived/syscalls.19974",
+    "sourceBytes": 10613,
+    "sourceSha256": "72718c930b49a7881e9d5b3d36a4caad31e49981255a021b20b5752c9be48760",
+    "entry": {
+      "line": 24,
+      "at": "1795913090.694054",
+      "raw": "1795913090.694054 read(0,  <unfinished ...>",
+      "mergedLine": 4888
+    },
+    "explicitReturn": {
+      "line": 25,
+      "at": "1795913090.694218",
+      "raw": "1795913090.694218 <... read resumed>\"\", 4096) = 0",
+      "mergedLine": 4900
+    },
+    "classification": "Observed explicit EOF return; unknown warning delivery is still unobserved; no lifecycle qualification",
+    "lineMapSha256": "644a3ed28bec6067746505b7f88f0e2c69ef5c4e94a2299628736e8711d5d56d"
+  },
+  "actualShutdownAck": {
+    "tid": 19987,
+    "file": "before-7.0.2/native-trace-derived/syscalls.19987",
+    "fileSha256": "eaafb5f5df90250d804909dc2355ffc0d46e07f7698969dff63423023b24ebd4",
+    "entryDerivedLine": 91,
+    "entryMergedLine": 4887,
+    "returnDerivedLine": 92,
+    "returnMergedLine": 4889,
+    "entryRaw": "1795913090.694048 write(1, \"\\x43\\x6f\\x6e\\x74\\x65\\x6e\\x74\\x2d\\x4c\\x65\\x6e\\x67\\x74\\x68\\x3a\\x20\\x33\\x38\\x0d\\x0a\\x0d\\x0a\\x7b\\x22\\x6a\\x73\\x6f\\x6e\\x72\\x70\\x63\\x22\\x3a\\x22\\x32\\x2e\\x30\\x22\\x2c\\x22\\x69\\x64\\x22\\x3a\\x34\\x2c\\x22\\x72\\x65\\x73\\x75\\x6c\\x74\\x22\\x3a\\x6e\\x75\\x6c\\x6c\\x7d\", 60 <unfinished ...>",
+    "returnRaw": "1795913090.694058 <... write resumed>) = 60",
+    "decodedWrite": "Content-Length: 38\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":null}"
+  },
+  "observedOrdering": {
+    "kind": "ack-write-eof-read-overlap",
+    "mergedCaptureSha256": "e49532ecf0d53a85062de6fff14705faf90f6965c218e9587259f64507d66e35",
+    "mergedLines": [4887, 4888, 4889, 4900, 4906, 4907],
+    "scope": "Observed entry/return spans only; warning delivery and native/lifecycle/registration qualification remain false."
+  }
+}

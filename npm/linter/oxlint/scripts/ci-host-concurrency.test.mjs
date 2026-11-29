@@ -10,13 +10,73 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { verifyProjectHostCalls } from "./ci-host-worker.mjs";
+import { createTsrx181HostDirectory, verifyProjectHostCalls } from "./ci-host-worker.mjs";
 import {
   aggregateNativeEvidence,
   parseHostOptions,
   requireSuccessfulHosts,
   runHostProcesses,
 } from "./ci-host-concurrency.mjs";
+
+void test("nested TSRX provider installs into its own npm project without replacing the parent host", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-ci-tsrx-provider-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const parent = path.join(root, "host");
+  const installedParent = path.join(parent, "node_modules/oxlint/package.json");
+  fs.mkdirSync(path.dirname(installedParent), { recursive: true });
+  fs.writeFileSync(
+    path.join(parent, "package.json"),
+    JSON.stringify({ name: "parent-host", private: true, dependencies: { oxlint: "1.86.0" } }),
+  );
+  fs.writeFileSync(installedParent, JSON.stringify({ name: "oxlint", version: "1.86.0" }));
+  const parentManifest = fs.readFileSync(path.join(parent, "package.json"));
+  const parentProvider = fs.readFileSync(installedParent);
+  const npm = (args, cwd) => {
+    const result = spawnSync("npm", args, {
+      cwd,
+      encoding: "utf8",
+      timeout: 30_000,
+      env: { ...process.env, npm_config_cache: path.join(root, "cache") },
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.signal, null);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const uninitialized = path.join(parent, "without-manifest");
+  fs.mkdirSync(uninitialized);
+  assert.equal(fs.realpathSync(npm(["prefix"], uninitialized)), fs.realpathSync(parent));
+  const nested = createTsrx181HostDirectory(parent);
+  assert.equal(fs.realpathSync(npm(["prefix"], nested)), fs.realpathSync(nested));
+  const localProvider = path.join(root, "offline-provider");
+  fs.mkdirSync(localProvider);
+  fs.writeFileSync(
+    path.join(localProvider, "package.json"),
+    JSON.stringify({ name: "oxlint", version: "1.81.0" }),
+  );
+  const packed = JSON.parse(
+    npm(["pack", "--ignore-scripts", "--json", "--pack-destination", root], localProvider),
+  );
+  assert.equal(packed.length, 1);
+  npm(
+    [
+      "install",
+      "--offline",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--legacy-peer-deps",
+      path.join(root, packed[0].filename),
+    ],
+    nested,
+  );
+  assert.equal(
+    JSON.parse(fs.readFileSync(path.join(nested, "node_modules/oxlint/package.json"))).version,
+    "1.81.0",
+  );
+  assert.deepEqual(fs.readFileSync(path.join(parent, "package.json")), parentManifest);
+  assert.deepEqual(fs.readFileSync(installedParent), parentProvider);
+});
 
 function subprocesses(t, failures = []) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-ci-host-concurrency-"));
