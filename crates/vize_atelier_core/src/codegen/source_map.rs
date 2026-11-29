@@ -206,20 +206,20 @@ fn resolve_positions(code: &str, source: &str, segments: &[Segment]) -> Vec<Reso
         // Generated side: advance the forward scan to this segment's offset.
         let target =
             floor_char_boundary(code, (seg.generated_offset as usize).min(code_bytes.len()));
-        let gap = code_bytes.get(cursor..target).unwrap_or_default();
-        cursor = target;
         // Only the bytes past the gap's last line break are on this
         // segment's line.
-        let tail = match gap.iter().rposition(|byte| *byte == b'\n') {
-            Some(at) => {
-                let (lines, tail) = gap.split_at(at + 1);
-                gen_line += lines.iter().filter(|byte| **byte == b'\n').count() as u32;
-                gen_column = 0;
-                tail
-            }
-            None => gap,
-        };
-        gen_column += utf16_units(tail);
+        while let Some(at) = code_bytes
+            .get(cursor..target)
+            .unwrap_or_default()
+            .iter()
+            .position(|byte| *byte == b'\n')
+        {
+            cursor += at + 1;
+            gen_line += 1;
+            gen_column = 0;
+        }
+        gen_column += utf16_len(code.get(cursor..target).unwrap_or_default());
+        cursor = target;
 
         // Source side: binary search the line-start table.
         let (source_line, source_column) =
@@ -269,16 +269,6 @@ fn floor_char_boundary(text: &str, mut offset: usize) -> usize {
         offset -= 1;
     }
     offset
-}
-
-/// UTF-16 code units of UTF-8 `bytes`: one for each byte that starts a
-/// character, and one more for each that starts a four-byte one.
-#[inline]
-fn utf16_units(bytes: &[u8]) -> u32 {
-    bytes
-        .iter()
-        .map(|byte| u32::from(*byte & 0xc0 != 0x80) + u32::from(*byte >= 0xf0))
-        .sum()
 }
 
 /// UTF-16 code-unit length of `s` (chars above U+FFFF count as 2).

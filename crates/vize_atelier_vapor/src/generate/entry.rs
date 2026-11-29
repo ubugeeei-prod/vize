@@ -107,6 +107,14 @@ pub(crate) fn generate_vapor_with_spans(
     )
 }
 
+/// Append `index` in decimal, without the formatting machinery.
+fn push_index(out: &mut EmitDocument, index: usize) {
+    if index >= 10 {
+        push_index(out, index / 10);
+    }
+    out.push_char(char::from(b'0' + (index % 10) as u8));
+}
+
 /// `is_ts`: the IR's authored expressions may contain TypeScript.
 pub(crate) fn generate_vapor_with_spans_and_runtime(
     ir: &RootIRNode<'_>,
@@ -172,7 +180,9 @@ pub(crate) fn generate_vapor_with_spans_and_runtime(
             .and_then(|spans| spans.templates.get(&i))
             .cloned()
             .unwrap_or_default();
-        template_code.push_str(&cstr!("const t{i} = _template(\""));
+        template_code.push_str("const t");
+        push_index(&mut template_code, i);
+        template_code.push_str(" = _template(\"");
         template_code.push_escaped(
             &EmitDocument::from_parts(String::new(template), links),
             &TEMPLATE_ESCAPES,
