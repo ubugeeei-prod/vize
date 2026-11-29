@@ -8,6 +8,67 @@ import {
   invalid,
   normalizePath,
 } from "./typecheck-divergence-input.ts";
+import type { TypecheckDiagnostic } from "./typecheck-divergence-input.ts";
+
+/** Two diagnostics that agree on everything but, possibly, their text. */
+export interface DiagnosticPair {
+  readonly file: string;
+  readonly severity: string;
+  readonly line: number;
+  readonly column: number;
+  readonly code: number;
+  readonly vizeMessage: string;
+  readonly baselineMessage: string;
+}
+
+export interface DocumentedSide {
+  readonly code: number;
+  readonly message: string;
+}
+
+export interface DocumentedDifference {
+  readonly file: string;
+  readonly severity: string;
+  readonly line: number;
+  readonly column: number;
+  readonly vize: DocumentedSide | null;
+  readonly baseline: DocumentedSide | null;
+  readonly issue: number;
+  readonly reason: string;
+}
+
+export interface TypecheckDivergenceSummary {
+  readonly vizeDiagnosticCount: number;
+  readonly baselineDiagnosticCount: number;
+  readonly sharedCount: number;
+  readonly messageMismatchCount: number;
+  readonly documentedDifferenceCount: number;
+  readonly falsePositiveCount: number;
+  readonly falseNegativeCount: number;
+  readonly falsePositiveRatio: number;
+  readonly falseNegativeRatio: number;
+  readonly vizeExcludedNonVueCount: number;
+  readonly baselineExcludedNonVueCount: number;
+  readonly baselineExcludedProjectCount: number;
+  readonly baselineExcludedExternalCount: number;
+  readonly baselineExcludedSupportVueCount: number;
+  readonly baselineGeneratedArtifactCount: number;
+  readonly vizeHintCount?: number;
+}
+
+export interface TypecheckDivergence {
+  readonly schema: string;
+  readonly version: number;
+  readonly project: string;
+  readonly summary: TypecheckDivergenceSummary;
+  readonly shared: readonly DiagnosticPair[];
+  readonly messageMismatches: readonly DiagnosticPair[];
+  readonly falsePositives: readonly TypecheckDiagnostic[];
+  readonly falseNegatives: readonly TypecheckDiagnostic[];
+  readonly documentedDifferences: readonly DocumentedDifference[];
+  readonly baselineGeneratedArtifacts: readonly TypecheckDiagnostic[];
+  readonly sha256: string;
+}
 
 /**
  * `documentedDifferences` is the reviewed ledger of expected vize-versus-vue-tsc
@@ -36,7 +97,13 @@ export function compareTypecheckDiagnostics({
   vizeReport,
   vueTscOutput,
   documentedDifferences = [],
-}) {
+}: {
+  readonly projectId: unknown;
+  readonly cwd: unknown;
+  readonly vizeReport: unknown;
+  readonly vueTscOutput: unknown;
+  readonly documentedDifferences?: unknown;
+}): TypecheckDivergence {
   if (typeof projectId !== "string" || projectId.length === 0) invalid("project id is required");
   if (typeof cwd !== "string" || !isAbsolute(cwd)) invalid("cwd must be absolute");
   const expectedDifferences = selectDocumentedDifferences(documentedDifferences, projectId, cwd);
@@ -53,10 +120,10 @@ export function compareTypecheckDiagnostics({
   const vizeGroups = groupByIdentity(vize);
   const baselineGroups = groupByIdentity(baseline);
   const identities = [...new Set([...vizeGroups.keys(), ...baselineGroups.keys()])].sort(byteOrder);
-  const shared = [];
-  const messageMismatches = [];
-  const falsePositives = [];
-  const falseNegatives = [];
+  const shared: DiagnosticPair[] = [];
+  const messageMismatches: DiagnosticPair[] = [];
+  const falsePositives: TypecheckDiagnostic[] = [];
+  const falseNegatives: TypecheckDiagnostic[] = [];
 
   for (const identity of identities) {
     const candidates = vizeGroups.get(identity) ?? [];
@@ -129,14 +196,14 @@ export function compareTypecheckDiagnostics({
   };
 }
 
-function isSyntheticTemplateValueDiagnostic(cwd, diagnostic) {
+function isSyntheticTemplateValueDiagnostic(cwd: string, diagnostic: TypecheckDiagnostic): boolean {
   if (
     diagnostic.code !== 2339 ||
     !diagnostic.message.startsWith("Property 'value' does not exist on type '")
   ) {
     return false;
   }
-  let source;
+  let source: string;
   try {
     source = readFileSync(`${cwd}/${diagnostic.file}`, "utf8");
   } catch {
@@ -164,7 +231,7 @@ function isSyntheticTemplateValueDiagnostic(cwd, diagnostic) {
   return openEnd >= 0 && openEnd < offset && closeStart > offset;
 }
 
-function utf16ColumnToIndex(line, column) {
+function utf16ColumnToIndex(line: string, column: number): number | null {
   const target = column - 1;
   if (!Number.isSafeInteger(target) || target < 0) return null;
   let units = 0;
@@ -178,23 +245,38 @@ function utf16ColumnToIndex(line, column) {
   return units === target ? line.length : null;
 }
 
-function comparableVueFileSet(vizeReport, cwd) {
-  const files = Array.isArray(vizeReport.files) ? vizeReport.files : [];
-  const count = Number.isSafeInteger(vizeReport.fileCount) ? vizeReport.fileCount : files.length;
+function comparableVueFileSet(report: unknown, cwd: string): Set<string> {
+  const vizeReport = report as { readonly files?: unknown; readonly fileCount?: unknown };
+  const files: unknown[] = Array.isArray(vizeReport.files) ? vizeReport.files : [];
+  const count = Number.isSafeInteger(vizeReport.fileCount)
+    ? (vizeReport.fileCount as number)
+    : files.length;
   return new Set(
     files
       .slice(0, count)
-      .map((entry, index) => normalizePath(entry?.file, cwd, `Vize files[${index}].file`))
+      .map((entry, index) =>
+        normalizePath(
+          (entry as { file?: unknown } | null | undefined)?.file,
+          cwd,
+          `Vize files[${index}].file`,
+        ),
+      )
       .filter((file) => file.endsWith(".vue")),
   );
 }
-function selectDocumentedDifferences(values, projectId, cwd) {
+function selectDocumentedDifferences(
+  values: unknown,
+  projectId: string,
+  cwd: string,
+): DocumentedDifference[] {
   if (!Array.isArray(values)) invalid("documented differences must be an array");
-  const selected = [];
-  const identities = new Set();
-  for (const [index, value] of values.entries()) {
+  const entries: unknown[] = values;
+  const selected: DocumentedDifference[] = [];
+  const identities = new Set<string>();
+  for (const [index, entry] of entries.entries()) {
     const label = `documented difference ${index}`;
-    if (value == null || typeof value !== "object") invalid(`${label} must be an object`);
+    if (entry == null || typeof entry !== "object") invalid(`${label} must be an object`);
+    const value = entry as Readonly<Record<string, unknown>>;
     if (typeof value.project !== "string" || value.project.length === 0) {
       invalid(`${label} must name a project`);
     }
@@ -217,7 +299,8 @@ function selectDocumentedDifferences(values, projectId, cwd) {
     ) {
       invalid(`${label} must record a difference between the two tools`);
     }
-    if (!Number.isSafeInteger(value.issue) || value.issue < 1) {
+    const issue = value.issue;
+    if (typeof issue !== "number" || !Number.isSafeInteger(issue) || issue < 1) {
       invalid(`${label}.issue must be the tracking issue number`);
     }
     // A ledger entry suppresses a real divergence, so it has to carry a written
@@ -228,13 +311,18 @@ function selectDocumentedDifferences(values, projectId, cwd) {
     if (identities.has(identity)) invalid(`${label} duplicates an earlier documented difference`);
     identities.add(identity);
     if (value.project !== projectId) continue;
-    selected.push({ file, severity, line, column, vize, baseline, issue: value.issue, reason });
+    selected.push({ file, severity, line, column, vize, baseline, issue, reason });
   }
   return selected.sort(compareDocumented);
 }
 
-function pairDocumentedDifferences(expected, falsePositives, falseNegatives, messageMismatches) {
-  const paired = [];
+function pairDocumentedDifferences(
+  expected: readonly DocumentedDifference[],
+  falsePositives: TypecheckDiagnostic[],
+  falseNegatives: TypecheckDiagnostic[],
+  messageMismatches: DiagnosticPair[],
+): DocumentedDifference[] {
+  const paired: DocumentedDifference[] = [];
   for (const difference of expected) {
     // A reviewed difference either splits across the two one-sided buckets
     // (the tools disagree on the code, so neither diagnostic has a partner) or
@@ -262,7 +350,8 @@ function pairDocumentedDifferences(expected, falsePositives, falseNegatives, mes
       paired.push(difference);
       continue;
     }
-    const negativeIndex = findDocumented(falseNegatives, difference, difference.baseline);
+    // The ledger reader requires at least one side, so this is the baseline one.
+    const negativeIndex = findDocumented(falseNegatives, difference, difference.baseline!);
     if (negativeIndex < 0) continue;
     falseNegatives.splice(negativeIndex, 1);
     paired.push(difference);
@@ -270,7 +359,11 @@ function pairDocumentedDifferences(expected, falsePositives, falseNegatives, mes
   return paired;
 }
 
-function findDocumented(records, difference, side) {
+function findDocumented(
+  records: readonly TypecheckDiagnostic[],
+  difference: DocumentedDifference,
+  side: DocumentedSide,
+): number {
   return records.findIndex(
     (candidate) =>
       candidate.file === difference.file &&
@@ -282,28 +375,33 @@ function findDocumented(records, difference, side) {
   );
 }
 
-function findDocumentedMismatch(records, difference) {
-  if (difference.vize == null || difference.baseline == null) return -1;
+function findDocumentedMismatch(
+  records: readonly DiagnosticPair[],
+  difference: DocumentedDifference,
+): number {
+  const { vize, baseline } = difference;
+  if (vize == null || baseline == null) return -1;
   return records.findIndex(
     (candidate) =>
       candidate.file === difference.file &&
       candidate.severity === difference.severity &&
       candidate.line === difference.line &&
       candidate.column === difference.column &&
-      candidate.code === difference.vize.code &&
-      candidate.code === difference.baseline.code &&
-      candidate.vizeMessage === difference.vize.message &&
-      candidate.baselineMessage === difference.baseline.message,
+      candidate.code === vize.code &&
+      candidate.code === baseline.code &&
+      candidate.vizeMessage === vize.message &&
+      candidate.baselineMessage === baseline.message,
   );
 }
 
-function optionalDocumentedSide(value, label) {
+function optionalDocumentedSide(value: unknown, label: string): DocumentedSide | null {
   if (value == null) return null;
   return documentedSide(value, label);
 }
 
-function documentedSide(value, label) {
-  if (value == null || typeof value !== "object") invalid(`${label} must be an object`);
+function documentedSide(side: unknown, label: string): DocumentedSide {
+  if (side == null || typeof side !== "object") invalid(`${label} must be an object`);
+  const value = side as Readonly<Record<string, unknown>>;
   const code = positiveInteger(value.code, `${label}.code`);
   if (typeof value.message !== "string") invalid(`${label}.message must be a string`);
   const message = value.message.replace(/\s+/g, " ").trim();
@@ -311,13 +409,15 @@ function documentedSide(value, label) {
   return { code, message };
 }
 
-function positiveInteger(value, label) {
-  if (!Number.isSafeInteger(value) || value < 1)
+function positiveInteger(value: unknown, label: string): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1)
     invalid(`${label} must be a positive safe integer`);
   return value;
 }
-function groupByIdentity(records) {
-  const groups = new Map();
+function groupByIdentity(
+  records: readonly TypecheckDiagnostic[],
+): Map<string, TypecheckDiagnostic[]> {
+  const groups = new Map<string, TypecheckDiagnostic[]>();
   for (const value of records) {
     const identity = [value.file, value.severity, value.line, value.column, value.code].join("\0");
     const group = groups.get(identity) ?? [];
@@ -328,7 +428,7 @@ function groupByIdentity(records) {
   return groups;
 }
 
-function compareRecords(left, right) {
+function compareRecords(left: TypecheckDiagnostic, right: TypecheckDiagnostic): number {
   return (
     byteOrder(left.file, right.file) ||
     byteOrder(left.severity, right.severity) ||
@@ -339,7 +439,7 @@ function compareRecords(left, right) {
   );
 }
 
-function compareDocumented(left, right) {
+function compareDocumented(left: DocumentedDifference, right: DocumentedDifference): number {
   return (
     byteOrder(left.file, right.file) ||
     byteOrder(left.severity, right.severity) ||
@@ -350,12 +450,12 @@ function compareDocumented(left, right) {
   );
 }
 
-function compareDocumentedSide(left, right) {
+function compareDocumentedSide(left: DocumentedSide | null, right: DocumentedSide | null): number {
   if (left == null || right == null) return Number(left != null) - Number(right != null);
   return left.code - right.code || byteOrder(left.message, right.message);
 }
 
-function compareShared(left, right) {
+function compareShared(left: DiagnosticPair, right: DiagnosticPair): number {
   return (
     byteOrder(left.file, right.file) ||
     byteOrder(left.severity, right.severity) ||
@@ -367,7 +467,7 @@ function compareShared(left, right) {
   );
 }
 
-function byteOrder(left, right) {
+function byteOrder(left: string, right: string): number {
   if (left === right) return 0;
   const leftCodePoints = left[Symbol.iterator]();
   const rightCodePoints = right[Symbol.iterator]();
@@ -375,11 +475,11 @@ function byteOrder(left, right) {
     const leftPoint = leftCodePoints.next();
     const rightPoint = rightCodePoints.next();
     if (leftPoint.done || rightPoint.done) return leftPoint.done ? -1 : 1;
-    const difference = leftPoint.value.codePointAt(0) - rightPoint.value.codePointAt(0);
+    const difference = leftPoint.value.codePointAt(0)! - rightPoint.value.codePointAt(0)!;
     if (difference !== 0) return difference;
   }
 }
 
-function ratio(count, total) {
+function ratio(count: number, total: number): number {
   return total === 0 ? 0 : count / total;
 }

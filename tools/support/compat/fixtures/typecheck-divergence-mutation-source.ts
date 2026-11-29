@@ -1,3 +1,15 @@
+export interface SeededMutation {
+  readonly brokenSource: string;
+  readonly line: number;
+  readonly column: number;
+}
+
+interface ScriptBlock {
+  readonly setup: boolean;
+  readonly typescript: boolean;
+  readonly closeIndex: number;
+}
+
 const probeName = "__vize_typecheck_mutation_probe";
 export const seededMutationDiagnostic = {
   severity: "error",
@@ -7,7 +19,7 @@ export const seededMutationDiagnostic = {
 };
 const probeStatement = `const ${probeName}: string = 1`;
 
-export function buildSeededMutation(cleanSource) {
+export function buildSeededMutation(cleanSource: string): SeededMutation | null {
   const script = findScriptBlocks(cleanSource);
   const setupTs = script.find((block) => block.setup && block.typescript && block.closeIndex >= 0);
   if (setupTs != null) {
@@ -27,14 +39,14 @@ export function buildSeededMutation(cleanSource) {
   return hasNormalScript ? null : appendedMutation(cleanSource, "script");
 }
 
-function findScriptBlocks(source) {
-  const blocks = [];
+function findScriptBlocks(source: string): ScriptBlock[] {
+  const blocks: ScriptBlock[] = [];
   // A commented-out opening tag would otherwise win the block selection and the
   // probe would land inside the comment, where neither typechecker compiles it.
   // The mask preserves length, so indices stay aligned with `source`.
   const scannable = source.replaceAll(/<!--[\s\S]*?-->/g, (comment) => " ".repeat(comment.length));
   const pattern = /<script\b([^>]*)>/gi;
-  let match;
+  let match: RegExpExecArray | null;
   while ((match = pattern.exec(scannable)) != null) {
     blocks.push({
       setup: /\bsetup(?:\s|=|>|$)/i.test(match[1]),
@@ -45,7 +57,7 @@ function findScriptBlocks(source) {
   return blocks;
 }
 
-function appendedMutation(cleanSource, tag) {
+function appendedMutation(cleanSource: string, tag: string): SeededMutation {
   const prefix = cleanSource.endsWith("\n") ? cleanSource : `${cleanSource}\n`;
   const beforeProbe = `${prefix}<${tag} lang="ts">\n`;
   return {
@@ -55,6 +67,6 @@ function appendedMutation(cleanSource, tag) {
   };
 }
 
-function lineCount(value) {
+function lineCount(value: string): number {
   return value.replaceAll("\r\n", "\n").split("\n").length;
 }
