@@ -5,10 +5,14 @@ use std::{collections::BTreeMap, fs, io, sync::OnceLock};
 
 mod docs_source_contracts;
 mod parser_free_builders;
+mod swc_importer;
 mod vite_resolver_importer;
 #[cfg(test)]
 pub(crate) use parser_free_builders::current_lock_before_parser_free_builders;
 pub(crate) use parser_free_builders::{before_parser_free_builders, qualification_successor};
+#[cfg(test)]
+pub(crate) use swc_importer::current_lock_before_swc_importer;
+pub(crate) use swc_importer::{before_swc_importer, swc_qualification_successor};
 pub(crate) use vite_resolver_importer::before_vite_resolver_importer;
 
 #[derive(Deserialize)]
@@ -40,6 +44,9 @@ fn revisions() -> &'static BTreeMap<String, Vec<PackageRevision>> {
 }
 
 pub(crate) fn restore(path: &str, current: String) -> String {
+    let current = before_swc_importer(path, current.as_bytes())
+        .map(|body| String::from_utf8(body).expect("UTF-8 SWC importer predecessor"))
+        .unwrap_or(current);
     let current = docs_source_contracts::before_docs_source_contracts(path, current.as_bytes())
         .map(|body| String::from_utf8(body).expect("UTF-8 docs source-contract predecessor"))
         .unwrap_or(current);
@@ -56,6 +63,8 @@ pub(crate) fn restore(path: &str, current: String) -> String {
 
 /// Only the current, byte-exact dependency graph has the translation-worker predecessor.
 pub(crate) fn before_translation_worker(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    let swc = before_swc_importer(path, body);
+    let body = swc.as_deref().unwrap_or(body);
     let docs = docs_source_contracts::before_docs_source_contracts(path, body);
     let body = docs.as_deref().unwrap_or(body);
     let parser_free = before_parser_free_builders(path, body);

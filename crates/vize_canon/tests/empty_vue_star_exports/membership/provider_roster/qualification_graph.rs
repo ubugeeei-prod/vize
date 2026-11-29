@@ -1,5 +1,6 @@
 //! Source-only graph successors; every provider and native membership gate remains live.
 use super::{Checked, Value, final_graph, fs, json, support};
+use crate::package_task_history as history;
 
 mod dependency_ownership;
 use dependency_ownership::{
@@ -263,6 +264,11 @@ fn verify_parcel_update(
 }
 
 pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checked<Option<Value>> {
+    if let Some(previous_lock) = history::before_swc_importer("pnpm-lock.yaml", lock) {
+        let predecessor = authorize(previous, &previous_lock, package)?
+            .ok_or("the SWC importer requires a qualified predecessor")?;
+        return history::swc_qualification_successor(&predecessor, &previous_lock, lock).map(Some);
+    }
     if let Some(previous_lock) =
         crate::package_task_history::before_parser_free_builders("pnpm-lock.yaml", lock)
     {

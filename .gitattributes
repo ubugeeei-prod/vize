@@ -285,3 +285,7 @@ tests/_fixtures/differential/typechecker/static-template-ref-uninitialized-runti
 
 # Frozen source copies are hashed byte for byte.
 tests/_fixtures/byte-custody/** -text
+
+# The exact SWC importer successor authenticates these original LF bytes.
+pnpm-lock.yaml text eol=lf
+npm/builder/swc/package.json text eol=lf
