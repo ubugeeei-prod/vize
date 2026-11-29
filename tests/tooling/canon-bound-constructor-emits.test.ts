@@ -42,7 +42,10 @@ void test("bound emit source custody restores only the two exact predecessor ima
   );
 });
 
-// Extract the production Rust format strings, including raw/camel listener lookup.
+// Preserve the authenticated historical frame oracle, including raw/camel
+// listener lookup. The current constructor witness is qualified separately by
+// bound-constructor-factory-inference.test.ts and its 22 actual-source shapes.
+const historicalBoundSource = beforeBoundConstructorContext(boundPath, read(boundPath));
 const strings = (source: string) =>
   [...source.matchAll(/cstr!\(\s*("(?:[^"\\]|\\.)*")/gu)].map((match) => JSON.parse(match[1]!));
 const format = (source: string, values: Record<string, string | number>) =>
@@ -115,14 +118,14 @@ const shapes = [
 ];
 for (const hoisted of [false, true]) {
   for (const exactOptionalPropertyTypes of [false, true]) {
-    void test(`bound emits preserve payloads and known props (hoisted: ${hoisted}, exact optional: ${exactOptionalPropertyTypes})`, () => {
+    void test(`historical bound emits preserve payloads and known props (hoisted: ${hoisted}, exact optional: ${exactOptionalPropertyTypes})`, () => {
       const body = [
         "export {};",
         "type Equal<A,B>=(<T>()=>T extends A?1:2) extends (<T>()=>T extends B?1:2)?true:false; type Expect<T extends true>=T;",
         ...(hoisted ? ["type __EmitProps<T>={onFooBar:(value:RegExp)=>void};"] : []),
         ...shapes.flatMap(([instance, expected], i) => [
           `declare const __vize_emit_instance_${i}:${instance};`,
-          `type Result${i}=${frame(read(boundPath), i, i === 15 ? "'onFoo-bar'" : "never", hoisted)};`,
+          `type Result${i}=${frame(historicalBoundSource, i, i === 15 ? "'onFoo-bar'" : "never", hoisted)};`,
           `type Check${i}=Expect<Equal<Result${i},${expected}>>;`,
         ]),
         `type Before=${frame(beforeGenericConstructorBoundEmits(boundPath, read(boundPath)), 0, "never", hoisted)};`,
