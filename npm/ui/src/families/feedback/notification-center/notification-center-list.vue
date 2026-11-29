@@ -10,7 +10,7 @@ import type {
 
 /** Props handed to the `item` slot for each rendered notification. */
 interface NotificationCenterListItemSlotProps {
-  readonly notification: NotificationRecord<unknown>;
+  readonly notification: NotificationRecord;
   readonly position: number;
   readonly setSize: number;
 }
@@ -52,7 +52,7 @@ defineSlots<{
 
 const context = notificationCenterContext.use();
 const element = useTemplateRef<HTMLDivElement>("element");
-const notifications = computed<readonly NotificationRecord<unknown>[]>(
+const notifications = computed<readonly NotificationRecord[]>(
   () => context.store.notifications.value,
 );
 const count = computed<number>(() => notifications.value.length);
@@ -117,7 +117,7 @@ defineExpose(exposed);
     v-bind="feedHandlers"
   >
     <template
-      v-for="(notification, index) in notifications as readonly NotificationRecord<unknown>[]"
+      v-for="(notification, index) in notifications as readonly NotificationRecord[]"
       :key="notification.id"
     >
       <slot name="item" :notification :position="index + 1" :set-size="count">
