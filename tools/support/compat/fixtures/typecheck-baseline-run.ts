@@ -1,4 +1,4 @@
-import { runTypecheckCommand } from "./typecheck-command-runner.mjs";
+import { runTypecheckCommand } from "./typecheck-command-runner.ts";
 
 export async function runVueTscBaseline({ vueTsc, args, cwd, timeoutMs, label }) {
   const startedAt = Date.now();

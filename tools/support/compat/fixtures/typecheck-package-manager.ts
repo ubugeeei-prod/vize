@@ -2,7 +2,7 @@ import { Buffer } from "node:buffer";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { runTypecheckCommand } from "./typecheck-command-runner.mjs";
+import { runTypecheckCommand } from "./typecheck-command-runner.ts";
 
 export function installArguments(
   manager: "npm" | "pnpm" | "yarn",

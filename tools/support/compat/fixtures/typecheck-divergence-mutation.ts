@@ -4,9 +4,9 @@ import { resolve } from "node:path";
 export {
   buildSeededMutation,
   seededMutationDiagnostic,
-} from "./typecheck-divergence-mutation-source.mjs";
-import { summarizeMutationObservations } from "./typecheck-divergence-mutation-delta.mjs";
-import { observeMutationState } from "./typecheck-divergence-mutation-runner.mjs";
+} from "./typecheck-divergence-mutation-source.ts";
+import { summarizeMutationObservations } from "./typecheck-divergence-mutation-delta.ts";
+import { observeMutationState } from "./typecheck-divergence-mutation-runner.ts";
 
 export async function executeSeededMutationOracle({
   project,
