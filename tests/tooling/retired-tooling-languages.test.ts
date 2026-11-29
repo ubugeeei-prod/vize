@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   checkedRustTheorems,
@@ -18,6 +18,8 @@ import {
 // typed TypeScript and Lean proofs become Rust Kani harnesses. The ledger lists
 // every file that still waits for its port, and this test makes the ledger a ratchet.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const byteCustody = "tools/config/byte-custody.tsv";
+const testsProject = "tests/tsconfig.json";
 const replacement: Readonly<Record<Language, string>> = {
   py: "write TypeScript instead",
   lean: "write a Rust Kani harness instead",
@@ -30,8 +32,13 @@ interface PermanentPrefix {
   readonly prefix: string;
   readonly reason: string;
 }
+interface PinnedFile {
+  readonly path: string;
+  readonly by: string;
+}
 interface Ledger {
   readonly permanent: readonly PermanentPrefix[];
+  readonly pinned: readonly PinnedFile[];
   readonly retiring: Readonly<Record<Language, readonly string[]>>;
 }
 
@@ -66,11 +73,20 @@ function parseLedger(text: string): Ledger {
     assert.ok(typeof reason === "string" && reason.length > 0, "permanent entries give a reason");
     permanent.push({ language, prefix, reason });
   }
+  assert.ok(Array.isArray(parsed.pinned), "pinned must be an array");
+  const pinned: PinnedFile[] = [];
+  for (const entry of parsed.pinned as readonly unknown[]) {
+    assert.ok(isRecord(entry), "pinned entries must be objects");
+    const { path: file, by } = entry;
+    assert.ok(typeof file === "string" && typeof by === "string", "pinned entries name two files");
+    pinned.push({ path: file, by });
+  }
   assert.ok(isRecord(parsed.retiring), "retiring must be an object");
   assert.deepEqual(Object.keys(parsed.retiring).sort(), [...languages].sort());
   const retiring = parsed.retiring;
   return {
     permanent,
+    pinned,
     retiring: {
       py: stringList(retiring.py, "retiring.py"),
       lean: stringList(retiring.lean, "retiring.lean"),
@@ -83,6 +99,28 @@ function parseLedger(text: string): Ledger {
 function git(args: readonly string[]): { readonly status: number | null; readonly stdout: string } {
   const run = spawnSync("git", [...args], { cwd: repoRoot, encoding: "utf8", maxBuffer: 1 << 26 });
   return { status: run.status, stdout: run.stdout };
+}
+
+function comparisonBase(t: TestContext): string | undefined {
+  const base = process.env.BASE_SHA ?? "";
+  if (!/^[0-9a-f]{40}$/u.test(base) || /^0+$/u.test(base)) {
+    t.skip("no comparison base in this run");
+    return undefined;
+  }
+  if (git(["cat-file", "-e", `${base}^{commit}`]).status !== 0) {
+    t.skip("the comparison base is not fetched in this checkout");
+    return undefined;
+  }
+  return base;
+}
+
+// Directory globs are scope; every other entry is one file that is not typed yet.
+function untypedTests(text: string): readonly string[] {
+  const project: unknown = JSON.parse(text);
+  assert.ok(isRecord(project), `${testsProject} must be an object`);
+  return stringList(project.exclude, `${testsProject} exclude`).filter(
+    (entry) => !entry.includes("*"),
+  );
 }
 
 function comparePaths(left: string, right: string): number {
@@ -135,16 +173,52 @@ void test("every Python, Lean, MoonBit and .mjs tooling file is listed for retir
   }
 });
 
+void test("pinned names exactly the retiring files a retained oracle holds", () => {
+  const paths = ledger.pinned.map((entry) => entry.path);
+  assert.deepEqual([...new Set(paths)].sort(comparePaths), paths, "pinned is sorted and unique");
+  const retiring = new Set(languages.flatMap((language) => ledger.retiring[language]));
+  assert.deepEqual(
+    paths.filter((file) => !retiring.has(file)),
+    [],
+    "pinned only annotates files that still wait for their port",
+  );
+  for (const { path: file, by } of ledger.pinned) {
+    const holder = readFileSync(path.join(repoRoot, by), "utf8");
+    const mentions = holder.split(path.posix.basename(file)).length - 1;
+    assert.notEqual(mentions, 0, `${by} no longer names ${file}; correct its pinned entry`);
+  }
+  const rows = readFileSync(path.join(repoRoot, byteCustody), "utf8")
+    .split("\n")
+    .map((line) => line.split("\t"));
+  const enforced = rows.flatMap(([file = "", , custody]) =>
+    custody === "enforced" && retiring.has(file) ? [file] : [],
+  );
+  assert.deepEqual(
+    enforced.filter((file) => !paths.includes(file)),
+    [],
+    "an enforced byte-custody row makes its retiring file pinned",
+  );
+});
+
+void test("the tests project only shrinks its list of unchecked files", (t) => {
+  const listed = untypedTests(readFileSync(path.join(repoRoot, testsProject), "utf8"));
+  const missing = listed.filter((file) => !existsSync(path.join(repoRoot, "tests", file)));
+  assert.deepEqual(missing, [], `${testsProject} excludes files that are gone`);
+  const base = comparisonBase(t);
+  if (base === undefined) return;
+  const before = git(["show", `${base}:${testsProject}`]);
+  assert.equal(before.status, 0, `git show must read ${testsProject} at the comparison base`);
+  const known = new Set(untypedTests(before.stdout));
+  assert.deepEqual(
+    listed.filter((file) => !known.has(file)),
+    [],
+    `type these files instead of excluding them from ${testsProject}`,
+  );
+});
+
 void test("the retirement ledger never accepts a file the comparison base lacks", (t) => {
-  const base = process.env.BASE_SHA ?? "";
-  if (!/^[0-9a-f]{40}$/u.test(base) || /^0+$/u.test(base)) {
-    t.skip("no comparison base in this run");
-    return;
-  }
-  if (git(["cat-file", "-e", `${base}^{commit}`]).status !== 0) {
-    t.skip("the comparison base is not fetched in this checkout");
-    return;
-  }
+  const base = comparisonBase(t);
+  if (base === undefined) return;
   for (const language of languages) {
     const listed = ledger.retiring[language];
     if (listed.length === 0) continue;

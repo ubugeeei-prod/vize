@@ -1,5 +1,5 @@
 {
-  "$comment": "Tracked files in tooling languages the maintainer retired on 2026-10-13 (#8840): Python moves to TypeScript, Lean moves to Rust Kani harnesses, MoonBit tooling and `.mjs` scripts move to strictly typed TypeScript that Node runs directly. `retiring` only shrinks: delete an entry in the change that ports or removes its file. New files in these languages are refused by tests/tooling/retired-tooling-languages.test.ts. `permanent` keeps `.mjs` only for test inputs and code that runs in consumer projects. The independently verified IR graph theorem is listed by exact path in tools/support/retired-tooling-languages.ts.",
+  "$comment": "Tracked files in tooling languages the maintainer retired on 2026-10-13 (#8840): Python moves to TypeScript, Lean moves to Rust Kani harnesses, MoonBit tooling and `.mjs` scripts move to strictly typed TypeScript that Node runs directly. `retiring` only shrinks: delete an entry in the change that ports or removes its file. New files in these languages are refused by tests/tooling/retired-tooling-languages.test.ts. `permanent` keeps `.mjs` only for test inputs and code that runs in consumer projects. The independently verified IR graph theorem is listed by exact path in tools/support/retired-tooling-languages.ts. `pinned` names the `retiring` files a retained oracle holds to their exact bytes or specifier, and the file that holds them: freeze that copy before the port.",
   "permanent": [
     {
       "language": "mjs",
@@ -50,6 +50,112 @@
       "language": "mjs",
       "prefix": "tools/support/compat/nuxt/fixtures/",
       "reason": "test input"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "editors/vscode/test/run-typescript-provider-host.mjs",
+      "by": "tests/_fixtures/tooling/typescript-classification-runtime-11664/custody.json"
+    },
+    {
+      "path": "npm/native/scripts/build-ci.mjs",
+      "by": "tests/_fixtures/differential/compiler/plain-script-project-metadata-11885/before-native-identity.json.txt"
+    },
+    {
+      "path": "tests/tooling/empty-vue-star-component-read-source.test.mjs",
+      "by": "tools/support/compat/github/empty-vue-star-listing-source.json"
+    },
+    {
+      "path": "tests/tooling/empty-vue-star-javascript-source.test.mjs",
+      "by": "tools/support/compat/github/empty-vue-star-listing-part-09.json"
+    },
+    {
+      "path": "tests/tooling/lint-default-correctness-reference.mjs",
+      "by": "tests/_fixtures/differential/lint/bare-reserved-8090/primary-sources.json"
+    },
+    {
+      "path": "tests/tooling/misskey-registry-source.test.mjs",
+      "by": "tools/support/compat/github/empty-vue-star-listing-source.json"
+    },
+    {
+      "path": "tests/tooling/support/no-mutating-component-join-physical.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/no-mutating-props-current-caller-ancestry.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/no-mutating-props-current-caller-frame.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/no-mutating-props-current-caller-git.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/no-mutating-props-current-caller-source-custody.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/no-mutating-props-module-layout-source-custody.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/no-mutating-props-source-custody.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/no-mutating-props-test-correction-source-custody.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/props-deep-source-custody.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/public-vue-imports-reference-contract.mjs",
+      "by": "tests/_fixtures/differential/lint/public-vue-imports-8090/initial-check-js-failure.json"
+    },
+    {
+      "path": "tests/tooling/support/runtime-props-api-source-custody.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/setup-export-preset-source-custody.mjs",
+      "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
+    },
+    {
+      "path": "tests/tooling/support/setup-scope-await.mjs",
+      "by": "tests/_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/provider-qualification-lockfile-update-11542.json"
+    },
+    {
+      "path": "tools/support/compat/fixtures/lint-divergence-baseline.mjs",
+      "by": "tests/tooling/patina-use-v-on-exact-oracle.test.mjs"
+    },
+    {
+      "path": "tools/support/compat/npm/smoke-release-init-fresh.mjs",
+      "by": "tools/support/compat/npm/smoke-release-init-typecheck.mjs"
+    },
+    {
+      "path": "tools/support/compat/npm/smoke-release-init-typecheck.mjs",
+      "by": "tests/tooling/release/release-smoke-init-typecheck.test.ts"
+    },
+    {
+      "path": "tools/support/compat/nuxt/prefetch-manifest-build.mjs",
+      "by": "tests/tooling/nuxt-prior-host-context.test.ts"
+    },
+    {
+      "path": "tools/support/compat/nuxt/prefetch-manifest-observe.mjs",
+      "by": "tools/support/compat/nuxt/prefetch-manifest-build.mjs"
+    },
+    {
+      "path": "tools/support/compat/nuxt/prior-host-context.mjs",
+      "by": "tools/support/compat/nuxt/prefetch-manifest-build.mjs"
+    },
+    {
+      "path": "tools/support/compat/nuxt/source-binding.mjs",
+      "by": "tools/support/compat/nuxt/prefetch-manifest-build.mjs"
     }
   ],
   "retiring": {
