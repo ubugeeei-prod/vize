@@ -54,7 +54,23 @@ pub(crate) fn lower_leaf<'a>(
         SurfaceChild::Unexpected(token) => {
             let span = cx.token_span(token);
             cx.record("drop.unexpected", None, token.text, String::default, span);
+            if token.text.starts_with("</") {
+                report_unmatched_end_tag(cx, span);
+            }
         }
+    }
+}
+
+/// The compile lanes emit without the shipped parser, so they refuse a page
+/// with an end tag that closes nothing; that parser then decides its error.
+#[cold]
+#[inline(never)]
+fn report_unmatched_end_tag(cx: &mut Cx<'_, impl ProvenanceSink>, span: Span) {
+    if cx.refuses_unmatched_end_tags() {
+        cx.diagnostics.push(crate::exemptions::surface_syntax(
+            span,
+            vize_l0::ErrorCode::InvalidEndTag.message(),
+        ));
     }
 }
 
