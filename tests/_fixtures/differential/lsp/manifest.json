@@ -5271,6 +5271,51 @@
       }
     },
     {
+      "id": "lsp/regression/template-value-syntax-once",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "template-value-syntax-once",
+        "files": [
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+          },
+          {
+            "path": "App.vue.txt",
+            "sha256": "f7727713f9dde4905f9795c4326144e39b3072a0583ea34d59826e26182f1722"
+          }
+        ]
+      },
+      "case": {
+        "path": "template-value-syntax-once/case.json",
+        "sha256": "bca79ce88ac3cd478f72a35d26decfc4305e56b7e3338d535b66fbdff43b1ec3"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/type-aware-slot-outlet-9834",
       "state": "active",
       "targets": [

@@ -11,7 +11,11 @@ import {
   validateScopedConfig,
   validateSelectionPaths,
 } from "./scoped-config.ts";
-import { readOriginalWorkaroundSource, resolveWorkaroundSource } from "../workaround.ts";
+import {
+  prepareWorkaroundSource,
+  readOriginalWorkaroundSource,
+  resolveWorkaroundSource,
+} from "../workaround.ts";
 import { withoutLintTargets } from "./args.ts";
 import { collectVueLikeFilesFromTargets } from "./files.ts";
 import { registerLocationVariants, registerPathReplacementVariants } from "./workaround-files.ts";
@@ -236,4 +240,42 @@ void test("outside wildcard refusal cleans preparation and retains every authore
   assert.deepEqual(fs.readdirSync(configDir), ["config.json"]);
   assert.equal(fs.readFileSync(configFile, "utf8"), bytes);
   assert.equal(fs.readFileSync(file, "utf8"), source);
+});
+
+void test("TSRX and its Vue-shaped sibling retain distinct original-bound carriers in either order", async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-scoped-tsrx-twins-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, "src"));
+  const originals = new Map([
+    [path.join(root, "src/Panel.tsrx"), 'export function Panel() @{\n  <img src="é🙂" />\n}\n'],
+    [path.join(root, "src/Panel.tsrx.vue"), source],
+  ]);
+  for (const [file, bytes] of originals) fs.writeFileSync(file, bytes);
+  const configFile = path.join(root, ".oxlintrc.json");
+  const configBytes = '{"rules":{"vize/a11y/alt-text":"warn"}}\n';
+  fs.writeFileSync(configFile, configBytes);
+  for (const files of [[...originals.keys()], [...originals.keys()].reverse()])
+    await t.test(path.basename(files[0]), () => {
+      const config = readScopedConfig(root, []);
+      assert.ok(config);
+      const mirror = createScopedMirror(root, config, files);
+      try {
+        assert.equal(new Set(mirror.originalsToCopies.values()).size, 2);
+        for (const [file, bytes] of originals) {
+          const copy = mirror.originalsToCopies.get(file);
+          assert.ok(copy);
+          assert.equal(path.extname(copy), ".vue");
+          assert.equal(fs.readFileSync(copy, "utf8"), prepareWorkaroundSource(bytes, file).source);
+          assert.equal(mirror.pathReplacements.get(copy), path.relative(root, file));
+          assert.equal(mirror.locations.get(copy)?.source, bytes);
+          assert.equal(fs.readFileSync(file, "utf8"), bytes);
+        }
+        assert.equal(fs.readFileSync(configFile, "utf8"), configBytes);
+      } finally {
+        mirror.cleanup();
+      }
+      assert.equal(fs.existsSync(mirror.root), false);
+      assert.equal(fs.existsSync(mirror.sibling), false);
+      assert.deepEqual(fs.readdirSync(root).sort(), [".oxlintrc.json", "src"]);
+    });
 });

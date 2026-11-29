@@ -50,8 +50,8 @@ void test("wrapper delegation and type completion must occur exactly once in sou
       ),
     (body: string) =>
       body.replace(
-        "self.apply_diagnostic_policy(result)",
-        "self.apply_diagnostic_policy(other_result)",
+        "self.apply_diagnostic_policy(result.into_public())",
+        "self.apply_diagnostic_policy(other_result.into_public())",
       ),
     (body: string) =>
       `${body}\n super::native_type_aware::plain_module::append_plain_module_type_diagnostics(self, source, filename, &mut result);`,
@@ -125,4 +125,19 @@ void test("comment and literal text cannot counterfeit dispatch edges or forbidd
     () => validateJsxDispatch(`${engine}\n fn lint_jsx_without_types() {}`),
     /expected one lint_jsx_without_types/u,
   );
+});
+
+void test("owned projection is required once after native completion", () => {
+  for (const change of [
+    (body: string) => body.replace("result.into_public()", "result"),
+    (body: string) => `${body}\n result.into_public();`,
+    (body: string) => {
+      const finish = "self.apply_diagnostic_policy(result.into_public())";
+      return body.replace(finish, "").replace("#[cfg", `${finish}; #[cfg`);
+    },
+    (body: string) => body.replace("result.into_public()", "other_result.into_public()"),
+  ]) {
+    const modified = changeBody(engine, "lint_jsx", change);
+    assert.throws(() => validateJsxDispatch(modified), /dispatch model drift/u);
+  }
 });

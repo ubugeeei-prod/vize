@@ -126,8 +126,8 @@ const controls: [string, SourceKey, string, string][] = [
   [
     "reactivity query branch",
     "module",
-    "push_reactivity_slots(linter, source, filename, &mut result, &mut slots);",
-    "missing_reactivity_slots(linter, source, filename, &mut result, &mut slots);",
+    "push_reactivity_slots(linter, source, filename, rules, &mut slots)",
+    "missing_reactivity_slots(linter, source, filename, rules, &mut slots)",
   ],
   ["query-free input", "module", "if slots.is_empty()", "if false"],
   [
@@ -146,7 +146,7 @@ const controls: [string, SourceKey, string, string][] = [
   [
     "prepared diagnostic delivery",
     "prepared",
-    "report_probe(&mut self.result, kind, probe.as_ref());",
+    "report_probe(rules, kind, probe.as_ref())",
     "ignore_probe(kind);",
   ],
   [
@@ -288,4 +288,44 @@ void test("ambiguous helpers and missing native rule constants fail closed", () 
     () => derivePlainTypeDispatch(sources, incomplete),
     /unknown rule RULE_NO_REACTIVITY_LOSS/u,
   );
+});
+
+void test("owned preparation conversion and append bridges cannot disappear", () => {
+  for (const [key, name, change] of [
+    [
+      "module",
+      "prepare_plain_module",
+      (body: string) =>
+        body.replace("let mut result = result.into();", "let mut result = discard_origin(result);"),
+    ],
+    [
+      "module",
+      "prepare_plain_module",
+      (body: string) => body.replace("result.append_rules_with", "result.ignore_rules_with"),
+    ],
+    [
+      "prepared",
+      "evaluate",
+      (body: string) => body.replace(".append_rules_with", ".ignore_rules_with"),
+    ],
+  ] as const) {
+    assert.throws(() => derive(changeBody(key, name, change)), /plain type dispatch drift/u);
+  }
+});
+
+void test("public JSX projection must follow the native delegate exactly once", () => {
+  for (const change of [
+    (body: string) => body.replace("result.into_public()", "result"),
+    (body: string) =>
+      body.replace(
+        "let mut result =",
+        "let mut result = discard_origin_then_restore(); let mut result =",
+      ),
+    (body: string) => {
+      const finish = "self.apply_diagnostic_policy(result.into_public())";
+      return body.replace(finish, "").replace("#[cfg", `${finish}; #[cfg`);
+    },
+  ]) {
+    assert.throws(() => derive(changeBody("engine", "lint_jsx", change)), /public JSX completion/u);
+  }
 });
