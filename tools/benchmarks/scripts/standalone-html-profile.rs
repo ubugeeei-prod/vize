@@ -30,7 +30,9 @@ fn standalone_html_profile() {
             "packet":format!("{:?}",linter.lint_standalone_html(source,path))})
         })
         .collect();
-    let repeats = 1;
+    let repeats = std::env::var("VIZE_HTML_REPEATS")
+        .map(|value| value.parse::<usize>().unwrap())
+        .unwrap_or(1);
     for _ in 0..3 {
         for (path, source) in &inputs {
             black_box(linter.lint_standalone_html(black_box(source), black_box(path)));

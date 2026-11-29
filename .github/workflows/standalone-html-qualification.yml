@@ -24,6 +24,14 @@ jobs:
           path: head
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
+      - name: Install CPU observers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq linux-tools-generic
+          sudo sysctl -w kernel.perf_event_paranoid=-1 kernel.kptr_restrict=0
+          for candidate in /usr/lib/linux-tools/*/perf /usr/lib/linux-tools-*/perf; do
+            if [[ -x "$candidate" ]]; then echo "PERF_BIN=$candidate" >> "$GITHUB_ENV"; break; fi
+          done
       - name: Compare original HTML diagnostics and public-entry timings
         run: python3 tools/benchmarks/scripts/standalone-html-profile.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

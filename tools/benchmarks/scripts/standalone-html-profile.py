@@ -85,3 +85,18 @@ for preset in ['default','all']:
 (out/'summary.json').write_text(json.dumps(summary,indent=2))
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
 print(json.dumps(summary,indent=2))
+receipt['cpuProfiles'] = []
+for preset in ['default','all']:
+    for role in ['base','head']:
+        prefix = out/f'{preset}-{role}-cpu'
+        command = [receipt['roles'][role]['binary'],'linter::engine::standalone::profile::standalone_html_profile','--exact','--ignored','--nocapture']
+        argv = [os.environ['PERF_BIN'],'record','-e','cpu-clock','-F','499','--call-graph','dwarf,8192','-o',str(prefix.with_suffix('.data')),'--',*command]
+        env = dict(os.environ,VIZE_HTML_MANIFEST=str(manifest),VIZE_HTML_OUTPUT=str(prefix.with_suffix('.json')),VIZE_HTML_PRESET=preset,VIZE_HTML_REPEATS='50')
+        child = subprocess.run(argv,cwd=root/role,env=env,capture_output=True,text=True)
+        prefix.with_suffix('.stderr.txt').write_text(child.stderr)
+        receipt['cpuProfiles'].append({'role':role,'preset':preset,'argv':argv,'status':child.returncode})
+        assert child.returncode == 0, child.stderr[-8000:]
+        for children in [False,True]:
+            report = subprocess.run([os.environ['PERF_BIN'],'report','--stdio',*(['--children'] if children else ['--no-children']),'--percent-limit','0.5','--sort','symbol,dso','-i',str(prefix.with_suffix('.data'))],capture_output=True,text=True)
+            prefix.with_suffix('.inclusive.txt' if children else '.report.txt').write_text(report.stdout+report.stderr)
+(out/'receipt.json').write_text(json.dumps(receipt,indent=2))
