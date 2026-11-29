@@ -32,7 +32,21 @@ const consumer = path.join(output, "project with spaces 雪");
 fs.mkdirSync(consumer, { recursive: true });
 fs.writeFileSync(
   path.join(consumer, "package.json"),
-  JSON.stringify({ private: true, type: "module" }, null, 2) + "\n",
+  JSON.stringify(
+    {
+      private: true,
+      type: "module",
+      dependencies: {
+        "eslint-plugin-vize": `file:${tarballs[0]}`,
+        "oxlint-plugin-vize": `file:${tarballs[1]}`,
+        eslint: "10.13.0",
+        typescript: typescriptVersion,
+      },
+      overrides: { "oxlint-plugin-vize": "$oxlint-plugin-vize" },
+    },
+    null,
+    2,
+  ) + "\n",
 );
 interface Command {
   command: string;
@@ -88,21 +102,26 @@ run("npm", [
   "--save-exact",
   "--no-audit",
   "--no-fund",
-  ...tarballs,
-  "eslint@10.13.0",
-  `typescript@${typescriptVersion}`,
 ]);
 fs.mkdirSync(path.join(consumer, "node_modules/@vizejs"), { recursive: true });
 fs.symlinkSync(nativePackage, path.join(consumer, "node_modules/@vizejs/native"), "dir");
 fs.copyFileSync(
-  new URL("./packed-consumer.mjs", import.meta.url),
-  path.join(consumer, "consumer.mjs"),
+  new URL("./packed-consumer.ts", import.meta.url),
+  path.join(consumer, "consumer.ts"),
 );
-const result = run(process.execPath, ["consumer.mjs"], {
+fs.copyFileSync(
+  new URL("./real-projects.ts", import.meta.url),
+  path.join(consumer, "real-projects.ts"),
+);
+const result = run(process.execPath, ["--experimental-strip-types", "consumer.ts"], {
   ...process.env,
   VIZE_PREFER_WORKSPACE_BINDING: "1",
   VIZE_ESLINT_EXPECTED_NODE: nodeVersion,
   VIZE_ESLINT_EXPECTED_TYPESCRIPT: typescriptVersion,
+  VIZE_ESLINT_PROJECT_ROOT: path.resolve(import.meta.dirname, "../../../.."),
+  VIZE_ESLINT_PROJECT_EVIDENCE: path.join(output, "real-projects.json"),
+  VIZE_ESLINT_PROVIDER_EVIDENCE: path.join(output, "provider-authority.json"),
+  VIZE_ESLINT_SOURCE_AUTHORITY: path.join(artifacts, "source.json"),
 });
 const packet = JSON.parse(result.stdout) as ConsumerPacket;
 fs.writeFileSync(path.join(output, "consumer.json"), JSON.stringify(packet, null, 2) + "\n");
