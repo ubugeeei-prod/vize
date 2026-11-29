@@ -1,8 +1,10 @@
 {
   "schemaVersion": 1,
-  "file": "nuxt-component-name-plugin.ts.txt",
-  "sha256": "fdb6f638d8d9ffd79f4f65f577d5d7c5770c6818ec70e9c666c1b45cdd7dcb7d",
-  "bytes": 2103,
+  "sourceEncoding": "utf-8",
+  "sourceUtf8": "import { createUnplugin } from 'unplugin'\nimport { generateTransform, rolldownString } from 'rolldown-string'\n\nimport { SX_RE, VUE_FILE_RE } from '../../core/utils/index.ts'\nimport { assignDefaultExportName } from '../utils.ts'\nimport type { Component } from 'nuxt/schema'\n\ninterface NameDevPluginOptions {\n  getComponents: () => Component[]\n}\nconst FILENAME_RE = /([^/\\\\]+)\\.\\w+$/\n/**\n * Set the default name of components to their PascalCase name\n */\nexport const ComponentNamePlugin = (options: NameDevPluginOptions) => createUnplugin(() => {\n  const indexes = new WeakMap<Component[], { length: number, byPath: Map<string, Component> }>()\n  return {\n    name: 'nuxt:component-name-plugin',\n    enforce: 'post',\n    transform: {\n      filter: {\n        id: { include: [VUE_FILE_RE, SX_RE] },\n      },\n      handler (code, id, meta?: unknown) {\n        const filename = id.match(FILENAME_RE)?.[1]\n        if (!filename) {\n          return\n        }\n        const components = options.getComponents()\n        let index = indexes.get(components)\n        if (!index || index.length !== components.length) {\n          const byPath = new Map<string, Component>()\n          for (const component of components) {\n            if (!byPath.has(component.filePath)) {\n              byPath.set(component.filePath, component)\n            }\n          }\n          index = { length: components.length, byPath }\n          indexes.set(components, index)\n        }\n        const component = index.byPath.get(id)\n\n        if (!component) {\n          return\n        }\n\n        const NAME_RE = new RegExp(`__name:\\\\s*['\"]${filename}['\"]`)\n        const s = rolldownString(code, id, meta)\n        const nameMatch = NAME_RE.exec(code)\n        if (nameMatch) {\n          s.overwrite(nameMatch.index, nameMatch.index + nameMatch[0].length, `__name: ${JSON.stringify(component.pascalName)}`)\n        } else {\n          // Without setup function, vue compiler does not generate __name\n          assignDefaultExportName(code, id, s, component.pascalName)\n        }\n\n        return generateTransform(s, id)\n      },\n    },\n  }\n})\n",
+  "sha256": "8cd5e078adc27df5e0c99e0694fe7be6b4dec8394749bb3fa0f775669cf725e5",
+  "gitBlob": "dbd9b86a72971b8a6f9b2c98848c681d6b3af6ee",
+  "bytes": 2102,
   "upstream": [
     {
       "version": "4.7.0",

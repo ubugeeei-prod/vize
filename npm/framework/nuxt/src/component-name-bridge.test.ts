@@ -6,16 +6,16 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { patchNuxtVueTypeGatedTransform } from "./vue-transform-bridge.ts";
 
-const fixture = new URL("./__fixtures__/nuxt-component-name-plugin.ts.txt", import.meta.url);
-const source = readFileSync(fixture, "utf8");
 const provenance = JSON.parse(
   readFileSync(new URL("./__fixtures__/nuxt-component-name-plugin.json", import.meta.url), "utf8"),
 ) as {
   bytes: number;
   sha256: string;
+  sourceUtf8: string;
   upstream: Array<{ version: string; commit: string }>;
   filterPatterns: { VUE_FILE_RE: string; SX_RE: string };
 };
+const source = provenance.sourceUtf8;
 
 type Component = { filePath: string; pascalName: string };
 type Result = { code: string } | undefined;
