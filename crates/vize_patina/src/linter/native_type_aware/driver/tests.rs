@@ -31,10 +31,12 @@ fn prepared_sfc_outlives_source_descriptor_and_template_arena() {
     };
     assert_owned(&prepared);
     assert!(prepared.virtual_content().is_some());
-    let result = prepared.finish(
-        &linter,
-        Some(TypeAwareFailure::Runtime("owned checker failure".into())),
-    );
+    let result = prepared
+        .finish(
+            &linter,
+            Some(TypeAwareFailure::Runtime("owned checker failure".into())),
+        )
+        .into_public();
     let rules = result
         .diagnostics
         .iter()
@@ -74,13 +76,13 @@ fn selected_runtime_query_failure_is_an_error_and_preserves_css_findings() {
     let source = "<script setup lang=\"ts\">const value: any = 1;</script>\n\
                   <template><p>{{ value }}</p></template>\n\
                   <style>p { color: red !important }</style>";
-    let unchanged = prepare(&linter, source).finish(&linter, None);
+    let unchanged = prepare(&linter, source).finish(&linter, None).into_public();
     let result = prepare(&linter, source).finish(
         &linter,
         Some(TypeAwareFailure::Query(
             "Native TypeScript runtime /project/node_modules/@tsrs/linux-x64-gnu/tsrs failed: protocol error: Invalid boolean checker AST: unsupported protocol version".into(),
         )),
-    );
+    ).into_public();
     assert_eq!((result.error_count, result.warning_count), (1, 1));
     assert_eq!(result.diagnostics.len(), unchanged.diagnostics.len() + 1);
     let query = &result.diagnostics[0];
@@ -124,10 +126,12 @@ fn no_query_sfc_keeps_static_type_findings_before_css_and_ignores_checker_failur
          <style>p { color: red !important }</style>",
     );
     assert!(prepared.virtual_content().is_none());
-    let result = prepared.finish(
-        &linter,
-        Some(TypeAwareFailure::Runtime("unused project".into())),
-    );
+    let result = prepared
+        .finish(
+            &linter,
+            Some(TypeAwareFailure::Runtime("unused project".into())),
+        )
+        .into_public();
     let rules = result
         .diagnostics
         .iter()
@@ -148,13 +152,15 @@ fn query_plan_keeps_project_configuration_error_before_css() {
          <style>p { color: red !important }</style>",
     );
     assert!(prepared.virtual_content().is_some());
-    let result = prepared.finish(
-        &linter,
-        Some(TypeAwareFailure::ProjectConfiguration {
-            message: "invalid config".into(),
-            report: true,
-        }),
-    );
+    let result = prepared
+        .finish(
+            &linter,
+            Some(TypeAwareFailure::ProjectConfiguration {
+                message: "invalid config".into(),
+                report: true,
+            }),
+        )
+        .into_public();
     let rules = result
         .diagnostics
         .iter()

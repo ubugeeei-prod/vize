@@ -1,8 +1,8 @@
 //! Read retained canonical regions before another consumer takes them.
-use super::{syntax, unsupported};
+use super::{sort_and_dedupe_regions, syntax, unsupported};
 use crate::{
-    diagnostic::Severity,
-    linter::{LintResult, Linter},
+    diagnostic::{DiagnosticBatch, Severity},
+    linter::{LintResult, Linter, pending::PendingLintResult},
     markup::{L2Markup, MarkupRules},
 };
 use vize_l0::ToCompactString;
@@ -13,10 +13,17 @@ impl Linter {
     /// The source and arena are taken from the producer that owns the regions.
     pub fn lint_prepared_tsrx(&self, prepared: &PreparedTsrx<'_>, filename: &str) -> LintResult {
         let module = prepared.module();
-        let mut diagnostics: Vec<_> = module.diagnostics().iter().map(syntax).collect();
+        let mut diagnostics: DiagnosticBatch = module
+            .diagnostics()
+            .iter()
+            .map(syntax)
+            .collect::<Vec<_>>()
+            .into();
         match prepared.regions() {
             RegionLowering::Syntax => {}
-            RegionLowering::Refused(issues) => diagnostics.extend(issues.iter().map(unsupported)),
+            RegionLowering::Refused(issues) => {
+                diagnostics.append_rules(issues.iter().map(unsupported).collect());
+            }
             RegionLowering::Ready(artifacts) => {
                 let rules = self.markup_rules(usize::MAX, |_, _| true);
                 for region in artifacts.regions() {
@@ -28,22 +35,24 @@ impl Linter {
                         None,
                         MarkupRules::new(&rules),
                     );
-                    diagnostics.extend(result.diagnostics);
+                    diagnostics.append(result.diagnostics);
                 }
             }
         }
         // The original rule contract keeps the first report on equal nested-region sites.
-        diagnostics.sort_by_key(|d| (d.start, d.end, d.rule_name));
-        diagnostics.dedup_by_key(|d| (d.start, d.end, d.rule_name));
+        sort_and_dedupe_regions(&mut diagnostics);
         let error_count = diagnostics
             .iter()
             .filter(|d| d.severity == Severity::Error)
             .count();
-        self.apply_diagnostic_policy(LintResult {
-            filename: filename.to_compact_string(),
-            warning_count: diagnostics.len() - error_count,
-            error_count,
-            diagnostics,
-        })
+        self.apply_diagnostic_policy(
+            PendingLintResult {
+                filename: filename.to_compact_string(),
+                warning_count: diagnostics.len() - error_count,
+                error_count,
+                diagnostics,
+            }
+            .into_public(),
+        )
     }
 }

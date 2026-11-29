@@ -93,9 +93,15 @@ pub use compile::{
     compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options,
     compile_sfc_with_template_syntax_and_codegen_options, prepare_root_patterned_template,
 };
+#[doc(hidden)]
+pub use compile::{
+    SfcSharedCompileResult, SfcSharedTargetsCompileResult,
+    compile_sfc_for_adapter_targets_with_shared_dependencies,
+    compile_sfc_for_adapter_with_shared_dependencies,
+};
 pub use compile_script::props::{
     script_setup_has_semantic_validator_candidates, validate_script_setup_semantics,
-    validate_script_setup_semantics_located,
+    validate_script_setup_semantics_located, validate_script_setup_semantics_with_parses,
 };
 pub use css::{
     CssAstResult, CssCompileOptions, CssCompileResult, CssTargets, bundle_css, compile_css,
@@ -105,6 +111,8 @@ pub use native::{
     NativeSfcCompilation, NativeSfcCompileError, NativeSfcCompileOptions, NativeSfcOutput,
     compile_native_sfc,
 };
+#[doc(hidden)]
+pub use script::{BatchDependencyNames, SharedDependencyPaths, with_batch_dependency_names};
 mod native_selected;
 mod native_selected_setup;
 pub use native_scoped_ssr::{

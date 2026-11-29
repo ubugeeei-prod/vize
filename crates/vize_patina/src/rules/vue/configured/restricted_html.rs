@@ -106,6 +106,10 @@ impl MarkupRule for NoRestrictedHtmlElements {
         MarkupTraversal::Document
     }
 
+    fn retains_original_jsx_template_phase(&self) -> bool {
+        true
+    }
+
     fn requires_original_element_syntax(&self) -> bool {
         !self.restrictions.is_empty()
     }

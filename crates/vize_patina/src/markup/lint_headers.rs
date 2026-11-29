@@ -5,6 +5,7 @@
 //! expression indexes, value decoders or attribute vectors are constructed.
 
 use super::l2::surface::{offset_in, token_range};
+use super::lint_listeners::LintListener;
 use super::{MarkupDocument, MarkupDocumentInner, MarkupElement};
 use crate::ir::ByteRange;
 use vize_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
@@ -33,7 +34,31 @@ pub(crate) struct LintHeaderAttribute<'a> {
     pub(crate) range: ByteRange,
 }
 
-impl LintHeader<'_> {
+impl<'a> LintHeader<'a> {
+    pub(crate) fn walk_listeners(&self, visitor: &mut impl FnMut(LintListener<'a>)) {
+        match self.inner {
+            HeaderInner::Surface {
+                element,
+                source,
+                frozen,
+            } => {
+                if frozen {
+                    return;
+                }
+                for attribute in &element.open.attrs {
+                    if let Some(listener) = LintListener::from_surface(element, source, attribute) {
+                        visitor(listener);
+                    }
+                }
+            }
+            HeaderInner::Markup(element) => element.walk_directives(&mut |directive| {
+                if let Some(listener) = LintListener::from_directive(element, directive) {
+                    visitor(listener);
+                }
+            }),
+        }
+    }
+
     pub(crate) fn walk_static_attributes(
         &self,
         markup_source: &str,

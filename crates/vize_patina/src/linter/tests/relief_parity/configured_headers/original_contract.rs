@@ -13,7 +13,7 @@ use vize_relief::{PropNode, TemplateChildNode};
 
 const RULE: &str = "vue/no-restricted-static-attribute";
 
-fn policies(names: &[&str]) -> (Box<dyn Rule>, Box<dyn Rule>) {
+pub(super) fn policies(names: &[&str]) -> (Box<dyn Rule>, Box<dyn Rule>) {
     let parsed: ConfigLintRuleOptions = serde_json::from_value(serde_json::json!({
         "vue/no-restricted-static-attribute": names
     }))

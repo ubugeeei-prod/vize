@@ -5,12 +5,15 @@
 mod support {
     pub mod ui_inventory;
     pub mod vue_setup;
+    pub mod vue_setup_additions;
+    pub mod vue_setup_reactive;
 }
 
 use std::collections::BTreeMap;
 
 use support::ui_inventory::{Inventory, assert_new_ui_present, inventory};
 use support::vue_setup::{corpus, observe, slice, text};
+use support::vue_setup_additions::{Additions, Walk};
 use vize_l0::{String, cstr};
 use vize_l2::framework::vue::{ReactiveSource, SetupAnalysis, SetupBindingKind};
 
@@ -71,6 +74,7 @@ fn known_vue_kind_difference(
 #[test]
 fn every_corpus_setup_binding_matches_croquis() {
     let (root, files) = corpus();
+    let mut additions = Additions::load(&root, &files, Walk::Differences);
     let (mut compared, mut bindings, mut patterns) = (0usize, 0usize, 0usize);
     let mut mismatches = Vec::new();
     let mut intentional = BTreeMap::<String, usize>::new();
@@ -98,6 +102,7 @@ fn every_corpus_setup_binding_matches_croquis() {
                 continue;
             }
         };
+        additions.source(path, &source);
         compared += 1;
         let oracle = vize_croquis::script_parser::parse_script_setup(&content).bindings;
         let rest = facts.props_destructure().and_then(|props| props.rest);
@@ -113,9 +118,11 @@ fn every_corpus_setup_binding_matches_croquis() {
             bindings += 1;
             if expected != Some(kind) {
                 if known_vue_kind_difference(Some(kind), expected) {
-                    *inventory
-                        .entry(cstr!("{kind:?} <- {expected:?}"))
-                        .or_default() += 1;
+                    if !additions.difference(path, &name, Some(kind), expected) {
+                        *inventory
+                            .entry(cstr!("{kind:?} <- {expected:?}"))
+                            .or_default() += 1;
+                    }
                 } else {
                     mismatches.push(cstr!(
                         "{relative}: {name} native {:?} croquis {:?}",
@@ -133,7 +140,9 @@ fn every_corpus_setup_binding_matches_croquis() {
                 if setup && !native.iter().any(|known| known == name) {
                     let expected = croquis_kind(kind);
                     if known_vue_kind_difference(None, expected) {
-                        *inventory.entry(cstr!("none <- {expected:?}")).or_default() += 1;
+                        if !additions.difference(path, &name, None, expected) {
+                            *inventory.entry(cstr!("none <- {expected:?}")).or_default() += 1;
+                        }
                     } else {
                         mismatches.push(cstr!("{relative}: {name} only croquis {kind:?}"));
                     }
@@ -167,6 +176,7 @@ fn every_corpus_setup_binding_matches_croquis() {
         BTreeMap::from([(cstr!("SetupConst <- Some(SetupMaybeRef)"), 28)])
     );
     assert_eq!(mismatches, Vec::<String>::new());
+    additions.finish();
 }
 
 /// `(name, kind)` of each native binding, plus the unclassified patterns.
@@ -398,58 +408,7 @@ fn croquis_reactive(source: ReactiveSource) -> vize_croquis::reactivity::Reactiv
 /// registrations for calls Vue deliberately leaves as maybe-ref or mutable.
 #[test]
 fn every_corpus_reactive_source_matches_croquis() {
-    let (root, files) = corpus();
-    let (mut compared, mut sources, mut hydrated, mut new_ui) = (0usize, 0usize, 0usize, 0usize);
-    assert_new_ui_present(&root, &files);
-    let mut mismatches = Vec::new();
-    for file in &files {
-        let Ok(source) = std::fs::read_to_string(file) else {
-            continue;
-        };
-        let Some((content, base, Ok(facts))) = observe(&source) else {
-            continue;
-        };
-        compared += 1;
-        let path = file.strip_prefix(&root).unwrap_or(file);
-        let mut native: Vec<(String, Option<_>)> = Vec::new();
-        for binding in facts.bindings() {
-            let name = slice(&content, base, binding.name).unwrap_or_default();
-            native.retain(|(known, _)| *known != name);
-            native.push((name, binding.source.map(croquis_reactive)));
-        }
-        native.retain(|(_, kind)| kind.is_some());
-        let tracker = vize_croquis::script_parser::parse_script_setup(&content).reactivity;
-        let mut oracle: Vec<(String, Option<_>)> = Vec::new();
-        for registered in tracker.sources() {
-            let name = String::from(registered.name.as_str());
-            oracle.retain(|(known, _)| *known != name);
-            oracle.push((name, Some(registered.kind)));
-        }
-        match inventory(path) {
-            Inventory::Pinned => sources += native.len(),
-            Inventory::NewUi => new_ui += native.len(),
-            Inventory::Hydrated => hydrated += native.len(),
-        }
-        for (name, source) in native {
-            let expected = oracle
-                .iter()
-                .rev()
-                .find(|(known, _)| known == name)
-                .and_then(|(_, source)| *source);
-            if source != expected {
-                let relative = path.display();
-                mismatches.push(cstr!(
-                    "{relative}: {name} native {source:?} croquis {expected:?}"
-                ));
-            }
-        }
-    }
-    eprintln!(
-        "compared {sources} reactive sources (+{hydrated} in hydrated fixtures) in {compared} setup scripts"
-    );
-    assert_eq!(sources, 3_194, "corpus reactive-source inventory changed");
-    assert_eq!(new_ui, 29, "new UI reactive-source inventory changed");
-    assert_eq!(mismatches, Vec::<String>::new());
+    support::vue_setup_reactive::compare_corpus();
 }
 
 #[test]

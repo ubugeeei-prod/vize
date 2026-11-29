@@ -284,7 +284,7 @@ vue/no-restricted-props	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/configure
 vue/no-restricted-static-attribute	L1 syntax	markup-l2	legacy-rule	relief	yes	vue/configured/restricted_static_attribute.rs
 vue/no-restricted-syntax	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/compatibility_template/restricted.rs
 vue/no-restricted-v-bind	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/compatibility_template/template_rules/no_restricted_v_bind.rs
-vue/no-restricted-v-on	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/configured/restricted_v_on.rs
+vue/no-restricted-v-on	L1 syntax	markup-l2	legacy-rule	relief	-	vue/configured/restricted_v_on.rs
 vue/no-root-v-if	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	armature,relief	-	opinionated/vue/no_root_v_if.rs
 vue/no-script-non-standard-lang	L1 syntax	relief-visitor	legacy-rule	relief	-	opinionated/vue/no_script_non_standard_lang.rs
 vue/no-setup-props-reactivity-loss	L1 script	script-oxc	legacy-engine	-	-	script/no_setup_props_reactivity_loss.rs

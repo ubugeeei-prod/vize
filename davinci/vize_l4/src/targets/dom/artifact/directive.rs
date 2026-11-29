@@ -3,6 +3,7 @@
 //! the owner is `input` / `textarea` / `select`. `v-slots` stays a
 //! slots-object spread, not a runtime directive.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l2::expr::ExprRef;
@@ -49,7 +50,7 @@ pub(super) fn prefer_helpers(buf: &mut Buf, bindings: &[BindingOp<'_>]) {
 /// `generate_assets` over the directives: a `vFoo` script binding reads
 /// `$setup["vFoo"]` (its non-inline object), anything else resolves at
 /// runtime. Returns whether any line was written.
-pub(super) fn emit_resolves(cx: &mut EmitCx<'_>, names: &[&str]) -> bool {
+pub(super) fn emit_resolves<L: DomLinks>(cx: &mut EmitCx<'_, L>, names: &[&str]) -> bool {
     for name in names {
         cx.buf.push("const ");
         cx.buf.push(asset_identifier("directive", name).as_str());
@@ -92,10 +93,10 @@ fn imported_directive_binding_name(name: &str) -> vize_l0::String {
     binding
 }
 
-pub(super) fn wrap_element(
-    cx: &mut EmitCx<'_>,
+pub(super) fn wrap_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
-    emit: impl FnOnce(&mut EmitCx<'_>) -> Result<(), EmitError>,
+    emit: impl FnOnce(&mut EmitCx<'_, L>) -> Result<(), EmitError>,
 ) -> Result<(), EmitError> {
     let runtime = runtime_directives(&element.bindings);
     let model = super::model::first_runtime_model(element);
@@ -108,10 +109,10 @@ pub(super) fn wrap_element(
     wrap(cx, model.map(|model| (element, model)), &runtime, emit)
 }
 
-pub(super) fn wrap_component(
-    cx: &mut EmitCx<'_>,
+pub(super) fn wrap_component<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
-    emit: impl FnOnce(&mut EmitCx<'_>) -> Result<(), EmitError>,
+    emit: impl FnOnce(&mut EmitCx<'_, L>) -> Result<(), EmitError>,
 ) -> Result<(), EmitError> {
     let runtime = runtime_directives(&component.bindings);
     if runtime.is_empty() {
@@ -139,11 +140,11 @@ enum RuntimeDirective<'a> {
     Show(&'a VueShowOp<'a>),
 }
 
-fn wrap(
-    cx: &mut EmitCx<'_>,
+fn wrap<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     native: Option<(&ElementOp<'_>, &ModelOp<'_>)>,
     runtime: &[RuntimeDirective<'_>],
-    emit: impl FnOnce(&mut EmitCx<'_>) -> Result<(), EmitError>,
+    emit: impl FnOnce(&mut EmitCx<'_, L>) -> Result<(), EmitError>,
 ) -> Result<(), EmitError> {
     cx.buf.use_with_directives();
     if native.is_none() && matches!(runtime, [RuntimeDirective::Show(_)]) {
@@ -172,8 +173,8 @@ fn wrap(
     Ok(())
 }
 
-fn emit_runtime_entry(
-    cx: &mut EmitCx<'_>,
+fn emit_runtime_entry<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     directive: &RuntimeDirective<'_>,
 ) -> Result<(), EmitError> {
     match directive {
@@ -182,7 +183,10 @@ fn emit_runtime_entry(
     }
 }
 
-fn emit_entry(cx: &mut EmitCx<'_>, directive: &VueDirectiveOp<'_>) -> Result<(), EmitError> {
+fn emit_entry<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    directive: &VueDirectiveOp<'_>,
+) -> Result<(), EmitError> {
     cx.buf.push("  [");
     cx.buf
         .push(asset_identifier("directive", directive.name).as_str());
@@ -199,11 +203,9 @@ fn emit_entry(cx: &mut EmitCx<'_>, directive: &VueDirectiveOp<'_>) -> Result<(),
         } else if let Some((leading, trailing)) =
             authored_value_padding(cx.source, directive.span, source.as_str(), *span)
         {
-            cx.buf.push(leading);
-            cx.buf.push(source.as_str());
-            cx.buf.push(trailing);
+            cx.push_padded_expr(leading, source.as_str(), trailing, *span);
         } else {
-            cx.buf.push(source.as_str());
+            cx.push_expr(source.as_str(), *span);
         }
     }
     if let Some(argument) = directive.argument {
@@ -224,7 +226,7 @@ fn emit_entry(cx: &mut EmitCx<'_>, directive: &VueDirectiveOp<'_>) -> Result<(),
             if i > 0 {
                 cx.buf.push(", ");
             }
-            cx.buf.push(modifier);
+            super::js::push_ident_key(cx, modifier);
             cx.buf.push(": true");
         }
         cx.buf.push(" }");

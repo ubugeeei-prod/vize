@@ -6,7 +6,6 @@ use vize_l0::{FxHashMap, SmallVec};
 
 #[derive(Clone, Copy, Hash, PartialEq, Eq)]
 pub(crate) enum CallbackSite {
-    Prescan,
     Template,
     Element(u32),
     Attributes(u32),
@@ -79,6 +78,17 @@ impl CallbackOrder {
                 usize::MAX
             },
             emission: self.emissions.len(),
+        });
+    }
+
+    pub(super) fn finish_entries(self, entries: &mut crate::diagnostic::DiagnosticBatch) {
+        debug_assert_eq!(entries.len(), self.emissions.len());
+        entries.sort_by_emission_key(|index| {
+            self.emissions.get(index).copied().unwrap_or(EmissionOrder {
+                visit: usize::MAX,
+                rule: usize::MAX,
+                emission: index,
+            })
         });
     }
 

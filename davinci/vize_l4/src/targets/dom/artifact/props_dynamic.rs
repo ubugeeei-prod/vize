@@ -1,10 +1,11 @@
 //! Dynamic prop name array emission shared by element and component calls.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::String;
 
 use super::EmitCx;
 
-pub(super) fn emit_dynamic_props(cx: &mut EmitCx<'_>, names: &[String]) {
+pub(super) fn emit_dynamic_props<L: DomLinks>(cx: &mut EmitCx<'_, L>, names: &[String]) {
     if names.is_empty() {
         return;
     }
@@ -13,9 +14,7 @@ pub(super) fn emit_dynamic_props(cx: &mut EmitCx<'_>, names: &[String]) {
         if i > 0 {
             cx.buf.push(", ");
         }
-        cx.buf.push("\"");
-        cx.buf.push(name.as_str());
-        cx.buf.push("\"");
+        cx.push_quoted_name(name.as_str());
     }
     cx.buf.push("]");
 }

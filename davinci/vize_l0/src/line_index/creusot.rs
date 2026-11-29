@@ -18,8 +18,7 @@ mod line_table;
 use creusot_std::prelude::*;
 use davinci_unicode::{
     a_later_boundary_follows, a_scalar_widens_the_units, boundaries_are_the_lead_bytes,
-    boundaries_compose, boundary, forms_continue_after_a_boundary, units,
-    units_append, utf8_from,
+    boundaries_compose, boundary, forms_continue_after_a_boundary, units, units_append, utf8_from,
 };
 
 /// The line feeds (U+000A, a one-byte form) in `s[0..to)`.
@@ -88,9 +87,12 @@ pub fn the_line_starts_increase(s: Seq<u8>, starts: Seq<usize>, i: Int, j: Int) 
 /// The whole table is sorted, for binary search.
 #[logic]
 #[requires(lf_table(s, starts))]
+#[ensures(0 < starts.len() && starts[0]@ == 0)]
+#[ensures(forall<i: Int, j: Int> 0 <= i && i <= j && j < starts.len() ==> starts[i]@ <= starts[j]@)]
 #[ensures(forall<i: Int, j: Int> 0 <= i && i < j && j < starts.len() ==> starts[i]@ < starts[j]@)]
 pub fn the_line_table_is_sorted(s: Seq<u8>, starts: Seq<usize>) {
     pearlite! {
+        line_feeds_grow(s, 0, s.len());
         let _ = the_line_starts_increase;
     }
 }

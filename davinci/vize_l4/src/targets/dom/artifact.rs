@@ -76,6 +76,7 @@ mod hoist;
 mod html;
 pub(crate) mod js;
 mod js_comment;
+mod links;
 mod memo;
 mod merge;
 mod model;
@@ -121,6 +122,8 @@ mod vtext;
 use alloc::vec::Vec as StdVec;
 use vize_l0::String;
 use vize_l0::id::NodeId;
+
+use crate::write::NoLinks;
 use vize_l0::side_table::SideTable;
 use vize_l2::op::Namespace;
 use vize_l2::scope::ScopeAnalysis;
@@ -132,11 +135,12 @@ use vize_l2::analysis::text_facts::TextParts;
 use vize_l2::walk::PageWalk;
 
 pub use self::budget::{
-    DomEmitBudget, ObservedDomEmit, emit_dom_source_observed,
+    DomEmitBudget, ObservedDomEmit, RecordedDomEmit, emit_dom_source_observed,
     emit_dom_source_observed_with_options, emit_dom_source_observed_with_options_captured,
     emit_dom_source_observed_with_options_captured_and_slot_scope,
     emit_dom_source_observed_with_options_captured_slot_scope_and_environment,
     emit_dom_source_observed_with_options_captured_slot_scope_environment_and_syntax,
+    emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax,
     emit_dom_source_strict_slots_observed_with_options, emit_dom_source_with_caps_observed,
     emit_dom_source_with_options_captured, emit_dom_source_with_options_captured_and_slot_scope,
     emit_dom_source_with_options_captured_slot_scope_and_environment,
@@ -147,7 +151,6 @@ pub use self::budget::{
     ObservedPatchAnalysisEmit, emit_dom_source_patch_facts_observed,
     emit_dom_source_patch_facts_observed_with_options,
 };
-use self::buf::Buf;
 use self::dispatch::{emit_for_item_call, emit_for_op, emit_if_branch_call, emit_if_op};
 pub use self::entity::{
     decode_html_attribute_entities, decode_html_entities, decode_ssr_static_text,
@@ -170,8 +173,8 @@ pub use self::transform_expr::{
 
 /// Per-emit numbering + helper buffer. Page-order ids re-derive the
 /// same arithmetic the L2 passes use so compound text facts resolve.
-struct EmitCx<'facts> {
-    buf: Buf,
+struct EmitCx<'facts, L = NoLinks> {
+    buf: buf::LinkedBuf<L>,
     source: &'facts str,
     facts: &'facts L2Analyses,
     texts: &'facts SideTable<TextParts>,
@@ -239,6 +242,10 @@ struct EmitCx<'facts> {
     untracked_children: bool,
     /// A runtime `class` follows `createVNode`: only truthy non-strings normalize.
     runtime_class: bool,
+    /// A key holding a backslash has been written. A dynamic prop name is
+    /// written only after its element's props object spelled it as a key, so
+    /// the dynamic-props arrays look at names only once this is set.
+    escape_names: bool,
     /// `hoist_static`: static props and static VNode declarations are emitted
     /// only when the public transform option enabled them.
     hoist_static: bool,

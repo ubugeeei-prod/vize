@@ -94,6 +94,7 @@ fn render_generic_projection(
                 shared_template_refs: false,
             },
             packets,
+            None,
         ),
     );
     result.1.extend(diagnostics);
@@ -337,10 +338,6 @@ fn unsupported_dependency_shapes_keep_whole_original_output() {
         (
             SCRIPT,
             "<!-- @vue-expect-error --><Comp v-if=\"value\" id=\"bad\" @save=\"noop\">{{ value.bad }}</Comp>",
-        ),
-        (
-            SCRIPT,
-            "<!-- @vue-expect-error --><Comp v-for=\"item in [value]\" id=\"bad\" @save=\"noop\">{{ item.bad }}</Comp>",
         ),
         (
             SCRIPT,

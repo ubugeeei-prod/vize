@@ -292,12 +292,14 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
   },
   {
     id: "profile-allocations",
-    packages: ["vize_l0", "vize_carton"],
+    packages: ["vize_l0", "vize_carton", "vize_l1_to_l2"],
     commands: [
       "test -p vize_l0 --features micro-profiling --test profile_allocation_thread_law",
       "test -p vize_l0 --features micro-profiling --doc ProfileGuard",
       "test -p vize_l0 --features micro-profiling --test source_operations_profile",
       "test -p vize_carton --features micro-profiling --test davinci_profile_export per_span_allocation_counts_and_schema_validation",
+      "clippy -p vize_l1_to_l2 --features davinci-benchmark-profile --test provenance_profile_wire --no-deps",
+      "test -p vize_l1_to_l2 --features davinci-benchmark-profile --test provenance_profile_wire",
     ],
   },
   {
@@ -407,6 +409,15 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     ],
   },
   {
+    id: "setup-code-actions",
+    packages: ["vize_l1", "vize_l2", "vize_maestro"],
+    env: largeStack,
+    commands: [
+      "clippy -p vize_maestro --features experimental-setup-actions,micro-profiling --lib --no-deps",
+      "test -p vize_maestro --features experimental-setup-actions,micro-profiling --lib ide::code_action:: -- --test-threads=1",
+    ],
+  },
+  {
     id: "style-modules",
     packages: ["vize_l1", "vize_canon", "vize_patina", "vize_maestro"],
     env: largeStack,
@@ -468,6 +479,9 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
       "clippy -p vize_maestro --features experimental-template-operand-products,micro-profiling --lib --no-deps",
       "test -p vize_canon --features template-operand-projection --lib projection::expr::",
       "test -p vize_maestro --features experimental-template-operand-products,micro-profiling --lib virtual_code::generator::",
+      "test -p vize_maestro --features experimental-template-operand-products,micro-profiling --lib source_project::template_products::",
+      "clippy -p vize_maestro --features experimental-template-operand-products,experimental-lexical-arrow-queries,micro-profiling --lib --no-deps",
+      "test -p vize_maestro --features experimental-template-operand-products,experimental-lexical-arrow-queries,micro-profiling --lib source_project::template_products::",
     ],
   },
   {
@@ -501,6 +515,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
 export const rustFeatureLaneInputs: readonly string[] = [
   "tools/support/ci/rust-feature-tests.ts",
   "tools/support/ci/rust-feature-batches.ts",
+  "tools/support/ci/job-packing.ts",
   "tools/ci/commands/rust-feature-tests.ts",
   "tools/ci/lib/RustFeatureTests.pkl",
   ".github/workflows/pr-rust-products.yml",

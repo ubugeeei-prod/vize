@@ -9,7 +9,7 @@ use vize_l0::config::ConfigLintRuleOptions;
 mod custody;
 mod original;
 
-fn family(original: bool) -> Vec<Box<dyn Rule>> {
+pub(super) fn family(original: bool) -> Vec<Box<dyn Rule>> {
     let parsed: ConfigLintRuleOptions = serde_json::from_value(serde_json::json!({
         "vue/max-template-depth": { "maxDepth": 1 },
         "vue/no-restricted-html-elements": [

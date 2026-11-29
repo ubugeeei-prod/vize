@@ -84,6 +84,10 @@ impl MarkupRule for MaxTemplateDepth {
         MarkupTraversal::Document
     }
 
+    fn retains_original_jsx_template_phase(&self) -> bool {
+        true
+    }
+
     fn requires_original_element_syntax(&self) -> bool {
         self.limit.is_some()
     }

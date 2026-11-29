@@ -94,6 +94,10 @@ impl MarkupRule for NoRestrictedStaticAttribute {
         MarkupTraversal::Document
     }
 
+    fn retains_original_jsx_template_phase(&self) -> bool {
+        true
+    }
+
     fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {
         self.check_document(ctx.lint(), document);
     }

@@ -87,6 +87,7 @@ mod l2;
 pub(crate) mod lint_elements;
 pub(crate) mod lint_headers;
 pub(crate) mod lint_ids;
+pub(crate) mod lint_listeners;
 mod node;
 mod relief_children;
 mod relief_scopes;
@@ -118,7 +119,7 @@ pub type L2Template<'a> = LintL2Template<'a>;
 /// The linter reads the ops, expression facts and diagnostics.
 pub(crate) type LintInput<'a> = l2::LintL2Template<'a, vize_l2::provenance::NoProvenance>;
 pub use node::{MarkupNode, MarkupText};
-pub use rule::{MarkupLevel, MarkupRule, MarkupTraversal};
+pub use rule::{MarkupLevel, MarkupRule, MarkupRuleRequirements, MarkupTraversal};
 pub use scope::{MarkupConditional, MarkupList};
 pub use visitor::MarkupDocumentVisitor;
 
@@ -287,7 +288,14 @@ impl<'a> MarkupDocument<'a> {
     /// interpolation/expression nodes — without ever allocating a synthetic
     /// template AST.
     pub fn visit_with<R: MarkupRule + ?Sized>(&self, rule: &R, ctx: &mut MarkupContext<'_, 'a>) {
-        if rule.needs_original_element_syntax(ctx.lint())
+        let traversal = rule.traversal();
+        let requirements = rule.markup_requirements(traversal);
+        if rule.needs_original_listener_syntax(ctx.lint(), &requirements)
+            && !self.ensure_original_listener_syntax(ctx.lint())
+        {
+            return;
+        }
+        if rule.needs_original_element_syntax(ctx.lint(), &requirements)
             && !self.has_original_element_syntax(ctx.lint().source)
         {
             ctx.lint().report_operational(crate::diagnostic::LintDiagnostic::error(
@@ -298,7 +306,7 @@ impl<'a> MarkupDocument<'a> {
             ));
             return;
         }
-        MarkupDocumentVisitor::new(rule, ctx).run(self);
+        MarkupDocumentVisitor::new(rule, ctx, traversal).run(self);
     }
 
     fn has_original_element_syntax(&self, source: &str) -> bool {
