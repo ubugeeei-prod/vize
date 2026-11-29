@@ -266,7 +266,7 @@ export type $IsLibraryGenericExport<C> = C extends
         ? true
         : false
     : false;
-import * as __vizeUsage from "./virtual-ts-component-props.js";
+import * as __vizeUsage from "./virtual-ts-component-props.cjs";
 export import $ComponentUsageProps = __vizeUsage.$ComponentUsageProps;
 export type $UsageProps<C> =
   NoInfer<C> extends { __vizeCheck: infer __F }

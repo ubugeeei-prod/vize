@@ -103,6 +103,10 @@
           "sha256": "e20333cdd467f335b327b588904fe9749d3cc9949bfcf3e4bc31b25d54b30575"
         },
         {
+          "path": "virtual-ts-component-props.d.cts",
+          "sha256": "53a6a8a22efae50d72d1add51aa1e4b244200943bc1bb5ee0d42abee57df480f"
+        },
+        {
           "path": "virtual-ts-component-props.d.ts",
           "sha256": "53a6a8a22efae50d72d1add51aa1e4b244200943bc1bb5ee0d42abee57df480f"
         },
@@ -136,7 +140,7 @@
         },
         {
           "path": "virtual-ts.d.cts",
-          "sha256": "d40681cdf569275e7b06bc03838b2681503e301efb57e1d298489b30e1b940bc"
+          "sha256": "6e3a58b4eaf98e7ec71a80b02c7057fa265eeeb875d9558c2b1d76d81be10683"
         },
         {
           "path": "virtual-ts.d.mts",

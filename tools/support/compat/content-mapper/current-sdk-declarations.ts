@@ -9,7 +9,11 @@ import {
   type DeclarationGraph,
 } from "../../release/computed_event_custody.ts";
 
-const privateLeaves = ["virtual-ts-emits.d.ts", "virtual-ts-component-props.d.ts"];
+const privateLeaves = [
+  "virtual-ts-emits.d.ts",
+  "virtual-ts-component-props.d.ts",
+  "virtual-ts-component-props.d.cts",
+];
 const virtualEntries = ["virtual-ts.d.ts", "virtual-ts.d.mts", "virtual-ts.d.cts"];
 
 function exportTargets(value: unknown): string[] {
@@ -27,7 +31,11 @@ function exposesPrivateLeaf(target: string) {
     .join(".*");
   const matcher = new RegExp(`^${pattern}$`, "u");
   return privateLeaves
-    .flatMap((file) => [file, file.replace(/\.d\.ts$/u, ".js"), file.replace(/\.d\.ts$/u, "")])
+    .flatMap((file) => [
+      file,
+      file.replace(/\.d\.(?:c)?ts$/u, file.endsWith(".d.cts") ? ".cjs" : ".js"),
+      file.replace(/\.d\.(?:c)?ts$/u, ""),
+    ])
     .some((file) => matcher.test(file));
 }
 
@@ -65,13 +73,21 @@ export function captureCurrentSdkDeclarations(directory: string) {
   );
   for (const privateLeaf of privateLeaves) {
     const leaf = fs.realpathSync(path.join(root, privateLeaf));
-    const specifier = `./${privateLeaf.replace(/\.d\.ts$/u, ".js")}`;
+    const usageAlias = privateLeaf.startsWith("virtual-ts-component-props.");
+    const cjs = privateLeaf.endsWith(".d.cts");
+    const specifier = `./${privateLeaf.replace(/\.d\.(?:c)?ts$/u, cjs ? ".cjs" : ".js")}`;
+    const entries = usageAlias
+      ? virtualEntries.filter((file) => file.endsWith(".d.cts") === cjs)
+      : virtualEntries;
     for (const file of virtualEntries) {
       const edges = graph.edges.filter(
         (edge) => edge.from === path.join(root, file) && edge.target === leaf,
       );
+      if (!entries.includes(file)) {
+        assert.equal(edges.length, 0, `${file} uses only its matching module-mode leaf`);
+        continue;
+      }
       assert.equal(edges.length, 1, `${file} keeps its private dependency: ${privateLeaf}`);
-      const usageAlias = privateLeaf === "virtual-ts-component-props.d.ts";
       assert.equal(edges[0]!.kind, usageAlias ? "import" : "type-import");
       assert.equal(edges[0]!.specifier, specifier);
       assert.deepEqual(edges[0]!.attributes, usageAlias ? {} : { "resolution-mode": "import" });

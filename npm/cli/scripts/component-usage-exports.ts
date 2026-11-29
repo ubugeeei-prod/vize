@@ -16,8 +16,12 @@ const names = [
   "$ExpandedComponentUsageProps",
   "$ComponentUsageProps",
 ];
-const leaf = "npm/cli/virtual-ts-component-props.d.ts";
-const namespace = 'import * as __vizeUsage from "./virtual-ts-component-props.js";';
+const leaves = [
+  "npm/cli/virtual-ts-component-props.d.ts",
+  "npm/cli/virtual-ts-component-props.d.cts",
+];
+const namespace = (extension: string) =>
+  `import * as __vizeUsage from "./virtual-ts-component-props.${extension === "cts" ? "cjs" : "js"}";`;
 // Import-equals preserves the complete original default and its type identity.
 // These are declarations only; neither edge introduces a JavaScript dependency.
 const forward = "export import $ComponentUsageProps = __vizeUsage.$ComponentUsageProps;";
@@ -90,9 +94,12 @@ export async function componentUsageExports(
     { printWidth: 100 },
   );
   assert.deepEqual(generated.errors, []);
-  if (pending.has(leaf) || existsSync(path.join(root, leaf)))
-    assert.equal(read(leaf), generated.code, "refuse an unknown private component-usage leaf");
-  const outputs = new Map<string, string>([[leaf, generated.code]]);
+  const outputs = new Map<string, string>();
+  for (const leaf of leaves) {
+    if (pending.has(leaf) || existsSync(path.join(root, leaf)))
+      assert.equal(read(leaf), generated.code, "refuse an unknown private component-usage leaf");
+    outputs.set(leaf, generated.code);
+  }
   for (const extension of ["ts", "mts", "cts"]) {
     const file = `npm/cli/virtual-ts.d.${extension}`;
     const text = read(file);
@@ -118,16 +125,23 @@ export async function componentUsageExports(
       }
       updated =
         text.slice(0, current.found[0]!.getStart(current.source)) +
-        namespace +
+        namespace(extension) +
         "\n" +
         forward +
         text.slice(current.found.at(-1)!.end);
       assert.equal(updated.split(familyComment).length, 2, "the moved family keeps one heading");
       updated = updated.replace(familyComment, "");
     } else {
-      assert.equal(text.split(namespace).length, 2, "one private leaf namespace import");
+      // The first layout used the ESM leaf for every frontend. Node16 needs
+      // its CommonJS declaration peer even though neither file emits runtime JS.
+      const previous = namespace("ts");
+      updated = extension === "cts" ? text.replace(previous, namespace(extension)) : text;
+      assert.equal(
+        updated.split(namespace(extension)).length,
+        2,
+        "one private leaf namespace import",
+      );
       assert.equal(text.split(forward).length, 2, "one unchanged public type alias");
-      updated = text;
     }
     const parsed = ts.createSourceFile(file, updated, ts.ScriptTarget.Latest, true);
     assert.equal(

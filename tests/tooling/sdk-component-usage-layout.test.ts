@@ -55,10 +55,10 @@ const shapes = [
 ];
 
 /** Compare the real package entry against the complete, unchanged inline default. */
-export function componentUsageOracle(specifier: string): string {
+export function componentUsageOracle(specifier: string, extension = "ts"): string {
   return [
     `import type * as SDK from ${JSON.stringify(specifier)};`,
-    'import type { $ComponentUsageProps as OriginalUsage } from "./node_modules/vize/virtual-ts-component-props.js";',
+    `import type { $ComponentUsageProps as OriginalUsage } from "./node_modules/vize/virtual-ts-component-props.${extension === "cts" ? "cjs" : "js"}";`,
     "type $IsAny<T> = SDK.IsAny<T>;",
     "type $ComponentRawProps<C> = SDK.$ComponentRawProps<C>;",
     "namespace Inline {",
@@ -98,118 +98,133 @@ export function componentUsageOracle(specifier: string): string {
   ].join("\n");
 }
 
-for (const extension of ["mts", "cts", "ts"])
-  for (const exactOptionalPropertyTypes of [false, true])
-    void test(`component usage layout preserves defaults, deferred generics and explicit parameters: ${extension}/${exactOptionalPropertyTypes}`, (t) => {
-      const directory = fs.realpathSync(
-        fs.mkdtempSync(path.join(os.tmpdir(), "vize-usage-layout-")),
-      );
-      t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
-      const pkg = path.join(directory, "node_modules/vize");
-      fs.mkdirSync(pkg, { recursive: true });
-      const manifest = fs.readFileSync(path.join(root, "npm/cli/package.json"), "utf8");
-      fs.writeFileSync(path.join(pkg, "package.json"), manifest);
-      fs.writeFileSync(path.join(directory, "package.json"), '{"private":true,"type":"module"}\n');
-      for (const file of (JSON.parse(manifest) as { files: string[] }).files.filter((file) =>
-        /\.d\.(?:ts|mts|cts)$/u.test(file),
-      )) {
-        fs.mkdirSync(path.dirname(path.join(pkg, file)), { recursive: true });
-        fs.copyFileSync(path.join(root, "npm/cli", file), path.join(pkg, file));
-      }
-      fs.symlinkSync(path.join(root, "node_modules"), path.join(pkg, "node_modules"), "dir");
-      const input = path.join(directory, `consumer.${extension}`);
-      fs.writeFileSync(
-        input,
-        componentUsageOracle(
-          extension === "ts" ? "./node_modules/vize/virtual-ts.js" : "vize/virtual-ts",
-        ),
-      );
-      const program = ts.createProgram([input], {
-        strict: true,
-        noEmit: false,
-        skipLibCheck: false,
-        exactOptionalPropertyTypes,
-        verbatimModuleSyntax: true,
-        target: ts.ScriptTarget.ESNext,
-        module: ts.ModuleKind.NodeNext,
-        moduleResolution: ts.ModuleResolutionKind.NodeNext,
-        types: [],
-      });
-      assert.deepEqual(
-        ts
-          .getPreEmitDiagnostics(program)
-          .map(
-            (d) =>
-              `${d.file?.fileName}:${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`,
-          ),
-        [],
-      );
-      const leaf = program.getSourceFile(path.join(pkg, "virtual-ts-component-props.d.ts"));
-      assert.ok(leaf, "physical consumer resolves the shipped leaf");
-      const checker = program.getTypeChecker();
-      assert.deepEqual(
-        checker.getExportsOfModule(checker.getSymbolAtLocation(leaf)!).map((symbol) => symbol.name),
-        ["$ComponentUsageProps"],
-      );
-      const module = checker.getSymbolAtLocation(
-        program.getSourceFile(input)!.statements.filter(ts.isImportDeclaration)[0]!.moduleSpecifier,
-      )!;
-      const usage = checker
-        .getExportsOfModule(module)
-        .find((symbol) => symbol.name === "$ComponentUsageProps")!;
-      assert.equal(usage.flags & ts.SymbolFlags.Alias, ts.SymbolFlags.Alias);
-      const declaration = checker.getAliasedSymbol(usage)
-        .declarations![0]! as ts.TypeAliasDeclaration;
-      assert.equal(
-        declaration.getSourceFile(),
-        leaf,
-        "the public name aliases the complete original declaration",
-      );
-      const normalize = (node: ts.Node) => {
-        const transformed = ts.transform(node, [
-          (context) => {
-            const visit: ts.Visitor = (n) =>
-              ts.isParenthesizedTypeNode(n)
-                ? ts.visitNode(n.type, visit)
-                : ts.visitEachChild(n, visit, context);
-            return (n) => ts.visitNode(n, visit) as ts.Node;
-          },
-        ]);
-        try {
-          return ts
-            .createPrinter({ removeComments: true })
-            .printNode(ts.EmitHint.Unspecified, transformed.transformed[0]!, node.getSourceFile())
-            .replace(/^export\s+/u, "")
-            .replace(/\s+/gu, "");
-        } finally {
-          transformed.dispose();
+for (const mode of ["Node16", "NodeNext"] as const)
+  for (const extension of ["mts", "cts", "ts"])
+    for (const exactOptionalPropertyTypes of [false, true])
+      void test(`component usage layout preserves defaults, deferred generics and explicit parameters: ${mode}/${extension}/${exactOptionalPropertyTypes}`, (t) => {
+        const directory = fs.realpathSync(
+          fs.mkdtempSync(path.join(os.tmpdir(), "vize-usage-layout-")),
+        );
+        t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+        const pkg = path.join(directory, "node_modules/vize");
+        fs.mkdirSync(pkg, { recursive: true });
+        const manifest = fs.readFileSync(path.join(root, "npm/cli/package.json"), "utf8");
+        fs.writeFileSync(path.join(pkg, "package.json"), manifest);
+        fs.writeFileSync(
+          path.join(directory, "package.json"),
+          '{"private":true,"type":"module"}\n',
+        );
+        for (const file of (JSON.parse(manifest) as { files: string[] }).files.filter((file) =>
+          /\.d\.(?:ts|mts|cts)$/u.test(file),
+        )) {
+          fs.mkdirSync(path.dirname(path.join(pkg, file)), { recursive: true });
+          fs.copyFileSync(path.join(root, "npm/cli", file), path.join(pkg, file));
         }
-      };
-      assert.equal(
-        normalize(declaration),
-        normalize(aliases.at(-1)!),
-        "full body and generic defaults remain source-owned",
-      );
-      assert.equal(
-        checker.getAliasedSymbol(usage).flags & ts.SymbolFlags.Value,
-        0,
-        "there is no runtime public export",
-      );
-      const emitted: string[] = [];
-      const result = program.emit(undefined, (file, text) => {
-        assert.equal(path.dirname(file), directory, "declarations produce no runtime SDK files");
-        assert.ok(!text.includes("virtual-ts"), "type consumers do not import a runtime helper");
-        emitted.push(file);
+        fs.symlinkSync(path.join(root, "node_modules"), path.join(pkg, "node_modules"), "dir");
+        const input = path.join(directory, `consumer.${extension}`);
+        fs.writeFileSync(
+          input,
+          componentUsageOracle(
+            extension === "ts" ? "./node_modules/vize/virtual-ts.js" : "vize/virtual-ts",
+            extension,
+          ),
+        );
+        const program = ts.createProgram([input], {
+          strict: true,
+          noEmit: false,
+          skipLibCheck: false,
+          exactOptionalPropertyTypes,
+          verbatimModuleSyntax: true,
+          target: ts.ScriptTarget.ESNext,
+          module: ts.ModuleKind[mode],
+          moduleResolution: ts.ModuleResolutionKind[mode],
+          types: [],
+        });
+        assert.deepEqual(
+          ts
+            .getPreEmitDiagnostics(program)
+            .map(
+              (d) =>
+                `${d.file?.fileName}:${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`,
+            ),
+          [],
+        );
+        const leaf = program.getSourceFile(
+          path.join(
+            pkg,
+            extension === "cts"
+              ? "virtual-ts-component-props.d.cts"
+              : "virtual-ts-component-props.d.ts",
+          ),
+        );
+        assert.ok(leaf, "physical consumer resolves the shipped leaf");
+        const checker = program.getTypeChecker();
+        assert.deepEqual(
+          checker
+            .getExportsOfModule(checker.getSymbolAtLocation(leaf)!)
+            .map((symbol) => symbol.name),
+          ["$ComponentUsageProps"],
+        );
+        const module = checker.getSymbolAtLocation(
+          program.getSourceFile(input)!.statements.filter(ts.isImportDeclaration)[0]!
+            .moduleSpecifier,
+        )!;
+        const usage = checker
+          .getExportsOfModule(module)
+          .find((symbol) => symbol.name === "$ComponentUsageProps")!;
+        assert.equal(usage.flags & ts.SymbolFlags.Alias, ts.SymbolFlags.Alias);
+        const declaration = checker.getAliasedSymbol(usage)
+          .declarations![0]! as ts.TypeAliasDeclaration;
+        assert.equal(
+          declaration.getSourceFile(),
+          leaf,
+          "the public name aliases the complete original declaration",
+        );
+        const normalize = (node: ts.Node) => {
+          const transformed = ts.transform(node, [
+            (context) => {
+              const visit: ts.Visitor = (n) =>
+                ts.isParenthesizedTypeNode(n)
+                  ? ts.visitNode(n.type, visit)
+                  : ts.visitEachChild(n, visit, context);
+              return (n) => ts.visitNode(n, visit) as ts.Node;
+            },
+          ]);
+          try {
+            return ts
+              .createPrinter({ removeComments: true })
+              .printNode(ts.EmitHint.Unspecified, transformed.transformed[0]!, node.getSourceFile())
+              .replace(/^export\s+/u, "")
+              .replace(/\s+/gu, "");
+          } finally {
+            transformed.dispose();
+          }
+        };
+        assert.equal(
+          normalize(declaration),
+          normalize(aliases.at(-1)!),
+          "full body and generic defaults remain source-owned",
+        );
+        assert.equal(
+          checker.getAliasedSymbol(usage).flags & ts.SymbolFlags.Value,
+          0,
+          "there is no runtime public export",
+        );
+        const emitted: string[] = [];
+        const result = program.emit(undefined, (file, text) => {
+          assert.equal(path.dirname(file), directory, "declarations produce no runtime SDK files");
+          assert.ok(!text.includes("virtual-ts"), "type consumers do not import a runtime helper");
+          emitted.push(file);
+        });
+        assert.equal(result.emitSkipped, false);
+        assert.equal(emitted.length, 1, "only the authored consumer has JavaScript output");
+        const exports = checker.getExportsOfModule(module).map((symbol) => symbol.name);
+        for (const name of privateNames) assert.ok(!exports.includes(name), name);
       });
-      assert.equal(result.emitSkipped, false);
-      assert.equal(emitted.length, 1, "only the authored consumer has JavaScript output");
-      const exports = checker.getExportsOfModule(module).map((symbol) => symbol.name);
-      for (const name of privateNames) assert.ok(!exports.includes(name), name);
-    });
 
 void test("component usage generator is idempotent and refuses source or public contract drift", async () => {
   const current = await componentUsageExports(root, new Map());
-  assert.equal(current.size, 4);
+  assert.equal(current.size, 5);
   for (const [file, text] of current)
     assert.equal(text, fs.readFileSync(path.join(root, file), "utf8"));
   for (const [file, before, after] of [
@@ -229,6 +244,11 @@ void test("component usage generator is idempotent and refuses source or public 
       "npm/cli/virtual-ts-component-props.d.ts",
       "type $FinitePropKeys",
       "type $UnknownFinitePropKeys",
+    ],
+    [
+      "npm/cli/virtual-ts-component-props.d.cts",
+      "Record<string, unknown> : __P",
+      "Record<string, never> : __P",
     ],
   ]) {
     const text = fs.readFileSync(path.join(root, file!), "utf8");
