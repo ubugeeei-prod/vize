@@ -47,7 +47,11 @@
     "tools/benchmarks/scripts/native-target-host-replay.ts",
     "tools/benchmarks/scripts/native-target-host-replay.json",
     "tools/benchmarks/scripts/native-target-host-artifact.py",
-    "tools/benchmarks/scripts/native-target-host-artifact.test.py"
+    "tools/benchmarks/scripts/native-target-host-artifact.test.py",
+    "tools/benchmarks/scripts/native-target-host-identity.ts",
+    "tools/benchmarks/scripts/native-target-host-identity.test.ts",
+    "tools/benchmarks/scripts/native-target-host-optimizer.ts",
+    "tools/benchmarks/scripts/native-target-host-resource.ts"
   ],
   "packageLockSHA256": "523aa9823ec3b880ab6997d4611ab68b4815158724208f5da34e2ca14c90b7de"
 }

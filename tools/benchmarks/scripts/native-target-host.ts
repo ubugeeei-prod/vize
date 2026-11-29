@@ -19,6 +19,14 @@ import { reportInput } from "./vite-client-resolution-profile.ts";
 import { observedNativeWork, type NativeCall } from "./native-target-host-observed.ts";
 import { verifiedReplay } from "./native-target-host-replay.ts";
 import type { Report, SourceRole } from "./imported-props-types.ts";
+import {
+  sameBytes,
+  sameValue,
+  sameDevIdentity,
+  sameNativeIdentity,
+  type DevIdentity,
+} from "./native-target-host-identity.ts";
+import { resourceBreadcrumb } from "./native-target-host-resource.ts";
 
 const source = path.dirname(fileURLToPath(import.meta.url));
 const nativeRoot = path.resolve(process.argv[2] ?? "");
@@ -33,6 +41,8 @@ assert.equal(
 );
 const out = path.join(nativeRoot, "default-vite-host"),
   root = path.join(out, "consumer");
+const breadcrumb = (name: string, extra: Record<string, unknown> = {}) =>
+  resourceBreadcrumb(path.join(nativeRoot, "observer-resources.jsonl"), name, extra);
 assert(!fs.existsSync(out), "one untouched host experiment per actual native run");
 fs.mkdirSync(root, { recursive: true });
 fs.writeFileSync(
@@ -90,6 +100,11 @@ function run(
     encoding: "utf8",
     timeout,
     maxBuffer: 32 << 20,
+  });
+  breadcrumb(name + "/child-returned", {
+    status: child.status,
+    signal: child.signal,
+    error: child.error?.message ?? null,
   });
   fs.writeFileSync(path.join(out, name + ".log"), (child.stdout ?? "") + (child.stderr ?? ""));
   assert.ifError(child.error);
@@ -230,15 +245,16 @@ for (const [mode, modules] of corpus) {
       expectedOutputs = outputs;
       fs.cpSync(path.join(root, "dist"), golden, { recursive: true });
     }
-    assert.deepEqual(outputs, expectedOutputs, "all complete default-build outputs must match");
+    sameValue(outputs, expectedOutputs, "all complete default-build outputs");
     for (const file of outputs)
-      assert.deepEqual(
+      sameBytes(
         fs.readFileSync(path.join(root, "dist", file.path)),
         fs.readFileSync(path.join(golden, file.path)),
+        `complete build/${fixture}/${file.path}`,
       );
     const work = nativeWork(observed, side);
     expectedWork ??= work.conserved;
-    assert.deepEqual(work.conserved, expectedWork, "complete per-file native work must match");
+    sameNativeIdentity(work.conserved, expectedWork, "complete per-file native work");
     fs.writeFileSync(
       path.join(out, `observe-${fixture}-${side}.json`),
       JSON.stringify({ outputs, native: work }) + "\n",
@@ -250,11 +266,12 @@ for (const [mode, modules] of corpus) {
       const name = `${fixture}-${round}-${side}`;
       const metrics = clock([cli, "build", "--app"], name, providerEnv(side));
       const outputs = outputFiles(path.join(root, "dist"));
-      assert.deepEqual(outputs, expectedOutputs);
+      sameValue(outputs, expectedOutputs, "all timed default-build outputs");
       for (const file of outputs)
-        assert.deepEqual(
+        sameBytes(
           fs.readFileSync(path.join(root, "dist", file.path)),
           fs.readFileSync(path.join(golden, file.path)),
+          `complete timed build/${fixture}/${file.path}`,
         );
       assert.equal(
         hash(fs.readFileSync(path.join(root, "package-lock.json"))),
@@ -264,8 +281,9 @@ for (const [mode, modules] of corpus) {
       retain();
     }
   if (mode !== "inline") {
-    let expectedDev: unknown;
-    let expectedDevWork: unknown;
+    let expectedDev: DevIdentity | undefined;
+    let expectedDirectory: string | undefined;
+    let expectedDevWork: ReturnType<typeof observedNativeWork> | undefined;
     for (const side of roles) {
       clearHostCaches(root);
       const name = `observe-dev-${fixture}-${side}`,
@@ -276,16 +294,21 @@ for (const [mode, modules] of corpus) {
         NATIVE_TARGET_COMPONENTS: "1000",
         NATIVE_TARGET_OBSERVE: receipt,
       });
-      const dev = JSON.parse(fs.readFileSync(report, "utf8")) as {
+      breadcrumb(name + "/before-report-parse");
+      const dev = JSON.parse(fs.readFileSync(report, "utf8")) as DevIdentity & {
         complete: boolean;
-        snapshots: unknown;
       };
       assert.equal(dev.complete, true);
-      expectedDev ??= dev.snapshots;
-      assert.deepEqual(dev.snapshots, expectedDev);
+      const directory = report + ".identity";
+      expectedDev ??= dev;
+      expectedDirectory ??= directory;
+      breadcrumb(name + "/before-complete-identity");
+      sameDevIdentity(dev, expectedDev, directory, expectedDirectory, name);
+      breadcrumb(name + "/before-native-work");
       const work = nativeWork(receipt, side, false);
       expectedDevWork ??= work.conserved;
-      assert.deepEqual(work.conserved, expectedDevWork, "complete dev native work must match");
+      sameNativeIdentity(work.conserved, expectedDevWork, "complete dev native work");
+      breadcrumb(name + "/complete");
     }
     for (const [round, order] of orders.entries())
       for (const side of order) {
@@ -296,16 +319,12 @@ for (const [mode, modules] of corpus) {
           ...providerEnv(side),
           NATIVE_TARGET_COMPONENTS: "1000",
         });
-        const dev = JSON.parse(fs.readFileSync(report, "utf8")) as {
+        const dev = JSON.parse(fs.readFileSync(report, "utf8")) as DevIdentity & {
           complete: boolean;
-          snapshots: unknown;
         };
         assert.equal(dev.complete, true);
-        assert.deepEqual(
-          dev.snapshots,
-          expectedDev,
-          "all complete served client/SSR phase bytes must match",
-        );
+        assert(expectedDev && expectedDirectory);
+        sameDevIdentity(dev, expectedDev, report + ".identity", expectedDirectory, name);
         result.dev.push({ fixture, side, round, ...metrics, report: path.basename(report) });
         retain();
       }

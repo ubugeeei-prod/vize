@@ -128,7 +128,7 @@ jobs {
       }
       new Dynamic {
         name = "Test default Vite host measurement controls"
-        run = "node --test tools/benchmarks/scripts/native-target-host.test.ts"
+        run = "node --test tools/benchmarks/scripts/native-target-host.test.ts tools/benchmarks/scripts/native-target-host-identity.test.ts"
       }
       new Dynamic {
         name = "Test config membership against the previous normalization"
@@ -161,6 +161,11 @@ jobs {
         shell = "bash"
         env { NATIVE_TARGET_REPLAY_RUN = "${{ inputs.replay_run }}" }
         run = #"node tools/benchmarks/scripts/native-target-host.ts "$RUNNER_TEMP/imported-props""#
+      }
+      new Dynamic {
+        name = "Retain read-only observer resource status"
+        `if` = "${{ always() && runner.os == 'Linux' }}"
+        run = #"node tools/benchmarks/scripts/native-target-host-resource.ts "$RUNNER_TEMP/imported-props/observer-resources.jsonl" workflow-after-host"#
       }
       new Dynamic {
         name = "Retain sources, input inventories, per-file output fingerprints and timings"

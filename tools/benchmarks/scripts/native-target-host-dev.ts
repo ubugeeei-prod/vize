@@ -7,6 +7,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { hash } from "./native-target-host-common.ts";
 import { awaitWatcherReady, type PinnedWatcher } from "./native-target-host-watch.ts";
+import { sameValue, type OptimizerProof, type Parser } from "./native-target-host-identity.ts";
+import { captureOptimizer } from "./native-target-host-optimizer.ts";
 
 interface RequestResult {
   code: string;
@@ -19,6 +21,7 @@ interface ModuleEntry {
   transformResult: RequestResult | null;
 }
 interface Environment {
+  depsOptimizer?: { metadata: { optimized: Record<string, unknown> } };
   transformRequest(url: string): Promise<RequestResult | null>;
   moduleGraph: {
     getModuleByUrl(url: string): Promise<ModuleEntry | undefined>;
@@ -27,6 +30,7 @@ interface Environment {
 interface Server {
   environments: Record<string, Environment>;
   config: { root: string };
+  httpServer: { address(): { address: string; port: number } | string | null };
   watcher: PinnedWatcher & {
     on(event: "all", listener: (event: string, file: string) => void): unknown;
   };
@@ -57,11 +61,16 @@ const count = Number(process.env.NATIVE_TARGET_COMPONENTS);
 assert(Number.isSafeInteger(count) && count > 0);
 const require = createRequire(path.join(root, "package.json"));
 const vite = (await import(pathToFileURL(require.resolve("vite")).href)) as Vite;
+const { parseAst } = (await import(pathToFileURL(require.resolve("rolldown/parseAst")).href)) as {
+  parseAst: Parser;
+};
 assert.equal(typeof vite.createServer, "function");
 const events: HookEvent[] = [],
   waiters = new Set<Waiter>();
 const phases: Record<string, unknown> = {};
 const snapshots: Record<string, Record<string, string[]>> = {};
+const optimizer: Record<string, OptimizerProof> = {};
+const identityDirectory = path.join(path.dirname(output), path.basename(output) + ".identity");
 const bindings: Record<string, unknown>[] = [],
   rawEvents: Record<string, unknown>[] = [];
 let complete = false;
@@ -163,6 +172,23 @@ async function modules(): Promise<Record<string, string[]>> {
 function fingerprints(rows: Record<string, string[]>): Record<string, string[]> {
   return Object.fromEntries(Object.entries(rows).map(([name, values]) => [name, values.map(hash)]));
 }
+async function capture(name: string, rows: Record<string, string[]>): Promise<void> {
+  assert(server);
+  const address = server.httpServer.address();
+  assert(address && typeof address !== "string" && address.address === "127.0.0.1");
+  optimizer[name] = await captureOptimizer(
+    root,
+    identityDirectory,
+    `http://127.0.0.1:${address.port}`,
+    rows,
+    parseAst,
+    () => {
+      const value = server!.environments.client?.depsOptimizer?.metadata.optimized.vue;
+      assert(value, "pinned Vite live Vue optimizer metadata is required");
+      return value;
+    },
+  );
+}
 async function edit(name: string, file: string, text: string): Promise<Record<string, string[]>> {
   assert(server);
   const absolute = fs.realpathSync(file),
@@ -190,6 +216,7 @@ async function edit(name: string, file: string, text: string): Promise<Record<st
     writtenSha256: expectedSha256,
   };
   snapshots[name] = rows;
+  await capture(name, rows);
   return rows;
 }
 
@@ -223,13 +250,14 @@ try {
   const initial = await modules();
   phases.initial = { wallMs: performance.now() - first, output: fingerprints(initial) };
   snapshots.initial = initial;
+  await capture("initial", initial);
   const marker = "TARGET_HOST_TEMPLATE_FRESH";
   const changed = componentBefore.replace("{{ props.label }}", `{{ props.label }} ${marker}`);
   assert.notEqual(changed, componentBefore);
   const single = await edit("component-edit", component, changed);
   for (const name of ["client", "ssr"]) {
     assert(single[name]![0]!.includes(marker));
-    assert.deepEqual(single[name]!.slice(1), initial[name]!.slice(1));
+    sameValue(single[name]!.slice(1), initial[name]!.slice(1), `unchanged ${name} modules`);
   }
   const restored = await edit("component-restore", component, componentBefore);
   // A template edit and its restoration are template-only HMR waves. The
@@ -242,7 +270,7 @@ try {
     initialKind,
     '\n  _sfc_main.__hmrUpdateType = "template-only";',
   );
-  assert.deepEqual(restored, expectedRestore);
+  sameValue(restored, expectedRestore, "complete template restoration");
   const field = "coldTargetWatchField";
   assert(!typesBefore.includes(field));
   const changedTypes = typesBefore.replace(
@@ -254,7 +282,7 @@ try {
   for (const name of ["client", "ssr"])
     assert.equal(retyped[name]!.filter((code) => code.includes(field)).length, count);
   const restoredTypes = await edit("type-restore", types, typesBefore);
-  assert.deepEqual(restoredTypes, initial);
+  sameValue(restoredTypes, initial, "complete type restoration");
   complete = true;
 } finally {
   if (server) await server.close();
@@ -266,6 +294,10 @@ try {
       count,
       phases,
       snapshots,
+      optimizer,
+      optimizerDirectory: path.basename(identityDirectory),
+      optimizerScope:
+        "Every phase parses actual import positions and fetches complete optimizer JS/maps/assets via the real Vite HTTP server. Proof work is outside phase wallMs but INCLUDED in complete child wall/CPU; no subtraction. Raw served SFC bodies, metadata and optimizer payloads are retained.",
       bindings,
       rawEvents,
       events,
