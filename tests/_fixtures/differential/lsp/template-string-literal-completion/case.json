@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "lsp/regression/template-string-literal-completion",
+  "provenance": {
+    "fixCommit": "d710b6eefd33dc3e0f73b5e53b342221f84aa319",
+    "witnessPath": "crates/vize_maestro/src/ide/completion/literal_context/tests/native.rs",
+    "witnessTest": "the_pinned_component_prop_response_is_complete; every_template_expression_position_offers_literals_with_authored_edits",
+    "inputOrigin": "Minimal form of the reported vue-router page: an empty string in a bound object literal, with a local component that declares the same route-name union.",
+    "contractOrigin": "Volar 3.3.8 offers exactly the declared union at the same caret; each edit replaces the authored literal's contents between its quotes."
+  },
+  "files": [
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+    },
+    {
+      "source": "RouterLink.vue.txt",
+      "runtimePath": "src/RouterLink.vue",
+      "sha256": "a2ed14b2858a99a539b66b4f2c6b092c2593dd1d4ab551233f3fa1904ba2e0e0"
+    },
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "src/App.vue",
+      "sha256": "2d3d5c132988168a8e7d6032cc6877cd5b8d80160844b8e9a04dff75e09cb326"
+    }
+  ],
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true,
+    "crossFile": true,
+    "completion": true,
+    "ecosystem": false
+  },
+  "entry": "src/App.vue",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "07a4173f5155c3ccb1be0ba81dec97951d7c8aac4d555c342f5aa48826999a5e"
+  },
+  "method": "textDocument/completion",
+  "request": {
+    "params": {
+      "position": {
+        "line": 6,
+        "character": 30
+      },
+      "context": {
+        "triggerKind": 1
+      }
+    }
+  },
+  "documentVersion": 1,
+  "scope": "complete source-built literal completion response with authored edits; no native adapter credit"
+}

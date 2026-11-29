@@ -2,6 +2,7 @@ use vize_carton::{String, append, cstr};
 use vize_croquis::Croquis;
 
 use super::append_model_props_type_literal;
+use super::model_base::append_model_base;
 use crate::virtual_ts::generic_parameters::GenericParameters;
 
 /// Props type emission settings for `defineProps<T>()`.
@@ -75,7 +76,8 @@ pub(crate) fn generate_setup_scoped_props_artifact(
     if models.is_empty() {
         append!(*ts, "  type $SetupProps = {inner_type};\n");
     } else {
-        append!(*ts, "  type $SetupProps = {inner_type} & ");
+        ts.push_str("  type $SetupProps = ");
+        append_model_base(ts, inner_type);
         append_model_props_type_literal(ts, summary, script, models, generic_parameters);
         ts.push_str(";\n");
     }

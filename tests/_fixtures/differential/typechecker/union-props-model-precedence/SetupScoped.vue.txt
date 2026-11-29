@@ -1,0 +1,8 @@
+<script setup lang="ts">
+const choices = ['a', 'b'] as const
+type A = { kind: (typeof choices)[number] }
+type B = { kind: 'b2'; b: number }
+defineProps<A | B>()
+const model = defineModel<string>({ required: true })
+</script>
+<template><p>{{ model }}{{ kind }}</p></template>

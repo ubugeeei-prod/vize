@@ -56,3 +56,5 @@ fn prop_bindings_check_the_element_dom_properties() {
         ]
     );
 }
+
+mod type_equivalence;

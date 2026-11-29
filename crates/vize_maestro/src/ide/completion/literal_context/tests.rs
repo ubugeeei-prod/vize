@@ -3,6 +3,8 @@ use crate::{ide::IdeContext, server::ServerState};
 use tower_lsp::lsp_types::Url;
 
 mod cost;
+#[cfg(feature = "native")]
+mod native;
 
 const ORIGINAL: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

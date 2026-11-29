@@ -1,0 +1,10 @@
+<script setup lang="ts">
+defineProps<{ label?: string }>()
+defineEmits<{ placed: [id: number] }>()
+defineSlots<{ default(): any }>()
+defineExpose({ focus: (): void => {} })
+</script>
+
+<template>
+  <p><slot />{{ label }}</p>
+</template>

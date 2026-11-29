@@ -1,0 +1,22 @@
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import Emits from './Emits.vue'
+import Generic from './Generic.vue'
+
+function setNumber(el: number) {
+  void el
+}
+</script>
+
+<template>
+  <Emits :ref="(el: number) => { void el }" />
+  <Emits :ref="(el: HTMLElement | null) => { void el }" />
+  <Emits :ref="(el: Element | ComponentPublicInstance) => { void el }" />
+  <Emits :ref="(el, refs: number) => { void el; void refs }" />
+  <Emits :ref="(el) => setNumber(el)" />
+  <Emits :ref="(el) => { el?.missing() }" />
+  <Emits :ref="(el) => { el?.$emit('missing') }" />
+  <Emits :ref="(el) => { void el?.$slots.missing }" />
+  <Generic :item="1" :ref="(el: number) => { void el }" />
+  <Generic :item="1" :ref="(el) => { el?.missing() }" />
+</template>
