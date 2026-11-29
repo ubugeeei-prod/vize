@@ -72,6 +72,11 @@ steps = new Listing {
     run = #"node tools/support/compat/github/install-js-checks.ts "$CONFORMANCE_GROUP""#
   }
   new Dynamic {
+    name = "Clear only prior UI Patina input evidence"
+    `if` = "${{ inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}"
+    run = #". "${{ env.VIZE_CI_FILES }}/clear-ui-patina-input-evidence.sh""#
+  }
+  new Dynamic {
     name = "Prepare UI conformance test case capture"
     `if` = "${{ inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}"
     run = #"node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/ui-conformance-test-cases""#
@@ -89,7 +94,30 @@ steps = new Listing {
   new Dynamic {
     name = "Check UI package conformance"
     `if` = "${{ inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}"
+    env { VIZE_PATINA_FAILURE_EVIDENCE_DIR = "${{ runner.temp }}/ui-patina-failure-inputs" }
     run = "node .github/actions/test-js-packages-with-history/native-fault-evidence.ts --ui-conformance"
+  }
+  new Dynamic {
+    name = "Retain UI Patina failure inputs and actual worker native use"
+    `if` = "${{ always() && inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}"
+    uses = ci.uploadArtifact
+    with {
+      name = "ui-patina-inputs-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = """
+      ${{ runner.temp }}/ui-patina-failure-inputs/session-*-*.json
+      ${{ runner.temp }}/ui-patina-failure-inputs/worker-*-roster.json
+      ${{ runner.temp }}/ui-patina-failure-inputs/worker-*-native-use.json
+      ${{ runner.temp }}/ui-patina-failure-inputs/shard-*/stdout.txt
+      ${{ runner.temp }}/ui-patina-failure-inputs/shard-*/stderr.txt
+      ${{ runner.temp }}/ui-patina-failure-inputs/shard-*/result.json
+      ${{ runner.temp }}/js-native-fault-evidence-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}/source-before.json
+      ${{ runner.temp }}/js-native-fault-evidence-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}/source-after.json
+      ${{ runner.temp }}/js-native-fault-evidence-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}/outcome.json
+
+      """
+      `if-no-files-found` = "warn"
+      `retention-days` = 14
+    }
   }
   new Dynamic {
     name = "Verify whole source CSS API maps with the built native image"
