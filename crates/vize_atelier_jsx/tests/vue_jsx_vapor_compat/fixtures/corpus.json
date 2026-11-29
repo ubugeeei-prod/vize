@@ -17701,29 +17701,12 @@
           }
         }
       ],
-      "expectedText": [
-        "IF",
-        "JF",
-        "JG",
-        "KH"
-      ],
+      "expectedText": ["IF", "JF", "JG", "KH"],
       "expectedElementIdentities": [
-        [
-          0,
-          1
-        ],
-        [
-          0,
-          1
-        ],
-        [
-          0,
-          1
-        ],
-        [
-          0,
-          1
-        ]
+        [0, 1],
+        [0, 1],
+        [0, 1],
+        [0, 1]
       ],
       "vdomCompat": "babel"
     },
@@ -17802,97 +17785,10 @@
           }
         }
       ],
-      "expectedText": [
-        "0",
-        "",
-        "NaN",
-        "",
-        "",
-        "",
-        "",
-        "0NaN",
-        "[object Object]",
-        "0"
-      ],
-      "expectedVdomText": [
-        "0",
-        "",
-        "NaN",
-        "",
-        "",
-        "",
-        "",
-        "0NaN",
-        "innerleaf",
-        "0"
-      ],
-      "expectedElementIdentities": [
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ]
-      ],
-      "expectedVdomElementIdentities": [
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0,
-          1,
-          2,
-          3
-        ],
-        [
-          0
-        ]
-      ],
+      "expectedText": ["0", "", "NaN", "", "", "", "", "0NaN", "[object Object]", "0"],
+      "expectedVdomText": ["0", "", "NaN", "", "", "", "", "0NaN", "innerleaf", "0"],
+      "expectedElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
+      "expectedVdomElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0, 1, 2, 3], [0]],
       "vdomCompat": "babel"
     },
     {
@@ -17970,101 +17866,30 @@
           }
         }
       ],
-      "expectedText": [
-        "k",
-        "k",
-        "k",
-        "k",
-        "k",
-        "k",
-        "k",
-        "k",
-        "k",
-        "k"
-      ],
+      "expectedText": ["k", "k", "k", "k", "k", "k", "k", "k", "k", "k"],
       "expectedElementIdentities": [
-        [
-          0,
-          1
-        ],
-        [
-          0,
-          2
-        ],
-        [
-          0,
-          3
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          0,
-          7
-        ],
-        [
-          0,
-          8
-        ],
-        [
-          0,
-          9
-        ],
-        [
-          0,
-          10
-        ]
+        [0, 1],
+        [0, 2],
+        [0, 3],
+        [0, 4],
+        [0, 5],
+        [0, 6],
+        [0, 7],
+        [0, 8],
+        [0, 9],
+        [0, 10]
       ],
       "expectedVdomElementIdentities": [
-        [
-          0,
-          1
-        ],
-        [
-          0,
-          2
-        ],
-        [
-          0,
-          3
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          0,
-          7
-        ],
-        [
-          0,
-          8
-        ],
-        [
-          0,
-          9
-        ]
+        [0, 1],
+        [0, 2],
+        [0, 3],
+        [0, 4],
+        [0, 4],
+        [0, 5],
+        [0, 6],
+        [0, 7],
+        [0, 8],
+        [0, 9]
       ],
       "vdomCompat": "babel"
     },
@@ -18073,9 +17898,7 @@
       "babelCorpusId": "directives/v_model_component",
       "valueMatrix": true,
       "source": "const App = () => <FixtureInput v-model={state.value}/>;",
-      "componentFixtures": [
-        "FixtureInput"
-      ],
+      "componentFixtures": ["FixtureInput"],
       "initial": {
         "value": {
           "$jsxValue": "zero"
@@ -18146,50 +17969,8 @@
           }
         }
       ],
-      "expectedText": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
-      ],
-      "expectedElementIdentities": [
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ]
-      ],
+      "expectedText": ["", "", "", "", "", "", "", "", "", ""],
+      "expectedElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
       "vdomCompat": "babel"
     },
     {
@@ -18267,97 +18048,10 @@
           }
         }
       ],
-      "expectedText": [
-        "0",
-        "",
-        "NaN",
-        "",
-        "",
-        "",
-        "",
-        "0NaN",
-        "[object Object]",
-        "0"
-      ],
-      "expectedElementIdentities": [
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ]
-      ],
-      "expectedVdomText": [
-        "0",
-        "",
-        "NaN",
-        "",
-        "",
-        "",
-        "",
-        "0NaN",
-        "innerleaf",
-        "0"
-      ],
-      "expectedVdomElementIdentities": [
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0,
-          1,
-          2,
-          3
-        ],
-        [
-          0
-        ]
-      ],
+      "expectedText": ["0", "", "NaN", "", "", "", "", "0NaN", "[object Object]", "0"],
+      "expectedElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
+      "expectedVdomText": ["0", "", "NaN", "", "", "", "", "0NaN", "innerleaf", "0"],
+      "expectedVdomElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0, 1, 2, 3], [0]],
       "vdomCompat": "babel"
     },
     {
@@ -18435,103 +18129,17 @@
           }
         }
       ],
-      "expectedText": [
-        "r",
-        "r",
-        "r",
-        "r",
-        "r",
-        "r",
-        "r",
-        "r",
-        "r",
-        "r"
-      ],
-      "expectedElementIdentities": [
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ]
-      ],
-      "expectedVdomText": [
-        "r",
-        "r",
-        "r",
-        "r",
-        "r",
-        "r",
-        "r",
-        "r",
-        "r",
-        "r"
-      ],
-      "expectedVdomElementIdentities": [
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ]
-      ],
+      "expectedText": ["r", "r", "r", "r", "r", "r", "r", "r", "r", "r"],
+      "expectedElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
+      "expectedVdomText": ["r", "r", "r", "r", "r", "r", "r", "r", "r", "r"],
+      "expectedVdomElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
       "expectedVdomWarnings": [
         [],
         [],
         [],
         [],
         [],
-        [
-          "TypeError: Cannot read properties of undefined (reading 'refs')"
-        ],
+        ["TypeError: Cannot read properties of undefined (reading 'refs')"],
         [
           "TypeError: Cannot read properties of undefined (reading 'refs')",
           "TypeError: Cannot read properties of undefined (reading 'refs')"
@@ -18559,90 +18167,70 @@
           {
             "tag": "p",
             "attributes": {},
-            "children": [
-              "r"
-            ]
+            "children": ["r"]
           }
         ],
         [
           {
             "tag": "p",
             "attributes": {},
-            "children": [
-              "r"
-            ]
+            "children": ["r"]
           }
         ],
         [
           {
             "tag": "p",
             "attributes": {},
-            "children": [
-              "r"
-            ]
+            "children": ["r"]
           }
         ],
         [
           {
             "tag": "p",
             "attributes": {},
-            "children": [
-              "r"
-            ]
+            "children": ["r"]
           }
         ],
         [
           {
             "tag": "p",
             "attributes": {},
-            "children": [
-              "r"
-            ]
+            "children": ["r"]
           }
         ],
         [
           {
             "tag": "p",
             "attributes": {},
-            "children": [
-              "r"
-            ]
+            "children": ["r"]
           }
         ],
         [
           {
             "tag": "p",
             "attributes": {},
-            "children": [
-              "r"
-            ]
+            "children": ["r"]
           }
         ],
         [
           {
             "tag": "p",
             "attributes": {},
-            "children": [
-              "r"
-            ]
+            "children": ["r"]
           }
         ],
         [
           {
             "tag": "p",
             "attributes": {},
-            "children": [
-              "r"
-            ]
+            "children": ["r"]
           }
         ],
         [
           {
             "tag": "p",
             "attributes": {},
-            "children": [
-              "r"
-            ]
+            "children": ["r"]
           }
         ]
       ],
@@ -18806,66 +18394,26 @@
         "x"
       ],
       "expectedElementIdentities": [
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ]
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0]
       ],
       "expectedEvents": [
         [],
@@ -19585,50 +19133,8 @@
           }
         }
       ],
-      "expectedText": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
-      ],
-      "expectedElementIdentities": [
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ],
-        [
-          0
-        ]
-      ],
+      "expectedText": ["", "", "", "", "", "", "", "", "", ""],
+      "expectedElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
       "vdomCompat": "babel"
     },
     {
@@ -19706,59 +19212,18 @@
           }
         }
       ],
-      "expectedText": [
-        "0",
-        "",
-        "NaN",
-        "",
-        "",
-        "",
-        "",
-        "0NaN ",
-        "[object Object]",
-        "0"
-      ],
+      "expectedText": ["0", "", "NaN", "", "", "", "", "0NaN ", "[object Object]", "0"],
       "expectedElementIdentities": [
-        [
-          0,
-          1
-        ],
-        [
-          0,
-          2
-        ],
-        [
-          0,
-          3
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          0,
-          7
-        ],
-        [
-          0,
-          8
-        ],
-        [
-          0,
-          9
-        ],
-        [
-          0,
-          10
-        ]
+        [0, 1],
+        [0, 2],
+        [0, 3],
+        [0, 4],
+        [0, 5],
+        [0, 6],
+        [0, 7],
+        [0, 8],
+        [0, 9],
+        [0, 10]
       ],
       "expectedDom": [
         [
@@ -19769,9 +19234,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "0"
-                ]
+                "children": ["0"]
               }
             ]
           }
@@ -19797,22 +19260,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "NaN"
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": [
-              {
-                "tag": "span",
-                "attributes": {},
-                "children": []
+                "children": ["NaN"]
               }
             ]
           }
@@ -19864,9 +19312,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "0NaN "
-                ]
+                "children": []
               }
             ]
           }
@@ -19879,9 +19325,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "[object Object]"
-                ]
+                "children": ["0NaN "]
               }
             ]
           }
@@ -19894,9 +19338,20 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "0"
-                ]
+                "children": ["[object Object]"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0"]
               }
             ]
           }
@@ -19911,9 +19366,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "0"
-                ]
+                "children": ["0"]
               },
               " "
             ]
@@ -19941,23 +19394,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "NaN"
-                ]
-              },
-              " "
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": [
-              {
-                "tag": "span",
-                "attributes": {},
-                "children": []
+                "children": ["NaN"]
               },
               " "
             ]
@@ -20013,9 +19450,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "0NaN "
-                ]
+                "children": []
               },
               " "
             ]
@@ -20029,9 +19464,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "[object Object]"
-                ]
+                "children": ["0NaN "]
               },
               " "
             ]
@@ -20045,9 +19478,21 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "0"
-                ]
+                "children": ["[object Object]"]
+              },
+              " "
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0"]
               },
               " "
             ]
@@ -20066,62 +19511,18 @@
         "[object Object] ",
         "0 "
       ],
-      "expectedVdomText": [
-        "0",
-        "",
-        "NaN",
-        "",
-        "",
-        "",
-        "",
-        "0NaN",
-        "innerleaf",
-        "0"
-      ],
+      "expectedVdomText": ["0", "", "NaN", "", "", "", "", "0NaN", "innerleaf", "0"],
       "expectedVdomElementIdentities": [
-        [
-          0,
-          1
-        ],
-        [
-          0,
-          2
-        ],
-        [
-          0,
-          3
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          0,
-          7
-        ],
-        [
-          0,
-          8,
-          9,
-          10,
-          11
-        ],
-        [
-          0,
-          12
-        ]
+        [0, 1],
+        [0, 2],
+        [0, 3],
+        [0, 4],
+        [0, 4],
+        [0, 5],
+        [0, 6],
+        [0, 7],
+        [0, 8, 9, 10, 11],
+        [0, 12]
       ],
       "expectedVdomDom": [
         [
@@ -20132,9 +19533,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "0"
-                ]
+                "children": ["0"]
               }
             ]
           }
@@ -20160,22 +19559,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "NaN"
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": [
-              {
-                "tag": "span",
-                "attributes": {},
-                "children": []
+                "children": ["NaN"]
               }
             ]
           }
@@ -20227,9 +19611,20 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "0NaN"
-                ]
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0NaN"]
               }
             ]
           }
@@ -20252,16 +19647,12 @@
                       {
                         "tag": "b",
                         "attributes": {},
-                        "children": [
-                          "inner"
-                        ]
+                        "children": ["inner"]
                       },
                       {
                         "tag": "u",
                         "attributes": {},
-                        "children": [
-                          "leaf"
-                        ]
+                        "children": ["leaf"]
                       }
                     ]
                   }
@@ -20278,9 +19669,7 @@
               {
                 "tag": "span",
                 "attributes": {},
-                "children": [
-                  "0"
-                ]
+                "children": ["0"]
               }
             ]
           }
