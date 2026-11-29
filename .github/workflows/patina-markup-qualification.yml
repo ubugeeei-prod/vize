@@ -20,7 +20,7 @@ jobs:
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ab178db45ff99a0f399a23bdef7e5481e39dc077
+          ref: d301c72bbe0ec0a9289a2d5899a246397a68c6ea
           path: head
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
@@ -32,7 +32,7 @@ jobs:
           root=pathlib.Path.cwd()
           out=root/'qualification'
           receipt={'workflowSha':os.environ['GITHUB_SHA'],'roles':{}}
-          test_paths=['crates/vize_patina/src/markup/tests.rs','crates/vize_patina/src/markup/tests','crates/vize_patina/src/markup/rule/tests.rs']
+          test_paths=['crates/vize_patina/src/markup/tests.rs','crates/vize_patina/src/markup/tests','crates/vize_patina/src/markup/rule/tests.rs','crates/vize_patina/src/lent_walk/tests.rs','crates/vize_patina/src/linter/tests/relief_parity/configured_headers/original_contract.rs','crates/vize_patina/src/linter/tests/relief_parity/restricted_listeners/custody.rs','crates/vize_patina/src/linter/tests/relief_parity/unsafe_url.rs']
           for relative in test_paths:
               source=root/'head'/relative
               destination=root/'base'/relative
