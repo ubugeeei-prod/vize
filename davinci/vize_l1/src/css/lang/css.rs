@@ -35,10 +35,7 @@ pub(super) fn authored_classes(sheet: &StyleSheet<'_>) -> Option<AuthoredClasses
     let mut classes = BTreeSet::new();
     for node in sheet.nodes() {
         if node.block().is_some() {
-            collect_classes_from_selector_prelude(
-                sheet.code(node.prelude()).as_bytes(),
-                &mut classes,
-            )?;
+            collect_classes_from_selector_prelude(&sheet.code(node.prelude()), &mut classes)?;
         }
     }
     Some(AuthoredClasses::new(

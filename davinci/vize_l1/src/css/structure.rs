@@ -285,7 +285,7 @@ impl<'a> StyleSheet<'a> {
     pub(super) fn visit_braced_block_preludes(
         source: &'a str,
         lexis: &Lexis,
-        visitor: impl FnMut(&[u8]),
+        visitor: impl FnMut(&str),
     ) -> bool {
         let mut builder = Builder::new(source, 0, lexis, BlockPreludes(visitor));
         braced::read(&mut builder);
@@ -363,21 +363,21 @@ struct Builder<'a, S = ()> {
 trait NodeSink {
     const STORE_NODES: bool;
     type Details: PreludeDetails;
-    fn block(&mut self, code: &[u8]);
+    fn block(&mut self, code: &str);
 }
 
 impl NodeSink for () {
     const STORE_NODES: bool = true;
     type Details = NodeDetails;
-    fn block(&mut self, _code: &[u8]) {}
+    fn block(&mut self, _code: &str) {}
 }
 
 struct BlockPreludes<F>(F);
 
-impl<F: FnMut(&[u8])> NodeSink for BlockPreludes<F> {
+impl<F: FnMut(&str)> NodeSink for BlockPreludes<F> {
     const STORE_NODES: bool = false;
     type Details = ();
-    fn block(&mut self, code: &[u8]) {
+    fn block(&mut self, code: &str) {
         (self.0)(code);
     }
 }
@@ -423,7 +423,7 @@ impl<'a, S: NodeSink> Builder<'a, S> {
     fn open(&mut self, prelude: Prelude<S::Details>, block_start: usize) {
         if !S::STORE_NODES {
             let span = self.span(prelude.start, prelude.end);
-            self.sink.block(self.sheet.code(span).as_bytes());
+            self.sink.block(&self.sheet.code(span));
             self.sheet.comments.clear();
             return;
         }
