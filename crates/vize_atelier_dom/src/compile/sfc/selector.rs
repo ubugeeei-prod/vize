@@ -14,7 +14,7 @@ pub(super) fn l2_sfc_fast_path_supported_source(source: &str) -> bool {
 /// shared parse path before L2 emission.
 fn source_contains_parser_recovery(source: &str) -> bool {
     let bytes = source.as_bytes();
-    let mut tags = Vec::new();
+    let mut tags: Vec<SourceOpenTag<'_>> = Vec::new();
     let mut index = 0;
 
     while let Some(tag_start) = find_byte(bytes, index, b'<') {
@@ -35,12 +35,17 @@ fn source_contains_parser_recovery(source: &str) -> bool {
                 if is_html_void_tag_ignoring_case(closing_name) {
                     return true;
                 }
-                // A stray root-level end tag is fatal in the shipped parser.
-                // The direct L2 path has no parser diagnostics to return.
-                if tags.is_empty() {
+                // An end tag that closes no open element is fatal in the
+                // shipped parser. The direct L2 path has no parser
+                // diagnostics to return.
+                let Some(open) = tags.last() else {
+                    return true;
+                };
+                if open.closes(closing_name) {
+                    tags.pop();
+                } else if !close_ancestor(&mut tags, closing_name) {
                     return true;
                 }
-                pop_closed_tag(&mut tags, closing_name);
                 index = scan_tag_end(bytes, closing_name_end);
                 continue;
             }
@@ -116,17 +121,15 @@ fn find_byte(bytes: &[u8], start: usize, needle: u8) -> Option<usize> {
         .map(|offset| start + offset)
 }
 
-fn pop_closed_tag(tags: &mut Vec<SourceOpenTag<'_>>, name: &str) {
-    let Some(tag) = tags.last() else {
-        return;
+/// Close the innermost open ancestor `name` ends, with the descendants it
+/// implies. `false` is a stray end tag.
+#[cold]
+fn close_ancestor(tags: &mut Vec<SourceOpenTag<'_>>, name: &str) -> bool {
+    let Some(index) = tags.iter().rposition(|open| open.closes(name)) else {
+        return false;
     };
-    let closes = match tag.namespace {
-        SourceNamespace::Html => tag.name.eq_ignore_ascii_case(name),
-        SourceNamespace::Svg | SourceNamespace::MathMl => tag.name == name,
-    };
-    if closes {
-        tags.pop();
-    }
+    tags.truncate(index);
+    true
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -140,6 +143,15 @@ enum SourceNamespace {
 struct SourceOpenTag<'source> {
     name: &'source str,
     namespace: SourceNamespace,
+}
+
+impl SourceOpenTag<'_> {
+    fn closes(&self, name: &str) -> bool {
+        match self.namespace {
+            SourceNamespace::Html => self.name.eq_ignore_ascii_case(name),
+            SourceNamespace::Svg | SourceNamespace::MathMl => self.name == name,
+        }
+    }
 }
 
 fn tag_namespace(tag: &str, parent: Option<SourceOpenTag<'_>>) -> SourceNamespace {
