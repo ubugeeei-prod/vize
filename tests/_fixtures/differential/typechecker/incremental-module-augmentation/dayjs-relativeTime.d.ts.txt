@@ -1,0 +1,3 @@
+declare const plugin: () => void
+export = plugin
+declare module 'dayjs' { interface Dayjs { fromNow(): string } }

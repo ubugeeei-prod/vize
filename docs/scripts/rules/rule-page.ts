@@ -424,7 +424,7 @@ export function renderRulePage(rule: RuleMetadata, example: RuleExample, locale:
     `- [${categoryTitle(group, locale)}](../${group}.md)`,
     ...(configurableRules.has(rule.name) ? [`- ${text.optionsLink}`] : []),
     `- [${text.allRules}](../all.md)`,
-    `- [${text.source}](https://github.com/ubugeeei-prod/vize/blob/main/${rule.implementationPath}#L${rule.implementationLine})`,
+    `- [${text.source}](https://github.com/ubugeeei-prod/vize/blob/main/${rule.implementationPath})`,
     "",
   );
   return lines.join("\n");

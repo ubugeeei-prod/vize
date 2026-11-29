@@ -143,10 +143,24 @@ export async function verifySidebarMotion(page: Page, device: string) {
     await page.keyboard.press("Enter");
     const reduced = await summary.evaluate((element) => ({
       open: (element.parentElement as HTMLDetailsElement).open,
-      animations: element.parentElement!.getAnimations({ subtree: true }).length,
+      animations: element.parentElement!.getAnimations({ subtree: true }).map((animation) => ({
+        type: animation.constructor.name,
+        playState: animation.playState,
+        target:
+          animation.effect instanceof KeyframeEffect && animation.effect.target instanceof Element
+            ? animation.effect.target.outerHTML
+            : null,
+        pseudo: animation.effect instanceof KeyframeEffect ? animation.effect.pseudoElement : null,
+        timing: animation.effect?.getComputedTiming(),
+        frames: animation.effect instanceof KeyframeEffect ? animation.effect.getKeyframes() : [],
+      })),
     }));
     assert.equal(reduced.open, true);
-    assert.equal(reduced.animations, 0, "Reduced motion must skip disclosure animation");
+    assert.equal(
+      reduced.animations.length,
+      0,
+      `Reduced motion must skip disclosure animation: ${JSON.stringify(reduced)}`,
+    );
     await page.keyboard.press("Enter");
   }
   await page.emulateMedia({ reducedMotion: "reduce" });

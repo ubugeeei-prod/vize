@@ -1,0 +1,9 @@
+import 'dayjs'
+
+declare module 'dayjs' {
+  interface Dayjs {
+    fromNow(): string
+  }
+}
+
+export const ready = true
