@@ -63592,6 +63592,76 @@
       }
     },
     {
+      "id": "typechecker/component-function-ref-contract/vnode-ref-parameters",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::component_function_ref_contract::component_function_refs_accept_the_vnode_ref_contract",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "component-function-ref-contract/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Emits.vue",
+          "path": "component-function-ref-contract/Emits.vue.txt",
+          "sha256": "36fda1953222443977c3ba988bc1e23c6b89bbf80aeb3dee8932f33ecef3d1cb"
+        },
+        {
+          "file": "src/Plain.vue",
+          "path": "component-function-ref-contract/Plain.vue.txt",
+          "sha256": "61c7e356391e7c3fb1c58e863856ac1db57c8ada8514b1366ea12218463992fb"
+        },
+        {
+          "file": "src/Generic.vue",
+          "path": "component-function-ref-contract/Generic.vue.txt",
+          "sha256": "f8f8bbe03ce527138f1865d73d94e64fcefd052316f3dd541523b23c940ba9d1"
+        },
+        {
+          "file": "src/Options.vue",
+          "path": "component-function-ref-contract/Options.vue.txt",
+          "sha256": "eb3e3a579a1aa2a9445a1d36d467272b072bd203b07ffa3161cc1a00bb308e2b"
+        },
+        {
+          "file": "src/components.ts",
+          "path": "component-function-ref-contract/components.ts.txt",
+          "sha256": "1eff7021f158aff0800a31357e018252715877884a6a91752250206494ec8aa8"
+        },
+        {
+          "file": "src/Contract.vue",
+          "path": "component-function-ref-contract/Contract.vue.txt",
+          "sha256": "e922a34317ecabff82a60a199ff0399549d705dc77f797d5ea411981dc782130"
+        },
+        {
+          "file": "src/Precise.vue",
+          "path": "component-function-ref-contract/Precise.vue.txt",
+          "sha256": "dc1a37a1152ee3b32178b4a5e0435b3a67eac00f66f497d53547aefe5b5e0bff"
+        },
+        {
+          "file": "src/Invalid.vue",
+          "path": "component-function-ref-contract/Invalid.vue.txt",
+          "sha256": "0eb1170db078ffae3f11e7c282c36cca43bda49b2bb8847c298c0a797c3a9269"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::component_function_ref_contract::component_function_refs_accept_the_vnode_ref_contract, content_mapper_tsgo_cli::component_function_ref_contract and lsp_component_function_ref_cli; a function ref on a component accepts Vue's VNodeRef parameter type for children with emits, generic, Options API, async, functional and dynamic children, keeps the precise instance, and reports the ten incompatible uses vue-tsc reports. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/component-function-ref-instance/function-ref-parameters",
       "state": "active",
       "targets": [
