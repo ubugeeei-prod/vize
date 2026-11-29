@@ -10,7 +10,7 @@ const {
   by,
   focused,
   maxHeight,
-  showLines,
+  showLines = true,
   indent,
   expandedIcon,
   collapsedIcon,
