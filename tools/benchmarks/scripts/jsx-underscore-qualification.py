@@ -1,10 +1,11 @@
-import hashlib, json, os, pathlib, subprocess
+import hashlib, json, os, pathlib, subprocess, shutil
 
 root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
 out = root / 'underscore-qualification'
 out.mkdir()
 observer = root / 'tools/benchmarks/scripts/jsx-underscore-capture.rs'
-entry = root / 'head/tests/_fixtures/differential/compiler/jsx-underscore-modifiers-12313/App.jsx.txt'
+entry_root = os.environ.get('VIZE_CAPTURE_ENTRY_ROOT', 'jsx-underscore-modifiers-12313')
+entry = root / 'head/tests/_fixtures/differential/compiler' / entry_root / 'App.jsx.txt'
 receipt = {'workflowSha':os.environ['GITHUB_SHA'], 'observerSha256':hashlib.sha256(observer.read_bytes()).hexdigest(), 'inputSha256':hashlib.sha256(entry.read_bytes()).hexdigest(), 'roles':{}}
 for role in ['base', 'head']:
     source = root / role
@@ -32,6 +33,51 @@ base = json.loads((out/'base-modules.json').read_text())
 head = json.loads((out/'head-modules.json').read_text())
 for a,b in zip(base,head):
     assert a['target'] == b['target']
-    if a['target'] != 'vapor': assert a == b, a['target']
-assert base[1] != head[1]
-print('Complete VDOM and both SSR packets unchanged; client Vapor changed; all mounted cases passed')
+    changed_target = os.environ.get('VIZE_CAPTURE_CHANGED_TARGET', 'vapor')
+    if a['target'] != changed_target: assert a == b, a['target']
+assert any(a != b for a,b in zip(base,head))
+if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1':
+    for relative in ['node_modules','tests/node_modules','tests/tooling/jsx-vapor-oracle/node_modules']:
+        provider = root/'head'/relative
+        destination = root/'base'/relative
+        assert provider.is_dir()
+        if not destination.exists(): destination.symlink_to(provider,target_is_directory=True)
+    # Run the real parent producer against the exact same proposed cases.
+    # Only fixture and inventory bytes are copied; product sources stay at base.
+    for relative in ['crates/vize_atelier_jsx/tests/VUE_JSX_VAPOR_COMPAT_INVENTORY.md', *['crates/vize_atelier_jsx/tests/vue_jsx_vapor_compat/fixtures/'+name for name in ['corpus.json','verdicts.json','value-coverage.json']]]:
+        shutil.copyfile(root/'head'/relative,root/'base'/relative)
+    patch = subprocess.check_output(['git','diff','--','crates/vize_atelier_jsx/tests'],cwd=root/'base',text=True)
+    (out/'base-negative-fixtures.patch').write_text(patch)
+    env = dict(os.environ,CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/underscore-base',VIZE_JSX_VAPOR_COMPAT_CAPTURE=str(out/'base-negative-modules.json'),VIZE_JSX_VAPOR_COMPAT_TRACE_CAPTURE=str(out/'base-negative-traces.json'))
+    argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx','--test','vue_jsx_vapor_compat_oracle','--','--nocapture']
+    run = subprocess.run(argv,cwd=root/'base',env=env,capture_output=True,text=True,timeout=600)
+    (out/'base-negative.stdout.txt').write_text(run.stdout)
+    (out/'base-negative.stderr.txt').write_text(run.stderr)
+    receipt['baseNegative'] = {'argv':argv,'status':run.returncode,'fixturePatchSha256':hashlib.sha256(patch.encode()).hexdigest()}
+    (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+    assert run.returncode != 0
+    assert 'babel-blocks/elements-fragment-updates' in run.stdout+run.stderr
+    env = dict(os.environ,CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/underscore-head',INSTA_UPDATE='always')
+    argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx','--test','babel_compat_oracle','--','--nocapture']
+    run = subprocess.run(argv,cwd=root/'head',env=env,capture_output=True,text=True,timeout=600)
+    (out/'head-babel-snapshot-review.stdout.txt').write_text(run.stdout)
+    (out/'head-babel-snapshot-review.stderr.txt').write_text(run.stderr)
+    assert run.returncode == 0, run.stderr[-4000:]+run.stdout[-4000:]
+    paths = subprocess.check_output(['git','diff','--name-only'],cwd=root/'head',text=True).splitlines()
+    assert all(path.startswith('crates/vize_atelier_jsx/tests/snapshots/') and path.endswith('.snap') for path in paths),paths
+    (out/'head-snapshots.patch').write_text(subprocess.check_output(['git','diff'],cwd=root/'head',text=True))
+    for relative in paths:
+        dest = out/'reviewed-snapshots'/relative
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(root/'head'/relative,dest)
+    env.pop('INSTA_UPDATE')
+    for target in [['--test','babel_compat_oracle'],['--lib']]:
+        argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx',*target,'--','--nocapture']
+        run = subprocess.run(argv,cwd=root/'head',env=env,capture_output=True,text=True,timeout=600)
+        name = 'head-babel-verified' if target[0] == '--test' else 'head-lib'
+        (out/(name+'.stdout.txt')).write_text(run.stdout)
+        (out/(name+'.stderr.txt')).write_text(run.stderr)
+        assert run.returncode == 0, run.stderr[-4000:]+run.stdout[-4000:]
+    receipt['reviewedSnapshotPaths'] = paths
+    (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+print('Unchanged target packets match completely; changed client packet captured; all mounted cases passed')

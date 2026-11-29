@@ -1,5 +1,5 @@
 use serde_json::json;
-use vize_atelier_jsx::{compile_jsx, JsxCompileConfig, JsxLang, JsxOutputMode};
+use vize_atelier_jsx::{compile_jsx, JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode};
 use vize_l0::Allocator;
 
 #[test]
@@ -9,6 +9,7 @@ fn capture_four_complete_modules() {
     for target in ["vdom", "vapor", "vdom-ssr", "vapor-ssr"] {
         let arena = Allocator::new();
         let output = compile_jsx(&arena, &source, JsxLang::Jsx, &JsxCompileConfig {
+            compat: if std::env::var("VIZE_CAPTURE_COMPAT").as_deref() == Ok("babel") { JsxCompatMode::Babel } else { JsxCompatMode::Native },
             default_mode: if target.starts_with("vdom") { JsxOutputMode::Vdom } else { JsxOutputMode::Vapor },
             ssr: target.ends_with("ssr"),
             ..Default::default()

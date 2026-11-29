@@ -1,7 +1,5 @@
 name: JSX underscore modifier qualification
 on:
-  push:
-    branches: [test/jsx-listener-performance]
   workflow_dispatch:
 permissions:
   contents: read
