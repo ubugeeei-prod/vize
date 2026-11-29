@@ -66,8 +66,8 @@ jobs:
                       cat "$task/wchan" || true
                       sudo cat "$task/syscall" || true
                     done
+                    sudo timeout 10s gdb --batch --nx -ex 'set pagination off' -ex 'set debuginfod enabled off' -ex 'thread apply all bt' -p "$oracle_pid" > "target/vue-tsc-resource-diagnostic/backtrace-$oracle_pid.log" 2>&1 || true
                     sudo timeout 8s strace -f -p "$oracle_pid" -o "target/vue-tsc-resource-diagnostic/strace-$oracle_pid.log" &
-                    sudo timeout 10s gdb --batch --nx -ex 'set pagination off' -ex 'thread apply all bt' -p "$oracle_pid" > "target/vue-tsc-resource-diagnostic/backtrace-$oracle_pid.log" 2>&1 || true
                   fi
                 fi
               done
