@@ -34,6 +34,10 @@ impl CodegenContext {
         let Some(binding) = self.resolve_component_binding(component) else {
             return false;
         };
+        // A composed map anchors the read at its authored tag name.
+        if self.out.is_recording() {
+            super::document::anchor_composed_binding(&mut self.out, component);
+        }
 
         if binding.binding_type == BindingType::Props {
             self.push_prop_component_tag(binding);

@@ -147,6 +147,7 @@ export type CompileOptionsForRequest = {
       | "experimentalSelfComponent"
       | "experimentalStrictSlotChildren"
       | "experimentalServerScript"
+      | "templateSourceMap"
     >
   >;
 
@@ -216,6 +217,9 @@ export function getCompileOptionsForRequest(
   }
   if (mergedOptions?.experimentalServerScript) {
     options.experimentalServerScript = true;
+  }
+  if (mergedOptions?.templateSourceMap && options.sourceMap) {
+    options.templateSourceMap = true;
   }
 
   // Client production matches @vitejs/plugin-vue: inline the render into setup

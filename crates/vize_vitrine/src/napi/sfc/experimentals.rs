@@ -6,6 +6,7 @@ pub(super) struct ExperimentalTemplateOptions {
     pub(super) patterned_template: bool,
     pub(super) self_component: bool,
     pub(super) strict_slot_children: bool,
+    pub(super) template_source_map: bool,
 }
 
 impl ExperimentalTemplateOptions {
@@ -15,6 +16,7 @@ impl ExperimentalTemplateOptions {
             patterned_template: opts.experimental_patterned_template.unwrap_or(false),
             self_component: opts.experimental_self_component.unwrap_or(false),
             strict_slot_children: opts.experimental_strict_slot_children.unwrap_or(false),
+            template_source_map: opts.template_source_map.unwrap_or(false),
         }
     }
 
@@ -24,6 +26,7 @@ impl ExperimentalTemplateOptions {
             patterned_template: opts.experimental_patterned_template.unwrap_or(false),
             self_component: opts.experimental_self_component.unwrap_or(false),
             strict_slot_children: opts.experimental_strict_slot_children.unwrap_or(false),
+            template_source_map: opts.template_source_map.unwrap_or(false),
         }
     }
 
@@ -32,12 +35,15 @@ impl ExperimentalTemplateOptions {
             | (u16::from(self.patterned_template) << 7)
             | (u16::from(self.self_component) << 8)
             | (u16::from(self.strict_slot_children) << 9)
+            | (u16::from(self.template_source_map) << 15)
     }
 
     pub(super) fn dom_options(self) -> vize_atelier_dom::DomCompilerOptions {
         vize_atelier_dom::DomCompilerOptions {
             experimental_in_tag_comments: self.in_tag_comments,
             experimental_patterned_template: self.patterned_template,
+            // The SFC compile composes a template map only when this asks.
+            source_map: self.template_source_map,
             ..Default::default()
         }
     }

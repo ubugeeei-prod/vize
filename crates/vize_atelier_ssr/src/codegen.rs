@@ -3,6 +3,17 @@
 //! SSR code generation produces JavaScript that uses template literals and `_push()` calls
 //! to build HTML strings on the server side.
 
+/// Write a component's setup binding read. A composed map anchors it at the
+/// authored byte `source`.
+macro_rules! push_setup_binding {
+    ($ctx:expr, $binding:expr, $source:expr) => {{
+        if $ctx.out.is_recording() {
+            vize_atelier_core::codegen::document::anchor_if_composing(&mut $ctx.out, $source);
+        }
+        $ctx.push($binding)
+    }};
+}
+
 mod children;
 mod component_binding;
 mod component_resolution;
@@ -15,7 +26,8 @@ mod spans;
 pub(crate) use spans::push_escaped_bound_name;
 
 use crate::options::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
-use vize_atelier_core::{RootNode, RuntimeHelper, codegen::document::EmitDocument};
+use vize_atelier_core::codegen::document::{EmitDocument, recorded_map};
+use vize_atelier_core::{RootNode, RuntimeHelper};
 use vize_l0::{Allocator, FxHashSet, SmallVec, String};
 
 /// SSR codegen result
@@ -258,10 +270,15 @@ impl<'a> SsrCodegenContext<'a> {
 
         let preamble = self.build_preamble();
 
-        let map = self.out.is_recording().then(|| {
-            self.out
-                .source_map(self.source_map_filename.as_str(), self.source)
-        });
+        let map = if self.out.is_recording() {
+            Some(recorded_map(
+                &self.out,
+                self.source_map_filename.as_str(),
+                self.source,
+            ))
+        } else {
+            None
+        };
         let code = self.out.into_string();
 
         SsrCodegenResult {

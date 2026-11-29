@@ -67655,6 +67655,70 @@
       }
     },
     {
+      "id": "typechecker/regression/expect-owner-shapes",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "expect-owner-shapes/Box.vue.txt",
+          "sha256": "9844d61665fcda9db4438ed0dce8024eb1a5ca5cc6148f5782c30e70383dddeb",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/ComponentOwners.vue.txt",
+          "sha256": "0cd2281925e9bfe5e91b4b10727eea338aa55d7527dec3168a6cfb75165ae0b7",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/Field.vue.txt",
+          "sha256": "37790598f588e34c9d671e62cbef2696337519f8d87ac4b7565903668c236ecb",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/Fmt.vue.txt",
+          "sha256": "aeefcbe630004238b6b6db2068bcd753e7002f0c51d549d2690912fbf27c9f8d",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/Frame.vue.txt",
+          "sha256": "af6b0b9115485c1557a9d72881ca8b23d2285f561b892288091252754126bd76",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/GuardedOwners.vue.txt",
+          "sha256": "8bd16cbea21ed921103fecff66529c865faa0ae9ee4cee6e370b25b3a5c6977b",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/Item.vue.txt",
+          "sha256": "4f38f0307e09e6aac3b020c638ce9c9b9cfacbeca7288f3f6d60a1cf83a809f1",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/NativeNames.vue.txt",
+          "sha256": "242970dfa401d984be9bfda1035403350c07d483703c0e66699423ea591356e8",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::expect_owner_shapes::{expect_owns_component_guarded_and_destructured_owners,expect_owns_native_attribute_name_checks}; @vue-expect-error above closure components with a listener, v-model, a spread, a callback prop or slots, above owners under v-if and destructured loop aliases, and above native owners with unknown attribute names under checkUnknownProps, plus a sibling error that must stay visible and expectations without an error that are unused. Input-only registration, no diagnostic pack."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/expect-unpacketed-owners-6258",
       "state": "active",
       "targets": [
