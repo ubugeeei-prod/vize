@@ -110,6 +110,7 @@ fn configured_generated_stubs_follow_references_and_literal_includes() {
             super::super::tsconfig_inputs::collect_hidden_ambient_declaration_files(
                 &root,
                 Some(&config),
+                None,
                 &mut super::super::tsconfig_inputs::TsconfigInputCache::default(),
             ),
         );

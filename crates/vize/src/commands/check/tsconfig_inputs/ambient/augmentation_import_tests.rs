@@ -94,6 +94,7 @@ fn ambient_collection_keeps_sources_that_import_plugin_augmentations() {
     let hidden = collect_hidden_ambient_declaration_files(
         &project_root,
         Some(&tsconfig),
+        None,
         &mut TsconfigInputCache::default(),
     );
     assert_eq!(hidden, Vec::<PathBuf>::new());

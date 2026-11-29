@@ -70,16 +70,29 @@ pub(crate) fn collect_ambient_declaration_files(
     )
 }
 
+/// The declarations a program loads besides its inputs.
+///
+/// `solution_inputs` are the inputs of a referenced project, collected from the
+/// solution's root, where a config directory such as `.nuxt` is hidden. What
+/// the config selects in there (`./nuxt.d.ts`) is visible from the project's
+/// own root but not an input, so it is loaded here.
 pub(crate) fn collect_hidden_ambient_declaration_files(
     project_root: &Path,
     tsconfig_path: Option<&Path>,
+    solution_inputs: Option<&[PathBuf]>,
     cache: &mut TsconfigInputCache,
 ) -> Vec<PathBuf> {
     let project_root = normalize_input_path(project_root);
-    let visible =
+    let mut visible =
         collect_default_check_files_inner(&project_root, tsconfig_path, false, false, cache)
             .into_iter()
             .collect::<FxHashSet<_>>();
+    if let Some(inputs) = solution_inputs
+        && let Some(hidden) = hidden_config_directory(tsconfig_path)
+    {
+        let inputs = inputs.iter().collect::<FxHashSet<_>>();
+        visible.retain(|path| !path.starts_with(&hidden) || inputs.contains(path));
+    }
     let files = collect_default_check_files_inner(&project_root, tsconfig_path, true, false, cache);
     let mut contents = DeclarationContents::default();
     let explicit_type_declarations = collect_tsconfig_type_declaration_files_reading(
@@ -97,6 +110,14 @@ pub(crate) fn collect_hidden_ambient_declaration_files(
     .into_iter()
     .filter(|path| !visible.contains(path))
     .collect()
+}
+
+/// The directory holding `tsconfig_path` when its name is hidden.
+fn hidden_config_directory(tsconfig_path: Option<&Path>) -> Option<PathBuf> {
+    let directory = tsconfig_path?.parent()?;
+    let name = directory.file_name()?.to_str()?;
+    name.starts_with('.')
+        .then(|| normalize_input_path(directory))
 }
 
 fn collect_ambient_declaration_files_from(

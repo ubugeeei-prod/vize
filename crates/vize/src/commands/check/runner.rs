@@ -199,6 +199,7 @@ fn prepare_candidate(
             &mut candidate.files,
             initial_root,
             candidate.tsconfig_path.as_deref(),
+            Some(&candidate.inputs),
             cache,
         );
         let import_start = Instant::now();

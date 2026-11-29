@@ -105,6 +105,7 @@ fn hidden_ambient_collection_follows_references_from_visible_declarations() {
     let files = collect_hidden_ambient_declaration_files(
         &project_root,
         Some(&project_root.join("tsconfig.json")),
+        None,
         &mut TsconfigInputCache::default(),
     );
 
