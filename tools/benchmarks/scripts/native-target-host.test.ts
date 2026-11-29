@@ -104,7 +104,7 @@ function report(): Report {
   return value;
 }
 
-test("a complete original cohort is required before the independent host experiment", () => {
+void test("a complete original cohort is required before the independent host experiment", () => {
   const value = report();
   assert.equal(originalReport(value), value);
   for (const corrupt of [
@@ -133,7 +133,7 @@ test("a complete original cohort is required before the independent host experim
   }
 });
 
-test("host environment drops all inherited native/library injection without changing home or ordinary variables", () => {
+void test("host environment drops all inherited native/library injection without changing home or ordinary variables", () => {
   assert.deepEqual(
     hostEnvironment({
       HOME: "/real-home",
@@ -151,7 +151,7 @@ test("host environment drops all inherited native/library injection without chan
   );
 });
 
-test("cold cleanup removes each tool cache and all output bytes remain observable", () => {
+void test("cold cleanup removes each tool cache and all output bytes remain observable", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-native-host-control-"));
   try {
     for (const file of [
@@ -179,7 +179,7 @@ test("cold cleanup removes each tool cache and all output bytes remain observabl
   }
 });
 
-test("only native packet clocks are omitted; nested metadata and the original packet stay intact", () => {
+void test("only native packet clocks are omitted; nested metadata and the original packet stay intact", () => {
   const packet = { timeMs: 4, targets: [{ timeMs: 3, results: [{ metadata: { timeMs: 2 } }] }] };
   assert.deepEqual(resultSnapshot("compileSfcBatchForTargets", packet), {
     targets: [{ results: [{ metadata: { timeMs: 2 } }] }],
@@ -188,7 +188,7 @@ test("only native packet clocks are omitted; nested metadata and the original pa
   assert.equal(packet.targets[0]!.timeMs, 3);
 });
 
-test("actual production Cargo fingerprints retain napi,legacy and reject test-only symbol features", () => {
+void test("actual production Cargo fingerprints retain napi,legacy and reject test-only symbol features", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-native-cargo-features-"));
   const target = path.join(root, "imported-props");
   const write = (crate: string, library: string, features: string[], modern = false) => {
@@ -229,7 +229,7 @@ test("actual production Cargo fingerprints retain napi,legacy and reject test-on
   }
 });
 
-test("native conservation permits different batch partitions but detects lost inputs, paths and sharing metadata", () => {
+void test("native conservation permits different batch partitions but detects lost inputs, paths and sharing metadata", () => {
   const call = (names: string[]): NativeCall => ({
     phase: "build",
     api: "compileSfcBatchForTargets",
@@ -278,7 +278,7 @@ test("native conservation permits different batch partitions but detects lost in
   assert.throws(() => observedNativeWork([malformed]));
 });
 
-test("watcher readiness binds the exact watched path, rejects pending or stale states, and observes rather than clears throttles", async () => {
+void test("watcher readiness binds the exact watched path, rejects pending or stale states, and observes rather than clears throttles", async () => {
   const file = path.resolve("Item0.vue");
   const pending = new Map([[file, { count: 1 }]]);
   const watcher: PinnedWatcher = {
@@ -307,7 +307,7 @@ test("watcher readiness binds the exact watched path, rejects pending or stale s
   assert.throws(() => watcherReadiness({} as PinnedWatcher, file));
 });
 
-test("only the explicit frozen replay may select relocated native images", () => {
+void test("only the explicit frozen replay may select relocated native images", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-replay-authority-"));
   const old = process.env.NATIVE_TARGET_REPLAY_RUN;
   try {

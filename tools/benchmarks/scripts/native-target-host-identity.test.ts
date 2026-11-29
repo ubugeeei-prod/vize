@@ -80,7 +80,7 @@ function fixture(directory: string, nonce: string): DevIdentity {
   };
 }
 
-test("different authenticated optimizer nonces preserve all payload bytes and authored text", () => {
+void test("different authenticated optimizer nonces preserve all payload bytes and authored text", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-optimizer-identity-"));
   try {
     const a = path.join(root, "a"),
@@ -99,7 +99,7 @@ test("different authenticated optimizer nonces preserve all payload bytes and au
   }
 });
 
-test("changed complete code, authored lookalikes, metadata, maps/assets and served payloads fail", () => {
+void test("changed complete code, authored lookalikes, metadata, maps/assets and served payloads fail", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-optimizer-negative-"));
   try {
     for (const mutation of [
@@ -161,7 +161,7 @@ test("changed complete code, authored lookalikes, metadata, maps/assets and serv
   }
 });
 
-test("unknown optimizer imports and fake source spans cannot authorize normalization", () => {
+void test("unknown optimizer imports and fake source spans cannot authorize normalization", () => {
   const url = "/node_modules/.vite/deps/vue.js?v=1234abcd&other=1";
   const code = `import "${url}";`;
   const parser: Parser = () => ({
@@ -184,7 +184,7 @@ test("unknown optimizer imports and fake source spans cannot authorize normaliza
   );
 });
 
-test("large output mismatches produce bounded hashes and first offsets, without Myers diffs", () => {
+void test("large output mismatches produce bounded hashes and first offsets, without Myers diffs", () => {
   assert.throws(
     () => sameBytes("x".repeat(1 << 20), "x".repeat((1 << 20) - 1) + "y", "phase/client/Item0.vue"),
     (error: Error) => {

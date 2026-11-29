@@ -144,7 +144,7 @@ jobs {
       new Dynamic {
         name = "Test frozen producer artifact custody"
         `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.replay_run != '' }}"
-        run = "python3 -B tools/benchmarks/scripts/native-target-host-artifact.test.py"
+        run = "node --test tools/benchmarks/scripts/native-target-host-artifact.test.ts"
       }
       new Dynamic {
         name = "Verify and reuse the frozen original native images"
@@ -153,7 +153,7 @@ jobs {
           GH_TOKEN = "${{ github.token }}"
           NATIVE_TARGET_REPLAY_RUN = "${{ inputs.replay_run }}"
         }
-        run = #"python3 -B tools/benchmarks/scripts/native-target-host-artifact.py "$RUNNER_TEMP/imported-props""#
+        run = #"node tools/benchmarks/scripts/native-target-host-artifact.ts "$RUNNER_TEMP/imported-props""#
       }
       new Dynamic {
         name = "Compare default Vite cold builds and watcher-driven client and SSR edits"
