@@ -311,7 +311,9 @@ impl EmitDocument {
         }
     }
 
-    /// Serialize the links as a Source Map v3 document for `source`.
+    /// Serialize the links as a Source Map v3 document for `source`. Out of
+    /// line, as [`SourceMapBuilder::finish`] is.
+    #[inline(never)]
     pub fn source_map(&self, filename: &str, source: &str) -> String {
         let mut builder = SourceMapBuilder::new();
         self.write_segments(&mut builder);

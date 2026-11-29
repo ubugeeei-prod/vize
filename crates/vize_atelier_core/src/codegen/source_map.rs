@@ -133,6 +133,10 @@ impl SourceMapBuilder {
     /// document and generated column reset per line). Segments that carry a
     /// source symbol add a 5th field: the name-index delta (relative to the
     /// previous named segment across the whole document).
+    ///
+    /// Out of line, so a generator that can build a map carries none of this
+    /// in the function an unmapped compile runs.
+    #[inline(never)]
     pub fn finish(mut self, generated_code: &str, filename: &str, source_content: &str) -> String {
         // Resolve byte offsets to (line, col). Sort by generated offset first so
         // the generated-side scan cursor advances monotonically; the source side
