@@ -3,6 +3,8 @@
 use super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
 use super::real_vue::create_project_case;
 
+mod ownership;
+
 #[test]
 fn generic_constructor_factories_preserve_complete_vue_diagnostics() {
     if resolve_test_tsgo_binary().is_none() {
@@ -72,6 +74,7 @@ fn constructor_callback_copies_have_only_narrow_inert_value_ownership() {
         &source,
     )
     .unwrap();
+    ownership::retain(&source, &output);
     assert_eq!(output.diagnostics, []);
     let original = source.find(CALLBACK).unwrap();
     let calls: Vec<_> = output
@@ -85,7 +88,7 @@ fn constructor_callback_copies_have_only_narrow_inert_value_ownership() {
         "one event copy and one canonical callback copy"
     );
     let directives = &output.diagnostic_directives.as_ref().unwrap().directives;
-    for call in calls {
+    for &call in &calls {
         let start = call + output.text[call..].find(CALLBACK).unwrap();
         let expected = [
             original,
@@ -100,31 +103,7 @@ fn constructor_callback_copies_have_only_narrow_inert_value_ownership() {
             "missing exact inert callback value: {expected:?}; {output:#?}"
         );
     }
-    // Keep exactly one complete, unsuppressed verbatim authored callback.
-    let callbacks: Vec<_> = output
-        .mappings
-        .iter()
-        .filter_map(|span| {
-            let [start, length, authored, authored_length, kind, _] = span.0;
-            (authored == original && authored_length == CALLBACK.len() && kind == 0).then(|| {
-                (
-                    output.text.get(start..start + length),
-                    authored,
-                    authored_length,
-                    directives.iter().any(|directive| {
-                        directive.0[4] == 0
-                            && directive.0[2] <= start
-                            && start + length <= directive.0[3]
-                    }),
-                )
-            })
-        })
-        .collect();
-    assert_eq!(
-        callbacks,
-        vec![(Some(CALLBACK), original, CALLBACK.len(), false)],
-        "the canonical callback retains its complete authored mapping"
-    );
+    ownership::assert_roles(&source, &output, CALLBACK, CALL, &calls);
 }
 
 #[test]

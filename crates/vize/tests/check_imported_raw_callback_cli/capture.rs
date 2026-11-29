@@ -140,7 +140,8 @@ pub(super) fn source_geometry(path: &Path, source: &str, actual: &str) -> Value 
         source,
         &vize_canon::virtual_ts::VirtualTsOptions::default(),
         &vize_canon::batch::ImportRewriter::new(),
-        false,
+        // Ordinary Vue3 batch CLI generation hoists the same shared preamble.
+        true,
     )
     .unwrap();
     assert_eq!(

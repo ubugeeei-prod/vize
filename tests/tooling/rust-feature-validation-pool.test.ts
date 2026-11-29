@@ -35,7 +35,38 @@ type FeatureJob = {
   env: Record<string, string>;
 };
 
-/** Reverse one exact selector; every other workflow byte retains its original authority. */
+const cohortHeader = "  pr-rust-shard:\n";
+const captureKey = "VIZE_IMPORTED_RAW_CAPTURE:";
+const captureLine =
+  "          VIZE_IMPORTED_RAW_CAPTURE: ${{ github.workspace }}/target/nextest/${{ env.NEXTEST_PROFILE }}/imported-raw-callback/${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.cohort }}\n";
+const captureStep = [
+  "      - name: Build and run the affected Rust test cohort",
+  "        id: cohort",
+  "        # Preserve affected package feature unification; the shared cohort",
+  "        # registry partitions test binaries by their actual product surface.",
+  "        env:",
+  "          VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE: ${{ runner.temp }}/mounted-runtime-producer-failures",
+  '          VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE_FAILURES_ONLY: "1"',
+  "          VIZE_IMPORTED_RAW_CAPTURE: ${{ github.workspace }}/target/nextest/${{ env.NEXTEST_PROFILE }}/imported-raw-callback/${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.cohort }}",
+  '        run: . "${{ env.VIZE_CI_FILES }}/build-and-run-the-affected-rust-test-cohort.sh"',
+  "",
+].join("\n");
+
+/** Reverse only the reviewed capture field in its complete owned cohort step. */
+function requireImportedRawCapture(source: string): string {
+  assert.equal(source.split(cohortHeader).length, 2, "one Rust shard owner");
+  assert.equal(source.split(featureHeader).length, 2, "one following feature job");
+  assert.equal(source.split(captureKey).length, 2, "one imported raw capture field");
+  const start = source.indexOf(cohortHeader);
+  const end = source.indexOf(featureHeader);
+  assert.ok(start < end, "Rust shard precedes feature job");
+  const job = source.slice(start, end);
+  assert.equal(job.split(captureStep).length, 2, "one exact capture env, step id and command");
+  const originalStep = captureStep.replace(captureLine, "");
+  return source.slice(0, start) + job.replace(captureStep, originalStep) + source.slice(end);
+}
+
+/** Reverse the reviewed capture field and selector; all other workflow bytes retain authority. */
 function requireFeaturePoolSuccessor(source: string): FeatureJob {
   assert.equal(source.split(featureHeader).length, 2, "one feature job");
   assert.equal(source.split(reportHeader).length, 2, "one product report");
@@ -44,7 +75,9 @@ function requireFeaturePoolSuccessor(source: string): FeatureJob {
   assert.ok(start < end, "feature job precedes its report");
   const job = source.slice(start, end);
   assert.equal(job.split(after).length, 2, "one exact source-only execution mapping");
-  const original = source.slice(0, start) + job.replace(after, before) + source.slice(end);
+  const original = requireImportedRawCapture(
+    source.slice(0, start) + job.replace(after, before) + source.slice(end),
+  );
   assert.equal(
     digest(Buffer.from(original)),
     "00ad9881c85c59b013c2424c854ce8e72dcb521def563cf538ff031d9fd78647",
@@ -193,4 +226,60 @@ void test("feature pool custody refuses job duplication, relocation and unrelate
     current + "\n# unreviewed workflow revision\n",
   ])
     assert.throws(() => requireFeaturePoolSuccessor(changed), { code: "ERR_ASSERTION" });
+});
+
+const captureReplacements: Array<[string, string, string]> = [
+  ["missing capture", captureLine, ""],
+  ["duplicate capture", captureLine, captureLine + captureLine],
+  ["wrong capture key", captureKey, "VIZE_OTHER_RAW_CAPTURE:"],
+  ["wrong workspace", captureLine, captureLine.replace("github.workspace", "runner.temp")],
+  ["wrong profile", captureLine, captureLine.replace("env.NEXTEST_PROFILE", "env.OTHER_PROFILE")],
+  ["wrong path", captureLine, captureLine.replace("imported-raw-callback", "other-callback")],
+  ["missing run id", captureLine, captureLine.replace("${{ github.run_id }}-", "")],
+  ["wrong run id", captureLine, captureLine.replace("github.run_id", "github.run_number")],
+  ["missing run attempt", captureLine, captureLine.replace("-${{ github.run_attempt }}", "")],
+  [
+    "wrong run attempt",
+    captureLine,
+    captureLine.replace("github.run_attempt", "github.run_number"),
+  ],
+  ["missing cohort", captureLine, captureLine.replace("-${{ matrix.cohort }}", "")],
+  ["wrong cohort", captureLine, captureLine.replace("matrix.cohort", "matrix.name")],
+  ["wrong shard owner", cohortHeader, "  unreviewed-rust-shard:\n"],
+  ["duplicate shard owner", cohortHeader, cohortHeader + cohortHeader],
+  [
+    "wrong cohort step name",
+    "- name: Build and run the affected Rust test cohort",
+    "- name: Run another cohort",
+  ],
+  ["wrong cohort step id", "        id: cohort\n", "        id: another-cohort\n"],
+  ["capture in step with", captureStep, captureStep.replace("        env:\n", "        with:\n")],
+  [
+    "wrong cohort command",
+    "build-and-run-the-affected-rust-test-cohort.sh",
+    "run-unreviewed-cohort.sh",
+  ],
+];
+
+for (const [name, from, to] of captureReplacements)
+  void test("feature pool custody refuses " + name, () => {
+    const changed = current.replace(from, to);
+    assert.notEqual(changed, current, "negative control names actual source bytes");
+    assert.throws(() => requireFeaturePoolSuccessor(changed), { code: "ERR_ASSERTION" });
+  });
+
+void test("capture cannot move to another step's with mapping or feature environment", () => {
+  const withoutCapture = current.replace(captureLine, "");
+  assert.notEqual(withoutCapture, current);
+  const toolchain = '          toolchain: "1.100.0"\n';
+  const featureEnv = "      ROWS: ${{ matrix.rows }}\n";
+  assert.equal(withoutCapture.split(toolchain).length, 2);
+  assert.equal(withoutCapture.split(featureEnv).length, 2);
+  for (const changed of [
+    withoutCapture.replace(toolchain, toolchain + captureLine),
+    withoutCapture.replace(featureEnv, featureEnv + captureLine.slice(4)),
+  ]) {
+    assert.notEqual(changed, withoutCapture);
+    assert.throws(() => requireFeaturePoolSuccessor(changed), { code: "ERR_ASSERTION" });
+  }
 });
