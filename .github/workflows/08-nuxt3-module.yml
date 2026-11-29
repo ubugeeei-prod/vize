@@ -2,7 +2,7 @@
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Nuxt 3 module build
 on:
-  # #6830: off the PR tier; merge candidates call it and main runs it per commit.
+  # Off the PR tier: merge candidates call it and main runs it per commit.
   push:
     branches: [main]
     paths:
@@ -20,6 +20,8 @@ on:
       - tools/support/compat/nuxt/nuxt-environment-api-generate.ts
       - tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/**
       - tools/support/compat/nuxt/nuxt5-runtime-build.ts
+      - tools/support/compat/nuxt/fixtures/nuxt-sfc-module-id/**
+      - tools/support/compat/nuxt/nuxt-sfc-module-id.ts
       - tools/support/node-runtime-identity.cjs
       - tests/tooling/nuxt5-runtime.test.ts
       - tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/**
@@ -185,6 +187,8 @@ jobs:
           VIZE_NUXT_SOURCE_NODE: ${{ steps.nuxt-source-runtime.outputs.path }}
           VIZE_NUXT_SOURCE_NODE_SHA256: ${{ steps.nuxt-source-runtime.outputs.sha256 }}
         run: . "${{ env.VIZE_CI_FILES }}/verify-source-bound-nuxt-5-browser-and-isolated-server-output.sh"
+      - name: Verify Nuxt names and head rewrites of compiled SFCs
+        run: node tools/support/compat/nuxt/nuxt-sfc-module-id.ts "$RUNNER_TEMP/nuxt-sfc-module-id-proof"
       - name: Verify Nitro plugin ownership and frozen development inputs
         run: . "${{ env.VIZE_CI_FILES }}/verify-nitro-plugin-ownership-and-frozen-development.sh"
       - name: Install the frozen Nuxt 5 development reproduction
@@ -211,5 +215,6 @@ jobs:
             ${{ runner.temp }}/vite-relative-glob-proof
             ${{ runner.temp }}/javascript-workspace-proof
             ${{ runner.temp }}/nuxt5-runtime-proof
+            ${{ runner.temp }}/nuxt-sfc-module-id-proof
             ${{ runner.temp }}/nuxt5-dev-runtime-proof
           if-no-files-found: ignore

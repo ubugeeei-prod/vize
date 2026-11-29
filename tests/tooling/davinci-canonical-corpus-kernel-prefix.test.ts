@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { test } from "node:test";
@@ -18,7 +26,9 @@ import {
 import {
   collectNativePhysical,
   parseNativeVector,
+  type NativeObservation,
 } from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
+import { kernelPrefixObserver } from "./support/kernel-prefix-observation.ts";
 
 const gitBlob = (bytes: Buffer) =>
   createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -54,7 +64,8 @@ function fixture(root: string) {
     children.get(parent)!.add(posix.basename(path));
   }
   for (const [name, bytes] of sources) add(`jellyfin-vue/src/${name}`, "100644", bytes);
-  add("jellyfin-vue/src/.vue", "100644", Buffer.from("not a Rust extension match\n"));
+  // Basename extension filtering is independent of ancestor-cycle exhaustion.
+  add("extension-control/.vue", "100644", Buffer.from("not a Rust extension match\n"));
   add("jellyfin-vue/node_modules/Excluded.vue", "100644", Buffer.from("excluded\n"));
   add(cycleOwner.path, "120000", Buffer.from(cycleOwner.target));
   add("jellyfin-vue/a-chain", "120000", Buffer.from("b-chain"));
@@ -94,7 +105,12 @@ await test("actual kernel prefix preserves full rejected finite-alias provenance
   const root = mkdtempSync(join(tmpdir(), "vize-kernel-prefix-"));
   try {
     const { nodes, children } = fixture(root);
-    const physical = collectNativePhysical(root, nodes, children);
+    const physical = collectNativePhysical(
+      root,
+      nodes,
+      children,
+      kernelPrefixObserver("positive", root, nodes, children),
+    );
     const witnesses = physical.boundary.rejected.flatMap((row) => {
       const parent = posix.dirname(row.path);
       const witness = kernelPrefixWitness(nodes, row.path, parent);
@@ -147,7 +163,12 @@ await test("a logical full-path count cannot replace the actual owned prefix wit
   const root = mkdtempSync(join(tmpdir(), "vize-kernel-prefix-refusal-"));
   try {
     const { nodes, children } = fixture(root);
-    const physical = collectNativePhysical(root, nodes, children);
+    const physical = collectNativePhysical(
+      root,
+      nodes,
+      children,
+      kernelPrefixObserver("refusals", root, nodes, children),
+    );
     const witnesses = physical.boundary.rejected.flatMap(
       (row) => kernelPrefixWitness(nodes, row.path, posix.dirname(row.path)) ?? [],
     );
@@ -205,6 +226,49 @@ await test("a logical full-path count cannot replace the actual owned prefix wit
   }
 });
 
+await test("an authored observer refusal retains the complete raw physical unit packet", () => {
+  const root = mkdtempSync(join(tmpdir(), "vize-kernel-prefix-archive-"));
+  try {
+    const { nodes, children } = fixture(root);
+    const observe = kernelPrefixObserver("authored-refusal", root, nodes, children);
+    const refusal = new Error("authored observer refusal; no qualification");
+    let raw: NativeObservation | undefined;
+    let archive = "";
+    assert.throws(
+      () =>
+        collectNativePhysical(root, nodes, children, (observed) => {
+          raw = observed;
+          archive = observe(observed);
+          throw refusal;
+        }),
+      (error) => error === refusal,
+    );
+    assert.ok(raw);
+    assert.deepEqual(JSON.parse(readFileSync(join(archive, "raw.json"), "utf8")), raw);
+    const retained = JSON.parse(readFileSync(join(archive, "fixture.json"), "utf8"));
+    assert.equal(
+      retained.qualification,
+      "diagnostic only; no real-corpus or native-collector credit",
+    );
+    assert.deepEqual(
+      retained.authoredFixtureCensus.map((node: { path: string; mode: string; id?: string }) => [
+        node.path,
+        node.mode,
+        node.id,
+      ]),
+      [...nodes.values()].map((node) => [node.path, node.mode, node.id]),
+    );
+    assert.equal(retained.observedPrefixWitnesses.length, 1);
+    assert.equal(retained.observedPrefixWitnesses[0].precedingMetadata.isDirectory, true);
+    assert.equal(
+      retained.observedPrefixWitnesses[0].preceding.followed + 1,
+      retained.observedPrefixWitnesses[0].followed,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 await test("logical traversal preserves complete finite remainders beyond an authored synthetic boundary", () => {
   // This is a logical law, not an assertion about any platform's kernel limit.
   const nodes: CorpusNodes = new Map([["", { path: "", mode: "40000" }]]);
@@ -233,6 +297,11 @@ await test("logical traversal preserves complete finite remainders beyond an aut
   add("jellyfin-vue/packages/ui-toolkit/README.md", "100644");
   add("jellyfin-vue/packaging/deb/debian/gbp.conf", "100644");
   add("jellyfin-vue/packaging/tauri/Cargo.toml", "100644");
+  // A finite foreign chain can have the same count without any owned cycle.
+  add("outside/leaf.txt", "100644");
+  add("outside/three", "120000", "leaf.txt");
+  add("outside/two", "120000", "three");
+  add("outside/one", "120000", "two");
   const at = (depth: number, suffix: string) =>
     `jellyfin-vue/${"packaging/deb/root/".repeat(depth)}${suffix}`;
   const boundary = {
@@ -269,4 +338,28 @@ await test("logical traversal preserves complete finite remainders beyond an aut
   assert.ok(remainder);
   remainder.followed = 4;
   assert.throws(() => walkCommittedGraph(nodes, children, omittedRemainder), /boundary paths/);
+  const directory = structuredClone(boundary);
+  directory.rejected.push({ path: at(3, "src"), code: "ELOOP", followed: 3 });
+  assert.throws(() => walkCommittedGraph(nodes, children, directory), /boundary paths/);
+  const unreadableVue = structuredClone(boundary);
+  unreadableVue.rejected.push({ path: at(3, "src/Z.vue"), code: "ELOOP", followed: 3 });
+  assert.throws(
+    () => walkCommittedGraph(nodes, children, unreadableVue),
+    /Unreadable committed Vue/,
+  );
+  const foreign = structuredClone(boundary);
+  foreign.rejected.push({ path: "outside/one", code: "ELOOP", followed: 3 });
+  assert.throws(() => walkCommittedGraph(nodes, children, foreign), /boundary paths/);
+  const early = structuredClone(boundary);
+  early.rejected.splice(1, 0, {
+    path: at(2, "packages/ui-toolkit/README.md"),
+    code: "ELOOP",
+    followed: 2,
+  });
+  assert.throws(() => walkCommittedGraph(nodes, children, early), /boundary paths/);
+  const executable = structuredClone(nodes);
+  executable.get("jellyfin-vue/packages/ui-toolkit/README.md")!.mode = "100755";
+  assert.deepEqual(walkCommittedGraph(executable, children, boundary), observed);
+  // Boundary-only input still cannot prove completeness of actual metadata
+  // errors. Raw observations and their physical census remain separate evidence.
 });

@@ -1,11 +1,21 @@
 //! Block-body event handlers (`$event => { ... }`).
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use oxc_ast::ast::Expression;
+use vize_l0::Span;
 use vize_l2::expr::JsExpr;
 
 use super::EmitCx;
 
-pub(super) fn emit(cx: &mut EmitCx<'_>, source: &str, padding: Option<(&str, &str)>) {
+pub(super) fn emit<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    source: &str,
+    at: L::At,
+    padding: Option<(&str, &str)>,
+) {
+    if let Some(span) = L::span(at) {
+        return emit_linked(cx, source, span, padding);
+    }
     cx.buf.push("$event => {");
     if let Some((leading, _)) = padding {
         cx.buf.push(leading);
@@ -19,6 +29,29 @@ pub(super) fn emit(cx: &mut EmitCx<'_>, source: &str, padding: Option<(&str, &st
     }
     if let Some((_, trailing)) = padding {
         cx.buf.push(trailing);
+    }
+    cx.buf.push("}");
+}
+
+/// [`emit`], with the body linked as one expression authored at `span`
+/// together with its padding.
+#[cold]
+#[inline(never)]
+fn emit_linked<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    source: &str,
+    span: Span,
+    padding: Option<(&str, &str)>,
+) {
+    cx.buf.push("$event => {");
+    let (leading, trailing) = padding.unwrap_or(("", ""));
+    let trailing_has_newline = trailing.bytes().any(|byte| matches!(byte, b'\n' | b'\r'));
+    if ends_in_line_comment(source) && !trailing_has_newline {
+        cx.push_padded_expr(leading, source, "", span);
+        cx.buf.newline();
+        cx.buf.push(trailing);
+    } else {
+        cx.push_padded_expr(leading, source, trailing, span);
     }
     cx.buf.push("}");
 }

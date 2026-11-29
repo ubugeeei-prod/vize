@@ -210,8 +210,8 @@ export function walkCommittedGraph(
   const rejected: RejectedPath[] = [];
   // Physical stat can refuse a leaf on the last successful owned prefix
   // (followed == firstRejected - 1) while the next owned link is the witness.
-  // Only a retained row whose logical count matches is kept; a finite alias
-  // below that prefix stays out of the set.
+  // Only a regular leaf whose logical count matches is retained. A directory
+  // refusal cannot prune a Vue-bearing subtree; earlier finite aliases stay out.
   const retainedLeaf = new Map(
     boundary.rejected
       .filter((row) => row.followed + 1 === boundary.firstRejected)
@@ -232,6 +232,7 @@ export function walkCommittedGraph(
       } else if (
         leaf &&
         leaf.code === "ELOOP" &&
+        (child.mode === "100644" || child.mode === "100755") &&
         child.allowed &&
         child.followed === leaf.followed
       ) {

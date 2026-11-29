@@ -1,0 +1,5 @@
+Content-Length: 60
+
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":null}Content-Length: 134
+
+{"jsonrpc":"2.0","id":2,"method":"parseConfigFile","params":{"file":"/tmp/.tmpJCECmV/node_modules/.vize/corsa-overlay/tsconfig.json"}}

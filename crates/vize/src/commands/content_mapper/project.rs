@@ -42,6 +42,23 @@ pub(super) struct ProjectSettings {
     pub no_emit: bool,
     /// The tsconfig the host opened; imported prop types resolve through it.
     pub type_config: Option<std::path::PathBuf>,
+    /// Files outside this directory cannot resolve the qualified helper SDK.
+    pub helper_scope: Option<std::path::PathBuf>,
+}
+
+impl ProjectSettings {
+    /// The project's options with shared helpers kept only where TypeScript
+    /// resolves the generated `vize/*` imports to the qualified package.
+    pub fn transform_options_for(&self, file: &Path) -> ContentMapperTransformOptions {
+        match &self.helper_scope {
+            Some(scope) if !file.starts_with(scope) => self
+                .transform_options
+                .with_external_component_attrs_module(false)
+                .with_external_component_type_helpers(false)
+                .with_shared_virtual_module(false),
+            _ => self.transform_options,
+        }
+    }
 }
 
 /// Open mapper projects, keyed by the host-assigned opaque handle.
@@ -241,6 +258,7 @@ pub(super) fn resolve_open_project(
             no_emit: params.compiler_options.get("noEmit") == Some(&Value::Bool(true)),
             type_config: (!params.config_file_name.is_empty())
                 .then(|| std::path::PathBuf::from(params.config_file_name.as_str())),
+            helper_scope: shared_helpers.scope,
             project_context: configuration.project_context,
             transform_options: configuration
                 .transform_options

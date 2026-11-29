@@ -7,18 +7,50 @@ use super::{
 use crate::virtual_ts::scope::{append_chained_vif_condition_open, append_chained_vif_guard_close};
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use crate::virtual_ts::{VizeMapping, helpers::generated_text_range};
-use vize_carton::{append, profile};
-use vize_croquis::TemplateExpression;
+use vize_carton::{CompactString, FxHashSet, append, profile};
+use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
+use vize_croquis::drawer::{
+    EventHandlerExpression, classify_event_handler, extract_identifier_refs_checked,
+};
+
+pub(crate) fn guarded_callback_reads(expr: &TemplateExpression) -> Vec<CompactString> {
+    let Some(guard) = expr.vif_guard.as_deref() else {
+        return Vec::new();
+    };
+    if expr.kind != TemplateExpressionKind::VOn
+        || !matches!(
+            classify_event_handler(expr.content.as_str()),
+            EventHandlerExpression::Callback { .. }
+        )
+    {
+        return Vec::new();
+    }
+    let Some(callback_reads) = extract_identifier_refs_checked(expr.content.as_str()) else {
+        return Vec::new();
+    };
+    let Some(guard_reads) = extract_identifier_refs_checked(guard) else {
+        return Vec::new();
+    };
+    let guarded: FxHashSet<_> = guard_reads.into_iter().map(|read| read.name).collect();
+    let mut emitted = FxHashSet::default();
+    callback_reads
+        .into_iter()
+        .filter_map(|read| {
+            (guarded.contains(&read.name) && emitted.insert(read.name.clone())).then_some(read.name)
+        })
+        .collect()
+}
 
 pub(super) fn generate_vif_guard_expression(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     expr: &TemplateExpression,
-    guard: &str,
     template_binding_access: &TemplateBindingAccess,
     template_offset: u32,
     indent: &str,
+    slot_reads: Option<&super::SlotConditionReads>,
 ) {
+    let guard = expr.vif_guard.as_deref().unwrap_or_default();
     let src_start = (template_offset + expr.start) as usize;
     let src_end = (template_offset + expr.end) as usize;
     let expression = profile!(
@@ -37,6 +69,12 @@ pub(super) fn generate_vif_guard_expression(
         .as_ref()
         .map_or_else(|| guard, |s| s.as_str());
     let isolated_guard = super::incomplete::isolate_incomplete_expression(generated_guard);
+    // A repaired guard may only carry an enclosing condition's error.
+    if isolated_guard.is_owned()
+        && super::incomplete::isolate_incomplete_expression(generated_expression).is_owned()
+    {
+        crate::virtual_ts::repaired_values::record(expr.start, expr.end);
+    }
     let generated_guard = isolated_guard.as_str();
     let mapping_needle = if isolated_guard.is_owned() {
         isolated_guard.mapped_str()
@@ -82,6 +120,9 @@ pub(super) fn generate_vif_guard_expression(
         *ts,
         "{indent}  // @vize-map: expr -> {src_start}:{src_end}\n",
     );
+    if let Some(slot_reads) = slot_reads {
+        slot_reads.append(ts, expr, template_binding_access, indent);
+    }
     if chained.is_some() {
         append_chained_vif_guard_close(ts, indent);
     } else {

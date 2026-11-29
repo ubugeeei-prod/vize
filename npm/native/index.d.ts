@@ -121,6 +121,12 @@ export interface BatchCompileOptionsNapi {
   experimentalSelfComponent?: boolean;
   experimentalStrictSlotChildren?: boolean;
   experimentalServerScript?: boolean;
+  /**
+   * Map the render code back to the template as well as the script. Off by
+   * default: composing the template's map costs a requested-map compile a
+   * second template lane until the native emitter records its own links.
+   */
+  templateSourceMap?: boolean;
   /** Module for generated Vue helpers; preserves authored imports and the SSR renderer. */
   runtimeModuleName?: string;
   /** Runtime global expression for standalone (`mode: "function"`) output. */
@@ -1535,6 +1541,12 @@ export interface SfcCompileOptionsNapi {
   experimentalSelfComponent?: boolean;
   experimentalStrictSlotChildren?: boolean;
   experimentalServerScript?: boolean;
+  /**
+   * Map the render code back to the template as well as the script. Off by
+   * default: composing the template's map costs a requested-map compile a
+   * second template lane until the native emitter records its own links.
+   */
+  templateSourceMap?: boolean;
   /** Module for generated Vue helpers; preserves authored imports and the SSR renderer. */
   runtimeModuleName?: string;
   /** Runtime global expression for standalone (`mode: "function"`) output. */
@@ -2107,4 +2119,21 @@ export declare function typeProjectInputs(
 export interface TypeProjectContextNapi {
   root: string;
   revision: string;
+}
+
+/** Original-path TSRX selection with the pinned Oxlint host ignore policies. */
+export declare function selectOxlintTsrx(options: OxlintTsrxOptions): OxlintTsrxSelection;
+export interface OxlintTsrxOptions {
+  cwd: string;
+  literalTargets: Array<string>;
+  rootJson: string;
+  rootBytes: Array<number>;
+  hostProfile: string;
+  noIgnore: boolean;
+  cliIgnorePatterns: Array<string>;
+  customIgnoreFilename: string;
+}
+export interface OxlintTsrxSelection {
+  originals: Array<OxlintHtmlOriginal>;
+  sources: Array<OxlintHtmlSource>;
 }

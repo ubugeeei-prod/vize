@@ -12,8 +12,9 @@
 //! This is the one TSRX lint entry: `vize lint`, the Node API and the language
 //! server all call [`Linter::lint_tsrx`].
 
-use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::diagnostic::{DiagnosticBatch, LintDiagnostic, Severity};
 use crate::linter::config::{LintResult, Linter};
+use crate::linter::pending::PendingLintResult;
 use crate::markup::{L2Markup, MarkupRules};
 use oxc_diagnostics::{OxcDiagnostic, Severity as OxcSeverity};
 use vize_l0::{Allocator, ToCompactString, cstr, profile};
@@ -29,14 +30,19 @@ impl Linter {
     pub fn lint_tsrx(&self, source: &str, filename: &str) -> LintResult {
         let allocator = Allocator::with_capacity((source.len() * 4).max(self.initial_capacity));
         let module = profile!("patina.tsrx.parse", tsrx::parse(&allocator, source));
-        let mut diagnostics: Vec<_> = module.diagnostics().iter().map(syntax).collect();
+        let mut diagnostics: DiagnosticBatch = module
+            .diagnostics()
+            .iter()
+            .map(syntax)
+            .collect::<Vec<_>>()
+            .into();
         if module.is_clean() {
             match profile!("patina.tsrx.lower", lower(&allocator, &module)) {
-                Err(issues) => diagnostics.extend(issues.iter().map(unsupported)),
+                Err(issues) => diagnostics.append_rules(issues.iter().map(unsupported).collect()),
                 Ok(artifacts) => {
                     let rules = self.markup_rules(usize::MAX, |_, _| true);
                     for region in artifacts.regions() {
-                        let markup = L2Markup::from_artifact(region.artifact());
+                        let markup = L2Markup::from_tsrx_artifact(region.artifact());
                         let result = self.lint_markup_l2(
                             &allocator,
                             source,
@@ -45,7 +51,7 @@ impl Linter {
                             None,
                             MarkupRules::new(&rules),
                         );
-                        diagnostics.extend(result.diagnostics);
+                        diagnostics.append(result.diagnostics);
                     }
                 }
             }
@@ -53,22 +59,62 @@ impl Linter {
         // A nested region's markup is also text of the enclosing region's
         // expression, so a rule can report it from both: keep one per rule
         // and range.
-        diagnostics
-            .sort_by_key(|diagnostic| (diagnostic.start, diagnostic.end, diagnostic.rule_name));
-        diagnostics.dedup_by(|later, earlier| {
-            (later.start, later.end, later.rule_name)
-                == (earlier.start, earlier.end, earlier.rule_name)
-        });
+        sort_and_dedupe_regions(&mut diagnostics);
         let error_count = diagnostics
             .iter()
             .filter(|diagnostic| diagnostic.severity == Severity::Error)
             .count();
-        self.apply_diagnostic_policy(LintResult {
-            filename: filename.to_compact_string(),
-            warning_count: diagnostics.len() - error_count,
-            error_count,
-            diagnostics,
-        })
+        self.apply_diagnostic_policy(
+            PendingLintResult {
+                filename: filename.to_compact_string(),
+                warning_count: diagnostics.len() - error_count,
+                error_count,
+                diagnostics,
+            }
+            .into_public(),
+        )
+    }
+}
+
+/// Keep the original stable first-rule report, while preserving each owned
+/// operational emission even when another payload has the same rule and range.
+fn sort_and_dedupe_regions(diagnostics: &mut DiagnosticBatch) {
+    diagnostics.sort_by_key(|diagnostic| (diagnostic.start, diagnostic.end, diagnostic.rule_name));
+    let mut previous_rule = None;
+    diagnostics.retain_rules(|diagnostic| {
+        let key = (diagnostic.start, diagnostic.end, diagnostic.rule_name);
+        previous_rule.replace(key) != Some(key)
+    });
+}
+
+#[cfg(test)]
+mod origin_tests {
+    use super::*;
+
+    #[test]
+    fn nested_region_dedupe_preserves_operational_identity_with_identical_payloads() {
+        let diagnostic = LintDiagnostic::error("test/shared", "identical", 4, 8);
+        let rows = vec![diagnostic; 4];
+        let mut ordinary: DiagnosticBatch = rows.clone().into();
+        sort_and_dedupe_regions(&mut ordinary);
+        assert_eq!(ordinary.len(), 1);
+
+        let mut tagged = DiagnosticBatch::from_emissions(rows, &[0, 2]);
+        sort_and_dedupe_regions(&mut tagged);
+        assert_eq!(tagged.len(), 3);
+        let mut ordinary_predicate_calls = 0;
+        tagged.retain_rules(|_| {
+            ordinary_predicate_calls += 1;
+            false
+        });
+        assert_eq!(ordinary_predicate_calls, 1);
+        assert_eq!(tagged.len(), 2);
+        assert!(tagged.iter().all(|diagnostic| {
+            diagnostic.rule_name == "test/shared"
+                && diagnostic.message == "identical"
+                && diagnostic.start == 4
+                && diagnostic.end == 8
+        }));
     }
 }
 

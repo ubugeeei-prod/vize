@@ -1,5 +1,6 @@
 //! Duplicate event-handler merging for object-literal props.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use core::hash::BuildHasher;
 
 use vize_l0::{FxHashMap, SmallVec, String};
@@ -83,8 +84,8 @@ fn key_hash(key: &str) -> u64 {
     FxHashMap::<(), ()>::default().hasher().hash_one(key)
 }
 
-pub(super) fn emit_handlers(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_handlers<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     visible: &[&Piece<'_>],
     key: &str,
     is_plain_element: bool,

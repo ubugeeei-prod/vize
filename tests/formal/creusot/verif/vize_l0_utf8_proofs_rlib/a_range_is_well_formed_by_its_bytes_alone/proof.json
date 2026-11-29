@@ -3,8 +3,8 @@
   "proofs": {
     "Coma": {
       "vc_a_range_is_well_formed_by_its_bytes_alone": {
-        "prover": "z3",
-        "time": 0.137
+        "prover": "alt-ergo",
+        "time": 0.056
       }
     }
   }

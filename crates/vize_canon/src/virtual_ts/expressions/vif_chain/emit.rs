@@ -112,6 +112,9 @@ fn emit_vif_branch_open(
             "{}  // @vize-map: expr -> {src_start}:{src_end}\n",
             context.indent,
         );
+        if let Some(slot_reads) = context.checks.slot_condition_reads {
+            slot_reads.append(ts, expr, ctx.bindings, context.indent);
+        }
     }
 }
 
@@ -124,27 +127,58 @@ fn append_guard_condition(
 ) {
     let template_offset = ctx.context.template_offset;
     let exprs = ctx.exprs;
+    let unfinished = crate::virtual_ts::expressions::ends_unfinished(condition);
+    let isolated = unfinished
+        .then(|| crate::virtual_ts::expressions::isolate_incomplete_expression(condition));
+    let projected = isolated.as_ref().map_or(condition, |value| value.as_str());
+    let (mapped_offset, mapped_len) = isolated
+        .as_ref()
+        .map_or((0, condition.len()), |value| value.mapped_bounds());
+    let source = condition
+        .get(mapped_offset..mapped_offset.saturating_add(mapped_len))
+        .filter(|source| {
+            isolated
+                .as_ref()
+                .is_none_or(|value| value.mapped_str() == *source)
+        })
+        .unwrap_or_default();
+    // Recovery must not invent a truthy-function diagnostic for `load(`
+    // repaired to `load`. The inner expression still owns its genuine errors;
+    // only this rejected condition's invented predicate type is discarded.
+    if unfinished {
+        ts.push_str("((");
+    }
     let gen_start = ts.len();
-    append_binding_expression(ts, condition, ctx.bindings);
+    append_binding_expression(ts, projected, ctx.bindings);
     let gen_end = ts.len();
+    if unfinished {
+        ts.push_str(") as unknown as boolean)");
+    }
     if let Some(expr) = branch
         .condition_expr_index
         .and_then(|expr_index| exprs.get(expr_index))
     {
+        if unfinished {
+            crate::virtual_ts::repaired_values::record(expr.start, expr.end);
+        }
+        let src_start = (template_offset + expr.start) as usize + mapped_offset;
+        let mapped_end = if unfinished {
+            let len = rewrite_reserved_template_binding(source, ctx.bindings)
+                .map_or(source.len(), |value| value.len());
+            gen_start.saturating_add(len).min(gen_end)
+        } else {
+            gen_end
+        };
         mappings.push(VizeMapping {
-            gen_range: gen_start..gen_end,
-            src_range: (template_offset + expr.start) as usize
-                ..(template_offset + expr.end) as usize,
+            gen_range: gen_start..mapped_end,
+            src_range: src_start..if unfinished {
+                src_start + source.len()
+            } else {
+                (template_offset + expr.end) as usize
+            },
             sub_spans: Vec::new(),
         });
-        map_rewritten_template_binding(
-            ts,
-            mappings,
-            gen_start,
-            (template_offset + expr.start) as usize,
-            condition,
-            ctx.bindings,
-        );
+        map_rewritten_template_binding(ts, mappings, gen_start, src_start, source, ctx.bindings);
     }
 }
 
@@ -157,7 +191,19 @@ fn append_guard_prefix(
         if index > 0 {
             ts.push_str(" && ");
         }
-        append_binding_expression(ts, term.raw, bindings);
+        let isolated = crate::virtual_ts::expressions::ends_unfinished(term.raw)
+            .then(|| crate::virtual_ts::expressions::isolate_incomplete_expression(term.raw));
+        if isolated.is_some() {
+            ts.push_str("((");
+        }
+        append_binding_expression(
+            ts,
+            isolated.as_ref().map_or(term.raw, |value| value.as_str()),
+            bindings,
+        );
+        if isolated.is_some() {
+            ts.push_str(") as unknown as boolean)");
+        }
     }
 }
 

@@ -1,7 +1,7 @@
 import "../../lib/Actions.pkl" as ci
 
 name = "Nuxt 3 module build"
-// #6830: off the PR tier; merge candidates call it and main runs it per commit.
+// Off the PR tier: merge candidates call it and main runs it per commit.
 on {
   push {
     branches = List("main")
@@ -20,6 +20,8 @@ on {
       "tools/support/compat/nuxt/nuxt-environment-api-generate.ts"
       "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/**"
       "tools/support/compat/nuxt/nuxt5-runtime-build.ts"
+      "tools/support/compat/nuxt/fixtures/nuxt-sfc-module-id/**"
+      "tools/support/compat/nuxt/nuxt-sfc-module-id.ts"
       "tools/support/node-runtime-identity.cjs"
       "tests/tooling/nuxt5-runtime.test.ts"
       "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/**"
@@ -240,6 +242,10 @@ jobs {
         run = ci.workflowScript("verify-source-bound-nuxt-5-browser-and-isolated-server-output.sh")
       }
       new Dynamic {
+        name = "Verify Nuxt names and head rewrites of compiled SFCs"
+        run = #"node tools/support/compat/nuxt/nuxt-sfc-module-id.ts "$RUNNER_TEMP/nuxt-sfc-module-id-proof""#
+      }
+      new Dynamic {
         name = "Verify Nitro plugin ownership and frozen development inputs"
         run = ci.workflowScript("verify-nitro-plugin-ownership-and-frozen-development.sh")
       }
@@ -273,6 +279,7 @@ jobs {
           ${{ runner.temp }}/vite-relative-glob-proof
           ${{ runner.temp }}/javascript-workspace-proof
           ${{ runner.temp }}/nuxt5-runtime-proof
+          ${{ runner.temp }}/nuxt-sfc-module-id-proof
           ${{ runner.temp }}/nuxt5-dev-runtime-proof
 
           """

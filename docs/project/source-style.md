@@ -310,7 +310,7 @@ oxlint has no baseline file, so rules with existing hits are tracked by the read
 
 - Code blocks in `docs/content/**` and `docs/davinci/**` follow the language rules above and must compile or parse. Add a docs check that extracts fenced `rust`/`ts`/`vue` blocks and parses them with the vize parsers.
 - Dated records (`docs/davinci/decisions/**`, `plan/phase-*-records/**`, ledgers) are history. **Never rewrite them for style**; they keep old names on purpose.
-- Generated rule pages embed **source line anchors** (`…/no_v_text_v_html_on_component.rs#L34`, 1,864 anchors in `docs/content/**`). Any comment edit above a rule's `META` shifts them. Regenerate with `docs/scripts/generate-patina-rules-page.ts` in the same PR.
+- Generated rule pages link to the rule's source file without a line anchor, so comment and code edits above a rule's `META` do not stale them. Changes to a rule's name, category, severity, description, fixability or presets still need `docs/scripts/generate-patina-rules-page.ts` in the same PR; `--check` catches the drift.
 
 ---
 

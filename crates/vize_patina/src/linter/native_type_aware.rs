@@ -1,5 +1,5 @@
 use super::{
-    LintResult, Linter,
+    LintResult, Linter, PendingLintResult,
     corsa_session::{CorsaTypeAwareSession, TypeProbe},
     corsa_session_pool::CorsaSessionKey,
 };
@@ -93,6 +93,7 @@ pub(crate) fn lint_sfc_with_corsa(linter: &Linter, source: &str, filename: &str)
     .ok();
 
     lint_sfc_with_corsa_descriptor(linter, source, filename, descriptor.as_ref(), false)
+        .into_public()
 }
 
 pub(crate) fn lint_sfc_with_corsa_descriptor<'a>(
@@ -101,7 +102,7 @@ pub(crate) fn lint_sfc_with_corsa_descriptor<'a>(
     filename: &str,
     descriptor: Option<&'a SfcDescriptor<'a>>,
     derived: bool,
-) -> LintResult {
+) -> PendingLintResult {
     let mut result = match descriptor {
         Some(descriptor) => profile!(
             "patina.type_aware.driver",
@@ -111,17 +112,27 @@ pub(crate) fn lint_sfc_with_corsa_descriptor<'a>(
             if let Some((content, byte_offset)) = super::engine::extract_template_fast(source) {
                 let mut fallback = profile!(
                     "patina.type_aware.fallback_template_lint",
-                    linter.lint_template(&content, filename)
+                    linter.lint_template_pending(&content, filename)
                 );
+                // Preserve the historical bare-template help pass without
+                // erasing origin before the containing SFC's final filter.
+                if linter.help_level != crate::diagnostic::HelpLevel::Full {
+                    fallback.diagnostics.map_payloads(|diagnostic| {
+                        diagnostic.help = diagnostic
+                            .help
+                            .take()
+                            .and_then(|help| linter.help_level.process(help.as_str()));
+                    });
+                }
                 if byte_offset > 0 {
-                    for diag in &mut fallback.diagnostics {
+                    fallback.diagnostics.map_payloads(|diag| {
                         diag.start += byte_offset;
                         diag.end += byte_offset;
                         for label in &mut diag.labels {
                             label.start += byte_offset;
                             label.end += byte_offset;
                         }
-                    }
+                    });
                 }
                 fallback
             } else {
@@ -131,6 +142,7 @@ pub(crate) fn lint_sfc_with_corsa_descriptor<'a>(
                     error_count: 0,
                     warning_count: 0,
                 }
+                .into()
             }
         }
     };

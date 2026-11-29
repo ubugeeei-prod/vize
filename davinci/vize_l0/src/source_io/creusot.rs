@@ -83,6 +83,35 @@ pub fn a_scalar_is_read_from_its_bytes_alone(
     }
 }
 
+/// Every scalar width is a whole form that fits inside its range.
+#[logic]
+#[requires(0 <= start && start < end && end <= s.len())]
+#[ensures(0 <= scalar(s, start, end) && scalar(s, start, end) <= 4)]
+#[ensures(start + scalar(s, start, end) <= end)]
+fn a_scalar_length_fits_its_range(s: Seq<u8>, start: Int, end: Int) {}
+
+/// Equal ranges retain equal bytes after the same whole-prefix width.
+#[logic]
+#[requires(0 <= start && start <= end && end <= s.len())]
+#[requires(0 <= other && other + (end - start) <= t.len())]
+#[requires(0 <= width && width <= end - start)]
+#[requires(forall<k: Int> 0 <= k && k < end - start ==> s[start + k] == t[other + k])]
+#[ensures(forall<k: Int> 0 <= k && k < end - (start + width)
+    ==> s[start + width + k] == t[other + width + k])]
+fn matching_ranges_have_matching_tails(
+    s: Seq<u8>,
+    start: Int,
+    end: Int,
+    t: Seq<u8>,
+    other: Int,
+    width: Int,
+) {
+    pearlite! {
+        proof_assert!(forall<k: Int> 0 <= k && k < end - (start + width)
+            ==> s[start + (width + k)] == t[other + (width + k)]);
+    }
+}
+
 /// Well-formedness of a range reads only the bytes in it.
 #[logic]
 #[variant(end - start)]
@@ -99,12 +128,25 @@ pub fn a_range_is_well_formed_by_its_bytes_alone(
 ) {
     pearlite! {
         if start < end {
-            {
-                a_scalar_is_read_from_its_bytes_alone(s, start, end, t, other);
-                if scalar(s, start, end) > 0 {
-                    a_range_is_well_formed_by_its_bytes_alone(s, start + scalar(s, start, end), end, t, other + scalar(s, start, end))
-                }
+            let target_end = other + (end - start);
+            a_scalar_is_read_from_its_bytes_alone(s, start, end, t, other);
+            a_scalar_length_fits_its_range(s, start, end);
+            let width = scalar(s, start, end);
+            proof_assert!(scalar(t, other, target_end) == width);
+            proof_assert!(well_formed_range(s, start, end)
+                == (width > 0 && well_formed_range(s, start + width, end)));
+            proof_assert!(well_formed_range(t, other, target_end)
+                == (width > 0 && well_formed_range(t, other + width, target_end)));
+            if width > 0 {
+                matching_ranges_have_matching_tails(s, start, end, t, other, width);
+                proof_assert!((other + width) + (end - (start + width)) == target_end);
+                a_range_is_well_formed_by_its_bytes_alone(s, start + width, end, t, other + width);
+                proof_assert!(well_formed_range(s, start + width, end)
+                    == well_formed_range(t, other + width, target_end));
             }
+        } else {
+            proof_assert!(well_formed_range(s, start, end));
+            proof_assert!(well_formed_range(t, other, other));
         }
     }
 }
