@@ -17,6 +17,9 @@ for role in ['base','head']:
         content=allocator.read_text()
         anchor='\nimpl Deref for Allocator {'
         assert content.count(anchor)==1
+        constructor='            ..Self::default()\n'
+        assert content.count(constructor)==1
+        content=content.replace(constructor,'            parked: RefCell::new(std::vec::Vec::new()),\n            #[cfg(debug_assertions)]\n            identity: generation::ArenaIdentity::default(),\n')
         allocator.write_text(content.replace(anchor,'\nimpl Drop for Allocator {\n    fn drop(&mut self) {\n        self.parked.get_mut().clear();\n    }\n}\n'+anchor))
         patch=subprocess.check_output(['git','diff','--','davinci/vize_l0/src/allocator.rs'],cwd=source,text=True)
         (out/'head-source.patch').write_text(patch)
