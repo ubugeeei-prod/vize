@@ -75,6 +75,11 @@ if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1':
     (out/'head-babel-snapshot-review.stdout.txt').write_text(run.stdout)
     (out/'head-babel-snapshot-review.stderr.txt').write_text(run.stderr)
     assert run.returncode == 0, run.stderr[-4000:]+run.stdout[-4000:]
+    argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx','--test','jsx_history','--','--nocapture']
+    run = subprocess.run(argv,cwd=root/'head',env=env,capture_output=True,text=True,timeout=600)
+    (out/'head-history-snapshot-review.stdout.txt').write_text(run.stdout)
+    (out/'head-history-snapshot-review.stderr.txt').write_text(run.stderr)
+    assert run.returncode == 0, run.stderr[-4000:]+run.stdout[-4000:]
     paths = subprocess.check_output(['git','diff','--name-only'],cwd=root/'head',text=True).splitlines()
     assert all(path.startswith('crates/vize_atelier_jsx/tests/snapshots/') and path.endswith('.snap') for path in paths),paths
     (out/'head-snapshots.patch').write_text(subprocess.check_output(['git','diff'],cwd=root/'head',text=True))
@@ -84,7 +89,7 @@ if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1':
         shutil.copyfile(root/'head'/relative,dest)
     env.pop('INSTA_UPDATE')
     env['VIZE_BABEL_BLOCK_CAPTURE'] = str(out/'head-block-controls')
-    for target in [['--test','babel_compat_oracle'],['--test','babel_block_children'],['--lib']]:
+    for target in [['--test','babel_compat_oracle'],['--test','babel_block_children'],['--test','jsx_history'],['--test','template_refs'],['--lib']]:
         argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx',*target,'--','--nocapture']
         run = subprocess.run(argv,cwd=root/'head',env=env,capture_output=True,text=True,timeout=600)
         name = 'head-'+target[1]+'-verified' if target[0] == '--test' else 'head-lib'

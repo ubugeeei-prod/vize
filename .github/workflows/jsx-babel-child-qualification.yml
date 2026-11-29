@@ -24,7 +24,7 @@ jobs:
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 56036a81c3f725339921331475ebd0e39d78e49f
+          ref: e3cdbeb8303a6c18c18a44efd586c1096a7206d6
           path: head
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with:
