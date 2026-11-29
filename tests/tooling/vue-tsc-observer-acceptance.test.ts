@@ -20,6 +20,8 @@ const source = fs.readFileSync(new URL("./support/vue-tsc-oracle.ts", import.met
 
 function oracle(result: Result, begin: () => FakeObservation) {
   const calls: unknown[][] = [];
+  const providerCalls: unknown[][] = [];
+  const observations: { argv: string[] }[] = [];
   const writes = new Map<string, string>();
   const body = stripTypeScriptTypes(source, { mode: "strip" })
     .replace(/^import[\s\S]*?;\n/gm, "")
@@ -43,14 +45,20 @@ function oracle(result: Result, begin: () => FakeObservation) {
       realpathSync: (file: string) => path.resolve(file),
       writeFileSync: (file: string, bytes: string) => writes.set(file, bytes),
     },
-    vueTscProviderIdentity: () => ({ authored: true }),
-    beginVueTscProcessObservation: begin,
+    vueTscProviderIdentity: (...args: unknown[]) => {
+      providerCalls.push(args);
+      return { authored: true };
+    },
+    beginVueTscProcessObservation: (config: { argv: string[] }) => {
+      observations.push(config);
+      return begin();
+    },
     spawnSync: (...args: unknown[]) => {
       calls.push(args);
       return result;
     },
   }) as (directory: string, name?: string) => unknown;
-  return { check, calls, writes };
+  return { check, calls, providerCalls, observations, writes };
 }
 
 const success: Result = { pid: 200, status: 0, signal: null, stdout: "", stderr: "" };
@@ -73,22 +81,30 @@ const observers: (() => FakeObservation)[] = [
   () => ({ start() {}, finish: () => ({ availability: "UNKNOWN", gap: "authored read failure" }) }),
 ];
 
-test("observer begin/start/finish/read gaps preserve the original passing checker and exact command", () => {
+test("reference V8 mode keeps command ownership and checker acceptance across observer gaps", () => {
   for (const begin of observers) {
     const value = oracle(success, begin);
+    const argv = [
+      "--single-threaded",
+      "/provider/vue-tsc/bin/vue-tsc.js",
+      "--noEmit",
+      "--pretty",
+      "false",
+    ];
     assert.equal(JSON.stringify(value.check("/fixture", "authored-case")), "[]");
     assert.deepEqual(JSON.parse(JSON.stringify(value.calls)), [
-      [
-        process.execPath,
-        ["/provider/vue-tsc/bin/vue-tsc.js", "--noEmit", "--pretty", "false"],
-        { cwd: "/fixture", encoding: "utf8", timeout: 60_000 },
-      ],
+      [process.execPath, argv, { cwd: "/fixture", encoding: "utf8", timeout: 60_000 }],
     ]);
+    assert.deepEqual(JSON.parse(JSON.stringify(value.providerCalls)), [
+      ["/provider/vue-tsc/bin/vue-tsc.js", "/fixture", argv],
+    ]);
+    assert.deepEqual(JSON.parse(JSON.stringify(value.observations[0].argv)), argv);
     const packet = JSON.parse(
       value.writes.get(
         "/capture-root/target/differential/fallthrough-listener-inputs/authored-case/vue-tsc-process.json",
       )!,
     );
+    assert.deepEqual(packet.argv, argv);
     assert.equal(packet.status, 0);
     assert.equal(packet.observer.availability, "UNKNOWN");
   }

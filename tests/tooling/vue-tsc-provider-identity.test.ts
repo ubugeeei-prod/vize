@@ -33,7 +33,14 @@ test("oracle identity follows the CLI's TypeScript and the fixture's Vue and who
     const declarations = write("fixture/node_modules/vue/dist/vue.d.ts", "// fixture-owned Vue\n");
     write("fixture/Empty.vue", '<script setup lang="ts">useCssModule()</script>\n');
     write("fixture/tsconfig.json", '{"include":["*.vue","*.ts"]}\n');
-    const identity = vueTscProviderIdentity(cli, path.join(directory, "fixture"));
+    const argv = ["--single-threaded", cli, "--noEmit", "--pretty", "false"];
+    const identity = vueTscProviderIdentity(cli, path.join(directory, "fixture"), argv);
+    assert.equal(identity.node.executable, fs.realpathSync(process.execPath));
+    assert.equal(identity.node.version, process.version);
+    assert.deepEqual(identity.node.argv, argv);
+    argv.push("--authored-after-capture");
+    assert.deepEqual(identity.node.argv, argv.slice(0, -1));
+    argv.pop();
     assert.equal(identity.typescript.package.version, "5.9.3");
     assert.equal(identity.typescript.compiler.path, compiler);
     assert.equal(identity.vue.declarations.path, declarations);
@@ -47,7 +54,7 @@ test("oracle identity follows the CLI's TypeScript and the fixture's Vue and who
     );
     fs.unlinkSync(compiler);
     assert.throws(
-      () => vueTscProviderIdentity(cli, path.join(directory, "fixture")),
+      () => vueTscProviderIdentity(cli, path.join(directory, "fixture"), argv),
       /typescript\/lib\/_tsc\.js/,
     );
   } finally {

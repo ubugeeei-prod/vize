@@ -21,16 +21,17 @@ export function vueTscDiagnostics(
 ): Pick<Diagnostic, "file" | "line" | "column" | "code">[] {
   const cli = path.join(path.dirname(require.resolve("vue-tsc/package.json")), "bin/vue-tsc.js");
   if (captureName) assert.match(captureName, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  // Restrict V8 background compilation and GC in the reference child.
+  const argv = ["--single-threaded", cli, "--noEmit", "--pretty", "false"];
   let providers: ReturnType<typeof vueTscProviderIdentity> | undefined;
   let providerError: unknown;
   if (captureName) {
     try {
-      providers = vueTscProviderIdentity(cli, directory);
+      providers = vueTscProviderIdentity(cli, directory, argv);
     } catch (error) {
       providerError = error;
     }
   }
-  const argv = [cli, "--noEmit", "--pretty", "false"];
   let observation: ReturnType<typeof beginVueTscProcessObservation> | undefined;
   let observer: unknown;
   if (captureName) {

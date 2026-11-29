@@ -21,7 +21,11 @@ function packageIdentity(file: string) {
 }
 
 /** Bind an observation to the providers resolved by that CLI and fixture. */
-export function vueTscProviderIdentity(cli: string, directory: string) {
+export function vueTscProviderIdentity(
+  cli: string,
+  directory: string,
+  nodeArgv: readonly string[],
+) {
   const cliRequire = createRequire(cli);
   const fixtureRequire = createRequire(path.join(directory, "__oracle_identity__.cjs"));
   const vuePackage = fixtureRequire.resolve("vue/package.json");
@@ -30,7 +34,11 @@ export function vueTscProviderIdentity(cli: string, directory: string) {
     schema: "vize.vue-tsc.providers",
     version: 1,
     sourceRevision: process.env.GITHUB_SHA,
-    node: { executable: fs.realpathSync(process.execPath), version: process.version },
+    node: {
+      executable: fs.realpathSync(process.execPath),
+      version: process.version,
+      argv: [...nodeArgv],
+    },
     vueTsc: {
       package: packageIdentity(path.join(path.dirname(cli), "../package.json")),
       entry: fileIdentity(cli),
