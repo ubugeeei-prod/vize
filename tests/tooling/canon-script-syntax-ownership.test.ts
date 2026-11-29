@@ -45,8 +45,8 @@ test("retained scripts preserve one native syntax diagnostic and clear it after 
               (await editor.update(source))
                 .map((d) => ({
                   file: "App.vue",
-                  line: d.range.start.line + 1,
-                  column: d.range.start.character + 1,
+                  line: d.range!.start!.line! + 1,
+                  column: d.range!.start!.character! + 1,
                   code: Number(d.code),
                 }))
                 .sort(compareIdentity),

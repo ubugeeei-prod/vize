@@ -190,7 +190,11 @@ test("mapping refuses missing, extra and broken original inputs and declared ref
     fixture.data.files!.pop();
     fixture.inputs.files.pop();
     appendDeclared(fixture, "vize.config.json", contents);
-    assert.throws(() => lspWorkspace(fixture), undefined, contents);
+    assert.throws(
+      () => lspWorkspace(fixture),
+      () => true,
+      contents,
+    );
   }
   for (const collision of ["vite.config.mjs", "vize.config.json.fixture"]) {
     const fixture = clone(configured[0]);
@@ -241,7 +245,7 @@ test("whole report validation rejects transport, source, carrier and observed-fi
       if (change === "absent") delete workspace[phase];
       assert.throws(
         () => validateLspReport(loaded, report, build),
-        undefined,
+        () => true,
         `${phase}/${change}`,
       );
     }

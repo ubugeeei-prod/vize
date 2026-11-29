@@ -59,7 +59,7 @@ test(
         );
         const diagnostics = await editor.update(missing);
         assert.equal(diagnostics.length, 1, JSON.stringify(diagnostics));
-        assert.match(diagnostics[0].message, /Non-exhaustive v-match/);
+        assert.match(diagnostics[0].message!, /Non-exhaustive v-match/);
         assert.equal(String(diagnostics[0].code), "2322");
         assert.deepEqual(await editor.update(source), []);
       });
@@ -71,7 +71,7 @@ test(
         assert.equal(diagnostics.length, 2, JSON.stringify(diagnostics));
         for (const diagnostic of diagnostics) {
           assert.equal(diagnostic.severity, 2);
-          assert.match(diagnostic.message, /Unreachable v-when/);
+          assert.match(diagnostic.message!, /Unreachable v-when/);
         }
       });
       await t.test(
@@ -121,7 +121,7 @@ test(
           fixtures.get("editor rejects repeated names within one pattern")!,
         );
         assert.equal(diagnostics.length, 1, JSON.stringify(diagnostics));
-        assert.match(diagnostics[0].message, /Duplicate pattern binding value/);
+        assert.match(diagnostics[0].message!, /Duplicate pattern binding value/);
       });
       for (const lang of ["", ' lang="html"'])
         await t.test(`top-level header navigation and completion (${lang})`, async () => {
@@ -148,7 +148,7 @@ test(
             const edited = text.replace('v-match="a"', header);
             const diagnostics = await editor.update(edited);
             assert.equal(diagnostics.length, 1, JSON.stringify(diagnostics));
-            assert.match(diagnostics[0].message, /Non-exhaustive v-match/);
+            assert.match(diagnostics[0].message!, /Non-exhaustive v-match/);
             const offset = edited.indexOf('v-match="b"') + 'v-match="'.length;
             assert.deepEqual(diagnostics[0].range, {
               start: offsetToPosition(edited, offset),

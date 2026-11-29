@@ -43,6 +43,7 @@ fn restore_if_current(current: String, file: &Value) -> String {
 /// pass through; the layers below authenticate them.
 pub(super) fn source_before(path: &str, current: String) -> String {
     let current = super::constructor_export::source_before(path, current);
+    let current = super::instance_props::source_before(path, current);
     let record = record();
     match record["files"]
         .as_array()
@@ -57,6 +58,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 
 /// A compiled shared preamble with this layer removed.
 pub(super) fn preamble_before(current: &str) -> String {
+    let current = &super::instance_props::preamble_before(current);
     let record = record();
     record["compiledPreambles"]
         .as_array()
@@ -97,11 +99,15 @@ mod tests {
         );
         images.push((
             &preambles[0],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS.into(),
+            super::super::instance_props::preamble_before(
+                vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            ),
         ));
         images.push((
             &preambles[1],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS.into(),
+            super::super::instance_props::preamble_before(
+                vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+            ),
         ));
         for (file, current) in images {
             assert_eq!(support::hash(current.as_bytes()), file["after"]["sha256"]);

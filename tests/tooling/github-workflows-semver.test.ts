@@ -161,7 +161,7 @@ test("branch-deletion pushes skip the associated-pulls request", async () => {
 
 test("associated-pulls requests retry network errors and transient server failures", async () => {
   let attempts = 0;
-  const delays = [];
+  const delays: number[] = [];
   const marker = await resolveSemverChangeMarker({
     eventName: "push",
     event: {

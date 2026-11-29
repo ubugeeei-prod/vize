@@ -1,0 +1,17 @@
+{
+  "name": "vize-live-edits",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vitejs/plugin-vue": "6.0.8",
+    "@vizejs/nuxt": "0.815.0",
+    "@vizejs/vite-plugin": "0.815.0",
+    "nuxt": "4.6.4",
+    "vite-plus": "1.5.0",
+    "vue": "3.6.0-rc.11",
+    "vue-router": "5.4.0"
+  },
+  "overrides": {
+    "vue": "3.6.0-rc.11"
+  }
+}

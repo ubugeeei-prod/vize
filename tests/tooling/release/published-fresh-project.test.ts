@@ -7,6 +7,12 @@ import {
   expectedNativePackage,
   isKnownWindowsConfigRegression,
 } from "../../../tools/support/release/verify_published/fresh_project.ts";
+import {
+  MANAGER_PACKAGES,
+  packageManagers,
+  renderedRoot,
+} from "../../../tools/support/release/verify_published/package_managers.ts";
+import { projectKinds } from "../../../tools/support/release/verify_published/package_manager_projects.ts";
 import { readRepoFile } from "../support/github-workflows.ts";
 
 type Step = {
@@ -126,6 +132,73 @@ test("published fresh projects run from exact public versions on every release h
   assert.match(alpine, /node:24-alpine@sha256:[0-9a-f]{64}/u);
   assert.match(alpine, /\$GITHUB_WORKSPACE:\/work:ro/u);
   assert.match(alpine, /VIZE_PUBLISHED_FRESH_EVIDENCE=\/evidence\/receipt\.json/u);
+});
+
+test("every package manager builds both fresh consumers on every desktop host", () => {
+  const job = published.jobs["public-package-managers"]!;
+  assert.equal(job.needs, "resolve");
+  assert.deepEqual(
+    job.strategy?.matrix?.include?.map(({ platform }) => platform),
+    ["linux-x64-gnu", "darwin-arm64", "win32-x64-msvc"],
+  );
+  const campaign = job.steps?.find((step) => step.run?.includes("package_managers.ts"));
+  // No manager filter: one job covers the whole list on its host.
+  assert.equal(
+    campaign?.run,
+    'node tools/support/release/verify_published/package_managers.ts "${{ needs.resolve.outputs.version }}"',
+  );
+  for (const input of ["package_managers.ts", "package_manager_projects.ts"])
+    assert.ok(
+      published.on.pull_request.paths.includes(`tools/support/release/verify_published/${input}`),
+    );
+  const managers = packageManagers("/tools");
+  assert.deepEqual(
+    managers.map(({ name }) => name),
+    ["npm", "pnpm", "yarn", "bun"],
+  );
+  const matrix = JSON.parse(readRepoFile("docs", "release", "v1-supported-matrix.json")) as {
+    environments: { packageManagers: { id: string; qualifiedVersion: string; lockfile: string }[] };
+  };
+  // `vp` installs through pnpm and npm ships with Node.js.
+  const qualified = matrix.environments.packageManagers.filter(({ id }) => id !== "vp");
+  assert.deepEqual(
+    Object.fromEntries(managers.map(({ name, lockfile }) => [name, lockfile])),
+    Object.fromEntries(qualified.map(({ id, lockfile }) => [id, lockfile])),
+  );
+  assert.deepEqual(
+    {
+      bun: `bun@${MANAGER_PACKAGES.bun}`,
+      npm: "bundled-with-qualified-node",
+      pnpm: `pnpm@${MANAGER_PACKAGES.pnpm}`,
+      yarn: `yarn@${MANAGER_PACKAGES["@yarnpkg/cli-dist"]}`,
+    },
+    Object.fromEntries(qualified.map(({ id, qualifiedVersion }) => [id, qualifiedVersion])),
+  );
+  assert.deepEqual(
+    projectKinds.map(({ name }) => name),
+    ["vite", "nuxt"],
+  );
+  for (const kind of projectKinds) {
+    const manifest = JSON.parse(kind.files("1.2.3")["package.json"]!) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    const dependencies = { ...manifest.dependencies, ...manifest.devDependencies };
+    assert.deepEqual(
+      kind.packages.map((name) => dependencies[name]),
+      kind.packages.map(() => "1.2.3"),
+    );
+  }
+});
+
+test("rendered consumers compare whole output without their path-dependent scope id", () => {
+  assert.equal(
+    renderedRoot(
+      '<body><main data-v-0a1b2c3d><i class="item" data-v-0a1b2c3d="">x</i></main></body>',
+    ),
+    '<main><i class="item">x</i></main>',
+  );
+  assert.equal(renderedRoot("<p>no root</p>"), undefined);
 });
 
 test("release verification calls the public host matrix after npm propagation", () => {

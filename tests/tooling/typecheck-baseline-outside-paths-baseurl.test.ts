@@ -92,8 +92,8 @@ test("an isolated overlay pins baseUrl so rewritten paths stay beside the source
       vue: [path.relative(fixtureRoot, outsideVue)],
     });
     const overlay = writeIsolatedTsconfigOverlay(fixtureRoot, sourcePath);
-    assert.equal(overlay.path, path.join(fixtureRoot, ".nuxt", ".vize-isolated-tsconfig.json"));
-    assert.deepEqual(JSON.parse(fs.readFileSync(overlay.path, "utf8")), {
+    assert.equal(overlay!.path, path.join(fixtureRoot, ".nuxt", ".vize-isolated-tsconfig.json"));
+    assert.deepEqual(JSON.parse(fs.readFileSync(overlay!.path, "utf8")), {
       extends: "./tsconfig.json",
       compilerOptions: {
         baseUrl: ".",
@@ -120,7 +120,7 @@ test("a Nuxt baseUrl resolves outside hash aliases from the fixture root", () =>
       { "#app": ["../node_modules/nuxt/dist/app"] },
     );
     const overlay = applyIsolatedAliasOverlay(fixtureRoot, sourcePath, null);
-    assert.deepEqual(JSON.parse(fs.readFileSync(overlay.path, "utf8")), {
+    assert.deepEqual(JSON.parse(fs.readFileSync(overlay!.path, "utf8")), {
       extends: "./tsconfig.json",
       compilerOptions: {
         baseUrl: ".",
