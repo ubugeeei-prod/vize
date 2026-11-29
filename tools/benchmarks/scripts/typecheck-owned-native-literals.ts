@@ -1,6 +1,7 @@
 /** Independent DOM-property value checks with a separately planted script error. */
 import assert from "node:assert/strict";
 import { generateScaleProject, PLANT_CODES, type ScaleProject } from "./scale-project-generator.ts";
+import { assertNativeNameProjection } from "./typecheck-owned-native-names.ts";
 
 export function generateNativeLiteralProject(checks: number): ScaleProject {
   assert.ok(Number.isSafeInteger(checks) && checks > 0, "positive native check count");
@@ -29,18 +30,9 @@ export function assertNativeLiteralProjection(
   const values = [
     ...text.matchAll(/^[ \t]*const __vize_native_prop_check_(\d+): (.+) = \(null\);[ \t]*$/gm),
   ];
-  const names = [
-    ...text.matchAll(
-      /^[ \t]*const __vize_native_key_(\d+): (.+) = \{ "srcObject": undefined as never \};[ \t]*$/gm,
-    ),
-  ];
   const valueTypes = new Set([
     '(HTMLElementTagNameMap extends { "video": infer __E } ? "srcObject" extends keyof __E ? __E["srcObject"] : unknown : unknown)',
     '$DomElementProp<HTMLElementTagNameMap, "video", "srcObject">',
-  ]);
-  const nameTypes = new Set([
-    'Partial<(HTMLElementTagNameMap extends { "video": infer __E } ? __E : { [key: string]: unknown })>',
-    'Partial<__vize_dom_name<HTMLElementTagNameMap, "video">>',
   ]);
   const valueIds = sites.map((site) => site.index + ':srcObject.prop="'.length - offset);
   const nameIds = sites.map((site) => site.index + 1 - offset);
@@ -49,34 +41,19 @@ export function assertNativeLiteralProjection(
     valueIds,
     "every authored value is checked once in order",
   );
-  assert.deepEqual(
-    names.map((row) => Number(row[1])),
-    nameIds,
-    "every authored name is checked once in order",
-  );
   const mapped = new Set(spans);
+  assertNativeNameProjection(text, mapped, nameIds);
   for (const row of values) {
     assert.ok(valueTypes.has(row[2]!), "value target was widened or changed");
     assert.ok(mapped.has(row.index + row[0].lastIndexOf("null")), "unmapped native value");
   }
-  for (const row of names) {
-    assert.ok(nameTypes.has(row[2]!), "name target was widened or changed");
-    const at = row.index + row[0].lastIndexOf('"srcObject"');
-    assert.ok(mapped.has(at) && mapped.has(at + 1), "unmapped native name");
-  }
   const valueReads = [
     ...text.matchAll(/^[ \t]*(?:void )?__vize_native_prop_check_(\d+);(?: \/\/ VBind)?[ \t]*$/gm),
   ];
-  const nameReads = [...text.matchAll(/^[ \t]*void __vize_native_key_(\d+);[ \t]*$/gm)];
   assert.deepEqual(
     valueReads.map((row) => Number(row[1])),
     valueIds,
     "complete value reads",
-  );
-  assert.deepEqual(
-    nameReads.map((row) => Number(row[1])),
-    nameIds,
-    "complete name reads",
   );
   return {
     checkedValues: expected,
