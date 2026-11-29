@@ -3,6 +3,7 @@
 use super::super::value_checks::NATIVE_LITERAL_ISOLATION_THRESHOLD;
 use super::ExpressionListEmitContext;
 use crate::virtual_ts::{VizeMapping, template_binding_access::TemplateBindingAccess};
+use vize_carton::{append, cstr};
 use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
 
 // A 16..1024 sweep on 8,192 checks puts both TS7 and tsrs near their
@@ -56,21 +57,54 @@ pub(super) fn generate(
     access: &TemplateBindingAccess,
     context: &ExpressionListEmitContext<'_>,
 ) {
-    let isolated = ExpressionListEmitContext {
-        checks: super::TemplateValueChecks {
-            compact_native_reads: true,
-            ..context.checks
-        },
-        ..*context
-    };
-    super::giant_interpolations::generate_isolated_expression_chunks(
-        ts,
-        mappings,
-        expressions,
-        access,
-        &isolated,
-        NATIVE_LITERAL_CHUNK,
-    );
+    let indent = cstr!("{}  ", context.indent);
+    let mut targets = Vec::new();
+    let mut emitted = 0;
+    for expression in expressions {
+        if context
+            .skipped_expression_ranges
+            .contains(&(expression.start, expression.end))
+        {
+            continue;
+        }
+        if emitted % NATIVE_LITERAL_CHUNK == 0 {
+            targets.clear();
+            append!(*ts, "{}void (() => {{\n", context.indent);
+        }
+        let target = context
+            .checks
+            .native_props
+            .get(&(expression.start, expression.end))
+            .and_then(|binding| binding.dom_target_key())
+            .map(|key| {
+                if let Some((_, id)) = targets.iter().find(|(previous, _)| *previous == key) {
+                    *id
+                } else {
+                    targets.push((key, expression.start));
+                    expression.start
+                }
+            });
+        super::generate_expression(
+            ts,
+            mappings,
+            expression,
+            access,
+            context.template_offset,
+            indent.as_str(),
+            super::TemplateValueChecks {
+                compact_native_reads: true,
+                native_literal_target: target,
+                ..context.checks
+            },
+        );
+        emitted += 1;
+        if emitted % NATIVE_LITERAL_CHUNK == 0 {
+            append!(*ts, "{}}});\n", context.indent);
+        }
+    }
+    if emitted % NATIVE_LITERAL_CHUNK != 0 {
+        append!(*ts, "{}}});\n", context.indent);
+    }
 }
 
 #[cfg(test)]
