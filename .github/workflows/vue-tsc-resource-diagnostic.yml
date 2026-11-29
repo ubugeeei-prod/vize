@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [blacksmith-4vcpu-ubuntu-2404, blacksmith-16vcpu-ubuntu-2404]
-        sample: [1, 2]
+        sample: [1, 2, 3, 4]
     env:
       VIZE_SOURCE_CLI_RECEIPT_SHA256: ${{ needs.cli.outputs.receipt-sha256 }}
       VIZE_TEST_REQUIRE_TSGO: "1"
@@ -53,13 +53,31 @@ jobs:
             while true; do
               date --iso-8601=ns
               awk '/MemTotal:|MemAvailable:|SwapTotal:|SwapFree:/{print}' /proc/meminfo
-              ps -eo pid,ppid,etimes,pcpu,pmem,rss,nlwp,stat,comm --sort=-rss
+              ps -eo pid,ppid,etimes,pcpu,pmem,rss,nlwp,stat,wchan:30,comm --sort=-rss
+              for candidate in /proc/[0-9]*; do
+                test -r "$candidate/cmdline" || continue
+                if tr '\0' ' ' < "$candidate/cmdline" | grep -q '/vue-tsc/bin/vue-tsc.js'; then
+                  oracle_pid="${candidate##*/}"
+                  elapsed="$(ps -o etimes= -p "$oracle_pid" | tr -d ' ')"
+                  if test -n "$elapsed" && test "$elapsed" -ge 10 && ! test -f "target/vue-tsc-resource-diagnostic/captured-$oracle_pid"; then
+                    touch "target/vue-tsc-resource-diagnostic/captured-$oracle_pid"
+                    for task in "$candidate"/task/*; do
+                      echo "TASK $task"
+                      cat "$task/wchan" || true
+                      sudo cat "$task/syscall" || true
+                    done
+                    sudo timeout 8s strace -f -p "$oracle_pid" -o "target/vue-tsc-resource-diagnostic/strace-$oracle_pid.log" &
+                    kill -USR2 "$oracle_pid" || true
+                  fi
+                fi
+              done
               sleep 2
             done
           ) > target/vue-tsc-resource-diagnostic/resources.log 2>&1 &
           echo "$!" > "$RUNNER_TEMP/vue-tsc-resource-sampler.pid"
       - name: Execute the original serial prefix and all admission cases
         run: |
+          export NODE_OPTIONS="$NODE_OPTIONS --report-on-signal --report-directory=$PWD/target/vue-tsc-resource-diagnostic --report-exclude-env"
           node --test --test-concurrency=1 \
             tests/tooling/ascii-symbol-original-callers.test.ts \
             tests/tooling/authored-prop-references.test.ts \
