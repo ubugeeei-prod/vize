@@ -36,6 +36,11 @@ fn shared_classes_and_structure_keep_each_dialects_source_and_recovery() {
         (Css, ".first, :global(.external) { /* css */ color:red }"),
         (
             Css,
+            ".first/**/.one { /* before */ color/**/: red; /* after */ } \
+             /* between */ .second/**/.two { /* body */ padding: 0; }",
+        ),
+        (
+            Css,
             r#".外側/* selector */.active {
                 color: red; content: ".not-a-class;{}";
                 --tokens: { key: .not-a-selector; nested: { value: blue; } };

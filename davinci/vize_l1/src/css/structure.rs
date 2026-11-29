@@ -384,6 +384,7 @@ impl<'a, S: NodeSink> Builder<'a, S> {
         if !S::STORE_NODES {
             let span = self.span(prelude.start, prelude.end);
             self.sink.block(self.sheet.code(span).as_bytes());
+            self.sheet.comments.clear();
             return;
         }
         let index = self.sheet.nodes.len() as u32;
@@ -394,6 +395,7 @@ impl<'a, S: NodeSink> Builder<'a, S> {
     /// Close the innermost open block at `end`; a close without one is stray.
     fn close(&mut self, end: usize) {
         if !S::STORE_NODES {
+            self.sheet.comments.clear();
             return;
         }
         let span_end = self.sheet.base + end as u32;
@@ -412,6 +414,7 @@ impl<'a, S: NodeSink> Builder<'a, S> {
     /// A statement whose terminator ends at `terminated`.
     fn statement(&mut self, prelude: Prelude, terminated: usize) {
         if !S::STORE_NODES {
+            self.sheet.comments.clear();
             return;
         }
         self.push(prelude, None);
