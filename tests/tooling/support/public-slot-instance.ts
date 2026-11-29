@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import path from "node:path";
 import ts from "../../../npm/cli/node_modules/typescript/lib/typescript.js";
+import { captureCurrentSdkDeclarations } from "../../../tools/support/compat/content-mapper/current-sdk-declarations.ts";
 import {
   assertPublicSlotExportSurface,
   publicSlotExportSurface,
@@ -236,18 +237,19 @@ export function verifyPublicSlotInstance(root: string) {
           writeFileSync(path.join(pkg, file), body);
           return { file, bytes: Buffer.byteLength(body), sha256: hash(body) };
         });
-        if (role === "head") {
-          for (const file of [
-            "virtual-ts-emit-overloads.d.ts",
-            "virtual-ts-slots.d.ts",
-            "virtual-ts-emits.d.ts",
-          ]) {
+        const closure =
+          role === "head" ? captureCurrentSdkDeclarations(path.join(root, "npm/cli")) : null;
+        if (closure) {
+          for (const file of closure.files.filter((file) => !(file in preimages))) {
             const body = readFileSync(path.join(root, "npm/cli", file));
+            mkdirSync(path.dirname(path.join(pkg, file)), { recursive: true });
             writeFileSync(path.join(pkg, file), body);
             sdk.push({ file, bytes: body.length, sha256: hash(body) });
           }
         }
-        assert.equal(sdk.length, role === "before" ? 9 : 12);
+        assert.equal(sdk.length, role === "before" ? 9 : closure!.files.length);
+        if (closure)
+          assert.deepEqual(sdk.map((file) => file.file).sort(), [...closure.files].sort());
         const file = `proof.${extension}`,
           target = path.join(cwd, file);
         const source =
