@@ -32,7 +32,7 @@ await test("authored docs-path correction preserves all other complete reference
 
 await test("CSS target corpus retains both distinct originals and whole conservative controls", () => {
   const { cases } = frozenCorpus();
-  const row = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const row = (id: string) => cases.find((entry) => entry.id === id)!;
   assert.notEqual(row("original-7976").source, row("original-7984").source);
   for (const id of [
     "local",

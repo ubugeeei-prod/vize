@@ -10,19 +10,43 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
 
+import type { CliCapture, PinnedBytes } from "./support/lint-cli-evidence.ts";
+
+interface DefaultsManifest {
+  readonly author: { readonly login: string; readonly id: number };
+  readonly files: Readonly<Record<string, PinnedBytes>>;
+}
+interface DefaultsCase {
+  readonly id: string;
+  readonly input: string;
+  readonly filename: string;
+  readonly spans: readonly (readonly [start: number, end: number])[];
+}
+interface DefaultsEvidence {
+  readonly schema: string;
+  readonly version: number;
+  readonly issue: number;
+  readonly nativeHandled: number;
+  cliQualified: number;
+  readonly runs: unknown[];
+  manifest?: DefaultsManifest;
+  build?: unknown;
+  originalCommand?: unknown;
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = path.join(root, "tests/_fixtures/differential/lint-with-defaults");
 const rule = "script/no-with-defaults";
-const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const help =
   "Use destructuring with defaults: const { count = 0, name = 'default' } = defineProps<Props>()";
 
-function position(bytes, offset) {
+function position(bytes: Buffer, offset: number) {
   const lines = bytes.subarray(0, offset).toString("utf8").split("\n");
-  return { line: lines.length, column: [...lines.at(-1)].length + 1 };
+  return { line: lines.length, column: Array.from(lines.at(-1)!).length + 1 };
 }
 
-function expected(bytes, entry) {
+function expected(bytes: Buffer, entry: DefaultsCase) {
   const messages = entry.spans.map(([start, end]) => {
     const from = position(bytes, start);
     const to = position(bytes, end);
@@ -41,7 +65,7 @@ function expected(bytes, entry) {
   return [{ file: entry.filename, messages, errorCount: messages.length, warningCount: 0 }];
 }
 
-function capture(binary, args, directory) {
+function capture(binary: string, args: readonly string[], directory: string): CliCapture {
   const run = spawnSync(binary, args, {
     cwd: directory,
     encoding: "utf8",
@@ -59,7 +83,7 @@ function capture(binary, args, directory) {
   };
 }
 
-function assert_run(run, status) {
+function assert_run(run: CliCapture, status: number) {
   assert.equal(run.error, null, JSON.stringify(run));
   assert.equal(run.signal, null, JSON.stringify(run));
   assert.equal(run.status, status, JSON.stringify(run));
@@ -69,7 +93,7 @@ function assert_run(run, status) {
 await test("original withDefaults CLI corpus reports only actual script-setup macro owners", () => {
   const artifact = path.join(root, "target/differential/lint-with-defaults-macro-ownership.json");
   fs.mkdirSync(path.dirname(artifact), { recursive: true });
-  const evidence = {
+  const evidence: DefaultsEvidence = {
     schema: "vize.lint.with-defaults-macro-ownership",
     version: 1,
     issue: 7962,
@@ -80,7 +104,9 @@ await test("original withDefaults CLI corpus reports only actual script-setup ma
   const persist = () => fs.writeFileSync(artifact, JSON.stringify(evidence, null, 2) + "\n");
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-with-defaults-"));
   try {
-    const manifest = JSON.parse(fs.readFileSync(path.join(fixture, "source.json"), "utf8"));
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(fixture, "source.json"), "utf8"),
+    ) as DefaultsManifest;
     assert.equal(manifest.author.login, "ubugeeei");
     assert.equal(manifest.author.id, 71201308);
     evidence.manifest = manifest;
@@ -91,9 +117,9 @@ await test("original withDefaults CLI corpus reports only actual script-setup ma
     }
     const issue = fs.readFileSync(path.join(fixture, "original-issue.md"), "utf8");
     const config = fs.readFileSync(path.join(fixture, "vize.config.json"), "utf8");
-    assert.equal(issue.match(/```json\n([\s\S]*?)```/)[1], config);
+    assert.equal(issue.match(/```json\n([\s\S]*?)```/)![1], config);
     assert.equal(
-      issue.match(/```vue\n([\s\S]*?)```/)[1],
+      issue.match(/```vue\n([\s\S]*?)```/)![1],
       fs.readFileSync(path.join(fixture, "SizeLabel.vue.txt"), "utf8"),
     );
     const ts = [...issue.matchAll(/```ts\n([\s\S]*?)```/g)].map((match) => match[1]);
@@ -105,14 +131,16 @@ await test("original withDefaults CLI corpus reports only actual script-setup ma
     );
     writeVueConfigFixture(directory, config);
     const build = expectedBuildIdentity(root);
-    const receipt = JSON.parse(
+    const receipt: unknown = JSON.parse(
       fs.readFileSync(path.join(root, build.binaryPath + ".differential-build.json"), "utf8"),
     );
     evidence.build = { expected: build, receipt };
     persist();
     validateBuildReceipt(receipt, build);
     const binary = path.join(root, build.binaryPath);
-    const cases = JSON.parse(fs.readFileSync(path.join(fixture, "cases.json"), "utf8"));
+    const cases = JSON.parse(
+      fs.readFileSync(path.join(fixture, "cases.json"), "utf8"),
+    ) as DefaultsCase[];
     assert.equal(cases.length, 17);
     assert.equal(new Set(cases.map((entry) => entry.id)).size, cases.length);
     for (const entry of cases) {

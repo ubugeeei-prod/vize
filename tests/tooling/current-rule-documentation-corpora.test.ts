@@ -3,10 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { wholeJson as currentLintOracle } from "./lint-default-correctness-reference.mjs";
-import {
-  loadCases as loadSlotCases,
-  wholeJson as slotOracle,
-} from "./slot-style-fix-reference.ts";
+import { loadCases as loadSlotCases, wholeJson as slotOracle } from "./slot-style-fix-reference.ts";
 import { currentDocumentation, exact } from "./support/nuxt-render-scope-packets.ts";
 import type { ProcessPacket } from "./support/nuxt-render-scope-packets.ts";
 import {

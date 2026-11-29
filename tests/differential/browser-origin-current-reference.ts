@@ -7,7 +7,7 @@ export const authoritySha256 = "f36cfb0cacc0058c44ae6ad5529bc25390f265dcb8796d60
 const unicodeColumnAuthoritySha256 =
   "5b575ad51651ea3830ebc424d4bdd20f8c1648d16a49e11aff988822406a06a1";
 const historicSha256 = "dad987b8bbfd1d89640a4dc600da57545b038ab7006bede88453b91648439c26";
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const hash = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const oldSuggestion = "Wrap in onMounted() or use import.meta.client check";
 const newSuggestion =
   "Wrap in onMounted() or guard with !import.meta.env.SSR, import.meta.client, or typeof window !== 'undefined'";
@@ -17,10 +17,48 @@ const currentAuthorities = [
   { file: "current-reference-12069.json", sha256: unicodeColumnAuthoritySha256 },
 ];
 
-function validateAuthority(directory, source, descriptor, supplied) {
+interface BrowserOriginCase {
+  readonly path: string;
+  readonly file: string;
+  readonly bytes: number;
+  readonly sha256: string;
+  readonly expected: unknown;
+  readonly doctorLocations: unknown;
+}
+export interface BrowserOriginSource {
+  readonly cases: readonly BrowserOriginCase[];
+}
+export interface BrowserOriginRow {
+  readonly path: string;
+  readonly bytes: number;
+  readonly sha256: string;
+  readonly historicalExpected: unknown;
+  readonly historicalDoctorLocations: unknown;
+  readonly currentExpected: readonly {
+    readonly file: string;
+    readonly messages: readonly { readonly column: number; readonly endColumn: number }[];
+    readonly errorCount: number;
+    readonly warningCount: number;
+  }[];
+  readonly currentDoctorLocations: unknown;
+}
+interface BrowserOriginAuthority {
+  readonly schema: string;
+  readonly version: number;
+  readonly historicCorpusSha256: string;
+  readonly cases: readonly BrowserOriginRow[];
+  readonly historicProducerLaw?: { readonly file: string; readonly sha256: string };
+}
+
+function validateAuthority(
+  directory: string,
+  source: BrowserOriginSource,
+  descriptor: (typeof currentAuthorities)[number],
+  supplied: string | Buffer | undefined,
+) {
   const bytes = supplied ?? fs.readFileSync(path.join(directory, descriptor.file));
   assert.equal(hash(bytes), descriptor.sha256, `${descriptor.file} must be byte-exact`);
-  const authority = JSON.parse(bytes);
+  const authority = JSON.parse(String(bytes)) as BrowserOriginAuthority;
   assert.equal(authority.schema, "vize.browser-origin.current-reference");
   assert.equal(authority.version, 1);
   assert.equal(authority.historicCorpusSha256, historicSha256);
@@ -50,7 +88,11 @@ function validateAuthority(directory, source, descriptor, supplied) {
   return row;
 }
 
-export function browserOriginCurrentReference(root, source, supplied) {
+export function browserOriginCurrentReference(
+  root: string,
+  source: BrowserOriginSource,
+  supplied?: string | Buffer,
+) {
   const directory = path.join(root, "crates/vize/tests/fixtures/issue-7907");
   assert.equal(hash(fs.readFileSync(path.join(directory, "source.json"))), historicSha256);
   const rows = currentAuthorities.map((descriptor, index) =>

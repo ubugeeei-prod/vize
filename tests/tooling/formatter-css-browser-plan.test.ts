@@ -30,9 +30,9 @@ await test("only the selected browser-owning runner needs Chromium, with complet
     selectBrowser,
     specialTextBrowser,
   ]) {
-    for (const tier of ["pr", "merge"]) {
+    for (const tier of ["pr", "merge"] as const) {
       const tests = [...others, selectedBrowser];
-      const plan = { version: 1, tier, tests };
+      const plan = { version: 1 as const, tier, tests };
       const shards = toolingShardMatrix(plan).include;
       assert.ok(shards.length > 1);
       const owners = shards.filter(({ index, total }) => {
@@ -66,7 +66,7 @@ await test("only the selected browser-owning runner needs Chromium, with complet
 });
 
 await test("the full workflow and its shared worker provision the actual tests-package browser before execution", () => {
-  const read = (file) => fs.readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+  const read = (file: string) => fs.readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
   const check = checkWorkflowJobSources();
   const tooling = check.slice(
     check.indexOf("\n  test-scripts:"),
