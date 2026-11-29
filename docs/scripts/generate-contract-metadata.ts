@@ -11,6 +11,7 @@ import { pathToFileURL } from "node:url";
 
 import { documentationSourceContractTests } from "./check-source-contracts.ts";
 import { jsrPackages } from "../../tools/support/release/jsr/packages.ts";
+import { publishedCrates } from "../../tools/support/release/publish_crates/main.ts";
 
 import { COMPOSABLE_CATALOG } from "../../npm/compose/core/src/catalog.ts";
 import {
@@ -39,6 +40,16 @@ function npmInstallation(packageName: string) {
   return {
     distribution: published ? "registry" : "workspace",
     package: published ? `pnpm add ${packageName}` : `pnpm add '${packageName}@workspace:*'`,
+  } as const;
+}
+
+function crateInstallation(crateName: string) {
+  const published = publishedCrates.includes(crateName);
+  return {
+    distribution: published ? "registry" : "workspace",
+    package: published
+      ? `cargo add ${crateName}`
+      : `cargo add ${crateName} --path ../vize/crates/${crateName}`,
   } as const;
 }
 
@@ -78,7 +89,11 @@ const evidence = {
     "tests/tooling/docs-public-api.test.ts",
     "tools/support/release/jsr/packages.ts",
   ],
-  plugins: ["npm/plugin-sdk/README.md", "tests/tooling/docs-public-api.test.ts"],
+  plugins: [
+    "npm/plugin-sdk/README.md",
+    "tests/tooling/docs-public-api.test.ts",
+    "tests/tooling/davinci-plugin-doc-examples.test.ts",
+  ],
 } as const;
 
 /** Complete serializable contract published by the documentation site. */
@@ -154,7 +169,7 @@ export function documentationContractMetadata() {
         title: "Patina",
         packageName: "vize_patina",
         documentation: "/rules/",
-        installation: { package: "cargo add vize_patina" },
+        installation: crateInstallation("vize_patina"),
         evidence: evidence.patina,
       },
       {
@@ -162,7 +177,7 @@ export function documentationContractMetadata() {
         title: "Glyph",
         packageName: "vize_glyph",
         documentation: "/guide/formatter.html",
-        installation: { package: "cargo add vize_glyph" },
+        installation: crateInstallation("vize_glyph"),
         evidence: evidence.glyph,
       },
       {
