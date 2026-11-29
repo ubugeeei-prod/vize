@@ -29,6 +29,10 @@ on:
         description: SFCs of the project-references monorepo (0 skips it)
         type: string
         default: "5000"
+      monorepo_packages:
+        description: Feature packages in the single-source monorepo (plus shared kit and app)
+        type: string
+        default: "6"
       giant_blocks:
         description: Template blocks in one oversized SFC (0 skips it)
         type: string
@@ -46,7 +50,7 @@ on:
       - tests/tooling/typecheck-scaling*.test.ts
 permissions: { contents: read }
 concurrency:
-  group: typecheck-scaling-${{ github.event.pull_request.number || inputs.sha }}-${{ inputs.base_sha || 'single' }}-${{ inputs.sizes }}-${{ inputs.tools || 'default' }}-${{ inputs.giant_blocks }}-${{ inputs.monorepo_sfcs }}
+  group: typecheck-scaling-${{ github.event.pull_request.number || inputs.sha }}-${{ inputs.base_sha || 'single' }}-${{ inputs.sizes }}-${{ inputs.tools || 'default' }}-${{ inputs.giant_blocks }}-${{ inputs.monorepo_sfcs }}-${{ inputs.monorepo_packages }}
   cancel-in-progress: true
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -63,6 +67,7 @@ jobs:
       RUNS: ${{ inputs.runs }}
       SCALING_TOOLS: ${{ inputs.tools }}
       MONOREPO_SFCS: ${{ inputs.monorepo_sfcs }}
+      MONOREPO_PACKAGES: ${{ inputs.monorepo_packages }}
       GIANT_BLOCKS: ${{ inputs.giant_blocks }}
       NUXT_SIZES: ${{ inputs.nuxt_sizes }}
     steps:
