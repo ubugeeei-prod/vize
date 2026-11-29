@@ -83,7 +83,7 @@ fn compile(source: &str, filename: &str, mode: SfcScriptOutputMode, map: bool) -
     )
     .map_err(|error| format!("compile: {}", error.message))?;
     Ok(Output {
-        code: result.code.to_string(),
+        code: result.code.as_str().to_owned(),
         diagnostics: format!("{:?} {:?}", result.errors, result.warnings),
         map: serde_json::to_string(&result.map).expect("map JSON"),
     })

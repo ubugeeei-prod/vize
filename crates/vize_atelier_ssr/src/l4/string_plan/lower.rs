@@ -197,6 +197,14 @@ impl<'facts, 'r, 'a> Cx<'facts, 'r, 'a> {
             l2::Op::For(for_op) => {
                 let for_op: &'r l2::ForOp<'a> = for_op;
                 let (partition, fact) = self.consume_fact(for_op.span);
+                if for_op.host.is_some() {
+                    self.errors.push(SsrStringPlanError {
+                        kind: SsrStringPlanErrorKind::UnsupportedHostFor,
+                        fact_index: fact,
+                        expected_span: for_op.span,
+                        actual_span: Some(for_op.span),
+                    });
+                }
                 let binding = Some(payload(
                     SsrStringPayloadKind::ForBinding,
                     for_op.binding.source.source(),
@@ -212,6 +220,9 @@ impl<'facts, 'r, 'a> Cx<'facts, 'r, 'a> {
                     binding,
                     source,
                 );
+                if let Some(empty) = for_op.empty_region() {
+                    self.lower_region(empty);
+                }
             }
             // A falsy `left` is a client child value.
             l2::Op::And(and) => {

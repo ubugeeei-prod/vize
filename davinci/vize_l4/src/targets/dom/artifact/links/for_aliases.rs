@@ -35,6 +35,11 @@ pub(in crate::targets::dom::artifact) fn collect(
     region: &Region<'_>,
     loops: &mut Vec<ForSource>,
 ) {
+    vize_l0::ensure_sufficient_stack(|| collect_ops(source, region, loops));
+}
+
+#[inline]
+fn collect_ops(source: &str, region: &Region<'_>, loops: &mut Vec<ForSource>) {
     for op in &region.ops {
         match op {
             Op::For(for_op) => {
@@ -48,7 +53,9 @@ pub(in crate::targets::dom::artifact) fn collect(
                         binding.index.is_some().then_some(index),
                     ],
                 });
-                collect(source, &for_op.region, loops);
+                for region in for_op.regions() {
+                    collect(source, region, loops);
+                }
             }
             Op::Element(element) => collect(source, &element.children, loops),
             Op::Component(component) => collect(source, &component.children, loops),

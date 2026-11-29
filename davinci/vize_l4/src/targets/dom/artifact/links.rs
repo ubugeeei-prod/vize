@@ -135,6 +135,11 @@ pub(super) fn alias_spans(source: &str, binding: &vize_l2::op::ForBinding<'_>) -
 /// one resolution.
 #[inline]
 pub(super) fn first_tag_span(region: &Region<'_>, tag: &str) -> Option<Span> {
+    vize_l0::ensure_sufficient_stack(|| first_tag_span_in(region, tag))
+}
+
+#[inline]
+fn first_tag_span_in(region: &Region<'_>, tag: &str) -> Option<Span> {
     region.ops.iter().find_map(|op| match op {
         Op::Element(element) if element.tag == tag => Some(tag_span(element.span, tag)),
         Op::Element(element) => first_tag_span(&element.children, tag),
@@ -146,7 +151,9 @@ pub(super) fn first_tag_span(region: &Region<'_>, tag: &str) -> Option<Span> {
             .branches
             .iter()
             .find_map(|branch| first_tag_span(&branch.region, tag)),
-        Op::For(for_op) => first_tag_span(&for_op.region, tag),
+        Op::For(for_op) => for_op
+            .regions()
+            .find_map(|region| first_tag_span(region, tag)),
         Op::OriginalFor(for_op) => first_tag_span(&for_op.region, tag),
         Op::Slot(slot) => first_tag_span(&slot.fallback, tag),
         Op::And(and) => first_tag_span(&and.region, tag),

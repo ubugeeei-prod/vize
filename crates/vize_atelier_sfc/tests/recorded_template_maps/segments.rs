@@ -34,7 +34,7 @@ pub(crate) fn at(text: &str, line: usize, column: usize) -> &str {
     let mut units = 0;
     for (offset, ch) in line.char_indices() {
         if units == column {
-            return &line[offset..];
+            return line.get(offset..).unwrap_or_default();
         }
         units += ch.len_utf16();
     }

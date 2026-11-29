@@ -96,7 +96,7 @@ fn op_has_transition(op: &Op<'_>) -> bool {
             .iter()
             .any(|branch| region_has_transition(&branch.region)),
         Op::And(and) => region_has_transition(&and.region),
-        Op::For(for_op) => region_has_transition(&for_op.region),
+        Op::For(for_op) => for_op.regions().any(region_has_transition),
         Op::OriginalFor(for_op) => region_has_transition(&for_op.region),
         Op::Slot(slot) => region_has_transition(&slot.fallback),
         Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,
@@ -115,7 +115,7 @@ fn op_has_transition_group(op: &Op<'_>) -> bool {
             .iter()
             .any(|branch| region_has_transition_group(&branch.region)),
         Op::And(and) => region_has_transition_group(&and.region),
-        Op::For(for_op) => region_has_transition_group(&for_op.region),
+        Op::For(for_op) => for_op.regions().any(region_has_transition_group),
         Op::OriginalFor(for_op) => region_has_transition_group(&for_op.region),
         Op::Slot(slot) => region_has_transition_group(&slot.fallback),
         Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,
@@ -131,9 +131,9 @@ fn dynamic_slot_carrier_has_slot_outlet(region: &Region<'_>) -> bool {
         Op::If(if_op) => if_op.branches.iter().any(|branch| {
             first_slot_template(&branch.region).is_some() && has_slot_outlet(&branch.region)
         }),
-        Op::For(for_op) => {
-            first_slot_template(&for_op.region).is_some() && has_slot_outlet(&for_op.region)
-        }
+        Op::For(for_op) => for_op
+            .regions()
+            .any(|region| first_slot_template(region).is_some() && has_slot_outlet(region)),
         Op::OriginalFor(for_op) => {
             first_slot_template(&for_op.region).is_some() && has_slot_outlet(&for_op.region)
         }
@@ -187,7 +187,7 @@ fn first_op_slot_order_marker(op: &Op<'_>) -> Option<SlotOrderMarker> {
             .iter()
             .find_map(|branch| first_slot_order_marker(&branch.region)),
         Op::And(and) => first_slot_order_marker(&and.region),
-        Op::For(for_op) => first_slot_order_marker(&for_op.region),
+        Op::For(for_op) => for_op.regions().find_map(first_slot_order_marker),
         Op::OriginalFor(for_op) => first_slot_order_marker(&for_op.region),
         Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => None,
     }
@@ -201,7 +201,9 @@ pub(super) fn op_is_direct_slot_carrier(op: &Op<'_>) -> bool {
             .iter()
             .any(|branch| direct_slot_carrier_precedes_slot_outlet(&branch.region)),
         Op::And(and) => direct_slot_carrier_precedes_slot_outlet(&and.region),
-        Op::For(for_op) => direct_slot_carrier_precedes_slot_outlet(&for_op.region),
+        Op::For(for_op) => for_op
+            .regions()
+            .any(direct_slot_carrier_precedes_slot_outlet),
         Op::OriginalFor(for_op) => direct_slot_carrier_precedes_slot_outlet(&for_op.region),
         Op::Component(_)
         | Op::Slot(_)
@@ -232,7 +234,7 @@ fn op_has_direct_slot_carrier(op: &Op<'_>) -> bool {
             .iter()
             .any(|branch| region_has_direct_slot_carrier(&branch.region)),
         Op::And(and) => region_has_direct_slot_carrier(&and.region),
-        Op::For(for_op) => region_has_direct_slot_carrier(&for_op.region),
+        Op::For(for_op) => for_op.regions().any(region_has_direct_slot_carrier),
         Op::OriginalFor(for_op) => region_has_direct_slot_carrier(&for_op.region),
         Op::Slot(_) | Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {
             false
@@ -252,7 +254,7 @@ fn component_tree_has_slot_carrier(region: &Region<'_>) -> bool {
             .iter()
             .any(|branch| component_tree_has_slot_carrier(&branch.region)),
         Op::And(and) => component_tree_has_slot_carrier(&and.region),
-        Op::For(for_op) => component_tree_has_slot_carrier(&for_op.region),
+        Op::For(for_op) => for_op.regions().any(component_tree_has_slot_carrier),
         Op::OriginalFor(for_op) => component_tree_has_slot_carrier(&for_op.region),
         Op::Slot(_) | Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {
             false
@@ -273,7 +275,7 @@ fn op_has_slot_outlet(op: &Op<'_>) -> bool {
             .iter()
             .any(|branch| has_slot_outlet(&branch.region)),
         Op::And(and) => has_slot_outlet(&and.region),
-        Op::For(for_op) => has_slot_outlet(&for_op.region),
+        Op::For(for_op) => for_op.regions().any(has_slot_outlet),
         Op::OriginalFor(for_op) => has_slot_outlet(&for_op.region),
         Op::Slot(_) => true,
         Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,

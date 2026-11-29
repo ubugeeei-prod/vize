@@ -197,7 +197,9 @@ fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
                 }
             }
             Op::For(for_op) => {
-                visit_region(walk, &for_op.region.ops, ns, provenance, facts, remarks);
+                for region in for_op.regions() {
+                    visit_region(walk, &region.ops, ns, provenance, facts, remarks);
+                }
                 Contribution {
                     level: ChildLevel::Dynamic,
                     nested: false,
