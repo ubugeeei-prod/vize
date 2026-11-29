@@ -5295,7 +5295,7 @@
       },
       "case": {
         "path": "template-string-literal-completion/case.json",
-        "sha256": "97bd9d3827384713ebe1e10617a933a89749ad4b7e033d8a141e42a2ea1d01ee"
+        "sha256": "f3f9a6ade6029792866dd13bbd1d0fedce38cc88ce3d7a53dde26dc112facbb4"
       },
       "requestCount": 1,
       "initializationOptions": {
