@@ -145,16 +145,14 @@ for (const hoisted of [false, true]) {
       host.readFile = (file) =>
         file === fixture ? body : file === helperFile ? helpers : readFile(file);
       const program = ts.createProgram([fixture, helperFile], options, host);
-      const actual = ts
-        .getPreEmitDiagnostics(program)
-        .map((d) => ({
-          file: d.file?.fileName,
-          code: d.code,
-          category: d.category,
-          start: d.start,
-          length: d.length,
-          message: ts.flattenDiagnosticMessageText(d.messageText, "\n"),
-        }));
+      const actual = ts.getPreEmitDiagnostics(program).map((d) => ({
+        file: d.file?.fileName,
+        code: d.code,
+        category: d.category,
+        start: d.start,
+        length: d.length,
+        message: ts.flattenDiagnosticMessageText(d.messageText, "\n"),
+      }));
       const expected = [
         ["wrongNumber", "string", "number"],
         ["wrongString", "number", "string"],
