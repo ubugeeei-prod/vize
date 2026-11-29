@@ -8,6 +8,7 @@ import {
   type RuntimeReceipt,
 } from "../../../../support/release/native-runtime/custody.ts";
 import { pack, stage } from "./packaging.ts";
+import { sourcePackages } from "./package-plan.ts";
 import {
   command,
   environment,
@@ -66,11 +67,9 @@ command("stage-normal-native-platform", [
 const platform = path.join(wrapper, "npm", `darwin-${process.arch}`);
 assert.equal(fileImage(path.join(platform, native.nodeFile)).sha256, native.sha256);
 products.push(pack(wrapper, "native"), pack(platform, "platform"));
-for (const [directory, id] of [
-  ["marquette", "marquette"],
-  ["builder/vite", "plugin"],
-] as const)
-  products.push(pack(stage(path.join(repository, "npm", directory), id), id));
+for (const { directory, id } of sourcePackages)
+  if (id !== "native" && id !== "runtime")
+    products.push(pack(stage(path.join(repository, "npm", directory), id), id));
 products.push(pack(stage(sdkRoot, "runtime"), "runtime"));
 const archive = path.join(output, "source.tar.gz");
 mkdirSync(output, { recursive: true });

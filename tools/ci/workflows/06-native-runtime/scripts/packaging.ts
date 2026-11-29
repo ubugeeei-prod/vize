@@ -15,6 +15,7 @@ import {
 import { fileImage } from "../../../../support/release/computed_event_custody.ts";
 import { npmArgv } from "../../../../support/config/windows_consumer/common.ts";
 import { command, output, repository, save, type Product } from "./common.ts";
+import { workspaceProductVersions } from "./package-plan.ts";
 
 const preparationInputs = new Map<string, { bytes: number; sha256: string }>();
 
@@ -33,13 +34,7 @@ export function stage(directory: string, id: string): string {
   const original = readFileSync(filename, "utf8");
   const manifest = parseJson(original);
   assert(manifest);
-  const dirs = ["native", "marquette", "builder/vite", "native-runtime"];
-  const versions = new Map(
-    dirs.map((dir) => {
-      const value = readPackageJson(path.join(repository, "npm", dir));
-      return [value.name, value.version];
-    }),
-  );
+  const versions = workspaceProductVersions();
   const nativeVersion = readPackageJson(path.join(repository, "npm/native")).version;
   const catalogs = parseCatalogVersions(
     readFileSync(path.join(repository, "pnpm-workspace.yaml"), "utf8"),

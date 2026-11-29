@@ -7,7 +7,7 @@ complete the universal or managed application roadmaps.
 
 This package is distinct from `@vizejs/native`, the compiler's Node.js binding.
 The JavaScript runtime requires Vue 3.5.42+. Building and development also require
-the matching `@vizejs/native`, `@vizejs/vite-plugin`, and supported `vite-plus`
+the matching `@vizejs/native`, `@vizejs/vite-plugin`, and `vite-plus` 0.2.9 or later
 packages. The UIKit host requires Xcode, an iOS SDK, and a compatible simulator or
 an application owner's device provisioning. Android, signing, distribution,
 managed project creation, images, CSS, and physical-device development networking

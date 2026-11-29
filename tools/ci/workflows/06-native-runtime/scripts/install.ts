@@ -7,6 +7,7 @@ import { fileImage, inside } from "../../../../support/release/computed_event_cu
 import { command, consumer, json, output, repository, save, type Products } from "./common.ts";
 import { qualifyInstalledTypes } from "./type-admission.ts";
 import { reconstructConsumer } from "./reconstruct-consumer.ts";
+import { installedVitePlusVersion } from "./package-plan.ts";
 
 const products = json<Products>(path.join(output, "products.json"));
 assert(!inside(repository, consumer), "The consumer must be outside the checkout.");
@@ -21,7 +22,7 @@ command(
     "--save-exact",
     ...products.products.map((product) => product.file),
     "vue@3.5.42",
-    "vite-plus@0.1.24",
+    `vite-plus@${installedVitePlusVersion}`,
     "typescript@6.0.3",
     "vue-tsc@3.3.14",
     "@types/node@25.9.2",

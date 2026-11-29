@@ -45,7 +45,7 @@ runs {
     new Dynamic {
       name = "Build portable contracts and development integration"
       shell = "bash"
-      run = "node tools/support/github/run-many.ts vp run --filter './npm/marquette' build -- vp run --filter './npm/builder/vite' build"
+      run = "node tools/support/github/run-many.ts vp run --filter './npm/cli' build -- vp run --filter './npm/builder/unplugin' build -- vp run --filter './npm/marquette' build -- vp run --filter './npm/builder/vite' build"
     }
     new Dynamic {
       name = "Restore the actual Linux-produced SDK"
