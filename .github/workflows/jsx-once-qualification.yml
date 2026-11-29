@@ -23,7 +23,7 @@ jobs:
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 2ce1a49dc630c04ddabaa919b22c3ba33ecb08a6
+          ref: caf2f8d06b93d7a9fa6fe475cd01220c2370499e
           path: head
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with: { version: 1.8.0, node-version: 24.14.0, run-install: false }
