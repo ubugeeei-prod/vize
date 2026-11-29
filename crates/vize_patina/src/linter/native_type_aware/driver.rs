@@ -11,7 +11,7 @@ use super::document::project_type_aware;
 use super::{
     LintResult, Linter, RULE_NO_FLOATING_PROMISES, RULE_NO_REACTIVITY_LOSS,
     RULE_NO_UNSAFE_TEMPLATE_BINDING, RULE_STRICT_BOOLEAN, strict_boolean, typescript_eslint,
-    with_corsa_session,
+    with_corsa_session_source,
 };
 use super::{
     markers::push_promise_marker,
@@ -42,7 +42,7 @@ pub(super) fn lint_with_descriptor<'a>(
     let failure = if prepared.virtual_content().is_some() {
         profile!(
             "patina.type_aware.corsa_session",
-            with_corsa_session(linter, filename, |session| {
+            with_corsa_session_source(linter, filename, Some(source), |session| {
                 if let Some(content) = prepared.virtual_content() {
                     profile!(
                         "patina.type_aware.corsa.open_virtual_project",

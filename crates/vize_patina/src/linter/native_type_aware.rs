@@ -171,6 +171,15 @@ pub(super) fn with_corsa_session<T>(
     filename: &str,
     f: impl FnOnce(&mut CorsaTypeAwareSession) -> Result<T, String>,
 ) -> Result<T, TypeAwareFailure> {
+    with_corsa_session_source(linter, filename, None, f)
+}
+
+pub(super) fn with_corsa_session_source<T>(
+    linter: &Linter,
+    filename: &str,
+    source: Option<&str>,
+    f: impl FnOnce(&mut CorsaTypeAwareSession) -> Result<T, String>,
+) -> Result<T, TypeAwareFailure> {
     let project_root = super::corsa_session::resolve_project_root(filename);
     let tsconfig = {
         let mut ownership = linter.type_aware_project_ownership.lock().map_err(|_| {
@@ -227,10 +236,11 @@ pub(super) fn with_corsa_session<T>(
             || {
                 profile!(
                     "patina.type_aware.corsa.new_session",
-                    CorsaTypeAwareSession::new_with_corsa_path(
+                    CorsaTypeAwareSession::new_for_source(
                         filename,
                         corsa_path.as_deref(),
                         spawn_tsconfig.clone(),
+                        source,
                     )
                 )
             },

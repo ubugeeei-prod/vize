@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { retainWorkerExecution, retainWorkerRoster } from "./worker-evidence.ts";
 
 interface SfcDiagnostic {
   readonly rule?: unknown;
@@ -60,6 +61,7 @@ export async function lintSfcFiles(
   const sorted = [...new Set(discovered.flat())].sort();
   const files = sorted.filter((_, position) => position % shard.total === shard.index);
   const results: LintedFile[] = [];
+  retainWorkerRoster(files, shard);
 
   for (const filename of files) {
     const source = await readFile(filename, "utf8");
@@ -143,11 +145,16 @@ async function lintInShards(): Promise<readonly LintedFile[]> {
   const total = Math.min(8, availableParallelism());
   const shards = await Promise.all(
     Array.from({ length: total }, async (_, index) => {
+      const argv = [...process.execArgv, ...process.argv.slice(1)];
       const { stdout } = await retainCapturedWorkerStderr(
-        promisify(execFile)(process.execPath, [...process.execArgv, ...process.argv.slice(1)], {
-          env: { ...process.env, [shardVariable]: `${index}/${total}` },
-          maxBuffer: 256 * 1024 * 1024,
-        }),
+        retainWorkerExecution(
+          () =>
+            promisify(execFile)(process.execPath, argv, {
+              env: { ...process.env, [shardVariable]: `${index}/${total}` },
+              maxBuffer: 256 * 1024 * 1024,
+            }),
+          { argv, index, total },
+        ),
       );
       return JSON.parse(stdout) as LintedFile[];
     }),
