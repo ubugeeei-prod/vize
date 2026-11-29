@@ -1,9 +1,11 @@
-//! TSX spreads and attributes into required SFC props. vue-tsc 3.3.13 rejects
-//! an optional-keyed spread of a required prop, and so does vize now. Vue
-//! camelizes kebab prop keys at runtime, so a kebab key is accepted and checked
-//! as its camelized prop (vue-tsc rejects every kebab key). A component whose
-//! props are an undiscriminated union accepts attributes from more than one
-//! member, as vue-tsc does.
+//! TSX spreads and attributes into required SFC props. vue-tsc 3.3.14 rejects
+//! an optional-keyed spread of a required prop, and so does vize. Vue camelizes
+//! kebab prop keys at runtime, so a kebab key is accepted and checked as its
+//! camelized prop (vue-tsc rejects every kebab key). A component whose props
+//! are an undiscriminated union accepts attributes from more than one member,
+//! each checked against the members declaring it, and rejects keys no member
+//! declares. vue-tsc leaves a spread value unchecked when it belongs to another
+//! member than the matching one; vize checks it as it checks the attribute.
 
 use std::path::PathBuf;
 
@@ -22,26 +24,45 @@ macro_rules! reported {
     };
 }
 
-const FILES: [(&str, &str); 5] = [
+const FILES: [(&str, &str); 9] = [
     ("tsconfig.json", reported!("tsconfig.json.txt")),
+    ("tsconfig.exact.json", reported!("tsconfig.exact.json.txt")),
+    ("src/ClassProps.vue", reported!("src/ClassProps.vue.txt")),
     ("src/KebabProps.vue", reported!("src/KebabProps.vue.txt")),
+    ("src/KindProps.vue", reported!("src/KindProps.vue.txt")),
     (
         "src/RequiredProps.vue",
         reported!("src/RequiredProps.vue.txt"),
     ),
+    ("src/SizeProps.vue", reported!("src/SizeProps.vue.txt")),
     ("src/UnionProps.vue", reported!("src/UnionProps.vue.txt")),
     ("src/use.tsx", reported!("src/use.tsx.txt")),
 ];
 
-/// vue-tsc 3.3.13 reports these too, plus the two valid kebab keys at (15,29)
-/// and (16,27).
-const EXPECTED: [&str; 6] = [
-    "src/use.tsx(13,32) TS2322",
-    "src/use.tsx(14,32) TS2322",
-    "src/use.tsx(17,25) TS2322",
-    "src/use.tsx(19,28) TS2322",
-    "src/use.tsx(20,34) TS2322",
-    "src/use.tsx(21,31) TS2322",
+/// vue-tsc 3.3.14 also reports the valid kebab keys at (18,29), (19,27) and
+/// (42,35) and accepts the wrong spread values at (27,29) and (33,34). It points
+/// the other three union errors at (26,28), (35,52) and (36,48).
+const EXPECTED: [&str; 14] = [
+    "src/use.tsx(16,32) TS2322",
+    "src/use.tsx(17,32) TS2322",
+    "src/use.tsx(20,25) TS2322",
+    "src/use.tsx(22,28) TS2322",
+    "src/use.tsx(23,34) TS2322",
+    "src/use.tsx(24,31) TS2322",
+    "src/use.tsx(25,45) TS2322",
+    "src/use.tsx(26,39) TS2322",
+    "src/use.tsx(27,29) TS2322",
+    "src/use.tsx(28,48) TS2322",
+    "src/use.tsx(33,34) TS2322",
+    "src/use.tsx(35,27) TS2322",
+    "src/use.tsx(36,29) TS2322",
+    "src/use.tsx(38,53) TS2322",
+];
+
+/// The optional camel and kebab spread, whose code depends on the config.
+const CONFIGS: [(&str, &str); 2] = [
+    ("tsconfig.json", "src/use.tsx(43,35) TS2322"),
+    ("tsconfig.exact.json", "src/use.tsx(43,35) TS2375"),
 ];
 
 /// Each diagnostic's head line as `file(line,col) code`.
@@ -79,20 +100,27 @@ fn standard_tsgo_checks_required_props_through_spread_and_kebab_keys() {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, contents).unwrap();
         }
-        let output = check_project(&tsgo, &project, "tsconfig.json");
-        assert_eq!(output.stderr, b"", "{mode}: {}", output_text(&output));
-        let located = located(std::str::from_utf8(&output.stdout).unwrap());
-        assert_eq!(
-            located.iter().map(|at| at.as_str()).collect::<Vec<_>>(),
-            EXPECTED,
-            "{mode}: {}",
-            output_text(&output)
-        );
-        assert_eq!(
-            output.status.code(),
-            Some(2),
-            "{mode}: {}",
-            output_text(&output)
-        );
+        for (config, last) in CONFIGS {
+            let output = check_project(&tsgo, &project, config);
+            assert_eq!(
+                output.stderr,
+                b"",
+                "{mode} {config}: {}",
+                output_text(&output)
+            );
+            let located = located(std::str::from_utf8(&output.stdout).unwrap());
+            assert_eq!(
+                located.iter().map(|at| at.as_str()).collect::<Vec<_>>(),
+                EXPECTED.into_iter().chain([last]).collect::<Vec<_>>(),
+                "{mode} {config}: {}",
+                output_text(&output)
+            );
+            assert_eq!(
+                output.status.code(),
+                Some(2),
+                "{mode} {config}: {}",
+                output_text(&output)
+            );
+        }
     }
 }

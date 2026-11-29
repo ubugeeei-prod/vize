@@ -72709,14 +72709,34 @@
           "sha256": "55637d38a4a56a8ae111408268920c2e7f098fed56a369506386b433d254451f"
         },
         {
+          "path": "tsx-required-spread-keys/tsconfig.exact.json.txt",
+          "role": "exact-optional-content-mapper-config",
+          "sha256": "9656561e46a1b1209afea30b456835daca2ed7b80434961d0b95910221799fea"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/ClassProps.vue.txt",
+          "role": "fallthrough-named-union-props-component",
+          "sha256": "d51a7ad12f6a70336b3b8607ea3a33f1f6db33922a1b8db7ce0cb5d7929f00b0"
+        },
+        {
           "path": "tsx-required-spread-keys/src/KebabProps.vue.txt",
           "role": "required-camel-prop-component",
           "sha256": "1dbe99a1400d5a0323539402b268ae48b7405bf43da4a234276ed9b82c333360"
         },
         {
+          "path": "tsx-required-spread-keys/src/KindProps.vue.txt",
+          "role": "discriminated-union-props-component",
+          "sha256": "321efb1e5e18a3aaf72be2b3cd98191d70098084e96c2be80753d3249f9c9d0d"
+        },
+        {
           "path": "tsx-required-spread-keys/src/RequiredProps.vue.txt",
           "role": "required-and-optional-props-component",
           "sha256": "8014dac5199cf1047008953f9c5a7a998f51415a30b666a4bc1e0766c1783290"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/SizeProps.vue.txt",
+          "role": "shared-literal-union-props-component",
+          "sha256": "e4e604873d6ffd3f97858ea2bd15afc7e6847fe800ba86e38da40c1cd13d3065"
         },
         {
           "path": "tsx-required-spread-keys/src/UnionProps.vue.txt",
@@ -72726,7 +72746,7 @@
         {
           "path": "tsx-required-spread-keys/src/use.tsx.txt",
           "role": "issue-authored-tsx-required-spread-keys-regression",
-          "sha256": "a227500fed7c486dd1e86b17a39c95d211af59f50dbda095a15e4f0acd1bed58"
+          "sha256": "9b085ce9222f25e34b280e3b2a31e77ea0c81215e9bb51c59c3888f43b385edd"
         }
       ],
       "dialectCoverage": {
@@ -72741,7 +72761,7 @@
               "ts",
               "tsx"
             ],
-            "selector": "content_mapper_tsgo_cli::tsx_required_spread_keys::standard_tsgo_checks_required_props_through_spread_and_kebab_keys; TSX optional-keyed spreads into required props are rejected as in vue-tsc 3.3.13, kebab keys are accepted and checked as their camelized props (vue-tsc rejects them), and union-props components accept attributes from several members as in vue-tsc. Input-only registration; no native parity claim."
+            "selector": "content_mapper_tsgo_cli::tsx_required_spread_keys::standard_tsgo_checks_required_props_through_spread_and_kebab_keys; TSX optional-keyed spreads into required props are rejected as in vue-tsc 3.3.14, kebab keys are accepted and checked as their camelized props (vue-tsc rejects them), and undiscriminated union-props components accept attributes from several members, each value checked against the members declaring it, under both exactOptionalPropertyTypes modes. Input-only registration; no native parity claim."
           }
         ]
       }
