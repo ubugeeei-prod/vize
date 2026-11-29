@@ -1,7 +1,5 @@
 name: JSX listener performance diagnosis
 on:
-  push:
-    branches: [test/jsx-listener-performance]
   workflow_dispatch:
     inputs:
       runner:
