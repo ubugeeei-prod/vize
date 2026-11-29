@@ -75,14 +75,13 @@ function hotUpdate(previousSource: string, nextSource: string) {
 // Run the emitted HMR code the way the Vite client does: `hot.data` survives
 // re-executions of one module, and the listeners of the previous instance
 // receive the custom events sent before an update.
-{
-  const hmrId = "page123";
+function browserModule(hmrId: string) {
   const data: Record<string, unknown> = {};
   let listeners: Array<(payload: { ids: string[] }) => void> = [];
   const send = (ids: string[]) => {
     for (const listener of listeners) listener({ ids });
   };
-  const execute = (updateType: HmrUpdateType): unknown => {
+  const execute = (updateType: HmrUpdateType, compiled = ""): unknown => {
     listeners = [];
     const hot = {
       data,
@@ -92,11 +91,16 @@ function hotUpdate(previousSource: string, nextSource: string) {
       },
     };
     const sfcMain: Record<string, unknown> = {};
-    const code = generateHmrCode(hmrId, updateType).replaceAll("import.meta.hot", "hot");
+    const code = generateHmrCode(hmrId, updateType, compiled).replaceAll("import.meta.hot", "hot");
     vm.runInNewContext(code, { hot, _sfc_main: sfcMain });
     return sfcMain.__hmrUpdateType;
   };
+  return { send, execute };
+}
 
+{
+  const hmrId = "page123";
+  const { send, execute } = browserModule(hmrId);
   execute("full-reload");
   send([hmrId]);
   assert.equal(execute("template-only"), "template-only", "its own save rerenders");
@@ -110,6 +114,68 @@ function hotUpdate(previousSource: string, nextSource: string) {
   send([hmrId]);
   assert.equal(execute("full-reload"), "full-reload", "a script save still reloads");
   assert.equal(execute("template-only"), "full-reload", "the request is read once");
+}
+
+// A rerender keeps the state of the `setup` that ran last. The compiler returns
+// an import from `setup` only once the template uses it, so a template that
+// first reads one has to run `setup` again.
+for (const script of ["", " vapor"]) {
+  const compiled = (template: string) =>
+    compileFile(
+      vueFile,
+      new Map(),
+      { root: "/src", sourceMap: false, ssr: false, vapor: false },
+      `<script setup lang="ts"${script}>
+import { ref } from "vue";
+import { format, parse } from "./format";
+const clicks = ref(0);
+let last = 1;
+</script>
+<template>${template}</template>`,
+    ).code;
+  const hmrId = "leaf123";
+  const { send, execute } = browserModule(hmrId);
+  const save = (template: string) => {
+    send([hmrId]);
+    return execute("template-only", compiled(template));
+  };
+  execute("full-reload", compiled("<p>{{ clicks }}</p>"));
+  assert.deepEqual(
+    {
+      text: save("<b>{{ clicks + last }}</b>"),
+      firstUse: save("<p>{{ format(clicks) }}</p>"),
+      lastUse: save("<p>{{ clicks }}</p>"),
+      useAgain: save("<p>{{ format(clicks) }}</p>"),
+      anotherImport: save("<p>{{ parse(format(clicks)) }}</p>"),
+      firstRef: save('<p ref="clicks">{{ format(1) }}</p>'),
+    },
+    {
+      text: "template-only",
+      firstUse: "full-reload",
+      lastUse: "template-only",
+      useAgain: "template-only",
+      anotherImport: "full-reload",
+      // Only Vapor returns a setter for the template refs.
+      firstRef: script === "" ? "template-only" : "full-reload",
+    },
+    `<script setup${script}>`,
+  );
+}
+
+// A Vapor setup with nothing left to return needs no binding either.
+{
+  const compiled = (template: string) =>
+    compileFile(
+      vueFile,
+      new Map(),
+      { root: "/src", sourceMap: false, ssr: false, vapor: false },
+      `<script setup vapor lang="ts">\nimport { format } from "./format";\n</script>\n<template>${template}</template>`,
+    ).code;
+  const hmrId = "empty123";
+  const { send, execute } = browserModule(hmrId);
+  execute("full-reload", compiled("<p>{{ format(1) }}</p>"));
+  send([hmrId]);
+  assert.equal(execute("template-only", compiled("<p>static</p>")), "template-only");
 }
 
 console.log("✅ vite-plugin-vize dependency re-run HMR tests passed!");
