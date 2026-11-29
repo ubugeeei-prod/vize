@@ -1,7 +1,7 @@
 //! Template execution and finalization share one directive context.
 
 use super::{
-    Allocator, LintResult, Linter, TemplateAnalysis, TemplateRuleEnv, sfc, unused_directives,
+    Allocator, Linter, PendingLintResult, TemplateAnalysis, TemplateRuleEnv, sfc, unused_directives,
 };
 use crate::context::LintContext;
 use crate::markup::LintInput;
@@ -24,7 +24,7 @@ impl Linter {
         input: TemplateExecution<'a>,
         analysis: Option<&'a Croquis>,
         finish: impl FnOnce(&mut LintContext<'_>),
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let TemplateExecution {
             allocator,
             source,
@@ -94,9 +94,9 @@ impl Linter {
 
         let error_count = ctx.error_count();
         let warning_count = ctx.warning_count();
-        let diagnostics = ctx.into_diagnostics();
+        let diagnostics = ctx.into_entries();
 
-        LintResult {
+        PendingLintResult {
             filename: filename.to_compact_string(),
             diagnostics,
             error_count,
@@ -108,7 +108,7 @@ impl Linter {
         &self,
         input: TemplateExecution<'a>,
         analysis: TemplateAnalysis<'a>,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         self.lint_template_root_with_finish(input, analysis, |_| {})
     }
 
@@ -118,7 +118,7 @@ impl Linter {
         input: TemplateExecution<'a>,
         analysis: TemplateAnalysis<'a>,
         finish: impl FnOnce(&mut LintContext<'_>),
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let owned_analysis;
         let analysis = match analysis {
             TemplateAnalysis::Disabled => None,

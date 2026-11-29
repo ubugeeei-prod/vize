@@ -340,7 +340,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
       "test -p vize_l4 --features retained-tsrx,typescript --test tsrx_retained",
       "test -p vize_l4 --features typescript --test tsrx_dom",
       "clippy -p vize_patina --features retained-tsrx,vize_l4/retained-tsrx --lib --test prepared_tsrx --no-deps",
-      "test -p vize_patina --features retained-tsrx,vize_l4/retained-tsrx --lib linter::engine::tsrx::tests",
+      "test -p vize_patina --features retained-tsrx,vize_l4/retained-tsrx --lib tsrx",
       "test -p vize_patina --features retained-tsrx,vize_l4/retained-tsrx --test prepared_tsrx",
     ],
   },
@@ -480,6 +480,8 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
       "test -p vize_canon --features template-operand-projection --lib projection::expr::",
       "test -p vize_maestro --features experimental-template-operand-products,micro-profiling --lib virtual_code::generator::",
       "test -p vize_maestro --features experimental-template-operand-products,micro-profiling --lib source_project::template_products::",
+      "clippy -p vize_maestro --features experimental-template-operand-products,experimental-lexical-arrow-queries,micro-profiling --lib --no-deps",
+      "test -p vize_maestro --features experimental-template-operand-products,experimental-lexical-arrow-queries,micro-profiling --lib source_project::template_products::",
     ],
   },
   {

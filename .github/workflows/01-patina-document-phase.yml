@@ -1,0 +1,53 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/01-patina-document-phase/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Patina mixed document phase
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    paths:
+      - .github/workflows/01-patina-document-phase.yml
+      - tools/ci/workflows/01-patina-document-phase/**
+      - crates/vize_patina/**
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: patina-document-phase-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+env:
+  SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  CARGO_BUILD_JOBS: "8"
+  CARGO_INCREMENTAL: "0"
+  RAYON_NUM_THREADS: "1"
+  CARGO_TERM_COLOR: never
+  RUSTUP_TOOLCHAIN: 1.100.0
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  mixed-document:
+    name: Actual ordered document and directive packets
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/patina-jsx-document-phase-20261129'
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+      - name: Capture actual mixed packets before equality assertions
+        run: node tools/ci/workflows/01-patina-document-phase/observe.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: patina-document-phase-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/patina-document-phase-${{ github.run_id }}-${{ github.run_attempt }}/
+          retention-days: 90
+          if-no-files-found: warn

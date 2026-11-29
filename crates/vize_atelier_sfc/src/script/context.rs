@@ -12,6 +12,9 @@ pub use batch_epoch::{
     TypeResolutionBatchGuard, begin_type_resolution_batch, join_type_resolution_batch,
 };
 pub use external_types::resolution::project::Project as SfcTypeProject;
+pub use external_types::{
+    BatchDependencyNames, SharedDependencyPaths, with_batch_dependency_names,
+};
 pub use source_snapshot::TypeSourceSnapshot;
 
 use crate::types::BindingMetadata;

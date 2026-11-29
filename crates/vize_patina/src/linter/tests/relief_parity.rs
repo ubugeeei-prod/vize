@@ -9,8 +9,17 @@ use vize_relief::{DirectiveNode, ElementNode, ForNode, IfNode, InterpolationNode
 
 mod a11y;
 mod all_hooks;
+mod configured_headers;
 mod directives;
 mod fallback_ports;
+mod ids;
+mod mixed_document_phase;
+mod native_attributes;
+mod native_configured;
+mod original_elements;
+mod restricted_listeners;
+mod unsafe_url;
+mod vapor_inline;
 
 /// A rule with its markup entry hidden, so every lane drives its Relief hooks.
 struct ReliefOnly(Box<dyn Rule>);

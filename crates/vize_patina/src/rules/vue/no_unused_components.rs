@@ -59,6 +59,8 @@ static META: RuleMeta = RuleMeta {
 pub struct NoUnusedComponents {
     /// Pattern for components to ignore (e.g., starts with '_')
     pub ignore_pattern: Option<String>,
+    /// Still report when `is` is bound dynamically (`ignoreWhenBindingPresent: false`).
+    pub report_with_dynamic_is: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -250,7 +252,7 @@ impl Rule for NoUnusedComponents {
             self.report_recovered_options_registrations(ctx);
             return;
         }
-        if has_dynamic_is_binding(&root.children) {
+        if !self.report_with_dynamic_is && has_dynamic_is_binding(&root.children) {
             return;
         }
 
@@ -327,7 +329,7 @@ impl Rule for NoUnusedComponents {
             (template_unused_components, import_statement_ranges)
         };
 
-        literal_is::retain_unnamed_by_is(&root.children, &mut template_unused_components);
+        literal_is::retain_unnamed_by_is(self, &root.children, &mut template_unused_components);
         let script_setup_candidate_names: Vec<_> = template_unused_components
             .iter()
             .filter(|component| component.is_script_setup_import)

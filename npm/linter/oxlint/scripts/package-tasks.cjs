@@ -201,6 +201,13 @@ const tasks = {
       "program": "node",
       "arguments": [
         "--test",
+        "src/tsrx-transport.test.ts"
+      ]
+    },
+    {
+      "program": "node",
+      "arguments": [
+        "--test",
         "src/component-name-source.test.ts",
         "src/eslint-source.test.ts",
         "src/attribute-options.test.ts",

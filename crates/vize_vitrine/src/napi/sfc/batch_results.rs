@@ -9,6 +9,7 @@ use std::{
 use vize_atelier_sfc::module_shape::finalize_module_output_with_map;
 use vize_l0::cstr;
 
+use super::batch_products::{BatchProducts, CompileCall, OwnedProducts, SharedProducts};
 use super::types::ModuleShapeNapi;
 use super::vue_version::resolve_sfc_vue_version;
 use super::{
@@ -32,7 +33,10 @@ pub fn compile_sfc_batch_with_results_napi<'env>(
     files: Vec<BatchFileInputNapi>,
     options: Option<BatchCompileOptionsNapi>,
 ) -> Result<Object<'env>> {
-    super::batch_boundary::with_results(env, compile_sfc_batch_with_results(files, options)?)
+    let packet = vize_atelier_sfc::with_batch_dependency_names(files.len(), |names| {
+        compile_sfc_batch_with_products(files, options, SharedProducts(names))
+    })?;
+    super::batch_boundary::with_shared_results(env, packet)
 }
 
 /// Compile the ordered batch into owned Rust products before JavaScript conversion.
@@ -40,21 +44,29 @@ pub fn compile_sfc_batch_with_results(
     files: Vec<BatchFileInputNapi>,
     options: Option<BatchCompileOptionsNapi>,
 ) -> Result<BatchCompileResultWithFilesNapi> {
+    compile_sfc_batch_with_products(files, options, OwnedProducts)
+}
+
+pub(super) fn compile_sfc_batch_with_products<M: BatchProducts>(
+    files: Vec<BatchFileInputNapi>,
+    options: Option<BatchCompileOptionsNapi>,
+    mode: M,
+) -> Result<M::Batch> {
     let opts = options.unwrap_or_default();
     let vue_version = resolve_sfc_vue_version(opts.vue_version.as_deref())?;
     BatchThreadPool::new(opts.threads)?
-        .install(|| compile_sfc_batch_with_results_inner(files, opts, vue_version))
+        .install(|| compile_sfc_batch_with_results_inner(files, opts, vue_version, &mode))
 }
 
-fn compile_sfc_batch_with_results_inner(
+fn compile_sfc_batch_with_results_inner<M: BatchProducts>(
     files: Vec<BatchFileInputNapi>,
     opts: BatchCompileOptionsNapi,
     vue_version: vize_l0::config::VueVersion,
-) -> Result<BatchCompileResultWithFilesNapi> {
+    mode: &M,
+) -> Result<M::Batch> {
     use vize_atelier_sfc::{
         ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
-        StyleCompileOptions, TemplateCompileOptions, compile_sfc_for_adapter_with_project,
-        parse_sfc as sfc_parse,
+        StyleCompileOptions, TemplateCompileOptions, parse_sfc as sfc_parse,
     };
     let type_projects = vize::type_projects::ImportedTypeProjects::new(
         opts.type_resolution_fallback_tsconfig.as_deref(),
@@ -105,7 +117,7 @@ fn compile_sfc_batch_with_results_inner(
 
     // Indexed parallel map keeps results in input order (deterministic) and
     // collects lock-free, replacing the previous contended `Mutex<Vec>`.
-    let results: Vec<BatchFileResultNapi> = files
+    let results: Vec<M::Row> = files
         .into_par_iter()
         .map(|file| {
             let scope_id: vize_l0::String = file.scope_id.as_deref().map_or_else(
@@ -122,25 +134,28 @@ fn compile_sfc_batch_with_results_inner(
             ) {
                 Ok(descriptor) => descriptor,
                 Err(error) => {
-                    return BatchFileResultNapi {
-                        path: file.path,
-                        code: String::new(),
-                        map: None,
-                        css: None,
-                        scope_id: scope_id.into(),
-                        has_scoped: false,
-                        errors: vec![error.message.into()],
-                        warnings: vec![],
-                        template_hash: None,
-                        style_hash: None,
-                        script_hash: None,
-                        styles: vec![],
-                        custom_blocks: vec![],
-                        macro_artifacts: vec![],
-                        dependencies: None,
-                        module_shape: None,
-                        type_project: None,
-                    };
+                    return M::row(
+                        BatchFileResultNapi {
+                            path: file.path,
+                            code: String::new(),
+                            map: None,
+                            css: None,
+                            scope_id: scope_id.into(),
+                            has_scoped: false,
+                            errors: vec![error.message.into()],
+                            warnings: vec![],
+                            template_hash: None,
+                            style_hash: None,
+                            script_hash: None,
+                            styles: vec![],
+                            custom_blocks: vec![],
+                            macro_artifacts: vec![],
+                            dependencies: None,
+                            module_shape: None,
+                            type_project: None,
+                        },
+                        M::Paths::default(),
+                    );
                 }
             };
 
@@ -217,33 +232,34 @@ fn compile_sfc_batch_with_results_inner(
                 .for_descriptor(&descriptor, std::path::Path::new(&file.path))
                 .and_then(|type_project| {
                     whitespace.apply(|| {
-                        compile_sfc_for_adapter_with_project(
-                            &descriptor,
-                            compile_opts,
+                        mode.compile(CompileCall {
+                            descriptor: &descriptor,
+                            options: compile_opts,
                             template_syntax,
-                            custom_elements.clone(),
+                            custom_elements: custom_elements.clone(),
                             // A requested map is the compiler's structured SFC module map.
-                            sfc_codegen_options(
+                            codegen_options: sfc_codegen_options(
                                 include_source_map,
                                 opts.runtime_module_name.as_deref(),
                                 opts.runtime_global_name.as_deref(),
                             ),
                             script_output,
-                            experimentals.sfc_options(),
-                            opts.nuxt_page_meta.unwrap_or(false),
-                            type_project.as_deref(),
-                        )
-                        .map(|result| {
+                            experimentals: experimentals.sfc_options(),
+                            nuxt_page_meta: opts.nuxt_page_meta.unwrap_or(false),
+                            project: type_project.as_deref(),
+                        })
+                        .map(|(result, paths)| {
                             (
                                 type_project.track(result),
                                 type_project_to_napi(&type_project),
+                                paths,
                             )
                         })
                     })
                 });
 
             match compile_result {
-                Ok((result, type_project)) => {
+                Ok((result, type_project, paths)) => {
                     success_count.fetch_add(1, Ordering::Relaxed);
                     // Empty diagnostic vectors are the common case; skip the
                     // per-element map/collect (and the empty-array boundary
@@ -284,55 +300,61 @@ fn compile_sfc_batch_with_results_inner(
                     let code: String = code.into();
                     let module_shape = shape.map(ModuleShapeNapi::from);
                     let map = map.and_then(|map| serde_json::to_string(&map).ok());
+                    M::row(
+                        BatchFileResultNapi {
+                            path: file.path,
+                            module_shape,
+                            type_project,
+                            code,
+                            map,
+                            css: result.css.map(Into::into),
+                            scope_id: scope_id.into(),
+                            has_scoped,
+                            errors,
+                            warnings,
+                            template_hash,
+                            style_hash,
+                            script_hash,
+                            styles,
+                            custom_blocks,
+                            macro_artifacts,
+                            dependencies: dependencies_to_napi(result.dependencies),
+                        },
+                        paths,
+                    )
+                }
+                Err(error) => M::row(
                     BatchFileResultNapi {
                         path: file.path,
-                        module_shape,
-                        type_project,
-                        code,
-                        map,
-                        css: result.css.map(Into::into),
+                        code: String::new(),
+                        map: None,
+                        css: None,
                         scope_id: scope_id.into(),
                         has_scoped,
-                        errors,
-                        warnings,
+                        errors: vec![error.message.into()],
+                        warnings: vec![],
                         template_hash,
                         style_hash,
                         script_hash,
                         styles,
                         custom_blocks,
-                        macro_artifacts,
-                        dependencies: dependencies_to_napi(result.dependencies),
-                    }
-                }
-                Err(error) => BatchFileResultNapi {
-                    path: file.path,
-                    code: String::new(),
-                    map: None,
-                    css: None,
-                    scope_id: scope_id.into(),
-                    has_scoped,
-                    errors: vec![error.message.into()],
-                    warnings: vec![],
-                    template_hash,
-                    style_hash,
-                    script_hash,
-                    styles,
-                    custom_blocks,
-                    macro_artifacts: vec![],
-                    dependencies: None,
-                    module_shape: None,
-                    type_project: None,
-                },
+                        macro_artifacts: vec![],
+                        dependencies: None,
+                        module_shape: None,
+                        type_project: None,
+                    },
+                    M::Paths::default(),
+                ),
             }
         })
         .collect();
 
     let success = success_count.load(Ordering::Relaxed);
 
-    Ok(BatchCompileResultWithFilesNapi {
+    Ok(M::batch(
         results,
-        success_count: success as u32,
-        failed_count: (total_count - success) as u32,
-        time_ms: start.elapsed().as_secs_f64() * 1000.0,
-    })
+        success as u32,
+        (total_count - success) as u32,
+        start.elapsed().as_secs_f64() * 1000.0,
+    ))
 }

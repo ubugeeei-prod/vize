@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import type { BatchOptions, FileInput, FileResult, NativeApi } from "./imported-props-types.ts";
 
 type Api = "results" | "targets";
-type Mode = "ordinary" | "dependency-throw" | "array-throw" | "reentrant";
+type Mode = "ordinary" | "field-throw" | "array-throw" | "reentrant";
+type Field = "map" | "dependencies";
 type Native = Pick<NativeApi, "compileSfcBatchWithResults" | "compileSfcBatchForTargets">;
 type Packet = ReturnType<Native["compileSfcBatchWithResults"]>;
 const options: BatchOptions = { includeSourceMap: true, inlineTemplate: true, isProd: true };
@@ -29,15 +30,19 @@ function name(file: string): string {
   return path.basename(file);
 }
 
-function expected(packets: Packet[], nested?: Packet[]): string {
+function expected(
+  packets: Packet[],
+  nested?: Packet[],
+  nestedField: Field = "dependencies",
+): string {
   let trace = "";
   let entered = false;
   for (const packet of packets) {
     for (const [index, row] of packet.results.entries()) {
-      if (Object.hasOwn(row, "map")) trace += `map:${name(row.path)}\n`;
-      if (Object.hasOwn(row, "dependencies")) {
-        trace += `dependencies:${name(row.path)}\n`;
-        if (nested && !entered) {
+      for (const field of ["map", "dependencies"] as const) {
+        if (!Object.hasOwn(row, field)) continue;
+        trace += `${field}:${name(row.path)}\n`;
+        if (nested && !entered && field === nestedField) {
           entered = true;
           trace += expected(nested);
         }
@@ -49,8 +54,15 @@ function expected(packets: Packet[], nested?: Packet[]): string {
 }
 
 /** Execute before measurements, in a different process so cold stays cold. */
-export function observableOrder(native: Native, files: FileInput[], inner: FileInput) {
+export function observableOrder(
+  native: Native,
+  files: FileInput[],
+  inner: FileInput,
+  dependencyRows: readonly boolean[] = [true, true],
+) {
   assert.equal(files.length, 2);
+  assert.equal(dependencyRows.length, files.length);
+  const eventField = dependencyRows.some(Boolean) ? "dependencies" : "map";
   const known = new Set([...files.map((file) => file.path), inner.path]);
   const ordinaryInner = call(native, "results", [inner]);
   const controls: Record<string, unknown> = {};
@@ -65,16 +77,20 @@ export function observableOrder(native: Native, files: FileInput[], inner: FileI
         assert.equal(descriptor.configurable, true);
         assert.equal(descriptor.writable, true);
       }
+      if (dependencyRows.every((tracked) => !tracked)) {
+        for (const row of packet.results) assert.equal(Object.hasOwn(row, "dependencies"), false);
+      }
     }
-    for (const row of ordinary.at(0)?.results ?? []) {
+    for (const [index, row] of (ordinary.at(0)?.results ?? []).entries()) {
       assert.equal(typeof row.map, "string");
-      assert((row.dependencies?.length ?? 0) > 0);
+      assert.equal((row.dependencies?.length ?? 0) > 0, dependencyRows[index]);
+      if (!dependencyRows[index]) assert.equal(Object.hasOwn(row, "dependencies"), false);
     }
-    for (const mode of ["ordinary", "dependency-throw", "array-throw", "reentrant"] as const) {
-      const captured = capture(native, api, mode, files, inner, known);
-      let trace = expected(ordinary, mode === "reentrant" ? ordinaryInner : undefined);
-      if (mode === "dependency-throw") {
-        const end = trace.indexOf("\n", trace.indexOf("dependencies:")) + 1;
+    for (const mode of ["ordinary", "field-throw", "array-throw", "reentrant"] as const) {
+      const captured = capture(native, api, mode, files, inner, known, eventField);
+      let trace = expected(ordinary, mode === "reentrant" ? ordinaryInner : undefined, eventField);
+      if (mode === "field-throw") {
+        const end = trace.indexOf("\n", trace.indexOf(`${eventField}:`)) + 1;
         trace = trace.slice(0, end);
       }
       if (mode === "array-throw") {
@@ -95,10 +111,12 @@ export function observableOrder(native: Native, files: FileInput[], inner: FileI
         if (mode === "reentrant") {
           assert(captured.nested);
           assert.deepEqual(stable(captured.nested), stable(ordinaryInner));
-          assert.notEqual(
-            captured.packets.at(0)?.results.at(0)?.dependencies,
-            captured.nested.at(0)?.results.at(0)?.dependencies,
-          );
+          for (const row of captured.packets.flatMap((packet) => packet.results)) {
+            if (!row.dependencies) continue;
+            for (const nested of captured.nested.flatMap((packet) => packet.results)) {
+              if (nested.dependencies) assert.notEqual(row.dependencies, nested.dependencies);
+            }
+          }
         }
       }
       controls[`${api}/${mode}`] = { trace, threwSentinel: captured.threwSentinel };
@@ -115,6 +133,7 @@ function capture(
   files: FileInput[],
   inner: FileInput,
   known: Set<string>,
+  eventField: Field,
 ) {
   let trace = "";
   let entered = false;
@@ -145,8 +164,8 @@ function capture(
         set(this: FileResult, value: unknown) {
           if (known.has(this.path)) {
             trace += `${field}:${name(this.path)}\n`;
-            if (field === "dependencies") {
-              if (mode === "dependency-throw") throw sentinel;
+            if (field === eventField) {
+              if (mode === "field-throw") throw sentinel;
               if (mode === "reentrant" && !entered) {
                 entered = true;
                 nested = call(native, "results", [inner]);
@@ -206,8 +225,48 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const file of files) fs.writeFileSync(file.path, file.source);
   const inner = files.at(2);
   assert(inner);
+  const inline = ["InlineAlpha.vue", "InlineBeta.vue", "InlineReentrant.vue"].map((file) => ({
+    path: path.join(root, file),
+    source:
+      '<script setup lang="ts">const props = defineProps<{ label: string }>()</script><template><div>{{ props.label }}</div></template>',
+  }));
+  for (const file of inline) fs.writeFileSync(file.path, file.source);
+  const inlineInner = inline.at(2);
+  const inlineAlpha = inline.at(0);
+  const importedBeta = files.at(1);
+  assert(inlineInner && inlineAlpha && importedBeta);
+  const invalid = {
+    path: path.join(root, "Invalid.vue"),
+    source: '<script setup lang="ts">const = </script>',
+  };
+  fs.writeFileSync(invalid.path, invalid.source);
   const native = createRequire(import.meta.url)(path.resolve(binding)) as NativeApi;
-  const controls = observableOrder(native, files.slice(0, 2), inner);
+  const controls: Record<string, unknown> = {
+    imported: observableOrder(native, files.slice(0, 2), inner),
+    inline: observableOrder(native, inline.slice(0, 2), inlineInner, [false, false]),
+    mixed: observableOrder(native, [inlineAlpha, importedBeta], inner, [false, true]),
+  };
+  for (const api of ["results", "targets"] as const) {
+    for (const [kind, input] of [
+      ["empty", []],
+      ["error", [invalid]],
+    ] as const) {
+      const packets = call(native, api, [...input]);
+      assert.equal(packets.length, api === "results" ? 1 : 2);
+      for (const packet of packets) {
+        assert.equal(packet.results.length, input.length);
+        assert.equal(packet.successCount, 0);
+        assert.equal(packet.failedCount, input.length);
+        assert(packet.results.every((row) => !Object.hasOwn(row, "dependencies")));
+        for (const row of packet.results) {
+          assert(row.errors.length > 0);
+          assert.equal(row.code, "");
+          assert.equal(Object.hasOwn(row, "map"), false);
+        }
+      }
+      controls[`${api}/${kind}`] = stable(packets);
+    }
+  }
   fs.writeFileSync(
     destination,
     JSON.stringify(
