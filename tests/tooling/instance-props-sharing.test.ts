@@ -14,6 +14,9 @@ function diagnostics(extension: string, boxedComponent = false) {
   const entry = path.join(root, `npm/cli/virtual-ts.d.${extension}`);
   const relative = path.relative(directory, entry).split(path.sep).join("/");
   const source = oracle.replace('"#sdk-entry"', JSON.stringify(relative));
+  const normalize = (name: string) => path.resolve(name).split(path.sep).join("/");
+  const consumerPath = normalize(file);
+  const entryPath = normalize(entry);
   const options: ts.CompilerOptions = {
     strict: true,
     noEmit: true,
@@ -27,11 +30,11 @@ function diagnostics(extension: string, boxedComponent = false) {
   const host = ts.createCompilerHost(options);
   const read = host.readFile.bind(host);
   const exists = host.fileExists.bind(host);
-  host.fileExists = (name) => name === file || exists(name);
+  host.fileExists = (name) => normalize(name) === consumerPath || exists(name);
   host.readFile = (name) => {
-    if (name === file) return source;
+    if (normalize(name) === consumerPath) return source;
     const original = read(name);
-    if (!boxedComponent || name !== entry || !original) return original;
+    if (!boxedComponent || normalize(name) !== entryPath || !original) return original;
     const parsed = ts.createSourceFile(entry, original, ts.ScriptTarget.Latest, true);
     const declaration = parsed.statements.find(
       (node): node is ts.TypeAliasDeclaration =>
