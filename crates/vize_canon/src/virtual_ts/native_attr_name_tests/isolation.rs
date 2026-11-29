@@ -1,4 +1,6 @@
-use super::{SCRIPT, generate_template, generate_template_at, generate_template_with_script};
+use super::{
+    SCRIPT, VirtualTsOutput, generate_template, generate_template_at, generate_template_with_script,
+};
 
 const ELEMENT: &str = "<div class=\"ok\"></div>\n";
 const OPEN: &str = "  void (() => {\n";
@@ -134,21 +136,63 @@ fn isolated_name_mappings_keep_unicode_offsets_and_later_expression_ranges() {
         })
         .collect();
     assert_eq!(actual, expected, "complete UTF-8 native-name ranges");
-    let label_ranges: Vec<_> = output
-        .mapping
-        .spans()
-        .iter()
-        .filter(|span| &output.code[span.gen_range.clone()] == "label")
-        .map(|span| span.src_range.clone())
-        .collect();
     let expected_labels: Vec<_> = template
         .match_indices("label")
         .map(|(start, _)| (offset as usize + start)..(offset as usize + start + "label".len()))
         .collect();
     assert_eq!(
-        label_ranges, expected_labels,
+        mapped_template_labels(&output, offset),
+        expected_labels,
         "all later binding/interpolation ranges"
     );
+    let refused_script = format!("{SCRIPT}\nconst __vize_native_key_refusal = 0;\n");
+    let refused = generate_template_at(&template, false, &refused_script, offset);
+    assert_eq!(refused.code.matches(OPEN).count(), 0);
+    assert_eq!(
+        mapped_template_labels(&refused, offset),
+        expected_labels,
+        "the unchanged template's unsplit mapping contract"
+    );
+}
+
+/// Bound native values are exact sub-spans of their whole-declaration row;
+/// interpolations can be whole rows. Exercise the public sub-span-aware
+/// diagnostic mapper for every retained value, including both endpoints.
+fn mapped_template_labels(output: &VirtualTsOutput, offset: u32) -> Vec<std::ops::Range<usize>> {
+    let mut labels: Vec<_> = output
+        .mapping
+        .spans()
+        .iter()
+        .flat_map(|span| {
+            std::iter::once((span.gen_range.clone(), span.src_range.clone())).chain(
+                span.sub_spans
+                    .iter()
+                    .map(|part| (part.gen_range.clone(), part.src_range.clone())),
+            )
+        })
+        .filter(|(generated, source)| {
+            source.start >= offset as usize && &output.code[generated.clone()] == "label"
+        })
+        .collect();
+    labels.sort_by_key(|(_, source)| source.start);
+    for (generated, source) in &labels {
+        assert_eq!(
+            output
+                .mapping
+                .diagnostic_range_to_authored(generated.start, generated.end),
+            Some((source.start, source.end))
+        );
+        let owner = output.mapping.span_at_generated(generated.start).unwrap();
+        assert_eq!(
+            crate::virtual_ts::mapping::map_generated_offset_to_source(owner, generated.start),
+            source.start
+        );
+        assert_eq!(
+            crate::virtual_ts::mapping::map_generated_end_offset_to_source(owner, generated.end),
+            source.end
+        );
+    }
+    labels.into_iter().map(|(_, source)| source).collect()
 }
 
 #[test]
