@@ -1,7 +1,8 @@
 //! Non-block Vue creation for producer-owned opaque child values.
 use super::{EmitCx, buf::Buf};
+use crate::targets::dom::artifact::buf::DomLinks;
 
-impl EmitCx<'_> {
+impl<L: DomLinks> EmitCx<'_, L> {
     pub(super) fn use_open_block(&mut self) {
         if !self.untracked_children {
             self.buf.use_open_block();

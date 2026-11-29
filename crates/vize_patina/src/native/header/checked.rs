@@ -101,6 +101,9 @@ impl<'o, 'a> CheckedAttribute<'o, 'a> {
     pub(in crate::native) fn range(&self) -> Span {
         self.range
     }
+    pub(in crate::native) fn name_range(&self) -> Span {
+        self.head_span
+    }
     pub(in crate::native) fn directive(&self) -> Option<DirectiveName> {
         self.head
     }

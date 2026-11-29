@@ -2,7 +2,9 @@
 
 use super::SfcScriptOutputMode;
 use super::root_match::prepare_root_patterned_template;
-use crate::compile::targets::{TargetsCall, compile_sfc_targets_inner};
+use crate::compile::targets::{
+    TargetsCall, compile_sfc_targets_inner, compile_sfc_targets_inner_with_dependency_capture,
+};
 use crate::types::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcCompileResult, SfcDescriptor, SfcError,
 };
@@ -52,6 +54,36 @@ pub fn compile_sfc_for_adapter_targets_with_project(
     nuxt_page_meta: bool,
     project: Option<&crate::script::SfcTypeProject>,
 ) -> SfcTargetsCompileResult {
+    compile_with_dependency_capture(
+        descriptor,
+        options,
+        targets,
+        template_syntax,
+        custom_elements,
+        codegen_options,
+        experimental_options,
+        nuxt_page_meta,
+        project,
+        None,
+    )
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "explicit dependency output parameter"
+)]
+pub(super) fn compile_with_dependency_capture(
+    descriptor: &SfcDescriptor,
+    options: &SfcCompileOptions,
+    targets: &[SfcCompileTarget],
+    template_syntax: TemplateSyntaxMode,
+    custom_elements: &CustomElementMatcher,
+    codegen_options: &CodegenOptions,
+    experimental_options: &SfcCompileExperimentalOptions,
+    nuxt_page_meta: bool,
+    project: Option<&crate::script::SfcTypeProject>,
+    dependency_capture: Option<&crate::compile::dependency_products::DependencyCapture<'_>>,
+) -> SfcTargetsCompileResult {
     let refused = |error: SfcError| SfcTargetsCompileResult {
         results: targets.iter().map(|_| Err(error.clone())).collect(),
         dependencies_shared: false,
@@ -71,20 +103,26 @@ pub fn compile_sfc_for_adapter_targets_with_project(
             Ok(prepared) => prepared,
             Err(error) => return refused(error),
         };
-    let mut compiled = compile_sfc_targets_inner(
-        &descriptor,
-        options,
-        targets,
-        &TargetsCall {
-            template_syntax,
-            custom_elements,
-            codegen_options,
-            experimental_options,
-            nuxt_page_meta,
-            type_project: project,
-            pug_source_map: pug_source_map.as_ref(),
-        },
-    );
+    let call = TargetsCall {
+        template_syntax,
+        custom_elements,
+        codegen_options,
+        experimental_options,
+        nuxt_page_meta,
+        type_project: project,
+        pug_source_map: pug_source_map.as_ref(),
+    };
+    let mut compiled = if let Some(capture) = dependency_capture {
+        compile_sfc_targets_inner_with_dependency_capture(
+            &descriptor,
+            options,
+            targets,
+            &call,
+            Some(capture),
+        )
+    } else {
+        compile_sfc_targets_inner(&descriptor, options, targets, &call)
+    };
     // As a separate compile does: the template's includes come first, and its
     // warnings last.
     let shared = compiled.dependencies_shared;

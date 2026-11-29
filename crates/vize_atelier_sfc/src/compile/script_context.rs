@@ -1,15 +1,16 @@
 //! Assemble macro type information through one selected project authority.
 
-use crate::script::ScriptCompileContext;
+use crate::script::{BatchDependencyNames, ScriptCompileContext, SharedDependencyPaths};
 use crate::types::{SfcDescriptor, SfcError};
 use vize_l0::String;
 
+use super::dependency_products::{DependencyCapture, DependencyProducts};
 use super::is_ts_lang;
 
 pub(super) struct CollectedContext {
     pub context: ScriptCompileContext,
     pub imports: Vec<(String, String)>,
-    pub dependencies: Vec<String>,
+    pub dependencies: DependencyProducts,
 }
 
 pub(super) fn collect(
@@ -17,6 +18,23 @@ pub(super) fn collect(
     source: &str,
     filename: &str,
     project: Option<&crate::script::SfcTypeProject>,
+    capture: Option<&DependencyCapture<'_>>,
+) -> Result<CollectedContext, SfcError> {
+    collect_with_dependency_names(
+        descriptor,
+        source,
+        filename,
+        project,
+        capture.map(|capture| capture.names),
+    )
+}
+
+pub(super) fn collect_with_dependency_names(
+    descriptor: &SfcDescriptor<'_>,
+    source: &str,
+    filename: &str,
+    project: Option<&crate::script::SfcTypeProject>,
+    names: Option<&BatchDependencyNames>,
 ) -> Result<CollectedContext, SfcError> {
     let mut context = ScriptCompileContext::new(source);
     if let Some(script) = descriptor.script.as_ref() {
@@ -32,29 +50,37 @@ pub(super) fn collect(
     };
     let mut imports = Vec::new();
     let mut dependencies = Vec::new();
+    let mut shared_dependencies: Option<Box<SharedDependencyPaths>> = None;
     let mut declarations = Vec::new();
     let mut bindings = Vec::new();
     if let Some(script) = descriptor.script_setup.as_ref() {
         let collected = context
-            .try_collect_imported_types_from_path(
+            .try_collect_imported_types_with_dependency_names(
                 source,
                 filename,
                 is_ts_lang(script.lang.as_deref()),
                 project,
+                names,
             )
             .map_err(error)?;
         imports.extend(collected.imports);
         dependencies.extend(collected.dependencies);
+        if let Some(paths) = collected.shared_dependencies {
+            shared_dependencies
+                .get_or_insert_with(Default::default)
+                .extend(*paths);
+        }
         declarations.extend(collected.declarations);
         bindings.extend(collected.bindings);
     }
     if let Some(script) = descriptor.script.as_ref() {
         let collected = context
-            .try_collect_imported_types_from_path(
+            .try_collect_imported_types_with_dependency_names(
                 &script.content,
                 filename,
                 is_ts_lang(script.lang.as_deref()),
                 project,
+                names,
             )
             .map_err(error)?;
         imports.extend(collected.imports);
@@ -65,6 +91,11 @@ pub(super) fn collect(
             dependencies.extend(collected.dependencies);
             dependencies.sort();
             dependencies.dedup();
+        }
+        if let Some(paths) = collected.shared_dependencies {
+            shared_dependencies
+                .get_or_insert_with(Default::default)
+                .extend(*paths);
         }
         declarations.extend(collected.declarations);
         bindings.extend(collected.bindings);
@@ -82,7 +113,7 @@ pub(super) fn collect(
     Ok(CollectedContext {
         context,
         imports,
-        dependencies,
+        dependencies: DependencyProducts::new(dependencies, shared_dependencies),
     })
 }
 

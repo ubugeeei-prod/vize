@@ -8,8 +8,9 @@ use vize_l2::provenance::NoProvenance;
 use vize_l1_to_l2::lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy};
 use vize_l1_to_l2::pass::{TransformProfile, run_dom_transform_with_profile};
 
-use super::run::{DomEmitObservation, emit_dom_observed};
+use super::run::{DomEmitObservation, EmitBody, emit_dom_observed_linked};
 use super::{DomEmit, DomEmitOptions, EmitError};
+use crate::write::NoLinks;
 
 #[cfg(any())]
 mod preflight;
@@ -17,6 +18,12 @@ pub use preflight::{
     SurfacePreflight, emit_dom_source_with_preflight,
     emit_dom_source_with_preflight_and_environment,
     emit_dom_source_with_preflight_environment_and_syntax,
+};
+
+#[cfg(any())]
+mod recorded;
+pub use recorded::{
+    RecordedDomEmit, emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax,
 };
 
 #[cfg(any())]
@@ -244,6 +251,41 @@ pub(super) fn emit_dom_source_with_options_and_observer<'a, O: PassObserver>(
     development: bool,
     preflight: Option<&mut dyn SurfacePreflight>,
 ) -> Result<DomEmitObservation, EmitError> {
+    emit_dom_source_with_options_and_observer_linked::<O, NoLinks>(
+        allocator,
+        source,
+        caps,
+        options,
+        observer,
+        syntax,
+        strict_slot_params,
+        no_slotted,
+        development,
+        preflight,
+    )
+    .map(|(observation, NoLinks)| observation)
+}
+
+/// [`emit_dom_source_with_options_and_observer`] with the render code's
+/// template links kept in `L`; inlined so the non-recording entry compiles to
+/// the function it was.
+#[inline(always)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "existing source compilation inputs and optional borrowed validation"
+)]
+fn emit_dom_source_with_options_and_observer_linked<'a, O: PassObserver, L: EmitBody>(
+    allocator: &'a Allocator,
+    source: &'a str,
+    caps: LegacyCaps,
+    options: &DomEmitOptions<'_>,
+    observer: &mut O,
+    syntax: TemplateSyntaxMode,
+    strict_slot_params: bool,
+    no_slotted: bool,
+    development: bool,
+    preflight: Option<&mut dyn SurfacePreflight>,
+) -> Result<(DomEmitObservation, L), EmitError> {
     ensure_sufficient_stack(|| {
         let (tree, errors) = parse_with_options_and_caps(
             allocator,
@@ -274,7 +316,7 @@ pub(super) fn emit_dom_source_with_options_and_observer<'a, O: PassObserver>(
             profile = profile.without_static_analysis();
         }
         let facts = run_dom_transform_with_profile(&mut lowered, observer, profile);
-        emit_dom_observed(
+        emit_dom_observed_linked::<_, L>(
             &lowered,
             &facts,
             options,

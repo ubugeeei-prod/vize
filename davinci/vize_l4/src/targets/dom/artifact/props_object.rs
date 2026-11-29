@@ -2,6 +2,7 @@ mod bind_pair;
 mod hoist_gap;
 mod pieces;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 pub(in crate::targets::dom::artifact) use hoist_gap::check as check_hoist_gap;
 pub(in crate::targets::dom::artifact) use hoist_gap::shipped_constant;
@@ -25,8 +26,8 @@ pub(super) struct PropsObjectOptions<'a> {
     pub force_multiline: bool,
 }
 
-pub(super) fn emit_props_object(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_props_object<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     pieces: &[Piece<'_>],
     options: PropsObjectOptions<'_>,
 ) -> Result<(), EmitError> {
@@ -74,13 +75,13 @@ pub(super) fn emit_props_object(
             cx.buf.indent();
             cx.buf.newline();
             cx.buf.push("key: ");
-            cx.buf.push(key);
+            cx.push_noted(key);
             cx.buf.deindent();
             cx.buf.newline();
             cx.buf.push("}");
         } else {
             cx.buf.push("{ key: ");
-            cx.buf.push(key);
+            cx.push_noted(key);
             cx.buf.push(" }");
         }
         return Ok(());
@@ -111,7 +112,7 @@ pub(super) fn emit_props_object(
             cx.buf.newline();
         }
         cx.buf.push("key: ");
-        cx.buf.push(key);
+        cx.push_noted(key);
         i = 1;
     }
     let mut emitted_merged = StdVec::new();
@@ -151,6 +152,11 @@ pub(super) fn emit_props_object(
             cx.buf.push(" ");
         }
         match piece {
+            // The compatibility codegen writes the static props of a keyed
+            // branch or loop item without links.
+            Piece::Attr(attr) if L::RECORDING && (if_key.is_some() || cx.buf.quiet_static()) => {
+                bind_pair::emit_unlinked_static_pair(cx, attr);
+            }
             Piece::Attr(attr) => emit_static_pair(cx, attr),
             Piece::Bind(bind) => {
                 emit_bind_pair(cx, pieces, bind, skip_normalize, is_plain_element)?
@@ -168,15 +174,27 @@ pub(super) fn emit_props_object(
                         Site::Expression
                     },
                 )?;
-                super::model_key::emit_value(cx, *name, source.as_str())?
+                if L::RECORDING {
+                    super::model_key::emit_value_linked(cx, *name, model, source.as_str())?;
+                } else {
+                    super::model_key::emit_value(cx, *name, source.as_str())?;
+                }
             }
             Piece::ModelUpdate { key, model, .. } => {
                 let source = super::model::js_source(model)?;
                 super::model_key::emit_update(cx, key, model, source.as_str())?
             }
             Piece::ModelModifiers {
-                name, modifiers, ..
-            } => super::model_key::emit_modifiers(cx, name, modifiers)?,
+                name,
+                modifiers,
+                span,
+            } => {
+                if L::RECORDING {
+                    super::model_key::emit_modifiers_linked(cx, name, modifiers, *span)?;
+                } else {
+                    super::model_key::emit_modifiers(cx, name, modifiers)?;
+                }
+            }
         }
         i += 1;
     }
@@ -246,7 +264,11 @@ pub(super) fn pieces_have_static_attr(pieces: &[Piece<'_>], name: &str) -> bool 
 
 /// The shipped scan reads the node's content — the padded attribute
 /// value — so `@click=" go "` is an inline handler by its spaces alone.
-fn pieces_have_inline_on(cx: &EmitCx<'_>, pieces: &[Piece<'_>], is_component: bool) -> bool {
+fn pieces_have_inline_on<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    pieces: &[Piece<'_>],
+    is_component: bool,
+) -> bool {
     pieces.iter().any(|piece| match piece {
         // `has_inline_handler`'s first arm: a handler the lane will cache
         // spells a `_cache[n] || (…)` slot, which the shipped layout
@@ -267,7 +289,12 @@ fn pieces_have_inline_on(cx: &EmitCx<'_>, pieces: &[Piece<'_>], is_component: bo
 
 /// Vue keeps an authored identifier a simple expression even when it reads
 /// `_unref(fn)`; any other method reference passed uncached is compound.
-fn is_inline_value(cx: &EmitCx<'_>, expr: &ExprRef<'_>, content: &str, is_component: bool) -> bool {
+fn is_inline_value<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    expr: &ExprRef<'_>,
+    content: &str,
+    is_component: bool,
+) -> bool {
     // Uncached component references keep the authored expression's layout,
     // even when TypeScript erasure turns that expression into an identifier.
     if is_component && on::bypasses_component_cache(cx, expr) {

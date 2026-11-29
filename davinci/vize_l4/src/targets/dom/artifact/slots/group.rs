@@ -1,3 +1,4 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l2::op::{IfOp, Op, Region};
@@ -8,11 +9,11 @@ use crate::targets::dom::artifact::{EmitCx, EmitError, UnsupportedReason as Reas
 use vize_l2::analysis::slot_facts::{SlotAnalysis, SlotCarrier, SlotParams};
 use vize_l2::walk::PageWalk;
 
-pub(super) fn collect_pieces(
-    cx: &mut EmitCx<'_>,
+pub(super) fn collect_pieces<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     children: &Region<'_>,
     facts: &SlotAnalysis,
-    buckets: &mut [StdVec<SlotPiece>],
+    buckets: &mut [StdVec<SlotPiece<L>>],
 ) -> Result<(), EmitError> {
     let mut group_keys = group_branch_key_starts(cx, children, facts);
     if children
@@ -109,8 +110,8 @@ fn scoped_params(params: &SlotParams) -> Option<&str> {
     }
 }
 
-fn group_branch_key_starts(
-    cx: &EmitCx<'_>,
+fn group_branch_key_starts<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     children: &Region<'_>,
     facts: &SlotAnalysis,
 ) -> StdVec<u32> {
@@ -171,11 +172,11 @@ fn group_branch_key_starts(
         .collect()
 }
 
-fn with_group_if_key<T>(
-    cx: &mut EmitCx<'_>,
+fn with_group_if_key<T, L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     group_keys: &mut [u32],
     idx: usize,
-    write: impl FnOnce(&mut EmitCx<'_>) -> Result<T, EmitError>,
+    write: impl FnOnce(&mut EmitCx<'_, L>) -> Result<T, EmitError>,
 ) -> Result<T, EmitError> {
     let saved = cx.if_branch_key;
     // One key start per group; a missing one keeps the current key.
@@ -188,13 +189,17 @@ fn with_group_if_key<T>(
     result
 }
 
-fn region_branch_key_count(cx: &EmitCx<'_>, region: &Region<'_>, walk: &mut PageWalk) -> u32 {
+fn region_branch_key_count<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    region: &Region<'_>,
+    walk: &mut PageWalk,
+) -> u32 {
     region.ops.iter().fold(0u32, |count, op| {
         count.saturating_add(op_branch_key_count(cx, op, walk))
     })
 }
 
-fn op_branch_key_count(cx: &EmitCx<'_>, op: &Op<'_>, walk: &mut PageWalk) -> u32 {
+fn op_branch_key_count<L: DomLinks>(cx: &EmitCx<'_, L>, op: &Op<'_>, walk: &mut PageWalk) -> u32 {
     let id = walk.mint();
     match op {
         Op::Element(element) => {
@@ -230,7 +235,11 @@ fn op_branch_key_count(cx: &EmitCx<'_>, op: &Op<'_>, walk: &mut PageWalk) -> u32
     }
 }
 
-fn slot_if_branch_key_count(cx: &EmitCx<'_>, if_op: &IfOp<'_>, walk: &mut PageWalk) -> u32 {
+fn slot_if_branch_key_count<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    if_op: &IfOp<'_>,
+    walk: &mut PageWalk,
+) -> u32 {
     if_op.branches.iter().fold(0u32, |count, branch| {
         let Some(site) = first_slot_template(&branch.region) else {
             skip_ops_for_count(walk, &branch.region.ops);

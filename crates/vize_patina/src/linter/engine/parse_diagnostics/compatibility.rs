@@ -2,6 +2,7 @@
 
 use super::{LintResult, Linter, TEMPLATE_PARSE_RULE};
 use crate::diagnostic::LintDiagnostic;
+use crate::linter::PendingLintResult;
 use crate::markup::LintInput;
 use vize_atelier_sfc::SfcStyleBlock;
 use vize_l0::{Allocator, ErrorCode, FxHashSet, Span};
@@ -215,39 +216,68 @@ impl Linter {
         if !self.compatibility_template_parse_enabled() {
             return;
         }
-        let mut seen: FxHashSet<(u32, u32)> = result
+        let seen: FxHashSet<(u32, u32)> = result
             .diagnostics
             .iter()
             .map(|diagnostic| (diagnostic.start, diagnostic.end))
             .collect();
-        for style in styles {
-            let op = lower_style_block(allocator, style.content.as_ref(), style.loc.start as u32);
-            let Op::Element(element) = op else {
+        append_style_parse_findings(result, allocator, styles, seen);
+    }
+
+    /// This producer reads prior ranges, so derive its dedupe state before
+    /// handing only new ordinary findings to the private result bridge.
+    pub(crate) fn append_pending_style_parse_diagnostics(
+        &self,
+        result: &mut PendingLintResult,
+        allocator: &Allocator,
+        styles: &[SfcStyleBlock<'_>],
+    ) {
+        if !self.compatibility_template_parse_enabled() {
+            return;
+        }
+        let seen = result
+            .diagnostics
+            .iter()
+            .map(|diagnostic| (diagnostic.start, diagnostic.end))
+            .collect();
+        result
+            .append_rules_with(|rules| append_style_parse_findings(rules, allocator, styles, seen));
+    }
+}
+
+fn append_style_parse_findings(
+    result: &mut LintResult,
+    allocator: &Allocator,
+    styles: &[SfcStyleBlock<'_>],
+    mut seen: FxHashSet<(u32, u32)>,
+) {
+    for style in styles {
+        let op = lower_style_block(allocator, style.content.as_ref(), style.loc.start as u32);
+        let Op::Element(element) = op else {
+            continue;
+        };
+        for binding in &element.bindings {
+            let BindingOp::VueCssBind(binding) = binding else {
                 continue;
             };
-            for binding in &element.bindings {
-                let BindingOp::VueCssBind(binding) = binding else {
-                    continue;
-                };
-                let ExprRef::Opaque(opaque) = binding.value else {
-                    continue;
-                };
-                if !matches!(
-                    opaque.reason,
-                    OpaqueReason::ParseRejected | OpaqueReason::NestingRefused
-                ) || is_quoted_style_expression(style, opaque.span)
-                    || !seen.insert((opaque.span.start, opaque.span.end))
-                {
-                    continue;
-                }
-                result.error_count += 1;
-                result.diagnostics.push(LintDiagnostic::error(
-                    TEMPLATE_PARSE_RULE,
-                    ErrorCode::InvalidExpression.message(),
-                    opaque.span.start,
-                    opaque.span.end,
-                ));
+            let ExprRef::Opaque(opaque) = binding.value else {
+                continue;
+            };
+            if !matches!(
+                opaque.reason,
+                OpaqueReason::ParseRejected | OpaqueReason::NestingRefused
+            ) || is_quoted_style_expression(style, opaque.span)
+                || !seen.insert((opaque.span.start, opaque.span.end))
+            {
+                continue;
             }
+            result.error_count += 1;
+            result.diagnostics.push(LintDiagnostic::error(
+                TEMPLATE_PARSE_RULE,
+                ErrorCode::InvalidExpression.message(),
+                opaque.span.start,
+                opaque.span.end,
+            ));
         }
     }
 }

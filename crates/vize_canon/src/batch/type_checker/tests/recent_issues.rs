@@ -2,6 +2,7 @@ use super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diag
 mod allow_importing_ts_extensions;
 mod art_variant;
 mod art_variant_implicit_component;
+mod authored_vue_ambient;
 mod auto_imported_type_reexports;
 mod beyond_vue_tsc;
 mod component_event_assignment_scope;
@@ -42,7 +43,6 @@ mod fallthrough_known_attributes;
 mod generic_component_cast;
 mod generic_component_mount_slots;
 mod generic_component_parity;
-mod generic_constructor_model_payload;
 mod generic_constructor_slots;
 mod generic_inherit_attrs_open_tail;
 mod generic_local_indexing;

@@ -14,7 +14,10 @@ use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_l1_to_l2::lower::pug::PugBlockView;
 
 use crate::diagnostic::LintDiagnostic;
-use crate::linter::config::{LintResult, Linter};
+use crate::linter::PendingLintResult;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::linter::config::LintResult;
+use crate::linter::config::Linter;
 
 mod jade;
 
@@ -28,18 +31,18 @@ pub(in crate::linter::engine) struct PugView {
 
 pub(in crate::linter::engine) enum PugRoute {
     View(PugView),
-    Complete(LintResult),
+    Complete(PendingLintResult),
 }
 
 impl Linter {
     /// Lint `source` through its pug view, without its template when the
     /// template's lang has no in-tree grammar, or `None` for an HTML template.
-    pub(crate) fn lint_pug_sfc(&self, source: &str, filename: &str) -> Option<LintResult> {
+    pub(crate) fn lint_pug_sfc(&self, source: &str, filename: &str) -> Option<PendingLintResult> {
         match self.route_pug_sfc(source, filename)? {
             PugRoute::Complete(result) => Some(result),
             PugRoute::View(view) => {
                 let result = self.lint_sfc_view(&view.view.source, filename, true);
-                Some(map_result(&view, result))
+                Some(map_pending_result(&view, result))
             }
         }
     }
@@ -117,7 +120,7 @@ impl Linter {
         filename: &str,
         descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
         template_errors: &[vize_l0::diag::Diagnostic],
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let script_allocator = oxc_allocator::Allocator::default();
         let parses = crate::linter::sfc_scripts::lint_scripts(&script_allocator, descriptor);
         let scripts = crate::linter::sfc_scripts::ScriptSemantics::new(&parses);
@@ -141,27 +144,26 @@ impl Linter {
                         Some(&bare),
                         false,
                     );
-                result = Self::merge_lint_results(scripts, result);
+                result = Self::merge_pending_results(scripts, result);
             }
         } else {
-            super::super::super::script_rules::append_builtin_script_diagnostics(
-                self,
-                descriptor,
-                &scripts,
-                &mut result,
-                None,
-            );
-            super::super::super::css_rules::append_builtin_css_diagnostics(
-                self,
-                descriptor,
-                &mut result,
-                None,
-            );
+            result.append_rules_with(|rules| {
+                super::super::super::script_rules::append_builtin_script_diagnostics(
+                    self, descriptor, &scripts, rules, None,
+                );
+                super::super::super::css_rules::append_builtin_css_diagnostics(
+                    self, descriptor, rules, None,
+                );
+            });
         }
         // Rejected `v-bind()` expressions in styles do not depend on the
         // template grammar.
         let style_allocator = vize_l0::Allocator::default();
-        self.append_style_parse_diagnostics(&mut result, &style_allocator, &descriptor.styles);
+        self.append_pending_style_parse_diagnostics(
+            &mut result,
+            &style_allocator,
+            &descriptor.styles,
+        );
         let body_start = descriptor
             .template
             .as_ref()
@@ -170,12 +172,12 @@ impl Linter {
             if error.severity() != vize_l0::diag::Severity::Error {
                 continue;
             }
-            result.diagnostics.push(LintDiagnostic::error(
+            result.diagnostics.append_rules(vec![LintDiagnostic::error(
                 "parser/template",
                 error.message.as_str(),
                 body_start + error.span.start,
                 body_start + error.span.end,
-            ));
+            )]);
             result.error_count += 1;
         }
         self.append_sfc_document_rule_diagnostics(source, filename, result, Some(descriptor))
@@ -183,24 +185,32 @@ impl Linter {
 }
 
 /// Append findings, keeping the counts in step.
-fn add(result: &mut LintResult, diagnostics: Vec<LintDiagnostic>) {
-    for diagnostic in diagnostics {
+fn add(result: &mut PendingLintResult, diagnostics: Vec<LintDiagnostic>) {
+    for diagnostic in &diagnostics {
         match diagnostic.severity {
             crate::Severity::Error => result.error_count += 1,
             crate::Severity::Warning => result.warning_count += 1,
         }
-        result.diagnostics.push(diagnostic);
     }
+    result.diagnostics.append_rules(diagnostics);
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub(in crate::linter::engine) fn map_result(view: &PugView, result: LintResult) -> LintResult {
+    map_pending_result(view, result.into()).into_public()
+}
+
+pub(in crate::linter::engine) fn map_pending_result(
+    view: &PugView,
+    result: PendingLintResult,
+) -> PendingLintResult {
     let mut result = map_view_result(&view.view, result);
     add(&mut result, view.jade.clone());
     result
 }
 
-fn map_view_result(view: &PugBlockView, mut result: LintResult) -> LintResult {
-    for diagnostic in &mut result.diagnostics {
+fn map_view_result(view: &PugBlockView, mut result: PendingLintResult) -> PendingLintResult {
+    result.diagnostics.map_payloads(|diagnostic| {
         (diagnostic.start, diagnostic.end) = view.to_host(diagnostic.start, diagnostic.end);
         for label in &mut diagnostic.labels {
             (label.start, label.end) = view.to_host(label.start, label.end);
@@ -217,6 +227,6 @@ fn map_view_result(view: &PugBlockView, mut result: LintResult) -> LintResult {
                 (edit.start, edit.end) = view.to_host(edit.start, edit.end);
             }
         }
-    }
+    });
     result
 }

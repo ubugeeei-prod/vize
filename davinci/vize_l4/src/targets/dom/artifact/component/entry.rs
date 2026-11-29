@@ -3,6 +3,7 @@
 //! `hoist_static_inner` position its props are decided at. Split out of
 //! `component.rs` under the 350-line source budget.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::id::NodeId;
 use vize_l2::op::ComponentOp;
 
@@ -17,16 +18,16 @@ use super::emit_call;
 
 /// The template root's single component: the shipped
 /// `hoist_static(children, is_root = true)` position.
-pub(in crate::targets::dom::artifact) fn emit_root(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_root<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
     emit_top(cx, component, id, Position::Root)
 }
 
-fn emit_top(
-    cx: &mut EmitCx<'_>,
+fn emit_top<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     id: Option<NodeId>,
     position: Position,
@@ -42,8 +43,8 @@ fn emit_top(
     emit_block(cx, component, None, false, id, position)
 }
 
-fn emit_block(
-    cx: &mut EmitCx<'_>,
+fn emit_block<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     if_key: Option<&str>,
     for_item: bool,
@@ -53,7 +54,12 @@ fn emit_block(
     directive::wrap_component(cx, component, |cx| {
         cx.use_open_block();
         cx.use_component_block();
-        cx.buf.push("(");
+        // A loop item's block opens inside the loop's, which carries the link.
+        if L::RECORDING && !for_item {
+            cx.buf.push_mapped("(", component.span.start);
+        } else {
+            cx.buf.push("(");
+        }
         if !cx.untracked_children {
             cx.buf.push(Buf::open_block_alias());
             cx.buf.push("(), ");
@@ -66,8 +72,8 @@ fn emit_block(
     })
 }
 
-fn emit_vnode(
-    cx: &mut EmitCx<'_>,
+fn emit_vnode<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     if_key: Option<&str>,
     for_item: bool,
@@ -81,16 +87,16 @@ fn emit_vnode(
 }
 
 /// The vnode a `v-once` component caches: the plain nested call.
-pub(in crate::targets::dom::artifact) fn emit_once(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_once<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
     emit_vnode(cx, component, None, false, id, Position::Nested)
 }
 
-pub(in crate::targets::dom::artifact) fn emit_nested(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_nested<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
@@ -100,16 +106,16 @@ pub(in crate::targets::dom::artifact) fn emit_nested(
 /// A component child of the root fragment. The shipped lane hoists the
 /// root children as one list, so every one of them is visited at
 /// `is_root = true` — the multi-root sibling of [`emit_root`].
-pub(in crate::targets::dom::artifact) fn emit_fragment_root(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_fragment_root<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
     emit_at(cx, component, id, Position::Root)
 }
 
-fn emit_at(
-    cx: &mut EmitCx<'_>,
+fn emit_at<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     id: Option<NodeId>,
     position: Position,
@@ -131,8 +137,8 @@ fn emit_at(
     emit_vnode(cx, component, None, false, id, position)
 }
 
-pub(in crate::targets::dom::artifact) fn emit_if_branch(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_if_branch<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     key: &str,
     id: Option<NodeId>,
@@ -140,8 +146,8 @@ pub(in crate::targets::dom::artifact) fn emit_if_branch(
     emit_block(cx, component, Some(key), false, id, Position::Nested)
 }
 
-pub(in crate::targets::dom::artifact) fn emit_for_item(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_for_item<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     id: Option<NodeId>,
     key: Option<&str>,

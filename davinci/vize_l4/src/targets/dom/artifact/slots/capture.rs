@@ -1,6 +1,9 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l0::String;
+
+use crate::write::NoLinks;
 use vize_l2::op::{BindingOp, ElementOp, Op, Region, TextOp};
 
 use crate::targets::dom::artifact::children::{emit_slot_text_child, emit_slot_text_run};
@@ -12,12 +15,18 @@ use crate::targets::dom::artifact::{EmitCx, EmitError};
 /// slot numbers it wrote. The shipped codegen numbers a cache slot as it
 /// prints one, so the sites travel with the piece and are re-registered
 /// when it is pushed back ([`EmitCx::push_captured`]).
-pub(in crate::targets::dom::artifact) struct SlotPiece {
+pub(in crate::targets::dom::artifact) struct SlotPiece<L = NoLinks> {
     text: String,
     sites: StdVec<(usize, usize, u32)>,
+    /// The template links over [`SlotPiece::text`].
+    links: L,
 }
 
-impl SlotPiece {
+impl<L> SlotPiece<L> {
+    pub(in crate::targets::dom::artifact) fn links(&self) -> &L {
+        &self.links
+    }
+
     pub(in crate::targets::dom::artifact) fn as_str(&self) -> &str {
         self.text.as_str()
     }
@@ -27,10 +36,10 @@ impl SlotPiece {
     }
 }
 
-pub(in crate::targets::dom::artifact) fn emit_template_pieces(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_template_pieces<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     children: &Region<'_>,
-    bucket: &mut StdVec<SlotPiece>,
+    bucket: &mut StdVec<SlotPiece<L>>,
 ) -> Result<(), EmitError> {
     if children.ops.iter().all(is_whitespace_text) {
         for op in children.ops.iter() {
@@ -59,20 +68,22 @@ pub(in crate::targets::dom::artifact) fn emit_template_pieces(
     Ok(())
 }
 
-pub(in crate::targets::dom::artifact) fn capture_child(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn capture_child<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     op: &Op<'_>,
-) -> Result<SlotPiece, EmitError> {
+) -> Result<SlotPiece<L>, EmitError> {
     capture(cx, |cx| emit_slot_child(cx, op))
 }
 
-pub(in crate::targets::dom::artifact) fn capture(
-    cx: &mut EmitCx<'_>,
-    write: impl FnOnce(&mut EmitCx<'_>) -> Result<(), EmitError>,
-) -> Result<SlotPiece, EmitError> {
+pub(in crate::targets::dom::artifact) fn capture<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    write: impl FnOnce(&mut EmitCx<'_, L>) -> Result<(), EmitError>,
+) -> Result<SlotPiece<L>, EmitError> {
     let start = cx.buf.code.len();
     let site_start = cx.cache_sites.len();
+    let link_mark = cx.buf.link_mark();
     write(cx)?;
+    let links = cx.buf.split_links(link_mark, start);
     let text = String::from(cx.buf.code.as_str().get(start..).unwrap_or_default());
     let sites = cx
         .cache_sites
@@ -81,10 +92,10 @@ pub(in crate::targets::dom::artifact) fn capture(
         .map(|(offset, order_key, slot)| (offset - start, order_key - start, slot))
         .collect();
     cx.buf.code.truncate(start);
-    Ok(SlotPiece { text, sites })
+    Ok(SlotPiece { text, sites, links })
 }
 
-fn emit_slot_child(cx: &mut EmitCx<'_>, op: &Op<'_>) -> Result<(), EmitError> {
+fn emit_slot_child<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) -> Result<(), EmitError> {
     // The lone root of a conditional `createSlots` entry is the shipped
     // `if_branch_root`: only its children are hoisted (P3-17).
     let branch_root = !is_whitespace_text(op) && core::mem::take(&mut cx.slot_if_branch_root);
