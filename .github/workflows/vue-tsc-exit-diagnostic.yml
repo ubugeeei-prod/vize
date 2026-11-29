@@ -16,9 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04, blacksmith-4vcpu-ubuntu-2404]
-        mode: [default, single-threaded]
+        mode: [main-thread-code]
     env:
-      PROBE_FLAGS: ${{ matrix.mode == 'single-threaded' && '--single-threaded' || '' }}
+      PROBE_FLAGS: '--no-maglev-build-code-on-background'
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
