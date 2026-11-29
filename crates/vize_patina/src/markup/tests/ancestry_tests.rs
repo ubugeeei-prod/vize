@@ -136,16 +136,9 @@ fn run_over_template(source: &str) -> AncestryProbe {
     probe
 }
 
-fn run_over_jsx_oxc(source: &str) -> AncestryProbe {
-    let oxc_allocator = oxc_allocator::Allocator::default();
-    let parsed = vize_atelier_jsx::parse_module(&oxc_allocator, source, JsxLang::Jsx);
-    let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
-
-    let lint_allocator = Allocator::with_capacity(source.len() * 4 + 1024);
+fn run_over_jsx_projected(source: &str) -> AncestryProbe {
     let probe = AncestryProbe::default();
-    let mut lint = LintContext::new(&lint_allocator, source, "test.jsx");
-    let mut ctx = MarkupContext::new(&mut lint, &document);
-    document.visit_with(&probe, &mut ctx);
+    assert!(crate::markup::tests::visit_jsx(&probe, source, JsxLang::Jsx).is_empty());
     probe
 }
 
@@ -187,7 +180,7 @@ fn template_callbacks_observe_the_current_element_stack() {
 
 #[test]
 fn jsx_callbacks_observe_the_current_element_stack() {
-    let probe = run_over_jsx_oxc(
+    let probe = run_over_jsx_projected(
         r#"const C = () => <section id="root" onClick={go}>hello {name}<span>leaf</span></section>;"#,
     );
 
@@ -251,7 +244,7 @@ fn template_directive_scopes_do_not_reset_element_ancestry() {
 #[test]
 fn jsx_ancestry_tracks_elements_and_fragments() {
     let probe =
-        run_over_jsx_oxc("const C = () => <section><><p><span /></p></><aside /></section>;");
+        run_over_jsx_projected("const C = () => <section><><p><span /></p></><aside /></section>;");
 
     assert_eq!(
         probe.entries.into_inner(),
@@ -267,7 +260,8 @@ fn jsx_ancestry_tracks_elements_and_fragments() {
 
 #[test]
 fn jsx_attribute_value_roots_keep_the_host_traversal_parent() {
-    let probe = run_over_jsx_oxc("const C = () => <Panel header={<ul><li /></ul>}><p /></Panel>;");
+    let probe =
+        run_over_jsx_projected("const C = () => <Panel header={<ul><li /></ul>}><p /></Panel>;");
 
     assert_eq!(
         probe.entries.into_inner(),

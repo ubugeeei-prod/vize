@@ -41,6 +41,38 @@ mod placeholder_label_option_tests;
 mod require_datetime_tests;
 mod use_list_tests;
 
+/// Exercise the same retained-syntax L2 view (or explicit Relief refusal
+/// fallback) as the product JSX lint entry. No separate OXC facade exists.
+pub(crate) fn visit_jsx<R: super::MarkupRule>(
+    rule: &R,
+    source: &str,
+    lang: vize_atelier_jsx::JsxLang,
+) -> Vec<crate::LintDiagnostic> {
+    use super::{L2Markup, MarkupContext, MarkupDocument};
+    let arena = vize_l0::Allocator::with_capacity(source.len() * 4 + 1024);
+    let output =
+        vize_atelier_jsx::lower_source_with_lint_syntax(&arena, arena.as_oxc(), source, lang);
+    assert!(
+        output.diagnostics().is_empty(),
+        "{:?}",
+        output.diagnostics()
+    );
+    let mut diagnostics = Vec::new();
+    for root in output.roots() {
+        let markup = L2Markup::from_syntax_root(root);
+        let document = match markup.as_ref() {
+            Some(markup) => MarkupDocument::from_l2(markup, crate::ir::TemplateSyntax::Vue),
+            None => MarkupDocument::new(&root.lowered().root, crate::ir::TemplateSyntax::Vue),
+        }
+        .with_analysis(output.analysis());
+        let mut lint = crate::LintContext::new(&arena, source, "test.jsx");
+        let mut ctx = MarkupContext::new(&mut lint, &document);
+        document.visit_with(rule, &mut ctx);
+        diagnostics.extend(lint.into_diagnostics());
+    }
+    diagnostics
+}
+
 #[cfg(test)]
 #[expect(clippy::string_slice, reason = "tests assert by panicking")]
 mod markup_ir_tests {
@@ -188,17 +220,8 @@ mod markup_ir_tests {
     /// Run a markup rule over JSX projected **directly from the OXC AST** (no
     /// relief lowering), the path HTML-shaped rules use. Returns the diagnostic
     /// count.
-    fn run_over_jsx_oxc<R: MarkupRule>(rule: &R, source: &str) -> usize {
-        let oxc_allocator = oxc_allocator::Allocator::default();
-        let parsed = vize_atelier_jsx::parse_module(&oxc_allocator, source, JsxLang::Jsx);
-        let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
-
-        // The lint context still needs an arena; reuse a fresh carton allocator.
-        let lint_allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-        let mut lint = LintContext::new(&lint_allocator, source, "test.jsx");
-        let mut ctx = MarkupContext::new(&mut lint, &document);
-        document.visit_with(rule, &mut ctx);
-        lint.diagnostics().len()
+    fn run_over_jsx_projected<R: MarkupRule>(rule: &R, source: &str) -> usize {
+        crate::markup::tests::visit_jsx(rule, source, JsxLang::Jsx).len()
     }
 
     // ---- vue/require-v-for-key (Vue correctness) ----------------------------
@@ -274,12 +297,12 @@ mod markup_ir_tests {
         let rule = ImgAlt;
         // Projected straight from the OXC AST — no synthetic template AST.
         assert_eq!(
-            run_over_jsx_oxc(&rule, "const I = () => <img src=\"/photo.jpg\" />;"),
+            run_over_jsx_projected(&rule, "const I = () => <img src=\"/photo.jpg\" />;"),
             1,
             "JSX <img> without alt must warn through the OXC IR path"
         );
         assert_eq!(
-            run_over_jsx_oxc(
+            run_over_jsx_projected(
                 &rule,
                 "const I = () => <img src=\"/photo.jpg\" alt=\"Team\" />;"
             ),
@@ -287,7 +310,7 @@ mod markup_ir_tests {
             "JSX <img> with static alt must be clean"
         );
         assert_eq!(
-            run_over_jsx_oxc(&rule, "const I = () => <img src={photo} alt={caption} />;"),
+            run_over_jsx_projected(&rule, "const I = () => <img src={photo} alt={caption} />;"),
             0,
             "JSX <img> with dynamic alt={{…}} must be clean"
         );
@@ -355,10 +378,12 @@ mod markup_ir_tests {
     fn jsx_binding_classification() {
         // `onClick` is an event, `class={…}` is a bind, `id="x"` is a plain
         // attribute, `key={…}` is a key binding.
-        let oxc_allocator = oxc_allocator::Allocator::default();
+        let arena = Allocator::new();
         let source = "const C = () => <li id=\"a\" class={cls} key={k} onClick={f} />;";
-        let parsed = vize_atelier_jsx::parse_module(&oxc_allocator, source, JsxLang::Jsx);
-        let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
+        let lowered = vize_atelier_jsx::lower_source(&arena, arena.as_oxc(), source, JsxLang::Jsx);
+        assert!(lowered.diagnostics.is_empty());
+        let markup = L2Markup::from_projected_root(lowered.roots[0].l2.as_ref().unwrap());
+        let document = MarkupDocument::from_l2(&markup, TemplateSyntax::Vue);
 
         let mut kinds = Vec::new();
         let mut has_key = false;
@@ -370,7 +395,7 @@ mod markup_ir_tests {
                     kinds.push((binding.arg_name().map(str::to_owned), binding.kind()));
                     // `onClick` is an event; its argument matches `click`
                     // case-insensitively (JSX event names are PascalCase).
-                    if binding.kind() == MarkupBindingKind::On && binding.arg_name_eq("click") {
+                    if binding.is_static_event_handler_for("click") {
                         click_is_event = true;
                     }
                 });
@@ -380,7 +405,7 @@ mod markup_ir_tests {
         assert!(has_key, "key={{k}} must be detected as a key binding");
         assert!(
             click_is_event,
-            "onClick must be an event binding with arg `click`"
+            "the lowered onClick prop must remain recognizable as a listener"
         );
         assert!(kinds.contains(&(Some("id".to_owned()), MarkupBindingKind::Attribute)));
         assert!(kinds.contains(&(Some("class".to_owned()), MarkupBindingKind::Bind)));

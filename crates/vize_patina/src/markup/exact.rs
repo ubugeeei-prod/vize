@@ -3,9 +3,7 @@
 
 use super::binding::{MarkupBinding, MarkupBindingInner, MarkupBindingKind};
 use super::element::{MarkupElement, MarkupElementInner};
-use super::jsx_names::{jsx_attribute_arg_name, jsx_attribute_binding_kind};
 use super::l2::binding::kind_of_directive;
-use oxc_ast::ast::{JSXAttributeName, JSXElementName};
 use vize_relief::ExpressionNode;
 
 impl<'a> MarkupElement<'a> {
@@ -17,16 +15,6 @@ impl<'a> MarkupElement<'a> {
     pub fn is_unqualified_tag_exact(&self, expected: &str) -> bool {
         match self.inner {
             MarkupElementInner::Relief(node) => node.tag == expected,
-            MarkupElementInner::JsxElement { node, .. } => match &node.opening_element.name {
-                JSXElementName::Identifier(identifier) => identifier.name.as_str() == expected,
-                JSXElementName::IdentifierReference(reference) => {
-                    reference.name.as_str() == expected
-                }
-                JSXElementName::NamespacedName(_)
-                | JSXElementName::MemberExpression(_)
-                | JSXElementName::ThisExpression(_) => false,
-            },
-            MarkupElementInner::JsxFragment { .. } => false,
             MarkupElementInner::Authored { .. }
             | MarkupElementInner::L2 { .. }
             | MarkupElementInner::L2Carrier { .. } => self.tag() == expected,
@@ -135,23 +123,6 @@ impl<'a> MarkupBinding<'a> {
                     _ => false,
                 },
             },
-            MarkupBindingInner::Jsx { node, .. } => {
-                let attr = node;
-                match &attr.name {
-                    JSXAttributeName::Identifier(identifier) => {
-                        match jsx_attribute_binding_kind(attr) {
-                            MarkupBindingKind::On => jsx_attribute_arg_name(attr)
-                                .is_some_and(|arg| mode.matches(arg, true, expected)),
-                            _ => mode.matches(identifier.name.as_str(), true, expected),
-                        }
-                    }
-                    JSXAttributeName::NamespacedName(name) => {
-                        matches!(mode, ArgMatch::Exact)
-                            && name.namespace.name.as_str() == "v-bind"
-                            && name.name.name.as_str() == expected
-                    }
-                }
-            }
             MarkupBindingInner::L2Attribute { attribute, .. } => {
                 mode.matches(attribute.name, true, expected)
             }

@@ -3,7 +3,6 @@
 use super::{MarkupBinding, MarkupBindingInner};
 use crate::ir::ByteRange;
 use crate::markup::l2::surface::SurfaceDirective;
-use oxc_ast::ast::JSXAttributeName;
 use oxc_span::GetSpan;
 use vize_relief::ExpressionNode;
 
@@ -54,19 +53,8 @@ impl MarkupBinding<'_> {
 }
 
 impl<'a> MarkupBinding<'a> {
-    /// Preserve a JSX namespace rather than mistaking its local name for a DOM sink.
-    pub(crate) fn authored_argument<'b>(&'b self, source: &'b str) -> Option<&'b str> {
-        if let MarkupBindingInner::Jsx { node, offset } = self.inner
-            && let JSXAttributeName::NamespacedName(name) = &node.name
-        {
-            if name.namespace.name.as_str() == "v-bind" {
-                return Some(name.name.name.as_str());
-            }
-            let span = node.name.span();
-            return source.get(
-                span.start.checked_add(offset)? as usize..span.end.checked_add(offset)? as usize,
-            );
-        }
+    /// The argument spelling retained by the lowering.
+    pub(crate) fn authored_argument<'b>(&'b self, _source: &'b str) -> Option<&'b str> {
         self.arg_name()
     }
 

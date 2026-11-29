@@ -73,22 +73,11 @@ impl<'a> MarkupElement<'a> {
     /// Check if this element contains a bound attribute for the given arg name.
     pub fn has_bound_attribute(&self, name: &str) -> bool {
         let mut found = false;
-        match self.inner {
-            MarkupElementInner::JsxElement { .. } => self.walk_attributes(&mut |attr| {
-                if attr.name_eq(name) && attr.is_dynamic() {
-                    found = true;
-                }
-            }),
-            MarkupElementInner::JsxFragment { .. } => {}
-            MarkupElementInner::Authored { .. }
-            | MarkupElementInner::Relief(_)
-            | MarkupElementInner::L2 { .. }
-            | MarkupElementInner::L2Carrier { .. } => self.walk_directives(&mut |directive| {
-                if directive.name_eq("bind") && directive.arg_name_eq(name) {
-                    found = true;
-                }
-            }),
-        }
+        self.walk_directives(&mut |directive| {
+            if directive.name_eq("bind") && directive.arg_name_eq(name) {
+                found = true;
+            }
+        });
         found
     }
 
