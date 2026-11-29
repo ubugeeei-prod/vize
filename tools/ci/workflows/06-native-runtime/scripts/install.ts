@@ -71,7 +71,7 @@ const positiveTypes = recorder.run(
 // Retain both complete negative packets even if an independent positive gate fails.
 const typePackets = collectInstalledTypePackets(runtime);
 success(positiveTypes);
-const negativeTypeAdmission = admitInstalledTypePackets(typePackets);
+const negativeTypeAdmission = admitInstalledTypePackets(typePackets, runtime);
 command("installed-application-build", [process.execPath, "build.ts"], consumer);
 const application = json<{
   compilerBuildToken: string;
