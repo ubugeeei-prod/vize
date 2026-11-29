@@ -124,6 +124,7 @@ mod ts_extension_substitution;
 mod tsx_catch_all_emits;
 mod undeclared_instance_globals;
 mod undeclared_listener_index_signature;
+mod union_props_model_precedence;
 mod unknown_checks;
 mod unmapped_template_fallback;
 mod v_for_source_callbacks;
