@@ -73252,6 +73252,86 @@
       }
     },
     {
+      "id": "typechecker/union-props-model-precedence/model-props-on-every-arm",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::union_props_model_precedence::every_arm_of_a_union_props_type_has_the_model_props",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "union-props-model-precedence/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Union.vue",
+          "path": "union-props-model-precedence/Union.vue.txt",
+          "sha256": "6968090fe108bb0371736cddcc11b58fe5b3602c0b9352eddbbf68a42a02c896"
+        },
+        {
+          "file": "src/Inline.vue",
+          "path": "union-props-model-precedence/Inline.vue.txt",
+          "sha256": "4b2ba0a4539712a48e4085a8c0ac00cf8f4204da20520ad2738a82bf7df99ea5"
+        },
+        {
+          "file": "src/Conditional.vue",
+          "path": "union-props-model-precedence/Conditional.vue.txt",
+          "sha256": "5e6d3477048d9d57eb1e199a9058aeb20668e73a14fd7f5396d577cc5732d84c"
+        },
+        {
+          "file": "src/SetupScoped.vue",
+          "path": "union-props-model-precedence/SetupScoped.vue.txt",
+          "sha256": "b5001ad49d3e5181866699ec8e3fb7140be4fe330b19d41df6e931de085b40d8"
+        },
+        {
+          "file": "src/ReplacedProps.vue",
+          "path": "union-props-model-precedence/ReplacedProps.vue.txt",
+          "sha256": "8caa01c34628a64af6bf3cff9ddc3d7f254997abf47ec1e1405f49d85542cd1a"
+        },
+        {
+          "file": "src/Defaults.vue",
+          "path": "union-props-model-precedence/Defaults.vue.txt",
+          "sha256": "7e88ba03588153e2e666204a60dd790f6cd4d2823577f9ecab676b45161586ab"
+        },
+        {
+          "file": "src/Generic.vue",
+          "path": "union-props-model-precedence/Generic.vue.txt",
+          "sha256": "42061856f50378003a6edbe674539ad1da9338e44ed7fe5d7d1f9961ecb9b9b6"
+        },
+        {
+          "file": "src/UnknownTypes.vue",
+          "path": "union-props-model-precedence/UnknownTypes.vue.txt",
+          "sha256": "42da5607f45cf955f063c73571b7038890772e3c8d74c162571ac536864c325b"
+        },
+        {
+          "file": "src/Valid.vue",
+          "path": "union-props-model-precedence/Valid.vue.txt",
+          "sha256": "8f94c631ff3a357bf335f4b11fa4552e84271cc098624c1c73421a30ac43964d"
+        },
+        {
+          "file": "src/Invalid.vue",
+          "path": "union-props-model-precedence/Invalid.vue.txt",
+          "sha256": "a24cb6c24b60c8834bee706ebac9f92064462012420bb1f19411a14bf3c19b32"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::union_props_model_precedence::every_arm_of_a_union_props_type_has_the_model_props; defineModel props apply to every arm of a union or conditional defineProps type (module, setup-scoped, defaulted, generic and replaced Props), with vue-tsc's codes and positions. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/v-slot-parameter-default-13415/semantic-diagnostics-survive",
       "state": "active",
       "targets": [
