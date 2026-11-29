@@ -64455,12 +64455,12 @@
         {
           "file": "src/App.vue",
           "path": "generic-constructor-model-payload/App.vue.txt",
-          "sha256": "65266e8fdfb49794e24b0c146f5a0e5adc4a9100d2acabb33517b707d9ac2c2d"
+          "sha256": "f4a3bcccde45b276d44ddaece21fccde06edbd2bfa796ed9662eafa959776cf3"
         },
         {
           "file": "cases.json",
           "path": "generic-constructor-model-payload/cases.json",
-          "sha256": "dc9623591d6ea2ee83bcd281332eda7ac704ea68589e7aa8f9e0fbe6eb47c53c"
+          "sha256": "cd9c1ca77311ff8cbdb6f3b6c4695d4c15a5205932fc1c337f0bdb6e5a0dd675"
         }
       ],
       "dialectCoverage": {
@@ -64474,7 +64474,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_model_payload::generic_constructor_listeners_read_the_props_bound_instance; an unmarked generic constructor intersection, or a lone generic constructor without $emit, is constructed with the bound props as vue-tsc's new Component(props), so its update:modelValue payload is the bound modelValue type instead of the erased unknown, for both listener spellings and under v-if; a non-generic constructor keeps its declared payload. Input-only registration; no native parity claim."
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_model_payload::generic_constructor_listeners_read_the_props_bound_instance; an unmarked generic constructor intersection, or a lone generic constructor without $emit, is constructed with the bound props as vue-tsc's new Component(props), so its update:modelValue payload is the bound modelValue type instead of the erased unknown, for both listener spellings and under v-if; a non-generic constructor keeps its declared payload, and an intersection whose generic signature types only $emit reads the bound instance's instantiated $emit. Input-only registration; no native parity claim."
           }
         ]
       }
