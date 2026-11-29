@@ -102,9 +102,9 @@ fn packet_only_requirements_refuse_raw_jsx_identically_on_direct_and_ranked_rout
 #[test]
 fn packet_only_requirements_keep_genuine_template_callbacks_on_both_routes() {
     let arena = Allocator::new();
-    let source = "<button @click=\"handler\"/>";
+    let source = "<button @click=\"handler\"></button>";
     let (root, errors) = vize_armature::Parser::new(&arena, source).parse();
-    assert!(errors.is_empty());
+    assert!(errors.is_empty(), "{errors:?}");
     let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
     for (element, listener) in [(true, false), (false, true)] {
         for ranked in [false, true] {

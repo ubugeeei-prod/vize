@@ -46,7 +46,7 @@ fn an_operational_report_does_not_mark_a_script_disable_as_used() {
 
 #[test]
 fn sfc_filter_keeps_explicit_origin_and_accounts_only_for_the_rule_twin() {
-    let source = "<template>\n<!-- eslint-disable -->\n<div/>\n</template>";
+    let source = "<!-- eslint-disable -->\n<template>\n<div/>\n</template>";
     let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
     let start = source.find("<div").unwrap() as u32;
     let arena = Allocator::new();
@@ -98,4 +98,29 @@ fn actual_callback_order_moves_explicit_origin_with_the_original_emission() {
     entries.retain_rules(|_| false);
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0].message, "operational");
+}
+
+#[test]
+fn template_local_pragma_is_not_reinterpreted_as_a_late_sfc_region() {
+    let source = "<template>\n<!-- eslint-disable -->\n<div/>\n</template>";
+    let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
+    let template = descriptor.template.as_ref().unwrap();
+    let arena = Allocator::new();
+    let parsed = crate::markup::LintInput::lower(&arena, &template.content);
+    let mut early = LintContext::new(&arena, &template.content, "Local.vue");
+    crate::context::TemplateCommentDirectives::new(parsed.surface()).prescan(&mut early);
+    early.report(diagnostic(template.content.find("<div").unwrap() as u32));
+    assert!(
+        early.diagnostics().is_empty(),
+        "the template owner still honors its local pragma"
+    );
+
+    // A producer deliberately bypassing the early template owner must not
+    // turn that local pragma into a new full-SFC region at the late boundary.
+    let mut late: crate::diagnostic::DiagnosticBatch =
+        vec![diagnostic(source.find("<div").unwrap() as u32)].into();
+    let suppression = SfcSuppression::new(&descriptor).unwrap();
+    assert!(!suppression.retain(&mut late));
+    assert_eq!(late.len(), 1);
+    assert!(!suppression.append_unused(&mut late, |_| true));
 }

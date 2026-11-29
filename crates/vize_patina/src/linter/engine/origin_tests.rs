@@ -39,7 +39,7 @@ fn configured() -> Linter {
 
 #[test]
 fn whole_sfc_filter_preserves_the_refusal_and_its_original_public_shape() {
-    let source = "<template>\n<!-- eslint-disable -->\n<div/>\n</template>";
+    let source = "<!-- eslint-disable -->\n<template>\n<div/>\n</template>";
     let result = configured().lint_sfc(source, "Operational.vue");
     assert_eq!((result.error_count, result.warning_count), (1, 0));
     let at = source.find("<div").unwrap() as u32;
@@ -65,7 +65,7 @@ fn prepared_sfc_outlives_sources_and_keeps_origin_until_its_final_filter() {
         .with_corsa_path(Some(std::path::PathBuf::from(
             "/nonexistent-origin-test-runtime",
         )));
-    let source = "<template>\n<!-- eslint-disable -->\n<div/>\n</template>";
+    let source = "<!-- eslint-disable -->\n<template>\n<div/>\n</template>";
     let prepared = {
         let owned = source.to_owned();
         linter.prepare_sfc(&owned, "Operational.vue")
