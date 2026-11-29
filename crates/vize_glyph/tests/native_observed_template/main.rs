@@ -1,5 +1,6 @@
 //! Whole selected-template documents own authentic original body observations.
 
+use davinci_test_support::bigint_base;
 use vize_glyph::native_doc::{LineEnding, PrintOptions, observed_native_template_document, print};
 use vize_l0::config::{VueDialect, VueVersion};
 use vize_l0::{Allocator, String};
@@ -8,8 +9,6 @@ use vize_l1::container::vue::DescriptorOptions;
 use vize_l1::markup::{ChildrenView, InterpolationOperand, SelectedTemplateComponent};
 use vize_l1::markup::{SurfaceChild, SurfaceParseOptions};
 
-#[path = "../support/bigint_base.rs"]
-mod bigint_base;
 mod budgets;
 mod custody;
 mod directive_values;

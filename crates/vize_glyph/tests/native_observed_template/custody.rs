@@ -73,7 +73,12 @@ fn owned_ordered_ast_comments_maps_spans_and_pure_metadata_survive_carrier_and_v
         };
         assert_eq!(
             (
-                bigint_base(literal),
+                bigint_base(
+                    literal
+                        .raw
+                        .expect("a parsed BigInt retains its raw spelling")
+                        .as_str()
+                ),
                 literal.value.as_str(),
                 literal.raw.unwrap().as_str()
             ),

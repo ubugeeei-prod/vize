@@ -1,4 +1,5 @@
 //! Real retained compiler-profile AST documents; no formatter parse or oracle.
+use davinci_test_support::bigint_base;
 use vize_glyph::native_doc::{LineEnding, PrintOptions, expression_document, print};
 use vize_l0::{Allocator, SourceRoot, Span, String};
 use vize_l1::embed::syntax::{RetainedExpression, parse_once};
@@ -6,8 +7,6 @@ use vize_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape, prepare_attribute
 mod array;
 mod authored_newlines;
 mod bigint;
-#[path = "../support/bigint_base.rs"]
-mod bigint_base;
 mod call;
 mod conditional;
 mod member;

@@ -9,6 +9,9 @@ pub mod schema;
 pub mod surface_fixture;
 
 #[cfg(feature = "formatter")]
+pub mod bigint_base;
+
+#[cfg(feature = "formatter")]
 pub mod formatter_continuation_reference;
 
 #[cfg(feature = "formatter")]
