@@ -297,3 +297,43 @@ fn points_are_what_the_finished_map_decodes_to() {
     }
     assert_eq!(points, decoded);
 }
+
+#[test]
+fn generated_columns_count_utf16_units_from_their_line_start() {
+    for code in [
+        "",
+        "\n",
+        "_push(`<p>${_ctx.a}</p><p>${_ctx.b}</p>`)",
+        "a\nbc\n\ndéf\r\n終わり😀x\u{2028}y\n😀😀",
+        "😀\u{10ffff}é\n\u{feff}z",
+    ] {
+        // Every byte offset, those inside a character and past the end
+        // included, and each one twice.
+        let segments: Vec<Segment> = (0..=code.len() + 2)
+            .flat_map(|offset| [offset, offset])
+            .map(|offset| Segment {
+                generated_offset: offset as u32,
+                source_offset: 0,
+                name: None,
+            })
+            .collect();
+        let actual: Vec<(u32, u32)> = resolve_positions(code, "", &segments)
+            .iter()
+            .map(|segment| (segment.generated_line, segment.generated_column))
+            .collect();
+        let expected: Vec<(u32, u32)> = segments
+            .iter()
+            .map(|segment| {
+                let end =
+                    floor_char_boundary(code, (segment.generated_offset as usize).min(code.len()));
+                let before = &code[..end];
+                let line = before.rsplit('\n').next().unwrap_or_default();
+                (
+                    before.matches('\n').count() as u32,
+                    line.encode_utf16().count() as u32,
+                )
+            })
+            .collect();
+        assert_eq!(actual, expected, "{code:?}");
+    }
+}

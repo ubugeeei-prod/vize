@@ -179,9 +179,10 @@ struct ResolvedSegment {
 /// (line, column) pairs.
 ///
 /// The generated side uses a single monotonic forward scan (segments are sorted
-/// by generated offset by the caller). The source side uses a precomputed table
-/// of line-start byte offsets plus binary search, since segments are not sorted
-/// by source offset.
+/// by generated offset by the caller) that carries its line and column, so a
+/// long line is counted once however many segments it holds. The source side
+/// uses a precomputed table of line-start byte offsets plus binary search, since
+/// segments are not sorted by source offset.
 ///
 /// Columns are counted in UTF-16 code units to match what source-map consumers
 /// (browsers, the `source-map` npm package) expect. Both the generated render
@@ -195,20 +196,26 @@ fn resolve_positions(code: &str, source: &str, segments: &[Segment]) -> Vec<Reso
 
     let mut cursor = 0usize; // byte index into the generated code
     let mut gen_line = 0u32;
-    let mut gen_line_start = 0usize;
+    let mut gen_column = 0u32;
 
     for seg in segments {
         // Generated side: advance the forward scan to this segment's offset.
         let target =
             floor_char_boundary(code, (seg.generated_offset as usize).min(code_bytes.len()));
-        while cursor < target {
-            if code_bytes.get(cursor) == Some(&b'\n') {
-                gen_line += 1;
-                gen_line_start = cursor + 1;
+        let gap = code_bytes.get(cursor..target).unwrap_or_default();
+        cursor = target;
+        // Only the bytes past the gap's last line break are on this
+        // segment's line.
+        let tail = match gap.iter().rposition(|byte| *byte == b'\n') {
+            Some(at) => {
+                let (lines, tail) = gap.split_at(at + 1);
+                gen_line += lines.iter().filter(|byte| **byte == b'\n').count() as u32;
+                gen_column = 0;
+                tail
             }
-            cursor += 1;
-        }
-        let generated_column = utf16_len(code.get(gen_line_start..target).unwrap_or_default());
+            None => gap,
+        };
+        gen_column += utf16_units(tail);
 
         // Source side: binary search the line-start table.
         let (source_line, source_column) =
@@ -216,7 +223,7 @@ fn resolve_positions(code: &str, source: &str, segments: &[Segment]) -> Vec<Reso
 
         resolved.push(ResolvedSegment {
             generated_line: gen_line,
-            generated_column,
+            generated_column: gen_column,
             source_line,
             source_column,
             name: seg.name,
@@ -258,6 +265,16 @@ fn floor_char_boundary(text: &str, mut offset: usize) -> usize {
         offset -= 1;
     }
     offset
+}
+
+/// UTF-16 code units of UTF-8 `bytes`: one for each byte that starts a
+/// character, and one more for each that starts a four-byte one.
+#[inline]
+fn utf16_units(bytes: &[u8]) -> u32 {
+    bytes
+        .iter()
+        .map(|byte| u32::from(*byte & 0xc0 != 0x80) + u32::from(*byte >= 0xf0))
+        .sum()
 }
 
 /// UTF-16 code-unit length of `s` (chars above U+FFFF count as 2).
