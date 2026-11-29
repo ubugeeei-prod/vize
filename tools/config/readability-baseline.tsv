@@ -8249,11 +8249,11 @@ tests/tooling/css-global-ownership-reference.test.mjs	0	0	0	0	0	1	0
 tests/tooling/css-global-universal-reference.mjs	0	0	0	0	0	1	0
 tests/tooling/css-global-universal-reference.test.mjs	0	0	0	0	0	1	0
 tests/tooling/css-global-universal-transition.mjs	0	0	0	0	0	1	0
-tests/tooling/css-id-selector-ranges.test.mjs	0	0	0	0	0	1	0
+tests/tooling/css-id-selector-ranges.test.ts	0	0	0	0	0	1	0
 tests/tooling/css-multi-value-reference.test.ts	0	0	0	0	0	1	0
 tests/tooling/css-source-map-event.test.ts	0	0	0	0	0	1	0
 tests/tooling/css-source-map-profile.test.ts	0	0	0	0	0	1	0
-tests/tooling/css-utility-literal-tokens.test.mjs	0	0	0	0	0	1	0
+tests/tooling/css-utility-literal-tokens.test.ts	0	0	0	0	0	1	0
 tests/tooling/css-vendor-publish-manifest.test.ts	0	0	0	0	0	1	0
 tests/tooling/current-art-documentation.test.ts	0	0	0	0	0	1	0
 tests/tooling/current-boolean-style-documentation.test.ts	0	0	0	0	0	1	0
@@ -8317,7 +8317,7 @@ tests/tooling/davinci-stage-target-paths.test.ts	0	0	0	0	0	1	0
 tests/tooling/davinci-ts40-projection.test.ts	0	0	0	0	0	1	0
 tests/tooling/davinci-unused-setup-bindings.test.ts	0	0	0	0	0	1	0
 tests/tooling/davinci-v-on-corpus-selection.test.ts	0	0	0	0	0	1	0
-tests/tooling/davinci/davinci-atelier-sfc-stage-alias.test.mjs	0	0	0	0	0	1	0
+tests/tooling/davinci/davinci-atelier-sfc-stage-alias.test.ts	0	0	0	0	0	1	0
 tests/tooling/davinci/davinci-doctor-stage-alias.test.ts	0	0	0	0	0	1	0
 tests/tooling/davinci/davinci-l1-stage-alias.test.ts	0	0	0	0	0	1	0
 tests/tooling/declaration-map-coordinates.test.ts	0	0	0	0	0	1	0
@@ -8463,7 +8463,7 @@ tests/tooling/formatter-closing-width-semantics.test.ts	0	0	0	0	0	1	0
 tests/tooling/formatter-continuation-prefix-width.test.mjs	0	0	0	0	0	1	0
 tests/tooling/formatter-continuation-reference.test.mjs	0	0	0	0	0	1	0
 tests/tooling/formatter-css-browser-plan-typescript.test.ts	0	0	0	0	0	1	0
-tests/tooling/formatter-css-browser-plan.test.mjs	0	0	0	0	0	1	0
+tests/tooling/formatter-css-browser-plan.test.ts	0	0	0	0	0	1	0
 tests/tooling/formatter-css-continuation-indent.test.mjs	0	0	0	0	0	1	0
 tests/tooling/formatter-css-rule-layout.test.mjs	0	0	0	0	0	1	0
 tests/tooling/formatter-directive-canonicality.test.ts	0	0	0	0	0	1	0
@@ -8613,12 +8613,12 @@ tests/tooling/level-instruction-workflow.test.ts	0	0	0	0	0	1	0
 tests/tooling/level-memory-collector.test.mjs	0	0	0	0	0	1	0
 tests/tooling/level-memory-source-custody.test.mjs	0	0	0	0	0	1	0
 tests/tooling/levels-codegen-equivalence.test.ts	0	0	0	0	0	1	0
-tests/tooling/lint-aria-hidden-static-focus.test.mjs	0	0	0	0	0	1	0
+tests/tooling/lint-aria-hidden-static-focus.test.ts	0	0	0	0	0	1	0
 tests/tooling/lint-bare-reserved.test.mjs	0	0	0	0	0	1	0
 tests/tooling/lint-baseline-script-language.test.mjs	0	0	0	0	0	1	0
-tests/tooling/lint-component-registration-spans.test.mjs	0	0	0	0	0	1	0
+tests/tooling/lint-component-registration-spans.test.ts	0	0	0	0	0	1	0
 tests/tooling/lint-computed-local-reactivity.test.ts	0	0	0	0	0	1	0
-tests/tooling/lint-content-directives.test.mjs	0	0	0	0	0	1	0
+tests/tooling/lint-content-directives.test.ts	0	0	0	0	0	1	0
 tests/tooling/lint-cross-file-browser-origin.test.mjs	0	0	0	0	0	1	0
 tests/tooling/lint-cross-file-directives-10912.test.ts	0	0	0	1	0	1	0
 tests/tooling/lint-cross-file-ssr-context.test.mjs	0	0	0	0	0	1	0
@@ -8654,7 +8654,7 @@ tests/tooling/lint-ssr-script-runtime.test.ts	0	0	0	0	0	1	0
 tests/tooling/lint-ssr-script-setup.test.ts	0	0	0	0	0	1	0
 tests/tooling/lint-typed-prop-default-prefilter.test.mjs	0	0	0	0	0	1	0
 tests/tooling/lint-unused-disable-config.test.ts	0	0	0	0	0	1	0
-tests/tooling/lint-with-defaults-macro-ownership.test.mjs	0	0	0	0	0	1	0
+tests/tooling/lint-with-defaults-macro-ownership.test.ts	0	0	0	0	0	1	0
 tests/tooling/linter-fix-history-ledger.test.ts	0	0	1	0	0	1	0
 tests/tooling/local-default-tasks.test.ts	0	0	0	0	0	1	0
 tests/tooling/logical-source-actor.test.ts	0	0	0	0	0	1	0
@@ -9000,7 +9000,7 @@ tests/tooling/nuxt-check-prerequisites.test.ts	0	0	0	0	0	1	0
 tests/tooling/nuxt-check-runtime.test.ts	0	0	0	0	0	1	0
 tests/tooling/nuxt-cli-browser-setup.test.ts	0	0	0	0	0	1	0
 tests/tooling/nuxt-compiler-defaults.test.mjs	0	0	0	1	0	1	0
-tests/tooling/nuxt-key-order-comma-cli.test.mjs	0	0	0	0	0	1	0
+tests/tooling/nuxt-key-order-comma-cli.test.ts	0	0	0	0	0	1	0
 tests/tooling/nuxt-lint-config-package.test.ts	0	0	0	0	0	1	0
 tests/tooling/nuxt-module-ci-scope.test.ts	0	0	1	0	0	1	0
 tests/tooling/nuxt-prefetch-manifest.test.ts	0	0	0	0	0	1	0
@@ -9839,7 +9839,7 @@ tests/tooling/vite-plus-task-env.test.ts	0	0	0	0	0	1	0
 tests/tooling/vite-plus-typecheck-project-inputs.test.ts	0	0	0	1	0	1	0
 tests/tooling/vite-precompile-native-identity.test.ts	0	0	0	0	0	1	0
 tests/tooling/vite-relative-glob.test.ts	0	0	0	1	0	0	0
-tests/tooling/vite-runtime-legacy-vize-10346.test.mjs	0	0	0	1	0	1	0
+tests/tooling/vite-runtime-legacy-vize-10346.test.ts	0	0	0	1	0	1	0
 tests/tooling/vite-test-discovery.test.ts	0	0	0	0	0	1	0
 tests/tooling/vite-vue-compat-control.test.mjs	0	0	0	0	0	1	0
 tests/tooling/viteplus-formatter-cli.test.mjs	0	0	0	0	0	1	0

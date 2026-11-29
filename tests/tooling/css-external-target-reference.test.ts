@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { fixture, frozenCorpus } from "./css-external-target-reference.mjs";
+import { fixture, frozenCorpus } from "./css-external-target-reference.ts";
 
 await test("authored docs-path correction preserves all other complete reference bytes", () => {
   const { source } = frozenCorpus();

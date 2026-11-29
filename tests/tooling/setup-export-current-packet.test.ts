@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { test } from "node:test";
 import { asRecord } from "../../tools/support/json-value.ts";
 import { currentRuleDocumentationPacket } from "./support/current-rule-documentation.ts";
-import { withoutHelp } from "./support/lint-help-policy.mjs";
+import { withoutHelp } from "./support/lint-help-policy.ts";
 import { setupExportCurrentPacket } from "./support/setup-export-current-packet.ts";
 
 const controls = JSON.parse(
