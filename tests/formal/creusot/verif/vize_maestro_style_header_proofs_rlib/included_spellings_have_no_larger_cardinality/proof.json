@@ -1,0 +1,11 @@
+{
+  "profile": [],
+  "proofs": {
+    "Coma": {
+      "vc_included_spellings_have_no_larger_cardinality": {
+        "prover": "z3",
+        "time": 0.006
+      }
+    }
+  }
+}
