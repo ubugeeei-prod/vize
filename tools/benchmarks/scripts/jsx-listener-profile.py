@@ -13,15 +13,9 @@ for role in ['base','head']:
     assert subprocess.check_output(['git','diff','--name-only'],cwd=source,text=True)==''
     patch=''
     if role=='head':
-        allocator=source/'davinci/vize_l0/src/allocator.rs'
-        content=allocator.read_text()
-        anchor='\nimpl Deref for Allocator {'
-        assert content.count(anchor)==1
-        constructor='            ..Self::default()\n'
-        assert content.count(constructor)==1
-        content=content.replace(constructor,'            parked: RefCell::new(std::vec::Vec::new()),\n            #[cfg(debug_assertions)]\n            identity: generation::ArenaIdentity::default(),\n')
-        allocator.write_text(content.replace(anchor,'\nimpl Drop for Allocator {\n    fn drop(&mut self) {\n        self.parked.get_mut().clear();\n    }\n}\n'+anchor))
-        patch=subprocess.check_output(['git','diff','--','davinci/vize_l0/src/allocator.rs'],cwd=source,text=True)
+        modifier='crates/vize_atelier_jsx/src/lower/attr/compat.rs'
+        (source/modifier).write_bytes(subprocess.check_output(['git','show',f'346ac66c24fc81b59bb6eecc8c8c4c0eb4fa07f7:{modifier}'],cwd=source))
+        patch=subprocess.check_output(['git','diff','--',modifier],cwd=source,text=True)
         (out/'head-source.patch').write_text(patch)
     env = dict(os.environ, CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/jsx-listener-'+role)
     argv = ['cargo','test','--locked','--profile','ci-opt','-p','vize_atelier_jsx','--test','listener_profile','--no-run','--message-format=json-render-diagnostics']
@@ -115,6 +109,7 @@ for count in [32,128]:
         report=subprocess.run([perf,'report','--stdio','--no-children','--percent-limit','0.5','--sort','symbol,dso','-i',str(out/(prefix+'.data'))],capture_output=True,text=True,check=True)
         (out/(prefix+'-report.txt')).write_text(report.stdout)
         env['VIZE_LISTENER_ITERATIONS']='100'
+        env['VIZE_LISTENER_PROFILE']=str(out/(prefix+'-strace.json'))
         trace=subprocess.run(['strace','-f','-c',binary,'--exact','capture_listener_profile','--nocapture'],cwd=root/role,env=env,capture_output=True,text=True,timeout=60)
         (out/(prefix+'-strace.stdout.txt')).write_text(trace.stdout)
         (out/(prefix+'-strace.stderr.txt')).write_text(trace.stderr)
