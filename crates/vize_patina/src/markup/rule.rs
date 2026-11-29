@@ -164,8 +164,12 @@ pub trait MarkupRule {
     }
 
     /// Apply explicit rule selection before refusing an unsupported input.
-    fn needs_original_element_syntax(&self, ctx: &crate::context::LintContext<'_>) -> bool {
-        self.requires_original_element_syntax() && ctx.is_rule_enabled(self.name())
+    fn needs_original_element_syntax(
+        &self,
+        ctx: &crate::context::LintContext<'_>,
+        requirements: &MarkupRuleRequirements,
+    ) -> bool {
+        requirements.original_element_syntax && ctx.is_rule_enabled(self.name())
     }
 
     /// Whether JSX/TSX source lint must retain this document rule's original
@@ -184,8 +188,12 @@ pub trait MarkupRule {
     }
 
     /// Disabled and empty policies cannot refuse an otherwise supported input.
-    fn needs_original_listener_syntax(&self, ctx: &crate::context::LintContext<'_>) -> bool {
-        self.requires_original_listener_syntax() && ctx.is_rule_enabled(self.name())
+    fn needs_original_listener_syntax(
+        &self,
+        ctx: &crate::context::LintContext<'_>,
+        requirements: &MarkupRuleRequirements,
+    ) -> bool {
+        requirements.original_listener_syntax && ctx.is_rule_enabled(self.name())
     }
 
     /// Read declarations using the traversal already read from this instance.
@@ -274,3 +282,6 @@ pub trait MarkupRule {
     /// `{expr}` child). The range addresses the original source.
     fn enter_interpolation(&self, _ctx: &mut MarkupContext<'_, '_>, _range: ByteRange) {}
 }
+
+#[cfg(test)]
+mod tests;

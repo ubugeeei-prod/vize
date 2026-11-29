@@ -288,12 +288,14 @@ impl<'a> MarkupDocument<'a> {
     /// interpolation/expression nodes — without ever allocating a synthetic
     /// template AST.
     pub fn visit_with<R: MarkupRule + ?Sized>(&self, rule: &R, ctx: &mut MarkupContext<'_, 'a>) {
-        if rule.needs_original_listener_syntax(ctx.lint())
+        let traversal = rule.traversal();
+        let requirements = rule.markup_requirements(traversal);
+        if rule.needs_original_listener_syntax(ctx.lint(), &requirements)
             && !self.ensure_original_listener_syntax(ctx.lint())
         {
             return;
         }
-        if rule.needs_original_element_syntax(ctx.lint())
+        if rule.needs_original_element_syntax(ctx.lint(), &requirements)
             && !self.has_original_element_syntax(ctx.lint().source)
         {
             ctx.lint().report_operational(crate::diagnostic::LintDiagnostic::error(
@@ -304,7 +306,7 @@ impl<'a> MarkupDocument<'a> {
             ));
             return;
         }
-        MarkupDocumentVisitor::new(rule, ctx).run(self);
+        MarkupDocumentVisitor::new(rule, ctx, traversal).run(self);
     }
 
     fn has_original_element_syntax(&self, source: &str) -> bool {

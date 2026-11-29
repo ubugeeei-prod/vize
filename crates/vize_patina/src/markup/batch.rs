@@ -160,7 +160,11 @@ impl MarkupRule for MarkupRules<'_> {
         self.requires_original_element_syntax
     }
 
-    fn needs_original_element_syntax(&self, ctx: &crate::context::LintContext<'_>) -> bool {
+    fn needs_original_element_syntax(
+        &self,
+        ctx: &crate::context::LintContext<'_>,
+        _requirements: &super::MarkupRuleRequirements,
+    ) -> bool {
         self.requires_original_element_syntax
             && self
                 .rules
@@ -172,7 +176,11 @@ impl MarkupRule for MarkupRules<'_> {
         self.requires_original_listener_syntax
     }
 
-    fn needs_original_listener_syntax(&self, ctx: &crate::context::LintContext<'_>) -> bool {
+    fn needs_original_listener_syntax(
+        &self,
+        ctx: &crate::context::LintContext<'_>,
+        _requirements: &super::MarkupRuleRequirements,
+    ) -> bool {
         self.requires_original_listener_syntax
             && self.rules.iter().any(|rule| {
                 rule.requires_original_listener_syntax && ctx.is_rule_enabled(rule.name)
