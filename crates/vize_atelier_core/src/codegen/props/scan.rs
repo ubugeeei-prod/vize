@@ -126,8 +126,14 @@ impl<'props> PropsScan<'props> {
             // keeps a lone `v-bind="obj"` on the same element on the
             // normalizeProps(guardReactiveProps()) fast path instead of forcing
             // mergeProps (matching @vue/compiler-dom).
-            if visible {
+            let supported = visible
+                && match prop {
+                    PropNode::Attribute(_) => true,
+                    PropNode::Directive(dir) => is_supported_directive(dir),
+                };
+            if supported {
                 scan.observe_other_prop(prop);
+                scan.visible_prop_count += 1;
             }
 
             match prop {
@@ -149,10 +155,6 @@ impl<'props> PropsScan<'props> {
                             scan.visible_style_attrs += 1;
                         }
                     }
-
-                    if visible {
-                        scan.visible_prop_count += 1;
-                    }
                 }
                 PropNode::Directive(dir) => {
                     // Record source ordering of the first dynamic :class/:style
@@ -170,9 +172,6 @@ impl<'props> PropsScan<'props> {
                         }
                     }
                     scan.observe_directive(ctx, dir);
-                    if visible && is_supported_directive(dir) {
-                        scan.visible_prop_count += 1;
-                    }
                 }
             }
         }
@@ -221,6 +220,7 @@ impl<'props> PropsScan<'props> {
         self.visible_count(has_scope_id) > 1 || self.has_normalizer || self.has_inline_handler
     }
 
+    /// Observe a visible prop codegen supports.
     fn observe_other_prop<'ast>(&mut self, prop: &PropNode<'ast>) {
         if self.has_other {
             return;
@@ -229,11 +229,7 @@ impl<'props> PropsScan<'props> {
         self.has_other = match prop {
             PropNode::Attribute(_) => true,
             PropNode::Directive(dir) => {
-                if (dir.name == "bind" || dir.name == "on") && dir.arg.is_none() {
-                    false
-                } else {
-                    is_supported_directive(dir)
-                }
+                dir.arg.is_some() || (dir.name != "bind" && dir.name != "on")
             }
         };
     }
@@ -318,12 +314,10 @@ fn has_inline_handler(ctx: &CodegenContext, dir: &DirectiveNode<'_>) -> bool {
             if is_component_method_handler(ctx, dir) {
                 return !crate::steps::is_simple_identifier(simple.loc.span.slice(&ctx.source));
             }
-            let content = simple.content;
-            content.contains('(')
-                || content.contains('+')
-                || content.contains('-')
-                || content.contains('=')
-                || content.contains(' ')
+            simple
+                .content
+                .bytes()
+                .any(|byte| matches!(byte, b'(' | b'+' | b'-' | b'=' | b' '))
         } else {
             false
         }
