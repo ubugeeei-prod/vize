@@ -1,0 +1,118 @@
+import hashlib
+import json
+import os
+import pathlib
+import statistics
+import subprocess
+
+root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+out = root / 'css-class-performance'
+out.mkdir()
+script = root / 'tools/benchmarks/scripts'
+receipt = {'driver': os.environ['GITHUB_SHA'], 'roles': {}, 'processes': []}
+paths = []
+head = root / 'head'
+for suffix in ['css']:
+    paths += subprocess.check_output(['rg', '--files', '--hidden', '--no-ignore', 'node_modules/.pnpm', '-g', '*.' + suffix], cwd=head, text=True).splitlines()
+for directory in ['tests/_fixtures', 'tests/fixtures', 'crates', 'playground', 'examples', 'npm']:
+    if not (head/directory).exists():
+        continue
+    search = subprocess.run(['rg', '--files', '--hidden', '--no-ignore', directory, '-g', '*.vue'], cwd=head, capture_output=True, text=True)
+    assert search.returncode in [0, 1], search.stderr
+    found = search.stdout.splitlines()
+    paths += [p for p in found if 'node_modules' not in pathlib.Path(p).parts]
+paths = sorted(set(paths))
+manifest = out / 'manifest.json'
+manifest.write_text(json.dumps([str(head/p) for p in paths]))
+receipt['inputs'] = [{'path': p, 'sha256': hashlib.sha256((head/p).read_bytes()).hexdigest(), 'bytes': (head/p).stat().st_size} for p in paths]
+receipt['manifestSha256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
+receipt['oldRevision'] = '8bc648f550168822d433458e4314b295acebb593'
+receipt['observerFiles'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in script.glob('css-class-*.rs')}
+receipt['compiler'] = subprocess.check_output(['rustc', '-Vv'], text=True)
+receipt['cpu'] = subprocess.check_output(['lscpu'], text=True)
+receipt['glibc'] = subprocess.check_output(['ldd', '--version'], text=True)
+
+for role in ['base', 'head']:
+    source = root / role
+    assert not subprocess.check_output(['git', 'status', '--porcelain'], cwd=source, text=True)
+    revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=source, text=True).strip()
+    language = source / 'davinci/vize_l1/src/css/lang.rs'
+    language.write_text(language.read_text() + '\n#[cfg(test)]\nmod css_class_profile;\n')
+    destination = language.parent / 'lang/css_class_profile.rs'
+    destination.write_bytes((script/'css-class-profile.rs').read_bytes())
+    old = destination.parent / 'css_class_profile/old'
+    old.mkdir(parents=True)
+    (old/'classes.rs').write_bytes((script/'css-class-old-classes.rs').read_bytes())
+    # The scanner's argument/body and the collector are frozen from the original
+    # revision. Only imports and visibility adapt them to this test-only module.
+    (old/'scanner.rs').write_text((script/'css-class-old-scanner.rs').read_text().replace('pub(super) fn authored_classes', 'pub(crate) fn authored_classes'))
+    env = dict(os.environ, CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/css-class-'+role)
+    argv = ['cargo', 'test', '--locked', '--profile', 'ci-opt', '-p', 'vize_l1', '--lib', '--no-run', '--message-format=json-render-diagnostics']
+    child = subprocess.run(argv, cwd=source, env=env, capture_output=True, text=True)
+    (out/(role+'-build.stdout.jsonl')).write_text(child.stdout)
+    (out/(role+'-build.stderr.txt')).write_text(child.stderr)
+    assert child.returncode == 0, child.stderr[-8000:]
+    artifacts = [json.loads(line) for line in child.stdout.splitlines()]
+    built = [a for a in artifacts if a.get('reason') == 'compiler-artifact' and a.get('target', {}).get('name') == 'vize_l1' and a.get('executable')]
+    assert len(built) == 1
+    a = built[0]
+    assert not a['profile']['debug_assertions'] and 'profiling' not in a['features']
+    binary = pathlib.Path(a['executable'])
+    receipt['roles'][role] = {'revision':revision,'argv':argv,'binary':str(binary),'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'profile':a['profile'],'features':a['features']}
+    child = subprocess.run([str(binary), 'css::', '--skip', 'css_class_profile', '--nocapture'], cwd=source, capture_output=True, text=True)
+    (out/(role+'-css-tests.stdout.txt')).write_text(child.stdout)
+    (out/(role+'-css-tests.stderr.txt')).write_text(child.stderr)
+    assert child.returncode == 0, child.stderr[-8000:]
+
+def run(role, reader, dataset, pair, profiler=None):
+    label = f'{role}-{reader}-{dataset}-{pair}'
+    packet = out/(label+'.json')
+    env = dict(os.environ, VIZE_CSS_MANIFEST=str(manifest), VIZE_CSS_OUTPUT=str(packet), VIZE_CSS_ACTION='timing', VIZE_CSS_READER=reader, VIZE_CSS_DATASET=dataset, VIZE_CSS_PASSES='20')
+    binary = receipt['roles'][role]['binary']
+    argv = [binary, '--exact', 'css::lang::css_class_profile::css_class_profile', '--ignored', '--nocapture']
+    if profiler == 'perf':
+        argv = [os.environ['PERF_BIN'], 'stat', '-x,', '-e', 'instructions:u', '-o', str(out/(label+'.perf.txt')), '--'] + argv
+    elif profiler == 'callgrind':
+        env['VIZE_CSS_PASSES'] = '1'
+        argv = ['valgrind', '--tool=callgrind', '--cache-sim=no', '--callgrind-out-file='+str(out/(label+'.callgrind.out'))] + argv
+    memory = out/(label+'.rss.txt')
+    argv = ['/usr/bin/time', '-f', '%M', '-o', str(memory)] + argv
+    child = subprocess.run(argv, cwd=root/role, env=env, capture_output=True, text=True)
+    (out/(label+'.stderr.txt')).write_text(child.stderr)
+    process = {'role':role,'reader':reader,'dataset':dataset,'pair':pair,'profiler':profiler,'status':child.returncode,'maxRssKiB':int(memory.read_text().splitlines()[-1])}
+    receipt['processes'].append(process)
+    if profiler == 'perf' and child.returncode:
+        return None
+    assert child.returncode == 0, child.stderr[-8000:]
+    return json.loads(packet.read_text()) | process
+
+for role in ['base', 'head']:
+    packet = out/(role+'-parity.json')
+    env = dict(os.environ, VIZE_CSS_MANIFEST=str(manifest), VIZE_CSS_OUTPUT=str(packet), VIZE_CSS_ACTION='parity')
+    child = subprocess.run([receipt['roles'][role]['binary'],'--exact','css::lang::css_class_profile::css_class_profile','--ignored','--nocapture'], env=env, capture_output=True, text=True)
+    (out/(role+'-parity.stderr.txt')).write_text(child.stderr)
+    assert child.returncode == 0, child.stderr[-8000:]
+a = json.loads((out/'base-parity.json').read_text())
+b = json.loads((out/'head-parity.json').read_text())
+assert a == b, 'all original source, selected/full facts and old-reference observations must match'
+receipt['parity'] = {'cssBlocks':len(a),'oldDifferences':sum(r['old'] != r['selected'] for r in a)}
+samples = []
+for dataset in ['standalone-css', 'vue-css']:
+    for pair in range(5):
+        roles = [('base','selected'),('head','old'),('head','full'),('head','selected')]
+        if pair % 2:
+            roles.reverse()
+        for role, reader in roles:
+            samples.append(run(role, reader, dataset, pair))
+    for reader in ['old','full','selected']:
+        run('head',reader,dataset,'instructions','perf')
+        run('head',reader,dataset,'instrumented','callgrind')
+(out/'samples.json').write_text(json.dumps(samples,indent=2))
+summary = []
+for dataset in ['standalone-css','vue-css']:
+    for role,reader in [('base','selected'),('head','old'),('head','full'),('head','selected')]:
+        selected = [s for s in samples if (s['role'],s['reader'],s['dataset']) == (role,reader,dataset)]
+        summary.append({'role':role,'reader':reader,'dataset':dataset,'files':selected[0]['files'],'passes':20,'elapsedNs':[s['elapsedNs'] for s in selected],'minNs':min(s['elapsedNs'] for s in selected),'medianNs':statistics.median(s['elapsedNs'] for s in selected),'maxRssKiB':[s['maxRssKiB'] for s in selected]})
+(out/'summary.json').write_text(json.dumps(summary,indent=2))
+(out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+print(json.dumps(summary,indent=2))

@@ -1,0 +1,54 @@
+name: CSS authored-class corpus and performance
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/jsx-listener-performance]
+    paths: [.github/workflows/css-class-performance.yml]
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: '0'
+  CARGO_BUILD_JOBS: '4'
+  RUSTUP_TOOLCHAIN: '1.100.0'
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 4c473f861455cd2438e66c68ecec6d723ae68ae3
+          path: base
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: c8a4019f76edec1d54ab3bbf330df88d9da11970
+          path: head
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with:
+          version: 1.8.0
+          node-version: 24.14.0
+          run-install: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: '1.100.0' }
+      - name: Materialize the pinned stylesheet corpus
+        working-directory: head
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Install CPU observers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq valgrind linux-tools-generic
+          sudo sysctl -w kernel.perf_event_paranoid=-1 kernel.kptr_restrict=0
+          for candidate in /usr/lib/linux-tools/*/perf /usr/lib/linux-tools-*/perf; do
+            if [[ -x "$candidate" ]]; then echo "PERF_BIN=$candidate" >> "$GITHUB_ENV"; break; fi
+          done
+      - name: Compare complete facts and whole-corpus old/full/selected readers
+        run: python3 tools/benchmarks/scripts/css-class-profile.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: css-class-performance-${{ github.sha }}
+          path: css-class-performance/
+          retention-days: 14
+          if-no-files-found: error
