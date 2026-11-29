@@ -10,7 +10,7 @@ fn change(transport: &Transport, uri: &Url, case: &Value) {
 }
 #[test]
 fn facts_and_next_preparation_progress_while_real_open_diagnostics_tail_is_held() {
-    let (case, expected) = fixture();
+    let (case, expected) = readiness_fixture();
     let root = tempfile::tempdir().unwrap();
     let uri = Url::from_file_path(root.path().join("App.vue")).unwrap();
     std::fs::write(
@@ -47,7 +47,7 @@ fn facts_and_next_preparation_progress_while_real_open_diagnostics_tail_is_held(
 
 #[test]
 fn actual_default_queue_saturation_keeps_ingress_stamps_before_later_unpolled_change() {
-    let (case, expected) = fixture();
+    let (case, expected) = readiness_fixture();
     let root = tempfile::tempdir().unwrap();
     let uri = Url::from_file_path(root.path().join("App.vue")).unwrap();
     std::fs::write(
@@ -73,16 +73,30 @@ fn actual_default_queue_saturation_keeps_ingress_stamps_before_later_unpolled_ch
         .clone();
     // One held task occupies one of the four default slots. Do not drive between these
     // frames: the actual queue of 100 messages registers all four first.
-    for id in [10, 11, 12] {
+    let events = readiness_events();
+    assert_eq!(events["saturation"]["queueCapacity"], 100);
+    assert_eq!(events["saturation"]["concurrency"], 4);
+    let ids: Vec<_> = events["saturation"]["readerIds"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|id| id.as_i64().unwrap())
+        .collect();
+    assert_eq!(ids.len(), 3);
+    for &id in &ids {
         lens(&transport, &uri, id);
     }
     change(&transport, &uri, &case);
-    transport.until(|t| [10, 11, 12].into_iter().all(|id| t.response(id).is_some()));
-    for id in [10, 11, 12] {
-        assert_eq!(transport.response(id).unwrap()["error"]["code"], -32801);
+    transport.until(|transport| ids.iter().all(|&id| transport.response(id).is_some()));
+    for &id in &ids {
+        assert_eq!(
+            transport.response(id).unwrap()["error"]["code"],
+            events["supersededCode"]
+        );
     }
-    lens(&transport, &uri, 13);
-    assert_eq!(result(&mut transport, 13), expected[1]["result"]);
+    let changed_reply = events["saturation"]["changedReplyId"].as_i64().unwrap();
+    lens(&transport, &uri, changed_reply);
+    assert_eq!(result(&mut transport, changed_reply), expected[1]["result"]);
     tail.release.send(()).unwrap();
     transport.until(|_| held_generation.finished.load(Ordering::SeqCst));
     transport.until(|_| true);
@@ -90,7 +104,7 @@ fn actual_default_queue_saturation_keeps_ingress_stamps_before_later_unpolled_ch
 
 #[test]
 fn ready_close_tail_cannot_block_same_version_reopen_or_enqueue_a_late_empty() {
-    let (case, expected) = fixture();
+    let (case, expected) = readiness_fixture();
     let root = tempfile::tempdir().unwrap();
     let uri = Url::from_file_path(root.path().join("App.vue")).unwrap();
     std::fs::write(
@@ -166,7 +180,7 @@ fn ready_close_tail_cannot_block_same_version_reopen_or_enqueue_a_late_empty() {
 
 #[test]
 fn real_claim_held_after_notice_yield_refuses_same_version_reopen_at_first_enqueue() {
-    let (case, expected) = fixture();
+    let (case, expected) = readiness_fixture();
     let root = tempfile::tempdir().unwrap();
     let uri = Url::from_file_path(root.path().join("App.vue")).unwrap();
     std::fs::write(

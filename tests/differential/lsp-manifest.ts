@@ -28,6 +28,7 @@ import {
   VERSIONED_TEMPLATE_SUPPRESSION_ID,
   loadVersionedTemplateSuppression,
 } from "./lsp-versioned-template-suppression.ts";
+import { loadDocumentPreparationReadiness } from "./lsp-document-preparation-manifest.ts";
 import type { FixtureData, LoadedLspManifest, PlannedLspFixture, LspFixture } from "./lsp-types.ts";
 
 export const NATIVE_REASON = "native whole-product LSP adapter unavailable";
@@ -159,6 +160,12 @@ export function loadLspManifest(manifestPath: string): LoadedLspManifest {
       requests = loadBindingOccurrences(packRoot, data, expected);
     } else if (data.id === "lsp/fix-history/document-link-module-resolution-original") {
       requests = loadModuleResolutionLinks(data, expected);
+    } else if (data.method === "textDocument/codeLens") {
+      requests = loadDocumentPreparationReadiness(
+        data,
+        new Map(files.map((file) => [file.runtimePath, file.bytes])),
+        expected,
+      );
     } else if (data.method === "workspace/symbol") {
       assert(Array.isArray(expected) && expected.length === 2);
       requests = expected.map((value: unknown) => {

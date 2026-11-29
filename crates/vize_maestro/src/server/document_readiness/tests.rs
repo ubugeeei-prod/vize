@@ -128,6 +128,54 @@ fn fixture() -> (Value, Value) {
         serde_json::from_str(expected).unwrap(),
     )
 }
+// The new registered pair supplies the native held-event controls; the
+// original7086 fixture above continues to own the original response tests.
+fn readiness_events() -> Value {
+    serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/lsp/document-preparation-readiness/readiness-events.json"))).unwrap()
+}
+fn readiness_fixture() -> (Value, Value) {
+    let data: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/lsp/document-preparation-readiness/case.json"
+    )))
+    .unwrap();
+    let initial = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/lsp/document-preparation-readiness/App.vue.txt"
+    ));
+    let changed = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/lsp/document-preparation-readiness/Changed.vue.txt"
+    ));
+    let expected: Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/lsp/document-preparation-readiness/response.expected.json"))).unwrap();
+    let events = readiness_events();
+    assert_eq!(data["id"], "lsp/regression/document-preparation-readiness");
+    assert_eq!(data["method"], events["method"]);
+    assert_eq!(data["files"][0]["source"], "App.vue.txt");
+    assert_eq!(data["files"][0]["runtimePath"], "App.vue");
+    assert_eq!(data["files"][1]["source"], "Changed.vue.txt");
+    assert_eq!(data["files"][1]["runtimePath"], "Changed.vue");
+    assert_eq!(data["expected"]["source"], "response.expected.json");
+    assert_eq!(
+        data["readinessControl"]["nativeExecutor"],
+        "crates/vize_maestro/src/server/document_readiness/tests/milestones.rs"
+    );
+    assert_eq!(
+        data["readinessControl"]["events"],
+        "protocol/readiness-events.json"
+    );
+    assert_eq!(events["initialSource"], "App.vue.txt");
+    assert_eq!(events["changedSource"], "Changed.vue.txt");
+    assert_eq!(events["initialVersion"], 1);
+    assert_eq!(events["changeVersion"], 2);
+    assert_eq!(events["reopenVersion"], 1);
+    let case = json!({"files":{"App.vue":initial},"initializationOptions":data["initializationOptions"],
+        "steps":[{"open":"App.vue"},{"request":events["method"]},{"version":events["changeVersion"],"contentChanges":[{"text":changed}]}]});
+    (
+        case,
+        json!([{"step":1,"result":expected},{"step":3,"result":events["changedExpected"]}]),
+    )
+}
 fn initialize(transport: &mut Transport, root: &std::path::Path, options: Value) {
     transport.send(json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{
         "capabilities":{},"rootUri":Url::from_directory_path(root).unwrap(),"initializationOptions":options
