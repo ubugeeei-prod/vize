@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import type { Diagnostic } from "./upstream/vue-language-tools.ts";
 import { vueTscProviderIdentity } from "./vue-tsc-provider-identity.ts";
+import { beginVueTscProcessObservation } from "./vue-tsc-process-observer.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -30,11 +31,40 @@ export function vueTscDiagnostics(
     }
   }
   const argv = [cli, "--noEmit", "--pretty", "false"];
+  let observation: ReturnType<typeof beginVueTscProcessObservation> | undefined;
+  let observer: unknown;
+  if (captureName) {
+    try {
+      const root = fileURLToPath(new URL("../../..", import.meta.url));
+      observation = beginVueTscProcessObservation({
+        parent: process.pid,
+        executable: process.execPath,
+        argv,
+        cwd: directory,
+        captureRoot: root,
+        output: path.join(root, "target/differential/fallthrough-listener-inputs", captureName),
+        captureName,
+        sourceRevision: process.env.GITHUB_SHA,
+        runId: process.env.GITHUB_RUN_ID,
+        runAttempt: process.env.GITHUB_RUN_ATTEMPT,
+      });
+      observation.start();
+    } catch (error) {
+      observer = { availability: "UNKNOWN", error: inspect(error) };
+    }
+  }
   const result = spawnSync(process.execPath, argv, {
     cwd: directory,
     encoding: "utf8",
     timeout: 60_000,
   });
+  if (observation) {
+    try {
+      observer = observation.finish(result.pid);
+    } catch (error) {
+      observer = { availability: "UNKNOWN", error: inspect(error) };
+    }
+  }
   let captureError: unknown;
   if (captureName) {
     try {
@@ -57,6 +87,7 @@ export function vueTscDiagnostics(
           status: result.status,
           signal: result.signal,
           sourceRevision: process.env.GITHUB_SHA,
+          observer,
           error: result.error
             ? {
                 name: result.error.name,

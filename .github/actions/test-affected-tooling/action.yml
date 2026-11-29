@@ -117,12 +117,16 @@ runs:
           target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/vue-tsc-stderr.txt
           target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/vue-tsc-process.json
           target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/vue-tsc-providers.json
+          target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/vue-tsc-lifecycle.json
+          target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/vue-tsc-proc-samples.jsonl
           target/differential/fallthrough-listener-inputs/css-module-absence/Empty.vue
           target/differential/fallthrough-listener-inputs/css-module-absence/tsconfig.json
           target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-stdout.txt
           target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-stderr.txt
           target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-process.json
           target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-providers.json
+          target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-lifecycle.json
+          target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-proc-samples.jsonl
           target/ci/vize.differential-build.json
           target/ci/vize.source-build.json
           target/ci/vize.source-use.json
