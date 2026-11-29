@@ -148,13 +148,8 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                     None => self.boolean_attr(name, name_loc, loc),
                     Some(span) => {
                         if self.vapor_client_active
-                            && let Some(prop) = self.vapor_underscore_event(
-                                name,
-                                attr.name.span(),
-                                span,
-                                &container.expression,
-                                &loc,
-                            )
+                            && let Some(prop) =
+                                self.vapor_underscore_event(name, attr.name.span(), span, &loc)
                         {
                             return Some(prop);
                         }

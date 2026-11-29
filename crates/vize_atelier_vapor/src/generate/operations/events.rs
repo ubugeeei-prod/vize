@@ -25,7 +25,12 @@ pub(super) fn generate_set_event(ctx: &mut GenerateContext, set_event: &SetEvent
     // rewritten inline bodies are emitted unanchored.
     let invoker_body = if let Some(value) = set_event.value.as_deref() {
         // Keep L3's checked direct-reference path free of expression reparses.
-        if is_simple_path_expression(value.content.trim()) || is_event_handler_reference_node(value)
+        if ctx.jsx_closure {
+            // JSX listener values are evaluated when the listener is attached.
+            // Template handler references remain closures over the render context.
+            ctx.spanned_expression_node(value)
+        } else if is_simple_path_expression(value.content.trim())
+            || is_event_handler_reference_node(value)
         {
             let mut body = EmitDocument::plain("e => ");
             body.push_spanned(&ctx.spanned_expression_node(value));

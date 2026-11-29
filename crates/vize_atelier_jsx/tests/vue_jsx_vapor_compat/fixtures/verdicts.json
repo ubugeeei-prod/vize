@@ -633,6 +633,78 @@
     "events/combined-underscore-options": {
       "verdict": "equivalent",
       "basis": "complete value-sensitive mounted trace matches the independent pinned Vapor JSX reference"
+    },
+    "directives/custom-underscore-tuple-argument-modifiers": {
+      "verdict": "equivalent",
+      "basis": "pinned reference observes literal tuple precedence or changing listener values and exact event options"
+    },
+    "directives/custom-underscore-tuple-empty-modifiers": {
+      "verdict": "equivalent",
+      "basis": "pinned reference observes literal tuple precedence or changing listener values and exact event options"
+    },
+    "directives/custom-underscore-tuple-argument": {
+      "verdict": "equivalent",
+      "basis": "pinned reference observes literal tuple precedence or changing listener values and exact event options"
+    },
+    "directives/custom-underscore-tuple-modifiers": {
+      "verdict": "equivalent",
+      "basis": "pinned reference observes literal tuple precedence or changing listener values and exact event options"
+    },
+    "directives/custom-underscore-tuple-value": {
+      "verdict": "equivalent",
+      "basis": "pinned reference observes literal tuple precedence or changing listener values and exact event options"
+    },
+    "events/stop-listener-values": {
+      "verdict": "equivalent",
+      "basis": "pinned reference observes literal tuple precedence or changing listener values and exact event options"
+    },
+    "events/prevent-listener-values": {
+      "verdict": "equivalent",
+      "basis": "pinned reference observes literal tuple precedence or changing listener values and exact event options"
+    },
+    "events/capture-listener-values": {
+      "verdict": "equivalent",
+      "basis": "pinned reference observes literal tuple precedence or changing listener values and exact event options"
+    },
+    "events/once-listener-values": {
+      "verdict": "equivalent",
+      "basis": "pinned reference observes literal tuple precedence or changing listener values and exact event options"
+    },
+    "events/combined-options-observable": {
+      "verdict": "equivalent",
+      "basis": "pinned reference observes literal tuple precedence or changing listener values and exact event options"
+    },
+    "events/stop-listener-absent-values": {
+      "verdict": "equivalent",
+      "basis": "actual initially absent or array listener values retain pinned mount-time invocation and warnings across replacements"
+    },
+    "events/stop-listener-array-values": {
+      "verdict": "equivalent",
+      "basis": "actual initially absent or array listener values retain pinned mount-time invocation and warnings across replacements"
+    },
+    "events/prevent-listener-absent-values": {
+      "verdict": "equivalent",
+      "basis": "actual initially absent or array listener values retain pinned mount-time invocation and warnings across replacements"
+    },
+    "events/prevent-listener-array-values": {
+      "verdict": "equivalent",
+      "basis": "actual initially absent or array listener values retain pinned mount-time invocation and warnings across replacements"
+    },
+    "events/capture-listener-absent-values": {
+      "verdict": "equivalent",
+      "basis": "actual initially absent or array listener values retain pinned mount-time invocation and warnings across replacements"
+    },
+    "events/capture-listener-array-values": {
+      "verdict": "equivalent",
+      "basis": "actual initially absent or array listener values retain pinned mount-time invocation and warnings across replacements"
+    },
+    "events/once-listener-absent-values": {
+      "verdict": "equivalent",
+      "basis": "actual initially absent or array listener values retain pinned mount-time invocation and warnings across replacements"
+    },
+    "events/once-listener-array-values": {
+      "verdict": "equivalent",
+      "basis": "actual initially absent or array listener values retain pinned mount-time invocation and warnings across replacements"
     }
   }
 }

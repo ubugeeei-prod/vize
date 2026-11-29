@@ -330,3 +330,35 @@ records each source read and the number of runtime prop publications: every
 reactive effect reads the three sources once in source order and publishes one
 combined prop state. The same shared lowering contract is checked through
 retained template, native template, and VDOM mounted witnesses (#10458).
+
+| Additional modifier case                                | Verdict    | Mounted behavior                                                           |
+| ------------------------------------------------------- | ---------- | -------------------------------------------------------------------------- |
+| `directives/custom-underscore-tuple-argument-modifiers` | equivalent | original tuple values or replacement/removal/array listener event receipts |
+| `directives/custom-underscore-tuple-empty-modifiers`    | equivalent | original tuple values or replacement/removal/array listener event receipts |
+| `directives/custom-underscore-tuple-argument`           | equivalent | original tuple values or replacement/removal/array listener event receipts |
+| `directives/custom-underscore-tuple-modifiers`          | equivalent | original tuple values or replacement/removal/array listener event receipts |
+| `directives/custom-underscore-tuple-value`              | equivalent | original tuple values or replacement/removal/array listener event receipts |
+| `events/stop-listener-values`                           | equivalent | original tuple values or replacement/removal/array listener event receipts |
+| `events/prevent-listener-values`                        | equivalent | original tuple values or replacement/removal/array listener event receipts |
+| `events/capture-listener-values`                        | equivalent | original tuple values or replacement/removal/array listener event receipts |
+| `events/once-listener-values`                           | equivalent | original tuple values or replacement/removal/array listener event receipts |
+| `events/combined-options-observable`                    | equivalent | original tuple values or replacement/removal/array listener event receipts |
+
+| Additional dialect surface      | Mounted cases                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tuple and listener combinations | `directives/custom-underscore-tuple-argument-modifiers`, `directives/custom-underscore-tuple-empty-modifiers`, `directives/custom-underscore-tuple-argument`, `directives/custom-underscore-tuple-modifiers`, `directives/custom-underscore-tuple-value`, `events/stop-listener-values`, `events/prevent-listener-values`, `events/capture-listener-values`, `events/once-listener-values`, `events/combined-options-observable` |
+
+| Additional listener case                | Verdict    | Mounted behavior                                                     |
+| --------------------------------------- | ---------- | -------------------------------------------------------------------- |
+| `events/stop-listener-absent-values`    | equivalent | actual absent/array handler, replacement and complete event receipts |
+| `events/stop-listener-array-values`     | equivalent | actual absent/array handler, replacement and complete event receipts |
+| `events/prevent-listener-absent-values` | equivalent | actual absent/array handler, replacement and complete event receipts |
+| `events/prevent-listener-array-values`  | equivalent | actual absent/array handler, replacement and complete event receipts |
+| `events/capture-listener-absent-values` | equivalent | actual absent/array handler, replacement and complete event receipts |
+| `events/capture-listener-array-values`  | equivalent | actual absent/array handler, replacement and complete event receipts |
+| `events/once-listener-absent-values`    | equivalent | actual absent/array handler, replacement and complete event receipts |
+| `events/once-listener-array-values`     | equivalent | actual absent/array handler, replacement and complete event receipts |
+
+| Additional listener surface | Mounted cases                                                                                                                                                                                                                                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial handler values      | `events/stop-listener-absent-values`, `events/stop-listener-array-values`, `events/prevent-listener-absent-values`, `events/prevent-listener-array-values`, `events/capture-listener-absent-values`, `events/capture-listener-array-values`, `events/once-listener-absent-values`, `events/once-listener-array-values` |
