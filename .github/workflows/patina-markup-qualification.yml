@@ -1,0 +1,66 @@
+name: Patina projection owner qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/jsx-listener-performance]
+    paths: [.github/workflows/patina-markup-qualification.yml]
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: '0'
+  CARGO_BUILD_JOBS: '2'
+  RUSTUP_TOOLCHAIN: '1.100.0'
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 46c7ce089a7
+          path: base
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ab178db45f
+          path: head
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: '1.100.0' }
+      - name: Compare identical projected fixtures on both implementations
+        run: |
+          mkdir qualification
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,shutil,subprocess
+          root=pathlib.Path.cwd()
+          out=root/'qualification'
+          receipt={'workflowSha':os.environ['GITHUB_SHA'],'roles':{}}
+          test_paths=['crates/vize_patina/src/markup/tests.rs','crates/vize_patina/src/markup/tests','crates/vize_patina/src/markup/rule/tests.rs']
+          for relative in test_paths:
+              source=root/'head'/relative
+              destination=root/'base'/relative
+              if source.is_dir(): shutil.copytree(source,destination,dirs_exist_ok=True)
+              else: shutil.copyfile(source,destination)
+          patch=subprocess.check_output(['git','diff'],cwd=root/'base',text=True)
+          (out/'base-projected-test-only.patch').write_text(patch)
+          changed=subprocess.check_output(['git','diff','--name-only'],cwd=root/'base',text=True).splitlines()
+          assert all(path in test_paths or path.startswith(test_paths[1]+'/') for path in changed)
+          for role in ['head','base']:
+              source=root/role
+              revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()
+              argv=['cargo','test','--locked','--profile','ci','-p','vize_patina','--lib','--','--nocapture']
+              run=subprocess.run(argv,cwd=source,env=dict(os.environ,CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/patina-'+role),text=True,capture_output=True,timeout=900)
+              (out/(role+'.stdout.txt')).write_text(run.stdout)
+              (out/(role+'.stderr.txt')).write_text(run.stderr)
+              receipt['roles'][role]={'revision':revision,'argv':argv,'status':run.returncode}
+              print(role,run.returncode,run.stdout[-10000:],run.stderr[-4000:],flush=True)
+          (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+          assert all(role['status']==0 for role in receipt['roles'].values())
+          PY
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: patina-projection-qualification-${{ github.sha }}
+          path: qualification/
+          retention-days: 14
+          if-no-files-found: error
