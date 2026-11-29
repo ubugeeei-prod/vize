@@ -52,6 +52,7 @@ export {
 import { newNativeDocumentIdentityCases } from "./native-document-identity-fixtures.ts";
 import { newNativeIdentitySuccessor } from "./native-document-identity-successor.ts";
 import { newPatinaNativeIrApiCases } from "./patina-native-ir-api-fixtures.ts";
+import { newLevelConsumerCases } from "./level-consumer-fixtures.ts";
 
 export type Product = "compiler" | "formatter" | "linter" | "lsp" | "typechecker";
 type Side = "base" | "head";
@@ -116,6 +117,7 @@ interface Manifest {
   jsxEntryCases?: unknown;
   diagnosticPhaseCases?: unknown;
   rustApiCases?: unknown;
+  levelConsumerCases?: unknown;
 }
 
 const manifestPath = (product: Product) => `tests/_fixtures/differential/${product}/manifest.json`;
@@ -250,6 +252,12 @@ function checkProduct(
         return id;
       });
     const canonPaths = paths.filter((path) => path.startsWith("crates/vize_canon/src/"));
+    const levelConsumers = newLevelConsumerCases(
+      product,
+      before?.levelConsumerCases,
+      manifest.levelConsumerCases,
+      readFile,
+    );
     const protocolRequired =
       product === "typechecker" && canonPaths.some(nativeShutdownProtocolSource);
     const languageProject =
@@ -341,6 +349,7 @@ function checkProduct(
         ? productPaths.some(
             (path) =>
               !runtime.sources.has(path) &&
+              !levelConsumers.sources.has(path) &&
               !rustApi.sources.has(path) &&
               !languageProject.sources.has(path) &&
               !currentObserver.sources.has(path) &&
@@ -372,6 +381,11 @@ function checkProduct(
         ? newVaporStyleApiCases(before?.vaporStyleApiCases, manifest.vaporStyleApiCases, readFile)
         : { ids: [] as string[], sources: new Set<string>() };
     const compilerPaths = paths.filter((path) => legacyProducts([path]).includes("compiler"));
+    const levelConsumerOnly =
+      product === "compiler" &&
+      levelConsumers.ids.length > 0 &&
+      compilerPaths.length > 0 &&
+      compilerPaths.every((path) => levelConsumers.sources.has(path));
     const vaporIds = compilerPaths.some((path) => vaporStyle.sources.has(path))
       ? vaporStyle.ids
       : [];
@@ -400,7 +414,13 @@ function checkProduct(
     const jsxEntryOnly =
       jsxEntryIds.length > 0 && compilerPaths.length > 0 && compilerPaths.every(jsxEntrySource);
     const registered =
-      (cssOnly || vaporOnly || jsxOnly || jsxEntryOnly || !batchRequired || cases.length > 0) &&
+      (cssOnly ||
+        vaporOnly ||
+        jsxOnly ||
+        jsxEntryOnly ||
+        levelConsumerOnly ||
+        !batchRequired ||
+        cases.length > 0) &&
       (!protocolRequired || protocols.length > 0) &&
       (!dtoRequired || dtoRegistered);
     return {
@@ -411,6 +431,7 @@ function checkProduct(
         ...protocols,
         ...runtime.ids,
         ...rustApi.ids,
+        ...levelConsumers.ids,
         ...cssApi,
         ...vaporIds,
         ...jsxIds,

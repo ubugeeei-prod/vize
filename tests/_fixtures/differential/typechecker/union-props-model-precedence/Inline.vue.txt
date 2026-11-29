@@ -1,0 +1,8 @@
+<script setup lang="ts">
+defineProps<
+  | { kind: 'a'; a: string }
+  | { kind: 'b'; b: number }
+>()
+const model = defineModel<string>({ required: true })
+</script>
+<template><p>{{ model }}{{ kind }}</p></template>

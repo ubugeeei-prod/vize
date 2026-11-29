@@ -11,6 +11,7 @@ const VUE_ENV: &str = "VIZE_TEST_CONTENT_MAPPER_VUE";
 
 mod class_prop_constructor_13112;
 mod commented_vif_11378;
+mod component_function_ref_contract;
 mod component_listener_narrowing_11730;
 mod component_v_for_source;
 mod const_enum_import;
@@ -70,6 +71,7 @@ mod sfc_failure_isolation;
 mod shared_helper_scope;
 mod shipped_declarations_12968;
 mod solution_tsconfig_imported_props;
+mod strict_attrs_merge_props;
 mod support;
 mod surplus_defaults;
 mod template_authored_bindings_13087;

@@ -11,7 +11,7 @@
 
 use std::borrow::Cow;
 
-use vize_croquis::sfc::{SfcParseOptions, parse_sfc};
+use vize_croquis::sfc::{SfcParseOptions, parse_sfc_with_script_vapor};
 use vize_l0::compiler_error::ErrorCode;
 use vize_l0::config::VueVersion;
 use vize_l0::diag::Diagnostic;
@@ -168,7 +168,7 @@ pub struct BlockArtifacts {
 /// rejects has no blocks.
 #[must_use]
 pub fn split_blocks(text: &str) -> Vec<BlockSlot> {
-    let Ok(descriptor) = parse_sfc(text, SfcParseOptions::default()) else {
+    let Ok(descriptor) = parse_sfc_with_script_vapor(text, SfcParseOptions::default()) else {
         return Vec::new();
     };
     let mut slots = Vec::new();

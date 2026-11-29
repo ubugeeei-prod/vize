@@ -1,0 +1,8 @@
+<script setup lang="ts">
+interface A { kind: 'a'; a: string }
+interface B { kind: 'b'; b: number }
+defineProps<A | B>()
+const model = defineModel<string>({ required: true })
+const open = defineModel<boolean>('open')
+</script>
+<template><p>{{ model }}{{ open }}{{ kind }}</p></template>

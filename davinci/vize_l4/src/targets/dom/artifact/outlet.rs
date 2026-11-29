@@ -37,7 +37,7 @@ fn op_forwards(op: &Op<'_>) -> bool {
             .iter()
             .any(|branch| has_forwarded_outlet(&branch.region)),
         Op::And(and) => has_forwarded_outlet(&and.region),
-        Op::For(for_op) => has_forwarded_outlet(&for_op.region),
+        Op::For(for_op) => for_op.regions().any(has_forwarded_outlet),
         Op::OriginalFor(for_op) => has_forwarded_outlet(&for_op.region),
         Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,
     }
@@ -400,7 +400,7 @@ fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
             }
         }
         Op::And(and) => skip_region(cx, &and.region),
-        Op::For(for_op) => skip_region(cx, &for_op.region),
+        Op::For(for_op) => for_op.regions().for_each(|region| skip_region(cx, region)),
         Op::OriginalFor(for_op) => skip_region(cx, &for_op.region),
         Op::Slot(slot) => {
             cx.walk.skip(slot.bindings.len());
