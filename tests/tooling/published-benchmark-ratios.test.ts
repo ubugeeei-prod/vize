@@ -65,7 +65,10 @@ test("the committed snapshot publishes the declared incumbent and discloses its 
     Object.keys(ENGINE_CLASSES_BY_SURFACE).sort(),
   );
   for (const surface of classified) {
-    assert.deepEqual(surface.engineClasses, ENGINE_CLASSES_BY_SURFACE[surface.id]);
+    assert.deepEqual(
+      surface.engineClasses,
+      ENGINE_CLASSES_BY_SURFACE[surface.id as keyof typeof ENGINE_CLASSES_BY_SURFACE],
+    );
     assert.equal(surface.speedupStatus, "cross-engine");
     assert.equal(surface.speedupBaselineId, "vue-tsc");
     assert.equal(surface.speedupBaselineId, surface.baselineId);

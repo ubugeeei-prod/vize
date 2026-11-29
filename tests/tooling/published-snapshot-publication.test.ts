@@ -144,7 +144,7 @@ test("every locale puts measured results before labeled, full binary provenance"
     eslint: "ESLint",
     prettier: "Prettier",
   };
-  for (const locale of Object.keys(SNAPSHOT_LOCALES)) {
+  for (const locale of Object.keys(SNAPSHOT_LOCALES) as Array<keyof typeof SNAPSHOT_LOCALES>) {
     const source = outputs.get(
       performancePath(locale).replace(/performance\.md$/u, "performance-blacksmith.md"),
     );

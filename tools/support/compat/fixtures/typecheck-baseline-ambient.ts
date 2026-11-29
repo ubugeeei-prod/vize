@@ -5,7 +5,7 @@ import { relative } from "node:path";
  * (run 31979524200).
  *
  * `typecheck-baseline-configuration.ts` catches a baseline that could not load
- * the project, and `typecheck-baseline-coverage.mjs` catches one that checked a
+ * the project, and `typecheck-baseline-coverage.ts` catches one that checked a
  * different set of `.vue` files. Run 31979524200 breached elk's budget with both
  * of those clean — 259 shared Vue files, zero configuration diagnostics — and
  * reported `711 false positives / 894 false negatives`, ratios 0.996, under the

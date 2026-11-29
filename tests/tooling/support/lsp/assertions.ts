@@ -309,9 +309,13 @@ function markedStringToText(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function completionLabels(
-  response: Array<{ label: string }> | { items?: Array<{ label: string }> } | null,
-): string[] {
+export type CompletionResponse =
+  | Array<{ label: string }>
+  | { items?: Array<{ label: string }> }
+  | null;
+
+export function completionLabels(completion: unknown): string[] {
+  const response = completion as CompletionResponse;
   if (response == null) {
     return [];
   }

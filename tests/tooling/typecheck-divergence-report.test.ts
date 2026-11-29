@@ -154,7 +154,7 @@ test("typecheck divergence report binds baseline evidence to the matrix artifact
     assert.equal(artifact.mutationOracle.file, "src/App.vue");
     assert.deepEqual(artifact.mutationOracle.span, { line: 3, column: 1 });
     assert.deepEqual(
-      artifact.mutationOracle.states.map((state) => state.name),
+      artifact.mutationOracle.states.map((state: { name: string }) => state.name),
       ["clean", "broken", "repaired"],
     );
     assert.equal(artifact.mutationOracle.states[1].sharedCount, 1);

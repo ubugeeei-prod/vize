@@ -11,7 +11,7 @@ import {
 } from "./support/current-css-documentation.ts";
 import { currentContentDirectivePacket } from "./support/current-content-directive-documentation.ts";
 import { currentBooleanStylePacket } from "./support/current-boolean-style-documentation.ts";
-import { loadCases, wholeJson } from "./boolean-attribute-fix-reference.mjs";
+import { loadCases, wholeJson } from "./boolean-attribute-fix-reference.ts";
 import { cliExpected } from "./support/art-lint-public-expectations.mjs";
 
 const oldUrl = "docs/content/rules/musea-and-css.md";

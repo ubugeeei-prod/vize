@@ -6,7 +6,8 @@
 //! and prevents ignored scaffold diagnostics from turning a missing type into any.
 
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
+use std::time::{Duration, Instant};
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -20,8 +21,143 @@ pub(super) struct HelperCapability {
     pub virtual_module: bool,
     pub watched_files: Vec<CompactString>,
     pub fingerprint: CompactString,
-    /// The directory whose descendants resolve both admitted packages.
-    pub scope: Option<PathBuf>,
+    /// Where a source file's own lookups reach both admitted packages.
+    pub scope: Option<HelperScope>,
+}
+
+/// How long a directory's installs stand: a burst of transforms asks the
+/// filesystem once per directory, and a nearer install that appears is seen
+/// by the next transform after this.
+pub(super) const INSTALLS_MAX_AGE: Duration = Duration::from_secs(1);
+
+/// The admitted packages, as a source file's own lookups must find them.
+/// Every transform of the project shares them.
+#[expect(
+    clippy::disallowed_types,
+    reason = "a queued transform outlives the registry entry it was admitted under"
+)]
+#[derive(Clone, Debug)]
+pub(super) struct HelperScope(std::sync::Arc<AdmittedPackages>);
+
+#[derive(Debug)]
+struct AdmittedPackages {
+    /// `vize`, then `vue`.
+    packages: [InstalledPackage; 2],
+    /// TypeScript then identifies a package by the path that reached it.
+    preserve_symlinks: bool,
+    /// What directories install, and when the filesystem was asked.
+    installs: Mutex<FxHashMap<PathBuf, (Instant, Installs)>>,
+}
+
+/// Whether a directory's own install of each package is the admitted one, or
+/// `None` where it has none and the lookup goes on to the parent directory.
+type Installs = [Option<bool>; 2];
+
+#[derive(Debug)]
+struct InstalledPackage {
+    name: &'static str,
+    /// The `node_modules/<name>` directory the tsconfig's lookup found.
+    logical: PathBuf,
+    canonical: PathBuf,
+}
+
+impl HelperScope {
+    fn new(packages: [InstalledPackage; 2], preserve_symlinks: bool) -> Self {
+        let mut installs = FxHashMap::default();
+        // The tsconfig's own lookup has just answered for this directory.
+        let [sdk, vue] = &packages;
+        if sdk.logical.parent() == vue.logical.parent()
+            && let Some(owner) = sdk.logical.parent().and_then(Path::parent)
+            && is_probed(owner)
+        {
+            installs.insert(owner.to_path_buf(), (Instant::now(), [Some(true); 2]));
+        }
+        let packages = AdmittedPackages {
+            packages,
+            preserve_symlinks,
+            installs: Mutex::new(installs),
+        };
+        Self(packages.into())
+    }
+
+    /// Whether TypeScript resolves `vize` and `vue` from `file` to the
+    /// admitted packages. It resolves a generated import from the SFC, so
+    /// the nearest install above the file decides, not the tsconfig's.
+    pub fn admits(&self, file: &Path) -> bool {
+        self.admits_at(file, Instant::now())
+    }
+
+    pub(super) fn admits_at(&self, file: &Path, now: Instant) -> bool {
+        let Some(directory) = file.parent().filter(|_| file.is_absolute()) else {
+            return false;
+        };
+        let mut nearest: Installs = [None; 2];
+        for ancestor in directory.ancestors() {
+            let installs = self.0.installs_of(ancestor, now);
+            for (nearest, installed) in nearest.iter_mut().zip(installs) {
+                *nearest = nearest.or(installed);
+            }
+            if nearest.iter().all(Option::is_some) {
+                break;
+            }
+        }
+        nearest == [Some(true); 2]
+    }
+}
+
+impl AdmittedPackages {
+    fn installs_of(&self, directory: &Path, now: Instant) -> Installs {
+        let known = self.lock().get(directory).copied();
+        if let Some((asked, installs)) = known
+            && now.saturating_duration_since(asked) < INSTALLS_MAX_AGE
+        {
+            return installs;
+        }
+        let installs = self.read_installs(directory);
+        self.lock().insert(directory.to_path_buf(), (now, installs));
+        installs
+    }
+
+    fn lock(&self) -> MutexGuard<'_, FxHashMap<PathBuf, (Instant, Installs)>> {
+        self.installs.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn read_installs(&self, directory: &Path) -> Installs {
+        if !is_probed(directory) {
+            return [None; 2];
+        }
+        let node_modules = directory.join("node_modules");
+        if std::fs::symlink_metadata(&node_modules).is_err() {
+            return [None; 2];
+        }
+        self.packages.each_ref().map(|package| {
+            let installed = node_modules.join(package.name);
+            std::fs::symlink_metadata(&installed).ok()?;
+            // A nearer directory without a manifest can still supply a subpath
+            // declaration, so it ends the search instead of deferring to an ancestor.
+            Some(
+                std::fs::metadata(installed.join("package.json")).is_ok()
+                    && package.is_at(&installed, self.preserve_symlinks),
+            )
+        })
+    }
+}
+
+impl InstalledPackage {
+    fn is_at(&self, installed: &Path, preserve_symlinks: bool) -> bool {
+        if preserve_symlinks {
+            installed == self.logical
+        } else {
+            std::fs::canonicalize(installed).ok().as_ref() == Some(&self.canonical)
+        }
+    }
+}
+
+/// TypeScript does not probe `node_modules/node_modules`.
+fn is_probed(directory: &Path) -> bool {
+    directory
+        .file_name()
+        .is_none_or(|last| last != "node_modules")
 }
 
 #[derive(Deserialize)]
@@ -109,7 +245,8 @@ pub(super) fn installed_helpers(
     // A pnpm package's peer dependencies belong to that physical package, not
     // to the project's logical node_modules symlink. preserveSymlinks opts in
     // to the latter authority for both TypeScript and this capability gate.
-    let helper_root = if compiler_options.get("preserveSymlinks") == Some(&Value::Bool(true)) {
+    let preserve_symlinks = compiler_options.get("preserveSymlinks") == Some(&Value::Bool(true));
+    let helper_root = if preserve_symlinks {
         package
     } else {
         package_identity.as_path()
@@ -157,7 +294,20 @@ pub(super) fn installed_helpers(
         && qualified("./virtual-ts-checker-strict");
     capability.scope = capability
         .core_types
-        .then(|| helper_scope(&manifest_path, project_vue.as_ref()?.0.as_path()))
+        .then(|| {
+            let (vue_manifest, vue) = project_vue.as_ref()?;
+            let sdk = InstalledPackage {
+                name: "vize",
+                logical: package.to_path_buf(),
+                canonical: package_identity.clone(),
+            };
+            let vue = InstalledPackage {
+                name: "vue",
+                logical: vue_manifest.parent()?.to_path_buf(),
+                canonical: vue.clone(),
+            };
+            Some(HelperScope::new([sdk, vue], preserve_symlinks))
+        })
         .flatten();
     if capability.scope.is_none() {
         capability.core_types = false;
@@ -264,24 +414,6 @@ fn verify_declarations<'a>(
         }
     }
     declarations
-}
-
-/// TypeScript resolves a generated import from the importing file, not from
-/// the tsconfig. The lookups walked the config directory's ancestors, so only
-/// files below both winning `node_modules` owners reach the same packages.
-fn helper_scope(sdk_manifest: &Path, project_vue_manifest: &Path) -> Option<PathBuf> {
-    let sdk_scope = node_modules_owner(sdk_manifest)?;
-    let vue_scope = node_modules_owner(project_vue_manifest)?;
-    Some(if vue_scope.starts_with(sdk_scope) {
-        vue_scope.to_path_buf()
-    } else {
-        sdk_scope.to_path_buf()
-    })
-}
-
-/// The directory owning `node_modules/<package>/package.json`.
-fn node_modules_owner(manifest: &Path) -> Option<&Path> {
-    manifest.parent()?.parent()?.parent()
 }
 
 fn resolve_node_package(

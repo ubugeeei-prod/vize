@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { keyedExpectations } from "./support/vapor-keyed-fragment-expectations.mjs";
+import { keyedExpectations } from "./support/vapor-keyed-fragment-expectations.ts";
 
 const root = new URL("../_fixtures/differential/compiler/vapor-keyed-fragment/", import.meta.url);
 const custody = JSON.parse(readFileSync(new URL("custody.json", root)));

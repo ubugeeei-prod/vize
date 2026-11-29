@@ -40,6 +40,7 @@ type $HasFallthroughProps = never
 type $FallthroughProps = never
 type $RequiredFallthroughProps = never
 type $ComponentRawProps = never
+type $UsageInstanceProps = never
 type $FallthroughValue = never
 type $ComponentEvents = never
 type $EmitOwnedKeys = never
@@ -175,7 +176,7 @@ fn authored_module_types_cannot_capture_batch_helpers() {
         .expect("parent virtual file should exist")
         .content;
     let members = [
-        "$ComponentRawProps",
+        "$UsageInstanceProps",
         "$PropChecker",
         "$PropValue",
         "$PropsResolver",
@@ -209,6 +210,11 @@ fn authored_module_types_cannot_capture_batch_helpers() {
         }
     }
     assert_eq!(activated, members);
+    assert_eq!(
+        exact_identifier_count(generated, "$ComponentRawProps"),
+        1,
+        "only the authored poison names the raw helper now encapsulated by shared props"
+    );
     assert_eq!(
         exact_identifier_count(generated, "$NotUndefined"),
         1,

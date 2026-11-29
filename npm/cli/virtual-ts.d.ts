@@ -273,6 +273,9 @@ export type $UsageProps<C> =
       ? $ComponentRawProps<C>
       : Record<string, unknown>
     : $ComponentRawProps<C>;
+import type * as __inst from "./virtual-ts-instance-props.js" with { "resolution-mode": "import" };
+export type $UsageInstanceProps<C, I> = __inst.$UsageInstanceProps<C, I>;
+
 export type $UsageRequiredFallthrough<C> =
   $FallthroughSourceAdmitsEmpty<C> extends true
     ? {}

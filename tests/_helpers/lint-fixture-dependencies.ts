@@ -125,7 +125,10 @@ export function prepareLintFixtureDependencies(app: AppConfig): PreparedLintFixt
         ? [
             ".config/default.yml",
             ...fs
-              .readdirSync(path.join(root, "packages/i18n/built"), { recursive: true })
+              .readdirSync(path.join(root, "packages/i18n/built"), {
+                encoding: "utf8",
+                recursive: true,
+              })
               .filter((file) => fs.statSync(path.join(root, "packages/i18n/built", file)).isFile())
               .map((file) => path.join("packages/i18n/built", file)),
           ]

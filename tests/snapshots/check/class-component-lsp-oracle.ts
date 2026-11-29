@@ -202,7 +202,7 @@ function isLegacyDecoratorNoise(
   return (
     diagnostic.source === "vize/types" &&
     diagnostic.code === 1240 &&
-    diagnostic.message.includes("Unable to resolve signature of property decorator")
+    diagnostic.message!.includes("Unable to resolve signature of property decorator")
   );
 }
 

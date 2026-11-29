@@ -64352,6 +64352,41 @@
       }
     },
     {
+      "id": "typechecker/editor-refused-attachment-storage/authored-mismatch",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "lsp_client::editor_lsp::configured_project::shared_transport::tests::a_refused_attachment_releases_its_storage_and_a_failed_spawn_keeps_it",
+      "inputs": [
+        {
+          "path": "editor-refused-attachment-storage/tsconfig.json.txt",
+          "role": "tsconfig.json",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "path": "editor-refused-attachment-storage/App.vue.txt",
+          "role": "src/App.vue",
+          "sha256": "46d0cadea03b8b1c3ff295dde8df202cdaf76794f4bed4c0c93c9727729bccb6"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "The ordinary Rust regression test reads the pinned declaration bytes and checks that an editor revision registers project-local referenced declarations from their open buffer or the disk; the maestro editor tests replay the same project through the shipped diagnostics path. Input-only registration; no batch parity credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/editor-retained-native-owner-gc-race/stale-marker-observation",
       "state": "active",
       "targets": [

@@ -7,10 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { nativePreparationIsActive } from "../../../native/scripts/test-preparation.mjs";
-import {
-  loadCases,
-  wholeJson,
-} from "../../../../tests/tooling/boolean-attribute-fix-reference.mjs";
+import { loadCases, wholeJson } from "../../../../tests/tooling/boolean-attribute-fix-reference.ts";
 import { currentBooleanStylePacket } from "../../../../tests/tooling/support/current-boolean-style-documentation.ts";
 
 const root = path.resolve(fileURLToPath(new URL("../../../..", import.meta.url)));
