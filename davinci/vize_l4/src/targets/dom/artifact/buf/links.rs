@@ -10,7 +10,7 @@
 use vize_l0::Span;
 
 use super::Buf;
-use crate::write::document::expression_links;
+use super::recorded_spans::recorded_expression_links;
 use crate::write::{LinkSink, NoLinks, SpanLink};
 
 /// A [`LinkSink`] the DOM emitter can also cut and re-place: a slot body
@@ -141,6 +141,12 @@ impl<L> LinkedBuf<L> {
     pub(in crate::targets::dom::artifact) fn into_parts(self) -> (Buf, L) {
         (self.buf, self.links)
     }
+
+    /// The links recorded so far.
+    #[inline(always)]
+    pub(in crate::targets::dom::artifact) fn links_mut(&mut self) -> &mut L {
+        &mut self.links
+    }
 }
 
 impl<L> core::ops::Deref for LinkedBuf<L> {
@@ -238,7 +244,7 @@ impl<L: DomLinks> LinkedBuf<L> {
     #[inline(never)]
     fn record_expression(&mut self, code: &str, span: Span, source: &str) {
         let base = self.cursor();
-        for mut link in expression_links(code, span, source) {
+        for mut link in recorded_expression_links(code, span, source) {
             link.generated = Span::new(link.generated.start + base, link.generated.end + base);
             self.links.push(link);
         }
@@ -255,7 +261,7 @@ impl<L: DomLinks> LinkedBuf<L> {
         source: &str,
     ) {
         let base = u32::try_from(start).unwrap_or(u32::MAX);
-        for mut link in expression_links(code, span, source) {
+        for mut link in recorded_expression_links(code, span, source) {
             link.generated = Span::new(link.generated.start + base, link.generated.end + base);
             self.links.push(link);
         }

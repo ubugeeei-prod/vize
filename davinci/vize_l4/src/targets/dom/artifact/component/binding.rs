@@ -57,9 +57,6 @@ pub(in crate::targets::dom::artifact) fn push_tag<L: DomLinks>(
     else {
         return false;
     };
-    // A composed map anchors the binding read at its tag: a resolved asset
-    // is anchored where it resolves, a binding is read in place.
-    cx.anchor_composed(component);
     // `push_component_binding_tag`: an inlined render function reads the
     // binding straight from the closure, through `_unref` when the script
     // may have rebound it.
@@ -96,6 +93,32 @@ pub(in crate::targets::dom::artifact) fn push_tag<L: DomLinks>(
         cx.buf.push(".");
         cx.buf.push(suffix);
     }
+    true
+}
+
+/// [`push_tag`]; in a composed map the binding read is anchored at its tag:
+/// a resolved asset is anchored where it resolves, a binding is read in
+/// place.
+#[inline(always)]
+pub(in crate::targets::dom::artifact) fn push_tag_anchored<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    component: &str,
+) -> bool {
+    if L::RECORDING {
+        push_tag_recorded(cx, component)
+    } else {
+        push_tag(cx, component)
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn push_tag_recorded<L: DomLinks>(cx: &mut EmitCx<'_, L>, component: &str) -> bool {
+    let mark = cx.buf.code.len();
+    if !push_tag(cx, component) {
+        return false;
+    }
+    cx.anchor_composed_at(mark, component);
     true
 }
 

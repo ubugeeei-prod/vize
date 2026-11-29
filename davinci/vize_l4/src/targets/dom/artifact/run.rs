@@ -128,6 +128,8 @@ impl EmitBody for DomRecorded {
 
     #[inline]
     fn emit_root(cx: &mut EmitCx<'_, Self>, root: &Region<'_>) -> Result<(), EmitError> {
+        let source = cx.source;
+        cx.buf.links_mut().collect_loops(source, root);
         emit_root(cx, root)
     }
 

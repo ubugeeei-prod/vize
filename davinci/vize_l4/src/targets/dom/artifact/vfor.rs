@@ -181,19 +181,14 @@ fn emit_for_scoped<L: DomLinks>(
     cx.buf.push("(");
     cx.push_expr(source, for_op.binding.source.span());
     cx.buf.push(", (");
-    let [value_at, key_at, index_at] = if L::RECORDING {
-        super::links::alias_spans(cx.source, &for_op.binding)
-    } else {
-        [super::links::UNAUTHORED; 3]
-    };
-    cx.push_alias(value, value_at);
+    cx.buf.push(value);
     if let Some(alias) = key_alias {
         cx.buf.push(", ");
-        cx.push_alias(alias, key_at);
+        cx.buf.push(alias);
     }
     if let Some(alias) = index_alias {
         cx.buf.push(", ");
-        cx.push_alias(alias, index_at);
+        cx.buf.push(alias);
     }
     if item_memo.is_some() {
         if key_alias.is_none() {

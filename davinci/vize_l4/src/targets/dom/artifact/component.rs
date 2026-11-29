@@ -86,7 +86,7 @@ pub(super) fn emit_call<L: DomLinks>(
     } else if let Some(helper) = builtin::helper(component.name) {
         cx.buf.use_helper(helper);
         cx.buf.push(helper.alias());
-    } else if binding::push_tag(cx, component.name) {
+    } else if binding::push_tag_anchored(cx, component.name) {
     } else {
         cx.buf
             .push(asset_identifier("component", component.name).as_str());

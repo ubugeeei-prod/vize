@@ -22,7 +22,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 /// Accessor prefixes the rewrite inserts before an identifier reference.
-const PREFIXES: [&str; 8] = [
+pub(crate) const PREFIXES: [&str; 8] = [
     "_ctx.",
     "$setup.",
     "$props.",
@@ -34,18 +34,11 @@ const PREFIXES: [&str; 8] = [
 ];
 
 /// Tokens the rewrite inserts after an identifier reference.
-const SUFFIXES: [&str; 2] = [")", ".value"];
-
-/// Whether a rewrite token can start with `byte`: the first byte of every
-/// [`PREFIXES`] and [`SUFFIXES`] entry.
-#[inline(always)]
-fn starts_token(byte: u8) -> bool {
-    matches!(byte, b'_' | b'$' | b'(' | b')' | b'.')
-}
+pub(crate) const SUFFIXES: [&str; 2] = [")", ".value"];
 
 /// Largest alignment table (authored bytes × inserted bytes) worth building.
 /// Beyond it the expression keeps only its whole-expression anchor.
-const MAX_CELLS: usize = 1 << 22;
+pub(crate) const MAX_CELLS: usize = 1 << 22;
 
 /// One rewritten identifier: its offset in the emitted text, its offset in the
 /// authored text, its authored name, and the length of the accessor prefix
@@ -78,9 +71,6 @@ pub fn rewritten_identifier_spans<'a>(
     if (original.len() + 1).saturating_mul(width) > MAX_CELLS {
         return None;
     }
-    if let Some(spans) = first_choice_spans(authored, emitted, inserted) {
-        return Some(spans);
-    }
     let tokens = || PREFIXES.iter().chain(SUFFIXES.iter()).map(|t| t.as_bytes());
     // feasible[i * width + k]: authored[i..] aligns with emitted[i + k..].
     let mut feasible = vec![false; (original.len() + 1) * width];
@@ -95,14 +85,12 @@ pub fn rewritten_identifier_spans<'a>(
             let at = output.get(i + k..).unwrap_or_default();
             let keeps = same(i, k) && cell(&feasible, (i + 1) * width + k);
             let ends = i == original.len() && k == inserted;
-            // Most bytes start no token; only those that can are compared.
             let inserts = || {
-                at.first().is_some_and(|byte| starts_token(*byte))
-                    && tokens().any(|t| {
-                        k + t.len() <= inserted
-                            && at.starts_with(t)
-                            && cell(&feasible, i * width + k + t.len())
-                    })
+                tokens().any(|t| {
+                    k + t.len() <= inserted
+                        && at.starts_with(t)
+                        && cell(&feasible, i * width + k + t.len())
+                })
             };
             let value = keeps || ends || inserts();
             if let Some(slot) = feasible.get_mut(i * width + k) {
@@ -126,49 +114,6 @@ pub fn rewritten_identifier_spans<'a>(
         let token = tokens().find(|t| {
             k + t.len() <= inserted && at.starts_with(t) && cell(&feasible, i * width + k + t.len())
         })?;
-        let is_prefix = PREFIXES.iter().any(|p| p.as_bytes() == token);
-        let name = identifier_at(authored, i);
-        if is_prefix && !name.is_empty() {
-            spans.push(RewrittenIdentifier {
-                emitted: i + k,
-                authored: i,
-                name,
-                prefix_len: token.len(),
-            });
-        }
-        k += token.len();
-    }
-    Some(spans)
-}
-
-/// The decomposition [`rewritten_identifier_spans`] reconstructs, found
-/// without its table when it exists: keep every authored byte the emitted
-/// text repeats, and otherwise insert the first rewrite token that starts
-/// there. When this walk reaches the end, each keep and each token was
-/// feasible, so it is the table's own first choice at every step; when it
-/// stalls, the table decides.
-fn first_choice_spans<'a>(
-    authored: &'a str,
-    emitted: &str,
-    inserted: usize,
-) -> Option<Vec<RewrittenIdentifier<'a>>> {
-    let (original, output) = (authored.as_bytes(), emitted.as_bytes());
-    let mut spans = Vec::new();
-    let (mut i, mut k) = (0usize, 0usize);
-    while i < original.len() || k < inserted {
-        if original
-            .get(i)
-            .is_some_and(|b| output.get(i + k) == Some(b))
-        {
-            i += 1;
-            continue;
-        }
-        let at = output.get(i + k..).unwrap_or_default();
-        let token = PREFIXES
-            .iter()
-            .chain(SUFFIXES.iter())
-            .map(|t| t.as_bytes())
-            .find(|t| k + t.len() <= inserted && at.starts_with(t))?;
         let is_prefix = PREFIXES.iter().any(|p| p.as_bytes() == token);
         let name = identifier_at(authored, i);
         if is_prefix && !name.is_empty() {

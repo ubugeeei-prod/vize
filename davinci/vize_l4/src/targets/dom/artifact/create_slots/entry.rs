@@ -141,15 +141,7 @@ pub(super) fn emit_for_entry<L: DomLinks>(
     let body = emit_loop_body(
         cx,
         site,
-        (source, L::at(|| for_op.binding.source.span()), {
-            let spans =
-                || crate::targets::dom::artifact::links::alias_spans(cx.source, &for_op.binding);
-            [
-                L::at(|| spans()[0]),
-                L::at(|| spans()[1]),
-                L::at(|| spans()[2]),
-            ]
-        }),
+        (source, L::at(|| for_op.binding.source.span())),
         [Some(value), key, index],
     );
     cx.leave_scope(prefix_mark);
@@ -159,13 +151,13 @@ pub(super) fn emit_for_entry<L: DomLinks>(
 fn emit_loop_body<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,
     site: &SlotTemplateSite<'_>,
-    (source, source_at, alias_at): (&str, L::At, [L::At; 3]),
+    (source, source_at): (&str, L::At),
     aliases: [Option<&str>; 3],
 ) -> Result<(), EmitError> {
     let mut texts = [None, None, None];
     for (text, alias) in texts.iter_mut().zip(aliases) {
         if let Some(alias) = alias {
-            *text = Some(vfor::prefixed_alias(cx, alias)?);
+            *text = Some(vfor::prefixed_alias(cx, alias)?.unwrap_or_else(|| alias.into()));
         }
     }
     cx.buf.use_render_list();
@@ -173,20 +165,11 @@ fn emit_loop_body<L: DomLinks>(
     cx.buf.push("(");
     cx.push_expr_at(source, source_at);
     cx.buf.push(", (");
-    let mut first = true;
-    for ((text, alias), at) in texts.iter().zip(aliases).zip(alias_at) {
-        let (Some(text), Some(alias)) = (text, alias) else {
-            continue;
-        };
-        if !first {
+    for (index, alias) in texts.iter().flatten().enumerate() {
+        if index > 0 {
             cx.buf.push(", ");
         }
-        first = false;
-        match (text, L::span(at)) {
-            (Some(prefixed), _) => cx.buf.push(prefixed.as_str()),
-            (None, Some(span)) => cx.push_alias(alias, span),
-            (None, None) => cx.buf.push(alias),
-        }
+        cx.buf.push(alias);
     }
     cx.buf.push(") => {");
     cx.buf.indent();

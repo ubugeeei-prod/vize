@@ -192,16 +192,21 @@ vize({ templateSourceMap: true });
 It is opt-in because the template map still costs a compile with a map
 extra work. The client lane builds it from links the native emitter records
 while it writes the render function, with no second template lane; the server
-and Vapor lanes still build it in a second lane. The client lane's cost against
-the default script-only map, measured on the compiler benchmark fixtures
-(instructions per compile, render function beside `setup`):
+and Vapor lanes still build it in a second lane. The cost against the
+default script-only map, measured on the compiler benchmark fixtures with the
+process instruction counter on Apple Silicon (instructions per compile; the
+client render function beside `setup`, the server one inline):
 
 | Fixture       | Lane   | Script-only map (instructions) | `templateSourceMap: true` |
 | ------------- | ------ | -----------------------------: | ------------------------: |
 | small         | client |                        835,421 |                     +9.7% |
+| small         | server |                        900,354 |                    +11.6% |
 | medium        | client |                      2,173,038 |                    +29.6% |
+| medium        | server |                      3,682,614 |                     +4.5% |
 | large         | client |                     19,940,745 |                    +11.2% |
+| large         | server |                     20,298,313 |                     +8.3% |
 | stress-interp | client |                      6,468,881 |                    +68.7% |
+| stress-interp | server |                     11,104,481 |                   +901.0% |
 
 ## How It Works
 

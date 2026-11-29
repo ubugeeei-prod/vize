@@ -32,6 +32,7 @@ impl RecordedDomEmit {
     /// [`Self::links`] with [`Self::composed`] merged in, in emission order:
     /// the links of a map composed into a Vue file's.
     #[must_use]
+    #[inline]
     pub fn composed_links(&self) -> Vec<SpanLink> {
         let mut links = Vec::with_capacity(self.links.len() + self.composed.len());
         let mut composed = self.composed.iter().peekable();
@@ -96,7 +97,7 @@ pub fn emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax(
         )
     };
     emitted.map(|(observed, links)| {
-        let (links, composed) = links.into_parts();
+        let (links, composed) = links.into_parts(source, observed.emit.code.as_str());
         RecordedDomEmit {
             budget: observe.then_some(DomEmitBudget {
                 transform,

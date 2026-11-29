@@ -4,6 +4,7 @@
 //! Each helper writes exactly the bytes of the plain write it replaces; the
 //! link work behind it runs only for a recording sink.
 
+mod for_aliases;
 mod static_tree;
 
 use vize_l0::Span;
@@ -12,6 +13,9 @@ use vize_l2::op::Region;
 
 use super::EmitCx;
 use super::buf::DomLinks;
+pub(super) use for_aliases::{
+    ForSource, collect as collect_loops, compose as compose_loop_aliases,
+};
 use vize_l0::general::quoted_name::{KeySpelling, key_spelling};
 
 /// The range of text the template does not author: it links nothing.
@@ -377,20 +381,12 @@ impl<L: DomLinks> EmitCx<'_, L> {
 }
 
 impl<L: DomLinks> EmitCx<'_, L> {
-    /// In a composed map, anchor what is written next at the template slice
-    /// `authored` (a component tag read through its setup binding).
-    #[inline(always)]
-    pub(super) fn anchor_composed(&mut self, authored: &str) {
-        if L::RECORDING {
-            self.record_composed_anchor(authored);
-        }
-    }
-
-    #[cold]
-    #[inline(never)]
-    fn record_composed_anchor(&mut self, authored: &str) {
+    /// In a composed map, anchor the bytes written from `mark` on at the
+    /// template slice `authored` (a component tag read through its setup
+    /// binding).
+    pub(super) fn anchor_composed_at(&mut self, mark: usize, authored: &str) {
         if let Some(span) = authored_span(self.source, authored) {
-            let at = u32::try_from(self.buf.code.len()).unwrap_or(u32::MAX);
+            let at = u32::try_from(mark).unwrap_or(u32::MAX);
             self.buf.push_composed(crate::write::SpanLink {
                 generated: Span::new(at, at),
                 authored: Span::new(span.start, span.start),
@@ -399,43 +395,25 @@ impl<L: DomLinks> EmitCx<'_, L> {
             });
         }
     }
-
-    /// Push a `v-for` alias authored at `span`. In a composed map an alias
-    /// spelled as authored maps to its own bytes; a rewritten one to nothing.
-    #[inline(always)]
-    pub(super) fn push_alias(&mut self, text: &str, span: Span) {
-        if L::RECORDING {
-            self.record_composed_alias(text, span);
-        }
-        self.buf.push(text);
-    }
-
-    #[cold]
-    #[inline(never)]
-    fn record_composed_alias(&mut self, text: &str, span: Span) {
-        // Only the authored bytes themselves: an alias the lowering copied
-        // (decoded, erased) was rewritten and maps to nothing.
-        if authored_span(self.source, text).is_none_or(|authored| authored != span) {
-            return;
-        }
-        let at = u32::try_from(self.buf.code.len()).unwrap_or(u32::MAX);
-        self.buf.push_composed(crate::write::SpanLink {
-            generated: Span::new(at, at + len32(text)),
-            authored: span,
-            name: None,
-            segment: true,
-        });
-    }
 }
 
 impl<L: DomLinks> EmitCx<'_, L> {
-    /// Push a prefixed handler. A cached reference is guarded and forwarded
-    /// (`(...args) => (f && f(...args))`), and the compatibility codegen
-    /// links both reads, not the callback around them.
+    /// [`Self::push_node_expr`] for a prefixed handler. A cached reference
+    /// is guarded and forwarded (`(...args) => (f && f(...args))`), and the
+    /// compatibility codegen links both reads, not the callback around them.
+    #[inline(always)]
+    pub(super) fn push_handler_expr(&mut self, text: &str, source: &str, span: Span) {
+        if L::RECORDING {
+            self.record_handler_expr(text, source, span);
+        } else {
+            self.buf.push(text);
+        }
+    }
+
     #[cold]
     #[inline(never)]
-    pub(super) fn push_prefixed_handler(&mut self, text: &str, expr: &vize_l2::expr::ExprRef<'_>) {
-        let span = self.node_span(expr.source(), expr.span());
+    fn record_handler_expr(&mut self, text: &str, source: &str, span: Span) {
+        let span = self.node_span(source, span);
         let guarded = text
             .strip_prefix("(...args) => (")
             .and_then(|rest| rest.strip_suffix("(...args))"))

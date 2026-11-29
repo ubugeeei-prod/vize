@@ -5,6 +5,7 @@ use alloc::vec::Vec as StdVec;
 use vize_l0::Span;
 
 use super::links::DomLinks;
+use crate::targets::dom::artifact::links::{ForSource, collect_loops, compose_loop_aliases};
 use crate::write::{LinkSink, Recorded, SpanLink};
 
 /// The recording sink of the DOM emitter: the links, plus notes of the
@@ -21,15 +22,37 @@ pub(in crate::targets::dom::artifact) struct DomRecorded {
     /// tag read, a `v-for` alias), each with the count of ordinary links
     /// recorded before it, so the two merge back in emission order.
     composed: StdVec<(usize, SpanLink)>,
+    /// The template's loops, whose aliases link once the code is written.
+    loops: StdVec<ForSource>,
 }
 
 impl DomRecorded {
-    /// The ordinary links, and the composed-only links with their places.
+    /// The ordinary links, and the composed-only links with their places,
+    /// over the finished render `code` of the template `source`.
     #[inline]
     pub(in crate::targets::dom::artifact) fn into_parts(
-        self,
+        mut self,
+        source: &str,
+        code: &str,
     ) -> (Recorded, StdVec<(usize, SpanLink)>) {
+        compose_loop_aliases(
+            source,
+            code,
+            self.links.links(),
+            &self.loops,
+            &mut self.composed,
+        );
         (self.links, self.composed)
+    }
+
+    /// Note the template's loops before the render function is written.
+    #[inline]
+    pub(in crate::targets::dom::artifact) fn collect_loops(
+        &mut self,
+        source: &str,
+        root: &vize_l2::op::Region<'_>,
+    ) {
+        collect_loops(source, root, &mut self.loops);
     }
 }
 

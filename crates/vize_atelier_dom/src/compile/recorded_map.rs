@@ -78,20 +78,66 @@ pub(super) fn emit_l2_with_recorded_map(
     })
 }
 
+/// A map-requested compile's try of the recorded lane.
+pub(super) enum RecordedMap {
+    /// L2 emitted the template, with its map.
+    Emitted(CodegenResultWithSections),
+    /// L2 declined the template; the compatibility generator emits it.
+    Declined,
+    /// The lane was not tried: the compile keeps its compatibility map.
+    Skipped,
+}
+
 /// [`emit_l2_with_recorded_map`] from the compile's own options, as
-/// [`super::stage_options::try_emit_l2`] emits without a map: `None` when
-/// L2 declines the template.
+/// [`super::stage_options::try_emit_l2`] emits without a map. An SFC's
+/// fast path (`sfc_fast_path`) also needs a source it supports.
 #[expect(clippy::too_many_arguments, reason = "independent compile inputs")]
 #[inline(never)]
-pub(super) fn try_emit_l2_with_recorded_map(
+pub(super) fn try_recorded_map(
     allocator: &Allocator,
     source: &str,
     template_syntax: TemplateSyntaxMode,
     options: &DomCompilerOptions,
     codegen: &CodegenOptions,
     custom_elements: &CustomElementMatcher,
-    hoisted_scope_id: Option<&str>,
-    experimental_component_name: Option<&str>,
+    (hoisted_scope_id, experimental_component_name): (Option<&str>, Option<&str>),
+    policy: SlotEmitPolicy,
+    sfc_fast_path: bool,
+    preflight: &mut Option<&mut dyn SurfacePreflight>,
+) -> RecordedMap {
+    if compatibility_maps_forced()
+        || (sfc_fast_path && !super::sfc::fast_path_supported_source(source))
+    {
+        return RecordedMap::Skipped;
+    }
+    let preflight = preflight
+        .as_mut()
+        .map(|preflight| &mut **preflight as &mut dyn SurfacePreflight);
+    match emit_with_options(
+        allocator,
+        source,
+        template_syntax,
+        options,
+        codegen,
+        custom_elements,
+        (hoisted_scope_id, experimental_component_name),
+        policy,
+        preflight,
+    ) {
+        Some(result) => RecordedMap::Emitted(result),
+        None => RecordedMap::Declined,
+    }
+}
+
+#[expect(clippy::too_many_arguments, reason = "independent compile inputs")]
+fn emit_with_options(
+    allocator: &Allocator,
+    source: &str,
+    template_syntax: TemplateSyntaxMode,
+    options: &DomCompilerOptions,
+    codegen: &CodegenOptions,
+    custom_elements: &CustomElementMatcher,
+    (hoisted_scope_id, experimental_component_name): (Option<&str>, Option<&str>),
     policy: SlotEmitPolicy,
     preflight: Option<&mut dyn SurfacePreflight>,
 ) -> Option<CodegenResultWithSections> {
@@ -123,7 +169,7 @@ pub(super) fn try_emit_l2_with_recorded_map(
 /// Whether this thread's map-requested compiles keep the compatibility map
 /// (the `legacy-differential` comparison's old side).
 #[inline(always)]
-pub(super) fn compatibility_maps_forced() -> bool {
+fn compatibility_maps_forced() -> bool {
     #[cfg(feature = "legacy-differential")]
     {
         super::selection::differential::compatibility_maps_forced()
