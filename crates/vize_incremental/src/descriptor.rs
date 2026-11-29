@@ -11,7 +11,7 @@
 
 use core::ops::Deref;
 
-use vize_croquis::sfc::{SfcDescriptor, SfcError, SfcParseOptions, parse_sfc};
+use vize_croquis::sfc::{SfcDescriptor, SfcError, SfcParseOptions, parse_sfc_with_script_vapor};
 use vize_l0::{FxHashMap, String};
 
 use crate::accounting::Accounting;
@@ -163,7 +163,7 @@ fn parse_source<'source>(
         filename: String::from(filename),
         ..Default::default()
     };
-    parse_sfc(text, options)
+    parse_sfc_with_script_vapor(text, options)
 }
 
 /// The file's SFC parse, with its path as the filename. A rejection is part

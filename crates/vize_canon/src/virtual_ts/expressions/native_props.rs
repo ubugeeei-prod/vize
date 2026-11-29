@@ -48,12 +48,27 @@ use vize_relief::{
     DirectiveNode, ElementNode, ExpressionNode, Namespace, PropNode, RootNode, TemplateChildNode,
 };
 
+mod dom_types;
+
 pub(crate) type NativePropBindings = FxHashMap<(u32, u32), NativePropBinding>;
 
 pub(crate) struct NativePropBinding {
     target: NativePropTarget,
     name_start: u32,
     name_end: u32,
+}
+
+impl NativePropBinding {
+    pub(super) fn dom_target_key(&self) -> Option<(&str, u8, &str)> {
+        match &self.target {
+            NativePropTarget::DomProperty {
+                tag,
+                namespace,
+                name,
+            } => Some((tag.as_str(), *namespace as u8, name.as_str())),
+            _ => None,
+        }
+    }
 }
 
 enum NativePropTarget {
@@ -279,12 +294,15 @@ pub(super) fn generate_native_prop_statement(
     mappings: &mut Vec<VizeMapping>,
     expr: &TemplateExpression,
     native_prop: &NativePropBinding,
-    (generated_expression, mapped_start, mapped_len, map_recovery_terminator): (
-        &str,
-        usize,
-        usize,
-        bool,
-    ),
+    (
+        generated_expression,
+        mapped_start,
+        mapped_len,
+        map_recovery_terminator,
+        compact_read,
+        share_dom_type,
+        literal_target,
+    ): (&str, usize, usize, bool, bool, bool, Option<u32>),
     template_offset: u32,
     indent: &str,
 ) {
@@ -294,34 +312,39 @@ pub(super) fn generate_native_prop_statement(
     let value_src_end = (template_offset + expr.end) as usize;
     let gen_stmt_start = ts.len();
 
-    append!(*ts, "{indent}const ");
+    let reused = literal_target.is_some_and(|id| id != expr.start);
+    let check_id = literal_target.unwrap_or(expr.start);
+    ts.push_str(indent);
+    if !reused {
+        ts.push_str(if literal_target.is_some() {
+            "let "
+        } else {
+            "const "
+        });
+    }
     let check_name_start = ts.len();
-    append!(*ts, "__vize_native_prop_check_{}", expr.start);
+    append!(*ts, "__vize_native_prop_check_{check_id}");
     let check_name_end = ts.len();
-    match &native_prop.target {
-        NativePropTarget::Property { tag, name } => {
-            ts.push_str(": $NativeElementProp<$NativeElement<");
-            push_ts_string_literal(ts, tag.as_str());
-            ts.push_str(">, ");
-            push_ts_string_literal(ts, name.as_str());
-            ts.push_str("> = ");
+    if reused {
+        ts.push_str(" = ");
+    } else {
+        match &native_prop.target {
+            NativePropTarget::Property { tag, name } => {
+                ts.push_str(": $NativeElementProp<$NativeElement<");
+                push_ts_string_literal(ts, tag.as_str());
+                ts.push_str(">, ");
+                push_ts_string_literal(ts, name.as_str());
+                ts.push_str("> = ");
+            }
+            NativePropTarget::DomProperty {
+                tag,
+                namespace,
+                name,
+            } => {
+                dom_types::generate(ts, tag.as_str(), *namespace, name.as_str(), share_dom_type);
+            }
+            NativePropTarget::Spread => ts.push_str(": object | null | undefined = "),
         }
-        NativePropTarget::DomProperty {
-            tag,
-            namespace,
-            name,
-        } => {
-            // The value is checked against the element's DOM property type.
-            // A property the interface does not declare stays `unknown`; the
-            // unknown-name check reports its key instead.
-            ts.push_str(": ");
-            push_dom_element_lookup(ts, tag.as_str(), *namespace);
-            push_ts_string_literal(ts, name.as_str());
-            ts.push_str(" extends keyof __E ? __E[");
-            push_ts_string_literal(ts, name.as_str());
-            ts.push_str("] : unknown : unknown) = ");
-        }
-        NativePropTarget::Spread => ts.push_str(": object | null | undefined = "),
     }
     let check_anchor_start = ts.len();
     ts.push('(');
@@ -338,11 +361,13 @@ pub(super) fn generate_native_prop_statement(
     } else {
         ts.len()
     };
-    append!(
-        *ts,
-        "{indent}void __vize_native_prop_check_{}; // VBind\n",
-        expr.start
-    );
+    if !reused {
+        let read_prefix = if compact_read { "" } else { "void " };
+        append!(
+            *ts,
+            "{indent}{read_prefix}__vize_native_prop_check_{check_id}; // VBind\n"
+        );
+    }
 
     let mut sub_spans = vec![
         VizeSubSpan {

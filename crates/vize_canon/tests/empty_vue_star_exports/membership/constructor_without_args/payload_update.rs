@@ -15,6 +15,7 @@ mod constructor_noinfer_return;
 mod current_loose_emit;
 mod default_export_projection;
 mod dependency_ownership;
+mod dom_property_shared_types;
 mod emit_member_infer;
 mod emit_overload_stall;
 mod emit_overload_window;
@@ -254,6 +255,10 @@ mod tests {
 
     #[test]
     fn complete_current_package_and_compiled_preamble_reconstruct_frozen_inputs() {
+        use davinci_test_support::golden_capture::capture_golden;
+        use vize_canon::virtual_ts::{SHARED_PREAMBLE_DTS, SHARED_PREAMBLE_STRICT_DTS};
+        capture_golden("SHARED_PREAMBLE_DTS", SHARED_PREAMBLE_DTS);
+        capture_golden("SHARED_PREAMBLE_STRICT_DTS", SHARED_PREAMBLE_STRICT_DTS);
         let update = load();
         for (index, path) in PATHS.iter().enumerate() {
             assert_eq!(

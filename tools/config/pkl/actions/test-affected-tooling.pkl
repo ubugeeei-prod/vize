@@ -41,7 +41,19 @@ runs {
         `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}-shard-1"
       }
     }
+    new Dynamic {
+      name = "Clear prior ecosystem producer observation"
+      `if` = "${{ always() }}"
+      shell = "bash"
+      run = "rm -f -- target/differential/ecosystem-producer-qualification/receipt.json"
+    }
     ci.use("./.github/actions/setup-rust-script")
+    new Dynamic {
+      name = "Clear prior named LSP and oracle observations"
+      `if` = "${{ always() }}"
+      shell = "bash"
+      run = ci.actionScript("clear-prior-named-observations.sh")
+    }
     new Dynamic {
       name = "Select the same affected tooling tests as the planner"
       id = "plan"
@@ -104,6 +116,76 @@ runs {
       with {
         name = "test-cases-tooling-${{ inputs.shard }}-${{ github.run_attempt }}"
         path = "${{ runner.temp }}/test-cases-tooling-${{ inputs.shard }}.json"
+        `if-no-files-found` = "error"
+        `retention-days` = 7
+      }
+    }
+    new Dynamic {
+      name = "Retain complete LSP fix-history failures"
+      `if` = "${{ always() && hashFiles('target/differential/lsp-history-failures.json') != '' }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "lsp-history-packets-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"
+        path = """
+        target/differential/lsp-history-failures.json
+        target/ci/vize.differential-build.json
+        target/ci/vize.source-build.json
+        target/ci/vize.source-use.json
+        npm/native/.artifacts/native/build-token-receipt.json
+
+        """
+        `if-no-files-found` = "error"
+        `retention-days` = 7
+      }
+    }
+    new Dynamic {
+      name = "Retain complete named oracle observations"
+      `if` = "${{ always() && hashFiles('target/differential/template-ref-global-admission/*/*', 'target/differential/*/template-ref-admission-global-*/*', 'target/differential/*/css-module-absence/*') != '' }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "oracle-packets-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"
+        path = """
+        target/differential/template-ref-global-admission/*/*.json
+        target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/stdout.json
+        target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/stderr.txt
+        target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/process.json
+        target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/tsconfig.json
+        target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/proofs.ts
+        target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/Probe.vue
+        target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/vue-tsc-stdout.txt
+        target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/vue-tsc-stderr.txt
+        target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/vue-tsc-process.json
+        target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/vue-tsc-providers.json
+        target/differential/fallthrough-listener-inputs/css-module-absence/Empty.vue
+        target/differential/fallthrough-listener-inputs/css-module-absence/tsconfig.json
+        target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-stdout.txt
+        target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-stderr.txt
+        target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-process.json
+        target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-providers.json
+        target/ci/vize.differential-build.json
+        target/ci/vize.source-build.json
+        target/ci/vize.source-use.json
+        npm/native/.artifacts/native/build-token-receipt.json
+
+        """
+        `if-no-files-found` = "error"
+        `retention-days` = 7
+      }
+    }
+    new Dynamic {
+      name = "Retain complete ecosystem producer qualification"
+      `if` = "${{ always() && hashFiles('target/differential/ecosystem-producer-qualification/receipt.json') != '' }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "ecosystem-producer-tooling-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"
+        path = """
+        target/differential/ecosystem-producer-qualification/receipt.json
+        target/ci/vize.differential-build.json
+        target/ci/vize.source-build.json
+        target/ci/vize.source-use.json
+        npm/native/.artifacts/native/build-token-receipt.json
+
+        """
         `if-no-files-found` = "error"
         `retention-days` = 7
       }

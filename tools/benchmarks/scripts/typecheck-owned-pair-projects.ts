@@ -17,6 +17,7 @@ import { generateScaleProject, PLANT_CODES, type ScaleProject } from "./scale-pr
 import { prepareMapperPackages, type MapperHosts } from "./typecheck-mapper-hosts.ts";
 import { linkPackage } from "./install-package-files.ts";
 import { snapshotInputs, writeJson } from "./typecheck-owned-pair-evidence.ts";
+import { generateNativeLiteralProject } from "./typecheck-owned-native-literals.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 export type Workload = {
@@ -58,6 +59,10 @@ export const OWNED_WORKLOADS = [
   { id: "nuxt-10000", sfcs: 10000 },
 ] as const;
 export const FOCUSED_OWNED_WORKLOADS = [
+  { id: "native-literals-512", sfcs: 1, kind: "giant", nativeLiterals: 512 },
+  { id: "native-literals-2048", sfcs: 1, kind: "giant", nativeLiterals: 2048 },
+  { id: "native-literals-8192", sfcs: 1, kind: "giant", nativeLiterals: 8192 },
+  { id: "native-literals-32768", sfcs: 1, kind: "giant", nativeLiterals: 32768 },
   { id: "giant-2500", sfcs: 1, kind: "giant", giantBlocks: 2500 },
   {
     id: "flat-interpolations-2500",
@@ -215,19 +220,21 @@ export function prepareOwnedWorkload(
     writeJson(join(directory, "tsconfig.json"), real.tsconfig);
   } else {
     generated =
-      "flatInterpolations" in specification
-        ? generateFlatInterpolationProject(specification.flatInterpolations)
-        : "dynamicUnionPairs" in specification
-          ? generateDynamicUnionListenerProject(specification.dynamicUnionPairs)
-          : generateScaleProject({
-              kind,
-              sfcs: specification.sfcs,
-              seed: 0,
-              plants: true,
-              ...(kind === "giant" && "giantBlocks" in specification
-                ? { giantBlocks: specification.giantBlocks }
-                : {}),
-            });
+      "nativeLiterals" in specification
+        ? generateNativeLiteralProject(specification.nativeLiterals)
+        : "flatInterpolations" in specification
+          ? generateFlatInterpolationProject(specification.flatInterpolations)
+          : "dynamicUnionPairs" in specification
+            ? generateDynamicUnionListenerProject(specification.dynamicUnionPairs)
+            : generateScaleProject({
+                kind,
+                sfcs: specification.sfcs,
+                seed: 0,
+                plants: true,
+                ...(kind === "giant" && "giantBlocks" in specification
+                  ? { giantBlocks: specification.giantBlocks }
+                  : {}),
+              });
     assert.equal(generated.sfcs, specification.sfcs);
     for (const [file, contents] of generated.files) {
       mkdirSync(dirname(join(directory, file)), { recursive: true });

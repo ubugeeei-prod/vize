@@ -1,4 +1,4 @@
-/** Invert the TSX required-key guard of `$ComponentInstanceFor` before older custody. */
+/** Invert the TSX prop check of `$ComponentInstanceFor` before older custody. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -14,6 +14,7 @@ interface Transition {
   credit: { compiled: boolean; native: boolean; performance: boolean };
   files: Array<{ path: string; before: Identity; after: Identity; hunks: Hunk[] }>;
   generatedEdits: Hunk[];
+  ownerExportEdit: Hunk;
 }
 
 const identity = (text: string): Identity => ({
@@ -90,4 +91,9 @@ export function jsxRequiredKeysGeneratedEdits(): Hunk[] {
   const edits = load().generatedEdits;
   assert.equal(edits.length, 1);
   return edits;
+}
+
+/** The export list edit of an editor module that keeps the helpers module-local. */
+export function jsxRequiredKeysOwnerExportEdit(): Hunk {
+  return load().ownerExportEdit;
 }

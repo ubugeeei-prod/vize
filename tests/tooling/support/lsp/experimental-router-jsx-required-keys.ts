@@ -3,7 +3,10 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { jsxRequiredKeysHelperEdit } from "../../../../tools/support/compat/content-mapper/jsx-required-keys-transition.ts";
+import {
+  jsxRequiredKeysHelperEdit,
+  jsxRequiredKeysOwnerExportEdit,
+} from "../../../../tools/support/compat/content-mapper/jsx-required-keys-transition.ts";
 
 type GoldenEntry = { file: string; sha256: string };
 type Identity = { file: string; sha256: string; bytes: number };
@@ -28,13 +31,13 @@ function editSites(text: string, helper: Edit, generated: Edit[]) {
 }
 
 /**
- * The successor of a generated golden whose `$ComponentInstanceFor` checks
- * required TSX keys through `$JsxGuardFor`: every generated map coordinate
- * after the helper edit moves by the bytes it adds. Nothing else may differ.
+ * The successor of a generated golden across the required-key helper edit and
+ * the owner-local export list: every generated map coordinate after an edit
+ * moves by the bytes it adds. Nothing else may differ.
  */
 export function applyJsxRequiredKeys(previous: Buffer): Buffer {
   const text = previous.toString("utf8");
-  const sites = editSites(text, jsxRequiredKeysHelperEdit(), []);
+  const sites = editSites(text, jsxRequiredKeysHelperEdit(), [jsxRequiredKeysOwnerExportEdit()]);
   const starts = sites.map(({ at }) => Buffer.byteLength(text.slice(0, at)));
   const growth = sites.map(
     ({ edit }) => Buffer.byteLength(edit.after) - Buffer.byteLength(edit.before),
@@ -92,7 +95,7 @@ export function jsxRequiredKeysPredecessor(
   assert.deepEqual(applyJsxRequiredKeys(previous), bytes);
   // Completion data positions sit after every edit and move by their growth.
   const text = previous.toString("utf8");
-  const sites = editSites(text, jsxRequiredKeysHelperEdit(), []);
+  const sites = editSites(text, jsxRequiredKeysHelperEdit(), [jsxRequiredKeysOwnerExportEdit()]);
   for (const moved of Object.values(receipt.completionDataPositions) as Array<{
     before: number;
     after: number;

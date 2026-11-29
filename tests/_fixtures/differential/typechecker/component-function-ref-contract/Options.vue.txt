@@ -1,0 +1,16 @@
+<script lang="ts">
+import { defineComponent } from 'vue'
+
+export default defineComponent({
+  emits: { done: (id: number) => id > 0 },
+  methods: {
+    greet(): string {
+      return 'hello'
+    },
+  },
+})
+</script>
+
+<template>
+  <p>options</p>
+</template>

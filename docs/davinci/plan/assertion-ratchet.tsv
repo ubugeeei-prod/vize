@@ -219,7 +219,7 @@ crates/vize_canon/src/sfc_typecheck/tests.rs	35
 crates/vize_canon/src/sfc_typecheck/tests/emit_props.rs	2
 crates/vize_canon/src/sfc_typecheck/tests/optional_chain_props.rs	6
 crates/vize_canon/src/sfc_typecheck/tests/with_defaults.rs	9
-crates/vize_canon/src/template_ref_registry_scope.rs	6
+crates/vize_canon/src/template_ref_registry_scope.rs	5
 crates/vize_canon/src/tests/slot_scope.rs	2
 crates/vize_canon/src/type_only_import_anchors.rs	2
 crates/vize_canon/src/virtual_ts/class_component_props_tests.rs	14

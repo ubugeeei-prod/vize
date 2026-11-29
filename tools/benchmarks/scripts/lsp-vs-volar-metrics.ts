@@ -75,10 +75,19 @@ export function reconcilePssSnapshot<T extends { pid: number }>(
   const snapshot: Array<{ member: T; pssBytes: number | null }> = [];
   let exited = 0;
   for (const member of members) {
-    const pss = readPss(member.pid);
+    let pss = readPss(member.pid);
     if (pss == null && !isAlive(member.pid)) {
       exited++;
       continue;
+    }
+    // exec can briefly make smaps_rollup unreadable while stat still names a
+    // live process. Retry that read once; persistent failures stay incomplete.
+    if (pss == null) {
+      pss = readPss(member.pid);
+      if (pss == null && !isAlive(member.pid)) {
+        exited++;
+        continue;
+      }
     }
     snapshot.push({ member, pssBytes: pss });
   }

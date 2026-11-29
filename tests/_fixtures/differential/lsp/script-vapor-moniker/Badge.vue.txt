@@ -1,0 +1,13 @@
+<script vapor lang="ts">
+const local = 1
+const shadowed = 1
+</script>
+
+<script lang="ts" data-setup="plain">
+export const size = 2
+export const shadowed = 2
+</script>
+
+<template>
+  <b>{{ local }} {{ size }} {{ shadowed }}</b>
+</template>

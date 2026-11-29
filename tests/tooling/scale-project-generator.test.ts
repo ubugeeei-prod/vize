@@ -10,7 +10,7 @@ import {
   symlinkSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { performance } from "node:perf_hooks";
 import { type TestContext, test } from "node:test";
 
@@ -260,3 +260,40 @@ void test(
     assert.equal(verdict.ok, true, [...verdict.missing, ...verdict.unexpected].join("\n"));
   },
 );
+
+void test("a sixty-feature solution keeps the complete transitive reference graph", () => {
+  const project = generateScaleProject({ sfcs: 1500, kind: "monorepo", featurePackages: 60 });
+  assert.equal(vueFiles(project.files), 1500);
+  const features = Array.from({ length: 60 }, (_, i) => `packages/feat-${i}`);
+  assert.deepEqual(project.packages, ["packages/kit", ...features.toReversed(), "packages/app"]);
+  const direct = new Map(project.packages.map((name) => [name, new Set<string>()]));
+  for (const [file, text] of project.files) {
+    const owner = /^packages\/[^/]+/u.exec(file)?.[0];
+    if (!owner || !/\.(?:vue|ts)$/u.test(file)) continue;
+    for (const match of text.matchAll(/(?:from\s+|import\()["'](\.[^"']+)["']/gu)) {
+      const path = posix.join(posix.dirname(file), match[1]!);
+      const dependency = /^packages\/[^/]+/u.exec(path)?.[0];
+      if (dependency && dependency !== owner) direct.get(owner)!.add(dependency);
+    }
+  }
+  for (const name of project.packages) {
+    const reached = new Set<string>();
+    const pending = [...direct.get(name)!];
+    while (pending.length) {
+      const dependency = pending.pop()!;
+      if (reached.has(dependency)) continue;
+      reached.add(dependency);
+      pending.push(...direct.get(dependency)!);
+    }
+    const config = JSON.parse(project.files.get(`${name}/tsconfig.json`)!);
+    const actual = config.references
+      .map((ref: { path: string }) => posix.join(name, ref.path))
+      .sort();
+    assert.deepEqual(actual, [...reached].sort(), name);
+  }
+  const root = JSON.parse(project.files.get("tsconfig.json")!);
+  assert.deepEqual(
+    root.references.map((ref: { path: string }) => ref.path),
+    project.packages.map((name) => `./${name}`),
+  );
+});

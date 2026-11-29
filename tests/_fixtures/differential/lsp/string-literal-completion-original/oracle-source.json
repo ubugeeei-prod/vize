@@ -109,14 +109,15 @@
       "$NATIVE_URI",
       "$NATIVE_FILE",
       "$NATIVE_POSITION",
-      "$NATIVE_RANGE"
+      "$NATIVE_RANGE",
+      "$AUTHORED_RANGE"
     ],
     "nativePosition": "UTF8 byte offset of the unique generated literal cursor; LSP replacement range uses UTF16 line/character coordinates"
   },
   "independentWitness": "A unique physical unreferenced marker identifies exactly one live mirror before response inspection; full generated/authored files are saved, then the unique full current literal supplies the native UTF8 byte offset and UTF16 replacement coordinates. Fixed source-derived revision stamps are 1..5 for one opened document.",
   "qualifications": [
     "Pinned primary source authorizes the authored expectation, not execution or current provider-binary acceptance.",
-    "Outer Vize presentation intentionally retains the existing absence of textEdit; the entire original native textEdit remains in opaque raw.item.",
+    "Outer Vize presentation carries the native replacement in authored coordinates: the entire inner content of the unique authored literal, excluding both quotes. The entire original native textEdit remains in opaque raw.item.",
     "Physical filesystem and generated-config custody is strict; no suffix-only native path acceptance.",
     "All full runtime observations and selected quote-candidate classification cost are unexecuted."
   ]

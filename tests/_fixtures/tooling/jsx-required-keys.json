@@ -144,5 +144,9 @@
       "before": "$ComponentInputGuardFor, $ComponentInputGuard, $ComponentInputFor, $ComponentInput, $AuthoredKeyWitness, $ComponentInstanceFor",
       "after": "$ComponentInputGuardFor, $ComponentInputFor, $ComponentInput, $AuthoredKeyWitness, $JsxMissingKeys, $JsxOptionalKeys, $ComponentInputGuard, $JsxLooseUnion, $ComponentInstanceFor"
     }
-  ]
+  ],
+  "ownerExportEdit": {
+    "before": "$ComponentFallthroughProps, $RelaxedDynamicUnionExtra };",
+    "after": "$ComponentFallthroughProps };"
+  }
 }

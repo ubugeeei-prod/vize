@@ -409,7 +409,9 @@ fn generate_component_prop_checks_inner<const LEGACY_SCALARS: bool>(
                     template_binding_access,
                 );
             }
+            // A repaired value has no authored target to write back to.
             if strict_v_model
+                && !generated_value.is_repaired()
                 && super::model_update::is_model_prop(usage, prop)
                 && let Some(target_source) = value_src_range
             {
