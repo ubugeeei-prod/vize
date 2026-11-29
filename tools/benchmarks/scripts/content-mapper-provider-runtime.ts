@@ -91,6 +91,21 @@ function runtime(): void {
   assert.equal(process.version, "v24.14.1", "the reviewed receiver uses actual Node24.14.1");
 }
 
+/** Resolve the actual GNU optional-package checker executables before recording custody. */
+export function installedCheckerHosts(root: string): Consumer["hosts"] {
+  return Object.fromEntries(
+    [
+      ["tsrs-fast", join(root, "node_modules/@tsrs/linux-x64-gnu/tsrs")],
+      ["ts7-default", join(root, "node_modules/@typescript/typescript-linux-x64/lib/tsc")],
+    ].map(([host, file]) => {
+      const executable = realpathSync(file!),
+        bytes = readFileSync(executable);
+      assert.equal(bytes.subarray(0, 4).toString("hex"), "7f454c46", "actual checker ELF required");
+      return [host, { executable, sha256: hash(bytes), bytes: bytes.length }];
+    }),
+  ) as Consumer["hosts"];
+}
+
 export function assertConsumerUnchanged(consumer: Consumer): void {
   for (const [file, expected] of Object.entries(consumer.immutable)) {
     assert.equal(hash(readFileSync(file)), expected, `installed package bytes changed: ${file}`);
@@ -239,29 +254,14 @@ export function installConsumers(providerStage: string, out: string): Consumer[]
     assert.equal(imageBytes[4], 2, "64-bit ELF required");
     assert.equal(imageBytes.readUInt16LE(18), 62, "x86-64 ELF required");
     const metadata = statSync(imagePath);
-    const hostFiles = Object.fromEntries([
-      ["tsrs-fast", join(root, "node_modules/@tsrs/linux-x64/tsrs")],
-      ["ts7-default", join(root, "node_modules/@typescript/typescript-linux-x64/lib/tsc")],
-    ]);
-    const hosts = Object.fromEntries(
-      Object.entries(hostFiles).map(([host, file]) => {
-        const executable = realpathSync(file),
-          bytes = readFileSync(executable);
-        assert.equal(
-          bytes.subarray(0, 4).toString("hex"),
-          "7f454c46",
-          "actual checker ELF required",
-        );
-        return [host, { executable, sha256: hash(bytes), bytes: bytes.length }];
-      }),
-    ) as Consumer["hosts"];
+    const hosts = installedCheckerHosts(root);
     const immutable = Object.fromEntries(
       [
         ...regularFiles(join(root, "node_modules/vize")),
         ...files,
         ...regularFiles(join(root, "node_modules/tsrs")),
         ...regularFiles(join(root, "node_modules/typescript")),
-        ...Object.values(hostFiles),
+        ...Object.values(hosts).map((host) => host.executable),
       ].map((file) => [file, hash(readFileSync(file))]),
     );
     const packages = Object.fromEntries(
@@ -273,7 +273,7 @@ export function installConsumers(providerStage: string, out: string): Consumer[]
         "tsrs",
         "typescript",
         "ts6",
-        "@tsrs/linux-x64",
+        "@tsrs/linux-x64-gnu",
         "@typescript/typescript-linux-x64",
       ].map((name) => {
         const bytes = readFileSync(join(root, "node_modules", name, "package.json"));

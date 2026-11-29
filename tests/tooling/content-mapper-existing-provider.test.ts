@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -18,10 +26,38 @@ import {
   requireNativeInverse,
 } from "../../tools/benchmarks/scripts/content-mapper-native-packet.ts";
 import { rawFrames } from "../../tools/benchmarks/scripts/content-mapper-packet-proxy.ts";
-import { cleanEnvironment } from "../../tools/benchmarks/scripts/content-mapper-provider-runtime.ts";
+import {
+  cleanEnvironment,
+  installedCheckerHosts,
+} from "../../tools/benchmarks/scripts/content-mapper-provider-runtime.ts";
 
 const ts = (await import(process.env.VIZE_OBSERVER_TS6 ?? "typescript")).default;
 assert.equal(ts.version, "6.0.3");
+
+test("checker custody selects GNU tsrs and refuses legacy or musl-only layouts", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "mapper-provider-checker-layout-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const elf = Buffer.from("7f454c4602010100", "hex");
+  const put = (name: string, bytes = elf) => {
+    const directory = join(root, "node_modules", name);
+    mkdirSync(directory, { recursive: true });
+    const file = join(directory, name.startsWith("@tsrs/") ? "tsrs" : "tsc");
+    writeFileSync(file, bytes);
+    return file;
+  };
+  const official = put("@typescript/typescript-linux-x64/lib");
+  put("@tsrs/linux-x64");
+  put("@tsrs/linux-x64-musl");
+  assert.throws(() => installedCheckerHosts(root), /ENOENT/u);
+  const fast = put("@tsrs/linux-x64-gnu");
+  const hosts = installedCheckerHosts(root);
+  assert.equal(hosts["tsrs-fast"].executable, realpathSync(fast));
+  assert.equal(hosts["ts7-default"].executable, realpathSync(official));
+  assert.equal(hosts["tsrs-fast"].sha256, hash(elf));
+  assert.equal(hosts["tsrs-fast"].bytes, elf.length);
+  put("@tsrs/linux-x64-gnu", Buffer.from("MZnot-an-ELF"));
+  assert.throws(() => installedCheckerHosts(root), /actual checker ELF required/u);
+});
 
 function authority(): any {
   const revision = "a".repeat(40),
