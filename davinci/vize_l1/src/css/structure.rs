@@ -271,23 +271,21 @@ impl<'a> StyleSheet<'a> {
     /// Read `source`, which starts at file offset `base`, with one language's
     /// lexical rules.
     pub(super) fn read(source: &'a str, base: u32, lexis: &Lexis) -> Self {
-        let mut builder = Builder {
-            sheet: StyleSheet {
-                source,
-                base,
-                lexis: *lexis,
-                nodes: Vec::new(),
-                comments: Vec::new(),
-                balanced: true,
-                terminated: true,
-            },
-            open: None,
-        };
+        let mut builder = Builder::<true>::new(source, base, lexis);
         if lexis.indented {
             indented::read(&mut builder);
         } else {
             braced::read(&mut builder);
         }
+        builder.finish()
+    }
+
+    /// CSS class facts consume only block preludes. Use the same structural
+    /// reader and comment handling without storing unused declaration nodes.
+    /// This private projection never escapes as a public authored structure.
+    pub(super) fn read_braced_block_preludes(source: &'a str, lexis: &Lexis) -> Self {
+        let mut builder = Builder::<false>::new(source, 0, lexis);
+        braced::read(&mut builder);
         builder.finish()
     }
 }
@@ -315,13 +313,27 @@ impl Prelude {
 }
 
 /// Collects nodes as a reader finds them. Offsets are block-relative.
-struct Builder<'a> {
+struct Builder<'a, const KEEP_STATEMENTS: bool = true> {
     sheet: StyleSheet<'a>,
     /// The innermost open block; closing it reopens its parent.
     open: Option<u32>,
 }
 
-impl<'a> Builder<'a> {
+impl<'a, const KEEP_STATEMENTS: bool> Builder<'a, KEEP_STATEMENTS> {
+    fn new(source: &'a str, base: u32, lexis: &Lexis) -> Self {
+        Self {
+            sheet: StyleSheet {
+                source,
+                base,
+                lexis: *lexis,
+                nodes: Vec::new(),
+                comments: Vec::new(),
+                balanced: true,
+                terminated: true,
+            },
+            open: None,
+        }
+    }
     fn span(&self, start: usize, end: usize) -> Span {
         Span::new(self.sheet.base + start as u32, self.sheet.base + end as u32)
     }
@@ -367,6 +379,9 @@ impl<'a> Builder<'a> {
 
     /// A statement whose terminator ends at `terminated`.
     fn statement(&mut self, prelude: Prelude, terminated: usize) {
+        if !KEEP_STATEMENTS {
+            return;
+        }
         self.push(prelude, None);
         if let Some(node) = self.sheet.nodes.last_mut() {
             node.span.end = self.sheet.base + terminated as u32;

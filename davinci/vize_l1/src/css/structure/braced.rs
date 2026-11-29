@@ -5,7 +5,7 @@
 use super::lex::{Lexeme, char_end, is_name_byte, lex, plain_run};
 use super::{Builder, Prelude};
 
-pub(super) fn read(builder: &mut Builder<'_>) {
+pub(super) fn read<const KEEP_STATEMENTS: bool>(builder: &mut Builder<'_, KEEP_STATEMENTS>) {
     let bytes = builder.bytes();
     let lexis = builder.sheet.lexis;
     let mut statement: Option<Prelude> = None;
@@ -133,7 +133,10 @@ fn custom_property(bytes: &[u8], start: usize, end: usize) -> bool {
 }
 
 /// The end of the `{…}` group at `index`, after its matching `}`.
-fn group_end(builder: &mut Builder<'_>, index: usize) -> usize {
+fn group_end<const KEEP_STATEMENTS: bool>(
+    builder: &mut Builder<'_, KEEP_STATEMENTS>,
+    index: usize,
+) -> usize {
     let bytes = builder.bytes();
     let lexis = builder.sheet.lexis;
     let mut depth = 0usize;
