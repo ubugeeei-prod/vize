@@ -204,8 +204,8 @@ pub(crate) struct TemplateRuleEnv<'a> {
     pub dialect: VueDialect,
     /// Container semantics visible to rules that distinguish Vue from HTML.
     pub document_kind: TemplateDocumentKind,
-    /// Markup rules `lint_sfc` runs on the L2 facade instead of the visitor.
-    /// Empty on the raw-template and standalone-HTML lanes.
+    /// Markup rules shared by SFC, bare-template and standalone-HTML batches.
+    /// Empty only on the retained comparison lane.
     pub facade_rules: &'static [&'static str],
 }
 
