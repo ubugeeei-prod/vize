@@ -1,0 +1,37 @@
+name: JSX listener performance diagnosis
+on:
+  push:
+    branches: [test/jsx-listener-performance]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: '0'
+  CARGO_BUILD_JOBS: '8'
+  RUSTUP_TOOLCHAIN: '1.100.0'
+jobs:
+  profile:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 346ac66c24fc81b59bb6eecc8c8c4c0eb4fa07f7
+          path: base
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 0b1115de315eda69de826dbbcc92b1c169c8fa5c
+          path: head
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: '1.100.0' }
+      - name: Compare identical source API observers in alternating fresh processes
+        run: python3 tools/benchmarks/scripts/jsx-listener-profile.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: jsx-listener-performance-${{ github.sha }}
+          path: listener-measurements/
+          retention-days: 14
+          if-no-files-found: error
