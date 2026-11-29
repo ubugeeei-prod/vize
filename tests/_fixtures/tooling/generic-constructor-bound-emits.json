@@ -1,0 +1,52 @@
+{
+  "schema": "vize.genericConstructorBoundEmitsSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference.rs",
+      "before": {
+        "bytes": 20398,
+        "sha256": "8e54b62d2b7b148303cced25b126b51212eb453b9af12d44531912fc270c6304"
+      },
+      "after": {
+        "bytes": 20472,
+        "sha256": "8e0b77b4af1143d47d8d467a88d89fb80f78ee976f94a40e7c921285ee01514a"
+      },
+      "hunks": [
+        {
+          "before": "    let library_args =\n        super::listener_contract::library_listener_args(&emit_props, prop_key, ctx.raw_prop_key);\n    let (open, close) = bound_instance::args_frame(bound, usage_idx, prop_key, ctx.raw_prop_key);\n    append!(\n        *ts,\n",
+          "after": "    let library_args =\n        super::listener_contract::library_listener_args(&emit_props, prop_key, ctx.raw_prop_key);\n    let (open, close) = bound_instance::args_frame(\n        bound,\n        usage_idx,\n        prop_key,\n        ctx.raw_prop_key,\n        ctx.hoist_shared_preamble,\n    );\n    append!(\n        *ts,\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference/bound_instance.rs",
+      "before": {
+        "bytes": 6796,
+        "sha256": "b6506fceeb18b6febc463b7691e44f4c548d70ba1c86eed5253046373d004cb3"
+      },
+      "after": {
+        "bytes": 7337,
+        "sha256": "11da5bcd72565f374670a7d894a41f4c6562a5223fb4b2e27bec4dcaea19bb6c"
+      },
+      "hunks": [
+        {
+          "before": "\n/// Opens and closes the inferred-arguments alias around the factory's own\n/// inference: the bound instance's listener arguments win when they are known.\npub(super) fn args_frame(\n    bound: bool,\n",
+          "after": "\n/// Opens and closes the inferred-arguments alias around the factory's own\n/// inference. Known bound-instance listener props win, then its instantiated\n/// `$emit`, before the factory whose generic return may have been erased.\npub(super) fn args_frame(\n    bound: bool,\n"
+        },
+        {
+          "before": "    prop_key: &str,\n    raw_key: &str,\n) -> (String, &'static str) {\n    if !bound {\n",
+          "after": "    prop_key: &str,\n    raw_key: &str,\n    hoisted: bool,\n) -> (String, &'static str) {\n    if !bound {\n"
+        },
+        {
+          "before": "    );\n    let args = super::super::listener_contract::listener_args(&props, prop_key, raw_key);\n    (\n        cstr!(\"({args}) extends infer __B extends unknown[] ? unknown[] extends __B ? (\"),\n        \") : __B : never\",\n    )\n}\n",
+          "after": "    );\n    let args = super::super::listener_contract::listener_args(&props, prop_key, raw_key);\n    let emit_props = crate::virtual_ts::helpers::shared_types::EMIT_PROPS.select(hoisted);\n    let emits = cstr!(\n        \"{emit_props}<typeof __vize_emit_instance_{usage_idx} extends {{ $emit: infer __E }} ? __E : never>\"\n    );\n    let emit_args = super::super::listener_contract::listener_args(&emits, prop_key, raw_key);\n    (\n        cstr!(\n            \"({args}) extends infer __B extends unknown[] ? unknown[] extends __B ? ({emit_args}) extends infer __EArgs extends unknown[] ? unknown[] extends __EArgs ? (\"\n        ),\n        \") : __EArgs : never : __B : never\",\n    )\n}\n"
+        }
+      ]
+    }
+  ]
+}

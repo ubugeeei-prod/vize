@@ -1,0 +1,29 @@
+<script setup lang="ts">
+declare const C4: new <T>(props: { value: T }) => {
+  $props: typeof props;
+  $emit: { (event: 'fooBar', value: T): void };
+};
+declare const PropsFirst: new <T>(props: { value: T }) => {
+  $props: typeof props & { onFooBar?: (value: boolean) => void };
+  $emit: { (event: 'fooBar', value: T): void };
+};
+declare const visible: boolean;
+function takesString(value: string) { return value; }
+function takesNumber(value: number) { return value; }
+function takesBoolean(value: boolean) { return value; }
+</script>
+
+<template>
+  <C4 value="text" @foo-bar="takesString($event)" />
+  <C4 value="text" @fooBar="takesString($event)" />
+  <C4 :value="123" @foo-bar="takesNumber($event)" />
+  <C4 :value="123" @fooBar="takesNumber($event)" />
+  <C4 v-if="visible" value="text" @foo-bar="takesString($event)" />
+  <C4 v-if="visible" :value="123" @fooBar="takesNumber($event)" />
+  <PropsFirst value="text" @fooBar="takesBoolean($event)" />
+  <C4 value="text" @foo-bar="takesNumber($event)" />
+  <C4 value="text" @fooBar="takesNumber($event)" />
+  <C4 :value="123" @foo-bar="takesString($event)" />
+  <C4 v-if="visible" :value="123" @fooBar="takesString($event)" />
+  <PropsFirst value="text" @foo-bar="takesString($event)" />
+</template>

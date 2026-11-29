@@ -141,12 +141,14 @@ pub(super) fn append_instance(
 }
 
 /// Opens and closes the inferred-arguments alias around the factory's own
-/// inference: the bound instance's listener arguments win when they are known.
+/// inference. Known bound-instance listener props win, then its instantiated
+/// `$emit`, before the factory whose generic return may have been erased.
 pub(super) fn args_frame(
     bound: bool,
     usage_idx: usize,
     prop_key: &str,
     raw_key: &str,
+    hoisted: bool,
 ) -> (String, &'static str) {
     if !bound {
         return (String::default(), "");
@@ -155,8 +157,15 @@ pub(super) fn args_frame(
         "(typeof __vize_emit_instance_{usage_idx} extends {{ $props: infer __P }} ? __P : {{}})"
     );
     let args = super::super::listener_contract::listener_args(&props, prop_key, raw_key);
+    let emit_props = crate::virtual_ts::helpers::shared_types::EMIT_PROPS.select(hoisted);
+    let emits = cstr!(
+        "{emit_props}<typeof __vize_emit_instance_{usage_idx} extends {{ $emit: infer __E }} ? __E : never>"
+    );
+    let emit_args = super::super::listener_contract::listener_args(&emits, prop_key, raw_key);
     (
-        cstr!("({args}) extends infer __B extends unknown[] ? unknown[] extends __B ? ("),
-        ") : __B : never",
+        cstr!(
+            "({args}) extends infer __B extends unknown[] ? unknown[] extends __B ? ({emit_args}) extends infer __EArgs extends unknown[] ? unknown[] extends __EArgs ? ("
+        ),
+        ") : __EArgs : never : __B : never",
     )
 }
