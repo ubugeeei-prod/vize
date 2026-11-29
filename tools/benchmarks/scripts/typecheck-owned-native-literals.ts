@@ -40,7 +40,7 @@ export function assertNativeLiteralProjection(
   ]);
   const nameTypes = new Set([
     'Partial<(HTMLElementTagNameMap extends { "video": infer __E } ? __E : { [key: string]: unknown })>',
-    'Partial<$DomElementForName<HTMLElementTagNameMap, "video">>',
+    'Partial<__vize_dom_name<HTMLElementTagNameMap, "video">>',
   ]);
   const valueIds = sites.map((site) => site.index + ':srcObject.prop="'.length - offset);
   const nameIds = sites.map((site) => site.index + 1 - offset);

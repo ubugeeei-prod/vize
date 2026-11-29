@@ -157,7 +157,7 @@ async function main() {
     workloadIds: workloads,
     laneIds: lanes.map((lane) => lane.id),
     timing:
-      "wall + reaped process-tree CPU + GNU max SINGLE-process RSS; separate 100ms sampled TREE RSS/PSS pass",
+      "wall + reaped process-tree CPU + GNU max SINGLE-process RSS; separate 5ms sampled TREE RSS/PSS pass",
     diagnosticLimits:
       "complete CLI packet/ordered host diagnostic text; host CLI does not expose unprinted structured end/related fields",
     qualified: false,
