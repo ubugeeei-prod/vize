@@ -59,7 +59,7 @@ impl RequestStamp {
     }
 }
 impl MaestroServer {
-    pub(super) async fn prepared_request<T>(
+    pub(in crate::server) async fn prepared_request<T>(
         &self,
         operation: impl Future<Output = Result<T>>,
     ) -> Result<T> {
@@ -72,7 +72,10 @@ impl MaestroServer {
         }
         result
     }
-    pub(super) async fn prepared_observation(&self, operation: impl Future<Output = ()>) {
+    pub(in crate::server) async fn prepared_observation(
+        &self,
+        operation: impl Future<Output = ()>,
+    ) {
         if self.document_readiness.before_request().await.is_ok() {
             operation.await;
         }
