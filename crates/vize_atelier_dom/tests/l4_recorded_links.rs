@@ -144,12 +144,21 @@ fn compat(source: &str, options: &DomCompilerOptions) -> Option<(String, String)
 
 /// The native emitter's render code and the map of its recorded links.
 fn recorded(source: &str, surface: &Surface) -> Option<(String, String)> {
+    recorded_with_progress(source, surface, |_| {})
+}
+
+fn recorded_with_progress(
+    source: &str,
+    surface: &Surface,
+    progress: impl Fn(&str),
+) -> Option<(String, String)> {
     let allocator = Allocator::new();
     let mut caps = LegacyCaps::VUE3;
     if !surface.compat.prefix_identifiers {
         caps.supports_filters = false;
         caps.space_separated_filter_args = false;
     }
+    progress("before-recorded-emit");
     let recorded = emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax(
         &allocator,
         source,
@@ -161,6 +170,7 @@ fn recorded(source: &str, surface: &Surface) -> Option<(String, String)> {
         TemplateSyntaxMode::Standard,
     )
     .ok()?;
+    progress("before-plain-emit");
     let plain = emit_dom_source_with_options_captured_slot_scope_environment_and_syntax(
         &allocator,
         source,
@@ -175,7 +185,9 @@ fn recorded(source: &str, surface: &Surface) -> Option<(String, String)> {
     .expect("the unrecorded emit accepts what the recorded one does");
     assert_eq!(plain, recorded.emit, "recording changed the emitted module");
     let code = recorded.emit.code;
+    progress("before-recorded-map");
     let map = EmitDocument::from_parts(code.clone(), recorded.links).source_map(FILENAME, source);
+    progress("before-recorded-helper-return");
     Some((code, map))
 }
 
@@ -245,14 +257,20 @@ fn recorded_cached_trees_keep_deep_links_on_a_small_stack() {
                     source.push_str("{{ msg }}");
                 }
                 source.push_str("</div>");
-                let (code, map) = recorded(&source, &surface).expect("deep recorded tree");
-                assert!(
-                    code.contains("_cache["),
-                    "the cached link path must execute"
+                let (code, map) = recorded_with_progress(&source, &surface, |stage| {
+                    eprintln!("deep cached links: siblings={siblings}, stage={stage}");
+                })
+                .expect("deep recorded tree");
+                eprintln!("deep cached links: siblings={siblings}, stage=after-recorded-helper");
+                assert_eq!(code.matches("_cache[").count(), 2);
+                assert_eq!(
+                    code.matches("[...(_cache[").count(),
+                    usize::from(siblings == 2)
                 );
-                assert_eq!(code.contains("[...(_cache["), siblings == 2);
                 assert_eq!(code.matches("\"span\"").count(), siblings * 512);
+                eprintln!("deep cached links: siblings={siblings}, stage=before-compat");
                 let reference = compat(&source, &surface.compat).expect("deep compatibility map");
+                eprintln!("deep cached links: siblings={siblings}, stage=after-compat");
                 assert_eq!(
                     (code, map),
                     reference,
