@@ -49,7 +49,6 @@ pub(super) fn key_and_bind_spread(args: &[Arg<'_>]) -> bool {
     )
 }
 
-#[inline]
 pub(super) fn force_multiline_object_arg(
     args: &[Arg<'_>],
     index: usize,
