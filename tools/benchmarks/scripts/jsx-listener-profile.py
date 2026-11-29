@@ -27,7 +27,7 @@ for role in roles:
         content = (source/relative).read_text()
         anchor = 'impl Allocator {\n'
         assert content.count(anchor) == 1
-        content = content.replace(anchor, 'impl Drop for Allocator {\n    fn drop(&mut self) {\n        self.parked.get_mut().clear();\n    }\n}\n\n'+anchor)
+        content = content.replace(anchor, 'impl Drop for Allocator {\n    fn drop(&mut self) {\n        self.parked.get_mut().clear();\n        self.oxc.reset();\n    }\n}\n\n'+anchor)
         old = '            oxc: oxc_allocator::Allocator::with_capacity(capacity),\n            ..Self::default()'
         new = '            oxc: oxc_allocator::Allocator::with_capacity(capacity),\n            parked: RefCell::default(),\n            #[cfg(debug_assertions)]\n            identity: generation::ArenaIdentity::default(),'
         assert content.count(old) == 1
