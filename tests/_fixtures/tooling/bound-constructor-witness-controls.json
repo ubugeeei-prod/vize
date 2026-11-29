@@ -1,0 +1,228 @@
+{
+  "shapes": [
+    {
+      "name": "plainC4",
+      "component": "new<T>(props:{value:T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void}",
+      "props": "{value:'one'}",
+      "expected": "string",
+      "authority": "existing9 immutable source model",
+      "negativeMessage": "Type 'string' is not assignable to type 'never'."
+    },
+    {
+      "name": "knownPropsFirst",
+      "component": "new<T>(props:{value:T})=>{$props:typeof props & {onFooBar?:(value:boolean)=>void};$emit:(event:'fooBar',value:T)=>void}",
+      "props": "{value:'one'}",
+      "expected": "boolean",
+      "authority": "existing9 immutable source model",
+      "negativeMessage": "Type 'boolean' is not assignable to type 'never'."
+    },
+    {
+      "name": "intersectionEmitsOnly",
+      "component": "(new()=>{$props:{value:unknown};$emit:(event:'fooBar',value:unknown)=>void}) & (new<T>(props:{value:T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void})",
+      "props": "{value:'one'}",
+      "expected": "string",
+      "authority": "existing9 immutable source model",
+      "negativeMessage": "Type 'string' is not assignable to type 'never'."
+    },
+    {
+      "name": "intersectionReversed",
+      "component": "(new<T>(props:{value:T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void}) & (new()=>{$props:{};$emit:(event:'other',value:number)=>void})",
+      "props": "{value:'one'}",
+      "expected": "string",
+      "authority": "existing9 immutable source model",
+      "negativeMessage": "Type 'string' is not assignable to type 'never'."
+    },
+    {
+      "name": "intersectionKnownProps",
+      "component": "(new()=>{$props:{value:unknown;onFooBar?:(value:unknown)=>void}}) & (new<T>(props:{value:T})=>{$props:typeof props & {onFooBar?:(value:T)=>void}})",
+      "props": "{value:['one']}",
+      "expected": "string[]",
+      "authority": "existing9 immutable source model",
+      "negativeMessage": "Type 'string[]' is not assignable to type 'never'."
+    },
+    {
+      "name": "overloadedEmits",
+      "component": "new<T>(props:{value:T})=>{$props:typeof props;$emit:{(event:'fooBar',value:T):void;(event:'close',value:number):void}}",
+      "props": "{value:'one'}",
+      "expected": "string",
+      "authority": "existing9 immutable source model",
+      "negativeMessage": "Type 'string' is not assignable to type 'never'."
+    },
+    {
+      "name": "overloadedConstructorResolver",
+      "component": "(new(props:{value:string|number})=>{$props:{value:string|number};$emit:(event:'fooBar',value:unknown)=>void}) & {__vizeResolveEmitProps:{(props:{value:string}):{onFooBar?:(value:string)=>void};(props:{value:number}):{onFooBar?:(value:number)=>void}}}",
+      "props": "{value:'one'}",
+      "expected": "string",
+      "authority": "existing9 immutable source model",
+      "negativeMessage": "Type 'string' is not assignable to type 'never'."
+    },
+    {
+      "name": "callbackC4",
+      "component": "new<T>(props:{value:T;format:(value:T)=>T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void}",
+      "props": "{value:'one',format:value=>value.toUpperCase()}",
+      "expected": "string",
+      "authority": "existing9 immutable source model",
+      "negativeMessage": "Type 'string' is not assignable to type 'never'."
+    },
+    {
+      "name": "constrainedC4",
+      "component": "new<T extends string | number>(props:{value:T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void}",
+      "props": "{value:'one'}",
+      "expected": "\"one\"",
+      "authority": "existing9 immutable source model",
+      "negativeMessage": "Type '\"one\"' is not assignable to type 'never'."
+    },
+    {
+      "name": "closedFixedBoolF2",
+      "component": "(new(props:{value:string|number})=>{$props:{value:string|number;onFooBar?:(v:boolean)=>void};$emit:(e:'fooBar',v:unknown)=>void})&{__vizeResolveEmitProps:{(props:{value:string}):{onFooBar?:(v:string)=>void};(props:{value:number}):{onFooBar?:(v:number)=>void}}}",
+      "props": "{value:'one'}",
+      "expected": "boolean",
+      "authority": "stock non-generic cross",
+      "negativeMessage": "Type 'boolean' is not assignable to type 'never'."
+    },
+    {
+      "name": "genericFixedBoolF2",
+      "component": "(new<T>(props:{value:T})=>{$props:typeof props&{onFooBar?:(v:boolean)=>void};$emit:(e:'fooBar',v:T)=>void})&{__vizeResolveEmitProps:{(props:{value:string}):{onFooBar?:(v:string)=>void};(props:{value:number}):{onFooBar?:(v:number)=>void}}}",
+      "props": "{value:'one'}",
+      "expected": "boolean",
+      "authority": "stock generic-cross",
+      "negativeMessage": "Type 'boolean' is not assignable to type 'never'."
+    },
+    {
+      "name": "genericFixedBoolF3",
+      "component": "(new<T>(props:{value:T})=>{$props:typeof props&{onFooBar?:(v:boolean)=>void};$emit:(e:'fooBar',v:T)=>void})&{__vizeResolveEmitProps:{(props:{value:string}):{onFooBar?:(v:string)=>void};(props:{value:boolean}):{onFooBar?:(v:boolean)=>void};(props:{value:number}):{onFooBar?:(v:number)=>void}}}",
+      "props": "{value:'one'}",
+      "expected": "boolean",
+      "authority": "stock generic-cross",
+      "negativeMessage": "Type 'boolean' is not assignable to type 'never'."
+    },
+    {
+      "name": "fixedUnionF2",
+      "component": "(new(props:{value:string|number})=>{$props:{value:string|number;onFooBar?:(v:'one'|'two')=>void};$emit:(e:'fooBar',v:unknown)=>void})&{__vizeResolveEmitProps:{(props:{value:string}):{onFooBar?:(v:'one')=>void};(props:{value:number}):{onFooBar?:(v:'two')=>void}}}",
+      "props": "{value:'one'}",
+      "expected": "\"one\" | \"two\"",
+      "authority": "stock fixed-union",
+      "negativeMessage": "Type '\"one\" | \"two\"' is not assignable to type 'never'.\n  Type '\"one\"' is not assignable to type 'never'."
+    },
+    {
+      "name": "overloadedCtorCallbackF2",
+      "component": "{new(props:{value:string;format:(v:string)=>string}):{$props:typeof props&{onFooBar?:(v:boolean)=>void};$emit:(e:'fooBar',v:unknown)=>void};new(props:{value:number;format:(v:number)=>number}):{$props:typeof props&{onFooBar?:(v:boolean)=>void};$emit:(e:'fooBar',v:unknown)=>void}}&{__vizeResolveEmitProps:{(props:{value:string;format:(v:string)=>string}):{onFooBar?:(v:string)=>void};(props:{value:number;format:(v:number)=>number}):{onFooBar?:(v:number)=>void}}}",
+      "props": "{value:'one',format:v=>v.toUpperCase()}",
+      "expected": "boolean",
+      "authority": "direct native constructor typing source control, not stock SFC",
+      "negativeMessage": "Type 'boolean' is not assignable to type 'never'."
+    },
+    {
+      "name": "explicitResolverFirstNarrow",
+      "component": "(new(props:{value:string|number})=>{$props:{value:string|number};$emit:(e:'fooBar',v:unknown)=>void})&{__vizeResolveEmitProps:{(props:{value:string}):{onFooBar?:(v:'first')=>void};(props:{value:string|number}):{onFooBar?:(v:'last')=>void}}}",
+      "props": "{value:'one'}",
+      "expected": "\"first\"",
+      "authority": "full original F overload order",
+      "negativeMessage": "Type '\"first\"' is not assignable to type 'never'."
+    },
+    {
+      "name": "explicitResolverFirstBroad",
+      "component": "(new(props:{value:string|number})=>{$props:{value:string|number};$emit:(e:'fooBar',v:unknown)=>void})&{__vizeResolveEmitProps:{(props:{value:string|number}):{onFooBar?:(v:'first')=>void};(props:{value:string}):{onFooBar?:(v:'last')=>void}}}",
+      "props": "{value:'one'}",
+      "expected": "\"first\"",
+      "authority": "full original F overload order",
+      "negativeMessage": "Type '\"first\"' is not assignable to type 'never'."
+    },
+    {
+      "name": "genericResolverNoCovarianceTrap",
+      "component": "(new(props:{value:string|number})=>{$props:{value:string|number;onFooBar?:(v:boolean)=>void};$emit:(e:'fooBar',v:unknown)=>void})&{__vizeResolveEmitProps:{<T extends string>(props:{value:T}):{onFooBar?:(v:T)=>void};(props:{value:number}):{onFooBar?:(v:number)=>void}}}",
+      "props": "{value:'one'}",
+      "expected": "boolean",
+      "authority": "full original F generic overload + stable instance props",
+      "negativeMessage": "Type 'boolean' is not assignable to type 'never'."
+    },
+    {
+      "name": "explicitUnknownProps",
+      "component": "new<T>(props:{value:T})=>{$props:typeof props&{onFooBar?:(v:unknown)=>void};$emit:(e:'fooBar',v:T)=>void}",
+      "props": "{value:'one'}",
+      "expected": "unknown",
+      "authority": "unchanged actual props-first source, stock unqualified",
+      "negativeMessage": "Type 'unknown' is not assignable to type 'never'."
+    },
+    {
+      "name": "opaqueAnyPropsEmits",
+      "component": "new(props:{value:any})=>{$props:any;$emit:any}",
+      "props": "{value:'one'}",
+      "expected": "any",
+      "authority": "original P0 opacity fallback; stock unqualified",
+      "negativeMessage": "Type 'any' is not assignable to type 'never'."
+    },
+    {
+      "name": "explicitUnknownFactory",
+      "component": "(new<T>(props:{value:T})=>{$props:typeof props;$emit:(e:'fooBar',v:T)=>void})&{__vizeResolveEmitProps:(props:{value:string})=>unknown}",
+      "props": "{value:'one'}",
+      "expected": "any",
+      "authority": "original P0 opaque explicit factory fallback; stock unqualified",
+      "negativeMessage": "Type 'any' is not assignable to type 'never'."
+    },
+    {
+      "name": "explicitAnyFactory",
+      "component": "(new<T>(props:{value:T})=>{$props:typeof props;$emit:(e:'fooBar',v:T)=>void})&{__vizeResolveEmitProps:(props:{value:string})=>any}",
+      "props": "{value:'one'}",
+      "expected": "any",
+      "authority": "original P0 opaque explicit factory fallback; stock unqualified",
+      "negativeMessage": "Type 'any' is not assignable to type 'never'."
+    },
+    {
+      "name": "declaredSingleAnyTuple",
+      "component": "new<T>(props:{value:T})=>{$props:typeof props&{onFooBar?:(v:any)=>void};$emit:(e:'fooBar',v:T)=>void}",
+      "props": "{value:'one'}",
+      "expected": "any",
+      "authority": "fixed one-argument any tuple intentionally authoritative; existing ListenerContract semantics, stock unqualified",
+      "negativeMessage": "Type 'any' is not assignable to type 'never'."
+    }
+  ],
+  "guards": [
+    {
+      "name": "libraryConstructor",
+      "component": "new<T>(props:{value:T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void}",
+      "library": "true"
+    },
+    {
+      "name": "libraryFunction",
+      "component": "<T>(props:{value:T})=>{__ctx:{props:{onFooBar?:(value:T)=>void}}}",
+      "library": "true"
+    },
+    {
+      "name": "any",
+      "component": "any",
+      "library": "false"
+    },
+    {
+      "name": "never",
+      "component": "never",
+      "library": "false"
+    },
+    {
+      "name": "marked",
+      "component": "{readonly __vizeComponentMarker:true} & (new(props:{value:string})=>{$props:{value:string};$emit:(event:'fooBar',value:string)=>void})",
+      "library": "false"
+    },
+    {
+      "name": "function",
+      "component": "(props:{value:string})=>void",
+      "library": "false"
+    },
+    {
+      "name": "closedResolver",
+      "component": "{__vizeResolveEmitProps:(props:{value:string})=>{onFooBar?:(value:string)=>void}}",
+      "library": "false"
+    },
+    {
+      "name": "genericResolver",
+      "component": "{__vizeResolveEmitProps:<T>(props:{value:T})=>{onFooBar?:(value:T)=>void}}",
+      "library": "false"
+    },
+    {
+      "name": "overloadedResolver",
+      "component": "{__vizeResolveEmitProps:{(props:{value:string}):{onFooBar?:(value:string)=>void};(props:{value:number}):{onFooBar?:(value:number)=>void}}}",
+      "library": "false"
+    }
+  ],
+  "scope": "Actual Rust expression/shared-SDK model; expected shapes retain immutable stock/source authorities. No native/ownership/performance credit."
+}

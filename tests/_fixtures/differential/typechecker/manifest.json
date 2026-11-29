@@ -64177,7 +64177,17 @@
         {
           "file": "cases.json",
           "path": "generic-constructor-factory-inference/cases.json",
+          "sha256": "d0edfb6c135b133b89be06c34a80b69b2eba9f51ad6b3d176ae27786645bf036"
+        },
+        {
+          "file": "stock-vue-tsc-cases.json",
+          "path": "generic-constructor-factory-inference/stock-vue-tsc-cases.json",
           "sha256": "ec737bc441705385452c6bd09b28464159266e0d674e2d89c77c7f48bcb6d586"
+        },
+        {
+          "file": "src/Multiline.vue",
+          "path": "generic-constructor-factory-inference/Multiline.vue.txt",
+          "sha256": "9b2f33114d18a4c7375c151e7d80d04873ad0d726810d95de372062ed280f828"
         }
       ],
       "dialectCoverage": {
@@ -64191,7 +64201,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics; official pinned Vue-TSC oracle: known listener props, constrained literals, both emits-only intersection orders, contextual generic callbacks, and fifteen whole negative messages including missing required props. Input registration only; fresh source Actions required."
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics; complete native13 owned packets preserve all11 wrong-event negatives and both primary required-prop errors; immutable officialStock15 is retained separately. Exactlytwo secondary handler cascades on already-invalid missing-required tags predate13954; no valid-listener waiver. Canonical contextual callbacks must be clean. Input registration only; fresh source Actions required."
           }
         ]
       }
@@ -64232,7 +64242,17 @@
         {
           "file": "cases.json",
           "path": "generic-constructor-factory-inference/cases.json",
+          "sha256": "d0edfb6c135b133b89be06c34a80b69b2eba9f51ad6b3d176ae27786645bf036"
+        },
+        {
+          "file": "stock-vue-tsc-cases.json",
+          "path": "generic-constructor-factory-inference/stock-vue-tsc-cases.json",
           "sha256": "ec737bc441705385452c6bd09b28464159266e0d674e2d89c77c7f48bcb6d586"
+        },
+        {
+          "file": "src/Multiline.vue",
+          "path": "generic-constructor-factory-inference/Multiline.vue.txt",
+          "sha256": "9b2f33114d18a4c7375c151e7d80d04873ad0d726810d95de372062ed280f828"
         }
       ],
       "dialectCoverage": {
@@ -64246,7 +64266,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics; official pinned Vue-TSC oracle: known listener props, constrained literals, both emits-only intersection orders, contextual generic callbacks, and fifteen whole negative messages including missing required props. Input registration only; fresh source Actions required."
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics; complete native13 owned packets preserve all11 wrong-event negatives and both primary required-prop errors; immutable officialStock15 is retained separately. Exactlytwo secondary handler cascades on already-invalid missing-required tags predate13954; no valid-listener waiver. Canonical contextual callbacks must be clean. Input registration only; fresh source Actions required."
           }
         ]
       }

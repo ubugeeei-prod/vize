@@ -1,0 +1,12 @@
+<script setup lang="ts">
+declare const MultilineChild: new (props: { value: string }) => {
+  $props: typeof props;
+  $emit: { (event: 'fooBar', value: string): void; (event: 'other', value: string): void };
+};
+const takeString = (value: string) => value;
+</script>
+<template>
+  <MultilineChild :value="[
+    'one',
+  ].join('')" @fooBar="takeString($event)" @other="takeString($event)" />
+</template>

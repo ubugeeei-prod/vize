@@ -58,7 +58,7 @@ pub(super) fn append_prop_entry<'p>(
     };
     let mut generated_value = generated_value?;
     let inline_callback = crate::virtual_ts::scope::is_inline_callback_prop(prop);
-    if inline_callback {
+    if inline_callback && !source_context.retains_constructor_callbacks() {
         // The authored callback is checked against its resolved type separately.
         // `never` also satisfies a declared `never` prop; `any` would produce a
         // second diagnostic about this synthetic value at the same attribute.
@@ -230,9 +230,14 @@ pub(super) fn append_prop_entry<'p>(
     }
     Some(PropDiagnosticRows {
         name: entry_gen_start..key_gen_end,
-        // A callback literal carries a synthetic `never`, not the authored
-        // body. Only the separately checked callback can own its value range.
-        value: if inline_callback { 0..0 } else { value_span },
+        // Mapped callback literals carry synthetic `never`; their separate
+        // check owns the body. Private constructor copies retain a complete
+        // inert value range so their duplicate bodies cannot own diagnostics.
+        value: if inline_callback && !source_context.retains_constructor_callbacks() {
+            0..0
+        } else {
+            value_span
+        },
         ignored_primary: marked && !aria_present_value,
         merged: merge_named_bindings,
         merged_values,

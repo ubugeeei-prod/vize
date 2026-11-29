@@ -75,20 +75,16 @@ pub(super) fn generate_callback_props_resolution(
     let resolved_props = cstr!("__vize_resolved_{component_type_name}_props_{idx}");
     let selected_props = cstr!("__vize_selected_{component_type_name}_props_{idx}");
     let expr_indent = String::from(indent);
-    if hoist_shared_preamble {
-        let resolved_context_props =
-            crate::virtual_ts::helpers::shared_types::RESOLVED_CONTEXT_PROPS.select(true);
-        let props_resolver = crate::virtual_ts::helpers::shared_types::PROPS_RESOLVER.select(true);
-        vize_l0::emit_ts!(
-            ts,
-            "{expr_indent}const {resolved_props} = (undefined as unknown as {resolved_context_props})((undefined as unknown as {props_resolver}<typeof {component_ref}>)({{\n"
-        );
-    } else {
-        vize_l0::emit_ts!(
-            ts,
-            "{expr_indent}const {resolved_props} = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolver<typeof {component_ref}>)({{\n"
-        );
-    }
+    let resolved_context_props = crate::virtual_ts::helpers::shared_types::RESOLVED_CONTEXT_PROPS
+        .select(hoist_shared_preamble);
+    let props_resolver =
+        crate::virtual_ts::helpers::shared_types::PROPS_RESOLVER.select(hoist_shared_preamble);
+    let canonical =
+        super::constructor_inference::canonical_props(component_ref, hoist_shared_preamble);
+    vize_l0::emit_ts!(
+        ts,
+        "{expr_indent}const {resolved_props} = (undefined as unknown as {resolved_context_props})((undefined as unknown as {canonical})((undefined as unknown as {props_resolver}<typeof {component_ref}>)({{\n"
+    );
 
     append_props_object(
         ts,
@@ -98,7 +94,20 @@ pub(super) fn generate_callback_props_resolution(
         expr_indent.as_str(),
         false,
     );
-    vize_l0::emit_ts!(ts, "{expr_indent}}}));\n");
+    let constructor = super::constructor_inference::constructor_type(component_ref);
+    vize_l0::emit_ts!(
+        ts,
+        "{expr_indent}}}),\n{expr_indent}// @ts-ignore Inference-only constructor argument; canonical props own diagnostics.\n{expr_indent}new (undefined as unknown as {constructor})("
+    );
+    super::props_literal::append_props_literal(
+        ts,
+        &mut Vec::new(),
+        usage,
+        template_binding_access,
+        source_context.constructor_inference(),
+        expr_indent.as_str(),
+    );
+    ts.push_str(")));\n");
     if hoist_shared_preamble {
         let props_selector = crate::virtual_ts::helpers::shared_types::PROPS_SELECTOR.select(true);
         vize_l0::emit_ts!(

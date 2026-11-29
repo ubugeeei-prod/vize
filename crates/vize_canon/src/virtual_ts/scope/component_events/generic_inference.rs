@@ -154,7 +154,7 @@ pub(super) fn generate_inferred_emit_args(
             });
         }
     }
-    let entries = if first_listener && usage.spread_props.is_empty() {
+    let entries = if usage.spread_props.is_empty() {
         inference_entries(&usage, ctx.template_binding_access)
     } else {
         Vec::new()
@@ -163,14 +163,15 @@ pub(super) fn generate_inferred_emit_args(
     // only when a valued prop exists, and a loose `:is` must keep the marker.
     let gated = has_inference_prop
         && ctx.gated_inference
-        && guard
+        && full_guard
             .as_deref()
             .is_none_or(|guard| !super::emit_props_gate::guard_reads(guard, ctx.component_ref))
         && usage.spread_props.is_empty()
         && entries
             .iter()
             .all(|entry| super::emit_props_gate::is_single_line(entry.value()));
-    let bound = bound_instance::applies(ctx, &usage, has_inference_prop, dynamic_component);
+    let bound =
+        gated && bound_instance::applies(ctx, &usage, has_inference_prop, dynamic_component);
     let (indent, library, component_ref) = (ctx.indent, ctx.library, ctx.component_ref);
     // A vue-tsc library export is called itself, so the bound props
     // instantiate its generics and its `__ctx` carries the listener props.
@@ -354,7 +355,7 @@ pub(super) fn generate_inferred_emit_args(
                     );
                 }
             }
-            vize_l0::emit_ts!(ts, "{call_indent}}});\n");
+            bound_instance::append_call_close(bound, ts, call_indent, ctx, &usage);
         }
     }
     if first_listener && guard.is_some() {
@@ -364,9 +365,7 @@ pub(super) fn generate_inferred_emit_args(
             ctx.indent
         );
     }
-    if first_listener && bound {
-        bound_instance::append_instance(ts, indent, component_ref, usage_idx);
-    }
+    let emit_props = bound_instance::emitted(bound, &emit_props);
     let prop_key = ctx.prop_key;
     // A loose static emit has no declared runtime arity. Preserve the normal
     // listener-prop fallback; dynamic targets keep their contextual marker.

@@ -50,6 +50,7 @@ pub(crate) struct ComponentPropSource<'a> {
     pub(crate) unchecked_prop_values: bool,
     inference_only: bool,
     inert: bool,
+    constructor_callbacks: bool,
     expected_packet: bool,
     protect_callback_primaries: bool,
 }
@@ -70,6 +71,7 @@ impl<'a> ComponentPropSource<'a> {
             unchecked_prop_values: false,
             inference_only: false,
             inert: false,
+            constructor_callbacks: false,
             expected_packet: false,
             protect_callback_primaries: false,
         }
@@ -102,6 +104,7 @@ impl<'a> ComponentPropSource<'a> {
             unchecked_prop_values: self.unchecked_prop_values,
             inference_only: self.inference_only,
             inert: self.inert,
+            constructor_callbacks: self.constructor_callbacks,
             expected_packet: self.expected_packet,
             protect_callback_primaries: self.protect_callback_primaries,
         }
@@ -142,6 +145,19 @@ impl<'a> ComponentPropSource<'a> {
         self.inference_only = true;
         self.inert = true;
         self
+    }
+
+    /// A native constructor must infer from the actual callback, while the
+    /// existing canonical prop check remains its diagnostic owner.
+    pub(crate) const fn constructor_inference(mut self) -> Self {
+        self.inference_only = true;
+        self.inert = true;
+        self.constructor_callbacks = true;
+        self
+    }
+
+    pub(super) const fn retains_constructor_callbacks(self) -> bool {
+        self.constructor_callbacks
     }
 
     pub(super) const fn is_inference_only(self) -> bool {
