@@ -158,6 +158,9 @@ on {
       "tools/benchmarks/scripts/content-mapper-pair*.ts"
       "tools/benchmarks/scripts/content-mapper-burst-windows.ps1"
       "tools/benchmarks/scripts/content-mapper-replay*.ts"
+      "tools/benchmarks/scripts/content-mapper-normalize-*"
+      "crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize.rs"
+      "crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize/**"
       "tests/tooling/typecheck-cold-pair.test.ts"
       "tests/tooling/content-mapper-pair*.test.ts"
       "tests/tooling/content-mapper-replay*.test.ts"
@@ -175,6 +178,7 @@ env {
   CARGO_INCREMENTAL = "0"
 }
 jobs {
+  `normalization-micro` = import("jobs/normalization-micro.pkl")
   test {
     `runs-on` = ci.linux
     `timeout-minutes` = 10
