@@ -50,9 +50,9 @@ ecosystem/vue-i18n-no-missing-key	L1 syntax	sfc-descriptor	legacy-rule	atelier_s
 ecosystem/vue-router-prefer-named-link	L1 syntax	markup-l2	legacy-rule	relief	-	ecosystem/vue_router_prefer_named_link.rs
 ecosystem/vue-router-prefer-named-push	L1 script	script-oxc	legacy-engine	-	-	script/vue_router_prefer_named_push.rs
 ecosystem/vue-test-utils-no-html-snapshot	L1 script	script-oxc	legacy-engine	-	-	script/vue_test_utils_no_html_snapshot.rs
-html/deprecated-attr	L1 syntax	markup-l2	legacy-rule	relief	-	html/deprecated_attr.rs
+html/deprecated-attr	L1 syntax	markup-l2	legacy-rule	relief	yes	html/deprecated_attr.rs
 html/deprecated-element	L1 syntax	markup-l2	legacy-rule	relief	-	html/deprecated_element.rs
-html/id-duplication	L1 syntax	relief-visitor	legacy-rule	relief	-	html/id_duplication.rs
+html/id-duplication	L1 syntax	markup-l2	legacy-rule	relief	-	html/id_duplication.rs
 html/no-consecutive-br	L1 syntax	markup-l2	legacy-rule	relief	-	html/no_consecutive_br.rs
 html/no-dupe-style-properties	L1 syntax	markup-l2	legacy-rule	relief	-	opinionated/html/no_dupe_style_properties.rs
 html/no-duplicate-class	L1 syntax	markup-l2	legacy-rule	relief	-	opinionated/html/no_duplicate_class.rs
@@ -201,7 +201,7 @@ type/return-await	L2 semantic	corsa	legacy-engine	-	-	opinionated/type_aware/ret
 type/strict-boolean-expressions	L2 semantic	corsa	legacy-engine	-	-	type_aware/strict_boolean_expressions.rs
 type/unbound-method	L2 semantic	corsa	legacy-engine	-	-	opinionated/type_aware/unbound_method.rs
 type/use-unknown-in-catch-callback-variable	L2 semantic	corsa	legacy-engine	-	-	opinionated/type_aware/use_unknown_in_catch_callback_variable.rs
-vapor/no-inline-template	L1 syntax	relief-visitor	legacy-rule	relief	-	opinionated/vapor/no_inline_template.rs
+vapor/no-inline-template	L1 syntax	markup-l2	legacy-rule	relief	yes	opinionated/vapor/no_inline_template.rs
 vapor/no-vue-lifecycle-events	L1 syntax	markup-l2	legacy-rule	relief	-	vapor/no_vue_lifecycle_events.rs
 vapor/prefer-static-class	L1 syntax	markup-l2	legacy-rule	armature,relief	-	opinionated/vapor/prefer_static_class.rs
 vapor/require-vapor-attribute	L1 syntax	relief-visitor	legacy-rule	relief	-	opinionated/vapor/require_vapor_attribute.rs
@@ -226,7 +226,7 @@ vue/match-component-file-name	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/mat
 vue/max-lines-per-block	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/max_lines_per_block.rs
 vue/max-props	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/configured/max_props.rs
 vue/max-template-complexity	L1 syntax	sfc-descriptor	legacy-engine	-	-	facts/max_template_complexity.rs
-vue/max-template-depth	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/configured/max_template_depth.rs
+vue/max-template-depth	L1 syntax	markup-relief	legacy-rule	relief	-	vue/configured/max_template_depth.rs
 vue/multi-word-component-names	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	relief	-	opinionated/vue/multi_word_component_names.rs
 vue/mustache-interpolation-spacing	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/mustache_interpolation_spacing.rs
 vue/next-tick-style	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/compatibility_sfc/next_tick_style.rs
@@ -256,7 +256,7 @@ vue/no-duplicate-attributes	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/no
 vue/no-empty-component-block	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	atelier_sfc	-	opinionated/vue/no_empty_component_block.rs
 vue/no-empty-pattern	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/compatibility_template/core_rules/no_empty_pattern.rs
 vue/no-implicit-coercion	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	relief	-	vue/compatibility_template/core_rules/no_implicit_coercion.rs
-vue/no-inline-style	L1 syntax	markup-l2	legacy-rule	relief	-	opinionated/vue/no_inline_style.rs
+vue/no-inline-style	L1 syntax	markup-l2	legacy-rule	relief	yes	opinionated/vue/no_inline_style.rs
 vue/no-invalid-html-attribute	L1 syntax	markup-l2	legacy-rule	atelier_jsx,relief	-	vue/no_invalid_html_attribute.rs
 vue/no-irregular-whitespace	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	relief	-	vue/compatibility_template/core_rules/no_irregular_whitespace.rs
 vue/no-literals-in-template	L1 syntax	relief-visitor	legacy-rule	armature,relief	-	vue/compatibility_template/template_rules/no_literals_in_template.rs
@@ -279,12 +279,12 @@ vue/no-restricted-class	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/config
 vue/no-restricted-component-names	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/configured/component_names.rs
 vue/no-restricted-component-options	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/configured/component_options.rs
 vue/no-restricted-custom-event	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/configured/restricted_custom_event.rs
-vue/no-restricted-html-elements	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/configured/restricted_html.rs
+vue/no-restricted-html-elements	L1 syntax	markup-relief	legacy-rule	relief	yes	vue/configured/restricted_html.rs
 vue/no-restricted-props	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/configured/restricted_props.rs
-vue/no-restricted-static-attribute	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/configured/restricted_static_attribute.rs
+vue/no-restricted-static-attribute	L1 syntax	markup-l2	legacy-rule	relief	yes	vue/configured/restricted_static_attribute.rs
 vue/no-restricted-syntax	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/compatibility_template/restricted.rs
 vue/no-restricted-v-bind	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/compatibility_template/template_rules/no_restricted_v_bind.rs
-vue/no-restricted-v-on	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/configured/restricted_v_on.rs
+vue/no-restricted-v-on	L1 syntax	markup-l2	legacy-rule	relief	-	vue/configured/restricted_v_on.rs
 vue/no-root-v-if	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	armature,relief	-	opinionated/vue/no_root_v_if.rs
 vue/no-script-non-standard-lang	L1 syntax	relief-visitor	legacy-rule	relief	-	opinionated/vue/no_script_non_standard_lang.rs
 vue/no-setup-props-reactivity-loss	L1 script	script-oxc	legacy-engine	-	-	script/no_setup_props_reactivity_loss.rs
@@ -299,7 +299,7 @@ vue/no-template-target-blank	L1 syntax	markup-l2	legacy-rule	atelier_jsx,relief	
 vue/no-textarea-mustache	L1 syntax	markup-l2	legacy-rule	relief	-	vue/no_textarea_mustache.rs
 vue/no-this-in-before-route-enter	L1 script	script-oxc	legacy-engine	-	-	script/no_this_in_before_route_enter.rs
 vue/no-undefined-refs	L2 semantic	relief-visitor	legacy-rule	croquis,relief	-	vue/no_undefined_refs.rs
-vue/no-unsafe-url	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/no_unsafe_url.rs
+vue/no-unsafe-url	L1 syntax	markup-l2	legacy-rule	relief	-	vue/no_unsafe_url.rs
 vue/no-unsandboxed-iframe	L1 syntax	markup-l2	legacy-rule	atelier_jsx,relief	-	vue/no_unsandboxed_iframe.rs
 vue/no-unsupported-features	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/configured/unsupported_features.rs
 vue/no-unused-components	L2 semantic	relief-visitor	legacy-rule	croquis,relief	-	vue/no_unused_components.rs

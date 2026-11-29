@@ -85,7 +85,7 @@ impl PreparedLint {
                     PlainFinish::Script(suppression) => {
                         linter.finish_script_result(suppression.as_ref(), result)
                     }
-                    PlainFinish::Markup => linter.apply_diagnostic_policy(result),
+                    PlainFinish::Markup => linter.apply_diagnostic_policy(result.into_public()),
                 }
             }
         }
