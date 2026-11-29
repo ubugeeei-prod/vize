@@ -51,6 +51,7 @@ mod check_declaration_fallthrough_attrs_cli;
 mod check_default_imports_cli;
 mod check_default_run_project_root_cli;
 mod check_define_props_cli;
+mod check_degraded_session_cli;
 mod check_directory_self_imports_cli;
 mod check_entry_ignores_cli;
 mod check_explicit_tsconfig_files_node_modules_cli;

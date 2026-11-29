@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+// Corsa whose CLI dies by signal. In `exhausted` mode the session reports
+// TS2859 where it found TS2322.
+const {{ spawn }} = require("node:child_process");
+const [runtime, mode] = [{}, {}];
+const args = process.argv.slice(2);
+if (args.includes("--tsBuildInfoFile")) process.kill(process.pid, "SIGKILL");
+const child = spawn(runtime, args, {{ stdio: ["inherit", "pipe", "inherit"] }});
+child.stdout.on("data", (chunk) => {{
+  const text = chunk.toString("latin1");
+  const out =
+    mode === "exhausted" ? text.replaceAll('"code":2322', '"code":2859') : text;
+  process.stdout.write(Buffer.from(out, "latin1"));
+}});
+child.on("close", (code) => process.exit(code ?? 1));
+for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => child.kill(signal));

@@ -63914,6 +63914,36 @@
       }
     },
     {
+      "id": "typechecker/degraded-session-result/exhausted-session",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_degraded_session_cli::a_degraded_session_reports_the_cli_diagnostics_or_fails_the_run",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "degraded-session-result/App.vue.txt",
+          "role": "one-type-error",
+          "sha256": "280b359a01d13241e8f48d2b9d1f45317d3de50bc1c66343ac41480c99116c31"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "a_degraded_session_reports_the_cli_diagnostics_or_fails_the_run; the Corsa CLI dies by signal, so the project session answers. A faithful session reports exactly the clean run's TS2322; a session reporting TS2859 fails the run with no report."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/dom-property-bindings/prop-bindings",
       "state": "active",
       "targets": [

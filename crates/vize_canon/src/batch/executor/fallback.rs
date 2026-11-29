@@ -3,7 +3,8 @@
 
 use vize_carton::{String, cstr};
 
-use super::super::error::CorsaError;
+use super::super::error::{CorsaError, CorsaResult};
+use super::super::type_checker::TypeCheckResult;
 
 /// A degradation step on the Corsa fallback ladder. Each variant names the
 /// faster/stronger path that failed and the slower/weaker path taken instead,
@@ -168,4 +169,27 @@ pub(super) fn fallback_reason(error: &str) -> String {
         reason.push_str("…");
     }
     reason
+}
+
+/// TypeScript's "Excessive complexity comparing types".
+const EXCESSIVE_COMPLEXITY: u32 = 2859;
+
+/// Refuse a degraded result whose session gave up comparing types. On a large
+/// project such a session reports false errors beside TS2859 and drops real
+/// ones, so its diagnostics cannot stand in for the CLI's.
+pub(super) fn refuse_exhausted_session(result: TypeCheckResult) -> CorsaResult<TypeCheckResult> {
+    let exhausted = result
+        .diagnostics
+        .iter()
+        .filter(|diagnostic| diagnostic.code == Some(EXCESSIVE_COMPLEXITY))
+        .count();
+    if exhausted == 0 {
+        return Ok(result);
+    }
+    Err(CorsaError::CorsaExecution {
+        exit_code: 1,
+        message: cstr!(
+            "the project session gave up comparing types ({exhausted} TS2859 diagnostics), so its result is incomplete and was discarded"
+        ),
+    })
 }
