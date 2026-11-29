@@ -69,6 +69,7 @@ mod setup_verbatim_lines_12481;
 mod sfc_failure_isolation;
 mod shipped_declarations_12968;
 mod solution_tsconfig_imported_props;
+mod strict_attrs_merge_props;
 mod support;
 mod surplus_defaults;
 mod template_authored_bindings_13087;
