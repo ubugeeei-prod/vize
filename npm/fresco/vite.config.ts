@@ -9,6 +9,10 @@ export default defineConfig({
     // shared pnpm store links the workspace name to another clean worktree.
     alias: [
       {
+        find: /^@vizejs\/fresco\/testing$/u,
+        replacement: fileURLToPath(new URL("./src/testing/index.ts", import.meta.url)),
+      },
+      {
         find: /^@vizejs\/fresco$/u,
         replacement: fileURLToPath(new URL("./src/index.ts", import.meta.url)),
       },
@@ -18,7 +22,7 @@ export default defineConfig({
     // SFCs must be compiled to their client render functions because Fresco
     // mounts them through its custom renderer, not Vue's SSR renderer.
     environment: "happy-dom",
-    include: ["src/**/*.test.ts", "src/**/*.spec.ts", "examples/external-plugin/**/*.spec.ts"],
+    include: ["src/**/*.test.ts", "src/**/*.spec.ts", "examples/**/*.{spec,test}.ts"],
   },
   lint: {
     ignorePatterns: ["dist/**"],

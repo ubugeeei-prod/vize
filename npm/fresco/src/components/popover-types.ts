@@ -5,25 +5,25 @@ export type PopoverPlacement = "top" | "right" | "bottom" | "left";
 
 /** Public focus, dismissal, placement, and appearance contract for Popover. */
 export interface PopoverProps {
-  /** Whether the panel is mounted and owns its focus boundary. */
+  /** Whether the panel is mounted and owns its focus boundary. @default false */
   open?: boolean;
   /** Placement of the panel relative to the anchor. @default "bottom" */
   placement?: PopoverPlacement;
   /** Gap in terminal cells between the anchor and panel. @default 0 */
   offset?: number;
-  /** Panel width. */
+  /** Panel width. @default undefined */
   width?: number | string;
-  /** Panel height. */
+  /** Panel height. @default undefined */
   height?: number | string;
   /** Panel border style. @default "rounded" */
   border?: "single" | "double" | "rounded" | "heavy" | "none";
-  /** Panel foreground color. */
+  /** Panel foreground color. @default undefined */
   fg?: string;
-  /** Panel background color. */
+  /** Panel background color. @default undefined */
   bg?: string;
-  /** Stable focus-boundary ID. */
+  /** Stable focus-boundary ID. @default A generated identifier */
   focusId?: string;
-  /** Descendant focus ID selected after the panel opens. */
+  /** Descendant focus ID selected after the panel opens. @default undefined */
   initialFocusId?: string;
   /** Constrain sequential and programmatic focus to the popover subtree. @default true */
   trapFocus?: boolean;

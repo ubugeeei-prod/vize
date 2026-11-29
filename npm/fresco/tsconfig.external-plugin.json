@@ -5,9 +5,15 @@
     "rootDir": ".",
     "rewriteRelativeImportExtensions": false,
     "paths": {
-      "@vizejs/fresco": ["./src/index.ts"]
+      "@vizejs/fresco": ["./src/index.ts"],
+      "@vizejs/fresco/testing": ["./src/testing/index.ts"]
     }
   },
-  "include": ["examples/external-plugin/**/*.ts", "examples/external-plugin/**/*.vue"],
+  "include": [
+    "examples/external-plugin/**/*.ts",
+    "examples/external-plugin/**/*.vue",
+    "examples/guides/**/*.ts",
+    "examples/guides/**/*.vue"
+  ],
   "exclude": ["node_modules", "dist"]
 }

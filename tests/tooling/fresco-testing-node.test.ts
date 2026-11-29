@@ -63,7 +63,7 @@ if (isHarnessChild) {
 
     assert.match(guide, /from "@vizejs\/fresco\/testing"/u);
     assert.match(guide, /node --import tsx --test/u);
-    assert.match(guide, /import `test` from\s+`vitest`/u);
+    assert.match(guide, /import `test` from `node:test`/u);
     assert.doesNotMatch(guide, /@vizejs\/fresco\/src\//u);
     assert.match(matrix, /\.\/testing\.md/u);
   });

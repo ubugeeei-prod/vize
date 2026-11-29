@@ -5,7 +5,10 @@ parser dependency to the terminal bundle. It supports ATX and Setext headings, p
 quotes, ordered and unordered lists, task items, fenced and indented code, thematic breaks,
 emphasis, strong emphasis, code spans, links, and backslash escapes.
 
-```vue
+Save the following named SFC and provider module as separate files. The SFC shows the built-in
+renderer; the provider example extends the quote family when supplied through `providers`.
+
+```vue filename="markdown-example.vue"
 <script setup lang="ts">
 import { Markdown } from "@vizejs/fresco";
 
@@ -18,7 +21,7 @@ Read the [release policy](https://example.test/releases).`;
 </script>
 
 <template>
-  <Markdown :source="source" heading-fg="cyan" link-fg="blue" />
+  <Markdown :source heading-fg="cyan" link-fg="blue" />
 </template>
 ```
 
@@ -27,7 +30,7 @@ Read the [release policy](https://example.test/releases).`;
 A block provider returns terminal rows for blocks it owns and returns `undefined` for every other
 block. Providers run in array order before the built-in renderer.
 
-```ts
+```ts filename="note-provider.ts"
 import type { MarkdownBlockProvider } from "@vizejs/fresco";
 
 export const noteProvider: MarkdownBlockProvider = {

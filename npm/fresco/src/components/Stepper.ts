@@ -4,37 +4,59 @@
 
 import { defineComponent, h, type PropType } from "vue";
 
+/** Stable step key, visible label, and optional description. */
 export interface Step {
   key: string;
   label: string;
   description?: string;
 }
 
+/** Pending, current, completed, or error state of a displayed step. */
 export type StepStatus = "pending" | "current" | "completed" | "error";
 
+/** Step definitions, status indices, layout, and appearance for Stepper. */
 export interface StepperProps {
   /** Steps */
   steps: Step[];
-  /** Current step index */
+  /** Current step index
+   * @default 0
+   */
   current?: number;
-  /** Completed steps (indices) */
+  /** Completed step indices; omission creates a fresh array per component instance.
+   * @default []
+   */
   completed?: number[];
-  /** Error steps (indices) */
+  /** Error step indices; omission creates a fresh array per component instance.
+   * @default []
+   */
   errors?: number[];
-  /** Direction */
+  /** Direction
+   * @default "horizontal"
+   */
   direction?: "horizontal" | "vertical";
-  /** Show step numbers */
+  /** Show numbers for pending steps.
+   * @default true
+   */
   showNumbers?: boolean;
-  /** Completed icon */
+  /** Completed icon
+   * @default "✓"
+   */
   completedIcon?: string;
-  /** Error icon */
+  /** Error icon
+   * @default "✗"
+   */
   errorIcon?: string;
-  /** Current icon */
+  /** Current icon
+   * @default "●"
+   */
   currentIcon?: string;
-  /** Pending icon */
+  /** Pending icon
+   * @default "○"
+   */
   pendingIcon?: string;
 }
 
+/** Display progress through labelled steps with explicit completion and error states. */
 export const Stepper = defineComponent({
   name: "Stepper",
   props: {

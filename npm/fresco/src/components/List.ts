@@ -25,35 +25,58 @@ interface ListItemBase {
   disabled?: boolean;
 }
 
+/** Display metadata paired with a selected value, or its key for string items. */
 export type ListItem<Value = string> = ListItemBase &
   ([Value] extends [string] ? { value?: Value } : { value: Value });
 
+/** Object property accepted as the list value-comparison key. */
 export type ListValueKey<Value> = CollectionValueKey<Value>;
+/** Property-key or callback policy for comparing selected list values. */
 export type ListBy<Value> = CollectionBy<Value>;
 
+/** Items, selection, comparison policy, focus, and viewport inputs for List. */
 export interface ListProps<Value = string> {
   /** List items */
   items: readonly ListItem<Value>[];
-  /** Currently selected value */
+  /** Currently selected value
+   * @default undefined
+   */
   modelValue?: Value;
-  /** Compare values by an object key or a custom equality function */
+  /** Compare values by an object key or a custom equality function
+   * @default undefined
+   */
   by?: ListBy<Value>;
-  /** Maximum visible items (enables scrolling) */
+  /** Maximum visible items (enables scrolling)
+   * @default undefined
+   */
   maxHeight?: number;
-  /** Whether the list is focused */
+  /** Whether the list is focused
+   * @default false
+   */
   focused?: boolean;
-  /** Item indicator */
+  /** Indicator for the highlighted item.
+   * @default "> "
+   */
   indicator?: string;
-  /** Empty indicator */
+  /** Indicator for items outside the highlight.
+   * @default "  "
+   */
   indicatorEmpty?: string;
-  /** Foreground color */
+  /** Foreground color
+   * @default undefined
+   */
   fg?: string;
-  /** Selected foreground color */
+  /** Highlighted item foreground color.
+   * @default "cyan"
+   */
   selectedFg?: string;
-  /** Selected background color */
+  /** Highlighted item background color.
+   * @default undefined
+   */
   selectedBg?: string;
 }
 
+/** Erased item shape used by the Vue runtime prop declaration. */
 export interface RuntimeListItem extends ListItemBase {
   value?: unknown;
 }
@@ -62,6 +85,7 @@ function listItemValue(item: RuntimeListItem): unknown {
   return Object.hasOwn(item, "value") ? item.value : item.key;
 }
 
+/** Navigate and select items in a bounded terminal list. */
 export const List = defineComponent({
   name: "List",
   props: {

@@ -4,9 +4,9 @@ import type { FrescoStyle } from "../protocol.js";
 export interface StaticProps<T = unknown> {
   /** Items to render. */
   items: T[];
-  /** Optional container style. */
+  /** Optional container style. @default undefined */
   style?: FrescoStyle;
-  /** Render item callback retained for Ink API parity. */
+  /** Render item callback retained for Ink API parity. @default undefined */
   children?: (item: T, index: number) => unknown;
 }
 
@@ -14,13 +14,13 @@ export interface StaticProps<T = unknown> {
 export interface LinkProps {
   /** Link text. */
   text: string;
-  /** URL displayed alongside the text when requested. */
+  /** URL displayed alongside the text when requested. @default undefined */
   url?: string;
-  /** Foreground color. Defaults to blue. */
+  /** Foreground color. @default "blue" */
   fg?: string;
-  /** Whether to underline the link text. Defaults to true. */
+  /** Whether to underline the link text. @default true */
   underline?: boolean;
-  /** Whether to show the URL in parentheses. Defaults to false. */
+  /** Whether to show the URL in parentheses. @default false */
   showUrl?: boolean;
 }
 
@@ -31,13 +31,13 @@ export type BadgeVariant = "default" | "success" | "warning" | "error" | "info";
 export interface BadgeProps {
   /** Badge text. */
   label: string;
-  /** Badge variant. Defaults to default. */
+  /** Badge variant. @default "default" */
   variant?: BadgeVariant;
-  /** Custom foreground color that overrides the variant. */
+  /** Custom foreground color that overrides the variant. @default undefined */
   fg?: string;
-  /** Custom background color that overrides the variant. */
+  /** Custom background color that overrides the variant. @default undefined */
   bg?: string;
-  /** Whether to show a border. Defaults to false. */
+  /** Whether to show a border. @default false */
   border?: boolean;
 }
 
@@ -70,14 +70,14 @@ export type SpinnerType = keyof typeof spinnerTypes;
 
 /** Public props for the Spinner component. */
 export interface SpinnerProps {
-  /** Built-in frame set. Defaults to dots. */
+  /** Built-in frame set. @default "dots" */
   type?: SpinnerType;
-  /** Custom animation frames. */
+  /** Custom animation frames; absence uses the selected built-in frame set. @default undefined */
   frames?: string[];
-  /** Animation interval in milliseconds. Defaults to 80. */
+  /** Animation interval in milliseconds. @default 80 */
   interval?: number;
-  /** Optional label rendered after the frame. */
+  /** Optional label rendered after the frame. @default undefined */
   label?: string;
-  /** Foreground color. */
+  /** Foreground color. @default undefined */
   fg?: string;
 }

@@ -12,58 +12,80 @@ import type {
   FrescoRenderStyle,
 } from "../protocol.js";
 
+/** Dimension shared with the canonical terminal layout protocol. */
 export type DimensionValue = FrescoDimension;
+/** Canonical border styles plus the round and bold compatibility names. */
 export type BorderStyleName = FrescoBorderStyle | "round" | "bold";
 
+/** Flex layout, spacing, border, appearance, and focus routing for a terminal box. */
 export interface BoxProps extends FrescoCanonicalStyle {
-  /** Logical useFocus target routed to this host node. */
+  /** Logical useFocus target routed to this host node. @default undefined */
   focusId?: string;
-  /** Padding X (left and right) */
+  /** Padding X (left and right). @default undefined */
   paddingX?: number;
-  /** Padding Y (top and bottom) */
+  /** Padding Y (top and bottom). @default undefined */
   paddingY?: number;
-  /** Margin X (left and right) */
+  /** Margin X (left and right). @default undefined */
   marginX?: number;
-  /** Margin Y (top and bottom) */
+  /** Margin Y (top and bottom). @default undefined */
   marginY?: number;
-  /** Border style (Fresco alias) */
+  /** Border style (Fresco alias). @default undefined */
   border?: BorderStyleName;
-  /** Border style (Ink alias) */
+  /** Border style (Ink alias). @default undefined */
   borderStyle?: BorderStyleName;
+  /** Top edge flag accepted for Ink API parity; the border is drawn on every edge. @default false */
   borderTop?: boolean;
+  /** Right edge flag accepted for Ink API parity; the border is drawn on every edge. @default false */
   borderRight?: boolean;
+  /** Bottom edge flag accepted for Ink API parity; the border is drawn on every edge. @default false */
   borderBottom?: boolean;
+  /** Left edge flag accepted for Ink API parity; the border is drawn on every edge. @default false */
   borderLeft?: boolean;
+  /** Border color. @default undefined */
   borderColor?: string;
+  /** Top border color. @default undefined */
   borderTopColor?: string;
+  /** Right border color. @default undefined */
   borderRightColor?: string;
+  /** Bottom border color. @default undefined */
   borderBottomColor?: string;
+  /** Left border color. @default undefined */
   borderLeftColor?: string;
+  /** Dim the border. @default false */
   borderDimColor?: boolean;
+  /** Top border dimming accepted for Ink API parity. @default false */
   borderTopDimColor?: boolean;
+  /** Right border dimming accepted for Ink API parity. @default false */
   borderRightDimColor?: boolean;
+  /** Bottom border dimming accepted for Ink API parity. @default false */
   borderBottomDimColor?: boolean;
+  /** Left border dimming accepted for Ink API parity. @default false */
   borderLeftDimColor?: boolean;
+  /** Border background color. @default undefined */
   borderBackgroundColor?: string;
+  /** Top border background accepted for Ink API parity. @default undefined */
   borderTopBackgroundColor?: string;
+  /** Right border background accepted for Ink API parity. @default undefined */
   borderRightBackgroundColor?: string;
+  /** Bottom border background accepted for Ink API parity. @default undefined */
   borderBottomBackgroundColor?: string;
+  /** Left border background accepted for Ink API parity. @default undefined */
   borderLeftBackgroundColor?: string;
-  /** Foreground color */
+  /** Foreground color. @default undefined */
   fg?: string;
-  /** Foreground color alias */
+  /** Foreground color alias. @default undefined */
   color?: string;
-  /** Background color */
+  /** Background color. @default undefined */
   bg?: string;
-  /** Ink-compatible background color */
+  /** Ink-compatible background color. @default undefined */
   backgroundColor?: string;
-  /** Accessibility label, accepted for Ink API parity */
+  /** Accessibility label, accepted for Ink API parity. @default undefined */
   "aria-label"?: string;
-  /** Hide from screen readers, accepted for Ink API parity */
+  /** Hide from screen readers, accepted for Ink API parity. @default false */
   "aria-hidden"?: boolean;
-  /** Accessibility role, accepted for Ink API parity */
+  /** Accessibility role, accepted for Ink API parity. @default undefined */
   "aria-role"?: AriaRole;
-  /** Accessibility state, accepted for Ink API parity */
+  /** Accessibility state, accepted for Ink API parity. @default undefined */
   "aria-state"?: AriaState;
 }
 
@@ -75,6 +97,7 @@ function normalizeBorderStyle(style: BorderStyleName | undefined): BorderStyleNa
   return style;
 }
 
+/** Render a flex-layout container backed by a terminal box host node. */
 export const Box = defineComponent({
   name: "Box",
   props: {
