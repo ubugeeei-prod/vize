@@ -273,22 +273,9 @@ export type $UsageProps<C> =
       ? $ComponentRawProps<C>
       : Record<string, unknown>
     : $ComponentRawProps<C>;
-type $UsageInstanceRawProps<C, I> =
-  NoInfer<C> extends { readonly __vizeComponentMarker: true }
-    ? $ComponentRawProps<C>
-    : 0 extends 1 & I
-      ? $ComponentRawProps<C>
-      : NoInfer<I> extends { $props: infer __P }
-        ? unknown extends __P
-          ? Record<string, unknown>
-          : __P
-        : $ComponentRawProps<C>;
-export type $UsageInstanceProps<C, I> =
-  NoInfer<C> extends { __vizeCheck: infer __F }
-    ? $IsAny<__F> extends true
-      ? $UsageInstanceRawProps<C, I>
-      : Record<string, unknown>
-    : $UsageInstanceRawProps<C, I>;
+import type * as __inst from "./virtual-ts-instance-props.js" with { "resolution-mode": "import" };
+export type $UsageInstanceProps<C, I> = __inst.$UsageInstanceProps<C, I>;
+
 export type $UsageRequiredFallthrough<C> =
   $FallthroughSourceAdmitsEmpty<C> extends true
     ? {}

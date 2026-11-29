@@ -115,6 +115,10 @@
           "sha256": "fefa37106b3f78890cc90bb88a6ea46f1233b566868790ed921a8e2d7043d745"
         },
         {
+          "path": "virtual-ts-instance-props.d.ts",
+          "sha256": "19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e"
+        },
+        {
           "path": "virtual-ts-listeners.d.ts",
           "sha256": "3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e"
         },
@@ -132,15 +136,15 @@
         },
         {
           "path": "virtual-ts.d.cts",
-          "sha256": "467b9eb2b5dd8b7a756d28c389f6a68295464e842f3a27d590ae9db9f68ceff7"
+          "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
         },
         {
           "path": "virtual-ts.d.mts",
-          "sha256": "467b9eb2b5dd8b7a756d28c389f6a68295464e842f3a27d590ae9db9f68ceff7"
+          "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "467b9eb2b5dd8b7a756d28c389f6a68295464e842f3a27d590ae9db9f68ceff7"
+          "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
         }
       ]
     },
@@ -175,6 +179,10 @@
           "sha256": "fefa37106b3f78890cc90bb88a6ea46f1233b566868790ed921a8e2d7043d745"
         },
         {
+          "path": "virtual-ts-instance-props.d.ts",
+          "sha256": "19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e"
+        },
+        {
           "path": "virtual-ts-listeners.d.ts",
           "sha256": "3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e"
         },
@@ -192,7 +200,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "467b9eb2b5dd8b7a756d28c389f6a68295464e842f3a27d590ae9db9f68ceff7"
+          "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
         }
       ]
     },
@@ -223,6 +231,10 @@
           "sha256": "fefa37106b3f78890cc90bb88a6ea46f1233b566868790ed921a8e2d7043d745"
         },
         {
+          "path": "virtual-ts-instance-props.d.ts",
+          "sha256": "19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e"
+        },
+        {
           "path": "virtual-ts-listeners.d.ts",
           "sha256": "3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e"
         },
@@ -240,7 +252,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "467b9eb2b5dd8b7a756d28c389f6a68295464e842f3a27d590ae9db9f68ceff7"
+          "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
         }
       ]
     }
