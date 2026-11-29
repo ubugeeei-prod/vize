@@ -6,6 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { requiredUiConformance } from "./support/ui-conformance-contract.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const workflow = parse(
@@ -85,5 +86,23 @@ test("the real generated cleanup removes only the fresh owned directory", () => 
     assert.notEqual(spawnSync("bash", [script], { env }).status, 0);
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("the closed UI command contract admits only the exact private activation key", () => {
+  const job = workflow.jobs["pr-js-package-conformance"];
+  assert.equal(requiredUiConformance(job).length, 2);
+  for (const env of [
+    undefined,
+    {},
+    { VIZE_PATINA_FAILURE_EVIDENCE_DIR: "wrong" },
+    {
+      VIZE_PATINA_FAILURE_EVIDENCE_DIR: "${{ runner.temp }}/ui-patina-failure-inputs",
+      VIZE_UNRELATED_EVIDENCE: "must-not-forward",
+    },
+  ]) {
+    const changed = structuredClone(job);
+    changed.steps.find((step: any) => step.name === "Check UI package conformance").env = env;
+    assert.throws(() => requiredUiConformance(changed), { code: "ERR_ASSERTION" });
   }
 });

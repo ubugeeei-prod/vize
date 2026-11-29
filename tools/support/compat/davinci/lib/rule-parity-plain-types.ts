@@ -278,12 +278,18 @@ export function derivePlainTypeDispatch(
   ) {
     fail("disabled rules and enabled-rule filters changed");
   }
-  const session = body(sources.native, "with_corsa_session");
+  if (
+    compact(body(sources.native, "with_corsa_session")) !==
+    "with_corsa_session_source(linter,filename,None,f)"
+  ) {
+    fail("plain-module session delegate no longer preserves absent source");
+  }
+  const session = body(sources.native, "with_corsa_session_source");
   for (const token of [
     "effective_tsconfig_for_source(",
     "validate_tsconfig(",
     "returnErr(TypeAwareFailure::ProjectConfiguration{message,report});",
-    "CorsaTypeAwareSession::new_with_corsa_path(",
+    "CorsaTypeAwareSession::new_for_source(filename,corsa_path.as_deref(),spawn_tsconfig.clone(),source,)",
     "letmutqueried=false;linter.native_corsa.with_session(",
     "|session|{debug_assert!(session.matches_source_file(filename,tsconfig.as_deref()));" +
       "queried=true;profile!(,f(session)).map_err(|error|session.query_error(&error))},",

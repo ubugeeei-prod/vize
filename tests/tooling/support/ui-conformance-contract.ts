@@ -13,6 +13,7 @@ export function requiredUiConformance(job: Job, phases: unknown = uiConformanceP
     name: "Check UI package conformance",
     if: "${{ inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}",
     run: "node .github/actions/test-js-packages-with-history/native-fault-evidence.ts --ui-conformance",
+    env: { VIZE_PATINA_FAILURE_EVIDENCE_DIR: "${{ runner.temp }}/ui-patina-failure-inputs" },
   });
   assert.deepEqual(phases, [
     { name: "native-build", command: ["vp", "run", "--filter", "./npm/native", "build:ci"] },

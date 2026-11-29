@@ -289,3 +289,21 @@ void test("ambiguous helpers and missing native rule constants fail closed", () 
     /unknown rule RULE_NO_REACTIVITY_LOSS/u,
   );
 });
+
+void test("plain-module custody keeps absent source and the exact shared runtime path", () => {
+  assert.throws(
+    () =>
+      derive(
+        changed(
+          "native",
+          "with_corsa_session_source(linter, filename, None, f)",
+          'with_corsa_session_source(linter, filename, Some("invented"), f)',
+        ),
+      ),
+    /absent source/u,
+  );
+  const dropped = changeBody("native", "with_corsa_session_source", (source) =>
+    source.replace("                        source,", "                        None,"),
+  );
+  assert.throws(() => derive(dropped), /project validation or runtime failure handling changed/u);
+});

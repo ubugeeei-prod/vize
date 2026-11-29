@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 
 import { task } from "../../tools/config/vite-plus/task-helpers.ts";
 import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
+import { uiCheckEvidenceTask } from "../../npm/ui/scripts/source-quality/evidence-task.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -116,5 +117,40 @@ test("source coverage transports all six explicit runtime choices without leakin
       variables,
     ),
     Object.fromEntries(Object.keys(variables).map((name) => [name, null])),
+  );
+});
+
+test("UI custody declares only its private flag on the unchanged real check task", () => {
+  const packageJson = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "npm/ui/package.json"), "utf8"),
+  );
+  assert.deepEqual(uiCheckEvidenceTask, {
+    command: packageJson.scripts.check,
+    env: ["VIZE_PATINA_FAILURE_EVIDENCE_DIR"],
+  });
+  const config = fs.readFileSync(path.join(repoRoot, "npm/ui/vite.config.ts"), "utf8");
+  assert.match(
+    config,
+    /import \{ uiCheckEvidenceTask \} from "\.\/scripts\/source-quality\/evidence-task\.ts";/u,
+  );
+  assert.match(config, /run: \{ tasks: \{ check: uiCheckEvidenceTask \} \}/u);
+});
+
+test("real Vite Plus drops undeclared UI custody and forwards only the declared private flag", () => {
+  const variables = {
+    VIZE_PATINA_FAILURE_EVIDENCE_DIR: "private-custody-target",
+    VIZE_UNRELATED_EVIDENCE: "must-not-forward",
+  };
+  assert.deepEqual(probeEnvironment([], variables), {
+    VIZE_PATINA_FAILURE_EVIDENCE_DIR: null,
+    VIZE_UNRELATED_EVIDENCE: null,
+  });
+  assert.deepEqual(probeEnvironment(uiCheckEvidenceTask.env, variables), {
+    VIZE_PATINA_FAILURE_EVIDENCE_DIR: "private-custody-target",
+    VIZE_UNRELATED_EVIDENCE: null,
+  });
+  assert.deepEqual(
+    probeEnvironment(uiCheckEvidenceTask.env, { VIZE_UNRELATED_EVIDENCE: "must-not-forward" }),
+    { VIZE_UNRELATED_EVIDENCE: null },
   );
 });
