@@ -2624,6 +2624,167 @@
       }
     },
     {
+      "id": "typechecker/authored-vue-ambient-13300/included-authored-shim",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "authored-vue-ambient-13300",
+      "case": "included-authored-shim",
+      "test": "fix_history_cases::authored_vue_ambient_13300::authored_ambient_keeps_missing_sfc_identity_and_present_precedence",
+      "regressionCommit": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "sourceRevision": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "packReference": {
+        "path": "authored-vue-ambient-13300/cases.json",
+        "sha256": "130c36da456f9c43d94638129ae390a9db0c3720918972faaf08cc563a6a9d2e"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "authored-vue-ambient-13300/tsconfig.json.txt",
+          "sha256": "253216d192b0795ac533dd09cdc78ba0255e0f0afd2c40a321320da373785607"
+        },
+        {
+          "file": "src/shims.d.ts",
+          "path": "authored-vue-ambient-13300/shims.d.ts.txt",
+          "sha256": "287e6afbab3c0808c60599bb06dddf166af056abce9dc40e3b2b25c804ff4380"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "authored-vue-ambient-13300/valid.vue.txt",
+          "sha256": "73f2be51c8fffad5b31e089ca9e93b11a1a324686ea6aadc01cec9bcc4232937"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/authored-vue-ambient-13300/included-shim-keeps-typed-error",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "authored-vue-ambient-13300",
+      "case": "included-shim-keeps-typed-error",
+      "test": "fix_history_cases::authored_vue_ambient_13300::authored_ambient_keeps_missing_sfc_identity_and_present_precedence",
+      "regressionCommit": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "sourceRevision": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "packReference": {
+        "path": "authored-vue-ambient-13300/cases.json",
+        "sha256": "130c36da456f9c43d94638129ae390a9db0c3720918972faaf08cc563a6a9d2e"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "authored-vue-ambient-13300/tsconfig.json.txt",
+          "sha256": "253216d192b0795ac533dd09cdc78ba0255e0f0afd2c40a321320da373785607"
+        },
+        {
+          "file": "src/shims.d.ts",
+          "path": "authored-vue-ambient-13300/shims.d.ts.txt",
+          "sha256": "287e6afbab3c0808c60599bb06dddf166af056abce9dc40e3b2b25c804ff4380"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "authored-vue-ambient-13300/invalid.vue.txt",
+          "sha256": "c0ebf031e44fc1302534bfbdf072df4d18782233596b691da9edcf072484ecbb"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/authored-vue-ambient-13300/present-sfc-keeps-physical-type",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "authored-vue-ambient-13300",
+      "case": "present-sfc-keeps-physical-type",
+      "test": "fix_history_cases::authored_vue_ambient_13300::authored_ambient_keeps_missing_sfc_identity_and_present_precedence",
+      "regressionCommit": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "sourceRevision": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "packReference": {
+        "path": "authored-vue-ambient-13300/cases.json",
+        "sha256": "130c36da456f9c43d94638129ae390a9db0c3720918972faaf08cc563a6a9d2e"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "authored-vue-ambient-13300/tsconfig.json.txt",
+          "sha256": "253216d192b0795ac533dd09cdc78ba0255e0f0afd2c40a321320da373785607"
+        },
+        {
+          "file": "src/shims.d.ts",
+          "path": "authored-vue-ambient-13300/shims.d.ts.txt",
+          "sha256": "287e6afbab3c0808c60599bb06dddf166af056abce9dc40e3b2b25c804ff4380"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "authored-vue-ambient-13300/valid.vue.txt",
+          "sha256": "73f2be51c8fffad5b31e089ca9e93b11a1a324686ea6aadc01cec9bcc4232937"
+        },
+        {
+          "file": "src/Absent.vue",
+          "path": "authored-vue-ambient-13300/present.vue.txt",
+          "sha256": "61579136d66f605cebacb5705a3ef9e75a054b98537fe6aa1e6862a82667b159"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/batch-diagnostic-subspan-mapping-3201/bound-call-matches-prop",
       "state": "active",
       "targets": [
@@ -25134,6 +25295,194 @@
           "file": "src/Imported.vue",
           "path": "legacy-options-inherited-members-3627/missing-member.Imported.vue.txt",
           "sha256": "661064c16808670f96366ac59b378e8ef759655b0807aa4bc7e2a5b4efbe8bc2"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/legacy-package-declarations-13298/generated-declaration-valid",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "legacy-package-declarations-13298",
+      "case": "generated-declaration-valid",
+      "test": "fix_history_cases::legacy_package_declarations_13298::legacy_package_resolution_consumes_generated_declarations",
+      "regressionCommit": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "sourceRevision": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "checkerOptions": {
+        "packageRoutes": [
+          {
+            "importer": "src/App.vue",
+            "specifier": "sandbox/web"
+          }
+        ],
+        "workspaceLinks": [
+          {
+            "package": "packages/sandbox",
+            "link": "node_modules/sandbox"
+          }
+        ],
+        "scanPaths": [
+          "src/App.vue"
+        ]
+      },
+      "packReference": {
+        "path": "legacy-package-declarations-13298/cases.json",
+        "sha256": "7c43edc3693f4ab55f0fa490ec439d8fc2789154b3fd730552d5a31022991ca6"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "legacy-package-declarations-13298/tsconfig.json.txt",
+          "sha256": "e564a431e6dcf2c180e33a25db2a09e8774dd45d9e3e322228e68bab2d6211c1"
+        },
+        {
+          "file": "package.json",
+          "path": "legacy-package-declarations-13298/consumer-package.json.txt",
+          "sha256": "44107378db27df26707ff6c1947e029a347e857d7bf39b183e7e64b6bd6fb3f8"
+        },
+        {
+          "file": "packages/sandbox/package.json",
+          "path": "legacy-package-declarations-13298/sandbox-package.json.txt",
+          "sha256": "e93dd7a586c61b1cf83f912e5a5af3271b9406343e02ab1c3e88ef615dd843ba"
+        },
+        {
+          "file": "packages/sandbox/web.d.ts",
+          "path": "legacy-package-declarations-13298/web.d.ts.txt",
+          "sha256": "26cc01245653ce20a83a9b124930a896f0d4b71d897481097bd893b178b43d02"
+        },
+        {
+          "file": "packages/sandbox/dist/web/index.d.ts",
+          "path": "legacy-package-declarations-13298/generated-index.d.ts.txt",
+          "sha256": "5b095158565286ccce1e5cb97ee851ae71b35930dcc090638fa77a6618b72c51"
+        },
+        {
+          "file": "packages/sandbox/src/web/index.ts",
+          "path": "legacy-package-declarations-13298/source-index.ts.txt",
+          "sha256": "e093f25b8c11cb18533d42097a5c3dc858a3bce28c46c5df5026af3e970944bf"
+        },
+        {
+          "file": "packages/sandbox/src/worker.ts",
+          "path": "legacy-package-declarations-13298/source-worker.ts.txt",
+          "sha256": "ce4b0c4b875d5f24e18901ae38bff976b30509aa39dbf1b7202bc9001ca62870"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "legacy-package-declarations-13298/valid.vue.txt",
+          "sha256": "a748e359d8012ccf242cb901942f1e030c6288ef621b38bd40571940ca4e50ac"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/legacy-package-declarations-13298/generated-declaration-invalid-consumer",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "legacy-package-declarations-13298",
+      "case": "generated-declaration-invalid-consumer",
+      "test": "fix_history_cases::legacy_package_declarations_13298::legacy_package_resolution_consumes_generated_declarations",
+      "regressionCommit": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "sourceRevision": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+      "checkerOptions": {
+        "packageRoutes": [
+          {
+            "importer": "src/App.vue",
+            "specifier": "sandbox/web"
+          }
+        ],
+        "workspaceLinks": [
+          {
+            "package": "packages/sandbox",
+            "link": "node_modules/sandbox"
+          }
+        ],
+        "scanPaths": [
+          "src/App.vue"
+        ]
+      },
+      "packReference": {
+        "path": "legacy-package-declarations-13298/cases.json",
+        "sha256": "7c43edc3693f4ab55f0fa490ec439d8fc2789154b3fd730552d5a31022991ca6"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "legacy-package-declarations-13298/tsconfig.json.txt",
+          "sha256": "e564a431e6dcf2c180e33a25db2a09e8774dd45d9e3e322228e68bab2d6211c1"
+        },
+        {
+          "file": "package.json",
+          "path": "legacy-package-declarations-13298/consumer-package.json.txt",
+          "sha256": "44107378db27df26707ff6c1947e029a347e857d7bf39b183e7e64b6bd6fb3f8"
+        },
+        {
+          "file": "packages/sandbox/package.json",
+          "path": "legacy-package-declarations-13298/sandbox-package.json.txt",
+          "sha256": "e93dd7a586c61b1cf83f912e5a5af3271b9406343e02ab1c3e88ef615dd843ba"
+        },
+        {
+          "file": "packages/sandbox/web.d.ts",
+          "path": "legacy-package-declarations-13298/web.d.ts.txt",
+          "sha256": "26cc01245653ce20a83a9b124930a896f0d4b71d897481097bd893b178b43d02"
+        },
+        {
+          "file": "packages/sandbox/dist/web/index.d.ts",
+          "path": "legacy-package-declarations-13298/generated-index.d.ts.txt",
+          "sha256": "5b095158565286ccce1e5cb97ee851ae71b35930dcc090638fa77a6618b72c51"
+        },
+        {
+          "file": "packages/sandbox/src/web/index.ts",
+          "path": "legacy-package-declarations-13298/source-index.ts.txt",
+          "sha256": "e093f25b8c11cb18533d42097a5c3dc858a3bce28c46c5df5026af3e970944bf"
+        },
+        {
+          "file": "packages/sandbox/src/worker.ts",
+          "path": "legacy-package-declarations-13298/source-worker.ts.txt",
+          "sha256": "ce4b0c4b875d5f24e18901ae38bff976b30509aa39dbf1b7202bc9001ca62870"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "legacy-package-declarations-13298/invalid.vue.txt",
+          "sha256": "1d2d56fa0865796368d147135d2063dc98139541a562caba25551d90ee25a894"
         }
       ],
       "dialectCoverage": {
@@ -67297,6 +67646,70 @@
       }
     },
     {
+      "id": "typechecker/regression/expect-owner-shapes",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "expect-owner-shapes/Box.vue.txt",
+          "sha256": "9844d61665fcda9db4438ed0dce8024eb1a5ca5cc6148f5782c30e70383dddeb",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/ComponentOwners.vue.txt",
+          "sha256": "0cd2281925e9bfe5e91b4b10727eea338aa55d7527dec3168a6cfb75165ae0b7",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/Field.vue.txt",
+          "sha256": "37790598f588e34c9d671e62cbef2696337519f8d87ac4b7565903668c236ecb",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/Fmt.vue.txt",
+          "sha256": "aeefcbe630004238b6b6db2068bcd753e7002f0c51d549d2690912fbf27c9f8d",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/Frame.vue.txt",
+          "sha256": "af6b0b9115485c1557a9d72881ca8b23d2285f561b892288091252754126bd76",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/GuardedOwners.vue.txt",
+          "sha256": "8bd16cbea21ed921103fecff66529c865faa0ae9ee4cee6e370b25b3a5c6977b",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/Item.vue.txt",
+          "sha256": "4f38f0307e09e6aac3b020c638ce9c9b9cfacbeca7288f3f6d60a1cf83a809f1",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "expect-owner-shapes/NativeNames.vue.txt",
+          "sha256": "242970dfa401d984be9bfda1035403350c07d483703c0e66699423ea591356e8",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::expect_owner_shapes::{expect_owns_component_guarded_and_destructured_owners,expect_owns_native_attribute_name_checks}; @vue-expect-error above closure components with a listener, v-model, a spread, a callback prop or slots, above owners under v-if and destructured loop aliases, and above native owners with unknown attribute names under checkUnknownProps, plus a sibling error that must stay visible and expectations without an error that are unused. Input-only registration, no diagnostic pack."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/expect-unpacketed-owners-6258",
       "state": "active",
       "targets": [
@@ -72081,6 +72494,61 @@
       }
     },
     {
+      "id": "typechecker/tsx-inline-union-spread/inline-union-literal-spread",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "tsx-inline-union-spread/tsconfig.json.txt",
+          "role": "strict-tsx-content-mapper-config",
+          "sha256": "55637d38a4a56a8ae111408268920c2e7f098fed56a369506386b433d254451f"
+        },
+        {
+          "path": "tsx-inline-union-spread/src/ExclusiveProps.vue.txt",
+          "role": "exclusive-union-props-component",
+          "sha256": "5453f602ecd493331dde57d620bd405dbbf0640de9dc384c1fcefb5cd42f1fa8"
+        },
+        {
+          "path": "tsx-inline-union-spread/src/OptionalProps.vue.txt",
+          "role": "optional-props-component",
+          "sha256": "2fef07dc0ff04f1ca9c12cfa0e3e6c79784b95f544f9376d81675abe66c804cd"
+        },
+        {
+          "path": "tsx-inline-union-spread/src/RequiredProps.vue.txt",
+          "role": "required-props-component",
+          "sha256": "1f3cb06398e34372b73dae0d24a144c8e3e201667dff06bfced7419b1ba27f74"
+        },
+        {
+          "path": "tsx-inline-union-spread/src/UnionProps.vue.txt",
+          "role": "union-props-component",
+          "sha256": "707b7d1b4f2c9f0448f2dc0eb732290fd1a853aec327f9f1e027465393dc7674"
+        },
+        {
+          "path": "tsx-inline-union-spread/src/use.tsx.txt",
+          "role": "issue-authored-tsx-inline-union-spread-regression",
+          "sha256": "e3ecaf5936dcfd16a3bdc26de34e64dfe5374bc79947edab742898e6b4ce867a"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx"
+            ],
+            "selector": "content_mapper_tsgo_cli::tsx_inline_union_spread::standard_tsgo_checks_inline_union_spreads_member_by_member; TSX spreads of inline, non-normalized unions of object literals into optional, union, required and exclusive-union SFC props, with missing, mistyped, unmatched and conflicting members that stay rejected exactly as in vue-tsc 3.3.13. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/tsx-script-syntax-projection/typescript-only-syntax",
       "state": "active",
       "targets": [
@@ -72121,6 +72589,51 @@
               "ts"
             ],
             "selector": "content_mapper_tsgo_cli::tsx_script_syntax::standard_tsgo_checks_ts_only_generic_arrows_and_assertions; input-only registration, source/native/public qualification remains independent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/tsx-union-props-spread/exact-optional-union-spread",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "tsx-union-props-spread/tsconfig.json.txt",
+          "role": "issue-authored-exact-optional-config",
+          "sha256": "5de9772d8413f7733efa852692e3b514c35bb1bc46690b62b7f4eb730471d46d"
+        },
+        {
+          "path": "tsx-union-props-spread/src/UnionProps.vue.txt",
+          "role": "issue-authored-union-props-component",
+          "sha256": "5453f602ecd493331dde57d620bd405dbbf0640de9dc384c1fcefb5cd42f1fa8"
+        },
+        {
+          "path": "tsx-union-props-spread/src/OptionalProps.vue.txt",
+          "role": "optional-props-union-spread-control",
+          "sha256": "6cd965fc3de4e5691268696d13af8a746295b77f007c3cd4fc9225518d920ecf"
+        },
+        {
+          "path": "tsx-union-props-spread/src/use.tsx.txt",
+          "role": "issue-authored-tsx-union-spread-regression",
+          "sha256": "e0c48960878c327a2214056c765521b92981b4b32dbda4369e528fd8bc48918e"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx"
+            ],
+            "selector": "content_mapper_tsgo_cli::tsx_union_props_spread::standard_tsgo_accepts_union_props_spread_under_exact_optional_property_types; a TSX spread of a normalized named union of props objects into union and all-optional SFC props under exactOptionalPropertyTypes, with missing, conflicting and mistyped uses that stay rejected exactly as in vue-tsc 3.3.13. Input-only registration; no native parity claim."
           }
         ]
       }

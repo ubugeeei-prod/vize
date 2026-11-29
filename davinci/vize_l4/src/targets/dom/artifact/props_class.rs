@@ -1,5 +1,6 @@
 //! Class prop value emission for static + dynamic class pairs.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::expr::JsExpr;
 use vize_l2::op::{BindOp, DynamicName};
 
@@ -10,7 +11,7 @@ use super::{EmitCx, EmitError};
 
 /// A lone JSX `class` is emitted as authored: `createVNode` normalizes only
 /// truthy non-strings, so falsy values must reach `patchClass` unchanged.
-pub(super) fn is_runtime_class(cx: &EmitCx<'_>, pieces: &[Piece<'_>]) -> bool {
+pub(super) fn is_runtime_class<L: DomLinks>(cx: &EmitCx<'_, L>, pieces: &[Piece<'_>]) -> bool {
     cx.runtime_class
         && !super::props_object::pieces_have_static_attr(pieces, "class")
         && pieces.iter().any(|piece| match piece {
@@ -19,8 +20,8 @@ pub(super) fn is_runtime_class(cx: &EmitCx<'_>, pieces: &[Piece<'_>]) -> bool {
         })
 }
 
-pub(super) fn emit_class_value(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_class_value<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     pieces: &[Piece<'_>],
     bind: &BindOp<'_>,
     js: &JsExpr<'_>,
@@ -63,20 +64,18 @@ pub(super) fn emit_class_value(
     Ok(())
 }
 
-fn emit_authored_js(
-    cx: &mut EmitCx<'_>,
+fn emit_authored_js<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     js: &JsExpr<'_>,
     source: &str,
     authored: (&str, &str),
 ) -> Result<(), EmitError> {
     if cx.prefixing() {
         let text = cx.prefixed_bind_js(js)?;
-        cx.buf.push(text.as_str());
+        cx.push_node_expr(text.as_str(), js.source, js.span);
         return Ok(());
     }
-    cx.buf.push(authored.0);
-    cx.buf.push(source);
-    cx.buf.push(authored.1);
+    cx.push_padded_expr(authored.0, source, authored.1, js.span);
     Ok(())
 }
 

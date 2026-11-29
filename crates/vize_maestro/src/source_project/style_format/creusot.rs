@@ -103,6 +103,32 @@ pub fn distinct_spellings_are_counted_once(s: Seq<BlockAttr<'_>>, n: Int) {
     }
 }
 
+/// Every spelling in the found prefix belongs to the target's finite set.
+#[logic]
+#[variant(n)]
+#[requires(0 <= n && n <= a.len())]
+#[requires(forall<i: Int> 0 <= i && i < n ==>
+    exists<k: Int> 0 <= k && k < b.len() && spelling(b[k]) == spelling(a[i]))]
+#[ensures(spellings(a, n).is_subset(spellings(b, b.len())))]
+fn found_prefix_spellings_are_in_target(a: Seq<BlockAttr<'_>>, b: Seq<BlockAttr<'_>>, n: Int) {
+    pearlite! {
+        if n > 0 {
+            found_prefix_spellings_are_in_target(a, b, n - 1);
+            a_spelling_occurs_where_an_attribute_has_it(b, spelling(a[n - 1]), b.len())
+        }
+    }
+}
+
+/// Set inclusion cannot increase finite cardinality.
+#[logic]
+#[requires(left.is_subset(right))]
+#[ensures(left.len() <= right.len())]
+fn included_spellings_have_no_larger_cardinality(
+    left: FSet<(Seq<char>, Option<Seq<char>>)>,
+    right: FSet<(Seq<char>, Option<Seq<char>>)>,
+) {
+}
+
 /// Distinct spellings that all occur in an equally long header exhaust it,
 /// so each occurs there exactly once (pigeonhole).
 #[logic]
@@ -115,12 +141,21 @@ pub fn distinct_spellings_found_in_an_equal_header_occur_once(
     b: Seq<BlockAttr<'_>>,
 ) {
     pearlite! {
-        {
-            let _ = distinct_spellings_are_counted_once(a, a.len());
-            let _ = distinct_spellings_are_counted_once(b, b.len());
-            proof_assert!(forall<x: (Seq<char>, Option<Seq<char>>)> spellings(a, a.len()).contains(x)
-                ==> spellings(b, b.len()).contains(x));
-        }
+        distinct_spellings_are_counted_once(a, a.len());
+        distinct_spellings_are_counted_once(b, b.len());
+        found_prefix_spellings_are_in_target(a, b, a.len());
+        included_spellings_have_no_larger_cardinality(
+            spellings(a, a.len()), spellings(b, b.len())
+        );
+        proof_assert!(spellings(a, a.len()).len() == a.len());
+        proof_assert!(spellings(b, b.len()).len() == b.len());
+        proof_assert!(distinct(b, b.len()));
+        proof_assert!(forall<i: Int> 0 <= i && i < a.len()
+            ==> occurrences(b, spelling(a[i]), b.len()) <= 1);
+        proof_assert!(forall<i: Int> 0 <= i && i < a.len() ==> {
+            a_spelling_occurs_where_an_attribute_has_it(b, spelling(a[i]), b.len());
+            occurrences(b, spelling(a[i]), b.len()) > 0
+        });
     }
 }
 

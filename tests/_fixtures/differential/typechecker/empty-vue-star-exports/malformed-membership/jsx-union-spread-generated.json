@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "kind": "exact-jsx-union-spread-generated-successor",
+  "nativeAcceptanceCredit": false,
+  "edits": [
+    {
+      "before": "new <$AuthoredProps = unknown, $JsxProps = unknown>(",
+      "after": "new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>("
+    },
+    {
+      "before": ", $AuthoredProps, $JsxProps>>",
+      "after": ", $AuthoredProps, $JsxProps, $JsxSource>>"
+    }
+  ],
+  "entries": [
+    {
+      "entry": 74,
+      "before": ["project/A.vue.ts", 4212, "f15bc1dec67e2e279facff35e3285129f8028a9ec05e63021e6cfbe5e2c6050d"],
+      "after": ["project/A.vue.ts", 4246, "c8b69cfed1cd6504067f3fbe57d04257a8b6b6ca0db7099f150562d5b7db3eb4"],
+      "deltaBytes": 34
+    },
+    {
+      "entry": 75,
+      "before": ["project/B.vue.ts", 4434, "93c246f44efc8e876710632da8996d54bf2e24deeebde602ebbdc8428dc26ba5"],
+      "after": ["project/B.vue.ts", 4468, "73b024a023f99b0a14d99f46687f40b4f89a12de9e8a5c6d0210692e3ead2cda"],
+      "deltaBytes": 34
+    }
+  ]
+}

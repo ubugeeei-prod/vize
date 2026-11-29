@@ -8,6 +8,7 @@
 
 mod fragment;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::String;
 use vize_l2::op::{IfBranch, Op};
 
@@ -21,7 +22,10 @@ use super::js::escape_js_string;
 use super::prefix::Site;
 use vize_l2::analysis::fragment_facts::{FragmentAttr, FragmentClass, FragmentKey};
 
-pub(super) fn wrapper_key_js(cx: &EmitCx<'_>, key: &FragmentKey) -> Result<String, EmitError> {
+pub(super) fn wrapper_key_js<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    key: &FragmentKey,
+) -> Result<String, EmitError> {
     match key {
         FragmentKey::Static { value: None, .. } => Ok(String::from("\"\"")),
         FragmentKey::Static {
@@ -42,8 +46,8 @@ pub(super) fn wrapper_key_js(cx: &EmitCx<'_>, key: &FragmentKey) -> Result<Strin
     }
 }
 
-pub(super) fn emit_if_template_branch(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_if_template_branch<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     branch: &IfBranch<'_>,
     key: &str,
 ) -> Result<(), EmitError> {
@@ -57,17 +61,19 @@ pub(super) fn emit_if_template_branch(
         &[],
         None,
         ChildMode::ForceArray,
+        L::at(|| branch.span),
     )
 }
 
 /// A non-template branch region without a single root: one keyed
 /// `STABLE_FRAGMENT` over its ops.
-pub(super) fn emit_branch_fragment(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_branch_fragment<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     ops: &[Op<'_>],
     key: &str,
+    span: L::At,
 ) -> Result<(), EmitError> {
-    emit_inner_fragment(cx, ops, Some(key), &[], None, ChildMode::ForceArray)
+    emit_inner_fragment(cx, ops, Some(key), &[], None, ChildMode::ForceArray, span)
 }
 
 /// A single child is the branch block itself, static or not: a branch has to
@@ -81,7 +87,11 @@ fn should_unwrap_if(ops: &[Op<'_>]) -> bool {
 
 /// `v-once` on the single child caches that child only: the condition stays
 /// live and the cached block is reused whenever the branch renders again.
-fn unwrap_if(cx: &mut EmitCx<'_>, branch: &IfBranch<'_>, key: &str) -> Result<(), EmitError> {
+fn unwrap_if<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    branch: &IfBranch<'_>,
+    key: &str,
+) -> Result<(), EmitError> {
     let once = match branch.region.ops.as_slice() {
         [Op::Element(element)] => super::once::has(&element.bindings),
         [Op::Component(component)] => super::once::has(&component.bindings),
@@ -93,8 +103,8 @@ fn unwrap_if(cx: &mut EmitCx<'_>, branch: &IfBranch<'_>, key: &str) -> Result<()
     emit_unwrapped_if(cx, branch, key)
 }
 
-fn emit_unwrapped_if(
-    cx: &mut EmitCx<'_>,
+fn emit_unwrapped_if<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     branch: &IfBranch<'_>,
     key: &str,
 ) -> Result<(), EmitError> {
@@ -142,8 +152,8 @@ pub(super) fn should_unwrap_for(ops: &[Op<'_>]) -> bool {
     matches!(ops, [Op::Element(element)] if !super::slots::is_slot_template(element))
 }
 
-pub(super) fn emit_for_template_item(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_for_template_item<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     ops: &[Op<'_>],
     stable: bool,
     key: Option<&str>,
@@ -180,9 +190,25 @@ pub(super) fn emit_for_template_item(
     if matches!(ops, [Op::Component(_)]) {
         let previous = cx.template_for_item_single_root;
         cx.template_for_item_single_root = true;
-        let result = emit_inner_fragment(cx, ops, key, attributes, class, ChildMode::GenerateNode);
+        let result = emit_inner_fragment(
+            cx,
+            ops,
+            key,
+            attributes,
+            class,
+            ChildMode::GenerateNode,
+            L::unauthored(),
+        );
         cx.template_for_item_single_root = previous;
         return result;
     }
-    emit_inner_fragment(cx, ops, key, attributes, class, ChildMode::ForceArray)
+    emit_inner_fragment(
+        cx,
+        ops,
+        key,
+        attributes,
+        class,
+        ChildMode::ForceArray,
+        L::unauthored(),
+    )
 }

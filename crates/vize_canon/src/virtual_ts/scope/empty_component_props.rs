@@ -64,6 +64,33 @@ pub(super) fn generate_empty_root_checks(
     generate_empty_checks(&mut empty_context, &root_usages);
 }
 
+/// A closure usage moved to its expectation owner keeps the isolated arrow
+/// its scope's replay gives it, alone.
+pub(super) fn generate_moved_empty_checks(
+    ts: &mut crate::virtual_ts::TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    ctx: &ComponentPropsContext<'_, '_>,
+    usage: (usize, &ComponentUsage),
+    indent: &str,
+) {
+    let mut empty_context = EmptyChecksContext {
+        ts,
+        mappings,
+        summary: ctx.summary,
+        options: ctx.options,
+        template_ast: ctx.template_ast,
+        syntactic_type_only_imported_names: ctx.syntactic_type_only_imported_names,
+        template_binding_access: ctx.template_binding_access,
+        source_context: ctx.source_context(),
+        indent,
+        typed_fallthrough_values: ctx.typed_fallthrough_values,
+        hoist_shared_preamble: ctx.hoist_shared_preamble,
+        experimental_strict_slot_children: ctx.experimental_strict_slot_children,
+        explicit_generics: ctx.explicit_generics,
+    };
+    generate_empty_checks(&mut empty_context, &[usage]);
+}
+
 struct EmptyChecksContext<'a, 'template, 'b> {
     ts: &'b mut crate::virtual_ts::TextBuf,
     mappings: &'b mut Vec<VizeMapping>,

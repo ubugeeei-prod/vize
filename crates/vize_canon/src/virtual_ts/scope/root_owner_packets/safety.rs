@@ -28,8 +28,9 @@ pub(super) fn stable_render_flow(root: &vize_relief::RootNode<'_>) -> bool {
 
 /// The same proof for a check that moves within its own block chain rather
 /// than to the template's end. A loop is admitted when its source is a stable
-/// read and its aliases are plain names: it evaluates nothing else, so every
-/// replay of it declares the same aliases and the outer flow is unchanged.
+/// read and its aliases are plain names or destructure without defaults or
+/// computed keys: it then only reads, so every replay of it declares the same
+/// aliases and the outer flow is unchanged.
 /// Loop headers are read from Croquis, which the emitter replays them from.
 pub(in crate::virtual_ts::scope) fn stable_render_flow_with_loops(
     root: &vize_relief::RootNode<'_>,
@@ -49,7 +50,7 @@ pub(in crate::virtual_ts::scope) fn stable_render_flow_with_loops(
                         && chars.all(|next| next == '_' || next == '$' || next.is_alphanumeric())
                 };
                 // Destructuring defaults and computed keys run during render.
-                plain(data.value_alias.as_str())
+                (plain(data.value_alias.as_str()) || read_only_pattern(data.value_alias.as_str()))
                     && [&data.key_alias, &data.index_alias]
                         .into_iter()
                         .flatten()
@@ -57,6 +58,52 @@ pub(in crate::virtual_ts::scope) fn stable_render_flow_with_loops(
                     && stable_source(data.source.as_str())
             })
     })
+}
+
+/// A destructuring alias reads properties and binds names. A default or a
+/// computed key would run during render, like a call in the template.
+fn read_only_pattern(alias: &str) -> bool {
+    let allocator = Allocator::new();
+    let source = vize_carton::cstr!("({alias}) => 0");
+    Parser::new(&allocator, source.as_str(), SourceType::ts())
+        .parse_expression()
+        .is_ok_and(|expression| {
+            let Expression::ArrowFunctionExpression(arrow) = &expression else {
+                return false;
+            };
+            arrow.params.rest.is_none()
+                && matches!(arrow.params.items.as_slice(), [parameter]
+                    if parameter.initializer.is_none()
+                        && parameter.type_annotation.is_none()
+                        && read_only_binding(&parameter.pattern))
+        })
+}
+
+fn read_only_binding(pattern: &BindingPattern<'_>) -> bool {
+    match pattern {
+        BindingPattern::BindingIdentifier(_) => true,
+        BindingPattern::ObjectPattern(object) => {
+            object
+                .properties
+                .iter()
+                .all(|property| !property.computed && read_only_binding(&property.value))
+                && object
+                    .rest
+                    .as_ref()
+                    .is_none_or(|rest| read_only_binding(&rest.argument))
+        }
+        BindingPattern::ArrayPattern(array) => {
+            array
+                .elements
+                .iter()
+                .all(|element| element.as_ref().is_none_or(read_only_binding))
+                && array
+                    .rest
+                    .as_ref()
+                    .is_none_or(|rest| read_only_binding(&rest.argument))
+        }
+        BindingPattern::AssignmentPattern(_) => false,
+    }
 }
 
 fn stable_source(source: &str) -> bool {
@@ -371,109 +418,4 @@ fn initialized_consts(script: Option<&str>) -> FxHashSet<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use vize_croquis::{Analyzer, AnalyzerOptions};
-
-    #[test]
-    fn cached_proof_keeps_effects_captures_and_uninitialized_reads_in_place() {
-        let script = "const stable = 1; const noop = () => {}; let mutable = 1; declare const declared: number; const café = 2;";
-        let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
-        analyzer.analyze_script_setup(script);
-        let summary = analyzer.finish();
-        crate::virtual_ts::script_facts::with_bindings(&summary, |bindings| {
-            let mut safety = RelocationSafety::new(Some(script), bindings);
-            assert!(safety.values.is_empty());
-            assert!(safety.initialized.get().is_none());
-            for (index, (value, allowed)) in [
-                ("{ role: null, tags: [] }", true),
-                ("stable", true),
-                ("café", true),
-                ("[stable, { label: '😀' }]", true),
-                ("(field) => !!field", true),
-                ("(field) => [field, { value: !field }]", true),
-                ("mutable", false),
-                ("declared", false),
-                ("missing", false),
-                ("stable.value", false),
-                ("noop()", false),
-                ("mutable = 1", false),
-                ("mutable++", false),
-                ("{ get value() { return stable } }", false),
-                ("{ [stable]: 1 }", false),
-                ("[...stable]", false),
-                ("(field) => stable", false),
-                ("(field = stable) => field", false),
-                ("({field}) => field", false),
-                ("(...field) => field", false),
-                ("async (field) => field", false),
-                ("(field) => field.value", false),
-                ("(field) => noop(field)", false),
-                ("(field) => field++", false),
-                ("(field) => () => field", false),
-                ("(field) => this", false),
-                ("(field: typeof stable.value) => !!field", false),
-                ("(field: number) => !!field", false),
-                ("(field): typeof stable.value => field", false),
-                ("(field) => field as typeof stable.value", false),
-                ("(field) => field satisfies typeof stable.value", false),
-                ("(field) => <typeof stable.value>field", false),
-                ("stable as typeof stable.value", false),
-                ("stable satisfies typeof stable.value", false),
-                ("<typeof stable.value>stable", false),
-            ]
-            .into_iter()
-            .enumerate()
-            {
-                let prop = PassedProp {
-                    name: "value".into(),
-                    name_is_dynamic: false,
-                    value: Some(value.into()),
-                    start: index as u32,
-                    end: index as u32 + 1,
-                    is_dynamic: true,
-                };
-                assert_eq!(safety.allows(3, &prop), allowed, "{value}");
-                let cached = safety.values.len();
-                assert_eq!(safety.allows(3, &prop), allowed, "cached {value}");
-                assert_eq!(safety.values.len(), cached);
-                assert_eq!(
-                    safety.allows(4, &prop),
-                    allowed,
-                    "another lexical scope {value}"
-                );
-                assert_eq!(safety.values.len(), cached + 1);
-            }
-        });
-    }
-}
-
-#[cfg(test)]
-mod handler_tests {
-    use super::RelocationSafety;
-    use vize_croquis::{Analyzer, AnalyzerOptions};
-
-    #[test]
-    fn only_render_time_handler_reads_need_an_initialized_const() {
-        let script = "const onPick = () => {}; let later = () => {}; const box = { onPick };";
-        let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
-        analyzer.analyze_script_setup(script);
-        let summary = analyzer.finish();
-        crate::virtual_ts::script_facts::with_bindings(&summary, |bindings| {
-            let safety = RelocationSafety::new(Some(script), bindings);
-            for (handler, deferred) in [
-                ("onPick", true),
-                ("(n) => takes(n)", true),
-                ("function (n) { takes(n) }", true),
-                ("takes($event)", true),
-                ("count++; other()", true),
-                ("later", false),
-                ("box.onPick", false),
-                ("missing", false),
-                ("takes(", false),
-            ] {
-                assert_eq!(safety.deferred_handler(handler), deferred, "{handler}");
-            }
-        });
-    }
-}
+mod tests;

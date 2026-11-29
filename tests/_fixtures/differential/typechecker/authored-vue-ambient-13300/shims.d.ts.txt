@@ -1,0 +1,1 @@
+declare module '*.vue' { export const marker: string; const C: new () => { $props: {} }; export default C; }

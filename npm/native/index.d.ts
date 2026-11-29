@@ -121,6 +121,12 @@ export interface BatchCompileOptionsNapi {
   experimentalSelfComponent?: boolean;
   experimentalStrictSlotChildren?: boolean;
   experimentalServerScript?: boolean;
+  /**
+   * Map the render code back to the template as well as the script. Off by
+   * default: composing the template's map costs a requested-map compile a
+   * second template lane until the native emitter records its own links.
+   */
+  templateSourceMap?: boolean;
   /** Module for generated Vue helpers; preserves authored imports and the SSR renderer. */
   runtimeModuleName?: string;
   /** Runtime global expression for standalone (`mode: "function"`) output. */
@@ -1535,6 +1541,12 @@ export interface SfcCompileOptionsNapi {
   experimentalSelfComponent?: boolean;
   experimentalStrictSlotChildren?: boolean;
   experimentalServerScript?: boolean;
+  /**
+   * Map the render code back to the template as well as the script. Off by
+   * default: composing the template's map costs a requested-map compile a
+   * second template lane until the native emitter records its own links.
+   */
+  templateSourceMap?: boolean;
   /** Module for generated Vue helpers; preserves authored imports and the SSR renderer. */
   runtimeModuleName?: string;
   /** Runtime global expression for standalone (`mode: "function"`) output. */
