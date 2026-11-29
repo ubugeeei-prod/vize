@@ -2,28 +2,57 @@
 
 import { computed, defineComponent, h, type PropType } from "vue";
 
+/** Correction-level identifiers passed to the consumer-owned encoder. */
 export type QrCodeErrorCorrection = "low" | "medium" | "quartile" | "high";
+/** Readonly boolean modules; QrCode validates that the matrix is nonempty and square. */
 export type QrCodeMatrix = readonly (readonly boolean[])[];
 
+/** Correction policy passed to the consumer-owned QR encoder. */
 export interface QrCodeProviderOptions {
   errorCorrection: QrCodeErrorCorrection;
 }
 
+/** Synchronous consumer-owned encoder from a string to boolean modules. */
 export type QrCodeProvider = (
   value: string,
   options: Readonly<QrCodeProviderOptions>,
 ) => QrCodeMatrix;
 
+/** Encoded value, provider, terminal-cell styling, and quiet-zone layout. */
 export interface QrCodeProps {
   value: string;
   provider: QrCodeProvider;
+  /** Correction policy passed to the consumer-owned encoder.
+   * @default "medium"
+   */
   errorCorrection?: QrCodeErrorCorrection;
+  /** Quiet-zone module count; finite values truncate and clamp to zero.
+   * @default 2
+   */
   quietZone?: number;
+  /** Repetitions of each module glyph, clamped to at least one.
+   * @default 2
+   */
   cellWidth?: number;
+  /** Glyph used for dark modules before cell-width repetition.
+   * @default "█"
+   */
   dark?: string;
+  /** Glyph used for light modules and the quiet zone.
+   * @default " "
+   */
   light?: string;
+  /** Foreground color of rendered QR rows.
+   * @default undefined
+   */
   fg?: string;
+  /** Background color of rendered QR rows.
+   * @default undefined
+   */
   bg?: string;
+  /** Swap the dark and light module glyphs.
+   * @default false
+   */
   invert?: boolean;
 }
 

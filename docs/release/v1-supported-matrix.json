@@ -24707,10 +24707,39 @@
           "crates/vize/tests/content_mapper_tsgo_cli/setup_local_public_types.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::props_binding::standard_tsgo_accepts_authored_props_setup_binding",
+                "content_mapper_tsgo_cli::setup_local_public_types::setup_local_emits_and_expose_types_keep_only_authored_errors",
+                "content_mapper_tsgo_cli::template_authored_bindings_13087::authored_template_bindings_resolve_under_the_content_mapper",
+                "content_mapper_tsgo_cli::with_defaults_undefined_13179::standard_tsgo_accepts_undefined_with_defaults_under_exact_optional_property_types"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "options-api",
@@ -24721,10 +24750,57 @@
           "crates/vize/src/commands/content_mapper/tests.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          },
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::standard_tsgo_checks_vue_project_and_emits_consumable_declarations",
+                "content_mapper_tsgo_cli::options_array_native_root_13113::standard_tsgo_types_options_array_emits_on_a_native_root_child",
+                "content_mapper_tsgo_cli::registered_components_13111::registered_component_keys_are_known_and_typed_by_their_values"
+              ]
+            }
+          },
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1,
+            "job": "PR source checks / PR Rust workspace products / Rust tests (CLI and integrations)",
+            "steps": [],
+            "artifact": "test-cases-rust-cli-and-integrations-1",
+            "digest": "sha256:fed6d5b962d0b0ca914e75d9b36fd97bd73f41292792f6ec0c1691bf584e1662",
+            "cases": [
+              "vize commands::content_mapper::tests::transform_honors_options_api_project_option",
+              "vize commands::content_mapper::tests::transform_defaults_options_api_on_for_absent_null_and_empty_options"
+            ],
+            "log": null
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "generics",
@@ -24735,10 +24811,58 @@
           "crates/vize/tests/content_mapper_tsgo_cli/generic_constructor_slots.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          },
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::reported_generic_components::reported_generic_slots_and_global_refs_keep_authored_members",
+                "content_mapper_tsgo_cli::generic_constructor_slots::generic_constructor_slots_match_authored_member_diagnostics",
+                "content_mapper_tsgo_cli::generic_slot_props_13239::standard_tsgo_types_generic_child_slot_props_inside_a_generic_parent",
+                "content_mapper_tsgo_cli::library_generic_fallthrough_13021::standard_tsgo_keeps_strict_excess_properties_on_old_library_generics",
+                "content_mapper_tsgo_cli::library_generic_fallthrough_13021::standard_tsgo_lets_undeclared_attributes_fall_through_old_library_generics"
+              ]
+            }
+          },
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1,
+            "job": "PR source checks / Native runtime (canon)",
+            "steps": [],
+            "artifact": "test-cases-native-canon-1",
+            "digest": "sha256:11626eaed8eb192c4bb778ca625a89ea47834975ea8807954417fe15911ff321",
+            "cases": [
+              "Native runtime cargo test (vize) › content_mapper_tsgo_cli::generic_component_cast_11966::standard_tsgo_accepts_generic_slots_and_emits_component_cast"
+            ],
+            "log": null
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "slots",
@@ -24749,10 +24873,56 @@
           "crates/vize/tests/content_mapper_tsgo_cli/replayed_pattern_duplicates.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          },
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::generic_constructor_slots::generic_constructor_slots_match_authored_member_diagnostics",
+                "content_mapper_tsgo_cli::generic_slot_props_13239::standard_tsgo_types_generic_child_slot_props_inside_a_generic_parent",
+                "content_mapper_tsgo_cli::standard_tsgo_resolves_setup_value_in_define_slots_type"
+              ]
+            }
+          },
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1,
+            "job": "PR source checks / Native runtime (canon)",
+            "steps": [],
+            "artifact": "test-cases-native-canon-1",
+            "digest": "sha256:11626eaed8eb192c4bb778ca625a89ea47834975ea8807954417fe15911ff321",
+            "cases": [
+              "Native runtime cargo test (vize) › content_mapper_tsgo_cli::replayed_pattern_duplicates::standard_tsgo_reports_each_replayed_pattern_diagnostic_once"
+            ],
+            "log": null
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "emits",
@@ -24777,10 +24947,37 @@
           "crates/vize/tests/content_mapper_tsgo_cli/reported_model_props_11359.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::template_model_props::template_model_props_keep_only_authored_errors",
+                "content_mapper_tsgo_cli::reported_model_props_11359::resolved_model_props_preserve_authored_contract_and_assignment_errors"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "diagnostic-directives",
@@ -24816,10 +25013,39 @@
           "crates/vize/tests/lsp_component_native_events_cli.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::shared_helpers_performance::open_component_event_contracts::standard_tsgo_keeps_undeclared_component_events_open",
+                "content_mapper_tsgo_cli::options_array_native_root_13113::standard_tsgo_types_options_array_emits_on_a_native_root_child",
+                "content_mapper_tsgo_cli::fallthrough_value_12458::standard_tsgo_reports_fallthrough_values_like_vize_check",
+                "content_mapper_tsgo_cli::fallthrough_value_12458::relaxed_fallthrough_roots_report_wrong_values_once"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "aliases",
@@ -24844,10 +25070,39 @@
           ".github/workflows/04-content-mapper-conformance.yml"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::shipped_declarations_12968::packaged_sfc_uses_its_declaration_without_hiding_consumer_errors",
+                "content_mapper_tsgo_cli::npm_runtime_props_13238::standard_tsgo_types_template_props_from_declared_runtime_props",
+                "content_mapper_tsgo_cli::workspace_runtime_props_13110::standard_tsgo_reads_runtime_props_from_workspace_packages",
+                "content_mapper_importer_scoped_packages::standard_tsgo_content_mapper_matches_duplicate_package_identities"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "project-references",
@@ -24858,10 +25113,37 @@
           "crates/vize/src/commands/check/tsconfig_inputs/tests/reference_programs.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_package_references::standard_tsgo_builds_package_exported_vue_project_references",
+                "content_mapper_tsgo_build::standard_tsgo_builds_vue_project_references_incrementally"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "nuxt-generated-types",
@@ -24872,24 +25154,99 @@
           "crates/vize/tests/check_canon_nuxt_parity_cli.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          },
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::nuxt_manifest_template_ref_13093::nuxt_import_manifests_type_dom_and_component_template_refs",
+                "content_mapper_tsgo_cli::support::ambient_template_ref::reported_auto_imported_dom_and_component_refs_match_explicit_imports"
+              ]
+            }
+          },
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1,
+            "job": "PR source checks / PR Rust workspace products / Rust tests (CLI and integrations)",
+            "steps": [],
+            "artifact": "test-cases-rust-cli-and-integrations-1",
+            "digest": "sha256:fed6d5b962d0b0ca914e75d9b36fd97bd73f41292792f6ec0c1691bf584e1662",
+            "cases": [
+              "vize commands::content_mapper::project_tests::directly_selected_nuxt_import_manifest_can_own_vue_template_ref"
+            ],
+            "log": null
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "independent-project-diagnostics",
         "requirement": "An SFC transform failure never hides diagnostics from another project file.",
         "issues": [13018],
         "evidenceCandidates": [
+          "crates/vize/tests/content_mapper_tsgo_cli/sfc_failure_isolation.rs",
           "crates/vize/tests/content_mapper_tsgo_cli/semantic_compile_errors_12522.rs",
           "crates/vize/tests/content_mapper_tsgo_cli/incomplete_tags.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::sfc_failure_isolation::a_failing_sfc_never_hides_an_unrelated_project_diagnostic",
+                "content_mapper_tsgo_cli::sfc_failure_isolation::an_sfc_script_syntax_error_hides_only_what_a_module_syntax_error_hides",
+                "content_mapper_tsgo_cli::semantic_compile_errors_12522::a_compile_error_reports_beside_every_type_error_of_the_project",
+                "content_mapper_tsgo_cli::incomplete_tags::standard_tsgo_pins_unfinished_template_diagnostics_and_restored_script_errors"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "vue-sfc-jsx-tsx",
@@ -24934,7 +25291,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -24969,7 +25327,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25004,7 +25363,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25039,7 +25399,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25074,7 +25435,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25109,7 +25471,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25144,7 +25507,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25179,7 +25543,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25214,7 +25579,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25249,7 +25615,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25284,7 +25651,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25319,7 +25687,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25354,7 +25723,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25389,7 +25759,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25424,7 +25795,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25459,7 +25831,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25494,7 +25867,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25529,7 +25903,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25564,7 +25939,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25599,7 +25975,8 @@
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
               "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
-            ]
+            ],
+            "log": null
           }
         ],
         "qualification": "bound"
@@ -25609,7 +25986,7 @@
       {
         "id": "authored-packets-and-spans",
         "requirement": "Codes, categories, messages, files, authored spans, ordering and exit status are exact.",
-        "issues": [11655, 13037],
+        "issues": [11655, 13018],
         "evidenceCandidates": [
           "tests/tooling/content-mapper-replay.test.ts",
           "crates/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs"
@@ -25623,7 +26000,7 @@
       {
         "id": "related-information",
         "requirement": "Related information retains its authored file and range without generated leakage.",
-        "issues": [13018, 13037],
+        "issues": [13018],
         "evidenceCandidates": [
           ".github/workflows/04-content-mapper-conformance.yml",
           "tests/tooling/content-mapper-admission-hosts.test.ts"
@@ -25651,7 +26028,7 @@
       {
         "id": "generated-file-filtering",
         "requirement": "Generated helpers and virtual files never replace source diagnostics.",
-        "issues": [13018, 13037],
+        "issues": [13018],
         "evidenceCandidates": [
           "tests/tooling/content-mapper-instance-globals-packet-authority.test.ts",
           "crates/vize/tests/content_mapper_tsgo_cli/semantic_compile_errors_12522.rs"
@@ -25671,13 +26048,61 @@
         "issues": [12102, 13018],
         "evidenceCandidates": [
           "crates/vize/src/commands/content_mapper/project.rs",
+          "crates/vize/src/commands/content_mapper/project_revision_tests.rs",
           "tests/tooling/real-project-lsp-file-lifecycle.test.ts"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1
+          },
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1,
+            "job": "PR source checks / PR Rust workspace products / Rust tests (CLI and integrations)",
+            "steps": [],
+            "artifact": "test-cases-rust-cli-and-integrations-1",
+            "digest": "sha256:fed6d5b962d0b0ca914e75d9b36fd97bd73f41292792f6ec0c1691bf584e1662",
+            "cases": [
+              "vize commands::content_mapper::project_revision_tests::every_transform_belongs_to_the_last_revision_opened_before_it",
+              "vize commands::content_mapper::project_tests::reopening_a_handle_replaces_its_settings",
+              "vize commands::content_mapper::project_tests::close_project_releases_the_handle",
+              "vize commands::content_mapper::project_tests::transform_requires_an_opened_project_handle"
+            ],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_watch::standard_tsgo_watch_revalidates_authored_vue_edits_and_repairs"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       }
     ],
     "performance": [
@@ -25702,16 +26127,57 @@
     "runtimeAndCorpus": [
       {
         "id": "node-bun-hosts",
-        "issues": [13038],
+        "issues": [13011, 13018],
         "evidenceCandidates": [
           ".github/workflows/pr-js-checks.yml",
           "npm/cli/tests/content-mapper-bun.test.ts"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1
+          },
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 46268086727,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-46268086727-1",
+            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
+            "steps": [
+              "Build packed Content Mapper runtime",
+              "Run standard tsgo through fresh-installed package tarballs"
+            ],
+            "cases": [],
+            "log": null
+          },
+          {
+            "workflow": ".github/workflows/check.yml",
+            "runId": 46264227321,
+            "runAttempt": 1,
+            "job": "PR source checks / PR JS packages / PR JS package tests (builders)",
+            "steps": ["Test content mapper capability launch on Bun"],
+            "artifact": "test-cases-js-builders-1",
+            "digest": "sha256:5cdf2102a4f0070367a91aaab72fb4379b5ac3431bf5551a35ad8f7e33796e2d",
+            "cases": [],
+            "log": {
+              "command": "bun test npm/cli/tests/content-mapper-bun.test.ts",
+              "environment": {},
+              "cases": ["Bun preserves negotiated content mapper capability arguments"]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "real-projects",
@@ -25754,8 +26220,8 @@
       "lifecycle": 1,
       "performance": 1,
       "runtimeAndCorpus": 2,
-      "unbound": 24,
-      "bound": 20,
+      "unbound": 12,
+      "bound": 32,
       "complete": 0
     }
   },
