@@ -16,19 +16,55 @@ use std::hash::{Hash, Hasher};
 use vize_carton::corsa_api_mode::uses_async_json_rpc_api;
 use vize_l0::{String, ToCompactString, profile};
 
+mod failure_evidence;
+use failure_evidence::{InitializationEvidence, Inputs};
+
 impl CorsaTypeAwareSession {
+    #[cfg(test)]
     pub(in crate::linter) fn new_with_corsa_path(
         filename: &str,
         corsa_path: Option<&std::path::Path>,
         tsconfig_path: Option<std::path::PathBuf>,
     ) -> Result<Self, String> {
-        Self::new_with_configure(filename, corsa_path, tsconfig_path, std::convert::identity)
+        Self::new_with_input(
+            filename,
+            corsa_path,
+            tsconfig_path,
+            None,
+            std::convert::identity,
+        )
     }
 
+    pub(in crate::linter) fn new_for_source(
+        filename: &str,
+        corsa_path: Option<&std::path::Path>,
+        tsconfig_path: Option<std::path::PathBuf>,
+        source: Option<&str>,
+    ) -> Result<Self, String> {
+        Self::new_with_input(
+            filename,
+            corsa_path,
+            tsconfig_path,
+            source,
+            std::convert::identity,
+        )
+    }
+
+    #[cfg(test)]
     fn new_with_configure(
         filename: &str,
         corsa_path: Option<&std::path::Path>,
         tsconfig_path: Option<std::path::PathBuf>,
+        configure: impl FnOnce(ApiSpawnConfig) -> ApiSpawnConfig,
+    ) -> Result<Self, String> {
+        Self::new_with_input(filename, corsa_path, tsconfig_path, None, configure)
+    }
+
+    fn new_with_input(
+        filename: &str,
+        corsa_path: Option<&std::path::Path>,
+        tsconfig_path: Option<std::path::PathBuf>,
+        source: Option<&str>,
         configure: impl FnOnce(ApiSpawnConfig) -> ApiSpawnConfig,
     ) -> Result<Self, String> {
         let project_root = resolve_project_root(filename);
@@ -36,19 +72,33 @@ impl CorsaTypeAwareSession {
         let executable = resolve_corsa_executable(&project_root, runtime_root, corsa_path)?;
         let session_root = allocate_session_root(&project_root);
         let cleanup_guard = SessionRootCleanup::new(session_root.clone());
+        let config_path = session_root.join(TSCONFIG_FILE_NAME);
+        let virtual_file_path = virtual_file_path(&session_root, &project_root, filename);
+        let evidence = InitializationEvidence::from_env(Inputs {
+            filename,
+            source,
+            effective_config: tsconfig_path.as_deref(),
+            executable: &executable,
+            session_root: &session_root,
+            config: &config_path,
+            virtual_file: &virtual_file_path,
+        });
+        evidence.completed("resolve_project_and_provider");
         profile!(
             "patina.corsa_session.create_dir",
             std::fs::create_dir_all(&session_root)
         )
         .map_err(|error| {
-            io_error_message(
+            let message = io_error_message(
                 "Failed to create patina session directory",
                 &session_root,
                 &error,
-            )
+            );
+            evidence.failure("create_session_directory", &message);
+            message
         })?;
+        evidence.completed("create_session_directory");
 
-        let config_path = session_root.join(TSCONFIG_FILE_NAME);
         let tsconfig_contents = session_tsconfig_contents(&project_root, tsconfig_path.as_deref());
         let vue_path_aliases =
             super::vue_dependencies::PathAliases::from_tsconfig(&tsconfig_contents, &project_root);
@@ -59,30 +109,38 @@ impl CorsaTypeAwareSession {
             std::fs::write(&config_path, tsconfig_contents.as_str(),)
         )
         .map_err(|error| {
-            io_error_message("Failed to write patina tsconfig", &config_path, &error)
+            let message = io_error_message("Failed to write patina tsconfig", &config_path, &error);
+            evidence.failure("write_session_config", &message);
+            message
         })?;
+        evidence.completed("write_session_config");
 
-        let virtual_file_path = virtual_file_path(&session_root, &project_root, filename);
         if let Some(parent) = virtual_file_path.parent() {
             std::fs::create_dir_all(parent).map_err(|error| {
-                io_error_message(
+                let message = io_error_message(
                     "Failed to create patina virtual directory",
                     &virtual_file_path,
                     &error,
-                )
+                );
+                evidence.failure("create_virtual_directory", &message);
+                message
             })?;
         }
+        evidence.completed("create_virtual_directory");
         profile!(
             "patina.corsa_session.prime_virtual_file",
             std::fs::write(&virtual_file_path, "")
         )
         .map_err(|error| {
-            io_error_message(
+            let message = io_error_message(
                 "Failed to prime patina virtual TypeScript",
                 &virtual_file_path,
                 &error,
-            )
+            );
+            evidence.failure("prime_virtual_input", &message);
+            message
         })?;
+        evidence.completed("prime_virtual_input");
 
         let config_path_wire = path_to_wire(&config_path);
         let virtual_file_wire = path_to_wire(&virtual_file_path);
@@ -90,19 +148,24 @@ impl CorsaTypeAwareSession {
         let session = profile!(
             "patina.corsa_session.spawn",
             block_on(ProjectSession::spawn(
-                vize_canon::corsa_profile::with_request_profiling(
+                evidence.configure(vize_canon::corsa_profile::with_request_profiling(
                     configure(
                         ApiSpawnConfig::new(executable.clone())
                             .with_mode(api_mode)
                             .with_cwd(&session_root)
                     ),
                     vize_canon::corsa_profile::RequestOrigin::Patina
-                ),
+                )),
                 config_path_wire.as_str(),
                 Some(virtual_file_wire.as_str().into()),
             ))
         )
-        .map_err(|error| initialization_error(&executable, error.to_compact_string().as_str()))?;
+        .map_err(|error| {
+            let message = initialization_error(&executable, error.to_compact_string().as_str());
+            evidence.failure("spawn_and_open_project", &message);
+            message
+        })?;
+        evidence.completed("spawn_and_open_project");
         let supports_overlay_updates = profile!(
             "patina.corsa_session.describe_capabilities",
             block_on(session.describe_capabilities())
