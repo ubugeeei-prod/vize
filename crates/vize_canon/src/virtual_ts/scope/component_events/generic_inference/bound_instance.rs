@@ -59,17 +59,22 @@ fn imports_sfc(summary: &Croquis, component_ref: &str) -> bool {
 /// overloaded factory: it must still satisfy every original call signature.
 fn capture(library: &str, component_ref: &str, input: &str, usage_idx: usize) -> String {
     cstr!(
-        "({input} extends infer __F ? [{library}] extends [true] ? __F : 0 extends (1 & typeof {component_ref}) ? __F : typeof {component_ref} extends {{ readonly __vizeComponentMarker: true }} ? __F : typeof {component_ref} extends abstract new (...args: any) => any ? [__F] extends [(props: infer __P) => infer __R] ? (<__G>() => __G extends __F ? 1 : 2) extends <__G>() => __G extends (props: __P) => __R ? 1 : 2 ? <__A extends __P>(props: __A) => __R & {{ readonly __vizeBoundProps: [__A] }} : typeof __vize_emit_captured_{usage_idx} extends __F ? typeof __vize_emit_captured_{usage_idx} : __F : __F : __F : never)"
+        "({input} extends infer __F ? [{library}] extends [true] ? __F : 0 extends (1 & typeof {component_ref}) ? __F : typeof {component_ref} extends {{ readonly __vizeComponentMarker: true }} ? __F : typeof {component_ref} extends abstract new (...args: any) => any ? [__F] extends [(props: infer __P) => infer __R] ? (<__G>() => __G extends __F ? 1 : 2) extends <__G>() => __G extends (props: __P) => __R ? 1 : 2 ? <__A extends __P>(props: __A) => __R & {{ readonly __vizeBoundProps: [__A] }} : typeof __vize_emit_factory_{usage_idx}.captured extends __F ? typeof __vize_emit_factory_{usage_idx}.captured : __F : __F : __F : never)"
     )
 }
 
-/// A value-level higher-order call propagates the factory's own type parameters
-/// and contextual callback input; conditional `infer` alone erases them. This
-/// stays on the existing ignored inference-call line, whose canonical props
-/// call owns authored errors. The capture guards keep excluded routes unchanged.
-fn captured_factory(usage_idx: usize) -> String {
+/// A value-level higher-order call propagates the factory's type parameters
+/// and contextual callbacks; conditional `infer` alone erases them. Keep both
+/// functions in the existing factory binding, introducing no lexical name that
+/// could capture an authored prop or guard expression. The duplicate resolver
+/// call contains no authored props; this virtual code is never executed.
+fn factory(library: &str, component_ref: &str, hoisted: bool) -> String {
+    let resolver = crate::virtual_ts::helpers::shared_types::EMIT_GATE_RESOLVER.select(hoisted);
+    let resolve = cstr!(
+        "(undefined as unknown as {resolver}<{library}, typeof {component_ref}>)({component_ref})"
+    );
     cstr!(
-        "const __vize_emit_captured_{usage_idx} = (undefined as unknown as <__P, __R>(factory: (props: __P) => __R) => (props: __P) => __R & {{ readonly __vizeBoundProps: [__P] }})(__vize_emit_factory_{usage_idx}); "
+        "{{ original: {resolve}, captured: (undefined as unknown as <__P, __R>(factory: (props: __P) => __R) => (props: __P) => __R & {{ readonly __vizeBoundProps: [__P] }})({resolve}) }}"
     )
 }
 
@@ -79,7 +84,7 @@ fn input_type(library: &str, component_ref: &str, usage_idx: usize, hoisted: boo
         library,
         component_ref,
         &cstr!(
-            "{input}<{library}, typeof {component_ref}, typeof __vize_emit_factory_{usage_idx}>"
+            "{input}<{library}, typeof {component_ref}, typeof __vize_emit_factory_{usage_idx}.original>"
         ),
         usage_idx,
     )
@@ -103,12 +108,38 @@ pub(super) fn append_gated_call(
         );
         return;
     }
-    let resolver = crate::virtual_ts::helpers::shared_types::EMIT_GATE_RESOLVER.select(hoisted);
+    let factory = factory(library, component_ref, hoisted);
     let input = input_type(library, component_ref, usage_idx, hoisted);
-    let captured = captured_factory(usage_idx);
     append!(
         *ts,
-        "{indent}const __vize_emit_factory_{usage_idx} = (undefined as unknown as {resolver}<{library}, typeof {component_ref}>)({component_ref}); {captured}const {emit_props} = (undefined as unknown as {input})(",
+        "{indent}const __vize_emit_factory_{usage_idx} = {factory}; const {emit_props} = (undefined as unknown as {input})(",
+    );
+}
+
+/// Keep the paired factory outside a guarded inference arrow, under the same
+/// inference-only ignore as the original factory call.
+pub(super) fn append_guarded_factory(
+    bound: bool,
+    ts: &mut crate::virtual_ts::TextBuf,
+    indent: &str,
+    library: &str,
+    component_ref: &str,
+    (usage_idx, hoisted): (usize, bool),
+) {
+    if !bound {
+        super::super::emit_props_gate::append_guarded_factory(
+            ts,
+            indent,
+            library,
+            component_ref,
+            (usage_idx, hoisted),
+        );
+        return;
+    }
+    let factory = factory(library, component_ref, hoisted);
+    append!(
+        *ts,
+        "{indent}// @ts-ignore Inference-only factory; called before the guard below.\n{indent}const __vize_emit_factory_{usage_idx} = {factory};\n",
     );
 }
 
@@ -131,10 +162,9 @@ pub(super) fn append_guarded_input(
         return;
     }
     let input = input_type(library, component_ref, usage_idx, hoisted);
-    let captured = captured_factory(usage_idx);
     append!(
         *ts,
-        "{indent}{captured}if ({guard}) return (undefined as unknown as {input})(",
+        "{indent}if ({guard}) return (undefined as unknown as {input})(",
     );
 }
 

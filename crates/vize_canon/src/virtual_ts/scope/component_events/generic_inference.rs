@@ -206,7 +206,8 @@ pub(super) fn generate_inferred_emit_args(
         let isolated = crate::virtual_ts::expressions::isolate_incomplete_expression(replay);
         let guard = isolated.as_str();
         if gated {
-            super::emit_props_gate::append_guarded_factory(
+            bound_instance::append_guarded_factory(
+                bound,
                 ts,
                 indent,
                 library,
