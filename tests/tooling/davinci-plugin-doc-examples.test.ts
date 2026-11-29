@@ -18,7 +18,8 @@ function consumerDirectory(): string {
   const link = (target: string, name: string) =>
     symlinkSync(target, path.join(modules, name), "junction");
   link(path.join(root, "npm/plugin-sdk"), "@vizejs/plugin-sdk");
-  link(path.join(root, "npm/native"), "@vizejs/native");
+  // Naming the entry makes the planner build the addon in this test's shard.
+  link(path.dirname(path.join(root, "npm/native/index.js")), "@vizejs/native");
   link(path.dirname(require.resolve("@types/node/package.json")), "@types/node");
   // The workspace-only devtools package runs from source instead of its unbuilt output.
   link(path.join(root, "npm/devtools/src"), "@vizejs/devtools/src");
