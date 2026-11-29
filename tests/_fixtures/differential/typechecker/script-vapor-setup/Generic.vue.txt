@@ -1,0 +1,7 @@
+<script vapor lang="ts" generic="T extends string">
+defineProps<{ item: T }>()
+</script>
+
+<template>
+  <p>{{ item.toUpperCase() }} {{ item.toFixed() }}</p>
+</template>

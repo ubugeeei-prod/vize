@@ -72244,6 +72244,51 @@
       }
     },
     {
+      "id": "typechecker/script-vapor-setup/checked-as-setup",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::script_vapor_setup::script_vapor_is_checked_as_script_setup",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "script-vapor-setup/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Counter.vue",
+          "path": "script-vapor-setup/Counter.vue.txt",
+          "sha256": "225ad5794c65edbdad603f4647d44ef8be517c6c0cb22be4376a01bb429e5fa3"
+        },
+        {
+          "file": "src/Generic.vue",
+          "path": "script-vapor-setup/Generic.vue.txt",
+          "sha256": "6a51618d94750c558f17e0c6ef5804267fe3f3618f0986298bd2c7125b05e5a6"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "script-vapor-setup/App.vue.txt",
+          "sha256": "c0062faaa7f6b41fca0ab3c84412d6ce91f44fcbe1d904394d735f2806ff19b5"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::script_vapor_setup::script_vapor_is_checked_as_script_setup; a <script vapor> block without setup is the setup block, as @vue/language-core 3.3.14 reads it: its props and bindings reach the template, a normal <script> beside it still exports to the template, generic types its props, and a parent template checks its props. The four diagnostics match vue-tsc 3.3.14 by code, position and message. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/setup-enum-computed-keys-12998/reported-project",
       "state": "active",
       "targets": [
