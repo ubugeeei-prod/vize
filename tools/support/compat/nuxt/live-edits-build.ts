@@ -16,6 +16,7 @@ import {
   verifySourceCompiles,
 } from "./live-edits-hosts.ts";
 import type { Cohort } from "./live-edits-hosts.ts";
+import { runProduction } from "./live-edits-production.ts";
 import { runEdits } from "./live-edits-steps.ts";
 import { readSourceBindingCustody } from "./source-binding.ts";
 
@@ -35,30 +36,31 @@ if (custody) {
 // The consumers copy whole dependency graphs, so they stay out of the packet.
 const staging = fs.mkdtempSync(path.join(path.dirname(output), "live-edits-"));
 
-async function run(cohort: Cohort, browser: Browser) {
-  const artifacts = path.join(output, cohort.id);
+/** Stage one private consumer and bind its processes to the source addon. */
+function stage(cohort: Cohort, name: string) {
+  const artifacts = path.join(output, name);
   fs.mkdirSync(artifacts);
-  const workspace = stageCohort(root, staging, cohort);
+  const parent = path.join(staging, name);
+  fs.mkdirSync(parent);
+  const workspace = stageCohort(root, parent, cohort);
   const binding = custody && bindCohort(custody, artifacts);
   const preload = fileURLToPath(new URL("./source-binding-preload.cjs", import.meta.url));
-  const host = await startHost(
-    cohort,
-    workspace,
-    artifacts,
-    binding
-      ? {
-          VIZE_NUXT_NATIVE_CUSTODY: binding.configuration,
-          NODE_OPTIONS: `--require=${JSON.stringify(preload)}`,
-        }
-      : { VIZE_LIVE_STOCK: "1" },
-  );
+  const environment: NodeJS.ProcessEnv = binding
+    ? {
+        VIZE_NUXT_NATIVE_CUSTODY: binding.configuration,
+        NODE_OPTIONS: `--require=${JSON.stringify(preload)}`,
+      }
+    : { VIZE_LIVE_STOCK: "1" };
+  return { artifacts, workspace, binding, environment };
+}
+
+async function development(cohort: Cohort, browser: Browser) {
+  const { artifacts, workspace, binding, environment } = stage(cohort, cohort.id);
+  const host = await startHost(cohort, workspace, artifacts, environment);
   try {
-    const started = performance.now();
     const { observations, edited } = await runEdits(cohort, workspace, host, browser, artifacts);
     return {
-      cohort: cohort.id,
       versions: cohort.versions,
-      milliseconds: Math.round(performance.now() - started),
       observations,
       nativeEvents:
         binding && custody ? verifySourceCompiles(binding.calls, custody, edited) : undefined,
@@ -68,15 +70,34 @@ async function run(cohort: Cohort, browser: Browser) {
   }
 }
 
+async function production(cohort: Cohort, browser: Browser) {
+  const { artifacts, workspace, binding, environment } = stage(cohort, `${cohort.id}-production`);
+  const result = await runProduction(cohort, workspace, browser, artifacts, environment);
+  const nativeEvents =
+    binding && custody ? verifySourceCompiles(binding.calls, custody, []) : undefined;
+  return { ...result, nativeEvents };
+}
+
 const browser = await loadChromium(root).launch();
 try {
   const selected = cohorts.filter((cohort) => !only || cohort.id === only);
   assert.ok(selected.length > 0);
-  const settled = await Promise.allSettled(selected.map((cohort) => run(cohort, browser)));
-  const results = settled.map((result, index) =>
-    result.status === "fulfilled"
-      ? result.value
-      : { cohort: selected[index].id, error: String(result.reason?.stack ?? result.reason) },
+  const tasks = selected.flatMap((cohort) => [
+    { name: cohort.id, run: () => development(cohort, browser) },
+    ...(cohort.vapor
+      ? [{ name: `${cohort.id}-production`, run: () => production(cohort, browser) }]
+      : []),
+  ]);
+  const started = performance.now();
+  const results = await Promise.all(
+    tasks.map(async ({ name, run }) => {
+      try {
+        const result = await run();
+        return { name, milliseconds: Math.round(performance.now() - started), ...result };
+      } catch (error) {
+        return { name, error: error instanceof Error ? error.stack : String(error) };
+      }
+    }),
   );
   fs.writeFileSync(
     path.join(output, "result.json"),
@@ -85,7 +106,7 @@ try {
   const failures = results.filter((result) => "error" in result);
   for (const failure of failures) console.error(failure);
   assert.equal(failures.length, 0, "every live-edit cohort must pass");
-  console.log(`Live edits passed in ${selected.map((cohort) => cohort.id).join(", ")}`);
+  console.log(`Live edits passed in ${tasks.map(({ name }) => name).join(", ")}`);
 } finally {
   await browser.close();
   fs.rmSync(staging, { recursive: true, force: true });

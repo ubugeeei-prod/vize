@@ -11,6 +11,10 @@ import {
   cohorts,
   verifySourceCompiles,
 } from "../../tools/support/compat/nuxt/live-edits-hosts.ts";
+import {
+  readUserPluginCalls,
+  userPluginCalls,
+} from "../../tools/support/compat/nuxt/live-edits-production.ts";
 import { root } from "./support/github-workflows.ts";
 
 const fixtures = path.join(root, "tools/support/compat/nuxt/fixtures");
@@ -58,6 +62,8 @@ void test("the lane reruns when any live-edit input changes", () => {
   const inputs = [
     "tools/support/compat/nuxt/live-edits-build.ts",
     "tools/support/compat/nuxt/live-edits-hosts.ts",
+    "tools/support/compat/nuxt/live-edits-page.ts",
+    "tools/support/compat/nuxt/live-edits-production.ts",
     "tools/support/compat/nuxt/live-edits-steps.ts",
     "tools/support/compat/nuxt/fixtures/live-edits/nuxt/app/components/LiveLeaf.vue",
   ];
@@ -117,6 +123,26 @@ void test("an edited component must be compiled, as edited, by the bound source 
     assert.throws(() => verifySourceCompiles(calls, custody, []));
     write([events[0], { ...events[1], outcome: "throw" }]);
     assert.throws(() => verifySourceCompiles(calls, custody, []), /the source compiler threw/);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+void test("user plugin calls keep their order inside each environment", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "live-edits-calls-"));
+  try {
+    const [client, ssr] = [userPluginCalls(["client"]), userPluginCalls(["ssr"])];
+    assert.deepEqual(client, [
+      '["client","pre","authored"]',
+      '["client","normal","compiled"]',
+      '["client","post","compiled"]',
+    ]);
+    const write = (calls: string[]) =>
+      fs.writeFileSync(path.join(directory, "plugin-calls.jsonl"), calls.join("\n") + "\n");
+    write([ssr[0], client[0], ssr[1], client[1], client[2], ssr[2]]);
+    assert.deepEqual(readUserPluginCalls(directory), userPluginCalls(["client", "ssr"]));
+    write([client[1], client[0], client[2]]);
+    assert.deepEqual(readUserPluginCalls(directory), [client[1], client[0], client[2]]);
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
