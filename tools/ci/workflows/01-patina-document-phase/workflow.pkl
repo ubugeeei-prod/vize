@@ -1,0 +1,57 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Patina mixed document phase"
+on {
+  pull_request {
+    types = List("opened", "synchronize", "reopened")
+    paths = List(".github/workflows/01-patina-document-phase.yml", "tools/ci/workflows/01-patina-document-phase/**", "crates/vize_patina/**")
+  }
+  workflow_dispatch {}
+}
+permissions { contents = "read" }
+concurrency {
+  group = "patina-document-phase-${{ github.event.pull_request.number || github.run_id }}"
+  `cancel-in-progress` = false
+}
+env {
+  SOURCE_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+  CARGO_BUILD_JOBS = "8"
+  CARGO_INCREMENTAL = "0"
+  RAYON_NUM_THREADS = "1"
+  CARGO_TERM_COLOR = "never"
+  RUSTUP_TOOLCHAIN = "1.100.0"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
+}
+jobs {
+  `mixed-document` {
+    name = "Actual ordered document and directive packets"
+    `if` = "github.event_name == 'workflow_dispatch' || github.head_ref == 'fix/patina-jsx-document-phase-20261129'"
+    `runs-on` = ci.linuxValidation
+    `timeout-minutes` = 120
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          ref = "${{ env.SOURCE_SHA }}"
+          `persist-credentials` = false
+        }
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = ci.setupNode
+        with { `node-version` = "24.14.0" }
+      }
+      ci.command("Capture actual mixed packets before equality assertions", "node tools/ci/workflows/01-patina-document-phase/observe.ts")
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always()"
+        with {
+          name = "patina-document-phase-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/patina-document-phase-${{ github.run_id }}-${{ github.run_attempt }}/"
+          `retention-days` = 90
+          `if-no-files-found` = "warn"
+        }
+      }
+    }
+  }
+}

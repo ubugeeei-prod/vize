@@ -8,7 +8,8 @@ use vize_l0::{Allocator, SourceRoot};
 use super::super::{TemplateAnalysis, TemplateRuleEnv, offset_result};
 use super::empty_lint_result;
 use crate::diagnostic::LintDiagnostic;
-use crate::linter::config::{LintResult, Linter};
+use crate::linter::PendingLintResult;
+use crate::linter::config::Linter;
 use crate::linter::engine::tag_scan::{find_closing_tag, find_start_tag_end};
 
 mod analysis;
@@ -18,7 +19,7 @@ impl Linter {
         &self,
         source: &str,
         filename: &str,
-        result: &mut LintResult,
+        result: &mut PendingLintResult,
         shared_descriptor: Option<&SfcDescriptor<'_>>,
     ) {
         if !filename.ends_with(".art.vue") || !source_has_block(source, b"<art") {
@@ -40,26 +41,26 @@ impl Linter {
         let mut summary = self
             .has_active_semantic_template_rules()
             .then(|| analysis::script_summary(self, filename, descriptor, &scripts));
-        let mut extra = empty_lint_result(filename);
+        let mut extra: PendingLintResult = empty_lint_result(filename).into();
         for (start, end) in art_variant_ranges(source, descriptor) {
             let Some(inner) = source.get(start..end) else {
                 continue;
             };
             let one =
                 self.lint_art_variant(inner, filename, descriptor, &scripts, summary.as_mut());
-            extra = Self::merge_lint_results(extra, one);
+            extra = Self::merge_pending_results(extra, one);
         }
         if self.has_unused_bindings_demand()
             && let Some(summary) = summary.as_ref()
         {
             let one = analysis::report_unused(self, filename, descriptor, summary);
-            extra = Self::merge_lint_results(extra, one);
+            extra = Self::merge_pending_results(extra, one);
         }
         if extra.diagnostics.is_empty() {
             return;
         }
-        let current = std::mem::replace(result, empty_lint_result(filename));
-        *result = Self::merge_lint_results(current, extra);
+        let current = std::mem::replace(result, empty_lint_result(filename).into());
+        *result = Self::merge_pending_results(current, extra);
     }
 
     fn lint_art_variant(
@@ -69,7 +70,7 @@ impl Linter {
         descriptor: &SfcDescriptor<'_>,
         scripts: &crate::linter::sfc_scripts::SfcScripts<'_>,
         summary: Option<&mut Croquis>,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let offset = SourceRoot::new(descriptor.source.as_ref())
             .ok()
             .and_then(|root| root.whole_block().offset_of(source));
@@ -82,7 +83,7 @@ impl Linter {
                 0,
             ));
             refused.error_count = 1;
-            return refused;
+            return refused.into();
         };
         let allocator = Allocator::with_capacity((source.len() * 4).max(self.initial_capacity));
         let l2 = LintInput::lower(&allocator, source);
@@ -133,7 +134,7 @@ impl Linter {
                 summary.unused_bindings.clear();
             }
         }
-        Self::merge_lint_results(parsed, linted)
+        Self::merge_pending_results(parsed, linted)
     }
 }
 

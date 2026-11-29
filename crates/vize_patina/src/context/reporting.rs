@@ -1,6 +1,6 @@
 //! Diagnostic reporting shared by template-local and SFC-absolute ranges.
 
-use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::diagnostic::{DiagnosticBatch, LintDiagnostic, Severity};
 use memchr::memchr_iter;
 use vize_atelier_sfc::SfcDescriptor;
 use vize_l0::{cstr, directive::DirectiveSeverity};
@@ -82,6 +82,13 @@ impl<'a> LintContext<'a> {
         offset_diagnostic(&mut diagnostic, self.source_offset);
         self.record_emission();
         self.diagnostics.push(diagnostic);
+    }
+
+    /// An input-capability refusal is operational and cannot be hidden by a
+    /// selected rule's warning severity or its inline suppression policy.
+    pub(crate) fn report_operational(&mut self, diagnostic: LintDiagnostic) {
+        self.operational_emissions.push(self.diagnostics.len());
+        self.report_directive(diagnostic);
     }
 
     /// Report a diagnostic whose range already addresses the containing SFC.
@@ -204,9 +211,9 @@ impl SfcSuppression {
         SfcDirectiveState::scan_if_present(descriptor).map(Self)
     }
 
-    pub(crate) fn retain(&self, diagnostics: &mut Vec<LintDiagnostic>) -> bool {
+    pub(crate) fn retain(&self, diagnostics: &mut DiagnosticBatch) -> bool {
         let before = diagnostics.len();
-        diagnostics.retain(|diagnostic| {
+        diagnostics.retain_rules(|diagnostic| {
             let line = self.0.offset_to_line(diagnostic.start);
             !self
                 .0
@@ -217,12 +224,12 @@ impl SfcSuppression {
 
     pub(crate) fn append_unused(
         &self,
-        diagnostics: &mut Vec<LintDiagnostic>,
+        diagnostics: &mut DiagnosticBatch,
         is_active: impl Fn(&str) -> bool,
     ) -> bool {
         let unused = self.0.unused(is_active);
         let changed = !unused.is_empty();
-        diagnostics.extend(unused.into_iter().map(unused_diagnostic));
+        diagnostics.append_rules(unused.into_iter().map(unused_diagnostic).collect());
         changed
     }
 }
@@ -260,23 +267,24 @@ impl ScriptSuppression {
 
     pub(crate) fn apply(
         &self,
-        diagnostics: &mut Vec<LintDiagnostic>,
+        diagnostics: &mut DiagnosticBatch,
         report_unused: bool,
         is_active: impl Fn(&str) -> bool,
     ) {
         if !report_unused && diagnostics.is_empty() {
             return;
         }
-        diagnostics.retain(|diagnostic| {
+        diagnostics.retain_rules(|diagnostic| {
             let line = line_number_at(&self.line_offsets, diagnostic.start);
             !self.state.is_disabled_at(diagnostic.rule_name, line)
         });
         if report_unused {
-            diagnostics.extend(
+            diagnostics.append_rules(
                 self.state
                     .unused(is_active)
                     .into_iter()
-                    .map(unused_diagnostic),
+                    .map(unused_diagnostic)
+                    .collect(),
             );
         }
     }
@@ -337,7 +345,7 @@ mod tests {
         )
         .unwrap();
         let start = source.find("<button").unwrap() as u32;
-        let mut diagnostics = vec![
+        let mut diagnostics: crate::diagnostic::DiagnosticBatch = vec![
             LintDiagnostic::error(
                 "type/no-unsafe-template-binding",
                 "unsafe binding",
@@ -345,7 +353,8 @@ mod tests {
                 start + 7,
             ),
             LintDiagnostic::error("vue/html-self-closing", "peer finding", start, start + 7),
-        ];
+        ]
+        .into();
         let suppressions = SfcSuppression::new(&descriptor).unwrap();
 
         assert!(suppressions.retain(&mut diagnostics));
@@ -384,7 +393,7 @@ const value = 1;
             start,
             start + 5,
         ));
-        let mut diagnostics = context.into_diagnostics();
+        let mut diagnostics = context.into_entries();
         assert_eq!(diagnostics.len(), 1);
 
         let suppressions = SfcSuppression::new(&descriptor).unwrap();
@@ -422,10 +431,11 @@ const value = 1;
         let suppression =
             ScriptSuppression::scan(source, "mod.ts").expect("disable comment should be retained");
         let console_at = source.find("console.log").unwrap() as u32;
-        let mut diagnostics = vec![
+        let mut diagnostics: crate::diagnostic::DiagnosticBatch = vec![
             LintDiagnostic::error("no-console", "directive line", 0, 2),
             LintDiagnostic::error("no-console", "log", console_at, console_at + 7),
-        ];
+        ]
+        .into();
         suppression.apply(&mut diagnostics, false, |_| true);
         assert_eq!(diagnostics.len(), 1);
         assert_eq!(diagnostics[0].start, 0);
@@ -450,3 +460,6 @@ pub(crate) fn offset_diagnostic(diagnostic: &mut LintDiagnostic, byte_offset: u3
         }
     }
 }
+
+#[cfg(test)]
+mod origin_tests;

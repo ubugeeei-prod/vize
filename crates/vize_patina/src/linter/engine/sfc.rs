@@ -3,8 +3,10 @@ pub(in crate::linter::engine) mod facade;
 pub(super) mod pug;
 
 use super::{
-    SfcTemplateLintInput, TemplateAnalysis, TemplateRuleEnv, extract_template_fast, offset_result,
+    SfcTemplateLintInput, TemplateAnalysis, TemplateRuleEnv, extract_template_fast,
+    offset_pending_result, offset_result,
 };
+use crate::linter::PendingLintResult;
 use crate::linter::config::{LintResult, Linter};
 use crate::linter::sfc_scripts::{ScriptParses, ScriptSemantics, lint_scripts};
 use crate::markup::LintInput;
@@ -16,7 +18,7 @@ impl Linter {
         &self,
         input: SfcTemplateLintInput<'a>,
         scripts: &'a ScriptSemantics<'_, '_>,
-    ) -> (LintResult, LintResult) {
+    ) -> (PendingLintResult, LintResult) {
         let mut script_result = empty_lint_result(input.filename);
         let valid_template = !matches!(&input.analysis, TemplateAnalysis::Disabled);
         let lint = input.l2.lint_template().with_compatibility_root(|root| {
@@ -60,7 +62,7 @@ impl Linter {
         descriptor: &vize_atelier_sfc::SfcDescriptor<'a>,
         scripts: &ScriptSemantics<'_, '_>,
         derived: bool,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let Some(template) = descriptor.template.as_ref() else {
             let mut result = empty_lint_result(filename);
             super::super::script_rules::append_builtin_script_diagnostics(
@@ -78,7 +80,7 @@ impl Linter {
                     None,
                 );
             }
-            return result;
+            return result.into();
         };
 
         let profiler = vize_l0::profiler::global_profiler();
@@ -158,21 +160,21 @@ impl Linter {
             scripts,
         );
 
-        let mut result = Self::merge_lint_results(parse_result, lint_result);
-        result.error_count += scripts.error_count;
-        result.warning_count += scripts.warning_count;
-        result.diagnostics.extend(scripts.diagnostics);
+        let mut result = Self::merge_pending_results(parse_result, lint_result);
+        result.append_rules(scripts);
         drop(template_profile);
         if super::super::css_rules::has_active_builtin_css_rules(self) {
-            super::super::css_rules::append_builtin_css_diagnostics(
-                self,
-                descriptor,
-                &mut result,
-                (!has_fatal_parse_errors
-                    && template.src.is_none()
-                    && vize_l1::container::lang::is_html_template(template.lang.as_deref()))
-                .then_some(l2.surface()),
-            );
+            result.append_rules_with(|rules| {
+                super::super::css_rules::append_builtin_css_diagnostics(
+                    self,
+                    descriptor,
+                    rules,
+                    (!has_fatal_parse_errors
+                        && template.src.is_none()
+                        && vize_l1::container::lang::is_html_template(template.lang.as_deref()))
+                    .then_some(l2.surface()),
+                )
+            });
         }
         result
     }
@@ -186,15 +188,20 @@ impl Linter {
         let result = self
             .lint_pug_sfc(source, filename)
             .unwrap_or_else(|| self.lint_sfc_unrouted(source, filename));
-        self.apply_diagnostic_policy(result)
+        self.apply_diagnostic_policy(result.into_public())
     }
 
     /// [`Self::lint_sfc`] without the template-dialect selector.
-    pub(crate) fn lint_sfc_unrouted(&self, source: &str, filename: &str) -> LintResult {
+    pub(crate) fn lint_sfc_unrouted(&self, source: &str, filename: &str) -> PendingLintResult {
         self.lint_sfc_view(source, filename, false)
     }
 
-    pub(crate) fn lint_sfc_view(&self, source: &str, filename: &str, derived: bool) -> LintResult {
+    pub(crate) fn lint_sfc_view(
+        &self,
+        source: &str,
+        filename: &str,
+        derived: bool,
+    ) -> PendingLintResult {
         let shared_descriptor_result = if self.needs_sfc_descriptor_for_lint() {
             profile!(
                 "patina.sfc.shared_parse_sfc",
@@ -221,18 +228,23 @@ impl Linter {
         // SFC-level rules run before the template is lowered and analyzed. A
         // pass shared from here would stay alive through both, so they keep
         // running their own short-lived passes.
-        let sfc_result = sfc_parse_result.unwrap_or_else(|| {
-            profile!(
-                "patina.sfc.level_rules",
-                self.lint_sfc_level(
-                    source,
-                    filename,
-                    shared_descriptor
-                        .zip(scripts.as_ref())
-                        .map(|(descriptor, scripts)| (descriptor, scripts as &dyn ScriptParses)),
+        let sfc_result = sfc_parse_result
+            .map(PendingLintResult::from)
+            .unwrap_or_else(|| {
+                profile!(
+                    "patina.sfc.level_rules",
+                    self.lint_sfc_level(
+                        source,
+                        filename,
+                        shared_descriptor
+                            .zip(scripts.as_ref())
+                            .map(|(descriptor, scripts)| (
+                                descriptor,
+                                scripts as &dyn ScriptParses
+                            )),
+                    )
                 )
-            )
-        });
+            });
 
         #[cfg(not(target_arch = "wasm32"))]
         if super::super::native_type_aware::has_active_type_aware_rules(self) {
@@ -249,7 +261,7 @@ impl Linter {
             return self.append_sfc_document_rule_diagnostics(
                 source,
                 filename,
-                Self::merge_lint_results(template_result, sfc_result),
+                Self::merge_pending_results(template_result, sfc_result),
                 shared_descriptor,
             );
         }
@@ -272,7 +284,7 @@ impl Linter {
             return self.append_sfc_document_rule_diagnostics(
                 source,
                 filename,
-                Self::merge_lint_results(template_result, sfc_result),
+                Self::merge_pending_results(template_result, sfc_result),
                 shared_descriptor,
             );
         }
@@ -283,18 +295,18 @@ impl Linter {
         ) {
             Some((content, byte_offset)) => {
                 let mut result = self.lint_sfc_template_source(&content, filename);
-                offset_result(&mut result, byte_offset);
-                Self::merge_lint_results(result, sfc_result)
+                offset_pending_result(&mut result, byte_offset);
+                Self::merge_pending_results(result, sfc_result)
             }
             None if sfc_result.has_diagnostics() => sfc_result,
-            None => empty_lint_result(filename),
+            None => empty_lint_result(filename).into(),
         };
 
         self.append_sfc_document_rule_diagnostics(source, filename, result, shared_descriptor)
     }
 
     /// Template body extracted from an SFC. [`facade::RULES`] run on the L2 facade.
-    fn lint_sfc_template_source(&self, source: &str, filename: &str) -> LintResult {
+    fn lint_sfc_template_source(&self, source: &str, filename: &str) -> PendingLintResult {
         let capacity = (source.len() * 4).max(self.initial_capacity);
         let allocator = Allocator::with_capacity(capacity);
         self.lint_template_with_allocator_config(
@@ -316,17 +328,17 @@ impl Linter {
         )
     }
 
-    fn fast_template_lint_or_empty(&self, source: &str, filename: &str) -> LintResult {
+    fn fast_template_lint_or_empty(&self, source: &str, filename: &str) -> PendingLintResult {
         match profile!(
             "patina.template.extract_fast",
             extract_template_fast(source)
         ) {
             Some((content, byte_offset)) => {
                 let mut fallback = self.lint_sfc_template_source(&content, filename);
-                offset_result(&mut fallback, byte_offset);
+                offset_pending_result(&mut fallback, byte_offset);
                 fallback
             }
-            None => empty_lint_result(filename),
+            None => empty_lint_result(filename).into(),
         }
     }
 
@@ -334,9 +346,9 @@ impl Linter {
         &self,
         source: &str,
         filename: &str,
-        mut result: LintResult,
+        mut result: PendingLintResult,
         descriptor: Option<&vize_atelier_sfc::SfcDescriptor<'_>>,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         super::super::musea_rules::append_builtin_musea_diagnostics(
             self,
             source,
