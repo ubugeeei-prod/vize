@@ -11,19 +11,44 @@ import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
 
+import type { CliCapture, PinnedBytes } from "./support/lint-cli-evidence.ts";
+
+interface RegistrationManifest {
+  readonly author: { readonly login: string; readonly id: number };
+  readonly files: Readonly<Record<string, PinnedBytes>>;
+  readonly expectedOriginalRange: unknown;
+}
+interface RegistrationEvidence {
+  readonly schema: string;
+  readonly version: number;
+  readonly issue: number;
+  readonly nativeHandled: number;
+  cliQualified: number;
+  readonly runs: unknown[];
+  manifest?: RegistrationManifest;
+  build?: unknown;
+  ansi?: { readonly source: string; readonly run: CliCapture };
+}
+type RegistrationCase = readonly [
+  input: string,
+  filename: string,
+  tags: readonly string[],
+  routerInstalled?: boolean,
+];
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-7979");
 const rule = "vue/require-component-registration";
-const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const help = "Import the component in <script setup> or register it in components option";
 
-function position(source, offset) {
+function position(source: string, offset: number) {
   const lines = source.slice(0, offset).split("\n");
   // The published lint JSON uses one-based UTF-16 columns, matching ESLint.
-  return { line: lines.length, column: lines.at(-1).length + 1 };
+  return { line: lines.length, column: lines.at(-1)!.length + 1 };
 }
 
-function expected(source, filename, tags) {
+function expected(source: string, filename: string, tags: readonly string[]) {
   let cursor = 0;
   const messages = tags.map((tag) => {
     const start = source.indexOf(`<${tag}`, cursor) + 1;
@@ -48,7 +73,7 @@ function expected(source, filename, tags) {
   return [{ file: filename, messages, errorCount: 0, warningCount: tags.length }];
 }
 
-function capture(binary, args, directory) {
+function capture(binary: string, args: readonly string[], directory: string): CliCapture {
   const run = spawnSync(binary, args, {
     cwd: directory,
     encoding: "utf8",
@@ -69,7 +94,7 @@ function capture(binary, args, directory) {
 await test("original component-registration CLI findings point to whole physical tag names", () => {
   const artifact = path.join(root, "target/differential/lint-component-registration-spans.json");
   fs.mkdirSync(path.dirname(artifact), { recursive: true });
-  const evidence = {
+  const evidence: RegistrationEvidence = {
     schema: "vize.lint.component-registration-spans",
     version: 1,
     issue: 7979,
@@ -80,7 +105,9 @@ await test("original component-registration CLI findings point to whole physical
   const persist = () => fs.writeFileSync(artifact, JSON.stringify(evidence, null, 2) + "\n");
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-registration-spans-"));
   try {
-    const manifest = JSON.parse(fs.readFileSync(path.join(fixture, "source.json"), "utf8"));
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(fixture, "source.json"), "utf8"),
+    ) as RegistrationManifest;
     assert.equal(manifest.author.login, "ubugeeei");
     assert.equal(manifest.author.id, 71201308);
     evidence.manifest = manifest;
@@ -92,11 +119,11 @@ await test("original component-registration CLI findings point to whole physical
     const originalIssue = fs.readFileSync(path.join(fixture, "original-issue.md"), "utf8");
     const original = fs.readFileSync(path.join(fixture, "my-panel.vue.txt"), "utf8");
     const config = fs.readFileSync(path.join(fixture, "vize.config.json"), "utf8");
-    assert.equal(originalIssue.match(/```vue\n([\s\S]*?)```/)[1], original);
-    assert.equal(originalIssue.match(/```json\n([\s\S]*?)```/)[1], config);
+    assert.equal(originalIssue.match(/```vue\n([\s\S]*?)```/)![1], original);
+    assert.equal(originalIssue.match(/```json\n([\s\S]*?)```/)![1], config);
     writeVueConfigFixture(directory, config);
     const build = expectedBuildIdentity(root);
-    const receipt = JSON.parse(
+    const receipt: unknown = JSON.parse(
       fs.readFileSync(path.join(root, build.binaryPath + ".differential-build.json"), "utf8"),
     );
     evidence.build = { expected: build, receipt };
@@ -111,7 +138,7 @@ await test("original component-registration CLI findings point to whole physical
       // Router components are registered only by an installed vue-router.
       ["RegisteredPanel.vue.txt", "RegisteredPanel.vue", ["router-link"]],
       ["RegisteredPanel.vue.txt", "RegisteredPanel.vue", [], true],
-    ]) {
+    ] as readonly RegistrationCase[]) {
       fs.rmSync(router, { recursive: true, force: true });
       if (routerInstalled) {
         fs.mkdirSync(router, { recursive: true });

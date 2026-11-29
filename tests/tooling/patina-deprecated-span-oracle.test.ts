@@ -6,12 +6,52 @@ import path from "node:path";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 
+interface OriginalFile {
+  readonly path: string;
+  readonly bytes: number;
+  readonly sha256: string;
+  readonly gitBlob: string;
+}
+interface OriginalProject {
+  readonly id: string;
+  readonly originals: readonly OriginalFile[];
+}
+interface SpanManifest {
+  readonly pin: string;
+  readonly rules: readonly string[];
+  readonly originals: readonly OriginalFile[];
+  readonly originalDivergence: {
+    readonly falseNegatives: readonly unknown[];
+    readonly falsePositives: readonly unknown[];
+  };
+  readonly additionalProjects: readonly OriginalProject[];
+  readonly originalMatrixCaptures: readonly {
+    readonly path: string;
+    readonly rawBytes: number;
+    readonly rawSha256: string;
+    readonly project: string;
+    readonly files: number;
+  }[];
+}
+interface EslintPacket {
+  readonly filePath: string;
+  readonly fatalErrorCount: number;
+}
+interface Eslint {
+  readonly ESLint: new (options: Readonly<Record<string, unknown>>) => {
+    lintText(source: string, options: { readonly filePath: string }): Promise<EslintPacket[]>;
+  };
+}
+
 const root = path.resolve(import.meta.dirname, "../..");
 const directory = path.join(root, "crates/vize_patina/tests/fixtures/deprecated-diagnostic-spans");
-const manifest = JSON.parse(fs.readFileSync(path.join(directory, "source.json"), "utf8"));
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(directory, "source.json"), "utf8"),
+) as SpanManifest;
 const fixturePath = path.join(directory, "oracle.json");
 const requireProvider = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
-const hash = (value, algorithm = "sha256") => createHash(algorithm).update(value).digest("hex");
+const hash = (value: Uint8Array, algorithm = "sha256") =>
+  createHash(algorithm).update(value).digest("hex");
 const minimal = [
   ["interpolation", "<template><div>{{ message | capitalize }}</div></template>"],
   [
@@ -46,10 +86,10 @@ const minimal = [
 ];
 
 async function capture() {
-  const vue = requireProvider("eslint-plugin-vue");
+  const vue: unknown = requireProvider("eslint-plugin-vue");
   const providers = Object.fromEntries(
     ["eslint", "eslint-plugin-vue", "vue-eslint-parser", "@typescript-eslint/parser"].map(
-      (name) => [name, requireProvider(`${name}/package.json`).version],
+      (name) => [name, (requireProvider(`${name}/package.json`) as { version: string }).version],
     ),
   );
   assert.deepEqual(providers, {
@@ -61,9 +101,9 @@ async function capture() {
   const configuration = {
     files: ["**/*.vue"],
     languageOptions: {
-      parser: requireProvider("vue-eslint-parser"),
+      parser: requireProvider("vue-eslint-parser") as unknown,
       parserOptions: {
-        parser: requireProvider("@typescript-eslint/parser"),
+        parser: requireProvider("@typescript-eslint/parser") as unknown,
         ecmaVersion: "latest",
         sourceType: "module",
       },
@@ -71,7 +111,7 @@ async function capture() {
     plugins: { vue },
     rules: Object.fromEntries(manifest.rules.map((name) => [name, "error"])),
   };
-  const eslint = new (requireProvider("eslint").ESLint)({
+  const eslint = new (requireProvider("eslint") as Eslint).ESLint({
     cwd: root,
     overrideConfigFile: true,
     overrideConfig: [configuration],
@@ -107,20 +147,20 @@ async function capture() {
   // The Vue filter splitter precedes the typed expression parser. Preserve a
   // full no-TS-provider witness of the same assertion, rather than treating
   // its type-union pipe as a native runtime filter.
-  const untyped = new (requireProvider("eslint").ESLint)({
+  const untyped = new (requireProvider("eslint") as Eslint).ESLint({
     cwd: root,
     overrideConfigFile: true,
     overrideConfig: [
       {
         ...configuration,
         languageOptions: {
-          parser: requireProvider("vue-eslint-parser"),
+          parser: requireProvider("vue-eslint-parser") as unknown,
           parserOptions: { ecmaVersion: "latest", sourceType: "module" },
         },
       },
     ],
   });
-  const assertion = cases.find((entry) => entry.id === "typescript-assertion");
+  const assertion = cases.find((entry) => entry.id === "typescript-assertion")!;
   const untypedPackets = await untyped.lintText(assertion.source, {
     filePath: path.join(root, "owned", assertion.filename),
   });
@@ -156,7 +196,11 @@ if (process.argv.includes("--record")) {
       const raw = gunzipSync(fs.readFileSync(path.join(directory, receipt.path)));
       assert.equal(raw.length, receipt.rawBytes);
       assert.equal(hash(raw), receipt.rawSha256);
-      const report = JSON.parse(raw);
+      const report = JSON.parse(String(raw)) as {
+        readonly project: string;
+        readonly parsed: readonly unknown[];
+        readonly stdout: string;
+      };
       assert.equal(report.project, receipt.project);
       assert.equal(report.parsed.length, receipt.files);
       // Keep every original producer field and ordered packet, including all

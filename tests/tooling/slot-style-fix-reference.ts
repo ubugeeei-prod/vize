@@ -3,13 +3,39 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
+import type { PinnedInput } from "./support/lint-cli-evidence.ts";
+
+export interface SlotStyleCase {
+  readonly id: string;
+  readonly filename: string;
+  readonly source: string;
+  readonly fixed: string;
+  readonly originalRules?: boolean;
+  readonly diagnostics: readonly {
+    readonly target: string;
+    readonly message: string;
+    readonly edit?: unknown;
+  }[];
+}
+interface SlotStyleManifest {
+  readonly issue: number;
+  readonly rule: string;
+  readonly author: unknown;
+  readonly bodySha256: string;
+  readonly inputs: readonly PinnedInput[];
+  readonly cases: PinnedInput & { readonly count: number };
+}
+
 export const RULE = "vue/v-slot-style";
-export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+export const sha256 = (bytes: string | Uint8Array) =>
+  createHash("sha256").update(bytes).digest("hex");
 export const fixturePath = "crates/vize_patina/tests/fixtures/issue-7905-slot-style";
 
-export function loadCases(root) {
+export function loadCases(root: string) {
   const directory = path.join(root, fixturePath);
-  const manifest = JSON.parse(fs.readFileSync(path.join(directory, "source.json"), "utf8"));
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(directory, "source.json"), "utf8"),
+  ) as SlotStyleManifest;
   assert.equal(manifest.issue, 7905);
   assert.equal(manifest.rule, RULE);
   assert.deepEqual(manifest.author, {
@@ -28,18 +54,18 @@ export function loadCases(root) {
   const bytes = fs.readFileSync(path.join(directory, manifest.cases.file));
   assert.equal(bytes.length, manifest.cases.bytes);
   assert.equal(sha256(bytes), manifest.cases.sha256);
-  const cases = JSON.parse(bytes);
+  const cases = JSON.parse(String(bytes)) as SlotStyleCase[];
   assert.equal(cases.length, manifest.cases.count);
   assert.equal(cases.length, 29);
   assert.equal(new Set(cases.map((entry) => entry.id)).size, cases.length);
   assert.equal(
     cases[0].source,
-    originals.find((input) => input.file.endsWith("/CardList.vue.fixture")).text,
+    originals.find((input) => input.file.endsWith("/CardList.vue.fixture"))!.text,
   );
   return { directory, manifest, originals, cases };
 }
 
-export function fixedSource(entry, originalRules = false) {
+export function fixedSource(entry: SlotStyleCase, originalRules = false) {
   return originalRules
     ? entry.fixed
         .replace('disabled="disabled"', "disabled")
@@ -49,7 +75,13 @@ export function fixedSource(entry, originalRules = false) {
     : entry.fixed;
 }
 
-function message(source, target, rule, text, authoredStart = null) {
+function message(
+  source: string,
+  target: string,
+  rule: string,
+  text: string,
+  authoredStart: number | null = null,
+) {
   if (authoredStart === null) assert.equal(source.split(target).length - 1, 1, target);
   const start = authoredStart ?? source.indexOf(target);
   assert.ok(start >= 0, target);
@@ -62,13 +94,13 @@ function message(source, target, rule, text, authoredStart = null) {
     severity: 1,
     message: `[vize:${rule}] ${text}`,
     line: from.length,
-    column: from.at(-1).length + 1,
+    column: from.at(-1)!.length + 1,
     endLine: to.length,
-    endColumn: to.at(-1).length + 1,
+    endColumn: to.at(-1)!.length + 1,
   };
 }
 
-export function wholeJson(entry, after = false, originalRules = false) {
+export function wholeJson(entry: SlotStyleCase, after = false, originalRules = false) {
   const source = after ? fixedSource(entry, originalRules) : entry.source;
   const messages = [];
   if (originalRules && !after)

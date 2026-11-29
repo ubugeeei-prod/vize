@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 
+import type { Element, Window } from "happy-dom";
+
 /** Observe Teleport destinations outside the app's mount container. */
-export function mountedScope(window, host, targetIds, observeChildren) {
+export function mountedScope(
+  window: Window,
+  host: Element,
+  targetIds: readonly string[],
+  observeChildren: (element: Element) => unknown,
+) {
   assert.ok(Array.isArray(targetIds), "external target IDs must be an array");
   assert.equal(new Set(targetIds).size, targetIds.length, "duplicate external target ID");
   const targets = targetIds.map((id) => {

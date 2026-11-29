@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
 import { sha256 } from "./lint-default-correctness-reference.mjs";
-import { withoutHelp } from "./support/lint-help-policy.mjs";
+import { withoutHelp } from "./support/lint-help-policy.ts";
 import { currentWholeJson } from "./support/lint-current-correctness-corpus.mjs";
 import { vueConfigFixtureSource, writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 

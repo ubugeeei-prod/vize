@@ -9,12 +9,38 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
 
+import type { CliCapture, PinnedInput } from "./support/lint-cli-evidence.ts";
+
+interface SelectorCase {
+  readonly id: string;
+  readonly source: string;
+  readonly bytes: number;
+  readonly sha256: string;
+  readonly filename: string;
+  readonly cliExpected: string;
+}
+interface SelectorManifest {
+  readonly issue: number;
+  readonly reporter: { readonly id: number };
+  readonly config: PinnedInput;
+  readonly cases: readonly SelectorCase[];
+}
+interface SelectorRun extends CliCapture {
+  readonly case: SelectorCase;
+  readonly source: string;
+  readonly config: string;
+  readonly expected: unknown;
+  actual?: unknown;
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = path.join(root, "crates/vize_patina/tests/fixtures/css-id-selector-ranges");
-const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 await test("source-built CLI locates every original and authored CSS ID selector", () => {
-  const manifest = JSON.parse(fs.readFileSync(path.join(fixture, "cases.json"), "utf8"));
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(fixture, "cases.json"), "utf8"),
+  ) as SelectorManifest;
   assert.equal(manifest.issue, 7981);
   assert.equal(manifest.reporter.id, 71201308);
   assert.equal(manifest.cases.length, 17);
@@ -23,14 +49,20 @@ await test("source-built CLI locates every original and authored CSS ID selector
   assert.equal(config.length, manifest.config.bytes);
   assert.equal(sha256(config), manifest.config.sha256);
   const build = expectedBuildIdentity(root);
-  const receipt = JSON.parse(
+  const receipt: unknown = JSON.parse(
     fs.readFileSync(path.join(root, `${build.binaryPath}.differential-build.json`), "utf8"),
   );
   validateBuildReceipt(receipt, build);
   const cli = path.join(root, build.binaryPath);
   const output = path.join(root, "target/differential/css-id-selector-ranges-cli.json");
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  const evidence = { schema: "vize.css-id-selector-ranges", version: 1, build, receipt, runs: [] };
+  const evidence = {
+    schema: "vize.css-id-selector-ranges",
+    version: 1,
+    build,
+    receipt,
+    runs: [] as SelectorRun[],
+  };
   const persist = () => fs.writeFileSync(output, JSON.stringify(evidence, null, 2) + "\n");
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-css-id-ranges-"));
   try {
@@ -40,7 +72,10 @@ await test("source-built CLI locates every original and authored CSS ID selector
       assert.equal(source.length, entry.bytes);
       assert.equal(sha256(source), entry.sha256);
       const expectedBytes = fs.readFileSync(path.join(fixture, entry.cliExpected));
-      const original = JSON.parse(expectedBytes.toString("utf8"));
+      const original = JSON.parse(expectedBytes.toString("utf8")) as {
+        json: unknown;
+        plain: string;
+      };
       const authoredCurrent = entry.id === "repeated-compound-ids";
       if (authoredCurrent) {
         assert.equal(entry.cliExpected, "repeated-compound-ids.cli.expected.json");
@@ -73,7 +108,7 @@ await test("source-built CLI locates every original and authored CSS ID selector
           timeout: 60_000,
           maxBuffer: 8 * 1024 * 1024,
         });
-        const row = {
+        const row: SelectorRun = {
           case: entry,
           source: source.toString("utf8"),
           config: config.toString("utf8"),

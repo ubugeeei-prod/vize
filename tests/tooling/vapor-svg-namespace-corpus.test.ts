@@ -3,25 +3,79 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+interface PinnedPath {
+  readonly path: string;
+  readonly sha256: string;
+}
+interface RuntimeRegistry {
+  readonly runtimePacks: readonly PinnedPath[];
+}
+interface CorpusPack {
+  readonly cases: readonly {
+    readonly id: string;
+    readonly inputs: { readonly root: string; readonly files: readonly PinnedPath[] };
+    readonly reference: PinnedPath;
+    readonly runtime: {
+      readonly sourceProvider: string;
+      readonly oracleProvider: string;
+      readonly sourceBrowser: string;
+      readonly browserTarget: string;
+      readonly helper: string;
+      readonly nativeHandled: number;
+      readonly lockedVue: string;
+      readonly reportedVueExecution: string;
+      readonly rustTargets: readonly string[];
+      readonly phase: string;
+      readonly caseCount: number;
+      readonly publicationQualification: boolean;
+      readonly productionChange: boolean;
+    };
+  }[];
+}
+interface NamespaceControl {
+  readonly steps: readonly unknown[];
+  readonly expectedTrees: readonly unknown[];
+  readonly expectedNamespacePhases: readonly unknown[];
+}
+interface ReferenceHeader {
+  readonly version: string;
+  readonly role: string;
+  readonly archiveAuthenticated: boolean;
+  readonly caseCount: number;
+  readonly packages: readonly {
+    readonly name: string;
+    readonly version: string;
+    readonly manifestSha256: string;
+    readonly loadedFiles: readonly PinnedPath[];
+  }[];
+}
+interface ReferencePacket {
+  readonly name: string;
+  readonly source: string;
+  readonly shape: readonly string[];
+  readonly parse: { readonly children: unknown };
+  readonly compile: { readonly code: string; readonly ast: { readonly children: unknown } };
+  readonly warnings: unknown;
+}
+
 const base = new URL("../_fixtures/differential/compiler/", import.meta.url);
-const read = (name) => readFileSync(new URL(name, base));
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const read = (name: string) => readFileSync(new URL(name, base));
+const registry = () => JSON.parse(String(read("manifest.json"))) as RuntimeRegistry;
+const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 void test("inherited SVG bindings retain a separate complete corpus and no release credit", () => {
   const name = "vapor-svg-namespace-8624.manifest.json";
-  const registration = JSON.parse(read("manifest.json")).runtimePacks.find(
-    (row) => row.path === name,
-  );
+  const registration = registry().runtimePacks.find((row) => row.path === name);
   assert.ok(registration);
   const bytes = read(name);
   assert.equal(hash(bytes), registration.sha256);
-  const pack = JSON.parse(bytes);
+  const pack = JSON.parse(String(bytes)) as CorpusPack;
   assert.equal(pack.cases.length, 1);
   const entry = pack.cases[0];
   for (const input of entry.inputs.files)
     assert.equal(hash(read(`${entry.inputs.root}/${input.path}`)), input.sha256, input.path);
   assert.equal(hash(read(entry.reference.path)), entry.reference.sha256);
-  const controls = JSON.parse(read(entry.reference.path));
+  const controls = JSON.parse(String(read(entry.reference.path))) as NamespaceControl[];
   assert.equal(controls.length, 1, "separate authored namespace control");
   assert.equal(controls[0].expectedTrees.length, controls[0].steps.length + 2);
   assert.deepEqual(controls[0].expectedTrees.at(-1), []);
@@ -38,11 +92,11 @@ void test("inherited SVG bindings retain a separate complete corpus and no relea
 
 void test("SVG title parser controls register the complete native and Armature corpus", () => {
   const name = "vapor-svg-title-8624.manifest.json";
-  const rows = JSON.parse(read("manifest.json")).runtimePacks.filter((row) => row.path === name);
+  const rows = registry().runtimePacks.filter((row) => row.path === name);
   assert.equal(rows.length, 1);
   const bytes = read(name);
   assert.equal(hash(bytes), rows[0].sha256);
-  const pack = JSON.parse(bytes);
+  const pack = JSON.parse(String(bytes)) as CorpusPack;
   assert.equal(pack.cases.length, 1);
   const entry = pack.cases[0];
   assert.equal(entry.id, "compiler/parser/vapor-svg-title-8624");
@@ -71,11 +125,11 @@ void test("SVG title parser controls register the complete native and Armature c
 
 void test("SVG title scope controls keep pinned Vue 3.6 authority separate from 3.5 diagnostics", () => {
   const name = "vapor-svg-title-scope-8624.manifest.json";
-  const rows = JSON.parse(read("manifest.json")).runtimePacks.filter((row) => row.path === name);
+  const rows = registry().runtimePacks.filter((row) => row.path === name);
   assert.equal(rows.length, 1);
   const bytes = read(name);
   assert.equal(hash(bytes), rows[0].sha256);
-  const pack = JSON.parse(bytes);
+  const pack = JSON.parse(String(bytes)) as CorpusPack;
   assert.equal(pack.cases.length, 1);
   const entry = pack.cases[0];
   for (const input of entry.inputs.files) assert.equal(hash(read(input.path)), input.sha256);
@@ -93,11 +147,12 @@ void test("SVG title scope controls keep pinned Vue 3.6 authority separate from 
     ["rc10", "3.6.0-rc.10", "pinned-vapor-parser-reference"],
     ["3.5.35-diagnostic", "3.5.35", "initial-diagnostic-only"],
   ].map(([label, version, role]) => {
-    const [header, ...packets] = read(`vapor-svg-title-scope-8624/vue-${label}.json.txt`)
+    const [headerLine, ...packetLines] = read(`vapor-svg-title-scope-8624/vue-${label}.json.txt`)
       .toString()
       .trimEnd()
-      .split("\n")
-      .map((line) => JSON.parse(line));
+      .split("\n");
+    const header = JSON.parse(headerLine) as ReferenceHeader;
+    const packets = packetLines.map((line) => JSON.parse(line) as ReferencePacket);
     assert.equal(header.version, version);
     assert.equal(header.role, role);
     assert.equal(header.archiveAuthenticated, false);

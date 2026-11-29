@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { recordFailureTransport } from "../_helpers/vuefes-failure-transport.mjs";
-import { writeFailureJson } from "../_helpers/vuefes-failure-json.mjs";
+import { writeFailureJson } from "../_helpers/vuefes-failure-json.ts";
 import {
   createVuefesFailureSidecar,
   failureSidecarBudget,

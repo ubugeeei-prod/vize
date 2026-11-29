@@ -1,8 +1,9 @@
 import { createWriteStream } from "node:fs";
+import type { PathLike } from "node:fs";
 import { once } from "node:events";
 
 // Chunking bounds serialization work between async writes, without truncating fields.
-async function* tokens(value) {
+async function* tokens(value: unknown): AsyncGenerator<string, void, undefined> {
   if (typeof value === "string") {
     yield '"';
     for (let offset = 0; offset < value.length; offset += 16_384) {
@@ -33,7 +34,7 @@ async function* tokens(value) {
   }
 }
 
-export async function writeFailureJson(file, value, signal) {
+export async function writeFailureJson(file: PathLike, value: unknown, signal: AbortSignal) {
   const stream = createWriteStream(file, { flags: "wx", signal });
   // Retain a rejection handler even when the caller's deadline wins its race.
   const finished = once(stream, "finish");

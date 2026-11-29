@@ -9,7 +9,12 @@ import { withoutPathHostReferences } from "../support/davinci-path-host-imports.
 import { scanConsumerMigrationSurfaces } from "../../../tools/support/compat/davinci/lib/consumer-migration-scan.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const recentIssueRows = [
+const recentIssueRows: readonly (readonly [
+  relPath: string,
+  mode: string,
+  sites: number,
+  hostSites?: number,
+])[] = [
   ["crates/vize_canon/src/batch/type_checker/tests/recent_issues/directive_anchors.rs", "test", 1],
   ["crates/vize_canon/src/batch/type_checker/tests/recent_issues/directive_values.rs", "test", 1],
   [

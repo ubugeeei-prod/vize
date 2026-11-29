@@ -3,13 +3,39 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
+import type { PinnedInput } from "./support/lint-cli-evidence.ts";
+
+export interface BooleanAttributeCase {
+  readonly id: string;
+  readonly filename: string;
+  readonly source: string;
+  readonly fixed: string;
+  readonly originalRules?: boolean;
+  readonly diagnostics: readonly {
+    readonly target: string;
+    readonly name: string;
+    readonly value: string;
+    readonly fix?: unknown;
+  }[];
+}
+interface BooleanAttributeManifest {
+  readonly issue: number;
+  readonly author: unknown;
+  readonly bodySha256: string;
+  readonly inputs: readonly PinnedInput[];
+  readonly cases: PinnedInput & { readonly count: number };
+}
+
 export const RULE = "vue/no-boolean-attr-value";
-export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+export const sha256 = (bytes: string | Uint8Array) =>
+  createHash("sha256").update(bytes).digest("hex");
 export const fixturePath = "crates/vize_patina/tests/fixtures/issue-7905";
 
-export function loadCases(root) {
+export function loadCases(root: string) {
   const directory = path.join(root, fixturePath);
-  const manifest = JSON.parse(fs.readFileSync(path.join(directory, "source.json"), "utf8"));
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(directory, "source.json"), "utf8"),
+  ) as BooleanAttributeManifest;
   assert.equal(manifest.issue, 7905);
   assert.deepEqual(manifest.author, {
     login: "ubugeeei",
@@ -23,7 +49,9 @@ export function loadCases(root) {
   }
   const body = fs.readFileSync(path.join(directory, "original-issue.md"), "utf8");
   assert.equal(sha256(body), manifest.bodySha256);
-  const cases = JSON.parse(fs.readFileSync(path.join(directory, manifest.cases.file), "utf8"));
+  const cases = JSON.parse(
+    fs.readFileSync(path.join(directory, manifest.cases.file), "utf8"),
+  ) as BooleanAttributeCase[];
   assert.equal(cases.length, 21);
   assert.equal(cases.length, manifest.cases.count);
   assert.equal(new Set(cases.map((entry) => entry.id)).size, cases.length);
@@ -34,12 +62,12 @@ export function loadCases(root) {
   return { cases, directory, manifest };
 }
 
-function location(source, offset) {
+function location(source: string, offset: number) {
   const lines = source.slice(0, offset).split("\n");
-  return { line: lines.length, column: [...lines.at(-1)].length + 1 };
+  return { line: lines.length, column: Array.from(lines.at(-1)!).length + 1 };
 }
 
-function message(source, target, rule, text) {
+function message(source: string, target: string, rule: string, text: string) {
   const start = source.indexOf(target);
   assert.ok(start >= 0, target);
   assert.equal(source.slice(start, start + target.length), target);
@@ -57,7 +85,7 @@ function message(source, target, rule, text) {
   };
 }
 
-export function wholeJson(entry, after = false, originalRules = false) {
+export function wholeJson(entry: BooleanAttributeCase, after = false, originalRules = false) {
   const source = after ? fixedSource(entry, originalRules) : entry.source;
   const messages = [];
   if (originalRules && !after) {
@@ -107,7 +135,7 @@ export function wholeJson(entry, after = false, originalRules = false) {
   return [{ file: entry.filename, messages, errorCount: 0, warningCount: messages.length }];
 }
 
-export function fixedSource(entry, originalRules = false) {
+export function fixedSource(entry: BooleanAttributeCase, originalRules = false) {
   return originalRules
     ? entry.fixed
         .replace("v-slot:header", "#header")

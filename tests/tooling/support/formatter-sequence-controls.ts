@@ -1,8 +1,8 @@
 // Independent runtime contracts; formatter output is never the oracle.
 const state = { a: 2, b: 3, count: 0, text: "seed" };
 const event = (
-  id,
-  expression,
+  id: string,
+  expression: string,
   eventHtml = "<button>2</button>",
   data = state,
   body = "{{ count }}",

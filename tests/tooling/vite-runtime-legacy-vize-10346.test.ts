@@ -9,7 +9,7 @@ const legacyVize = {
 };
 
 void test("retired lint.vize, fmt.vize, and pack.vize match the Vite+ migration text", async () => {
-  for (const key of ["lint", "fmt", "pack"]) {
+  for (const key of ["lint", "fmt", "pack"] as const) {
     await assert.rejects(resolveViteConfigExport({ [key]: { vize: false } }), {
       name: "Error",
       message: legacyVize[key],

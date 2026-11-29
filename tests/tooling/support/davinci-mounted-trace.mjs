@@ -5,7 +5,7 @@ import { writeSync } from "node:fs";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { Window } from "happy-dom";
-import { mountedScope } from "./davinci-mounted-scope.mjs";
+import { mountedScope } from "./davinci-mounted-scope.ts";
 import { withMountedRuntimeDevtools } from "./mounted-runtime-devtools.ts";
 import { evaluateCompiledRender } from "./davinci-runtime-trace.mjs";
 import { mountedRuntimeSource } from "./mounted-runtime-source.ts";

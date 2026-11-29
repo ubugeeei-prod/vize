@@ -10,17 +10,45 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
 
+import type { CliCapture, PinnedBytes } from "./support/lint-cli-evidence.ts";
+
+interface AriaManifest {
+  readonly author: { readonly login: string; readonly id: number };
+  readonly files: Readonly<Record<string, PinnedBytes>>;
+  readonly originalTargets: readonly string[];
+  readonly controlTargets: readonly string[];
+}
+interface AriaRun {
+  readonly input: string;
+  readonly filename: string;
+  readonly source: string;
+  readonly bytes: number;
+  readonly sha256: string;
+  readonly oracle: unknown;
+  readonly captures: CliCapture[];
+}
+interface AriaEvidence {
+  readonly schema: string;
+  readonly version: number;
+  readonly issue: number;
+  readonly nativeHandled: number;
+  cliQualified: number;
+  readonly runs: AriaRun[];
+  manifest?: AriaManifest;
+  build?: unknown;
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-7977");
 const rule = "a11y/no-aria-hidden-on-focusable";
-const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
-function position(source, offset) {
+function position(source: string, offset: number) {
   const lines = source.slice(0, offset).split("\n");
-  return { line: lines.length, column: [...lines.at(-1)].length + 1 };
+  return { line: lines.length, column: Array.from(lines.at(-1)!).length + 1 };
 }
 
-function expected(source, filename, targets) {
+function expected(source: string, filename: string, targets: readonly string[]) {
   const messages = targets.map((target) => {
     const start = source.indexOf(target);
     assert.ok(start >= 0, target);
@@ -47,7 +75,7 @@ function expected(source, filename, targets) {
   return [{ file: filename, messages, errorCount: targets.length, warningCount: 0 }];
 }
 
-function capture(binary, args, directory) {
+function capture(binary: string, args: readonly string[], directory: string): CliCapture {
   const run = spawnSync(binary, args, {
     cwd: directory,
     encoding: "utf8",
@@ -68,7 +96,7 @@ function capture(binary, args, directory) {
 await test("source CLI preserves the original static non-focusable controls and complete findings", () => {
   const artifact = path.join(root, "target/differential/lint-aria-hidden-static-focus.json");
   fs.mkdirSync(path.dirname(artifact), { recursive: true });
-  const evidence = {
+  const evidence: AriaEvidence = {
     schema: "vize.lint.aria-hidden-static-focus",
     version: 1,
     issue: 7977,
@@ -79,7 +107,9 @@ await test("source CLI preserves the original static non-focusable controls and 
   const persist = () => fs.writeFileSync(artifact, JSON.stringify(evidence, null, 2) + "\n");
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-aria-hidden-"));
   try {
-    const manifest = JSON.parse(fs.readFileSync(path.join(fixture, "source.json"), "utf8"));
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(fixture, "source.json"), "utf8"),
+    ) as AriaManifest;
     assert.equal(manifest.author.login, "ubugeeei");
     assert.equal(manifest.author.id, 71201308);
     evidence.manifest = manifest;
@@ -91,11 +121,11 @@ await test("source CLI preserves the original static non-focusable controls and 
     const originalIssue = fs.readFileSync(path.join(fixture, "original-issue.md"), "utf8");
     const original = fs.readFileSync(path.join(fixture, "MySelect.vue.txt"), "utf8");
     const config = fs.readFileSync(path.join(fixture, "vize.config.json"), "utf8");
-    assert.equal(originalIssue.match(/```vue\n([\s\S]*?)```/)[1], original);
-    assert.equal(originalIssue.match(/```json\n([\s\S]*?)```/)[1], config);
+    assert.equal(originalIssue.match(/```vue\n([\s\S]*?)```/)![1], original);
+    assert.equal(originalIssue.match(/```json\n([\s\S]*?)```/)![1], config);
     writeVueConfigFixture(directory, config);
     const build = expectedBuildIdentity(root);
-    const receipt = JSON.parse(
+    const receipt: unknown = JSON.parse(
       fs.readFileSync(path.join(root, build.binaryPath + ".differential-build.json"), "utf8"),
     );
     evidence.build = { expected: build, receipt };
@@ -106,13 +136,13 @@ await test("source CLI preserves the original static non-focusable controls and 
       ["MySelect.vue.txt", "MySelect.vue", manifest.originalTargets],
       ["MySelectCRLF.vue.txt", "MySelect.vue", manifest.originalTargets],
       ["Controls.vue.txt", "Controls.vue", manifest.controlTargets],
-    ]) {
+    ] as const) {
       const bytes = fs.readFileSync(path.join(fixture, input));
       const source = bytes.toString("utf8");
       fs.writeFileSync(path.join(directory, filename), bytes);
       if (input === "MySelectCRLF.vue.txt") assert.equal(source, original.replaceAll("\n", "\r\n"));
       const oracle = currentRuleDocumentationPacket(expected(source, filename, targets));
-      const row = {
+      const row: AriaRun = {
         input,
         filename,
         source,

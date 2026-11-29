@@ -9,12 +9,47 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
 
+import type { PinnedInput } from "./support/lint-cli-evidence.ts";
+
+interface TokenCase {
+  readonly id: string;
+  readonly source: string;
+  readonly bytes: number;
+  readonly sha256: string;
+  readonly filename: string;
+  readonly expected: string;
+  readonly expectedBytes: number;
+  readonly expectedSha256: string;
+}
+interface TokenManifest {
+  readonly issue: number;
+  readonly reporter: unknown;
+  readonly originalIssueBodySha256: string;
+  readonly config: PinnedInput;
+  readonly cases: readonly TokenCase[];
+}
+interface TokenRun {
+  readonly case: TokenCase;
+  readonly source: string;
+  readonly config: string;
+  readonly args: readonly string[];
+  readonly status: number | null;
+  readonly signal: NodeJS.Signals | null;
+  readonly error: { readonly name: string; readonly message: string } | null;
+  readonly stdoutBase64: string;
+  readonly stderrBase64: string;
+  readonly expected: unknown;
+  actual?: unknown;
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = path.join(root, "crates/vize_patina/tests/fixtures/css-utility-literal-tokens");
-const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 await test("whole original utility-class reports exclude literal CSS tokens", async (t) => {
-  const manifest = JSON.parse(fs.readFileSync(path.join(fixture, "cases.json"), "utf8"));
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(fixture, "cases.json"), "utf8"),
+  ) as TokenManifest;
   assert.equal(manifest.issue, 7980);
   assert.deepEqual(manifest.reporter, {
     login: "ubugeeei",
@@ -33,13 +68,13 @@ await test("whole original utility-class reports exclude literal CSS tokens", as
   const config = fs.readFileSync(path.join(fixture, manifest.config.file));
   assert.equal(config.length, manifest.config.bytes);
   assert.equal(sha256(config), manifest.config.sha256);
-  assert.equal(config.toString("utf8"), originalIssue.match(/```json\n([\s\S]*?)```/)[1]);
+  assert.equal(config.toString("utf8"), originalIssue.match(/```json\n([\s\S]*?)```/)![1]);
   assert.equal(
     fs.readFileSync(path.join(fixture, "original-note-crlf.vue.txt"), "utf8"),
     originalVue[0].replaceAll("\n", "\r\n"),
   );
   const build = expectedBuildIdentity(root);
-  const receipt = JSON.parse(
+  const receipt: unknown = JSON.parse(
     fs.readFileSync(path.join(root, `${build.binaryPath}.differential-build.json`), "utf8"),
   );
   validateBuildReceipt(receipt, build);
@@ -54,7 +89,7 @@ await test("whole original utility-class reports exclude literal CSS tokens", as
     receipt,
     nativeHandled: 0,
     cliQualified: 0,
-    runs: [],
+    runs: [] as TokenRun[],
   };
   const persist = () => fs.writeFileSync(output, JSON.stringify(evidence, null, 2) + "\n");
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-css-utility-tokens-"));
@@ -68,10 +103,12 @@ await test("whole original utility-class reports exclude literal CSS tokens", as
         const expectedBytes = fs.readFileSync(path.join(fixture, entry.expected));
         assert.equal(expectedBytes.length, entry.expectedBytes);
         assert.equal(sha256(expectedBytes), entry.expectedSha256);
-        const expected = currentCssReport(JSON.parse(expectedBytes.toString("utf8")));
+        const expected = currentCssReport(
+          JSON.parse(expectedBytes.toString("utf8")) as { json: unknown; plain: string },
+        );
         const physical = path.join(directory, entry.filename);
         fs.writeFileSync(physical, source);
-        const captures = [];
+        const captures: TokenRun[] = [];
         try {
           for (const format of ["json", "plain", "json"]) {
             const args = [
@@ -89,7 +126,7 @@ await test("whole original utility-class reports exclude literal CSS tokens", as
               timeout: 60_000,
               maxBuffer: 8 * 1024 * 1024,
             });
-            const row = {
+            const row: TokenRun = {
               case: entry,
               source: source.toString("utf8"),
               config: config.toString("utf8"),

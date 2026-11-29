@@ -34,14 +34,23 @@ const sfcPreferredL0Rows = [
   ["crates/vize_atelier_sfc/tests/imported_pick_intersection_props.rs", "test", 1],
   ["crates/vize_atelier_sfc/tests/imported_type_cache.rs", "test", 2],
   ["crates/vize_atelier_sfc/tests/workspace_prop_types.rs", "test", 2],
-];
+] as const;
 
-function assertPreferredDependencies(cargoToml) {
-  const manifest = parseToml(cargoToml);
-  assert.deepEqual(manifest.dependencies.vize_l0, { workspace: true });
-  assert.deepEqual(manifest["dev-dependencies"].vize_carton, { workspace: true });
+interface CargoDependencies {
+  readonly dependencies?: Readonly<Record<string, { readonly package?: string }>>;
+  readonly "dev-dependencies"?: Readonly<Record<string, unknown>>;
+  readonly "build-dependencies"?: Readonly<Record<string, { readonly package?: string }>>;
+}
+interface CargoManifest extends CargoDependencies {
+  readonly target?: Readonly<Record<string, CargoDependencies>>;
+}
+
+function assertPreferredDependencies(cargoToml: string) {
+  const manifest = parseToml(cargoToml) as CargoManifest;
+  assert.deepEqual(manifest.dependencies!.vize_l0, { workspace: true });
+  assert.deepEqual(manifest["dev-dependencies"]!.vize_carton, { workspace: true });
   for (const scope of [manifest, ...Object.values(manifest.target ?? {})])
-    for (const kind of ["dependencies", "build-dependencies"])
+    for (const kind of ["dependencies", "build-dependencies"] as const)
       for (const [key, value] of Object.entries(scope[kind] ?? {}))
         assert.ok(key !== "vize_carton" && value?.package !== "vize_carton");
 }
@@ -53,7 +62,7 @@ function compiler() {
   return consumer;
 }
 
-function assertPreferredSource(source, relPath) {
+function assertPreferredSource(source: string, relPath: string) {
   const selected =
     relPath === "crates/vize_atelier_sfc/tests/allocation_budget.rs"
       ? source.replace(
