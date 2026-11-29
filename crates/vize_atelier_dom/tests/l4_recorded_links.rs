@@ -239,12 +239,18 @@ fn recorded_cached_trees_keep_deep_links_on_a_small_stack() {
                         source.push_str("</span>");
                     }
                 }
+                // A dynamic sibling prevents the single-child case from taking
+                // the all-static cached-array path too.
+                if siblings == 1 {
+                    source.push_str("{{ msg }}");
+                }
                 source.push_str("</div>");
                 let (code, map) = recorded(&source, &surface).expect("deep recorded tree");
                 assert!(
                     code.contains("_cache["),
                     "the cached link path must execute"
                 );
+                assert_eq!(code.contains("[...(_cache["), siblings == 2);
                 assert_eq!(code.matches("\"span\"").count(), siblings * 512);
                 let reference = compat(&source, &surface.compat).expect("deep compatibility map");
                 assert_eq!(
