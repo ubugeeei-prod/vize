@@ -331,7 +331,7 @@ impl ProvideInjectIndex {
                 branches.push(ResolvedProviderBranch::Unmatched { path, path_count });
             }
         }
-        branches.sort_by(|left, right| self.compare_paths(left.path(), right.path()));
+        self.sort_branches(&mut branches);
         ProviderResolution { branches, edges }
     }
 
@@ -394,7 +394,7 @@ impl ProvideInjectIndex {
             }
         }
 
-        branches.sort_by(|left, right| self.compare_paths(left.path(), right.path()));
+        self.sort_branches(&mut branches);
         let edges = branches
             .iter()
             .flat_map(|branch| {
@@ -407,6 +407,10 @@ impl ProvideInjectIndex {
             })
             .collect();
         ProviderResolution { branches, edges }
+    }
+
+    fn sort_branches(&self, branches: &mut [ResolvedProviderBranch]) {
+        branches.sort_by(|left, right| self.compare_paths(left.path(), right.path()));
     }
 
     pub(crate) fn sort_file_ids(&self, file_ids: &mut [FileId]) {

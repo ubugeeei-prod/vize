@@ -106,7 +106,7 @@ impl SlotScopes {
                 .iter()
                 .map(|scope| receiver(scope).unwrap_or(scope.owner)),
         );
-        parents.sort_by_key(|id| (stable_rank(order, *id), id.as_u32()));
+        sort_by_rank(&mut parents, order);
         parents.dedup();
         Cow::Owned(parents)
     }
@@ -217,7 +217,7 @@ pub(super) fn runtime_component_parents(
     }
 
     for parents in component_parents.values_mut() {
-        parents.sort_by_key(|id| (stable_rank(stable_file_order, *id), id.as_u32()));
+        sort_by_rank(parents, stable_file_order);
         parents.dedup();
     }
 
@@ -239,6 +239,10 @@ pub(super) fn stable_file_order(registry: &ModuleRegistry) -> FxHashMap<FileId, 
         .enumerate()
         .map(|(rank, (_, file_id))| (file_id, rank))
         .collect()
+}
+
+fn sort_by_rank(files: &mut [FileId], stable_file_order: &FxHashMap<FileId, usize>) {
+    files.sort_by_key(|id| (stable_rank(stable_file_order, *id), id.as_u32()));
 }
 
 pub(super) fn stable_rank(stable_file_order: &FxHashMap<FileId, usize>, file_id: FileId) -> usize {
