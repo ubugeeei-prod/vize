@@ -32,8 +32,7 @@ mod comment_spans;
 mod giant_interpolations;
 mod native_literals;
 pub(crate) use giant_interpolations::{
-    generate_isolated_expression_chunks as generate_isolated_interpolations,
-    should_isolate_interpolations,
+    generate_isolated_interpolations, should_isolate_interpolations,
 };
 
 /// Generate template expressions, compacting recognized v-if chains into

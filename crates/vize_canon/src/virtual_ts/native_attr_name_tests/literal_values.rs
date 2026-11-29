@@ -5,7 +5,7 @@ const OPEN: &str = "  void (() => {\n";
 
 #[test]
 fn literal_native_values_keep_every_value_mapping_across_chunks() {
-    for (checks, chunks) in [(511, 0), (512, 2), (513, 3), (8192, 32)] {
+    for (checks, chunks) in [(511, 0), (512, 8), (513, 9), (8192, 128)] {
         let template = ELEMENT.repeat(checks - 1) + "<video :srcObject.prop=\"0\" />\n";
         let output = generate_template_at(&template, true, "const ready = true;", 37);
         assert_eq!(output.code.matches(OPEN).count(), chunks);
@@ -22,14 +22,6 @@ fn literal_native_values_keep_every_value_mapping_across_chunks() {
                 .matches("void __vize_native_prop_check_")
                 .count(),
             if chunks == 0 { checks } else { 0 }
-        );
-        assert_eq!(
-            output
-                .code
-                .lines()
-                .filter(|line| line.trim_start().starts_with("__vize_native_prop_check_"))
-                .count(),
-            if chunks == 0 { 0 } else { checks }
         );
         let actual = output
             .mapping
@@ -48,6 +40,20 @@ fn literal_native_values_keep_every_value_mapping_across_chunks() {
         let at = template.rfind('0').unwrap();
         expected.push((37 + at..37 + at + 1, "0"));
         assert_eq!(actual, expected, "complete authored value sequence");
+        let reads = output
+            .code
+            .lines()
+            .filter_map(|line| line.trim_start().strip_prefix("__vize_native_prop_check_"))
+            .collect::<Vec<_>>();
+        let expected_reads = if chunks == 0 {
+            Vec::new()
+        } else {
+            expected
+                .iter()
+                .map(|(range, _)| format!("{}; // VBind", range.start - 37))
+                .collect()
+        };
+        assert_eq!(reads, expected_reads, "complete read-marker sequence");
     }
 }
 
@@ -65,6 +71,7 @@ fn native_literal_isolation_retains_dynamic_and_ambiguous_scopes() {
         format!("{literal}<!-- __vize_native_prop_check_31 -->"),
         format!("{literal}<!-- \\u005f -->"),
         format!("{literal}<!-- &amp; -->"),
+        format!("<section v-if=\"value\">{literal}</section>"),
     ]
     .into_iter()
     .enumerate()

@@ -5,6 +5,10 @@ use super::ExpressionListEmitContext;
 use crate::virtual_ts::{VizeMapping, template_binding_access::TemplateBindingAccess};
 use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
 
+// A 16..1024 sweep on 8,192 checks puts both TS7 and tsrs near their
+// checker-time minimum at 64, while retaining a smaller projection.
+const NATIVE_LITERAL_CHUNK: usize = 64;
+
 fn independent_literal(value: &str) -> bool {
     let value = value.trim();
     matches!(value, "null" | "true" | "false")
@@ -59,7 +63,14 @@ pub(super) fn generate(
         },
         ..*context
     };
-    super::generate_isolated_interpolations(ts, mappings, expressions, access, &isolated);
+    super::giant_interpolations::generate_isolated_expression_chunks(
+        ts,
+        mappings,
+        expressions,
+        access,
+        &isolated,
+        NATIVE_LITERAL_CHUNK,
+    );
 }
 
 #[cfg(test)]
