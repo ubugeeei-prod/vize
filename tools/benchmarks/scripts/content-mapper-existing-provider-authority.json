@@ -1,12 +1,9 @@
 {
   "schema": "vize.existing-mapper-provider.v1",
-  "ready": false,
-  "providerKind": "private-release",
+  "ready": true,
   "repository": "ubugeeei-prod/vize",
-  "sourceHead": "7225d5fc548b9d042ec2e43bb621643877e385e3",
-  "source": "7225d5fc548b9d042ec2e43bb621643877e385e3",
-  "tree": "f089d2f9d446f37f3a21d869ed94df031553158f",
-  "releaseSource": "aa24a3e02eeee6d7365a51f739ce61ad237c81ea",
+  "providerKind": "private-release",
+  "producerDriver": "38fac04080ee3930e5f7ce87e35af72562c2fd9b",
   "privateSource": {
     "schema": "vize.private-release-source.v1",
     "source": "7225d5fc548b9d042ec2e43bb621643877e385e3",
@@ -48,11 +45,74 @@
       "crates/vize_canon/src/virtual_ts/scope/closures.rs": "4fc69be0b70b85f8375fded69c75d4d7880dae06349fac26181ae1a62a6a2141"
     }
   },
+  "sourceHead": "7225d5fc548b9d042ec2e43bb621643877e385e3",
+  "source": "7225d5fc548b9d042ec2e43bb621643877e385e3",
+  "tree": "f089d2f9d446f37f3a21d869ed94df031553158f",
+  "releaseSource": "aa24a3e02eeee6d7365a51f739ce61ad237c81ea",
+  "runId": 46220165867,
+  "attempt": 1,
+  "artifact": {
+    "id": 15294451298,
+    "name": "private-release-mapper-7225d5fc548b9d042ec2e43bb621643877e385e3-46220165867-1",
+    "digest": "sha256:c5d8007db31d6bcfe20a22dc6b57dc6bb831eed5b5b70bd801b5f620d229e7f0"
+  },
+  "members": {
+    "source": {
+      "path": "source.json",
+      "sha256": "72d1e52b97225be3661f94aa74537fda0d408eb420df1d1ee71152d2fbf16ab8"
+    },
+    "producer": {
+      "path": "producer-native.json",
+      "sha256": "5a58280e9ee923a3fb2e20df3d5c96e31e0b9a30926dc9641c11895fa89f7411"
+    },
+    "archive-platform": {
+      "path": "archive-platform.json",
+      "sha256": "7d8fd325ac272fa5279ac1a496fe1c9bdfeae9d337924758acbb105df6727f66"
+    },
+    "archive-native": {
+      "path": "archive-native.json",
+      "sha256": "fe7effa55d316776e2fb4aaa5ab8a1466590bd8d38cb060f2151bc346822c590"
+    },
+    "archive-cli": {
+      "path": "archive-cli.json",
+      "sha256": "2edf748fa2f0b6456959400ee2ba6cf7be99db1776be370d4c2ce41852ffdf4b"
+    },
+    "release-build": {
+      "path": "release-build.json",
+      "sha256": "f6c9fea0266ef0304b9dd316c8d5a4204a868f104ac7df533df61b0f035091bf"
+    },
+    "private-build": {
+      "path": "private-build.json",
+      "sha256": "c5dba9a9fe03c50790f3a0a8f0eac12299091760ed05920bf01ba3b2ed344496"
+    }
+  },
+  "packs": {
+    "platform": {
+      "filename": "vizejs-native-linux-x64-gnu-0.474.0.tgz",
+      "sha256": "556c53a7c968feb0da54c1a338e6c81e07c5d431845a9a927ecae20f60fd9d99",
+      "integrity": "sha512-OrEwVNMzuIUF8KJb172EjPyRG4+zAJsTztYoc4jXliQlgRjjqUm1M3cnndMPdLAanWdujh+0vtnDKpqkf2zjsg=="
+    },
+    "native": {
+      "filename": "vizejs-native-0.474.0.tgz",
+      "sha256": "4b3ea2739d78b7ff4853fd58487ab26c3a441f4de5c4897ca631f07b1cfd642a",
+      "integrity": "sha512-R+kd3QYI3VIzIBpNeE4OS49A0ZmrvJ2TF9pfottsT/zhj4jtHJWNAN+/EVT2h5e87d+2FJ78o5tsS/y9q1k+Gg=="
+    },
+    "cli": {
+      "filename": "vize-0.474.0.tgz",
+      "sha256": "fed9f1e98606dc9e71cc46cd9905f8db9848c30bedc7b791928aa35d42765008",
+      "integrity": "sha512-qqgdlBAuUgSQN8rVbso2ekodtNHr0Zq82Cf2KbLbExy/g4OA+IX6bkyDMXkqWK3r8PPoBswxmIY92XQjWIxYDA=="
+    }
+  },
+  "image": {
+    "filename": "vize-vitrine.linux-x64-gnu.node",
+    "bytes": 77976912,
+    "sha256": "286dd5dcc3cef21cf034071e8cc0e125258d25b253a6a79b45c179e33d870741",
+    "token": "cec2e264baa5f1576193479a7479148a"
+  },
   "emitterSources": {
     "crates/vize_canon/src/virtual_ts/scope/native_prop_names/isolation.rs": "e55f9ddc1599feb12237c835255afffea5fa388cb744471d2ae1797a61eefde4",
     "crates/vize_canon/src/virtual_ts/scope/native_prop_names.rs": "0df204e61ddd2e7f0fcdf42c1ff111c9290f9a1963f87ffce512009fe12cc625",
     "crates/vize_canon/src/virtual_ts/scope/closures.rs": "4fc69be0b70b85f8375fded69c75d4d7880dae06349fac26181ae1a62a6a2141"
   },
-  "buildProfile": "Private source Linux GNU release: opt3/fatLTO/codegen-units1; package metadata0.474.0; no published release or500ms qualification",
-  "reason": "Not dispatchable. Root must review the final exact producer/receiver commit, permit one producer-only run, then freeze actual successful producerDriver/run/attempt/artifact ZIP/member/pack/native-token receipts. Source identity and full exact two-binding generated patch are required; no generic dirty-source exception. One receiver dispatch still requires root selection."
+  "buildProfile": "Private Linux GNU release opt3/fatLTO/CGU1/unwind, native symbols retained, Rust1.100.0/Node24.14.1; source private version0.474.0, public baseline0.815.0; no performance qualification"
 }
