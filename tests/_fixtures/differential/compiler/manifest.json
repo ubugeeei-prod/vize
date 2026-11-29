@@ -6899,6 +6899,59 @@
       }
     },
     {
+      "id": "compiler/sfc/vapor-existing-once-12312",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "vapor-existing-once-12312",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "4eed37d9d2067d91aee27ad69bc62adb5f51dd2078a398f7e95ff32d473c6a78"
+          }
+        ]
+      },
+      "reference": {
+        "path": "vapor-existing-once-12312/module.expected.txt",
+        "sha256": "40b5c4da28e3ea823bb2ebb8438be53a87eb1dcaa29a4841c6e7e956c0055664",
+        "source": "Source-built SFC SSR positive control for a nested once element and reactive sibling. The shared Vapor child-lowering correction must preserve these server module bytes; the separately registered JSX inputs and mounted value/handler traces exercise the client defect. Captured with Layout.vue and default SSR options; source CLI validation runs through the existing adapter."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC and Vue markup paths are unavailable (#6835, #6842); Croquis descriptor and armature tokenizer remain legacy-backed."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/vapor-invalid-expression-control-11622",
       "state": "active",
       "targets": [
