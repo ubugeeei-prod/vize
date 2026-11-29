@@ -46,7 +46,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         on_component: bool,
     ) -> Vec<'a, PropNode<'a>> {
         let mut props = self.vec();
-        let mut literal_style = (!on_component && self.literal_styles_active)
+        let mut literal_style = (!on_component && self.vapor_client_active)
             .then(|| self.literal_style_attribute(items))
             .flatten();
         for item in items {
@@ -147,23 +147,23 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                     // `name={}` behaves like a boolean attribute.
                     None => self.boolean_attr(name, name_loc, loc),
                     Some(span) => {
-                        // Vapor JSX listeners are reactive values, including
-                        // arrays and absent handlers. Keep the option suffix
-                        // on the binding so `setListener` owns normalization,
-                        // replacement and the lifetime of a once listener.
-                        // A literal callback already has the right call shape
-                        // and needs no reactive listener-value effect.
-                        let listener_value = self.listener_values.selects(self.current_output_mode)
-                            && !container.expression.as_expression().is_some_and(|value| {
-                                matches!(
-                                    value.get_inner_expression(),
-                                    Expression::ArrowFunctionExpression(_)
-                                        | Expression::FunctionExpression(_)
-                                )
-                            });
-                        if !listener_value && let Some((ev, mods)) = split_on_event_modifiers(name)
-                        {
-                            self.von_modifier_prop(&ev, attr.name.span(), span, &mods, loc)
+                        if let Some((ev, mods)) = split_on_event_modifiers(name) {
+                            // JSX listener values need runtime normalization
+                            // and replacement. Literal callbacks retain direct
+                            // attachment without a reactive value effect.
+                            let listener_value = self.vapor_client_active
+                                && !container.expression.as_expression().is_some_and(|value| {
+                                    matches!(
+                                        value.get_inner_expression(),
+                                        Expression::ArrowFunctionExpression(_)
+                                            | Expression::FunctionExpression(_)
+                                    )
+                                });
+                            if listener_value {
+                                self.bind_prop(name, attr.name.span(), span, loc)
+                            } else {
+                                self.von_modifier_prop(&ev, attr.name.span(), span, &mods, loc)
+                            }
                         } else {
                             self.bind_prop(name, attr.name.span(), span, loc)
                         }

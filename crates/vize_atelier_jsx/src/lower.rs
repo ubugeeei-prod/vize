@@ -48,11 +48,9 @@ use crate::span::SpanMapper;
 /// site instead of widening three signatures each time.
 #[derive(Clone, Copy, Default)]
 pub(crate) struct BabelLoweringOptions<'m> {
-    /// Client listener values need runtime normalization; SSR keeps event ops.
-    pub listener_values: ListenerValueTarget,
-    /// Pure style evaluation is a native CSR target decision, independent of
-    /// compatibility semantics. Generic/tooling lowering leaves it disabled.
-    pub literal_styles: LiteralStyleTarget,
+    /// Select client Vapor lowering independently of compatibility semantics.
+    /// Generic tooling and server lowering leave it disabled.
+    pub vapor_client: VaporClientTarget,
     /// Whether the current compilation can emit Babel-compatible VDOM output.
     /// SSR has its own backend and must not inherit VDOM-only lowering rules.
     pub vdom_compat: bool,
@@ -70,29 +68,11 @@ pub(crate) struct BabelLoweringOptions<'m> {
 }
 
 #[derive(Clone, Copy, Default)]
-pub(crate) enum LiteralStyleTarget {
+pub(crate) enum VaporClientTarget {
     #[default]
     Disabled,
     SelectedVapor,
     AllVapor,
-}
-
-#[derive(Clone, Copy, Default)]
-pub(crate) enum ListenerValueTarget {
-    #[default]
-    Disabled,
-    SelectedVapor,
-    AllVapor,
-}
-
-impl ListenerValueTarget {
-    fn selects(self, mode: crate::JsxOutputMode) -> bool {
-        matches!(self, Self::AllVapor)
-            || matches!(
-                (self, mode),
-                (Self::SelectedVapor, crate::JsxOutputMode::Vapor)
-            )
-    }
 }
 
 /// Arena box, for call sites that cannot hold a `&self` borrow across the
@@ -112,7 +92,6 @@ pub struct Lowerer<'a, 'm, 's: 'a> {
     scoping: Option<Scoping>,
     stable_component_bindings: Option<vize_l0::FxHashSet<oxc_syntax::symbol::SymbolId>>,
     current_output_mode: crate::JsxOutputMode,
-    listener_values: ListenerValueTarget,
     boolean_bindings: BooleanBindings,
     custom_element_spans: std::vec::Vec<(u32, u32)>,
     babel_vdom_lane: bool,
@@ -120,8 +99,8 @@ pub struct Lowerer<'a, 'm, 's: 'a> {
     object_slots_helper: Option<String>,
     babel_vdom_compat_allowed: bool,
     babel_vdom_compat_active: bool,
-    literal_style_target: LiteralStyleTarget,
-    literal_styles_active: bool,
+    vapor_client_target: VaporClientTarget,
+    vapor_client_active: bool,
     diagnostics: std::vec::Vec<JsxDiagnostic>,
     /// `<style scoped>` blocks extracted from the render root currently being
     /// lowered, in source order. Drained by [`Self::take_scoped_styles`] once
@@ -161,7 +140,6 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             scoping,
             stable_component_bindings: None,
             current_output_mode: crate::JsxOutputMode::Vdom,
-            listener_values: babel.listener_values,
             boolean_bindings: BooleanBindings::default(),
             custom_element_spans: std::vec::Vec::new(),
             babel_vdom_lane: babel.vdom_lane,
@@ -169,8 +147,8 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             object_slots_helper: babel.object_slots_helper.map(String::from),
             babel_vdom_compat_allowed: babel.vdom_compat,
             babel_vdom_compat_active: false,
-            literal_style_target: babel.literal_styles,
-            literal_styles_active: false,
+            vapor_client_target: babel.vapor_client,
+            vapor_client_active: false,
             diagnostics: std::vec::Vec::new(),
             pending_styles: std::vec::Vec::new(),
             pending_vdom_value_children: false,
@@ -310,17 +288,17 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     pub(crate) fn set_current_output_mode(&mut self, mode: crate::JsxOutputMode) {
         self.current_output_mode = mode;
         self.babel_vdom_compat_active = self.babel_vdom_lane && mode == crate::JsxOutputMode::Vdom;
-        self.literal_styles_active = match self.literal_style_target {
-            LiteralStyleTarget::Disabled => false,
-            LiteralStyleTarget::SelectedVapor => mode == crate::JsxOutputMode::Vapor,
-            LiteralStyleTarget::AllVapor => true,
+        self.vapor_client_active = match self.vapor_client_target {
+            VaporClientTarget::Disabled => false,
+            VaporClientTarget::SelectedVapor => mode == crate::JsxOutputMode::Vapor,
+            VaporClientTarget::AllVapor => true,
         };
     }
 
     /// Whether the shared L1→L2 JSX lowering produces this root's L2: native
     /// client VDOM, where a sole expression child is a JSX child value.
     pub(crate) fn admits_level_l2(&self) -> bool {
-        self.owns_native_vdom_child_values() && !self.literal_styles_active
+        self.owns_native_vdom_child_values() && !self.vapor_client_active
     }
 
     pub(crate) fn scoping(&self) -> Option<&Scoping> {

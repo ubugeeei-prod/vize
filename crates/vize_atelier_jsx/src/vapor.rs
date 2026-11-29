@@ -83,20 +83,15 @@ pub fn compile_to_vapor(
         source,
         lang,
         crate::compat::JsxCompatMode::Native,
-        // Keep the generic lower_source entrypoint's existing default mode;
-        // AllVapor selects this one optimization independently. Other lazy
-        // lowering facts must not gain new authority in a composed backend.
+        // Keep the generic entrypoint's default output mode. This composed
+        // entry explicitly owns client Vapor lowering; server output keeps
+        // the generic lowering contract.
         JsxOutputMode::Vdom,
         crate::lower::BabelLoweringOptions {
-            listener_values: if options.ssr {
-                crate::lower::ListenerValueTarget::Disabled
+            vapor_client: if options.ssr {
+                crate::lower::VaporClientTarget::Disabled
             } else {
-                crate::lower::ListenerValueTarget::AllVapor
-            },
-            literal_styles: if options.ssr {
-                crate::lower::LiteralStyleTarget::Disabled
-            } else {
-                crate::lower::LiteralStyleTarget::AllVapor
+                crate::lower::VaporClientTarget::AllVapor
             },
             ..Default::default()
         },
