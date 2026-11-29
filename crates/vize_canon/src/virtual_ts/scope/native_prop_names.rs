@@ -13,12 +13,16 @@ use crate::{
 use vize_carton::{FxHashSet, append, is_native_tag};
 use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 
+mod isolation;
+use isolation::NameCheckChunks;
+
 pub(super) fn emit(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     root: &RootNode<'_>,
     offset: u32,
     vue3_compiler_target: bool,
+    summary: &vize_croquis::Croquis,
 ) {
     let expected_native_owners =
         if vue3_compiler_target && root.source.contains("@vue-expect-error") {
@@ -36,16 +40,19 @@ pub(super) fn emit(
         } else {
             FxHashSet::default()
         };
+    let mut chunks = NameCheckChunks::default();
     for child in &root.children {
         visit(
             ts,
             mappings,
             child,
             offset,
-            vue3_compiler_target,
-            &expected_native_owners,
+            (vue3_compiler_target, &expected_native_owners),
+            &mut chunks,
+            (root, summary),
         );
     }
+    chunks.finish_run(ts);
 }
 
 fn visit(
@@ -53,9 +60,11 @@ fn visit(
     mappings: &mut Vec<VizeMapping>,
     child: &TemplateChildNode<'_>,
     offset: u32,
-    vue3_compiler_target: bool,
-    expected_native_owners: &FxHashSet<(usize, usize)>,
+    native_options: (bool, &FxHashSet<(usize, usize)>),
+    chunks: &mut NameCheckChunks,
+    owner: (&RootNode<'_>, &vize_croquis::Croquis),
 ) {
+    let (vue3_compiler_target, expected_native_owners) = native_options;
     let TemplateChildNode::Element(element) = child else {
         return;
     };
@@ -69,6 +78,7 @@ fn visit(
         .iter()
         .any(|prop| matches!(prop, PropNode::Directive(d) if d.name == "slot"));
     if fragment && !slot_template {
+        chunks.finish_run(ts);
         emit_fragment_prop_names(ts, mappings, element, offset);
     }
     // Vue 3 accepts intrinsic names that `NativeElements` does not list.
@@ -94,6 +104,7 @@ fn visit(
                         continue;
                     }
                     if binds_dom_property(directive) {
+                        chunks.finish_run(ts);
                         emit_dom_property_name(
                             ts,
                             mappings,
@@ -118,6 +129,7 @@ fn visit(
             ) else {
                 continue;
             };
+            chunks.before_check(ts, mappings.len());
             let partial = crate::virtual_ts::generated_names::lib("Partial");
             append!(
                 *ts,
@@ -138,17 +150,11 @@ fn visit(
                     ..(offset + location.span.end) as usize,
                 sub_spans: Vec::new(),
             });
+            chunks.after_check(ts, mappings, owner);
         }
     }
     for child in &element.children {
-        visit(
-            ts,
-            mappings,
-            child,
-            offset,
-            vue3_compiler_target,
-            expected_native_owners,
-        );
+        visit(ts, mappings, child, offset, native_options, chunks, owner);
     }
 }
 

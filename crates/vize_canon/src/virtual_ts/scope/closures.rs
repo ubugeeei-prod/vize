@@ -76,6 +76,7 @@ pub(super) fn emit_scope_closures(
             root,
             template_offset,
             check_options.accepts_vue3_intrinsic_attrs(),
+            summary,
         );
     }
     let dynamic_aliases = super::dynamic_component::DynamicComponentAliases::collect(
