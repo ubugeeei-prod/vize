@@ -72,7 +72,18 @@ async function development(cohort: Cohort, browser: Browser) {
 
 async function production(cohort: Cohort, browser: Browser) {
   const { artifacts, workspace, binding, environment } = stage(cohort, `${cohort.id}-production`);
-  const result = await runProduction(cohort, workspace, browser, artifacts, environment);
+  // CI checks with the CLI built from this source, a local run with the installed one.
+  const cli = process.env.GITHUB_SHA
+    ? sourceCli(root, artifacts)
+    : path.join(workspace, "node_modules/.bin/vize");
+  const result = await runProduction(
+    cohort,
+    workspace,
+    browser,
+    artifacts,
+    environment,
+    stock ? undefined : cli,
+  );
   const nativeEvents =
     binding && custody ? verifySourceCompiles(binding.calls, custody, []) : undefined;
   return { ...result, nativeEvents };

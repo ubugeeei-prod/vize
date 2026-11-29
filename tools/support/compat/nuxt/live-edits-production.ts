@@ -1,9 +1,10 @@
 // Build the Vapor consumers for production and use the result: one copy of every
 // runtime package, the same user plugin order, and the same VDOM and Vapor pages.
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { at, readJson } from "../../json-value.ts";
+import { asArray, asString, at, readJson } from "../../json-value.ts";
 import { freePort } from "./host-types.ts";
 import type { Browser } from "./host-types.ts";
 import { startServer, stopHost } from "./live-edits-hosts.ts";
@@ -42,12 +43,72 @@ export function readUserPluginCalls(workspace: string): string[] {
   return calls.split("\n").toSorted((a, b) => environment(a).localeCompare(environment(b)));
 }
 
+const TYPED = `<script setup lang="ts">
+const { public: config } = useRuntimeConfig();
+const release: number = config.release;
+</script>
+
+<template>
+  <LiveLeaf :label="1" />
+  <LiveLeaf :label="String(release)" />
+</template>
+`;
+
+/** The types Nuxt generated for the built project, as `vize check` reads them. */
+async function checkGeneratedTypes(workspace: string, cli: string) {
+  fs.writeFileSync(
+    path.join(workspace, "tsconfig.json"),
+    JSON.stringify({ extends: "./.nuxt/tsconfig.json" }) + "\n",
+  );
+  fs.writeFileSync(path.join(workspace, "app/pages/typed.vue"), TYPED);
+  const check = spawn(cli, ["check", "app", "--format", "json"], {
+    cwd: workspace,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let [stdout, stderr] = ["", ""];
+  check.stdout.on("data", (chunk: Buffer) => (stdout += chunk.toString()));
+  check.stderr.on("data", (chunk: Buffer) => (stderr += chunk.toString()));
+  const status = await new Promise((resolve, reject) => {
+    check.once("error", reject);
+    check.once("close", resolve);
+  });
+  assert.equal(status, 1, stderr);
+  const files = asArray(at(JSON.parse(stdout), "files"), "checked files").map((file) => [
+    asString(at(file, "file"), "checked file"),
+    at(file, "diagnostics"),
+  ]);
+  assert.deepEqual(files, [
+    ...[
+      "app.vue",
+      "components/LiveLeaf.vue",
+      "components/PluginOrder.vue",
+      "components/VaporLeaf.vue",
+      "components/VdomLeaf.vue",
+      "pages/index.vue",
+    ].map((file) => [`app/${file}`, []]),
+    [
+      "app/pages/typed.vue",
+      [
+        // An auto-imported composable and an auto-registered component.
+        "error:3:7 [TS2322] Type 'string' is not assignable to type 'number'.",
+        `error:7:14 [TS2322] Type 'number' is not assignable to type 'string'. (source: <LiveLeaf :label="1" />; binding: 'label')`,
+      ],
+    ],
+    ...["pages/vapor.vue", "plugins/vapor.client.ts", "shared.ts", "store.ts"].map((file) => [
+      `app/${file}`,
+      [],
+    ]),
+  ]);
+  return files;
+}
+
 export async function runProduction(
   cohort: Cohort,
   workspace: string,
   browser: Browser,
   artifacts: string,
   environment: NodeJS.ProcessEnv,
+  cli: string | undefined,
 ) {
   const nuxt = cohort.id !== "vite-plus";
   // The other consumers are still being edited, so the build must not block them.
@@ -70,6 +131,7 @@ export async function runProduction(
     userPluginCalls(nuxt ? ["client", "ssr"] : ["client"]),
     `${cohort.id} user plugin calls`,
   );
+  const checked = nuxt && cli ? await checkGeneratedTypes(workspace, cli) : undefined;
   if (nuxt) {
     // Nitro traces the server's packages into one directory.
     const server = path.join(workspace, ".output/server/node_modules");
@@ -143,5 +205,5 @@ export async function runProduction(
     await page.close();
     await stopHost(host);
   }
-  return { packages, calls };
+  return { packages, calls, checked };
 }
