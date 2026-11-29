@@ -36,6 +36,7 @@ import {
 import { ownedProbeAuthority, runtimeProviderView } from "./typecheck-owned-pair-runtime.ts";
 import { requireMeasurementRunner, runOwnedInvocation } from "./typecheck-owned-pair-run.ts";
 import { assertNativeLiteralProjection } from "./typecheck-owned-native-literals.ts";
+import { requestedOsCacheEviction } from "./typecheck-owned-os-cache.ts";
 import { hostArgs } from "./typecheck-corpus-pair-host.ts";
 import { checkerBusyMs, checkMsByFile } from "./typecheck-corpus-pair-projection.ts";
 import { hostCorsaPath } from "./typecheck-corpus-pair-batch.ts";
@@ -138,6 +139,7 @@ async function main() {
   ];
   const providerBefore = providerClosure(providers);
   writeJson(join(out, "providers-before.json"), providerBefore);
+  const evictsOsCaches = requestedOsCacheEviction();
   const experiment = {
     driverSource: sourceRevision(root),
     sources,
@@ -148,10 +150,14 @@ async function main() {
     node: process.version,
     runnerImage: process.env.ImageVersion,
     processCold: true,
-    coldDefinition:
-      "cold is the first timed process AFTER untimed admissions/probes; no OS page-cache eviction",
+    coldDefinition: evictsOsCaches
+      ? "every invocation follows Linux sync and drop_caches=3, including calls after admissions/probes"
+      : "cold is the first timed process AFTER untimed admissions/probes; no OS page-cache eviction",
     userCache: "fresh empty for every call",
-    pageCache: "uncontrolled OS page cache; warm denotes order, not persistent checker",
+    osPageCacheEviction: evictsOsCaches,
+    pageCache: evictsOsCaches
+      ? "page/dentry/inode caches evicted before every invocation; warm denotes order only"
+      : "uncontrolled OS page cache; warm denotes order, not persistent checker",
     nativeHook:
       "actual loaded image/token observed in each Node tree; hook overhead included symmetrically",
     workloadIds: workloads,
