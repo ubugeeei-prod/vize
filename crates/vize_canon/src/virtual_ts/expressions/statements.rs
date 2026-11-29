@@ -10,7 +10,7 @@ use super::component_ref_callbacks::generate_component_ref_callback_statement;
 use super::directive_values::generate_directive_value_statement;
 use super::native_props::generate_native_prop_statement;
 use super::reserved_props::{map_rewritten_binding_source, rewrite_reserved_template_binding};
-use super::statement_guard::generate_vif_guard_expression;
+use super::statement_guard::{generate_vif_guard_expression, guarded_callback_reads};
 use super::ts_suppression_comments::{
     expression_source_for_typecheck, inference_callback_parameters_on_ignored_lines,
 };
@@ -25,8 +25,7 @@ use std::borrow::Cow;
 use vize_carton::{CompactString, FxHashSet, String, append, cstr, profile};
 use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
 use vize_croquis::drawer::{
-    EventHandlerExpression, classify_event_handler, extract_identifier_refs_checked,
-    strip_js_comments_with_offsets,
+    EventHandlerExpression, classify_event_handler, strip_js_comments_with_offsets,
 };
 
 mod comment_spans;
@@ -34,34 +33,6 @@ mod giant_interpolations;
 pub(crate) use giant_interpolations::{
     generate_isolated_interpolations, should_isolate_interpolations,
 };
-
-pub(crate) fn guarded_callback_reads(expr: &TemplateExpression) -> Vec<CompactString> {
-    let Some(guard) = expr.vif_guard.as_deref() else {
-        return Vec::new();
-    };
-    if expr.kind != TemplateExpressionKind::VOn
-        || !matches!(
-            classify_event_handler(expr.content.as_str()),
-            EventHandlerExpression::Callback { .. }
-        )
-    {
-        return Vec::new();
-    }
-    let Some(callback_reads) = extract_identifier_refs_checked(expr.content.as_str()) else {
-        return Vec::new();
-    };
-    let Some(guard_reads) = extract_identifier_refs_checked(guard) else {
-        return Vec::new();
-    };
-    let guarded: FxHashSet<_> = guard_reads.into_iter().map(|read| read.name).collect();
-    let mut emitted = FxHashSet::default();
-    callback_reads
-        .into_iter()
-        .filter_map(|read| {
-            (guarded.contains(&read.name) && emitted.insert(read.name.clone())).then_some(read.name)
-        })
-        .collect()
-}
 
 /// Generate template expressions, compacting recognized v-if chains into
 /// TypeScript control-flow blocks.

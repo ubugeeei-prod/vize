@@ -7,8 +7,39 @@ use super::{
 use crate::virtual_ts::scope::{append_chained_vif_condition_open, append_chained_vif_guard_close};
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use crate::virtual_ts::{VizeMapping, helpers::generated_text_range};
-use vize_carton::{append, profile};
-use vize_croquis::TemplateExpression;
+use vize_carton::{CompactString, FxHashSet, append, profile};
+use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
+use vize_croquis::drawer::{
+    EventHandlerExpression, classify_event_handler, extract_identifier_refs_checked,
+};
+
+pub(crate) fn guarded_callback_reads(expr: &TemplateExpression) -> Vec<CompactString> {
+    let Some(guard) = expr.vif_guard.as_deref() else {
+        return Vec::new();
+    };
+    if expr.kind != TemplateExpressionKind::VOn
+        || !matches!(
+            classify_event_handler(expr.content.as_str()),
+            EventHandlerExpression::Callback { .. }
+        )
+    {
+        return Vec::new();
+    }
+    let Some(callback_reads) = extract_identifier_refs_checked(expr.content.as_str()) else {
+        return Vec::new();
+    };
+    let Some(guard_reads) = extract_identifier_refs_checked(guard) else {
+        return Vec::new();
+    };
+    let guarded: FxHashSet<_> = guard_reads.into_iter().map(|read| read.name).collect();
+    let mut emitted = FxHashSet::default();
+    callback_reads
+        .into_iter()
+        .filter_map(|read| {
+            (guarded.contains(&read.name) && emitted.insert(read.name.clone())).then_some(read.name)
+        })
+        .collect()
+}
 
 pub(super) fn generate_vif_guard_expression(
     ts: &mut crate::virtual_ts::TextBuf,

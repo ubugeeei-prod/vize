@@ -77,9 +77,10 @@ pub(crate) use prop_sources::{
 pub(crate) use reserved_props::{
     map_rewritten_template_binding, rewrite_reserved_template_binding,
 };
+pub(crate) use statement_guard::guarded_callback_reads;
 pub(crate) use statements::{
     ExpressionListEmitContext, generate_expressions, generate_expressions_in_enclosing_guard,
-    generate_isolated_interpolations, guarded_callback_reads, should_isolate_interpolations,
+    generate_isolated_interpolations, should_isolate_interpolations,
 };
 pub(crate) use ts_suppression_comments::{
     CallbackParameterRewrite, callback_parameters_on_ignored_line,
