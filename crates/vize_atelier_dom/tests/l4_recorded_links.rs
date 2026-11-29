@@ -316,6 +316,43 @@ fn recorded_links_keep_cached_values_and_directive_arguments_at_their_tokens() {
 }
 
 #[test]
+fn recorded_cached_text_runs_keep_the_compatibility_maps() {
+    let surface = surfaces()
+        .into_iter()
+        .find(|surface| surface.compat.inline)
+        .expect("the setup-inline surface records cached trees");
+    let cases = [
+        (
+            "cached-child-text-run",
+            "<svg><g title=\"abc\">a<![CDATA[b]]>c</g>{{ msg }}</svg>",
+            0,
+        ),
+        (
+            "cached-array-text-runs",
+            "<svg><g>a<![CDATA[b]]>c</g><g>x<![CDATA[y]]>z</g></svg>",
+            1,
+        ),
+        (
+            "cached-escaped-text-run",
+            r#"<svg><g>é<![CDATA["\]]>終</g>{{ msg }}</svg>"#,
+            0,
+        ),
+        (
+            "cached-text-run-empty-sections",
+            "<svg><g><![CDATA[]]>a<![CDATA[]]>b<![CDATA[]]></g>{{ msg }}</svg>",
+            0,
+        ),
+    ];
+    for (name, source, arrays) in cases {
+        let reference = compat(source, &surface.compat).expect("compatibility cached text run");
+        let actual = recorded(source, &surface).expect("recorded cached text run");
+        assert_eq!(actual.0.matches("_cache[").count(), 2, "{name}");
+        assert_eq!(actual.0.matches("[...(_cache[").count(), arrays, "{name}");
+        assert_eq!(actual, reference, "{name}: whole module and map");
+    }
+}
+
+#[test]
 fn recorded_links_rebuild_the_compatibility_map_for_the_construct_matrix() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/davinci-matrix");
     let mut files: Vec<(std::string::String, std::string::String)> = std::fs::read_dir(&root)

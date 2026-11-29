@@ -32,6 +32,16 @@ impl<L: DomLinks> EmitCx<'_, L> {
             );
         }
         self.link_static_props(cursor, element);
+        if element.children.ops.len() > 1
+            && element
+                .children
+                .ops
+                .iter()
+                .all(|op| matches!(op, Op::Text(_)))
+        {
+            self.link_cached_text_run(cursor, element);
+            return;
+        }
         for op in element.children.ops.iter() {
             match op {
                 Op::Element(child) => {
@@ -49,6 +59,32 @@ impl<L: DomLinks> EmitCx<'_, L> {
                 }
                 _ => {}
             }
+        }
+    }
+
+    fn link_cached_text_run(&mut self, cursor: &mut usize, element: &vize_l2::op::ElementOp<'_>) {
+        // The cached writer concatenates all-text children into one token.
+        // Foreign CDATA can leave several L2 texts here, while the legacy
+        // parser merges them into one text with one encompassing source span.
+        let mut escaped = vize_l0::String::default();
+        let mut span: Option<vize_l0::Span> = None;
+        for op in element.children.ops.iter() {
+            let Op::Text(text) = op else {
+                return;
+            };
+            if text.content.is_empty() {
+                continue;
+            }
+            escaped.push_str(super::super::js::escape_js_string(text.content).as_str());
+            span = Some(vize_l0::Span::new(
+                span.map_or(text.span.start, |span| span.start),
+                text.span.end,
+            ));
+        }
+        let Some(span) = span else { return };
+        let quoted = vize_l0::cstr!("\"{escaped}\"");
+        if let Some(start) = self.find_written(cursor, quoted.as_str()) {
+            self.link_written(start + 1, start + 1 + escaped.len(), span, None);
         }
     }
 
