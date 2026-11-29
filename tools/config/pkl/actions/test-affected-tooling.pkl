@@ -43,6 +43,12 @@ runs {
     }
     ci.use("./.github/actions/setup-rust-script")
     new Dynamic {
+      name = "Clear prior named LSP and oracle observations"
+      `if` = "${{ always() }}"
+      shell = "bash"
+      run = ci.actionScript("clear-prior-named-observations.sh")
+    }
+    new Dynamic {
       name = "Select the same affected tooling tests as the planner"
       id = "plan"
       shell = "bash"

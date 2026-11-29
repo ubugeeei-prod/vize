@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { readAutomationPrograms } from "./support/automation-source.ts";
+import { automationShellPath, readAutomationPrograms } from "./support/automation-source.ts";
 
 test("affected tooling retains whole named failures without admitting caches, binaries or other suites", () => {
   const action = parse(
@@ -71,4 +74,50 @@ test("affected tooling retains whole named failures without admitting caches, bi
   assert.equal(tests?.["continue-on-error"], undefined);
   const cases = steps.find((step) => step.name === "Upload tooling test cases");
   assert.equal(cases?.with?.path, "${{ runner.temp }}/test-cases-tooling-${{ inputs.shard }}.json");
+});
+
+test("a restored sticky target cannot relabel a prior observation or remove other evidence", () => {
+  const action = parse(
+    readAutomationPrograms(".github/actions/test-affected-tooling/action.yml"),
+  ) as {
+    runs: { steps: { name?: string; id?: string; if?: string; run?: string }[] };
+  };
+  const steps = action.runs.steps;
+  const clear = steps.find((step) => step.name === "Clear prior named LSP and oracle observations");
+  assert.ok(clear?.run);
+  assert.equal(clear.if, "${{ always() }}");
+  assert.ok(steps.indexOf(clear) < steps.findIndex((step) => step.id === "tests"));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "lsp-oracle-capture-freshness-"));
+  const stale = [
+    "target/differential/lsp-history-failures.json",
+    "target/differential/template-ref-global-admission/CustomConst/authored-inputs.json",
+    "target/differential/fallthrough-listener-inputs/template-ref-admission-global-customconst-valid/process.json",
+    "target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-process.json",
+  ];
+  const preserved = [
+    "target/ci/vize.source-build.json",
+    "target/ci/vize.differential-build.json",
+    "npm/native/.artifacts/native/build-token-receipt.json",
+    "target/differential/compiler-default.json",
+    "target/differential/fallthrough-listener-inputs/unrelated/process.json",
+  ];
+  try {
+    for (const relative of [...stale, ...preserved]) {
+      fs.mkdirSync(path.dirname(path.join(directory, relative)), { recursive: true });
+      fs.writeFileSync(path.join(directory, relative), relative);
+    }
+    const script = automationShellPath(clear.run);
+    for (let run = 0; run < 2; run++) {
+      const result = spawnSync("bash", ["-euo", "pipefail", script], {
+        cwd: directory,
+        encoding: "utf8",
+      });
+      assert.equal(result.status, 0, result.stderr);
+      for (const relative of stale) assert.ok(!fs.existsSync(path.join(directory, relative)));
+      for (const relative of preserved)
+        assert.equal(fs.readFileSync(path.join(directory, relative), "utf8"), relative);
+    }
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
 });

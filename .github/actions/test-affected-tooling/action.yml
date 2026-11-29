@@ -33,6 +33,10 @@ runs:
         key: test-scripts
         cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}-shard-1
     - uses: ./.github/actions/setup-rust-script
+    - name: Clear prior named LSP and oracle observations
+      if: ${{ always() }}
+      shell: bash
+      run: . "$GITHUB_ACTION_PATH/scripts/clear-prior-named-observations.sh"
     - name: Select the same affected tooling tests as the planner
       id: plan
       shell: bash
