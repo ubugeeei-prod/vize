@@ -187,7 +187,7 @@ fn moved_owners_keep_original_storage_and_short_reborrow_identity() {
     let arena = Allocator::default();
     let source = "{{ 雪 | wrap(&quot;後&quot;, 2,) }}";
     let original = surface::parse_component(&arena, source).unwrap();
-    let child_pointer = &original.tree().children[0] as *const SurfaceChild<'_>;
+    let child_pointer = &raw const original.tree().children[0];
     let ast_pointer = original.bindings()[0]
         .admitted()
         .unwrap()

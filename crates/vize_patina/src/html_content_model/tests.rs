@@ -45,7 +45,7 @@ mod checker_tests {
     fn fact_table_loads_with_every_row() {
         assert_eq!(facts().universe().count(), 146);
         let mut defects = Vec::new();
-        crate::html_content_model::facts::Facts::parse_reporting(
+        crate::html_content_model::facts::load::ParsedFacts::parse_reporting(
             crate::html_content_model::facts::WHATWG_TSV,
             &mut defects,
         );

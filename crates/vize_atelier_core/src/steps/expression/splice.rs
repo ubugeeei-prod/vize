@@ -136,7 +136,7 @@ pub(super) fn splice_replacements(
 #[cfg(test)]
 mod tests {
     use super::{splice_insertions, splice_replacements};
-    use vize_l0::{FxHashSet, String, string_builder::TextBuf};
+    use vize_l0::{FxHashSet, String};
 
     /// The retired string-rewriting loop, kept verbatim as the test oracle:
     /// stable descending sort, then end-to-start `insert_str` with the

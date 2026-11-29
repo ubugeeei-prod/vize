@@ -27,6 +27,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use vize_carton::{FxHashSet, cstr};
+use vize_croquis::script_parser::ScriptParses;
 use vize_croquis::types::ResolvedTypeWorld;
 use vize_croquis::types::world::{TypeExportBinding, TypeModule, TypeModuleReference};
 
@@ -97,60 +98,129 @@ impl ScriptCompileContext {
         is_tsx: bool,
         sources: &TypeSourceSnapshot,
     ) -> ResolvedTypeWorld {
+        self.resolve_type_world_with_parses(None, filename, normal_script, is_tsx, sources)
+    }
+
+    /// [`Self::resolve_type_world_with_sources`], reading the root script
+    /// through the projection's shared parses when given.
+    pub fn resolve_type_world_with_parses(
+        &self,
+        parses: Option<&ScriptParses<'_>>,
+        filename: &str,
+        normal_script: Option<&str>,
+        is_tsx: bool,
+        sources: &TypeSourceSnapshot,
+    ) -> ResolvedTypeWorld {
+        walk_world(
+            self.root_module(parses, filename, normal_script, is_tsx, sources),
+            sources,
+        )
+    }
+
+    /// The root script alone when `settled` accepts it, the full world
+    /// otherwise.
+    ///
+    /// In the root-only world no import is resolved, followed or read, so a
+    /// lookup that reaches one answers `MissingModule`. A property resolution
+    /// over it is therefore `complete` only when it never left the root
+    /// script, and that answer equals the full world's: the root module is
+    /// the same parse, and its own declarations shadow every import.
+    ///
+    /// The root-only world holds no imported module, so it must not reach a
+    /// reader that resolves member types across modules.
+    pub(crate) fn resolve_type_world_beyond_root(
+        &self,
+        parses: Option<&ScriptParses<'_>>,
+        filename: &str,
+        normal_script: Option<&str>,
+        is_tsx: bool,
+        sources: &TypeSourceSnapshot,
+        settled: impl FnOnce(&ResolvedTypeWorld) -> bool,
+    ) -> ResolvedTypeWorld {
+        let root = self.root_module(parses, filename, normal_script, is_tsx, sources);
+        let mut world = ResolvedTypeWorld {
+            root_module: root.1.clone(),
+            ..ResolvedTypeWorld::default()
+        };
+        world
+            .modules
+            .insert(root.1.clone(), Arc::new(root.2.0.clone()));
+        if settled(&world) {
+            return world;
+        }
+        walk_world(root, sources)
+    }
+
+    // Root text belongs to this caller, including unsaved buffers and
+    // combined normal/setup scripts. Never reuse it by path. Immutable
+    // snapshot dependencies share one resolved module per snapshot.
+    fn root_module(
+        &self,
+        parses: Option<&ScriptParses<'_>>,
+        filename: &str,
+        normal_script: Option<&str>,
+        is_tsx: bool,
+        sources: &TypeSourceSnapshot,
+    ) -> RootModule {
         let path = sources.public_identity(Path::new(filename));
         let root_module = path_key(&path);
         let source = normal_script.map_or_else(
             || self.source.clone(),
             |normal| cstr!("{normal}\n{}", self.source),
         );
-        let mut world = ResolvedTypeWorld {
-            root_module: root_module.clone(),
-            ..ResolvedTypeWorld::default()
-        };
-        // Root text belongs to this caller, including unsaved buffers and
-        // combined normal/setup scripts. Never reuse it by path. Immutable
-        // snapshot dependencies share one resolved module per snapshot.
-        let (module, needed_imports) = parse::parse_shared_module(&source, source_type(is_tsx));
-        let root = Arc::new(resolve_module_targets(
-            module,
-            &needed_imports,
-            &path,
-            sources,
-        ));
-        world.modules.insert(root_module, Arc::clone(&root.module));
-        let mut walk = Walk::default();
-        walk.queue(root, world.modules.len(), sources);
-        // Every visited module enters `world.modules`, so its keys are the
-        // visited set.
-        while let Some((dependency, index)) = walk.next() {
-            let Some(follow) = walk
-                .held
-                .get(dependency)
-                .and_then(|dependency| dependency.follow.get(index))
-            else {
-                continue;
-            };
-            if world.modules.contains_key(follow.identity.as_str()) {
-                continue;
-            }
-            let identity = follow.identity.clone();
-            if world.modules.len() >= MAX_MODULES {
-                world
-                    .modules
-                    .insert(identity, Arc::new(TypeModule::default()));
-                continue;
-            }
-            let Some(resolved) = cells::read(follow, sources, resolve_dependency) else {
-                world
-                    .modules
-                    .insert(identity, Arc::new(TypeModule::default()));
-                continue;
-            };
-            world.modules.insert(identity, Arc::clone(&resolved.module));
-            walk.queue(resolved, world.modules.len(), sources);
-        }
-        world
+        let parsed = parse::parse_shared_module(parses, &source, source_type(is_tsx));
+        (path, root_module, parsed)
     }
+}
+
+/// The root script's identity, module key and parse.
+type RootModule = (PathBuf, vize_carton::CompactString, ParsedTypeModule);
+
+fn walk_world(root: RootModule, sources: &TypeSourceSnapshot) -> ResolvedTypeWorld {
+    let (path, root_module, (module, needed_imports)) = root;
+    let mut world = ResolvedTypeWorld {
+        root_module: root_module.clone(),
+        ..ResolvedTypeWorld::default()
+    };
+    let root = Arc::new(resolve_module_targets(
+        module,
+        &needed_imports,
+        &path,
+        sources,
+    ));
+    world.modules.insert(root_module, Arc::clone(&root.module));
+    let mut walk = Walk::default();
+    walk.queue(root, world.modules.len(), sources);
+    // Every visited module enters `world.modules`, so its keys are the
+    // visited set.
+    while let Some((dependency, index)) = walk.next() {
+        let Some(follow) = walk
+            .held
+            .get(dependency)
+            .and_then(|dependency| dependency.follow.get(index))
+        else {
+            continue;
+        };
+        if world.modules.contains_key(follow.identity.as_str()) {
+            continue;
+        }
+        let identity = follow.identity.clone();
+        if world.modules.len() >= MAX_MODULES {
+            world
+                .modules
+                .insert(identity, Arc::new(TypeModule::default()));
+            continue;
+        }
+        let Some(resolved) = cells::read(follow, sources, resolve_dependency) else {
+            world
+                .modules
+                .insert(identity, Arc::new(TypeModule::default()));
+            continue;
+        };
+        world.modules.insert(identity, Arc::clone(&resolved.module));
+        walk.queue(resolved, world.modules.len(), sources);
+    }
+    world
 }
 
 /// One world's depth-first stack over the follow lists of the modules it

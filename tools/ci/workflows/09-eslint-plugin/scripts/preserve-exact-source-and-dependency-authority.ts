@@ -10,12 +10,15 @@ const files = [
   "npm/linter/eslint/package.json",
   "npm/linter/eslint/src/index.ts",
   "npm/linter/eslint/test/consumer.test.mjs",
-  "npm/linter/eslint/test/packed-consumer.mjs",
+  "npm/linter/eslint/test/packed-consumer.ts",
+  "npm/linter/eslint/test/real-projects.ts",
+  "npm/linter/eslint/test/resolve-bridge-provider.ts",
   "npm/linter/eslint/test/legacy-consumer.ts",
   ".github/workflows/09-eslint-plugin.yml",
   "npm/linter/oxlint/src/eslint.ts",
   "npm/linter/oxlint/src/eslint-source.ts",
   "npm/linter/oxlint/src/native.ts",
+  "npm/linter/oxlint/dist/eslint.mjs",
 ];
 const inputs = Object.fromEntries(
   files.map((file) => {
