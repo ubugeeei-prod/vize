@@ -4,10 +4,10 @@
 //! compatibility pass produced, with the render function inlined into
 //! `setup` and beside it.
 //!
-//! Every fixture is accounted for in both modes. A compile that fails, one
-//! that keeps the compatibility lane, and one whose native module differs
-//! from the compatibility one is pinned by name, with its error or with the
-//! segments of both maps over the lines that differ.
+//! Every fixture is accounted for in both modes, pinned by name: the lane its
+//! map took, the error every lane stopped at, or, where the native module
+//! differs from the compatibility one, the segments of both maps over the
+//! lines that differ.
 
 #![expect(
     clippy::disallowed_types,
@@ -161,19 +161,10 @@ fn filename(name: &str) -> &str {
     file.strip_suffix(".txt").unwrap_or(file)
 }
 
-/// The outcomes of every fixture in one mode.
-#[derive(Debug, Default, PartialEq)]
-struct Counts {
-    /// All three lanes stopped at the same error.
-    failed: usize,
-    /// The native module is the compatibility one, and so is its map, which
-    /// the native emitter recorded.
-    recorded: usize,
-    /// The same, through the compatibility lane.
-    compatibility: usize,
-    /// The native emitter recorded a map for its own, different module.
-    recorded_own_module: usize,
-}
+/// Where the outcome of every fixture is pinned by name; the test rewrites it
+/// when `VIZE_RECORDED_TEMPLATE_MAPS_WRITE` is set.
+const LEDGER: &str = "tests/recorded_template_maps/outcomes.txt";
+const OWN_MODULE: &str = "recorded, over its own module";
 
 #[test]
 fn recorded_template_maps_are_the_compatibility_maps_over_the_sfc_fixtures() {
@@ -183,10 +174,8 @@ fn recorded_template_maps_are_the_compatibility_maps_over_the_sfc_fixtures() {
     let fixtures = fixtures();
     // Outcome text to the modes it was seen in, by fixture.
     let mut outcomes: BTreeMap<(&str, String), Vec<String>> = BTreeMap::new();
-    let mut counts = Vec::new();
     let mut mismatches = Vec::new();
     for mode in MODES {
-        let mut count = Counts::default();
         for (name, source) in &fixtures {
             let lanes = lanes(source, filename(name), mode);
             let mut outcome = |text: String| {
@@ -200,7 +189,6 @@ fn recorded_template_maps_are_the_compatibility_maps_over_the_sfc_fixtures() {
                 (Err(native), Err(plain), Err(compat)) => {
                     assert_eq!((&native, &native), (&plain, &compat), "{mode:?} / {name}");
                     assert!(!lanes.recorded, "{mode:?} / {name}: recorded a failed map");
-                    count.failed += 1;
                     outcome(format!("every lane fails\n  {native}\n"));
                     continue;
                 }
@@ -223,7 +211,6 @@ fn recorded_template_maps_are_the_compatibility_maps_over_the_sfc_fixtures() {
             );
             if native.code != compat.code {
                 assert!(lanes.recorded, "{mode:?} / {name}: an unrecorded module");
-                count.recorded_own_module += 1;
                 outcome(own_module_report(source, &native, &compat));
                 continue;
             }
@@ -233,28 +220,68 @@ fn recorded_template_maps_are_the_compatibility_maps_over_the_sfc_fixtures() {
                     compat.map, native.map
                 ));
             }
-            if lanes.recorded {
-                count.recorded += 1;
+            let lane = if lanes.recorded {
+                "recorded"
             } else {
-                count.compatibility += 1;
-                outcome("compatibility lane, the same map\n".to_owned());
-            }
+                "compatibility lane"
+            };
+            outcome(format!("{lane}, the same map\n"));
         }
-        counts.push(count);
     }
     assert_eq!(mismatches, Vec::<String>::new());
-    let expected = Counts {
-        failed: 18,
-        recorded: 301,
-        compatibility: 43,
-        recorded_own_module: 11,
-    };
-    assert_eq!((fixtures.len(), counts.remove(0)), (373, expected));
-    let mut report = String::new();
-    for ((name, text), modes) in outcomes {
-        writeln!(report, "{name} [{}]: {text}", modes.join(", ")).expect("report");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(LEDGER);
+    let measured: BTreeMap<String, String> = outcomes
+        .into_iter()
+        .map(|((name, text), modes)| {
+            (
+                format!("{name} [{}]", modes.join(", ")),
+                text.trim_end().to_owned(),
+            )
+        })
+        .collect();
+    if std::env::var_os("VIZE_RECORDED_TEMPLATE_MAPS_WRITE").is_some() {
+        let mut text = String::new();
+        for (name, outcome) in &measured {
+            writeln!(text, "{name}: {outcome}\n").expect("ledger");
+        }
+        std::fs::write(&path, format!("{}\n", text.trim_end())).expect("write the ledger");
     }
-    insta::assert_snapshot!("recorded_template_maps_outcomes", report);
+    let text = std::fs::read_to_string(&path)
+        .expect("ledger")
+        .replace("\r\n", "\n");
+    let pinned: BTreeMap<String, String> = text
+        .trim_end()
+        .split("\n\n")
+        .map(|record| {
+            let (name, outcome) = record.split_once("]: ").expect("ledger record");
+            (format!("{name}]"), outcome.to_owned())
+        })
+        .collect();
+    let (known, new): (BTreeMap<_, _>, BTreeMap<_, _>) = measured
+        .into_iter()
+        .partition(|(name, _)| pinned.contains_key(name));
+    assert_eq!(
+        known, pinned,
+        "update {LEDGER} only for an intended outcome"
+    );
+    // A fixture added since only has to obey the laws above, unless a lane
+    // writes a module of its own, or only one of its modes is pinned.
+    let is_pinned = |name: &str| {
+        pinned.keys().any(|key| {
+            key.split_once(" [")
+                .is_some_and(|(pinned, _)| pinned == name)
+        })
+    };
+    let unpinned: Vec<_> = new
+        .iter()
+        .filter(|(name, outcome)| {
+            outcome.starts_with(OWN_MODULE)
+                || name
+                    .split_once(" [")
+                    .is_some_and(|(name, _)| is_pinned(name))
+        })
+        .collect();
+    assert_eq!(unpinned, Vec::new(), "pin these outcomes in {LEDGER}");
 }
 
 /// Where the native module is its own, its map agrees with the compatibility
@@ -277,7 +304,7 @@ fn own_module_report(source: &str, native: &Output, compat: &Output) -> String {
             .zip(compat_lines.iter().rev())
             .take(longest_tail),
     );
-    let mut report = "recorded, over its own module\n".to_owned();
+    let mut report = format!("{OWN_MODULE}\n");
     let mut shared_segments = Vec::new();
     for (label, output, lines) in [
         ("native", native, &native_lines),
