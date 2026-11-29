@@ -82,7 +82,6 @@ export function indentationRuleMetadata(
     defaultSeverity: "error",
     description: fixture.name,
     fixable: false,
-    implementationLine: 1,
     implementationPath: fixture.sourcePath,
     metaType: "RuleMeta",
     presets: [],

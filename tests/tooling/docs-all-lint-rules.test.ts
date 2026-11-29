@@ -109,6 +109,12 @@ await test("every implemented rule has one readable page per locale with the exe
         /\]\(#(?:bad|good|悪い|良い)\)/,
         `${locale} ${name}: no jump links`,
       );
+      // A line anchor goes stale whenever an edit lands above the rule's META.
+      assert.doesNotMatch(
+        page,
+        /\]\(https:\/\/github\.com\/[^)\s]+#L\d+\)/,
+        `${locale} ${name}: source link without a line anchor`,
+      );
       assert.match(page, /@vizejs\/vite-plugin\/vite-plus/);
       assert.match(page, /vp run lint/);
       const en = read(`docs/content/rules/reference/${file}`);

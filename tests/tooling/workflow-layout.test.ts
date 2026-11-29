@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { parse, parseDocument } from "yaml";
@@ -17,7 +18,10 @@ import {
   legacyWorkflowNames,
   workflowNameViolations,
 } from "../../tools/support/ci/workflow-names.ts";
-import { parseTapCounts } from "../../tools/support/github/docs-preview-readiness.ts";
+import {
+  parseTapCounts,
+  writePreviewReadinessReceipt,
+} from "../../tools/support/github/docs-preview-readiness.ts";
 import { readRepoFile, root } from "./support/github-workflows.ts";
 import { plannedBusyRunner, plannedRunnerCondition } from "./support/planned-runner.ts";
 import { withoutGeneratedHeader } from "../../tools/support/ci/generated-header.ts";
@@ -412,6 +416,48 @@ test("workflow files follow the group-prefixed naming rules", () => {
   for (const { file, groupId } of readWorkflowEntries(root)) {
     const prefix = /^(\d\d)-/u.exec(file)?.[1];
     if (prefix != null) assert.equal(groupId, prefix, file);
+  }
+});
+
+test("preview receipts require the added real motion test and retain all resource counts", () => {
+  const directory = fs.mkdtempSync(path.join(tmpdir(), "vize-docs-motion-receipt-"));
+  const tapFile = path.join(directory, "tests.tap");
+  const previous = process.env.GITHUB_SHA;
+  const summary = "# tests 9\n# pass 9\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n";
+  const passing =
+    "ok 2 - source sidebar links suppress real hover transitions under reduced motion\n" + summary;
+  try {
+    process.env.GITHUB_SHA = "a".repeat(40);
+    for (const refused of [
+      summary,
+      passing + passing,
+      passing.replace("# tests 9\n# pass 9", "# tests 8\n# pass 8"),
+      passing.replace("under reduced motion\n", "under reduced motion # SKIP\n"),
+      passing.replace("# skipped 0", "# skipped 1"),
+      passing.replace("# fail 0", "# fail 1"),
+    ]) {
+      fs.writeFileSync(tapFile, refused);
+      assert.throws(() => writePreviewReadinessReceipt(tapFile, directory));
+    }
+    fs.writeFileSync(tapFile, passing);
+    writePreviewReadinessReceipt(tapFile, directory);
+    const receipt = JSON.parse(fs.readFileSync(path.join(directory, "receipt.json"), "utf8")) as {
+      counts: Record<string, number>;
+      sourceSha: string;
+    };
+    assert.equal(receipt.sourceSha, process.env.GITHUB_SHA);
+    assert.deepEqual(receipt.counts, {
+      tests: 9,
+      pass: 9,
+      fail: 0,
+      cancelled: 0,
+      skipped: 0,
+      todo: 0,
+    });
+  } finally {
+    if (previous === undefined) delete process.env.GITHUB_SHA;
+    else process.env.GITHUB_SHA = previous;
+    fs.rmSync(directory, { recursive: true, force: true });
   }
 });
 
