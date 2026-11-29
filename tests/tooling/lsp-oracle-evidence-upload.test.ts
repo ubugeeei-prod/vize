@@ -27,6 +27,7 @@ test("affected tooling retains whole named failures without admitting caches, bi
   const uploads = [
     "Retain complete LSP fix-history failures",
     "Retain complete named oracle observations",
+    "Retain complete ecosystem producer qualification",
   ].map((name) => {
     const upload = steps.find((step) => step.name === name);
     assert.ok(upload);
@@ -43,6 +44,7 @@ test("affected tooling retains whole named failures without admitting caches, bi
   const admitted = (file: string) => patterns.some((pattern) => path.matchesGlob(file, pattern));
   for (const file of [
     "target/differential/lsp-history-failures.json",
+    "target/differential/ecosystem-producer-qualification/receipt.json",
     "target/differential/template-ref-global-admission/CustomConst/authored-inputs.json",
     "target/differential/template-ref-global-admission/CustomConst/lsp-version-1-whole-packet.json",
     "target/differential/fallthrough-listener-inputs/template-ref-admission-global-customconst-valid/Probe.vue",
@@ -60,6 +62,8 @@ test("affected tooling retains whole named failures without admitting caches, bi
     assert.ok(admitted(file), `lost original packet or receipt: ${file}`);
   for (const file of [
     "target/differential/compiler-default.json",
+    "target/differential/ecosystem-producer-qualification/node_modules/package.json",
+    "target/differential/ecosystem-producer-qualification/vize.node",
     "target/differential/fallthrough-listener-inputs/unrelated/Probe.vue",
     "target/differential/fallthrough-listener-inputs/css-module-absence/node_modules/vue/package.json",
     "target/differential/fallthrough-listener-inputs/css-module-absence/.cache/entry.json",
@@ -87,14 +91,22 @@ test("a restored sticky target cannot relabel a prior observation or remove othe
   assert.ok(clear?.run);
   assert.equal(clear.if, "${{ always() }}");
   assert.ok(steps.indexOf(clear) < steps.findIndex((step) => step.id === "tests"));
+  const ecosystem = steps.find(
+    (step) => step.name === "Clear prior ecosystem producer observation",
+  );
+  assert.ok(ecosystem?.run);
+  assert.equal(ecosystem.if, "${{ always() }}");
+  assert.ok(steps.indexOf(ecosystem) < steps.findIndex((step) => step.id === "tests"));
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "lsp-oracle-capture-freshness-"));
   const stale = [
     "target/differential/lsp-history-failures.json",
+    "target/differential/ecosystem-producer-qualification/receipt.json",
     "target/differential/template-ref-global-admission/CustomConst/authored-inputs.json",
     "target/differential/fallthrough-listener-inputs/template-ref-admission-global-customconst-valid/process.json",
     "target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-process.json",
   ];
   const preserved = [
+    "target/differential/ecosystem-producer-qualification/other.json",
     "target/ci/vize.source-build.json",
     "target/ci/vize.differential-build.json",
     "npm/native/.artifacts/native/build-token-receipt.json",
@@ -113,6 +125,11 @@ test("a restored sticky target cannot relabel a prior observation or remove othe
         encoding: "utf8",
       });
       assert.equal(result.status, 0, result.stderr);
+      const ecosystemResult = spawnSync("bash", ["-euo", "pipefail", "-c", ecosystem.run], {
+        cwd: directory,
+        encoding: "utf8",
+      });
+      assert.equal(ecosystemResult.status, 0, ecosystemResult.stderr);
       for (const relative of stale) assert.ok(!fs.existsSync(path.join(directory, relative)));
       for (const relative of preserved)
         assert.equal(fs.readFileSync(path.join(directory, relative), "utf8"), relative);
