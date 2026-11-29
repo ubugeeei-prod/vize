@@ -308,6 +308,10 @@ export const cacheInputs = {
     "editors/**/package.json",
     "tools/support/release/**",
     "tools/commands/release/**",
+    // The shared entrypoint runtime of the release commands these tests spawn
+    // by path; a spawned command's imports never enter the test's closure.
+    "tools/support/command-runtime.ts",
+    "tools/support/command-invocation.ts",
     "tests/tooling/release/**",
     "tests/_fixtures/release/**",
     "docs/release/**",

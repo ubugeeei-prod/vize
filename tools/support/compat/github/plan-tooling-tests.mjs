@@ -57,21 +57,15 @@ function isFile(cwd, file) {
 }
 
 // Node ESM loads a relative specifier as that exact file and tooling tests
-// register no loaders, so in a `writesSources` scope an extensionless or `.vue`
-// specifier naming nothing in the checkout is generated SFC text, not a module.
-// Missing loadable modules (maybe generated) and directories stay conservative.
+// register no loaders, so an extensionless or `.vue` specifier naming nothing
+// in the checkout is generated SFC or project text, not a module. A missing
+// loadable module may be generated, so it stays unresolved.
 const nodeLoadable = (specifier) =>
   /\.(?:[cm]?[jt]sx?|json|node|wasm)$/u.test(specifier.split("/").at(-1) ?? "");
 
 // Add every literal local import, including transitive helpers, to the input
 // set. Unresolved imports restore broad inputs rather than making a skip safe.
-export function localImportInputs(
-  file,
-  cwd = root,
-  visited = new Set(),
-  typed = false,
-  writesSources = false,
-) {
+export function localImportInputs(file, cwd = root, visited = new Set(), typed = false) {
   if (visited.has(file)) return { files: [], complete: true };
   visited.add(file);
   const files = [file];
@@ -83,8 +77,7 @@ export function localImportInputs(
   for (const [, specifier] of source.matchAll(imports)) {
     if (!specifier.startsWith(".")) continue;
     const literal = relative(cwd, resolve(cwd, dirname(file), specifier));
-    const text = writesSources && !typed && !nodeLoadable(specifier);
-    if (text && !existsSync(join(cwd, literal))) continue;
+    if (!typed && !nodeLoadable(specifier) && !existsSync(join(cwd, literal))) continue;
     if (literal.startsWith("..")) {
       complete = false;
       continue;
@@ -97,7 +90,7 @@ export function localImportInputs(
       continue;
     }
     if (typed && !/\.(?:[cm]?[jt]sx?|json)$/u.test(dependency)) continue;
-    const child = localImportInputs(dependency, cwd, visited, typed, writesSources);
+    const child = localImportInputs(dependency, cwd, visited, typed);
     files.push(...child.files);
     complete &&= child.complete;
   }
@@ -357,13 +350,7 @@ function planToolingTestsInCheckout(
   const candidates = files.filter(
     (file) => tier === "pr" && !mergeOnly.has(file) && (includeDedicated || !dedicated.has(file)),
   );
-  const scopeOf = (file) => toolingTestScopes.find((entry) => matchesAny(file, entry.tests));
-  const closures = new Map(
-    candidates.map((file) => [
-      file,
-      localImportInputs(file, cwd, new Set(), false, scopeOf(file)?.writesSources === true),
-    ]),
-  );
+  const closures = new Map(candidates.map((file) => [file, localImportInputs(file, cwd)]));
   const importers = new Map();
   for (const { files: members } of closures.values())
     for (const member of members) importers.set(member, (importers.get(member) ?? 0) + 1);
@@ -404,7 +391,7 @@ function planToolingTestsInCheckout(
     if (product.required) return true;
     // A declared scope is curated: its inputs decide, and an incomplete closure
     // keeps that scope's broad inputs.
-    const scope = scopeOf(file);
+    const scope = toolingTestScopes.find((entry) => matchesAny(file, entry.tests));
     const inputs =
       scope &&
       (!typeProjects.has(file) || !imports.complete) &&

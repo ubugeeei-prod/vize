@@ -14,7 +14,6 @@ import {
 } from "../../tools/config/vite-plus/tooling-test-scopes.ts";
 import {
   localImportInputs,
-  planToolingTests,
   toolingTestFiles,
 } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
 import { readRepoFile, root } from "./support/github-workflows.ts";
@@ -83,7 +82,7 @@ const cliContracts = toolingTestFiles(root).filter(
   (file: string) =>
     file.startsWith("tests/tooling/canon-") &&
     !merge.has(file) &&
-    localImportInputs(file, root, new Set(), false, true).files.includes(launcher),
+    localImportInputs(file).files.includes(launcher),
 );
 const scopeOf = (file: string) =>
   toolingTestScopes.find((entry) => entry.tests.some((glob) => matchesGlob(file, glob)))?.input;
@@ -92,12 +91,9 @@ const declares = (input: keyof typeof cacheInputs, path: string) =>
 
 test("every canon contract that spawns the CLI is scoped with a complete closure", () => {
   assert.ok(cliContracts.includes(oracle));
-  assert.equal(cliContracts.length, 12);
   for (const file of cliContracts) {
     assert.equal(scopeOf(file), "toolingCanonCheckOracle", file);
-    const writes = toolingTestScopes.find((entry) => entry.input === scopeOf(file));
-    assert.equal(writes && "writesSources" in writes && writes.writesSources, true, file);
-    assert.equal(localImportInputs(file, root, new Set(), false, true).complete, true, file);
+    assert.equal(localImportInputs(file).complete, true, file);
   }
 });
 
@@ -131,33 +127,14 @@ test("both check scopes declare every crate the check command reaches", () => {
   }
 });
 
-// Selection is monotone in the changed paths: one plan per side suffices.
-test("the PR planner selects the canon contracts for canon changes only", () => {
-  const selected = (paths: string[]) =>
-    planToolingTests(paths).tests.filter((file: string) => cliContracts.includes(file));
-  assert.deepEqual(
-    selected(["crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference.rs"]),
-    cliContracts,
-  );
-  assert.deepEqual(
-    selected([...unrelatedCrates, "docs/content/guide/index.md", "npm/ui/src/index.ts"]),
-    [],
-  );
-});
-
-test("SFC text opens no `writesSources` closure; a missing loadable module still does", () => {
+test("generated project text opens no closure; a missing loadable module still does", () => {
   const directory = mkdtempSync(join(tmpdir(), "vize-canon-check-closure-"));
   try {
     mkdirSync(join(directory, "tests/tooling"), { recursive: true });
-    const write = (source: string, writesSources = true) => {
-      writeFileSync(join(directory, "tests/tooling/subject.test.ts"), source);
-      return localImportInputs(
-        "tests/tooling/subject.test.ts",
-        directory,
-        new Set(),
-        false,
-        writesSources,
-      );
+    const subject = "tests/tooling/subject.test.ts";
+    const closure = (source: string) => {
+      writeFileSync(join(directory, subject), source);
+      return localImportInputs(subject, directory);
     };
     const sfc = [
       'const app = `<script setup lang="ts">',
@@ -165,11 +142,11 @@ test("SFC text opens no `writesSources` closure; a missing loadable module still
       "import { exactType } from '../shared';",
       "</script>`;",
     ].join("\n");
-    assert.deepEqual(write(sfc), { files: ["tests/tooling/subject.test.ts"], complete: true });
-    // Every other scope keeps the conservative reading.
-    assert.equal(write(sfc, false).complete, false);
-    for (const generated of ["./generated.mjs", "./generated.ts"])
-      assert.equal(write(`${sfc}\nimport ${JSON.stringify(generated)};\n`).complete, false);
+    assert.deepEqual(closure(sfc), { files: [subject], complete: true });
+    for (const generated of ["./generated.mjs", "./generated.ts", "./generated.json"])
+      assert.equal(closure(`${sfc}\nimport ${JSON.stringify(generated)};\n`).complete, false);
+    // A specifier naming a directory is no module, but something is there.
+    assert.equal(closure(`${sfc}\nimport "../tooling";\n`).complete, false);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

@@ -154,11 +154,9 @@ export const toolingTestScopes = [
   },
   // PR-tier canon contracts that spawn the source-built `vize check`, and the
   // authored-error oracle over 230 upstream projects: their import closures
-  // and fixture paths never name the product they check. They write SFC
-  // projects whose `.vue` and extensionless imports are text, not modules.
+  // and fixture paths never name the product they check.
   {
     input: "toolingCanonCheckOracle",
-    writesSources: true,
     tests: [
       "tests/tooling/canon-css-module-contracts.test.ts",
       "tests/tooling/canon-directive-contracts.test.ts",
