@@ -10,6 +10,7 @@ env:
   CARGO_INCREMENTAL: '0'
   CARGO_BUILD_JOBS: '8'
   RUSTUP_TOOLCHAIN: '1.100.0'
+  VIZE_LISTENER_STACK_PROFILE: '1'
 jobs:
   profile:
     runs-on: blacksmith-16vcpu-ubuntu-2404
@@ -18,11 +19,11 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 346ac66c24fc81b59bb6eecc8c8c4c0eb4fa07f7
+          ref: c5374a680fce150d54debc7c11922498a9905360
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 30ac9b34276e8f5dfd0be7faad0cdc93eb24ceaf
+          ref: 84569436220ff4bd2eab4c2795f8be71009bd322
           path: head
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }

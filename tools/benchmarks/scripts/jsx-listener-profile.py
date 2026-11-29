@@ -6,13 +6,15 @@ out.mkdir()
 observer = root / 'tools/benchmarks/scripts/jsx-listener-profile.rs'
 receipt = {'observerSha256': hashlib.sha256(observer.read_bytes()).hexdigest(), 'workflowSha': os.environ['GITHUB_SHA'], 'roles': {}, 'pairs': []}
 receipt['rustc'] = subprocess.check_output(['rustc','-Vv'],text=True)
+stack_profile=os.environ.get('VIZE_LISTENER_STACK_PROFILE')=='1'
+receipt['purpose']='instrumented frame-pointer attribution only' if stack_profile else 'normal native comparison plus separate attribution'
 for role in ['base','head']:
     source = root / role
     (source/'crates/vize_atelier_jsx/tests/listener_profile.rs').write_bytes(observer.read_bytes())
     revision = subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()
     assert subprocess.check_output(['git','diff','--name-only'],cwd=source,text=True)==''
     patch=''
-    if role=='head':
+    if role=='head' and not stack_profile:
         modifier='crates/vize_atelier_jsx/src/lower/attr/compat.rs'
         (source/modifier).write_bytes((root/'base'/modifier).read_bytes())
         chain='crates/vize_croquis/src/scope/chain.rs'
@@ -33,6 +35,9 @@ for role in ['base','head']:
         (out/'head-source.patch').write_text(patch)
     env = dict(os.environ, CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/jsx-listener-'+role)
     argv = ['cargo','test','--locked','--profile','ci-opt','-p','vize_atelier_jsx','--test','listener_profile','--no-run','--message-format=json-render-diagnostics']
+    if stack_profile:
+        env['RUSTFLAGS']='-Cforce-frame-pointers=yes'
+        argv.extend(['--config','profile.ci-opt.debug=1'])
     build = subprocess.run(argv,cwd=source,env=env,capture_output=True,text=True,timeout=1800)
     (out/(role+'-build.stdout.jsonl')).write_text(build.stdout)
     (out/(role+'-build.stderr.txt')).write_text(build.stderr)
@@ -44,8 +49,30 @@ for role in ['base','head']:
     receipt['roles'][role] = {'revision':revision,'binary':str(binary),'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'argv':argv,'features':built[0]['features'],'profile':built[0]['profile']}
     receipt['roles'][role]['diagnosticSourcePatch']=patch
     receipt['roles'][role]['diagnosticSourcePatchSha256']=hashlib.sha256(patch.encode()).hexdigest()
+    receipt['roles'][role]['rustflags']=env.get('RUSTFLAGS','')
     assert not built[0]['profile']['debug_assertions']
     assert 'profiling' not in built[0]['features']
+
+if stack_profile:
+    # Reproduce the original retained-prefix workload, extending only its
+    # 128-element SSR cell. The isolated control uses the same binary/input.
+    perf=os.environ['PERF_BIN']
+    for protocol in ['mixed','isolated']:
+        for role in ['base','head']:
+            prefix=f'fp-{protocol}-{role}'
+            env=dict(os.environ,VIZE_LISTENER_PROFILE=str(out/(prefix+'.json')),VIZE_LISTENER_ITERATIONS='10000')
+            if protocol=='mixed': env['VIZE_LISTENER_MIXED_FOCUS']='1'
+            else: env['VIZE_LISTENER_FILTER']='128:values:vapor-ssr'
+            argv=[perf,'record','-e','cpu-clock','-F','999','--call-graph','fp','-o',str(out/(prefix+'.data')),'--',receipt['roles'][role]['binary'],'--exact','capture_listener_profile','--nocapture']
+            run=subprocess.run(argv,cwd=root/role,env=env,capture_output=True,text=True,timeout=180)
+            (out/(prefix+'.stdout.txt')).write_text(run.stdout)
+            (out/(prefix+'.stderr.txt')).write_text(run.stderr)
+            assert run.returncode==0,run.stderr
+            report=subprocess.run([perf,'report','--stdio','--no-children','--percent-limit','0.5','--call-graph','graph,0.5,caller','--sort','symbol,dso,srcline','-i',str(out/(prefix+'.data'))],capture_output=True,text=True,check=True)
+            (out/(prefix+'-report.txt')).write_text(report.stdout)
+    (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+    raise SystemExit(0)
+
 def run_packet(role,pair,prefix,selector):
     path=out/f'{prefix}-{role}-{pair}.json'
     env=dict(os.environ,VIZE_LISTENER_PROFILE=str(path))

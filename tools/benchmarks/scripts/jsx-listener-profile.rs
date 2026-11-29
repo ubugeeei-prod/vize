@@ -34,9 +34,10 @@ fn emit(source: &str, mode: &str) -> String {
 fn capture_listener_profile() {
     let mut rows = Vec::new();
     let selected = std::env::var("VIZE_LISTENER_FILTER").ok();
+    let mixed_focus = std::env::var_os("VIZE_LISTENER_MIXED_FOCUS").is_some();
     let iterations: usize = std::env::var("VIZE_LISTENER_ITERATIONS")
         .ok().map(|value| value.parse().unwrap()).unwrap_or(100);
-    for count in [1, 32, 128] {
+    'cases: for count in [1, 32, 128] {
         for kind in ["values", "callbacks", "once"] {
             let callbacks = kind == "callbacks";
             let children = (0..count).map(|i| if kind == "once" {
@@ -55,6 +56,8 @@ fn capture_listener_profile() {
                     continue;
                 }
                 let output = emit(&source, mode);
+                let focused = count == 128 && kind == "values" && mode == "vapor-ssr";
+                let iterations = if mixed_focus && !focused { 100 } else { iterations };
                 for _ in 0..20 {
                     black_box(emit(black_box(&source), mode));
                 }
@@ -68,6 +71,7 @@ fn capture_listener_profile() {
                 }
                 assert_eq!(output, emit(&source, mode));
                 rows.push(json!({"count":count,"kind":kind,"callbacks":callbacks,"mode":mode,"source":source,"output":output,"iterations":iterations,"samplesNs":samples}));
+                if mixed_focus && focused { break 'cases; }
             }
         }
     }
