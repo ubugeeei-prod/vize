@@ -135,9 +135,7 @@ pub(super) fn capture(owner: &SharedReadiness, request: &Request) -> Option<cont
         | "vize/nativeModuleDocumentLinks" => "/textDocument/uri",
         _ => return None,
     };
-    if request.id().is_none() {
-        return None;
-    }
+    request.id()?;
     let uri = request.params()?.pointer(pointer)?.as_str()?;
     let uri = Url::parse(uri).ok()?;
     Some(context::Scope::Read(owner.capture_read(&uri)))
