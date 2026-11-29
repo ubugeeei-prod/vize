@@ -42,6 +42,25 @@ pub(super) struct ProjectSettings {
     pub no_emit: bool,
     /// The tsconfig the host opened; imported prop types resolve through it.
     pub type_config: Option<std::path::PathBuf>,
+    /// Reuse the opened SDK ABI only where this source resolves its authority.
+    pub source_helpers: Option<super::helper_abi::SourceHelperAuthority>,
+}
+
+impl ProjectSettings {
+    pub fn transform_options_for(&self, source: &Path) -> ContentMapperTransformOptions {
+        if self
+            .source_helpers
+            .as_ref()
+            .is_some_and(|helpers| helpers.admits(source))
+        {
+            self.transform_options
+        } else {
+            self.transform_options
+                .with_external_component_attrs_module(false)
+                .with_external_component_type_helpers(false)
+                .with_shared_virtual_module(false)
+        }
+    }
 }
 
 /// Open mapper projects, keyed by the host-assigned opaque handle.
@@ -237,6 +256,7 @@ pub(super) fn resolve_open_project(
     );
     Ok((
         ProjectSettings {
+            source_helpers: shared_helpers.source_authority,
             skip_lib_check: params.compiler_options.get("skipLibCheck") == Some(&Value::Bool(true)),
             no_emit: params.compiler_options.get("noEmit") == Some(&Value::Bool(true)),
             type_config: (!params.config_file_name.is_empty())

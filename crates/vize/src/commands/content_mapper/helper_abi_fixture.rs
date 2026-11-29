@@ -12,7 +12,7 @@ use super::test_support::{
     exchange, frames, initialize_request, open_project_request, transform_request,
 };
 
-const SOURCE: &str = "<script setup lang=\"ts\">defineProps<{ benchCount: number }>();</script><template><div /></template>";
+pub(super) const SOURCE: &str = "<script setup lang=\"ts\">defineProps<{ benchCount: number }>();</script><template><div /></template>";
 
 #[derive(Clone, Copy)]
 pub(super) enum Mode {
@@ -68,6 +68,40 @@ impl InstalledSdk {
     }
 
     pub fn assert_projection_of(&self, source: &str, mode: Mode, compiler_options: Value) {
+        self.assert_projection_at(
+            &self.config.parent().unwrap().join("Options.vue"),
+            source,
+            mode,
+            compiler_options,
+        );
+    }
+
+    pub fn assert_projection_at(
+        &self,
+        file: &Path,
+        source: &str,
+        mode: Mode,
+        compiler_options: Value,
+    ) {
+        let expected = self.expected_projection_at(file, source, mode, compiler_options.clone());
+        let mut open = open_project_request(2, Value::Null, compiler_options);
+        open["params"]["configFileName"] = json!(self.config);
+        let mut transform = transform_request(3, source);
+        transform["params"]["fileName"] = json!(file);
+        let responses = exchange(&frames(&[initialize_request(), open, transform]));
+        assert_eq!(
+            responses[2],
+            json!({"id":3,"jsonrpc":"2.0","result":expected})
+        );
+    }
+
+    pub fn expected_projection_at(
+        &self,
+        file: &Path,
+        source: &str,
+        mode: Mode,
+        compiler_options: Value,
+    ) -> Value {
         let (configuration, _) = ContentMapperProjectConfiguration::load_with_compiler_options(
             &self.config,
             compiler_options.as_object().unwrap(),
@@ -80,23 +114,13 @@ impl InstalledSdk {
             .with_external_component_type_helpers(core)
             .with_shared_virtual_module(matches!(mode, Mode::Shared));
         let expected = generate_vue_content_mapper_transform_with_project_context(
-            Path::new("/project/Options.vue"),
+            file,
             source,
             options,
             &configuration.project_context,
         )
         .unwrap();
-        let mut open = open_project_request(2, Value::Null, compiler_options);
-        open["params"]["configFileName"] = json!(self.config);
-        let responses = exchange(&frames(&[
-            initialize_request(),
-            open,
-            transform_request(3, source),
-        ]));
-        assert_eq!(
-            responses[2],
-            json!({ "id": 3, "jsonrpc": "2.0", "result": super::dispatch::wire_value(&expected.with_semantic_diagnostics()) })
-        );
+        super::dispatch::wire_value(&expected.with_semantic_diagnostics())
     }
 
     /// The fixture declares the winners; this oracle never calls installed_helpers.
@@ -202,7 +226,7 @@ fn lookup_seed(paths: &mut BTreeSet<PathBuf>, from: &Path, package: &str, select
     );
 }
 
-fn copy_declarations(source: &Path, target: &Path) {
+pub(super) fn copy_declarations(source: &Path, target: &Path) {
     for entry in std::fs::read_dir(source).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name();

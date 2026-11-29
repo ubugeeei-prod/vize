@@ -297,6 +297,9 @@ mod shared_helper_tests;
 mod helper_abi_tests;
 
 #[cfg(test)]
+mod source_helper_tests;
+
+#[cfg(test)]
 mod helper_abi_fixture;
 
 #[cfg(test)]
