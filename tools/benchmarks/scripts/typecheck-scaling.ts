@@ -54,7 +54,8 @@ import {
   scalingBudget,
 } from "./typecheck-scaling-report.ts";
 import { renderScalingSvg } from "./typecheck-scaling-svg.ts";
-import { writeRunReceipt } from "./typecheck-scaling-receipt.ts";
+import { coldCacheEnvironment, writeRunReceipt } from "./typecheck-scaling-receipt.ts";
+import { snapshotInputs, writeJson } from "./typecheck-owned-pair-evidence.ts";
 import { NUXT_APP_DIR, prepareNuxtBenchInstall } from "./nuxt-bench-app.ts";
 import { VIZE_NUXT_MODULE, nuxtConfig } from "./scale-project-nuxt.ts";
 import { formatGrowthBudgetFailures } from "./typecheck-scaling-budget.ts";
@@ -128,9 +129,9 @@ export function measure(
       ...process.env,
       NO_COLOR: "1",
       FORCE_COLOR: "0",
-      XDG_CACHE_HOME: cacheDir,
       NODE_OPTIONS,
       ...extraEnv,
+      ...coldCacheEnvironment(cacheDir),
     },
     encoding: "utf8",
     maxBuffer: 1024 * 1024 * 1024,
@@ -383,6 +384,14 @@ function main(): void {
       for (const mapper of CONTENT_MAPPERS) {
         writeProject(dir, monorepoMapperConfigs(corpus, mapper, mapperTsconfigName(mapper)), false);
       }
+      mkdirSync(join(out, "fixtures"), { recursive: true });
+      writeJson(join(out, "fixtures", `monorepo-${corpus.sfcs}.json`), {
+        kind: corpus.kind,
+        sfcs: corpus.sfcs,
+        features: corpus.features,
+        packages: corpus.packages,
+        files: snapshotInputs(dir),
+      });
     }
     // Nuxt writes .nuxt/ (tsconfigs, components.d.ts, imports.d.ts); untimed, every lane needs it.
     const prepared =
@@ -414,6 +423,7 @@ function main(): void {
         vize: tool.vize,
         kind: corpus.kind,
         sfcs: corpus.sfcs,
+        projects: corpus.packages.length,
         plants: corpus.plants.length,
         mode:
           tool.format === "build"
