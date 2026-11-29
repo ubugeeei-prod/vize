@@ -39,8 +39,26 @@ export default defineConfig({
       "src/testing/index.ts",
     ],
     format: "esm",
-    dts: { vue: true },
-    plugins: [vue()],
+    // NodeNext emission names SFC types through "@vue/runtime-core", which consumers do not
+    // depend on. Bundler resolution names them through the declared "vue" peer.
+    dts: { vue: true, compilerOptions: { module: "ESNext", moduleResolution: "Bundler" } },
+    // Preserve documentation in declarations without shipping it as runtime prose.
+    outputOptions: { comments: { jsdoc: false, legal: true, annotation: true } },
+    plugins: [
+      vue(),
+      {
+        name: "fresco-declared-types",
+        generateBundle(_options, bundle) {
+          for (const chunk of Object.values(bundle))
+            if (
+              chunk.type === "chunk" &&
+              chunk.fileName.endsWith(".d.mts") &&
+              /\b(?:import\(|from )["']@vue\//u.test(chunk.code)
+            )
+              this.error(`${chunk.fileName} names a Vue package that Fresco does not declare`);
+        },
+      },
+    ],
     clean: true,
     deps: {
       neverBundle: ["vue"],
