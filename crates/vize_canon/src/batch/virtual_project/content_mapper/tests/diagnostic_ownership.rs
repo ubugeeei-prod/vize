@@ -1,7 +1,7 @@
 //! Complete mapper packets retain all navigation and only add proven echo policy.
 
 use super::super::{ContentMapperTransformOptions, transform_with_diagnostic_ownership};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::path::Path;
 
 mod inert_callbacks;
@@ -180,10 +180,50 @@ fn form_events_and_callback_inference_keep_one_binding_ownership_role() {
 #[test]
 fn contextual_callback_errors_do_not_acquire_synthetic_ignore_rows() {
     let source = "<script setup lang=\"ts\">import Child from './Child.vue'</script><template><Child :pick=\"(item: number) => item.missing\" /></template>";
+    let before = packet("Callback.vue", source, false);
+    let mut after = packet("Callback.vue", source, true);
+    let table = after
+        .as_object_mut()
+        .unwrap()
+        .remove("diagnosticDirectives")
+        .expect("the private constructor has exact inert rows");
     assert_eq!(
-        packet("Callback.vue", source, true),
-        packet("Callback.vue", source, false)
+        after, before,
+        "all text, mappings, features and authored diagnostics remain exact"
     );
+    let text = after["text"].as_str().unwrap();
+    let constructor = "// @ts-ignore Inference-only constructor argument; canonical props own diagnostics.\n  new (undefined as unknown as typeof Child)({\n    \"pick\": ";
+    let starts: Vec<_> = text.match_indices(constructor).map(|(at, _)| at).collect();
+    assert_eq!(starts.len(), 1, "one exact private constructor");
+    let key = starts[0] + constructor.len() - "\"pick\": ".len();
+    let value = starts[0] + constructor.len();
+    let callback = "(item: number) => item.missing";
+    assert_eq!(text.get(value..value + callback.len()), Some(callback));
+    let original = source.find(callback).unwrap();
+    let prop = source.find(":pick=").unwrap() + 1;
+    assert_eq!(
+        table,
+        json!({"directives":[
+            [prop, "pick".len(), key, key + "\"pick\"".len(), 0, 0],
+            [original, callback.len(), value, value + callback.len(), 0, 0]
+        ],"unusedExpectDirectiveDiagnostics":[]}),
+        "only the unmapped constructor key and value become inert"
+    );
+    let mappings = rows(&after["mappings"]);
+    for [_, _, start, end, _, _] in rows(&table["directives"]) {
+        assert!(
+            mappings
+                .iter()
+                .all(|[at, length, ..]| at + length <= start || end <= *at),
+            "the inert constructor cannot suppress a mapped authored byte"
+        );
+    }
+    let canonical: Vec<_> = mappings
+        .iter()
+        .filter(|row| row[2] == original && row[3] == callback.len() && row[4] == 0)
+        .map(|row| text.get(row[0]..row[0] + row[1]))
+        .collect();
+    assert_eq!(canonical, [Some(callback)], "one complete contextual owner");
 }
 
 #[test]

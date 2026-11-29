@@ -55,9 +55,13 @@ pub(super) fn form_events_and_callback_inference_keep_one_binding_ownership_role
             } else {
                 // A callback's canonical packet now precedes the ordinary
                 // source expressions at that exact root usage. Keep both
-                // resolver roles and both bare values for every variant.
+                // resolver roles and both bare values for every variant. The
+                // additional private constructor retains every sibling and
+                // the callback, with its own exact inert key/value records.
                 for field @ [_, value, _, schema] in fields {
                     expected.extend(field);
+                    expected.extend(field);
+                    expected.extend(["validate-form-field-on", "(field) => !!field"]);
                     expected.extend(field);
                     expected.extend([value, schema]);
                 }
@@ -92,11 +96,15 @@ pub(super) fn inline_callback_copies_stay_ignored_and_never_hide_the_canonical_c
                 let before = packet("src/Min.vue", &source, false);
                 let packet = packet("src/Min.vue", &source, true);
                 let echoes = added_echoes(&before, &packet);
-                assert_callback_navigation_echoes(&packet, &source, callback, &echoes);
+                let constructor =
+                    assert_callback_navigation_echoes(&packet, &source, callback, &echoes);
                 let text = packet["text"].as_str().expect("complete generated source");
                 let copies = text
                     .match_indices(callback)
                     .map(|(at, _)| {
+                        if at == constructor.start {
+                            return "constructor-inert";
+                        }
                         let line_start = text[..at].rfind('\n').map_or(0, |end| end + 1);
                         let previous = text[..line_start.saturating_sub(1)]
                             .rsplit('\n')
@@ -114,6 +122,7 @@ pub(super) fn inline_callback_copies_stay_ignored_and_never_hide_the_canonical_c
                     [
                         "ignored",
                         "ignored",
+                        "constructor-inert",
                         "const __vize_prop_check_0_pick: $ResolvedProp<typeof __vize_resolved_Comp_props_0, typeof __vize_selected_Comp_props_0, 'pick', __Comp_0_prop_pick> = ",
                         "ignored",
                     ],
@@ -156,7 +165,8 @@ pub(super) fn proved_expected_callback_geometry_never_hides_its_contextual_body(
         .filter(|row| row[4] == 0 && [prop, callback].contains(&row[0]))
         .copied()
         .collect::<Vec<_>>();
-    assert_callback_navigation_echoes(&after, source, "(field) => !!field", &callback_echoes);
+    let _ =
+        assert_callback_navigation_echoes(&after, source, "(field) => !!field", &callback_echoes);
     let [_, _, start, end, _, _] = *expects[0];
     let body_rows = after["mappings"]
         .as_array()
@@ -186,7 +196,7 @@ fn assert_callback_navigation_echoes(
     source: &str,
     callback: &str,
     actual: &[[usize; 6]],
-) {
+) -> std::ops::Range<usize> {
     let text = packet["text"].as_str().expect("complete virtual text");
     let navigation = text
         .find("const __vize_events_resolved_0 =")
@@ -198,6 +208,27 @@ fn assert_callback_navigation_echoes(
     let value = key + "\"pick\": ".len();
     let prop = source.find(":pick=").expect("authored directive") + 1;
     let authored = source.find(callback).expect("authored callback");
+    let resolved = text
+        .find("const __vize_resolved_Comp_props_0 =")
+        .expect("canonical resolver");
+    let constructor_header = "// @ts-ignore Inference-only constructor argument; canonical props own diagnostics.\n  new (undefined as unknown as typeof Comp)({";
+    let constructor = resolved
+        + text[resolved..]
+            .find(constructor_header)
+            .expect("owned constructor argument");
+    let constructor_end = constructor
+        + text[constructor..]
+            .find("  })));")
+            .expect("complete constructor argument");
+    let constructor_key = constructor
+        + text[constructor..constructor_end]
+            .find("\"pick\": ")
+            .expect("constructor callback key");
+    let constructor_value = constructor_key + "\"pick\": ".len();
+    assert_eq!(
+        text.get(constructor_value..constructor_value + callback.len()),
+        Some(callback)
+    );
     assert_eq!(
         actual,
         [
@@ -207,6 +238,22 @@ fn assert_callback_navigation_echoes(
                 callback.len(),
                 value,
                 value + callback.len(),
+                0,
+                0
+            ],
+            [
+                prop,
+                "pick".len(),
+                constructor_key,
+                constructor_key + "\"pick\"".len(),
+                0,
+                0
+            ],
+            [
+                authored,
+                callback.len(),
+                constructor_value,
+                constructor_value + callback.len(),
                 0,
                 0
             ],
@@ -221,4 +268,5 @@ fn assert_callback_navigation_echoes(
             "only unmapped navigation copies may be ignored; every contextual mapping remains visible"
         );
     }
+    constructor_value..constructor_value + callback.len()
 }

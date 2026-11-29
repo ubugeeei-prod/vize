@@ -141,6 +141,13 @@ pub(super) fn assert_native(calls: &Value, geometry: &Value, kind: &str) {
         json!([{"line":11,"column":23,"text":"./Formatter.vue.ts"}])
     );
     assert_eq!(geometry["parseDiagnostics"], json!([]));
+    let constructors = geometry["constructorOwners"].as_array().unwrap();
+    assert_eq!(
+        constructors.len(),
+        1,
+        "one exact, unmapped CLI constructor copy"
+    );
+    assert_eq!(constructors[0]["kind"], "constructor-inference");
     // CURRENT image4f2de/7.0.2 fixture debt, proven by f45's full body/config/raw; never native-clean.
     let mut expected:CompactString="src/Parent.vue.ts(11,23): error TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.\n".into();
     let negatives = geometry["negative"].as_array().unwrap();
@@ -153,7 +160,12 @@ pub(super) fn assert_native(calls: &Value, geometry: &Value, kind: &str) {
         if kind.is_empty() {
             json!([])
         } else {
-            json!(["interpolation", "inference-only", "checked-callback"])
+            json!([
+                "interpolation",
+                "inference-only",
+                "constructor-inference",
+                "checked-callback"
+            ])
         }
         .as_array()
         .unwrap()
@@ -169,7 +181,7 @@ pub(super) fn assert_native(calls: &Value, geometry: &Value, kind: &str) {
                 .collect::<Vec<_>>();
             assert_eq!(
                 selected.len(),
-                if index == 0 { 1 } else { 2 },
+                if index == 0 { 1 } else { 3 },
                 "native emitted source changed owned marker multiplicity {marker}"
             );
             for node in selected {
@@ -180,10 +192,12 @@ pub(super) fn assert_native(calls: &Value, geometry: &Value, kind: &str) {
     }
     for node in negatives {
         // The emitter's exact guarded inference copy is retained in geometry.
-        // Only interpolation and the mapped callback owner report diagnostics.
+        // The property-line ignore suppresses its original resolver copy.
+        // The newly unmapped constructor retains its raw checker diagnostic;
+        // the unchanged complete public oracle must still expose only authored errors.
         match node["owner"].as_str().unwrap() {
             "inference-only" => continue,
-            "interpolation" | "checked-callback" => {}
+            "interpolation" | "constructor-inference" | "checked-callback" => {}
             other => panic!("unknown emitted diagnostic owner {other}"),
         }
         expected.push_str(

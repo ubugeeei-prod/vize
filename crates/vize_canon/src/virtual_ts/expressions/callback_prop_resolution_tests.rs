@@ -2,6 +2,10 @@ use vize_croquis::{Analyzer, AnalyzerOptions};
 
 use crate::virtual_ts::generate_virtual_ts;
 
+// Exact complete frames extracted from hosted de702/e414 Typechecker141236260560.
+const RESOLVER_FRAME: &str = r#"const __vize_resolved_Child_props_0 = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as <__R, __I>(resolved: __R, instance: __I) => "__vizeResolveProps" extends keyof typeof Child ? __R : "__vizeRawProps" extends keyof typeof Child ? __R : "__vizeCheck" extends keyof typeof Child ? __R : [([$IsLibraryGenericExport<typeof Child>] extends [true] ? false : [$IsLibraryGenericExport<typeof Child>] extends [false] ? [typeof Child] extends [never] ? false : $IsAny<typeof Child> extends true ? false : [typeof Child, typeof Child] extends [infer __Whole, infer __Member] ? [__Member extends unknown ? [__Whole] extends [__Member] ? false : true : never] extends [false] ? [typeof Child] extends [{ readonly __vizeComponentMarker: true }] ? false : [typeof Child] extends [new (...args: any[]) => any] ? true : false : false : false : false)] extends [true] ? $IsAny<__I> extends true ? __R : [__I] extends [never] ? __R : __I extends { $props: infer __P } ? $IsAny<__P> extends true ? __R : unknown extends __P ? __R : __P : __R : __R)((undefined as unknown as $PropsResolver<typeof Child>)({"#;
+const SELECTOR_FRAME: &str = r#"const __vize_selected_Child_props_0 = (undefined as unknown as ("__vizeResolveProps" extends keyof typeof Child ? $PropsSelector<typeof __vize_resolved_Child_props_0> : "__vizeRawProps" extends keyof typeof Child ? $PropsSelector<typeof __vize_resolved_Child_props_0> : "__vizeCheck" extends keyof typeof Child ? $PropsSelector<typeof __vize_resolved_Child_props_0> : [([$IsLibraryGenericExport<typeof Child>] extends [true] ? false : [$IsLibraryGenericExport<typeof Child>] extends [false] ? [typeof Child] extends [never] ? false : $IsAny<typeof Child> extends true ? false : [typeof Child, typeof Child] extends [infer __Whole, infer __Member] ? [__Member extends unknown ? [__Whole] extends [__Member] ? false : true : never] extends [false] ? [typeof Child] extends [{ readonly __vizeComponentMarker: true }] ? false : [typeof Child] extends [new (...args: any[]) => any] ? true : false : false : false : false)] extends [true] ? [typeof __vize_resolved_Child_props_0] extends [infer __R] ? $IsAny<__R> extends true ? $PropsSelector<typeof __vize_resolved_Child_props_0> : [__R] extends [never] ? $PropsSelector<typeof __vize_resolved_Child_props_0> : unknown extends __R ? $PropsSelector<typeof __vize_resolved_Child_props_0> : [__R] extends [object] ? [keyof __R] extends [never] ? $PropsSelector<typeof __vize_resolved_Child_props_0> : <__A>(props: __A & { [__K in keyof __R]?: __R[__K] }) => __A : $PropsSelector<typeof __vize_resolved_Child_props_0> : $PropsSelector<typeof __vize_resolved_Child_props_0> : $PropsSelector<typeof __vize_resolved_Child_props_0>))({"#;
+
 #[test]
 fn callback_resolution_keeps_inference_and_branch_selection_separate() {
     let script = r#"import Child from "./Child.vue"
@@ -18,19 +22,13 @@ fn callback_resolution_keeps_inference_and_branch_selection_separate() {
 
     let output = generate_virtual_ts(&summary, Some(script), Some(&root), 0);
     assert_eq!(
-        output
-            .code
-            .matches("const __vize_resolved_Child_props_0 = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolver<typeof Child>)({")
-            .count(),
+        output.code.matches(RESOLVER_FRAME).count(),
         1,
         "inference resolver must keep the authored callback:\n{}",
         output.code
     );
     assert_eq!(
-        output
-            .code
-            .matches("const __vize_selected_Child_props_0 = (undefined as unknown as $PropsSelector<typeof __vize_resolved_Child_props_0>)({")
-            .count(),
+        output.code.matches(SELECTOR_FRAME).count(),
         1,
         "selector must be constrained by the inferred props union:\n{}",
         output.code
@@ -44,10 +42,32 @@ fn callback_resolution_keeps_inference_and_branch_selection_separate() {
         "mapped owner must use both inference and selected-branch types:\n{}",
         output.code
     );
+    let copies: Vec<_> = output
+        .code
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.contains(callback))
+        .collect();
     assert_eq!(
-        output.code.matches(callback).count(),
-        2,
-        "only the inference call and mapped owner keep the callback"
+        copies,
+        [
+            "\"pick\": (item) => item.id,",
+            "\"pick\": (item) => item.id,",
+            "const __vize_prop_check_0_pick: $ResolvedProp<typeof __vize_resolved_Child_props_0, typeof __vize_selected_Child_props_0, 'pick', __Child_0_prop_pick> = (item) => item.id;"
+        ],
+        "original resolver, exact private constructor, sole contextual owner"
+    );
+    let constructor = "// @ts-ignore Inference-only constructor argument; canonical props own diagnostics.\n  new (undefined as unknown as typeof Child)({\n    \"kind\": \"text\",\n    \"items\": [{ id: 1 }],\n    \"pick\": (item) => item.id,\n  })));";
+    assert_eq!(output.code.matches(constructor).count(), 1);
+    let private = output.code.find(constructor).unwrap() + constructor.find(callback).unwrap();
+    assert!(
+        output
+            .mapping
+            .spans()
+            .iter()
+            .all(|row| row.gen_range.end <= private
+                || private + callback.len() <= row.gen_range.start),
+        "the new constructor argument owns no authored mapping"
     );
     assert_eq!(
         output

@@ -98,7 +98,7 @@ const emit = defineEmits<{
                 guarded,
             ),
             (
-                "const __vize_resolved_Foo_props_0 = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolver<typeof Foo>)({",
+                r#"const __vize_resolved_Foo_props_0 = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as <__R, __I>(resolved: __R, instance: __I) => "__vizeResolveProps" extends keyof typeof Foo ? __R : "__vizeRawProps" extends keyof typeof Foo ? __R : "__vizeCheck" extends keyof typeof Foo ? __R : [([$IsLibraryGenericExport<typeof Foo>] extends [true] ? false : [$IsLibraryGenericExport<typeof Foo>] extends [false] ? [typeof Foo] extends [never] ? false : $IsAny<typeof Foo> extends true ? false : [typeof Foo, typeof Foo] extends [infer __Whole, infer __Member] ? [__Member extends unknown ? [__Whole] extends [__Member] ? false : true : never] extends [false] ? [typeof Foo] extends [{ readonly __vizeComponentMarker: true }] ? false : [typeof Foo] extends [new (...args: any[]) => any] ? true : false : false : false : false)] extends [true] ? $IsAny<__I> extends true ? __R : [__I] extends [never] ? __R : __I extends { $props: infer __P } ? $IsAny<__P> extends true ? __R : unknown extends __P ? __R : __P : __R : __R)((undefined as unknown as $PropsResolver<typeof Foo>)({"#,
                 guarded,
             ),
         ],

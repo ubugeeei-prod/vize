@@ -4,12 +4,14 @@ use vize_croquis::{Analyzer, AnalyzerOptions};
 use crate::virtual_ts::generate_virtual_ts;
 
 /// Every generated line that re-emits `void 0, (value) => value`, trimmed, in
-/// emission order: the generic child's props resolver, then the per-prop check
+/// emission order: the generic child's props resolver, its private constructor,
+/// then the per-prop check
 /// that reads its instantiated type. The selector call and the whole-props
-/// checker call both replace an inline callback with `undefined as any`, so
+/// checker erase the callback with `any` and `never`, respectively, so
 /// they are deliberately absent — an entry appearing here for either of them
 /// would mean the callback is checked, and reported, twice (#3446).
-const SEQUENCE_VALUE_LINES: [&str; 2] = [
+const SEQUENCE_VALUE_LINES: [&str; 3] = [
+    r#""transform": (void 0, (value) => value),"#,
     r#""transform": (void 0, (value) => value),"#,
     "const __vize_prop_check_0_transform: $ResolvedProp<typeof __vize_resolved_Child_props_0, typeof __vize_selected_Child_props_0, 'transform', __Child_0_prop_transform> = (void 0, (value) => value);",
 ];
@@ -39,6 +41,18 @@ fn sequence_prop_values_are_grouped_without_mapping_synthetic_parentheses() {
         .filter(|line| line.contains(expression))
         .collect();
     assert_eq!(emitted_value_lines, SEQUENCE_VALUE_LINES, "{}", output.code);
+    let constructor = "// @ts-ignore Inference-only constructor argument; canonical props own diagnostics.\n  new (undefined as unknown as typeof Child)({\n    \"transform\": (void 0, (value) => value),\n  })));";
+    assert_eq!(output.code.matches(constructor).count(), 1);
+    let private = output.code.find(constructor).unwrap() + constructor.find(expression).unwrap();
+    assert!(
+        output
+            .mapping
+            .spans()
+            .iter()
+            .all(|row| row.gen_range.end <= private
+                || private + expression.len() <= row.gen_range.start),
+        "the additional grouped constructor value stays unmapped"
+    );
 
     let value_start = template.find(expression).expect("bound expression present");
     let value_range = value_start..value_start + expression.len();

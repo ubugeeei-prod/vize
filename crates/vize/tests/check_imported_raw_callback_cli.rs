@@ -129,9 +129,11 @@ fn imported_mark_raw_getter_reads_keep_direct_callback_and_authored_error_contro
     let geometry_inputs = json!(
         observations
             .iter()
-            .map(|(phase, _, _, cli, _, _)| {
+            .map(|(phase, _, source, cli, _, _)| {
                 let packet: Value = serde_json::from_slice(&cli.stdout).unwrap();
-                json!({"phase":phase,"virtualTs":packet["files"][1]["virtualTs"]})
+                let text = packet["files"][1]["virtualTs"].as_str().unwrap();
+                json!({"phase":phase,"virtualTs":text,"projection":capture::source_geometry(
+                    &project.join("src/Parent.vue"),source,text)})
             })
             .collect::<Vec<_>>()
     );
@@ -140,7 +142,7 @@ fn imported_mark_raw_getter_reads_keep_direct_callback_and_authored_error_contro
         &evidence.join("scope.json"),
         &json!({"derivedFixture":true,"historical118Resolved":false,"timingUsable":false,
         "workspaceRole":"Linux x64 observed image4f2de/7.0.2, tests Vuebeta10/TS6/vue-tsc3.3.14",
-        "historicalRole":"Rc13/provider3.3.13 plus MisskeyVue3.5.28 is separate","phases":7,"compilerOuterCommands":14,"metadataAstNodeHelpers":2,
+        "historicalRole":"Rc13/provider3.3.13 plus MisskeyVue3.5.28 is separate","phases":7,"compilerOuterCommands":14,"metadataAstNodeHelpers":2,"metadataProjectionBuilds":7,"projectionCustody":"exact CLI bytes plus every projection interval; no ContentMapper ledger transfer",
         "nativeClean":false,"nativeKnownDebt":{"code":5097,"status":1,"file":"src/Parent.vue.ts","line":11,"column":23,"sourceReceipt":"f45/41346587952/artifact13099392298"},
         "debtPolicy":"assert the whole current buffer; removal is a future correctness change, not a permanent public contract or an error filter",
         "loadedNativeFiles":"UNOBSERVED","nativeCompilerSource":"UNJOINED","cacheScope":"same physical context across source mutation/repair/restore"}),

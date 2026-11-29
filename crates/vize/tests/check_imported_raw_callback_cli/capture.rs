@@ -130,3 +130,57 @@ pub(super) fn geometry(evidence: &Path, providers: &Value, inputs: &Value) -> Va
     save(&evidence.join("geometry.json"), &value);
     value
 }
+
+/// This test-only receipt belongs to the actual CLI bytes, or it refuses.
+/// Batch CLI generation has no ContentMapper inert ledger: retain every
+/// projection interval instead of borrowing an unrelated mapper packet.
+pub(super) fn source_geometry(path: &Path, source: &str, actual: &str) -> Value {
+    let generated = vize_canon::batch::generate_vue_document_virtual_ts(
+        path,
+        source,
+        &vize_canon::virtual_ts::VirtualTsOptions::default(),
+        &vize_canon::batch::ImportRewriter::new(),
+        false,
+    )
+    .unwrap();
+    assert_eq!(
+        generated.code.as_str(),
+        actual,
+        "exact CLI projection custody"
+    );
+    assert!(
+        actual.is_ascii(),
+        "the closed observer uses ASCII byte/UTF-16 offsets"
+    );
+    let projected = |range: &std::ops::Range<usize>| {
+        json!([
+            generated
+                .import_source_map
+                .get_virtual_offset(u32::try_from(range.start).unwrap()),
+            generated
+                .import_source_map
+                .get_virtual_offset(u32::try_from(range.end).unwrap())
+        ])
+    };
+    let mappings: Vec<_> = generated
+        .mapping
+        .spans()
+        .iter()
+        .map(|row| {
+            let sub_spans: Vec<_> = row
+                .sub_spans
+                .iter()
+                .map(|span| {
+                    json!({
+                        "generated":projected(&span.gen_range),
+                        "source":[span.src_range.start,span.src_range.end]
+                    })
+                })
+                .collect();
+            json!({"generated":projected(&row.gen_range),
+            "source":[row.src_range.start,row.src_range.end],"subSpans":sub_spans})
+        })
+        .collect();
+    json!({"schema":"vize.test.callback-cli-projection","source":source,
+        "generatedSha256":digest(actual.as_bytes()),"mappings":mappings})
+}
