@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics in returned order",
+    "missingFields": ["end", "relatedInformation", "raw backend diagnostics"],
+    "native": "unsupported"
+  },
+  "cases": [
+    {
+      "id": "exact-optional-false",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.false.json.txt"
+        },
+        {
+          "file": "src/Callback.vue",
+          "source": "Callback.vue.txt"
+        },
+        {
+          "file": "src/Intersection.vue",
+          "source": "Intersection.vue.txt"
+        },
+        {
+          "file": "src/Literal.vue",
+          "source": "Literal.vue.txt"
+        },
+        {
+          "file": "src/PropsFirst.vue",
+          "source": "PropsFirst.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/Callback.vue",
+          "line": 14,
+          "column": 71,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callback.vue",
+          "line": 15,
+          "column": 72,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 21,
+          "column": 49,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 22,
+          "column": 50,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 23,
+          "column": 50,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'number' is not assignable to parameter of type 'string'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 24,
+          "column": 51,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'number' is not assignable to parameter of type 'string'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 25,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ onFooBar: any; }' is not assignable to parameter of type '{ value: unknown; } & Record<string, unknown>'.\n  Property 'value' is missing in type '{ onFooBar: any; }' but required in type '{ value: unknown; }'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 25,
+          "column": 36,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'unknown' is not assignable to parameter of type 'string'."
+        },
+        {
+          "file": "src/Literal.vue",
+          "line": 12,
+          "column": 40,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '2' is not assignable to parameter of type '\"one\"'."
+        },
+        {
+          "file": "src/Literal.vue",
+          "line": 13,
+          "column": 41,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '2' is not assignable to parameter of type '\"one\"'."
+        },
+        {
+          "file": "src/Literal.vue",
+          "line": 14,
+          "column": 44,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Literal.vue",
+          "line": 15,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ onFooBar: any; }' is not assignable to parameter of type '{ value: string | number; } & Record<string, unknown>'.\n  Property 'value' is missing in type '{ onFooBar: any; }' but required in type '{ value: string | number; }'."
+        },
+        {
+          "file": "src/Literal.vue",
+          "line": 15,
+          "column": 29,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string | number' is not assignable to parameter of type '\"one\"'.\n  Type 'string' is not assignable to type '\"one\"'."
+        },
+        {
+          "file": "src/PropsFirst.vue",
+          "line": 12,
+          "column": 48,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'boolean' is not assignable to parameter of type 'string'."
+        },
+        {
+          "file": "src/PropsFirst.vue",
+          "line": 13,
+          "column": 49,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'boolean' is not assignable to parameter of type 'string'."
+        }
+      ]
+    },
+    {
+      "id": "exact-optional-true",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.true.json.txt"
+        },
+        {
+          "file": "src/Callback.vue",
+          "source": "Callback.vue.txt"
+        },
+        {
+          "file": "src/Intersection.vue",
+          "source": "Intersection.vue.txt"
+        },
+        {
+          "file": "src/Literal.vue",
+          "source": "Literal.vue.txt"
+        },
+        {
+          "file": "src/PropsFirst.vue",
+          "source": "PropsFirst.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/Callback.vue",
+          "line": 14,
+          "column": 71,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callback.vue",
+          "line": 15,
+          "column": 72,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 21,
+          "column": 49,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 22,
+          "column": 50,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 23,
+          "column": 50,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'number' is not assignable to parameter of type 'string'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 24,
+          "column": 51,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'number' is not assignable to parameter of type 'string'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 25,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ onFooBar: any; }' is not assignable to parameter of type '{ value: unknown; } & Record<string, unknown>'.\n  Property 'value' is missing in type '{ onFooBar: any; }' but required in type '{ value: unknown; }'."
+        },
+        {
+          "file": "src/Intersection.vue",
+          "line": 25,
+          "column": 36,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'unknown' is not assignable to parameter of type 'string'."
+        },
+        {
+          "file": "src/Literal.vue",
+          "line": 12,
+          "column": 40,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '2' is not assignable to parameter of type '\"one\"'."
+        },
+        {
+          "file": "src/Literal.vue",
+          "line": 13,
+          "column": 41,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '2' is not assignable to parameter of type '\"one\"'."
+        },
+        {
+          "file": "src/Literal.vue",
+          "line": 14,
+          "column": 44,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Literal.vue",
+          "line": 15,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ onFooBar: any; }' is not assignable to parameter of type '{ value: string | number; } & Record<string, unknown>'.\n  Property 'value' is missing in type '{ onFooBar: any; }' but required in type '{ value: string | number; }'."
+        },
+        {
+          "file": "src/Literal.vue",
+          "line": 15,
+          "column": 29,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string | number' is not assignable to parameter of type '\"one\"'.\n  Type 'string' is not assignable to type '\"one\"'."
+        },
+        {
+          "file": "src/PropsFirst.vue",
+          "line": 12,
+          "column": 48,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'boolean' is not assignable to parameter of type 'string'."
+        },
+        {
+          "file": "src/PropsFirst.vue",
+          "line": 13,
+          "column": 49,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'boolean' is not assignable to parameter of type 'string'."
+        }
+      ]
+    }
+  ]
+}

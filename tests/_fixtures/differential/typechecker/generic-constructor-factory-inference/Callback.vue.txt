@@ -1,0 +1,16 @@
+<script setup lang="ts">
+declare const Callback: new <T>(props: { value: T; format: (value: T) => T }) => {
+  $props: typeof props;
+  $emit: (event: 'fooBar', value: T) => void;
+};
+function takeString(value: string) { return value; }
+function takeNumber(value: number) { return value; }
+</script>
+<template>
+  <Callback value="text" :format="value => value" @fooBar="takeString($event)" />
+  <Callback value="text" :format="value => value" @foo-bar="takeString($event)" />
+  <Callback value="text" :format="value => value.toUpperCase()" @fooBar="takeString($event)" />
+  <Callback value="text" :format="value => value.toUpperCase()" @foo-bar="takeString($event)" />
+  <Callback value="text" :format="value => value" @fooBar="takeNumber($event)" />
+  <Callback value="text" :format="value => value" @foo-bar="takeNumber($event)" />
+</template>

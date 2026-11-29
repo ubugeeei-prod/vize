@@ -1,0 +1,16 @@
+<script setup lang="ts">
+declare const Literal: new <T extends string | number>(props: { value: T }) => {
+  $props: typeof props;
+  $emit: (event: 'fooBar', value: T) => void;
+};
+function takeOne(value: 'one') { return value; }
+function takeNumber(value: number) { return value; }
+</script>
+<template>
+  <Literal value="one" @fooBar="takeOne($event)" />
+  <Literal value="one" @foo-bar="takeOne($event)" />
+  <Literal :value="2" @fooBar="takeOne($event)" />
+  <Literal :value="2" @foo-bar="takeOne($event)" />
+  <Literal value="one" @fooBar="takeNumber($event)" />
+  <Literal @fooBar="takeOne($event)" />
+</template>

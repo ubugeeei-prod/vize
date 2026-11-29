@@ -64142,6 +64142,116 @@
       }
     },
     {
+      "id": "typechecker/generic-constructor-factory-inference/exact-optional-false",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-constructor-factory-inference/tsconfig.false.json.txt",
+          "sha256": "2a8bcbf62d0d977c35292235bda12a7874231502f28d583b33108b8be72a2b0c"
+        },
+        {
+          "file": "src/Callback.vue",
+          "path": "generic-constructor-factory-inference/Callback.vue.txt",
+          "sha256": "60de23a07889c6882e69e971fbb751654fd998f083832fab61ce186c9954a893"
+        },
+        {
+          "file": "src/Intersection.vue",
+          "path": "generic-constructor-factory-inference/Intersection.vue.txt",
+          "sha256": "4a390188358c9d3c6813c473b77d47b4e10bf996859ecd8ffdeb25a451d4e7c9"
+        },
+        {
+          "file": "src/Literal.vue",
+          "path": "generic-constructor-factory-inference/Literal.vue.txt",
+          "sha256": "d821e4e5cf59973f32ff7bccd72d1e343ca90fc357fe1701931d024db1d9bd5f"
+        },
+        {
+          "file": "src/PropsFirst.vue",
+          "path": "generic-constructor-factory-inference/PropsFirst.vue.txt",
+          "sha256": "35eb2d396a913a3bdd4b94708966c63e890987a857b85e239087ccb9c7196aef"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-constructor-factory-inference/cases.json",
+          "sha256": "ec737bc441705385452c6bd09b28464159266e0d674e2d89c77c7f48bcb6d586"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics; official pinned Vue-TSC oracle: known listener props, constrained literals, both emits-only intersection orders, contextual generic callbacks, and fifteen whole negative messages including missing required props. Input registration only; fresh source Actions required."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/generic-constructor-factory-inference/exact-optional-true",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-constructor-factory-inference/tsconfig.true.json.txt",
+          "sha256": "43f0143b32b7dc097b6f213efa78bea0fb34b2cdb0b422f674a86e786b5a2f29"
+        },
+        {
+          "file": "src/Callback.vue",
+          "path": "generic-constructor-factory-inference/Callback.vue.txt",
+          "sha256": "60de23a07889c6882e69e971fbb751654fd998f083832fab61ce186c9954a893"
+        },
+        {
+          "file": "src/Intersection.vue",
+          "path": "generic-constructor-factory-inference/Intersection.vue.txt",
+          "sha256": "4a390188358c9d3c6813c473b77d47b4e10bf996859ecd8ffdeb25a451d4e7c9"
+        },
+        {
+          "file": "src/Literal.vue",
+          "path": "generic-constructor-factory-inference/Literal.vue.txt",
+          "sha256": "d821e4e5cf59973f32ff7bccd72d1e343ca90fc357fe1701931d024db1d9bd5f"
+        },
+        {
+          "file": "src/PropsFirst.vue",
+          "path": "generic-constructor-factory-inference/PropsFirst.vue.txt",
+          "sha256": "35eb2d396a913a3bdd4b94708966c63e890987a857b85e239087ccb9c7196aef"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-constructor-factory-inference/cases.json",
+          "sha256": "ec737bc441705385452c6bd09b28464159266e0d674e2d89c77c7f48bcb6d586"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_factory_inference::generic_constructor_factories_preserve_complete_vue_diagnostics; official pinned Vue-TSC oracle: known listener props, constrained literals, both emits-only intersection orders, contextual generic callbacks, and fifteen whole negative messages including missing required props. Input registration only; fresh source Actions required."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/generic-constructor-model-payload/bound-instance-payloads",
       "state": "active",
       "targets": [
