@@ -2,6 +2,8 @@ import hashlib
 import json
 import os
 import pathlib
+import platform
+import re
 import statistics
 import subprocess
 
@@ -10,6 +12,7 @@ out = root / 'css-class-performance'
 out.mkdir()
 script = root / 'tools/benchmarks/scripts'
 receipt = {'driver': os.environ['GITHUB_SHA'], 'roles': {}, 'processes': []}
+darwin = platform.system() == 'Darwin'
 paths = []
 head = root / 'head'
 corpus = root / os.environ.get('VIZE_CSS_CORPUS_DIR','head')
@@ -31,8 +34,8 @@ receipt['manifestSha256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
 receipt['oldRevision'] = '8bc648f550168822d433458e4314b295acebb593'
 receipt['observerFiles'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in script.glob('css-class-*.rs')}
 receipt['compiler'] = subprocess.check_output(['rustc', '-Vv'], text=True)
-receipt['cpu'] = subprocess.check_output(['lscpu'], text=True)
-receipt['glibc'] = subprocess.check_output(['ldd', '--version'], text=True)
+receipt['cpu'] = subprocess.check_output(['sysctl', '-a'] if darwin else ['lscpu'], text=True)
+receipt['runtime'] = subprocess.check_output(['sw_vers'] if darwin else ['ldd', '--version'], text=True)
 
 for role in ['base', 'head']:
     source = root / role
@@ -78,10 +81,20 @@ def run(role, reader, dataset, pair, profiler=None):
         env['VIZE_CSS_PASSES'] = '1'
         argv = ['valgrind', '--tool=callgrind', '--cache-sim=no', '--callgrind-out-file='+str(out/(label+'.callgrind.out'))] + argv
     memory = out/(label+'.rss.txt')
-    argv = ['/usr/bin/time', '-f', '%M', '-o', str(memory)] + argv
+    argv = ['/usr/bin/time', *(['-l'] if darwin else ['-f', '%M']), '-o', str(memory)] + argv
     child = subprocess.run(argv, cwd=root/role, env=env, capture_output=True, text=True)
     (out/(label+'.stderr.txt')).write_text(child.stderr)
-    process = {'role':role,'reader':reader,'dataset':dataset,'pair':pair,'profiler':profiler,'status':child.returncode,'maxRssKiB':int(memory.read_text().splitlines()[-1])}
+    measurement = memory.read_text()
+    if darwin:
+        rss = re.search(r'^\s*(\d+)\s+maximum resident set size$', measurement, re.M)
+        assert rss, measurement
+        max_rss = int(rss.group(1)) / 1024
+    else:
+        max_rss = int(measurement.splitlines()[-1])
+    process = {'role':role,'reader':reader,'dataset':dataset,'pair':pair,'profiler':profiler,'status':child.returncode,'maxRssKiB':max_rss}
+    if darwin:
+        counter = re.search(r'^\s*(\d+)\s+instructions retired$', measurement, re.M)
+        process['retiredInstructions'] = int(counter.group(1)) if counter else None
     receipt['processes'].append(process)
     if profiler == 'perf' and child.returncode:
         return None
@@ -106,9 +119,10 @@ for dataset in ['standalone-css', 'vue-css']:
             roles.reverse()
         for role, reader in roles:
             samples.append(run(role, reader, dataset, pair))
-    for role,reader in [('base','selected'),('head','old'),('head','full'),('head','selected')]:
-        run(role,reader,dataset,'instructions','perf')
-        run(role,reader,dataset,'instrumented','callgrind')
+    if not darwin:
+        for role,reader in [('base','selected'),('head','old'),('head','full'),('head','selected')]:
+            run(role,reader,dataset,'instructions','perf')
+            run(role,reader,dataset,'instrumented','callgrind')
 (out/'samples.json').write_text(json.dumps(samples,indent=2))
 summary = []
 for dataset in ['standalone-css','vue-css']:
@@ -118,7 +132,7 @@ for dataset in ['standalone-css','vue-css']:
 (out/'summary.json').write_text(json.dumps(summary,indent=2))
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
 print(json.dumps(summary,indent=2))
-if any(
+if not darwin and any(
     next(r['minNs'] for r in summary if (r['role'],r['reader'],r['dataset']) == ('head','selected',dataset))
     > next(r['minNs'] for r in summary if (r['role'],r['reader'],r['dataset']) == ('head','old',dataset))
     for dataset in ['standalone-css','vue-css']
@@ -141,12 +155,18 @@ if any(
         receipt['cpuProfiles'].append({'reader':reader,'argv':argv,'status':child.returncode})
     (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
 
+receipt['instructionMetric'] = 'darwin-time-l-instructions-retired' if darwin else 'linux-perf-instructions:u'
 receipt['retiredUserInstructions'] = {}
 for role,reader in [('base','selected'),('head','old'),('head','full'),('head','selected')]:
     for dataset in ['standalone-css','vue-css']:
+        if darwin:
+            counts = [s['retiredInstructions'] for s in samples if (s['role'],s['reader'],s['dataset']) == (role,reader,dataset)]
+            receipt['retiredUserInstructions'][f'{role}:{reader}:{dataset}'] = counts
+            continue
         path = out/f'{role}-{reader}-{dataset}-instructions.perf.txt'
         lines = [line for line in path.read_text().splitlines() if ',instructions:u,' in line]
         raw = lines[0].split(',')[0].strip() if lines else ''
         receipt['retiredUserInstructions'][f'{role}:{reader}:{dataset}'] = int(raw) if raw.isdigit() else None
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
-assert all(value is not None for value in receipt['retiredUserInstructions'].values()), 'CI_PMU_UNAVAILABLE: this host cannot qualify the retired-instruction condition; all functional and timing evidence is retained'
+counts = [value for values in receipt['retiredUserInstructions'].values() for value in (values if isinstance(values,list) else [values])]
+assert all(value is not None and value > 1_000_000 for value in counts), 'CI_PMU_UNAVAILABLE: absent or implausibly small counters cannot qualify the retired-instruction condition; all functional and timing evidence is retained'

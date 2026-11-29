@@ -7,7 +7,7 @@ on:
         default: 8bc648f550168822d433458e4314b295acebb593
       runner:
         type: choice
-        options: [ubuntu-24.04, blacksmith-16vcpu-ubuntu-2404]
+        options: [ubuntu-24.04, blacksmith-16vcpu-ubuntu-2404, blacksmith-12vcpu-macos-15]
         default: ubuntu-24.04
       head:
         type: string
@@ -49,6 +49,7 @@ jobs:
         working-directory: corpus
         run: vp install --frozen-lockfile --ignore-scripts --prefer-offline
       - name: Install CPU observers
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq valgrind linux-tools-generic ripgrep
@@ -56,6 +57,9 @@ jobs:
           for candidate in /usr/lib/linux-tools/*/perf /usr/lib/linux-tools-*/perf; do
             if [[ -x "$candidate" ]]; then echo "PERF_BIN=$candidate" >> "$GITHUB_ENV"; break; fi
           done
+      - name: Install corpus file enumeration
+        if: runner.os == 'macOS'
+        run: command -v rg || brew install ripgrep
       - name: Compare complete facts and whole-corpus old/full/selected readers
         run: python3 tools/benchmarks/scripts/css-class-profile.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
