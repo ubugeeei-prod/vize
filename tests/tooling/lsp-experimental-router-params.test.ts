@@ -15,6 +15,10 @@ import {
 import { root } from "./support/lsp/paths.ts";
 import { completionDocumentationResolveCapabilities, LspSession } from "./support/lsp/session.ts";
 import { assertCanonLeftoversGolden } from "./support/lsp/experimental-router-canon-leftovers.ts";
+import {
+  captureRouterQueries,
+  replaceExpected,
+} from "./support/lsp/experimental-router-capture.ts";
 import { constructorNoInferPredecessor } from "./support/lsp/experimental-router-constructor-noinfer.ts";
 import { instanceInputKeysPredecessor } from "./support/lsp/experimental-router-instance-input-keys.ts";
 import { sharedUsageGatesPredecessor } from "./support/lsp/experimental-router-shared-usage-gates.ts";
@@ -173,18 +177,6 @@ function generatedGolden(expected: Golden, kind: "valid" | "invalid"): string {
   return current;
 }
 
-function replaceExpected(value: Json, key: "version" | "revision", expected: number): Json {
-  if (Array.isArray(value)) return value.map((entry) => replaceExpected(entry, key, expected));
-  if (value !== null && typeof value === "object")
-    return Object.fromEntries(
-      Object.entries(value).map(([name, entry]) => [
-        name,
-        name === key ? expected : replaceExpected(entry, key, expected),
-      ]),
-    );
-  return value;
-}
-
 function position(text: string, offset: number): { line: number; character: number } {
   assert.ok(offset >= 0);
   const prefix = text.slice(0, offset);
@@ -254,20 +246,21 @@ function assertQueries(
   compare: (actual: unknown, expected: unknown, message?: string) => void,
 ) {
   assert.ok(actual.generated, "the exact generated native document must be retained");
-  compare(
-    experimentalRouterDocumentTransport(actual.generated.source, fs.realpathSync(directory))
-      .normalizedSource,
-    generatedGolden(expected, kind),
+  const generated = experimentalRouterDocumentTransport(
+    actual.generated.source,
+    fs.realpathSync(directory),
+  ).normalizedSource;
+  const packets = normalize(
+    actual.requests.map(({ elapsedMs: _, ...packet }) => packet),
+    directory,
+    actual.generated,
   );
-  const packets = actual.requests.map(({ elapsedMs: _, ...packet }) => packet);
-  compare(
-    normalize(packets, directory, actual.generated),
-    replaceExpected(expected.requests as unknown as Json, "revision", revision),
-  );
-  compare(
-    normalize(actual.resolved, directory, actual.generated),
-    replaceExpected(expected.resolved, "revision", revision),
-  );
+  const resolved = normalize(actual.resolved, directory, actual.generated);
+  const variant = expected.generated.valid.file.split(".")[0]!;
+  if (captureRouterQueries(variant, kind, { generated, requests: packets, resolved })) return;
+  compare(generated, generatedGolden(expected, kind));
+  compare(packets, replaceExpected(expected.requests as unknown as Json, "revision", revision));
+  compare(resolved, replaceExpected(expected.resolved, "revision", revision));
 }
 
 function setOptIn(directory: string, enabled: boolean) {
