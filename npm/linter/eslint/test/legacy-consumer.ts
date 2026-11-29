@@ -114,8 +114,8 @@ fs.copyFileSync(
   path.join(consumer, "real-projects.ts"),
 );
 fs.copyFileSync(
-  new URL("./resolve-bridge-provider.mjs", import.meta.url),
-  path.join(consumer, "resolve-bridge-provider.mjs"),
+  new URL("./resolve-bridge-provider.ts", import.meta.url),
+  path.join(consumer, "resolve-bridge-provider.ts"),
 );
 const result = run(process.execPath, ["--experimental-strip-types", "consumer.ts"], {
   ...process.env,

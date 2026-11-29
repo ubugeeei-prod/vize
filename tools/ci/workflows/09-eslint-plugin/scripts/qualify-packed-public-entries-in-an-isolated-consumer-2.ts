@@ -18,7 +18,7 @@ const consumer = process.env.VIZE_ESLINT_PACKED_CONSUMER;
 assert.ok(consumer);
 const evidence = process.env.VIZE_ESLINT_EVIDENCE;
 assert.ok(evidence);
-const program = path.join(consumer, "resolve-bridge-provider.mjs");
+const program = path.join(consumer, "resolve-bridge-provider.ts");
 const original = readFileSync(program);
 const modified = Buffer.concat([original, Buffer.from("\n")]);
 const refusalPath = path.join(evidence, "resolver-program-refusal.json");

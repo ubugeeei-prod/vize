@@ -12,7 +12,7 @@ commands {
   node "$VIZE_CI_FILES/qualify-packed-public-entries-in-an-isolated-consumer.ts"
   cp npm/linter/eslint/test/packed-consumer.ts "$VIZE_ESLINT_PACKED_CONSUMER/consumer.ts"
   cp npm/linter/eslint/test/real-projects.ts "$VIZE_ESLINT_PACKED_CONSUMER/real-projects.ts"
-  cp npm/linter/eslint/test/resolve-bridge-provider.mjs "$VIZE_ESLINT_PACKED_CONSUMER/resolve-bridge-provider.mjs"
+  cp npm/linter/eslint/test/resolve-bridge-provider.ts "$VIZE_ESLINT_PACKED_CONSUMER/resolve-bridge-provider.ts"
   export VIZE_ESLINT_PROJECT_ROOT="$GITHUB_WORKSPACE"
   export VIZE_ESLINT_PROJECT_EVIDENCE="$VIZE_ESLINT_EVIDENCE/real-projects.json"
   export VIZE_ESLINT_PROVIDER_EVIDENCE="$VIZE_ESLINT_EVIDENCE/packed-providers.json"

@@ -6,11 +6,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-const program = new URL(
-  "../../npm/linter/eslint/test/resolve-bridge-provider.mjs",
-  import.meta.url,
-);
-const target = new URL("./fixtures/eslint-resolver-target.mjs", import.meta.url);
+const program = new URL("../../npm/linter/eslint/test/resolve-bridge-provider.ts", import.meta.url);
+const target = new URL("./fixtures/eslint-resolver-target.ts", import.meta.url);
 
 function provider(parent: string) {
   const root = path.join(parent, "node_modules/oxlint-plugin-vize");
@@ -46,10 +43,11 @@ function fixture(
     const empty = path.join(root, "no-provider/index.mjs");
     const adapterProvider = provider(adapterRoot);
     const helperProvider = provider(helperRoot);
+    writeFileSync(path.join(helperRoot, "package.json"), JSON.stringify({ type: "module" }));
     provider(cwd);
     mkdirSync(path.dirname(empty), { recursive: true });
     copyFileSync(target, empty);
-    const helper = path.join(helperRoot, "resolve-bridge-provider.mjs");
+    const helper = path.join(helperRoot, "resolve-bridge-provider.ts");
     const anchor = path.join(adapterRoot, "index.mjs");
     copyFileSync(program, helper);
     copyFileSync(target, anchor);
@@ -60,11 +58,23 @@ function fixture(
 }
 
 function lookup(helper: string, cwd: string, args: string[]) {
-  return spawnSync(process.execPath, ["--experimental-import-meta-resolve", helper, ...args], {
-    cwd,
-    encoding: "utf8",
-    timeout: 20_000,
-  });
+  return spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", "--experimental-import-meta-resolve", helper, ...args],
+    {
+      cwd,
+      encoding: "utf8",
+      timeout: 20_000,
+    },
+  );
+}
+
+function expectedRuntimeStderr(stderr: string) {
+  if (stderr === "") return;
+  assert.match(
+    stderr,
+    /^\(node:\d+\) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)\n$/u,
+  );
 }
 
 void test("the named resolver uses the installed adapter's ESM provider, not helper or cwd", () => {
@@ -73,11 +83,12 @@ void test("the named resolver uses the installed adapter's ESM provider, not hel
     assert.ifError(actual.error);
     assert.equal(actual.status, 0, actual.stderr);
     assert.equal(actual.stdout, adapterProvider);
-    assert.equal(actual.stderr, "");
+    expectedRuntimeStderr(actual.stderr);
     const decoy = lookup(helper, cwd, [pathToFileURL(helper).href]);
     assert.ifError(decoy.error);
     assert.equal(decoy.status, 0, decoy.stderr);
     assert.equal(decoy.stdout, helperProvider);
+    expectedRuntimeStderr(decoy.stderr);
     assert.notEqual(decoy.stdout, actual.stdout);
   });
 });

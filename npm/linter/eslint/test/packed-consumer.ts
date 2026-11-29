@@ -54,8 +54,8 @@ function bridgeProvider(url: string) {
   }
 }
 
-const resolverSource = "npm/linter/eslint/test/resolve-bridge-provider.mjs";
-const resolverProgram = fileURLToPath(new URL("./resolve-bridge-provider.mjs", import.meta.url));
+const resolverSource = "npm/linter/eslint/test/resolve-bridge-provider.ts";
+const resolverProgram = fileURLToPath(new URL("./resolve-bridge-provider.ts", import.meta.url));
 const authority = {
   resolver: {
     anchor: pluginEntry,
@@ -100,7 +100,12 @@ try {
   // resolver, including pnpm's physical graph, without loading an addon.
   const lookup = spawnSync(
     process.execPath,
-    ["--experimental-import-meta-resolve", resolverProgram, pluginEntry],
+    [
+      "--experimental-strip-types",
+      "--experimental-import-meta-resolve",
+      resolverProgram,
+      pluginEntry,
+    ],
     { cwd: path.dirname(fileURLToPath(pluginEntry)), encoding: "utf8", timeout: 20_000 },
   );
   Object.assign(authority.resolver, {
