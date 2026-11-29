@@ -157,7 +157,6 @@ jobs {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-vite-plus/scripts"
       VIZE_SOURCE_CLI_RECEIPT_SHA256 = "${{ needs.cli.outputs.receipt-sha256 }}"
       VIZE_TASK_CACHE_SOURCE_CLI = "${{ github.workspace }}/target/ci/vize"
-      VIZE_TASK_CACHE_SOURCE_BINARY_SHA256 = "${{ needs.cli.outputs.sha256 }}"
       VIZE_TASK_CACHE_SOURCE_RECEIPT = "${{ github.workspace }}/target/ci/vize.differential-build.json"
     }
     steps = new Listing {
@@ -183,6 +182,10 @@ jobs {
       new Dynamic {
         uses = "./.github/actions/restore-source-cli"
         with { producer = "${{ toJSON(needs.cli.outputs) }}" }
+      }
+      new Dynamic {
+        name = "Bind the task-cache executable to the authenticated source producer"
+        run = "node npm/builder/vite/scripts/prepare-task-cache-source-cli.ts"
       }
       new Dynamic {
         name = "Check real installed tasks and cache invalidation"
