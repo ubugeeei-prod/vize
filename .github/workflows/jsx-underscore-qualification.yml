@@ -13,16 +13,17 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 40
     env:
-      VIZE_CAPTURE_NEGATIVE_CASE: events/capture-modifier
+      VIZE_CAPTURE_ENTRY_ROOT: jsx-underscore-values-12313
+      VIZE_CAPTURE_NEGATIVE_CASE: directives/custom-underscore-tuple-argument-modifiers
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 46c7ce089a7246f7b96445532bb586a167f338d4
+          ref: a5bb0d723f1a8a881531200e241e23723009c22e
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: f07cb697addf4d231d1e6820fe1f58dee4d7d825
+          ref: d2e684b0bcc4f996399f596f38ccfff3299082f2
           path: head
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with:

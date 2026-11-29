@@ -16,11 +16,11 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 46c7ce089a7246f7b96445532bb586a167f338d4
+          ref: edadecdd38e906779a7337bfca610efe2ddb89cc
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: f07cb697addf4d231d1e6820fe1f58dee4d7d825
+          ref: d2e684b0bcc4f996399f596f38ccfff3299082f2
           path: head
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with: { node-version: '24.14.0' }
