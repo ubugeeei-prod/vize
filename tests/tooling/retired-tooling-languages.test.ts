@@ -18,6 +18,7 @@ import {
 // typed TypeScript and Lean proofs become Rust Kani harnesses. The ledger lists
 // every file that still waits for its port, and this test makes the ledger a ratchet.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const pinnedPath = "tools/config/retired-tooling-pinned.json";
 const byteCustody = "tools/config/byte-custody.tsv";
 const testsProject = "tests/tsconfig.json";
 const replacement: Readonly<Record<Language, string>> = {
@@ -32,13 +33,8 @@ interface PermanentPrefix {
   readonly prefix: string;
   readonly reason: string;
 }
-interface PinnedFile {
-  readonly path: string;
-  readonly by: string;
-}
 interface Ledger {
   readonly permanent: readonly PermanentPrefix[];
-  readonly pinned: readonly PinnedFile[];
   readonly retiring: Readonly<Record<Language, readonly string[]>>;
 }
 
@@ -73,20 +69,11 @@ function parseLedger(text: string): Ledger {
     assert.ok(typeof reason === "string" && reason.length > 0, "permanent entries give a reason");
     permanent.push({ language, prefix, reason });
   }
-  assert.ok(Array.isArray(parsed.pinned), "pinned must be an array");
-  const pinned: PinnedFile[] = [];
-  for (const entry of parsed.pinned as readonly unknown[]) {
-    assert.ok(isRecord(entry), "pinned entries must be objects");
-    const { path: file, by } = entry;
-    assert.ok(typeof file === "string" && typeof by === "string", "pinned entries name two files");
-    pinned.push({ path: file, by });
-  }
   assert.ok(isRecord(parsed.retiring), "retiring must be an object");
   assert.deepEqual(Object.keys(parsed.retiring).sort(), [...languages].sort());
   const retiring = parsed.retiring;
   return {
     permanent,
-    pinned,
     retiring: {
       py: stringList(retiring.py, "retiring.py"),
       lean: stringList(retiring.lean, "retiring.lean"),
@@ -94,6 +81,15 @@ function parseLedger(text: string): Ledger {
       mjs: stringList(retiring.mjs, "retiring.mjs"),
     },
   };
+}
+
+function parsePinned(text: string): readonly (readonly [path: string, by: string])[] {
+  const parsed: unknown = JSON.parse(text);
+  assert.ok(isRecord(parsed) && isRecord(parsed.pinned), `${pinnedPath} must map files`);
+  return Object.entries(parsed.pinned).map(([file, by]) => {
+    assert.ok(typeof by === "string", `${file} must name the file that holds it`);
+    return [file, by];
+  });
 }
 
 function git(args: readonly string[]): { readonly status: number | null; readonly stdout: string } {
@@ -181,15 +177,16 @@ void test("every Python, Lean, MoonBit and .mjs tooling file is listed for retir
 });
 
 void test("pinned names the retiring files another file holds in place", () => {
-  const paths = ledger.pinned.map((entry) => entry.path);
-  assert.deepEqual([...new Set(paths)].sort(comparePaths), paths, "pinned is sorted and unique");
+  const pinned = parsePinned(readFileSync(path.join(repoRoot, pinnedPath), "utf8"));
+  const paths = pinned.map(([file]) => file);
+  assert.deepEqual([...paths].sort(comparePaths), paths, "pinned is sorted");
   const retiring = new Set(languages.flatMap((language) => ledger.retiring[language]));
   assert.deepEqual(
     paths.filter((file) => !retiring.has(file)),
     [],
     "pinned only annotates files that still wait for their port",
   );
-  for (const { path: file, by } of ledger.pinned) {
+  for (const [file, by] of pinned) {
     const holder = readFileSync(path.join(repoRoot, by), "utf8");
     const mentions = holder.split(path.posix.basename(file)).length - 1;
     assert.notEqual(mentions, 0, `${by} no longer names ${file}; correct its pinned entry`);
