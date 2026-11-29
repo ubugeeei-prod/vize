@@ -379,7 +379,7 @@ fn isolated_native_runs_keep_large_moved_expectations_and_barriers_owned()
             assert!(original_length <= "<!-- @vue-expect-error -->".len());
             let interval = text.get(start..end).ok_or("invalid expectation interval")?;
             assert_eq!(interval.matches("const __vize_native_key_").count(), 514);
-            assert!(!interval.contains(OPEN));
+            assert_eq!(interval.matches(OPEN).count(), 0);
 
             let rows = native_key_rows(&result)?;
             let mut expected = Vec::new();
@@ -433,7 +433,7 @@ fn isolated_native_runs_keep_large_moved_expectations_and_barriers_owned()
                 Some(Default::default()),
             )
             .map_err(|error| format!("{error:?}"))?;
-            assert!(!refused.text.contains(OPEN));
+            assert_eq!(refused.text.as_str().matches(OPEN).count(), 0);
             let signature = |rows: Vec<NativeKeyRow>| {
                 rows.into_iter()
                     .map(|row| (row.0, row.1, row.2, row.3, row.4))
