@@ -101,7 +101,7 @@ function changePage(id: RungId, event: Event) {
           <code>{{ layer.dialect }}</code
           ><span>{{
             layer.id === "l1"
-              ? `${surfaceUnits.length} analysis units`
+              ? surfaceUnits.length + " analysis units"
               : (layer.data?.rung.facts.join(" · ") ?? "not captured")
           }}</span>
         </div>

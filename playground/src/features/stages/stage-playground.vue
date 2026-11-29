@@ -205,7 +205,7 @@ function snippet(text: string): string {
       ><span v-if="ladder"
         >{{ ladder.rungs.length + (ladder.l4Pages.length ? 1 : 0) }} layers <b>·</b>
         {{ ladder.timeline.length }} steps <b>·</b>
-        {{ remarksNote ? "remarks unavailable" : `${remarks.length} remarks` }}</span
+        {{ remarksNote ? "remarks unavailable" : remarks.length + " remarks" }}</span
       ><span class="dv-run-hint"
         >Hover to trace <b>·</b> Click to pin <b>·</b> Drag dividers to resize</span
       >
