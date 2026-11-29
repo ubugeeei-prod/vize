@@ -284,7 +284,7 @@ jobs:
     name: PR package conformance (${{ matrix.surface }})
     strategy:
       fail-fast: false
-      matrix: { surface: [ fresco, ui ] }
+      matrix: { surface: [fresco, ui] }
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 35
     env:

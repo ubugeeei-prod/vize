@@ -107,3 +107,25 @@ test("the closed UI command contract admits only the exact private activation ke
     assert.throws(() => requiredUiConformance(changed), { code: "ERR_ASSERTION" });
   }
 });
+
+test("both exact canonical UI spellings preserve the same closed driver, and altered bodies fail", () => {
+  const job = workflow.jobs["pr-js-package-conformance"];
+  const commands =
+    "node npm/ui/scripts/source-quality/evidence-activation.ts\nnode .github/actions/test-js-packages-with-history/native-fault-evidence.ts --ui-conformance\n";
+  const materialized = structuredClone(job);
+  materialized.steps.find((step: any) => step.name === "Check UI package conformance").run =
+    commands;
+  assert.deepEqual(requiredUiConformance(materialized), requiredUiConformance(job));
+  for (const run of [
+    '. "${{ env.VIZE_CI_FILES }}/unknown.sh"',
+    commands.trimEnd(),
+    commands + "\n",
+    "echo unreviewed\n" + commands,
+    commands.replace("--ui-conformance", "--different-workload"),
+    commands.slice(commands.indexOf("\n") + 1),
+  ]) {
+    const changed = structuredClone(job);
+    changed.steps.find((step: any) => step.name === "Check UI package conformance").run = run;
+    assert.throws(() => requiredUiConformance(changed), { code: "ERR_ASSERTION" });
+  }
+});

@@ -4,12 +4,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const evidenceVariable = "VIZE_PATINA_FAILURE_EVIDENCE_DIR";
 const schema = "vize.ui.patina-custody-activation";
-const repository = fileURLToPath(new URL("../../../../", import.meta.url));
 const directoryName = "ui-patina-failure-inputs";
 const markerName = "activation.json";
 const markerLimit = 16 * 1024;
 
-function context(env: NodeJS.ProcessEnv, repo: string) {
+function context(env: NodeJS.ProcessEnv, repo?: string) {
   const { GITHUB_ACTIONS, GITHUB_SHA, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, GITHUB_JOB, RUNNER_TEMP } =
     env;
   if (
@@ -26,6 +25,7 @@ function context(env: NodeJS.ProcessEnv, repo: string) {
     !path.isAbsolute(RUNNER_TEMP)
   )
     return;
+  const repository = repo ?? fileURLToPath(new URL("../../../../", import.meta.url));
   return {
     directory: path.join(fs.realpathSync(RUNNER_TEMP), directoryName),
     requestedDirectory: path.resolve(RUNNER_TEMP, directoryName),
@@ -33,7 +33,7 @@ function context(env: NodeJS.ProcessEnv, repo: string) {
       schema,
       version: 1,
       sourceRevision: GITHUB_SHA,
-      repositoryRoot: fs.realpathSync(repo),
+      repositoryRoot: fs.realpathSync(repository),
       runId: GITHUB_RUN_ID,
       runAttempt: GITHUB_RUN_ATTEMPT,
       job: GITHUB_JOB,
@@ -42,7 +42,7 @@ function context(env: NodeJS.ProcessEnv, repo: string) {
 }
 
 /** Write only the opt-in marker in the directory the owning UI step just cleared. */
-export function writeEvidenceActivation(env = process.env, repo = repository): boolean {
+export function writeEvidenceActivation(env = process.env, repo?: string): boolean {
   if (!env[evidenceVariable]) return false;
   try {
     const selected = context(env, repo);
@@ -81,7 +81,7 @@ function readMarker(directory: string): unknown {
 }
 
 /** Rehydrate only the private flag after the unchanged cached package-script boundary. */
-export function restoreEvidenceActivation(env = process.env, repo = repository): boolean {
+export function restoreEvidenceActivation(env = process.env, repo?: string): boolean {
   // Preserve the original explicit opt-in, including caller-selected local output.
   if (env[evidenceVariable]) return false;
   try {

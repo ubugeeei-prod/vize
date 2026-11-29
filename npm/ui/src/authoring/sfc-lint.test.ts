@@ -87,3 +87,13 @@ test("the SFC lint entrypoint applies the package compatibility rules", async ()
     /runSfcLintCli\(lintCoreSfc, sourceRoots\.length > 0 \? sourceRoots : "src"\)/,
   );
 });
+
+test("disabled custody can import in the actual Vitest module runner without a file URL", async () => {
+  const { evidenceVariable, restoreEvidenceActivation, writeEvidenceActivation } =
+    await import("../../scripts/source-quality/evidence-activation.ts");
+  const env: NodeJS.ProcessEnv = { VIZE_UNRELATED_EVIDENCE: "preserved" };
+  assert.equal(writeEvidenceActivation(env), false);
+  assert.equal(restoreEvidenceActivation(env), false);
+  assert.equal(env[evidenceVariable], undefined);
+  assert.deepEqual(env, { VIZE_UNRELATED_EVIDENCE: "preserved" });
+});

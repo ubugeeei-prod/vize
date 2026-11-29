@@ -25,8 +25,6 @@ const selected =
   "${{ inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}";
 const retained =
   "${{ !cancelled() && inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}";
-const command =
-  "node .github/actions/test-js-packages-with-history/native-fault-evidence.ts --ui-conformance";
 const workflow = parse(
   readFileSync(new URL("../../.github/workflows/pr-js-checks.yml", import.meta.url), "utf8"),
 ) as { jobs: Record<string, ConformanceJob> };
@@ -43,7 +41,31 @@ function exactStep(steps: Step[], name: string): Step {
 function uiObservation(steps: Step[]) {
   const run = exactStep(steps, "Check UI package conformance");
   const upload = exactStep(steps, "Preserve UI conformance native fault diagnostics");
-  assert.deepEqual(run, { name: "Check UI package conformance", if: selected, run: command });
+  requiredUiConformance({ steps });
+  const inputs = exactStep(steps, "Retain UI Patina failure inputs and actual worker native use");
+  assert.deepEqual(inputs, {
+    name: "Retain UI Patina failure inputs and actual worker native use",
+    if: "${{ always() && inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}",
+    uses: "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+    with: {
+      name: "ui-patina-inputs-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}",
+      path:
+        [
+          "${{ runner.temp }}/ui-patina-failure-inputs/activation.json",
+          "${{ runner.temp }}/ui-patina-failure-inputs/session-*-*.json",
+          "${{ runner.temp }}/ui-patina-failure-inputs/worker-*-roster.json",
+          "${{ runner.temp }}/ui-patina-failure-inputs/worker-*-native-use.json",
+          "${{ runner.temp }}/ui-patina-failure-inputs/shard-*/stdout.txt",
+          "${{ runner.temp }}/ui-patina-failure-inputs/shard-*/stderr.txt",
+          "${{ runner.temp }}/ui-patina-failure-inputs/shard-*/result.json",
+          "${{ runner.temp }}/js-native-fault-evidence-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}/source-before.json",
+          "${{ runner.temp }}/js-native-fault-evidence-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}/source-after.json",
+          "${{ runner.temp }}/js-native-fault-evidence-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}/outcome.json",
+        ].join("\n") + "\n",
+      "if-no-files-found": "warn",
+      "retention-days": 14,
+    },
+  });
   assert.deepEqual(upload, {
     name: "Preserve UI conformance native fault diagnostics",
     if: retained,
@@ -56,7 +78,8 @@ function uiObservation(steps: Step[]) {
     },
   });
   const css = exactStep(steps, "Verify whole source CSS API maps with the built native image");
-  assert.equal(steps.indexOf(css), steps.indexOf(run) + 1);
+  assert.equal(steps.indexOf(inputs), steps.indexOf(run) + 1);
+  assert.equal(steps.indexOf(css), steps.indexOf(inputs) + 1);
   assert.equal(steps.indexOf(upload), steps.indexOf(css) + 1);
 }
 
@@ -110,6 +133,39 @@ function evidenceFields(steps: Step[]): Record<string, string | number> {
 }
 
 const mutations: Array<(steps: Step[]) => void> = [
+  (steps) => {
+    exactStep(steps, "Retain UI Patina failure inputs and actual worker native use").if = selected;
+  },
+  (steps) => {
+    const upload = exactStep(steps, "Retain UI Patina failure inputs and actual worker native use");
+    assert.ok(upload.with);
+    upload.with.path += "\n**/*.node";
+  },
+  (steps) => {
+    const upload = exactStep(steps, "Retain UI Patina failure inputs and actual worker native use");
+    assert.ok(upload.with);
+    upload.with.path = String(upload.with.path).replace("activation.json", "unknown.json");
+  },
+  (steps) => {
+    const upload = exactStep(steps, "Retain UI Patina failure inputs and actual worker native use");
+    assert.ok(upload.with);
+    upload.with["retention-days"] = 13;
+  },
+  (steps) => {
+    const upload = exactStep(steps, "Retain UI Patina failure inputs and actual worker native use");
+    assert.ok(upload.with);
+    upload.with["unreviewed-field"] = "unreviewed";
+  },
+  (steps) => {
+    const upload = exactStep(steps, "Retain UI Patina failure inputs and actual worker native use");
+    steps.splice(steps.indexOf(upload), 1);
+    const css = exactStep(steps, "Verify whole source CSS API maps with the built native image");
+    steps.splice(steps.indexOf(css) + 1, 0, upload);
+  },
+  (steps) => {
+    const upload = exactStep(steps, "Retain UI Patina failure inputs and actual worker native use");
+    steps.splice(steps.indexOf(upload), 1);
+  },
   (steps) => {
     const upload = exactStep(steps, "Preserve UI conformance native fault diagnostics");
     steps.splice(steps.indexOf(upload), 1);
