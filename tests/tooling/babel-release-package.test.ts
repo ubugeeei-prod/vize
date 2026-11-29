@@ -1,3 +1,4 @@
+import { assertNativeRuntimeReleaseInventory } from "./support/native-runtime-release-inventory.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -15,7 +16,7 @@ test("the registered Babel package is published and smoked with the native compi
     .split(" ");
   assert.ok(packages && smokePackages, "both package inventories are required");
   assert.equal(packages.includes("npm/builder/babel"), true, "the registered plugin is released");
-  assert.deepEqual(smokePackages, packages, "release and native smoke publish the same packages");
+  assertNativeRuntimeReleaseInventory(smokePackages, workflow);
   const build = read(".github/actions/release-build-packages/action.yml");
   assert.ok(
     build.includes("--filter './npm/builder/babel...'"),

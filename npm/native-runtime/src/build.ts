@@ -33,6 +33,9 @@ export async function buildNativeApplication(
   const entry = path.resolve(root, options.entry ?? "src/main.ts");
   const output = path.resolve(root, options.output ?? "ios/Resources");
   const native = nativeCompiler();
+  const compilerBuildToken = native.getNativeBuildToken();
+  if (typeof compilerBuildToken !== "string" || !/^[0-9a-f]{32}$/.test(compilerBuildToken))
+    throw new Error("The installed native compiler must provide its build invocation token.");
   const sources = new Map<string, CompiledNativeSource>();
   const previous = process.env.NODE_ENV;
   let result;
@@ -96,7 +99,7 @@ export async function buildNativeApplication(
     bytes,
     gzipBytes,
     sha256: createHash("sha256").update(chunk.code).digest("hex"),
-    compilerBuildToken: native.getNativeBuildToken(),
+    compilerBuildToken,
     sources: [...sources.values()].sort((left, right) => left.file.localeCompare(right.file)),
   };
 }

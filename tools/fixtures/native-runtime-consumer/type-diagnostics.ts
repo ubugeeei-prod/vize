@@ -38,6 +38,14 @@ const createProgram = volar.proxyCreateProgram(
   }),
 );
 assert.equal(parsed.options.noErrorTruncation, true, "Complete compiler type text is required.");
+for (const option of [
+  "strict",
+  "isolatedModules",
+  "verbatimModuleSyntax",
+  "erasableSyntaxOnly",
+  "noEmit",
+] as const)
+  assert.equal(parsed.options[option], true, `Installed type checking requires ${option}.`);
 const program = createProgram({
   rootNames: parsed.fileNames,
   options: parsed.options,

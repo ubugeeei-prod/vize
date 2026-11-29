@@ -1,3 +1,4 @@
+import { assertNativeRuntimeReleaseInventory } from "./support/native-runtime-release-inventory.ts";
 import { archivedWorkflow } from "./support/workflow-history.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
@@ -95,10 +96,9 @@ function assertLiveInventory(workflow: string, release: string): void {
   assertMuslFreshInstallSuccessor(after, workflow);
   const expected = workflow.split("\n").find((row) => row.startsWith("  RELEASE_JS_PACKAGES: "));
   assert.ok(expected);
-  assert.deepEqual(
-    release.split("\n").filter((row) => row.startsWith("  RELEASE_JS_PACKAGES: ")),
-    [expected],
-    "release publishes the registered Babel package with every established package",
+  assertNativeRuntimeReleaseInventory(
+    expected.slice("  RELEASE_JS_PACKAGES: ".length).split(" "),
+    release,
   );
 }
 

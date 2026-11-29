@@ -1,3 +1,4 @@
+import { assertNativeRuntimeReleaseInventory } from "./support/native-runtime-release-inventory.ts";
 import { archivedWorkflow } from "./support/workflow-history.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
@@ -63,12 +64,9 @@ test("one Linux Node 24 row runs the packed Nuxt LSP release graph", () => {
       { steps: Array<{ name?: string; if?: string; run?: string; uses?: string }> }
     >;
   };
-  const release = parse(readAutomationPrograms(".github", "workflows", "release.yml")) as {
-    env: Record<string, string>;
-  };
-  assert.deepEqual(
+  assertNativeRuntimeReleaseInventory(
     native.env.RELEASE_JS_PACKAGES.split(" "),
-    release.env.RELEASE_JS_PACKAGES.split(" "),
+    readAutomationPrograms(".github", "workflows", "release.yml"),
   );
 
   const steps = native.jobs["fresh-install-smoke"].steps;
