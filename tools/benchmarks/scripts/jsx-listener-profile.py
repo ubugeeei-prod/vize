@@ -11,6 +11,15 @@ for role in ['base','head']:
     (source/'crates/vize_atelier_jsx/tests/listener_profile.rs').write_bytes(observer.read_bytes())
     revision = subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()
     assert subprocess.check_output(['git','diff','--name-only'],cwd=source,text=True)==''
+    patch=''
+    if role=='head':
+        allocator=source/'davinci/vize_l0/src/allocator.rs'
+        content=allocator.read_text()
+        anchor='\nimpl Deref for Allocator {'
+        assert content.count(anchor)==1
+        allocator.write_text(content.replace(anchor,'\nimpl Drop for Allocator {\n    fn drop(&mut self) {\n        self.parked.get_mut().clear();\n    }\n}\n'+anchor))
+        patch=subprocess.check_output(['git','diff','--','davinci/vize_l0/src/allocator.rs'],cwd=source,text=True)
+        (out/'head-source.patch').write_text(patch)
     env = dict(os.environ, CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/jsx-listener-'+role)
     argv = ['cargo','test','--locked','--profile','ci-opt','-p','vize_atelier_jsx','--test','listener_profile','--no-run','--message-format=json-render-diagnostics']
     build = subprocess.run(argv,cwd=source,env=env,capture_output=True,text=True,timeout=1800)
@@ -22,6 +31,8 @@ for role in ['base','head']:
     assert len(built)==1
     binary = pathlib.Path(built[0]['executable'])
     receipt['roles'][role] = {'revision':revision,'binary':str(binary),'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'argv':argv,'features':built[0]['features'],'profile':built[0]['profile']}
+    receipt['roles'][role]['diagnosticSourcePatch']=patch
+    receipt['roles'][role]['diagnosticSourcePatchSha256']=hashlib.sha256(patch.encode()).hexdigest()
     assert not built[0]['profile']['debug_assertions']
     assert 'profiling' not in built[0]['features']
 def run_packet(role,pair,prefix,selector):
