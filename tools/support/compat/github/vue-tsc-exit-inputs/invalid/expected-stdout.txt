@@ -1,0 +1,1 @@
+Probe.vue(22,14): error TS2339: Property 'missingCustomDefault' does not exist on type 'string'.

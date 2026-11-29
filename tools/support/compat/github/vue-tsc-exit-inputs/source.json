@@ -1,0 +1,16 @@
+{
+  "run": 46260332096,
+  "artifact": 15309718898,
+  "input": {
+    "valid/Probe.vue": "f72ef5196fd578bae38ae08a47f3620788ace07d5f1e84e757fc6cb123297918",
+    "valid/proofs.ts": "184885463fe8b188b5f067c2084501b7ddaf12f8a3a5373c18140d2864c56871",
+    "valid/tsconfig.json": "31f18ed007d685c10f538191112b2088a787bdbbca721302c9b60de069049275",
+    "invalid/Probe.vue": "17317a9cdbebb09e0a72668252ab640699ffd9bd47023847de61174eb4e3a8bf",
+    "invalid/proofs.ts": "184885463fe8b188b5f067c2084501b7ddaf12f8a3a5373c18140d2864c56871",
+    "invalid/tsconfig.json": "31f18ed007d685c10f538191112b2088a787bdbbca721302c9b60de069049275",
+    "repaired/Probe.vue": "f72ef5196fd578bae38ae08a47f3620788ace07d5f1e84e757fc6cb123297918",
+    "repaired/proofs.ts": "184885463fe8b188b5f067c2084501b7ddaf12f8a3a5373c18140d2864c56871",
+    "repaired/tsconfig.json": "31f18ed007d685c10f538191112b2088a787bdbbca721302c9b60de069049275"
+  },
+  "scope": "Independent vue-tsc replay of the exact synthetic CustomFunction packets. No Vize executable is run."
+}

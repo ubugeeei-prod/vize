@@ -1,0 +1,39 @@
+name: Vue TSC independent exit diagnosis
+on:
+  push:
+    branches: [test/vue-tsc-exit-threads]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  NODE_OPTIONS: '--disable-warning=DEP0040 --disable-warning=DEP0169'
+jobs:
+  replay:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, blacksmith-4vcpu-ubuntu-2404]
+        mode: [default, single-threaded]
+    env:
+      PROBE_FLAGS: ${{ matrix.mode == 'single-threaded' && '--single-threaded' || '' }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with: { version: 1.8.0, node-version-file: package.json, run-install: false }
+      - run: vp install --frozen-lockfile --prefer-offline
+      - name: Install debugger
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdb
+      - name: Replay the exact reference packets without a Vize process
+        run: python3 tools/support/compat/github/vue-tsc-exit-probe.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: vue-tsc-exit-${{ matrix.runner }}-${{ matrix.mode }}
+          path: target/vue-tsc-exit-probe/
+          if-no-files-found: error
+          retention-days: 14
