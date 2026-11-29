@@ -29,6 +29,7 @@ davinci_harness = { path = "../../../../tools/benchmarks/crates/davinci_harness"
 
 [patch."https://github.com/oxc-project/oxc"]
 oxc_parser = { path = "../../../../upstream/forks/oxc_parser_compat" }
+oxc_semantic = { path = "../../../../upstream/forks/oxc_semantic" }
 
 [profile.ci-opt]
 inherits = "release"

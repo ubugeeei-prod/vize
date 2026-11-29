@@ -6,6 +6,7 @@ members = [
   "upstream/forks/lightningcss",
   "upstream/forks/oxc_parser",
   "upstream/forks/oxc_formatter",
+  "upstream/forks/oxc_semantic",
   "upstream/forks/oxlint_html_renderer186",
   "crates/vize_carton",
   "crates/vize_relief",
@@ -339,3 +340,5 @@ strip = "symbols"
 # Published Vize crates use the direct vize_oxc_parser dependency above.
 [patch."https://github.com/oxc-project/oxc"]
 oxc_parser = { path = "upstream/forks/oxc_parser_compat" }
+# Every OXC crate, Vize's and the transitive Git ones, shares the patched semantic.
+oxc_semantic = { path = "upstream/forks/oxc_semantic" }

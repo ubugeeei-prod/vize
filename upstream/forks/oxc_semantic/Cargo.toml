@@ -1,0 +1,40 @@
+[package]
+name = "oxc_semantic"
+version = "0.160.0"
+authors = ["Boshen <boshenc@gmail.com>", "Oxc contributors"]
+edition = "2024"
+license = "MIT"
+publish = false
+rust-version = "1.95.0"
+description = "Vize's pinned oxc_semantic with two allocation patches; replaces the OXC Git crate through the workspace patch."
+autoexamples = false
+include = ["/src", "/examples", "/LICENSE", "/UPSTREAM.md"]
+
+[lib]
+doctest = false
+
+[dependencies]
+oxc_allocator = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3", features = ["bitset"] }
+oxc_ast = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_ast_visit = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_cfg = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3", optional = true }
+oxc_data_structures = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_diagnostics = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_ecmascript = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_index = { version = "5.0.0", features = ["nonmax", "serde"] }
+oxc_jsdoc = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3", optional = true }
+oxc_span = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_str = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3" }
+oxc_syntax = { version = "=0.160.0", git = "https://github.com/oxc-project/oxc", rev = "87e38f3270b00341695e02e8aaf681e9e985e4a3", features = ["to_js_string"] }
+itertools = "0.15.0"
+memchr = "2.8.2"
+rustc-hash = "2"
+self_cell = "1.2.2"
+smallvec = { version = "1.15.2", features = ["union", "serde"] }
+
+[features]
+default = []
+cfg = ["dep:oxc_cfg"]
+jsdoc = ["dep:oxc_jsdoc"]
+linter = ["jsdoc"]
+serialize = ["oxc_span/serialize", "oxc_str/serialize", "oxc_syntax/serialize"]
