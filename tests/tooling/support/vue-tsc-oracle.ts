@@ -6,11 +6,12 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
 import type { Diagnostic } from "./upstream/vue-language-tools.ts";
+import { vueTscProviderIdentity } from "./vue-tsc-provider-identity.ts";
 
 const require = createRequire(import.meta.url);
 
-export function assertVueTsc(directory: string): void {
-  assert.deepEqual(vueTscDiagnostics(directory), []);
+export function assertVueTsc(directory: string, captureName?: string): void {
+  assert.deepEqual(vueTscDiagnostics(directory, captureName), []);
 }
 
 export function vueTscDiagnostics(
@@ -19,6 +20,15 @@ export function vueTscDiagnostics(
 ): Pick<Diagnostic, "file" | "line" | "column" | "code">[] {
   const cli = path.join(path.dirname(require.resolve("vue-tsc/package.json")), "bin/vue-tsc.js");
   if (captureName) assert.match(captureName, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  let providers: ReturnType<typeof vueTscProviderIdentity> | undefined;
+  let providerError: unknown;
+  if (captureName) {
+    try {
+      providers = vueTscProviderIdentity(cli, directory);
+    } catch (error) {
+      providerError = error;
+    }
+  }
   const argv = [cli, "--noEmit", "--pretty", "false"];
   const result = spawnSync(process.execPath, argv, {
     cwd: directory,
@@ -57,6 +67,11 @@ export function vueTscDiagnostics(
               }
             : null,
         }),
+      );
+      if (providerError) throw providerError;
+      fs.writeFileSync(
+        path.join(output, "vue-tsc-providers.json"),
+        JSON.stringify(providers, null, 2) + "\n",
       );
     } catch (original) {
       captureError = original;
