@@ -1,9 +1,6 @@
 name: CSS authored-class corpus and performance
 on:
   workflow_dispatch:
-  push:
-    branches: [test/jsx-listener-performance]
-    paths: [.github/workflows/css-class-performance.yml]
 permissions:
   contents: read
 env:
@@ -38,7 +35,7 @@ jobs:
       - name: Install CPU observers
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq valgrind linux-tools-generic
+          sudo apt-get install -y -qq valgrind linux-tools-generic ripgrep
           sudo sysctl -w kernel.perf_event_paranoid=-1 kernel.kptr_restrict=0
           for candidate in /usr/lib/linux-tools/*/perf /usr/lib/linux-tools-*/perf; do
             if [[ -x "$candidate" ]]; then echo "PERF_BIN=$candidate" >> "$GITHUB_ENV"; break; fi
