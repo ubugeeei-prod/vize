@@ -3,6 +3,7 @@
 mod slot_compound;
 mod slot_text;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 pub(super) use slot_compound::emit_slot_compound_parts;
 pub(super) use slot_text::{emit_slot_text_child, emit_slot_text_run};
 use vize_l0::Span;
@@ -18,7 +19,10 @@ use super::buf::Buf;
 use super::js::escape_js_string;
 use super::prefix::Site;
 
-pub(super) fn emit_text_like(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Result<(), EmitError> {
+pub(super) fn emit_text_like<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    ops: &[Op<'_>],
+) -> Result<(), EmitError> {
     let mut first = true;
     for op in ops {
         if super::annotations::skip(cx, op) {
@@ -30,7 +34,7 @@ pub(super) fn emit_text_like(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Result<(), 
         }
         first = false;
         match op {
-            Op::Text(text) => emit_quoted_text(cx, text.content),
+            Op::Text(text) => emit_quoted_text(cx, text.content, L::at(|| text.span)),
             Op::Interpolation(interp) => emit_interpolation(cx, interp, id)?,
             Op::OriginalFor(for_op) => {
                 return Err(EmitError::original_for_provider_unavailable(for_op));
@@ -53,7 +57,10 @@ pub(super) fn emit_text_like(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Result<(), 
     Ok(())
 }
 
-pub(super) fn children_need_text_flag(cx: &EmitCx<'_>, children: &Region<'_>) -> bool {
+pub(super) fn children_need_text_flag<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    children: &Region<'_>,
+) -> bool {
     let ops = &children.ops;
     if ops.is_empty() {
         return false;
@@ -88,8 +95,8 @@ pub(super) fn children_need_text_flag(cx: &EmitCx<'_>, children: &Region<'_>) ->
 /// a text run into a single compound op, so the compound shape answers
 /// per dynamic part instead of over the joined source, which never
 /// names a binding.
-fn interpolation_is_constant(
-    cx: &EmitCx<'_>,
+fn interpolation_is_constant<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     interp: &InterpolationOp<'_>,
     id: Option<NodeId>,
 ) -> bool {
@@ -109,8 +116,8 @@ fn interpolation_is_constant(
         .all(|part| cx.reads_constant_binding_name(part.text.as_str().trim()))
 }
 
-pub(super) fn emit_interpolation(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_interpolation<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     interp: &InterpolationOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
@@ -138,20 +145,20 @@ pub(super) fn emit_interpolation(
             emit_compound_parts(cx, &facts.parts, interp.span, Site::Expression)
         }
         ExprRef::Opaque(opaque) if is_empty_interpolation(opaque) => {
-            emit_to_display_string(cx, "");
+            emit_to_display_string(cx, "", L::unauthored());
             Ok(())
         }
         _ if cx.prefixing() => {
             let text = cx.prefixed_expr(&interp.expression, Site::Expression)?;
-            emit_to_display_string(cx, text.as_str());
+            emit_to_display_string(cx, text.as_str(), L::at(|| interp.expression.span()));
             Ok(())
         }
         _ => emit_raw_interpolation_or_refuse(cx, interp.expression),
     }
 }
 
-pub(super) fn emit_raw_html_interpolation(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_raw_html_interpolation<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     interp: &InterpolationOp<'_>,
     site: Site,
 ) -> Result<(), EmitError> {
@@ -167,8 +174,8 @@ pub(super) fn emit_raw_html_interpolation(
     Ok(())
 }
 
-pub(super) fn emit_child_value(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_child_value<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     child: &InterpolationOp<'_>,
 ) -> Result<(), EmitError> {
     let expression = cx.prefixed_expr(&child.expression, Site::Expression)?;
@@ -186,35 +193,44 @@ pub(super) fn emit_child_value(
 
 /// `_toDisplayString(<prefixed>)` — the `prefix_identifiers` spelling of
 /// [`emit_js_to_display_string`].
-pub(super) fn emit_prefixed_to_display_string(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_prefixed_to_display_string<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     js: &JsExpr<'_>,
     site: Site,
 ) -> Result<(), EmitError> {
     let text = cx.prefixed_js(js, site)?;
-    emit_to_display_string(cx, text.as_str());
+    emit_to_display_string(cx, text.as_str(), L::at(|| js.span));
     Ok(())
 }
 
 /// One compound part as the shipped codegen consumed it (a dynamic part
 /// is an interpolation the transform prefixed on its own).
-pub(super) fn emit_dynamic_part(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_dynamic_part<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     text: &str,
+    at: L::At,
     raw_html: bool,
     site: Site,
 ) -> Result<(), EmitError> {
+    // A part spans its whole `{{ }}`; the link goes to the expression inside.
+    let source = cx.source;
+    let at = match L::span(at) {
+        Some(span) => {
+            L::at(|| crate::targets::dom::artifact::links::interpolation_content(source, span))
+        }
+        None => at,
+    };
     if cx.prefixing() {
         let text = cx.prefixed_text(text, site)?;
         if raw_html {
-            cx.buf.push(text.as_str());
+            cx.push_expr_at(text.as_str(), at);
         } else {
-            emit_to_display_string(cx, text.as_str());
+            emit_to_display_string(cx, text.as_str(), at);
         }
     } else if raw_html {
-        cx.buf.push(text);
+        cx.push_expr_at(text, at);
     } else {
-        emit_to_display_string(cx, text);
+        emit_to_display_string(cx, text, at);
     }
     Ok(())
 }
@@ -223,8 +239,8 @@ pub(super) fn is_empty_interpolation(expr: &vize_l2::expr::OpaqueExpr<'_>) -> bo
     expr.reason == OpaqueReason::ParseRejected && expr.source.is_empty()
 }
 
-pub(super) fn emit_compound_parts(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_compound_parts<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     parts: &[TextPart],
     span: Span,
     site: Site,
@@ -237,21 +253,30 @@ pub(super) fn emit_compound_parts(
             cx.buf.push(" + ");
         }
         if part.dynamic {
-            emit_dynamic_part(cx, part.text.as_str(), part.raw_html, site)?;
+            emit_dynamic_part(
+                cx,
+                part.text.as_str(),
+                L::at(|| part.span),
+                part.raw_html,
+                site,
+            )?;
         } else {
-            emit_quoted_text(cx, part.text.as_str());
+            emit_quoted_text(cx, part.text.as_str(), L::at(|| part.span));
         }
     }
     Ok(())
 }
 
-pub(super) fn emit_quoted_text(cx: &mut EmitCx<'_>, content: &str) {
+pub(super) fn emit_quoted_text<L: DomLinks>(cx: &mut EmitCx<'_, L>, content: &str, at: L::At) {
     cx.buf.push("\"");
-    cx.buf.push(escape_js_string(content).as_str());
+    cx.buf
+        .push_linked_at(escape_js_string(content).as_str(), at);
     cx.buf.push("\"");
 }
 
-pub(super) fn emit_to_display_string(cx: &mut EmitCx<'_>, source: &str) {
+/// `_toDisplayString(source)`, where `source` is the emitted text of the
+/// expression authored `at`.
+pub(super) fn emit_to_display_string<L: DomLinks>(cx: &mut EmitCx<'_, L>, source: &str, at: L::At) {
     cx.buf.use_to_display_string();
     cx.buf.push(Buf::to_display_string_alias());
     cx.buf.push("(");
@@ -260,20 +285,24 @@ pub(super) fn emit_to_display_string(cx: &mut EmitCx<'_>, source: &str) {
     // display-string boundary. `_toDisplayString('&nbsp;')` would render the
     // letters, not a non-breaking space.
     if source.contains('&') {
-        cx.buf.push(super::decode_html_entities(source).as_str());
+        cx.push_expr_at(super::decode_html_entities(source).as_str(), at);
     } else {
-        cx.buf.push(source);
+        cx.push_expr_at(source, at);
     }
     cx.buf.push(")");
 }
 
-pub(super) fn emit_js_to_display_string(cx: &mut EmitCx<'_>, js: &JsExpr<'_>) {
-    emit_to_display_string(cx, super::js::js_expr_source(js).as_str());
+pub(super) fn emit_js_to_display_string<L: DomLinks>(cx: &mut EmitCx<'_, L>, js: &JsExpr<'_>) {
+    emit_to_display_string(
+        cx,
+        super::js::js_expr_source(js).as_str(),
+        L::at(|| js.span),
+    );
 }
 
 /// Static `_createTextVNode("…")` with no walk mint (compound fallback
 /// parts already minted their interpolation op).
-pub(super) fn emit_plain_text_vnode(cx: &mut EmitCx<'_>, content: &str) {
+pub(super) fn emit_plain_text_vnode<L: DomLinks>(cx: &mut EmitCx<'_, L>, content: &str, at: L::At) {
     cx.buf.use_create_text();
     cx.buf.push(Buf::create_text_alias());
     if content == " " {
@@ -281,21 +310,26 @@ pub(super) fn emit_plain_text_vnode(cx: &mut EmitCx<'_>, content: &str) {
         return;
     }
     cx.buf.push("(\"");
-    cx.buf.push(escape_js_string(content).as_str());
+    cx.buf
+        .push_linked_at(escape_js_string(content).as_str(), at);
     cx.buf.push("\")");
 }
 
-pub(super) fn emit_comment_vnode(cx: &mut EmitCx<'_>, comment: &CommentOp<'_>) {
+pub(super) fn emit_comment_vnode<L: DomLinks>(cx: &mut EmitCx<'_, L>, comment: &CommentOp<'_>) {
     cx.buf.use_create_comment();
     cx.buf.push(Buf::create_comment_alias());
     cx.buf.push("(\"");
-    cx.buf.push(escape_js_string(comment.content).as_str());
+    cx.buf
+        .push_linked(escape_js_string(comment.content).as_str(), comment.span);
     cx.buf.push("\")");
 }
 
 /// Array-form text run: `_createTextVNode(...)`, matching
 /// `codegen/children.rs`'s consecutive-run grouping.
-pub(super) fn emit_create_text_vnode(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Result<(), EmitError> {
+pub(super) fn emit_create_text_vnode<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    ops: &[Op<'_>],
+) -> Result<(), EmitError> {
     if ops.is_empty() {
         return Err(EmitError::unsupported(Reason::EmptyTextRun));
     }
@@ -317,12 +351,12 @@ pub(super) fn emit_create_text_vnode(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Res
     Ok(())
 }
 
-pub(super) fn emit_raw_interpolation_or_refuse(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_raw_interpolation_or_refuse<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     expression: ExprRef<'_>,
 ) -> Result<(), EmitError> {
     if let Some(raw) = super::js::parse_rejected_raw_js(&expression, false) {
-        emit_to_display_string(cx, raw.as_str());
+        emit_to_display_string(cx, raw.as_str(), L::at(|| expression.span()));
         Ok(())
     } else {
         Err(EmitError::unsupported_at(

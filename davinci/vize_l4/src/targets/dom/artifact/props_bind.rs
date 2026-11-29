@@ -1,5 +1,6 @@
 //! `ui.bind` accessors shared by props admission and object emit.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use oxc_ast::ast::{BindingIdentifier, Expression, IdentifierReference};
@@ -105,8 +106,8 @@ pub(super) fn has_prop_modifier(bind: &BindOp<'_>) -> bool {
     StaticBindModifiers::of(bind).prop
 }
 
-pub(super) fn emit_dynamic_bind_key(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_dynamic_bind_key<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     bind: &BindOp<'_>,
 ) -> Result<(), EmitError> {
     let BindName::Dynamic(js) = bind_name(bind)? else {
@@ -140,8 +141,8 @@ pub(super) fn emit_dynamic_bind_key(
     Ok(())
 }
 
-pub(super) fn emit_dynamic_bind_pair(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_dynamic_bind_pair<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     bind: &BindOp<'_>,
 ) -> Result<bool, EmitError> {
     if !is_dynamic_bind_name(bind) {
@@ -154,10 +155,18 @@ pub(super) fn emit_dynamic_bind_pair(
     Ok(true)
 }
 
-fn emit_dynamic_key_source(cx: &mut EmitCx<'_>, js: &JsExpr<'_>) -> Result<(), EmitError> {
+fn emit_dynamic_key_source<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    js: &JsExpr<'_>,
+) -> Result<(), EmitError> {
     if cx.prefixing() {
         let text = cx.prefixed_dynamic_arg(js)?;
-        cx.buf.push(text.as_str());
+        // Only a `<script setup>` key goes through the expression writer.
+        if L::RECORDING && cx.scope.is_script_setup() {
+            cx.push_expr(text.as_str(), js.span);
+        } else {
+            cx.buf.push(text.as_str());
+        }
         return Ok(());
     }
     if matches!(js.ast, Expression::TemplateLiteral(_)) {
@@ -173,7 +182,7 @@ fn emit_dynamic_key_source(cx: &mut EmitCx<'_>, js: &JsExpr<'_>) -> Result<(), E
     Ok(())
 }
 
-fn emit_template_literal_key_source(cx: &mut EmitCx<'_>, js: &JsExpr<'_>) {
+fn emit_template_literal_key_source<L: DomLinks>(cx: &mut EmitCx<'_, L>, js: &JsExpr<'_>) {
     let prefixes = {
         let mut visitor = TemplateLiteralKeyPrefixer {
             cx,
@@ -188,13 +197,13 @@ fn emit_template_literal_key_source(cx: &mut EmitCx<'_>, js: &JsExpr<'_>) {
     cx.buf.push(")");
 }
 
-struct TemplateLiteralKeyPrefixer<'a, 'cx, 'facts> {
-    cx: &'cx EmitCx<'facts>,
+struct TemplateLiteralKeyPrefixer<'a, 'cx, 'facts, L: DomLinks> {
+    cx: &'cx EmitCx<'facts, L>,
     prefixes: StdVec<(usize, usize)>,
     local_vars: StdVec<&'a str>,
 }
 
-impl<'a, 'cx, 'facts> Visit<'a> for TemplateLiteralKeyPrefixer<'a, 'cx, 'facts> {
+impl<'a, 'cx, 'facts, L: DomLinks> Visit<'a> for TemplateLiteralKeyPrefixer<'a, 'cx, 'facts, L> {
     fn visit_identifier_reference(&mut self, ident: &IdentifierReference<'a>) {
         let name = ident.name.as_str();
         if self.cx.is_scope_name(name)
@@ -212,8 +221,8 @@ impl<'a, 'cx, 'facts> Visit<'a> for TemplateLiteralKeyPrefixer<'a, 'cx, 'facts> 
     }
 }
 
-fn emit_template_literal_prefixes(
-    cx: &mut EmitCx<'_>,
+fn emit_template_literal_prefixes<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     source: &str,
     mut prefixes: StdVec<(usize, usize)>,
 ) {
