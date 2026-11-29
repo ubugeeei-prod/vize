@@ -100,10 +100,8 @@ pub(crate) fn transform_directive<'a>(
                     let key = Box::new_in(key_node, &ctx.allocator);
 
                     let values = if let Some(ExpressionNode::Simple(val_exp)) = &dir.exp {
-                        let mut v = Vec::new_in(&ctx.allocator);
                         let val_node = SimpleExpressionNode::from_node(val_exp);
-                        v.push(Box::new_in(val_node, &ctx.allocator));
-                        v
+                        Vec::from_value_in(Box::new_in(val_node, &ctx.allocator), &ctx.allocator)
                     } else {
                         Vec::new_in(&ctx.allocator)
                     };

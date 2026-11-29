@@ -20,6 +20,10 @@ pub fn strip_js_comments_with_offsets(expr: &str) -> (Cow<'_, str>, Option<Vec<u
 
 fn strip_comments(expr: &str, offsets: bool) -> (Cow<'_, str>, Option<Vec<u32>>) {
     let bytes = expr.as_bytes();
+    // Both comment forms start with a slash.
+    if !bytes.contains(&b'/') {
+        return (Cow::Borrowed(expr), None);
+    }
     let len = bytes.len();
     let mut i = 0;
     let mut changed = false;

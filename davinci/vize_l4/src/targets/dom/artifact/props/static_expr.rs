@@ -16,7 +16,29 @@ pub(in crate::targets::dom::artifact) fn bind_value_uses_legacy_patchless_runtim
     }
 }
 
+/// Leaves are decided in the caller; only a literal that holds expressions
+/// enters the recursive walk.
+#[inline]
 pub(super) fn is_static_bound_expr(expr: &Expression<'_>) -> bool {
+    match expr {
+        Expression::StringLiteral(_)
+        | Expression::BooleanLiteral(_)
+        | Expression::NullLiteral(_)
+        | Expression::NumericLiteral(_)
+        | Expression::BigIntLiteral(_)
+        | Expression::RegExpLiteral(_) => true,
+        Expression::TemplateLiteral(_)
+        | Expression::UnaryExpression(_)
+        | Expression::ParenthesizedExpression(_)
+        | Expression::ArrayExpression(_)
+        | Expression::ObjectExpression(_)
+        | Expression::CallExpression(_) => is_static_composite(expr),
+        _ => false,
+    }
+}
+
+#[inline(never)]
+fn is_static_composite(expr: &Expression<'_>) -> bool {
     match unwrap_expr(expr) {
         Expression::StringLiteral(_)
         | Expression::BooleanLiteral(_)

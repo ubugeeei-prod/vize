@@ -21,7 +21,6 @@ vize_l2_to_l3 = { workspace = true }
 vize_l3 = { workspace = true }
 
 oxc_allocator = { workspace = true }
-memchr = { workspace = true }
 oxc_ast = { workspace = true }
 oxc_ast_visit = { workspace = true }
 oxc_parser = { workspace = true }

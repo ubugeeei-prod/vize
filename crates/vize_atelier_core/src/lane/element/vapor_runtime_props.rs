@@ -19,9 +19,6 @@ pub(super) struct RuntimeOnlyContext {
 }
 
 impl RuntimeOnlyContext {
-    // Built once per element by the prop pass; inlined so the per-attribute
-    // `matches` test reads the form flags from registers, as in the base build.
-    #[inline(always)]
     pub(super) fn new(el: &ElementNode<'_>) -> Self {
         let form = match el.tag {
             "input" => Some(true),

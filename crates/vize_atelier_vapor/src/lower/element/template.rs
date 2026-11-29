@@ -364,11 +364,12 @@ fn extract_template_ref_value<'a>(
                 let node = SimpleExpressionNode::new(value.content, true, value.loc.clone());
                 return Some(Box::new_in(node, &ctx.allocator));
             }
-            PropNode::Directive(dir) if dir.name == "bind" => {
+            PropNode::Directive(dir) => {
                 let Some(ExpressionNode::Simple(arg)) = dir.arg.as_ref() else {
                     continue;
                 };
-                if !arg.is_static || arg.content != "ref" {
+                // The argument's length rejects nearly every binding first.
+                if arg.content != "ref" || !arg.is_static || dir.name != "bind" {
                     continue;
                 }
 

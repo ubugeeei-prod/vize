@@ -11,6 +11,13 @@ impl Buf {
         Helper::ToDisplayString.alias()
     }
 
+    /// [`Self::to_display_string_alias`] with its opening parenthesis, which
+    /// every interpolation writes in one push.
+    #[inline(always)]
+    pub(in crate::targets::dom::artifact) fn to_display_string_call() -> &'static str {
+        "_toDisplayString("
+    }
+
     pub(in crate::targets::dom::artifact) fn with_keys_alias() -> &'static str {
         Helper::WithKeys.alias()
     }
@@ -121,5 +128,18 @@ impl Buf {
 
     pub(in crate::targets::dom::artifact) fn set_block_tracking_alias() -> &'static str {
         Helper::SetBlockTracking.alias()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Buf;
+
+    #[test]
+    fn the_display_string_call_is_its_alias_and_a_parenthesis() {
+        assert_eq!(
+            Buf::to_display_string_call().strip_suffix('('),
+            Some(Buf::to_display_string_alias())
+        );
     }
 }

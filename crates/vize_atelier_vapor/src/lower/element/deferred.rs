@@ -1,5 +1,7 @@
 //! Deferred child ID allocation for dynamic and control-flow descendants.
 
+use core::ops::Range;
+
 use crate::ir::{InsertNodeIRNode, InsertionAnchor};
 use vize_carton::ensure_sufficient_stack;
 
@@ -61,7 +63,7 @@ fn element_with_dynamic_children<'a, const SPLIT: bool>(
     root: RootAttributes<'a, '_>,
 ) {
     let dynamic_child_count = count_dynamic_element_children::<SPLIT>(Some(el), &el.children);
-    let child_ids: std::vec::Vec<usize> = (0..dynamic_child_count).map(|_| ctx.next_id()).collect();
+    let child_ids = ctx.reserve_ids(dynamic_child_count);
 
     // Now allocate parent ID (will be higher than all child IDs)
     let parent_id = ctx.next_id();
@@ -82,7 +84,7 @@ fn element_with_dynamic_children<'a, const SPLIT: bool>(
     transform_template_ref(ctx, el, parent_id, block);
     transform_text_children(ctx, &el.children, parent_id, block);
 
-    transform_dynamic_children_with_ids::<SPLIT>(ctx, el, parent_id, block, &child_ids);
+    transform_dynamic_children_with_ids::<SPLIT>(ctx, el, parent_id, block, child_ids);
 
     // Register template for parent
     ctx.add_element_template(parent_id, template, el);
@@ -124,11 +126,10 @@ fn transform_dynamic_children_with_ids<'a, const SPLIT: bool>(
     el: &ElementNode<'a>,
     parent_id: usize,
     block: &mut BlockIRNode<'a>,
-    child_ids: &[usize],
+    mut child_ids: Range<usize>,
 ) {
     // (child id, absolute rendered index within the parent)
     let mut prev_template_backed_child: Option<(usize, usize)> = None;
-    let mut child_id_index = 0usize;
     let mut rendered_index = 0usize;
     let mut in_text_run = false;
     // Comments do not render in Vapor templates; template wrappers flatten
@@ -151,15 +152,14 @@ fn transform_dynamic_children_with_ids<'a, const SPLIT: bool>(
         &el.children,
         parent_id,
         block,
-        child_ids,
-        &mut child_id_index,
+        &mut child_ids,
         &mut rendered_index,
         &mut in_text_run,
         &mut prev_template_backed_child,
         sole_child,
         &mut placeholders,
     );
-    debug_assert_eq!(child_id_index, child_ids.len());
+    debug_assert!(child_ids.is_empty());
 }
 
 #[expect(clippy::too_many_arguments, reason = "the walk's cursors recurse")]
@@ -169,8 +169,7 @@ fn transform_dynamic_children_in_slice<'a, const SPLIT: bool>(
     children: &[TemplateChildNode<'a>],
     parent_id: usize,
     block: &mut BlockIRNode<'a>,
-    child_ids: &[usize],
-    child_id_index: &mut usize,
+    child_ids: &mut Range<usize>,
     rendered_index: &mut usize,
     in_text_run: &mut bool,
     prev_template_backed_child: &mut Option<(usize, usize)>,
@@ -218,7 +217,6 @@ fn transform_dynamic_children_in_slice<'a, const SPLIT: bool>(
                     parent_id,
                     block,
                     child_ids,
-                    child_id_index,
                     rendered_index,
                     in_text_run,
                     prev_template_backed_child,
@@ -232,10 +230,9 @@ fn transform_dynamic_children_in_slice<'a, const SPLIT: bool>(
 
         if needs_child_id::<SPLIT>(parent, child_el) {
             // One id was allocated per non-static child, in this order.
-            let Some(&child_id) = child_ids.get(*child_id_index) else {
+            let Some(child_id) = child_ids.next() else {
                 continue;
             };
-            *child_id_index += 1;
 
             if let Some(value) = super::super::key::value(child_el, ctx.is_key_non_reactive()) {
                 let anchor = insertion_anchor(ctx, block, parent_id, *rendered_index, placeholders);
@@ -401,7 +398,7 @@ fn transform_existing_element<'a, const SPLIT: bool>(
 
     transform_text_children(ctx, &el.children, element_id, block);
 
-    let child_ids: std::vec::Vec<usize> = (0..dynamic_child_count).map(|_| ctx.next_id()).collect();
-    transform_dynamic_children_with_ids::<SPLIT>(ctx, el, element_id, block, &child_ids);
+    let child_ids = ctx.reserve_ids(dynamic_child_count);
+    transform_dynamic_children_with_ids::<SPLIT>(ctx, el, element_id, block, child_ids);
     ctx.non_reactive_keys = previous;
 }

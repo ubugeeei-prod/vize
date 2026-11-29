@@ -156,6 +156,9 @@ fn is_static_object_or_array_literal_in(
     is_static_oxc_expression(&expr)
 }
 
+/// Leaves are decided in the caller; only a literal that holds expressions
+/// enters the recursive walk.
+#[inline]
 fn is_static_oxc_expression(expr: &oxc_ast_types::Expression<'_>) -> bool {
     match expr {
         oxc_ast_types::Expression::StringLiteral(_)
@@ -164,6 +167,19 @@ fn is_static_oxc_expression(expr: &oxc_ast_types::Expression<'_>) -> bool {
         | oxc_ast_types::Expression::NullLiteral(_)
         | oxc_ast_types::Expression::BigIntLiteral(_)
         | oxc_ast_types::Expression::RegExpLiteral(_) => true,
+        oxc_ast_types::Expression::TemplateLiteral(_)
+        | oxc_ast_types::Expression::UnaryExpression(_)
+        | oxc_ast_types::Expression::ParenthesizedExpression(_)
+        | oxc_ast_types::Expression::CallExpression(_)
+        | oxc_ast_types::Expression::ObjectExpression(_)
+        | oxc_ast_types::Expression::ArrayExpression(_) => is_static_composite(expr),
+        _ => false,
+    }
+}
+
+#[inline(never)]
+fn is_static_composite(expr: &oxc_ast_types::Expression<'_>) -> bool {
+    match expr {
         oxc_ast_types::Expression::TemplateLiteral(template) => template.expressions.is_empty(),
         oxc_ast_types::Expression::UnaryExpression(unary) => {
             is_static_oxc_expression(&unary.argument)

@@ -278,8 +278,7 @@ pub(super) fn emit_quoted_text<L: DomLinks>(cx: &mut EmitCx<'_, L>, content: &st
 /// expression authored `at`.
 pub(super) fn emit_to_display_string<L: DomLinks>(cx: &mut EmitCx<'_, L>, source: &str, at: L::At) {
     cx.buf.use_to_display_string();
-    cx.buf.push(Buf::to_display_string_alias());
-    cx.buf.push("(");
+    cx.buf.push(Buf::to_display_string_call());
     // The HTML parser decodes entities inside `{{ }}` before the expression
     // is JavaScript. L2 still holds the authored text, so decode at the
     // display-string boundary. `_toDisplayString('&nbsp;')` would render the

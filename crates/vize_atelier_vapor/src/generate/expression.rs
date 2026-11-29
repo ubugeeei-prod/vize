@@ -105,27 +105,11 @@ pub(super) fn apply_rewrites(
 // Reuse the DOM emitter's lexer so only real comments change; strings,
 // regex literals and authored template literals retain their exact bytes.
 fn terminate_line_comments(resolved: String) -> String {
-    if has_double_slash(resolved.as_bytes()) {
+    if resolved.contains("//") {
         vize_atelier_core::codegen::convert_line_comments_to_block(&resolved)
     } else {
         resolved
     }
-}
-
-/// Whether `bytes` contains `//`. A `memchr` scan for `/` with a one-byte
-/// check, so the hot rewrite path never reaches the generic substring
-/// searcher, whose inlining varies between builds.
-#[inline]
-fn has_double_slash(bytes: &[u8]) -> bool {
-    let mut rest = bytes;
-    while let Some(index) = memchr::memchr(b'/', rest) {
-        match rest.get(index + 1) {
-            Some(b'/') => return true,
-            Some(_) => rest = rest.get(index + 1..).unwrap_or_default(),
-            None => return false,
-        }
-    }
-    false
 }
 
 pub(super) fn is_literal_expression(expr: &str) -> bool {
@@ -158,7 +142,25 @@ fn single_string_literal(expr: &str) -> bool {
     !escaped
 }
 
+/// Dot-separated identifiers. ASCII paths, nearly every authored one, are
+/// decided in one byte pass; any other byte takes the Unicode walk.
 pub(super) fn is_simple_path_expression(expr: &str) -> bool {
+    let mut segment_start = true;
+    for &byte in expr.as_bytes() {
+        match byte {
+            b'a'..=b'z' | b'A'..=b'Z' | b'_' | b'$' => segment_start = false,
+            b'0'..=b'9' if !segment_start => {}
+            b'.' if !segment_start => segment_start = true,
+            0x80.. => return is_simple_unicode_path(expr),
+            _ => return false,
+        }
+    }
+    !segment_start
+}
+
+#[cold]
+#[inline(never)]
+fn is_simple_unicode_path(expr: &str) -> bool {
     let mut has_segment = false;
     for segment in expr.split('.') {
         if segment.is_empty() || !is_simple_identifier(segment) {
@@ -386,5 +388,52 @@ impl<'ast> ExpressionScope<'ast> for ExpressionRewriteCollector<'_, '_> {
         if let Some(scope) = self.local_scopes.last_mut() {
             scope.insert(String::new(name));
         }
+    }
+}
+
+#[cfg(test)]
+mod simple_path_tests {
+    use super::{is_simple_path_expression, is_simple_unicode_path};
+
+    #[test]
+    fn the_byte_pass_decides_every_path_as_the_unicode_walk() {
+        for expr in [
+            "",
+            ".",
+            "a",
+            "a.",
+            ".a",
+            "a..b",
+            "a.b.c",
+            "$x._y",
+            "a1.b2",
+            "1a",
+            "a.1",
+            "a b",
+            "a[0]",
+            "a-b",
+            "é",
+            "é.b",
+            "a.é",
+            "1é",
+            "é.",
+            "a.é-",
+            "変数.値",
+            "a\u{301}",
+            "\u{0661}",
+            "a\u{0661}",
+            "a?.b",
+            "a\n",
+            "_",
+            "$",
+        ] {
+            assert_eq!(
+                is_simple_path_expression(expr),
+                is_simple_unicode_path(expr),
+                "{expr:?}"
+            );
+        }
+        assert!(is_simple_path_expression("a.b2.$c_"));
+        assert!(!is_simple_path_expression("a.2b"));
     }
 }

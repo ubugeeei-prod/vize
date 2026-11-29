@@ -1,5 +1,7 @@
 //! Transform context for tracking state during AST-to-IR transformation.
 
+use core::ops::Range;
+
 use crate::ir::{BlockIRNode, IREffect, OperationNode};
 use vize_atelier_core::{ElementNode, Namespace, TextNode, codegen::document::EmitDocument};
 use vize_carton::{Allocator, FxHashMap, FxHashSet, String, Vec, interner::Interner};
@@ -79,6 +81,13 @@ impl<'a> TransformContext<'a> {
         let id = self.temp_id;
         self.temp_id += 1;
         id
+    }
+
+    /// `count` consecutive ids, in allocation order.
+    pub(crate) fn reserve_ids(&mut self, count: usize) -> Range<usize> {
+        let start = self.temp_id;
+        self.temp_id += count;
+        start..self.temp_id
     }
 
     pub(crate) fn add_template(

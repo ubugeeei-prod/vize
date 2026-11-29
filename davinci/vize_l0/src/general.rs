@@ -34,7 +34,19 @@ pub static BUILTIN_DIRECTIVES: phf::Set<&'static str> = phf_set! {
 /// Check if a property name is reserved
 #[inline]
 pub fn is_reserved_prop(key: &str) -> bool {
-    RESERVED_PROPS.contains(key)
+    matches!(
+        key,
+        "" | "key"
+            | "ref"
+            | "ref_for"
+            | "ref_key"
+            | "onVnodeBeforeMount"
+            | "onVnodeMounted"
+            | "onVnodeBeforeUpdate"
+            | "onVnodeUpdated"
+            | "onVnodeBeforeUnmount"
+            | "onVnodeUnmounted"
+    )
 }
 
 /// Check if a tag is a built-in tag
@@ -245,9 +257,32 @@ pub fn can_set_value_directly(tag_name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        camelize, capitalize, gen_props_access_exp, hyphenate, is_on, is_simple_identifier,
-        to_handler_key,
+        RESERVED_PROPS, camelize, capitalize, gen_props_access_exp, hyphenate, is_on,
+        is_reserved_prop, is_simple_identifier, to_handler_key,
     };
+
+    #[test]
+    fn reserved_prop_names_equal_the_table() {
+        assert_eq!(RESERVED_PROPS.len(), 11);
+        for name in RESERVED_PROPS.iter() {
+            assert!(is_reserved_prop(name), "{name}");
+        }
+        for name in [
+            "k",
+            "keys",
+            "refs",
+            "ref_",
+            "onVnodeMount",
+            "onClick",
+            "class",
+        ] {
+            assert_eq!(
+                is_reserved_prop(name),
+                RESERVED_PROPS.contains(name),
+                "{name}"
+            );
+        }
+    }
 
     #[test]
     fn test_is_on() {
