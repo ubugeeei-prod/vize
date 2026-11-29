@@ -1,7 +1,7 @@
 import "../../../lib/Actions.pkl" as ci
 
 `if` = "github.event_name == 'pull_request'"
-`runs-on` = ci.linuxSmall
+`runs-on` = ci.linux
 `timeout-minutes` = 10
 env {
   MICRO_BASE = "${{ github.event.pull_request.base.sha }}"

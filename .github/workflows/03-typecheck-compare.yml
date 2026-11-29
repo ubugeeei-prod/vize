@@ -146,7 +146,7 @@ env:
 jobs:
   normalization-micro:
     if: github.event_name == 'pull_request'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 10
     env:
       MICRO_BASE: ${{ github.event.pull_request.base.sha }}
