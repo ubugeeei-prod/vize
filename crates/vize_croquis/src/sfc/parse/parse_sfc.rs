@@ -4,7 +4,8 @@ use crate::sfc::types::{
 };
 use std::borrow::Cow;
 use vize_l1::container::vue::boundary::{
-    CompatBlock, CompatBlockLocation, CompatSplitError, is_setup_script, split_blocks, tag_name_eq,
+    BlockAttrs, CompatBlock, CompatBlockLocation, CompatSplitError, is_setup_script, split_blocks,
+    tag_name_eq,
 };
 
 // Tag name bytes for fast comparison
@@ -34,6 +35,15 @@ fn split_error(error: CompatSplitError) -> SfcError {
         code: Some(error.code.into()),
         loc: Some(location(error.location)),
     }
+}
+
+/// Most templates carry no attributes, so ask once for both.
+#[inline]
+fn lang_and_src<'a>(attrs: &BlockAttrs<'a>) -> (Option<Cow<'a, str>>, Option<Cow<'a, str>>) {
+    if attrs.is_empty() {
+        return (None, None);
+    }
+    (attrs.get("lang").cloned(), attrs.get("src").cloned())
 }
 
 /// Parse a Vue SFC into a descriptor with zero-copy strings.
@@ -85,11 +95,12 @@ macro_rules! walk_blocks {
                     });
                     return false;
                 }
+                let (lang, src) = lang_and_src(&$attrs);
                 $descriptor.template = Some(SfcTemplateBlock {
                     content,
                     loc,
-                    lang: $attrs.get("lang").cloned(),
-                    src: $attrs.get("src").cloned(),
+                    lang,
+                    src,
                     attrs: $attrs,
                 });
             } else if tag_name_eq(tag_name, TAG_SCRIPT) {

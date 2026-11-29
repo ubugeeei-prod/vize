@@ -31,15 +31,39 @@ impl PatchAnalysisTable {
         }
     }
 
+    #[inline]
     pub(super) fn materialize(
         &mut self,
         owner: Option<NodeId>,
         facts: PatchAnalysis,
     ) -> PatchAnalysis {
-        let Some(owner) = owner else {
-            return facts;
-        };
-        let stored = StoredPatchAnalysis::from_patch(&facts);
+        if let Some(owner) = owner {
+            self.store(owner, &facts);
+        }
+        facts
+    }
+
+    fn store(&mut self, owner: NodeId, facts: &PatchAnalysis) {
+        // Page order mints ascending ids and an owner materializes before its
+        // children, so an entry nearly always goes last: write it in place.
+        if self.entries.last().is_none_or(|(last, _)| *last < owner) {
+            self.entries.push((
+                owner,
+                StoredPatchAnalysis {
+                    flag: facts.flag,
+                    dynamic_props: SmallVec::new(),
+                },
+            ));
+            if !facts.dynamic_props.is_empty()
+                && let Some((_, stored)) = self.entries.last_mut()
+            {
+                stored
+                    .dynamic_props
+                    .extend(facts.dynamic_props.iter().cloned());
+            }
+            return;
+        }
+        let stored = StoredPatchAnalysis::from_patch(facts);
         match self.entries.binary_search_by_key(&owner, |(id, _)| *id) {
             Ok(index) => {
                 if let Some(entry) = self.entries.get_mut(index) {
@@ -48,7 +72,6 @@ impl PatchAnalysisTable {
             }
             Err(index) => self.entries.insert(index, (owner, stored)),
         }
-        facts
     }
 
     #[cfg(any(test, feature = "legacy-differential"))]
