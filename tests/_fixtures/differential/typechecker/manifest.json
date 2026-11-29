@@ -63860,6 +63860,60 @@
       }
     },
     {
+      "id": "typechecker/content-mapper-shared-helper-scope/reported-project",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "content-mapper-shared-helper-scope/tools/package.json.txt",
+          "role": "issue-authored-tooling-manifest",
+          "sha256": "4a4b351be07f0c7084b177b3d5cb10e4977204900c41c5a706cffceab87a4b29"
+        },
+        {
+          "path": "content-mapper-shared-helper-scope/tools/tsconfig.json.txt",
+          "role": "issue-authored-config-outside-sources",
+          "sha256": "499889c1d4139a8a370e2d8d0c16349b40c6fb10c47020a3ef3f1a1bfc0794e0"
+        },
+        {
+          "path": "content-mapper-shared-helper-scope/app/package.json.txt",
+          "role": "issue-authored-application-manifest",
+          "sha256": "edfefeb71f9f7b06fd8268d3e7ef66fd8f3bd129f9eaf6b7c5fc027ddd1ec053"
+        },
+        {
+          "path": "content-mapper-shared-helper-scope/app/src/App.vue.txt",
+          "role": "issue-authored-regression",
+          "sha256": "9f4839837f6d0cd91d037b16a71605685076daf36442156462b8f2e5776f303d"
+        },
+        {
+          "path": "content-mapper-shared-helper-scope/app/src/Child.vue.txt",
+          "role": "issue-authored-child-component",
+          "sha256": "aef927f2f69c565447aebb2601622958de026917b4fe2e31291aae5de128fe50"
+        },
+        {
+          "path": "content-mapper-shared-helper-scope/app/src/main.ts.txt",
+          "role": "issue-authored-entry",
+          "sha256": "979190ecbe855aea8ed1d5bebb2727006561bb537eb85a9406115f950969607b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::shared_helper_scope::standard_tsgo_keeps_helpers_inline_for_sources_outside_the_sdk_scope; exact reported tooling tsconfig whose include reaches sources that cannot resolve its vize SDK, plus an in-scope control that keeps shared helpers. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/dom-property-bindings/prop-bindings",
       "state": "active",
       "targets": [

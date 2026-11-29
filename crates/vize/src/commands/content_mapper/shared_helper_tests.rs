@@ -65,3 +65,34 @@ fn installed_virtual_module_points_helpers_at_the_package() {
     let sdk = InstalledSdk::new();
     sdk.assert_projection_of("<template><main /></template>", Mode::Shared, json!({}));
 }
+
+#[test]
+fn files_outside_the_sdk_lookup_scope_keep_helpers_inline() {
+    let sdk = InstalledSdk::new();
+    let root = sdk._directory.path();
+    let source = "<template><main /></template>";
+    for (file, mode) in [
+        (root.join("app/src/App.vue"), Mode::Shared),
+        (root.join("lib/App.vue"), Mode::Shared),
+        (root.parent().unwrap().join("app/src/App.vue"), Mode::Inline),
+    ] {
+        sdk.assert_projection_at(&file, source, mode, json!({}));
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn files_outside_the_project_vue_owner_keep_helpers_inline() {
+    let sdk = InstalledSdk::new();
+    let root = sdk._directory.path();
+    let project_vue = sdk.config.parent().unwrap().join("node_modules/vue");
+    std::fs::create_dir_all(project_vue.parent().unwrap()).unwrap();
+    std::os::unix::fs::symlink(root.join("node_modules/vue"), project_vue).unwrap();
+    let source = "<template><main /></template>";
+    for (file, mode) in [
+        (root.join("app/src/App.vue"), Mode::Shared),
+        (root.join("lib/App.vue"), Mode::Inline),
+    ] {
+        sdk.assert_projection_at(&file, source, mode, json!({}));
+    }
+}
