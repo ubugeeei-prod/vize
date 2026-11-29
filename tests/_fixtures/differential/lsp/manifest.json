@@ -5271,6 +5271,58 @@
       }
     },
     {
+      "id": "lsp/regression/template-string-literal-completion",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "template-string-literal-completion",
+        "files": [
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+          },
+          {
+            "path": "RouterLink.vue.txt",
+            "sha256": "a2ed14b2858a99a539b66b4f2c6b092c2593dd1d4ab551233f3fa1904ba2e0e0"
+          },
+          {
+            "path": "App.vue.txt",
+            "sha256": "2d3d5c132988168a8e7d6032cc6877cd5b8d80160844b8e9a04dff75e09cb326"
+          }
+        ]
+      },
+      "case": {
+        "path": "template-string-literal-completion/case.json",
+        "sha256": "97bd9d3827384713ebe1e10617a933a89749ad4b7e033d8a141e42a2ea1d01ee"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true,
+        "crossFile": true,
+        "completion": true,
+        "ecosystem": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/template-value-syntax-once",
       "state": "active",
       "targets": [

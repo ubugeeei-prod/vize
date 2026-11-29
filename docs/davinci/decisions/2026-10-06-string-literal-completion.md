@@ -221,3 +221,10 @@ same strict one-owner assertion. It makes no new bridge-cleanup claim.
 This necessary same-PR successor preserves the passive original-CJS capture and
 requires fresh exact-head hosted qualification. Any unfinished or cancelled
 preceding job remains historical, with no transferred runtime acceptance.
+
+Literal candidates now carry the native replacement as an authored `textEdit`.
+Without it the client chooses the replaced word itself, and common word
+definitions stop at `.` and `/`. The range is the native range moved through the byte-identical projection that was queried, and the
+stdio oracle derives `$AUTHORED_RANGE` from the authored source alone. A
+component prop value is projected three times; the literal is asked in the props
+call first, then in the per-prop check, and in the bare read last.
