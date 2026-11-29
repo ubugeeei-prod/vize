@@ -8,7 +8,7 @@ fn emit(source: &str, mode: &str) -> String {
     if mode == "composed-vapor" {
         let output = compile_to_vapor(&arena, source, JsxLang::Jsx, VaporCompileOptions::default());
         assert!(!output.has_errors(), "{:?}", output.diagnostics);
-        return output.components.into_iter().map(|part| format!("{}\n{}", part.preamble, part.code)).collect();
+        return output.components.into_iter().map(|part| part.code.to_string()).collect();
     }
     let config = JsxCompileConfig {
         default_mode: if mode == "vdom" { JsxOutputMode::Vdom } else { JsxOutputMode::Vapor },
