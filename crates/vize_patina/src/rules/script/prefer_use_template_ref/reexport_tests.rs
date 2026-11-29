@@ -6,6 +6,8 @@ use crate::linter::Linter;
 
 const RULE: &str = "script/prefer-use-template-ref";
 
+mod value_guards;
+
 /// The `(rule, start)` of every finding for `sfc` linted as `dir/name`.
 fn findings(dir: &Path, name: &str, sfc: &str) -> Vec<(&'static str, u32)> {
     let filename = dir.join(name);

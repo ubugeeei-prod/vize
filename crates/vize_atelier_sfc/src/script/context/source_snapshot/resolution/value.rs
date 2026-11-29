@@ -89,7 +89,7 @@ impl TypeSourceSnapshot {
                 project
                     .package_conditions
                     .iter()
-                    .filter(|condition| condition.as_str() != "types")
+                    .filter(|condition| !matches!(condition.as_str(), "types" | "require"))
                     .cloned(),
             );
         }
@@ -171,13 +171,10 @@ impl TypeSourceSnapshot {
     }
 
     fn resolve_value_candidate(&self, candidate: &Path) -> Option<PathBuf> {
-        if [".d.ts", ".d.mts", ".d.cts"]
-            .iter()
-            .any(|suffix| candidate.as_os_str().to_string_lossy().ends_with(suffix))
-        {
+        if declaration_path(candidate) {
             return None;
         }
-        if let Some(path) = self.exists(candidate) {
+        if let Some(path) = self.value_implementation(candidate) {
             return Some(path);
         }
         let replacements: &[&str] = match candidate
@@ -191,7 +188,7 @@ impl TypeSourceSnapshot {
             _ => &[],
         };
         for extension in replacements {
-            if let Some(path) = self.exists(&candidate.with_extension(extension)) {
+            if let Some(path) = self.value_implementation(&candidate.with_extension(extension)) {
                 return Some(path);
             }
         }
@@ -199,7 +196,7 @@ impl TypeSourceSnapshot {
             let mut file = candidate.as_os_str().to_os_string();
             file.push(".");
             file.push(extension);
-            if let Some(path) = self.exists(Path::new(&file)) {
+            if let Some(path) = self.value_implementation(Path::new(&file)) {
                 return Some(path);
             }
         }
@@ -214,12 +211,26 @@ impl TypeSourceSnapshot {
             "index.cts",
             "index.vue",
         ] {
-            if let Some(path) = self.exists(&candidate.join(name)) {
+            if let Some(path) = self.value_implementation(&candidate.join(name)) {
                 return Some(path);
             }
         }
         None
     }
+
+    fn value_implementation(&self, candidate: &Path) -> Option<PathBuf> {
+        if declaration_path(candidate) {
+            return None;
+        }
+        self.exists(candidate)
+            .filter(|path| !declaration_path(path))
+    }
+}
+
+fn declaration_path(path: &Path) -> bool {
+    [".d.ts", ".d.mts", ".d.cts"]
+        .iter()
+        .any(|suffix| path.as_os_str().to_string_lossy().ends_with(suffix))
 }
 
 /// An ESM import has no `types` or `require` route. Other environment

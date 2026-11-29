@@ -209,3 +209,69 @@ fn legacy_entries_require_one_proven_target_for_both_runtime_hosts() {
         );
     }
 }
+
+#[test]
+fn generated_candidates_never_turn_declarations_into_implementations() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().canonicalize().unwrap();
+    for file in ["tools.d.ts", "tools.d.mts", "tools.d.cts"] {
+        write(&root, file, "export { ref as makeRef } from 'vue'");
+    }
+    write(&root, "factory.ts", "export const value = 1");
+    write(&root, "folder/index.ts", "export const value = 1");
+    let snapshot = TypeSourceSnapshot::default();
+    let importer = root.join("App.vue");
+    for specifier in [
+        "./tools.d",
+        "./tools.d.js",
+        "./tools.d.mjs",
+        "./tools.d.cjs",
+        "./tools.d.ts",
+        "./tools.d.mts",
+        "./tools.d.cts",
+    ] {
+        assert_eq!(
+            snapshot.resolve_value_import(&importer, specifier),
+            None,
+            "{specifier}"
+        );
+    }
+    for (specifier, expected) in [
+        ("./factory", "factory.ts"),
+        ("./factory.js", "factory.ts"),
+        ("./folder", "folder/index.ts"),
+    ] {
+        assert_eq!(
+            snapshot.resolve_value_import(&importer, specifier),
+            Some(root.join(expected)),
+            "{specifier}"
+        );
+    }
+}
+
+#[test]
+fn custom_require_and_types_cannot_override_the_esm_value_route() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().canonicalize().unwrap();
+    write(
+        &root,
+        "tsconfig.json",
+        r#"{"compilerOptions":{"moduleResolution":"bundler","customConditions":["require","types"]}}"#,
+    );
+    write(
+        &root,
+        "node_modules/a/package.json",
+        r#"{"exports":{"require":"./wrapper.js","types":"./index.d.ts","import":"./index.js"}}"#,
+    );
+    write(&root, "node_modules/a/wrapper.js", "export const value = 1");
+    write(&root, "node_modules/a/index.js", "export const value = 2");
+    write(
+        &root,
+        "node_modules/a/index.d.ts",
+        "export declare const value: 3",
+    );
+    assert_eq!(
+        TypeSourceSnapshot::default().resolve_value_import(&root.join("App.vue"), "a"),
+        Some(root.join("node_modules/a/index.js")),
+    );
+}

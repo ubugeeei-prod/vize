@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{ImportDeclarationSpecifier, Program, Statement};
+use oxc_ast::ast::{Declaration, ImportDeclarationSpecifier, Program, Statement};
 use oxc_ecmascript::BoundNames;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
@@ -92,7 +92,7 @@ struct ModuleExports {
     named: FxHashMap<CompactString, Export>,
     /// `export * from` specifiers, in source order.
     stars: Vec<CompactString>,
-    /// `export =` replaces the module's named exports.
+    /// `export =` or unmodeled runtime TS declarations prevent export proof.
     replaced: bool,
 }
 
@@ -158,6 +158,17 @@ impl ModuleExports {
                     if !declaration.export_kind.is_type() =>
                 {
                     if let Some(declared) = &declaration.declaration {
+                        // BoundNames does not model runtime TypeScript
+                        // declarations. Their value exports may shadow stars;
+                        // abstain rather than treating an omitted name absent.
+                        if matches!(
+                            declared,
+                            Declaration::TSEnumDeclaration(_)
+                                | Declaration::TSModuleDeclaration(_)
+                                | Declaration::TSImportEqualsDeclaration(_)
+                        ) {
+                            module.replaced = true;
+                        }
                         declared.bound_names(&mut |binding| {
                             module
                                 .named

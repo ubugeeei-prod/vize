@@ -19,9 +19,9 @@ use super::super::composition_api::{is_composition_api_module, reexports_vue_ref
 pub(super) enum Callee<S> {
     /// Vue's `ref` or `shallowRef`.
     Vue(&'static str),
-    /// A name imported from another module (`local`, or `local.member`
-    /// through a namespace import). It is Vue's factory only when that module
-    /// re-exports one, which [`super::reexports`] decides.
+    /// A name imported from a module (`local`, or `local.member` through a
+    /// namespace import). Its reference must reach this import before the
+    /// module's factory identity can apply, including direct Vue imports.
     Imported {
         local: S,
         member: Option<S>,
@@ -109,7 +109,11 @@ impl RefCallees {
             Expression::Identifier(identifier) => {
                 let name = identifier.name.as_str();
                 match self.vue_imports.get(name) {
-                    Some(callee) => Some(Callee::Vue(callee)),
+                    Some(_) => Some(Callee::Imported {
+                        local: name,
+                        member: None,
+                        reference: identifier.span,
+                    }),
                     None if self.foreign.contains(name) => Some(Callee::Imported {
                         local: name,
                         member: None,
@@ -122,7 +126,11 @@ impl RefCallees {
                 Expression::Identifier(namespace)
                     if self.namespaces.contains(namespace.name.as_str()) =>
                 {
-                    vue_factory(member.property.name.as_str()).map(Callee::Vue)
+                    vue_factory(member.property.name.as_str()).map(|_| Callee::Imported {
+                        local: namespace.name.as_str(),
+                        member: Some(member.property.name.as_str()),
+                        reference: namespace.span,
+                    })
                 }
                 Expression::Identifier(namespace)
                     if self.foreign.contains(namespace.name.as_str()) =>

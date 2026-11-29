@@ -266,7 +266,6 @@ fn imported_factory(
     reference: Span,
     bindings: &factory_bindings::FactoryBindings<'_>,
 ) -> Option<&'static str> {
-    let file = sfc.importing_file?;
     let import = core::iter::once(program)
         .chain(sfc.sibling_program)
         .enumerate()
@@ -298,7 +297,12 @@ fn imported_factory(
         (ImportDeclarationSpecifier::ImportNamespaceSpecifier(_), Some(member)) => member,
         _ => return None,
     };
-    reexports::imported_factory(file, source, export)
+    if super::composition_api::is_composition_api_module(source)
+        || super::composition_api::reexports_vue_ref_factories(source)
+    {
+        return declarations::vue_factory(export);
+    }
+    reexports::imported_factory(sfc.importing_file?, source, export)
 }
 
 /// A `const <name> = ref(...)` / `shallowRef(...)` declaration that could be a
