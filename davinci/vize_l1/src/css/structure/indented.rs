@@ -118,11 +118,11 @@ fn lines(builder: &mut Builder<'_>) -> Vec<Line> {
                 }
             };
             let prelude = code.get_or_insert(Prelude::new(index));
-            if bytes.get(index) == Some(&b':') && depth == 0 && prelude.colon.is_none() {
-                prelude.colon = Some(index);
+            if bytes.get(index) == Some(&b':') && depth == 0 && prelude.details.colon.is_none() {
+                prelude.details.colon = Some(index);
             }
             prelude.end = end;
-            prelude.interpolated |= interpolated;
+            prelude.details.interpolated |= interpolated;
             index = end;
         }
         cursor = line_end + 1;
@@ -132,8 +132,8 @@ fn lines(builder: &mut Builder<'_>) -> Vec<Line> {
         let line = match pending.take() {
             Some(mut line) => {
                 line.prelude.end = code.end;
-                line.prelude.colon = line.prelude.colon.or(code.colon);
-                line.prelude.interpolated |= code.interpolated;
+                line.prelude.details.colon = line.prelude.details.colon.or(code.details.colon);
+                line.prelude.details.interpolated |= code.details.interpolated;
                 line
             }
             None => Line {
