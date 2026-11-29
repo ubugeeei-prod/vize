@@ -9,7 +9,7 @@ fn record() -> Value {
     let bytes = fs::read(support::repository().join(RECORD)).unwrap();
     assert_eq!(
         support::hash(&bytes),
-        "f0bbc8af1ffa44df3ce01115debd1d4a7ef72fdd48398e23a953d82b7b9c8703"
+        "eb17a4c088d98104b62a183c93d1f21fbc76c6fba0ac7191b318638bf1f7a030"
     );
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.sharedInstancePropsSource.v1");
@@ -91,10 +91,16 @@ mod tests {
         for current in [
             vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
             vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
-        ] {
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let (index, current) = current;
             let previous = preamble_before(current);
             assert_eq!(current.len() - previous.len(), addition.len());
-            assert!(!previous.contains("$UsageInstance"));
+            let expected = &record["preamblePredecessors"][index];
+            assert_eq!(json!(previous.len()), expected["bytes"]);
+            assert_eq!(support::hash(previous.as_bytes()), expected["sha256"]);
             assert_eq!(preamble_before(&previous), previous);
             assert!(
                 std::panic::catch_unwind(|| preamble_before(&format!("{current}{addition}")))
