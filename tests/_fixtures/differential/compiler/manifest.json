@@ -4008,6 +4008,61 @@
       }
     },
     {
+      "id": "compiler/sfc/script-vapor-setup",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "script-vapor-setup",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "c59822398203ecdafe9c85381a10a2fb5aac658ed76d7a28f40392f9debaed71",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "script-vapor-setup/module.expected.txt",
+        "sha256": "4f7006cf74ca9b02aa4dac9ca6c6d9baa69d04319e5af3af81704841c52bb83c",
+        "source": "crates/vize_atelier_sfc/tests/script_vapor_setup.rs:ssr_module_matches_the_pinned_differential_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "The SSR CLI provides this whole-module reference: the `<script vapor>` block compiles as the setup block beside the normal `<script>`, as @vue/compiler-sfc 3.6.0-beta.10 reads it. The Vapor module of the same input is pinned in the Rust API test, which also checks that `<script vapor>` with `lang` and `generic` compiles byte for byte as `<script setup vapor>`."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/setup-binding-kinds-12404",
       "state": "active",
       "targets": [

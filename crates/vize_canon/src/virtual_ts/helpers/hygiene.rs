@@ -73,6 +73,22 @@ pub(in crate::virtual_ts) fn emit_helper_text(
     summary: &Croquis,
     helpers: &str,
 ) {
+    // Native checks fall back to their inline type when this name is authored.
+    // The otherwise unused helper declaration must avoid that binding too.
+    let rewritten;
+    let helpers =
+        if helpers.contains("$DomElementProp") && authored_binding(summary, "$DomElementProp") {
+            let mut alias = String::from("__vize$DomElementProp");
+            let mut suffix = 0;
+            while authored_binding(summary, &alias) {
+                suffix += 1;
+                alias = cstr!("__vize$DomElementProp_{suffix}");
+            }
+            rewritten = helpers.replace("$DomElementProp", alias.as_str());
+            rewritten.as_str()
+        } else {
+            helpers
+        };
     if !authored_binding(summary, "Pick") || !helpers.contains("Pick<") {
         crate::virtual_ts::generated_names::push_lib_text(output, helpers);
         return;

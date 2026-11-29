@@ -199,3 +199,41 @@ const name = defineModel<string>('name')
             .is_some_and(|start| start < model_start)
     );
 }
+
+#[test]
+fn parenthesized_union_props_keep_their_authored_bytes_mapped() {
+    for newline in ["\n", "\r\n"] {
+        let script = "\ndefineProps<\n  | { kind: 'a'; a: string }\n  | { kind: 'b' }\n>()\nconst model = defineModel<string>({ required: true })\n"
+            .replace('\n', newline);
+        let authored = "\n  | { kind: 'a'; a: string }\n  | { kind: 'b' }\n".replace('\n', newline);
+        let allocator = vize_carton::Allocator::new();
+        let (root, _) = vize_armature::parse(&allocator, "<span />");
+        let mut analyzer =
+            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+        analyzer.analyze_script_setup(&script);
+        analyzer.analyze_template(&root);
+        let output = generate_virtual_ts_with_offsets_and_checks(
+            &analyzer.finish(),
+            Some(&script),
+            Some(&root),
+            100,
+            0,
+            &VirtualTsOptions::default(),
+            VirtualTsGenerationOptions::default(),
+        );
+        let declaration = "export type Props = (";
+        let start = output.code.find(declaration).expect("props type") + declaration.len();
+        let end = start + authored.len();
+        assert_eq!(output.code.get(start..end), Some(authored.as_str()));
+        assert_eq!(output.code.get(end..end + 5), Some(") & {"));
+        let source = 100 + script.find(&authored).expect("authored type");
+        let rows: Vec<_> = output
+            .mapping
+            .spans()
+            .iter()
+            .filter(|row| row.gen_range == (start..end))
+            .map(|row| row.src_range.clone())
+            .collect();
+        assert_eq!(rows, vec![source..source + authored.len()]);
+    }
+}

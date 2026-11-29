@@ -29,8 +29,8 @@ test(
       assert.equal(run.raw.stderr.length, 0);
       assert.ok(run.receipt.treeCpuMs != null);
       assert.ok(run.receipt.gnuTime.maxSingleProcessRssKb > 0);
-      assert.equal(run.receipt.memoryQualified, true);
       const tree = JSON.parse(readFileSync(join(out, "sample/tree-memory.json"), "utf8"));
+      assert.equal(run.receipt.memoryQualified, true, JSON.stringify(tree));
       assert.ok(tree.samples.some((sample: { processes: number }) => sample.processes > 0));
       assert.ok(tree.executablePaths.length > 0);
     } finally {
