@@ -3,6 +3,14 @@ import { appendFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspectDirectoryDependencies, type DirectoryViolation } from "./directory-dependencies.ts";
+import {
+  cargoIdentifier,
+  inspectStageDependencies,
+  isLevelName,
+  packageStageRole,
+  stageDependencies,
+  type StageDependencyViolation,
+} from "./stage-dependencies.ts";
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 import {
@@ -40,7 +48,6 @@ export {
   readBaseProductAllowlist,
   validateProductAllowlist,
 } from "./product-dependency-policy.ts";
-const levelName = /^vize_l[0-9]+(?:_to_l[0-9]+|_derive)?$/u;
 
 export function readMetadata(cwd = repoRoot): unknown {
   return JSON.parse(
@@ -66,6 +73,7 @@ interface Package {
   readonly id: string;
   readonly name: string;
   readonly manifest_path: string;
+  readonly targets: readonly { readonly name: string; readonly kind: readonly string[] }[];
   readonly dependencies: readonly unknown[];
 }
 interface Declaration {
@@ -83,6 +91,7 @@ interface Witness {
   readonly path: readonly string[];
 }
 export interface DependencyReport {
+  readonly stageViolations: readonly StageDependencyViolation[];
   readonly directoryViolations: readonly DirectoryViolation[];
   readonly roots: readonly {
     readonly name: string;
@@ -147,10 +156,25 @@ function workspacePackage(pkg: Record_): Package {
       Array.isArray(pkg.dependencies),
     "invalid workspace package identity",
   );
+  requireEvidence(
+    Array.isArray(pkg.targets) &&
+      pkg.targets.length > 0 &&
+      pkg.targets.every(
+        (target) =>
+          isRecord(target) &&
+          typeof target.name === "string" &&
+          target.name.length > 0 &&
+          Array.isArray(target.kind) &&
+          target.kind.length > 0 &&
+          target.kind.every((kind) => typeof kind === "string" && kind.length > 0),
+      ),
+    "invalid workspace package targets: " + pkg.name,
+  );
   return {
     id: pkg.id,
     name: pkg.name,
     manifest_path: pkg.manifest_path,
+    targets: pkg.targets as Package["targets"],
     dependencies: pkg.dependencies as readonly unknown[],
   };
 }
@@ -188,7 +212,8 @@ export function inspectLevelDependencies(
     byDirectory = new Map<string, Package>(),
     seenIds = new Set<string>(),
     roots = new Set<string>(),
-    aliases = new Map<string, string>();
+    aliases = new Map<string, string>(),
+    normalizedAliases = new Map<string, string>();
   for (const pkg of packages) {
     const directory = path.dirname(path.resolve(pkg.manifest_path));
     requireEvidence(
@@ -198,7 +223,8 @@ export function inspectLevelDependencies(
     seenIds.add(pkg.id);
     byName.set(pkg.name, pkg);
     byDirectory.set(directory, pkg);
-    if (levelName.test(pkg.name)) roots.add(pkg.name);
+    const role = packageStageRole(pkg);
+    if (role && isLevelName(role)) roots.add(pkg.name);
   }
   const edges = new Map<string, Declaration[]>();
   for (const pkg of packages) {
@@ -215,19 +241,30 @@ export function inspectLevelDependencies(
       } else if (byName.has(dep.name)) {
         requireEvidence(forbidden(dep.name), "missing workspace dependency path: " + dep.name);
       }
-      if (dep.kind === null && levelName.test(dep.rename ?? dep.name)) {
-        requireEvidence(destination, "missing level alias owner: " + (dep.rename ?? dep.name));
+      const alias = dep.rename ?? dep.name;
+      const levelAlias = isLevelName(alias);
+      if (
+        dep.kind !== "dev" &&
+        (levelAlias || Object.hasOwn(stageDependencies, cargoIdentifier(alias)))
+      ) {
+        requireEvidence(destination, "missing level alias owner: " + alias);
         requireEvidence(
           !forbidden(destination.name),
           "level alias hides a legacy package: " + destination.name,
         );
-        const alias = dep.rename ?? dep.name;
+        const identifier = cargoIdentifier(alias);
         requireEvidence(
           !aliases.has(alias) || aliases.get(alias) === destination.name,
           "ambiguous level alias owner: " + alias,
         );
+        requireEvidence(
+          !normalizedAliases.has(identifier) ||
+            normalizedAliases.get(identifier) === destination.name,
+          "ambiguous level alias owner: " + alias,
+        );
+        normalizedAliases.set(identifier, destination.name);
         aliases.set(alias, destination.name);
-        roots.add(destination.name);
+        if (levelAlias) roots.add(destination.name);
       }
       declarations.push({
         from: pkg.name,
@@ -246,8 +283,10 @@ export function inspectLevelDependencies(
     "duplicate protected product root",
   );
   for (const product of protectedProducts) {
-    requireEvidence(byName.has(product), "missing protected product root: " + product);
-    requireEvidence(!levelName.test(product), "level root cannot be repeated as a product root");
+    const owner = byName.get(product);
+    requireEvidence(owner, "missing protected product root: " + product);
+    const role = packageStageRole(owner);
+    requireEvidence(!role || !isLevelName(role), "level root cannot be repeated as a product root");
     roots.add(product);
   }
   requireEvidence(roots.size > 0, "no level roots found in workspace metadata");
@@ -295,12 +334,14 @@ export function inspectLevelDependencies(
       .map((root) => ({ root, edge: key(entry) })),
   );
   const rootDeclarations = [...roots].flatMap((root) => edges.get(root) ?? []);
+  const declaredMetadata = {
+    workspace_root: workspaceRoot,
+    workspace_members: [...seenIds],
+    packages: packages.map((pkg) => ({ ...pkg, dependencies: pkg.dependencies.map(dependency) })),
+  };
   return {
-    directoryViolations: inspectDirectoryDependencies({
-      workspace_root: workspaceRoot,
-      workspace_members: [...seenIds],
-      packages: packages.map((pkg) => ({ ...pkg, dependencies: pkg.dependencies.map(dependency) })),
-    }),
+    stageViolations: inspectStageDependencies(declaredMetadata, Object.fromEntries(aliases)),
+    directoryViolations: inspectDirectoryDependencies(declaredMetadata),
     roots: [...roots].sort(byCodeUnit).map((name) => {
       const pkg = byName.get(name);
       requireEvidence(pkg, "missing level root package: " + name);
@@ -327,6 +368,10 @@ export function inspectLevelDependencies(
 }
 
 export function assertDependencyReport(report: DependencyReport): void {
+  requireEvidence(
+    report.stageViolations.length === 0,
+    "forbidden level dependency direction: " + JSON.stringify(report.stageViolations),
+  );
   requireEvidence(
     report.directoryViolations.length === 0,
     "Davinci-to-crates dependency paths: " + JSON.stringify(report.directoryViolations),
