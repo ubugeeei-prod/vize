@@ -35,14 +35,14 @@ pub(super) fn print_profile(
         ProfilePhase {
             name: "resolve imports",
             duration: import_time,
-            kind: ProfilePhaseKind::Wall,
-            note: "transitive local and package graph",
+            kind: ProfilePhaseKind::Cumulative,
+            note: "sum across programs; transitive local and package graph",
         },
         ProfilePhase {
             name: "virtual project",
             duration: gen_time,
-            kind: ProfilePhaseKind::Wall,
-            note: "scan paths and generate Virtual TS",
+            kind: ProfilePhaseKind::Cumulative,
+            note: "sum across programs; scan paths and generate Virtual TS",
         },
         ProfilePhase {
             name: "profile artifacts",
@@ -53,8 +53,8 @@ pub(super) fn print_profile(
         ProfilePhase {
             name: "corsa diagnostics",
             duration: check_time,
-            kind: ProfilePhaseKind::Wall,
-            note: "project-session diagnostics",
+            kind: ProfilePhaseKind::Cumulative,
+            note: "sum across programs; overlapping checks are counted separately",
         },
         ProfilePhase {
             name: "render diagnostics",
