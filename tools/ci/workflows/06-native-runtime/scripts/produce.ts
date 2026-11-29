@@ -8,7 +8,16 @@ import {
   type RuntimeReceipt,
 } from "../../../../support/release/native-runtime/custody.ts";
 import { pack, stage } from "./packaging.ts";
-import { command, json, output, repository, save, source, type Products } from "./common.ts";
+import {
+  command,
+  environment,
+  json,
+  output,
+  repository,
+  save,
+  source,
+  type Products,
+} from "./common.ts";
 
 const identity = source();
 assert.equal(process.platform, "darwin");
@@ -34,11 +43,14 @@ assert.notEqual(
   "independent producer invocations must retain distinct identities",
 );
 copyFileSync(receiptFile, path.join(output, "application-compiler-build.json"));
-command("baseline-four-sfc-interactions", [
-  process.execPath,
-  "--test",
-  "npm/native-host-fixture/test/application.test.ts",
-]);
+// Only this checkout baseline receives the already authenticated producer receipt.
+// Installed consumers keep the unmodified override-free environment.
+command(
+  "baseline-four-sfc-interactions",
+  [process.execPath, "--test", "npm/native-host-fixture/test/application.test.ts"],
+  repository,
+  { ...environment(), VIZE_NATIVE_BUILD_RECEIPT: receiptFile },
+);
 copyFileSync(
   path.join(repository, "npm/native-host-fixture/.build/application-build.json"),
   path.join(output, "baseline-application-build.json"),
