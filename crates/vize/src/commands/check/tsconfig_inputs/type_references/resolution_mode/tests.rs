@@ -1,6 +1,6 @@
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 
-use super::super::super::{
+use super::super::{
     DeclarationContents, resolve_type_reference_declaration_files_with_mode_reading,
 };
 use std::path::Path;
