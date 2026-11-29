@@ -78,6 +78,8 @@ experimental-resident-blocks = ["vize_incremental/open-block-queries"]
 experimental-resident-template-passes = ["vize_incremental/resident-template-passes"]
 # Read both the editor outline and import specifiers from each original script.
 experimental-script-queries = ["vize_l1/authored-script-queries"]
+# Share canonical setup binding facts across explicitly requested code actions.
+experimental-setup-actions = ["vize_l2/script-queries"]
 experimental-declaration-products = [
   "native",
   "vize_canon/authored-declarations",

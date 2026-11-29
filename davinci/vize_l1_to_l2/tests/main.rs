@@ -74,7 +74,6 @@ mod native_sfc;
 mod partial_facts;
 mod pass_hook;
 mod pre_textarea_first_newline;
-mod provenance_profile_wire;
 mod public_options_literal;
 mod pug_lowering;
 mod shared_dialect_capabilities;
