@@ -46,7 +46,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                     "capture" => "Capture",
                     "once" => "Once",
                     "passive" => "Passive",
-                    _ => unreachable!(),
+                    _ => return None,
                 });
             }
             return Some(self.bind_prop(
@@ -84,10 +84,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             }
             (Some((argument, span)), suffix)
         } else {
-            if name_suffix.is_none() {
-                return None;
-            }
-            (None, name_suffix)
+            (None, Some(name_suffix?))
         };
         let mut directive = DirectiveNode::new(self.bump(), name, loc.clone());
         directive.exp = self.directive_value_expr(attr.value.as_ref());
