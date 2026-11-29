@@ -1,5 +1,5 @@
 //! Actual tower-lsp byte transport; barriers, never time, determine ordering.
-use super::super::super::{ServerState, build_lsp_service, with_document_readiness};
+use super::super::super::{MaestroServer, ServerState, build_lsp_service, with_document_readiness};
 use futures::{
     FutureExt,
     future::{BoxFuture, poll_fn},
@@ -63,6 +63,9 @@ impl AsyncWrite for Output {
 
 pub(super) struct Transport {
     future: BoxFuture<'static, ()>,
+    extra: Option<BoxFuture<'static, ()>>,
+    pub(super) extra_finished: bool,
+    pub(super) server: Arc<MaestroServer>,
     input: Arc<Mutex<InputState>>,
     output: Arc<Mutex<Vec<u8>>>,
     pub(super) state: Arc<ServerState>,
@@ -78,6 +81,7 @@ impl Transport {
         let (service, socket) = build_lsp_service();
         let state = service.inner().state.clone();
         let readiness = service.inner().document_readiness.clone();
+        let server = Arc::new(service.inner().with_project_state(state.clone()));
         let configuration = service.inner().configuration_watch_transport_lease();
         #[cfg(feature = "experimental-source-navigation")]
         let module = service.inner().module_link_transport_lease();
@@ -102,6 +106,9 @@ impl Transport {
         };
         Self {
             future,
+            extra: None,
+            extra_finished: false,
+            server,
             input,
             output,
             state,
@@ -111,6 +118,11 @@ impl Transport {
             #[cfg(feature = "experimental-source-navigation")]
             _module: module,
         }
+    }
+    pub(super) fn start(&mut self, future: BoxFuture<'static, ()>) {
+        assert!(self.extra.is_none());
+        self.extra_finished = false;
+        self.extra = Some(future);
     }
     pub(super) fn send(&self, value: Value) {
         let body = serde_json::to_vec(&value).unwrap();
@@ -178,6 +190,12 @@ impl Transport {
             crate::runtime::timeout(
                 Duration::from_secs(10),
                 poll_fn(|cx| {
+                    if let Some(extra) = &mut self.extra {
+                        if std::future::Future::poll(extra.as_mut(), cx).is_ready() {
+                            self.extra = None;
+                            self.extra_finished = true;
+                        }
+                    }
                     assert!(
                         std::future::Future::poll(self.future.as_mut(), cx).is_pending(),
                         "transport ended before the controlled boundary"

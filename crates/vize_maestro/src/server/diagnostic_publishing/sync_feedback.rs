@@ -23,6 +23,10 @@ impl MaestroServer {
         uri: &Url,
         version: i32,
     ) -> Option<SyncDiagnostics> {
+        let trigger = self.document_readiness.notification();
+        if !super::super::document_readiness::current(&trigger) {
+            return None;
+        }
         if !self.state.is_lsp_typecheck_enabled()
             || !self.state.is_lsp_lint_enabled()
             || is_plain_script_path(uri.path())
@@ -49,6 +53,9 @@ impl MaestroServer {
         futures::future::poll_fn(|context| {
             if queued {
                 return notification.as_mut().poll(context);
+            }
+            if !super::super::document_readiness::current(&trigger) {
+                return Poll::Ready(());
             }
             match document.enqueue_sync(&self.state, uri, version, stamp, || {
                 notification.as_mut().poll(context)

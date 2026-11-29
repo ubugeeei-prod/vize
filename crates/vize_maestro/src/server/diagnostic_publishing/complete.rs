@@ -22,6 +22,10 @@ impl MaestroServer {
         collected: CollectedDiagnostics,
         explicit_refresh: bool,
     ) {
+        let trigger = self.document_readiness.notification();
+        if !super::super::document_readiness::current(&trigger) {
+            return;
+        }
         // Without native work there is no asynchronous stamped coalescing;
         // both causes retain the ordinary complete publication below.
         #[cfg(not(feature = "native"))]
@@ -123,6 +127,13 @@ impl MaestroServer {
         // The reason a rule is skipped reaches the log before the result it shaped.
         #[cfg(feature = "native")]
         self.log_nuxt_notices().await;
+        #[cfg(all(test, feature = "native"))]
+        super::super::document_readiness::tests::pause_publication(
+            uri,
+            &self.state,
+            publication.is_some(),
+        )
+        .await;
         tracing::info!(
             "sending collected diagnostics for {} version {}",
             uri,
@@ -135,8 +146,27 @@ impl MaestroServer {
                 self.client
                     .publish_diagnostics(uri.clone(), diagnostics, Some(version));
             futures::pin_mut!(notification);
+            let mut queued = false;
             futures::future::poll_fn(|cx| {
-                let result = notification.as_mut().poll(cx);
+                if queued {
+                    return notification.as_mut().poll(cx);
+                }
+                if !super::super::document_readiness::current(&trigger)
+                    || self.state.project_context_retired()
+                    || stamp.is_some_and(|stamp| !stamp.is_current(&self.state))
+                    || self.state.documents.version(uri) != Some(version)
+                {
+                    return std::task::Poll::Ready(());
+                }
+                let result = if let Some(owner) = &publication {
+                    match owner.enqueue(&self.state, uri, || notification.as_mut().poll(cx)) {
+                        Some(result) => result,
+                        None => return std::task::Poll::Ready(()),
+                    }
+                } else {
+                    notification.as_mut().poll(cx)
+                };
+                queued = true;
                 // tower-lsp 0.20 clones the futures-channel 0.3 sender for
                 // each notification. Its first poll enqueues into that
                 // sender's reserved slot; Pending can then mean only flush
@@ -148,6 +178,9 @@ impl MaestroServer {
                 result
             })
             .await;
+            if !queued {
+                return;
+            }
             retained.finish();
         }
         #[cfg(not(feature = "native"))]

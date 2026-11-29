@@ -76,9 +76,10 @@ impl MaestroServer {
         if !server.state.lsp_features().code_lens {
             return Ok(None);
         }
-        let response = super::super::annotations::code_lens(&server.state, &params);
+        let response = server
+            .local_request(|| Ok(super::super::annotations::code_lens(&server.state, &params)))?;
         prepared.check()?;
-        Ok(response)
+        server.authored_response(Ok(response))
     }
 
     pub(super) async fn document_link_request(

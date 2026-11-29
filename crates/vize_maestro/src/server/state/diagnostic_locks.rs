@@ -97,6 +97,25 @@ impl DiagnosticDocument {
 }
 
 impl DiagnosticPublicationGuard {
+    /// Revalidate this exact claim and source at the first transport enqueue,
+    /// after any notice/logging await. No lock survives a pending flush.
+    pub(crate) fn enqueue<R>(
+        &self,
+        state: &ServerState,
+        uri: &Url,
+        enqueue: impl FnOnce() -> R,
+    ) -> Option<R> {
+        let slot = self.document.publication.lock();
+        if !slot
+            .as_ref()
+            .is_some_and(|current| Arc::ptr_eq(current, &self.publication))
+            || !self.publication.stamp.is_current(state)
+            || state.documents.version(uri) != Some(self.publication.version)
+        {
+            return None;
+        }
+        Some(enqueue())
+    }
     pub(crate) fn finish(mut self) {
         self.finished = true;
     }

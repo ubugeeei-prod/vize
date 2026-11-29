@@ -2,7 +2,10 @@
 
 use tower_lsp::lsp_types::{DidCloseTextDocumentParams, DidOpenTextDocumentParams};
 
-use super::MaestroServer;
+use super::{
+    MaestroServer,
+    document_readiness::{self, NotificationOwner},
+};
 
 impl MaestroServer {
     pub(super) async fn open_document(&self, params: DidOpenTextDocumentParams) {
@@ -10,6 +13,7 @@ impl MaestroServer {
         let content = params.text_document.text;
         let version = params.text_document.version;
         let language_id = params.text_document.language_id;
+        let preparation = self.document_readiness.notification();
 
         self.state
             .documents
@@ -17,10 +21,17 @@ impl MaestroServer {
         let project = self.for_document(&uri).await;
         #[cfg(feature = "native")]
         project.state.note_corsa_document_boundary();
-        project.finish_open_document(uri, version).await;
+        project
+            .finish_open_document(uri, version, preparation)
+            .await;
     }
 
-    async fn finish_open_document(&self, uri: tower_lsp::lsp_types::Url, version: i32) {
+    async fn finish_open_document(
+        &self,
+        uri: tower_lsp::lsp_types::Url,
+        version: i32,
+        preparation: NotificationOwner,
+    ) {
         if self.state.documents.version(&uri) != Some(version) {
             return;
         }
@@ -42,6 +53,14 @@ impl MaestroServer {
         // request has already synchronized the stable opened source.
         #[cfg(feature = "native")]
         super::workspace_files::invalidate_changed_document_disk_project_state(self, &uri).await;
+        if let Some(preparation) = &preparation {
+            preparation.prepared();
+        }
+        #[cfg(all(test, feature = "native"))]
+        super::document_readiness::tests::pause_tail(false, &uri, &self.state).await;
+        if !document_readiness::current(&preparation) {
+            return;
+        }
 
         // The bounded worker starts parser/lint feedback promptly, then runs
         // the full type-diagnostic pass after an interactive grace. Opening a
@@ -63,6 +82,7 @@ impl MaestroServer {
 
     pub(super) async fn close_document(&self, params: DidCloseTextDocumentParams) {
         let uri = params.text_document.uri;
+        let preparation = self.document_readiness.notification();
         self.state.documents.close(&uri);
         #[cfg(feature = "native")]
         self.state.invalidate_workspace_project_source_contents();
@@ -73,12 +93,20 @@ impl MaestroServer {
         let project = self.for_document(&uri).await;
         #[cfg(feature = "native")]
         project.state.note_corsa_document_boundary();
-        project.finish_close_document(uri).await;
+        project
+            .finish_close_document(uri, preparation.clone())
+            .await;
         #[cfg(feature = "native")]
-        self.state.release_closed_child_contexts();
+        if document_readiness::current(&preparation) {
+            self.state.release_closed_child_contexts();
+        }
     }
 
-    async fn finish_close_document(&self, uri: tower_lsp::lsp_types::Url) {
+    async fn finish_close_document(
+        &self,
+        uri: tower_lsp::lsp_types::Url,
+        preparation: NotificationOwner,
+    ) {
         #[cfg(all(test, feature = "native"))]
         super::document_readiness::tests::pause(true, &uri, &self.state).await;
         if self.state.documents.contains(&uri) {
@@ -97,9 +125,27 @@ impl MaestroServer {
         self.state.remove_virtual_docs(&uri);
 
         // Clear diagnostics
-        self.client
-            .publish_diagnostics(uri.clone(), vec![], None)
-            .await;
+        let notification = self.client.publish_diagnostics(uri.clone(), vec![], None);
+        futures::pin_mut!(notification);
+        let mut enqueued = false;
+        futures::future::poll_fn(|context| {
+            let result = std::future::Future::poll(notification.as_mut(), context);
+            if !enqueued {
+                enqueued = true;
+                // The pinned client enqueues on first poll, before any flush
+                // backpressure. New opens therefore follow this close payload.
+                if let Some(preparation) = &preparation {
+                    preparation.prepared();
+                }
+            }
+            result
+        })
+        .await;
+        #[cfg(all(test, feature = "native"))]
+        super::document_readiness::tests::pause_tail(true, &uri, &self.state).await;
+        if !document_readiness::current(&preparation) {
+            return;
+        }
         // Closing discards the unsaved dependency and restores disk types.
         // A concurrent reopen supersedes this refresh through None.
         self.publish_importer_diagnostics(&uri, None).await;

@@ -55,7 +55,11 @@ impl MaestroServer {
     ) -> Vec<Url> {
         #[cfg(not(feature = "native"))]
         let _ = current_owner_invalidated;
+        let trigger = self.document_readiness.notification();
         let mut refreshed = Vec::new();
+        if !super::document_readiness::current(&trigger) {
+            return refreshed;
+        }
         tracing::info!(
             "finding open typecheck dependents for {} version {:?}",
             uri,
@@ -79,7 +83,9 @@ impl MaestroServer {
         #[cfg(feature = "native")]
         let mut admission = self.configuration_admission.clone();
         for importer in dependents {
-            if self.state.documents.version(uri) != version {
+            if !super::document_readiness::current(&trigger)
+                || self.state.documents.version(uri) != version
+            {
                 tracing::debug!(
                     "abandoning superseded importer refresh for {}: pass version {:?}, current {:?}",
                     uri,
@@ -95,7 +101,9 @@ impl MaestroServer {
                 .await;
             #[cfg(not(feature = "native"))]
             let project = self.for_document(&importer).await;
-            if self.state.documents.version(uri) != version {
+            if !super::document_readiness::current(&trigger)
+                || self.state.documents.version(uri) != version
+            {
                 break;
             }
             #[cfg(feature = "native")]
@@ -111,6 +119,9 @@ impl MaestroServer {
                 )
                 .await;
                 invalidated_owners.push(project.state.clone());
+            }
+            if !super::document_readiness::current(&trigger) {
+                break;
             }
             project.publish_diagnostics(&importer).await;
             tracing::info!("refreshed importer {} for {}", importer, uri);
@@ -131,6 +142,10 @@ impl MaestroServer {
     }
 
     async fn publish_diagnostics_with_cause(&self, uri: &Url, explicit_refresh: bool) {
+        let trigger = self.document_readiness.notification();
+        if !super::document_readiness::current(&trigger) {
+            return;
+        }
         #[cfg(feature = "native")]
         let retained = super::initial_diagnostics::RetainedDiagnostics::new(self, uri);
         // tower-lsp polls notifications concurrently. A watched declaration
@@ -142,6 +157,9 @@ impl MaestroServer {
         #[cfg(feature = "native")]
         let diagnostic_guard = diagnostic_lock.lock().await;
 
+        if !super::document_readiness::current(&trigger) {
+            return;
+        }
         let diagnostics = self.collect_diagnostics_unlocked(uri, None).await;
 
         #[cfg(feature = "native")]

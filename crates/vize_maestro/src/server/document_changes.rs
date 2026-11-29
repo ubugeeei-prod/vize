@@ -2,7 +2,10 @@
 
 use tower_lsp::lsp_types::{TextDocumentContentChangeEvent, Url};
 
-use super::MaestroServer;
+use super::{
+    MaestroServer,
+    document_readiness::{self, NotificationOwner},
+};
 
 impl MaestroServer {
     #[cfg(feature = "native")]
@@ -35,16 +38,27 @@ impl MaestroServer {
         changes: Vec<TextDocumentContentChangeEvent>,
         version: i32,
     ) {
+        let preparation = self.document_readiness.notification();
         if !self.state.documents.apply_changes(uri, changes, version) {
+            if let Some(preparation) = &preparation {
+                preparation.unchanged();
+            }
             return;
         }
         let project = self.for_document(uri).await;
         #[cfg(feature = "native")]
         project.state.note_corsa_document_boundary();
-        project.publish_changed_document(uri, version).await;
+        project
+            .publish_changed_document(uri, version, preparation)
+            .await;
     }
 
-    async fn publish_changed_document(&self, uri: &Url, version: i32) {
+    async fn publish_changed_document(
+        &self,
+        uri: &Url,
+        version: i32,
+        preparation: NotificationOwner,
+    ) {
         if self.state.documents.version(uri) != Some(version) {
             return;
         }
@@ -62,8 +76,17 @@ impl MaestroServer {
         self.state.update_virtual_docs(uri, &content);
         #[cfg(feature = "native")]
         super::workspace_files::invalidate_changed_document_disk_project_state(self, uri).await;
+        if let Some(preparation) = &preparation {
+            preparation.prepared();
+        }
+        if !document_readiness::current(&preparation) {
+            return;
+        }
         #[cfg(feature = "native")]
         let sync = self.publish_changed_sync_diagnostics(uri, version).await;
+        if !document_readiness::current(&preparation) {
+            return;
+        }
         // Keep native validation off the notification/request lane. The
         // bounded worker retains only the newest version for this URI and
         // waits for a short typing quiet period before claiming Corsa. Hover,

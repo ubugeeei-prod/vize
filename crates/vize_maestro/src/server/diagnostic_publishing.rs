@@ -44,8 +44,15 @@ impl MaestroServer {
     /// notice would be premature here.
     #[cfg(feature = "native")]
     pub(super) async fn publish_initial_sync_diagnostics(&self, uri: &Url, expected: i32) {
+        let trigger = self.document_readiness.notification();
+        if !super::document_readiness::current(&trigger) {
+            return;
+        }
         let diagnostic_lock = self.state.diagnostic_lock(uri);
         let diagnostic_guard = diagnostic_lock.lock().await;
+        if !super::document_readiness::current(&trigger) {
+            return;
+        }
         let stamp = self.state.corsa_request_stamp();
 
         let diagnostics = if self.state.documents.version(uri) == Some(expected) {
@@ -64,6 +71,7 @@ impl MaestroServer {
         if let Some(diagnostics) = diagnostics
             && self.state.documents.version(uri) == Some(expected)
             && stamp.is_current(&self.state)
+            && super::document_readiness::current(&trigger)
         {
             self.state
                 .cache_lint_hover_diagnostics(uri, expected, &diagnostics);
@@ -99,6 +107,10 @@ impl MaestroServer {
         expected: Option<i32>,
         #[cfg(feature = "native")] prepared: Option<SyncDiagnostics>,
     ) -> Option<CollectedDiagnostics> {
+        let trigger = self.document_readiness.notification();
+        if !super::document_readiness::current(&trigger) {
+            return None;
+        }
         #[cfg(feature = "native")]
         if self.state.project_context_retired() {
             return None;
@@ -109,6 +121,9 @@ impl MaestroServer {
         } else {
             None
         };
+        if !super::document_readiness::current(&trigger) {
+            return None;
+        }
         let version = self
             .state
             .documents

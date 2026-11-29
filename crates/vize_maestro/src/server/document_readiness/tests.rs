@@ -4,49 +4,68 @@ use super::*;
 use serde_json::{Value, json};
 use std::{cell::RefCell, sync::atomic::Ordering};
 
-#[path = "io.rs"]
 mod io;
+mod milestones;
+mod scopes;
 use io::Transport;
 
+#[derive(Clone, Copy, PartialEq)]
+enum Phase {
+    BeforeOpen,
+    BeforeClose,
+    OpenTail,
+    CloseTail,
+    Publication,
+}
 struct Hook {
     uri: Url,
-    closed: bool,
+    phase: Phase,
     entered: Arc<Mutex<Option<Arc<ServerState>>>>,
+    claimed: Arc<std::sync::atomic::AtomicBool>,
     release: oneshot::Receiver<()>,
 }
 struct Hold {
     entered: Arc<Mutex<Option<Arc<ServerState>>>>,
+    claimed: Arc<std::sync::atomic::AtomicBool>,
     release: oneshot::Sender<()>,
 }
-thread_local! {
-    static HOLD: RefCell<Option<Hook>> = const { RefCell::new(None) };
-}
-fn hold(uri: &Url, closed: bool) -> Hold {
+thread_local! { static HOLD: RefCell<Option<Hook>> = const { RefCell::new(None) }; }
+fn hold_phase(uri: &Url, phase: Phase) -> Hold {
     let (sender, receiver) = oneshot::channel();
     let entered = Arc::new(Mutex::new(None));
+    let claimed = Arc::new(std::sync::atomic::AtomicBool::new(false));
     HOLD.with(|slot| {
         assert!(slot.borrow().is_none());
         *slot.borrow_mut() = Some(Hook {
             uri: uri.clone(),
-            closed,
+            phase,
             entered: entered.clone(),
+            claimed: claimed.clone(),
             release: receiver,
         });
     });
     Hold {
         entered,
+        claimed,
         release: sender,
     }
 }
-
-/// The genuine selected project has been admitted. Only its publication is
-/// held; the raw document and original code-lens handler remain untouched.
-pub(in crate::server) async fn pause(closed: bool, uri: &Url, owner: &Arc<ServerState>) {
+fn hold(uri: &Url, closed: bool) -> Hold {
+    hold_phase(
+        uri,
+        if closed {
+            Phase::BeforeClose
+        } else {
+            Phase::BeforeOpen
+        },
+    )
+}
+async fn pause_phase(phase: Phase, uri: &Url, owner: &Arc<ServerState>, claimed: bool) {
     let hook = HOLD.with(|slot| {
         let mut slot = slot.borrow_mut();
         if slot
             .as_ref()
-            .is_some_and(|hook| hook.uri == *uri && hook.closed == closed)
+            .is_some_and(|hook| hook.uri == *uri && hook.phase == phase)
         {
             slot.take()
         } else {
@@ -54,11 +73,45 @@ pub(in crate::server) async fn pause(closed: bool, uri: &Url, owner: &Arc<Server
         }
     });
     if let Some(hook) = hook {
+        hook.claimed.store(claimed, Ordering::SeqCst);
         *hook.entered.lock() = Some(owner.clone());
         hook.release
             .await
-            .expect("controlled preparation was not released");
+            .expect("controlled source boundary was not released");
     }
+}
+pub(in crate::server) async fn pause(closed: bool, uri: &Url, owner: &Arc<ServerState>) {
+    pause_phase(
+        if closed {
+            Phase::BeforeClose
+        } else {
+            Phase::BeforeOpen
+        },
+        uri,
+        owner,
+        false,
+    )
+    .await;
+}
+pub(in crate::server) async fn pause_tail(closed: bool, uri: &Url, owner: &Arc<ServerState>) {
+    pause_phase(
+        if closed {
+            Phase::CloseTail
+        } else {
+            Phase::OpenTail
+        },
+        uri,
+        owner,
+        false,
+    )
+    .await;
+}
+pub(in crate::server) async fn pause_publication(
+    uri: &Url,
+    owner: &Arc<ServerState>,
+    claimed: bool,
+) {
+    pause_phase(Phase::Publication, uri, owner, claimed).await;
 }
 
 fn fixture() -> (Value, Value) {
@@ -236,16 +289,18 @@ fn abandoned_or_superseded_preparation_refuses_instead_of_hanging_or_reusing_a_c
     use futures::{Future, task::noop_waker_ref};
     let readiness = SharedReadiness::default();
     let uri = Url::parse("file:///generation.vue").unwrap();
-    let (_, mut old) = readiness.begin(uri.clone(), false);
+    let (_, old) = readiness.begin(uri.clone(), false);
     let mut read = Box::pin(readiness.before_read(&uri));
     let mut context = Context::from_waker(noop_waker_ref());
     assert!(matches!(read.as_mut().poll(&mut context), Poll::Pending));
-    let (_, mut new) = readiness.begin(uri.clone(), false);
-    old.finish(true);
+    let (_, new) = readiness.begin(uri.clone(), false);
+    old.scope(true).prepared();
+    drop(old);
     assert!(
         matches!(crate::runtime::block_on(read), Err(error) if error == Error::content_modified())
     );
-    new.finish(true);
+    new.scope(true).prepared();
+    drop(new);
     let stamp = crate::runtime::block_on(readiness.before_read(&uri)).unwrap();
     let (_, abandoned) = readiness.begin(uri.clone(), false);
     drop(abandoned);
