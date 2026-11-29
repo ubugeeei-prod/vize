@@ -70,7 +70,10 @@ function main() {
       .split("\0")
       .filter(Boolean);
   }
-  const plan = planCheckInputs(paths, full);
+  // HEADGREEN can accept a queued prefix from its final candidate. Its event
+  // base can already contain earlier PRs, so that diff cannot narrow consumers.
+  const fullSource = full || event === "merge_group";
+  const plan = planCheckInputs(paths, fullSource);
   const output = Object.entries(plan)
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
@@ -78,7 +81,7 @@ function main() {
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(
       process.env.GITHUB_STEP_SUMMARY,
-      `Check inputs: ${full ? "full qualification" : `${paths.length} changed paths against ${base}`}\n\n\`\`\`\n${output}\n\`\`\`\n`,
+      `Check inputs: ${fullSource ? "full source selection" : `${paths.length} changed paths against ${base}`}\n\n\`\`\`\n${output}\n\`\`\`\n`,
     );
   }
   console.log(output);

@@ -78,7 +78,8 @@ export function productIntegrationPlanForEvent(
   )
     .split("\0")
     .filter(Boolean);
-  return planProductIntegrations(paths);
+  // A merge-group diff may omit earlier queued integration changes.
+  return event === "merge_group" ? { ...ALL } : planProductIntegrations(paths);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {

@@ -326,7 +326,8 @@ await test("changed fixture links select the corpus because the committed sweep 
   const link = "tests/_fixtures/differential/lint/linked-components";
   assert(!selects(link));
   assert(canonicalCorpusRequired([link], "pull_request", [link]));
-  assert(!canonicalCorpusRequired(["docs/linked"], "merge_group", ["docs/linked"]));
+  assert(!canonicalCorpusRequired(["docs/linked"], "pull_request", ["docs/linked"]));
+  assert(canonicalCorpusRequired(["docs/linked"], "merge_group", ["docs/linked"]));
   assert.throws(() => canonicalCorpusRequired([link], "pull_request", ["foreign"]));
   const directory = mkdtempSync(join(tmpdir(), "vize-canonical-links-"));
   const git = (...args: string[]) =>

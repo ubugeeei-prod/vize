@@ -204,7 +204,9 @@ await test("actual PR and queue diffs select authored sources after additions an
         assert.equal(run.status, 0, run.stderr);
         assert.equal(
           readFileSync(output, "utf8"),
-          "full=false\nrust=false\ndependencies=false\nengines=false\napps=true\n",
+          event === "merge_group"
+            ? "full=true\nrust=true\ndependencies=true\nengines=true\napps=true\n"
+            : "full=false\nrust=false\ndependencies=false\nengines=false\napps=true\n",
           `${operation}: ${event}`,
         );
         rmSync(output);
@@ -315,7 +317,9 @@ await test("the actual PR and merge-group planner selects a newly added npm Vue 
       assert.equal(run.status, 0, run.stderr);
       assert.equal(
         readFileSync(output, "utf8"),
-        "full=false\nrust=false\ndependencies=false\nengines=false\napps=true\n",
+        event === "merge_group"
+          ? "full=true\nrust=true\ndependencies=true\nengines=true\napps=true\n"
+          : "full=false\nrust=false\ndependencies=false\nengines=false\napps=true\n",
         event,
       );
     }
