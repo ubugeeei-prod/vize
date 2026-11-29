@@ -32,6 +32,10 @@ rustc-hash = "2"
 self_cell = "1.2.2"
 smallvec = { version = "1.15.2", features = ["union", "serde"] }
 
+[dev-dependencies]
+oxc_parser = { package = "vize_oxc_parser", path = "../oxc_parser" }
+serde_json = "1"
+
 [features]
 default = []
 cfg = ["dep:oxc_cfg"]

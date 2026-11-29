@@ -2444,7 +2444,9 @@ dependencies = [
  "oxc_syntax",
  "rustc-hash 2.1.3",
  "self_cell",
+ "serde_json",
  "smallvec",
+ "vize_oxc_parser",
 ]
 
 [[package]]

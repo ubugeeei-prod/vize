@@ -1,9 +1,12 @@
-use std::{collections::hash_map::Entry, fmt, mem};
+use std::{fmt, mem};
 
-use rustc_hash::{FxHashMap, FxHashSet};
+use rustc_hash::FxHashSet;
 use self_cell::self_cell;
 
-use oxc_allocator::{Allocator, ArenaVec, BitSet, CloneIn, CloneInSemanticIds};
+use oxc_allocator::{
+    Allocator, ArenaBox, ArenaHashMap, ArenaVec, BitSet, CloneIn, CloneInSemanticIds,
+    hash_map::Entry,
+};
 use oxc_index::IndexVec;
 use oxc_span::Span;
 use oxc_str::{ArenaIdentHashMap, Ident, JSStr};
@@ -128,56 +131,6 @@ impl Default for Scoping {
 }
 
 impl Scoping {
-    /// Create an empty [`Scoping`] with capacity for the given number of symbols, references and scopes.
-    ///
-    /// For a small file, the arena which holds symbol names, bindings, and resolved references is created
-    /// with a size estimated from those counts, instead of [`Allocator`]'s default chunk size (16 KiB).
-    /// This matters to consumers which keep the `Scoping`s of many files alive at the same time:
-    /// the default chunk size is far more than most files need.
-    ///
-    /// Larger files are unaffected. Their arena starts with the default chunk size and grows from there.
-    pub(crate) fn with_capacity(symbols: usize, references: usize, scopes: usize) -> Self {
-        // Estimate of bytes the arena needs, fitted to arena usage across the 46k modules of
-        // a large application build.
-        //
-        // * Per symbol: Name (`Ident` + the string itself), `Vec` of resolved references,
-        //   entry in a bindings hash map (including the smaller tables which are discarded as the map grows).
-        // * Per reference: `ReferenceId` in a `Vec` of resolved references (including the smaller
-        //   buffers which are discarded as the `Vec` grows).
-        // * Per scope: Minimum size of a bindings hash table.
-        const BYTES_PER_SYMBOL: usize = 160;
-        const BYTES_PER_REFERENCE: usize = 16;
-        const BYTES_PER_SCOPE: usize = 64;
-
-        // Lower bound on the estimate. `Allocator` rounds this up to a 1 KiB chunk.
-        //
-        // Consumers add symbols and bindings after `SemanticBuilder` has finished
-        // (e.g. a bundler creating a namespace symbol for every module). If the arena has no room
-        // for them, it adds another chunk, which is 16 KiB at minimum. Without this lower bound,
-        // a few symbols added to a file which has next to none of its own would do that.
-        const MIN_ARENA_CAPACITY: usize = 512;
-
-        // `Allocator`'s default chunk size. Only use the estimate if it's smaller than this,
-        // so that the arena's first chunk is never larger than it would be by default.
-        const DEFAULT_ARENA_CAPACITY: usize = 16 * 1024;
-
-        let arena_capacity = symbols
-            .saturating_mul(BYTES_PER_SYMBOL)
-            .saturating_add(references.saturating_mul(BYTES_PER_REFERENCE))
-            .saturating_add(scopes.saturating_mul(BYTES_PER_SCOPE))
-            .max(MIN_ARENA_CAPACITY);
-
-        let allocator = if arena_capacity < DEFAULT_ARENA_CAPACITY {
-            Allocator::with_capacity(arena_capacity)
-        } else {
-            Allocator::default()
-        };
-
-        let mut scoping = Self::new_with_allocator(allocator);
-        scoping.reserve(symbols, references, scopes);
-        scoping
-    }
-
     fn new_with_allocator(allocator: Allocator) -> Self {
         Self {
             symbol_table: SymbolTable::new(),
@@ -188,12 +141,9 @@ impl Scoping {
             cell: ScopingCell::new(allocator, |allocator| ScopingInner {
                 symbol_names: ArenaVec::new_in(&allocator),
                 resolved_references: ArenaVec::new_in(&allocator),
-                symbol_redeclarations: FxHashMap::default(),
                 bindings: IndexVec::new(),
                 root_unresolved_references: UnresolvedReferences::new_in(allocator),
-                label_names: ArenaVec::new_in(&allocator),
-                label_depths: ArenaVec::new_in(&allocator),
-                has_unresolved_labels: false,
+                rare: None,
             }),
         }
     }
@@ -346,15 +296,6 @@ pub struct ScopingInner<'cell> {
     /* Symbol Table Fields */
     symbol_names: ArenaVec<'cell, Ident<'cell>>,
     resolved_references: ArenaVec<'cell, ArenaVec<'cell, ReferenceId>>,
-    /// Redeclarations of a symbol.
-    ///
-    /// NOTE:
-    /// Once a symbol is redeclared, there are at least two entries here. The first
-    /// entry is the original symbol information, and the rest are redeclarations.
-    /// i.e. `symbol_redeclarations[symbol_id].len() >= 2` always.
-    ///
-    /// This also encodes catch/var links: see [`Scoping::catch_var_binding`].
-    symbol_redeclarations: FxHashMap<SymbolId, ArenaVec<'cell, Redeclaration>>,
     /* Scope Tree Fields */
     /// Symbol bindings in a scope.
     ///
@@ -363,10 +304,50 @@ pub struct ScopingInner<'cell> {
 
     pub(crate) root_unresolved_references: UnresolvedReferences<'cell>,
 
+    /// Redeclarations and labels, which most programs do not have. Created in the arena on
+    /// first use, so that every `ScopingInner` keeps the size it had before label tables.
+    rare: Option<ArenaBox<'cell, RareTables<'cell>>>,
+}
+
+/// [`ScopingInner`] tables most programs leave empty.
+struct RareTables<'cell> {
+    /// Redeclarations of a symbol.
+    ///
+    /// NOTE:
+    /// Once a symbol is redeclared, there are at least two entries here. The first
+    /// entry is the original symbol information, and the rest are redeclarations.
+    /// i.e. `symbol_redeclarations[symbol_id].len() >= 2` always.
+    ///
+    /// This also encodes catch/var links: see [`Scoping::catch_var_binding`].
+    symbol_redeclarations: ArenaHashMap<'cell, SymbolId, ArenaVec<'cell, Redeclaration>>,
     /* Label Table Fields */
     label_names: ArenaVec<'cell, Ident<'cell>>,
     label_depths: ArenaVec<'cell, u32>,
     has_unresolved_labels: bool,
+}
+
+impl<'cell> ScopingInner<'cell> {
+    /// The rare tables, created in `allocator` on first use.
+    fn rare_mut(&mut self, allocator: &'cell Allocator) -> &mut RareTables<'cell> {
+        self.rare.get_or_insert_with(|| {
+            ArenaBox::new_in(
+                RareTables {
+                    symbol_redeclarations: ArenaHashMap::new_in(allocator),
+                    label_names: ArenaVec::new_in(&allocator),
+                    label_depths: ArenaVec::new_in(&allocator),
+                    has_unresolved_labels: false,
+                },
+                &allocator,
+            )
+        })
+    }
+
+    #[inline]
+    fn redeclarations(
+        &self,
+    ) -> Option<&ArenaHashMap<'cell, SymbolId, ArenaVec<'cell, Redeclaration>>> {
+        self.rare.as_ref().map(|rare| &rare.symbol_redeclarations)
+    }
 }
 
 // Symbol Table Methods
@@ -478,13 +459,17 @@ impl Scoping {
     #[inline]
     /// Get all redeclarations associated with a symbol.
     pub fn symbol_redeclarations(&self, symbol_id: SymbolId) -> &[Redeclaration] {
-        self.cell.borrow_dependent().symbol_redeclarations.get(&symbol_id).map_or_else(
-            || {
-                static EMPTY: &[Redeclaration] = &[];
-                EMPTY
-            },
-            |v| v.as_slice(),
-        )
+        self.cell
+            .borrow_dependent()
+            .redeclarations()
+            .and_then(|map| map.get(&symbol_id))
+            .map_or_else(
+                || {
+                    static EMPTY: &[Redeclaration] = &[];
+                    EMPTY
+                },
+                |v| v.as_slice(),
+            )
     }
 
     /// Iterate redeclared symbols with their declarations, in unspecified order.
@@ -492,8 +477,9 @@ impl Scoping {
     pub fn redeclared_symbols(&self) -> impl Iterator<Item = (SymbolId, &[Redeclaration])> + '_ {
         self.cell
             .borrow_dependent()
-            .symbol_redeclarations
-            .iter()
+            .redeclarations()
+            .into_iter()
+            .flat_map(|map| map.iter())
             .map(|(&symbol_id, redeclarations)| (symbol_id, redeclarations.as_slice()))
     }
 
@@ -517,14 +503,17 @@ impl Scoping {
     /// Iterate `(catch parameter, enclosing var binding)` pairs in unspecified order.
     /// See [`Scoping::catch_var_binding`].
     pub fn catch_var_bindings(&self) -> impl Iterator<Item = (SymbolId, SymbolId)> + '_ {
-        self.cell.borrow_dependent().symbol_redeclarations.iter().filter_map(
-            |(&symbol_id, declarations)| {
+        self.cell
+            .borrow_dependent()
+            .redeclarations()
+            .into_iter()
+            .flat_map(|map| map.iter())
+            .filter_map(|(&symbol_id, declarations)| {
                 if !self.symbol_flags(symbol_id).is_catch_variable() {
                     return None;
                 }
                 Some((symbol_id, self.catch_var_binding_of(symbol_id, declarations)?))
-            },
-        )
+            })
     }
 
     /// [`Scoping::catch_var_binding`], with the symbol's redeclarations already looked up.
@@ -638,8 +627,11 @@ impl Scoping {
         declaration: NodeId,
         span: Span,
     ) {
-        let is_first_redeclared =
-            !self.cell.borrow_dependent().symbol_redeclarations.contains_key(&symbol_id);
+        let is_first_redeclared = !self
+            .cell
+            .borrow_dependent()
+            .redeclarations()
+            .is_some_and(|map| map.contains_key(&symbol_id));
         // Borrow checker doesn't allow us to call `self.symbol_span` in `with_dependent_mut`,
         // so we need construct `Redeclaration` here.
         let first_declaration = is_first_redeclared.then(|| Redeclaration {
@@ -650,7 +642,7 @@ impl Scoping {
 
         self.cell.with_dependent_mut(|allocator, cell| {
             let redeclaration = Redeclaration { span, declaration, flags };
-            match cell.symbol_redeclarations.entry(symbol_id) {
+            match cell.rare_mut(allocator).symbol_redeclarations.entry(symbol_id) {
                 Entry::Occupied(occupied) => {
                     occupied.into_mut().push(redeclaration);
                 }
@@ -670,14 +662,17 @@ impl Scoping {
     /// Remove all redeclaration metadata for a symbol.
     pub fn clear_symbol_redeclarations(&mut self, symbol_id: SymbolId) {
         self.cell.with_dependent_mut(|_allocator, cell| {
-            cell.symbol_redeclarations.remove(&symbol_id);
+            if let Some(rare) = cell.rare.as_mut() {
+                rare.symbol_redeclarations.remove(&symbol_id);
+            }
         });
     }
 
     /// Remove one declaration from a merged symbol and promote the first surviving declaration.
     pub fn remove_symbol_declaration(&mut self, symbol_id: SymbolId, span: Span) {
         let replacement = self.cell.with_dependent_mut(|_allocator, cell| {
-            let redeclarations = cell.symbol_redeclarations.get_mut(&symbol_id)?;
+            let map = &mut cell.rare.as_mut()?.symbol_redeclarations;
+            let redeclarations = map.get_mut(&symbol_id)?;
             redeclarations.retain(|redeclaration| redeclaration.span != span);
 
             let first = redeclarations.first()?.clone();
@@ -686,7 +681,7 @@ impl Scoping {
                 .fold(SymbolFlags::None, |flags, redeclaration| flags | redeclaration.flags);
             let has_redeclarations = redeclarations.len() > 1;
             if !has_redeclarations {
-                cell.symbol_redeclarations.remove(&symbol_id);
+                map.remove(&symbol_id);
             }
 
             Some((first, flags))
@@ -779,7 +774,9 @@ impl Scoping {
 
     /// Delete a reference.
     pub fn delete_reference(&mut self, reference_id: ReferenceId) {
-        let Some(symbol_id) = self.get_reference(reference_id).symbol_id() else { return };
+        let Some(symbol_id) = self.get_reference(reference_id).symbol_id() else {
+            return;
+        };
         self.delete_resolved_reference(symbol_id, reference_id);
     }
 
@@ -1263,7 +1260,7 @@ impl Scoping {
     /// Returns the number of labels in this table.
     #[inline]
     pub fn labels_len(&self) -> usize {
-        self.cell.borrow_dependent().label_names.len()
+        self.cell.borrow_dependent().rare.as_ref().map_or(0, |rare| rare.label_names.len())
     }
 
     /// Iterate over all label IDs in creation order.
@@ -1274,7 +1271,8 @@ impl Scoping {
     /// Get the name of a label.
     #[inline]
     pub fn label_name(&self, label_id: LabelId) -> &str {
-        self.cell.borrow_dependent().label_names[label_id.index()].as_str()
+        let rare = self.cell.borrow_dependent().rare.as_ref();
+        rare.expect("a label id comes from create_label").label_names[label_id.index()].as_str()
     }
 
     /// Get the number of labels enclosing a label.
@@ -1283,15 +1281,18 @@ impl Scoping {
     /// outside the function containing `label_id`.
     #[inline]
     pub fn label_depth(&self, label_id: LabelId) -> u32 {
-        self.cell.borrow_dependent().label_depths[label_id.index()]
+        let rare = self.cell.borrow_dependent().rare.as_ref();
+        rare.expect("a label id comes from create_label").label_depths[label_id.index()]
     }
 
     /// Create a new label enclosed by `depth` other labels.
     pub fn create_label(&mut self, name: Ident<'_>, depth: u32) -> LabelId {
         self.cell.with_dependent_mut(|allocator, cell| {
-            let label_id = LabelId::from_usize(cell.label_names.len());
-            cell.label_names.push(name.clone_in(allocator));
-            cell.label_depths.push(depth);
+            let name = name.clone_in(allocator);
+            let rare = cell.rare_mut(allocator);
+            let label_id = LabelId::from_usize(rare.label_names.len());
+            rare.label_names.push(name);
+            rare.label_depths.push(depth);
             label_id
         })
     }
@@ -1300,7 +1301,8 @@ impl Scoping {
     #[inline]
     pub fn set_label_name(&mut self, label_id: LabelId, name: Ident<'_>) {
         self.cell.with_dependent_mut(|allocator, cell| {
-            cell.label_names[label_id.index()] = name.clone_in(allocator);
+            let name = name.clone_in(allocator);
+            cell.rare_mut(allocator).label_names[label_id.index()] = name;
         });
     }
 
@@ -1309,12 +1311,14 @@ impl Scoping {
     /// This only happens in invalid code. Codegen prints such labels unchanged.
     #[inline]
     pub fn has_unresolved_labels(&self) -> bool {
-        self.cell.borrow_dependent().has_unresolved_labels
+        self.cell.borrow_dependent().rare.as_ref().is_some_and(|rare| rare.has_unresolved_labels)
     }
 
     /// Record that a `break` or `continue` label does not resolve to an enclosing label.
     pub fn set_has_unresolved_labels(&mut self) {
-        self.cell.with_dependent_mut(|_, cell| cell.has_unresolved_labels = true);
+        self.cell.with_dependent_mut(|allocator, cell| {
+            cell.rare_mut(allocator).has_unresolved_labels = true;
+        });
     }
 }
 
@@ -1338,11 +1342,6 @@ impl Scoping {
                     resolved_references: cell
                         .resolved_references
                         .clone_in_with_semantic_ids(allocator),
-                    symbol_redeclarations: cell
-                        .symbol_redeclarations
-                        .iter()
-                        .map(|(k, v)| (*k, v.clone_in_with_semantic_ids(allocator)))
-                        .collect(),
                     bindings: cell
                         .bindings
                         .iter()
@@ -1351,9 +1350,24 @@ impl Scoping {
                     root_unresolved_references: cell
                         .root_unresolved_references
                         .clone_in_with_semantic_ids(allocator),
-                    label_names: cell.label_names.clone_in_with_semantic_ids(allocator),
-                    label_depths: cell.label_depths.clone_in_with_semantic_ids(allocator),
-                    has_unresolved_labels: cell.has_unresolved_labels,
+                    rare: cell.rare.as_ref().map(|rare| {
+                        ArenaBox::new_in(
+                            RareTables {
+                                symbol_redeclarations: ArenaHashMap::from_iter_in(
+                                    rare.symbol_redeclarations.iter().map(|(k, v)| {
+                                        (*k, v.clone_in_with_semantic_ids(allocator))
+                                    }),
+                                    allocator,
+                                ),
+                                label_names: rare.label_names.clone_in_with_semantic_ids(allocator),
+                                label_depths: rare
+                                    .label_depths
+                                    .clone_in_with_semantic_ids(allocator),
+                                has_unresolved_labels: rare.has_unresolved_labels,
+                            },
+                            &allocator,
+                        )
+                    }),
                 })
             },
         }

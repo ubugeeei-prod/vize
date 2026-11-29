@@ -5,6 +5,13 @@
 #![doc = include_str!("../examples/semantic.rs")]
 //! ```
 
+// This third-party fork retains upstream implementation style. Workspace
+// membership is for distribution and regression tests, not Vize style rules.
+#![allow(clippy::all, clippy::wildcard_imports, clippy::inline_always)]
+// Upstream's expectation sites assume OXC's clippy.toml (`avoid-breaking-exported-api = false`);
+// under Vize's shared configuration some of them have nothing to fulfil.
+#![allow(unfulfilled_lint_expectations)]
+
 use std::ops::RangeBounds;
 
 use oxc_ast::{

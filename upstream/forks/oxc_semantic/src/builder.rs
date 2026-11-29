@@ -341,9 +341,10 @@ impl<'a> SemanticBuilder<'a> {
             (stats_with_excess, Some(stats))
         };
         self.node_store.reserve(stats.nodes as usize);
-        // `self.scoping` is still empty at this point. Replace it with one which has capacity for
-        // everything we're about to add, including an arena of appropriate size.
-        self.scoping = Scoping::with_capacity(
+        // Vize: reserve in the `Scoping` that `new` already built, as OXC 0.142 did, instead of
+        // replacing it with a second one and an eagerly sized arena (one extra cell allocation
+        // and one extra arena chunk per build).
+        self.scoping.reserve(
             stats.symbols as usize,
             stats.references as usize,
             stats.scopes as usize,
