@@ -96,7 +96,12 @@ fn authenticate_physical_at(root: &std::path::Path) {
     for entry in record()["files"].as_array().unwrap() {
         let path = root.join(support::relative(entry["path"].as_str().unwrap()));
         assert!(fs::symlink_metadata(&path).unwrap().is_file());
-        authenticate(&fs::read_to_string(path).unwrap(), &entry["after"]);
+        let current = super::actual_constructor_witness::source_before_at(
+            root,
+            entry["path"].as_str().unwrap(),
+            fs::read_to_string(path).unwrap(),
+        );
+        authenticate(&current, &entry["after"]);
     }
 }
 
@@ -105,6 +110,7 @@ fn authenticate_physical() {
 }
 
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::actual_constructor_witness::source_before(path, current);
     match record()["files"]
         .as_array()
         .unwrap()

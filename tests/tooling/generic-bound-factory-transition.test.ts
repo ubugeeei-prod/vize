@@ -10,13 +10,17 @@ import {
   genericBoundFactorySourceRecord,
 } from "../../tools/support/compat/content-mapper/generic-bound-factory-transition.ts";
 import { beforeBoundConstructorContext } from "../../tools/support/compat/content-mapper/bound-constructor-context-transition.ts";
+import { beforeActualConstructorWitness } from "../../tools/support/compat/content-mapper/actual-constructor-witness-transition.ts";
 
 const record = genericBoundFactorySourceRecord();
 void test("the actual generic factory owner restores every exact predecessor hunk", () => {
   authenticateGenericBoundFactoryPhysical();
   assert.equal(record.files.length, 2);
   for (const entry of record.files) {
-    const actual = fs.readFileSync(new URL(`../../${entry.path}`, import.meta.url), "utf8");
+    const actual = beforeActualConstructorWitness(
+      entry.path,
+      fs.readFileSync(new URL(`../../${entry.path}`, import.meta.url), "utf8"),
+    );
     assert.equal(actual, entry.after.wholeUtf8);
     assert.equal(beforeGenericBoundFactory(entry.path, actual), entry.before.wholeUtf8);
     assert.equal(beforeGenericBoundFactory("foreign.rs", actual), actual);

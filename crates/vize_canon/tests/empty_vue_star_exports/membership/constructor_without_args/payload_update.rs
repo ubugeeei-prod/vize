@@ -3,6 +3,7 @@ use super::support;
 use serde_json::{Value, json};
 use std::fs;
 
+mod actual_constructor_witness;
 mod authored_component_infer;
 mod bound_constructor_context;
 mod canon_leftovers;
@@ -182,10 +183,13 @@ pub(super) fn source_before(path: &str) -> String {
     body
 }
 
-/// Only the eleven named files can be projected; every other source-cone
-/// member is read unchanged and remains subject to its existing frozen hash.
+/// Authenticate the witness cone before the existing historical inverse chain.
+/// The eleven payload entries below retain their own unchanged frozen images.
 fn source_before_uncached(path: &str) -> String {
-    let actual = fs::read_to_string(support::repository().join(path)).unwrap();
+    let actual = actual_constructor_witness::source_before(
+        path,
+        fs::read_to_string(support::repository().join(path)).unwrap(),
+    );
     let Some(index) = PATHS.iter().position(|candidate| *candidate == path) else {
         return emit_overloads::source_before(path, actual);
     };

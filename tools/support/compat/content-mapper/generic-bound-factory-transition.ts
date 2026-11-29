@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
+import { beforeActualConstructorWitness } from "./actual-constructor-witness-transition.ts";
 
 type Identity = { bytes: number; sha256: string; wholeUtf8: string };
 type Entry = {
@@ -86,10 +87,14 @@ export function authenticateGenericBoundFactoryPhysical(directory: URL = root): 
   for (const entry of record().files) {
     const file = new URL(entry.path, directory);
     assert.ok(lstatSync(file).isFile(), entry.path);
-    authenticate(readFileSync(file, "utf8"), entry.after);
+    authenticate(
+      beforeActualConstructorWitness(entry.path, readFileSync(file, "utf8"), directory),
+      entry.after,
+    );
   }
 }
 export function beforeGenericBoundFactory(path: string, current: string): string {
+  current = beforeActualConstructorWitness(path, current);
   const entry = record().files.find((entry) => entry.path === path);
   if (!entry || identity(current).sha256 !== entry.after.sha256) return current;
   authenticateGenericBoundFactoryPhysical();
