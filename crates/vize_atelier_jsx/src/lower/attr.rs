@@ -146,11 +146,13 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                     // `name={}` behaves like a boolean attribute.
                     None => self.boolean_attr(name, name_loc, loc),
                     Some(span) => {
-                        // `onClickCapture={h}` (event name + option modifiers) ->
-                        // a `v-on` directive so core codegen emits the suffixed
-                        // listener key. Plain `onClick={h}` has no recognized
-                        // suffix and stays a `v-bind` like before.
-                        if let Some((ev, mods)) = split_on_event_modifiers(name) {
+                        // Vapor JSX listeners are reactive values, including
+                        // arrays and absent handlers. Keep the option suffix
+                        // on the binding so `setListener` owns normalization,
+                        // replacement and the lifetime of a once listener.
+                        if self.current_output_mode == crate::JsxOutputMode::Vdom
+                            && let Some((ev, mods)) = split_on_event_modifiers(name)
+                        {
                             self.von_modifier_prop(&ev, attr.name.span(), span, &mods, loc)
                         } else {
                             self.bind_prop(name, attr.name.span(), span, loc)

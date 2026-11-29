@@ -7787,137 +7787,6 @@
       ],
       "expectedWarnings": [
         [],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function", "TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function", "TypeError: state.value is not a function"],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ]
-      ],
-      "expectedReferenceWarnings": [
-        [],
         [],
         [],
         [],
@@ -8675,28 +8544,6 @@
       ],
       "expectedWarnings": [
         [],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"]
-      ],
-      "expectedReferenceWarnings": [
-        [],
         [],
         [],
         [],
@@ -9453,137 +9300,6 @@
         ]
       ],
       "expectedWarnings": [
-        [],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function", "TypeError: state.value is not a function"],
-        ["TypeError: state.value is not a function", "TypeError: state.value is not a function"],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ],
-        [
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function",
-          "TypeError: state.value is not a function"
-        ]
-      ],
-      "expectedReferenceWarnings": [
         [],
         [],
         [],
@@ -17673,6 +17389,3504 @@
         [0, 1, 2],
         [0, 1, 2],
         [0, 1, 2]
+      ]
+    },
+    {
+      "id": "events/capture-handler-updates",
+      "source": "const App = () => <main><button onClickCapture={state.phase === 0 ? undefined : state.phase === 1 ? () => { state.log += \"A\" } : state.phase === 2 ? [() => { state.log += \"B\" }, () => { state.log += \"C\" }] : () => { state.log += \"D\" }}>go</button><span>{state.log}</span></main>;",
+      "initial": {
+        "phase": 0,
+        "log": ""
+      },
+      "steps": [
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 1
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 2
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 3
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 0
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        }
+      ],
+      "expectedDom": [
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AA"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AA"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABC"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBC"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBC"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBCD"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBCDD"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBCDD"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBCDD"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBCDD"]
+              }
+            ]
+          }
+        ]
+      ],
+      "expectedText": [
+        "go",
+        "go",
+        "go",
+        "go",
+        "goA",
+        "goAA",
+        "goAA",
+        "goAABC",
+        "goAABCBC",
+        "goAABCBC",
+        "goAABCBCD",
+        "goAABCBCDD",
+        "goAABCBCDD",
+        "goAABCBCDD",
+        "goAABCBCDD"
+      ],
+      "expectedElementIdentities": [
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2]
+      ],
+      "expectedEvents": [
+        [],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ]
+      ],
+      "expectedReferenceDom": [
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      ],
+      "expectedReferenceText": [
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go"
+      ]
+    },
+    {
+      "id": "events/once-handler-updates",
+      "source": "const App = () => <main><button onClickOnce={state.phase === 0 ? undefined : state.phase === 1 ? () => { state.log += \"A\" } : state.phase === 2 ? [() => { state.log += \"B\" }, () => { state.log += \"C\" }] : () => { state.log += \"D\" }}>go</button><span>{state.log}</span></main>;",
+      "initial": {
+        "phase": 0,
+        "log": ""
+      },
+      "steps": [
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 1
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 2
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 3
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 0
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        }
+      ],
+      "expectedDom": [
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ]
+      ],
+      "expectedText": [
+        "go",
+        "go",
+        "go",
+        "go",
+        "goA",
+        "goA",
+        "goA",
+        "goA",
+        "goA",
+        "goA",
+        "goA",
+        "goA",
+        "goA",
+        "goA",
+        "goA"
+      ],
+      "expectedElementIdentities": [
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2]
+      ],
+      "expectedEvents": [
+        [],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ]
+      ],
+      "expectedReferenceDom": [
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      ],
+      "expectedReferenceText": [
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go"
+      ]
+    },
+    {
+      "id": "events/capture-passive-handler-updates",
+      "source": "const App = () => <main><button onClickCapturePassive={state.phase === 0 ? undefined : state.phase === 1 ? () => { state.log += \"A\" } : state.phase === 2 ? [() => { state.log += \"B\" }, () => { state.log += \"C\" }] : () => { state.log += \"D\" }}>go</button><span>{state.log}</span></main>;",
+      "initial": {
+        "phase": 0,
+        "log": ""
+      },
+      "steps": [
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 1
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 2
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 3
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "phase": 0
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        }
+      ],
+      "expectedDom": [
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["A"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AA"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AA"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABC"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBC"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBC"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBCD"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBCDD"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBCDD"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBCDD"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["AABCBCDD"]
+              }
+            ]
+          }
+        ]
+      ],
+      "expectedText": [
+        "go",
+        "go",
+        "go",
+        "go",
+        "goA",
+        "goAA",
+        "goAA",
+        "goAABC",
+        "goAABCBC",
+        "goAABCBC",
+        "goAABCBCD",
+        "goAABCBCDD",
+        "goAABCBCDD",
+        "goAABCBCDD",
+        "goAABCBCDD"
+      ],
+      "expectedElementIdentities": [
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2]
+      ],
+      "expectedEvents": [
+        [],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ]
+      ],
+      "expectedReferenceDom": [
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "button",
+                "attributes": {},
+                "children": ["go"]
+              },
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      ],
+      "expectedReferenceText": [
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go",
+        "go"
       ]
     }
   ]

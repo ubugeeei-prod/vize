@@ -347,22 +347,16 @@
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases"
     },
     "events/capture-value": {
-      "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in warnings across the falsy, array and nested-VNode phases",
-      "differs": ["warnings"],
-      "issue": 12323
+      "verdict": "equivalent",
+      "basis": "both Vize/reference pairs match complete DOM, identities, events and warnings across all falsy, array and nested-VNode listener values"
     },
     "events/once-value": {
-      "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in warnings across the falsy, array and nested-VNode phases",
-      "differs": ["warnings"],
-      "issue": 12323
+      "verdict": "equivalent",
+      "basis": "both Vize/reference pairs match complete DOM, identities, events and warnings across all falsy, array and nested-VNode listener values"
     },
     "events/capture-passive-value": {
-      "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in warnings across the falsy, array and nested-VNode phases",
-      "differs": ["warnings"],
-      "issue": 12323
+      "verdict": "equivalent",
+      "basis": "both Vize/reference pairs match complete DOM, identities, events and warnings across all falsy, array and nested-VNode listener values"
     },
     "directives/v-model-input-value": {
       "verdict": "equivalent",
@@ -603,6 +597,24 @@
     "directives/v-slot-value": {
       "verdict": "equivalent",
       "basis": "Vize and vue-jsx-vapor agree across the falsy, array and nested-VNode phases"
+    },
+    "events/capture-handler-updates": {
+      "verdict": "divergent",
+      "basis": "Vize preserves CamelCase option semantics through absent-to-function-to-array updates and removal; vue-jsx-vapor binds the literal suffixed event name",
+      "differs": ["dom", "text"],
+      "issue": 6885
+    },
+    "events/once-handler-updates": {
+      "verdict": "divergent",
+      "basis": "Vize preserves CamelCase option semantics through absent-to-function-to-array updates and removal; vue-jsx-vapor binds the literal suffixed event name",
+      "differs": ["dom", "text"],
+      "issue": 6885
+    },
+    "events/capture-passive-handler-updates": {
+      "verdict": "divergent",
+      "basis": "Vize preserves CamelCase option semantics through absent-to-function-to-array updates and removal; vue-jsx-vapor binds the literal suffixed event name",
+      "differs": ["dom", "text"],
+      "issue": 6885
     }
   }
 }
