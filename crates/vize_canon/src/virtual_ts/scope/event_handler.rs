@@ -26,10 +26,40 @@ pub(super) fn generate_event_handler_expressions(
     if let Some(exprs) = ctx.expressions_by_scope.get(&scope_id) {
         for expr in exprs {
             let authored_content = expr.content.as_str();
+            let unfinished = crate::virtual_ts::expressions::ends_unfinished(authored_content);
+            // Native parsers report an unfinished handler at our generated
+            // closing token before mapper diagnostics can own it. Retain the
+            // parseable authored prefix and report the complete source value.
+            let isolated = unfinished.then(|| {
+                crate::virtual_ts::expressions::isolate_incomplete_expression(authored_content)
+            });
+            let (mapped_offset, mapped_len) = isolated
+                .as_ref()
+                .map_or((0, authored_content.len()), |value| value.mapped_bounds());
+            let source_content = authored_content
+                .get(mapped_offset..mapped_offset.saturating_add(mapped_len))
+                .unwrap_or_default();
+            let source_content = if isolated
+                .as_ref()
+                .is_some_and(|value| value.mapped_str() != source_content)
+            {
+                ""
+            } else {
+                source_content
+            };
+            let projected_content = isolated
+                .as_ref()
+                .map_or(authored_content, |value| value.as_str());
             let callback_reads = guarded_callback_reads(expr);
             let scoped_access = ctx.template_binding_access.for_scope(expr.scope_id);
-            let rewritten = rewrite_reserved_template_binding(authored_content, &scoped_access);
-            let content = rewritten.as_deref().unwrap_or(authored_content);
+            let rewritten = rewrite_reserved_template_binding(projected_content, &scoped_access);
+            let content = rewritten.as_deref().unwrap_or(projected_content);
+            let mapped_generated_len = if unfinished {
+                rewrite_reserved_template_binding(source_content, &scoped_access)
+                    .map_or(source_content.len(), |value| value.len())
+            } else {
+                content.len()
+            };
             // Croquis already established that an inline body owns `$event`.
             // Classify only the remaining reference/callback shapes, once.
             let (shape, handler_binding) = if ctx.data.has_implicit_event {
@@ -52,8 +82,12 @@ pub(super) fn generate_event_handler_expressions(
             } else {
                 "__vize_event"
             };
-            let src_start = (ctx.template_offset + expr.start) as usize;
-            let src_end = (ctx.template_offset + expr.end) as usize;
+            let src_start = (ctx.template_offset + expr.start) as usize + mapped_offset;
+            let src_end = if unfinished {
+                src_start + source_content.len()
+            } else {
+                (ctx.template_offset + expr.end) as usize
+            };
             let replay_guard = expr.vif_guard.as_ref();
             let guard = (!is_callback)
                 .then_some(replay_guard)
@@ -232,12 +266,20 @@ pub(super) fn generate_event_handler_expressions(
             // expression is the next best anchor, so the identifier's error
             // still maps back instead of being dropped for want of a sub-span
             // (same fallback as a component prop's name/value ranges).
-            // The handler is written verbatim; TypeScript reports an
-            // unfinished one at the generated terminator, outside the mapping.
-            let unfinished = crate::virtual_ts::expressions::ends_unfinished(authored_content);
             if unfinished {
                 crate::virtual_ts::repaired_values::record(expr.start, expr.end);
             }
+            // A recovery placeholder has no authored bytes. Keep only the
+            // retained prefix in source mappings and listener ownership.
+            let gen_range = if unfinished {
+                gen_range.start
+                    ..gen_range
+                        .start
+                        .saturating_add(mapped_generated_len)
+                        .min(gen_range.end)
+            } else {
+                gen_range
+            };
             let value_range = gen_range.clone();
             let (gen_range, sub_spans) = match listener_spans {
                 Some((mut stmt_gen_range, name_gen_range)) => {
@@ -276,7 +318,7 @@ pub(super) fn generate_event_handler_expressions(
                 mappings,
                 gen_range.start,
                 src_start,
-                authored_content,
+                source_content,
                 &scoped_access,
             );
             if has_listener_value && let Some(ownership) = ctx.diagnostic_ownership {
