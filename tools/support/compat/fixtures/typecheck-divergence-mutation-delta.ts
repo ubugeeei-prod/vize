@@ -1,5 +1,54 @@
 import { createHash } from "node:crypto";
 
+import type { TypecheckDiagnostic } from "./typecheck-divergence-input.ts";
+import type {
+  DiagnosticPair,
+  DocumentedDifference,
+  TypecheckDivergence,
+} from "./typecheck-divergence.ts";
+
+export interface MutationRun {
+  readonly command: string;
+  readonly exitCode: number;
+  readonly stdoutSha256: string;
+  readonly stderrSha256: string;
+}
+
+/** What both checkers reported for the bytes `sourceSha256` names. */
+export interface MutationObservation {
+  readonly sourceSha256: string;
+  readonly vize: MutationRun;
+  readonly baseline: MutationRun;
+  readonly comparison: Omit<TypecheckDivergence, "schema" | "version" | "project" | "sha256">;
+}
+
+export interface DeltaSummary {
+  readonly vizeDiagnosticCount: number;
+  readonly baselineDiagnosticCount: number;
+  readonly sharedCount: number;
+  readonly messageMismatchCount: number;
+  readonly documentedDifferenceCount: number;
+  readonly falsePositiveCount: number;
+  readonly falseNegativeCount: number;
+}
+
+export interface MutationState extends DeltaSummary {
+  readonly name: string;
+  readonly sourceSha256: string;
+  readonly observed: DeltaSummary;
+  readonly vize: MutationRun;
+  readonly baseline: MutationRun;
+}
+
+export interface MutationObservationSummary {
+  readonly cleanExpectedDiagnosticPresent: boolean;
+  readonly expectedDiagnosticMatched: boolean;
+  readonly repairedExpectedDiagnosticPresent: boolean;
+  readonly states: readonly [clean: MutationState, broken: MutationState, repaired: MutationState];
+}
+
+type Comparison = MutationObservation["comparison"];
+
 export function summarizeMutationObservations({
   clean,
   broken,
@@ -7,7 +56,14 @@ export function summarizeMutationObservations({
   cleanSource,
   brokenSource,
   diagnostic,
-}) {
+}: {
+  readonly clean: MutationObservation;
+  readonly broken: MutationObservation;
+  readonly repaired: MutationObservation;
+  readonly cleanSource: string;
+  readonly brokenSource: string;
+  readonly diagnostic: TypecheckDiagnostic;
+}): MutationObservationSummary {
   const empty = emptyDelta();
   const brokenDelta = comparisonDelta(clean.comparison, broken.comparison);
   const repairedDelta = comparisonDelta(clean.comparison, repaired.comparison);
@@ -25,7 +81,12 @@ export function summarizeMutationObservations({
   };
 }
 
-function mutationState(name, source, observed, delta) {
+function mutationState(
+  name: string,
+  source: string,
+  observed: MutationObservation,
+  delta: DeltaSummary,
+): MutationState {
   // `observed.sourceSha256` is the digest of the bytes both checkers actually
   // inspected. Binding it to the planned input here turns a mutation-write or
   // path-selection defect into a hard failure instead of evidence for content
@@ -46,7 +107,7 @@ function mutationState(name, source, observed, delta) {
   };
 }
 
-function summaryEvidence(summary) {
+function summaryEvidence(summary: DeltaSummary): DeltaSummary {
   return {
     vizeDiagnosticCount: summary.vizeDiagnosticCount,
     baselineDiagnosticCount: summary.baselineDiagnosticCount,
@@ -58,7 +119,7 @@ function summaryEvidence(summary) {
   };
 }
 
-function runEvidence(run) {
+function runEvidence(run: MutationRun): MutationRun {
   return {
     command: run.command,
     exitCode: run.exitCode,
@@ -67,7 +128,10 @@ function runEvidence(run) {
   };
 }
 
-function comparisonDelta(clean, current) {
+function comparisonDelta(
+  clean: Comparison,
+  current: Comparison,
+): { readonly shared: readonly DiagnosticPair[]; readonly summary: DeltaSummary } {
   const shared = subtractRecords(current.shared, clean.shared, sharedKey);
   const messageMismatches = subtractRecords(
     current.messageMismatches,
@@ -111,8 +175,12 @@ function comparisonDelta(clean, current) {
   };
 }
 
-function subtractRecords(current, clean, keyOf) {
-  const remaining = new Map();
+function subtractRecords<Row>(
+  current: readonly Row[],
+  clean: readonly Row[],
+  keyOf: (record: Row) => string,
+): Row[] {
+  const remaining = new Map<string, number>();
   for (const record of clean) {
     const key = keyOf(record);
     remaining.set(key, (remaining.get(key) ?? 0) + 1);
@@ -126,7 +194,7 @@ function subtractRecords(current, clean, keyOf) {
   });
 }
 
-function emptyDelta() {
+function emptyDelta(): DeltaSummary {
   return {
     vizeDiagnosticCount: 0,
     baselineDiagnosticCount: 0,
@@ -138,7 +206,7 @@ function emptyDelta() {
   };
 }
 
-function matchesSeededProbe(record, diagnostic) {
+function matchesSeededProbe(record: DiagnosticPair, diagnostic: TypecheckDiagnostic): boolean {
   // The planned insertion span is best-effort evidence for the report, not the
   // gate. Some Vue/TypeScript transforms report the same injected TS2322 at a
   // shifted generated coordinate. The oracle already requires exactly one new
@@ -151,7 +219,7 @@ function matchesSeededProbe(record, diagnostic) {
   );
 }
 
-function comparisonHasDiagnostic(comparison, diagnostic) {
+function comparisonHasDiagnostic(comparison: Comparison, diagnostic: TypecheckDiagnostic): boolean {
   return [
     ...comparison.shared.flatMap((record) => [
       { ...record, message: record.vizeMessage },
@@ -174,7 +242,7 @@ function comparisonHasDiagnostic(comparison, diagnostic) {
   );
 }
 
-function sharedKey(record) {
+function sharedKey(record: DiagnosticPair): string {
   return [
     record.file,
     record.severity,
@@ -186,21 +254,21 @@ function sharedKey(record) {
   ].join("\0");
 }
 
-function documentedKey(record) {
+function documentedKey(record: DocumentedDifference & { readonly project?: string }): string {
   return [
     record.project,
     record.file,
     record.severity,
     record.line,
     record.column,
-    record.vize.code,
-    record.vize.message,
-    record.baseline.code,
-    record.baseline.message,
+    record.vize!.code,
+    record.vize!.message,
+    record.baseline!.code,
+    record.baseline!.message,
   ].join("\0");
 }
 
-function diagnosticKey(record) {
+function diagnosticKey(record: TypecheckDiagnostic): string {
   return [
     record.file,
     record.severity,
@@ -211,6 +279,6 @@ function diagnosticKey(record) {
   ].join("\0");
 }
 
-function sha256(value) {
+function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }

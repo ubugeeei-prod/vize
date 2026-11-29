@@ -4,9 +4,15 @@ import { resolve } from "node:path";
 export {
   buildSeededMutation,
   seededMutationDiagnostic,
-} from "./typecheck-divergence-mutation-source.mjs";
-import { summarizeMutationObservations } from "./typecheck-divergence-mutation-delta.mjs";
-import { observeMutationState } from "./typecheck-divergence-mutation-runner.mjs";
+} from "./typecheck-divergence-mutation-source.ts";
+import { summarizeMutationObservations } from "./typecheck-divergence-mutation-delta.ts";
+import { observeMutationState } from "./typecheck-divergence-mutation-runner.ts";
+import type { TypecheckDiagnostic } from "./typecheck-divergence-input.ts";
+import type {
+  MutationObservation,
+  MutationObservationSummary,
+} from "./typecheck-divergence-mutation-delta.ts";
+import type { MutationTarget } from "./typecheck-divergence-mutation-runner.ts";
 
 export async function executeSeededMutationOracle({
   project,
@@ -19,10 +25,14 @@ export async function executeSeededMutationOracle({
   vueTsc,
   baselineArgs,
   documentedDifferences,
-}) {
+}: MutationTarget & {
+  readonly cleanSource: string;
+  readonly brokenSource: string;
+  readonly diagnostic: TypecheckDiagnostic;
+}): Promise<MutationObservationSummary> {
   const sourcePath = resolve(fixtureRoot, file);
-  let result;
-  let primaryError;
+  let result: MutationObservationSummary | undefined;
+  let primaryError: unknown;
   try {
     writeFileSync(sourcePath, cleanSource);
     const clean = await observe({ name: "clean" });
@@ -56,9 +66,9 @@ export async function executeSeededMutationOracle({
     throw restoreError;
   }
   if (primaryError != null) throw primaryError;
-  return result;
+  return result!;
 
-  async function observe({ name }) {
+  async function observe({ name }: { readonly name: string }): Promise<MutationObservation> {
     return observeMutationState({
       name,
       project,
@@ -73,7 +83,7 @@ export async function executeSeededMutationOracle({
   }
 }
 
-function restoreSource(sourcePath, cleanSource) {
+function restoreSource(sourcePath: string, cleanSource: string): void {
   try {
     writeFileSync(sourcePath, cleanSource);
   } catch (error) {
@@ -81,6 +91,6 @@ function restoreSource(sourcePath, cleanSource) {
   }
 }
 
-function errorMessage(error) {
+function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }

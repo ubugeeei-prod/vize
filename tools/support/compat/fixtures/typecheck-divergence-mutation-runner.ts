@@ -4,8 +4,36 @@ import { readFileSync } from "node:fs";
 import { displayCommand, toolArgs, typecheckCorpusGlobs } from "./tool-matrix-command.ts";
 import { collectTypecheckerAuthoredPaths, collectVueInputPaths } from "./tool-matrix-inputs.ts";
 import { validateTypecheckerOutput } from "./tool-matrix-typechecker.ts";
-import { runTypecheckCommand } from "./typecheck-command-runner.mjs";
-import { compareTypecheckDiagnostics } from "./typecheck-divergence.mjs";
+import { runTypecheckCommand } from "./typecheck-command-runner.ts";
+import { compareTypecheckDiagnostics } from "./typecheck-divergence.ts";
+import type { MatrixProject } from "./tool-matrix-command.ts";
+import type { MutationObservation, MutationRun } from "./typecheck-divergence-mutation-delta.ts";
+
+export interface MutationProject extends MatrixProject {
+  readonly id: string;
+  readonly expectedVueFileCount: number;
+  readonly typecheckPerformance: NonNullable<MatrixProject["typecheckPerformance"]> & {
+    readonly hangTimeoutMs: number;
+  };
+}
+
+export interface MutationTools {
+  readonly vizeLaunch: { readonly command: string; readonly prefix: readonly string[] };
+  readonly vueTsc: { readonly path: string };
+  readonly baselineArgs: readonly string[];
+  readonly documentedDifferences: unknown;
+}
+
+export interface MutationTarget extends MutationTools {
+  readonly project: MutationProject;
+  readonly fixtureRoot: string;
+  readonly file: string;
+}
+
+interface RunEvidence extends MutationRun {
+  readonly parsed?: unknown;
+  readonly output?: string;
+}
 
 export async function observeMutationState({
   name,
@@ -17,7 +45,10 @@ export async function observeMutationState({
   vueTsc,
   baselineArgs,
   documentedDifferences,
-}) {
+}: MutationTarget & {
+  readonly name: string;
+  readonly sourcePath: string;
+}): Promise<MutationObservation> {
   const sourceSha256 = sha256(readFileSync(sourcePath));
   const vize = await runVizeTypecheck(project, fixtureRoot, vizeLaunch);
   assertSourceUnchanged(name, file, sourcePath, sourceSha256, "Vize");
@@ -37,7 +68,11 @@ export async function observeMutationState({
   };
 }
 
-async function runVizeTypecheck(project, fixtureRoot, launch) {
+async function runVizeTypecheck(
+  project: MutationProject,
+  fixtureRoot: string,
+  launch: MutationTools["vizeLaunch"],
+): Promise<RunEvidence> {
   const args = [...launch.prefix, ...toolArgs(project, "typechecker", "<compiler-output>")];
   const result = await runTypecheckCommand(launch.command, args, {
     cwd: fixtureRoot,
@@ -51,7 +86,7 @@ async function runVizeTypecheck(project, fixtureRoot, launch) {
   if (result.status !== 0 && result.status !== 1) {
     throw new Error(`Vize mutation run exited with unsupported status ${result.status}`);
   }
-  let parsed;
+  let parsed: unknown;
   try {
     parsed = JSON.parse(result.stdout ?? "");
   } catch (error) {
@@ -73,7 +108,12 @@ async function runVizeTypecheck(project, fixtureRoot, launch) {
   });
 }
 
-async function runVueTsc(project, fixtureRoot, vueTsc, args) {
+async function runVueTsc(
+  project: MutationProject,
+  fixtureRoot: string,
+  vueTsc: MutationTools["vueTsc"],
+  args: readonly string[],
+): Promise<RunEvidence> {
   const result = await runTypecheckCommand(vueTsc.path, args, {
     cwd: fixtureRoot,
     env: { ...process.env, LANG: "C", LC_ALL: "C" },
@@ -83,7 +123,7 @@ async function runVueTsc(project, fixtureRoot, vueTsc, args) {
   if (result.error != null) {
     throw new Error(`vue-tsc mutation run failed: ${errorMessage(result.error)}`);
   }
-  if (![0, 1, 2].includes(result.status)) {
+  if (result.status === null || ![0, 1, 2].includes(result.status)) {
     throw new Error(`vue-tsc mutation run exited with unsupported status ${result.status}`);
   }
   const stdout = result.stdout ?? "";
@@ -97,7 +137,21 @@ async function runVueTsc(project, fixtureRoot, vueTsc, args) {
   });
 }
 
-function executionEvidence({ command, exitCode, stdout, stderr, parsed, output }) {
+function executionEvidence({
+  command,
+  exitCode,
+  stdout,
+  stderr,
+  parsed,
+  output,
+}: {
+  readonly command: string;
+  readonly exitCode: number;
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly parsed?: unknown;
+  readonly output?: string;
+}): RunEvidence {
   return {
     command,
     exitCode,
@@ -108,17 +162,23 @@ function executionEvidence({ command, exitCode, stdout, stderr, parsed, output }
   };
 }
 
-function assertSourceUnchanged(state, file, sourcePath, expectedSha256, tool) {
+function assertSourceUnchanged(
+  state: string,
+  file: string,
+  sourcePath: string,
+  expectedSha256: string,
+  tool: string,
+): void {
   const actual = sha256(readFileSync(sourcePath));
   if (actual !== expectedSha256) {
     throw new Error(`${tool} mutated ${file} during seeded ${state} oracle run`);
   }
 }
 
-function sha256(value) {
+function sha256(value: string | Uint8Array): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
-function errorMessage(error) {
+function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }

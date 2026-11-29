@@ -4,6 +4,27 @@ import { isAbsolute, relative } from "node:path";
 
 import { isSupportVueFile, normalizePath } from "./typecheck-divergence-input.ts";
 
+export interface VueProgramReport {
+  readonly fileCount: number;
+  readonly files: readonly ({ readonly file: unknown } | null | undefined)[];
+}
+
+export interface VueProgramCoverage {
+  readonly baselineVueFileCount: number;
+  readonly baselineVueFilesSha256: string;
+  readonly ignoredDependencyVueFileCount: number;
+  readonly ignoredDependencyVueFilesSha256: string;
+  readonly ignoredSupportVueFileCount: number;
+  readonly ignoredSupportVueFilesSha256: string;
+  readonly missingVueFiles: readonly string[];
+  readonly sharedVueFileCount: number;
+  readonly unexpectedVueFiles: readonly string[];
+  readonly unusableReason: string | null;
+  readonly verdict: "usable" | "unusable";
+  readonly vizeVueFileCount: number;
+  readonly vizeVueFilesSha256: string;
+}
+
 /**
  * Prove that the diagnostic comparator ran over the same Vue corpus on both
  * sides. `vue-tsc --listFilesOnly` prints absolute program paths;
@@ -11,7 +32,11 @@ import { isSupportVueFile, normalizePath } from "./typecheck-divergence-input.ts
  * list also carries the transitive authored TS/TSX sources Vize pulled into the
  * program, so only its `.vue` entries are comparable with the baseline set.
  */
-export function evaluateVueProgramCoverage(vizeReport, vueTscOutput, cwd) {
+export function evaluateVueProgramCoverage(
+  vizeReport: VueProgramReport,
+  vueTscOutput: string,
+  cwd: string,
+): VueProgramCoverage {
   const vizeVueFiles = vizeReport.files
     .slice(0, vizeReport.fileCount)
     // The compiled program paths below are cwd-relative and slash-normalized, so
@@ -53,10 +78,14 @@ export function evaluateVueProgramCoverage(vizeReport, vueTscOutput, cwd) {
   };
 }
 
-function collectVueTscProgramFiles(output, cwd, comparableVueFiles) {
-  const files = new Set();
-  const dependencyFiles = new Set();
-  const supportFiles = new Set();
+function collectVueTscProgramFiles(
+  output: string,
+  cwd: string,
+  comparableVueFiles: ReadonlySet<string>,
+) {
+  const files = new Set<string>();
+  const dependencyFiles = new Set<string>();
+  const supportFiles = new Set<string>();
   for (const rawLine of output.replaceAll("\r\n", "\n").split("\n")) {
     const line = rawLine.trimEnd();
     // `--listFilesOnly` paths are absolute. Requiring that shape keeps diagnostic
@@ -86,12 +115,12 @@ function collectVueTscProgramFiles(output, cwd, comparableVueFiles) {
   };
 }
 
-function fileListHash(files) {
+function fileListHash(files: readonly string[]): string {
   return createHash("sha256")
     .update(files.map((file) => `${file}\n`).join(""))
     .digest("hex");
 }
 
-function byteOrder(left, right) {
+function byteOrder(left: string, right: string): number {
   return Buffer.compare(Buffer.from(left), Buffer.from(right));
 }
