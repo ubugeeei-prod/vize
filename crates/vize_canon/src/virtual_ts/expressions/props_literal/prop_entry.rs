@@ -2,7 +2,6 @@ use crate::virtual_ts::expressions::component_prop_bindings::merged_class_bindin
 use crate::virtual_ts::expressions::component_props::{
     ComponentPropSource, has_per_prop_value_check,
 };
-use crate::virtual_ts::expressions::incomplete::{align_repaired_value, repair_seen};
 use crate::virtual_ts::expressions::map_rewritten_template_binding;
 use crate::virtual_ts::expressions::prop_sources::{
     PropSpan, append_prop_value, generated_diagnostic_prop_span, generated_prop_span,
@@ -37,7 +36,7 @@ pub(super) fn append_prop_entry<'p>(
     source_context: ComponentPropSource<'_>,
     expr_indent: &str,
     merge_class_bindings: bool,
-    class_bindings: &[(&'p PassedProp, PropSpan<'p>)],
+    class_bindings: &[(&'p PassedProp, String)],
     emitted_merged_class: &mut bool,
     marked: bool,
 ) -> Option<PropDiagnosticRows<'p>> {
@@ -145,7 +144,7 @@ pub(super) fn append_prop_entry<'p>(
         ts.len()
     };
     let value_span = if generated_value.omits_tail() {
-        generated_value.mapped_range(value_gen_range.start)
+        value_gen_range.start..entry_gen_end
     } else {
         value_gen_range.clone()
     };
@@ -162,16 +161,13 @@ pub(super) fn append_prop_entry<'p>(
             )
         })
         .collect();
-    let mut sub_spans: Vec<VizeSubSpan> = match merge_named_bindings {
-        true => class_bindings
+    let sub_spans = match merge_named_bindings {
+        true => merged_values
             .iter()
-            .filter(|(binding, _)| binding.is_dynamic)
-            .zip(&merged_values)
-            .filter_map(|((binding, value), (_, gen_range))| {
+            .filter_map(|(binding, gen_range)| {
                 Some(VizeSubSpan {
                     gen_range: gen_range.clone(),
-                    src_range: value
-                        .mapped_source(prop_value_source_range(source_context, binding)?),
+                    src_range: prop_value_source_range(source_context, binding)?,
                 })
             })
             .collect(),
@@ -186,7 +182,6 @@ pub(super) fn append_prop_entry<'p>(
             value_span.clone(),
         ),
     };
-    generated_value.align_sources(&mut sub_spans, &value_span);
     mappings.push(VizeMapping {
         gen_range: entry_gen_start..entry_gen_end,
         src_range: prop_src_start..prop_src_end,
@@ -284,12 +279,7 @@ pub(crate) fn entry_sub_spans_with_synthetic_value_gaps(
     synthetic_ranges: &[std::ops::Range<usize>],
 ) -> Vec<VizeSubSpan> {
     if synthetic_ranges.is_empty() {
-        let mut spans =
-            entry_sub_spans(source_context, prop, key_gen_range, value_gen_range.clone());
-        if repair_seen() {
-            align_repaired_value(prop, &value_gen_range, &mut spans);
-        }
-        return spans;
+        return entry_sub_spans(source_context, prop, key_gen_range, value_gen_range);
     }
     let Some(name_src_range) = prop_name_source_range(source_context, prop) else {
         return Vec::new();

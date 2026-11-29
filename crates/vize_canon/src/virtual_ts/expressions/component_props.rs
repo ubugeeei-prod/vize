@@ -356,7 +356,7 @@ fn generate_component_prop_checks_inner<const LEGACY_SCALARS: bool>(
                 statement_end
             };
             let value_span = if generated_value.omits_tail() {
-                generated_value.mapped_range(value_gen_range.start)
+                value_gen_range.start..gen_stmt_end
             } else {
                 value_gen_range
             };
@@ -382,7 +382,7 @@ fn generate_component_prop_checks_inner<const LEGACY_SCALARS: bool>(
             } else if let Some(src_range) = value_src_range.clone() {
                 sub_spans.push(VizeSubSpan {
                     gen_range: value_span.clone(),
-                    src_range: generated_value.mapped_source(src_range),
+                    src_range,
                 });
             }
             mappings.push(VizeMapping {

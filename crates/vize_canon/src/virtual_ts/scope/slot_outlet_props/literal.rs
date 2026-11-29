@@ -103,22 +103,20 @@ pub(super) fn append_slot_outlet_literal(
                     ts.len()
                 };
                 let value_span = if generated_value.omits_tail() {
-                    generated_value.mapped_range(value_gen_range.start)
+                    value_gen_range.start..entry_gen_end
                 } else {
                     value_gen_range
                 };
                 ts.push_str(",\n");
-                let mut sub_spans = entry_sub_spans(
-                    source_context,
-                    prop,
-                    key_gen_start..key_gen_end,
-                    value_span.clone(),
-                );
-                generated_value.align_sources(&mut sub_spans, &value_span);
                 mappings.push(VizeMapping {
                     gen_range: entry_gen_start..entry_gen_end,
                     src_range: prop_src_start..prop_src_end,
-                    sub_spans,
+                    sub_spans: entry_sub_spans(
+                        source_context,
+                        prop,
+                        key_gen_start..key_gen_end,
+                        value_span,
+                    ),
                 });
             }
             SlotOutletLiteralEntry::Spread(spread) => {

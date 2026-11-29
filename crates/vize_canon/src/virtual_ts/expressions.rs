@@ -67,7 +67,8 @@ pub(crate) use generic_props_call::{
     generate_slot_constructor_capture, generate_slot_host_binding,
 };
 pub(crate) use incomplete::{
-    ends_unfinished, isolate_incomplete_expression, isolate_incomplete_handler,
+    align_retained_values, ends_unfinished, isolate_incomplete_expression,
+    isolate_incomplete_handler,
 };
 pub(crate) use model_modifiers::ModelModifierBindings;
 pub(crate) use prop_sources::{

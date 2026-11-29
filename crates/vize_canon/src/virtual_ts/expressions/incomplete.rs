@@ -5,7 +5,7 @@ mod handler;
 mod retained;
 use delimiters::delimiter_imbalance;
 pub(crate) use handler::isolate_incomplete_handler;
-pub(crate) use retained::{RetainedValue, align_repaired_value, repair_seen};
+pub(crate) use retained::align_retained_values;
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
@@ -16,14 +16,8 @@ pub(crate) enum IsolatedExpression<'a> {
     Borrowed(&'a str),
     Owned {
         text: String,
-        /// Where the retained authored bytes start in `text`.
         mapped_start: usize,
         mapped_len: usize,
-        /// Where the same bytes start in the authored source, leading
-        /// whitespace included. Generated and authored offsets differ by the
-        /// `any` grouping and by trimmed whitespace, so callers that slice the
-        /// authored value read this one.
-        authored_start: usize,
     },
 }
 
@@ -42,7 +36,6 @@ impl<'a> IsolatedExpression<'a> {
                 text,
                 mapped_start,
                 mapped_len,
-                ..
             } => {
                 let end = mapped_start.saturating_add(*mapped_len);
                 text.as_str()
@@ -52,7 +45,6 @@ impl<'a> IsolatedExpression<'a> {
         }
     }
 
-    /// The retained bytes' `(start, len)` in the generated text.
     pub(crate) fn mapped_bounds(&self) -> (usize, usize) {
         match self {
             Self::Borrowed(text) => (0, text.len()),
@@ -61,18 +53,6 @@ impl<'a> IsolatedExpression<'a> {
                 mapped_len,
                 ..
             } => (*mapped_start, *mapped_len),
-        }
-    }
-
-    /// The retained bytes' `(start, len)` in the authored source.
-    pub(crate) fn authored_bounds(&self) -> (usize, usize) {
-        match self {
-            Self::Borrowed(text) => (0, text.len()),
-            Self::Owned {
-                authored_start,
-                mapped_len,
-                ..
-            } => (*authored_start, *mapped_len),
         }
     }
 
@@ -97,25 +77,11 @@ impl<'a> IsolatedExpression<'a> {
 }
 
 pub(crate) fn isolate_incomplete_expression(source: &str) -> IsolatedExpression<'_> {
-    // The repair is typed `any`, so it adds no type error of its own: `run(`
-    // read as `run` is not a function in a condition or a string attribute.
-    // The compiler error the caller reports is the only diagnostic.
-    // The whole repair is grouped before the assertion: in `() => run as any`
-    // the assertion would type only the arrow's body.
-    match isolate_incomplete_statement(source) {
-        IsolatedExpression::Owned {
-            text,
-            mapped_start,
-            mapped_len,
-            authored_start,
-        } => IsolatedExpression::Owned {
-            text: cstr!("(({text}) as any)"),
-            mapped_start: mapped_start + 2,
-            mapped_len,
-            authored_start,
-        },
-        borrowed => borrowed,
+    let trimmed = source.trim();
+    if trimmed.is_empty() || !looks_incomplete(trimmed) || expression_parses(trimmed) {
+        return IsolatedExpression::Borrowed(source);
     }
+    repaired_expression(source)
 }
 
 /// [`isolate_incomplete_expression`] for a value written as a statement,
@@ -125,14 +91,45 @@ pub(crate) fn isolate_incomplete_statement(source: &str) -> IsolatedExpression<'
     if trimmed.is_empty() || !looks_incomplete(trimmed) || expression_parses(trimmed) {
         return IsolatedExpression::Borrowed(source);
     }
-    let leading = source.len() - source.trim_start().len();
-    retained::note_repair();
-    let repair = repair_incomplete(trimmed);
+    repaired_statement(source)
+}
+
+/// The repair is typed `any`, so it adds no type error of its own: `run(` read
+/// as `run` is not a function in a condition or a string attribute. The
+/// compiler error the caller reports is the only diagnostic. The whole repair
+/// is grouped before the assertion: in `() => run as any` the assertion would
+/// type only the arrow's body.
+#[cold]
+fn repaired_expression(source: &str) -> IsolatedExpression<'_> {
+    let repair = repair_incomplete(source.trim());
+    let text = cstr!("(({}) as any)", repair.text);
+    let mapped_start = repair.mapped_start + 2;
+    retained::note(
+        text.as_str(),
+        mapped_start,
+        repair.mapped_len,
+        retained::authored_start(source),
+    );
+    IsolatedExpression::Owned {
+        text,
+        mapped_start,
+        mapped_len: repair.mapped_len,
+    }
+}
+
+#[cold]
+fn repaired_statement(source: &str) -> IsolatedExpression<'_> {
+    let repair = repair_incomplete(source.trim());
+    retained::note(
+        repair.text.as_str(),
+        repair.mapped_start,
+        repair.mapped_len,
+        retained::authored_start(source),
+    );
     IsolatedExpression::Owned {
         text: repair.text,
         mapped_start: repair.mapped_start,
         mapped_len: repair.mapped_len,
-        authored_start: leading + repair.authored_start,
     }
 }
 
@@ -172,8 +169,16 @@ pub(crate) fn ends_unfinished(source: &str) -> bool {
         && (ends_with_dangling_operator(trimmed)
             || has_trailing_keyword_before_closers(trimmed)
             || trimmed.ends_with(['(', '[', '{'])
-            || delimiter_imbalance(trimmed))
+            || (trimmed.bytes().any(is_delimiter) && delimiter_imbalance(trimmed)))
         && isolate_incomplete_expression(trimmed).is_owned()
+}
+
+/// A byte without which [`delimiter_imbalance`] finds none.
+fn is_delimiter(byte: u8) -> bool {
+    matches!(
+        byte,
+        b'(' | b')' | b'[' | b']' | b'{' | b'}' | b'\'' | b'"' | b'`'
+    )
 }
 
 /// A repaired value: `text` retains `mapped_len` authored bytes at
@@ -411,6 +416,13 @@ fn has_trailing_keyword(trimmed: &str) -> bool {
         "of",
         "as",
     ];
+    // Every keyword ends in one of these bytes.
+    if !matches!(
+        trimmed.as_bytes().last(),
+        Some(b'd' | b'e' | b'f' | b'n' | b's' | b't' | b'w')
+    ) {
+        return false;
+    }
     KEYWORDS.iter().any(|keyword| {
         if !trimmed.ends_with(keyword) {
             return false;

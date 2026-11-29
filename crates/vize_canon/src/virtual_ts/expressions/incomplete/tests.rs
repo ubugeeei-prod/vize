@@ -106,7 +106,7 @@ fn authored_bounds_count_trimmed_and_regrouped_whitespace() {
         ("run(", (0, 3)),
     ] {
         let isolated = isolate_incomplete_expression(source);
-        assert_eq!(isolated.authored_bounds(), authored, "{source}");
+        assert_eq!(isolated.authored_bounds(source), authored, "{source}");
         let (start, len) = authored;
         assert_eq!(
             source.get(start..start + len),

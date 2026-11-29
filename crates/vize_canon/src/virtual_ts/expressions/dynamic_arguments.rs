@@ -40,9 +40,7 @@ pub(super) fn generate(
     };
     ts.push_str(": undefined }); // DynamicDirectiveArgument\n");
     mappings.push(VizeMapping {
-        // A repair's grouping stands before the kept bytes; its last byte
-        // takes the bracket's place.
-        gen_range: key_start + mapped_start..key_end,
+        gen_range: key_start..key_end,
         // Keep editor positions byte-aligned with `[expression]`. The
         // diagnostic-only prefix anchor below may sit before this range, but
         // must not shift hover and definition requests inside the expression.
@@ -55,7 +53,7 @@ pub(super) fn generate(
                 src_range: key_anchor..key_anchor + 1,
             },
             VizeSubSpan {
-                gen_range: expression_start + mapped_start..expression_end,
+                gen_range: expression_start..expression_end,
                 src_range: start..end,
             },
             VizeSubSpan {

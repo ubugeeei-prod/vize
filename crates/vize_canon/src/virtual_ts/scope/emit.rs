@@ -235,11 +235,9 @@ pub(super) fn emit_v_for_loop_open<M>(
                             );
                         }
                         let source_start = (template_offset + source_offset) as usize;
-                        let retained =
-                            source_start + isolated_source.authored_offset(data.source.as_str());
                         mappings.as_mappings().push(VizeMapping {
-                            gen_range: source_gen_start + mapped_start..source_gen_end,
-                            src_range: retained..(source_start + data.source.len()),
+                            gen_range: source_gen_start..source_gen_end,
+                            src_range: source_start..(source_start + data.source.len()),
                             sub_spans: Vec::new(),
                         });
                         map_rewritten_template_binding(

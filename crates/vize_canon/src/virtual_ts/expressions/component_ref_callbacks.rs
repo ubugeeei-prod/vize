@@ -158,7 +158,7 @@ pub(super) fn generate_component_ref_callback_statement(
 #[cfg(test)]
 mod tests {
     use super::generate_component_ref_callback_statement;
-    use crate::virtual_ts::expressions::incomplete::isolate_incomplete_expression;
+    use crate::virtual_ts::expressions::{align_retained_values, isolate_incomplete_expression};
     use vize_croquis::{ScopeId, TemplateExpression, TemplateExpressionKind};
 
     #[test]
@@ -186,10 +186,8 @@ mod tests {
             "",
         );
         let source = start as usize..start as usize + content.len();
-        isolated
-            .retained_value(content)
-            .expect("repaired value")
-            .align(&ts, &mut mappings, &source);
+        let template = format!("{}{content}", " ".repeat(start as usize));
+        align_retained_values(&ts, [&mut mappings, &mut Vec::new()], Some(&template), 0);
         let spans: Vec<_> = mappings
             .iter()
             .flat_map(|row| &row.sub_spans)
