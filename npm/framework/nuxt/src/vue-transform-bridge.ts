@@ -25,6 +25,13 @@ const NUXT_VUE_TYPE_GATED_TRANSFORMS = new Set([
   "nuxt:vue-async-context",
   "nuxt:prehydrate-transform",
   "nuxt:navigate-to-early-return",
+  "nuxt:head:remove-server-composables",
+  "nuxt:head:client-eager",
+  // unhead's handlers admit a `.vue` id with no query or with `type=script`.
+  "unhead:use-seo-meta-transform",
+  "unhead:remove-server-composables",
+  "unhead:server-only-crawler-tags",
+  "unhead:minify-transform",
 ]);
 
 /**
@@ -34,6 +41,16 @@ const NUXT_VUE_TYPE_GATED_TRANSFORMS = new Set([
  * id passes as it is.
  */
 const NUXT_SFC_SOURCE_TRANSFORMS = new Set(["nuxt:server-devonly:transform"]);
+
+/**
+ * Nuxt transforms of the compiled SFC, ordered after the compiler, that find
+ * the module by its file path (`/\.vue$/`, then a lookup by path).
+ * @vitejs/plugin-vue compiles the SFC into the module of the file itself.
+ */
+const NUXT_VUE_FILE_TRANSFORMS = new Set([
+  "nuxt:component-name-plugin",
+  "nuxt:page-component-name-plugin",
+]);
 
 /** The id Vize gives a compiled SFC module (`Foo.vue?vue&vize`). */
 export const VIZE_VUE_MODULE_ID_RE = /\.vue\?vue&vize(?:-ssr)?(?:&|$)/;
@@ -51,11 +68,16 @@ export function toNuxtVueTransformId(id: string): string {
   return `${id}${id.includes("?") ? "&" : "?"}vue&type=script`;
 }
 
-/** @vitejs/plugin-vue's id for a transform of the whole SFC text: the file itself. */
+/**
+ * @vitejs/plugin-vue's id for the module of the whole SFC: the file itself, with
+ * the forward slashes of a Vite id, which Nuxt's path lookups key on.
+ */
 export function toNuxtSfcSourceTransformId(id: string): string {
   if (!isVizeGeneratedVueModuleId(id)) return id;
   const queryIndex = id.indexOf("?");
-  return (queryIndex === -1 ? id : id.slice(0, queryIndex)).replace(/\.vue\.tsx?$/, ".vue");
+  return (queryIndex === -1 ? id : id.slice(0, queryIndex))
+    .replace(/\.vue\.tsx?$/, ".vue")
+    .replaceAll("\\", "/");
 }
 
 type FilterPattern = string | RegExp;
@@ -93,14 +115,15 @@ export function admitVizeModulesInHookFilter(filter: unknown): unknown {
 /**
  * Nuxt's core transforms classify Vue submodules by their `type=` query. Vize
  * owns a single module for the complete SFC, so expose it as the script
- * submodule to the transforms after the compiler and as the file itself to
- * those of the SFC text, and retain its canonical Vite identity everywhere else.
+ * submodule to the transforms after the compiler, as the file itself to those
+ * of the SFC text and to those that look the compiled file up by its path, and
+ * retain its canonical Vite identity everywhere else.
  */
 export function patchNuxtVueTypeGatedTransform(plugin: VitePluginWithTransform | undefined): void {
   if (!plugin || plugin.__vizeNuxtVueTransformPatched || !plugin.name) return;
   const toHostId = NUXT_VUE_TYPE_GATED_TRANSFORMS.has(plugin.name)
     ? toNuxtVueTransformId
-    : NUXT_SFC_SOURCE_TRANSFORMS.has(plugin.name)
+    : NUXT_SFC_SOURCE_TRANSFORMS.has(plugin.name) || NUXT_VUE_FILE_TRANSFORMS.has(plugin.name)
       ? toNuxtSfcSourceTransformId
       : null;
   if (!toHostId) return;
