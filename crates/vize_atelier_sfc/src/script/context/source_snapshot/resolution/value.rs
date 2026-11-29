@@ -74,6 +74,12 @@ impl TypeSourceSnapshot {
             .as_deref()
             .filter(|project| project.is_configured())
             .or(discovered.as_deref());
+        // An unsupported project alias must not become an ordinary miss and
+        // fall through to a different package. Canonical Vue factory policy
+        // is handled by the caller before this ordinary-module lookup.
+        if strict && bare && project.is_some() {
+            return None;
+        }
         if bare
             && let Some(project) = project
             && let Some(path) = project.resolve(specifier, |candidate| source_candidate(&candidate))

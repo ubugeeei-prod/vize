@@ -239,6 +239,39 @@ fn physical_linked_package_imports_keep_exact_javascript_file_authority() {
 }
 
 #[test]
+fn an_unsupported_javascript_project_alias_cannot_fall_through_to_a_vue_package() {
+    let dir = project(&[
+        (
+            "tsconfig.json",
+            r#"{"compilerOptions":{"baseUrl":".","paths":{"tools":["./local.ts"],"factory":["./factory.ts"]}}}"#,
+        ),
+        ("entry.js", "export { ref as makeRef } from 'tools'\n"),
+        ("local.ts", "export const ref = value => ({ value })\n"),
+        ("factory.ts", "export { ref as makeRef } from 'vue'\n"),
+        (
+            "node_modules/tools/package.json",
+            r#"{"exports":"./index.js"}"#,
+        ),
+        ("node_modules/tools/index.js", "export { ref } from 'vue'\n"),
+    ]);
+    for (specifier, reports) in [("./entry.js", false), ("factory", true)] {
+        let sfc = format!(
+            "<script setup lang=\"ts\">\nimport {{ makeRef }} from '{specifier}'\nconst root = makeRef(null)\n</script>\n<template><div ref=\"root\" /></template>\n"
+        );
+        let expected = if reports {
+            at(&sfc, "makeRef(null)")
+        } else {
+            vec![]
+        };
+        assert_eq!(
+            findings(dir.path(), "Alias.vue", &sfc),
+            expected,
+            "{specifier}"
+        );
+    }
+}
+
+#[test]
 fn unmodeled_runtime_typescript_exports_abstain_before_following_stars() {
     let dir = project(&[("vue.ts", "export { ref as makeRef } from 'vue'\n")]);
     for (declaration, reports) in [
