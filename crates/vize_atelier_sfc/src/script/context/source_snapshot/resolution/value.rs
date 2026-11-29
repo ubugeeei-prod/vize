@@ -26,10 +26,18 @@ impl TypeSourceSnapshot {
     /// target for both host routes; declarations never prove an implementation.
     pub fn resolve_value_import(&self, current_file: &Path, specifier: &str) -> Option<PathBuf> {
         let current_file = self.public_identity(current_file);
-        let scope = current_file.parent().map_or_else(
-            || ResolutionScope::ValueFile(current_file.clone()),
-            |directory| ResolutionScope::ValueDirectory(directory.to_path_buf()),
-        );
+        let strict = javascript_implementation(&current_file);
+        // JavaScript implementation hops have runtime file authority, while
+        // Vue/TS project sources may use source substitution. Do not share a
+        // directory cache cell between those two policies in either order.
+        let scope = if strict {
+            ResolutionScope::ValueFile(current_file.clone())
+        } else {
+            current_file.parent().map_or_else(
+                || ResolutionScope::ValueFile(current_file.clone()),
+                |directory| ResolutionScope::ValueDirectory(directory.to_path_buf()),
+            )
+        };
         let entry = self
             .resolutions
             .lock()
@@ -38,11 +46,23 @@ impl TypeSourceSnapshot {
             .or_default()
             .clone();
         entry
-            .get_or_init(|| self.resolve_value_uncached(&current_file, specifier))
+            .get_or_init(|| self.resolve_value_uncached(&current_file, specifier, strict))
             .clone()
     }
 
-    fn resolve_value_uncached(&self, current_file: &Path, specifier: &str) -> Option<PathBuf> {
+    fn resolve_value_uncached(
+        &self,
+        current_file: &Path,
+        specifier: &str,
+        strict: bool,
+    ) -> Option<PathBuf> {
+        let source_candidate = |candidate: &Path| {
+            if strict {
+                self.existing_js_entry(candidate)
+            } else {
+                self.resolve_value_candidate(candidate)
+            }
+        };
         let bare = !specifier.starts_with('.') && !Path::new(specifier).is_absolute();
         let discovered = if self.project.is_none() && bare {
             project::for_file(current_file).ok().flatten()
@@ -56,17 +76,15 @@ impl TypeSourceSnapshot {
             .or(discovered.as_deref());
         if bare
             && let Some(project) = project
-            && let Some(path) = project.resolve(specifier, |candidate| {
-                self.resolve_value_candidate(&candidate)
-            })
+            && let Some(path) = project.resolve(specifier, |candidate| source_candidate(&candidate))
         {
             return Some(path);
         }
         if specifier.starts_with('.') {
-            return self.resolve_value_candidate(&current_file.parent()?.join(specifier));
+            return source_candidate(&current_file.parent()?.join(specifier));
         }
         if Path::new(specifier).is_absolute() {
-            return self.resolve_value_candidate(Path::new(specifier));
+            return source_candidate(Path::new(specifier));
         }
         if project.is_none()
             && let Some(rest) = specifier.strip_prefix("@/")
@@ -75,7 +93,7 @@ impl TypeSourceSnapshot {
                 .parent()?
                 .ancestors()
                 .find(|path| path.file_name().is_some_and(|name| name == "src"))?;
-            return self.resolve_value_candidate(&src.join(rest));
+            return source_candidate(&src.join(rest));
         }
         // Virtual package imports need a host-owned runtime route. A type-only
         // route must not be used as evidence for a value identity.
@@ -136,7 +154,7 @@ impl TypeSourceSnapshot {
                     raw.as_deref()?,
                     subpath,
                     active,
-                    |candidate| self.existing_value_entry(&candidate),
+                    |candidate| self.existing_js_entry(&candidate),
                 )? {
                     conditions::Selection::Path(path) => Some(path),
                     conditions::Selection::Excluded => None,
@@ -152,22 +170,22 @@ impl TypeSourceSnapshot {
             // With no host authority, only one actual, shared entry can prove
             // an identity. Missing JavaScript must not substitute TypeScript
             // here: a runtime may instead choose its own index fallback.
-            let main = self.existing_value_entry(&root.join(main))?;
+            let main = self.existing_js_entry(&root.join(main))?;
             if let Some(module) = manifest
                 .as_ref()
                 .and_then(|manifest| manifest.get("module"))
-                && self.existing_value_entry(&root.join(module.as_str()?))? != main
+                && self.existing_js_entry(&root.join(module.as_str()?))? != main
             {
                 return None;
             }
             return Some(main);
         }
-        self.existing_value_entry(&root.join(subpath))
+        self.existing_js_entry(&root.join(subpath))
     }
 
-    fn existing_value_entry(&self, candidate: &Path) -> Option<PathBuf> {
-        let path = self.exists(candidate)?;
-        self.resolve_value_candidate(&path)
+    fn existing_js_entry(&self, candidate: &Path) -> Option<PathBuf> {
+        let path = self.value_implementation(candidate)?;
+        javascript_implementation(&path).then_some(path)
     }
 
     fn resolve_value_candidate(&self, candidate: &Path) -> Option<PathBuf> {
@@ -225,6 +243,13 @@ impl TypeSourceSnapshot {
         self.exists(candidate)
             .filter(|path| !declaration_path(path))
     }
+}
+
+fn javascript_implementation(path: &Path) -> bool {
+    matches!(
+        path.extension().and_then(|extension| extension.to_str()),
+        Some("js" | "jsx" | "mjs" | "cjs")
+    )
 }
 
 fn declaration_path(path: &Path) -> bool {

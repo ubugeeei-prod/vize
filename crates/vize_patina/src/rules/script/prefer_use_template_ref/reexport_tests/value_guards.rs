@@ -176,6 +176,68 @@ fn missing_first_runtime_target_cannot_fall_through_to_a_vue_factory() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn physical_linked_package_imports_keep_exact_javascript_file_authority() {
+    let dir = project(&[
+        (
+            "workspace/missing/package.json",
+            r#"{"exports":"./index.js"}"#,
+        ),
+        (
+            "workspace/missing/index.js",
+            "export { makeRef } from './factory.js'\n",
+        ),
+        (
+            "workspace/missing/factory.ts",
+            "export { ref as makeRef } from 'vue'\n",
+        ),
+        (
+            "workspace/supported/package.json",
+            r#"{"exports":"./index.js"}"#,
+        ),
+        (
+            "workspace/supported/index.js",
+            "export { makeRef } from './factory.js'\n",
+        ),
+        (
+            "workspace/supported/factory.js",
+            "export { ref as makeRef } from 'vue'\n",
+        ),
+        (
+            "source-factory.ts",
+            "export { ref as makeRef } from 'vue'\n",
+        ),
+    ]);
+    std::fs::create_dir_all(dir.path().join("node_modules")).unwrap();
+    for package in ["missing", "supported"] {
+        std::os::unix::fs::symlink(
+            dir.path().join("workspace").join(package),
+            dir.path().join("node_modules").join(package),
+        )
+        .unwrap();
+    }
+    for (specifier, reports) in [
+        ("missing", false),
+        ("supported", true),
+        ("./source-factory.js", true),
+    ] {
+        let sfc = format!(
+            "<script setup lang=\"ts\">\nimport {{ makeRef }} from '{specifier}'\nconst root = makeRef(null)\n</script>\n<template><div ref=\"root\" /></template>\n"
+        );
+        let expected = if reports {
+            at(&sfc, "makeRef(null)")
+        } else {
+            vec![]
+        };
+        assert_eq!(
+            findings(dir.path(), "Linked.vue", &sfc),
+            expected,
+            "{specifier}"
+        );
+    }
+}
+
 #[test]
 fn unmodeled_runtime_typescript_exports_abstain_before_following_stars() {
     let dir = project(&[("vue.ts", "export { ref as makeRef } from 'vue'\n")]);

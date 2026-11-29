@@ -353,3 +353,45 @@ fn runtime_routes_do_not_inherit_type_resolver_missing_file_fallbacks() {
         );
     }
 }
+
+#[test]
+fn javascript_and_project_source_importers_keep_lookup_order_independent_authority() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().canonicalize().unwrap();
+    write(&root, "index.js", "export { value } from './missing.js'");
+    write(&root, "missing.ts", "export const value = 1");
+    write(&root, "present.js", "export const value = 2");
+    for javascript_first in [false, true] {
+        let snapshot = TypeSourceSnapshot::default();
+        let javascript = || snapshot.resolve_value_import(&root.join("index.js"), "./missing.js");
+        let project_source =
+            || snapshot.resolve_value_import(&root.join("Source.ts"), "./missing.js");
+        if javascript_first {
+            assert_eq!(javascript(), None);
+            assert_eq!(project_source(), Some(root.join("missing.ts")));
+        } else {
+            assert_eq!(project_source(), Some(root.join("missing.ts")));
+            assert_eq!(javascript(), None);
+        }
+        assert_eq!(javascript(), None);
+        assert_eq!(project_source(), Some(root.join("missing.ts")));
+        assert_eq!(
+            snapshot.resolve_value_import(&root.join("index.js"), "./present.js"),
+            Some(root.join("present.js"))
+        );
+    }
+    write(
+        &root,
+        "node_modules/typed/package.json",
+        r#"{"exports":"./index.ts"}"#,
+    );
+    write(
+        &root,
+        "node_modules/typed/index.ts",
+        "export const value = 1",
+    );
+    assert_eq!(
+        TypeSourceSnapshot::default().resolve_value_import(&root.join("App.vue"), "typed"),
+        None
+    );
+}
