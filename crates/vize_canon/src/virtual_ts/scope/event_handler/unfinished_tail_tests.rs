@@ -56,9 +56,30 @@ fn valid_statement_handler_tails_keep_all_statements_without_diagnostics() {
             let transformed = generate_vue_content_mapper_transform(Path::new("App.vue"), &source)
                 .expect("statement handler transform");
             assert_eq!(transformed.diagnostics, [], "{value}: {transformed:#?}");
-            assert!(
-                transformed.text.contains(value),
-                "{value}: {transformed:#?}"
+            let authored_start = source.find(value).expect("complete authored handler");
+            // This inline statement body has one event-scope owner. Its
+            // complete verbatim mapping must retain both statements and the
+            // postfix operator; a repaired prefix cannot satisfy this oracle.
+            let handlers: Vec<_> = transformed
+                .mappings
+                .iter()
+                .filter_map(|span| {
+                    let [generated, length, original, original_length, kind, _] = span.0;
+                    (original == authored_start && original_length == value.len() && kind == 0)
+                        .then(|| {
+                            (
+                                transformed.text.get(generated..generated + length),
+                                original,
+                                original_length,
+                                kind,
+                            )
+                        })
+                })
+                .collect();
+            assert_eq!(
+                handlers,
+                [(Some(value), authored_start, value.len(), 0)],
+                "{value}: one complete mapped statement handler; {transformed:#?}"
             );
             let allocator = Allocator::default();
             let parsed = Parser::new(&allocator, &transformed.text, SourceType::ts()).parse();
