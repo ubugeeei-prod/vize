@@ -16,6 +16,7 @@ import {
   genericBoundFactorySourceRecord,
 } from "../../tools/support/compat/content-mapper/generic-bound-factory-transition.ts";
 import { authenticateBoundConstructorContextPhysical } from "../../tools/support/compat/content-mapper/bound-constructor-context-transition.ts";
+import { beforeLandedHandlerComposition } from "../../tools/support/compat/content-mapper/landed-handler-composition.ts";
 
 const record = actualConstructorWitnessSourceRecord();
 const physical = [...record.files, ...record.physicalDependencies];
@@ -28,7 +29,11 @@ void test("six exact source images restore while two new modules remain honest d
   assert.equal(record.files.length, 6);
   assert.equal(record.physicalDependencies.length, 2);
   for (const entry of record.files) {
-    const actual = fs.readFileSync(new URL(entry.path, root), "utf8");
+    const actual = beforeLandedHandlerComposition(
+      entry.path,
+      fs.readFileSync(new URL(entry.path, root), "utf8"),
+      root,
+    );
     assert.equal(actual, entry.after.wholeUtf8);
     assert.equal(beforeActualConstructorWitness(entry.path, actual), entry.before.wholeUtf8);
     assert.equal(beforeActualConstructorWitness("foreign.rs", actual), actual);

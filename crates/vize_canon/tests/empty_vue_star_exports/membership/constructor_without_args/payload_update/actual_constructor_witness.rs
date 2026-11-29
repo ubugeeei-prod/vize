@@ -116,6 +116,7 @@ fn record() -> &'static Value {
 }
 
 fn authenticate_physical_at(root: &Path) {
+    super::landed_handler_composition::authenticate_compatibility(root);
     for entry in record()["files"]
         .as_array()
         .unwrap()
@@ -124,11 +125,17 @@ fn authenticate_physical_at(root: &Path) {
     {
         let path = root.join(support::relative(entry["path"].as_str().unwrap()));
         assert!(fs::symlink_metadata(&path).unwrap().is_file());
-        authenticate(&fs::read_to_string(path).unwrap(), &entry["after"]);
+        let current = super::landed_handler_composition::source_before_at(
+            root,
+            entry["path"].as_str().unwrap(),
+            fs::read_to_string(path).unwrap(),
+        );
+        authenticate(&current, &entry["after"]);
     }
 }
 
 pub(super) fn source_before_at(root: &Path, path: &str, current: String) -> String {
+    let current = super::landed_handler_composition::source_before_at(root, path, current);
     match record()["files"]
         .as_array()
         .unwrap()

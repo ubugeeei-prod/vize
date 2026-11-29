@@ -2,6 +2,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
+import {
+  authenticateLandedHandlerCompatibility,
+  beforeLandedHandlerComposition,
+} from "./landed-handler-composition.ts";
 
 type Identity = { bytes: number; sha256: string; wholeUtf8: string };
 type Physical = { path: string; after: Identity };
@@ -109,10 +113,14 @@ export function actualConstructorWitnessSourceRecord(): SourceRecord {
   return structuredClone(record());
 }
 export function authenticateActualConstructorWitnessPhysical(directory: URL = root): void {
+  authenticateLandedHandlerCompatibility(directory);
   for (const entry of [...record().files, ...record().physicalDependencies]) {
     const file = new URL(entry.path, directory);
     assert.ok(lstatSync(file).isFile(), entry.path);
-    authenticate(readFileSync(file, "utf8"), entry.after);
+    authenticate(
+      beforeLandedHandlerComposition(entry.path, readFileSync(file, "utf8"), directory),
+      entry.after,
+    );
   }
 }
 export function beforeActualConstructorWitness(
@@ -120,6 +128,7 @@ export function beforeActualConstructorWitness(
   current: string,
   directory: URL = root,
 ): string {
+  current = beforeLandedHandlerComposition(path, current, directory);
   const entry = record().files.find((entry) => entry.path === path);
   if (!entry || identity(current).sha256 !== entry.after.sha256) return current;
   authenticateActualConstructorWitnessPhysical(directory);
