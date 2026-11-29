@@ -1,0 +1,30 @@
+[
+  {
+    "target": "vdom",
+    "code": "import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nconst vMark = () => {};\nfunction App() {\n  return (() => {\nreturn ((_ctx, _cache) => {\n  const _directive_mark = _resolveDirective(\"mark\")\n  const _directive_mark_a_b = _resolveDirective(\"mark_a_b\")\n  \n  return (_openBlock(), _createElementBlock(\"main\", null, [\n    _createElementVNode(\"button\", { onClick_capture: () => state.log += \"capture;\" }, \"capture\", 8 /* PROPS */, [\"onClick_capture\"]),\n    _createElementVNode(\"button\", { onClick_once: () => state.log += \"once;\" }, \"once\", 8 /* PROPS */, [\"onClick_once\"]),\n    _createElementVNode(\"button\", { onClick_stop_prevent: () => state.log += \"guard;\" }, \"guard\", 8 /* PROPS */, [\"onClick_stop_prevent\"]),\n    _createElementVNode(\"input\", { onKeyup_enter: () => state.log += \"enter;\" }, null, 8 /* PROPS */, [\"onKeyup_enter\"]),\n    _withDirectives(_createElementVNode(\"p\", null, null, 512 /* NEED_PATCH */), [\n      [_directive_mark, state.value, \"left_a_b\"]\n    ]),\n    _withDirectives(_createElementVNode(\"p\", null, null, 512 /* NEED_PATCH */), [\n      [_directive_mark_a_b, state.value]\n    ])\n  ]))\n})(undefined, [])\n})();\n}\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vapor",
+    "code": "import { child as _child, next as _next, withModifiers as _withModifiers, withKeys as _withKeys, on as _on, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';\nconst t0 = _template(\"<main><button>capture</button><button>once</button><button>guard</button><input><p></p><p></p></main>\", true)\n\nexport function render(_ctx) {\n  const _directive_mark = vMark\n  const n6 = t0()\n  const n0 = _child(n6)\n  const n1 = _next(n0)\n  const n2 = _next(n1)\n  const n3 = _next(n2)\n  const n4 = _next(n3)\n  const n5 = _next(n4)\n  _on(n0, \"click\", () => state.log += \"capture;\", {\n    capture: true\n  })\n  _on(n1, \"click\", () => state.log += \"once;\", {\n    once: true\n  })\n  _on(n2, \"click\", _withModifiers(() => state.log += \"guard;\", [\"stop\",\"prevent\"]))\n  _on(n3, \"keyup\", _withKeys(() => state.log += \"enter;\", [\"enter\"]))\n  _withVaporDirectives(n4, [[_directive_mark, () => (state.value), () => (\"left\"), { \"a\": true, \"b\": true }]])\n  _withVaporDirectives(n5, [[_directive_mark, () => (state.value), undefined, { \"a\": true, \"b\": true }]])\n  return n6\n}\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vdom-ssr",
+    "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrGetDirectiveProps as _ssrGetDirectiveProps } from \"@vue/server-renderer\"\nimport { resolveDirective as _resolveDirective } from \"vue\"\n\nfunction ssrRender(_ctx, _push, _parent, _attrs) {\n  const _directive_mark_a_b = _resolveDirective(\"mark_a_b\")\n  let _temp0, _temp1\n  _push(`<main${_ssrRenderAttrs(_attrs)}><button${_ssrRenderAttr(\"onClick_capture\", () => state.log += \"capture;\")}>capture</button><button${_ssrRenderAttr(\"onClick_once\", () => state.log += \"once;\")}>once</button><button${_ssrRenderAttr(\"onClick_stop_prevent\", () => state.log += \"guard;\")}>guard</button><input${_ssrRenderAttr(\"onKeyup_enter\", () => state.log += \"enter;\")}><p${_ssrRenderAttrs(_temp0 = _ssrGetDirectiveProps(_ctx, $setup[\"vMark\"], state.value, \"left_a_b\"))}>${(\"textContent\" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''}</p><p${_ssrRenderAttrs(_temp1 = _ssrGetDirectiveProps(_ctx, _directive_mark_a_b, state.value))}>${(\"textContent\" in _temp1) ? _ssrInterpolate(_temp1.textContent) : _temp1.innerHTML ?? ''}</p></main>`)\n}\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vapor-ssr",
+    "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrGetDirectiveProps as _ssrGetDirectiveProps } from \"@vue/server-renderer\"\nimport { resolveDirective as _resolveDirective } from \"vue\"\n\nfunction ssrRender(_ctx, _push, _parent, _attrs) {\n  const _directive_mark_a_b = _resolveDirective(\"mark_a_b\")\n  let _temp0, _temp1\n  _push(`<main${_ssrRenderAttrs(_attrs)}><button${_ssrRenderAttr(\"onClick_capture\", () => state.log += \"capture;\")}>capture</button><button${_ssrRenderAttr(\"onClick_once\", () => state.log += \"once;\")}>once</button><button${_ssrRenderAttr(\"onClick_stop_prevent\", () => state.log += \"guard;\")}>guard</button><input${_ssrRenderAttr(\"onKeyup_enter\", () => state.log += \"enter;\")}><p${_ssrRenderAttrs(_temp0 = _ssrGetDirectiveProps(_ctx, $setup[\"vMark\"], state.value, \"left_a_b\"))}>${(\"textContent\" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''}</p><p${_ssrRenderAttrs(_temp1 = _ssrGetDirectiveProps(_ctx, _directive_mark_a_b, state.value))}>${(\"textContent\" in _temp1) ? _ssrInterpolate(_temp1.textContent) : _temp1.innerHTML ?? ''}</p></main>`)\n}\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  }
+]

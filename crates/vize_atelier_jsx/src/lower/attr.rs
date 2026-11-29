@@ -9,6 +9,7 @@
 
 mod compat;
 mod static_style;
+mod underscore;
 mod value;
 
 use compat::split_on_event_modifiers;
@@ -146,6 +147,17 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                     // `name={}` behaves like a boolean attribute.
                     None => self.boolean_attr(name, name_loc, loc),
                     Some(span) => {
+                        if self.literal_styles_active
+                            && let Some(prop) = self.vapor_underscore_event(
+                                name,
+                                attr.name.span(),
+                                span,
+                                &container.expression,
+                                &loc,
+                            )
+                        {
+                            return Some(prop);
+                        }
                         // `onClickCapture={h}` (event name + option modifiers) ->
                         // a `v-on` directive so core codegen emits the suffixed
                         // listener key. Plain `onClick={h}` has no recognized
@@ -246,6 +258,12 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                 (raw_name, None)
             }
         };
+
+        if self.literal_styles_active
+            && let Some(prop) = self.vapor_underscore_directive(attr, raw_name, arg, loc)
+        {
+            return DirectiveAttributeLowering::Lowered(prop);
+        }
 
         // Babel encodes `v-model:foo.trim` as `v-model:foo_trim` because JSX
         // attribute names cannot contain dots. This spelling is special only

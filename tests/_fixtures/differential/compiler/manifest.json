@@ -7813,6 +7813,33 @@
         "sha256": "edd19b1ac7b7f56935d3dfa2ffe8e4a5e61f894b7ff4bfdd82af752e78735c5c",
         "source": "Source-built vize_atelier_jsx compile_jsx: an optional-chain v-model target (`state?.val`) cannot be assigned to, so it is an error diagnostic on every target instead of a backend failure with no render code. @vue/babel-plugin-jsx and Vue templates emit `state?.val = $event`, which does not parse. The issue reproduction is the entry; the reference was reviewed against the issue."
       }
+    },
+    {
+      "id": "compiler/jsx/underscore-modifiers-12313",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "native",
+      "targets": [
+        "vdom",
+        "vapor",
+        "vdom-ssr",
+        "vapor-ssr"
+      ],
+      "inputs": {
+        "root": "jsx-underscore-modifiers-12313",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "e3f1c95d88034986e2bf2519553644f97bd01d66ce3219e4ef49c67b801923ed"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-underscore-modifiers-12313/modules.expected.json",
+        "sha256": "d8ea6463656f1e40a5bc47d074f04c25d06621fd82b11680a985578b0bb6effb",
+        "source": "Source-built compile_jsx packets for underscore event options, event/key guards, and custom directive name/argument modifiers. Independently mounted 136 semantic cases pass. Exact parent controls keep complete VDOM and both SSR packets byte-identical; only client Vapor changes."
+      }
     }
   ],
   "levelConsumerCases": [

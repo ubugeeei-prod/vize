@@ -64,6 +64,11 @@
     "directives/v-cloak": "children/dynamic-value",
     "props/key-replacement": "props/key-value",
     "props/ref-callback": "props/ref-value",
-    "tsx/typed-expressions": "tsx/child-value"
+    "tsx/typed-expressions": "tsx/child-value",
+    "events/stop-modifier": "events/stop-modifier-values",
+    "events/once-modifier": "events/once-modifier-values",
+    "directives/custom-modifiers": "directives/custom-argument-modifier-values",
+    "events/capture-modifier": "events/capture-modifier-values",
+    "events/prevent-modifier": "events/prevent-modifier-values"
   }
 }
