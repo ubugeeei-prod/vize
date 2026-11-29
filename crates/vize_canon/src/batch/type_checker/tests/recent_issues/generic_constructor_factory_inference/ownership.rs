@@ -83,8 +83,9 @@ struct Owners<'s> {
     callback: &'s str,
     factory: Vec<Role>,
     canonical: Vec<Role>,
-    constructors: Vec<(Range<usize>, Role)>,
+    constructors: Vec<(Range<usize>, Range<usize>, Role)>,
     factory_constructor: Vec<Range<usize>>,
+    canonical_constructor: Vec<Range<usize>>,
     canonical_resolver: Vec<Range<usize>>,
 }
 
@@ -153,6 +154,28 @@ impl<'a> Visit<'a> for Owners<'_> {
                     self.factory_constructor.push(range(constructor.span));
                 }
                 "__vize_resolved_NativeChild_props_0" => {
+                    let Expression::CallExpression(resolved) =
+                        binding.init.as_ref().unwrap().get_inner_expression()
+                    else {
+                        panic!("the canonical resolver has its actual context call");
+                    };
+                    assert_eq!(resolved.arguments.len(), 1);
+                    let Expression::CallExpression(pair) = resolved.arguments[0]
+                        .as_expression()
+                        .unwrap()
+                        .get_inner_expression()
+                    else {
+                        panic!("the canonical context contains its actual resolved pair");
+                    };
+                    assert_eq!(pair.arguments.len(), 2);
+                    let Expression::NewExpression(constructor) = pair.arguments[1]
+                        .as_expression()
+                        .unwrap()
+                        .get_inner_expression()
+                    else {
+                        panic!("the second canonical pair argument is the direct constructor");
+                    };
+                    self.canonical_constructor.push(range(constructor.span));
                     self.canonical_resolver
                         .push(range(binding.init.as_ref().unwrap().span()));
                 }
@@ -185,6 +208,7 @@ impl<'a> Visit<'a> for Owners<'_> {
                 panic!("the native witness has its actual props object");
             };
             self.constructors.push((
+                range(call.span),
                 range(props.span),
                 format_role(props, self.text, self.callback),
             ));
@@ -221,6 +245,7 @@ pub(super) fn assert_roles(
         canonical: Vec::new(),
         constructors: Vec::new(),
         factory_constructor: Vec::new(),
+        canonical_constructor: Vec::new(),
         canonical_resolver: Vec::new(),
     };
     owners.visit_program(&parsed.program);
@@ -229,16 +254,37 @@ pub(super) fn assert_roles(
     assert_eq!(
         (
             owners.factory_constructor.len(),
+            owners.canonical_constructor.len(),
             owners.canonical_resolver.len()
         ),
-        (1, 1)
+        (1, 1, 1)
     );
-    for ((argument, _), enclosing) in owners.constructors.iter().zip([
+    // Root-usage checks can relocate the canonical constructor before the
+    // inference buffer. Bind each exact node to its symbolic AST ancestor.
+    assert_ne!(
+        owners.factory_constructor[0],
+        owners.canonical_constructor[0]
+    );
+    for owner in [
         &owners.factory_constructor[0],
-        &owners.canonical_resolver[0],
-    ]) {
-        assert!(enclosing.start <= argument.start && argument.end <= enclosing.end);
+        &owners.canonical_constructor[0],
+    ] {
+        let matches: Vec<_> = owners
+            .constructors
+            .iter()
+            .filter(|(call, _, _)| call == owner)
+            .collect();
+        assert_eq!(
+            matches.len(),
+            1,
+            "one constructor node per exact symbolic owner"
+        );
+        let (call, argument, _) = matches[0];
+        assert!(call.start <= argument.start && argument.end <= call.end);
     }
+    let resolver = &owners.canonical_resolver[0];
+    let constructor = &owners.canonical_constructor[0];
+    assert!(resolver.start <= constructor.start && constructor.end <= resolver.end);
     let (factory, canonical) = (&owners.factory[0], &owners.canonical[0]);
     assert_eq!(
         previous_line(&output.text, factory.parent.start),
@@ -254,10 +300,15 @@ pub(super) fn assert_roles(
         &output.text[canonical.key.clone()],
         "__vize_prop_check_0_format"
     );
-    assert!(factory.value.end < canonical.parent.start);
+    assert!(
+        factory.parent.end <= canonical.parent.start
+            || canonical.parent.end <= factory.parent.start
+    );
     let original = source.find(callback).unwrap();
     let directives = &output.diagnostic_directives.as_ref().unwrap().directives;
-    for ((argument, role), &comment) in owners.constructors.iter().zip(calls) {
+    let mut constructors: Vec<_> = owners.constructors.iter().collect();
+    constructors.sort_by_key(|(call, _, _)| call.start);
+    for ((_, argument, role), &comment) in constructors.into_iter().zip(calls) {
         assert_eq!(
             previous_line(&output.text, argument.start),
             constructor_comment
@@ -278,7 +329,7 @@ pub(super) fn assert_roles(
         .filter(|row| row.0[2] < original + callback.len() && original < row.0[2] + row.0[3])
         .map(|row| row.0)
         .collect();
-    let expected = [
+    let mut expected = [
         [
             factory.value.start,
             callback.len(),
@@ -296,6 +347,7 @@ pub(super) fn assert_roles(
             (1 << 20) - 1,
         ],
     ];
+    expected.sort_by_key(|row| row[0]);
     assert_eq!(
         actual, expected,
         "complete source-owned callback roles; {output:#?}"

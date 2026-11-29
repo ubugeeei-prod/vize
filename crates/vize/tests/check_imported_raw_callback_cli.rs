@@ -133,7 +133,7 @@ fn imported_mark_raw_getter_reads_keep_direct_callback_and_authored_error_contro
                 let packet: Value = serde_json::from_slice(&cli.stdout).unwrap();
                 let text = packet["files"][1]["virtualTs"].as_str().unwrap();
                 json!({"phase":phase,"virtualTs":text,"projection":capture::source_geometry(
-                    &project.join("src/Parent.vue"),source,text)})
+                    &project,&project.join("src/Parent.vue"),source,text)})
             })
             .collect::<Vec<_>>()
     );

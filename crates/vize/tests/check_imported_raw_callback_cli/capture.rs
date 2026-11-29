@@ -134,18 +134,27 @@ pub(super) fn geometry(evidence: &Path, providers: &Value, inputs: &Value) -> Va
 /// This test-only receipt belongs to the actual CLI bytes, or it refuses.
 /// Batch CLI generation has no ContentMapper inert ledger: retain every
 /// projection interval instead of borrowing an unrelated mapper packet.
-pub(super) fn source_geometry(path: &Path, source: &str, actual: &str) -> Value {
-    let generated = vize_canon::batch::generate_vue_document_virtual_ts(
-        path,
-        source,
-        &vize_canon::virtual_ts::VirtualTsOptions::default(),
-        &vize_canon::batch::ImportRewriter::new(),
-        // Ordinary Vue3 batch CLI generation hoists the same shared preamble.
-        true,
-    )
-    .unwrap();
+pub(super) fn source_geometry(
+    project_root: &Path,
+    path: &Path,
+    source: &str,
+    actual: &str,
+) -> Value {
+    // Use the CLI's configured batch producer, not single-document defaults.
+    // Registration stays in memory; no materialization or checker is invoked.
+    let config = project_root.join("tsconfig.json");
+    let mut project = vize_canon::batch::VirtualProject::new(project_root).unwrap();
+    project.set_tsconfig_path(Some(config.clone()));
+    project.register_vue_file(path, source).unwrap();
+    let files: Vec<_> = project
+        .virtual_files_sorted()
+        .into_iter()
+        .filter(|file| file.original_path.as_path() == path)
+        .collect();
+    assert_eq!(files.len(), 1, "one exact configured source owner");
+    let generated = files[0];
     assert_eq!(
-        generated.code.as_str(),
+        generated.content.as_str(),
         actual,
         "exact CLI projection custody"
     );
@@ -156,16 +165,21 @@ pub(super) fn source_geometry(path: &Path, source: &str, actual: &str) -> Value 
     let projected = |range: &std::ops::Range<usize>| {
         json!([
             generated
-                .import_source_map
+                .source_map
+                .import_map
                 .get_virtual_offset(u32::try_from(range.start).unwrap()),
             generated
-                .import_source_map
+                .source_map
+                .import_map
                 .get_virtual_offset(u32::try_from(range.end).unwrap())
         ])
     };
     let mappings: Vec<_> = generated
-        .mapping
-        .spans()
+        .source_map
+        .sfc_map
+        .as_ref()
+        .unwrap()
+        .mappings()
         .iter()
         .map(|row| {
             let sub_spans: Vec<_> = row
@@ -183,5 +197,7 @@ pub(super) fn source_geometry(path: &Path, source: &str, actual: &str) -> Value 
         })
         .collect();
     json!({"schema":"vize.test.callback-cli-projection","source":source,
+        "producer":"configured public VirtualProject batch registration",
+        "configSha256":digest(&fs::read(config).unwrap()),
         "generatedSha256":digest(actual.as_bytes()),"mappings":mappings})
 }
