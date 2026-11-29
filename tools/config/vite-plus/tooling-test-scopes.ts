@@ -152,6 +152,12 @@ export const toolingTestScopes = [
       "tests/tooling/reference-path-compiler-oracle.test.ts",
     ],
   },
+  // The authored-error oracle spawns the source CLI over 230 upstream
+  // projects; its import closure and fixture paths never name the product.
+  {
+    input: "toolingCanonCheckOracle",
+    tests: ["tests/tooling/canon-upstream-diagnostics.test.ts"],
+  },
   {
     input: "toolingTypeScriptProjects",
     tests: [
