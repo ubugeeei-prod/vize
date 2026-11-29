@@ -239,6 +239,7 @@ export const PRODUCT_CHANNELS = {
     },
     npm: [
       "@vizejs/marquette",
+      "@vizejs/native-runtime",
       "@vizejs/composable",
       "@vizejs/data",
       "@vizejs/router",
