@@ -1,0 +1,187 @@
+{
+  "producer": "898a87e9ee6b520eaefdca621c6fd4ef75645741",
+  "sourceHead": "c79bc96e1ae268dad32475821405d839085c4a57",
+  "run": 46203404528,
+  "job": 141160639298,
+  "artifact": 15287630551,
+  "sourceBefore": "c1161b73bbd4d1a0f8778a91596972df93356e9b",
+  "fixture": "define-model",
+  "method": "Invert only exact production cstr frame insertions, then compose all generated coordinates; preserve authored coordinates and complete feature/data rows. Authenticate every restored field against original whole-packet baseline.",
+  "edits": {
+    "canon": [
+      [23003, 23238],
+      [23453, 23471],
+      [26059, 26299],
+      [26519, 26537]
+    ],
+    "content-mapper": [
+      [23657, 23892],
+      [24107, 24125],
+      [26713, 26953],
+      [27173, 27191]
+    ],
+    "maestro-document-0": [
+      [22274, 22509],
+      [22724, 22742],
+      [25330, 25570],
+      [25790, 25808]
+    ]
+  },
+  "rows": [
+    {
+      "lane": "canon",
+      "field": "text",
+      "expectedBefore": "3c4b220d63f1232d6d94a772f180cf2d9e7b24a1fe0f7cdc4f5df5ee209a3098",
+      "restoredSha256": "3c4b220d63f1232d6d94a772f180cf2d9e7b24a1fe0f7cdc4f5df5ee209a3098",
+      "equal": true,
+      "actualAfterSha256": "7c4dc9f1315c44f5fb0c5e3f165189017c508454ec0070c2bb8ed21ddfc8f69d",
+      "artifactPath": "canon/text.ts"
+    },
+    {
+      "lane": "canon",
+      "field": "pre-rewrite-text",
+      "expectedBefore": "3c4b220d63f1232d6d94a772f180cf2d9e7b24a1fe0f7cdc4f5df5ee209a3098",
+      "restoredSha256": "3c4b220d63f1232d6d94a772f180cf2d9e7b24a1fe0f7cdc4f5df5ee209a3098",
+      "equal": true,
+      "actualAfterSha256": "7c4dc9f1315c44f5fb0c5e3f165189017c508454ec0070c2bb8ed21ddfc8f69d",
+      "artifactPath": "canon/pre-rewrite-text.ts"
+    },
+    {
+      "lane": "canon",
+      "field": "mappings",
+      "expectedBefore": "0fdc100343feba30a647a3f29c04b82a53eb0c777104d322beb8f26b44f9c32d",
+      "restoredSha256": "0fdc100343feba30a647a3f29c04b82a53eb0c777104d322beb8f26b44f9c32d",
+      "equal": true,
+      "actualAfterSha256": "18c9c45bbf683c02168d6c910ea78dbce46f2ef895b0dd9ece267b36053c76d4",
+      "artifactPath": "canon/mappings.txt"
+    },
+    {
+      "lane": "canon",
+      "field": "semantic-links",
+      "expectedBefore": "784715777dafed808a6192c7921daa6f8ca62ae1e7638dec9406597930b3b9ea",
+      "restoredSha256": "784715777dafed808a6192c7921daa6f8ca62ae1e7638dec9406597930b3b9ea",
+      "equal": true,
+      "actualAfterSha256": "ff00541a4ed011c12843cce792222a1843177cda00a359b5f007189e49f5641d",
+      "artifactPath": "canon/semantic-links.txt"
+    },
+    {
+      "lane": "canon",
+      "field": "import-source-map",
+      "expectedBefore": "8fb0b48e264b49d7d87ed152b0b8330a9f4f506a1b5d715d076e65d79aa4da42",
+      "restoredSha256": "8fb0b48e264b49d7d87ed152b0b8330a9f4f506a1b5d715d076e65d79aa4da42",
+      "equal": true,
+      "actualAfterSha256": "8fb0b48e264b49d7d87ed152b0b8330a9f4f506a1b5d715d076e65d79aa4da42",
+      "artifactPath": "canon/import-map.txt"
+    },
+    {
+      "lane": "canon",
+      "field": "import-source-map-probes",
+      "expectedBefore": "436bb95db92042864e4fbb8f10250d6df1ca3e422a6b061cf4b4f3d0027c181f",
+      "restoredSha256": "436bb95db92042864e4fbb8f10250d6df1ca3e422a6b061cf4b4f3d0027c181f",
+      "equal": true,
+      "actualAfterSha256": "0e3c73da7f803ecad2aed4333e7457bef4cf200df092833b81ccff9b2fc2099e",
+      "artifactPath": "canon/import-probes.txt"
+    },
+    {
+      "lane": "content-mapper",
+      "field": "text",
+      "expectedBefore": "5fc351d240f2f229fafa9b1847442df3d9a078e930054758354ce0f76e73ec26",
+      "restoredSha256": "5fc351d240f2f229fafa9b1847442df3d9a078e930054758354ce0f76e73ec26",
+      "equal": true,
+      "actualAfterSha256": "4c4ba2b327525ab2e9d83f32d54d763b9d4d0c5270f4b208bc9633932ca4a9ca",
+      "artifactPath": "content-mapper/text.ts"
+    },
+    {
+      "lane": "content-mapper",
+      "field": "mappings",
+      "expectedBefore": "75e4ac2f5c6fb510d951a6902274a172634c6c4bf0c144e4fc428e2534697652",
+      "restoredSha256": "75e4ac2f5c6fb510d951a6902274a172634c6c4bf0c144e4fc428e2534697652",
+      "equal": true,
+      "actualAfterSha256": "dee0c1f275d55429e38f88395b068d00b82480da30d25046c8033055fb8409b1",
+      "artifactPath": "content-mapper/mappings.txt"
+    },
+    {
+      "lane": "content-mapper",
+      "field": "semantic-links",
+      "expectedBefore": "fdf7751715d793ccfeb234b07c2354c74b5439a7124dffba8090e77cd59f91a9",
+      "restoredSha256": "fdf7751715d793ccfeb234b07c2354c74b5439a7124dffba8090e77cd59f91a9",
+      "equal": true,
+      "actualAfterSha256": "fdf7751715d793ccfeb234b07c2354c74b5439a7124dffba8090e77cd59f91a9",
+      "artifactPath": "content-mapper/semantic-links.txt"
+    },
+    {
+      "lane": "content-mapper",
+      "field": "diagnostics",
+      "expectedBefore": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "restoredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "equal": true,
+      "actualAfterSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifactPath": "content-mapper/diagnostics.txt"
+    },
+    {
+      "lane": "content-mapper",
+      "field": "authored-hits",
+      "expectedBefore": "b21593256d91a56798fbd108e9e8cf233cc765a634039e6db76cb767dee5d779",
+      "restoredSha256": "b21593256d91a56798fbd108e9e8cf233cc765a634039e6db76cb767dee5d779",
+      "equal": true,
+      "actualAfterSha256": "c39a568001847d1f23c62207e93f2d6d07b337f399e517e376a62cdf073f7477",
+      "artifactPath": "content-mapper/authored-hits.txt"
+    },
+    {
+      "lane": "maestro",
+      "field": "text",
+      "expectedBefore": "9f5696788e97d56bdf7783f037e9c6f9a6713c25d523fee38bf677f7a01d28b9",
+      "restoredSha256": "9f5696788e97d56bdf7783f037e9c6f9a6713c25d523fee38bf677f7a01d28b9",
+      "equal": true,
+      "actualAfterSha256": "6be93e97bf2ce434364cf815c54a5af1eceac47ade01ccb1fff86cdeaffa227e",
+      "artifactPath": "maestro/text.txt"
+    },
+    {
+      "lane": "maestro",
+      "field": "mappings",
+      "expectedBefore": "bb977ae7e8eb83d947e215e42547b1a8dfd8d30f88b59175344eeeee9237c1f7",
+      "restoredSha256": "bb977ae7e8eb83d947e215e42547b1a8dfd8d30f88b59175344eeeee9237c1f7",
+      "equal": true,
+      "actualAfterSha256": "2de73a159cfde23ff6d28f0a0fc119e2e8a3427cb0cd9c16a3ad476435f78c9b",
+      "artifactPath": "maestro/mappings.txt"
+    },
+    {
+      "lane": "maestro",
+      "field": "authored-hits",
+      "expectedBefore": "60cf502f32372451b58b2a32c93c314a31379765b567968ea62f76ab1bed71e8",
+      "restoredSha256": "60cf502f32372451b58b2a32c93c314a31379765b567968ea62f76ab1bed71e8",
+      "equal": true,
+      "actualAfterSha256": "77216f336c046b6ac382465332d86c12f296bf9f78a96bc39a85365adf005fa8",
+      "artifactPath": "maestro/authored-hits.txt"
+    }
+  ],
+  "allRestored": true,
+  "schema": "vize.boundConstructorEmitTs40Qualification.v1",
+  "credit": {
+    "nativeMigration": false,
+    "performance": false,
+    "release": false
+  },
+  "allActualAfterFieldsAuthenticated": true,
+  "oldSnapshot": {
+    "bytes": 2432,
+    "sha256": "4df9a2d90cdec3b619eaca5f4a617e5b5b7d32f8c16a64d4b764374dab84305c",
+    "text": "---\nsource: crates/vize_maestro/tests/davinci_ts40_projection.rs\nexpression: record.render()\n---\nfixture=define-model\nsource-sha256=6bf785e53e6b55fac7a458337633535b9dd6ad3e94272ce1e6e0af6a4ae6d528\n[canon]\nstatus=ok\ntext=48142:3c4b220d63f1232d6d94a772f180cf2d9e7b24a1fe0f7cdc4f5df5ee209a3098\npre-rewrite-text=48142:3c4b220d63f1232d6d94a772f180cf2d9e7b24a1fe0f7cdc4f5df5ee209a3098\nimport-source-map=0:8fb0b48e264b49d7d87ed152b0b8330a9f4f506a1b5d715d076e65d79aa4da42\nimport-source-map-probes=96286:436bb95db92042864e4fbb8f10250d6df1ca3e422a6b061cf4b4f3d0027c181f\nmappings=30:0fdc100343feba30a647a3f29c04b82a53eb0c777104d322beb8f26b44f9c32d\nsemantic-links=5:784715777dafed808a6192c7921daa6f8ca62ae1e7638dec9406597930b3b9ea\ndiagnostics=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nauthored-hits=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nauthored-hit-anchors=[]\n[content-mapper]\nstatus=ok\ntext=49112:5fc351d240f2f229fafa9b1847442df3d9a078e930054758354ce0f76e73ec26\npre-rewrite-text=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nimport-source-map=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nimport-source-map-probes=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nmappings=75:75e4ac2f5c6fb510d951a6902274a172634c6c4bf0c144e4fc428e2534697652\nsemantic-links=2:fdf7751715d793ccfeb234b07c2354c74b5439a7124dffba8090e77cd59f91a9\ndiagnostics=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nauthored-hits=79:b21593256d91a56798fbd108e9e8cf233cc765a634039e6db76cb767dee5d779\nauthored-hit-anchors=[\"update:title\", \"update:modelValue\", \"v-model\", \"defineModel\", \"title\", \"modelValue\"]\n[maestro]\nstatus=ok\ntext=47346:9f5696788e97d56bdf7783f037e9c6f9a6713c25d523fee38bf677f7a01d28b9\npre-rewrite-text=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nimport-source-map=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nimport-source-map-probes=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nmappings=25:bb977ae7e8eb83d947e215e42547b1a8dfd8d30f88b59175344eeeee9237c1f7\nsemantic-links=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\ndiagnostics=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nauthored-hits=30:60cf502f32372451b58b2a32c93c314a31379765b567968ea62f76ab1bed71e8\nauthored-hit-anchors=[\"defineModel\", \"title\", \"modelValue\"]\n"
+  },
+  "newSnapshot": {
+    "bytes": 2432,
+    "sha256": "2944677ac0d0a629950f7e1da52c0e87c35f1ca52e7bf5da0984105311bc9205",
+    "text": "---\nsource: crates/vize_maestro/tests/davinci_ts40_projection.rs\nexpression: record.render()\n---\nfixture=define-model\nsource-sha256=6bf785e53e6b55fac7a458337633535b9dd6ad3e94272ce1e6e0af6a4ae6d528\n[canon]\nstatus=ok\ntext=48653:7c4dc9f1315c44f5fb0c5e3f165189017c508454ec0070c2bb8ed21ddfc8f69d\npre-rewrite-text=48653:7c4dc9f1315c44f5fb0c5e3f165189017c508454ec0070c2bb8ed21ddfc8f69d\nimport-source-map=0:8fb0b48e264b49d7d87ed152b0b8330a9f4f506a1b5d715d076e65d79aa4da42\nimport-source-map-probes=97308:0e3c73da7f803ecad2aed4333e7457bef4cf200df092833b81ccff9b2fc2099e\nmappings=30:18c9c45bbf683c02168d6c910ea78dbce46f2ef895b0dd9ece267b36053c76d4\nsemantic-links=5:ff00541a4ed011c12843cce792222a1843177cda00a359b5f007189e49f5641d\ndiagnostics=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nauthored-hits=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nauthored-hit-anchors=[]\n[content-mapper]\nstatus=ok\ntext=49623:4c4ba2b327525ab2e9d83f32d54d763b9d4d0c5270f4b208bc9633932ca4a9ca\npre-rewrite-text=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nimport-source-map=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nimport-source-map-probes=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nmappings=75:dee0c1f275d55429e38f88395b068d00b82480da30d25046c8033055fb8409b1\nsemantic-links=2:fdf7751715d793ccfeb234b07c2354c74b5439a7124dffba8090e77cd59f91a9\ndiagnostics=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nauthored-hits=79:c39a568001847d1f23c62207e93f2d6d07b337f399e517e376a62cdf073f7477\nauthored-hit-anchors=[\"update:title\", \"update:modelValue\", \"v-model\", \"defineModel\", \"title\", \"modelValue\"]\n[maestro]\nstatus=ok\ntext=47857:6be93e97bf2ce434364cf815c54a5af1eceac47ade01ccb1fff86cdeaffa227e\npre-rewrite-text=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nimport-source-map=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nimport-source-map-probes=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nmappings=25:2de73a159cfde23ff6d28f0a0fc119e2e8a3427cb0cd9c16a3ad476435f78c9b\nsemantic-links=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\ndiagnostics=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nauthored-hits=30:77216f336c046b6ac382465332d86c12f296bf9f78a96bc39a85365adf005fa8\nauthored-hit-anchors=[\"defineModel\", \"title\", \"modelValue\"]\n"
+  },
+  "unchanged": [
+    "source fixture",
+    "every field roster",
+    "every diagnostic and severity",
+    "every authored anchor",
+    "mapping and semantic-link counts",
+    "authored-hit counts",
+    "all mapping feature/data payloads"
+  ],
+  "delta": "Only exact production args-frame insertions (511 bytes per lane); complete old text, mapping endpoints/subspans, links, import probes and authored hits recover every original field hash.",
+  "next": "Current standalone successor still requires fresh Actions after context-layout/format corrections; old failure/producer remain preserved."
+}
