@@ -445,3 +445,44 @@ fn unmodeled_commonjs_exports_are_not_proof_of_a_missing_star_binding() {
         );
     }
 }
+
+#[test]
+fn divergent_legacy_package_entries_cannot_borrow_the_other_hosts_vue_identity() {
+    let dir = project(&[
+        (
+            "node_modules/split/package.json",
+            r#"{"module":"./factory.mjs","main":"./wrapper.cjs"}"#,
+        ),
+        (
+            "node_modules/split/factory.mjs",
+            "export { ref as makeRef } from 'vue'\n",
+        ),
+        (
+            "node_modules/split/wrapper.cjs",
+            "exports.makeRef = () => ({})\n",
+        ),
+        (
+            "node_modules/same/package.json",
+            r#"{"module":"./factory.mjs","main":"./factory.mjs"}"#,
+        ),
+        (
+            "node_modules/same/factory.mjs",
+            "export { ref as makeRef } from 'vue'\n",
+        ),
+    ]);
+    for (module, reports) in [("split", false), ("same", true)] {
+        let sfc = format!(
+            "<script setup lang=\"ts\">\nimport {{ makeRef }} from '{module}'\nconst root = makeRef(null)\n</script>\n<template><div ref=\"root\" /></template>\n"
+        );
+        let expected = if reports {
+            at(&sfc, "makeRef(null)")
+        } else {
+            vec![]
+        };
+        assert_eq!(
+            findings(dir.path(), "Legacy.vue", &sfc),
+            expected,
+            "{module}"
+        );
+    }
+}

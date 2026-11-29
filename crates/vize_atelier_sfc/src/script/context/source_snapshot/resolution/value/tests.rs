@@ -150,3 +150,62 @@ fn excluded_unproven_or_browser_dependent_implementations_do_not_establish_ident
         );
     }
 }
+
+#[test]
+fn legacy_entries_require_one_proven_target_for_both_runtime_hosts() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().canonicalize().unwrap();
+    for (name, manifest, expected) in [
+        (
+            "divergent",
+            r#"{"module":"./factory.mjs","main":"./wrapper.cjs"}"#,
+            None,
+        ),
+        ("module-only", r#"{"module":"./factory.mjs"}"#, None),
+        ("missing-main", r#"{"main":"./missing.js"}"#, None),
+        (
+            "same",
+            r#"{"module":"./factory.mjs","main":"./factory.mjs"}"#,
+            Some("factory.mjs"),
+        ),
+        (
+            "main-only",
+            r#"{"main":"./factory.mjs"}"#,
+            Some("factory.mjs"),
+        ),
+        (
+            "module-index",
+            r#"{"module":"./index.js"}"#,
+            Some("index.js"),
+        ),
+        ("default-index", "{}", Some("index.js")),
+    ] {
+        let package = format!("node_modules/{name}");
+        write(&root, &format!("{package}/package.json"), manifest);
+        write(
+            &root,
+            &format!("{package}/factory.mjs"),
+            "export { ref as makeRef } from 'vue'",
+        );
+        write(
+            &root,
+            &format!("{package}/wrapper.cjs"),
+            "exports.makeRef = () => ({})",
+        );
+        write(
+            &root,
+            &format!("{package}/index.js"),
+            "export const makeRef = () => ({})",
+        );
+        write(
+            &root,
+            &format!("{package}/missing.ts"),
+            "export { ref as makeRef } from 'vue'",
+        );
+        assert_eq!(
+            TypeSourceSnapshot::default().resolve_value_import(&root.join("App.vue"), name),
+            expected.map(|file| root.join(&package).join(file)),
+            "{name}"
+        );
+    }
+}

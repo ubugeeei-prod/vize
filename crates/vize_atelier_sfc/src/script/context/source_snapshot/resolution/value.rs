@@ -21,8 +21,9 @@ impl TypeSourceSnapshot {
     /// Resolve a value import for runtime identity, separately from macro types.
     ///
     /// Existing JavaScript wins over adjacent declarations or TypeScript
-    /// counterparts. Missing JavaScript may resolve to checked-in TypeScript,
-    /// but a declaration alone never establishes a runtime implementation.
+    /// counterparts. Relative source imports may resolve missing JavaScript to
+    /// checked-in TypeScript. Legacy package entries require one existing
+    /// target for both host routes; declarations never prove an implementation.
     pub fn resolve_value_import(&self, current_file: &Path, specifier: &str) -> Option<PathBuf> {
         let current_file = self.public_identity(current_file);
         let scope = current_file.parent().map_or_else(
@@ -141,17 +142,32 @@ impl TypeSourceSnapshot {
                     conditions::Selection::Excluded => None,
                 };
             }
-            if subpath.is_empty() {
-                for field in ["module", "main"] {
-                    if let Some(entry) = manifest.get(field).and_then(|entry| entry.as_str())
-                        && let Some(path) = self.resolve_value_candidate(&root.join(entry))
-                    {
-                        return Some(path);
-                    }
-                }
-            }
         }
-        self.resolve_value_candidate(&root.join(if subpath.is_empty() { "index" } else { subpath }))
+        if subpath.is_empty() {
+            let main = match manifest.as_ref().and_then(|manifest| manifest.get("main")) {
+                Some(main) => main.as_str()?,
+                None => "index.js",
+            };
+            // Legacy hosts disagree about `module` versus `main` (or index).
+            // With no host authority, only one actual, shared entry can prove
+            // an identity. Missing JavaScript must not substitute TypeScript
+            // here: a runtime may instead choose its own index fallback.
+            let main = self.existing_value_entry(&root.join(main))?;
+            if let Some(module) = manifest
+                .as_ref()
+                .and_then(|manifest| manifest.get("module"))
+                && self.existing_value_entry(&root.join(module.as_str()?))? != main
+            {
+                return None;
+            }
+            return Some(main);
+        }
+        self.resolve_value_candidate(&root.join(subpath))
+    }
+
+    fn existing_value_entry(&self, candidate: &Path) -> Option<PathBuf> {
+        let path = self.exists(candidate)?;
+        self.resolve_value_candidate(&path)
     }
 
     fn resolve_value_candidate(&self, candidate: &Path) -> Option<PathBuf> {
