@@ -5,86 +5,97 @@ use oxc_ast::ast::{
     JSXFragment, Program,
 };
 
-/// Hands each outermost JSX element or fragment to `visitor` without walking
-/// into it; the markup recursion visits what it contains.
-struct Roots<'visitor, F> {
-    visitor: &'visitor mut F,
+/// A JSX walk's callback. It is erased so that every rule and visitor shares
+/// one compiled oxc walk: products lint JSX through L2, and only documents made
+/// by [`MarkupDocument::from_jsx`](super::MarkupDocument::from_jsx) come here.
+type ElementHook<'hook, 'a> = &'hook mut (dyn FnMut(MarkupElement<'a>) + 'hook);
+
+/// Hands JSX elements and fragments to `enter` in source order.
+struct Elements<'hook, 'a> {
     offset: u32,
+    enter: ElementHook<'hook, 'a>,
+    walk: Walk<'hook, 'a>,
 }
 
-impl<'a, F: FnMut(MarkupElement<'a>)> LentNodes<'a> for Roots<'_, F> {
+/// What a walk does with an element after `enter`.
+enum Walk<'hook, 'a> {
+    /// Stays out of it; the markup recursion visits what it contains.
+    Roots,
+    /// Walks its contents, then hands it to `exit`.
+    Tree { exit: ElementHook<'hook, 'a> },
+}
+
+impl<'a> Elements<'_, 'a> {
     #[inline]
-    fn enter_jsx_element(&mut self, element: &'a JSXElement<'a>) -> bool {
-        (self.visitor)(MarkupElement::from_jsx_element(element, self.offset));
-        false
+    fn enter(&mut self, element: MarkupElement<'a>) -> bool {
+        (self.enter)(element);
+        matches!(self.walk, Walk::Tree { .. })
     }
 
     #[inline]
-    fn enter_jsx_fragment(&mut self, fragment: &'a JSXFragment<'a>) -> bool {
-        (self.visitor)(MarkupElement::from_jsx_fragment(fragment, self.offset));
-        false
+    fn leave(&mut self, element: MarkupElement<'a>) {
+        if let Walk::Tree { exit } = &mut self.walk {
+            exit(element);
+        }
     }
 }
 
-/// Hands every JSX element and fragment to `enter` before its contents and to
-/// `exit` after them.
-struct Tree<'enter, 'exit, FEnter, FExit> {
-    offset: u32,
-    enter: &'enter mut FEnter,
-    exit: &'exit mut FExit,
-}
-
-impl<'a, FEnter, FExit> LentNodes<'a> for Tree<'_, '_, FEnter, FExit>
-where
-    FEnter: FnMut(MarkupElement<'a>),
-    FExit: FnMut(MarkupElement<'a>),
-{
+impl<'a> LentNodes<'a> for Elements<'_, 'a> {
     #[inline]
     fn enter_jsx_element(&mut self, element: &'a JSXElement<'a>) -> bool {
-        (self.enter)(MarkupElement::from_jsx_element(element, self.offset));
-        true
+        self.enter(MarkupElement::from_jsx_element(element, self.offset))
     }
 
     #[inline]
     fn leave_jsx_element(&mut self, element: &'a JSXElement<'a>) {
-        (self.exit)(MarkupElement::from_jsx_element(element, self.offset));
+        self.leave(MarkupElement::from_jsx_element(element, self.offset));
     }
 
     #[inline]
     fn enter_jsx_fragment(&mut self, fragment: &'a JSXFragment<'a>) -> bool {
-        (self.enter)(MarkupElement::from_jsx_fragment(fragment, self.offset));
-        true
+        self.enter(MarkupElement::from_jsx_fragment(fragment, self.offset))
     }
 
     #[inline]
     fn leave_jsx_fragment(&mut self, fragment: &'a JSXFragment<'a>) {
-        (self.exit)(MarkupElement::from_jsx_fragment(fragment, self.offset));
+        self.leave(MarkupElement::from_jsx_fragment(fragment, self.offset));
     }
 }
 
+/// Every JSX element and fragment of `program`, with `exit` after its contents.
 pub(super) fn walk_jsx_program<'a>(
     program: &'a Program<'a>,
     offset: u32,
-    enter: &mut impl FnMut(MarkupElement<'a>),
-    exit: &mut impl FnMut(MarkupElement<'a>),
+    enter: &mut dyn FnMut(MarkupElement<'a>),
+    exit: &mut dyn FnMut(MarkupElement<'a>),
 ) {
+    let walk = Walk::Tree { exit };
     lent_walk::walk_program(
-        &mut Tree {
+        &mut Elements {
             offset,
             enter,
-            exit,
+            walk,
         },
         program,
     );
+}
+
+/// Walks to each outermost JSX element or fragment without walking into it.
+fn roots<'hook, 'a>(offset: u32, enter: ElementHook<'hook, 'a>) -> Elements<'hook, 'a> {
+    Elements {
+        offset,
+        enter,
+        walk: Walk::Roots,
+    }
 }
 
 /// Each outermost JSX element or fragment of `program`, in source order.
 pub(super) fn walk_program_roots<'a>(
     program: &'a Program<'a>,
     offset: u32,
-    visitor: &mut impl FnMut(MarkupElement<'a>),
+    visitor: &mut dyn FnMut(MarkupElement<'a>),
 ) {
-    lent_walk::walk_program(&mut Roots { visitor, offset }, program);
+    lent_walk::walk_program(&mut roots(offset, visitor), program);
 }
 
 pub(super) fn visit_expression_container_roots<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized>(
@@ -100,23 +111,23 @@ pub(super) fn visit_expression_container_roots<'rule, 'ctx, 'mc, 'a, R: MarkupRu
 pub(super) fn walk_expression_container_roots<'a>(
     container: &'a JSXExpressionContainer<'a>,
     offset: u32,
-    visitor: &mut impl FnMut(MarkupElement<'a>),
+    visitor: &mut dyn FnMut(MarkupElement<'a>),
 ) {
-    lent_walk::walk_jsx_expression_container(&mut Roots { visitor, offset }, container);
+    lent_walk::walk_jsx_expression_container(&mut roots(offset, visitor), container);
 }
 
 fn walk_expression_roots<'a>(
     expression: &'a Expression<'a>,
     offset: u32,
-    visitor: &mut impl FnMut(MarkupElement<'a>),
+    visitor: &mut dyn FnMut(MarkupElement<'a>),
 ) {
-    lent_walk::walk_expression(&mut Roots { visitor, offset }, expression);
+    lent_walk::walk_expression(&mut roots(offset, visitor), expression);
 }
 
 fn walk_attribute_value_roots<'a>(
     value: &'a JSXAttributeValue<'a>,
     offset: u32,
-    visitor: &mut impl FnMut(MarkupElement<'a>),
+    visitor: &mut dyn FnMut(MarkupElement<'a>),
 ) {
     match value {
         JSXAttributeValue::StringLiteral(_) => {}
@@ -145,7 +156,7 @@ pub(super) fn visit_attribute_roots<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized
 fn walk_attribute_roots<'a>(
     element: &'a JSXElement<'a>,
     offset: u32,
-    visitor: &mut impl FnMut(MarkupElement<'a>),
+    visitor: &mut dyn FnMut(MarkupElement<'a>),
 ) {
     for item in &element.opening_element.attributes {
         match item {

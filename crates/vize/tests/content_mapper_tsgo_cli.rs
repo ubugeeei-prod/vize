@@ -11,6 +11,7 @@ const VUE_ENV: &str = "VIZE_TEST_CONTENT_MAPPER_VUE";
 
 mod class_prop_constructor_13112;
 mod commented_vif_11378;
+mod component_function_ref_contract;
 mod component_listener_narrowing_11730;
 mod component_v_for_source;
 mod const_enum_import;
@@ -46,6 +47,7 @@ mod optional_prop_spacing;
 mod options_api_diagnostics;
 mod options_array_native_root_13113;
 mod packaged_generic_data_attrs;
+mod project_contracts;
 mod project_declarations;
 mod projection_modes;
 mod props_binding;

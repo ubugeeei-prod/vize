@@ -1,0 +1,5 @@
+<script setup lang="ts" generic="T">
+defineProps<{ kind: 'a'; item: T } | { kind: 'b'; items: T[] }>()
+const model = defineModel<T>({ required: true })
+</script>
+<template><p>{{ model }}{{ kind }}</p></template>

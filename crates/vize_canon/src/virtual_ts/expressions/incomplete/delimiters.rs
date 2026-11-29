@@ -17,6 +17,14 @@ pub(super) fn delimiter_imbalance(source: &str) -> bool {
             index = index.saturating_add(1);
             continue;
         }
+        // Most bytes of an expression change nothing.
+        if !matches!(
+            current,
+            b'(' | b')' | b'[' | b']' | b'{' | b'}' | b'\'' | b'"' | b'`' | b'/'
+        ) {
+            index = index.saturating_add(1);
+            continue;
+        }
         if current == b'/' {
             match bytes.get(index.saturating_add(1)) {
                 Some(b'/') => {

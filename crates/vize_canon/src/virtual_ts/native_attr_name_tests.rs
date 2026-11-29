@@ -165,4 +165,6 @@ fn omitted_target_excess_checks_intrinsic_names_without_never_assignment() {
     assert_component_prop_still_checked(&output.code);
 }
 
+mod dom_lookup;
 mod isolation;
+mod literal_values;

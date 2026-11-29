@@ -23,19 +23,27 @@ Case {
         custom_renderer: None,
         vue_version: None,
     },
-    errors: 0,
+    errors: 1,
 }
 Sfc(
-    Ok(
-        SfcCompileResult {
-            code: "import { template as _template } from 'vue';\nconst t0 = _template(\"hi\", true)\n\nfunction render(_ctx, $props, $emit, $attrs, $slots) {\n  const n0 = t0()\n  return n0\n}\nconst _sfc_main = {}\n_sfc_main.__vapor = true\n_sfc_main.render = render\nexport default _sfc_main",
-            css: None,
-            map: None,
-            errors: [],
-            warnings: [],
-            bindings: None,
-            macro_artifacts: [],
-            dependencies: [],
+    Err(
+        SfcError {
+            message: "<script setup> cannot contain ES module exports.",
+            code: Some(
+                "SCRIPT_SETUP_EXPORT",
+            ),
+            loc: Some(
+                BlockLocation {
+                    start: 14,
+                    end: 31,
+                    tag_start: 14,
+                    tag_end: 31,
+                    start_line: 1,
+                    start_column: 15,
+                    end_line: 1,
+                    end_column: 32,
+                },
+            ),
         },
     ),
 )

@@ -3,6 +3,7 @@
     "label": "form.help",
     "kind": 21,
     "sortText": "11",
+    "textEdit": { "newText": "form.help", "range": "$AUTHORED_RANGE" },
     "data": {
       "vizeCompletion": {
         "uri": "$AUTHORED_URI",
@@ -22,6 +23,7 @@
     "label": "form.name",
     "kind": 21,
     "sortText": "11",
+    "textEdit": { "newText": "form.name", "range": "$AUTHORED_RANGE" },
     "data": {
       "vizeCompletion": {
         "uri": "$AUTHORED_URI",

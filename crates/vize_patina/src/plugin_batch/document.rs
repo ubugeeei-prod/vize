@@ -18,7 +18,9 @@
 )]
 
 use serde::Serialize;
-use vize_croquis::sfc::{SfcParseOptions, parse_sfc};
+// The compiler's descriptor: `<script vapor>` is the setup block there.
+use vize_atelier_sfc::parse_sfc;
+use vize_croquis::sfc::SfcParseOptions;
 use vize_l0::id::NodeId;
 use vize_l0::{Allocator, SourceRoot, Span};
 use vize_l1_to_l2::lower_source_block;

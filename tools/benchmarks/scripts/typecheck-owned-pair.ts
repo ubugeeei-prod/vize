@@ -35,6 +35,8 @@ import {
 } from "./typecheck-owned-pair-projection.ts";
 import { ownedProbeAuthority, runtimeProviderView } from "./typecheck-owned-pair-runtime.ts";
 import { requireMeasurementRunner, runOwnedInvocation } from "./typecheck-owned-pair-run.ts";
+import { assertNativeLiteralProjection } from "./typecheck-owned-native-literals.ts";
+import { requestedOsCacheEviction } from "./typecheck-owned-os-cache.ts";
 import { hostArgs } from "./typecheck-corpus-pair-host.ts";
 import { checkerBusyMs, checkMsByFile } from "./typecheck-corpus-pair-projection.ts";
 import { hostCorsaPath } from "./typecheck-corpus-pair-batch.ts";
@@ -137,6 +139,7 @@ async function main() {
   ];
   const providerBefore = providerClosure(providers);
   writeJson(join(out, "providers-before.json"), providerBefore);
+  const evictsOsCaches = requestedOsCacheEviction();
   const experiment = {
     driverSource: sourceRevision(root),
     sources,
@@ -147,16 +150,20 @@ async function main() {
     node: process.version,
     runnerImage: process.env.ImageVersion,
     processCold: true,
-    coldDefinition:
-      "cold is the first timed process AFTER untimed admissions/probes; no OS page-cache eviction",
+    coldDefinition: evictsOsCaches
+      ? "every invocation follows Linux sync and drop_caches=3, including calls after admissions/probes"
+      : "cold is the first timed process AFTER untimed admissions/probes; no OS page-cache eviction",
     userCache: "fresh empty for every call",
-    pageCache: "uncontrolled OS page cache; warm denotes order, not persistent checker",
+    osPageCacheEviction: evictsOsCaches,
+    pageCache: evictsOsCaches
+      ? "page/dentry/inode caches evicted before every invocation; warm denotes order only"
+      : "uncontrolled OS page cache; warm denotes order, not persistent checker",
     nativeHook:
       "actual loaded image/token observed in each Node tree; hook overhead included symmetrically",
     workloadIds: workloads,
     laneIds: lanes.map((lane) => lane.id),
     timing:
-      "wall + reaped process-tree CPU + GNU max SINGLE-process RSS; separate 100ms sampled TREE RSS/PSS pass",
+      "wall + reaped process-tree CPU + GNU max SINGLE-process RSS; separate 5ms sampled TREE RSS/PSS pass",
     diagnosticLimits:
       "complete CLI packet/ordered host diagnostic text; host CLI does not expose unprinted structured end/related fields",
     qualified: false,
@@ -249,6 +256,9 @@ async function main() {
                 VIZE_MAPPER_PROBE_RECORD: join(directory, "projection.jsonl"),
                 VIZE_MAPPER_PROBE_DUMP: join(directory, "virtual-ts"),
                 VIZE_MAPPER_PROBE_ROOT: workload.directory,
+                VIZE_MAPPER_PROBE_FULL_MAPPINGS: workload.id.startsWith("native-literals-")
+                  ? "1"
+                  : "0",
               },
             }
           : {}),
@@ -323,6 +333,22 @@ async function main() {
           maxSingleProcessRssKb: run.receipt.gnuTime.maxSingleProcessRssKb,
         };
         samples.set(key, [...(samples.get(key) ?? []), sample]);
+      }
+      if (probe && !vue && workload.id.startsWith("native-literals-")) {
+        const file = join(directory, "virtual-ts/src/App.vue.tsx");
+        const shape = JSON.parse(readFileSync(`${file}.shape.json`, "utf8"));
+        assert.ok(Array.isArray(shape.mappings), "lossless native source mappings missing");
+        writeJson(
+          join(directory, "native-literal-checks.json"),
+          assertNativeLiteralProjection(
+            workload.generated!.files.get("src/App.vue")!,
+            readFileSync(file, "utf8"),
+            shape.spans,
+            workload.generated!.features,
+            shape.mappings,
+            readFileSync(join(builds[role], "npm/cli/virtual-ts-globals.d.ts"), "utf8"),
+          ),
+        );
       }
       if (probe)
         projection.set(

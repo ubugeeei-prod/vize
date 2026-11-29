@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { reapedChildCpuMs } from "./typecheck-command.mjs";
 import { TreeSampler } from "./lsp-vs-volar-metrics.ts";
+import { evictLinuxOsCaches, requestedOsCacheEviction } from "./typecheck-owned-os-cache.ts";
 import { GNU_TIME_FORMAT, parseGnuTime } from "./typecheck-corpus-pair-parse.ts";
 import {
   assertNativeReceipt,
@@ -18,6 +19,9 @@ import {
 } from "./typecheck-owned-pair-evidence.ts";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "typecheck-owned-pair-native.cjs");
+// Fast native hosts can finish between 100 ms readings. Memory passes are
+// separate from all latency samples, so capture these short-lived children.
+const MEMORY_SAMPLE_INTERVAL_MS = 5;
 export function requireLinuxActionsRunner(env = process.env, platform = process.platform) {
   assert.equal(platform, "linux", "the raw runner requires Linux");
   assert.equal(env.GITHUB_ACTIONS, "true", "the raw runner requires Actions");
@@ -54,6 +58,7 @@ export type Invocation = {
   native: NativeAuthority | null;
   timeoutMs: number;
   memory: boolean;
+  dropOsCaches?: boolean;
   probeEnv?: Record<string, string>;
 };
 
@@ -82,7 +87,7 @@ function nativeEvidence(directory: string, expected: NativeAuthority | null) {
 /** Every launched command gets fresh user cache; no output is parsed before raw files close. */
 export async function runOwnedInvocation(invocation: Invocation) {
   requireMeasurementRunner();
-  return runLinuxInvocation(invocation);
+  return runLinuxInvocation({ ...invocation, dropOsCaches: requestedOsCacheEviction() });
 }
 
 /** The same raw execution primitive used by finite Actions integration tests.
@@ -105,6 +110,7 @@ export async function runLinuxInvocation(invocation: Invocation) {
       NODE_OPTIONS: `--require=${hook}`,
       VIZE_PAIR_NATIVE_RECEIPTS: nativeDir,
     };
+    const osCacheEviction = invocation.dropOsCaches ? evictLinuxOsCaches(invocation.out) : null;
     const stdoutFile = join(invocation.out, "stdout.raw"),
       stderrFile = join(invocation.out, "stderr.raw");
     const stdout = openSync(stdoutFile, "wx"),
@@ -120,7 +126,9 @@ export async function runLinuxInvocation(invocation: Invocation) {
       detached: true,
     });
     const sampler =
-      invocation.memory && child.pid ? new TreeSampler(() => [child.pid!], 100) : null;
+      invocation.memory && child.pid
+        ? new TreeSampler(() => [child.pid!], MEMORY_SAMPLE_INTERVAL_MS)
+        : null;
     const executablePaths = new Set<string>(),
       executableErrors: string[] = [];
     if (sampler)
@@ -169,12 +177,14 @@ export async function runLinuxInvocation(invocation: Invocation) {
       cwd: realpathSync(invocation.cwd),
       cache: { path: cache.XDG_CACHE_HOME, emptyAtLaunch: true },
       controlledEnvironment: {
+        ...cache,
         NO_COLOR: "1",
         NUXT_TELEMETRY_DISABLED: "1",
         NODE_OPTIONS: env.NODE_OPTIONS,
         ...invocation.probeEnv,
       },
       memoryPass: invocation.memory,
+      osCacheEviction,
       wallMs,
       treeCpuMs: cpuBefore == null || cpuAfter == null ? null : cpuAfter - cpuBefore,
       nativeHook: { path: hook, sha256: sha256(readFileSync(hook)), includedInTiming: true },
@@ -182,7 +192,7 @@ export async function runLinuxInvocation(invocation: Invocation) {
     saveRawRun(invocation.out, raw, metadata);
     if (sampler)
       writeJson(join(invocation.out, "tree-memory.json"), {
-        intervalMs: 100,
+        intervalMs: MEMORY_SAMPLE_INTERVAL_MS,
         samples: sampler.samples,
         executablePaths: [...executablePaths].sort(),
         executableErrors,

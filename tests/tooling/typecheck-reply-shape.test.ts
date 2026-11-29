@@ -40,6 +40,16 @@ void test("a reply's tuples become starts; ignore gaps and authored directives s
   assert.deepEqual(shapeSidecar({ text: "" }), { spans: [], ignoreGaps: [], directives: [] });
 });
 
+void test("opt-in sidecars preserve complete source tuples and unknown future fields", () => {
+  const mappings = [[10, 3, 7, 3, 0, { future: ["kept", 2] }]];
+  assert.deepEqual(shapeSidecar({ mappings }, true), {
+    spans: [10],
+    ignoreGaps: [],
+    directives: [],
+    mappings,
+  });
+});
+
 void test("tuples count toward the family of the statement they start in", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "reply-shape-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

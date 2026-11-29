@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import RouterLink from "./RouterLink.vue";
+</script>
+
+<template>
+  <div>
+    <RouterLink :to="{ name: '' }">broken link</RouterLink>
+  </div>
+</template>

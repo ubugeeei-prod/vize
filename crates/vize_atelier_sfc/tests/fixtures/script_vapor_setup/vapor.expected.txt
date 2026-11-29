@@ -1,0 +1,35 @@
+import { defineVaporComponent as _defineVaporComponent } from 'vue'
+import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, on as _on, renderEffect as _renderEffect, template as _template } from 'vue';
+
+const t0 = _template("<button> </button>", true)
+
+function render(_ctx, $props, $emit, $attrs, $slots) {
+  const n0 = t0()
+  const x0 = _txt(n0)
+  _on(n0, "click", $event => (_ctx.count++))
+  _renderEffect(() => _setText(x0, _toDisplayString(_ctx.count)))
+  return n0
+}
+const __vaporRender = render
+
+import { ref } from 'vue'
+
+const __default__ = {
+	name: "Counter",
+	inheritAttrs: false
+};
+
+export default /*@__PURE__*/_defineVaporComponent(Object.assign(__default__, {
+  __name: 'Layout',
+  render: __vaporRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const count = ref(0);
+
+const __returned__ = { ref, count }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}))

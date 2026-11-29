@@ -8,6 +8,14 @@ type RunReceipt = {
   maxRssKb: number | null;
 };
 
+/** Applied to execution and receipts; each invocation owns a fresh directory. */
+export const coldCacheEnvironment = (cacheDir: string) => ({
+  XDG_CACHE_HOME: cacheDir,
+  TMPDIR: cacheDir,
+  NODE_DISABLE_COMPILE_CACHE: "1",
+  VIZE_CONFIG_CACHE: "0",
+});
+
 export function writeRunReceipt(options: {
   out: string;
   tool: string;
@@ -45,8 +53,8 @@ export function writeRunReceipt(options: {
           FORCE_COLOR: "0",
           NO_COLOR: "1",
           NODE_OPTIONS: options.nodeOptions,
-          XDG_CACHE_HOME: options.cacheDir,
           ...options.extraEnv,
+          ...coldCacheEnvironment(options.cacheDir),
         },
       },
       null,

@@ -22,7 +22,7 @@ fn vue3_default_excludes_legacy_members() {
 fn template_context_declares_the_global_helper_only_when_referenced() {
     use crate::virtual_ts::types::{CSS_MODULE_GLOBAL_MARKER, TYPED_ROUTE_GLOBAL_MARKER};
 
-    const HELPER: &str = "    type $GlobalContextIsAny<T> = 0 extends (1 & T) ? true : false;\n    type $GlobalContextProperty<T, F> = $GlobalContextIsAny<T> extends true ? T : unknown extends T ? F : T;\n    type __Global<K extends string, F = unknown> = K extends keyof __Ctx ? $GlobalContextProperty<__Ctx[K], F> : F;\n";
+    const HELPER: &str = "    type $GlobalContextIsAny<T> = 0 extends (1 & T) ? true : false;\n    type $GlobalContextProperty<T, F> = $GlobalContextIsAny<T> extends true ? T : unknown extends T ? F : T;\n    type __Global<K, F = unknown, C = __Ctx> = K extends keyof C ? $GlobalContextProperty<C[K], F> : F;\n";
     let resolved = |name: &str, type_annotation: &str, marker: &str| TemplateGlobal {
         name: name.into(),
         type_annotation: type_annotation.into(),
