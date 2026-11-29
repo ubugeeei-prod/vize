@@ -15,21 +15,24 @@ receipt['host']={
 }
 stack_profile=os.environ.get('VIZE_LISTENER_STACK_PROFILE')=='1'
 receipt['purpose']='instrumented frame-pointer attribution only' if stack_profile else 'normal native comparison plus separate attribution'
-for role in ['base','head']:
+roles = ['base','head'] if stack_profile else ['base','control','head']
+for role in roles:
     source = root / role
     (source/'crates/vize_atelier_jsx/tests/listener_profile.rs').write_bytes(observer.read_bytes())
     revision = subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()
     assert subprocess.check_output(['git','diff','--name-only'],cwd=source,text=True)==''
     patch=''
     if role=='head' and not stack_profile:
-        patch_path = root/'tools/benchmarks/scripts/croquis-scope-storage.patch'
-        subprocess.run(['git','apply',str(patch_path)],cwd=source,check=True)
-        paths = ['crates/vize_croquis/src/scope/chain.rs','crates/vize_croquis/src/script_parser/parse.rs','crates/vize_croquis/src/script_parser/parse_plain.rs']
-        for relative in paths[1:]:
-            content = (source/relative).read_text()
-            assert content.count('reserve_scopes(16)') == 1
-            (source/relative).write_text(content.replace('reserve_scopes(16)','reserve_scopes(8)'))
-        patch=subprocess.check_output(['git','diff','--',*paths],cwd=source,text=True)
+        relative = 'davinci/vize_l0/src/allocator.rs'
+        content = (source/relative).read_text()
+        anchor = 'impl Allocator {\n'
+        assert content.count(anchor) == 1
+        content = content.replace(anchor, 'impl Drop for Allocator {\n    fn drop(&mut self) {\n        self.parked.get_mut().clear();\n    }\n}\n\n'+anchor)
+        old = '            oxc: oxc_allocator::Allocator::with_capacity(capacity),\n            ..Self::default()'
+        new = '            oxc: oxc_allocator::Allocator::with_capacity(capacity),\n            parked: RefCell::default(),\n            #[cfg(debug_assertions)]\n            identity: generation::ArenaIdentity::default(),'
+        assert content.count(old) == 1
+        (source/relative).write_text(content.replace(old,new))
+        patch=subprocess.check_output(['git','diff','--',relative],cwd=source,text=True)
         (out/'head-source.patch').write_text(patch)
     env = dict(os.environ, CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/jsx-listener-'+role)
     argv = ['cargo','test','--locked','--profile','ci-opt','-p','vize_atelier_jsx','--test','listener_profile','--no-run','--message-format=json-render-diagnostics']
@@ -94,22 +97,35 @@ def summary(base,head):
 
 # The original mixed observer retains all preceding emitted-code packets.
 # Keep it as a separate diagnostic and qualify every API scenario independently.
-mixed={'base':[],'head':[]}
+mixed={role:[] for role in roles}
 for pair in range(5):
-    for role in (['base','head'] if pair%2==0 else ['head','base']):
+    for role in (roles if pair%2==0 else list(reversed(roles))):
         mixed[role].append(run_packet(role,pair,'mixed',None))
 mixed_rows=[summary([trial[index] for trial in mixed['base']],[trial[index] for trial in mixed['head']]) for index in range(36)]
 (out/'summary-mixed.json').write_text(json.dumps(mixed_rows,indent=2)+'\n')
+control_rows=[summary([trial[index] for trial in mixed['base']],[trial[index] for trial in mixed['control']]) for index in range(36)]
+treatment_rows=[summary([trial[index] for trial in mixed['control']],[trial[index] for trial in mixed['head']]) for index in range(36)]
+for control,head in zip(mixed['control'],mixed['head']):
+    assert all(a['output']==b['output'] for a,b in zip(control,head))
+(out/'summary-mixed-control.json').write_text(json.dumps(control_rows,indent=2)+'\n')
+(out/'summary-mixed-treatment.json').write_text(json.dumps(treatment_rows,indent=2)+'\n')
+control_isolated=[]
+treatment_isolated=[]
 rows=[]
 for index,reference in enumerate(mixed['base'][0]):
     selector=f"{reference['count']}:{reference['kind']}:{reference['mode']}"
-    trial={'base':[],'head':[]}
+    trial={role:[] for role in roles}
     for pair in range(5):
-        for role in (['base','head'] if pair%2==0 else ['head','base']):
+        for role in (roles if pair%2==0 else list(reversed(roles))):
             packet=run_packet(role,pair,f'isolated-{index}',selector)
             assert len(packet)==1
             trial[role].append(packet[0])
     rows.append(summary(trial['base'],trial['head']))
+    assert all(a['output']==b['output'] for a,b in zip(trial['control'],trial['head']))
+    control_isolated.append(summary(trial['base'],trial['control']))
+    treatment_isolated.append(summary(trial['control'],trial['head']))
+    (out/'summary-isolated-control.json').write_text(json.dumps(control_isolated,indent=2)+'\n')
+    (out/'summary-isolated-treatment.json').write_text(json.dumps(treatment_isolated,indent=2)+'\n')
     (out/'summary-isolated.json').write_text(json.dumps(rows,indent=2)+'\n')
     print(selector,rows[-1]['pairedRatio'],flush=True)
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
