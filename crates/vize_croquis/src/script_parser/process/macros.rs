@@ -25,6 +25,7 @@ use super::bindings::{
 mod define_model_destructure;
 mod injection;
 mod object_origins;
+mod pattern_calls;
 mod pattern_keys;
 mod props_object;
 
@@ -413,11 +414,7 @@ pub(in crate::script_parser) fn process_variable_declarator(
                 }
             }
 
-            // Macro calls belong to the initializer, independently of its
-            // binding pattern. Props still keep their special binding policy.
-            if let Some(call) = declarator.init.as_ref().and_then(extract_call_expression) {
-                process_call_expression(result, call, source);
-            }
+            pattern_calls::process(result, declarator.init.as_ref(), is_define_props, source);
 
             // Track props destructure bindings
             let mut props_destructure = if is_define_props {

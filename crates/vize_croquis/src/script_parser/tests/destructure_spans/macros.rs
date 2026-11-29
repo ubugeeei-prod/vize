@@ -1,8 +1,8 @@
-use super::parse_script_setup;
+use super::super::parse_script_setup;
 use crate::macros::MacroKind;
 use vize_relief::BindingType;
 
-fn bindings(result: &super::super::ScriptParseResult) -> Vec<(&str, BindingType)> {
+fn bindings(result: &super::super::super::ScriptParseResult) -> Vec<(&str, BindingType)> {
     let mut bindings: Vec<_> = result
         .bindings
         .bindings
@@ -119,7 +119,13 @@ fn object_patterns_record_other_macros_once_and_keep_props_destructuring() {
 
 #[test]
 fn unrelated_and_member_calls_do_not_become_destructured_macro_facts() {
-    for call in ["ordinary()", "provider.defineSlots<{ bottom: number }>()"] {
+    for call in [
+        "ordinary()",
+        "provider.defineSlots<{ bottom: number }>()",
+        "defineArt('./Panel.vue')",
+        "defineArtMeta({ title: 'Panel' })",
+        "withDefaults(defineArt('./Panel.vue'), {})",
+    ] {
         let source = format!("const {{ bottom }} = {call};");
         let result = parse_script_setup(&source);
         assert!(result.macros.all_calls().is_empty(), "{source}");
