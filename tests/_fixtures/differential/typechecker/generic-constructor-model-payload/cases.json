@@ -6,20 +6,30 @@
     "positionBase": 1,
     "positions": "authored UTF16 start",
     "comparison": "all production diagnostics in returned order",
-    "missingFields": ["end", "relatedInformation", "raw backend diagnostics"],
+    "missingFields": [
+      "end",
+      "relatedInformation",
+      "raw backend diagnostics"
+    ],
     "native": "unsupported"
   },
   "cases": [
     {
       "id": "bound-instance-payloads",
       "inputs": [
-        { "file": "tsconfig.json", "source": "tsconfig.json.txt" },
-        { "file": "src/App.vue", "source": "App.vue.txt" }
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "src/App.vue",
+          "source": "App.vue.txt"
+        }
       ],
       "diagnostics": [
         {
           "file": "src/App.vue",
-          "line": 25,
+          "line": 32,
           "column": 61,
           "severity": 1,
           "code": 2345,
@@ -27,7 +37,7 @@
         },
         {
           "file": "src/App.vue",
-          "line": 26,
+          "line": 33,
           "column": 84,
           "severity": 1,
           "code": 2345,
@@ -35,7 +45,7 @@
         },
         {
           "file": "src/App.vue",
-          "line": 27,
+          "line": 34,
           "column": 60,
           "severity": 1,
           "code": 2345,
@@ -43,11 +53,19 @@
         },
         {
           "file": "src/App.vue",
-          "line": 28,
+          "line": 35,
           "column": 55,
           "severity": 1,
           "code": 2345,
           "message": "Argument of type 'number' is not assignable to parameter of type 'string[]'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 37,
+          "column": 65,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
         }
       ]
     }

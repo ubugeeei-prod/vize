@@ -10,5 +10,6 @@ constructs the component with the bound props instead, which infers `T` from
 `modelValue`. The fixture checks that the payload is the bound `string[]` for
 both listener spellings and under `v-if`, that a lone generic constructor
 without `$emit` is inferred too, and that a non-generic constructor keeps its
-declared `number` payload. The four diagnostics are the ones vue-tsc 3.3.14
-reports on the same file.
+declared `number` payload. An intersection whose generic signature types only
+`$emit` reads the bound instance's instantiated `$emit`. The five diagnostics
+are the ones vue-tsc 3.3.14 reports on the same file.

@@ -172,38 +172,64 @@
           "src/UiLibraries.vue": "9265418da4871a811a2b12f6ae6ca0204353d707ac04ceb18259de98753d810e"
         }
       }
+    },
+    {
+      "qualificationRun": "local qualification on the PR head (tests/tooling/ecosystem-producer-qualification.test.ts)",
+      "source": "ce714aedc19bb5e8fc1482ccb8856cd356c719f2",
+      "supersededBy": "#14044 / instantiated bound-constructor $emit payloads",
+      "unchanged": "diagnostics, inputSha256, exit statuses, the restored packet and every generated hash except the GraphAnd3D, NaiveUiOptionsApi, PrimeVueOptionsApi and UiLibraries entries, which move only because their bound factories also keep a higher-order capture and their listener arguments also read the instantiated $emit",
+      "virtualTsSha256Delta": {
+        "baseline": {
+          "src/GraphAnd3D.vue": "029b08f8960e84d7a61643aead57f4e8947d3033e195ae6c21b6f8002e8b6385",
+          "src/NaiveUiOptionsApi.vue": "fd5cf2fd218699b68d6054e33f4dc98b3773fad7f7c067e7292ddb3091792795",
+          "src/PrimeVueOptionsApi.vue": "a86b2d6d8407da4a2aae29344ec21b20a0d3a695189424b044f50a2e281fd4f0",
+          "src/UiLibraries.vue": "be0be5e389e28bc2d586aefb12e193769cdf824f27f6f5509745939c84b99300"
+        },
+        "negative": {
+          "src/GraphAnd3D.vue": "075cefb7a359c5c629b0caf19f05896b6b56fa45a3d40b893df974468cf349fe",
+          "src/NaiveUiOptionsApi.vue": "b0b1e54254c7f86fcd52d1b37c125233f98cbec3f35d493093dd4ebfaa1418d8",
+          "src/PrimeVueOptionsApi.vue": "6afcd1394b4f9b898def4c6512e699610085591cc372b149ac1281e6e027b30b",
+          "src/UiLibraries.vue": "cc9e9f4060b371973a5fac21b752cfd6549d4dd2848f00f8f05bbb6fbc5d54e6"
+        },
+        "positive": {
+          "src/GraphAnd3D.vue": "c0a60e2fb262c70656ed089818d452dedd6ef129f64af712239357c12791c7bb",
+          "src/NaiveUiOptionsApi.vue": "fd5cf2fd218699b68d6054e33f4dc98b3773fad7f7c067e7292ddb3091792795",
+          "src/PrimeVueOptionsApi.vue": "a86b2d6d8407da4a2aae29344ec21b20a0d3a695189424b044f50a2e281fd4f0",
+          "src/UiLibraries.vue": "d05cb8a3ce56ae59818e3cffbeb82ee27606ac1505179b90486fba2bc21aef23"
+        }
+      }
     }
   ],
   "virtualTsSha256": {
     "baseline": {
       "src/ComposablesAndRouting.vue": "e1fb8fd4f08c97b400ef02e2545a67230f1ab05df5bcc5fce918659dfaaff9f5",
-      "src/GraphAnd3D.vue": "029b08f8960e84d7a61643aead57f4e8947d3033e195ae6c21b6f8002e8b6385",
+      "src/GraphAnd3D.vue": "151f58eca3bc6ba1b05c9780dccd9b4229ae03be571d8d1d3b446d8ccef2ff9e",
       "src/MediaAndDataViz.vue": "9a66a799ef9482fd8c5685c118bba789f408a9945b4f2a70fe7c834ff69862b6",
-      "src/NaiveUiOptionsApi.vue": "fd5cf2fd218699b68d6054e33f4dc98b3773fad7f7c067e7292ddb3091792795",
-      "src/PrimeVueOptionsApi.vue": "a86b2d6d8407da4a2aae29344ec21b20a0d3a695189424b044f50a2e281fd4f0",
-      "src/UiLibraries.vue": "be0be5e389e28bc2d586aefb12e193769cdf824f27f6f5509745939c84b99300",
+      "src/NaiveUiOptionsApi.vue": "49798b973fcf1c4c712c3ca12add49f00be47a5e63ccae1fd9f9808acc199165",
+      "src/PrimeVueOptionsApi.vue": "256312ee7878134439a0372aab7b3726f68573a4a20dabdb87c6184f8debdeb4",
+      "src/UiLibraries.vue": "b9850be609886d11958b26db8d3743ca55fd1129ad0388f25ddfe0fb0a453d11",
       "src/types.ts": "fd3d5212f52dd73c3ada8bcfd804262bddba7dacf8f9f62e749c4ad072ac773b",
       "src/vendors/nuxt-ui-component.ts": "335393724dae043a042cb96e66622d5b329bb2614bdcda915ca1403e6b4d3429",
       "src/vendors/vue-select.ts": "e2a9154cbef22004c61d9fedb2610eda4842466066b4a20ec8a0933755fc9e57"
     },
     "negative": {
       "src/ComposablesAndRouting.vue": "7ef8d90b67c3b6f72546b82dc07a1396ab09177a903079ecb2984c4aae0c7663",
-      "src/GraphAnd3D.vue": "075cefb7a359c5c629b0caf19f05896b6b56fa45a3d40b893df974468cf349fe",
+      "src/GraphAnd3D.vue": "f5d3adfbc56432a77b2d762f0d50d15f131ce9e9d91a9d2376f74f159784df3b",
       "src/MediaAndDataViz.vue": "5f290a4ba2b0f01b70d07c13e0bd16c8587a2c01755b0f19142a012f03f08ebb",
-      "src/NaiveUiOptionsApi.vue": "b0b1e54254c7f86fcd52d1b37c125233f98cbec3f35d493093dd4ebfaa1418d8",
-      "src/PrimeVueOptionsApi.vue": "6afcd1394b4f9b898def4c6512e699610085591cc372b149ac1281e6e027b30b",
-      "src/UiLibraries.vue": "cc9e9f4060b371973a5fac21b752cfd6549d4dd2848f00f8f05bbb6fbc5d54e6",
+      "src/NaiveUiOptionsApi.vue": "8b919f7b69d86efc51f8cbaf946f29e2f90a27f63e83d3b1bd69375064a0ee1c",
+      "src/PrimeVueOptionsApi.vue": "c158bb9d6a3050e58290bae5ca8c2d434a388e3d812fd49bffbeedf29072c498",
+      "src/UiLibraries.vue": "404074c42535b12fdd4c2c1dadbc0a2e7b98088298989bf4d267031c83101c6e",
       "src/types.ts": "fd3d5212f52dd73c3ada8bcfd804262bddba7dacf8f9f62e749c4ad072ac773b",
       "src/vendors/nuxt-ui-component.ts": "335393724dae043a042cb96e66622d5b329bb2614bdcda915ca1403e6b4d3429",
       "src/vendors/vue-select.ts": "e2a9154cbef22004c61d9fedb2610eda4842466066b4a20ec8a0933755fc9e57"
     },
     "positive": {
       "src/ComposablesAndRouting.vue": "e1fb8fd4f08c97b400ef02e2545a67230f1ab05df5bcc5fce918659dfaaff9f5",
-      "src/GraphAnd3D.vue": "c0a60e2fb262c70656ed089818d452dedd6ef129f64af712239357c12791c7bb",
+      "src/GraphAnd3D.vue": "77e409d8d4ec99608de0493829b3593baf8429d5613345233ecc64f70d6330eb",
       "src/MediaAndDataViz.vue": "9a66a799ef9482fd8c5685c118bba789f408a9945b4f2a70fe7c834ff69862b6",
-      "src/NaiveUiOptionsApi.vue": "fd5cf2fd218699b68d6054e33f4dc98b3773fad7f7c067e7292ddb3091792795",
-      "src/PrimeVueOptionsApi.vue": "a86b2d6d8407da4a2aae29344ec21b20a0d3a695189424b044f50a2e281fd4f0",
-      "src/UiLibraries.vue": "d05cb8a3ce56ae59818e3cffbeb82ee27606ac1505179b90486fba2bc21aef23",
+      "src/NaiveUiOptionsApi.vue": "49798b973fcf1c4c712c3ca12add49f00be47a5e63ccae1fd9f9808acc199165",
+      "src/PrimeVueOptionsApi.vue": "256312ee7878134439a0372aab7b3726f68573a4a20dabdb87c6184f8debdeb4",
+      "src/UiLibraries.vue": "78ffeb44fa5c7608bddd501e98b3df4c92752395e70fa17a2ff748141964cc2e",
       "src/types.ts": "fd3d5212f52dd73c3ada8bcfd804262bddba7dacf8f9f62e749c4ad072ac773b",
       "src/vendors/nuxt-ui-component.ts": "335393724dae043a042cb96e66622d5b329bb2614bdcda915ca1403e6b4d3429",
       "src/vendors/vue-select.ts": "e2a9154cbef22004c61d9fedb2610eda4842466066b4a20ec8a0933755fc9e57"

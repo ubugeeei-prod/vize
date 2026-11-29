@@ -6,7 +6,8 @@ use super::real_vue::create_project_case;
 /// props, as vue-tsc's `new Component(props)` does. Its `update:modelValue`
 /// payload is then the bound `modelValue` type instead of the erased
 /// `unknown`, under a `v-if` too, while a non-generic constructor keeps its
-/// declared payload.
+/// declared payload. An intersection whose generic signature types only
+/// `$emit` reads the bound instance's instantiated `$emit`.
 #[test]
 fn generic_constructor_listeners_read_the_props_bound_instance() {
     if resolve_test_tsgo_binary().is_none() {
@@ -41,22 +42,27 @@ fn generic_constructor_listeners_read_the_props_bound_instance() {
             (
                 "src/App.vue",
                 Some(2345),
-                "25:61:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+                "32:61:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
             ),
             (
                 "src/App.vue",
                 Some(2345),
-                "26:84:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+                "33:84:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
             ),
             (
                 "src/App.vue",
                 Some(2345),
-                "27:60:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+                "34:60:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
             ),
             (
                 "src/App.vue",
                 Some(2345),
-                "28:55:error Argument of type 'number' is not assignable to parameter of type 'string[]'.",
+                "35:55:error Argument of type 'number' is not assignable to parameter of type 'string[]'.",
+            ),
+            (
+                "src/App.vue",
+                Some(2345),
+                "37:65:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
             ),
         ]
     );
