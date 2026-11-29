@@ -7,9 +7,8 @@ fn reused_dom_name_targets_keep_namespace_and_tag_boundaries() {
         "{padding}<video :srcObject.prop=\"null\" :width.prop=\"0\" /><svg><a :href.prop=\"null\" :id.prop=\"0\" /></svg><a :href.prop=\"null\" /><video :width.prop=\"0\" />"
     );
     let output = generate_template_at(&template, false, "const ready = true;", 0);
-    let code = output.code;
+    let code = &output.code;
     assert_eq!(code.matches("  let __vize_native_key_").count(), 3);
-    assert_eq!(code.matches("// __vize_native_key_site_").count(), 3);
     assert_eq!(code.matches("  void __vize_native_key_").count(), 3);
     assert_eq!(
         code.matches("Partial<__vize_dom_name<HTMLElementTagNameMap, \"video\">>")
@@ -32,25 +31,40 @@ fn reused_dom_name_targets_keep_namespace_and_tag_boundaries() {
         .collect::<Vec<_>>();
     let writes = code
         .lines()
-        .filter_map(|line| line.split_once("// __vize_native_key_site_").map(|_| line))
+        .filter_map(|line| line.strip_prefix("  __vize_native_key_"))
         .collect::<Vec<_>>();
     let expected = [
-        format!(
-            "  __vize_native_key_{} = {{ \"width\": undefined as never }}; // __vize_native_key_site_{}",
-            ids[0], ids[1]
-        ),
-        format!(
-            "  __vize_native_key_{} = {{ \"id\": undefined as never }}; // __vize_native_key_site_{}",
-            ids[2], ids[3]
-        ),
-        format!(
-            "  __vize_native_key_{} = {{ \"width\": undefined as never }}; // __vize_native_key_site_{}",
-            ids[0], ids[5]
-        ),
+        format!("{} = {{ \"width\": undefined as never }};", ids[0]),
+        format!("{} = {{ \"id\": undefined as never }};", ids[2]),
+        format!("{} = {{ \"width\": undefined as never }};", ids[0]),
     ];
     assert_eq!(
         writes, expected,
         "every write keeps its original namespace/tag target"
+    );
+    let actual_keys = output
+        .mapping
+        .spans()
+        .iter()
+        .filter_map(|span| {
+            let name = code.get(span.gen_range.clone())?;
+            matches!(name, "\"srcObject\"" | "\"width\"" | "\"href\"" | "\"id\"")
+                .then(|| (span.src_range.clone(), name.to_owned()))
+        })
+        .collect::<Vec<_>>();
+    let expected_keys = template
+        .match_indices(".prop=")
+        .map(|(end, _)| {
+            let start = template.get(..end).unwrap().rfind(':').unwrap() + 1;
+            (
+                start..end,
+                format!("\"{}\"", template.get(start..end).unwrap()),
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        actual_keys, expected_keys,
+        "complete source ownership across namespaces"
     );
 }
 

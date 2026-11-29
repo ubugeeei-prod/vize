@@ -286,11 +286,7 @@ fn emit_dom_property_name(
     push_ts_string_literal(ts, key);
     let key_end = ts.len();
     if matches!(target, NameTarget::Reuse(_)) {
-        append!(
-            *ts,
-            ": undefined as never }}; // __vize_native_key_site_{}\n",
-            location.span.start
-        );
+        ts.push_str(": undefined as never };\n");
     } else {
         append!(
             *ts,

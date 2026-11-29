@@ -40,15 +40,16 @@ fn dom_names_share_one_lookup_and_retain_every_check_and_mapping() {
                 line.strip_prefix("  const __vize_native_key_")
                     .or_else(|| line.strip_prefix("  let __vize_native_key_"))
                     .map(|tail| tail.split(':').next().unwrap())
-                    .or_else(|| {
-                        line.split_once("// __vize_native_key_site_")
-                            .map(|(_, id)| id)
-                    })
             })
             .collect::<Vec<_>>();
         assert_eq!(
-            actual, expected,
-            "every name declaration/write stays ordered"
+            actual,
+            if checks == 8192 {
+                &expected[..1]
+            } else {
+                &expected[..]
+            },
+            "complete typed declaration sequence"
         );
         let reads = output
             .code
@@ -68,11 +69,11 @@ fn dom_names_share_one_lookup_and_retain_every_check_and_mapping() {
             let writes = output
                 .code
                 .lines()
-                .filter_map(|line| line.split_once("// __vize_native_key_site_").map(|_| line))
+                .filter_map(|line| line.strip_prefix("  __vize_native_key_"))
                 .collect::<Vec<_>>();
-            let expected_writes = expected.iter().skip(1).map(|id| {
-                format!("  __vize_native_key_{} = {{ \"srcObject\": undefined as never }}; // __vize_native_key_site_{id}", expected[0])
-            }).collect::<Vec<_>>();
+            let expected_write =
+                format!("{} = {{ \"srcObject\": undefined as never }};", expected[0]);
+            let expected_writes = vec![expected_write; checks - 1];
             assert_eq!(
                 writes, expected_writes,
                 "complete constrained write sequence"
