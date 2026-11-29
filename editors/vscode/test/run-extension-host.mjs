@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { shellLauncher, windowsLauncher } from "../../../tools/support/process-launcher.ts";
-import { retainHostOutputBeforeCleanup } from "./host-output.mjs";
+import { retainHostOutputBeforeCleanup } from "./host-output.ts";
 
 export async function runExtensionHost(extensionDevelopmentPath, runTests) {
   const fixtureWorkspacePath = path.join(
