@@ -318,7 +318,7 @@ fn separate_self_map_composes_imports_unicode_and_retained_authored_members() {
     std::fs::write(&path, &before).unwrap();
     let map_path = dir.path().join("Separate.vue.d.ts.map");
     std::fs::write(&map_path, builder.into_sourcemap().to_json_string()).unwrap();
-    super::super::declaration_outputs::rewrite_declaration_outputs(dir.path()).unwrap();
+    crate::batch::executor::declaration_outputs::rewrite_declaration_outputs(dir.path()).unwrap();
     let after = std::fs::read_to_string(&path).unwrap();
     assert_eq!(
         after,
