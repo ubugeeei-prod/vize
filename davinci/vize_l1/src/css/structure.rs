@@ -271,7 +271,7 @@ impl<'a> StyleSheet<'a> {
     /// Read `source`, which starts at file offset `base`, with one language's
     /// lexical rules.
     pub(super) fn read(source: &'a str, base: u32, lexis: &Lexis) -> Self {
-        let mut builder = Builder::<true>::new(source, base, lexis);
+        let mut builder = Builder::new(source, base, lexis, ());
         if lexis.indented {
             indented::read(&mut builder);
         } else {
@@ -280,13 +280,16 @@ impl<'a> StyleSheet<'a> {
         builder.finish()
     }
 
-    /// CSS class facts consume only block preludes. Use the same structural
-    /// reader and comment handling without storing unused declaration nodes.
-    /// This private projection never escapes as a public authored structure.
-    pub(super) fn read_braced_block_preludes(source: &'a str, lexis: &Lexis) -> Self {
-        let mut builder = Builder::<false>::new(source, 0, lexis);
+    /// Observe block preludes with the structural reader's comment handling,
+    /// without retaining nodes. Returns the same lexical termination status.
+    pub(super) fn visit_braced_block_preludes(
+        source: &'a str,
+        lexis: &Lexis,
+        visitor: impl FnMut(&[u8]),
+    ) -> bool {
+        let mut builder = Builder::new(source, 0, lexis, BlockPreludes(visitor));
         braced::read(&mut builder);
-        builder.finish()
+        builder.sheet.terminated
     }
 }
 
@@ -313,14 +316,34 @@ impl Prelude {
 }
 
 /// Collects nodes as a reader finds them. Offsets are block-relative.
-struct Builder<'a, const KEEP_STATEMENTS: bool = true> {
+struct Builder<'a, S = ()> {
     sheet: StyleSheet<'a>,
     /// The innermost open block; closing it reopens its parent.
     open: Option<u32>,
+    sink: S,
 }
 
-impl<'a, const KEEP_STATEMENTS: bool> Builder<'a, KEEP_STATEMENTS> {
-    fn new(source: &'a str, base: u32, lexis: &Lexis) -> Self {
+trait NodeSink {
+    const STORE_NODES: bool;
+    fn block(&mut self, code: &[u8]);
+}
+
+impl NodeSink for () {
+    const STORE_NODES: bool = true;
+    fn block(&mut self, _code: &[u8]) {}
+}
+
+struct BlockPreludes<F>(F);
+
+impl<F: FnMut(&[u8])> NodeSink for BlockPreludes<F> {
+    const STORE_NODES: bool = false;
+    fn block(&mut self, code: &[u8]) {
+        (self.0)(code);
+    }
+}
+
+impl<'a, S: NodeSink> Builder<'a, S> {
+    fn new(source: &'a str, base: u32, lexis: &Lexis, sink: S) -> Self {
         Self {
             sheet: StyleSheet {
                 source,
@@ -332,6 +355,7 @@ impl<'a, const KEEP_STATEMENTS: bool> Builder<'a, KEEP_STATEMENTS> {
                 terminated: true,
             },
             open: None,
+            sink,
         }
     }
     fn span(&self, start: usize, end: usize) -> Span {
@@ -357,6 +381,11 @@ impl<'a, const KEEP_STATEMENTS: bool> Builder<'a, KEEP_STATEMENTS> {
 
     /// A prelude that opens a block at `block_start`.
     fn open(&mut self, prelude: Prelude, block_start: usize) {
+        if !S::STORE_NODES {
+            let span = self.span(prelude.start, prelude.end);
+            self.sink.block(self.sheet.code(span).as_bytes());
+            return;
+        }
         let index = self.sheet.nodes.len() as u32;
         self.push(prelude, Some(block_start));
         self.open = Some(index);
@@ -364,6 +393,9 @@ impl<'a, const KEEP_STATEMENTS: bool> Builder<'a, KEEP_STATEMENTS> {
 
     /// Close the innermost open block at `end`; a close without one is stray.
     fn close(&mut self, end: usize) {
+        if !S::STORE_NODES {
+            return;
+        }
         let span_end = self.sheet.base + end as u32;
         match self
             .open
@@ -379,7 +411,7 @@ impl<'a, const KEEP_STATEMENTS: bool> Builder<'a, KEEP_STATEMENTS> {
 
     /// A statement whose terminator ends at `terminated`.
     fn statement(&mut self, prelude: Prelude, terminated: usize) {
-        if !KEEP_STATEMENTS {
+        if !S::STORE_NODES {
             return;
         }
         self.push(prelude, None);

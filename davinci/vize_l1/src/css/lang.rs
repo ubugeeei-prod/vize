@@ -42,11 +42,10 @@ impl StyleLanguage {
     /// unterminated string or comment). Imports are not followed.
     #[must_use]
     pub fn authored_classes(self, source: &str) -> Option<AuthoredClasses> {
-        let sheet = if matches!(self, Self::Css) {
-            StyleSheet::read_braced_block_preludes(source, &css::LEXIS)
-        } else {
-            self.structure(source, 0)
-        };
+        if matches!(self, Self::Css) {
+            return css::read_authored_classes(source);
+        }
+        let sheet = self.structure(source, 0);
         match self {
             Self::Css => css::authored_classes(&sheet),
             Self::Scss => nested::authored_classes(&sheet, nested::Dialect::Scss),

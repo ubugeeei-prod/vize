@@ -15,6 +15,16 @@ pub(super) const LEXIS: Lexis = Lexis {
     construct: shared,
 };
 
+/// The same block preludes and selector policy, consumed without node storage.
+pub(super) fn read_authored_classes(source: &str) -> Option<AuthoredClasses> {
+    let mut classes = BTreeSet::new();
+    let mut known = true;
+    let terminated = StyleSheet::visit_braced_block_preludes(source, &LEXIS, |prelude| {
+        known &= collect_classes_from_selector_prelude(prelude, &mut classes).is_some();
+    });
+    (known && terminated).then(|| AuthoredClasses::new(classes, !source.contains("#{")))
+}
+
 /// Simple authored class selectors from rule preludes. Declarations are never
 /// scanned, so values such as `url(./asset.png)` cannot become fake module
 /// keys. Interpolation syntax left in a CSS block names classes no scan can see.
