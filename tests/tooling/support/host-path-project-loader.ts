@@ -69,12 +69,29 @@ export function hostPathLayoutForOriginalLaw(layout: HostPathLayout): HostPathLa
   }
   if (layout.foundation === legacyStringHostPathLayout.foundation) {
     assert.deepEqual(layout, legacyStringHostPathLayout, "unknown legacy-string host path layout");
+    const frozenBytes = readFileSync(
+      new URL("../../_fixtures/tooling/host-path-string-spelling-14010.json", import.meta.url),
+    );
+    assert.equal(
+      createHash("sha256").update(frozenBytes).digest("hex"),
+      "1cc934e6fffccf042d62f3fa6e3061b17181cd7b6b6f3ced04b7675417e7c90a",
+      "the original string bridge source record must remain frozen",
+    );
+    const frozen = JSON.parse(frozenBytes.toString("utf8")) as {
+      schema: string;
+      source: string;
+      bytes: number;
+      sourceBase64: string;
+    };
+    assert.equal(frozen.schema, "vize.host-path-string-spelling-source-successor.v1");
+    assert.equal(frozen.source, "davinci/vize_l0/src/js_str_legacy.rs");
     const legacyStringBytes = readFileSync(
       new URL("../../../davinci/vize_l0/src/js_str_legacy.rs", import.meta.url),
     );
-    assert.equal(
-      createHash("sha256").update(legacyStringBytes).digest("hex"),
-      "ed333eb9761829c6e9c683b3a965c0c3352e5f5def2ffb1b93e463bc80641af7",
+    assert.equal(legacyStringBytes.length, frozen.bytes);
+    assert.deepEqual(
+      legacyStringBytes,
+      Buffer.from(frozen.sourceBase64, "base64"),
       "the complete OXC string bridge must retain its authenticated source",
     );
     return record.reference;
