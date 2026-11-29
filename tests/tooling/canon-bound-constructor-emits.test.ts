@@ -6,6 +6,7 @@ import { test } from "node:test";
 import ts from "typescript";
 import { beforeGenericConstructorBoundEmits } from "../../tools/support/compat/content-mapper/generic-constructor-bound-emits-transition.ts";
 import { beforeGenericConstructorBoundInstance } from "../../tools/support/compat/content-mapper/generic-constructor-bound-instance-transition.ts";
+import { beforeBoundConstructorContext } from "../../tools/support/compat/content-mapper/bound-constructor-context-transition.ts";
 
 const repo = new URL("../../", import.meta.url);
 const read = (path: string) => fs.readFileSync(new URL(path, repo), "utf8");
@@ -18,7 +19,7 @@ const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 
 void test("bound emit source custody restores only the two exact predecessor images", () => {
   for (const file of record.files) {
-    const current = read(file.path);
+    const current = beforeBoundConstructorContext(file.path, read(file.path));
     assert.equal(Buffer.byteLength(current), file.after.bytes);
     assert.equal(hash(current), file.after.sha256);
     const previous = beforeGenericConstructorBoundEmits(file.path, current);
