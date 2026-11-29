@@ -4,6 +4,7 @@ import os
 import pathlib
 import platform
 import re
+import shutil
 import statistics
 import subprocess
 
@@ -168,5 +169,15 @@ for role,reader in [('base','selected'),('head','old'),('head','full'),('head','
         raw = lines[0].split(',')[0].strip() if lines else ''
         receipt['retiredUserInstructions'][f'{role}:{reader}:{dataset}'] = int(raw) if raw.isdigit() else None
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+if darwin:
+    replay = out/'replay'
+    replay.mkdir()
+    for role in ['base','head']:
+        shutil.copy2(receipt['roles'][role]['binary'], replay/(role+'-css-observer'))
+    for path in paths:
+        destination = replay/'corpus'/path
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(corpus/path,destination)
+    (replay/'paths.json').write_text(json.dumps(paths,indent=2))
 counts = [value for values in receipt['retiredUserInstructions'].values() for value in (values if isinstance(values,list) else [values])]
 assert all(value is not None and value > 1_000_000 for value in counts), 'CI_PMU_UNAVAILABLE: absent or implausibly small counters cannot qualify the retired-instruction condition; all functional and timing evidence is retained'
