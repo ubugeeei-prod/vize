@@ -122,7 +122,14 @@ pub(super) fn emit_scope_closures(
         moved_names =
             super::expect_owner_splices::native_name_owners(root, summary, enabled, streams);
         let target = check_options.accepts_vue3_intrinsic_attrs();
-        super::native_prop_names::emit(ts, mappings, root, template_offset, (target, &moved_names));
+        super::native_prop_names::emit(
+            ts,
+            mappings,
+            root,
+            template_offset,
+            (target, &moved_names),
+            (summary, options.script_content, parses),
+        );
     }
     let dynamic_aliases = super::dynamic_component::DynamicComponentAliases::collect(
         summary,

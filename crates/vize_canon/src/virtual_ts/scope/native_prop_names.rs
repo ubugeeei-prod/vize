@@ -11,7 +11,11 @@ use crate::{
     },
 };
 use vize_carton::{FxHashSet, append, is_native_tag};
+use vize_croquis::script_parser::ScriptParses;
 use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+
+mod isolation;
+use isolation::NameCheckChunks;
 
 /// `moved` holds the expectation owners whose checks are emitted at their
 /// splice point (`expect_owner_splices`) instead: a name check reads no
@@ -22,7 +26,13 @@ pub(super) fn emit(
     root: &RootNode<'_>,
     offset: u32,
     (vue3_compiler_target, moved): (bool, &FxHashSet<(u32, u32)>),
+    (summary, script, parses): (
+        &vize_croquis::Croquis,
+        Option<&str>,
+        Option<&ScriptParses<'_>>,
+    ),
 ) {
+    let owner = (root, summary, script, parses);
     let expected_native_owners =
         if vue3_compiler_target && root.source.contains("@vue-expect-error") {
             TemplateDiagnosticDirectives::for_root(root, 0)
@@ -45,9 +55,11 @@ pub(super) fn emit(
         expected_native_owners: &expected_native_owners,
         moved,
     };
+    let mut chunks = NameCheckChunks::default();
     for child in &root.children {
-        visit(ts, mappings, child, &context);
+        visit(ts, mappings, child, &context, &mut chunks, owner);
     }
+    chunks.finish_run(ts);
 }
 
 struct VisitContext<'a> {
@@ -55,6 +67,20 @@ struct VisitContext<'a> {
     vue3_compiler_target: bool,
     expected_native_owners: &'a FxHashSet<(usize, usize)>,
     moved: &'a FxHashSet<(u32, u32)>,
+}
+
+type IsolationOwner<'a, 'template, 'script> = (
+    &'a RootNode<'template>,
+    &'a vize_croquis::Croquis,
+    Option<&'a str>,
+    Option<&'a ScriptParses<'script>>,
+);
+
+/// Only ordinary direct emission carries chunks. Relocated expectation owners
+/// use the public helper unchanged and keep all their checks in one interval.
+struct NameChunkContext<'a, 'template, 'script> {
+    chunks: &'a mut NameCheckChunks,
+    owner: IsolationOwner<'a, 'template, 'script>,
 }
 
 /// Whether `element` has its own attribute-name checks.
@@ -75,6 +101,8 @@ fn visit(
     mappings: &mut Vec<VizeMapping>,
     child: &TemplateChildNode<'_>,
     context: &VisitContext<'_>,
+    chunks: &mut NameCheckChunks,
+    owner: IsolationOwner<'_, '_, '_>,
 ) {
     let TemplateChildNode::Element(element) = child else {
         return;
@@ -86,6 +114,7 @@ fn visit(
         .iter()
         .any(|prop| matches!(prop, PropNode::Directive(d) if d.name == "slot"));
     if fragment && !slot_template {
+        chunks.finish_run(ts);
         emit_fragment_prop_names(ts, mappings, element, offset);
     }
     // Vue 3 accepts intrinsic names that `NativeElements` does not list.
@@ -104,10 +133,19 @@ fn visit(
         && (!context.vue3_compiler_target || expected_owner)
         && (context.moved.is_empty() || !context.moved.contains(&span))
     {
-        emit_element_names(ts, mappings, element, offset);
+        emit_element_names_inner(
+            ts,
+            mappings,
+            element,
+            offset,
+            Some(NameChunkContext {
+                chunks: &mut *chunks,
+                owner,
+            }),
+        );
     }
     for child in &element.children {
-        visit(ts, mappings, child, context);
+        visit(ts, mappings, child, context, chunks, owner);
     }
 }
 
@@ -117,6 +155,16 @@ pub(super) fn emit_element_names(
     mappings: &mut Vec<VizeMapping>,
     element: &vize_relief::ElementNode<'_>,
     offset: u32,
+) {
+    emit_element_names_inner(ts, mappings, element, offset, None);
+}
+
+fn emit_element_names_inner(
+    ts: &mut crate::virtual_ts::TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    element: &vize_relief::ElementNode<'_>,
+    offset: u32,
+    mut isolation: Option<NameChunkContext<'_, '_, '_>>,
 ) {
     for prop in &element.props {
         let (name, location) = match prop {
@@ -129,6 +177,9 @@ pub(super) fn emit_element_names(
                     continue;
                 }
                 if binds_dom_property(directive) {
+                    if let Some(context) = &mut isolation {
+                        context.chunks.finish_run(ts);
+                    }
                     emit_dom_property_name(
                         ts,
                         mappings,
@@ -153,6 +204,9 @@ pub(super) fn emit_element_names(
         ) else {
             continue;
         };
+        if let Some(context) = &mut isolation {
+            context.chunks.before_check(ts, mappings.len());
+        }
         let partial = crate::virtual_ts::generated_names::lib("Partial");
         append!(
             *ts,
@@ -173,6 +227,9 @@ pub(super) fn emit_element_names(
                 ..(offset + location.span.end) as usize,
             sub_spans: Vec::new(),
         });
+        if let Some(context) = &mut isolation {
+            context.chunks.after_check(ts, mappings, context.owner);
+        }
     }
 }
 

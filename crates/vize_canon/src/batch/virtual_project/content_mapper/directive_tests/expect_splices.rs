@@ -272,3 +272,176 @@ fn listener_owner_splices_preserve_whole_stream_interpolation_isolation() {
         );
     }
 }
+
+type NativeKeyRow = (
+    usize,
+    usize,
+    std::string::String,
+    usize,
+    usize,
+    usize,
+    usize,
+);
+
+/// Every actual native/fragment key row, including the public protocol kind and
+/// feature bits. Other prop-value/name navigation copies are not these checks.
+fn native_key_rows(
+    result: &super::super::protocol::ContentMapperTransform,
+) -> Result<Vec<NativeKeyRow>, std::string::String> {
+    let text = result.text.as_str();
+    let mut rows = Vec::new();
+    for span in &result.mappings {
+        let [generated, length, original, original_length, kind, features] = span.0;
+        let before = text.get(..generated).ok_or("invalid key start")?;
+        let line = before.rfind('\n').map_or(0, |at| at + 1);
+        let prefix = &before[line..];
+        if prefix.contains("const __vize_native_key_")
+            || prefix.contains("const __vize_fragment_prop_")
+        {
+            let key = text
+                .get(generated..generated + length)
+                .ok_or("invalid key range")?;
+            rows.push((
+                original,
+                original_length,
+                key.to_owned(),
+                kind,
+                features,
+                generated,
+                length,
+            ));
+        }
+    }
+    rows.sort_by_key(|row| row.0);
+    Ok(rows)
+}
+
+#[test]
+fn isolated_native_runs_keep_large_moved_expectations_and_barriers_owned()
+-> Result<(), std::string::String> {
+    const OPEN: &str = "  void (() => {\n";
+    let ordinary = "<p class=\"ok\" />\n".repeat(512);
+    // A moved owner itself exceeds the isolation threshold. It must still use
+    // main's unwrapped helper, rather than separating its expectation interval.
+    let names = (0..513)
+        .map(|index| format!("wrong-{index}"))
+        .collect::<Vec<_>>();
+    let attrs = names
+        .iter()
+        .map(|name| format!("{name}=\"x\""))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let owner = format!("<input {attrs} :value=\"memo\" />");
+    for barrier in [
+        "<video :srcObject.prop=\"null\" />",
+        "<template v-if=\"true\" unknown=\"x\" />",
+    ] {
+        let source = format!(
+            "<!-- @checkUnknownProps true -->\n{SCRIPT}<template>\n<!-- 日本 🧪 -->\n{ordinary}<!-- @vue-expect-error -->{owner}\n{barrier}\n{ordinary}<p :title=\"memo\" />\n</template>\n"
+        );
+        for diagnostics_only in [false, true] {
+            let options = super::super::ContentMapperTransformOptions::default()
+                .with_diagnostics_only(diagnostics_only);
+            let result = super::super::transform_with_diagnostic_ownership(
+                std::path::Path::new("/project/App.vue"),
+                &source,
+                options,
+                None,
+                Some(Default::default()),
+            )
+            .map_err(|error| format!("{error:?}"))?;
+            let text = result.text.as_str();
+            let chunks = text
+                .split(OPEN)
+                .skip(1)
+                .map(|chunk| {
+                    chunk
+                        .split("  });\n")
+                        .next()
+                        .map_or(0, |body| body.matches("const __vize_native_key_").count())
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(chunks, [256, 256, 256, 256, 1]);
+            let directives = result
+                .diagnostic_directives
+                .as_ref()
+                .ok_or("missing expectation table")?;
+            let expectations = directives
+                .directives
+                .iter()
+                .filter(|row| row.0[4] == DIRECTIVE_POLICY_EXPECT)
+                .collect::<Vec<_>>();
+            assert_eq!(expectations.len(), 1);
+            let [original, original_length, start, end, _, _] = expectations[0].0;
+            let marker = source.find("@vue-expect-error").ok_or("missing marker")?;
+            assert!(original <= marker);
+            assert!(marker + "@vue-expect-error".len() <= original + original_length);
+            assert!(original_length <= "<!-- @vue-expect-error -->".len());
+            let interval = text.get(start..end).ok_or("invalid expectation interval")?;
+            assert_eq!(interval.matches("const __vize_native_key_").count(), 514);
+            assert_eq!(interval.matches(OPEN).count(), 0);
+
+            let rows = native_key_rows(&result)?;
+            let mut expected = Vec::new();
+            for name in names.iter().map(std::string::String::as_str).chain([
+                "class",
+                "value",
+                "title",
+                "srcObject",
+                "unknown",
+            ]) {
+                let marker = if name == "srcObject" {
+                    format!("{name}.prop=")
+                } else {
+                    format!("{name}=")
+                };
+                for (at, _) in source.match_indices(&marker) {
+                    expected.push((at, name.len(), name.to_owned()));
+                }
+            }
+            expected.sort_by_key(|row| row.0);
+            assert_eq!(
+                rows.iter()
+                    .filter(|row| row.2 != "\"")
+                    .map(|row| (row.0, row.1, row.2.clone()))
+                    .collect::<Vec<_>>(),
+                expected,
+                "complete UTF-8 key sequence, including both ordinary runs and moved owner"
+            );
+            let owner_start = source.find(&owner).ok_or("missing owner")?;
+            for row in &rows {
+                if owner_start <= row.0 && row.0 < owner_start + owner.len() {
+                    assert!(start <= row.5 && row.5 + row.6 <= end);
+                } else {
+                    assert!(row.5 + row.6 <= start || end <= row.5);
+                }
+            }
+
+            // The refusal is after every mapped key, so its source insertion
+            // changes no earlier coordinate. Both real paths must retain every
+            // key's text, authored geometry, protocol kind and feature bits.
+            let refused_source = source.replacen(
+                "</template>",
+                "<!-- __vize_native_key_refusal -->\n</template>",
+                1,
+            );
+            let refused = super::super::transform_with_diagnostic_ownership(
+                std::path::Path::new("/project/App.vue"),
+                &refused_source,
+                options,
+                None,
+                Some(Default::default()),
+            )
+            .map_err(|error| format!("{error:?}"))?;
+            assert_eq!(refused.text.as_str().matches(OPEN).count(), 0);
+            let signature = |rows: Vec<NativeKeyRow>| {
+                rows.into_iter()
+                    .map(|row| (row.0, row.1, row.2, row.3, row.4))
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(signature(rows), signature(native_key_rows(&refused)?));
+            assert_eq!(result.diagnostics, refused.diagnostics);
+        }
+    }
+    Ok(())
+}

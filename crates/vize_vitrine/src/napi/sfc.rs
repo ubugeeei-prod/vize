@@ -23,7 +23,9 @@ mod analysis;
 mod batch;
 mod batch_boundary;
 mod batch_helpers;
+mod batch_products;
 mod batch_results;
+mod batch_target_products;
 mod batch_targets;
 #[cfg(test)]
 mod batch_targets_tests;

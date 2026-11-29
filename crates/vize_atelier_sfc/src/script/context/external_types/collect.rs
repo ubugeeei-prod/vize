@@ -17,7 +17,10 @@ use super::modules::{self, ModuleGraph, ModuleId};
 use super::resolution::{canonical_base_file, path_key, project::Project};
 use super::walk::{RequestedExports, TypeDependency, Walk};
 use super::work::{Step, count};
-use super::{FileTypeSummary, ImportedTypes, ScriptCompileContext, extract_script_summary_binding};
+use super::{
+    BatchDependencyNames, FileTypeSummary, ImportedTypes, ScriptCompileContext,
+    SharedDependencyPaths, extract_script_summary_binding,
+};
 
 impl ScriptCompileContext {
     /// Walk the script's type-bearing imports/re-exports on disk and merge the
@@ -49,6 +52,19 @@ impl ScriptCompileContext {
         filename: &str,
         is_ts: bool,
         selected: Option<&Project>,
+    ) -> Result<ImportedTypes, String> {
+        self.try_collect_imported_types_with_dependency_names(
+            source, filename, is_ts, selected, None,
+        )
+    }
+
+    pub(crate) fn try_collect_imported_types_with_dependency_names(
+        &mut self,
+        source: &str,
+        filename: &str,
+        is_ts: bool,
+        selected: Option<&Project>,
+        names: Option<&BatchDependencyNames>,
     ) -> Result<ImportedTypes, String> {
         if !is_ts {
             return Ok(ImportedTypes::default());
@@ -86,12 +102,13 @@ impl ScriptCompileContext {
             .filter(|project| project.is_configured())
             .or(discovered.as_deref());
 
-        let walked = self.walk_imported_declarations(
+        let walked = self.walk_imported_dependency_products(
             &root.dependencies,
             &bindings,
             base_file,
             project,
             modules::shared(project, current_batch_epoch()).as_deref(),
+            names,
         );
         let mut dependencies = walked.files;
         let mut imports = root.imports;
@@ -114,10 +131,17 @@ impl ScriptCompileContext {
         }
         inputs.sort();
         inputs.dedup();
-        dependencies = sorted_union(dependencies, inputs);
+        let shared_dependencies = if let Some(mut shared) = walked.shared_files {
+            shared.extend_owned(inputs);
+            Some(shared)
+        } else {
+            dependencies = sorted_union(dependencies, inputs);
+            None
+        };
         Ok(ImportedTypes {
             imports,
             dependencies,
+            shared_dependencies,
             declarations: walked.declarations,
             bindings: walked.bound,
         })
@@ -154,6 +178,7 @@ impl ScriptCompileContext {
     /// Outside a batch nothing may be reused across compiles, so one walk over
     /// a graph of its own merges the bound declarations and then every walked
     /// module, and returns no declarations.
+    #[cfg(test)]
     pub(super) fn walk_imported_declarations(
         &mut self,
         roots: &[TypeDependency],
@@ -161,6 +186,18 @@ impl ScriptCompileContext {
         base_file: &Path,
         project: Option<&Project>,
         shared: Option<&ModuleGraph>,
+    ) -> Walked {
+        self.walk_imported_dependency_products(roots, bindings, base_file, project, shared, None)
+    }
+
+    fn walk_imported_dependency_products(
+        &mut self,
+        roots: &[TypeDependency],
+        bindings: &[ImportBinding],
+        base_file: &Path,
+        project: Option<&Project>,
+        shared: Option<&ModuleGraph>,
+        names: Option<&BatchDependencyNames>,
     ) -> Walked {
         let all = RequestedExports::All;
         let requests = roots.iter().enumerate().filter_map(|(index, dependency)| {
@@ -230,8 +267,15 @@ impl ScriptCompileContext {
             walked.declarations.push(Arc::clone(declarations));
             count(Step::Dependency, closure.files.len());
             // One closure's names are already sorted and distinct.
-            let files = closure.files.iter().filter_map(|id| name(graph, id));
-            walked.files = sorted_union(std::mem::take(&mut walked.files), files.collect());
+            if let Some(names) = names {
+                walked
+                    .shared_files
+                    .get_or_insert_with(Default::default)
+                    .push_chunk(names.module_names(graph, &closure));
+            } else {
+                let files = closure.files.iter().filter_map(|id| name(graph, id));
+                walked.files = sorted_union(std::mem::take(&mut walked.files), files.collect());
+            }
         }
         walked
     }
@@ -270,6 +314,7 @@ pub(super) struct Walked {
     pub(super) imports: Vec<(String, String)>,
     /// The sorted dependency names.
     pub(super) files: Vec<String>,
+    pub(super) shared_files: Option<Box<SharedDependencyPaths>>,
     /// The declarations of each walk, by name.
     pub(super) declarations: Vec<Arc<Declarations>>,
     /// The declarations the script's named imports bind.

@@ -64802,6 +64802,46 @@
       }
     },
     {
+      "id": "typechecker/giant-native-name-isolation/checked-512-name-boundary",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::native_prop_anchors::giant_native_name_checks_keep_complete_authored_diagnostics",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "giant-native-name-isolation/tsconfig.json.txt",
+          "sha256": "99bc4a9b8433cb7d1d375b1ae160ff04e00a8acb12ee88c266b41fe9445503c9"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "giant-native-name-isolation/App.vue.txt",
+          "sha256": "e406323f7f2a8a4e374d50254daa8feba98b66543e799e844e82f51d43efee56"
+        },
+        {
+          "file": "cases.json",
+          "path": "giant-native-name-isolation/cases.json",
+          "sha256": "3a5559465ce3dd8752b99129ba66adc2da5559a761a529f1f26d12b6566ffbe4"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "512 generated native names retain the complete unknown-name and independent script diagnostics; input registration only, no native migration credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/global-component-fallthrough-root/attribute",
       "state": "active",
       "targets": [
