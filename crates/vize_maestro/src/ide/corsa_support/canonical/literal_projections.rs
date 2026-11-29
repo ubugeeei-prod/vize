@@ -55,14 +55,25 @@ impl LiteralProjection {
     }
 }
 
-/// The projections that hold the authored literal under `source_offset`,
-/// strongest contextual type first.
+/// Where the literal under an authored caret is projected.
+#[derive(Debug, Default)]
+pub(crate) struct LiteralProjections {
+    /// The projection with the authoritative contextual type.
+    pub(crate) primary: Option<LiteralProjection>,
+    /// A context-free read, kept only when it can know what the primary cannot.
+    pub(crate) fallback: Option<LiteralProjection>,
+}
+
+/// Choose the projection that answers for the literal under `source_offset`.
 ///
-/// The last typed projection is the whole props call, which instantiates a
-/// generic component and discriminates a union of props. The first is the check
-/// of that one prop, which also knows the component's public attributes. A
-/// context-free read comes last: it has an answer only for a literal whose type
-/// is settled inside the expression.
+/// The props call types a value as the component receives it: it instantiates
+/// a generic component and discriminates a union of props. An entry that wraps
+/// its value (`aria-*`) is not a plain member of that call and only repeats the
+/// literal, so the check of that one prop answers instead.
+///
+/// The bare read adds nothing to either, with one exception: TypeScript types
+/// the right operand of `??` and `||` by the left one when it has no contextual
+/// type, and that answer is lost behind a declared `string`.
 ///
 /// Only byte-identical projections qualify. A row for a synthetic key covers
 /// the same authored value without containing the literal at all.
@@ -70,45 +81,78 @@ pub(crate) fn canonical_literal_projections(
     document: &CanonicalVirtualDocument,
     source: &str,
     source_offset: usize,
-) -> [Option<LiteralProjection>; 3] {
-    let result = &document.virtual_result;
+) -> LiteralProjections {
     let (mut call, mut check, mut read) = (None, None, None);
-    for (generated, authored) in result.source_mappings.iter().flat_map(|mapping| {
-        mapping
-            .sub_spans
-            .iter()
-            .map(|span| (&span.gen_range, &span.src_range))
-            .chain(std::iter::once((&mapping.gen_range, &mapping.src_range)))
-    }) {
-        if !authored.contains(&source_offset) || generated.len() != authored.len() {
-            continue;
-        }
-        let map = &result.import_source_map;
-        let start = map.get_virtual_offset(generated.start as u32) as usize;
-        let end = map.get_virtual_offset(generated.end as u32) as usize;
-        if result.code.get(start..end) != source.get(authored.clone()) {
-            continue;
-        }
-        let projection = LiteralProjection {
-            generated: start..end,
-            authored: authored.clone(),
+    for projection in exact_projections(document, source, source_offset) {
+        let before = document
+            .virtual_result
+            .code
+            .get(..projection.generated.start)
+            .unwrap_or_default();
+        let slot = if before.ends_with("void (") {
+            &mut read
+        } else if before.ends_with("\": ") {
+            &mut call
+        } else {
+            &mut check
         };
-        if is_context_free(&result.code, start) {
-            read.get_or_insert(projection);
-        } else if check.is_none() {
-            check = Some(projection);
-        } else if check.as_ref() != Some(&projection) {
-            call = Some(projection);
-        }
+        slot.get_or_insert(projection);
     }
-    [call, check, read]
+    let Some(primary) = call.or(check) else {
+        return LiteralProjections {
+            primary: read,
+            fallback: None,
+        };
+    };
+    let defaulted = source
+        .get(primary.authored.start..source_offset)
+        .is_some_and(|before| before.contains("??") || before.contains("||"));
+    LiteralProjections {
+        primary: Some(primary),
+        fallback: read.filter(|_| defaulted),
+    }
 }
 
-/// Whether the projection at `start` is the operand of a generated read
-/// statement, which gives its expression no contextual type.
-fn is_context_free(code: &str, start: usize) -> bool {
-    code.get(..start)
-        .is_some_and(|before| before.ends_with("void ("))
+/// The exact projection a known generated caret lies in.
+pub(crate) fn canonical_projection_at(
+    document: &CanonicalVirtualDocument,
+    source: &str,
+    source_offset: usize,
+    caret: (u32, u32),
+) -> Option<LiteralProjection> {
+    exact_projections(document, source, source_offset)
+        .find(|projection| projection.position(document, source_offset) == caret)
+}
+
+fn exact_projections<'a>(
+    document: &'a CanonicalVirtualDocument,
+    source: &'a str,
+    source_offset: usize,
+) -> impl Iterator<Item = LiteralProjection> + 'a {
+    let result = &document.virtual_result;
+    result
+        .source_mappings
+        .iter()
+        .flat_map(|mapping| {
+            mapping
+                .sub_spans
+                .iter()
+                .map(|span| (&span.gen_range, &span.src_range))
+                .chain(std::iter::once((&mapping.gen_range, &mapping.src_range)))
+        })
+        .filter(move |(generated, authored)| {
+            authored.contains(&source_offset) && generated.len() == authored.len()
+        })
+        .filter_map(move |(generated, authored)| {
+            let map = &result.import_source_map;
+            let start = map.get_virtual_offset(generated.start as u32) as usize;
+            let end = map.get_virtual_offset(generated.end as u32) as usize;
+            let exact = result.code.get(start..end) == source.get(authored.clone());
+            exact.then(|| LiteralProjection {
+                generated: start..end,
+                authored: authored.clone(),
+            })
+        })
 }
 
 #[cfg(test)]
@@ -125,6 +169,7 @@ declare function t(key: string): string;
   <Child :kind="'prop'" />
   <p v-if="t('branch')" :title="t('native')" @click="t('handler')">{{ t('text') }}</p>
   <p v-tip="'directive'" />
+  <Child :kind="t('a') ?? 'defaulted'" :aria-live="'aria'" />
 </template>
 "#;
 
@@ -133,8 +178,9 @@ declare function t(key: string): string;
         let uri = Url::parse("file:///workspace/App.vue").expect("uri");
         let document = host_document(&uri, SOURCE);
         let offset = SOURCE.find(needle).expect("needle") + 1;
-        canonical_literal_projections(&document, SOURCE, offset)
-            .iter()
+        let projections = canonical_literal_projections(&document, SOURCE, offset);
+        [projections.primary, projections.fallback]
+            .into_iter()
             .flatten()
             .map(|projection| {
                 let code = &document.virtual_result.code;
@@ -149,14 +195,23 @@ declare function t(key: string): string;
     }
 
     #[test]
-    fn a_bound_prop_orders_the_props_call_the_prop_check_and_the_bare_read() {
+    fn a_bound_prop_is_asked_once_through_its_props_call() {
+        assert_eq!(lines("'prop'"), ["\"kind\": 'pr"]);
+    }
+
+    #[test]
+    fn a_wrapped_aria_entry_is_asked_once_through_its_prop_check() {
         assert_eq!(
-            lines("'prop'"),
-            [
-                "\"kind\": 'pr",
-                "const __vize_prop_check_0_kind: __Child_0_prop_kind = 'pr",
-                "void ('pr",
-            ]
+            lines("'aria'"),
+            ["const __vize_prop_check_1_aria_live: __Child_1_prop_aria_live = 'ar"]
+        );
+    }
+
+    #[test]
+    fn a_defaulting_operand_keeps_the_bare_read() {
+        assert_eq!(
+            lines("'defaulted'"),
+            ["\"kind\": t('a') ?? 'de", "void (t('a') ?? 'de"]
         );
     }
 

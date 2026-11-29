@@ -15,26 +15,24 @@ pub(in crate::ide::completion) async fn complete(
 ) -> Option<CompletionResponse> {
     let bridge = bridge.filter(|bridge| bridge.is_initialized())?;
     let document = corsa_support::open_canonical_virtual_document(ctx, bridge).await?;
-    let projections =
-        corsa_support::canonical_literal_projections(&document, &ctx.content, ctx.offset);
-    if !matches!(ctx.block_type, Some(BlockType::Template)) || projections == [const { None }; 3] {
+    let projections = if matches!(ctx.block_type, Some(BlockType::Template)) {
+        corsa_support::canonical_literal_projections(&document, &ctx.content, ctx.offset)
+    } else {
+        Default::default()
+    };
+    let Some(primary) = projections.primary.as_ref() else {
         let caret = corsa_support::canonical_source_offset_to_position(&document, ctx.offset)?;
-        let owner = projections
-            .iter()
-            .flatten()
-            .find(|projection| projection.position(&document, ctx.offset) == caret);
-        return request(ctx, bridge, &document, caret, owner).await;
-    }
-    // A weaker projection is asked only when a stronger one has no answer: an
-    // unresolved declared type must not hide candidates the value itself has.
-    for projection in projections.iter().flatten() {
-        let caret = projection.position(&document, ctx.offset);
-        let response = request(ctx, bridge, &document, caret, Some(projection)).await;
-        if response.is_some() {
-            return response;
-        }
-    }
-    None
+        let owner =
+            corsa_support::canonical_projection_at(&document, &ctx.content, ctx.offset, caret);
+        return request(ctx, bridge, &document, caret, owner.as_ref()).await;
+    };
+    let caret = primary.position(&document, ctx.offset);
+    let response = request(ctx, bridge, &document, caret, Some(primary)).await;
+    let Some(fallback) = projections.fallback.as_ref().filter(|_| response.is_none()) else {
+        return response;
+    };
+    let caret = fallback.position(&document, ctx.offset);
+    request(ctx, bridge, &document, caret, Some(fallback)).await
 }
 
 async fn request(

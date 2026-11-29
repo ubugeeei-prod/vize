@@ -224,7 +224,12 @@ preceding job remains historical, with no transferred runtime acceptance.
 
 Literal candidates now carry the native replacement as an authored `textEdit`.
 Without it the client chooses the replaced word itself, and common word
-definitions stop at `.` and `/`. The range is the native range moved through the byte-identical projection that was queried, and the
-stdio oracle derives `$AUTHORED_RANGE` from the authored source alone. A
-component prop value is projected three times; the literal is asked in the props
-call first, then in the per-prop check, and in the bare read last.
+definitions stop at `.` and `/`. The range is the native range moved through the
+byte-identical projection that was queried, and the stdio oracle derives
+`$AUTHORED_RANGE` from the authored source alone.
+
+A component prop value is projected three times. One of them answers: the props
+call, or the per-prop check where the call wraps its value (`aria-*`). The bare
+read follows only after `??` or `||`, whose right operand TypeScript types by the
+left one when its context has no literals; there an answer, or its absence, can
+cost a second request. Every other literal costs one request.

@@ -37,6 +37,7 @@ declare function t(key: Key): string;
 declare function many(key: Key): string[];
 declare const current: Key;
 declare const some: 'alpha' | undefined;
+declare const plain: string | undefined;
 declare const ready: boolean;
 const vTip: Directive<HTMLElement, { place: 'bottom' | 'top' }> = {};
 t('gr');
@@ -48,6 +49,10 @@ t('gr');
   <Child :kind='"雪 al"' />
   <Child kind="alpha" :quoted="'/pa'" />
   <Child kind="alpha" :label="'free'" />
+  <Child kind="alpha" :label="some ?? 'left'" />
+  <Child kind="alpha" :label="plain ?? 'neither'" />
+  <Child kind="alpha" :aria-live="'aria'" :undeclared="'attr'" />
+  <Generic :kind="'zz'" :undeclared="'generic'" />
   <Child kind="alpha" #default="{ mode }">{{ mode === '' }}</Child>
   <Generic :kind="  ''" />
   <p v-tip="{ place: '' }">{{ t('') }}</p>
@@ -98,6 +103,7 @@ impl Project {
                 corsa_path: Some(corsa_path),
                 working_dir: Some(dir.path().to_path_buf()),
                 timeout_ms: 30_000,
+                enable_profiling: true,
                 ..Default::default()
             },
         ));
@@ -112,6 +118,15 @@ impl Project {
             .open(uri.clone(), text.into(), 1, "vue".into());
         self.state.update_virtual_docs(&uri, text);
         uri
+    }
+
+    /// Completion requests that reached the checker so far.
+    fn requests(&self) -> u64 {
+        let summary = self.bridge.profiler().summary();
+        let mut entries = summary.entries.iter();
+        entries
+            .find(|entry| entry.name == "corsa_completion")
+            .map_or(0, |entry| entry.count)
     }
 
     async fn complete(&self, uri: &Url, offset: usize) -> Option<Vec<CompletionItem>> {
@@ -191,6 +206,48 @@ fn every_template_expression_position_offers_literals_with_authored_edits() {
             if expected.is_empty() {
                 assert_eq!(items, None, "{needle}");
             }
+            assert_eq!(rows(PAGE, items), *expected, "{needle}");
+        }
+        let _ = project.bridge.shutdown().await;
+    });
+}
+
+/// An unanswered literal costs what the context-free route cost: one request.
+/// Only the right operand of `??` and `||` can have a second answer to ask for.
+#[test]
+fn an_unanswered_literal_is_asked_once() {
+    crate::runtime::block_on(async {
+        let Some(project) = Project::new(&[
+            ("tsconfig.json", TSCONFIG),
+            ("src/Child.vue", CHILD),
+            ("src/Generic.vue", GENERIC),
+            ("src/Page.vue", PAGE),
+        ])
+        .await
+        else {
+            return;
+        };
+        let uri = project.open("src/Page.vue", PAGE);
+        let cases: &[(&str, u64, &[&str])] = &[
+            ("'free|'", 1, &[]),
+            ("'attr|'", 1, &[]),
+            ("'generic|'", 1, &[]),
+            ("'aria|'", 1, &[]),
+            ("'plain |'", 1, &[]),
+            // Answered carets keep their single request.
+            ("<Child :kind=\"'|'\"", 1, &["alpha|alpha|", "beta|beta|"]),
+            (":kind=\"'zz|'", 1, &["aa|aa|zz", "bb|bb|zz"]),
+            ("some ?? '|'", 1, &["alpha|alpha|", "beta|beta|"]),
+            ("{{ t('|') }}", 1, &["green|green|", "red|red|"]),
+            ("{ place: '|' }", 1, &["bottom|bottom|", "top|top|"]),
+            // A declared `string` hides the left operand, which main answered.
+            ("'left|'", 2, &["alpha|alpha|left"]),
+            ("'neither|'", 2, &[]),
+        ];
+        for (needle, requests, expected) in cases {
+            let before = project.requests();
+            let items = project.complete(&uri, caret(PAGE, needle)).await;
+            assert_eq!(project.requests() - before, *requests, "{needle}");
             assert_eq!(rows(PAGE, items), *expected, "{needle}");
         }
         let _ = project.bridge.shutdown().await;
