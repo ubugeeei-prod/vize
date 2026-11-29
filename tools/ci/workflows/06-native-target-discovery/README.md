@@ -6,6 +6,15 @@ the exact PR base and the candidate with their normal pack configuration, and cr
 tarballs using the ordinary publish manifest normalization. No package manifest or native
 producer source is changed by the feature.
 
+For a pull request, the checkout must equal `GITHUB_SHA`, the event reference and both event
+numbers must identify `refs/pull/<number>/merge`, and the fetched merge reference must equal the
+checkout. Exactly two Git parents are required: parent two equals the explicit event head, and
+the event base must be an ancestor of parent one. Full checkout history permits that ancestry
+check. Both source custody and baseline CLI packing use this verified first parent. The receipt
+retains the event base, actual base, head, source and reference; missing or inconsistent authority
+fails closed. Manual dispatch retains its explicit baseline SHA. This handles GitHub merging a
+newer main while retaining an older PR event base without accepting any native-producer difference.
+
 The initial source admission requires one exact lazy dispatch branch and compares the complete
 ordinary wrapper with its predecessor. Later PRs keep that same exact branch in both source
 revisions before modifying native TypeScript modules or the named native-target test. New modules

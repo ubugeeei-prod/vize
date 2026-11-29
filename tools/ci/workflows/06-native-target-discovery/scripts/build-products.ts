@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, readdirSync, symlinkSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { fileImage } from "../../../../support/release/computed_event_custody.ts";
 import { readPackageJson } from "../../../../support/release/smoke_release_install/manifest.ts";
@@ -16,13 +16,30 @@ import {
 } from "./common.ts";
 import { buildBaselineCli, packProduct, prepareManifest, stagePackage } from "./packaging.ts";
 import { verifySourceCustody } from "./source-custody.ts";
+import { selectSourceBaseline } from "./source-baseline.ts";
 
 assert.equal(process.platform, "darwin", "normal native products require the macOS producer");
 assert.ok(process.arch === "arm64" || process.arch === "x64");
 const source = currentSource();
 assertCleanSource(source);
-const base = process.env.VIZE_NATIVE_TARGET_BASE ?? "";
-verifySourceCustody(base);
+const eventName = process.env.GITHUB_EVENT_NAME;
+let baselineCommand = 0;
+const baselineAuthority = selectSourceBaseline(
+  source,
+  {
+    eventName,
+    eventSource: process.env.GITHUB_SHA,
+    eventRef: process.env.GITHUB_REF,
+    requestedBase: process.env.VIZE_NATIVE_TARGET_BASE,
+    event:
+      eventName === "pull_request"
+        ? JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH ?? "", "utf8"))
+        : undefined,
+  },
+  (args) => command(`baseline-git-${++baselineCommand}`, ["git", ...args]).stdout,
+);
+const base = baselineAuthority.actualBase;
+verifySourceCustody(baselineAuthority);
 const artifacts = path.join(output, "products");
 mkdirSync(artifacts, { recursive: true });
 const nativeDirectory = path.join(repository, "npm/native");
@@ -115,6 +132,7 @@ const manifest: PackedProducts = {
   formatVersion: 1,
   source,
   base,
+  baselineAuthority,
   products,
   observers,
   nativeReceipt,

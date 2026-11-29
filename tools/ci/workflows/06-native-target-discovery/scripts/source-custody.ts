@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileImage } from "../../../../support/release/computed_event_custody.ts";
 import { command, repository, writeJson, output } from "./common.ts";
+import type { SourceBaseline } from "./source-baseline.ts";
 
 import {
   admitCliChanges,
@@ -11,7 +12,12 @@ import {
 } from "./source-contract.ts";
 
 /** Binds the entire current wrapper and its native producer to the actual PR base. */
-export function verifySourceCustody(base: string): void {
+export function verifySourceCustody(baselineAuthority: SourceBaseline): void {
+  const base = baselineAuthority.actualBase;
+  assert.equal(
+    command("baseline-source", ["git", "rev-parse", "HEAD"]).stdout.trim(),
+    baselineAuthority.source,
+  );
   assert.match(base, /^[a-f\d]{40}$/u);
   command("fetch-base", ["git", "fetch", "origin", base]);
   const candidate = readFileSync(path.join(repository, "npm/cli/src/cli.ts"), "utf8");
@@ -59,6 +65,7 @@ export function verifySourceCustody(base: string): void {
   ]);
   writeJson(path.join(output, "source-custody.json"), {
     base,
+    baselineAuthority,
     source: command("candidate-source", ["git", "rev-parse", "HEAD"]).stdout.trim(),
     admission:
       transition === "addition"

@@ -45,7 +45,10 @@ jobs {
       VIZE_NATIVE_TARGET_BASE = "${{ github.event.pull_request.base.sha || inputs.base }}"
     }
     steps = new Listing {
-      ci.use(ci.checkout)
+      new Dynamic {
+        uses = ci.checkout
+        with { `fetch-depth` = 0 }
+      }
       ci.workspaceVp()
       ci.rust("stable")
       new Dynamic {

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { SourceBaseline } from "./source-baseline.ts";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -80,6 +81,7 @@ export interface PackedProducts {
   readonly formatVersion: 1;
   readonly source: string;
   readonly base: string;
+  readonly baselineAuthority: SourceBaseline;
   readonly products: readonly PackedProduct[];
   readonly observers: readonly {
     readonly file: string;
