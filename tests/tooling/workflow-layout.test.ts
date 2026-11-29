@@ -123,6 +123,25 @@ function workflowRunnerLabels(
       (row) => row.workflow === `.github/workflows/${file}` && row.job === id,
     );
     if (sourceRunner && sourceRunner.after === value["runs-on"]) return [];
+    if (file === "03-imported-props.yml" && id === "measure") {
+      // This native comparison deliberately reproduces 16-worker contention
+      // and qualifies the original Windows host through a fixed choice.
+      assert.equal(
+        value["runs-on"],
+        "${{ inputs.platform == 'windows' && 'blacksmith-32vcpu-windows-2025' || 'blacksmith-16vcpu-ubuntu-2404' }}",
+      );
+      const on = workflow.on;
+      assert.ok(isRecord(on) && isRecord(on.workflow_dispatch));
+      const inputs = on.workflow_dispatch.inputs;
+      assert.ok(isRecord(inputs) && isRecord(inputs.platform));
+      assert.deepEqual(inputs.platform, {
+        description: "Native host for the exact-source comparison",
+        type: "choice",
+        options: ["linux", "windows"],
+        default: "linux",
+      });
+      return [];
+    }
     if (file === "03-vite-client-resolution.yml" && id === "measure") {
       assert.equal(value["runs-on"], "${{ matrix.runner }}");
       assert.ok(isRecord(value.strategy));
@@ -244,6 +263,30 @@ jobs:
     workflowRunnerLabels(source).filter((runner) => !approvedRunnerLabels.has(runner)),
     ["blacksmith-8vcpu-ubuntu-2404"],
   );
+});
+
+test("imported-props qualification keeps the exact reviewed hosts and selector", () => {
+  const file = "03-imported-props.yml";
+  const source = readRepoFile(`.github/workflows/${file}`);
+  assert.deepEqual(workflowRunnerLabels(source, [], file), []);
+  const changed: [readonly string[], unknown][] = [
+    [["jobs", "measure", "runs-on"], "blacksmith-32vcpu-ubuntu-2404"],
+    [["jobs", "measure", "runs-on"], "${{ inputs.runner }}"],
+    [["on", "workflow_dispatch", "inputs", "platform", "type"], "string"],
+    [["on", "workflow_dispatch", "inputs", "platform", "default"], "windows"],
+    [
+      ["on", "workflow_dispatch", "inputs", "platform", "options"],
+      ["linux", "windows", "unreviewed"],
+    ],
+  ];
+  for (const [keys, value] of changed) {
+    const document = parseDocument(source);
+    document.setIn([...keys], value);
+    assert.throws(() => workflowRunnerLabels(document.toString(), [], file));
+  }
+  for (const label of ["blacksmith-16vcpu-ubuntu-2404", "blacksmith-32vcpu-windows-2025"]) {
+    assert.throws(() => workflowRunnerLabels(source.replace(label, "unreviewed-runner"), [], file));
+  }
 });
 
 test("the validation pool accepts only exact reviewed source job selectors", () => {
