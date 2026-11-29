@@ -46,10 +46,14 @@ for (const option of [
   "noEmit",
 ] as const)
   assert.equal(parsed.options[option], true, `Installed type checking requires ${option}.`);
+// vue-tsc's CLI extends TypeScript's supported-extension tables before this
+// official Volar proxy runs. Its direct structured host must likewise admit the
+// Vue plugin's non-TypeScript root files, as the owning language service does.
+const options = { ...parsed.options, allowNonTsExtensions: true };
 const program = createProgram({
   rootNames: parsed.fileNames,
-  options: parsed.options,
-  host: typescript.createCompilerHost(parsed.options),
+  options,
+  host: typescript.createCompilerHost(options),
 });
 
 function message(value: ts.DiagnosticRelatedInformation["messageText"]): unknown {

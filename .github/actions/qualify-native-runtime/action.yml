@@ -29,9 +29,12 @@ runs:
       if: inputs.application-compiler-artifact != ''
       shell: bash
       run: node tools/ci/workflows/06-native-runtime/scripts/restore-application-compiler.ts
+    - name: Build CLI and compiler integration
+      shell: bash
+      run: node tools/support/github/run-many.ts vp run --filter './npm/cli' build -- vp run --filter './npm/builder/unplugin' build
     - name: Build portable contracts and development integration
       shell: bash
-      run: node tools/support/github/run-many.ts vp run --filter './npm/cli' build -- vp run --filter './npm/builder/unplugin' build -- vp run --filter './npm/marquette' build -- vp run --filter './npm/builder/vite' build
+      run: node tools/support/github/run-many.ts vp run --filter './npm/marquette' build -- vp run --filter './npm/builder/vite' build
     - name: Restore the actual Linux-produced SDK
       uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
       with:
