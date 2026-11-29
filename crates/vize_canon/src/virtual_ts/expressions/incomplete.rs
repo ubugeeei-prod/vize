@@ -75,6 +75,26 @@ impl<'a> IsolatedExpression<'a> {
 }
 
 pub(crate) fn isolate_incomplete_expression(source: &str) -> IsolatedExpression<'_> {
+    // The repair is typed `any`, so it adds no type error of its own: `run(`
+    // read as `run` is not a function in a condition or a string attribute.
+    // The compiler error the caller reports is the only diagnostic.
+    match isolate_incomplete_statement(source) {
+        IsolatedExpression::Owned {
+            text,
+            mapped_start,
+            mapped_len,
+        } => IsolatedExpression::Owned {
+            text: cstr!("({text} as any)"),
+            mapped_start: mapped_start + 1,
+            mapped_len,
+        },
+        borrowed => borrowed,
+    }
+}
+
+/// [`isolate_incomplete_expression`] for a value written as a statement,
+/// where the repair has no expected type to mismatch.
+pub(crate) fn isolate_incomplete_statement(source: &str) -> IsolatedExpression<'_> {
     let trimmed = source.trim();
     if trimmed.is_empty() || !looks_incomplete(trimmed) || expression_parses(trimmed) {
         return IsolatedExpression::Borrowed(source);
@@ -109,7 +129,8 @@ pub(crate) fn isolate_diagnostic_expression(source: &str) -> IsolatedExpression<
 
 /// Whether a value written verbatim before a generated terminator is one the
 /// repair rejects: it ends in an operator, member dot, keyword or opening
-/// delimiter. An authored closing delimiter keeps its native syntax owner.
+/// delimiter, or leaves a delimiter open (`(ready`, `run(count`). An authored
+/// closing delimiter keeps its native syntax owner.
 pub(crate) fn ends_unfinished(source: &str) -> bool {
     let trimmed = source.trim();
     let uncommented = if trimmed.ends_with("*/") {
@@ -121,7 +142,8 @@ pub(crate) fn ends_unfinished(source: &str) -> bool {
     !trimmed.ends_with([')', ']', '}'])
         && (ends_with_dangling_operator(trimmed)
             || has_trailing_keyword_before_closers(trimmed)
-            || trimmed.ends_with(['(', '[', '{']))
+            || trimmed.ends_with(['(', '[', '{'])
+            || delimiter_imbalance(trimmed))
         && isolate_incomplete_expression(trimmed).is_owned()
 }
 
@@ -170,7 +192,9 @@ fn repair_incomplete(trimmed: &str) -> (String, usize, usize) {
             current = String::from(candidate);
         }
     }
-    let fallback = String::from("undefined");
+    // A call, not `undefined`: TypeScript judges a literal condition through
+    // the `any` assertion and reports it as always falsy.
+    let fallback = String::from("Object()");
     let len = fallback.len();
     (fallback, 0, len)
 }
@@ -399,79 +423,4 @@ fn is_identifier_char(ch: char) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::isolate_incomplete_expression;
-
-    #[test]
-    fn trailing_member_dot_keeps_a_completion_position() {
-        for (source, emitted, mapped) in [
-            ("foo.", "foo. x", "foo."),
-            ("foo.bar.", "foo.bar. x", "foo.bar."),
-            ("foo?.", "foo?. x", "foo?."),
-            ("getApi().", "getApi(). x", "getApi()."),
-            ("(foo.)", "(foo. x)", "foo."),
-            ("((foo.))", "((foo. x))", "foo."),
-        ] {
-            let isolated = isolate_incomplete_expression(source);
-            assert_eq!(isolated.as_str(), emitted, "{source}");
-            assert_eq!(isolated.mapped_str(), mapped, "{source}");
-        }
-    }
-
-    #[test]
-    fn valid_numeric_literal_and_non_null_assertion_stay() {
-        assert_eq!(isolate_incomplete_expression("1.").as_str(), "1.");
-        assert_eq!(isolate_incomplete_expression("foo!").as_str(), "foo!");
-        assert_eq!(isolate_incomplete_expression("foo.bar").as_str(), "foo.bar");
-        assert_eq!(isolate_incomplete_expression("(1.)").as_str(), "(1.)");
-        assert_eq!(isolate_incomplete_expression("foo()").as_str(), "foo()");
-    }
-
-    #[test]
-    fn unclosed_call_drops_the_incomplete_argument() {
-        assert_eq!(isolate_incomplete_expression("foo(bar").as_str(), "foo");
-        assert_eq!(isolate_incomplete_expression("foo(").as_str(), "foo");
-        assert_eq!(isolate_incomplete_expression("foo..").as_str(), "foo");
-    }
-
-    #[test]
-    fn dangling_operators_remain_with_the_diagnostic_owner() {
-        for source in ["count +", "ready &&", "value as"] {
-            let isolated = super::isolate_diagnostic_expression(source);
-            assert_eq!(isolated.as_str(), source, "{source}");
-            assert!(!isolated.is_owned(), "{source}");
-            assert!(isolated.has_unrepaired_syntax_error(), "{source}");
-        }
-        for (source, emitted) in [("foo.", "foo. x"), ("foo(", "foo")] {
-            let isolated = super::isolate_diagnostic_expression(source);
-            assert_eq!(isolated.as_str(), emitted, "{source}");
-            assert!(!isolated.has_unrepaired_syntax_error(), "{source}");
-        }
-        assert!(!super::isolate_diagnostic_expression("count + 1").has_unrepaired_syntax_error());
-    }
-
-    #[test]
-    fn only_rejected_tails_end_unfinished() {
-        for (source, unfinished) in [
-            ("count +", true),
-            (" ready && ", true),
-            ("foo.", true),
-            ("value as", true),
-            ("count++", false),
-            ("count--", false),
-            ("count + ++", true),
-            ("count + --", true),
-            ("load(", true),
-            ("load(value)", false),
-            ("() => { count + }", false),
-            ("() => count +", true),
-            ("count++; /* increment */", false),
-            ("count + /* c */", true),
-            ("count + 1", false),
-            ("a b", false),
-            ("", false),
-        ] {
-            assert_eq!(super::ends_unfinished(source), unfinished, "{source}");
-        }
-    }
-}
+mod tests;

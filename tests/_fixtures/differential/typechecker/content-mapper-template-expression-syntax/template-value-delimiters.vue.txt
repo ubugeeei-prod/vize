@@ -1,0 +1,17 @@
+<script setup lang="ts">
+const ready = true;
+const total: number = 'x';
+function run(_value?: number): boolean {
+  return true;
+}
+</script>
+
+<template>
+  <p v-if="ready"></p>
+  <p v-else-if="(ready">y</p>
+  <button @click="(ready">a</button>
+  <button @click="run(1">b</button>
+  <button @click="run(1); run(2)">c</button>
+  <p v-if="run("></p>
+  <p :title="run(">t</p>
+</template>
