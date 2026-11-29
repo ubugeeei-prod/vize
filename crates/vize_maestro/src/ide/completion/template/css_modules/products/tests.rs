@@ -39,8 +39,8 @@ fn options() -> VirtualTsOptions {
         ],
         css_modules: vec!["$base".into()],
         auto_import_stubs: vec!["declare function useProject(): string;".into()],
-        auto_import_bindings: vec!["explicit".into()],
-        external_template_bindings: vec!["GlobalBadge".into()],
+        auto_import_bindings: vec!["explicit".into()].into(),
+        external_template_bindings: vec!["GlobalBadge".into()].into(),
         reference_paths: vec!["../global.d.ts".into()],
         strict_instance_globals: true,
     }
