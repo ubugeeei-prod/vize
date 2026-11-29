@@ -107,10 +107,10 @@ impl Readiness {
         #[cfg(test)]
         self.reads.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         let stamp = context::read(self, uri)?.unwrap_or_else(|| self.capture_read(uri));
-        if let Some(generation) = &stamp.generation {
-            if !generation.completion.clone().await {
-                return Err(Error::content_modified());
-            }
+        if let Some(generation) = &stamp.generation
+            && !generation.completion.clone().await
+        {
+            return Err(Error::content_modified());
         }
         stamp.check()?;
         Ok(stamp)
