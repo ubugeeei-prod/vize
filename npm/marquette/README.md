@@ -131,6 +131,12 @@ not mutate their inputs. Compatibility reports expose validation diagnostics for
 both manifests and omit changes when either input is invalid. The published manifest schema is available from
 `@vizejs/marquette/adapter/schema`.
 
+Capability definitions and adapter bounds use positive unsigned 32-bit integer
+versions (`1` through `4294967295`) in TypeScript, native contracts, and published
+schemas. Direct validation and negotiation refuse non-finite, fractional, and
+out-of-range numbers. An invalid application requirement produces the stable
+`invalid-requirement-version` mismatch without serializing the invalid number.
+
 Native rendering adapters share one closed version-one baseline for rendering,
 events, layout, text, images, animation, accessibility, and lifecycle:
 
@@ -182,6 +188,40 @@ The published profile schema is available from
 `@vizejs/marquette/native-build/schema` and is embedded by the Rust contract
 crate for native hosts.
 
+### Admission before scheduling
+
+The experimental `defineNativeApplicationBuildProfile(app, profile)` helper
+infers native client environment identifiers and declared capability identifiers
+from `app`. It preserves the original profile and its literal types. Standalone
+`defineNativeBuildProfile` remains available for portable records.
+
+Local and hosted executors can use the lazy
+`@vizejs/marquette/native-build/admission` entry before scheduling:
+
+```ts
+import { admitNativeBuildProfile } from "@vizejs/marquette/native-build/admission";
+
+const result = admitNativeBuildProfile(app, profile, nativeAdapter);
+if (!result.allowed) {
+  throw new Error(JSON.stringify(result.diagnostics));
+}
+```
+
+Admission validates the application, profile, and adapter, binds the selected
+environment to a native client, and negotiates every capability required by
+the profile, that environment, and its routes. A capability offered only by the
+adapter cannot authorize an undeclared application requirement. Findings retain
+their source, stable code, path, severity, and explanation; application warnings
+remain visible. The result is deterministic and does not mutate inputs.
+Strict profile and adapter parsing runs before graph inspection. Unknown fields,
+invalid enum values, or unsafe numeric bounds throw `TypeError`; semantic
+failures return `allowed: false`. Executors must treat either as a refusal.
+
+Executors must check the same inputs immediately before scheduling. Admission
+does not run builds, access signing material, or persist an approval. Its
+complete emitted runtime dependency graph has an enforced 8 KiB gzip budget;
+authoring imports do not include admission or validation code.
+
 ## Typed navigation
 
 `@vizejs/marquette/navigation` derives programmatic navigation directly from
@@ -201,6 +241,45 @@ navigation.navigate("profile", { userId: "a user" });
 Unknown routes and missing, extra, empty, or non-finite parameters are rejected
 before the target-specific adapter runs. Route identifiers, required parameter
 names, and the owning environment remain inferred from `app`.
+
+### Incoming application links
+
+The experimental `@vizejs/marquette/navigation/links` entry resolves incoming
+HTTPS and custom-scheme links against the same authored route contract. Select
+the owning environment and explicitly admit each origin:
+
+```ts
+import { createMarquetteLinkResolver } from "@vizejs/marquette/navigation/links";
+
+const links = createMarquetteLinkResolver(app, {
+  environment: "native",
+  origins: ["https://shop.example", "shop://app"],
+});
+
+const result = links.resolve(incomingLink);
+if (result.matched) {
+  nativeHost.open(result.target);
+} else {
+  console.error(result.code);
+}
+```
+
+Successful targets preserve route and environment literals, infer decoded string
+parameters for each route, and provide a canonical encoded path. Static route
+segments take precedence over parameters, which take precedence over terminal
+`*rest` segments. Equally specific matches fail with `ambiguous-route` rather
+than relying on declaration order. Only routes in the selected environment
+participate in matching.
+
+The boundary refuses untrusted origins, credentials, malformed escaping,
+backslashes, control characters, and decoded `.` or `..` segments before URL
+normalization can hide them. Query strings and fragments are not forwarded as
+route parameters. Invalid origin policies and unsupported route templates fail
+at construction. Origins require HTTPS or an explicit custom scheme and host;
+HTTP origins are not admitted. Resolution scans precompiled routes in the
+selected environment. The entry has an enforced 4 KiB gzip budget and adds no
+runtime code to the authoring or programmatic-navigation entries. Device
+launch and operating-system link registration remain host responsibilities.
 
 ## Test-run evidence
 
