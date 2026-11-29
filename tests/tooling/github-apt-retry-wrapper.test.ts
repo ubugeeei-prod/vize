@@ -55,3 +55,60 @@ test("apt retry wrapper preserves observable retry behavior", () => {
     rmSync(dir, { force: true, recursive: true });
   }
 });
+
+test("apt retry wrapper refreshes the package indexes before every retry", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "vize-apt-refresh-"));
+  try {
+    const bin = path.join(dir, "bin");
+    const wrapper = path.join(bin, "vize-ci-apt-retry");
+    const probe = path.join(dir, "probe.sh");
+    const sudoLog = path.join(dir, "sudo.log");
+    mkdirSync(bin);
+    writeFileSync(wrapper, retryWrapperSource(), { mode: 0o755 });
+    writeFileSync(
+      path.join(bin, "sudo"),
+      readToolingProgram("commands/github-apt-retry-wrapper/record-sudo.sh"),
+      { mode: 0o755 },
+    );
+    writeFileSync(
+      path.join(bin, "apt-get"),
+      readToolingProgram("commands/github-apt-retry-wrapper/exit-0.sh"),
+      { mode: 0o755 },
+    );
+    writeFileSync(probe, readToolingProgram("commands/github-apt-retry-wrapper/probe.sh"), {
+      mode: 0o755,
+    });
+
+    const run = (command: string[], sudoStatus = "0") => {
+      writeFileSync(sudoLog, "");
+      const result = spawnSync(wrapper, command, {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          PATH: `${bin}:${process.env.PATH}`,
+          VIZE_CI_APT_RETRIES: "3",
+          VIZE_CI_APT_RETRY_DELAY_SECONDS: "0",
+          VIZE_TEST_SUDO_LOG: sudoLog,
+          VIZE_TEST_SUDO_STATUS: sudoStatus,
+        },
+      });
+      return { status: result.status, sudo: readFileSync(sudoLog, "utf8").split("\n") };
+    };
+
+    const cleanup = "rm -rf /var/lib/apt/lists/partial /var/cache/apt/archives/partial";
+    assert.deepEqual(run([probe, path.join(dir, "install"), "3", "100"]), {
+      status: 0,
+      sudo: [cleanup, "apt-get update", cleanup, "apt-get update", ""],
+    });
+    assert.deepEqual(run([probe, path.join(dir, "first-try"), "1", "100"]), {
+      status: 0,
+      sudo: [""],
+    });
+    assert.deepEqual(run(["sudo", "apt-get", "update"], "100"), {
+      status: 100,
+      sudo: ["apt-get update", cleanup, "apt-get update", cleanup, "apt-get update", ""],
+    });
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
+  }
+});
