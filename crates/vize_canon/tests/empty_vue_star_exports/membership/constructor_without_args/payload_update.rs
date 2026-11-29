@@ -32,6 +32,7 @@ mod guarded_inference_arrow;
 mod input_channels;
 mod instance_input_keys;
 mod integrated_source;
+mod island_raw_props;
 mod jsx_exact_keys;
 mod jsx_shared_helpers;
 mod jsx_union_spread;

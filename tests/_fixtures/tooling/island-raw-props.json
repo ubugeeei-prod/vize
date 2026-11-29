@@ -1,0 +1,63 @@
+{
+  "schema": "vize.islandRawPropsSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 9797,
+        "sha256": "92f4e4462707432d2e41b5c63674fb5b912e6a8812c4d777f87783f9ce9010de"
+      },
+      "after": {
+        "bytes": 9792,
+        "sha256": "a1b1ff6fbb6d309bff3ec6a8b8a4cc659a99445f795b3b91ea37e35868bee428"
+      },
+      "hunks": [
+        {
+          "before": "type $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? $IsAny<__P> extends true ? false : true : false : false;",
+          "after": "type $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 58917,
+        "sha256": "ea4e32a9b85cc01e0d213ded019e1cd271496a831d03348513aec8cacd535ff9"
+      },
+      "after": {
+        "bytes": 58912,
+        "sha256": "423a4367530112fd59b83125591c428a89d204c6493b12a943d1841879e28e11"
+      },
+      "hunks": [
+        {
+          "before": "type $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? $IsAny<__P> extends true ? false : true : false : false;",
+          "after": "type $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 58708,
+        "sha256": "6be5209093db067d5a7304b134962ba985084b792d5497211b23d406913ee2d5"
+      },
+      "after": {
+        "bytes": 58703,
+        "sha256": "74846b893a88ad1f17440352795830940d0c17abecc996c8728a52cb3f48eb55"
+      },
+      "hunks": [
+        {
+          "before": "type $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? $IsAny<__P> extends true ? false : true : false : false;",
+          "after": "type $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;"
+        }
+      ]
+    }
+  ]
+}

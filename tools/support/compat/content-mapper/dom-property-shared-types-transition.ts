@@ -2,6 +2,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import {
+  beforeIslandRawProps,
+  beforeIslandRawPropsIn,
+} from "./island-raw-props-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
@@ -40,9 +44,11 @@ function restore(current: string, entry: Entry): string {
   return current;
 }
 export function beforeDomPropertySharedTypes(path: string, current: string): string {
+  current = beforeIslandRawProps(path, current);
   const entry = record.files.find((row) => row.path === path);
   return entry ? restore(current, entry) : current;
 }
 export function beforeDomPropertySharedTypesIn(current: string): string {
+  current = beforeIslandRawPropsIn(current);
   return record.compiledPreambles.reduce((value, entry) => restore(value, entry), current);
 }
