@@ -124,25 +124,7 @@ pub(super) fn plain_run(bytes: &[u8], index: usize) -> usize {
 /// structure, and never the start of a comment, string, escape,
 /// interpolation or `url(`.
 fn is_plain_byte(byte: u8) -> bool {
-    !byte.is_ascii_whitespace()
-        && !matches!(
-            byte,
-            b'{' | b'}'
-                | b';'
-                | b'('
-                | b')'
-                | b'['
-                | b']'
-                | b':'
-                | b'\''
-                | b'"'
-                | b'\\'
-                | b'/'
-                | b'#'
-                | b'@'
-                | b'u'
-                | b'U'
-        )
+    BYTE_CLASSES.get(usize::from(byte)).copied().unwrap_or(0) & PLAIN != 0
 }
 
 /// Bytes that continue a name: ASCII letters and digits, `-`, `_`, and
@@ -151,9 +133,10 @@ pub(super) fn is_name_byte(byte: u8) -> bool {
     BYTE_CLASSES.get(usize::from(byte)).copied().unwrap_or(0) & NAME != 0
 }
 
+const PLAIN: u8 = 1;
 const NAME: u8 = 2;
 
-/// Name membership shared by URL boundaries and custom-property heads.
+/// One lookup per byte for the readers' hottest questions.
 #[expect(
     clippy::indexing_slicing,
     reason = "evaluated at compile time: an index past 255 fails the build"
@@ -163,8 +146,27 @@ const BYTE_CLASSES: [u8; 256] = {
     let mut index = 0usize;
     while index < 256 {
         let byte = index as u8;
+        let structural = byte.is_ascii_whitespace()
+            || matches!(
+                byte,
+                b'{' | b'}'
+                    | b';'
+                    | b'('
+                    | b')'
+                    | b'['
+                    | b']'
+                    | b':'
+                    | b'\''
+                    | b'"'
+                    | b'\\'
+                    | b'/'
+                    | b'#'
+                    | b'@'
+                    | b'u'
+                    | b'U'
+            );
         let name = byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_' || !byte.is_ascii();
-        table[index] = if name { NAME } else { 0 };
+        table[index] = if structural { 0 } else { PLAIN } | if name { NAME } else { 0 };
         index += 1;
     }
     table
