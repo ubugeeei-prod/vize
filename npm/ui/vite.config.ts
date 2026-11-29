@@ -6,7 +6,6 @@ import type { Plugin } from "vite";
 import { defineConfig } from "vite-plus";
 
 import { uiStoryVariants } from "./scripts/story-variants.ts";
-import { uiCheckEvidenceTask } from "./scripts/source-quality/evidence-task.ts";
 import { stripCatalogRegions } from "./scripts/catalog-regions.ts";
 import { uiFamilyCatalog } from "./src/catalog/family-catalog.ts";
 import { buttonStyleAsset } from "./src/components/button/metadata.ts";
@@ -181,7 +180,6 @@ function cssAssetEntrypointPlugin(): Plugin {
 }
 
 export default defineConfig({
-  run: { tasks: { check: uiCheckEvidenceTask } },
   plugins: [uiStoryVariants(), vue()],
   test: {
     environment: "happy-dom",

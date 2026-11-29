@@ -1,0 +1,9 @@
+import fs from "node:fs";
+import { restoreEvidenceActivation } from @@ACTIVATION_MODULE@@;
+restoreEvidenceActivation(process.env, @@REPOSITORY_ROOT@@);
+fs.writeFileSync(
+  @@OUTPUT@@,
+  JSON.stringify(
+    Object.fromEntries(@@VARIABLES@@.map((name) => [name, process.env[name] ?? null])),
+  ),
+);

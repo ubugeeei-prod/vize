@@ -284,7 +284,7 @@ jobs:
     name: PR package conformance (${{ matrix.surface }})
     strategy:
       fail-fast: false
-      matrix: { surface: [fresco, ui] }
+      matrix: { surface: [ fresco, ui ] }
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 35
     env:
@@ -354,13 +354,14 @@ jobs:
         if: ${{ inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}
         env:
           VIZE_PATINA_FAILURE_EVIDENCE_DIR: ${{ runner.temp }}/ui-patina-failure-inputs
-        run: node .github/actions/test-js-packages-with-history/native-fault-evidence.ts --ui-conformance
+        run: . "${{ env.VIZE_CI_FILES }}/activate-ui-patina-input-evidence-and-check.sh"
       - name: Retain UI Patina failure inputs and actual worker native use
         if: ${{ always() && inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: ui-patina-inputs-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
+            ${{ runner.temp }}/ui-patina-failure-inputs/activation.json
             ${{ runner.temp }}/ui-patina-failure-inputs/session-*-*.json
             ${{ runner.temp }}/ui-patina-failure-inputs/worker-*-roster.json
             ${{ runner.temp }}/ui-patina-failure-inputs/worker-*-native-use.json

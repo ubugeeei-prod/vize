@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { getNativeBuildToken, lintPatinaSfc } from "@vizejs/native";
 import { retainNativeUse } from "./source-quality/native-use-evidence.ts";
+import { restoreEvidenceActivation } from "./source-quality/evidence-activation.ts";
 import {
   formatSfcLintResults,
   lintSfcFiles as lintFiles,
@@ -119,6 +120,7 @@ const invokedAsScript =
   process.argv[1] != null && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 
 if (invokedAsScript) {
+  restoreEvidenceActivation();
   const sourceRoots = process.argv.slice(2);
   await runSfcLintCli(lintCoreSfc, sourceRoots.length > 0 ? sourceRoots : "src");
 }

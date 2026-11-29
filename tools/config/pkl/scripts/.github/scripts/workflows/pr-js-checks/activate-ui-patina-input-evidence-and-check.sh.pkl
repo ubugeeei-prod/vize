@@ -1,0 +1,8 @@
+amends "../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  "node npm/ui/scripts/source-quality/evidence-activation.ts"
+  "node .github/actions/test-js-packages-with-history/native-fault-evidence.ts --ui-conformance"
+}

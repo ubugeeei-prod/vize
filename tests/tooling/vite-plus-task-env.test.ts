@@ -5,11 +5,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { task } from "../../tools/config/vite-plus/task-helpers.ts";
 import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
-import { uiCheckEvidenceTask } from "../../npm/ui/scripts/source-quality/evidence-task.ts";
+
+import {
+  evidenceVariable,
+  writeEvidenceActivation,
+} from "../../npm/ui/scripts/source-quality/evidence-activation.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -120,37 +124,70 @@ test("source coverage transports all six explicit runtime choices without leakin
   );
 });
 
-test("UI custody declares only its private flag on the unchanged real check task", () => {
-  const packageJson = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, "npm/ui/package.json"), "utf8"),
-  );
-  assert.deepEqual(uiCheckEvidenceTask, {
-    command: packageJson.scripts.check,
-    env: ["VIZE_PATINA_FAILURE_EVIDENCE_DIR"],
-  });
-  const config = fs.readFileSync(path.join(repoRoot, "npm/ui/vite.config.ts"), "utf8");
-  assert.match(
-    config,
-    /import \{ uiCheckEvidenceTask \} from "\.\/scripts\/source-quality\/evidence-task\.ts";/u,
-  );
-  assert.match(config, /run: \{ tasks: \{ check: uiCheckEvidenceTask \} \}/u);
-});
-
-test("real Vite Plus drops undeclared UI custody and forwards only the declared private flag", () => {
-  const variables = {
-    VIZE_PATINA_FAILURE_EVIDENCE_DIR: "private-custody-target",
-    VIZE_UNRELATED_EVIDENCE: "must-not-forward",
+function probeUiScriptActivation(mode: "absent" | "valid" | "stale" | "foreign") {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-vp-ui-custody-"));
+  const output = path.join(root, "env.json");
+  const vp = process.env.VIZE_VP_BIN ?? path.join(repoRoot, "node_modules", ".bin", "vp");
+  const directory = path.join(root, "ui-patina-failure-inputs");
+  const env = {
+    ...process.env,
+    GITHUB_ACTIONS: "true",
+    GITHUB_SHA: "a".repeat(40),
+    GITHUB_RUN_ID: "314",
+    GITHUB_RUN_ATTEMPT: "1",
+    GITHUB_JOB: "ui-probe",
+    RUNNER_TEMP: root,
+    [evidenceVariable]: directory,
+    VIZE_UNRELATED_EVIDENCE: "must-not-leak",
   };
-  assert.deepEqual(probeEnvironment([], variables), {
-    VIZE_PATINA_FAILURE_EVIDENCE_DIR: null,
-    VIZE_UNRELATED_EVIDENCE: null,
-  });
-  assert.deepEqual(probeEnvironment(uiCheckEvidenceTask.env, variables), {
-    VIZE_PATINA_FAILURE_EVIDENCE_DIR: "private-custody-target",
-    VIZE_UNRELATED_EVIDENCE: null,
-  });
-  assert.deepEqual(
-    probeEnvironment(uiCheckEvidenceTask.env, { VIZE_UNRELATED_EVIDENCE: "must-not-forward" }),
-    { VIZE_UNRELATED_EVIDENCE: null },
-  );
+  try {
+    if (mode !== "absent") {
+      assert.equal(writeEvidenceActivation(env, repoRoot), true);
+      if (mode === "stale") env.GITHUB_RUN_ATTEMPT = "2";
+      if (mode === "foreign") env.GITHUB_SHA = "b".repeat(40);
+    }
+    fs.writeFileSync(
+      path.join(root, "package.json"),
+      JSON.stringify({ name: "ui-custody-probe", scripts: { probe: "node probe.mjs" } }),
+    );
+    fs.writeFileSync(
+      path.join(root, "vite.config.mjs"),
+      "export default { run: { cache: { scripts: true, tasks: true } } };\n",
+    );
+    fs.writeFileSync(
+      path.join(root, "probe.mjs"),
+      readToolingProgram("commands/vite-plus-task-env/record-ui-custody-environment.js.in", {
+        ACTIVATION_MODULE: JSON.stringify(
+          pathToFileURL(path.join(repoRoot, "npm/ui/scripts/source-quality/evidence-activation.ts"))
+            .href,
+        ),
+        REPOSITORY_ROOT: JSON.stringify(repoRoot),
+        OUTPUT: JSON.stringify(output),
+        VARIABLES: JSON.stringify([evidenceVariable, "VIZE_UNRELATED_EVIDENCE"]),
+      }),
+    );
+    const result = spawnSync(vp, ["run", "--workspace-root", "probe"], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 30_000,
+      env,
+    });
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    return JSON.parse(fs.readFileSync(output, "utf8"));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test("the unchanged cached package script restores only context-bound UI custody", () => {
+  for (const mode of ["absent", "stale", "foreign"] as const) {
+    assert.deepEqual(probeUiScriptActivation(mode), {
+      [evidenceVariable]: null,
+      VIZE_UNRELATED_EVIDENCE: null,
+    });
+  }
+  const actual = probeUiScriptActivation("valid");
+  assert.equal(path.basename(actual[evidenceVariable]), "ui-patina-failure-inputs");
+  assert.equal(path.isAbsolute(actual[evidenceVariable]), true);
+  assert.equal(actual.VIZE_UNRELATED_EVIDENCE, null);
 });

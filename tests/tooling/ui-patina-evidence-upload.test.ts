@@ -20,7 +20,7 @@ test("only the original UI conformance step enables the opt-in after owned clean
   assert.equal(opt[0].name, "Check UI package conformance");
   assert.equal(
     opt[0].run,
-    "node .github/actions/test-js-packages-with-history/native-fault-evidence.ts --ui-conformance",
+    '. "${{ env.VIZE_CI_FILES }}/activate-ui-patina-input-evidence-and-check.sh"',
   );
   assert.equal(
     opt[0].env.VIZE_PATINA_FAILURE_EVIDENCE_DIR,
@@ -48,6 +48,7 @@ test("always upload selects only exact owned packets and this job source/outcome
     "${{ always() && inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}",
   );
   assert.deepEqual(upload.with.path.trim().split("\n"), [
+    "${{ runner.temp }}/ui-patina-failure-inputs/activation.json",
     "${{ runner.temp }}/ui-patina-failure-inputs/session-*-*.json",
     "${{ runner.temp }}/ui-patina-failure-inputs/worker-*-roster.json",
     "${{ runner.temp }}/ui-patina-failure-inputs/worker-*-native-use.json",

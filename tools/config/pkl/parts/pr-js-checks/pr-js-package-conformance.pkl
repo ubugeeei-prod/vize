@@ -95,7 +95,7 @@ steps = new Listing {
     name = "Check UI package conformance"
     `if` = "${{ inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}"
     env { VIZE_PATINA_FAILURE_EVIDENCE_DIR = "${{ runner.temp }}/ui-patina-failure-inputs" }
-    run = "node .github/actions/test-js-packages-with-history/native-fault-evidence.ts --ui-conformance"
+    run = #". "${{ env.VIZE_CI_FILES }}/activate-ui-patina-input-evidence-and-check.sh""#
   }
   new Dynamic {
     name = "Retain UI Patina failure inputs and actual worker native use"
@@ -104,6 +104,7 @@ steps = new Listing {
     with {
       name = "ui-patina-inputs-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
       path = """
+      ${{ runner.temp }}/ui-patina-failure-inputs/activation.json
       ${{ runner.temp }}/ui-patina-failure-inputs/session-*-*.json
       ${{ runner.temp }}/ui-patina-failure-inputs/worker-*-roster.json
       ${{ runner.temp }}/ui-patina-failure-inputs/worker-*-native-use.json

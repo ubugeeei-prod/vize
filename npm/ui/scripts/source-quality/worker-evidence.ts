@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-export const evidenceVariable = "VIZE_PATINA_FAILURE_EVIDENCE_DIR";
+import { evidenceVariable } from "./evidence-activation.ts";
+export { evidenceVariable };
 type Streams = { stdout: string; stderr: string };
 type Execution<T> = Promise<T> & { child: ChildProcess };
 type Context = { argv: readonly string[]; index: number; total: number };

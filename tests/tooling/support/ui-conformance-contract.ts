@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { withoutGeneratedHeader } from "../../../tools/support/ci/generated-header.ts";
 import { uiConformancePhases } from "../../../.github/actions/test-js-packages-with-history/native-fault-evidence.ts";
 
 type Job = { steps?: Array<{ name?: string; run?: string; if?: string }> };
@@ -12,9 +14,22 @@ export function requiredUiConformance(job: Job, phases: unknown = uiConformanceP
   assert.deepEqual(selected[0], {
     name: "Check UI package conformance",
     if: "${{ inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}",
-    run: "node .github/actions/test-js-packages-with-history/native-fault-evidence.ts --ui-conformance",
+    run: '. "${{ env.VIZE_CI_FILES }}/activate-ui-patina-input-evidence-and-check.sh"',
     env: { VIZE_PATINA_FAILURE_EVIDENCE_DIR: "${{ runner.temp }}/ui-patina-failure-inputs" },
   });
+  assert.equal(
+    withoutGeneratedHeader(
+      readFileSync(
+        new URL(
+          "../../../.github/scripts/workflows/pr-js-checks/activate-ui-patina-input-evidence-and-check.sh",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+      "hash",
+    ),
+    "#!/usr/bin/env bash\nnode npm/ui/scripts/source-quality/evidence-activation.ts\nnode .github/actions/test-js-packages-with-history/native-fault-evidence.ts --ui-conformance\n",
+  );
   assert.deepEqual(phases, [
     { name: "native-build", command: ["vp", "run", "--filter", "./npm/native", "build:ci"] },
     { name: "ui-check", command: ["vp", "run", "--filter", "./npm/ui", "check"] },
