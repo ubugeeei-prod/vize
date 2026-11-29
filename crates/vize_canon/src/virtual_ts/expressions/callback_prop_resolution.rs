@@ -108,18 +108,15 @@ pub(super) fn generate_callback_props_resolution(
         expr_indent.as_str(),
     );
     ts.push_str(")));\n");
-    if hoist_shared_preamble {
-        let props_selector = crate::virtual_ts::helpers::shared_types::PROPS_SELECTOR.select(true);
-        vize_l0::emit_ts!(
-            ts,
-            "{expr_indent}const {selected_props} = (undefined as unknown as {props_selector}<typeof {resolved_props}>)({{\n"
-        );
-    } else {
-        vize_l0::emit_ts!(
-            ts,
-            "{expr_indent}const {selected_props} = (undefined as unknown as $PropsSelector<typeof {resolved_props}>)({{\n"
-        );
-    }
+    let selector = super::constructor_inference::canonical_selector(
+        component_ref,
+        resolved_props.as_str(),
+        hoist_shared_preamble,
+    );
+    vize_l0::emit_ts!(
+        ts,
+        "{expr_indent}const {selected_props} = (undefined as unknown as {selector})({{\n"
+    );
     append_props_object(
         ts,
         usage,

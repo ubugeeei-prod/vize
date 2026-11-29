@@ -119,3 +119,44 @@ fn constructor_callback_copies_have_only_narrow_inert_value_ownership() {
         "the canonical callback retains an unsuppressed authored mapping"
     );
 }
+
+#[test]
+fn annotated_callback_cannot_choose_away_its_authored_diagnostic() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    // The independently pinned stock SFC also rejects this usage. Its value
+    // error and our canonical callback error have different authored owners.
+    const SOURCE: &str = r#"<script setup lang="ts">
+declare const C: new<T>(props:{value:T;format:(value:T)=>T})=>{$props:typeof props;$emit:(event:'fooBar',value:T)=>void};
+</script>
+<template>
+  <C value="text" :format="(value:number)=>value" @fooBar="() => {}" />
+</template>
+"#;
+    for config in [
+        include_str!(
+            "../../../../../../../tests/_fixtures/differential/typechecker/generic-constructor-factory-inference/tsconfig.false.json.txt"
+        ),
+        include_str!(
+            "../../../../../../../tests/_fixtures/differential/typechecker/generic-constructor-factory-inference/tsconfig.true.json.txt"
+        ),
+    ] {
+        let root = create_project_case(
+            "annotated-constructor-callback-owner",
+            &[("tsconfig.json", config), ("src/Annotated.vue", SOURCE)],
+        );
+        let actual = snapshot_project_diagnostics(&root).unwrap();
+        std::fs::remove_dir_all(root).unwrap();
+        assert_eq!(
+            actual,
+            vec![(
+                vize_carton::String::from("src/Annotated.vue"),
+                Some(2322),
+                vize_carton::String::from(
+                    "5:20:error Type '(value: number) => number' is not assignable to type '(value: unknown) => unknown'.\n  Types of parameters 'value' and 'value' are incompatible.\n    Type 'unknown' is not assignable to type 'number'.",
+                ),
+            )],
+        );
+    }
+}
