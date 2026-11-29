@@ -18,41 +18,55 @@ fn rejected_handler_tails_keep_one_complete_authored_diagnostic_and_parseable_pr
         ("Child", "save", "(value: number) => value +"),
         ("button", "click", "() => count."),
     ] {
-        let source = vize_carton::cstr!(
-            "<script setup lang=\"ts\">\nimport Child from './Child.vue';\nconst café = 'é'; let count = 1; void café;\n</script>\n<template>\n<{tag} @{event}=\"{value}\" />\n</template>\n"
-        );
-        let transformed = generate_vue_content_mapper_transform(Path::new("App.vue"), &source)
-            .expect("transform");
-        let diagnostics: Vec<_> = transformed
-            .diagnostics
-            .iter()
-            .map(|diagnostic| {
-                (
-                    diagnostic.code,
-                    diagnostic.start,
-                    diagnostic.length,
-                    diagnostic.message_text.as_str(),
-                )
-            })
-            .collect();
-        let byte_start = source.find(value).expect("authored value");
-        assert_eq!(
-            diagnostics,
-            [(
-                100002,
-                byte_start,
-                1,
-                "Error parsing JavaScript expression: Unexpected token"
-            )],
-            "{tag} {value}: {transformed:#?}"
-        );
-        let allocator = Allocator::default();
-        let parsed = Parser::new(&allocator, &transformed.text, SourceType::ts()).parse();
-        assert!(
-            !parsed.panicked && parsed.diagnostics.is_empty(),
-            "{tag} {value}: {:?}\n{}",
-            parsed.diagnostics,
-            transformed.text
+        check_projection(&vize_carton::cstr!("<{tag} @{event}=\"{value}\" />"), value);
+    }
+}
+
+#[test]
+fn rejected_chain_conditions_keep_one_complete_authored_diagnostic_and_parseable_projection() {
+    for value in ["load(", "count + ++"] {
+        check_projection(
+            &vize_carton::cstr!("<p v-if=\"ready\" /><p v-else-if=\"{value}\" />"),
+            value,
         );
     }
+}
+
+fn check_projection(template: &str, value: &str) {
+    let source = vize_carton::cstr!(
+        "<script setup lang=\"ts\">\nimport Child from './Child.vue';\nconst café = 'é'; let count = 1; const ready = true; const load = () => true; void café;\n</script>\n<template>\n{template}\n</template>\n"
+    );
+    let transformed =
+        generate_vue_content_mapper_transform(Path::new("App.vue"), &source).expect("transform");
+    let diagnostics: Vec<_> = transformed
+        .diagnostics
+        .iter()
+        .map(|diagnostic| {
+            (
+                diagnostic.code,
+                diagnostic.start,
+                diagnostic.length,
+                diagnostic.message_text.as_str(),
+            )
+        })
+        .collect();
+    let byte_start = source.find(value).expect("authored value");
+    assert_eq!(
+        diagnostics,
+        [(
+            100002,
+            byte_start,
+            1,
+            "Error parsing JavaScript expression: Unexpected token"
+        )],
+        "{template} {value}: {transformed:#?}"
+    );
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, &transformed.text, SourceType::ts()).parse();
+    assert!(
+        !parsed.panicked && parsed.diagnostics.is_empty(),
+        "{template} {value}: {:?}\n{}",
+        parsed.diagnostics,
+        transformed.text
+    );
 }
