@@ -67,7 +67,6 @@ fn native_literal_isolation_retains_dynamic_and_ambiguous_scopes() {
         format!("{literal}<video :srcObject.prop=\"getValue()\" />"),
         format!("{literal}<video :srcObject.prop=\"null as MediaProvider\" />"),
         format!("{literal}{{{{ value }}}}"),
-        format!("{literal}<button @click=\"value = null\" />"),
         format!("{literal}<!-- __vize_native_prop_check_31 -->"),
         format!("{literal}<!-- \\u005f -->"),
         format!("{literal}<!-- &amp; -->"),
@@ -86,4 +85,28 @@ fn native_literal_isolation_retains_dynamic_and_ambiguous_scopes() {
             template.matches(":srcObject.prop=").count()
         );
     }
+}
+
+#[test]
+fn independent_literal_checks_keep_event_callback_scopes_separate() {
+    let literal = ELEMENT.repeat(512);
+    let template = format!("{literal}<button @click=\"value = null\" />");
+    let output = generate_template_at(&template, true, "let value = null;", 0);
+    // Eight native-check bodies and the pre-existing event callback body.
+    assert_eq!(output.code.matches(OPEN).count(), 9);
+    let actual = output
+        .mapping
+        .spans()
+        .iter()
+        .flat_map(|span| &span.sub_spans)
+        .filter_map(|span| {
+            (output.code.get(span.gen_range.clone()) == Some("null"))
+                .then_some(span.src_range.clone())
+        })
+        .collect::<Vec<_>>();
+    let expected = literal
+        .match_indices("null")
+        .map(|(at, _)| at..at + 4)
+        .collect::<Vec<_>>();
+    assert_eq!(actual, expected, "every independent literal stays mapped");
 }
