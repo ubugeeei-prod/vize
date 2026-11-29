@@ -298,6 +298,7 @@ mod lsp_cli;
 mod lsp_completion_sibling_overlay_cli;
 mod lsp_component_api_hover_cli;
 mod lsp_component_attribute_authority_cli;
+mod lsp_component_function_ref_cli;
 mod lsp_component_native_events_cli;
 mod lsp_component_tag_types_cli;
 mod lsp_computed_inlay_cli;
