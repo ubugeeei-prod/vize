@@ -1,4 +1,4 @@
-//! Standalone HTML execution with an optional Davinci petite-vue view.
+//! Standalone HTML shares the template markup batch and petite-vue facts.
 
 use super::{Allocator, LintResult, Linter, TemplateRuleEnv};
 use crate::context::TemplateDocumentKind;
@@ -44,7 +44,11 @@ impl Linter {
         let petite_document = native_document.as_ref().and_then(|owner| {
             vize_l2::dialect::petite::PetiteDocument::lower_in(&allocator, owner).ok()
         });
-        let mut env = TemplateRuleEnv::relief(dialect);
+        let mut env = if use_davinci {
+            TemplateRuleEnv::bare(dialect)
+        } else {
+            TemplateRuleEnv::relief(dialect)
+        };
         env.document_kind = TemplateDocumentKind::StandaloneHtml;
         env.petite_document = petite_document.as_ref();
         let mut result = self
@@ -64,3 +68,6 @@ impl Linter {
         self.apply_diagnostic_policy(result.into_public())
     }
 }
+
+#[cfg(test)]
+mod tests;
