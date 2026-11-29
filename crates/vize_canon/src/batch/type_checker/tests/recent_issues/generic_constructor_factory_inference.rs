@@ -58,3 +58,64 @@ fn generic_constructor_factories_preserve_complete_vue_diagnostics() {
         assert_eq!(actual, expected, "exact optional mode {index}");
     }
 }
+
+#[test]
+fn constructor_callback_copies_have_only_narrow_inert_value_ownership() {
+    const CALLBACK: &str = "value => value.toUpperCase()";
+    const CALL: &str =
+        "// @ts-ignore Inference-only constructor argument; canonical props own diagnostics.";
+    let source = vize_carton::cstr!(
+        "<script setup lang=\"ts\">\ndeclare const NativeChild: new<T>(props: {{ value: T; format: (value: T) => T }}) => {{ $props: typeof props; $emit: (event: 'fooBar', value: T) => void }};\nconst takeString = (value: string) => value; const café = 'é'; void café;\n</script>\n<template><NativeChild :value=\"'one'\" :format=\"{CALLBACK}\" @fooBar=\"takeString($event)\" /></template>"
+    );
+    let output = crate::batch::generate_vue_content_mapper_transform(
+        std::path::Path::new("App.vue"),
+        &source,
+    )
+    .unwrap();
+    assert_eq!(output.diagnostics, []);
+    let original = source.find(CALLBACK).unwrap();
+    let calls: Vec<_> = output
+        .text
+        .match_indices(CALL)
+        .map(|(start, _)| start)
+        .collect();
+    assert_eq!(
+        calls.len(),
+        2,
+        "one event copy and one canonical callback copy"
+    );
+    let directives = &output.diagnostic_directives.as_ref().unwrap().directives;
+    for call in calls {
+        let start = call + output.text[call..].find(CALLBACK).unwrap();
+        let expected = [
+            original,
+            CALLBACK.len(),
+            start,
+            start + CALLBACK.len(),
+            0,
+            0,
+        ];
+        assert!(
+            directives.iter().any(|directive| directive.0 == expected),
+            "missing exact inert callback value: {expected:?}; {output:#?}"
+        );
+    }
+    // The private value ranges must not suppress every mapped authored copy.
+    assert!(
+        output.mappings.iter().any(|span| {
+            let [start, length, authored, authored_length, _, _] = span.0;
+            authored <= original
+                && original + CALLBACK.len() <= authored + authored_length
+                && output
+                    .text
+                    .get(start..start + length)
+                    .is_some_and(|text| text.contains(CALLBACK))
+                && !directives.iter().any(|directive| {
+                    directive.0[4] == 0
+                        && directive.0[2] <= start
+                        && start + length <= directive.0[3]
+                })
+        }),
+        "the canonical callback retains an unsuppressed authored mapping"
+    );
+}
