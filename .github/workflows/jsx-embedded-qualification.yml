@@ -1,9 +1,6 @@
 name: Embedded JSX element qualification
 on:
   workflow_dispatch:
-  push:
-    branches: [test/jsx-listener-performance]
-    paths: [.github/workflows/jsx-embedded-qualification.yml]
 permissions:
   contents: read
 env:
@@ -19,6 +16,7 @@ jobs:
       VIZE_CAPTURE_ENTRY_ROOT: jsx-embedded-controls-11714
       VIZE_CAPTURE_NEGATIVE_CASE: children/embedded-element
       VIZE_CAPTURE_CHANGED_TARGET: all
+      VIZE_CAPTURE_EMBEDDED_REVIEW: '1'
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

@@ -58,6 +58,33 @@ if negative_case:
     (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
     assert run.returncode != 0
     assert negative_case in run.stdout+run.stderr
+if os.environ.get('VIZE_CAPTURE_EMBEDDED_REVIEW') == '1':
+    env = dict(os.environ,CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/underscore-head',VIZE_JSX_NESTED_RUNTIME_CAPTURE=str(out/'head-nested-runtime.json'))
+    argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx','--test','nested_typecheck_runtime','--','--nocapture']
+    run = subprocess.run(argv,cwd=root/'head',env=env,capture_output=True,text=True,timeout=600)
+    (out/'head-nested-runtime.stdout.txt').write_text(run.stdout)
+    (out/'head-nested-runtime.stderr.txt').write_text(run.stderr)
+    assert (out/'head-nested-runtime.json').exists(), run.stderr[-5000:]
+    packet = json.loads((out/'head-nested-runtime.json').read_text())
+    assert len(packet['cases']) == 4
+    receipt['nestedRuntimeCapture'] = {'argv':argv,'status':run.returncode,'changed':[[row['name'],row['mode']] for row in packet['cases'] if row['current'] != row['expected']]}
+    env.pop('VIZE_JSX_NESTED_RUNTIME_CAPTURE')
+    env['INSTA_UPDATE'] = 'always'
+    for target in ['jsx_history','babel_compat_oracle','control_flow','parity_vdom','parity_vapor','parity_tsx']:
+        argv = ['cargo','test','--locked','--profile','ci','-p','vize_atelier_jsx','--test',target,'--','--nocapture']
+        run = subprocess.run(argv,cwd=root/'head',env=env,capture_output=True,text=True,timeout=600)
+        (out/('head-'+target+'.stdout.txt')).write_text(run.stdout)
+        (out/('head-'+target+'.stderr.txt')).write_text(run.stderr)
+        assert run.returncode == 0, run.stderr[-5000:]+run.stdout[-3000:]
+    changed = subprocess.check_output(['git','diff','--name-only'],cwd=root/'head',text=True).splitlines()
+    assert all(path.startswith('crates/vize_atelier_jsx/tests/snapshots/') and path.endswith('.snap') for path in changed),changed
+    (out/'head-embedded-snapshots.patch').write_text(subprocess.check_output(['git','diff'],cwd=root/'head',text=True))
+    for relative in changed:
+        destination = out/'reviewed-snapshots'/relative
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(root/'head'/relative,destination)
+    receipt['reviewedEmbeddedSnapshotPaths'] = changed
+    (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
 if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1':
     copied_test = 'crates/vize_atelier_jsx/tests/babel_block_children.rs'
     shutil.copyfile(root/'head'/copied_test,root/'base'/copied_test)
