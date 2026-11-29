@@ -95,7 +95,7 @@ for role in ['base', 'head']:
 a = json.loads((out/'base-parity.json').read_text())
 b = json.loads((out/'head-parity.json').read_text())
 assert a == b, 'all original source, selected/full facts and old-reference observations must match'
-receipt['parity'] = {'cssBlocks':len(a),'oldDifferences':sum(r['old'] != r['selected'] for r in a)}
+receipt['parity'] = {'cssBlocks':len(a['styles']),'byteBoundaryCases':len(a['byteBoundaries']),'oldDifferences':sum(r['old'] != r['selected'] for r in a['styles'])}
 samples = []
 for dataset in ['standalone-css', 'vue-css']:
     for pair in range(5):

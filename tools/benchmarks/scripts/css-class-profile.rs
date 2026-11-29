@@ -58,6 +58,42 @@ fn signature(value: Option<crate::css::AuthoredClasses>) -> Value {
     })
 }
 
+fn structure_signature(language: StyleLanguage, source: &str) -> Value {
+    let sheet = language.structure(source, 17);
+    json!({
+        "nodes": std::format!("{:?}", sheet.nodes()),
+        "comments": std::format!("{:?}", sheet.comments()),
+        "balanced": sheet.is_balanced(),
+        "terminated": sheet.is_terminated(),
+        "classes": signature(language.authored_classes(source)),
+    })
+}
+
+fn byte_boundaries() -> Vec<Value> {
+    let mut rows = Vec::new();
+    for code in 0..=255 {
+        let character = char::from_u32(code).unwrap();
+        for language in [
+            StyleLanguage::Css,
+            StyleLanguage::Scss,
+            StyleLanguage::Less,
+            StyleLanguage::Sass,
+            StyleLanguage::Stylus,
+        ] {
+            for source in [
+                std::format!(".r{character}oot {{ color: red; }} .after {{ x: 1 }}"),
+                std::format!(".root {{ value: a{character}b; .nested {{ x: 1 }} }}"),
+            ] {
+                rows.push(
+                    json!({"character":code,"language":std::format!("{language:?}"),
+                    "source":source,"structure":structure_signature(language,&source)}),
+                );
+            }
+        }
+    }
+    rows
+}
+
 #[inline(never)]
 fn read(reader: &str, source: &str) {
     match reader {
@@ -91,9 +127,14 @@ fn css_class_profile() {
                 "names": c.names().iter().map(|n| n.as_str()).collect::<Vec<_>>(),
                 "complete": c.is_complete(),
             }));
-            json!({"dataset":dataset,"path":path,"source":source,"selected":selected,"full":full,"old":old})
+                json!({"dataset":dataset,"path":path,"source":source,"selected":selected,"full":full,"old":old,
+                    "structure":structure_signature(StyleLanguage::Css,source)})
         }).collect();
-        fs::write(output, serde_json::to_vec(&rows).unwrap()).unwrap();
+        fs::write(
+            output,
+            serde_json::to_vec(&json!({"styles":rows,"byteBoundaries":byte_boundaries()})).unwrap(),
+        )
+        .unwrap();
         return;
     }
     let reader = std::env::var("VIZE_CSS_READER").unwrap();
