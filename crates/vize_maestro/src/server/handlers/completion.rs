@@ -2,12 +2,12 @@
 
 use tower_lsp::{
     jsonrpc::Result,
-    lsp_types::{CompletionParams, CompletionResponse},
+    lsp_types::{CompletionItem, CompletionParams, CompletionResponse},
 };
 
 use crate::ide::{CompletionService, IdeContext};
 
-use super::super::project_contexts::DocumentServer;
+use super::super::{MaestroServer, project_contexts::DocumentServer};
 
 enum PreparedCompletion<'a> {
     /// A source-resident answer that must not enter the native transaction.
@@ -123,5 +123,48 @@ impl DocumentServer<'_> {
         } else {
             Ok(Some(CompletionResponse::Array(items)))
         }
+    }
+}
+
+impl MaestroServer {
+    pub(super) async fn resolve_completion_response(
+        &self,
+        item: CompletionItem,
+    ) -> Result<CompletionItem> {
+        #[cfg(feature = "native")]
+        let item = {
+            let mut item = item;
+            let native_owned = item
+                .data
+                .as_ref()
+                .is_some_and(|data| data.get("vizeCompletion").is_some());
+            // Static items and immutable CSS catalog identities have no source
+            // owner. A retired primary cannot make their local answer stale.
+            // Native marker presence wins, including malformed/mixed payloads.
+            if !native_owned
+                && (item.data.is_none() || crate::ide::style::resolve_catalog(&mut item))
+            {
+                return Ok(item);
+            }
+            item
+        };
+        let uri = item
+            .data
+            .as_ref()
+            .and_then(|data| data.get("vizeCompletion"))
+            .and_then(|data| data.get("uri"))
+            .and_then(serde_json::Value::as_str)
+            .and_then(|uri| tower_lsp::lsp_types::Url::parse(uri).ok());
+        let server = match &uri {
+            Some(uri) => self.for_document(uri).await,
+            None => DocumentServer::primary(self),
+        };
+        server
+            .native_request(async {
+                #[cfg(feature = "native")]
+                let item = CompletionService::resolve(&server.state, item).await;
+                Ok(item)
+            })
+            .await
     }
 }

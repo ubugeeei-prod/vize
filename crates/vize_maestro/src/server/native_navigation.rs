@@ -47,55 +47,67 @@ impl MaestroServer {
         &self,
         params: DocumentHighlightParams,
     ) -> Result<Vec<DocumentHighlight>> {
-        let server = self.for_pos(&params.text_document_position_params).await;
-        let request = params.text_document_position_params;
-        server
-            .native_navigation_project()?
-            .highlights(&request.text_document.uri, request.position)
-            .await
-            .map_err(query_error)
+        self.prepared_request(async {
+            let server = self.for_pos(&params.text_document_position_params).await;
+            let request = params.text_document_position_params;
+            server
+                .native_navigation_project()?
+                .highlights(&request.text_document.uri, request.position)
+                .await
+                .map_err(query_error)
+        })
+        .await
     }
 
     pub(super) async fn native_template_highlights(
         &self,
         params: DocumentHighlightParams,
     ) -> Result<Vec<DocumentHighlight>> {
-        let server = self.for_pos(&params.text_document_position_params).await;
-        let request = params.text_document_position_params;
-        server
-            .native_navigation_project()?
-            .template_highlights(&request.text_document.uri, request.position)
-            .await
-            .map_err(query_error)
+        self.prepared_request(async {
+            let server = self.for_pos(&params.text_document_position_params).await;
+            let request = params.text_document_position_params;
+            server
+                .native_navigation_project()?
+                .template_highlights(&request.text_document.uri, request.position)
+                .await
+                .map_err(query_error)
+        })
+        .await
     }
     pub(super) async fn native_template_definition(
         &self,
         params: GotoDefinitionParams,
     ) -> Result<Vec<Location>> {
-        let server = self.for_pos(&params.text_document_position_params).await;
-        let request = params.text_document_position_params;
-        server
-            .native_navigation_project()?
-            .template_definition(&request.text_document.uri, request.position)
-            .await
-            .map_err(query_error)
+        self.prepared_request(async {
+            let server = self.for_pos(&params.text_document_position_params).await;
+            let request = params.text_document_position_params;
+            server
+                .native_navigation_project()?
+                .template_definition(&request.text_document.uri, request.position)
+                .await
+                .map_err(query_error)
+        })
+        .await
     }
 
     pub(super) async fn native_template_references(
         &self,
         params: ReferenceParams,
     ) -> Result<Vec<Location>> {
-        let server = self.for_pos(&params.text_document_position).await;
-        let request = params.text_document_position;
-        server
-            .native_navigation_project()?
-            .template_references(
-                &request.text_document.uri,
-                request.position,
-                params.context.include_declaration,
-            )
-            .await
-            .map_err(query_error)
+        self.prepared_request(async {
+            let server = self.for_pos(&params.text_document_position).await;
+            let request = params.text_document_position;
+            server
+                .native_navigation_project()?
+                .template_references(
+                    &request.text_document.uri,
+                    request.position,
+                    params.context.include_declaration,
+                )
+                .await
+                .map_err(query_error)
+        })
+        .await
     }
 
     pub(super) fn notify_native_navigation(&self, uri: &Url) {
@@ -108,27 +120,33 @@ impl MaestroServer {
         &self,
         params: GotoDefinitionParams,
     ) -> Result<Option<Location>> {
-        let server = self.for_pos(&params.text_document_position_params).await;
-        let request = params.text_document_position_params;
-        server
-            .native_navigation_project()?
-            .definition(&request.text_document.uri, request.position)
-            .await
-            .map_err(query_error)
+        self.prepared_request(async {
+            let server = self.for_pos(&params.text_document_position_params).await;
+            let request = params.text_document_position_params;
+            server
+                .native_navigation_project()?
+                .definition(&request.text_document.uri, request.position)
+                .await
+                .map_err(query_error)
+        })
+        .await
     }
 
     pub(super) async fn native_references(&self, params: ReferenceParams) -> Result<Vec<Location>> {
-        let server = self.for_pos(&params.text_document_position).await;
-        let request = params.text_document_position;
-        server
-            .native_navigation_project()?
-            .references(
-                &request.text_document.uri,
-                request.position,
-                params.context.include_declaration,
-            )
-            .await
-            .map_err(query_error)
+        self.prepared_request(async {
+            let server = self.for_pos(&params.text_document_position).await;
+            let request = params.text_document_position;
+            server
+                .native_navigation_project()?
+                .references(
+                    &request.text_document.uri,
+                    request.position,
+                    params.context.include_declaration,
+                )
+                .await
+                .map_err(query_error)
+        })
+        .await
     }
 }
 

@@ -38,5 +38,19 @@
         }
       }
     }
-  ]
+  ],
+  "authority": {
+    "acceptedVersion": 3,
+    "rejectedVersion": 2,
+    "rejectedText": "<template>rejected stale mutation</template>\n"
+  },
+  "readers": {
+    "formatters": [
+      "textDocument/formatting",
+      "textDocument/rangeFormatting",
+      "textDocument/onTypeFormatting"
+    ],
+    "historicalSource": "lsp/fix-history/incremental-unicode-separators-6276",
+    "workspaceMethods": ["workspace/symbol", "workspace/willRenameFiles"]
+  }
 }

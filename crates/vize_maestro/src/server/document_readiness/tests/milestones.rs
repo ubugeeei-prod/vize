@@ -2,6 +2,8 @@
 use super::*;
 use crate::server::diagnostic_publishing::CollectedDiagnostics;
 use tower_lsp::lsp_types::Diagnostic;
+mod corrections;
+mod readers;
 
 fn change(transport: &Transport, uri: &Url, case: &Value) {
     transport.send(json!({"jsonrpc":"2.0","method":"textDocument/didChange","params":{

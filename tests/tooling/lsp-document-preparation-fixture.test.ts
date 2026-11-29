@@ -80,6 +80,16 @@ test("the new contract rejects missing packets, weakened saturation and foreign 
   events.saturation.readerIds.pop();
   weakened.set("protocol/readiness-events.json", Buffer.from(JSON.stringify(events)));
   assert.throws(() => loadDocumentPreparationReadiness(data, weakened, expected));
+  for (const mutate of [
+    (events: { authority: { acceptedVersion: number } }) => (events.authority.acceptedVersion = 2),
+    (events: { readers: { formatters: string[] } }) => events.readers.formatters.pop(),
+  ]) {
+    const altered = new Map(files);
+    const events = JSON.parse(altered.get("protocol/readiness-events.json")!.toString());
+    mutate(events);
+    altered.set("protocol/readiness-events.json", Buffer.from(JSON.stringify(events)));
+    assert.throws(() => loadDocumentPreparationReadiness(data, altered, expected));
+  }
   assert.throws(() => loadDocumentPreparationReadiness(data, files, expected.slice(1)));
   const foreign = structuredClone(data) as FixtureData & {
     readinessControl: { nativeExecutor: string };

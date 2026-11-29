@@ -28,54 +28,59 @@ struct AutoInsertChange {
 
 impl MaestroServer {
     pub(super) async fn auto_insert(&self, params: AutoInsertParams) -> Result<Option<String>> {
-        let server = self.for_document(&params.text_document.uri).await;
-        server
-            .native_request(async {
-                if !server.state.lsp_features().auto_insert || params.change.range_length != 0 {
-                    return Ok(None);
-                }
+        self.prepared_request(async {
+            let server = self.for_document(&params.text_document.uri).await;
+            server
+                .native_request(async {
+                    if !server.state.lsp_features().auto_insert || params.change.range_length != 0 {
+                        return Ok(None);
+                    }
 
-                let uri = &params.text_document.uri;
-                let Some(ctx) = IdeContext::at_position(&server.state, uri, params.selection)
-                else {
-                    return Ok(None);
-                };
-                let content = &ctx.content;
-                let selection_offset = ctx.offset;
-                let Some(range_offset) = utf16_offset_to_byte(content, params.change.range_offset)
-                else {
-                    return Ok(None);
-                };
-                let change_matches_document = if params.change.text == "{}" {
-                    let (Some(caret), Some(change_end)) =
-                        (range_offset.checked_add(1), range_offset.checked_add(2))
+                    let uri = &params.text_document.uri;
+                    let Some(ctx) = IdeContext::at_position(&server.state, uri, params.selection)
                     else {
                         return Ok(None);
                     };
-                    selection_offset == caret && content.get(range_offset..change_end) == Some("{}")
-                } else {
-                    let Some(change_end) = range_offset.checked_add(params.change.text.len())
+                    let content = &ctx.content;
+                    let selection_offset = ctx.offset;
+                    let Some(range_offset) =
+                        utf16_offset_to_byte(content, params.change.range_offset)
                     else {
                         return Ok(None);
                     };
-                    selection_offset == change_end
-                        && content
-                            .get(range_offset..selection_offset)
-                            .is_some_and(|inserted| inserted == params.change.text)
-                };
-                if !change_matches_document {
-                    return Ok(None);
-                }
+                    let change_matches_document = if params.change.text == "{}" {
+                        let (Some(caret), Some(change_end)) =
+                            (range_offset.checked_add(1), range_offset.checked_add(2))
+                        else {
+                            return Ok(None);
+                        };
+                        selection_offset == caret
+                            && content.get(range_offset..change_end) == Some("{}")
+                    } else {
+                        let Some(change_end) = range_offset.checked_add(params.change.text.len())
+                        else {
+                            return Ok(None);
+                        };
+                        selection_offset == change_end
+                            && content
+                                .get(range_offset..selection_offset)
+                                .is_some_and(|inserted| inserted == params.change.text)
+                    };
+                    if !change_matches_document {
+                        return Ok(None);
+                    }
 
-                Ok(AutoInsertService::snippet(
-                    &ctx,
-                    selection_offset,
-                    range_offset,
-                    &params.change.text,
-                )
-                .await)
-            })
-            .await
+                    Ok(AutoInsertService::snippet(
+                        &ctx,
+                        selection_offset,
+                        range_offset,
+                        &params.change.text,
+                    )
+                    .await)
+                })
+                .await
+        })
+        .await
     }
 }
 

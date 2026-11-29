@@ -70,6 +70,7 @@ fn old_same_version_trigger_cannot_adopt_a_new_current_native_stamp() {
     );
     let (_, old) = transport.readiness.begin(uri.clone(), false);
     let trigger = old.scope(true);
+    trigger.accepted();
     trigger.prepared();
     owner.documents.close(&uri);
     owner.documents.open(
@@ -82,6 +83,7 @@ fn old_same_version_trigger_cannot_adopt_a_new_current_native_stamp() {
         "vue".into(),
     );
     let (_, current) = transport.readiness.begin(uri.clone(), false);
+    current.scope(true).accepted();
     current.scope(true).prepared();
     let fresh = owner.corsa_request_stamp();
     assert!(fresh.is_current(&owner));

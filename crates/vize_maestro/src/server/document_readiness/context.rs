@@ -1,4 +1,5 @@
 //! A scope belongs to one actual future poll, never to a worker or an await.
+use super::requests::{RequestStamp, WorkspaceStamp};
 use super::{Arc, Error, OwnedNotification, ReadStamp, Result, SharedReadiness, Url};
 use futures::{Future, future::poll_fn};
 use std::cell::RefCell;
@@ -6,7 +7,27 @@ use std::cell::RefCell;
 #[derive(Clone)]
 pub(super) enum Scope {
     Read(Arc<ReadStamp>),
+    Workspace(Arc<WorkspaceStamp>),
     Notification(Arc<OwnedNotification>),
+}
+pub(super) fn request(owner: &SharedReadiness) -> Result<Option<RequestStamp>> {
+    match CURRENT.with(|slot| slot.borrow().clone()) {
+        Some(Scope::Read(stamp)) if Arc::ptr_eq(&stamp.owner, owner) => {
+            Ok(Some(RequestStamp::Document(stamp)))
+        }
+        Some(Scope::Workspace(stamp)) if stamp.belongs_to(owner) => {
+            Ok(Some(RequestStamp::Workspace(stamp)))
+        }
+        Some(_) => Err(Error::content_modified()),
+        None => Ok(None),
+    }
+}
+pub(super) fn observer_is_current() -> bool {
+    match CURRENT.with(|slot| slot.borrow().clone()) {
+        Some(Scope::Read(stamp)) => stamp.check().is_ok(),
+        Some(Scope::Workspace(stamp)) => RequestStamp::Workspace(stamp).check().is_ok(),
+        _ => true,
+    }
 }
 thread_local! { static CURRENT: RefCell<Option<Scope>> = const { RefCell::new(None) }; }
 struct Restore(Option<Scope>);

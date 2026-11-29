@@ -11,12 +11,15 @@ impl MaestroServer {
         &self,
         params: DocumentLinkParams,
     ) -> Result<Vec<DocumentLink>> {
-        let server = self.for_document(&params.text_document.uri).await;
-        server
-            .native_navigation_project()?
-            .module_document_links(&params.text_document.uri)
-            .await
-            .map_err(module_link_error)
+        self.prepared_request(async {
+            let server = self.for_document(&params.text_document.uri).await;
+            server
+                .native_navigation_project()?
+                .module_document_links(&params.text_document.uri)
+                .await
+                .map_err(module_link_error)
+        })
+        .await
     }
 }
 

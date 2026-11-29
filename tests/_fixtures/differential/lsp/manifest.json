@@ -2258,13 +2258,13 @@
           },
           {
             "path": "readiness-events.json",
-            "sha256": "621c95e4656031ac5295dfde18e5fd06780ae8d9defa44e194cc2113d1c756dd"
+            "sha256": "4cbc00bf2593dc4e6c4142ee7dde14508fbd074de1d845912f32433c3556a6ce"
           }
         ]
       },
       "case": {
         "path": "document-preparation-readiness/case.json",
-        "sha256": "97b794937a26e3821b7150a7c93bca6f4e275dba3b0efdf8e52d21e831000501"
+        "sha256": "297fdc60c48f305cec74ea1497cbad69b4afdd7f74ff4d2f767da1bd0d3d5d10"
       },
       "requestCount": 1,
       "initializationOptions": {

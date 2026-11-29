@@ -27,7 +27,7 @@ export function loadDocumentPreparationReadiness(
     events: "protocol/readiness-events.json",
     nativeExecutor: "crates/vize_maestro/src/server/document_readiness/tests/milestones.rs",
     scope:
-      "admitted occurrence publication, diagnostic tails, receive-order saturation and same-version close/reopen",
+      "admitted occurrence publication, diagnostic tails, receive-order saturation, accepted-source authority, cancelled readers, workspace predecessors and same-version close/reopen",
   });
   assert.deepEqual([...files.keys()], ["App.vue", "Changed.vue", "protocol/readiness-events.json"]);
   const read = (name: string) => {
@@ -64,6 +64,20 @@ export function loadDocumentPreparationReadiness(
       "claimed-before-first-enqueue",
     ],
     changedExpected: [lens(3, 1)],
+    authority: {
+      acceptedVersion: 3,
+      rejectedVersion: 2,
+      rejectedText: "<template>rejected stale mutation</template>\n",
+    },
+    readers: {
+      formatters: [
+        "textDocument/formatting",
+        "textDocument/rangeFormatting",
+        "textDocument/onTypeFormatting",
+      ],
+      historicalSource: "lsp/fix-history/incremental-unicode-separators-6276",
+      workspaceMethods: ["workspace/symbol", "workspace/willRenameFiles"],
+    },
   });
   return [{ params: {}, result: expected }];
 }

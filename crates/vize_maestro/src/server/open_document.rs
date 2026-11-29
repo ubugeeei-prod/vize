@@ -18,6 +18,9 @@ impl MaestroServer {
         self.state
             .documents
             .open(uri.clone(), content, version, language_id);
+        if let Some(preparation) = &preparation {
+            preparation.accepted();
+        }
         let project = self.for_document(&uri).await;
         #[cfg(feature = "native")]
         project.state.note_corsa_document_boundary();
@@ -83,7 +86,14 @@ impl MaestroServer {
     pub(super) async fn close_document(&self, params: DidCloseTextDocumentParams) {
         let uri = params.text_document.uri;
         let preparation = self.document_readiness.notification();
-        self.state.documents.close(&uri);
+        let removed = self.state.documents.close_with_outcome(&uri);
+        if let Some(preparation) = &preparation {
+            if removed {
+                preparation.accepted();
+            } else {
+                preparation.already_closed();
+            }
+        }
         #[cfg(feature = "native")]
         self.state.invalidate_workspace_project_source_contents();
         #[cfg(feature = "native")]

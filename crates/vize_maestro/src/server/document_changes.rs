@@ -45,6 +45,9 @@ impl MaestroServer {
             }
             return;
         }
+        if let Some(preparation) = &preparation {
+            preparation.accepted();
+        }
         let project = self.for_document(uri).await;
         #[cfg(feature = "native")]
         project.state.note_corsa_document_boundary();

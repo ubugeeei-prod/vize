@@ -11,7 +11,10 @@ use futures::{
 };
 use parking_lot::Mutex;
 use std::{
-    sync::Arc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
     task::{Context, Poll},
 };
 use tower::Service;
@@ -23,17 +26,20 @@ use tower_lsp::{
 use vize_l0::FxHashMap;
 
 mod context;
+mod requests;
 pub(super) type SharedReadiness = Arc<Readiness>;
 pub(super) type NotificationOwner = Option<Arc<OwnedNotification>>;
 pub(super) fn current(owner: &NotificationOwner) -> bool {
-    owner.as_ref().is_none_or(|owner| owner.is_current())
+    owner
+        .as_ref()
+        .map_or_else(context::observer_is_current, |owner| owner.is_current())
 }
 type Completion = Shared<BoxFuture<'static, bool>>;
 
 struct Generation {
     completion: Completion,
     sender: Mutex<Option<oneshot::Sender<bool>>>,
-    closed: bool,
+    closed: AtomicBool,
     #[cfg(test)]
     finished: std::sync::atomic::AtomicBool,
 }
@@ -48,6 +54,8 @@ impl Generation {
 #[derive(Default)]
 pub(super) struct Readiness {
     current: Mutex<FxHashMap<Url, Arc<Generation>>>,
+    accepted: Mutex<FxHashMap<Url, Arc<Generation>>>,
+    latest: Mutex<Option<Arc<Generation>>>,
     #[cfg(test)]
     reads: std::sync::atomic::AtomicUsize,
 }
@@ -76,15 +84,18 @@ impl Readiness {
                 .boxed()
                 .shared(),
             sender: Mutex::new(Some(sender)),
-            closed,
+            closed: AtomicBool::new(closed),
             #[cfg(test)]
             finished: std::sync::atomic::AtomicBool::new(false),
         });
-        let previous = self
-            .current
-            .lock()
-            .insert(uri.clone(), generation.clone())
-            .map(|entry| entry.completion.clone());
+        let previous = {
+            let mut current = self.current.lock();
+            let previous = current.insert(uri.clone(), generation.clone());
+            // Workspace reads capture this event and the predecessor vector
+            // under the same lock order, before the actual future is queued.
+            *self.latest.lock() = Some(generation.clone());
+            previous.map(|entry| entry.completion.clone())
+        };
         (
             previous,
             Notification {
@@ -124,7 +135,7 @@ impl ReadStamp {
         let current = self.owner.current.lock();
         let matches = match (self.generation.as_ref(), current.get(&self.uri)) {
             (Some(expected), Some(actual)) => Arc::ptr_eq(expected, actual),
-            (Some(expected), None) => expected.closed,
+            (Some(expected), None) => expected.closed.load(Ordering::Acquire),
             (None, None) => true,
             (None, Some(_)) => false,
         };
@@ -136,15 +147,36 @@ impl ReadStamp {
     }
 }
 impl OwnedNotification {
+    /// Raw source mutation has succeeded. Later rejected ingress must not
+    /// replace this authority; a real reopen replaces it before any await.
+    pub(super) fn accepted(&self) {
+        self.owner
+            .accepted
+            .lock()
+            .insert(self.uri.clone(), self.generation.clone());
+    }
+    pub(super) fn already_closed(&self) {
+        // No raw document was removed and no new source owner is minted.
+        // The predecessor chain still fences cleanup and the first empty
+        // enqueue before a subsequent open can mutate this URI.
+        self.owner.accepted.lock().remove(&self.uri);
+    }
     pub(super) fn prepared(&self) {
         self.generation.prepare(true);
     }
     pub(super) fn unchanged(&self) {
+        let closed = self
+            .owner
+            .accepted
+            .lock()
+            .get(&self.uri)
+            .is_none_or(|generation| generation.closed.load(Ordering::Acquire));
+        self.generation.closed.store(closed, Ordering::Release);
         self.generation.prepare(self.inherited);
     }
     pub(super) fn is_current(&self) -> bool {
         self.owner
-            .current
+            .accepted
             .lock()
             .get(&self.uri)
             .is_some_and(|entry| Arc::ptr_eq(entry, &self.generation))
@@ -169,13 +201,21 @@ impl Drop for Notification {
         self.generation
             .finished
             .store(true, std::sync::atomic::Ordering::SeqCst);
-        if self.generation.closed {
+        if self.generation.closed.load(Ordering::Acquire) {
             let mut current = self.owner.current.lock();
             if current
                 .get(&self.uri)
                 .is_some_and(|entry| Arc::ptr_eq(entry, &self.generation))
             {
                 current.remove(&self.uri);
+            }
+            drop(current);
+            let mut accepted = self.owner.accepted.lock();
+            if accepted
+                .get(&self.uri)
+                .is_some_and(|entry| Arc::ptr_eq(entry, &self.generation))
+            {
+                accepted.remove(&self.uri);
             }
         }
     }
@@ -223,9 +263,7 @@ where
             self.readiness
                 .begin(uri, request.method() == "textDocument/didClose")
         });
-        let read = (request.id().is_some() && request.method() == "textDocument/codeLens")
-            .then(|| uri.as_ref().map(|uri| self.readiness.capture_read(uri)))
-            .flatten();
+        let read = requests::capture(&self.readiness, &request);
         let actual = self.inner.call(request);
         async move {
             if let Some((previous, notification)) = tracked {
@@ -240,7 +278,7 @@ where
                 drop(notification);
                 outcome
             } else {
-                context::run(actual, read.map(context::Scope::Read)).await
+                context::run(actual, read).await
             }
         }
         .boxed()

@@ -215,8 +215,14 @@ impl DocumentStore {
 
     /// Close a document.
     pub fn close(&self, uri: &Url) {
+        self.close_with_outcome(uri);
+    }
+
+    /// Preserve the public close contract while reporting actual raw removal
+    /// to the foreground notification's source-ownership boundary.
+    pub(crate) fn close_with_outcome(&self, uri: &Url) -> bool {
         if !self.documents.contains_key(uri) {
-            return;
+            return false;
         }
         let _mutation = self.source_set_mutation();
         let uri_set = self.uri_snapshots.mutation(uri, None);
@@ -227,7 +233,9 @@ impl DocumentStore {
             }
             self.revision.fetch_add(1, Ordering::Release);
             uri_set.closed(uri);
+            return true;
         }
+        false
     }
 
     /// Rename an open document while preserving its content and version.
