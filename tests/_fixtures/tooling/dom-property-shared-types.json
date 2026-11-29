@@ -1,0 +1,80 @@
+{
+  "schema": "vize.domPropertySharedTypesSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/native-elements.d.ts.txt",
+      "before": {
+        "bytes": 609,
+        "sha256": "677a47345035e53598c4972ac4e5ce04f716ed26bd1fb7d4811433b019c7c5a7"
+      },
+      "after": {
+        "bytes": 868,
+        "sha256": "be84a75a3b2fd3f2cad7754568dab87f13dc33f8d40ca32d7c770a5c2e4d096a"
+      },
+      "hunks": [
+        {
+          "before": "// @ts-ignore TS2694/TS2307: a `vue` without `NativeElements` must degrade native prop checks to unchecked, never error. See virtual_ts/expressions/native_props.rs.\ntype $NativeElements = import('vue').NativeElements;\ntype $NativeElement<Tag extends PropertyKey> = Tag extends keyof $NativeElements ? $NativeElements[Tag] : unknown;\ntype $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element ? Element[Prop] : unknown;\ndeclare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>): void;\n",
+          "after": "// @ts-ignore TS2694/TS2307: a `vue` without `NativeElements` must degrade native prop checks to unchecked, never error. See virtual_ts/expressions/native_props.rs.\ntype $NativeElements = import('vue').NativeElements;\ntype $NativeElement<Tag extends PropertyKey> = Tag extends keyof $NativeElements ? $NativeElements[Tag] : unknown;\ntype $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element ? Element[Prop] : unknown;\ntype $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [Map] extends [{ [K in Tag]: infer __Element }] ? Prop extends keyof __Element ? __Element[Prop] : unknown : unknown;\ndeclare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey, __Map = never>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>, __dom?: $DomElementProp<__Map, __Tag, __Prop>): void;\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-globals.d.ts",
+      "before": {
+        "bytes": 21017,
+        "sha256": "f4afa85d8f8de11cd0df5808fb156d6c348d4edaf455bdad4c381fdf0debd005"
+      },
+      "after": {
+        "bytes": 21328,
+        "sha256": "fefa37106b3f78890cc90bb88a6ea46f1233b566868790ed921a8e2d7043d745"
+      },
+      "hunks": [
+        {
+          "before": "  function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey>(\n    value: $NativeElementProp<$NativeElement<__Tag>, __Prop>,\n  ): void;\n",
+          "after": "  type $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [Map] extends [\n    { [K in Tag]: infer __Element },\n  ]\n    ? Prop extends keyof __Element\n      ? __Element[Prop]\n      : unknown\n    : unknown;\n  function __vizeNativeElementProp<\n    __Tag extends PropertyKey,\n    __Prop extends PropertyKey,\n    __Map = never,\n  >(\n    value: $NativeElementProp<$NativeElement<__Tag>, __Prop>,\n    __dom?: $DomElementProp<__Map, __Tag, __Prop>,\n  ): void;\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 58658,
+        "sha256": "f208ea2e4c79d91e826f333f097a6681333166f8840546c83519b9b963f3524a"
+      },
+      "after": {
+        "bytes": 58917,
+        "sha256": "ea4e32a9b85cc01e0d213ded019e1cd271496a831d03348513aec8cacd535ff9"
+      },
+      "hunks": [
+        {
+          "before": "// @ts-ignore TS2694/TS2307: a `vue` without `NativeElements` must degrade native prop checks to unchecked, never error. See virtual_ts/expressions/native_props.rs.\ntype $NativeElements = import('vue').NativeElements;\ntype $NativeElement<Tag extends PropertyKey> = Tag extends keyof $NativeElements ? $NativeElements[Tag] : unknown;\ntype $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element ? Element[Prop] : unknown;\ndeclare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>): void;\n",
+          "after": "// @ts-ignore TS2694/TS2307: a `vue` without `NativeElements` must degrade native prop checks to unchecked, never error. See virtual_ts/expressions/native_props.rs.\ntype $NativeElements = import('vue').NativeElements;\ntype $NativeElement<Tag extends PropertyKey> = Tag extends keyof $NativeElements ? $NativeElements[Tag] : unknown;\ntype $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element ? Element[Prop] : unknown;\ntype $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [Map] extends [{ [K in Tag]: infer __Element }] ? Prop extends keyof __Element ? __Element[Prop] : unknown : unknown;\ndeclare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey, __Map = never>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>, __dom?: $DomElementProp<__Map, __Tag, __Prop>): void;\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 58449,
+        "sha256": "584ad85b0dfeb4fb69b23ca23d6fd550b1a74a082eaa438310382f6a8c982209"
+      },
+      "after": {
+        "bytes": 58708,
+        "sha256": "6be5209093db067d5a7304b134962ba985084b792d5497211b23d406913ee2d5"
+      },
+      "hunks": [
+        {
+          "before": "// @ts-ignore TS2694/TS2307: a `vue` without `NativeElements` must degrade native prop checks to unchecked, never error. See virtual_ts/expressions/native_props.rs.\ntype $NativeElements = import('vue').NativeElements;\ntype $NativeElement<Tag extends PropertyKey> = Tag extends keyof $NativeElements ? $NativeElements[Tag] : unknown;\ntype $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element ? Element[Prop] : unknown;\ndeclare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>): void;\n",
+          "after": "// @ts-ignore TS2694/TS2307: a `vue` without `NativeElements` must degrade native prop checks to unchecked, never error. See virtual_ts/expressions/native_props.rs.\ntype $NativeElements = import('vue').NativeElements;\ntype $NativeElement<Tag extends PropertyKey> = Tag extends keyof $NativeElements ? $NativeElements[Tag] : unknown;\ntype $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element ? Element[Prop] : unknown;\ntype $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [Map] extends [{ [K in Tag]: infer __Element }] ? Prop extends keyof __Element ? __Element[Prop] : unknown : unknown;\ndeclare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey, __Map = never>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>, __dom?: $DomElementProp<__Map, __Tag, __Prop>): void;\n"
+        }
+      ]
+    }
+  ]
+}

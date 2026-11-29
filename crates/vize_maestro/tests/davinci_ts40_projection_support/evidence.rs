@@ -5,6 +5,7 @@ mod constructor_noinfer_return;
 mod jsx_union_spread;
 mod mixed_vue2;
 mod receipt;
+mod shared_dom_types;
 mod shared_listener_args;
 mod unextracted_options_props;
 mod unowned_owned_keys;
@@ -278,6 +279,8 @@ fn public_instance_slot_packets_remain_authenticated() {
         .expect("reviewed Options API slot fixture");
     assert_eq!(
         capture_fixture(fixture).render().as_str(),
-        jsx_union_spread::slots(unextracted_options_props::slots(unowned_successor))
+        shared_dom_types::slots(jsx_union_spread::slots(unextracted_options_props::slots(
+            unowned_successor
+        )))
     );
 }

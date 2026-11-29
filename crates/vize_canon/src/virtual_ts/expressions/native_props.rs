@@ -48,6 +48,8 @@ use vize_relief::{
     DirectiveNode, ElementNode, ExpressionNode, Namespace, PropNode, RootNode, TemplateChildNode,
 };
 
+mod dom_types;
+
 pub(crate) type NativePropBindings = FxHashMap<(u32, u32), NativePropBinding>;
 
 pub(crate) struct NativePropBinding {
@@ -279,12 +281,14 @@ pub(super) fn generate_native_prop_statement(
     mappings: &mut Vec<VizeMapping>,
     expr: &TemplateExpression,
     native_prop: &NativePropBinding,
-    (generated_expression, mapped_start, mapped_len, map_recovery_terminator): (
-        &str,
-        usize,
-        usize,
-        bool,
-    ),
+    (
+        generated_expression,
+        mapped_start,
+        mapped_len,
+        map_recovery_terminator,
+        compact_read,
+        share_dom_type,
+    ): (&str, usize, usize, bool, bool, bool),
     template_offset: u32,
     indent: &str,
 ) {
@@ -311,15 +315,7 @@ pub(super) fn generate_native_prop_statement(
             namespace,
             name,
         } => {
-            // The value is checked against the element's DOM property type.
-            // A property the interface does not declare stays `unknown`; the
-            // unknown-name check reports its key instead.
-            ts.push_str(": ");
-            push_dom_element_lookup(ts, tag.as_str(), *namespace);
-            push_ts_string_literal(ts, name.as_str());
-            ts.push_str(" extends keyof __E ? __E[");
-            push_ts_string_literal(ts, name.as_str());
-            ts.push_str("] : unknown : unknown) = ");
+            dom_types::generate(ts, tag.as_str(), *namespace, name.as_str(), share_dom_type);
         }
         NativePropTarget::Spread => ts.push_str(": object | null | undefined = "),
     }
@@ -338,9 +334,10 @@ pub(super) fn generate_native_prop_statement(
     } else {
         ts.len()
     };
+    let read_prefix = if compact_read { "" } else { "void " };
     append!(
         *ts,
-        "{indent}void __vize_native_prop_check_{}; // VBind\n",
+        "{indent}{read_prefix}__vize_native_prop_check_{}; // VBind\n",
         expr.start
     );
 

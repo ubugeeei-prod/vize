@@ -166,3 +166,4 @@ fn omitted_target_excess_checks_intrinsic_names_without_never_assignment() {
 }
 
 mod isolation;
+mod literal_values;
