@@ -7785,6 +7785,33 @@
         "sha256": "edd19b1ac7b7f56935d3dfa2ffe8e4a5e61f894b7ff4bfdd82af752e78735c5c",
         "source": "Source-built vize_atelier_jsx compile_jsx: an optional-chain v-model target (`state?.val`) cannot be assigned to, so it is an error diagnostic on every target instead of a backend failure with no render code. @vue/babel-plugin-jsx and Vue templates emit `state?.val = $event`, which does not parse. The issue reproduction is the entry; the reference was reviewed against the issue."
       }
+    },
+    {
+      "id": "compiler/jsx/v-once-12312",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "native",
+      "targets": [
+        "vdom",
+        "vapor",
+        "vdom-ssr",
+        "vapor-ssr"
+      ],
+      "inputs": {
+        "root": "jsx-v-once-12312",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "11c3ccbcf883c9c0ed6b270fd58a2bf0d4292f92ec852a4dc59b3948e56a61d9"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-v-once-12312/modules.expected.json",
+        "sha256": "fafdd0e1077288193b023c8e2e6844afd7aab3abf6f0f7094c1ac086d1abe22e",
+        "source": "Source-built compile_jsx: an existing DOM child inherits its once scope through bound attributes, child normalization and descendants; the following sibling stays reactive. All code, diagnostics and styles are pinned for client and server modes; complete mounted nested-value and listener traces match the real reference."
+      }
     }
   ],
   "levelConsumerCases": [

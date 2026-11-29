@@ -259,10 +259,8 @@
       "issue": 12313
     },
     "directives/v-once": {
-      "verdict": "divergent",
-      "basis": "vue-jsx-vapor renders the v-once subtree once; Vize keeps updating it",
-      "differs": ["dom", "text"],
-      "issue": 12312
+      "verdict": "equivalent",
+      "basis": "Vapor freezes the original once subtree while its following sibling continues to update"
     },
     "props/ref-callback": {
       "verdict": "equivalent",
@@ -615,6 +613,10 @@
       "basis": "Vize preserves CamelCase option semantics through absent-to-function-to-array updates and removal; vue-jsx-vapor binds the literal suffixed event name",
       "differs": ["dom", "text"],
       "issue": 6885
+    },
+    "directives/v-once-nested-values": {
+      "verdict": "equivalent",
+      "basis": "nested once text and attributes remain at mount values, event handlers still run, and the live sibling updates with stable identities"
     }
   }
 }
