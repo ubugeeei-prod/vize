@@ -81,6 +81,11 @@ on {
         type = "boolean"
         ["default"] = false
       }
+      drop_os_caches {
+        description = "corpus owned pair: sync and evict Linux page/dentry/inode caches before every invocation"
+        type = "boolean"
+        ["default"] = false
+      }
       workloads {
         description = "corpus: optional comma-separated owned workload IDs"
         type = "string"

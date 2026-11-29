@@ -22,6 +22,7 @@ void test("the corpus pair workflow builds both SHAs and measures on the 32-vCPU
   assert.equal(inputs.head?.required, true);
   assert.equal(inputs.runs?.default, "5");
   assert.equal(inputs.workloads?.default, "");
+  assert.equal(inputs.drop_os_caches?.default, false);
   const job = workflow.jobs.corpus;
   assert.equal(job?.["runs-on"], "blacksmith-32vcpu-ubuntu-2404");
   // Named programs wrap one argument group per line.

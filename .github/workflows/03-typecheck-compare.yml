@@ -67,6 +67,10 @@ on:
         description: "corpus: lossless source pair including huge Vue/Nuxt, explicit widths and isolated caches"
         type: boolean
         default: false
+      drop_os_caches:
+        description: "corpus owned pair: sync and evict Linux page/dentry/inode caches before every invocation"
+        type: boolean
+        default: false
       workloads:
         description: "corpus: optional comma-separated owned workload IDs"
         type: string
@@ -401,6 +405,7 @@ jobs:
       RUNS: ${{ inputs.runs }}
       BATCH: ${{ inputs.batch }}
       OWNED_PAIR: ${{ inputs.owned_pair }}
+      VIZE_PAIR_DROP_OS_CACHES: ${{ inputs.drop_os_caches && '1' || '0' }}
       OWNED_WORKLOADS: ${{ inputs.workloads }}
       OWNED_LANES: ${{ inputs.lanes }}
       FLOORS: ${{ inputs.floors }}
