@@ -150,7 +150,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                         // arrays and absent handlers. Keep the option suffix
                         // on the binding so `setListener` owns normalization,
                         // replacement and the lifetime of a once listener.
-                        if self.current_output_mode == crate::JsxOutputMode::Vdom
+                        if !self.listener_values.selects(self.current_output_mode)
                             && let Some((ev, mods)) = split_on_event_modifiers(name)
                         {
                             self.von_modifier_prop(&ev, attr.name.span(), span, &mods, loc)

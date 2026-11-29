@@ -1,0 +1,32 @@
+[
+  {
+    "target": "vdom",
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"main\", null, [\n    _createElementVNode(\"button\", {\n      onClickCapture: state.value,\n      onClickOnce: state.once,\n      onClickCapturePassive: state.passive\n    }, \"x\", 40 /* PROPS, NEED_HYDRATION */, [\"onClickCapture\", \"onClickOnce\", \"onClickCapturePassive\"])\n  ]))\n})(undefined, [])\n})();\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vapor",
+    "code": "import { child as _child, setListener as _setListener, renderEffect as _renderEffect, template as _template } from \"vue\"\n\nconst App = ({\n__vapor: true,\nname: \"App\",\nsetup() {\nreturn (() => {\n\nconst t0 = _template(\"<main><button>x</button></main>\", true)\n\nreturn ((_ctx) => {\n  const n1 = t0()\n  const n0 = _child(n1)\n  _renderEffect(() => {\n    _setListener(n0, \"onClickCapture\", state.value)\n    _setListener(n0, \"onClickOnce\", state.once)\n    _setListener(n0, \"onClickCapturePassive\", state.passive)\n  })\n  return n1\n})(undefined, [])\n})()\n}\n});\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vdom-ssr",
+    "code": "",
+    "errors": [
+      "SSR expression-bodied VDOM components require an explicit functional props and attribute fallthrough projection; use a stateful block-body component or the Vapor component role"
+    ],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vapor-ssr",
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"@vue/server-renderer\"\n\nconst App = ({\n__ssrInlineRender: true,\n__vapor: true,\nname: \"App\",\nsetup() {\nreturn (() => {\n\n\nreturn ((_ctx, _push, _parent, _attrs) => {\n  _push(`<main${_ssrRenderAttrs(_attrs)}><button>x</button></main>`)\n})\n})()\n}\n});\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  }
+]

@@ -48,6 +48,8 @@ use crate::span::SpanMapper;
 /// site instead of widening three signatures each time.
 #[derive(Clone, Copy, Default)]
 pub(crate) struct BabelLoweringOptions<'m> {
+    /// Client listener values need runtime normalization; SSR keeps event ops.
+    pub listener_values: ListenerValueTarget,
     /// Pure style evaluation is a native CSR target decision, independent of
     /// compatibility semantics. Generic/tooling lowering leaves it disabled.
     pub literal_styles: LiteralStyleTarget,
@@ -75,6 +77,24 @@ pub(crate) enum LiteralStyleTarget {
     AllVapor,
 }
 
+#[derive(Clone, Copy, Default)]
+pub(crate) enum ListenerValueTarget {
+    #[default]
+    Disabled,
+    SelectedVapor,
+    AllVapor,
+}
+
+impl ListenerValueTarget {
+    fn selects(self, mode: crate::JsxOutputMode) -> bool {
+        matches!(self, Self::AllVapor)
+            || matches!(
+                (self, mode),
+                (Self::SelectedVapor, crate::JsxOutputMode::Vapor)
+            )
+    }
+}
+
 /// Arena box, for call sites that cannot hold a `&self` borrow across the
 /// value they are boxing. The arena containers take `&&Allocator` (P1-10).
 pub(crate) fn boxed_in<T>(allocator: &Allocator, value: T) -> Box<'_, T> {
@@ -92,6 +112,7 @@ pub struct Lowerer<'a, 'm, 's: 'a> {
     scoping: Option<Scoping>,
     stable_component_bindings: Option<vize_l0::FxHashSet<oxc_syntax::symbol::SymbolId>>,
     current_output_mode: crate::JsxOutputMode,
+    listener_values: ListenerValueTarget,
     boolean_bindings: BooleanBindings,
     custom_element_spans: std::vec::Vec<(u32, u32)>,
     babel_vdom_lane: bool,
@@ -140,6 +161,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             scoping,
             stable_component_bindings: None,
             current_output_mode: crate::JsxOutputMode::Vdom,
+            listener_values: babel.listener_values,
             boolean_bindings: BooleanBindings::default(),
             custom_element_spans: std::vec::Vec::new(),
             babel_vdom_lane: babel.vdom_lane,

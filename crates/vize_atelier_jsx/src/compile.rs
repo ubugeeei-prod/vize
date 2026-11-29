@@ -154,6 +154,11 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
         config.compat,
         config.default_mode,
         BabelLoweringOptions {
+            listener_values: if !config.ssr && !config.vapor.ssr {
+                crate::lower::ListenerValueTarget::SelectedVapor
+            } else {
+                crate::lower::ListenerValueTarget::Disabled
+            },
             literal_styles: if !config.ssr && !config.vapor.ssr {
                 crate::lower::LiteralStyleTarget::SelectedVapor
             } else {
