@@ -26,13 +26,13 @@ pub(super) fn emit(
     root: &RootNode<'_>,
     offset: u32,
     (vue3_compiler_target, moved): (bool, &FxHashSet<(u32, u32)>),
-    owner: (
-        &RootNode<'_>,
+    (summary, script, parses): (
         &vize_croquis::Croquis,
         Option<&str>,
         Option<&ScriptParses<'_>>,
     ),
 ) {
+    let owner = (root, summary, script, parses);
     let expected_native_owners =
         if vue3_compiler_target && root.source.contains("@vue-expect-error") {
             TemplateDiagnosticDirectives::for_root(root, 0)
