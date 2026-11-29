@@ -69,10 +69,13 @@ mod tests {
             let path = file["path"].as_str().unwrap();
             let current = fs::read_to_string(support::repository().join(path)).unwrap();
             let previous = restore(current.clone(), file);
-            assert_eq!(
-                previous,
-                fs::read_to_string(support::reviewed_source(path)).unwrap()
-            );
+            let frozen = if path == "npm/cli/package.json" {
+                support::repository()
+                    .join("tests/_fixtures/tooling/instance-props-sharing/package-before.json.txt")
+            } else {
+                support::reviewed_source(path)
+            };
+            assert_eq!(previous, fs::read_to_string(frozen).unwrap());
             assert_eq!(source_before(path, current.clone()), previous);
             assert_eq!(source_before(path, previous.clone()), previous);
             for changed in [format!("{current}\n"), format!("{current}{current}")] {
