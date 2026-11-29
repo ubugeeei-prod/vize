@@ -1,5 +1,5 @@
 {
-  "$comment": "Tracked files in tooling languages the maintainer retired on 2026-10-13 (#8840): Python moves to TypeScript, Lean moves to Rust Kani harnesses, MoonBit tooling and `.mjs` scripts move to strictly typed TypeScript that Node runs directly. `retiring` only shrinks: delete an entry in the change that ports or removes its file. New files in these languages are refused by tests/tooling/retired-tooling-languages.test.ts. `permanent` keeps `.mjs` only for test inputs and code that runs in consumer projects. The independently verified IR graph theorem is listed by exact path in tools/support/retired-tooling-languages.ts. `pinned` names the `retiring` files a retained oracle holds to their exact bytes or specifier, and the file that holds them: freeze that copy before the port.",
+  "$comment": "Tracked files in tooling languages the maintainer retired on 2026-10-13 (#8840): Python moves to TypeScript, Lean moves to Rust Kani harnesses, MoonBit tooling and `.mjs` scripts move to strictly typed TypeScript that Node runs directly. `retiring` only shrinks: delete an entry in the change that ports or removes its file. New files in these languages are refused by tests/tooling/retired-tooling-languages.test.ts. `permanent` keeps `.mjs` only for test inputs and code that runs in consumer projects. The independently verified IR graph theorem is listed by exact path in tools/support/retired-tooling-languages.ts. `pinned` names the `retiring` files that another file holds in place, and that file: a retained oracle pins their bytes, a pinned file imports their specifier, or the VS Code extension host loads them without a qualified type-stripping runtime. Release the hold before the port.",
   "permanent": [
     {
       "language": "mjs",
@@ -54,12 +54,64 @@
   ],
   "pinned": [
     {
+      "path": "editors/vscode/test/css-hover-current-packets.mjs",
+      "by": "editors/vscode/test/suite/css-hover-visual.cjs"
+    },
+    {
+      "path": "editors/vscode/test/css-hover-literal-current-packets.mjs",
+      "by": "editors/vscode/test/suite/css-hover-visual.cjs"
+    },
+    {
+      "path": "editors/vscode/test/css-hover-visual-contract.mjs",
+      "by": "editors/vscode/test/suite/css-hover-visual.cjs"
+    },
+    {
+      "path": "editors/vscode/test/packaged-host-contract.mjs",
+      "by": "editors/vscode/test/run-typescript-provider-host.mjs"
+    },
+    {
+      "path": "editors/vscode/test/real-host-completion-oracle.mjs",
+      "by": "editors/vscode/test/suite/extension-host-real.cjs"
+    },
+    {
+      "path": "editors/vscode/test/real-host-lsp-request-oracle.mjs",
+      "by": "editors/vscode/test/suite/extension-host-real.cjs"
+    },
+    {
+      "path": "editors/vscode/test/real-host-references-oracle.mjs",
+      "by": "editors/vscode/test/suite/extension-host-real.cjs"
+    },
+    {
+      "path": "editors/vscode/test/real-host-server-info-oracle.mjs",
+      "by": "editors/vscode/test/suite/extension-host-real.cjs"
+    },
+    {
       "path": "editors/vscode/test/run-typescript-provider-host.mjs",
       "by": "tests/_fixtures/tooling/typescript-classification-runtime-11664/custody.json"
     },
     {
       "path": "npm/native/scripts/build-ci.mjs",
       "by": "tests/_fixtures/differential/compiler/plain-script-project-metadata-11885/before-native-identity.json.txt"
+    },
+    {
+      "path": "npm/native/scripts/ci-console-output.mjs",
+      "by": "npm/native/scripts/build-ci.mjs"
+    },
+    {
+      "path": "npm/native/scripts/formatter-history-ci-build.mjs",
+      "by": "npm/native/scripts/build-ci.mjs"
+    },
+    {
+      "path": "npm/native/scripts/formatter-history-ci-request.mjs",
+      "by": "npm/native/scripts/build-ci.mjs"
+    },
+    {
+      "path": "npm/native/scripts/native-build-environment.mjs",
+      "by": "npm/native/scripts/build-ci.mjs"
+    },
+    {
+      "path": "tests/differential/harness.mjs",
+      "by": "tests/tooling/lsp-native-diagnostic-warmup.test.ts"
     },
     {
       "path": "tests/tooling/empty-vue-star-component-read-source.test.mjs",
@@ -76,6 +128,14 @@
     {
       "path": "tests/tooling/misskey-registry-source.test.mjs",
       "by": "tools/support/compat/github/empty-vue-star-listing-source.json"
+    },
+    {
+      "path": "tests/tooling/support/n8n-cli-config-oracle.mjs",
+      "by": "tests/tooling/support/n8n-installed-slot-options-acceptance.ts"
+    },
+    {
+      "path": "tests/tooling/support/n8n-cli-config-workspace.mjs",
+      "by": "tests/tooling/support/n8n-installed-slot-options-acceptance.ts"
     },
     {
       "path": "tests/tooling/support/no-mutating-component-join-physical.mjs",
@@ -126,12 +186,20 @@
       "by": "tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json"
     },
     {
+      "path": "tests/tooling/support/setup-scope-await-maps.mjs",
+      "by": "tests/tooling/support/setup-scope-await.mjs"
+    },
+    {
       "path": "tests/tooling/support/setup-scope-await.mjs",
       "by": "tests/_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/provider-qualification-lockfile-update-11542.json"
     },
     {
       "path": "tools/support/compat/fixtures/lint-divergence-baseline.mjs",
       "by": "tests/tooling/patina-use-v-on-exact-oracle.test.mjs"
+    },
+    {
+      "path": "tools/support/compat/github/empty-vue-star-listing-source.mjs",
+      "by": "tests/tooling/empty-vue-star-component-read-source.test.mjs"
     },
     {
       "path": "tools/support/compat/npm/smoke-release-init-fresh.mjs",

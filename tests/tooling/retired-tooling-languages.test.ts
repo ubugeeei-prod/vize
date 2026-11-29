@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -123,6 +123,13 @@ function untypedTests(text: string): readonly string[] {
   );
 }
 
+function relativeModules(file: string): readonly string[] {
+  const source = readFileSync(path.join(repoRoot, file), "utf8");
+  return [...source.matchAll(/["'](\.{1,2}\/[^"'\n]+\.mjs)["']/gu)].map(([, specifier]) =>
+    path.posix.join(path.posix.dirname(file), specifier),
+  );
+}
+
 function comparePaths(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
@@ -173,7 +180,7 @@ void test("every Python, Lean, MoonBit and .mjs tooling file is listed for retir
   }
 });
 
-void test("pinned names exactly the retiring files a retained oracle holds", () => {
+void test("pinned names the retiring files another file holds in place", () => {
   const paths = ledger.pinned.map((entry) => entry.path);
   assert.deepEqual([...new Set(paths)].sort(comparePaths), paths, "pinned is sorted and unique");
   const retiring = new Set(languages.flatMap((language) => ledger.retiring[language]));
@@ -187,16 +194,27 @@ void test("pinned names exactly the retiring files a retained oracle holds", () 
     const mentions = holder.split(path.posix.basename(file)).length - 1;
     assert.notEqual(mentions, 0, `${by} no longer names ${file}; correct its pinned entry`);
   }
-  const rows = readFileSync(path.join(repoRoot, byteCustody), "utf8")
+  const enforced = readFileSync(path.join(repoRoot, byteCustody), "utf8")
     .split("\n")
-    .map((line) => line.split("\t"));
-  const enforced = rows.flatMap(([file = "", , custody]) =>
-    custody === "enforced" && retiring.has(file) ? [file] : [],
+    .map((line) => line.split("\t"))
+    .flatMap(([file = "", , custody]) => (custody === "enforced" ? [file] : []));
+  // A pinned source cannot change the specifiers it imports either.
+  const held = enforced.flatMap((file) =>
+    /\.[cm]?[jt]s$/u.test(file) ? [file, ...relativeModules(file)] : [],
   );
   assert.deepEqual(
-    enforced.filter((file) => !paths.includes(file)),
+    held.filter((file) => retiring.has(file) && !paths.includes(file)),
     [],
-    "an enforced byte-custody row makes its retiring file pinned",
+    "an enforced byte-custody row pins its retiring file and the retiring files it imports",
+  );
+  const host = "editors/vscode/test/suite";
+  const loaded = readdirSync(path.join(repoRoot, host)).flatMap((name) =>
+    name.endsWith(".cjs") ? relativeModules(`${host}/${name}`) : [],
+  );
+  assert.deepEqual(
+    loaded.filter((file) => retiring.has(file) && !paths.includes(file)),
+    [],
+    "the VS Code extension host loads these retiring files",
   );
 });
 
