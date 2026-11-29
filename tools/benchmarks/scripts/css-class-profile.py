@@ -116,3 +116,25 @@ for dataset in ['standalone-css','vue-css']:
 (out/'summary.json').write_text(json.dumps(summary,indent=2))
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
 print(json.dumps(summary,indent=2))
+if any(
+    next(r['minNs'] for r in summary if (r['role'],r['reader'],r['dataset']) == ('head','selected',dataset))
+    > next(r['minNs'] for r in summary if (r['role'],r['reader'],r['dataset']) == ('head','old',dataset))
+    for dataset in ['standalone-css','vue-css']
+):
+    receipt['cpuProfiles'] = []
+    for reader in ['old','full','selected']:
+        prefix = out/('cpu-'+reader)
+        env = dict(os.environ,VIZE_CSS_MANIFEST=str(manifest),VIZE_CSS_OUTPUT=str(prefix.with_suffix('.json')),VIZE_CSS_ACTION='timing',VIZE_CSS_READER=reader,VIZE_CSS_DATASET='standalone-css',VIZE_CSS_PASSES='100')
+        command = [receipt['roles']['head']['binary'],'--exact','css::lang::css_class_profile::css_class_profile','--ignored','--nocapture']
+        argv = [os.environ['PERF_BIN'],'record','-e','cpu-clock','-F','499','--call-graph','dwarf,8192','-o',str(prefix.with_suffix('.data')),'--',*command]
+        child = subprocess.run(argv,cwd=head,env=env,capture_output=True,text=True)
+        prefix.with_suffix('.stderr.txt').write_text(child.stderr)
+        receipt['cpuProfiles'].append({'reader':reader,'argv':argv,'status':child.returncode})
+        if child.returncode == 0:
+            report = subprocess.run([os.environ['PERF_BIN'],'report','--stdio','--no-children','--percent-limit','0.5','--sort','symbol,dso','-i',str(prefix.with_suffix('.data'))],capture_output=True,text=True)
+            prefix.with_suffix('.report.txt').write_text(report.stdout+report.stderr)
+        argv = [os.environ['PERF_BIN'],'stat','-x,','-e','cycles:u,instructions:u,branches:u,branch-misses:u,cache-references:u,cache-misses:u,page-faults','-o',str(prefix.with_suffix('.counters.txt')),'--',*command]
+        child = subprocess.run(argv,cwd=head,env=env,capture_output=True,text=True)
+        prefix.with_suffix('.counter-stderr.txt').write_text(child.stderr)
+        receipt['cpuProfiles'].append({'reader':reader,'argv':argv,'status':child.returncode})
+    (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
