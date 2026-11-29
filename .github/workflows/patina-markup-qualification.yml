@@ -6,7 +6,7 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   CARGO_INCREMENTAL: '0'
-  CARGO_BUILD_JOBS: '2'
+  CARGO_BUILD_JOBS: '4'
   RUSTUP_TOOLCHAIN: '1.100.0'
 jobs:
   qualify:
@@ -16,11 +16,11 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 46c7ce089a7246f7b96445532bb586a167f338d4
+          ref: 4c473f861455cd2438e66c68ecec6d723ae68ae3
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 6985203f9695c29efd1377f5c4fae87e433f84d4
+          ref: c22d137d0efa86de904056a0b098060ceda7eaf6
           path: head
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
@@ -52,7 +52,12 @@ jobs:
               receipt['roles'][role]={'revision':revision,'argv':argv,'status':run.returncode}
               print(role,run.returncode,run.stdout[-10000:],run.stderr[-4000:],flush=True)
           (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
-          assert all(role['status']==0 for role in receipt['roles'].values())
+          assert receipt['roles']['head']['status'] == 0
+          assert receipt['roles']['base']['status'] != 0
+          base_output=(out/'base.stdout.txt').read_text()
+          assert 'directly_embedded_jsx_controls_associate_their_label' in base_output
+          import re
+          assert re.search(r'test result: FAILED\. \d+ passed; 1 failed;', base_output)
           PY
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()

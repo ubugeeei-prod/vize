@@ -34,7 +34,7 @@ head = json.loads((out/'head-modules.json').read_text())
 for a,b in zip(base,head):
     assert a['target'] == b['target']
     changed_target = os.environ.get('VIZE_CAPTURE_CHANGED_TARGET', 'vapor')
-    if a['target'] != changed_target: assert a == b, a['target']
+    if changed_target != 'all' and a['target'] != changed_target: assert a == b, a['target']
 assert any(a != b for a,b in zip(base,head))
 negative_case = os.environ.get('VIZE_CAPTURE_NEGATIVE_CASE', 'babel-blocks/elements-fragment-updates' if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1' else '')
 if negative_case:

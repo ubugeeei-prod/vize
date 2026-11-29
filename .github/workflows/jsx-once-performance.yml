@@ -1,7 +1,10 @@
-name: Vapor render-once source API performance
+name: JSX complete source API performance
 on:
   workflow_dispatch:
     inputs:
+      changed_cases:
+        type: string
+        default: once
       base:
         type: string
         default: 4c473f861455cd2438e66c68ecec6d723ae68ae3
@@ -24,7 +27,7 @@ jobs:
       VIZE_SOURCE_CAPTURE_NAME: capture_listener_profile
       VIZE_SOURCE_PROFILE_ENV: VIZE_LISTENER_PROFILE
       VIZE_SOURCE_FILTER_ENV: VIZE_LISTENER_FILTER
-      VIZE_SOURCE_CHANGE_CASES: once
+      VIZE_SOURCE_CHANGE_CASES: ${{ inputs.changed_cases || 'once' }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

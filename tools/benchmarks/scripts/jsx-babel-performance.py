@@ -46,7 +46,8 @@ def run(role, pair, prefix, selector):
 def summarize(base, head):
     for a,b in zip(base,head):
         assert (a['source'],a['kind'],a['mode'],a['iterations']) == (b['source'],b['kind'],b['mode'],b['iterations'])
-        changed = (a['mode']=='babel-vdom' and a['kind']!='static') if os.environ.get('VIZE_SOURCE_CHANGE_CASES','babel')=='babel' else (a['kind']=='once' and a['mode'] in ['vapor','composed-vapor'])
+        change_mode = os.environ.get('VIZE_SOURCE_CHANGE_CASES','babel')
+        changed = ((a['mode']=='babel-vdom' and a['kind']!='static') if change_mode=='babel' else (a['kind']=='once' and a['mode'] in ['vapor','composed-vapor'])) if change_mode != 'none' else False
         if not changed: assert a['output'] == b['output']
     a = [statistics.median(r['samplesNs'])/r['iterations'] for r in base]
     b = [statistics.median(r['samplesNs'])/r['iterations'] for r in head]
