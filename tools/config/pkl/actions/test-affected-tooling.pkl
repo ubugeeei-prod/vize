@@ -41,6 +41,12 @@ runs {
         `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}-shard-1"
       }
     }
+    new Dynamic {
+      name = "Clear prior ecosystem producer observation"
+      `if` = "${{ always() }}"
+      shell = "bash"
+      run = "rm -f -- target/differential/ecosystem-producer-qualification/receipt.json"
+    }
     ci.use("./.github/actions/setup-rust-script")
     new Dynamic {
       name = "Select the same affected tooling tests as the planner"
@@ -104,6 +110,24 @@ runs {
       with {
         name = "test-cases-tooling-${{ inputs.shard }}-${{ github.run_attempt }}"
         path = "${{ runner.temp }}/test-cases-tooling-${{ inputs.shard }}.json"
+        `if-no-files-found` = "error"
+        `retention-days` = 7
+      }
+    }
+    new Dynamic {
+      name = "Retain complete ecosystem producer qualification"
+      `if` = "${{ always() && hashFiles('target/differential/ecosystem-producer-qualification/receipt.json') != '' }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "ecosystem-producer-tooling-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"
+        path = """
+        target/differential/ecosystem-producer-qualification/receipt.json
+        target/ci/vize.differential-build.json
+        target/ci/vize.source-build.json
+        target/ci/vize.source-use.json
+        npm/native/.artifacts/native/build-token-receipt.json
+
+        """
         `if-no-files-found` = "error"
         `retention-days` = 7
       }
