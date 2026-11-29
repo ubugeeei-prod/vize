@@ -55,8 +55,7 @@ fn separate_config(sdk: &mut InstalledSdk) {
     sdk.config = config;
 }
 
-#[test]
-fn config_only_sdk_cannot_emit_unreachable_imports_for_the_sibling_app() {
+fn config_only_sdk() -> InstalledSdk {
     let mut sdk = InstalledSdk::new();
     separate_config(&mut sdk);
     let tools = sdk.config.parent().unwrap();
@@ -69,6 +68,13 @@ fn config_only_sdk_cannot_emit_unreachable_imports_for_the_sibling_app() {
         tools.join("node_modules/vue"),
     )
     .unwrap();
+    sdk
+}
+
+#[test]
+fn config_only_sdk_cannot_emit_unreachable_imports_for_the_sibling_app() {
+    let sdk = config_only_sdk();
+    let tools = sdk.config.parent().unwrap();
     vue(&sdk._directory.path().join("app/node_modules/vue"));
     let app = source(&sdk, "app/src/App.vue");
     std::fs::write(app.with_file_name("Child.vue"), "<script lang=\"ts\">import { defineComponent } from 'vue'; export default defineComponent({ props: { label: String } });</script><template><button>{{ label }}</button></template>").unwrap();
@@ -206,22 +212,57 @@ fn source_sdk_symlinks_share_only_the_same_physical_package() {
 
 #[cfg(unix)]
 #[test]
-fn source_logical_sdk_peer_obeys_preserve_symlinks() {
+fn an_sdk_below_a_node_modules_ancestor_is_not_reachable() {
+    let sdk = config_only_sdk();
+    let file = source(&sdk, "app/node_modules/component/App.vue");
+    let root = sdk._directory.path();
+    let ignored = root.join("app/node_modules/node_modules/vize");
+    directory(ignored.parent().unwrap());
+    std::os::unix::fs::symlink(&sdk.package, ignored).unwrap();
+    // Vue itself is reachable through the legitimate parent; only the SDK
+    // link is in a location TypeScript never probes.
+    std::os::unix::fs::symlink(
+        sdk.config.parent().unwrap().join("node_modules/vue"),
+        root.join("app/node_modules/vue"),
+    )
+    .unwrap();
+    for options in [json!({}), json!({"preserveSymlinks":true})] {
+        sdk.assert_projection_at(&file, SOURCE, Mode::Inline, options);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_vue_below_a_node_modules_ancestor_is_not_reachable() {
+    let sdk = config_only_sdk();
+    let file = source(&sdk, "app/node_modules/component/App.vue");
+    let root = sdk._directory.path();
+    let ignored = root.join("app/node_modules/node_modules/vue");
+    directory(ignored.parent().unwrap());
+    std::os::unix::fs::symlink(
+        sdk.config.parent().unwrap().join("node_modules/vue"),
+        ignored,
+    )
+    .unwrap();
+    // The SDK is reachable. The ignored Vue link must not supply its identity.
+    std::os::unix::fs::symlink(&sdk.package, root.join("app/node_modules/vize")).unwrap();
+    for options in [json!({}), json!({"preserveSymlinks":true})] {
+        sdk.assert_projection_at(&file, SOURCE, Mode::Inline, options);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn skipped_foreign_packages_do_not_hide_the_legitimate_parent() {
     let sdk = InstalledSdk::new();
-    let file = source(&sdk, "app/nested/Options.vue");
-    let node_modules = file.parent().unwrap().join("node_modules");
-    directory(&node_modules);
-    std::os::unix::fs::symlink(&sdk.package, node_modules.join("vize")).unwrap();
-    // This peer is on the helper's logical ancestor chain, not the Vue
-    // source's chain. The package directory identity alone cannot admit it.
-    vue(&node_modules.join("node_modules/vue"));
-    sdk.assert_projection_at(&file, SOURCE, Mode::Shared, json!({}));
-    sdk.assert_projection_at(
-        &file,
-        SOURCE,
-        Mode::Inline,
-        json!({"preserveSymlinks":true}),
-    );
+    let file = source(&sdk, "app/node_modules/component/App.vue");
+    let ignored = sdk._directory.path().join("app/node_modules/node_modules");
+    for package in ["vize", "vue"] {
+        vue(&ignored.join(package));
+    }
+    for options in [json!({}), json!({"preserveSymlinks":true})] {
+        sdk.assert_projection_at(&file, SOURCE, Mode::Shared, options);
+    }
 }
 
 #[cfg(unix)]

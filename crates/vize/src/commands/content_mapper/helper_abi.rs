@@ -25,7 +25,7 @@ pub(super) struct HelperCapability {
 
 /// ABI bytes belong to the opened project's existing watched snapshot. A
 /// source may use those bytes only through the same SDK and Vue directories.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub(super) struct SourceHelperAuthority {
     package: PathBuf,
     vue: PathBuf,
@@ -62,6 +62,14 @@ impl SourceHelperAuthority {
 /// declarations per SFC, and never retain a stale missing/closer package result.
 fn source_package(from: &Path, name: &str) -> Option<(PathBuf, PathBuf)> {
     for directory in from.ancestors() {
+        // TypeScript skips this ancestor rather than probing
+        // node_modules/node_modules, including for dependency-owned SFCs.
+        if directory
+            .file_name()
+            .is_some_and(|name| name == "node_modules")
+        {
+            continue;
+        }
         let package = directory.join("node_modules").join(name);
         match std::fs::symlink_metadata(&package) {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
