@@ -5,7 +5,7 @@ mod handler;
 mod retained;
 use delimiters::delimiter_imbalance;
 pub(crate) use handler::isolate_incomplete_handler;
-pub(crate) use retained::RetainedValue;
+pub(crate) use retained::{RetainedValue, align_repaired_value, repair_seen};
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
@@ -126,6 +126,7 @@ pub(crate) fn isolate_incomplete_statement(source: &str) -> IsolatedExpression<'
         return IsolatedExpression::Borrowed(source);
     }
     let leading = source.len() - source.trim_start().len();
+    retained::note_repair();
     let repair = repair_incomplete(trimmed);
     IsolatedExpression::Owned {
         text: repair.text,

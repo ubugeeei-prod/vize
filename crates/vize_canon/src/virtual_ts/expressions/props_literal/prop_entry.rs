@@ -2,6 +2,7 @@ use crate::virtual_ts::expressions::component_prop_bindings::merged_class_bindin
 use crate::virtual_ts::expressions::component_props::{
     ComponentPropSource, has_per_prop_value_check,
 };
+use crate::virtual_ts::expressions::incomplete::{align_repaired_value, repair_seen};
 use crate::virtual_ts::expressions::map_rewritten_template_binding;
 use crate::virtual_ts::expressions::prop_sources::{
     PropSpan, append_prop_value, generated_diagnostic_prop_span, generated_prop_span,
@@ -283,7 +284,12 @@ pub(crate) fn entry_sub_spans_with_synthetic_value_gaps(
     synthetic_ranges: &[std::ops::Range<usize>],
 ) -> Vec<VizeSubSpan> {
     if synthetic_ranges.is_empty() {
-        return entry_sub_spans(source_context, prop, key_gen_range, value_gen_range);
+        let mut spans =
+            entry_sub_spans(source_context, prop, key_gen_range, value_gen_range.clone());
+        if repair_seen() {
+            align_repaired_value(prop, &value_gen_range, &mut spans);
+        }
+        return spans;
     }
     let Some(name_src_range) = prop_name_source_range(source_context, prop) else {
         return Vec::new();

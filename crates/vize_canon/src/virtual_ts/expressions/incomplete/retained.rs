@@ -5,11 +5,13 @@
 //! regrouped delimiters or a stripped comment). Every row that maps a repaired
 //! value pairs the two.
 
-use super::IsolatedExpression;
-use crate::virtual_ts::VizeMapping;
+use super::{IsolatedExpression, isolate_incomplete_expression};
+use crate::virtual_ts::{VizeMapping, VizeSubSpan};
+use std::cell::Cell;
 use std::ops::Range;
 use vize_carton::String;
-use vize_croquis::drawer::strip_js_comments_with_offsets;
+use vize_croquis::croquis::PassedProp;
+use vize_croquis::drawer::{strip_js_comments, strip_js_comments_with_offsets};
 
 /// One repaired value, for the rows its downstream emitter pushed.
 pub(crate) struct RetainedValue {
@@ -99,6 +101,47 @@ impl IsolatedExpression<'_> {
             prefix: *mapped_start,
             authored: self.authored_offset(value),
         })
+    }
+}
+
+thread_local! {
+    /// Whether this thread has repaired a value. A caller that only receives a
+    /// value's generated range repeats the repair to find its kept bytes, and
+    /// skips that for the valid templates that repair nothing.
+    static REPAIR_SEEN: Cell<bool> = const { Cell::new(false) };
+}
+
+pub(super) fn note_repair() {
+    REPAIR_SEEN.set(true);
+}
+
+pub(crate) fn repair_seen() -> bool {
+    REPAIR_SEEN.get()
+}
+
+/// Pair the kept bytes in the span of the repaired prop value emitted through
+/// its last kept byte at `generated`.
+#[cold]
+pub(crate) fn align_repaired_value(
+    prop: &PassedProp,
+    generated: &Range<usize>,
+    spans: &mut [VizeSubSpan],
+) {
+    let Some(value) = prop.value.as_deref().filter(|_| prop.is_dynamic) else {
+        return;
+    };
+    let stripped = strip_js_comments(value);
+    let isolated = isolate_incomplete_expression(stripped.as_ref());
+    let (start, len) = isolated.mapped_bounds();
+    if !isolated.is_owned() || start + len != generated.len() {
+        return;
+    }
+    let authored = isolated.authored_offset(value);
+    for span in spans {
+        if span.gen_range == *generated {
+            span.gen_range.start += start;
+            span.src_range.start = (span.src_range.start + authored).min(span.src_range.end);
+        }
     }
 }
 

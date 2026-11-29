@@ -313,35 +313,32 @@ pub(super) fn generate_inferred_emit_args(
                 ts.push_str(": ");
                 let value_start = ts.len();
                 ts.push_str(entry.value());
-                let value_span = if entry.generated.omits_tail() {
-                    entry.generated.mapped_range(value_start)
+                let entry_end = if entry.generated.omits_tail() {
+                    entry.generated.mapped_limit(value_start)
                 } else {
-                    value_start..ts.len()
+                    ts.len()
                 };
-                let entry_end = value_span.end;
                 ts.push_str(",\n");
-                let mut sub_spans = prop_entry_sub_spans_with_synthetic_value_gaps(
-                    ctx.source_context,
-                    prop,
-                    entry_start..key_end,
-                    value_span.clone(),
-                    entry
-                        .owned
-                        .as_ref()
-                        .map_or(&[], |rewrite| rewrite.synthetic_ranges.as_slice()),
-                );
-                entry.generated.align_sources(&mut sub_spans, &value_span);
                 mappings.push(VizeMapping {
                     gen_range: entry_start..entry_end,
                     src_range: (ctx.source_context.offset + prop.start) as usize
                         ..(ctx.source_context.offset + prop.end) as usize,
-                    sub_spans,
+                    sub_spans: prop_entry_sub_spans_with_synthetic_value_gaps(
+                        ctx.source_context,
+                        prop,
+                        entry_start..key_end,
+                        value_start..entry_end,
+                        entry
+                            .owned
+                            .as_ref()
+                            .map_or(&[], |rewrite| rewrite.synthetic_ranges.as_slice()),
+                    ),
                 });
                 ctx.source_context.inference_only().record_prop_projection(
                     &usage,
                     prop,
                     entry_start..key_end,
-                    value_span,
+                    value_start..entry_end,
                 );
                 if !ctx.template_binding_access.is_empty()
                     && prop.is_dynamic
