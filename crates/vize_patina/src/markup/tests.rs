@@ -52,11 +52,10 @@ pub(crate) fn visit_jsx<R: super::MarkupRule>(
     let arena = vize_l0::Allocator::with_capacity(source.len() * 4 + 1024);
     let output =
         vize_atelier_jsx::lower_source_with_lint_syntax(&arena, arena.as_oxc(), source, lang);
-    assert!(
-        output.diagnostics().is_empty(),
-        "{:?}",
-        output.diagnostics()
-    );
+    // Element-shaped product lint admits OXC parse diagnostics and does not
+    // promote lowering-only refusals (e.g. an unknown namespace) to errors.
+    let parsed = vize_atelier_jsx::parse_module(arena.as_oxc(), source, lang);
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     let mut diagnostics = Vec::new();
     for root in output.roots() {
         let markup = L2Markup::from_syntax_root(root);

@@ -188,8 +188,8 @@ fn jsx_callbacks_observe_the_current_element_stack() {
         probe.callbacks.into_inner(),
         vec![
             "binding:id current=section parent=- ancestors=[]",
-            "binding:Click current=section parent=- ancestors=[]",
-            "directive:on:Click current=section parent=- ancestors=[]",
+            "binding:onClick current=section parent=- ancestors=[]",
+            "directive:bind:onClick current=section parent=- ancestors=[]",
             "text current=section parent=- ancestors=[]",
             "interpolation current=section parent=- ancestors=[]",
             "text current=span parent=section ancestors=[section]",
@@ -242,7 +242,7 @@ fn template_directive_scopes_do_not_reset_element_ancestry() {
 }
 
 #[test]
-fn jsx_ancestry_tracks_elements_and_fragments() {
+fn projected_jsx_fragments_do_not_add_semantic_parents() {
     let probe =
         run_over_jsx_projected("const C = () => <section><><p><span /></p></><aside /></section>;");
 
@@ -250,16 +250,15 @@ fn jsx_ancestry_tracks_elements_and_fragments() {
         probe.entries.into_inner(),
         vec![
             "enter:section current=section parent=- ancestors=[] has_section=false",
-            "enter:#fragment current=#fragment parent=section ancestors=[section] has_section=true",
-            "enter:p current=p parent=#fragment ancestors=[section/#fragment] has_section=true",
-            "enter:span current=span parent=p ancestors=[section/#fragment/p] has_section=true",
+            "enter:p current=p parent=section ancestors=[section] has_section=true",
+            "enter:span current=span parent=p ancestors=[section/p] has_section=true",
             "enter:aside current=aside parent=section ancestors=[section] has_section=true",
         ]
     );
 }
 
 #[test]
-fn jsx_attribute_value_roots_keep_the_host_traversal_parent() {
+fn projected_jsx_keeps_attribute_value_roots_outside_the_render_tree() {
     let probe =
         run_over_jsx_projected("const C = () => <Panel header={<ul><li /></ul>}><p /></Panel>;");
 
@@ -267,8 +266,6 @@ fn jsx_attribute_value_roots_keep_the_host_traversal_parent() {
         probe.entries.into_inner(),
         vec![
             "enter:Panel current=Panel parent=- ancestors=[] has_section=false",
-            "enter:ul current=ul parent=Panel ancestors=[Panel] has_section=false",
-            "enter:li current=li parent=ul ancestors=[Panel/ul] has_section=false",
             "enter:p current=p parent=Panel ancestors=[Panel] has_section=false",
         ]
     );
