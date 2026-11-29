@@ -1,5 +1,6 @@
 //! Authenticate the complete packets behind the reviewed #10933 transition.
 mod authored_component_infer;
+mod component_intersection;
 mod component_metadata;
 mod constructor_noinfer_return;
 mod mixed_vue2;
@@ -277,6 +278,6 @@ fn public_instance_slot_packets_remain_authenticated() {
         .expect("reviewed Options API slot fixture");
     assert_eq!(
         capture_fixture(fixture).render().as_str(),
-        unextracted_options_props::slots(unowned_successor)
+        component_intersection::slots(unowned_successor)
     );
 }

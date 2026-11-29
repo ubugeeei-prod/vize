@@ -11,6 +11,7 @@ use super::{VirtualTsOptions, generate_virtual_ts_with_offsets};
 use vize_carton::String;
 use vize_croquis::{Analyzer, AnalyzerOptions};
 
+mod component_intersection;
 mod current_capture;
 
 fn generate(script: &str, template: &str) -> String {
@@ -57,10 +58,9 @@ const take = (value: unknown) => value
         r#"<component :is="'span'" @pick="(v) => take(v)"></component>"#,
     );
     let code = generate(script, template);
-    assert_eq!(
+    component_intersection::assert_projection(
         code.as_str(),
         include_str!("loose_is_listener_tests/current_output/loose-targets.ts.txt"),
-        "complete loose-targets projection from the current unit producer",
     );
 
     assert_projection("loose_is_listener_untyped_targets", &code);

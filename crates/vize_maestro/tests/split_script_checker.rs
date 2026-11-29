@@ -8,6 +8,8 @@
 
 use vize_maestro::VirtualCodeGenerator;
 
+mod component_intersection;
+
 #[test]
 fn split_script_checker_document_maps_both_blocks() {
     let source = include_str!(
@@ -17,9 +19,9 @@ fn split_script_checker_document_maps_both_blocks() {
     let mut generator = VirtualCodeGenerator::new();
     let docs = generator.generate(&descriptor, "AllBlocks.vue");
     let template = docs.template.expect("template document");
-    assert_eq!(
+    component_intersection::assert_projection(
         template.content.as_str(),
-        include_str!("fixtures/split_script_checker.virtual.ts.txt")
+        include_str!("fixtures/split_script_checker.virtual.ts.txt"),
     );
 
     let export_at = source.find("export default").unwrap();
