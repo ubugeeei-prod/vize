@@ -18,6 +18,7 @@ use std::{
     sync::{Arc, Mutex},
     time::{SystemTime, UNIX_EPOCH},
 };
+use vize_l0::ToCompactString;
 
 pub(super) struct Inputs<'a> {
     pub filename: &'a str,
@@ -81,10 +82,10 @@ impl InitializationEvidence {
     pub(super) fn configure(&self, mut config: ApiSpawnConfig) -> ApiSpawnConfig {
         if let Some(state) = &self.0 {
             state.record(json!({
-                "kind":"spawn-config", "mode":format!("{:?}", config.mode),
+                "kind":"spawn-config", "mode":vize_l0::cstr!("{:?}", config.mode),
                 "cwd":config.command.cwd(), "executable":config.command.executable(),
-                "requestTimeoutNs":config.request_timeout.map(|time| time.as_nanos().to_string()),
-                "shutdownTimeoutNs":config.shutdown_timeout.as_nanos().to_string(),
+                "requestTimeoutNs":config.request_timeout.map(|time| time.as_nanos().to_compact_string()),
+                "shutdownTimeoutNs":config.shutdown_timeout.as_nanos().to_compact_string(),
                 "runExternalCode":config.run_external_code,
             }));
             config.observer = Some(Arc::new(Observer {
@@ -118,7 +119,9 @@ impl State {
     fn record(&self, mut row: Value) {
         if let Ok(mut events) = self.events.lock() {
             if events.rows.len() < 128 {
-                row["observedAtUnixMs"] = json!(unix_ms());
+                if let Some(object) = row.as_object_mut() {
+                    object.insert("observedAtUnixMs".into(), json!(unix_ms()));
+                }
                 events.rows.push(row);
             } else {
                 events.dropped += 1;
@@ -171,7 +174,7 @@ struct Observer {
 impl CorsaObserver for Observer {
     fn on_event(&self, event: &CorsaEvent) {
         self.state
-            .record(json!({"kind":"corsa-event", "event":format!("{event:?}")}));
+            .record(json!({"kind":"corsa-event", "event":vize_l0::cstr!("{event:?}")}));
         if let Some(previous) = &self.previous {
             previous.on_event(event);
         }
@@ -188,7 +191,7 @@ impl ApiProfiler for Profiler {
         self.state.record(json!({
             "kind":"corsa-profile", "method":event.method.as_str(),
             "transport":event.transport.as_str(), "phase":event.phase.as_str(),
-            "durationNs":event.duration.as_nanos().to_string(),
+            "durationNs":event.duration.as_nanos().to_compact_string(),
             "outcome":"UNKNOWN; hook phase does not report request success",
         }));
         if let Some(previous) = &self.previous {
@@ -209,11 +212,9 @@ fn digest(bytes: &[u8]) -> std::string::String {
 }
 
 fn hexadecimal(bytes: impl IntoIterator<Item = u8>) -> std::string::String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
     let mut text = std::string::String::with_capacity(64);
     for byte in bytes {
-        text.push(DIGITS[usize::from(byte >> 4)] as char);
-        text.push(DIGITS[usize::from(byte & 15)] as char);
+        text.push_str(vize_l0::cstr!("{byte:02x}").as_str());
     }
     text
 }
@@ -221,7 +222,7 @@ fn hexadecimal(bytes: impl IntoIterator<Item = u8>) -> std::string::String {
 fn file_bytes(path: &Path) -> Value {
     match fs::read(path) {
         Ok(bytes) => json!({"path":path, "sha256":digest(&bytes), "bytes":bytes}),
-        Err(error) => json!({"path":path, "unavailable":error.to_string()}),
+        Err(error) => json!({"path":path, "unavailable":error.to_compact_string()}),
     }
 }
 
@@ -236,7 +237,10 @@ fn file_identity(path: &Path) -> Value {
             if size == 0 {
                 break;
             }
-            hash.update(&block[..size]);
+            let bytes = block
+                .get(..size)
+                .ok_or_else(|| std::io::Error::other("provider read exceeded buffer"))?;
+            hash.update(bytes);
         }
         Ok(json!({
             "path":path, "realpath":fs::canonicalize(path).ok(),
@@ -244,7 +248,7 @@ fn file_identity(path: &Path) -> Value {
             "authority":"file opened after constructor failure; executed/loaded bytes UNKNOWN",
         }))
     };
-    observed().unwrap_or_else(|error| json!({"path":path, "unavailable":error.to_string()}))
+    observed().unwrap_or_else(|error| json!({"path":path, "unavailable":error.to_compact_string()}))
 }
 
 #[cfg(test)]
