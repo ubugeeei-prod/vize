@@ -1,6 +1,9 @@
+use std::time::Instant;
+
 use serde_json::{Value, json};
 use vize_l0::cstr;
 
+use super::helper_abi::INSTALLS_MAX_AGE;
 use super::helper_abi_fixture::{InstalledSdk, Mode};
 
 #[test]
@@ -171,4 +174,34 @@ fn a_nearer_link_to_the_admitted_package_shares_unless_symlinks_are_preserved() 
             json!({ "preserveSymlinks": true }),
         );
     }
+}
+
+/// A burst of transforms reuses a directory's installs; a nearer one that
+/// appears is seen once they expire or the project is reopened.
+#[test]
+fn a_nearer_install_that_appears_is_seen_once_the_known_installs_expire() {
+    let sdk = InstalledSdk::new();
+    let scope = || {
+        super::helper_abi::installed_helpers(&sdk.config, &json!({}))
+            .scope
+            .unwrap()
+    };
+    let opened = scope();
+    let package = sdk.config.parent().unwrap().join("packages/pinned");
+    let file = package.join("src/App.vue");
+    let sibling = package.join("src/parts/Part.vue");
+    let start = Instant::now();
+    assert!(opened.admits_at(&file, start));
+
+    let nearer = package.join("node_modules/vize");
+    std::fs::create_dir_all(&nearer).unwrap();
+    std::fs::write(nearer.join("package.json"), "{}").unwrap();
+    assert!(opened.admits_at(&file, start));
+    // A directory first asked later does not extend what its ancestor knows.
+    let later = start + INSTALLS_MAX_AGE / 2;
+    assert!(opened.admits_at(&sibling, later));
+    let expired = start + INSTALLS_MAX_AGE;
+    assert!(!opened.admits_at(&sibling, expired));
+    assert!(!opened.admits_at(&file, expired));
+    assert!(!scope().admits_at(&file, start));
 }
