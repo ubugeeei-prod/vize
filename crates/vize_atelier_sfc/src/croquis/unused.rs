@@ -10,6 +10,7 @@ mod sibling_scripts;
 
 /// Whether a block is external or in a language this analysis does not read.
 /// Such a block can contain reads nothing here sees.
+#[inline(never)]
 pub(super) fn has_opaque_blocks(descriptor: &SfcDescriptor<'_>, derived: bool) -> bool {
     descriptor
         .script
