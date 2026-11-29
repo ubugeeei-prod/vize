@@ -1,0 +1,17 @@
+{
+    const assert = require('node:assert/strict');
+    const fs = require('node:fs');
+    const path = require('node:path');
+    assert.equal(process.env.NODE_COMPILE_CACHE, undefined);
+    assert.equal(process.env.NODE_DISABLE_COMPILE_CACHE, '1');
+    const module = require('node:module');
+    assert.equal(module.enableCompileCache().status, module.constants.compileCacheStatus.DISABLED);
+    assert.equal(process.env.VIZE_CONFIG_CACHE, '0');
+    assert.equal(process.env.TMPDIR, process.env.TMP);
+    assert.equal(process.env.TMPDIR, process.env.TEMP);
+    for (const key of ['VIZE_CANON_CACHE_ROOT', 'XDG_CACHE_HOME', 'TMPDIR']) {
+      assert.deepEqual(fs.readdirSync(process.env[key]), []);
+      fs.writeFileSync(path.join(process.env[key], 'cache-used'), 'one process');
+    }
+    process.stdout.write(@@STATISTICS@@);
+  }
