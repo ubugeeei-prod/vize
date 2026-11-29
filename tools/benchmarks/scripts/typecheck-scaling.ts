@@ -34,7 +34,6 @@ import { reapedChildCpuMs } from "./typecheck-command.mjs";
 import {
   type ScaleProject,
   generateScaleProject,
-  monorepoMapperConfigs,
   monorepoOutDir,
   writeProject,
 } from "./scale-project-generator.ts";
@@ -55,7 +54,7 @@ import {
 } from "./typecheck-scaling-report.ts";
 import { renderScalingSvg } from "./typecheck-scaling-svg.ts";
 import { coldCacheEnvironment, writeRunReceipt } from "./typecheck-scaling-receipt.ts";
-import { snapshotInputs, writeJson } from "./typecheck-owned-pair-evidence.ts";
+import { prepareMonorepoFixture } from "./typecheck-scaling-fixture.ts";
 import { NUXT_APP_DIR, prepareNuxtBenchInstall } from "./nuxt-bench-app.ts";
 import { VIZE_NUXT_MODULE, nuxtConfig } from "./scale-project-nuxt.ts";
 import { formatGrowthBudgetFailures } from "./typecheck-scaling-budget.ts";
@@ -74,7 +73,6 @@ import {
   resolveScalingEnv,
   topologyDiagnosticRefusal,
 } from "./typecheck-scaling-tools.ts";
-import { CONTENT_MAPPERS, mapperTsconfigName } from "./typecheck-mapper-hosts.ts";
 
 const GNU_TIME = "/usr/bin/time";
 const GNU_TIME_FORMAT = "vize-time wall=%e user=%U sys=%S maxrss_kb=%M status=%x";
@@ -380,19 +378,7 @@ function main(): void {
     const dir = join(work, `${corpus.kind}-${corpus.sfcs}`);
     writeProject(dir, corpus.files);
     prepareProjectPackages(dir, env, corpus.kind);
-    if (corpus.kind === "monorepo") {
-      for (const mapper of CONTENT_MAPPERS) {
-        writeProject(dir, monorepoMapperConfigs(corpus, mapper, mapperTsconfigName(mapper)), false);
-      }
-      mkdirSync(join(out, "fixtures"), { recursive: true });
-      writeJson(join(out, "fixtures", `monorepo-${corpus.sfcs}.json`), {
-        kind: corpus.kind,
-        sfcs: corpus.sfcs,
-        features: corpus.features,
-        packages: corpus.packages,
-        files: snapshotInputs(dir),
-      });
-    }
+    prepareMonorepoFixture(corpus, dir, out);
     // Nuxt writes .nuxt/ (tsconfigs, components.d.ts, imports.d.ts); untimed, every lane needs it.
     const prepared =
       corpus.kind === "nuxt"

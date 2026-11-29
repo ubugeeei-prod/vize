@@ -35,6 +35,7 @@ import {
 } from "./typecheck-owned-pair-projection.ts";
 import { ownedProbeAuthority, runtimeProviderView } from "./typecheck-owned-pair-runtime.ts";
 import { requireMeasurementRunner, runOwnedInvocation } from "./typecheck-owned-pair-run.ts";
+import { assertNativeLiteralProjection } from "./typecheck-owned-native-literals.ts";
 import { hostArgs } from "./typecheck-corpus-pair-host.ts";
 import { checkerBusyMs, checkMsByFile } from "./typecheck-corpus-pair-projection.ts";
 import { hostCorsaPath } from "./typecheck-corpus-pair-batch.ts";
@@ -323,6 +324,19 @@ async function main() {
           maxSingleProcessRssKb: run.receipt.gnuTime.maxSingleProcessRssKb,
         };
         samples.set(key, [...(samples.get(key) ?? []), sample]);
+      }
+      if (probe && !vue && workload.id.startsWith("native-literals-")) {
+        const file = join(directory, "virtual-ts/src/App.vue.tsx");
+        const shape = JSON.parse(readFileSync(`${file}.shape.json`, "utf8"));
+        writeJson(
+          join(directory, "native-literal-checks.json"),
+          assertNativeLiteralProjection(
+            workload.generated!.files.get("src/App.vue")!,
+            readFileSync(file, "utf8"),
+            shape.spans,
+            workload.generated!.features,
+          ),
+        );
       }
       if (probe)
         projection.set(
