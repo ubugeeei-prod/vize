@@ -1,9 +1,9 @@
 /** Certify the finite JSX-witness constructor and generic context transitions. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { certifiedTransition } from "./canonical-helper-transition.ts";
 import { beforeConstructorNoInferReturn } from "./constructor-noinfer-return-transition.ts";
+import { readHistoricalConstructorSource } from "./component-constructor-export-transition.ts";
 
 const constructorSources = [
   [
@@ -26,7 +26,7 @@ for (const [file, bytes, sha256] of constructorSources) {
   const source = Buffer.from(
     beforeConstructorNoInferReturn(
       file.replace("../../../../", ""),
-      readFileSync(new URL(file, import.meta.url), "utf8"),
+      readHistoricalConstructorSource(file),
     ),
   );
   assert.equal(source.length, bytes, `certified component constructor producer size: ${file}`);

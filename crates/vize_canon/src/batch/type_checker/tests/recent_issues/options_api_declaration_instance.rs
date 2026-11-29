@@ -21,6 +21,7 @@ use super::super::{
 use super::public_instance_contract::{assert_downstream_compiler, resolve_javascript_tsc};
 use crate::batch::TypeChecker;
 
+mod constructor_scaling;
 mod fixtures;
 
 const VUE2: &str = r#"<script lang="ts">
