@@ -14,6 +14,7 @@ out.mkdir()
 script = root / 'tools/benchmarks/scripts'
 receipt = {'driver': os.environ['GITHUB_SHA'], 'roles': {}, 'processes': []}
 darwin = platform.system() == 'Darwin'
+readers = [(role,reader) for role in ['base','head'] for reader in ['old','full','selected']]
 paths = []
 head = root / 'head'
 corpus = root / os.environ.get('VIZE_CSS_CORPUS_DIR','head')
@@ -115,19 +116,19 @@ receipt['parity'] = {'cssBlocks':len(a['styles']),'byteBoundaryCases':len(a['byt
 samples = []
 for dataset in ['standalone-css', 'vue-css']:
     for pair in range(5):
-        roles = [('base','selected'),('head','old'),('head','full'),('head','selected')]
+        roles = list(readers)
         if pair % 2:
             roles.reverse()
         for role, reader in roles:
             samples.append(run(role, reader, dataset, pair))
     if not darwin:
-        for role,reader in [('base','selected'),('head','old'),('head','full'),('head','selected')]:
+        for role,reader in readers:
             run(role,reader,dataset,'instructions','perf')
             run(role,reader,dataset,'instrumented','callgrind')
 (out/'samples.json').write_text(json.dumps(samples,indent=2))
 summary = []
 for dataset in ['standalone-css','vue-css']:
-    for role,reader in [('base','selected'),('head','old'),('head','full'),('head','selected')]:
+    for role,reader in readers:
         selected = [s for s in samples if (s['role'],s['reader'],s['dataset']) == (role,reader,dataset)]
         summary.append({'role':role,'reader':reader,'dataset':dataset,'files':selected[0]['files'],'passes':20,'elapsedNs':[s['elapsedNs'] for s in selected],'minNs':min(s['elapsedNs'] for s in selected),'medianNs':statistics.median(s['elapsedNs'] for s in selected),'maxRssKiB':[s['maxRssKiB'] for s in selected]})
 (out/'summary.json').write_text(json.dumps(summary,indent=2))
@@ -158,7 +159,7 @@ if not darwin and any(
 
 receipt['instructionMetric'] = 'darwin-time-l-instructions-retired' if darwin else 'linux-perf-instructions:u'
 receipt['retiredUserInstructions'] = {}
-for role,reader in [('base','selected'),('head','old'),('head','full'),('head','selected')]:
+for role,reader in readers:
     for dataset in ['standalone-css','vue-css']:
         if darwin:
             counts = [s['retiredInstructions'] for s in samples if (s['role'],s['reader'],s['dataset']) == (role,reader,dataset)]
