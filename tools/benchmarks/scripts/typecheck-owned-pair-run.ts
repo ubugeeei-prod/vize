@@ -18,6 +18,9 @@ import {
 } from "./typecheck-owned-pair-evidence.ts";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "typecheck-owned-pair-native.cjs");
+// Fast native hosts can finish between 100 ms readings. Memory passes are
+// separate from all latency samples, so capture these short-lived children.
+const MEMORY_SAMPLE_INTERVAL_MS = 5;
 export function requireLinuxActionsRunner(env = process.env, platform = process.platform) {
   assert.equal(platform, "linux", "the raw runner requires Linux");
   assert.equal(env.GITHUB_ACTIONS, "true", "the raw runner requires Actions");
@@ -120,7 +123,9 @@ export async function runLinuxInvocation(invocation: Invocation) {
       detached: true,
     });
     const sampler =
-      invocation.memory && child.pid ? new TreeSampler(() => [child.pid!], 100) : null;
+      invocation.memory && child.pid
+        ? new TreeSampler(() => [child.pid!], MEMORY_SAMPLE_INTERVAL_MS)
+        : null;
     const executablePaths = new Set<string>(),
       executableErrors: string[] = [];
     if (sampler)
@@ -182,7 +187,7 @@ export async function runLinuxInvocation(invocation: Invocation) {
     saveRawRun(invocation.out, raw, metadata);
     if (sampler)
       writeJson(join(invocation.out, "tree-memory.json"), {
-        intervalMs: 100,
+        intervalMs: MEMORY_SAMPLE_INTERVAL_MS,
         samples: sampler.samples,
         executablePaths: [...executablePaths].sort(),
         executableErrors,

@@ -34,6 +34,7 @@ pub(crate) struct TemplateValueChecks<'a> {
     pub(crate) native_literal_isolation_safe: bool,
     /// Isolated literal bodies need a read marker, without a redundant `void` node.
     pub(crate) compact_native_reads: bool,
+    pub(crate) share_dom_prop_types: bool,
     pub(crate) directive_values: &'a DirectiveValueBindings,
     pub(crate) component_ref_callbacks: &'a ComponentRefCallbackBindings,
     pub(crate) model_modifiers: &'a ModelModifierBindings,
@@ -81,6 +82,7 @@ impl<'a> TemplateValueChecks<'a> {
 /// `check_template_bindings`, and neither runs under legacy Vue 2 output, whose
 /// generated modules do not carry the Vue 3 types either check resolves through.
 pub(crate) struct TemplateValueCheckTables {
+    share_dom_prop_types: bool,
     native_props: NativePropBindings,
     directive_values: DirectiveValueBindings,
     component_ref_callbacks: ComponentRefCallbackBindings,
@@ -92,6 +94,10 @@ impl TemplateValueCheckTables {
     pub(crate) fn collect(summary: &Croquis, options: &ScopeGenerationOptions<'_, '_>) -> Self {
         let legacy_vue2 = options.legacy_vue2;
         Self {
+            share_dom_prop_types: !crate::virtual_ts::helpers::hygiene::authored_binding(
+                summary,
+                "$DomElementProp",
+            ),
             model_modifiers: collect_model_modifier_bindings(
                 options.template_ast,
                 options.check_options.check_props && !legacy_vue2,
@@ -150,6 +156,7 @@ impl TemplateValueCheckTables {
                     !source.contains("__vize_native_prop_check_") && !source.contains(['\\', '&'])
                 }),
             compact_native_reads: false,
+            share_dom_prop_types: self.share_dom_prop_types,
             directive_values: &self.directive_values,
             component_ref_callbacks: &self.component_ref_callbacks,
             model_modifiers: &self.model_modifiers,
