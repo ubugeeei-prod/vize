@@ -198,7 +198,7 @@ fn many_original_for_siblings_keep_all_roots_and_allocation_joins_after_growth_a
             .resolution()
             .ok_or("original facts")?;
         roots.push((
-            &**original_for as *const _,
+            &raw const **original_for,
             resolution.input().aliases().as_ptr(),
             resolution.input().collection() as *const _,
         ));

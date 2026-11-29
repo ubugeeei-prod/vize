@@ -162,6 +162,19 @@ export interface VizeOptions extends ExperimentalPluginOptions {
   sourceMap?: boolean;
 
   /**
+   * Map render code back to the `<template>` as well as the script, so stack
+   * frames, breakpoints and coverage in template expressions resolve to the
+   * `.vue` file. Applies when a source map is generated.
+   *
+   * Off by default for now: a mapped compile then builds the template map in
+   * a second template lane, which costs dev compiles (see the source map
+   * guide). It becomes the default once the native emitter records its own
+   * links.
+   * @default false
+   */
+  templateSourceMap?: boolean;
+
+  /**
    * Enable Vapor mode compilation
    * @default false
    */

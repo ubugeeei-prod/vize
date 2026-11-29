@@ -14,6 +14,7 @@ import {
 } from "../../tools/support/compat/content-mapper/callback-owner-closed-emit.ts";
 import { beforeClosedEmitFactory } from "../../tools/support/compat/content-mapper/closed-emit-factory-transition.ts";
 import { beforeInstanceInputKeys } from "../../tools/support/compat/content-mapper/instance-input-keys-transition.ts";
+import { beforeJsxUnionSpread } from "../../tools/support/compat/content-mapper/jsx-union-spread-transition.ts";
 import { beforeUnownedOwnedKeys } from "../../tools/support/compat/content-mapper/unowned-owned-keys-transition.ts";
 
 type Edit = { start: number; end: number; replacement: Buffer };
@@ -73,16 +74,19 @@ test("each landed helper predecessor is certified once, before the current image
   const current = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   const inputKeys = beforeInstanceInputKeys(path, current);
   const ownedKeys = beforeUnownedOwnedKeys(path, current);
-  assert.equal(new Set([inputKeys, ownedKeys, current]).size, 3);
+  const unionSpread = beforeJsxUnionSpread(path, current);
+  assert.equal(new Set([inputKeys, ownedKeys, unionSpread, current]).size, 4);
   assert.deepEqual(certifiedHelperImages(path, current, ["older"]), [
     "older",
     inputKeys,
     ownedKeys,
+    unionSpread,
     current,
   ]);
   assert.deepEqual(certifiedHelperImages(path, current, [inputKeys]), [
     inputKeys,
     ownedKeys,
+    unionSpread,
     current,
   ]);
 });

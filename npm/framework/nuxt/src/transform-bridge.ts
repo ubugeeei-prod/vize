@@ -28,12 +28,24 @@ interface TransformBridgeOptions {
 
 type BridgeContext = { environment?: object };
 
+/**
+ * Nuxt's composable auto-import transform, which runs on Vize modules under the
+ * script identity. It runs after unhead's head transforms, which read a head
+ * composable that no import declares yet.
+ */
+const NUXT_IMPORTS_TRANSFORM = "nuxt:imports-transform";
+
 /** Keep dynamic Nuxt hook state live while filtering dispatch in the host. */
 export function createNuxtTransformBridge(options: TransformBridgeOptions) {
+  let hostInjectsImports = false;
   return {
     name: "vizejs:nuxt-transform-bridge",
     enforce: "post" as const,
     hotUpdate: options.components?.hotUpdate,
+    configResolved(config: { plugins?: readonly ({ name?: string } | null | undefined)[] }) {
+      hostInjectsImports =
+        config.plugins?.some((plugin) => plugin?.name === NUXT_IMPORTS_TRANSFORM) ?? false;
+    },
     transform: {
       filter: { id: NUXT_TRANSFORM_BRIDGE_ID_FILTER },
       async handler(this: BridgeContext, code: string, id: string, ...args: unknown[]) {
@@ -74,9 +86,10 @@ export function createNuxtTransformBridge(options: TransformBridgeOptions) {
         }
 
         // 3. Composable auto-imports: inject useRoute, ref, computed, useI18n, etc.
-        // Nuxt's unimport TransformPlugin normally does this, but skips \0-prefixed IDs.
+        // Only without Nuxt's own transform in the pipeline, which injects them at
+        // its own position, as for @vitejs/plugin-vue's modules.
         // Runs after i18n injection so unimport picks up the `useI18n` reference.
-        const unimportCtx = options.getUnimportContext();
+        const unimportCtx = hostInjectsImports ? null : options.getUnimportContext();
         if (unimportCtx) {
           try {
             const beforeUnimport = result;

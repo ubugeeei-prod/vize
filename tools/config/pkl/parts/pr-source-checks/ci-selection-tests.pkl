@@ -2,7 +2,7 @@ import "../../../../ci/lib/Actions.pkl" as ci
 
 name = "CI selection tests"
 needs = "pr-source-plan"
-`runs-on` = "${{ needs.pr-source-plan.outputs.tooling == 'true' && 'blacksmith-16vcpu-ubuntu-2404' || 'ubuntu-24.04' }}"
+`runs-on` = "${{ needs.pr-source-plan.outputs.tooling == 'true' && '\(ci.linuxSmall)' || 'ubuntu-24.04' }}"
 `timeout-minutes` = 5
 steps = new Listing {
   ...ci.stageWorkflowScripts("pr-source-checks")
@@ -39,6 +39,17 @@ steps = new Listing {
       path = "${{ runner.temp }}/test-cases-ci-selection.json"
       `if-no-files-found` = "error"
       `retention-days` = 7
+    }
+  }
+  new Dynamic {
+    name = "Retain complete kernel prefix unit observations"
+    `if` = "${{ !cancelled() && steps.cases.outcome != 'skipped' }}"
+    uses = ci.uploadArtifact
+    with {
+      name = "kernel-prefix-unit-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "target/ci-evidence/kernel-prefix/"
+      `if-no-files-found` = "error"
+      `retention-days` = 14
     }
   }
 }

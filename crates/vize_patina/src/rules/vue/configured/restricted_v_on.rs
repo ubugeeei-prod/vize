@@ -2,13 +2,15 @@
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
+use crate::ir::TemplateSyntax;
+use crate::markup::lint_listeners::LintListener;
+use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_l0::config::{RestrictedVOn, RestrictedVOnSpec};
 use vize_l0::{String, cstr};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode};
+use vize_relief::RootNode;
 
 use super::report_template;
-use super::template_walk::walk;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-restricted-v-on",
@@ -45,23 +47,16 @@ impl NoRestrictedVOn {
 
 /// Whether `restriction` covers the listener `name` on `element`: the same
 /// event, on the named element if one is named, carrying every listed modifier.
-fn covers(
-    restriction: &RestrictedVOnSpec,
-    element: &ElementNode<'_>,
-    directive: &DirectiveNode<'_>,
-    name: &str,
-) -> bool {
-    restriction.argument.as_str() == name
+fn covers(restriction: &RestrictedVOnSpec, listener: &LintListener<'_>) -> bool {
+    restriction.argument.as_str() == listener.name
         && restriction
             .element
             .as_ref()
-            .is_none_or(|tag| tag.as_str() == element.tag)
-        && restriction.modifiers.iter().all(|wanted| {
-            directive
-                .modifiers
-                .iter()
-                .any(|modifier| modifier.content == wanted.as_str())
-        })
+            .is_none_or(|tag| tag.as_str() == listener.tag())
+        && restriction
+            .modifiers
+            .iter()
+            .all(|wanted| listener.has_modifier(wanted))
 }
 
 /// The message of a restriction that carries none: the event with the
@@ -84,42 +79,68 @@ impl Rule for NoRestrictedVOn {
     }
 
     fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
-        if self.restrictions.is_empty() {
+        self.check_document(ctx, &MarkupDocument::new(root, TemplateSyntax::Vue));
+    }
+
+    fn as_markup_rule(&self) -> Option<&dyn MarkupRule> {
+        // An empty instance retains its original legacy partition. It cannot
+        // request source syntax or add a default markup batch entry.
+        (!self.restrictions.is_empty()).then_some(self)
+    }
+
+    fn jsx_needs_lowering(&self) -> bool {
+        true
+    }
+}
+
+impl NoRestrictedVOn {
+    fn check_document(&self, ctx: &mut LintContext<'_>, document: &MarkupDocument<'_>) {
+        if self.restrictions.is_empty() || !ctx.is_rule_enabled(META.name) {
+            return;
+        }
+        if !document.ensure_original_listener_syntax(ctx) {
             return;
         }
         let mut findings = Vec::new();
-        walk(&root.children, 1, &mut |element, _depth| {
-            for prop in &element.props {
-                let PropNode::Directive(directive) = prop else {
-                    continue;
-                };
-                if directive.name != "on" {
-                    continue;
-                }
-                let Some(ExpressionNode::Simple(argument)) = &directive.arg else {
-                    continue;
-                };
-                if !argument.is_static {
-                    continue;
-                }
-                let name = argument.content;
-                let Some(restriction) = self
-                    .restrictions
-                    .iter()
-                    .find(|restriction| covers(restriction, element, directive, name))
-                else {
-                    continue;
-                };
-                findings.push((
-                    match &restriction.message {
-                        Some(message) => message.clone(),
-                        None => default_message(restriction, name),
-                    },
-                    directive.loc.span.start,
-                    directive.loc.span.end,
-                ));
-            }
+        document.walk_lint_listeners(&mut |listener| {
+            let Some(restriction) = self
+                .restrictions
+                .iter()
+                .find(|restriction| covers(restriction, &listener))
+            else {
+                return;
+            };
+            findings.push((
+                match &restriction.message {
+                    Some(message) => message.clone(),
+                    None => default_message(restriction, listener.name),
+                },
+                listener.range.start,
+                listener.range.end,
+            ));
         });
         report_template(ctx, META.name, findings);
+    }
+}
+
+impl MarkupRule for NoRestrictedVOn {
+    fn name(&self) -> &'static str {
+        META.name
+    }
+
+    fn requires_original_listener_syntax(&self) -> bool {
+        !self.restrictions.is_empty()
+    }
+
+    fn traversal(&self) -> MarkupTraversal {
+        MarkupTraversal::Document
+    }
+
+    fn retains_original_jsx_template_phase(&self) -> bool {
+        true
+    }
+
+    fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {
+        self.check_document(ctx.lint(), document);
     }
 }

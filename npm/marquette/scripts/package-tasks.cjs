@@ -143,6 +143,12 @@ const tasks = {
       "arguments": [
         "scripts/check-size.ts"
       ]
+    },
+    {
+      "program": "node",
+      "arguments": [
+        "scripts/check-documentation.ts"
+      ]
     }
   ],
   "check": [

@@ -23,6 +23,18 @@ commands {
     delay_seconds=8
   fi
 
+  # `apt-get update` only warns when index downloads fail, so a failed install
+  # may be reading indexes that lack the Ubuntu archive. Each retry therefore
+  # refreshes the indexes first, unless the retried command is that refresh.
+  refresh_package_indexes() {
+    case " $* " in
+      *" apt-get update "*) return 0 ;;
+    esac
+    command -v apt-get >/dev/null 2>&1 || return 0
+    sudo apt-get update ||
+      echo "::warning title=Apt-backed setup retry::refreshing the package indexes failed" >&2
+  }
+
   for attempt in $(seq 1 "$max_attempts"); do
     if "$@"; then
       exit 0
@@ -37,6 +49,7 @@ commands {
     echo "::warning title=Apt-backed setup retry::attempt ${attempt}/${max_attempts} failed with exit ${status}; retrying" >&2
     sudo rm -rf /var/lib/apt/lists/partial /var/cache/apt/archives/partial || true
     sleep "$((delay_seconds * attempt))"
+    refresh_package_indexes "$@"
   done
   """#
 }

@@ -1,5 +1,6 @@
 //! Patch-flag comment emission (`8 /* PROPS */`, `16 /* FULL_PROPS */`, …).
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::{PatchFlags, ToCompactString};
 
 use super::EmitCx;
@@ -17,7 +18,7 @@ const PATCH_NAMES: [(i32, &str); 10] = [
     (PatchFlags::DEV_ROOT_FRAGMENT.bits(), "DEV_ROOT_FRAGMENT"),
 ];
 
-pub(super) fn emit_patch_flag(cx: &mut EmitCx<'_>, flag: i32) {
+pub(super) fn emit_patch_flag<L: DomLinks>(cx: &mut EmitCx<'_, L>, flag: i32) {
     cx.buf.push(", ");
     cx.buf.push(flag.to_compact_string().as_str());
     cx.buf.push(" /* ");

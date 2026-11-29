@@ -7,6 +7,7 @@
 use super::markup::finish_markup;
 use crate::diagnostic::LintDiagnostic;
 use crate::linter::config::{LintResult, Linter};
+use crate::linter::pending::PendingLintResult;
 use crate::visitor::LintVisitor;
 use vize_l0::dialect::VueDialect;
 use vize_l0::{Allocator, ToCompactString, profile};
@@ -14,8 +15,17 @@ use vize_relief::RootNode;
 
 impl Linter {
     /// Script rules on the JSX program, the same registry `<script>` uses.
-    pub(super) fn lint_jsx_script(&self, source: &str, _filename: &str, result: &mut LintResult) {
-        super::super::script_rules::append_builtin_script_rules_for_source(self, source, 0, result);
+    pub(super) fn lint_jsx_script(
+        &self,
+        source: &str,
+        _filename: &str,
+        result: &mut PendingLintResult,
+    ) {
+        result.append_rules_with(|ordinary| {
+            super::super::script_rules::append_builtin_script_rules_for_source(
+                self, source, 0, ordinary,
+            );
+        });
     }
 
     pub(super) fn jsx_ir_needs_analysis(&self) -> bool {
@@ -23,6 +33,9 @@ impl Linter {
     }
 
     /// Legacy rules (no markup entry point) over one lowered Relief root.
+    ///
+    /// JSX lowering emits no template comment nodes, so the root carries no
+    /// template comment directives to replay.
     pub(super) fn lint_jsx_fallback_root(
         &self,
         allocator: &Allocator,
@@ -30,7 +43,7 @@ impl Linter {
         filename: &str,
         root: &RootNode<'_>,
         keep_mask: &[bool],
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let mut ctx = self.markup_context(allocator, source, filename);
         ctx.set_dialect(VueDialect::Vue);
         // The visitor zips rules with their names and reads the mask with
@@ -46,8 +59,9 @@ impl Linter {
         finish_markup(filename, ctx)
     }
 
-    /// Drop diagnostics `result` already reported in `seen` (rule name and range).
-    pub(super) fn dedupe_against(result: &mut LintResult, seen: &LintResult) {
+    /// Drop ordinary lowering diagnostics already reported by the parser.
+    /// This runs before markup rules can emit operational entries.
+    pub(super) fn dedupe_against(result: &mut LintResult, seen: &PendingLintResult) {
         if seen.diagnostics.is_empty() || result.diagnostics.is_empty() {
             return;
         }

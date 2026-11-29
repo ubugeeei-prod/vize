@@ -23,6 +23,8 @@ mod musea_config;
 pub(crate) mod musea_rules;
 #[cfg(not(target_arch = "wasm32"))]
 mod native_type_aware;
+mod pending;
+pub(crate) use pending::PendingLintResult;
 mod restricted_rules;
 mod rule_selection;
 pub(crate) mod run_type_sources;

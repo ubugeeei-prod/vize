@@ -2,6 +2,7 @@
 mod authored_component_infer;
 mod component_metadata;
 mod constructor_noinfer_return;
+mod jsx_union_spread;
 mod mixed_vue2;
 mod receipt;
 mod shared_listener_args;
@@ -277,6 +278,6 @@ fn public_instance_slot_packets_remain_authenticated() {
         .expect("reviewed Options API slot fixture");
     assert_eq!(
         capture_fixture(fixture).render().as_str(),
-        unextracted_options_props::slots(unowned_successor)
+        jsx_union_spread::slots(unextracted_options_props::slots(unowned_successor))
     );
 }

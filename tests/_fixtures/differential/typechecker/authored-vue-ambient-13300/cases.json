@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "issue": 6879,
+  "historicalIssue": 13300,
+  "regressionCommit": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+  "sourceRevision": "65a280aca9684d4577ad04ef75da8da05ad235ff",
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics in returned order",
+    "missingFields": [
+      "end",
+      "relatedInformation",
+      "raw backend diagnostics"
+    ],
+    "native": "unsupported"
+  },
+  "cases": [
+    {
+      "id": "included-authored-shim",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "src/shims.d.ts",
+          "source": "shims.d.ts.txt"
+        },
+        {
+          "file": "src/App.vue",
+          "source": "valid.vue.txt"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "included-shim-keeps-typed-error",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "src/shims.d.ts",
+          "source": "shims.d.ts.txt"
+        },
+        {
+          "file": "src/App.vue",
+          "source": "invalid.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/App.vue",
+          "line": 3,
+          "column": 7,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        }
+      ]
+    },
+    {
+      "id": "present-sfc-keeps-physical-type",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "src/shims.d.ts",
+          "source": "shims.d.ts.txt"
+        },
+        {
+          "file": "src/App.vue",
+          "source": "valid.vue.txt"
+        },
+        {
+          "file": "src/Absent.vue",
+          "source": "present.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/App.vue",
+          "line": 3,
+          "column": 7,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ]
+    }
+  ]
+}

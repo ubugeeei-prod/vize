@@ -1,0 +1,11 @@
+{
+  "profile": [],
+  "proofs": {
+    "Coma": {
+      "vc_found_prefix_spellings_are_in_target": {
+        "prover": "z3",
+        "time": 0.01
+      }
+    }
+  }
+}

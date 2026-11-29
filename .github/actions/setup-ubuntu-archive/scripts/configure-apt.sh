@@ -16,7 +16,14 @@ sudo chmod +x /usr/local/bin/vize-ci-apt-retry
 
 mirror_list=/etc/apt/blacksmith-ubuntu-mirrors.txt
 if [[ -f "$mirror_list" ]]; then
-  printf '%s\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee "$mirror_list" >/dev/null
+  # apt's mirror method retries each file on the next entry when one fails,
+  # in ascending priority order, so an archive outage falls through to the
+  # other official mirrors instead of leaving the indexes without packages.
+  printf '%s\tpriority:%s\n' \
+    'https://archive.ubuntu.com/ubuntu' 1 \
+    'https://azure.archive.ubuntu.com/ubuntu' 2 \
+    'https://mirrors.edge.kernel.org/ubuntu' 3 \
+    | sudo tee "$mirror_list" >/dev/null
 fi
 
 apt_source_files=()

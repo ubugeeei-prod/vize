@@ -5,6 +5,7 @@
 mod branch_keys;
 mod entry;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l2::op::{Op, Region};
@@ -19,7 +20,7 @@ use super::create_slots_walk::{
 use super::js::RawJs;
 use super::slots::{SlotPiece, capture, capture_child, is_whitespace_text};
 
-pub(super) fn needs_create_slots(cx: &EmitCx<'_>, children: &Region<'_>) -> bool {
+pub(super) fn needs_create_slots<L: DomLinks>(cx: &EmitCx<'_, L>, children: &Region<'_>) -> bool {
     let mut walk = cx.walk.clone();
     children.ops.iter().any(|op| {
         let id = walk.mint();
@@ -33,8 +34,8 @@ pub(super) fn needs_create_slots(cx: &EmitCx<'_>, children: &Region<'_>) -> bool
     })
 }
 
-pub(super) fn emit_create_slots(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_create_slots<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     children: &Region<'_>,
     spread: Option<&RawJs<'_>>,
 ) -> Result<(), EmitError> {
@@ -61,10 +62,13 @@ pub(super) fn emit_create_slots(
     Ok(())
 }
 
-fn collect(
-    cx: &mut EmitCx<'_>,
+/// The default slot's pieces and the conditional entries' pieces.
+type Collected<L> = (StdVec<SlotPiece<L>>, StdVec<SlotPiece<L>>);
+
+fn collect<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     children: &Region<'_>,
-) -> Result<(StdVec<SlotPiece>, StdVec<SlotPiece>), EmitError> {
+) -> Result<Collected<L>, EmitError> {
     let mut defaults = StdVec::new();
     let mut entries = StdVec::new();
     let first_branch_key = cx.if_branch_key;
@@ -152,9 +156,9 @@ fn collect(
     Ok((defaults, entries))
 }
 
-fn collect_default(
-    cx: &mut EmitCx<'_>,
-    defaults: &mut StdVec<SlotPiece>,
+fn collect_default<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    defaults: &mut StdVec<SlotPiece<L>>,
     op: &Op<'_>,
 ) -> Result<(), EmitError> {
     cx.buf.indent();
@@ -163,7 +167,11 @@ fn collect_default(
     Ok(())
 }
 
-fn emit_base(cx: &mut EmitCx<'_>, defaults: &[SlotPiece], spread: Option<&RawJs<'_>>) {
+fn emit_base<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    defaults: &[SlotPiece<L>],
+    spread: Option<&RawJs<'_>>,
+) {
     if defaults.is_empty() && spread.is_none() {
         cx.buf.push("{ _: 2 /* DYNAMIC */ }");
         return;

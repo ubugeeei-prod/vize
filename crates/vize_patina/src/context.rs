@@ -20,7 +20,7 @@ pub(crate) use compatibility_parses::RetainedVFor;
 pub use project_directives::ProjectLintDirectives;
 pub(crate) use reporting::{ScriptSuppression, SfcSuppression, offset_diagnostic};
 pub use state::{DisabledRange, ElementContext, SsrMode};
-pub(crate) use template_directives::{TemplateCommentDirectives, process_vize_directive};
+pub(crate) use template_directives::TemplateCommentDirectives;
 
 use crate::diagnostic::{HelpLevel, LintDiagnostic, Severity};
 use std::{borrow::Cow, cell::OnceCell};
@@ -63,6 +63,8 @@ pub struct LintContext<'a> {
     locale: Locale,
     /// Collected diagnostics (pre-allocated capacity).
     pub(crate) diagnostics: Vec<LintDiagnostic>,
+    /// Explicit operational emission ordinals, before any owned permutation.
+    operational_emissions: Vec<usize>,
     /// Optional internal editor ordering; ordinary linting keeps its raw stream.
     callback_order: Option<Box<callback_order::CallbackOrder>>,
     /// Current rule name (set by visitor before calling rule methods).
@@ -161,6 +163,7 @@ impl<'a> LintContext<'a> {
             filename,
             locale,
             diagnostics: Vec::with_capacity(Self::INITIAL_DIAGNOSTICS_CAPACITY),
+            operational_emissions: Vec::new(),
             callback_order: None,
             current_rule: "",
             element_stack: SmallVec::new(),
@@ -219,6 +222,7 @@ impl<'a> LintContext<'a> {
             filename,
             locale: Locale::default(),
             diagnostics: Vec::with_capacity(Self::INITIAL_DIAGNOSTICS_CAPACITY),
+            operational_emissions: Vec::new(),
             callback_order: None,
             current_rule: "",
             element_stack: SmallVec::new(),

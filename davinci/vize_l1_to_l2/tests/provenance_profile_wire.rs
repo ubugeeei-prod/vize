@@ -1,5 +1,4 @@
 //! The native L1→L2 provenance metrics keep one stable profile wire family.
-#![cfg(feature = "davinci-benchmark-profile")]
 
 use vize_carton::profile_export::{ProfileExportBudget, ProfileExportOptions, export_report};
 use vize_l0::Allocator;
@@ -32,14 +31,14 @@ fn lowering_exports_the_level_named_provenance_family_only_when_profiled() {
     let allocator = Allocator::new();
     let (tree, errors) = parse(&allocator, "<p v-if=\"ok\" v-for=\"i in is\">t</p>");
     let plain = lower(&allocator, &tree, &errors);
-    assert!(!plain.provenance.is_empty());
+    assert!(!plain.artifact.provenance.is_empty());
     assert!(profiler.get("l1_to_l2.provenance.record").is_none());
     assert!(profiler.counter_summary().entries.is_empty());
 
     profiler.enable();
     let observed = lower(&allocator, &tree, &errors);
     profiler.disable();
-    assert_eq!(observed.provenance, plain.provenance);
+    assert_eq!(observed.artifact.provenance, plain.artifact.provenance);
     assert_eq!(observed.op_count, plain.op_count);
 
     let report = export_report(
@@ -60,7 +59,7 @@ fn lowering_exports_the_level_named_provenance_family_only_when_profiled() {
         spans,
         [(
             "l1_to_l2.provenance.record",
-            observed.provenance.len() as u64
+            observed.artifact.provenance.len() as u64
         )]
     );
 
@@ -91,7 +90,7 @@ fn lowering_exports_the_level_named_provenance_family_only_when_profiled() {
             .iter()
             .find(|counter| counter.key == "l1_to_l2.provenance.records")
             .map(|counter| counter.total),
-        Some(observed.provenance.len() as u64)
+        Some(observed.artifact.provenance.len() as u64)
     );
     assert_eq!(
         report
@@ -99,7 +98,7 @@ fn lowering_exports_the_level_named_provenance_family_only_when_profiled() {
             .iter()
             .find(|counter| counter.key == "l1_to_l2.provenance.record_bytes")
             .map(|counter| counter.total),
-        Some(observed.provenance.len() as u64 * size_of::<ProvenanceRecord>() as u64)
+        Some(observed.artifact.provenance.len() as u64 * size_of::<ProvenanceRecord>() as u64)
     );
     let old_keys: Vec<_> = report
         .spans

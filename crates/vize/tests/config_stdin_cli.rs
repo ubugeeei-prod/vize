@@ -6,7 +6,7 @@
 
 use std::{
     fs,
-    io::Write,
+    io::{self, Write},
     path::Path,
     process::{Command, Output, Stdio},
 };
@@ -17,20 +17,48 @@ fn run(root: &Path, args: &[&str], stdin: Option<&[u8]>) -> Output {
     let Some(stdin) = stdin else {
         return command.output().unwrap();
     };
+    let (output, written) = run_piped(command, stdin);
+    written.unwrap();
+    output
+}
+
+fn run_piped(mut command: Command, stdin: &[u8]) -> (Output, io::Result<()>) {
     let mut child = command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(stdin).unwrap();
-    child.wait_with_output().unwrap()
+    let written = child.stdin.take().unwrap().write_all(stdin);
+    (child.wait_with_output().unwrap(), written)
 }
 
 fn assert_same(left: &Output, right: &Output) {
     assert_eq!(left.status.code(), right.status.code());
     assert_eq!(left.stdout, right.stdout);
     assert_eq!(left.stderr, right.stderr);
+}
+
+fn assert_argument_conflict(args: &[&str], other: &str) {
+    let root = Path::new(".");
+    let reference = run(root, args, None);
+    assert_eq!(reference.status.code(), Some(2));
+    assert!(reference.stdout.is_empty());
+    let expected = format!(
+        "error: the argument '--config-stdin' cannot be used with '{other}'\n\nUsage: vize {} [OPTIONS] [PATTERNS]...\n\nFor more information, try '--help'.\n",
+        args[0],
+    );
+    assert_eq!(reference.stderr, expected.as_bytes());
+
+    let mut command = Command::new(env!("CARGO_BIN_EXE_vize"));
+    command.current_dir(root).args(args);
+    let (piped, written) = run_piped(command, b"{}");
+    assert_same(&reference, &piped);
+    // Argument rejection may close stdin before the parent writes. Only this
+    // exact rejection accepts EPIPE; every other test still requires a full write.
+    if let Err(error) = written {
+        assert_eq!(error.kind(), io::ErrorKind::BrokenPipe);
+    }
 }
 
 fn project() -> (tempfile::TempDir, Vec<u8>) {
@@ -119,22 +147,15 @@ fn stdin_transport_is_private_and_conflicts_with_public_config_selection() {
         let private_help = run(Path::new("."), &[command, "--config-stdin", "--help"], None);
         assert_same(&help, &private_help);
 
-        let conflict = run(
-            Path::new("."),
-            &[command, "--config-stdin", "--no-config"],
-            Some(b"{}"),
-        );
-        assert_eq!(conflict.status.code(), Some(2));
+        assert_argument_conflict(&[command, "--config-stdin", "--no-config"], "--no-config");
     }
 
     #[cfg(unix)]
     {
-        let socket_conflict = run(
-            Path::new("."),
+        assert_argument_conflict(
             &["check", "--config-stdin", "--socket", "unused.sock"],
-            Some(b"{}"),
+            "--socket <SOCKET>",
         );
-        assert_eq!(socket_conflict.status.code(), Some(2));
     }
 }
 
