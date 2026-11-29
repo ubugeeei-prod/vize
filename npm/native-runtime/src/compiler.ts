@@ -4,12 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import type { Plugin } from "vite-plus";
 import { hasNativeStyleRules } from "./native-style.js";
-
-/** One canonical SFC compiled into an application or runtime package. */
-export interface CompiledNativeSource {
-  readonly file: string;
-  readonly sha256: string;
-}
+import type { CompiledNativeSource } from "./compiler-source.js";
 
 type NativeCompiler = typeof import("@vizejs/native");
 

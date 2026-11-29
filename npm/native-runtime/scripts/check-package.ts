@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
@@ -26,6 +26,15 @@ for (const file of [
   "resources/index.html",
 ]) {
   assert.ok(statSync(new URL(file, root)).isFile(), `Missing installed iOS payload: ${file}`);
+}
+for (const file of readdirSync(new URL("dist/", root)).filter((file) => file.endsWith(".d.mts"))) {
+  const contents = readFileSync(new URL(`dist/${file}`, root), "utf8");
+  assert(!/\bdeclare\s+global\b/u.test(contents), `Dependency globals cannot be bundled: ${file}`);
+  assert(!/node_modules\//u.test(contents), `Dependency declarations cannot be inlined: ${file}`);
+  assert(
+    !/(?:from\s+|import\s*(?:\(\s*)?)["']vite-plus(?:["'/])/u.test(contents),
+    `Public native lifecycle types cannot expose the complete toolchain: ${file}`,
+  );
 }
 const receipt = JSON.parse(readFileSync(new URL("dist/sfc-build.json", root), "utf8")) as {
   compilerBuildToken: string;

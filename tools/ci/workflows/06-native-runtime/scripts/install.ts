@@ -1,11 +1,21 @@
 import assert from "node:assert/strict";
 import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
-import { npmArgv } from "../../../../support/config/windows_consumer/common.ts";
+import { npmArgv, success } from "../../../../support/config/windows_consumer/common.ts";
 import { assertInstalledPackage } from "../../../../support/release/smoke_release_install/manifest.ts";
 import { fileImage, inside } from "../../../../support/release/computed_event_custody.ts";
-import { command, consumer, json, output, repository, save, type Products } from "./common.ts";
-import { qualifyInstalledTypes } from "./type-admission.ts";
+import {
+  command,
+  consumer,
+  environment,
+  json,
+  output,
+  recorder,
+  repository,
+  save,
+  type Products,
+} from "./common.ts";
+import { collectInstalledTypePackets, admitInstalledTypePackets } from "./type-admission.ts";
 import { reconstructConsumer } from "./reconstruct-consumer.ts";
 import { installedVitePlusVersion } from "./package-plan.ts";
 
@@ -51,12 +61,17 @@ assert(
   "Public SFC inference cannot be replaced with a generic shim.",
 );
 const compiler = path.join(modules, "vue-tsc/bin/vue-tsc.js");
-command(
+const positiveTypes = recorder.run(
   "installed-positive-sfc-types",
   [process.execPath, compiler, "--noEmit", "-p", "tsconfig.json"],
   consumer,
+  environment(),
+  10 * 60_000,
 );
-const negativeTypeAdmission = qualifyInstalledTypes(runtime);
+// Retain both complete negative packets even if an independent positive gate fails.
+const typePackets = collectInstalledTypePackets(runtime);
+success(positiveTypes);
+const negativeTypeAdmission = admitInstalledTypePackets(typePackets);
 command("installed-application-build", [process.execPath, "build.ts"], consumer);
 const application = json<{
   compilerBuildToken: string;

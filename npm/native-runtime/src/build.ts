@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
-import { nativeCompiler, nativeSfcPlugin, type CompiledNativeSource } from "./compiler.js";
+import { nativeCompiler, nativeSfcPlugin } from "./compiler.js";
+import type { CompiledNativeSource } from "./compiler-source.js";
 
 /** Installed-project build options; no checkout or source-image override is required. */
 export interface NativeApplicationBuildOptions {

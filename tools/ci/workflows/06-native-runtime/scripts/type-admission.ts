@@ -6,7 +6,7 @@ import {
   type Packet,
 } from "../../../../support/release/native-runtime/type-contract.ts";
 
-export function qualifyInstalledTypes(runtime: string) {
+export function collectInstalledTypePackets(runtime: string) {
   const oracle = path.join(consumer, "source-oracle");
   mkdirSync(oracle);
   cpSync(path.join(runtime, "src/components"), path.join(oracle, "components"), {
@@ -37,10 +37,15 @@ export function qualifyInstalledTypes(runtime: string) {
     [process.execPath, "type-diagnostics.ts", "tsconfig.source-oracle.json", sourceFile],
     consumer,
   );
-  const admission = admitNegativePackets(
-    json<Packet>(installedFile),
-    json<Packet>(sourceFile),
-    (file) => readFileSync(path.join(consumer, file), "utf8"),
+  return {
+    installed: json<Packet>(installedFile),
+    source: json<Packet>(sourceFile),
+  };
+}
+
+export function admitInstalledTypePackets(packets: ReturnType<typeof collectInstalledTypePackets>) {
+  const admission = admitNegativePackets(packets.installed, packets.source, (file) =>
+    readFileSync(path.join(consumer, file), "utf8"),
   );
   save(path.join(output, "negative-type-admission.json"), admission);
   return admission;

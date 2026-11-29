@@ -8,7 +8,7 @@ import {
 } from "node:http";
 import path from "node:path";
 import { createServer, type Plugin, type ViteDevServer } from "vite-plus";
-import { buildNativeApplication } from "./build.js";
+import { buildNativeApplication, type NativeApplicationBuildResult } from "./build.js";
 import { hasNativeStyleRules } from "./native-style.js";
 
 const require = createRequire(import.meta.url);
@@ -23,6 +23,15 @@ export interface NativeDevelopmentOptions {
   readonly entry?: string;
   /** App-owned offline resource directory. @default ios/Resources */
   readonly output?: string;
+}
+
+/** Owned lifecycle and observed mode of an installed native development session. */
+export interface NativeDevelopmentSession {
+  readonly origin: string;
+  readonly application: NativeApplicationBuildResult;
+  readonly mode: string;
+  readonly productionRuntime: boolean;
+  readonly close: () => Promise<void>;
 }
 
 function nativeSourceAdmission(): Plugin {
@@ -158,7 +167,9 @@ async function closeDevelopment(server: ViteDevServer | undefined, listener: Ser
  * compiler plugin's explicit remount behavior. This does not qualify document
  * reload, reconnection, or physical-device networking.
  */
-export async function startNativeDevelopment(options: NativeDevelopmentOptions = {}) {
+export async function startNativeDevelopment(
+  options: NativeDevelopmentOptions = {},
+): Promise<NativeDevelopmentSession> {
   const port = options.port ?? 0;
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new TypeError("Native development port must be an integer from zero through 65535.");
@@ -242,7 +253,13 @@ export async function startNativeDevelopment(options: NativeDevelopmentOptions =
     if (!address || typeof address === "string")
       throw new Error("Native development needs a TCP listener.");
     const origin = `http://127.0.0.1:${address.port}/`;
-    return { server, origin, application, close };
+    return {
+      origin,
+      application,
+      mode: server.config.mode,
+      productionRuntime: server.config.isProduction,
+      close,
+    };
   } catch (error) {
     try {
       await close();

@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
-import { nativeCompiler, nativeSfcPlugin, type CompiledNativeSource } from "./src/compiler.js";
+import { nativeCompiler, nativeSfcPlugin } from "./src/compiler.js";
+import type { CompiledNativeSource } from "./src/compiler-source.js";
 
 const root = fileURLToPath(new URL("./", import.meta.url));
 const sources = new Map<string, CompiledNativeSource>();
@@ -12,8 +13,9 @@ export default defineConfig({
     entry: ["src/index.ts", "src/native-renderer.ts", "src/build.ts", "src/development.ts"],
     format: "esm",
     target: "node22.0.0",
-    dts: { vue: true },
+    dts: { vue: true, resolver: "tsc" },
     deps: {
+      dts: { neverBundle: true },
       neverBundle: [
         "vue",
         "vite-plus",

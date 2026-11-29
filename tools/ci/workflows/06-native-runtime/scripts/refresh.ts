@@ -3,7 +3,6 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { setTimeout as pause } from "node:timers/promises";
-import type { HMRPayload } from "vite-plus";
 import type { startNativeDevelopment } from "../../../../../npm/native-runtime/src/development.ts";
 import {
   runNativeRefreshInteractions,
@@ -11,6 +10,7 @@ import {
 } from "../../../../../npm/native-host-fixture/scripts/refresh-fixture.ts";
 import { fileImage } from "../../../../support/release/computed_event_custody.ts";
 import { consumer, json, output, save, type Products } from "./common.ts";
+import { observeDevelopmentNotifications } from "./development-observer.ts";
 
 export { runNativeRefreshInteractions, type NativeRefreshFixture };
 
@@ -25,9 +25,11 @@ export async function createNativeRefreshFixture(): Promise<NativeRefreshFixture
   assert.notEqual(original, replacement);
   const products = json<Products>(path.join(output, "products.json"));
   const development = await installed.startNativeDevelopment({ root: consumer });
+  let observer: Awaited<ReturnType<typeof observeDevelopmentNotifications>> | undefined;
   try {
     assert.equal(development.application.compilerBuildToken, products.native.nativeBuildToken);
-    assert.equal(development.server.config.isProduction, false);
+    assert.equal(development.productionRuntime, false);
+    assert.equal(development.mode, "development");
     const before = fileImage(file).sha256;
     let changed = false;
     let rerender = false;
@@ -42,8 +44,8 @@ export async function createNativeRefreshFixture(): Promise<NativeRefreshFixture
         compilerBuildToken: development.application.compilerBuildToken,
         applicationSha256: development.application.sha256,
         origin: development.origin,
-        mode: development.server.config.mode,
-        productionRuntime: development.server.config.isProduction,
+        mode: development.mode,
+        productionRuntime: development.productionRuntime,
         nodeEnvironment: process.env.NODE_ENV ?? null,
         before,
         after: fileImage(file).sha256,
@@ -52,39 +54,36 @@ export async function createNativeRefreshFixture(): Promise<NativeRefreshFixture
         fixtureComplete: complete,
       });
     progress();
-    const client = development.server.environments.client;
-    assert(client);
-    const send = client.hot.send.bind(client.hot);
-    client.hot.send = (payload: HMRPayload | string, data?: unknown) => {
-      if (
-        changed &&
-        (typeof payload === "string"
-          ? payload === "vize:rerender"
-          : payload.type === "custom" && payload.event === "vize:rerender")
-      ) {
+    observer = await observeDevelopmentNotifications(development.origin, (packet) => {
+      assert(packet && typeof packet === "object");
+      const payload = packet as { type?: unknown; event?: unknown; err?: { message?: unknown } };
+      if (changed && payload.type === "custom" && payload.event === "vize:rerender") {
         rerender = true;
         progress();
       }
       if (
-        typeof payload !== "string" &&
         payload.type === "error" &&
+        typeof payload.err?.message === "string" &&
         payload.err.message.includes("canonical SFC sections and empty native styles")
       )
         refused = true;
-      if (typeof payload === "string") send(payload, data);
-      else send(payload);
-    };
+    });
     const wait = async (observed: () => boolean) => {
       const deadline = Date.now() + 10_000;
       while (!observed()) {
+        observer!.check();
         assert(Date.now() < deadline, "Installed development notification did not arrive.");
         await pause(20);
       }
+      observer!.check();
     };
     let pending = "";
     return {
       origin: development.origin,
-      close: development.close,
+      async close() {
+        observer?.close();
+        await development.close();
+      },
       observe(chunk) {
         pending = `${pending}${chunk}`.slice(-4096);
         if (!changed && pending.includes("VIZE_NATIVE_TEMPLATE_REFRESH_READY")) {
@@ -96,6 +95,7 @@ export async function createNativeRefreshFixture(): Promise<NativeRefreshFixture
       waitForTemplateUpdate: () => wait(() => rerender),
       waitForSourceRefusal: () => wait(() => refused),
       finish() {
+        observer!.check();
         assert(changed && rerender);
         assert.equal(readFileSync(file, "utf8"), replacement);
         complete = true;
@@ -103,6 +103,7 @@ export async function createNativeRefreshFixture(): Promise<NativeRefreshFixture
       },
     };
   } catch (cause) {
+    observer?.close();
     try {
       await development.close();
     } catch (cleanup) {
