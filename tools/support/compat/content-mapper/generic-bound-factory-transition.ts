@@ -93,10 +93,14 @@ export function authenticateGenericBoundFactoryPhysical(directory: URL = root): 
     );
   }
 }
-export function beforeGenericBoundFactory(path: string, current: string): string {
-  current = beforeActualConstructorWitness(path, current);
+export function beforeGenericBoundFactory(
+  path: string,
+  current: string,
+  directory: URL = root,
+): string {
+  current = beforeActualConstructorWitness(path, current, directory);
   const entry = record().files.find((entry) => entry.path === path);
   if (!entry || identity(current).sha256 !== entry.after.sha256) return current;
-  authenticateGenericBoundFactoryPhysical();
+  authenticateGenericBoundFactoryPhysical(directory);
   return restore(path, current, entry);
 }

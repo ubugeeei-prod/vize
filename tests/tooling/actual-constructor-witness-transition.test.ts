@@ -11,9 +11,11 @@ import {
   beforeActualConstructorWitness,
 } from "../../tools/support/compat/content-mapper/actual-constructor-witness-transition.ts";
 import {
+  authenticateGenericBoundFactoryPhysical,
   beforeGenericBoundFactory,
   genericBoundFactorySourceRecord,
 } from "../../tools/support/compat/content-mapper/generic-bound-factory-transition.ts";
+import { authenticateBoundConstructorContextPhysical } from "../../tools/support/compat/content-mapper/bound-constructor-context-transition.ts";
 
 const record = actualConstructorWitnessSourceRecord();
 const physical = [...record.files, ...record.physicalDependencies];
@@ -67,6 +69,8 @@ void test("every physical owner refuses foreign, old, missing, extra, directory 
       fs.writeFileSync(target, entry.after.wholeUtf8);
     }
     authenticateActualConstructorWitnessPhysical(temporary);
+    authenticateGenericBoundFactoryPhysical(temporary);
+    authenticateBoundConstructorContextPhysical(temporary);
     for (const entry of physical) {
       const target = path.join(directory, entry.path);
       const previous = record.files.find((item) => item.path === entry.path);
@@ -84,6 +88,8 @@ void test("every physical owner refuses foreign, old, missing, extra, directory 
       for (const image of mutations) {
         fs.writeFileSync(target, image);
         assert.throws(() => authenticateActualConstructorWitnessPhysical(temporary));
+        assert.throws(() => authenticateGenericBoundFactoryPhysical(temporary));
+        assert.throws(() => authenticateBoundConstructorContextPhysical(temporary));
         assert.throws(() =>
           beforeActualConstructorWitness(selected.path, selected.after.wholeUtf8, temporary),
         );
@@ -100,6 +106,8 @@ void test("every physical owner refuses foreign, old, missing, extra, directory 
       fs.unlinkSync(target);
       fs.renameSync(backup, target);
       authenticateActualConstructorWitnessPhysical(temporary);
+      authenticateGenericBoundFactoryPhysical(temporary);
+      authenticateBoundConstructorContextPhysical(temporary);
     }
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });

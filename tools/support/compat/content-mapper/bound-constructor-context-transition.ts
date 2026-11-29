@@ -82,13 +82,20 @@ export function authenticateBoundConstructorContextPhysical(directory: URL = roo
   for (const entry of record().files) {
     const file = new URL(entry.path, directory);
     assert.ok(lstatSync(file).isFile(), entry.path);
-    authenticate(beforeGenericBoundFactory(entry.path, readFileSync(file, "utf8")), entry.after);
+    authenticate(
+      beforeGenericBoundFactory(entry.path, readFileSync(file, "utf8"), directory),
+      entry.after,
+    );
   }
 }
-export function beforeBoundConstructorContext(path: string, current: string): string {
-  current = beforeGenericBoundFactory(path, current);
+export function beforeBoundConstructorContext(
+  path: string,
+  current: string,
+  directory: URL = root,
+): string {
+  current = beforeGenericBoundFactory(path, current, directory);
   const entry = record().files.find((entry) => entry.path === path);
   if (!entry || identity(current).sha256 !== entry.after.sha256) return current;
-  authenticateBoundConstructorContextPhysical();
+  authenticateBoundConstructorContextPhysical(directory);
   return restore(path, current, entry);
 }
