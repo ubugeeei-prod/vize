@@ -138,27 +138,6 @@ pub fn validate(schema: &Value, instance: &Value, path: &str) -> Result<(), Sche
     Ok(())
 }
 
-#[cfg(test)]
-mod tests {
-    use serde_json::json;
-
-    use super::{SchemaError, validate};
-
-    #[test]
-    fn enum_accepts_only_declared_values() {
-        let schema = json!({ "type": "string", "enum": ["step", "walk"] });
-
-        assert_eq!(validate(&schema, &json!("walk"), "$"), Ok(()));
-        assert_eq!(
-            validate(&schema, &json!("tree"), "$"),
-            Err(SchemaError::Enum {
-                path: "$".into(),
-                expected: r#"["step","walk"]"#.into(),
-            })
-        );
-    }
-}
-
 fn json_type_name(value: &Value) -> &'static str {
     match value {
         Value::Null => "null",
@@ -311,4 +290,25 @@ fn check_scalar_bounds(schema: &Value, instance: &Value, path: &str) -> Result<(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::{SchemaError, validate};
+
+    #[test]
+    fn enum_accepts_only_declared_values() {
+        let schema = json!({ "type": "string", "enum": ["step", "walk"] });
+
+        assert_eq!(validate(&schema, &json!("walk"), "$"), Ok(()));
+        assert_eq!(
+            validate(&schema, &json!("tree"), "$"),
+            Err(SchemaError::Enum {
+                path: "$".into(),
+                expected: r#"["step","walk"]"#.into(),
+            })
+        );
+    }
 }

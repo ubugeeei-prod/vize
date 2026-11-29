@@ -25638,6 +25638,38 @@
       }
     },
     {
+      "id": "linter/prefer-use-template-ref-identity",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "prefer-use-template-ref-identity",
+        "files": [
+          {
+            "path": "ShadowedValueWrite.vue.txt",
+            "role": "binding-specific-template-ref-value-write",
+            "sha256": "9175a6c587d0f689dbb97b43ae455b643306a6ec1ca3874c4daedd5fbce89a92"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/prop-name-casing-options-6097",
       "state": "active",
       "targets": [

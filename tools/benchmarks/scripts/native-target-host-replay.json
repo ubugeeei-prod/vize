@@ -1,0 +1,57 @@
+{
+  "artifact": 15287772391,
+  "zipBytes": 304731231,
+  "zipSHA256": "b95103857c0d16c849c3504e9b027590b82853b4d866ff276031ad931f344254",
+  "images": {
+    "base": {
+      "member": "base.node",
+      "sha256": "96db42edab861f1d840a42945733e899746dc1c05e4b0baebb3fe0af708ea3f8",
+      "source": "de7be5ade944403655d18116113d1955779dea24",
+      "tree": "15ee9c758f141fdef438d5a54494c8b1ca3e75e1",
+      "token": "522a7927ba8e680056506e356a1a46db"
+    },
+    "head": {
+      "member": "head.node",
+      "sha256": "8a73070d830730ab8be8c396b19f7a66bb72aa5928e3cf3b524c58b412d5b70f",
+      "source": "c63936fa83106be8afa60fbae42cd4efd9445d4e",
+      "tree": "c38f0a0367b5d8b82b0b8b9e9eb34e0b506c69ec",
+      "token": "d92cf103a6e4ca87f93ab842793ff774"
+    },
+    "aa": {
+      "member": "base.node",
+      "sha256": "96db42edab861f1d840a42945733e899746dc1c05e4b0baebb3fe0af708ea3f8",
+      "source": "de7be5ade944403655d18116113d1955779dea24",
+      "tree": "15ee9c758f141fdef438d5a54494c8b1ca3e75e1",
+      "token": "522a7927ba8e680056506e356a1a46db"
+    }
+  },
+  "reportSHA256": "23db870ea3e5ce4ccea9ad92041cd8eab658efda52cee316f87a1c0f97dc8daa",
+  "featuresSHA256": "71dc001d4860e0e9a321e4733bf854a5bfd4254488d8e040886f6fe6d8a0eaf6",
+  "reportStatus": "measured",
+  "samples": 567,
+  "vue": 21,
+  "schema": "vize.nativeTargetReplayPolicy.v1",
+  "repository": "ubugeeei-prod/vize",
+  "runId": 46205628651,
+  "jobId": 141167541424,
+  "runAttempt": 1,
+  "workflowPath": ".github/workflows/03-imported-props.yml",
+  "productAnchor": "c63936fa83106be8afa60fbae42cd4efd9445d4e",
+  "allowedObserverFiles": [
+    ".github/workflows/03-imported-props.yml",
+    "tools/ci/workflows/03-imported-props/workflow.pkl",
+    "tools/benchmarks/scripts/native-target-host.ts",
+    "tools/benchmarks/scripts/native-target-host-dev.ts",
+    "tools/benchmarks/scripts/native-target-host.test.ts",
+    "tools/benchmarks/scripts/native-target-host-watch.ts",
+    "tools/benchmarks/scripts/native-target-host-replay.ts",
+    "tools/benchmarks/scripts/native-target-host-replay.json",
+    "tools/benchmarks/scripts/native-target-host-artifact.ts",
+    "tools/benchmarks/scripts/native-target-host-artifact.test.ts",
+    "tools/benchmarks/scripts/native-target-host-identity.ts",
+    "tools/benchmarks/scripts/native-target-host-identity.test.ts",
+    "tools/benchmarks/scripts/native-target-host-optimizer.ts",
+    "tools/benchmarks/scripts/native-target-host-resource.ts"
+  ],
+  "packageLockSHA256": "523aa9823ec3b880ab6997d4611ab68b4815158724208f5da34e2ca14c90b7de"
+}

@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import C, { marker } from '@/Absent.vue'
+const value: string = marker
+void [C, value]
+</script>
+<template />

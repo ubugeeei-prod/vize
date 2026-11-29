@@ -1,8 +1,12 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l2::op::{BindingOp, ComponentOp, DynamicName};
 
 use super::super::{EmitCx, EmitError, create_slots, slots};
 
-pub(super) fn admit(cx: &EmitCx<'_>, component: &ComponentOp<'_>) -> Result<(), EmitError> {
+pub(super) fn admit<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    component: &ComponentOp<'_>,
+) -> Result<(), EmitError> {
     if create_slots::needs_create_slots(cx, &component.children)
         || slots::has_implicit_default(&component.children)
     {

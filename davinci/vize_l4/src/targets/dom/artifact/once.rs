@@ -1,5 +1,6 @@
 //! `vue.once` realization.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::id::NodeId;
 use vize_l2::op::{BindingOp, ComponentOp, ElementOp, IfOp, Op};
 
@@ -20,7 +21,11 @@ pub(super) fn is_once(binding: &BindingOp<'_>) -> bool {
 /// unwrapped `<template>`. The whole chain is cached then, so a later change
 /// of the condition is ignored as well. Content inside a `<template v-if>` is
 /// not the chain's carrier: its condition stays live.
-pub(super) fn chain_is_once(cx: &EmitCx<'_>, if_op: &IfOp<'_>, id: Option<NodeId>) -> bool {
+pub(super) fn chain_is_once<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    if_op: &IfOp<'_>,
+    id: Option<NodeId>,
+) -> bool {
     let wrapper = id.and_then(|id| cx.wrappers.get(id));
     if wrapper.is_some_and(|keys| keys.fragment.first() == Some(&true)) {
         return wrapper.is_some_and(|keys| keys.once);
@@ -36,8 +41,8 @@ pub(super) fn chain_is_once(cx: &EmitCx<'_>, if_op: &IfOp<'_>, id: Option<NodeId
     }
 }
 
-pub(super) fn emit_element(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_element<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
     key: Option<&str>,
     for_item: bool,
@@ -64,8 +69,8 @@ pub(super) fn emit_element(
     })
 }
 
-pub(super) fn emit_component(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_component<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     _key: Option<&str>,
     _for_item: bool,
@@ -79,9 +84,9 @@ pub(super) fn emit_component(
     })
 }
 
-pub(super) fn emit_cached(
-    cx: &mut EmitCx<'_>,
-    emit: impl FnOnce(&mut EmitCx<'_>) -> Result<(), EmitError>,
+pub(super) fn emit_cached<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    emit: impl FnOnce(&mut EmitCx<'_, L>) -> Result<(), EmitError>,
 ) -> Result<(), EmitError> {
     let cache_slot = cx.once_cache_index;
     cx.once_cache_index += 1;
@@ -114,8 +119,8 @@ pub(super) fn emit_cached(
     Ok(())
 }
 
-pub(super) fn emit_hoisted_child(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_hoisted_child<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     element: &ElementOp<'_>,
 ) -> Result<bool, EmitError> {
     if cx.once_depth == 0 || !cx.hoist_static || !is_hoistable(element, cx.is_ts) {
