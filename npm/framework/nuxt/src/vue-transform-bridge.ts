@@ -58,6 +58,12 @@ export function toNuxtSfcSourceTransformId(id: string): string {
   return (queryIndex === -1 ? id : id.slice(0, queryIndex)).replace(/\.vue\.tsx?$/, ".vue");
 }
 
+/** Nuxt looks registered components up by their normalized physical file path. */
+function toNuxtComponentNameTransformId(id: string): string {
+  if (!isVizeGeneratedVueModuleId(id)) return id;
+  return toNuxtSfcSourceTransformId(id).replaceAll("\\", "/");
+}
+
 type FilterPattern = string | RegExp;
 
 function isFilterPatternList(value: unknown): value is FilterPattern | FilterPattern[] {
@@ -94,15 +100,19 @@ export function admitVizeModulesInHookFilter(filter: unknown): unknown {
  * Nuxt's core transforms classify Vue submodules by their `type=` query. Vize
  * owns a single module for the complete SFC, so expose it as the script
  * submodule to the transforms after the compiler and as the file itself to
- * those of the SFC text, and retain its canonical Vite identity everywhere else.
+ * those of the SFC text. Component naming needs the registered physical path.
+ * Retain the canonical Vite identity everywhere else.
  */
 export function patchNuxtVueTypeGatedTransform(plugin: VitePluginWithTransform | undefined): void {
   if (!plugin || plugin.__vizeNuxtVueTransformPatched || !plugin.name) return;
-  const toHostId = NUXT_VUE_TYPE_GATED_TRANSFORMS.has(plugin.name)
-    ? toNuxtVueTransformId
-    : NUXT_SFC_SOURCE_TRANSFORMS.has(plugin.name)
-      ? toNuxtSfcSourceTransformId
-      : null;
+  const toHostId =
+    plugin.name === "nuxt:component-name-plugin"
+      ? toNuxtComponentNameTransformId
+      : NUXT_VUE_TYPE_GATED_TRANSFORMS.has(plugin.name)
+        ? toNuxtVueTransformId
+        : NUXT_SFC_SOURCE_TRANSFORMS.has(plugin.name)
+          ? toNuxtSfcSourceTransformId
+          : null;
   if (!toHostId) return;
 
   if (typeof plugin.transform === "function") {
