@@ -1,9 +1,6 @@
 name: Vapor render-once independent qualification
 on:
   workflow_dispatch:
-  push:
-    branches: [test/jsx-listener-performance]
-    paths: [.github/workflows/jsx-once-qualification.yml]
 permissions:
   contents: read
 env:

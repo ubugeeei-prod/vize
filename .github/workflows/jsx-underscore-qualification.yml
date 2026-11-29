@@ -12,6 +12,8 @@ jobs:
   qualify:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 40
+    env:
+      VIZE_CAPTURE_NEGATIVE_CASE: events/capture-modifier
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -20,7 +22,7 @@ jobs:
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: e18f46dc23ec57e97850bc17724bac28c634f6a4
+          ref: f07cb697addf4d231d1e6820fe1f58dee4d7d825
           path: head
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with:

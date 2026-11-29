@@ -1,9 +1,6 @@
 name: Vapor render-once source API performance
 on:
   workflow_dispatch:
-  push:
-    branches: [test/jsx-listener-performance]
-    paths: [.github/workflows/jsx-once-performance.yml]
 permissions:
   contents: read
 env:
