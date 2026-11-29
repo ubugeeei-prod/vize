@@ -22,7 +22,6 @@ The observer retains the complete Git tree diff from the reviewed public-release
 
 Before dispatch, root must fill the authority with observed values rather than guesses, review the final source/driver commit, and use that exact commit in both the workflow ref and `base` input. Only `contents:read` and `actions:read` are granted to the receiver. There is no OIDC, publication or writable-contents permission. The receiver has no native build step. The separate producer is the one explicitly reviewed Linux release NAPI build described below.
 
-
 ## Private release producer
 
 `private-release-provider` runs only on manual dispatch with `base` equal to the exact reviewed observer commit and `head` equal to the frozen `content-mapper-private-release-source.json` source. That descriptor pins the actual source/tree, Rust1.100.0/profile/recipe/packing inputs, four SDK declarations and three native emitter files. Source7225d5fc is the current test-only successor of ada with identical c09 runtime; no earlier CI or compiled-image proof transfers.
@@ -36,3 +35,11 @@ The actual source-owned native load/token receipt and release-build receipt are 
 Existing source packing helpers prepare the three matched npm packs. The source version0.474.0 remains private metadata; no manifest stamping or publication occurs. The receiver verifies the actual CLI pack's four SDK files and default mapper command against the frozen source, and its native wrapper's generated JS/types against the admitted after bytes. SDK/version/token/recipe/source/ZIP/pack mismatches and unknown provider/input kinds fail closed.
 
 Producer completion means an authentic selected-host release-profile package exists. It does not mean source-wide correctness, split admission, whole-cold500ms completion or release qualification. Root must read actual artifact and member receipts, freeze a new authority and review the final receiver before its one separate dispatch. The unchanged receiver then requires the full first-image/whole-wall/diagnostic/A-A/native5002-pair20-chunk/mapping-inverse protocol above.
+
+## Fixed official TS7 checker-count proposal
+
+`ts7-checkers16` is a separate, initially disabled (`ready:false`) manual receiver cohort. It reuses the exact source7225/artifact15294451298 release image, CLI and SDK for all three independent physical A/B/C installations. The existing authority bytes remain unchanged. The fixed plan additionally pins the actual officialTS7 GNU ELF and Node24.14.1 image hashes from run46223036567; a different image, package/helper identity, plan field or override refuses before sampling. No native build, product-default switch, publication or additional compiler variant is included.
+
+Only the frozen1000-SFC corpus is prepared. A and C use the exact original officialTS7 default command; B alone appends `--checkers 16`. The source default at official gitHead3e923636 is four checker contexts; process thread counts are not inferred from CPU count. Three first-image observations are separate from18 balanced observations in the original six orders. All whole-spawn-to-exit/raw-diagnostic/status/authored-plant/cache/CPU/RSS gates and fail-closed stale-summary removal are retained. An unknown cohort/count and a wrong backend refuse. Checker-dependent Types/Instantiations counters may change and cannot establish lower algorithmic work.
+
+This branch performs no giant replay, rewritten projection, native packet capture or new native admission; the old compiled-source giant shape/inverse evidence remains separate. First-image means first receiver use after static hash reads, not OS-page-cache eviction. Raw GNU-time RSS is not summed process-tree RSS/PSS. A successful contrast would qualify this configuration on that host only, with all-P1/private-M1/500ms/release admission still false. Root must review the frozen local driver, source-peer result and plan before enabling it, pushing or authorizing exactly one dispatch.

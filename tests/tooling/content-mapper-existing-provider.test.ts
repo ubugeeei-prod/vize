@@ -29,7 +29,15 @@ import { rawFrames } from "../../tools/benchmarks/scripts/content-mapper-packet-
 import {
   cleanEnvironment,
   installedCheckerHosts,
+  checkerCountArguments,
+  type Consumer,
 } from "../../tools/benchmarks/scripts/content-mapper-provider-runtime.ts";
+
+import {
+  CHECKER_COUNT_PLAN,
+  requireCheckerCountConsumers,
+  validateCheckerCountPlan,
+} from "../../tools/benchmarks/scripts/content-mapper-checker-count.ts";
 
 const ts = (await import(process.env.VIZE_OBSERVER_TS6 ?? "typescript")).default;
 assert.equal(ts.version, "6.0.3");
@@ -341,7 +349,7 @@ test("actual invalid and unknown-option reruns remove both successful summary fo
     "../../tools/benchmarks/scripts/content-mapper-existing-provider.ts",
     import.meta.url,
   );
-  for (const extra of [[], ["--unsupported"]]) {
+  for (const extra of [[], ["--unsupported"], ["--cohort", "ts7-checkers8"]]) {
     writeFileSync(join(output, "summary.json"), '{"oldSuccessfulTiming":true}');
     writeFileSync(join(output, "summary.md"), "# Old successful timing table\n");
     const result = spawnSync(
@@ -361,4 +369,108 @@ test("actual invalid and unknown-option reruns remove both successful summary fo
       true,
     );
   }
+});
+
+test("checker-count cohort refuses unreviewed plans, changed inputs and extra options", () => {
+  const plan = { ...CHECKER_COUNT_PLAN, ready: true };
+  validateCheckerCountPlan(plan, CHECKER_COUNT_PLAN.providerAuthoritySha256);
+  assert.throws(() =>
+    validateCheckerCountPlan(CHECKER_COUNT_PLAN, CHECKER_COUNT_PLAN.providerAuthoritySha256),
+  );
+  for (const mutate of [
+    (value: any) => {
+      value.extra = true;
+    },
+    (value: any) => {
+      value.consumerCheckers.A = 16;
+    },
+    (value: any) => {
+      value.consumerCheckers.B = 8;
+    },
+    (value: any) => {
+      value.source = "a".repeat(40);
+    },
+    (value: any) => {
+      value.artifactId += 1;
+    },
+    (value: any) => {
+      value.officialCheckerSha256 = "a".repeat(64);
+    },
+    (value: any) => {
+      value.totalSamples = 20;
+    },
+  ]) {
+    const changed = structuredClone(plan);
+    mutate(changed);
+    assert.throws(() =>
+      validateCheckerCountPlan(changed, CHECKER_COUNT_PLAN.providerAuthoritySha256),
+    );
+  }
+  assert.throws(() => validateCheckerCountPlan(plan, "a".repeat(64)));
+});
+
+test("checker-count cohort requires source images, shared SDK and exact official checker for all variants", () => {
+  const consumers = (["A", "B", "C"] as const).map((id, i) => ({
+    id,
+    root: `/receivers/${id}`,
+    image: {
+      path: `/receivers/${id}/image.node`,
+      sha256: CHECKER_COUNT_PLAN.imageSha256,
+      bytes: CHECKER_COUNT_PLAN.imageBytes,
+      dev: 1,
+      ino: i + 1,
+    },
+    expectedToken: CHECKER_COUNT_PLAN.token,
+    packages: { vize: { version: "0.474.0", manifestSha256: "b".repeat(64) } },
+    hosts: {
+      "ts7-default": {
+        executable: `/receivers/${id}/tsc`,
+        sha256: CHECKER_COUNT_PLAN.officialCheckerSha256,
+        bytes: CHECKER_COUNT_PLAN.officialCheckerBytes,
+      },
+    },
+    immutable: {
+      [`/receivers/${id}/node_modules/vize/virtual-ts-globals.d.ts`]:
+        CHECKER_COUNT_PLAN.sharedGlobalsSha256,
+    },
+  })) as Consumer[];
+  requireCheckerCountConsumers(consumers);
+  for (const mutate of [
+    (items: Consumer[]) => {
+      items[0]!.image.sha256 = "a".repeat(64);
+    },
+    (items: Consumer[]) => {
+      items[2]!.image.bytes += 1;
+    },
+    (items: Consumer[]) => {
+      items[1]!.expectedToken = "a".repeat(32);
+    },
+    (items: Consumer[]) => {
+      items[2]!.hosts["ts7-default"].sha256 = "a".repeat(64);
+    },
+    (items: Consumer[]) => {
+      items[1]!.immutable["/receivers/B/node_modules/vize/virtual-ts-globals.d.ts"] = "a".repeat(
+        64,
+      );
+    },
+    (items: Consumer[]) => {
+      items[2]!.packages.vize!.version = "0.815.0";
+    },
+    (items: Consumer[]) => {
+      items[2]!.image.ino = items[0]!.image.ino;
+    },
+  ]) {
+    const changed = structuredClone(consumers);
+    mutate(changed);
+    assert.throws(() => requireCheckerCountConsumers(changed));
+  }
+});
+
+test("only the official TS7 count16 override is admitted; ordinary and fast commands stay exact", () => {
+  assert.deepEqual(checkerCountArguments("ts7-default"), []);
+  assert.deepEqual(checkerCountArguments("tsrs-fast"), []);
+  assert.deepEqual(checkerCountArguments("ts7-default", 16), ["--checkers", "16"]);
+  assert.throws(() => checkerCountArguments("tsrs-fast", 16));
+  for (const count of [0, 4, 8, 32, "16", null])
+    assert.throws(() => checkerCountArguments("ts7-default", count as 16));
 });

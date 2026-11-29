@@ -158,7 +158,12 @@ print(json.dumps(records))
 }
 
 /** Npm scripts stay disabled; all image inspection here is static, before first load. */
-export function installConsumers(providerStage: string, out: string): Consumer[] {
+export function installConsumers(
+  providerStage: string,
+  out: string,
+  delivery: "public-source-public" | "source-only" = "public-source-public",
+): Consumer[] {
+  assert.ok(delivery === "public-source-public" || delivery === "source-only");
   runtime();
   mkdirSync(out, { recursive: true });
   const npm = realpathSync(
@@ -167,13 +172,17 @@ export function installConsumers(providerStage: string, out: string): Consumer[]
   const producer = json(join(providerStage, "producer.json"));
   const consumers: Consumer[] = [];
   for (const id of ["A", "B", "C"] as const) {
+    const sourceDelivery = delivery === "source-only" || id === "B";
     const root = join(realpathSync(out), id);
     mkdirSync(root);
     const dependencies = {
-      vize: id === "B" ? `file:${join(providerStage, "packs/cli.tgz")}` : "0.815.0",
-      "@vizejs/native": id === "B" ? `file:${join(providerStage, "packs/native.tgz")}` : "0.815.0",
-      "@vizejs/native-linux-x64-gnu":
-        id === "B" ? `file:${join(providerStage, "packs/platform.tgz")}` : "0.815.0",
+      vize: sourceDelivery ? `file:${join(providerStage, "packs/cli.tgz")}` : "0.815.0",
+      "@vizejs/native": sourceDelivery
+        ? `file:${join(providerStage, "packs/native.tgz")}`
+        : "0.815.0",
+      "@vizejs/native-linux-x64-gnu": sourceDelivery
+        ? `file:${join(providerStage, "packs/platform.tgz")}`
+        : "0.815.0",
       vue: "3.5.46",
       tsrs: "0.23.0-ts7.1.0-beta",
       typescript: "7.1.0-beta",
@@ -208,7 +217,7 @@ export function installConsumers(providerStage: string, out: string): Consumer[]
     writeFileSync(join(root, "install.stderr"), installed.stderr ?? "");
     assert.equal(installed.error, undefined);
     assert.equal(installed.status, 0, installed.stderr);
-    if (id === "B") {
+    if (sourceDelivery) {
       for (const [pack, installedPackage] of [
         ["cli", "vize"],
         ["native", "@vizejs/native"],
@@ -288,7 +297,10 @@ export function installConsumers(providerStage: string, out: string): Consumer[]
       const entry = lock.packages[`node_modules/${name}`];
       assert.equal(entry.version, packages[name]!.version);
       assert.match(entry.integrity, /^sha512-[A-Za-z0-9+/]+=*$/u);
-      if (id !== "B" || !["vize", "@vizejs/native", "@vizejs/native-linux-x64-gnu"].includes(name))
+      if (
+        !sourceDelivery ||
+        !["vize", "@vizejs/native", "@vizejs/native-linux-x64-gnu"].includes(name)
+      )
         assert.ok(
           entry.resolved.startsWith("https://registry.npmjs.org/"),
           "official public registry required",
@@ -306,12 +318,12 @@ export function installConsumers(providerStage: string, out: string): Consumer[]
         dev: metadata.dev,
         ino: metadata.ino,
       },
-      expectedToken: id === "B" ? producer.identity.token : undefined,
+      expectedToken: sourceDelivery ? producer.identity.token : undefined,
       immutable,
       packages,
       hosts,
     };
-    if (id === "B") {
+    if (sourceDelivery) {
       assert.equal(consumer.image.sha256, producer.binary.sha256);
       assert.equal(consumer.image.bytes, producer.binary.bytes);
     } else {
@@ -385,7 +397,15 @@ function evidenceOutside(corpusRoot: string, evidence: string): string {
   return realpathSync(ancestor);
 }
 
-function invocation(consumer: Consumer, host: Host): string[] {
+/** Only one reviewed count override; arbitrary flags and fast-backend overrides are refused. */
+export function checkerCountArguments(host: Host, checkerCount?: 16): string[] {
+  if (checkerCount === undefined) return [];
+  assert.equal(host, "ts7-default");
+  assert.equal(checkerCount, 16);
+  return ["--checkers", "16"];
+}
+
+function invocation(consumer: Consumer, host: Host, checkerCount?: 16): string[] {
   const executable = join(
     consumer.root,
     "node_modules",
@@ -404,6 +424,7 @@ function invocation(consumer: Consumer, host: Host): string[] {
     "--extendedDiagnostics",
     "--pretty",
     "false",
+    ...checkerCountArguments(host, checkerCount),
   ];
 }
 
@@ -414,11 +435,12 @@ export function measure(
   corpusRoot: string,
   host: Host,
   phase: string,
+  checkerCount?: 16,
 ) {
   runtime();
   const output = evidenceOutside(corpusRoot, evidence);
   const resources = join(mkdtempSync(join(output, "resource-")), "gnu-time.raw.txt");
-  const args = invocation(consumer, host);
+  const args = invocation(consumer, host, checkerCount);
   const format =
     '{"userSeconds":%U,"systemSeconds":%S,"maxRssKiB":%M,"elapsedSeconds":%e,"exit":%x}';
   const run = withEnvironment({}, () =>

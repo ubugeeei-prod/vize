@@ -4,8 +4,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { cpus, totalmem } from "node:os";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import {
+  CHECKER_COUNT_PLAN,
+  validateCheckerCountPlan,
+  requireCheckerCountConsumers,
+} from "./content-mapper-checker-count.ts";
 
 import {
   hash,
@@ -44,9 +49,15 @@ if (existsSync(output)) invalidate();
 
 try {
   const { values } = parseArgs({
-    options: { authority: { type: "string" }, out: { type: "string" } },
+    options: {
+      authority: { type: "string" },
+      out: { type: "string" },
+      cohort: { type: "string", default: "existing-provider" },
+    },
   });
   assert.ok(values.authority && values.out);
+  assert.ok(values.cohort === "existing-provider" || values.cohort === "ts7-checkers16");
+  const checkerCountCohort = values.cohort === "ts7-checkers16";
   mkdirSync(output, { recursive: false });
   assert.equal(process.platform, "linux");
   assert.equal(process.arch, "x64");
@@ -63,6 +74,14 @@ try {
   assert.equal(git("status", "--porcelain", "--untracked-files=all"), "");
   const authority = json(resolve(values.authority));
   validateAuthority(authority);
+  const checkerCountPlan = checkerCountCohort
+    ? json(fileURLToPath(new URL("./content-mapper-checker-count-plan.json", import.meta.url)))
+    : undefined;
+  if (checkerCountCohort) {
+    validateCheckerCountPlan(checkerCountPlan, hash(readFileSync(resolve(values.authority))));
+    assert.equal(hash(readFileSync(process.execPath)), CHECKER_COUNT_PLAN.nodeSha256);
+    save(join(output, "checker-count-plan.json"), checkerCountPlan);
+  }
   assert.equal(authority.sourceHead, process.env.EXPECTED_PROVIDER_HEAD);
   const provider = await retainProvider(authority, output);
   const environment = { ...process.env };
@@ -111,7 +130,12 @@ try {
       git("show", `${authority.source}:${file}`),
     );
   }
-  const consumers = await installConsumers(provider, join(output, "consumers"));
+  const consumers = await installConsumers(
+    provider,
+    join(output, "consumers"),
+    checkerCountCohort ? "source-only" : "public-source-public",
+  );
+  if (checkerCountCohort) requireCheckerCountConsumers(consumers);
   writeFileSync(
     join(output, "receiver-negative-controls.log"),
     execFileSync(
@@ -128,12 +152,13 @@ try {
     ),
   );
   const corpusRoot = realpathSync(join(output, "consumers"));
-  const cases = [
+  const allCases = [
     { id: "vue-35", options: { kind: "vue", sfcs: 35, parityPlants: true } },
     { id: "vue-100", options: { kind: "vue", sfcs: 100, parityPlants: true } },
     { id: "vue-1000", options: { kind: "vue", sfcs: 1000, parityPlants: true } },
     { id: "giant-1-1000blocks", options: { kind: "giant", sfcs: 1, giantBlocks: 1000 } },
   ] as const;
+  const cases = checkerCountCohort ? allCases.filter((item) => item.id === "vue-1000") : allCases;
   const ledger: Array<{ path: string; sha256: string }> = [];
   const projects = new Map<string, ReturnType<typeof generateScaleProject>>();
   const directories = new Map<string, string>();
@@ -177,28 +202,33 @@ try {
     assert.equal(authored.ok, true, JSON.stringify(authored));
     sample.authoredControls = authored;
   };
+  const firstCorpus = checkerCountCohort ? "vue-1000" : "vue-35";
+  const firstHost: Host = checkerCountCohort ? "ts7-default" : "tsrs-fast";
+  const countFor = (id: "A" | "B" | "C"): 16 | undefined =>
+    checkerCountCohort && id === "B" ? 16 : undefined;
   // The first receiver image use is retained separately; no NAPI preload ran before it.
   for (const consumer of consumers) {
     const sample = measure(
       consumer,
-      directories.get(`${consumer.id}/vue-35`)!,
+      directories.get(`${consumer.id}/${firstCorpus}`)!,
       join(output, "evidence", "first-image", consumer.id),
       corpusRoot,
-      "tsrs-fast",
+      firstHost,
       "first-image",
+      countFor(consumer.id),
     );
     save(join(dirname(sample.receipt), "raw-observation.json"), {
       consumer: consumer.id,
-      host: "tsrs-fast",
-      corpus: "vue-35",
+      host: firstHost,
+      corpus: firstCorpus,
       ...sample,
       cohortAdmissionPending: true,
     });
-    admit("tsrs-fast", "vue-35", sample);
-    observations.push({ consumer: consumer.id, host: "tsrs-fast", corpus: "vue-35", ...sample });
+    admit(firstHost, firstCorpus, sample);
+    observations.push({ consumer: consumer.id, host: firstHost, corpus: firstCorpus, ...sample });
     save(join(output, "raw-observations.json"), observations);
   }
-  const hosts: Host[] = ["tsrs-fast", "ts7-default"];
+  const hosts: Host[] = checkerCountCohort ? ["ts7-default"] : ["tsrs-fast", "ts7-default"];
   for (const item of cases)
     for (const host of hosts) {
       const orders = balancedOrders(consumers, 0, PAIR_ORDER_SEED);
@@ -211,6 +241,7 @@ try {
             corpusRoot,
             host,
             "balanced",
+            countFor(consumer.id),
           );
           save(join(dirname(sample.receipt), "raw-observation.json"), {
             consumer: consumer.id,
@@ -225,69 +256,87 @@ try {
           save(join(output, "raw-observations.json"), observations);
         }
     }
-  // Full native packet custody is an untimed contrast, never part of a wall result.
-  const parser = (
-    await import(pathToFileURL(join(consumers[0]!.root, "node_modules/ts6/lib/typescript.js")).href)
-  ).default;
-  const giant = projects.get("giant-1-1000blocks")!;
-  const authoredGiant = giant.files.get("src/App.vue")!;
-  const refusal = refusalSource(authoredGiant);
   const shape: any[] = [];
-  for (const host of hosts) {
-    const packets = new Map<string, any>();
-    for (const consumer of consumers) {
+  if (!checkerCountCohort) {
+    // Full native packet custody is an untimed contrast, never part of a wall result.
+    const parser = (
+      await import(
+        pathToFileURL(join(consumers[0]!.root, "node_modules/ts6/lib/typescript.js")).href
+      )
+    ).default;
+    const giant = projects.get("giant-1-1000blocks")!;
+    const authoredGiant = giant.files.get("src/App.vue")!;
+    const refusal = refusalSource(authoredGiant);
+    for (const host of hosts) {
+      const packets = new Map<string, any>();
+      for (const consumer of consumers) {
+        const result = capture(
+          consumer,
+          directories.get(`${consumer.id}/giant-1-1000blocks`)!,
+          join(output, "packets", host, consumer.id),
+          corpusRoot,
+          host,
+        );
+        admit(host, "giant-1-1000blocks", result);
+        const proof = json(result.nativeProof);
+        assert.equal(proof.imageSha256, consumer.image.sha256);
+        if (consumer.id === "B") assert.equal(proof.token, authority.image.token);
+        packets.set(consumer.id, result);
+      }
+      const head = consumers.find((consumer) => consumer.id === "B")!;
+      const control = join(head.root, "projects", "giant-refusal");
+      const files = new Map(giant.files);
+      files.set("src/App.vue", refusal.text);
+      writeProject(control, files);
+      writeFileSync(
+        join(control, "tsconfig.vize.json"),
+        readFileSync(join(directories.get("B/giant-1-1000blocks")!, "tsconfig.vize.json")),
+      );
       const result = capture(
-        consumer,
-        directories.get(`${consumer.id}/giant-1-1000blocks`)!,
-        join(output, "packets", host, consumer.id),
+        head,
+        control,
+        join(output, "packets", host, "B-refusal"),
         corpusRoot,
         host,
       );
-      admit(host, "giant-1-1000blocks", result);
-      const proof = json(result.nativeProof);
-      assert.equal(proof.imageSha256, consumer.image.sha256);
-      if (consumer.id === "B") assert.equal(proof.token, authority.image.token);
-      packets.set(consumer.id, result);
+      const refusalProof = json(result.nativeProof);
+      assert.equal(refusalProof.imageSha256, head.image.sha256);
+      assert.equal(refusalProof.token, authority.image.token);
+      requireHostIdentity(result.identity, expected.get(`${host}/giant-1-1000blocks`));
+      const originalPacket = packets.get("B");
+      assert.equal(
+        json(join(originalPacket.packetDirectory, "request.json")).params.content,
+        authoredGiant,
+      );
+      assert.equal(json(join(result.packetDirectory, "request.json")).params.content, refusal.text);
+      const inverse = requireNativeInverse(
+        parser,
+        authoredGiant,
+        json(join(originalPacket.packetDirectory, "result.json")),
+        json(join(result.packetDirectory, "result.json")),
+      );
+      shape.push({
+        host,
+        original: originalPacket.packetDirectory,
+        refusal: result.packetDirectory,
+        inverse,
+      });
+      save(join(output, "native-shape-and-inverse.json"), shape);
     }
-    const head = consumers.find((consumer) => consumer.id === "B")!;
-    const control = join(head.root, "projects", "giant-refusal");
-    const files = new Map(giant.files);
-    files.set("src/App.vue", refusal.text);
-    writeProject(control, files);
-    writeFileSync(
-      join(control, "tsconfig.vize.json"),
-      readFileSync(join(directories.get("B/giant-1-1000blocks")!, "tsconfig.vize.json")),
+  }
+  if (checkerCountCohort) {
+    requireCheckerCountConsumers(consumers);
+    assert.equal(observations.filter((row) => row.phase === "first-image").length, 3);
+    assert.equal(observations.filter((row) => row.phase === "balanced").length, 18);
+    assert.equal(observations.length, 21);
+    assert.deepEqual(
+      balancedOrders(
+        consumers.map((item) => item.id),
+        0,
+        PAIR_ORDER_SEED,
+      ),
+      CHECKER_COUNT_PLAN.orders,
     );
-    const result = capture(
-      head,
-      control,
-      join(output, "packets", host, "B-refusal"),
-      corpusRoot,
-      host,
-    );
-    const refusalProof = json(result.nativeProof);
-    assert.equal(refusalProof.imageSha256, head.image.sha256);
-    assert.equal(refusalProof.token, authority.image.token);
-    requireHostIdentity(result.identity, expected.get(`${host}/giant-1-1000blocks`));
-    const originalPacket = packets.get("B");
-    assert.equal(
-      json(join(originalPacket.packetDirectory, "request.json")).params.content,
-      authoredGiant,
-    );
-    assert.equal(json(join(result.packetDirectory, "request.json")).params.content, refusal.text);
-    const inverse = requireNativeInverse(
-      parser,
-      authoredGiant,
-      json(join(originalPacket.packetDirectory, "result.json")),
-      json(join(result.packetDirectory, "result.json")),
-    );
-    shape.push({
-      host,
-      original: originalPacket.packetDirectory,
-      refusal: result.packetDirectory,
-      inverse,
-    });
-    save(join(output, "native-shape-and-inverse.json"), shape);
   }
   for (const file of ledger)
     assert.equal(
@@ -324,7 +373,10 @@ try {
     })),
   );
   const summary = {
-    schema: "vize.existing-provider-cold-observation.v1",
+    schema: checkerCountCohort
+      ? "vize.ts7-checker-count-observation.v1"
+      : "vize.existing-provider-cold-observation.v1",
+    checkerCountPlan,
     observer,
     authority,
     machine: {
@@ -334,8 +386,9 @@ try {
       cpus: cpus().length,
       totalmem: totalmem(),
     },
-    scope:
-      "One same-host official public0.815 versus exact existing source NAPI/npm delivery plus independent official A/A image. All source/profile/SDK/JS differences retained; no single-PR causal attribution or full P1/release/500ms admission.",
+    scope: checkerCountCohort
+      ? "One fixed source7225 NAPI/CLI/SDK and exact officialTS7 binary; A/C unchanged default checker count versus B --checkers16. Configuration attribution only; no product default change or full P1/release/500ms admission."
+      : "One same-host official public0.815 versus exact existing source NAPI/npm delivery plus independent official A/A image. All source/profile/SDK/JS differences retained; no single-PR causal attribution or full P1/release/500ms admission.",
     cacheScope:
       "Fresh process and physically external empty application caches per sample; Node/config/incremental caches disabled. OS page caches are not evicted. First image use retained separately.",
     diagnosticScope:
@@ -353,20 +406,24 @@ try {
     nativeShapeAndInverse: shape,
     admission: {
       wholeCohortIdentity: true,
-      nativeSourceShapeAndInverse: true,
+      nativeSourceShapeAndInverse: checkerCountCohort ? null : true,
       p112093Complete: false,
       release: false,
     },
   };
   save(join(output, "summary.json"), summary);
   const lines = [
-    "# Existing source NAPI delivery observations",
+    checkerCountCohort
+      ? "# Same-source official TS7 checker-count observations"
+      : "# Existing source NAPI delivery observations",
     "",
     summary.scope,
     "",
     "First-image samples are retained separately. The table uses six balanced application-cache-cold samples per consumer; it is not full P1/500ms admission.",
     "",
-    "| Case | Host | Official A median/max ms | Source B median/max ms | Official C median/max ms | B every recorded wall ≤500ms |",
+    checkerCountCohort
+      ? "| Case | Host | Default A median/max ms | Checkers16 B median/max ms | Default C median/max ms | B every recorded wall ≤500ms |"
+      : "| Case | Host | Official A median/max ms | Source B median/max ms | Official C median/max ms | B every recorded wall ≤500ms |",
     "|---|---|---:|---:|---:|:---:|",
   ];
   for (const cell of cells) {

@@ -21,7 +21,7 @@ on {
       mode {
         description = "What to compare"
         type = "choice"
-        options = List("generated", "corpus", "content-mapper", "content-mapper-replay", "existing-provider", "private-release-provider")
+        options = List("generated", "corpus", "content-mapper", "content-mapper-replay", "existing-provider", "ts7-checkers16", "private-release-provider")
         ["default"] = "generated"
       }
       base {

@@ -17,6 +17,7 @@ on:
           - content-mapper
           - content-mapper-replay
           - existing-provider
+          - ts7-checkers16
           - private-release-provider
         default: generated
       base:
@@ -839,7 +840,7 @@ jobs:
           if-no-files-found: warn
   existing-provider:
     name: Observe existing source NAPI delivery without a native build
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'existing-provider'
+    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'existing-provider' || inputs.mode == 'ts7-checkers16')
     needs: test
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 25
@@ -859,7 +860,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           REVIEWED_OBSERVER_SHA: ${{ inputs.base }}
           EXPECTED_PROVIDER_HEAD: ${{ inputs.head }}
-        run: node tools/benchmarks/scripts/content-mapper-existing-provider.ts --authority tools/benchmarks/scripts/content-mapper-existing-provider-authority.json --out "$RUNNER_TEMP/existing-provider-observer"
+        run: node tools/benchmarks/scripts/content-mapper-existing-provider.ts --authority tools/benchmarks/scripts/content-mapper-existing-provider-authority.json --cohort "${{ inputs.mode }}" --out "$RUNNER_TEMP/existing-provider-observer"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:

@@ -1,7 +1,7 @@
 import "../../../lib/Actions.pkl" as ci
 
 name = "Observe existing source NAPI delivery without a native build"
-`if` = "github.event_name == 'workflow_dispatch' && inputs.mode == 'existing-provider'"
+`if` = "github.event_name == 'workflow_dispatch' && (inputs.mode == 'existing-provider' || inputs.mode == 'ts7-checkers16')"
 needs = "test"
 `runs-on` = ci.linux
 `timeout-minutes` = 25
@@ -28,7 +28,7 @@ steps = new Listing {
       REVIEWED_OBSERVER_SHA = "${{ inputs.base }}"
       EXPECTED_PROVIDER_HEAD = "${{ inputs.head }}"
     }
-    run = #"node tools/benchmarks/scripts/content-mapper-existing-provider.ts --authority tools/benchmarks/scripts/content-mapper-existing-provider-authority.json --out "$RUNNER_TEMP/existing-provider-observer""#
+    run = #"node tools/benchmarks/scripts/content-mapper-existing-provider.ts --authority tools/benchmarks/scripts/content-mapper-existing-provider-authority.json --cohort "${{ inputs.mode }}" --out "$RUNNER_TEMP/existing-provider-observer""#
   }
   new Dynamic {
     uses = ci.uploadArtifact
