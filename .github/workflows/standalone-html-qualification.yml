@@ -1,9 +1,6 @@
 name: Standalone HTML markup qualification
 on:
   workflow_dispatch:
-  push:
-    branches: [test/jsx-listener-performance]
-    paths: [.github/workflows/standalone-html-qualification.yml]
 permissions:
   contents: read
 env:
