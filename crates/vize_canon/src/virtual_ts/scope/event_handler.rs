@@ -40,12 +40,11 @@ pub(super) fn generate_event_handler_expressions(
             let (retained_offset, mapped_len) = isolated
                 .as_ref()
                 .map_or((0, authored_content.len()), |value| value.mapped_bounds());
-            let mapped_offset = retained_offset
-                + if unfinished {
-                    authored_content.len() - authored_content.trim_start().len()
-                } else {
-                    0
-                };
+            // `retained_offset` is in the repaired text, `mapped_offset` in the
+            // authored value; a trimmed or regrouped repair moves them apart.
+            let mapped_offset = isolated
+                .as_ref()
+                .map_or(0, |value| value.authored_bounds(authored_content).0);
             let source_content = authored_content
                 .get(mapped_offset..mapped_offset.saturating_add(mapped_len))
                 .unwrap_or_default();

@@ -154,3 +154,51 @@ pub(super) fn generate_component_ref_callback_statement(
         ],
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::generate_component_ref_callback_statement;
+    use crate::virtual_ts::expressions::{align_retained_values, isolate_incomplete_expression};
+    use vize_croquis::{ScopeId, TemplateExpression, TemplateExpressionKind};
+
+    #[test]
+    fn a_repaired_callback_maps_its_kept_bytes() {
+        let content = " (el) => foo.";
+        let start = 20u32;
+        let expression = TemplateExpression {
+            content: content.into(),
+            kind: TemplateExpressionKind::VBind,
+            start,
+            end: start + content.len() as u32,
+            scope_id: ScopeId::ROOT,
+            vif_guard: None,
+        };
+        let isolated = isolate_incomplete_expression(content);
+        let mut ts = crate::virtual_ts::TextBuf::default();
+        let mut mappings = Vec::new();
+        generate_component_ref_callback_statement(
+            &mut ts,
+            &mut mappings,
+            &expression,
+            isolated.as_str(),
+            isolated.mapped_bounds(),
+            0,
+            "",
+        );
+        let source = start as usize..start as usize + content.len();
+        let template = format!("{}{content}", " ".repeat(start as usize));
+        align_retained_values(&ts, [&mut mappings, &mut Vec::new()], Some(&template), 0);
+        let spans: Vec<_> = mappings
+            .iter()
+            .flat_map(|row| &row.sub_spans)
+            .map(|span| (ts.get(span.gen_range.clone()), span.src_range.clone()))
+            .collect();
+        assert_eq!(
+            spans,
+            [
+                (Some("__vize_component_ref_check_20"), source.clone()),
+                (Some("(el) => foo."), source.start + 1..source.end),
+            ]
+        );
+    }
+}
