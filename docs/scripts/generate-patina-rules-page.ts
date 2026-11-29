@@ -71,14 +71,12 @@ function readPatinaSourceRules() {
         continue;
       }
 
-      const line = source.slice(0, match.index).split("\n").length;
       rulesByName.set(name, {
         name,
         category: parseCategory(block) ?? inferCategory(metaType),
         defaultSeverity: parseSeverity(block) ?? "warning",
         description: parseQuotedField(block, "description") ?? "",
         fixable: parseBoolField(block, "fixable") ?? false,
-        implementationLine: line,
         implementationPath: relativePath,
         metaType,
         everyStyleLanguage: /\bimpl\s+StyleRule\s+for\b/.test(source),
@@ -97,7 +95,6 @@ function readPatinaSourceRules() {
           defaultSeverity: "warning",
           description,
           fixable: false,
-          implementationLine: source.slice(0, match.index).split("\n").length,
           implementationPath: relativePath,
           metaType: "RuleMeta",
         });
