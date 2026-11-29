@@ -174,6 +174,7 @@ export async function runLinuxInvocation(invocation: Invocation) {
       cwd: realpathSync(invocation.cwd),
       cache: { path: cache.XDG_CACHE_HOME, emptyAtLaunch: true },
       controlledEnvironment: {
+        ...cache,
         NO_COLOR: "1",
         NUXT_TELEMETRY_DISABLED: "1",
         NODE_OPTIONS: env.NODE_OPTIONS,

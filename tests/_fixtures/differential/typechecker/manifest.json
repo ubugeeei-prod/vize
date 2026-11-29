@@ -9632,7 +9632,7 @@
       "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
       "packReference": {
         "path": "content-mapper-template-expression-syntax/cases.json",
-        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
+        "sha256": "dc6d6a66c040a0c4b5761b45e05979af3a1a8e8a3670370f66df9cc5a9bb39be"
       },
       "inputs": [
         {
@@ -9684,7 +9684,7 @@
       "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
       "packReference": {
         "path": "content-mapper-template-expression-syntax/cases.json",
-        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
+        "sha256": "dc6d6a66c040a0c4b5761b45e05979af3a1a8e8a3670370f66df9cc5a9bb39be"
       },
       "inputs": [
         {
@@ -9746,7 +9746,7 @@
       "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
       "packReference": {
         "path": "content-mapper-template-expression-syntax/cases.json",
-        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
+        "sha256": "dc6d6a66c040a0c4b5761b45e05979af3a1a8e8a3670370f66df9cc5a9bb39be"
       },
       "inputs": [
         {
@@ -9793,7 +9793,7 @@
       "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
       "packReference": {
         "path": "content-mapper-template-expression-syntax/cases.json",
-        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
+        "sha256": "dc6d6a66c040a0c4b5761b45e05979af3a1a8e8a3670370f66df9cc5a9bb39be"
       },
       "inputs": [
         {
@@ -9805,6 +9805,53 @@
           "file": "src/TemplateValueListeners.vue",
           "path": "content-mapper-template-expression-syntax/template-value-listeners.vue.txt",
           "sha256": "c057a84b2ba9b30054ef2b8bc2e5812f70b95bab2dcce468f82d32ef269161fb"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/content-mapper-template-expression-syntax/template-value-delimiters",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "content-mapper-template-expression-syntax",
+      "case": "template-value-delimiters",
+      "test": "template_expression_syntax_preserves_complete_authored_diagnostics",
+      "regressionCommit": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
+      "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
+      "packReference": {
+        "path": "content-mapper-template-expression-syntax/cases.json",
+        "sha256": "dc6d6a66c040a0c4b5761b45e05979af3a1a8e8a3670370f66df9cc5a9bb39be"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "content-mapper-template-expression-syntax/tsconfig.json.txt",
+          "sha256": "7c6274704a8448bca44cb4135f01b201824728fb5cfa2a8234dce61fe7d0003f"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "path": "content-mapper-template-expression-syntax/template-value-delimiters.vue.txt",
+          "sha256": "5c9ca9d0dc32a790eecc5ccba87054939fe6e68b7322c4a2dbe990c869080bf0"
         }
       ],
       "dialectCoverage": {
