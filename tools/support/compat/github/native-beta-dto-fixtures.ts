@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import * as nodeModule from "node:module";
 import { watcherSuccessor, postAckDependencies } from "./native-beta-dto-current-custody.ts";
 const currentAuthorityPath = "tools/support/compat/github/native-beta-dto-current-custody.ts";
-const currentAuthoritySha256 = "f6458f16081d6e883a585d2866223a82b8ec3049324f7c6a75a970f999405333";
+const currentAuthoritySha256 = "a8b214fa2e91e336971aa64acc25273223621138600571e8f91846d0223f32e3";
 
 type ReadFile = (side: "base" | "head", path: string) => Buffer | null;
 export const NATIVE_BETA_DTO_PROTOCOL_ID = "typechecker/protocol/native-beta-diagnostic-dto-10731";

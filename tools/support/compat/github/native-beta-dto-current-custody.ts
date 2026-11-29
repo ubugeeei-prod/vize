@@ -112,8 +112,8 @@ export const watcherSuccessor = {
 export const postAckDependencies = [
   [
     "tests/tooling/support/native-beta-dto/historical-inflight-transcript.ts",
-    "eb7e7f5e37c53e1225eb5f1896de024268f2d700be16fcd9bda19206721636c3",
-    "3a6ec4d8afb87c98771be167d6a9c4310bc17f577238bffdc9ed41ac24cf38ca",
+    "a7e8c78b1e9b021e735b9ffcb492291b78a5e150859b9c99626f2b95ff0aa398",
+    "0e70c75b2099cd0d0a4f7908ed17144b5a1f5a62a4c7c1b99da211a46a93c9eb",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-post-ack-root-warning.ts",
@@ -127,8 +127,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.ts",
-    "dbe96f25fac7f0a025407829d2f3f4e437cd84288017bf34280f365beb84b8fa",
-    "541997671bcc1760c1b2a2f12e54c7f5dd2f3d8cb5696dd0976b8eb0191d4ab9",
+    "1dab59c49d95363a4f21338420cadd0d49cff1197a6f99ba674059cda4b7e495",
+    "64809e1200d3bbbdba690c1fdef56e36f4456e0d0656d9122b416bc2732217bf",
   ],
   [
     "tests/tooling/support/native-beta-dto/exit-teardown.ts",
