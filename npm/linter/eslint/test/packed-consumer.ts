@@ -54,14 +54,15 @@ function bridgeProvider(url: string) {
   }
 }
 
-// An ESM eval in the adapter entry's directory uses Node's actual import resolver
-// at the same anchor, including pnpm's physical dependency graph. It loads no addon.
+// A named resolver program run in the adapter entry's directory uses Node's actual
+// import resolver at the same anchor, including pnpm's physical dependency graph.
+// It loads no addon.
 const lookup = spawnSync(
   process.execPath,
   [
-    "--input-type=module",
-    "--eval",
-    'process.stdout.write(import.meta.resolve("oxlint-plugin-vize/eslint"))',
+    "--experimental-import-meta-resolve",
+    fileURLToPath(new URL("./resolve-from-cwd.ts", import.meta.url)),
+    "oxlint-plugin-vize/eslint",
   ],
   { cwd: path.dirname(fileURLToPath(pluginEntry)), encoding: "utf8", timeout: 20_000 },
 );
