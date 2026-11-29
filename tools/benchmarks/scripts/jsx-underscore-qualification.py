@@ -36,7 +36,8 @@ for a,b in zip(base,head):
     changed_target = os.environ.get('VIZE_CAPTURE_CHANGED_TARGET', 'vapor')
     if a['target'] != changed_target: assert a == b, a['target']
 assert any(a != b for a,b in zip(base,head))
-if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1':
+negative_case = os.environ.get('VIZE_CAPTURE_NEGATIVE_CASE', 'babel-blocks/elements-fragment-updates' if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1' else '')
+if negative_case:
     for relative in ['node_modules','tests/node_modules','tests/tooling/jsx-vapor-oracle/node_modules']:
         provider = root/'head'/relative
         destination = root/'base'/relative
@@ -56,7 +57,8 @@ if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1':
     receipt['baseNegative'] = {'argv':argv,'status':run.returncode,'fixturePatchSha256':hashlib.sha256(patch.encode()).hexdigest()}
     (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
     assert run.returncode != 0
-    assert 'babel-blocks/elements-fragment-updates' in run.stdout+run.stderr
+    assert negative_case in run.stdout+run.stderr
+if os.environ.get('VIZE_CAPTURE_BABEL_REVIEW') == '1':
     copied_test = 'crates/vize_atelier_jsx/tests/babel_block_children.rs'
     shutil.copyfile(root/'head'/copied_test,root/'base'/copied_test)
     env['VIZE_BABEL_BLOCK_CAPTURE'] = str(out/'base-block-controls')

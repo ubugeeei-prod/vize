@@ -1,0 +1,46 @@
+name: Vapor render-once independent qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/jsx-listener-performance]
+    paths: [.github/workflows/jsx-once-qualification.yml]
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: '0'
+  CARGO_BUILD_JOBS: '4'
+  RUSTUP_TOOLCHAIN: '1.100.0'
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      VIZE_CAPTURE_ENTRY_ROOT: jsx-v-once-12312
+      VIZE_CAPTURE_NEGATIVE_CASE: directives/v-once
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 46c7ce089a7246f7b96445532bb586a167f338d4
+          path: base
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 2ce1a49dc630c04ddabaa919b22c3ba33ecb08a6
+          path: head
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with: { version: 1.8.0, node-version: 24.14.0, run-install: false }
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: '1.100.0' }
+      - name: Install pinned independent semantic oracles
+        working-directory: head
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Compare all targets, mounted traces and the actual parent negative
+        run: python3 tools/benchmarks/scripts/jsx-underscore-qualification.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: jsx-once-independent-${{ github.sha }}
+          path: underscore-qualification/
+          retention-days: 14
+          if-no-files-found: error

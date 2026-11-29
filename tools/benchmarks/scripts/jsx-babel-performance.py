@@ -3,8 +3,11 @@ import hashlib, json, os, pathlib, statistics, subprocess, time
 root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
 out = root / 'babel-performance'
 out.mkdir()
-observer = root / 'tools/benchmarks/scripts/jsx-babel-performance.rs'
-receipt = {'driver': os.environ['GITHUB_SHA'], 'observerSha256': hashlib.sha256(observer.read_bytes()).hexdigest(), 'roles': {}, 'processes': []}
+observer = root / os.environ.get('VIZE_SOURCE_OBSERVER','tools/benchmarks/scripts/jsx-babel-performance.rs')
+capture_name = os.environ.get('VIZE_SOURCE_CAPTURE_NAME','capture_babel_performance')
+profile_env = os.environ.get('VIZE_SOURCE_PROFILE_ENV','VIZE_BABEL_PROFILE')
+filter_env = os.environ.get('VIZE_SOURCE_FILTER_ENV','VIZE_BABEL_FILTER')
+receipt = {'captureName':capture_name,'profileEnvironmentKey':profile_env,'filterEnvironmentKey':filter_env,'changedCases':os.environ.get('VIZE_SOURCE_CHANGE_CASES','babel'),'driver': os.environ['GITHUB_SHA'], 'observerSha256': hashlib.sha256(observer.read_bytes()).hexdigest(), 'roles': {}, 'processes': []}
 for key, argv in [('rustc', ['rustc', '-Vv']), ('cpu', ['lscpu']), ('glibc', ['ldd', '--version'])]:
     receipt[key] = subprocess.check_output(argv, text=True)
 receipt['allocatorEnvironment'] = {key: os.environ.get(key) for key in ['GLIBC_TUNABLES', 'MALLOC_TRIM_THRESHOLD_', 'MALLOC_ARENA_MAX', 'MALLOC_MMAP_THRESHOLD_']}
@@ -29,10 +32,10 @@ for role in ['base', 'head']:
 def run(role, pair, prefix, selector):
     packet = out / f'{prefix}-{role}-{pair}.json'
     memory = packet.with_suffix('.max-rss-kib.txt')
-    env = dict(os.environ, VIZE_BABEL_PROFILE=str(packet))
-    if selector is not None: env['VIZE_BABEL_FILTER'] = selector
-    else: env.pop('VIZE_BABEL_FILTER', None)
-    argv = ['/usr/bin/time', '-f', '%M', '-o', str(memory), receipt['roles'][role]['binary'], '--exact', 'capture_babel_performance', '--nocapture']
+    env = dict(os.environ, **{profile_env:str(packet)})
+    if selector is not None: env[filter_env] = selector
+    else: env.pop(filter_env, None)
+    argv = ['/usr/bin/time', '-f', '%M', '-o', str(memory), receipt['roles'][role]['binary'], '--exact', capture_name, '--nocapture']
     started = time.monotonic_ns()
     child = subprocess.run(argv, cwd=root/role, env=env, capture_output=True, text=True, timeout=180)
     receipt['processes'].append({'role':role, 'pair':pair, 'prefix':prefix, 'selector':selector, 'elapsedNs':time.monotonic_ns()-started, 'status':child.returncode, 'maxRssKiB':int(memory.read_text())})
@@ -43,7 +46,8 @@ def run(role, pair, prefix, selector):
 def summarize(base, head):
     for a,b in zip(base,head):
         assert (a['source'],a['kind'],a['mode'],a['iterations']) == (b['source'],b['kind'],b['mode'],b['iterations'])
-        if a['mode'] != 'babel-vdom' or a['kind'] == 'static': assert a['output'] == b['output']
+        changed = (a['mode']=='babel-vdom' and a['kind']!='static') if os.environ.get('VIZE_SOURCE_CHANGE_CASES','babel')=='babel' else (a['kind']=='once' and a['mode'] in ['vapor','composed-vapor'])
+        if not changed: assert a['output'] == b['output']
     a = [statistics.median(r['samplesNs'])/r['iterations'] for r in base]
     b = [statistics.median(r['samplesNs'])/r['iterations'] for r in head]
     return {'count':base[0]['count'], 'kind':base[0]['kind'], 'mode':base[0]['mode'], 'baseMedianNs':statistics.median(a), 'headMedianNs':statistics.median(b), 'pairedRatio':statistics.median([y/x for x,y in zip(a,b)]), 'baseProcessMediansNs':a, 'headProcessMediansNs':b, 'baseArenaBytes':base[0]['arenaBytes'], 'headArenaBytes':head[0]['arenaBytes']}

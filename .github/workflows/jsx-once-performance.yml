@@ -1,0 +1,44 @@
+name: Vapor render-once source API performance
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/jsx-listener-performance]
+    paths: [.github/workflows/jsx-once-performance.yml]
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: '0'
+  CARGO_BUILD_JOBS: '2'
+  RUSTUP_TOOLCHAIN: '1.100.0'
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      VIZE_SOURCE_OBSERVER: tools/benchmarks/scripts/jsx-listener-profile.rs
+      VIZE_SOURCE_CAPTURE_NAME: capture_listener_profile
+      VIZE_SOURCE_PROFILE_ENV: VIZE_LISTENER_PROFILE
+      VIZE_SOURCE_FILTER_ENV: VIZE_LISTENER_FILTER
+      VIZE_SOURCE_CHANGE_CASES: once
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 46c7ce089a7246f7b96445532bb586a167f338d4
+          path: base
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 2ce1a49dc630c04ddabaa919b22c3ba33ecb08a6
+          path: head
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: '1.100.0' }
+      - name: Compare identical complete source API observers
+        run: python3 tools/benchmarks/scripts/jsx-babel-performance.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: jsx-once-performance-${{ github.sha }}
+          path: babel-performance/
+          retention-days: 14
+          if-no-files-found: error
