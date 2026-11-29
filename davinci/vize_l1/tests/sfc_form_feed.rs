@@ -30,8 +30,8 @@ fn blocks(source: &str) -> std::vec::Vec<Block> {
 }
 
 #[test]
-fn form_feed_separates_sfc_attributes_and_closing_tags_without_changing_locations() {
-    let source = "\u{c}<template\u{c}lang\u{c}=\u{c}\"html\"\u{c}>\n<p />\n</template\u{c}>\u{c}<script\u{c}setup\u{c}lang=ts\u{c}>const n = 1;</script\u{c}>\u{c}<style\u{c}scoped\u{c}lang=css\u{c}>.x{}</style\u{c}>";
+fn form_feed_separates_sfc_attributes_without_changing_locations() {
+    let source = "\u{c}<template\u{c}lang\u{c}=\u{c}\"html\"\u{c}>\n<p />\n</template>\u{c}<script\u{c}setup\u{c}lang=ts\u{c}>const n = 1;</script>\u{c}<style\u{c}scoped\u{c}lang=css\u{c}>.x{}</style>";
     let actual = blocks(source);
     assert_eq!(actual, blocks(&source.replace('\u{c}', " ")));
     assert_eq!(
@@ -61,7 +61,7 @@ fn form_feed_separates_sfc_attributes_and_closing_tags_without_changing_location
 
 #[test]
 fn form_feed_in_quoted_values_is_preserved() {
-    let source = "<docs title=\"a\u{c}b\"\u{c}other=next\u{c}>body</docs\u{c}>";
+    let source = "<docs title=\"a\u{c}b\"\u{c}other=next\u{c}>body</docs>";
     let actual = blocks(source);
     assert_eq!(
         actual[0].attrs,
@@ -76,11 +76,11 @@ fn form_feed_in_quoted_values_is_preserved() {
 #[test]
 fn form_feed_marks_nested_template_and_raw_text_boundaries() {
     for content in [
-        "<template\u{c}><p /></template\u{c}><i />",
-        "<script\u{c}>const text = '</template>';</script\u{c}><i />",
-        "<style\u{c}>.x::before { content: '</template>' }</style\u{c}><i />",
-        "<textarea\u{c}></template></textarea\u{c}><i />",
-        "<title\u{c}></template></title\u{c}><i />",
+        "<template\u{c}><p /></template><i />",
+        "<script\u{c}>const text = '</template>';</script><i />",
+        "<style\u{c}>.x::before { content: '</template>' }</style><i />",
+        "<textarea\u{c}></template></textarea><i />",
+        "<title\u{c}></template></title><i />",
         "<template /\u{c}><i />",
     ] {
         let source = format!("<template>{content}</template><script>after()</script>");
@@ -93,5 +93,26 @@ fn form_feed_marks_nested_template_and_raw_text_boundaries() {
             [("template", content), ("script", "after()")],
             "{source}"
         );
+    }
+}
+
+#[test]
+fn form_feed_closing_tags_preserve_compatibility_parser_errors() {
+    for tag in ["script", "template", "style", "docs"] {
+        let source = format!("<{tag}>body</{tag}\u{c}>");
+        let mut visits = 0;
+        let error = split_blocks(&source, |_| {
+            visits += 1;
+            true
+        })
+        .unwrap_err();
+        assert_eq!(visits, 0);
+        assert_eq!(error.code, "MALFORMED_BLOCK");
+        assert_eq!(
+            error.message,
+            format!("Malformed <{tag}> block: the closing tag is missing.")
+        );
+        assert_eq!(error.location.tag_start, 0);
+        assert_eq!(error.location.end, source.len());
     }
 }
