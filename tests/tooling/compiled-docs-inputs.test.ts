@@ -116,7 +116,8 @@ void test("the actual exempt ledger has no compiled Rust consumer and still sele
     assert.equal(affected.scope, "none");
     assert.deepEqual(affected.packages, []);
   }
-  // Product dependency selection is distinct from mandatory queue Rust policy.
+  // Low-level affected dependencies stay exact, while a final queue candidate
+  // must also qualify product consumers changed by its preceding candidates.
   const names = ["vize_curator", "vize_relief"];
   const queue = planPrChecks({
     paths: [ledger],
@@ -142,7 +143,8 @@ void test("the actual exempt ledger has no compiled Rust consumer and still sele
   );
   assert.equal(prCheckOutputs(queue).rust, "true");
   assert.deepEqual(queue.js.groups, []);
-  assert.deepEqual(queue.native.matrix, { lane: ["none"] });
+  assert.equal(queue.native.matrix.lane.length, 8);
+  assert.equal(prCheckOutputs(queue).playground, "true");
 });
 
 void test("mutating the compiled CLI schema selects Rust while unrelated package schemas stay narrow", () => {

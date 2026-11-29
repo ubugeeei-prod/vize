@@ -353,7 +353,7 @@ test("the PR planner requires the setup lane and its chained selected-SFC captur
       cargoMetadata,
     });
     const outputs = prCheckOutputs(plan);
-    // Fast PRs defer native runtime lanes; the queue runs the same lanes.
+    // Fast PRs defer affected lanes; the queue also covers preceding candidates.
     const lanes = ["setup", "selected-template"];
     if (eventName === "pull_request") {
       assert.equal(outputs.heavy, "false");
@@ -362,7 +362,18 @@ test("the PR planner requires the setup lane and its chained selected-SFC captur
       assert.deepEqual(JSON.parse(outputs["native-runtime-matrix"]), { lane: ["none"] });
     } else {
       assert(plan.native.run, eventName);
-      assert.deepEqual(JSON.parse(outputs["native-runtime-matrix"]), { lane: lanes });
+      assert.deepEqual(JSON.parse(outputs["native-runtime-matrix"]), {
+        lane: [
+          "canon",
+          "lsp",
+          "ssr",
+          "scoped-css",
+          "setup",
+          "vapor",
+          "attributes",
+          "selected-template",
+        ],
+      });
     }
   }
   const workflow = parse(
