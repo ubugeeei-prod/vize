@@ -21,7 +21,7 @@ on {
       mode {
         description = "What to compare"
         type = "choice"
-        options = List("generated", "corpus", "content-mapper", "content-mapper-replay")
+        options = List("generated", "corpus", "corpus-os-cold", "content-mapper", "content-mapper-replay")
         ["default"] = "generated"
       }
       base {
@@ -78,11 +78,6 @@ on {
       }
       owned_pair {
         description = "corpus: lossless source pair including huge Vue/Nuxt, explicit widths and isolated caches"
-        type = "boolean"
-        ["default"] = false
-      }
-      drop_os_caches {
-        description = "corpus owned pair: sync and evict Linux page/dentry/inode caches before every invocation"
         type = "boolean"
         ["default"] = false
       }
