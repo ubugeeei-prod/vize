@@ -2,8 +2,10 @@
 
 mod delimiters;
 mod handler;
+mod retained;
 use delimiters::delimiter_imbalance;
 pub(crate) use handler::isolate_incomplete_handler;
+pub(crate) use retained::RetainedValue;
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;

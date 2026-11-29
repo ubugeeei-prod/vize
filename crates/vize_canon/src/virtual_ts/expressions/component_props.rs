@@ -356,7 +356,7 @@ fn generate_component_prop_checks_inner<const LEGACY_SCALARS: bool>(
                 statement_end
             };
             let value_span = if generated_value.omits_tail() {
-                value_gen_range.start..gen_stmt_end
+                generated_value.mapped_range(value_gen_range.start)
             } else {
                 value_gen_range
             };
@@ -382,7 +382,7 @@ fn generate_component_prop_checks_inner<const LEGACY_SCALARS: bool>(
             } else if let Some(src_range) = value_src_range.clone() {
                 sub_spans.push(VizeSubSpan {
                     gen_range: value_span.clone(),
-                    src_range,
+                    src_range: generated_value.mapped_source(src_range),
                 });
             }
             mappings.push(VizeMapping {
@@ -409,7 +409,9 @@ fn generate_component_prop_checks_inner<const LEGACY_SCALARS: bool>(
                     template_binding_access,
                 );
             }
+            // A repaired value has no authored target to write back to.
             if strict_v_model
+                && !generated_value.is_repaired()
                 && super::model_update::is_model_prop(usage, prop)
                 && let Some(target_source) = value_src_range
             {

@@ -36,7 +36,7 @@ pub(super) fn append_prop_entry<'p>(
     source_context: ComponentPropSource<'_>,
     expr_indent: &str,
     merge_class_bindings: bool,
-    class_bindings: &[(&'p PassedProp, String)],
+    class_bindings: &[(&'p PassedProp, PropSpan<'p>)],
     emitted_merged_class: &mut bool,
     marked: bool,
 ) -> Option<PropDiagnosticRows<'p>> {
@@ -144,7 +144,7 @@ pub(super) fn append_prop_entry<'p>(
         ts.len()
     };
     let value_span = if generated_value.omits_tail() {
-        value_gen_range.start..entry_gen_end
+        generated_value.mapped_range(value_gen_range.start)
     } else {
         value_gen_range.clone()
     };
@@ -161,13 +161,16 @@ pub(super) fn append_prop_entry<'p>(
             )
         })
         .collect();
-    let sub_spans = match merge_named_bindings {
-        true => merged_values
+    let mut sub_spans: Vec<VizeSubSpan> = match merge_named_bindings {
+        true => class_bindings
             .iter()
-            .filter_map(|(binding, gen_range)| {
+            .filter(|(binding, _)| binding.is_dynamic)
+            .zip(&merged_values)
+            .filter_map(|((binding, value), (_, gen_range))| {
                 Some(VizeSubSpan {
                     gen_range: gen_range.clone(),
-                    src_range: prop_value_source_range(source_context, binding)?,
+                    src_range: value
+                        .mapped_source(prop_value_source_range(source_context, binding)?),
                 })
             })
             .collect(),
@@ -182,6 +185,7 @@ pub(super) fn append_prop_entry<'p>(
             value_span.clone(),
         ),
     };
+    generated_value.align_sources(&mut sub_spans, &value_span);
     mappings.push(VizeMapping {
         gen_range: entry_gen_start..entry_gen_end,
         src_range: prop_src_start..prop_src_end,

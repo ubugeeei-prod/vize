@@ -10,6 +10,7 @@ use super::binding_mapping::BindingSource;
 use super::component_props::ComponentPropSource;
 use super::incomplete::{IsolatedExpression, isolate_incomplete_expression};
 use super::reserved_props::rewrite_reserved_template_binding;
+use crate::virtual_ts::VizeSubSpan;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Expression;
@@ -41,6 +42,8 @@ pub(crate) struct PropSpan<'a> {
     pub(crate) text: String,
     mapped_start: usize,
     mapped_len: usize,
+    /// Where the mapped bytes start in the authored value.
+    authored_start: usize,
     binding_source: Option<PropBindingSource<'a>>,
 }
 
@@ -57,7 +60,35 @@ impl PropSpan<'_> {
             text,
             mapped_start: 0,
             mapped_len,
+            authored_start: 0,
             binding_source: None,
+        }
+    }
+
+    /// Whether the value is a repair of an unfinished one.
+    pub(crate) fn is_repaired(&self) -> bool {
+        self.mapped_start != 0
+    }
+
+    /// The mapped bytes of a value emitted at `value_start`.
+    pub(crate) fn mapped_range(&self, value_start: usize) -> Range<usize> {
+        value_start + self.mapped_start..self.mapped_limit(value_start)
+    }
+
+    /// The authored range `mapped_range` maps to, in the complete value's `source`.
+    pub(crate) fn mapped_source(&self, source: Range<usize>) -> Range<usize> {
+        (source.start + self.authored_start).min(source.end)..source.end
+    }
+
+    /// Apply [`Self::mapped_source`] to the span of the value emitted at `value`.
+    pub(crate) fn align_sources(&self, spans: &mut [VizeSubSpan], value: &Range<usize>) {
+        if self.authored_start == 0 {
+            return;
+        }
+        for span in spans {
+            if span.gen_range == *value {
+                span.src_range = self.mapped_source(span.src_range.clone());
+            }
         }
     }
 
@@ -186,7 +217,13 @@ fn generated_prop_span_with_comment_policy<'a>(
     let raw = rewritten_value
         .as_ref()
         .map_or_else(|| value.as_ref(), |rewritten| rewritten.as_str());
-    let mut span = match isolate_incomplete_expression(raw) {
+    let isolated = isolate_incomplete_expression(raw);
+    let authored_start = if isolated.is_owned() {
+        isolated.authored_offset(raw_value)
+    } else {
+        0
+    };
+    let mut span = match isolated {
         IsolatedExpression::Borrowed(text) => PropSpan::plain(String::from(text)),
         IsolatedExpression::Owned {
             text,
@@ -197,6 +234,7 @@ fn generated_prop_span_with_comment_policy<'a>(
             text,
             mapped_start,
             mapped_len,
+            authored_start,
             binding_source: None,
         },
     };

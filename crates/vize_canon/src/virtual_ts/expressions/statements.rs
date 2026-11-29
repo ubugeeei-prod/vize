@@ -8,6 +8,7 @@ use super::super::types::VizeMapping;
 use super::binding_mapping::BindingSource;
 use super::component_ref_callbacks::generate_component_ref_callback_statement;
 use super::directive_values::generate_directive_value_statement;
+use super::incomplete::RetainedValue;
 use super::native_props::generate_native_prop_statement;
 use super::reserved_props::{map_rewritten_binding_source, rewrite_reserved_template_binding};
 use super::statement_guard::{generate_vif_guard_expression, guarded_callback_reads};
@@ -218,7 +219,7 @@ pub(super) fn generate_expression_statement(
     let template_binding_access = &scoped_access;
     let first_mapping = mappings.len();
     let generated_start = ts.len();
-    emit_expression_statement(
+    let retained = emit_expression_statement(
         ts,
         mappings,
         expr,
@@ -227,8 +228,13 @@ pub(super) fn generate_expression_statement(
         indent,
         checks,
     );
-    if let Some(rows) = mappings.get(first_mapping..) {
+    if let Some(rows) = mappings.get_mut(first_mapping..) {
         super::read_ownership::record(expr, rows, template_offset, checks);
+        if let Some(retained) = retained {
+            let offset = template_offset as usize;
+            let source = offset + expr.start as usize..offset + expr.end as usize;
+            retained.align(ts, rows, &source);
+        }
     }
     if !template_binding_access.is_empty() {
         let expression = expression_source_for_typecheck(expr.content.as_str());
@@ -273,7 +279,7 @@ fn emit_expression_statement(
     template_offset: u32,
     indent: &str,
     checks: TemplateValueChecks<'_>,
-) {
+) -> Option<RetainedValue> {
     let src_start = (template_offset + expr.start) as usize;
     let src_end = (template_offset + expr.end) as usize;
     let is_component_ref_callback = checks
@@ -292,7 +298,7 @@ fn emit_expression_statement(
         if matches!(expression, Cow::Owned(_)) {
             comment_spans::emit_unterminated_comment(ts, mappings, expr, src_start, indent);
         }
-        return;
+        return None;
     }
     let statement_expression =
         if expr.kind == TemplateExpressionKind::VOn && trimmed_expression.starts_with(';') {
@@ -302,7 +308,7 @@ fn emit_expression_statement(
             expression.as_ref()
         };
     if statement_expression.is_empty() {
-        return;
+        return None;
     }
     let rewritten_expression =
         rewrite_reserved_template_binding(statement_expression.trim(), template_binding_access);
@@ -323,6 +329,11 @@ fn emit_expression_statement(
     {
         crate::virtual_ts::repaired_values::record(expr.start, expr.end);
     }
+    let retained = if isolated_expression.is_owned() {
+        isolated_expression.retained_value(expr.content.as_str())
+    } else {
+        None
+    };
     let map_recovery_terminator = isolated_expression.has_unrepaired_syntax_error();
     let generated_expression = isolated_expression.as_str();
     let mapped_bounds = isolated_expression.mapped_bounds();
@@ -342,7 +353,7 @@ fn emit_expression_statement(
             template_offset,
             indent,
         );
-        return;
+        return retained;
     }
 
     if is_component_ref_callback {
@@ -355,7 +366,7 @@ fn emit_expression_statement(
             template_offset,
             indent,
         );
-        return;
+        return retained;
     }
 
     if expr.kind == TemplateExpressionKind::CustomDirective
@@ -370,7 +381,7 @@ fn emit_expression_statement(
             template_offset,
             (indent, checks.check_unknown_directives),
         );
-        return;
+        return retained;
     }
 
     if expr.kind == TemplateExpressionKind::DynamicDirectiveArgument
@@ -388,7 +399,7 @@ fn emit_expression_statement(
             indent,
             checks.template_source,
         );
-        return;
+        return retained;
     }
     let gen_stmt_start = ts.len();
     let projected_listener_callback = expr.kind == TemplateExpressionKind::VOn
@@ -467,6 +478,7 @@ fn emit_expression_statement(
         });
     }
     append!(*ts, "{indent}// @vize-map: expr -> {src_start}:{src_end}\n",);
+    retained
 }
 
 #[cfg(test)]

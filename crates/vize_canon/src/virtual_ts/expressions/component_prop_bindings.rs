@@ -1,7 +1,7 @@
 //! Shared extraction and merging for generated component class/style bindings.
 
 use super::component_props::is_checkable_prop;
-use super::prop_sources::{append_prop_value, generated_prop_value};
+use super::prop_sources::{PropSpan, append_prop_value, generated_prop_span};
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::String;
 use vize_croquis::croquis::{ComponentUsage, PassedProp};
@@ -9,7 +9,7 @@ use vize_croquis::croquis::{ComponentUsage, PassedProp};
 pub(super) fn collect_generated_class_bindings<'a>(
     usage: &'a ComponentUsage,
     template_binding_access: &TemplateBindingAccess,
-) -> Vec<(&'a PassedProp, String)> {
+) -> Vec<(&'a PassedProp, PropSpan<'a>)> {
     collect_generated_named_bindings(usage, template_binding_access, "class")
 }
 
@@ -17,7 +17,7 @@ pub(super) fn collect_generated_named_bindings<'a>(
     usage: &'a ComponentUsage,
     template_binding_access: &TemplateBindingAccess,
     name: &str,
-) -> Vec<(&'a PassedProp, String)> {
+) -> Vec<(&'a PassedProp, PropSpan<'a>)> {
     usage
         .props
         .iter()
@@ -27,7 +27,7 @@ pub(super) fn collect_generated_named_bindings<'a>(
                 && !overridden_by_later_static(usage, prop)
         })
         .filter_map(|prop| {
-            generated_prop_value(prop, template_binding_access).map(|value| (prop, value))
+            generated_prop_span(prop, template_binding_access).map(|value| (prop, value))
         })
         .collect()
 }
@@ -55,16 +55,16 @@ pub(crate) fn overridden_by_later_static(usage: &ComponentUsage, prop: &PassedPr
 }
 
 pub(super) fn merged_class_binding_value(
-    bindings: &[(&PassedProp, String)],
+    bindings: &[(&PassedProp, PropSpan<'_>)],
     mut ranges: Option<&mut Vec<std::ops::Range<usize>>>,
 ) -> Option<String> {
     match bindings {
         [] => None,
         [(_, value)] => {
             if let Some(ranges) = ranges.as_mut() {
-                ranges.push(0..value.len());
+                ranges.push(value.mapped_range(0));
             }
-            Some(value.clone())
+            Some(value.text.clone())
         }
         _ => {
             let mut value = crate::virtual_ts::TextBuf::default();
@@ -73,9 +73,9 @@ pub(super) fn merged_class_binding_value(
                 if index > 0 {
                     value.push_str(", ");
                 }
-                let generated = append_prop_value(&mut value, binding_value.as_str());
+                let generated = append_prop_value(&mut value, binding_value.text.as_str());
                 if let Some(ranges) = ranges.as_mut() {
-                    ranges.push(generated);
+                    ranges.push(binding_value.mapped_range(generated.start));
                 }
             }
             value.push(']');
