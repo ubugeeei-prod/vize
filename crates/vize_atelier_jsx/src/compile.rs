@@ -262,7 +262,6 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
                             .map(|helpers| (helpers.is_slot.as_str(), helpers.is_vnode.as_str())),
                         vnode_factory,
                         merge_props,
-                        untracked_children: config.compat.is_babel(),
                         allow_static_v_model_arg_on_element: config.compat.is_babel(),
                         custom_element_spans: &custom_element_spans,
                     },

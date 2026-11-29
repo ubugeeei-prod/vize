@@ -86,8 +86,6 @@ pub(crate) struct VdomCompatOptions<'a> {
     pub object_slots_helpers: Option<(&'a str, &'a str)>,
     pub vnode_factory: Option<&'a str>,
     pub merge_props: bool,
-    /// Raw Babel JSX children require the runtime's complete child patching.
-    pub untracked_children: bool,
     pub allow_static_v_model_arg_on_element: bool,
     pub custom_element_spans: &'a [(u32, u32)],
 }
@@ -99,7 +97,6 @@ impl Default for VdomCompatOptions<'_> {
             object_slots_helpers: None,
             vnode_factory: None,
             merge_props: true,
-            untracked_children: false,
             allow_static_v_model_arg_on_element: false,
             custom_element_spans: &[],
         }
@@ -258,7 +255,7 @@ pub(crate) fn compile_root_to_vdom<'a>(
         compat.vnode_factory,
         compat.merge_props,
         Some(source),
-        vdom_value_children || compat.untracked_children,
+        vdom_value_children,
     );
     let mut preamble = result.preamble;
     if has_spread_children {

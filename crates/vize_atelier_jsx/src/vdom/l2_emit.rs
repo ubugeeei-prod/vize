@@ -99,7 +99,6 @@ impl VdomCompatOptions<'_> {
             && self.object_slots_helpers.is_none()
             && self.vnode_factory.is_none()
             && self.merge_props
-            && !self.untracked_children
             && !self.allow_static_v_model_arg_on_element
             && self.custom_element_spans.is_empty()
     }

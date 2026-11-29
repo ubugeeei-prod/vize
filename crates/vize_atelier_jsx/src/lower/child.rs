@@ -47,8 +47,11 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                         if let Some(expression) = expression.as_expression() {
                             self.retain_nested_typecheck_roots(expression);
                         }
-                        self.pending_vdom_value_children = true;
                     }
+                    // Both client dialects emit this value as a raw child.
+                    // Its containing tree must use complete runtime child
+                    // normalization rather than optimized block children.
+                    self.pending_vdom_value_children = true;
                     out.push(self.raw_expression_child(expression, container.span));
                 }
                 out

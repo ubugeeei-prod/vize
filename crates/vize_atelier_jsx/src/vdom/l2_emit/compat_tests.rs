@@ -16,14 +16,6 @@ fn babel_compat_surface_options_decline_l2_emit() {
     assert_l2_emit_declines_with_compat(
         L2_SUPPORTED_SOURCE,
         VdomCompatOptions {
-            untracked_children: true,
-            ..Default::default()
-        },
-        "Babel raw child values",
-    );
-    assert_l2_emit_declines_with_compat(
-        L2_SUPPORTED_SOURCE,
-        VdomCompatOptions {
             transform_on_helper: Some("_transformOn"),
             ..Default::default()
         },
@@ -193,7 +185,7 @@ fn babel_custom_element_fallback_keeps_predicate_tag_output() {
         output.diagnostics
     );
     assert!(
-        module.contains("_createElementVNode(\"MyEl\", { foo: 1 })"),
+        module.contains("_createElementBlock(\"MyEl\", { foo: 1 })"),
         "{module}"
     );
     assert!(!module.contains("_resolveComponent"), "{module}");
