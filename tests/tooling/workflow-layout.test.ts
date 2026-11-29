@@ -73,6 +73,11 @@ const smallRunnerJobs: Readonly<Record<string, readonly string[]>> = {
   "title-policy.yml": ["issue-pr-title-policy"],
 };
 const smallRunner = "blacksmith-4vcpu-ubuntu-2404";
+const pairedQualificationRunner = "blacksmith-16vcpu-ubuntu-2404";
+const pairedQualificationJobs: Readonly<Record<string, string>> = {
+  "07-native-script-checker-products.yml": "native-script-checker-products",
+  "07-script-import-products.yml": "original-import-products",
+};
 // Jobs that run at most 8 ways take the 16-vCPU validation pool instead of a
 // 32-vCPU slot.
 const validationPoolJobs: Readonly<Record<string, readonly string[]>> = {
@@ -102,6 +107,18 @@ function workflowRunnerLabels(
   assert.ok(isRecord(workflow) && isRecord(workflow.jobs), "workflow must define jobs");
   return Object.entries(workflow.jobs).flatMap(([id, value]) => {
     assert.ok(isRecord(value), "workflow job must be a mapping");
+    if (pairedQualificationJobs[file] === id && value["runs-on"] === pairedQualificationRunner) {
+      assert.equal(value["timeout-minutes"], 30);
+      assert.deepEqual(value.env, {
+        CARGO_BUILD_JOBS: "12",
+        CARGO_INCREMENTAL: "0",
+        RUST_MIN_STACK: "16777216",
+        RUSTUP_TOOLCHAIN: "1.100.0",
+      });
+      assert.equal(value.strategy, undefined);
+      assert.equal(value["continue-on-error"], undefined);
+      return [];
+    }
     const sourceRunner = sourceRunnerChanges.find(
       (row) => row.workflow === `.github/workflows/${file}` && row.job === id,
     );
@@ -242,6 +259,37 @@ test("the validation pool accepts only exact reviewed source job selectors", () 
       [job(row.job), "unreviewed.yml"],
     ])
       assert.throws(() => assert.deepEqual(workflowRunnerLabels(source!, [], filename), []));
+  }
+});
+
+test("paired qualification runners require exact owned selectors and execution contracts", () => {
+  for (const [file, id] of Object.entries(pairedQualificationJobs)) {
+    const source = `jobs:
+  ${id}:
+    runs-on: ${pairedQualificationRunner}
+    timeout-minutes: 30
+    env:
+      CARGO_BUILD_JOBS: "12"
+      CARGO_INCREMENTAL: "0"
+      RUST_MIN_STACK: "16777216"
+      RUSTUP_TOOLCHAIN: "1.100.0"
+`;
+    assert.deepEqual(workflowRunnerLabels(source, [], file), []);
+    for (const [before, after] of [
+      ["timeout-minutes: 30", "timeout-minutes: 31"],
+      ['CARGO_BUILD_JOBS: "12"', 'CARGO_BUILD_JOBS: "24"'],
+      ['CARGO_INCREMENTAL: "0"', 'CARGO_INCREMENTAL: "1"'],
+      ['RUST_MIN_STACK: "16777216"', 'RUST_MIN_STACK: "8388608"'],
+      ['RUSTUP_TOOLCHAIN: "1.100.0"', 'RUSTUP_TOOLCHAIN: "stable"'],
+      ["    env:", "    continue-on-error: true\n    env:"],
+      ["    env:", "    strategy: {}\n    env:"],
+    ])
+      assert.throws(() => workflowRunnerLabels(source.replace(before!, after!), [], file));
+    for (const [changed, filename] of [
+      [source.replace(id, "unreviewed"), file],
+      [source, "unreviewed.yml"],
+    ])
+      assert.throws(() => assert.deepEqual(workflowRunnerLabels(changed!, [], filename), []));
   }
 });
 
