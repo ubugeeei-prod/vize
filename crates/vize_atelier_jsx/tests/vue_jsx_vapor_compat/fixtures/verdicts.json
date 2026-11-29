@@ -41,12 +41,28 @@
     "props/dynamic-class-value": {
       "verdict": "equivalent",
       "basis": "both Vize backends match their own JSX reference for falsy, array and nested-VNode class updates; Babel keeps falsy values as createVNode passes them while Vapor normalizes every value",
-      "referenceConflicts": [0, 1, 2, 5, 6, 7, 9]
+      "referenceConflicts": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7,
+        9
+      ]
     },
     "props/dynamic-style-value": {
       "verdict": "equivalent",
       "basis": "both Vize backends match their own JSX reference for falsy, array and nested-VNode style updates; after an empty string, Vue VDOM leaves an empty style attribute that Vapor never writes",
-      "referenceConflicts": [1, 2, 3, 4, 5, 6, 7]
+      "referenceConflicts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
     },
     "components/class-value": {
       "verdict": "equivalent",
@@ -55,12 +71,17 @@
     "directives/v-html-value": {
       "verdict": "equivalent",
       "basis": "both Vize backends match their own JSX reference for falsy, array and nested-VNode raw HTML updates; after NaN, Vue VDOM keeps the stale markup for null and undefined while Vapor clears it",
-      "referenceConflicts": [3, 4]
+      "referenceConflicts": [
+        3,
+        4
+      ]
     },
     "children/dynamic-value": {
       "verdict": "equivalent",
       "basis": "both Vize backends match their own JSX reference for falsy, array and nested-VNode child updates; vue-jsx-vapor stringifies the nested VNode while Babel renders its DOM",
-      "referenceConflicts": [8]
+      "referenceConflicts": [
+        8
+      ]
     },
     "events/click-closure": {
       "verdict": "equivalent",
@@ -70,7 +91,9 @@
       "verdict": "divergent",
       "basis": "DOM, text and diagnostics match; Vize and Babel retain the truthy branch while vue-jsx-vapor replaces it across truthy value changes",
       "issue": 6885,
-      "differs": ["elementIdentities"]
+      "differs": [
+        "elementIdentities"
+      ]
     },
     "control-flow/conditional-branch": {
       "verdict": "equivalent",
@@ -207,25 +230,38 @@
     "control-flow/keyed-map-list": {
       "verdict": "divergent",
       "basis": "Vize and Babel reuse keyed list elements; vue-jsx-vapor recreates every item and leaves a whitespace anchor text",
-      "differs": ["dom", "text", "elementIdentities"],
+      "differs": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
       "issue": 6885
     },
     "events/capture-suffix": {
       "verdict": "divergent",
       "basis": "Vize and Babel treat the Capture suffix as a capture listener; vue-jsx-vapor binds an event named clickCapture",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 6885
     },
     "events/once-suffix": {
       "verdict": "divergent",
       "basis": "Vize and Babel run the Once suffix listener once; vue-jsx-vapor binds an event named clickOnce",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 6885
     },
     "components/dynamic-component": {
       "verdict": "divergent",
       "basis": "Vize resolves <component is> as a dynamic component; vue-jsx-vapor renders a literal component element",
-      "differs": ["dom", "elementIdentities"],
+      "differs": [
+        "dom",
+        "elementIdentities"
+      ],
       "issue": 6885
     },
     "events/capture-modifier": {
@@ -251,7 +287,10 @@
     "directives/v-once": {
       "verdict": "divergent",
       "basis": "vue-jsx-vapor renders the v-once subtree once; Vize keeps updating it",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 12312
     },
     "props/ref-callback": {
@@ -265,7 +304,28 @@
     "options/transform-on-value": {
       "verdict": "equivalent",
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
-      "referenceConflicts": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+      "referenceConflicts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
     },
     "options/merge-props-class-value": {
       "verdict": "equivalent",
@@ -274,25 +334,35 @@
     "options/merge-props-false-value": {
       "verdict": "divergent",
       "basis": "VDOM differs from Babel in dom across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom"],
+      "vdomDiffers": [
+        "dom"
+      ],
       "vdomIssue": 12324
     },
     "options/object-slots-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 12322
     },
     "options/object-slots-false-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 12322
     },
     "tsx/child-value": {
       "verdict": "equivalent",
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
-      "referenceConflicts": [8]
+      "referenceConflicts": [
+        8
+      ]
     },
     "props/class-static-and-dynamic-value": {
       "verdict": "equivalent",
@@ -305,7 +375,11 @@
     "props/spread-only-value": {
       "verdict": "divergent",
       "basis": "VDOM differs from Babel in dom, elementIdentities, warnings across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom", "elementIdentities", "warnings"],
+      "vdomDiffers": [
+        "dom",
+        "elementIdentities",
+        "warnings"
+      ],
       "vdomIssue": 12324
     },
     "props/spread-then-static-value": {
@@ -319,17 +393,33 @@
     "props/key-value": {
       "verdict": "equivalent",
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
-      "referenceConflicts": [4, 5, 6, 7, 8, 9]
+      "referenceConflicts": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
     },
     "props/ref-value": {
       "verdict": "equivalent",
       "basis": "the ref value matrix mounts and updates the element in place like vue-jsx-vapor",
-      "referenceConflicts": [5, 6, 7, 8, 9]
+      "referenceConflicts": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
     },
     "props/ref-in-for-value": {
       "verdict": "divergent",
       "basis": "refs inside the mapped list match; vue-jsx-vapor leaves a whitespace anchor text after the list",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 6885
     },
     "events/plain-value": {
@@ -337,22 +427,16 @@
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases"
     },
     "events/capture-value": {
-      "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in warnings across the falsy, array and nested-VNode phases",
-      "differs": ["warnings"],
-      "issue": 12323
+      "verdict": "equivalent",
+      "basis": "JSX native-event handler values are evaluated at attachment time; both backends match their original reference, including runtime warnings"
     },
     "events/once-value": {
-      "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in warnings across the falsy, array and nested-VNode phases",
-      "differs": ["warnings"],
-      "issue": 12323
+      "verdict": "equivalent",
+      "basis": "JSX native-event handler values are evaluated at attachment time; both backends match their original reference, including runtime warnings"
     },
     "events/capture-passive-value": {
-      "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in warnings across the falsy, array and nested-VNode phases",
-      "differs": ["warnings"],
-      "issue": 12323
+      "verdict": "equivalent",
+      "basis": "JSX native-event handler values are evaluated at attachment time; both backends match their original reference, including runtime warnings"
     },
     "directives/v-model-input-value": {
       "verdict": "equivalent",
@@ -381,7 +465,9 @@
     "directives/v-model-component-arg-mods-value": {
       "verdict": "divergent",
       "basis": "VDOM differs from Babel in dom across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom"],
+      "vdomDiffers": [
+        "dom"
+      ],
       "vdomIssue": 12324
     },
     "directives/v-model-component-dynamic-arg-value": {
@@ -391,24 +477,38 @@
     "directives/v-models-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom across the falsy, array and nested-VNode phases",
-      "differs": ["dom"],
+      "differs": [
+        "dom"
+      ],
       "issue": 6885
     },
     "directives/v-models-mods-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom across the falsy, array and nested-VNode phases",
-      "differs": ["dom"],
+      "differs": [
+        "dom"
+      ],
       "issue": 6885
     },
     "directives/v-html-children-value": {
       "verdict": "equivalent",
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
-      "referenceConflicts": [3, 4]
+      "referenceConflicts": [
+        3,
+        4
+      ]
     },
     "directives/v-text-value": {
       "verdict": "equivalent",
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
-      "referenceConflicts": [0, 2, 5, 7, 8, 9]
+      "referenceConflicts": [
+        0,
+        2,
+        5,
+        7,
+        8,
+        9
+      ]
     },
     "directives/custom-arg-value": {
       "verdict": "equivalent",
@@ -425,57 +525,98 @@
     "slots/object-children-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text; VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 12322,
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
+      "vdomDiffers": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
       "vdomIssue": 12322
     },
     "slots/render-prop-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text; VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 12322,
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
+      "vdomDiffers": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
       "vdomIssue": 12322
     },
     "slots/scoped-param-value": {
       "verdict": "divergent",
       "basis": "VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
+      "vdomDiffers": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
       "vdomIssue": 12322
     },
     "slots/v-slots-with-children-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text", "elementIdentities"],
+      "differs": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
       "issue": 12322
     },
     "slots/v-slots-only-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 12322
     },
     "slots/v-slots-object-literal-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text; VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 12322,
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
+      "vdomDiffers": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
       "vdomIssue": 12322
     },
     "slots/v-slots-object-with-children-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text; VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 12322,
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
+      "vdomDiffers": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
       "vdomIssue": 12322
     },
     "slots/element-children-value": {
       "verdict": "equivalent",
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
-      "referenceConflicts": [8]
+      "referenceConflicts": [
+        8
+      ]
     },
     "slots/dynamic-slot-name-value": {
       "verdict": "equivalent",
@@ -484,7 +625,11 @@
     "children/text-mix-value": {
       "verdict": "divergent",
       "basis": "VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
+      "vdomDiffers": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
       "vdomIssue": 12322
     },
     "children/spread-child-value": {
@@ -494,39 +639,84 @@
     "children/map-list-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 6885
     },
     "optimize/class-only-value": {
       "verdict": "equivalent",
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
-      "referenceConflicts": [0, 1, 2, 5, 6, 7, 9]
+      "referenceConflicts": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7,
+        9
+      ]
     },
     "optimize/style-only-value": {
       "verdict": "equivalent",
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
-      "referenceConflicts": [1, 2, 3, 4, 5, 6, 7]
+      "referenceConflicts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
     },
     "optimize/class-and-props-value": {
       "verdict": "equivalent",
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
-      "referenceConflicts": [0, 1, 2, 5, 6, 7, 8, 9]
+      "referenceConflicts": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
     },
     "optimize/spread-value": {
       "verdict": "divergent",
       "basis": "VDOM differs from Babel in dom, elementIdentities, warnings across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom", "elementIdentities", "warnings"],
+      "vdomDiffers": [
+        "dom",
+        "elementIdentities",
+        "warnings"
+      ],
       "vdomIssue": 12324
     },
     "optimize/ref-value": {
       "verdict": "equivalent",
       "basis": "the ref value matrix mounts and updates the element in place like vue-jsx-vapor",
-      "referenceConflicts": [5, 6, 7, 8, 9]
+      "referenceConflicts": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
     },
     "optimize/key-value": {
       "verdict": "equivalent",
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
-      "referenceConflicts": [4, 5, 6, 7, 8, 9]
+      "referenceConflicts": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
     },
     "optimize/event-value": {
       "verdict": "equivalent",
@@ -539,27 +729,44 @@
     "optimize/slots-stability-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text; VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 12322,
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
+      "vdomDiffers": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
       "vdomIssue": 12322
     },
     "optimize/scoped-slot-stability-value": {
       "verdict": "divergent",
       "basis": "VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
+      "vdomDiffers": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
       "vdomIssue": 12322
     },
     "optimize/v-slots-stability-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 12322
     },
     "optimize/map-list-value": {
       "verdict": "divergent",
       "basis": "Vapor differs from vue-jsx-vapor in dom, text across the falsy, array and nested-VNode phases",
-      "differs": ["dom", "text"],
+      "differs": [
+        "dom",
+        "text"
+      ],
       "issue": 6885
     },
     "directives/v-model-checkbox-value": {

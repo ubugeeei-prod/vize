@@ -7840,6 +7840,33 @@
         "sha256": "d8ea6463656f1e40a5bc47d074f04c25d06621fd82b11680a985578b0bb6effb",
         "source": "Source-built compile_jsx packets for underscore event options, event/key guards, and custom directive name/argument modifiers. Independently mounted 136 semantic cases pass. Exact parent controls keep complete VDOM and both SSR packets byte-identical; only client Vapor changes."
       }
+    },
+    {
+      "id": "compiler/jsx/underscore-values-12313",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "native",
+      "targets": [
+        "vdom",
+        "vapor",
+        "vdom-ssr",
+        "vapor-ssr"
+      ],
+      "inputs": {
+        "root": "jsx-underscore-values-12313",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "03c87a0b821484de5d55ef8be61556d577dbce05d75cd32f1991c7d46e5e2544"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-underscore-values-12313/modules.expected.json",
+        "sha256": "4e7ebce706e1b4c5922821783a1cd2e31817a35f2bdebc2abc794556d0572035",
+        "source": "Complete source-built packets at d2e684b for custom underscore literal tuple precedence and mount-time nonliteral native-event handler values; source-built 154-case mounted replay passes with all original 136 reference records unchanged. All four targets are captured; only client Vapor changes against the reviewed parent."
+      }
     }
   ],
   "levelConsumerCases": [

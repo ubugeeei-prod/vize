@@ -101,9 +101,9 @@ a reviewed update to the executable verdict inventory.
 | `props/ref-value`                                | equivalent | value-sensitive pair matches vue-jsx-vapor                                      |
 | `props/ref-in-for-value`                         | divergent  | vue-jsx-vapor leaves a whitespace anchor text after the list                    |
 | `events/plain-value`                             | equivalent | value-sensitive pair agrees                                                     |
-| `events/capture-value`                           | divergent  | value-sensitive pair records a divergence                                       |
-| `events/once-value`                              | divergent  | value-sensitive pair records a divergence                                       |
-| `events/capture-passive-value`                   | divergent  | value-sensitive pair records a divergence                                       |
+| `events/capture-value`                           | equivalent | both original JSX references retain their complete runtime warning traces       |
+| `events/once-value`                              | equivalent | both original JSX references retain their complete runtime warning traces       |
+| `events/capture-passive-value`                   | equivalent | both original JSX references retain their complete runtime warning traces       |
 | `directives/v-model-input-value`                 | equivalent | value-sensitive pair agrees                                                     |
 | `directives/v-model-arg-value`                   | equivalent | value-sensitive pair agrees                                                     |
 | `directives/v-model-modifier-array-value`        | equivalent | value-sensitive pair agrees                                                     |
