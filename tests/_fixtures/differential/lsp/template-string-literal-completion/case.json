@@ -2,7 +2,7 @@
   "version": 1,
   "id": "lsp/regression/template-string-literal-completion",
   "provenance": {
-    "fixCommit": "e0d6a27a544b53cd57cf78d7697388e1139a29fc",
+    "fixCommit": "d710b6eefd33dc3e0f73b5e53b342221f84aa319",
     "witnessPath": "crates/vize_maestro/src/ide/completion/literal_context/tests/native.rs",
     "witnessTest": "the_pinned_component_prop_response_is_complete; every_template_expression_position_offers_literals_with_authored_edits",
     "inputOrigin": "Minimal form of the reported vue-router page: an empty string in a bound object literal, with a local component that declares the same route-name union.",
