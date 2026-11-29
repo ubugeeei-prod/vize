@@ -2,9 +2,33 @@
 
 use super::{at, findings, project};
 
+const RUNTIME_PACKAGES: &[&str] = &[
+    "@vue/runtime-core",
+    "@vue/runtime-dom",
+    "@vue/reactivity",
+    "vue-demi",
+    "vue-termui",
+    "nativescript-vue",
+];
+
+pub(super) fn runtime_package_project() -> tempfile::TempDir {
+    let dir = project(&[]);
+    for package in RUNTIME_PACKAGES {
+        let root = dir.path().join("node_modules").join(package);
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("package.json"), r#"{"exports":"./index.js"}"#).unwrap();
+        std::fs::write(
+            root.join("index.js"),
+            "export { ref, shallowRef } from 'vue'\n",
+        )
+        .unwrap();
+    }
+    dir
+}
+
 #[test]
 fn direct_vue_imports_require_the_actual_binding_including_namespace_calls() {
-    let dir = project(&[]);
+    let dir = runtime_package_project();
     for package in ["vue", "vue-termui", "@vue/runtime-core"] {
         for namespace in [false, true] {
             let (import, call, shadow) = if namespace {
@@ -33,6 +57,122 @@ fn direct_vue_imports_require_the_actual_binding_including_namespace_calls() {
                 );
             }
         }
+    }
+}
+
+#[test]
+fn package_names_require_an_actual_runtime_reexport_instead_of_brand_authority() {
+    for package in RUNTIME_PACKAGES {
+        for (entry, reports) in [
+            ("missing", false),
+            ("types-only", false),
+            ("local", false),
+            ("vue", true),
+        ] {
+            let dir = project(&[]);
+            if entry != "missing" {
+                let root = dir.path().join("node_modules").join(package);
+                std::fs::create_dir_all(&root).unwrap();
+                if entry == "types-only" {
+                    std::fs::write(
+                        root.join("package.json"),
+                        r#"{"exports":{"types":"./index.d.ts"}}"#,
+                    )
+                    .unwrap();
+                    std::fs::write(root.join("index.d.ts"), "export { ref } from 'vue'\n").unwrap();
+                } else {
+                    std::fs::write(root.join("package.json"), r#"{"exports":"./index.js"}"#)
+                        .unwrap();
+                    let source = if entry == "vue" {
+                        "export { ref } from 'vue'\n"
+                    } else {
+                        "export const ref = value => ({ value })\n"
+                    };
+                    std::fs::write(root.join("index.js"), source).unwrap();
+                }
+            }
+            let sfc = format!(
+                "<script setup lang=\"ts\">\nimport {{ ref }} from '{package}'\nconst root = ref(null)\n</script>\n<template><div ref=\"root\" /></template>\n"
+            );
+            let expected = if reports {
+                at(&sfc, "ref(null)")
+            } else {
+                vec![]
+            };
+            assert_eq!(
+                findings(dir.path(), "RuntimePackage.vue", &sfc),
+                expected,
+                "{package} {entry}"
+            );
+        }
+    }
+}
+
+#[test]
+fn explicit_package_targets_do_not_substitute_missing_javascript() {
+    for extension in ["js", "mjs", "cjs"] {
+        let source_extension = match extension {
+            "mjs" => "mts",
+            "cjs" => "cts",
+            _ => "ts",
+        };
+        for exports in [false, true] {
+            let dir = project(&[]);
+            let root = dir.path().join("node_modules/tools");
+            std::fs::create_dir_all(&root).unwrap();
+            let manifest = if exports {
+                format!(r#"{{"exports":{{"./factory":"./factory.{extension}"}}}}"#)
+            } else {
+                "{}".to_owned()
+            };
+            std::fs::write(root.join("package.json"), manifest).unwrap();
+            std::fs::write(
+                root.join(format!("factory.{source_extension}")),
+                "export { ref as makeRef } from 'vue'\n",
+            )
+            .unwrap();
+            let specifier = if exports {
+                "tools/factory".to_owned()
+            } else {
+                format!("tools/factory.{extension}")
+            };
+            let sfc = format!(
+                "<script setup lang=\"ts\">\nimport {{ makeRef }} from '{specifier}'\nconst root = makeRef(null)\n</script>\n<template><div ref=\"root\" /></template>\n"
+            );
+            assert_eq!(
+                findings(dir.path(), "MissingEntry.vue", &sfc),
+                vec![],
+                "{specifier}"
+            );
+        }
+    }
+}
+
+#[test]
+fn missing_first_runtime_target_cannot_fall_through_to_a_vue_factory() {
+    for exports in [
+        r#"{"import":"./missing.js","default":"./factory.js"}"#,
+        r#"["./missing.js","./factory.js"]"#,
+    ] {
+        let dir = project(&[]);
+        let root = dir.path().join("node_modules/tools");
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(
+            root.join("package.json"),
+            format!(r#"{{"exports":{exports}}}"#),
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("factory.js"),
+            "export { ref as makeRef } from 'vue'\n",
+        )
+        .unwrap();
+        let sfc = "<script setup lang=\"ts\">\nimport { makeRef } from 'tools'\nconst root = makeRef(null)\n</script>\n<template><div ref=\"root\" /></template>\n";
+        assert_eq!(
+            findings(dir.path(), "Fallback.vue", sfc),
+            vec![],
+            "{exports}"
+        );
     }
 }
 

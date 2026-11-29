@@ -11,7 +11,7 @@ use oxc_semantic::Scoping;
 use oxc_span::{GetSpan, Span};
 use vize_l0::{CompactString, FxHashMap, FxHashSet};
 
-use super::super::composition_api::{is_composition_api_module, reexports_vue_ref_factories};
+use super::super::composition_api::is_composition_api_module;
 
 /// What a declarator's callee is, as far as the script's own imports tell.
 /// `S` borrows the callee's names while declarations are filtered and owns
@@ -72,7 +72,7 @@ impl RefCallees {
                 continue;
             }
             let source = import.source.value.as_str();
-            if !is_composition_api_module(source) && !reexports_vue_ref_factories(source) {
+            if !is_composition_api_module(source) {
                 for specifier in import.specifiers.iter().flatten() {
                     callees
                         .foreign

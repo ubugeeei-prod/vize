@@ -26,9 +26,7 @@ use vize_l0::{CompactString, FxHashMap, FxHashSet};
 use super::declarations::vue_factory;
 use crate::linter::run_type_sources::{ModuleReader, with_module_reader};
 use crate::rules::script::ImportingFile;
-use crate::rules::script::composition_api::{
-    is_composition_api_module, reexports_vue_ref_factories,
-};
+use crate::rules::script::composition_api::is_composition_api_module;
 
 /// Modules one decision may visit. Barrel files fan out through `export *`, so
 /// the walk is bounded by work rather than by depth alone.
@@ -286,7 +284,7 @@ struct Walk<'s> {
 
 impl Walk<'_> {
     fn origin(&mut self, importer: &Path, specifier: &str, export: &str) -> Origin {
-        if (is_composition_api_module(specifier) || reexports_vue_ref_factories(specifier))
+        if is_composition_api_module(specifier)
             && let Some(factory) = vue_factory(export)
         {
             return Origin::Vue(factory);

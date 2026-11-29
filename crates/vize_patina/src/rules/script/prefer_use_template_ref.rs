@@ -297,9 +297,7 @@ fn imported_factory(
         (ImportDeclarationSpecifier::ImportNamespaceSpecifier(_), Some(member)) => member,
         _ => return None,
     };
-    if super::composition_api::is_composition_api_module(source)
-        || super::composition_api::reexports_vue_ref_factories(source)
-    {
+    if super::composition_api::is_composition_api_module(source) {
         return declarations::vue_factory(export);
     }
     reexports::imported_factory(sfc.importing_file?, source, export)

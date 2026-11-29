@@ -105,7 +105,7 @@ fn the_run_scoped_view_resolves_the_same_chain() {
 
 #[test]
 fn packages_that_re_export_vue_runtime_provide_its_factories() {
-    let dir = project(&[]);
+    let dir = value_guards::runtime_package_project();
     let termui = include_str!(
         "../../../../../../tests/_fixtures/differential/linter/prefer-use-template-ref-identity/PackageReexport.vue.txt"
     );

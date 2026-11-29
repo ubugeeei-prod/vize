@@ -136,7 +136,7 @@ impl TypeSourceSnapshot {
                     raw.as_deref()?,
                     subpath,
                     active,
-                    |candidate| self.resolve_value_candidate(&candidate),
+                    |candidate| self.existing_value_entry(&candidate),
                 )? {
                     conditions::Selection::Path(path) => Some(path),
                     conditions::Selection::Excluded => None,
@@ -162,7 +162,7 @@ impl TypeSourceSnapshot {
             }
             return Some(main);
         }
-        self.resolve_value_candidate(&root.join(subpath))
+        self.existing_value_entry(&root.join(subpath))
     }
 
     fn existing_value_entry(&self, candidate: &Path) -> Option<PathBuf> {
@@ -238,13 +238,24 @@ fn declaration_path(path: &Path) -> bool {
 fn unambiguous_value_exports(target: &serde_json::Value) -> bool {
     match target {
         serde_json::Value::String(_) | serde_json::Value::Null => true,
-        serde_json::Value::Array(targets) => targets.iter().all(unambiguous_value_exports),
-        serde_json::Value::Object(entries) => entries.iter().all(|(condition, target)| {
-            matches!(condition.as_str(), "types" | "require")
-                || ((condition.starts_with('.')
-                    || matches!(condition.as_str(), "import" | "default"))
-                    && unambiguous_value_exports(target))
-        }),
+        serde_json::Value::Object(entries) if entries.keys().all(|key| key.starts_with('.')) => {
+            entries.values().all(unambiguous_value_exports)
+        }
+        serde_json::Value::Object(entries) => {
+            // The shared type resolver may try a later target after a missing
+            // file; runtime hosts instead fail the selected target. Support
+            // only a single runtime route, with no array fallback to model.
+            entries
+                .keys()
+                .filter(|condition| matches!(condition.as_str(), "import" | "default"))
+                .count()
+                <= 1
+                && entries.iter().all(|(condition, target)| {
+                    matches!(condition.as_str(), "types" | "require")
+                        || (matches!(condition.as_str(), "import" | "default")
+                            && unambiguous_value_exports(target))
+                })
+        }
         _ => false,
     }
 }

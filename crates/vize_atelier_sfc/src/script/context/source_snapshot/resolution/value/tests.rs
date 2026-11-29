@@ -275,3 +275,81 @@ fn custom_require_and_types_cannot_override_the_esm_value_route() {
         Some(root.join("node_modules/a/index.js")),
     );
 }
+
+#[test]
+fn package_entries_require_the_selected_runtime_file_to_exist() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().canonicalize().unwrap();
+    for extension in ["js", "mjs", "cjs"] {
+        let source = match extension {
+            "mjs" => "mts",
+            "cjs" => "cts",
+            _ => "ts",
+        };
+        let package = format!("node_modules/p-{extension}");
+        write(
+            &root,
+            &format!("{package}/package.json"),
+            &format!(
+                r#"{{"exports":{{"./missing":"./missing.{extension}","./present":"./present.{extension}"}}}}"#
+            ),
+        );
+        write(
+            &root,
+            &format!("{package}/missing.{source}"),
+            "export const value = 1",
+        );
+        write(
+            &root,
+            &format!("{package}/present.{extension}"),
+            "export const value = 2",
+        );
+        let snapshot = TypeSourceSnapshot::default();
+        let importer = root.join("App.vue");
+        assert_eq!(
+            snapshot.resolve_value_import(&importer, &format!("p-{extension}/missing")),
+            None
+        );
+        assert_eq!(
+            snapshot.resolve_value_import(&importer, &format!("p-{extension}/present")),
+            Some(root.join(&package).join(format!("present.{extension}")))
+        );
+        let legacy = format!("node_modules/legacy-{extension}");
+        write(&root, &format!("{legacy}/package.json"), "{}");
+        write(
+            &root,
+            &format!("{legacy}/missing.{source}"),
+            "export const value = 1",
+        );
+        assert_eq!(
+            snapshot.resolve_value_import(
+                &importer,
+                &format!("legacy-{extension}/missing.{extension}")
+            ),
+            None
+        );
+    }
+}
+
+#[test]
+fn runtime_routes_do_not_inherit_type_resolver_missing_file_fallbacks() {
+    for exports in [
+        r#"{"import":"./missing.js","default":"./factory.js"}"#,
+        r#"["./missing.js","./factory.js"]"#,
+        r#"{".":"./factory.js","import":"./factory.js"}"#,
+    ] {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().canonicalize().unwrap();
+        write(
+            &root,
+            "node_modules/a/package.json",
+            &format!(r#"{{"exports":{exports}}}"#),
+        );
+        write(&root, "node_modules/a/factory.js", "export const value = 1");
+        assert_eq!(
+            TypeSourceSnapshot::default().resolve_value_import(&root.join("App.vue"), "a"),
+            None,
+            "{exports}"
+        );
+    }
+}
