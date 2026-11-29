@@ -5,7 +5,7 @@
 use super::lex::{Lexeme, char_end, is_name_byte, lex, plain_run};
 use super::{Builder, NodeSink, Prelude};
 
-pub(super) fn read(builder: &mut Builder<'_, impl NodeSink>) {
+pub(super) fn read<S: NodeSink>(builder: &mut Builder<'_, S>) {
     let bytes = builder.bytes();
     let lexis = builder.sheet.lexis;
     let mut statement: Option<Prelude> = None;
@@ -107,11 +107,14 @@ pub(super) fn read(builder: &mut Builder<'_, impl NodeSink>) {
             },
         };
         let prelude = statement.get_or_insert(Prelude::new(index));
-        if byte == b':' && parens == 0 && brackets == 0 && prelude.colon.is_none() {
+        if S::STORE_NODES && byte == b':' && parens == 0 && brackets == 0 && prelude.colon.is_none()
+        {
             prelude.colon = Some(index);
         }
         prelude.end = end;
-        prelude.interpolated |= interpolated;
+        if S::STORE_NODES {
+            prelude.interpolated |= interpolated;
+        }
         index = end;
     }
     if let Some(prelude) = statement {
