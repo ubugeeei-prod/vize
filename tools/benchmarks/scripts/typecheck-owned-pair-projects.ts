@@ -62,6 +62,7 @@ export const FOCUSED_OWNED_WORKLOADS = [
   { id: "native-literals-512", sfcs: 1, kind: "giant", nativeLiterals: 512 },
   { id: "native-literals-2048", sfcs: 1, kind: "giant", nativeLiterals: 2048 },
   { id: "native-literals-8192", sfcs: 1, kind: "giant", nativeLiterals: 8192 },
+  { id: "native-literals-32768", sfcs: 1, kind: "giant", nativeLiterals: 32768 },
   { id: "giant-2500", sfcs: 1, kind: "giant", giantBlocks: 2500 },
   {
     id: "flat-interpolations-2500",
