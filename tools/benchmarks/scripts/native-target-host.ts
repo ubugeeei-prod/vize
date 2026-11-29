@@ -17,6 +17,7 @@ import {
 } from "./native-target-host-common.ts";
 import { reportInput } from "./vite-client-resolution-profile.ts";
 import { observedNativeWork, type NativeCall } from "./native-target-host-observed.ts";
+import { verifiedReplay } from "./native-target-host-replay.ts";
 import type { Report, SourceRole } from "./imported-props-types.ts";
 
 const source = path.dirname(fileURLToPath(import.meta.url));
@@ -24,6 +25,7 @@ const nativeRoot = path.resolve(process.argv[2] ?? "");
 const original = originalReport(
   JSON.parse(fs.readFileSync(path.join(nativeRoot, "report.json"), "utf8")) as Report,
 );
+const replay = verifiedReplay(nativeRoot, original);
 assert.equal(
   process.platform,
   "linux",
@@ -37,12 +39,15 @@ fs.writeFileSync(
   path.join(root, "package.json"),
   JSON.stringify({ private: true, type: "module" }),
 );
+if (replay) fs.copyFileSync(replay.packageLock, path.join(root, "package-lock.json"));
 const env = { ...hostEnvironment(process.env), RAYON_NUM_THREADS: "16", COMPILER: "vize" };
 const result = {
   schema: "vize.nativeTargetHost.v1",
   status: "attempt",
   packageVersion: "0.815.0",
   sources: original.sources,
+  replayAuthority: replay?.authority ?? null,
+  replayAuthoritySHA256: replay?.authoritySHA256 ?? null,
   interpretation:
     "Fresh CLI processes, default vize(), Vite/Vize disk caches removed before every invocation. OS file caches are uncontrolled. Same pinned public JS, changed exact native images. This is a generated Vite fixture, not the private dmnlk tsrs project or a process-only startup claim.",
   inputs: {} as Record<string, string>,
@@ -52,23 +57,25 @@ const result = {
 const retain = () =>
   fs.writeFileSync(path.join(out, "host-report.json"), JSON.stringify(result, null, 2) + "\n");
 retain();
-const features = Object.fromEntries(
-  roles.map((side) => {
-    const provider = original.sources[side];
-    assert(provider);
-    assert.deepEqual(provider.cargoArgs, [
-      "build",
-      "--locked",
-      "--profile",
-      "ci-opt",
-      "-p",
-      "vize_vitrine",
-      "--features",
-      "napi,legacy",
-    ]);
-    return [side, productionFeatures(provider.target)];
-  }),
-);
+const features =
+  replay?.features ??
+  Object.fromEntries(
+    roles.map((side) => {
+      const provider = original.sources[side];
+      assert(provider);
+      assert.deepEqual(provider.cargoArgs, [
+        "build",
+        "--locked",
+        "--profile",
+        "ci-opt",
+        "-p",
+        "vize_vitrine",
+        "--features",
+        "napi,legacy",
+      ]);
+      return [side, productionFeatures(provider.target)];
+    }),
+  );
 fs.writeFileSync(path.join(out, "cargo-features.json"), JSON.stringify(features, null, 2) + "\n");
 function run(
   program: string,
@@ -112,16 +119,19 @@ run(
   300_000,
 );
 const lock = fs.readFileSync(path.join(root, "package-lock.json"));
+if (replay)
+  assert.equal(hash(lock), replay.packageLockSHA256, "retain the producer's exact JS lock");
 result.inputs["package-lock.json"] = hash(lock);
 for (const side of roles) {
   const provider = original.sources[side];
   assert(provider?.image && provider.imageSha256);
-  assert.equal(hash(fs.readFileSync(provider.image)), provider.imageSha256);
+  const image = replay?.images[side] ?? provider.image;
+  assert.equal(hash(fs.readFileSync(image)), provider.imageSha256);
   fs.writeFileSync(
     path.join(out, `${side}-provider.json`),
     JSON.stringify({
       sha: provider.sha,
-      image: provider.image,
+      image,
       imageSha256: provider.imageSha256,
       token: provider.token,
     }),

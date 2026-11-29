@@ -3,6 +3,7 @@ import { test } from "node:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { performance } from "node:perf_hooks";
 import {
   clearHostCaches,
   hostEnvironment,
@@ -17,6 +18,12 @@ import {
   resultSnapshot,
   type NativeCall,
 } from "./native-target-host-observed.ts";
+import {
+  awaitWatcherReady,
+  watcherReadiness,
+  type PinnedWatcher,
+} from "./native-target-host-watch.ts";
+import { verifiedReplay } from "./native-target-host-replay.ts";
 
 function report(): Report {
   const source: SourceBuild = {
@@ -269,4 +276,52 @@ test("native conservation permits different batch partitions but detects lost in
   const malformed = call(["a.vue"]);
   (malformed.result as { targets: { successCount: number }[] }).targets[0]!.successCount = 0;
   assert.throws(() => observedNativeWork([malformed]));
+});
+
+test("watcher readiness binds the exact watched path, rejects pending or stale states, and observes rather than clears throttles", async () => {
+  const file = path.resolve("Item0.vue");
+  const pending = new Map([[file, { count: 1 }]]);
+  const watcher: PinnedWatcher = {
+    _readyEmitted: true,
+    _throttled: new Map([["change", pending]]),
+    closed: false,
+    getWatched: () => ({ [path.dirname(file)]: [path.basename(file)] }),
+  };
+  assert.deepEqual(watcherReadiness(watcher, file), {
+    ready: true,
+    watched: true,
+    changePending: true,
+    suppressedChanges: 1,
+  });
+  assert.equal(watcherReadiness(watcher, path.resolve("other.vue")).watched, false);
+  await assert.rejects(awaitWatcherReady(watcher, file, performance.now() - 1));
+  assert(pending.has(file), "the observer never clears the production throttle");
+  setImmediate(() => pending.delete(file));
+  const ready = await awaitWatcherReady(watcher, file, performance.now() + 1000);
+  assert.equal(ready.before.changePending, true);
+  assert.equal(ready.after.changePending, false);
+  watcher._readyEmitted = false;
+  assert.equal(watcherReadiness(watcher, file).ready, false);
+  watcher.closed = true;
+  assert.throws(() => watcherReadiness(watcher, file));
+  assert.throws(() => watcherReadiness({} as PinnedWatcher, file));
+});
+
+test("only the explicit frozen replay may select relocated native images", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-replay-authority-"));
+  const old = process.env.NATIVE_TARGET_REPLAY_RUN;
+  try {
+    delete process.env.NATIVE_TARGET_REPLAY_RUN;
+    assert.equal(verifiedReplay(root, report()), undefined);
+    fs.writeFileSync(path.join(root, "replay-authority.json"), "{}");
+    assert.throws(() => verifiedReplay(root, report()), /undeclared/u);
+    process.env.NATIVE_TARGET_REPLAY_RUN = "unknown-producer";
+    assert.throws(() => verifiedReplay(root, report()));
+    process.env.NATIVE_TARGET_REPLAY_RUN = "46205628651";
+    assert.throws(() => verifiedReplay(root, report()));
+  } finally {
+    if (old === undefined) delete process.env.NATIVE_TARGET_REPLAY_RUN;
+    else process.env.NATIVE_TARGET_REPLAY_RUN = old;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

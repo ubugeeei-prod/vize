@@ -34,6 +34,11 @@ on {
         options = List("linux", "windows")
         ["default"] = "linux"
       }
+      replay_run {
+        description = "Reuse frozen C639 producer run46205628651 for the Vite host only; blank retains the full original recipe"
+        type = "string"
+        ["default"] = ""
+      }
     }
   }
 }
@@ -52,6 +57,7 @@ env {
 }
 jobs {
   measure {
+    permissions { contents = "read"; actions = "read" }
     `runs-on` = "${{ inputs.platform == 'windows' && '\(ci.windows)' || '\(ci.linuxValidation)' }}"
     `timeout-minutes` = 50
     steps = new Listing {
@@ -65,19 +71,23 @@ jobs {
       }
       new Dynamic {
         uses = ci.checkout
+        `if` = "${{ github.event_name != 'workflow_dispatch' || inputs.replay_run == '' }}"
         with {
           ref = "${{ env.IMPORTED_PROPS_BASE_SHA }}"
           path = "baseline"
           `persist-credentials` = false
         }
       }
-      ci.rust("1.100.0")
+      (ci.rust("1.100.0")) {
+        `if` = "${{ github.event_name != 'workflow_dispatch' || inputs.replay_run == '' }}"
+      }
       new Dynamic {
         uses = "./.github/actions/setup-wild-http-recovery"
-        `if` = "${{ runner.os == 'Linux' }}"
+        `if` = "${{ runner.os == 'Linux' && (github.event_name != 'workflow_dispatch' || inputs.replay_run == '') }}"
       }
       new Dynamic {
         uses = "./.github/actions/setup-rust-sticky-cache"
+        `if` = "${{ github.event_name != 'workflow_dispatch' || inputs.replay_run == '' }}"
         with {
           key = "imported-props"
           `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
@@ -92,11 +102,12 @@ jobs {
       }
       new Dynamic {
         name = "Prepare optional CPU sampling"
-        `if` = "${{ inputs.profile == true && runner.os == 'Linux' }}"
+        `if` = "${{ inputs.profile == true && runner.os == 'Linux' && (github.event_name != 'workflow_dispatch' || inputs.replay_run == '') }}"
         run = "bash tools/ci/workflows/03-imported-props/scripts/prepare-cpu-sampling.sh"
       }
       new Dynamic {
         name = "Test the dependency union, shared walks, cycles and freshness"
+        `if` = "${{ github.event_name != 'workflow_dispatch' || inputs.replay_run == '' }}"
         run = "cargo test --locked -p vize_atelier_sfc --lib script::context::external_types -- --include-ignored"
       }
       new Dynamic {
@@ -105,10 +116,12 @@ jobs {
       }
       new Dynamic {
         name = "Test shared native dependency path normalization"
+        `if` = "${{ github.event_name != 'workflow_dispatch' || inputs.replay_run == '' }}"
         run = "cargo test --locked -p vize_vitrine --lib dependency_paths"
       }
       new Dynamic {
         name = "Test complete owned and shared target packets"
+        `if` = "${{ github.event_name != 'workflow_dispatch' || inputs.replay_run == '' }}"
         // The standalone Rust test process has no Node symbols; measured
         // addons below keep the original napi,legacy build features.
         run = "cargo test --locked -p vize_vitrine --features napi,legacy,napi/dyn-symbols --lib batch_targets"
@@ -119,17 +132,34 @@ jobs {
       }
       new Dynamic {
         name = "Test config membership against the previous normalization"
+        `if` = "${{ github.event_name != 'workflow_dispatch' || inputs.replay_run == '' }}"
         run = "cargo test --locked -p vize --lib type_projects::dependencies"
       }
       new Dynamic {
         name = "Compare exact source images across threads and chunk sizes"
+        `if` = "${{ github.event_name != 'workflow_dispatch' || inputs.replay_run == '' }}"
         shell = "bash"
         run = #"node tools/benchmarks/scripts/imported-props.ts baseline . "$RUNNER_TEMP/imported-props""#
+      }
+      new Dynamic {
+        name = "Test frozen producer artifact custody"
+        `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.replay_run != '' }}"
+        run = "python3 -B tools/benchmarks/scripts/native-target-host-artifact.test.py"
+      }
+      new Dynamic {
+        name = "Verify and reuse the frozen original native images"
+        `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.replay_run != '' }}"
+        env {
+          GH_TOKEN = "${{ github.token }}"
+          NATIVE_TARGET_REPLAY_RUN = "${{ inputs.replay_run }}"
+        }
+        run = #"python3 -B tools/benchmarks/scripts/native-target-host-artifact.py "$RUNNER_TEMP/imported-props""#
       }
       new Dynamic {
         name = "Compare default Vite cold builds and watcher-driven client and SSR edits"
         `if` = "${{ runner.os == 'Linux' }}"
         shell = "bash"
+        env { NATIVE_TARGET_REPLAY_RUN = "${{ inputs.replay_run }}" }
         run = #"node tools/benchmarks/scripts/native-target-host.ts "$RUNNER_TEMP/imported-props""#
       }
       new Dynamic {

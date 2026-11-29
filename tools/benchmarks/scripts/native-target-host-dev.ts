@@ -6,16 +6,30 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { hash } from "./native-target-host-common.ts";
+import { awaitWatcherReady, type PinnedWatcher } from "./native-target-host-watch.ts";
 
 interface RequestResult {
   code: string;
   map?: unknown;
 }
+interface ModuleEntry {
+  file: string | null;
+  id: string | null;
+  url: string;
+  transformResult: RequestResult | null;
+}
 interface Environment {
   transformRequest(url: string): Promise<RequestResult | null>;
+  moduleGraph: {
+    getModuleByUrl(url: string): Promise<ModuleEntry | undefined>;
+  };
 }
 interface Server {
   environments: Record<string, Environment>;
+  config: { root: string };
+  watcher: PinnedWatcher & {
+    on(event: "all", listener: (event: string, file: string) => void): unknown;
+  };
   listen(): Promise<unknown>;
   close(): Promise<unknown>;
 }
@@ -26,11 +40,13 @@ interface HookEvent {
   file: string;
   environment: string;
   timestamp: number;
+  sha256: string;
 }
 interface Waiter {
   file: string;
   cursor: number;
   environments: Set<string>;
+  sha256: string;
   done(): void;
 }
 
@@ -46,25 +62,31 @@ const events: HookEvent[] = [],
   waiters = new Set<Waiter>();
 const phases: Record<string, unknown> = {};
 const snapshots: Record<string, Record<string, string[]>> = {};
+const bindings: Record<string, unknown>[] = [],
+  rawEvents: Record<string, unknown>[] = [];
 let complete = false;
 const phase = (name: string) =>
   Reflect.set(globalThis, Symbol.for("vize.native-target-host.phase"), name);
 let server: Server | undefined;
 
-function afterHooks(file: string, cursor: number): Promise<void> {
+function afterHooks(file: string, cursor: number, sha256: string, deadline: number): Promise<void> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      waiters.delete(waiter);
-      reject(
-        new Error(
-          `no complete fresh hot-update wave for ${file}: ${JSON.stringify(events.slice(cursor))}`,
-        ),
-      );
-    }, 30_000);
+    const timer = setTimeout(
+      () => {
+        waiters.delete(waiter);
+        reject(
+          new Error(
+            `no complete fresh hot-update wave for ${file}: ${JSON.stringify(events.slice(cursor))}`,
+          ),
+        );
+      },
+      Math.max(0, deadline - performance.now()),
+    );
     const waiter: Waiter = {
       file,
       cursor,
       environments: new Set(Object.keys(server!.environments)),
+      sha256,
       done() {
         clearTimeout(timer);
         waiters.delete(waiter);
@@ -88,12 +110,13 @@ const postHook = {
         file: fs.realpathSync(context.file),
         environment: this.environment?.name ?? "",
         timestamp: context.timestamp,
+        sha256: hash(fs.readFileSync(context.file)),
       });
       for (const waiter of waiters) {
         const seen = new Set(
           events
             .slice(waiter.cursor)
-            .filter((event) => event.file === waiter.file)
+            .filter((event) => event.file === waiter.file && event.sha256 === waiter.sha256)
             .map((event) => event.environment),
         );
         if ([...waiter.environments].every((name) => seen.has(name))) waiter.done();
@@ -107,9 +130,9 @@ async function modules(): Promise<Record<string, string[]>> {
   assert(server);
   const result: Record<string, string[]> = {};
   for (const name of ["client", "ssr"]) {
-    const environment = server.environments[name];
+    const environment: Environment | undefined = server.environments[name];
     assert(environment);
-    const rows = await Promise.all(
+    const rows: (RequestResult | null)[] = await Promise.all(
       Array.from({ length: count }, (_, i) =>
         environment.transformRequest(`/src/components/Item${i}.vue`),
       ),
@@ -118,6 +141,22 @@ async function modules(): Promise<Record<string, string[]>> {
       assert(row && row.code.length > 0, `${name} Item${index} returns a complete module`);
       return row.code;
     });
+    const url = "/src/components/Item0.vue";
+    const entry: ModuleEntry | undefined = await environment.moduleGraph.getModuleByUrl(url);
+    assert(entry?.file);
+    assert.equal(fs.realpathSync(entry.file), component);
+    assert.equal(entry.transformResult?.code, result[name]![0]);
+    bindings.push({
+      phase: Reflect.get(globalThis, Symbol.for("vize.native-target-host.phase")),
+      environment: name,
+      requestedUrl: url,
+      resolvedUrl: entry.url,
+      id: entry.id,
+      file: fs.realpathSync(entry.file),
+      root: server.config.root,
+      sourceSha256: hash(fs.readFileSync(component)),
+      servedSha256: hash(result[name]![0]!),
+    });
   }
   return result;
 }
@@ -125,18 +164,30 @@ function fingerprints(rows: Record<string, string[]>): Record<string, string[]> 
   return Object.fromEntries(Object.entries(rows).map(([name, values]) => [name, values.map(hash)]));
 }
 async function edit(name: string, file: string, text: string): Promise<Record<string, string[]>> {
+  assert(server);
   const absolute = fs.realpathSync(file),
+    deadline = performance.now() + 30_000;
+  const beforeReadiness = performance.now();
+  const readiness = await awaitWatcherReady(server.watcher, absolute, deadline);
+  const beforeSha256 = hash(fs.readFileSync(absolute)),
+    expectedSha256 = hash(text),
     cursor = events.length;
-  const done = afterHooks(absolute, cursor);
+  const done = afterHooks(absolute, cursor, expectedSha256, deadline);
   phase(name);
   const start = performance.now();
   fs.writeFileSync(absolute, text);
+  assert.equal(hash(fs.readFileSync(absolute)), expectedSha256);
   await done;
   const rows = await modules();
   phases[name] = {
     wallMs: performance.now() - start,
+    wallScope: "file-write to fresh served modules; excludes separately recorded readiness",
+    withReadinessWallMs: performance.now() - beforeReadiness,
     events: events.slice(cursor),
     output: fingerprints(rows),
+    readiness,
+    beforeSha256,
+    writtenSha256: expectedSha256,
   };
   snapshots[name] = rows;
   return rows;
@@ -155,6 +206,16 @@ try {
     plugins: [postHook],
   });
   await server.listen();
+  assert.equal(fs.realpathSync(server.config.root), root);
+  server.watcher.on("all", (event, file) => {
+    rawEvents.push({
+      event,
+      file,
+      phase: Reflect.get(globalThis, Symbol.for("vize.native-target-host.phase")),
+      sha256:
+        fs.existsSync(file) && fs.statSync(file).isFile() ? hash(fs.readFileSync(file)) : null,
+    });
+  });
   phases.start = { wallMs: performance.now() - start };
   assert(server.environments.client && server.environments.ssr);
   phase("initial");
@@ -199,5 +260,18 @@ try {
   if (server) await server.close();
   fs.writeFileSync(component, componentBefore);
   fs.writeFileSync(types, typesBefore);
-  fs.writeFileSync(output, JSON.stringify({ count, phases, snapshots, events, complete }) + "\n");
+  fs.writeFileSync(
+    output,
+    JSON.stringify({
+      count,
+      phases,
+      snapshots,
+      bindings,
+      rawEvents,
+      events,
+      complete,
+      watcherContract:
+        "pinned Vite8.4.0 Chokidar _readyEmitted/_throttled; observed only, never modified",
+    }) + "\n",
+  );
 }
