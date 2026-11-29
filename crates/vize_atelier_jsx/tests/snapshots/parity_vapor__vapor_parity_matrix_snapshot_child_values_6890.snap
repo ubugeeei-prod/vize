@@ -530,7 +530,7 @@ const t0 = _template("<button></button>", true)
 
 export function render(_ctx) {
   const n0 = t0()
-  _on(n0, "click", e => h(e), {
+  _on(n0, "click", h, {
     capture: true
   })
   return n0
