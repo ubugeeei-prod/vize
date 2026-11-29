@@ -69,7 +69,7 @@ impl<'s, 'a> Retained<'s, 'a> {
                     }
                     Op::For(each) => {
                         retained.insert(each.binding.source, false);
-                        pending.push(&each.region);
+                        pending.extend(each.regions());
                     }
                     // Original head expressions remain with their File owner.
                     Op::OriginalFor(each) => pending.push(&each.region),

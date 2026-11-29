@@ -125,6 +125,9 @@ fn rewrite_ops<'a>(
                     texts,
                     facts,
                 );
+                if let Some(empty) = for_op.host.as_mut().and_then(|host| host.empty.as_mut()) {
+                    rewrite_ops(allocator, source, walk, &mut empty.ops, texts, facts);
+                }
             }
             Op::OriginalFor(for_op) => {
                 rewrite_ops(
