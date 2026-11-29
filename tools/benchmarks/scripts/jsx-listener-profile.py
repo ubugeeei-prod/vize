@@ -6,6 +6,13 @@ out.mkdir()
 observer = root / 'tools/benchmarks/scripts/jsx-listener-profile.rs'
 receipt = {'observerSha256': hashlib.sha256(observer.read_bytes()).hexdigest(), 'workflowSha': os.environ['GITHUB_SHA'], 'roles': {}, 'pairs': []}
 receipt['rustc'] = subprocess.check_output(['rustc','-Vv'],text=True)
+receipt['host']={
+    'uname':subprocess.check_output(['uname','-a'],text=True),
+    'cpu':subprocess.check_output(['lscpu'],text=True),
+    'glibc':subprocess.check_output(['ldd','--version'],text=True),
+    'cargoBuildJobs':os.environ.get('CARGO_BUILD_JOBS'),
+    'allocatorEnvironment':{key:os.environ.get(key) for key in ['GLIBC_TUNABLES','MALLOC_TRIM_THRESHOLD_','MALLOC_ARENA_MAX','MALLOC_MMAP_THRESHOLD_']},
+}
 stack_profile=os.environ.get('VIZE_LISTENER_STACK_PROFILE')=='1'
 receipt['purpose']='instrumented frame-pointer attribution only' if stack_profile else 'normal native comparison plus separate attribution'
 for role in ['base','head']:

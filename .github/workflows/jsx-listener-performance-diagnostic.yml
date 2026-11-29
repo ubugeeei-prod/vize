@@ -3,17 +3,23 @@ on:
   push:
     branches: [test/jsx-listener-performance]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Attribution runner (normal latency comparisons use Blacksmith)
+        type: choice
+        default: blacksmith-16vcpu-ubuntu-2404
+        options: [blacksmith-16vcpu-ubuntu-2404, ubuntu-24.04]
 permissions:
   contents: read
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   CARGO_INCREMENTAL: '0'
-  CARGO_BUILD_JOBS: '8'
+  CARGO_BUILD_JOBS: ${{ inputs.runner == 'ubuntu-24.04' && '2' || '8' }}
   RUSTUP_TOOLCHAIN: '1.100.0'
   VIZE_LISTENER_STACK_PROFILE: '1'
 jobs:
   profile:
-    runs-on: blacksmith-16vcpu-ubuntu-2404
+    runs-on: ${{ inputs.runner || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
