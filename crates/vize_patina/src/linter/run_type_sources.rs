@@ -16,9 +16,6 @@ pub(crate) struct RunTypeSources {
     /// captures therefore validate their metadata once per run instead of
     /// re-`stat`ing it, under one shared lock, for every import they resolve.
     _batch: TypeResolutionBatchGuard,
-    /// Export tables of the modules a re-exported Vue factory is followed
-    /// through, parsed once per run and shared by every file of it.
-    pub(crate) reexports: crate::rules::script::ReexportTables,
 }
 
 impl RunTypeSources {
@@ -33,7 +30,6 @@ impl RunTypeSources {
             snapshot: TypeSourceSnapshot::default(),
             root,
             _batch: begin_type_resolution_batch(),
-            reexports: crate::rules::script::ReexportTables::default(),
         }
     }
 
@@ -61,52 +57,6 @@ impl RunTypeSources {
             .into_os_string()
             .into_string()
             .map_or(Cow::Borrowed(filename), Cow::Owned)
-    }
-}
-
-/// Reads the modules an SFC's imports name through one disk view, for rules
-/// that follow an import into the module it resolves to.
-#[derive(Clone, Copy)]
-pub(crate) struct ModuleReader<'s> {
-    snapshot: &'s TypeSourceSnapshot,
-}
-
-impl ModuleReader<'_> {
-    /// `specifier` resolved from `importer` as a runtime value. Declaration
-    /// counterparts never establish the factory's implementation identity.
-    pub(crate) fn resolve(&self, importer: &Path, specifier: &str) -> Option<PathBuf> {
-        self.snapshot.resolve_value_import(importer, specifier)
-    }
-
-    /// Run `read` on the text of `path`, when it can be read.
-    pub(crate) fn with_source<R>(&self, path: &Path, read: impl FnOnce(&str) -> R) -> Option<R> {
-        let source = self.snapshot.read(path)?;
-        Some(read(&source))
-    }
-}
-
-/// Run `read` with `filename` as the importer and the run's view and export
-/// tables, or fresh ones when the linter holds none.
-pub(crate) fn with_module_reader<R>(
-    sources: Option<&RunTypeSources>,
-    filename: &str,
-    read: impl FnOnce(&Path, ModuleReader<'_>, &crate::rules::script::ReexportTables) -> R,
-) -> R {
-    match sources {
-        Some(sources) => read(
-            Path::new(sources.importer(filename).as_ref()),
-            ModuleReader {
-                snapshot: &sources.snapshot,
-            },
-            &sources.reexports,
-        ),
-        None => read(
-            Path::new(filename),
-            ModuleReader {
-                snapshot: &TypeSourceSnapshot::default(),
-            },
-            &crate::rules::script::ReexportTables::default(),
-        ),
     }
 }
 

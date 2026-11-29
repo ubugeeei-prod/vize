@@ -1,7 +1,0 @@
-<script setup lang="ts">
-import { factory } from './tools.js'
-import type { Props } from './tools.js'
-const props = defineProps<Props>()
-const root = factory(null)
-</script>
-<template><div ref="root">{{ props.label }}</div></template>

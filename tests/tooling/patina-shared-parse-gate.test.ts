@@ -44,9 +44,6 @@ const LEDGER: Readonly<Record<string, number>> = {
   "rules/script/no_duplicate_attr_inheritance/template.rs": 2,
   "rules/script/no_with_defaults.rs": 1,
   "rules/script/prefer_computed/template.rs": 1,
-  // A template ref's factory imported from another module: the walk parses
-  // that module, read from disk, never a block the lint pass holds.
-  "rules/script/prefer_use_template_ref/reexports.rs": 1,
   "rules/script/template_component_bindings.rs": 7,
   "rules/script/template_scan/calls.rs": 1,
   "rules/ssr/no_browser_globals_in_ssr/script_reads.rs": 1,

@@ -7,10 +7,8 @@ use vize_carton::{FxHashMap, String, ToCompactString};
 use super::super::batch_epoch::{NO_EPOCH, current_batch_epoch};
 use super::work::{Step, count};
 
-pub(in crate::script::context) mod conditions;
+mod conditions;
 mod exports_patterns;
-mod package_specifier;
-pub(in crate::script::context) use package_specifier::split_package_specifier;
 pub(crate) mod project;
 
 use self::exports_patterns::{ExportsTypes, exports_root_types_entry, exports_types_entry};
@@ -297,6 +295,32 @@ fn resolve_bare_specifier(
         }
     }
     None
+}
+
+/// Split `@scope/name/sub/path` / `name/sub/path` into package name and
+/// subpath.
+fn split_package_specifier(specifier: &str) -> Option<(String, String)> {
+    let segment_count = if specifier.starts_with('@') { 2 } else { 1 };
+    let mut split_at = 0;
+    let mut seen = 0;
+    for (index, byte) in specifier.bytes().enumerate() {
+        if byte == b'/' {
+            seen += 1;
+            if seen == segment_count {
+                split_at = index;
+                break;
+            }
+        }
+    }
+    if seen < segment_count {
+        split_at = specifier.len();
+    }
+    let (package, subpath) = specifier.split_at_checked(split_at)?;
+    if package.is_empty() {
+        return None;
+    }
+    let subpath = subpath.trim_start_matches('/');
+    Some((package.to_compact_string(), subpath.to_compact_string()))
 }
 
 #[cfg(test)]

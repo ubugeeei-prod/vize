@@ -17,11 +17,10 @@ use super::super::composition_api::is_composition_api_module;
 /// `S` borrows the callee's names while declarations are filtered and owns
 /// them once one is kept.
 pub(super) enum Callee<S> {
-    /// Vue's `ref` or `shallowRef`.
+    /// A bare auto-imported `ref` or `shallowRef`, under existing policy.
     Vue(&'static str),
-    /// A name imported from a module (`local`, or `local.member` through a
-    /// namespace import). Its reference must reach this import before the
-    /// module's factory identity can apply, including direct Vue imports.
+    /// A canonical Vue import (`local`, or `local.member` through a namespace
+    /// import). The reference must reach this exact import binding.
     Imported {
         local: S,
         member: Option<S>,
@@ -55,8 +54,7 @@ pub(super) struct RefCallees {
     vue_imports: FxHashMap<CompactString, &'static str>,
     /// Local names of Vue namespace imports (`import * as Vue from 'vue'`).
     namespaces: FxHashSet<CompactString>,
-    /// Local names imported from other modules: a `ref` from `./local` is
-    /// Vue's only when that module re-exports it.
+    /// Other modules cannot supply Vue factory identity in this rule.
     foreign: FxHashSet<CompactString>,
 }
 
@@ -102,8 +100,7 @@ impl RefCallees {
         }
     }
 
-    /// What `callee` calls: Vue's `ref` / `shallowRef`, or a name another
-    /// module's import provides.
+    /// The canonical imported or auto-imported Vue factory this callee names.
     pub(super) fn factory<'e>(&self, callee: &'e Expression<'_>) -> Option<Callee<&'e str>> {
         match callee.get_inner_expression() {
             Expression::Identifier(identifier) => {
@@ -114,11 +111,7 @@ impl RefCallees {
                         member: None,
                         reference: identifier.span,
                     }),
-                    None if self.foreign.contains(name) => Some(Callee::Imported {
-                        local: name,
-                        member: None,
-                        reference: identifier.span,
-                    }),
+                    None if self.foreign.contains(name) => None,
                     None => vue_factory(name).map(Callee::Vue),
                 }
             }
@@ -127,15 +120,6 @@ impl RefCallees {
                     if self.namespaces.contains(namespace.name.as_str()) =>
                 {
                     vue_factory(member.property.name.as_str()).map(|_| Callee::Imported {
-                        local: namespace.name.as_str(),
-                        member: Some(member.property.name.as_str()),
-                        reference: namespace.span,
-                    })
-                }
-                Expression::Identifier(namespace)
-                    if self.foreign.contains(namespace.name.as_str()) =>
-                {
-                    Some(Callee::Imported {
                         local: namespace.name.as_str(),
                         member: Some(member.property.name.as_str()),
                         reference: namespace.span,

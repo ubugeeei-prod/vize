@@ -1,4 +1,4 @@
-//! Resolved bindings of the selected foreign factory references.
+//! Resolved bindings of the selected canonical factory references.
 //!
 //! Keep spans while collecting candidates: a later semantic build fills the
 //! AST's reference IDs. Read those IDs afterwards, once per program, without

@@ -30,10 +30,9 @@
 //!
 //! The callee is Vue's `ref` / `shallowRef` under any local name or through a
 //! Vue namespace, and the call may sit inside parentheses or a TypeScript
-//! wrapper (`as Ref<T>`, `!`). A callee imported from another module is Vue's
-//! when that module re-exports it: a package whose published entry re-exports
-//! Vue's runtime, or a project module whose re-export chain reaches Vue (see
-//! [`reexports`]). A ref whose own binding has its `.value` assigned is
+//! wrapper (`as Ref<T>`, `!`). An imported callee must reach that exact Vue
+//! import binding; a same-named local binding cannot borrow its identity.
+//! A ref whose own binding has its `.value` assigned is
 //! skipped: `useTemplateRef` returns a readonly ref, so the suggestion would
 //! break the write. A nested binding with the same name writes its own value
 //! and does not count. The suggested replacement keeps the declaration keyword
@@ -76,7 +75,7 @@ use oxc_ast_visit::{Visit, walk::walk_object_expression};
 use declarations::{Callee, RefCallees, ValueWrites, WrittenBindings};
 use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::Span;
-use vize_l0::{CompactString, FxHashSet, cstr};
+use vize_l0::{CompactString, cstr};
 
 use super::vue_object::VueObjects;
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
@@ -85,12 +84,10 @@ use crate::diagnostic::{LintDiagnostic, Severity};
 mod declarations;
 mod factory_bindings;
 mod native;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-mod reexport_tests;
-mod reexports;
 mod template_refs;
 
-pub(crate) use reexports::ReexportTables;
+#[cfg(test)]
+mod binding_tests;
 #[cfg(test)]
 mod tests;
 
@@ -160,7 +157,6 @@ impl ScriptRule for PreferUseTemplateRef {
         }
         let mut collector = DeclarationCollector {
             callees: &callees,
-            template_ref_names: &template_ref_names,
             source,
             declarations: Vec::new(),
         };
@@ -239,7 +235,7 @@ impl ScriptRule for PreferUseTemplateRef {
                     member,
                     reference,
                 } => bindings.as_ref().and_then(|bindings| {
-                    imported_factory(
+                    bound_vue_factory(
                         program,
                         sfc,
                         local.as_str(),
@@ -256,9 +252,8 @@ impl ScriptRule for PreferUseTemplateRef {
     }
 }
 
-/// The Vue factory a callee imported from another module (`local`, or
-/// `local.member` through a namespace import) re-exports.
-fn imported_factory(
+/// The canonical Vue factory whose exact import binding this call reaches.
+fn bound_vue_factory(
     program: &Program<'_>,
     sfc: SfcScriptContext<'_>,
     local: &str,
@@ -300,7 +295,7 @@ fn imported_factory(
     if super::composition_api::is_composition_api_module(source) {
         return declarations::vue_factory(export);
     }
-    reexports::imported_factory(sfc.importing_file?, source, export)
+    None
 }
 
 /// A `const <name> = ref(...)` / `shallowRef(...)` declaration that could be a
@@ -333,7 +328,6 @@ struct RefDeclaration {
 /// deliberate superset in the "patina reports more" direction.
 struct DeclarationCollector<'c, 's> {
     callees: &'c RefCallees,
-    template_ref_names: &'c FxHashSet<CompactString>,
     source: &'s str,
     declarations: Vec<RefDeclaration>,
 }
@@ -365,13 +359,6 @@ impl DeclarationCollector<'_, '_> {
             let Some(callee) = self.callees.factory(&call.callee) else {
                 continue;
             };
-            // Most imported calls are not factories: keep only those a
-            // template ref pairs with before resolving their module.
-            if matches!(callee, Callee::Imported { .. })
-                && !self.template_ref_names.contains(id.name.as_str())
-            {
-                continue;
-            }
             self.declarations.push(RefDeclaration {
                 name: CompactString::new(id.name.as_str()),
                 binding_span: id.span,

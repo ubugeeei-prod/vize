@@ -12,7 +12,6 @@ export const SOURCE_EXPORTS_PROJECT_ROOT = "imported-props-source-exports-13110"
 export const VUE_DECLARATION_PROJECT_ROOT = "vue-declaration-props-13577";
 export const ALIASED_SPECIFIER_PROJECT_ROOT = "imported-props-aliased-specifier";
 export const MODULE_SCOPED_NAMES_PROJECT_ROOT = "imported-props-module-scoped-names";
-export const VALUE_IMPORT_PROJECT_ROOT = "type-and-value-imports-13976";
 export const COMPILER_PROJECT_ADAPTER = "compiler-cli-ssr-project-v1";
 export const COMPILER_PROJECT_CONTRACT = "compiler-ssr-project-module-bytes-v1";
 const inputs = [
@@ -76,11 +75,6 @@ const moduleScopedNamesInputs = [
   ["list.ts.txt", "dependency", "list.ts"],
   ["detail.ts.txt", "dependency", "detail.ts"],
 ] as const;
-const valueImportInputs = [
-  ["Layout.vue.txt", "entry", "Layout.vue"],
-  ["tools.js.txt", "dependency", "tools.js"],
-  ["tools.d.ts.txt", "dependency", "tools.d.ts"],
-] as const;
 const cohorts = new Map<
   string,
   { inputs: readonly (readonly [string, string, string])[]; selector: string }
@@ -135,13 +129,6 @@ const cohorts = new Map<
     {
       inputs: moduleScopedNamesInputs,
       selector: "a same-named type declared by another imported module",
-    },
-  ],
-  [
-    VALUE_IMPORT_PROJECT_ROOT,
-    {
-      inputs: valueImportInputs,
-      selector: "distinct runtime implementation and declaration identities",
     },
   ],
 ]);
