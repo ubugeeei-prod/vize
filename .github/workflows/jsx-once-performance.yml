@@ -2,6 +2,9 @@ name: JSX complete source API performance
 on:
   workflow_dispatch:
     inputs:
+      review_listener_values:
+        type: boolean
+        default: false
       changed_cases:
         type: string
         default: once
@@ -27,6 +30,7 @@ jobs:
       VIZE_SOURCE_CAPTURE_NAME: capture_listener_profile
       VIZE_SOURCE_PROFILE_ENV: VIZE_LISTENER_PROFILE
       VIZE_SOURCE_FILTER_ENV: VIZE_LISTENER_FILTER
+      VIZE_REVIEW_LISTENER_VALUES: ${{ inputs.review_listener_values || false }}
       VIZE_SOURCE_CHANGE_CASES: ${{ inputs.changed_cases || 'once' }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

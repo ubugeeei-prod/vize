@@ -1,4 +1,5 @@
 import hashlib, json, os, pathlib, statistics, subprocess, time
+from jsx_listener_output import assert_listener_output
 
 root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
 out = root / 'babel-performance'
@@ -48,7 +49,7 @@ def summarize(base, head):
         assert (a['source'],a['kind'],a['mode'],a['iterations']) == (b['source'],b['kind'],b['mode'],b['iterations'])
         change_mode = os.environ.get('VIZE_SOURCE_CHANGE_CASES','babel')
         changed = ((a['mode']=='babel-vdom' and a['kind']!='static') if change_mode=='babel' else (a['kind']=='once' and a['mode'] in ['vapor','composed-vapor'])) if change_mode != 'none' else False
-        if not changed: assert a['output'] == b['output']
+        if not changed: assert_listener_output(a['output'],b['output'],a['count'],a['kind'],a['mode'])
     a = [statistics.median(r['samplesNs'])/r['iterations'] for r in base]
     b = [statistics.median(r['samplesNs'])/r['iterations'] for r in head]
     return {'count':base[0]['count'], 'kind':base[0]['kind'], 'mode':base[0]['mode'], 'baseMedianNs':statistics.median(a), 'headMedianNs':statistics.median(b), 'pairedRatio':statistics.median([y/x for x,y in zip(a,b)]), 'baseProcessMediansNs':a, 'headProcessMediansNs':b, 'baseArenaBytes':base[0]['arenaBytes'], 'headArenaBytes':head[0]['arenaBytes']}

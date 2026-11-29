@@ -1,4 +1,5 @@
 import hashlib, json, os, pathlib, shutil, statistics, subprocess, time
+from jsx_listener_output import assert_listener_output
 
 root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
 out = root / 'napi-measurements'
@@ -48,7 +49,7 @@ def summarize(base, head):
         assert (a['source'], a['kind'], a['mode'], a['iterations']) == (b['source'], b['kind'], b['mode'], b['iterations'])
         # The independent underscore fix leaves every CamelCase/once control
         # in this observer unchanged, including arbitrary Vapor listener values.
-        assert a['output'] == b['output']
+        assert_listener_output(a['output'],b['output'],a['count'],a['kind'],a['mode'])
     a = [statistics.median(row['samplesNs']) / row['iterations'] for row in base]
     b = [statistics.median(row['samplesNs']) / row['iterations'] for row in head]
     return {'count': base[0]['count'], 'kind': base[0]['kind'], 'mode': base[0]['mode'], 'baseMedianNs': statistics.median(a), 'headMedianNs': statistics.median(b), 'pairedRatio': statistics.median([y / x for x, y in zip(a, b)]), 'baseProcessMediansNs': a, 'headProcessMediansNs': b}
