@@ -22,7 +22,7 @@ jobs:
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 6f51cd987d724cdefdcf25796a9f34da93d487a0
+          ref: c7769b4a052535a4e7173c31a461e74b9ee14be6
           path: head
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
