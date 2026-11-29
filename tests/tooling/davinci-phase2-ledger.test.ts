@@ -67,7 +67,7 @@ function currentGroup(source: string, label: string) {
     "mu",
   ).exec(source);
   assert.ok(match?.groups, `missing ${label} current-ledger group`);
-  const ids =
+  const ids: string[] =
     match.groups.ids === "none" ? [] : (match.groups.ids.match(/P2-\d+(?:[ab])?/gu) ?? []);
   assert.equal(new Set(ids).size, ids.length, `${label} contains a duplicate task`);
   const declaredCount = Number(match.groups.count);

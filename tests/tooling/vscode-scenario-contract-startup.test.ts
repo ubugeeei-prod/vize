@@ -51,7 +51,7 @@ await test("the client starts with both complete original contract-hover inputs 
   try {
     prepareScenarioContracts(workspacePath);
     await runPackagedExtensionHost(
-      async (args) => {
+      async (args: string[]) => {
         if (args.includes("--install-extension")) {
           const installed = path.join(extensionsPath, "ubugeeei.vize-0.432.0");
           fs.mkdirSync(installed);

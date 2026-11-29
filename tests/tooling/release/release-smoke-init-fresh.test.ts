@@ -230,7 +230,7 @@ test("the fresh-project matrix covers every documented package manager", () => {
     .map((match) => match[1])
     .filter((value) => value !== "--package-manager <PM>");
   assert.deepEqual(documented, ["pnpm", "npm", "yarn", "bun", "vp"]);
-  const matrixManagers = new Set(FRESH_INIT_MATRIX.map((cell) => cell.packageManager));
+  const matrixManagers = new Set<string>(FRESH_INIT_MATRIX.map((cell) => cell.packageManager));
   for (const manager of documented) {
     assert.ok(matrixManagers.has(manager), `fresh-project matrix does not cover ${manager}`);
   }
@@ -258,7 +258,7 @@ test("the fresh-project matrix covers every declared project shape", () => {
 
 test("fresh-project package managers use exact Corepack runners where needed", () => {
   for (const [managerId, corepackSpec] of Object.entries(COREPACK_MANAGER_SPECS)) {
-    const manager = PACKAGE_MANAGERS[managerId];
+    const manager = PACKAGE_MANAGERS[managerId as keyof typeof PACKAGE_MANAGERS];
     assert.equal(manager.corepackSpec, corepackSpec);
     assert.deepEqual(managerCommand(manager, ["install"]), {
       command: process.platform === "win32" ? "corepack.cmd" : "corepack",
@@ -279,7 +279,7 @@ test("fresh-project package managers use exact Corepack runners where needed", (
       .YARN_ENABLE_IMMUTABLE_INSTALLS,
     "true",
   );
-  for (const managerId of ["npm", "bun", "vp"]) {
+  for (const managerId of ["npm", "bun", "vp"] as const) {
     const manager = PACKAGE_MANAGERS[managerId];
     assert.equal("corepackSpec" in manager, false, `${managerId} should keep its direct runner`);
     assert.deepEqual(managerCommand(manager, ["install"]), {
