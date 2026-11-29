@@ -20,6 +20,7 @@ void test("the scaling workflow supports isolated single and same-runner paired 
   assert.equal(inputs.runs?.default, "3");
   assert.equal(inputs.tools?.default, "");
   assert.equal(inputs.monorepo_sfcs?.default, "5000");
+  assert.equal(inputs.monorepo_packages?.default, "6");
   assert.equal(inputs.nuxt_sizes?.default, "");
   const job = workflow.jobs.measure;
   assert.equal(job?.["runs-on"], "blacksmith-32vcpu-ubuntu-2404");
@@ -34,6 +35,7 @@ void test("the scaling workflow supports isolated single and same-runner paired 
   assert.match(script, /build:native/u);
   assert.match(script, /node tools\/benchmarks\/scripts\/typecheck-scaling\.ts/u);
   assert.match(script, /--tools "\$SCALING_TOOLS"/u);
+  assert.match(script, /--monorepo-packages "\$MONOREPO_PACKAGES"/u);
   assert.ok(steps.some((step) => step.uses?.startsWith("actions/upload-artifact@")));
 
   const paired = workflow.jobs.paired;
