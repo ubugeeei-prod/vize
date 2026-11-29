@@ -25,7 +25,7 @@ mod entry;
 mod experimental_tests;
 mod expression;
 mod frozen;
-#[cfg(test)]
+#[cfg(all(test, feature = "legacy"))]
 mod historical_debug;
 #[cfg(all(test, feature = "legacy"))]
 mod legacy_tests;
