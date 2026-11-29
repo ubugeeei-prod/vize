@@ -12,17 +12,24 @@ import {
 import { observeRootWatchWarning } from "./support/native-beta-dto/historical-acknowledged-root-warning.ts";
 import { buildRoleDisposition } from "./support/native-beta-dto/role-disposition.ts";
 import { at, type Packet } from "./support/native-beta-root-warning-fixture.ts";
+import { observeExplicitIoOverlap } from "./support/native-beta-dto/native-completion-order.ts";
 
-type Args = ReturnType<typeof unavailableSdkArgs>;
+type Args = Awaited<ReturnType<typeof unavailableSdkArgs>>;
 const object = (value: unknown) => value as Packet;
 const sdk = (args: Args) => object(args[1][26]);
 const registration = (args: Args) =>
   object((object(sdk(args).params).registrations as unknown[])[0]);
 const watcher = (args: Args) =>
   object((object(registration(args).registerOptions).watchers as unknown[])[0]);
+const ackWrite = (args: Args) =>
+  args[3].find(
+    (row) =>
+      row.fd === 1 &&
+      Buffer.from(row.data).includes(Buffer.from('{"jsonrpc":"2.0","id":4,"result":null}')),
+  )!;
 
-test("complete actual SDK RPC packets remain a separate zero-stderr historical negative", () => {
-  const args = unavailableSdkArgs();
+test("complete actual SDK RPC packets remain a separate zero-stderr historical negative", async () => {
+  const args = await unavailableSdkArgs();
   assert.throws(() => historicalWarningTranscript(args[0], args[1], args[2], args[6], "required"));
   assert.throws(() =>
     Reflect.apply(historicalWarningTranscript, null, [
@@ -48,7 +55,9 @@ test("complete actual SDK RPC packets remain a separate zero-stderr historical n
   assert.deepEqual(result, observeRootWatchWarning(...args));
   assert.deepEqual(result, observeRegisteredUnavailableRootWarning(...args));
   assert.deepEqual(result, observeRegisteredUnavailableSdkRootWarning(...args));
-  assert.equal(result.kind, "registered-unavailable-sdk-root-warning");
+  assert.equal(result.kind, "registered-unavailable-sdk-shutdown-overlap");
+  assert.equal(result.shutdownEofOverlap!.kind, "explicit-io-entry-overlap");
+  assert.equal(result.shutdownAckWrite!.data.byteLength, 60);
   assert.equal(result.completedStderr.bytes, 0);
   assert.equal(result.completedStderr.hex, "");
   assert.deepEqual(result.completedStderrWrites, []);
@@ -88,7 +97,120 @@ test("complete actual SDK RPC packets remain a separate zero-stderr historical n
     assert.equal(disposition[key], false);
 });
 
-test("SDK-only opt-in rejects role, source, image, project, payload, order and pair mutants", () => {
+test("overlap requires original same-capture entry and explicit-return capabilities", async () => {
+  const mutations: Array<[string, (args: Args) => void]> = [
+    [
+      "ACK entry equals EOF",
+      (a) => {
+        ackWrite(a).at = a[4][0]!.at;
+      },
+    ],
+    [
+      "ACK entry follows EOF",
+      (a) => {
+        ackWrite(a).at = at(41);
+      },
+    ],
+    [
+      "ACK return equals EOF entry",
+      (a) => {
+        ackWrite(a).completion!.returnedAt = at(40);
+        ackWrite(a).completion!.returnedBy!.at = at(40);
+      },
+    ],
+    [
+      "ACK completed before EOF entry",
+      (a) => {
+        ackWrite(a).completion!.returnedAt = at(39);
+        ackWrite(a).completion!.returnedBy!.at = at(39);
+      },
+    ],
+    [
+      "ACK return equals EOF return",
+      (a) => {
+        ackWrite(a).completion!.returnedAt = at(45);
+        ackWrite(a).completion!.returnedBy!.at = at(45);
+      },
+    ],
+    [
+      "ACK return follows EOF return",
+      (a) => {
+        ackWrite(a).completion!.returnedAt = at(46);
+        ackWrite(a).completion!.returnedBy!.at = at(46);
+      },
+    ],
+    [
+      "missing ACK completion",
+      (a) => {
+        ackWrite(a).completion = undefined;
+      },
+    ],
+    [
+      "missing ACK entry",
+      (a) => {
+        ackWrite(a).mergedEntry = undefined;
+      },
+    ],
+    [
+      "foreign ACK entry",
+      (a) => {
+        ackWrite(a).mergedEntry = { ...ackWrite(a).mergedEntry! };
+      },
+    ],
+    [
+      "foreign EOF completion",
+      (a) => {
+        a[4][0]!.completion!.merged = { ...a[4][0]!.completion!.merged! };
+      },
+    ],
+    [
+      "missing EOF completion",
+      (a) => {
+        a[4][0]!.completion!.merged = undefined;
+      },
+    ],
+    [
+      "borrowed return",
+      (a) => {
+        ackWrite(a).completion!.merged = a[3][0]!.completion!.merged;
+      },
+    ],
+    [
+      "foreign ACK return line",
+      (a) => {
+        ackWrite(a).line += 1;
+      },
+    ],
+    [
+      "same-thread overlap",
+      (a) => {
+        a[4][0]!.tid = ackWrite(a).tid;
+      },
+    ],
+    [
+      "missing EOF entry span",
+      (a) => {
+        a[4][0]!.startedLine = a[4][0]!.line;
+      },
+    ],
+  ];
+  for (const [name, mutate] of mutations) {
+    const args = await unavailableSdkArgs();
+    mutate(args);
+    assert.throws(
+      () => observeExplicitIoOverlap(ackWrite(args), args[4][0]!),
+      assert.AssertionError,
+      name,
+    );
+  }
+  const args = await unavailableSdkArgs(),
+    foreign = await unavailableSdkArgs(100);
+  args[4][0]!.mergedEntry = foreign[4][0]!.mergedEntry;
+  args[4][0]!.completion!.merged = foreign[4][0]!.completion!.merged;
+  assert.throws(() => observeExplicitIoOverlap(ackWrite(args), args[4][0]!), /capture/);
+});
+
+test("SDK-only opt-in rejects role, source, image, project, payload, order and pair mutants", async () => {
   const mutations: Array<[string, (args: Args) => void]> = [
     [
       "after",
@@ -200,7 +322,7 @@ test("SDK-only opt-in rejects role, source, image, project, payload, order and p
     ],
   ];
   for (const [name, mutate] of mutations) {
-    const args = unavailableSdkArgs();
+    const args = await unavailableSdkArgs();
     mutate(args);
     assert.throws(
       () => observeRegisteredUnavailableSdkRootWarning(...args),
@@ -211,12 +333,34 @@ test("SDK-only opt-in rejects role, source, image, project, payload, order and p
   }
 });
 
-test("no completed stderr or unknown-write mutation can become this zero-credit observation", () => {
+test("no completed stderr or unknown-write mutation can become this zero-credit observation", async () => {
   const mutations: Array<[string, (args: Args) => void]> = [
     [
       "missing warning",
       (a) => {
         a[5].unknownWrites = [];
+      },
+    ],
+    [
+      "ACK write has an extra observed byte",
+      (a) => {
+        ackWrite(a).data = Buffer.from(
+          'Content-Length: 39\r\n\r\n{"jsonrpc":"2.0","id":4,"result":null} ',
+        );
+      },
+    ],
+    [
+      "ACK fragmented into synthetic spans",
+      (a) => {
+        const write = ackWrite(a);
+        a[3] = a[3].flatMap((row) =>
+          row === write
+            ? [
+                { ...row, data: row.data.subarray(0, 20) },
+                { ...row, data: row.data.subarray(20) },
+              ]
+            : [row],
+        );
       },
     ],
     [
@@ -335,7 +479,7 @@ test("no completed stderr or unknown-write mutation can become this zero-credit 
     ],
   ];
   for (const [name, mutate] of mutations) {
-    const args = unavailableSdkArgs();
+    const args = await unavailableSdkArgs();
     mutate(args);
     assert.throws(
       () => observeRegisteredUnavailableSdkRootWarning(...args),

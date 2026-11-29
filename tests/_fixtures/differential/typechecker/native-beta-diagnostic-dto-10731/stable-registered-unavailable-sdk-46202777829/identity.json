@@ -59,13 +59,34 @@
     "entry": {
       "line": 24,
       "at": "1795913090.694054",
-      "raw": "1795913090.694054 read(0,  <unfinished ...>"
+      "raw": "1795913090.694054 read(0,  <unfinished ...>",
+      "mergedLine": 4888
     },
     "explicitReturn": {
       "line": 25,
       "at": "1795913090.694218",
-      "raw": "1795913090.694218 <... read resumed>\"\", 4096) = 0"
+      "raw": "1795913090.694218 <... read resumed>\"\", 4096) = 0",
+      "mergedLine": 4900
     },
-    "classification": "Observed explicit EOF return; unknown warning delivery is still unobserved; no lifecycle qualification"
+    "classification": "Observed explicit EOF return; unknown warning delivery is still unobserved; no lifecycle qualification",
+    "lineMapSha256": "644a3ed28bec6067746505b7f88f0e2c69ef5c4e94a2299628736e8711d5d56d"
+  },
+  "actualShutdownAck": {
+    "tid": 19987,
+    "file": "before-7.0.2/native-trace-derived/syscalls.19987",
+    "fileSha256": "eaafb5f5df90250d804909dc2355ffc0d46e07f7698969dff63423023b24ebd4",
+    "entryDerivedLine": 91,
+    "entryMergedLine": 4887,
+    "returnDerivedLine": 92,
+    "returnMergedLine": 4889,
+    "entryRaw": "1795913090.694048 write(1, \"\\x43\\x6f\\x6e\\x74\\x65\\x6e\\x74\\x2d\\x4c\\x65\\x6e\\x67\\x74\\x68\\x3a\\x20\\x33\\x38\\x0d\\x0a\\x0d\\x0a\\x7b\\x22\\x6a\\x73\\x6f\\x6e\\x72\\x70\\x63\\x22\\x3a\\x22\\x32\\x2e\\x30\\x22\\x2c\\x22\\x69\\x64\\x22\\x3a\\x34\\x2c\\x22\\x72\\x65\\x73\\x75\\x6c\\x74\\x22\\x3a\\x6e\\x75\\x6c\\x6c\\x7d\", 60 <unfinished ...>",
+    "returnRaw": "1795913090.694058 <... write resumed>) = 60",
+    "decodedWrite": "Content-Length: 38\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":null}"
+  },
+  "observedOrdering": {
+    "kind": "ack-write-eof-read-overlap",
+    "mergedCaptureSha256": "e49532ecf0d53a85062de6fff14705faf90f6965c218e9587259f64507d66e35",
+    "mergedLines": [4887, 4888, 4889, 4900, 4906, 4907],
+    "scope": "Observed entry/return spans only; warning delivery and native/lifecycle/registration qualification remain false."
   }
 }

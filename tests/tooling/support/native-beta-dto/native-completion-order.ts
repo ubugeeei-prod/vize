@@ -30,6 +30,56 @@ export const registerMergedPoint = (point: object) => verifiedMergedPoints.add(p
 export const registerMergedCompletion = (completion: object) =>
   verifiedMergedCompletions.add(completion);
 
+/** An observed syscall overlap, never an inferred kernel return or lifecycle pass. */
+export function observeExplicitIoOverlap(
+  first: NativeTimedObservation,
+  second: NativeTimedObservation,
+) {
+  assert.notEqual(first.tid, second.tid, "overlap requires distinct owned threads");
+  const entries = [first.mergedEntry, second.mergedEntry];
+  const completions = [first.completion?.merged, second.completion?.merged];
+  for (const entry of entries)
+    assert.ok(entry && verifiedMergedPoints.has(entry), "raw-derived overlap entry required");
+  for (const completion of completions)
+    assert.ok(
+      completion && verifiedMergedCompletions.has(completion),
+      "raw-derived overlap completion required",
+    );
+  const capture = entries[0]!.captureSha256;
+  assert.ok(
+    [...entries, ...completions].every((row) => row!.captureSha256 === capture),
+    "one original overlap capture required",
+  );
+  for (const [index, row] of [first, second].entries()) {
+    assert.equal(completions[index]!.entryLine, entries[index]!.line);
+    assert.ok(row.completion && row.completion.returnedAt !== null);
+    const returned = row.completion.returnedBy;
+    assert.ok(returned && returned.basis === "explicit-resume");
+    assert.equal(returned.at, row.completion.returnedAt);
+    assert.equal(returned.line, row.line);
+    assert.ok(typeof row.startedLine === "number" && row.startedLine < row.line);
+  }
+  assert.ok(entries[0]!.line < entries[1]!.line);
+  assert.ok(entries[1]!.line < completions[0]!.completionLine);
+  assert.ok(completions[0]!.completionLine < completions[1]!.completionLine);
+  const time = (at: string) => {
+    assert.match(at, /^[0-9]+\.[0-9]{6}$/u);
+    return BigInt(at.replace(".", ""));
+  };
+  assert.ok(time(first.at) < time(second.at));
+  assert.ok(time(second.at) < time(first.completion!.returnedAt!));
+  assert.ok(time(first.completion!.returnedAt!) < time(second.completion!.returnedAt!));
+  return {
+    kind: "explicit-io-entry-overlap" as const,
+    captureSha256: capture,
+    first,
+    second,
+    nativeQualification: false as const,
+    lifecyclePass: false as const,
+    registrationPass: false as const,
+  };
+}
+
 export function requireCompletedBefore(
   earlier: NativeTimedObservation,
   later: NativeTimedObservation,

@@ -61,8 +61,8 @@ export const watcherSuccessor = {
   ioSha256: "ab25ff3e4520ddc1fde4f1bd5b4ba08774c3302ad6edc8bb48e00f4112eca82b",
   ioRuntimeSha256: "b51ffbcd2dd5cd6de0e859e749c3b42ec0b9d7db3a8fac55380b0a1cc4a604d7",
   completionOrderPath: "tests/tooling/support/native-beta-dto/native-completion-order.ts",
-  completionOrderSha256: "b5fcbd717f1f0d377c39a904a4702cfb40412acda94f07540758049adb9340e8",
-  completionOrderRuntimeSha256: "b4adc3b92daf0b62b3982d2234be0b2cc0fb8bec0f4b89e5f96b2065b0ef1e11",
+  completionOrderSha256: "d3e27d34d37d9401241f15feae78a7c8cc0ec100c6a22a18a1dde5768b511032",
+  completionOrderRuntimeSha256: "398311a8c609e8bde561a5c5a3d7303e2ca4f4491e98362523d5db5a2c4d11d3",
   nativeFramesPath: "tests/tooling/support/native-beta-dto/native-frames.ts",
   nativeFramesSha256: "c87cef00444b0d25dd3fdde0f0a15031914dcda05eb8e9dc4b8d910fdf4a7d9a",
   nativeFramesRuntimeSha256: "9b885b5dccd2e54d28aa9754b281440066726bc634d78cf848a5e658c27fe220",
@@ -127,8 +127,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.ts",
-    "adb0ee560a80ebbded7adc50eb53429d67489a04064ae1ec48c7140ee75c36e5",
-    "ceb103a549b8b894dcc0f6ed204dd8cc055a1da195168e32e42b1cb4683f77d6",
+    "fa006d73d06d8c7e6716ab32bd29ccfbd41d02d47266287ba33442962c4fe375",
+    "84a4ea82f38e0338f770d8e041684b35b0382eb89426ee2f362d35ad6d0c4dc0",
   ],
   [
     "tests/tooling/support/native-beta-dto/exit-teardown.ts",

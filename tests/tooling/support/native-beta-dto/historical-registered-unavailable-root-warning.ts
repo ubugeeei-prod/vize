@@ -11,6 +11,7 @@ import { requireCompletedBefore, requireObservedEntryBefore } from "./native-io.
 import { micros, timedPackets } from "./stable-watcher-timing.ts";
 import { requireExitTeardownUnfinished } from "./exit-teardown.ts";
 import { verifyNativeRelations } from "./stable-watcher-boundary.ts";
+import { observeExplicitIoOverlap } from "./native-completion-order.ts";
 
 const one = <T>(rows: readonly T[]): T => {
   assert.equal(rows.length, 1);
@@ -116,7 +117,22 @@ function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
     assert.ok(eof.completion.returnedBy);
   }
   for (const part of watcherAck.parts) requireCompletedBefore(part, eof);
-  for (const part of shutdownAck.parts) requireCompletedBefore(part, eof);
+  const shutdownEofOverlap = sdkBoundary
+    ? observeExplicitIoOverlap(one(shutdownAck.parts), eof)
+    : null;
+  let shutdownAckWrite: (typeof io)[number] | undefined;
+  if (shutdownEofOverlap) {
+    const ack = shutdownEofOverlap.first;
+    const write = one(io.filter((row) => row.tid === ack.tid && row.line === ack.line));
+    assert.equal(write.op, "write");
+    assert.equal(write.fd, 1);
+    assert.equal(write.completion, ack.completion);
+    const body = Buffer.from(JSON.stringify(proof.shutdownAck));
+    const frame = Buffer.concat([Buffer.from(`Content-Length: ${body.length}\r\n\r\n`), body]);
+    assert.equal(frame.length, 60);
+    assert.deepEqual(Buffer.from(write.data), frame);
+    shutdownAckWrite = write;
+  } else for (const part of shutdownAck.parts) requireCompletedBefore(part, eof);
   assert.ok(micros(eof.at) < micros(watchLog.at));
 
   const stderrRows = io.filter((row) => row.op === "write" && row.fd === 2);
@@ -144,8 +160,12 @@ function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
   assert.equal(attempt.requestedBytes, historicalRootWarning.length);
   if (sdkBoundary) {
     assert.ok(micros(eof.at) < micros(attempt.at));
+    assert.ok(micros(eof.completion!.returnedAt!) < micros(attempt.at));
+    assert.ok(micros(attempt.at) < micros(group.at));
     requireObservedEntryBefore(eof, attempt);
     requireCompletedBefore(eof, attempt);
+    assert.equal(attempt.tid, shutdownEofOverlap!.first.tid);
+    assert.ok(shutdownEofOverlap!.first.line < (attempt.startedLine ?? attempt.line));
   }
   if (stderr) {
     assert.equal(stderr.tid, attempt.tid);
@@ -158,7 +178,7 @@ function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
   return {
     schema: "vize.nativeStableWatcher.registeredUnavailableRootWarning.v1",
     kind: sdkBoundary
-      ? ("registered-unavailable-sdk-root-warning" as const)
+      ? ("registered-unavailable-sdk-shutdown-overlap" as const)
       : ("registered-unavailable-root-warning" as const),
     context,
     nativeQualification: false,
@@ -196,8 +216,9 @@ function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
     ...(proof.postShutdownSdkObservation
       ? { postShutdownSdkObservation: proof.postShutdownSdkObservation }
       : {}),
+    ...(shutdownEofOverlap ? { shutdownEofOverlap, shutdownAckWrite } : {}),
     scope: sdkBoundary
-      ? "Immutable baseline refusal only: no completed stderr bytes, one unknown 32-byte warning and the exact unanswered post-shutdown SDK watcher. No newline, EOF return, delivery or cancellation is inferred."
+      ? "Immutable baseline refusal only: observed ACK-write/EOF-read entry overlap with explicit returns, zero completed stderr, one unknown 32-byte warning and the exact unanswered SDK watcher. No newline, EOF return, delivery or cancellation is inferred."
       : "Immutable baseline refusal only: the RPC watch log is complete, but the 32-byte stderr write result and delivery remain unknown. Merged order proves only completed newline before warning entry before exit-request entry.",
   };
 }
