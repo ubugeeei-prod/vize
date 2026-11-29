@@ -116,6 +116,7 @@ jobs {
         env {
           VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE = "${{ runner.temp }}/mounted-runtime-producer-failures"
           VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE_FAILURES_ONLY = "1"
+          VIZE_IMPORTED_RAW_CAPTURE = "${{ github.workspace }}/target/nextest/${{ env.NEXTEST_PROFILE }}/imported-raw-callback/${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.cohort }}"
         }
         run = ci.workflowScript("build-and-run-the-affected-rust-test-cohort.sh")
       }
