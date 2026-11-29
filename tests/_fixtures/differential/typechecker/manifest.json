@@ -72420,6 +72420,226 @@
       }
     },
     {
+      "id": "typechecker/strict-attrs-merge-props/aliased-merge-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "strict-attrs-merge-props/tsconfig.json.txt",
+          "sha256": "b4ea9aa6b4803df27af92b3e8e18feadacfd039531b8e0bd2475863faa333229"
+        },
+        {
+          "file": "merge.ts",
+          "path": "strict-attrs-merge-props/merge.ts.txt",
+          "sha256": "2a5d36e20c046ee2ee1fd1c405b07d95704505db529cbe8c93efa96d311195c6"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "strict-attrs-merge-props/Bar.vue.txt",
+          "sha256": "15d56b7b19f238fbd1054192b38177cc2245d64d3790f80e5e7cc75643af1aaf"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "strict-attrs-merge-props/AliasedMergeProps.vue.txt",
+          "sha256": "90f1ed12fee2704105fbbd78753ad6d59d3845ffe094756374f14d3feed1afad"
+        },
+        {
+          "file": "App.vue",
+          "path": "strict-attrs-merge-props/Attribute.vue.txt",
+          "sha256": "b6d7f53b54ef1e476cb5b1f4dcad02231f3036bebf8965dfd27f08ebeacb7032"
+        },
+        {
+          "file": "cases.json",
+          "path": "strict-attrs-merge-props/cases.json",
+          "sha256": "c96dcac4e651af19ec83fcb55275bc925fe23beb875249b41282440a7408ae1b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded; with strictComponentAttrs, an aliased Vue mergeProps import given $attrs beside other props forwards the root component's props. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/strict-attrs-merge-props/foreign-merge-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "strict-attrs-merge-props/tsconfig.json.txt",
+          "sha256": "b4ea9aa6b4803df27af92b3e8e18feadacfd039531b8e0bd2475863faa333229"
+        },
+        {
+          "file": "merge.ts",
+          "path": "strict-attrs-merge-props/merge.ts.txt",
+          "sha256": "2a5d36e20c046ee2ee1fd1c405b07d95704505db529cbe8c93efa96d311195c6"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "strict-attrs-merge-props/Bar.vue.txt",
+          "sha256": "15d56b7b19f238fbd1054192b38177cc2245d64d3790f80e5e7cc75643af1aaf"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "strict-attrs-merge-props/ForeignMergeProps.vue.txt",
+          "sha256": "d2c7229368b181b9852bef6afdaf9e30371ca74aec8b1585b0f82fc088d5e526"
+        },
+        {
+          "file": "App.vue",
+          "path": "strict-attrs-merge-props/Attribute.vue.txt",
+          "sha256": "b6d7f53b54ef1e476cb5b1f4dcad02231f3036bebf8965dfd27f08ebeacb7032"
+        },
+        {
+          "file": "cases.json",
+          "path": "strict-attrs-merge-props/cases.json",
+          "sha256": "c96dcac4e651af19ec83fcb55275bc925fe23beb875249b41282440a7408ae1b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded; with strictComponentAttrs, a mergeProps imported from another module forwards nothing, so the root's prop stays unknown. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/strict-attrs-merge-props/merge-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "strict-attrs-merge-props/tsconfig.json.txt",
+          "sha256": "b4ea9aa6b4803df27af92b3e8e18feadacfd039531b8e0bd2475863faa333229"
+        },
+        {
+          "file": "merge.ts",
+          "path": "strict-attrs-merge-props/merge.ts.txt",
+          "sha256": "2a5d36e20c046ee2ee1fd1c405b07d95704505db529cbe8c93efa96d311195c6"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "strict-attrs-merge-props/Bar.vue.txt",
+          "sha256": "15d56b7b19f238fbd1054192b38177cc2245d64d3790f80e5e7cc75643af1aaf"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "strict-attrs-merge-props/MergeProps.vue.txt",
+          "sha256": "4114ed009a429d7074c96f02cfe94991dae70da6a95375db41dfb70758f6d041"
+        },
+        {
+          "file": "App.vue",
+          "path": "strict-attrs-merge-props/Attribute.vue.txt",
+          "sha256": "b6d7f53b54ef1e476cb5b1f4dcad02231f3036bebf8965dfd27f08ebeacb7032"
+        },
+        {
+          "file": "cases.json",
+          "path": "strict-attrs-merge-props/cases.json",
+          "sha256": "c96dcac4e651af19ec83fcb55275bc925fe23beb875249b41282440a7408ae1b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded; with strictComponentAttrs, $attrs passed to Vue's mergeProps forwards the root component's props, so its declared prop is a known attribute. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/strict-attrs-merge-props/unknown-attribute",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "strict-attrs-merge-props/tsconfig.json.txt",
+          "sha256": "b4ea9aa6b4803df27af92b3e8e18feadacfd039531b8e0bd2475863faa333229"
+        },
+        {
+          "file": "merge.ts",
+          "path": "strict-attrs-merge-props/merge.ts.txt",
+          "sha256": "2a5d36e20c046ee2ee1fd1c405b07d95704505db529cbe8c93efa96d311195c6"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "strict-attrs-merge-props/Bar.vue.txt",
+          "sha256": "15d56b7b19f238fbd1054192b38177cc2245d64d3790f80e5e7cc75643af1aaf"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "strict-attrs-merge-props/MergeProps.vue.txt",
+          "sha256": "4114ed009a429d7074c96f02cfe94991dae70da6a95375db41dfb70758f6d041"
+        },
+        {
+          "file": "App.vue",
+          "path": "strict-attrs-merge-props/UnknownAttribute.vue.txt",
+          "sha256": "0c78aa3d19e9bbaa5510ba5233943ed5db509f13b46c359723f554cf20f7e320"
+        },
+        {
+          "file": "cases.json",
+          "path": "strict-attrs-merge-props/cases.json",
+          "sha256": "c96dcac4e651af19ec83fcb55275bc925fe23beb875249b41282440a7408ae1b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded; with strictComponentAttrs, a name the mergeProps-forwarded root does not declare stays an unknown attribute. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/symlinked-source-ownership-13090/reported-project",
       "state": "active",
       "targets": [
