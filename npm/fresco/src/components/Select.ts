@@ -19,6 +19,7 @@ import {
   type RuntimeCollectionBy,
 } from "./collection-values.js";
 
+/** Labelled selectable value with stable render identity and disabled state. */
 export interface SelectOption<Value = string> {
   /** Stable render identity when the value is not a Vue vnode key. */
   key?: string | number | symbol;
@@ -27,33 +28,58 @@ export interface SelectOption<Value = string> {
   disabled?: boolean;
 }
 
+/** Object property accepted as the selected-value comparison key. */
 export type SelectValueKey<Value> = CollectionValueKey<Value>;
+/** Property-key or callback policy for comparing selected values. */
 export type SelectBy<Value> = CollectionBy<Value>;
 
+/** Options, selected value, comparison policy, focus, and appearance for Select. */
 export interface SelectProps<Value = string> {
   /** Options to display */
   options: readonly SelectOption<Value>[];
-  /** Currently selected value */
+  /** Currently selected value
+   * @default undefined
+   */
   modelValue?: Value;
-  /** Compare values by an object key or a custom equality function */
+  /** Compare values by an object key or a custom equality function
+   * @default undefined
+   */
   by?: SelectBy<Value>;
-  /** Placeholder text */
+  /** Reserved placeholder value; the current renderer does not display it.
+   * @default "Select an option"
+   */
   placeholder?: string;
-  /** Maximum visible options before the selection window scrolls */
+  /** Maximum visible options before the selection window scrolls
+   * @default undefined
+   */
   maxHeight?: number;
-  /** Whether the select is focused */
+  /** Whether the select is focused
+   * @default false
+   */
   focused?: boolean;
-  /** Indicator for selected item */
+  /** Indicator for the highlighted item.
+   * @default "> "
+   */
   indicator?: string;
-  /** Indicator for unselected item */
+  /** Indicator for items outside the highlight.
+   * @default "  "
+   */
   indicatorEmpty?: string;
-  /** Foreground color */
+  /** Foreground color
+   * @default undefined
+   */
   fg?: string;
-  /** Background color */
+  /** Background color
+   * @default undefined
+   */
   bg?: string;
-  /** Selected item foreground color */
+  /** Highlighted item foreground color.
+   * @default "cyan"
+   */
   selectedFg?: string;
-  /** Selected item background color */
+  /** Highlighted item background color.
+   * @default undefined
+   */
   selectedBg?: string;
 }
 
@@ -65,6 +91,7 @@ function optionKey(option: SelectOption<unknown>, index: number): string | numbe
     : index;
 }
 
+/** Navigate enabled options and emit the selected terminal option value. */
 export const Select = defineComponent({
   name: "Select",
   props: {
