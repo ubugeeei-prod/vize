@@ -144,21 +144,12 @@ fn compat(source: &str, options: &DomCompilerOptions) -> Option<(String, String)
 
 /// The native emitter's render code and the map of its recorded links.
 fn recorded(source: &str, surface: &Surface) -> Option<(String, String)> {
-    recorded_with_progress(source, surface, |_| {})
-}
-
-fn recorded_with_progress(
-    source: &str,
-    surface: &Surface,
-    progress: impl Fn(&str),
-) -> Option<(String, String)> {
     let allocator = Allocator::new();
     let mut caps = LegacyCaps::VUE3;
     if !surface.compat.prefix_identifiers {
         caps.supports_filters = false;
         caps.space_separated_filter_args = false;
     }
-    progress("before-recorded-emit");
     let recorded = emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax(
         &allocator,
         source,
@@ -170,7 +161,6 @@ fn recorded_with_progress(
         TemplateSyntaxMode::Standard,
     )
     .ok()?;
-    progress("before-plain-emit");
     let plain = emit_dom_source_with_options_captured_slot_scope_environment_and_syntax(
         &allocator,
         source,
@@ -185,9 +175,7 @@ fn recorded_with_progress(
     .expect("the unrecorded emit accepts what the recorded one does");
     assert_eq!(plain, recorded.emit, "recording changed the emitted module");
     let code = recorded.emit.code;
-    progress("before-recorded-map");
     let map = EmitDocument::from_parts(code.clone(), recorded.links).source_map(FILENAME, source);
-    progress("before-recorded-helper-return");
     Some((code, map))
 }
 
@@ -232,45 +220,49 @@ fn assert_recorded_maps(cases: &[(&str, &str)]) -> usize {
 
 #[test]
 fn recorded_cached_trees_keep_deep_links_on_a_small_stack() {
+    let reference_surface = surfaces()
+        .into_iter()
+        .find(|surface| surface.compat.inline)
+        .expect("the setup-inline surface records cached trees");
+    // The legacy compatibility entry has no outer stack guard. Keep its
+    // identical reference on the caller's ordinary stack; the recorded emit,
+    // plain emit, map construction and equality checks stay on the small one.
+    let cases = [1, 2].map(|siblings| {
+        let mut source = String::from("<div>");
+        for _ in 0..siblings {
+            for _ in 0..512 {
+                source.push_str("<span>");
+            }
+            source.push_str("leaf");
+            for _ in 0..512 {
+                source.push_str("</span>");
+            }
+        }
+        // A dynamic sibling prevents the single-child case from taking
+        // the all-static cached-array path too.
+        if siblings == 1 {
+            source.push_str("{{ msg }}");
+        }
+        source.push_str("</div>");
+        let reference = compat(&source, &reference_surface.compat).expect("deep compatibility map");
+        (siblings, source, reference)
+    });
     std::thread::Builder::new()
         .stack_size(256 * 1024)
-        .spawn(|| {
+        .spawn(move || {
             let surface = surfaces()
                 .into_iter()
                 .find(|surface| surface.compat.inline)
                 .expect("the setup-inline surface records cached trees");
             // Single cached children and cached sibling arrays share the link walk.
-            for siblings in [1, 2] {
-                let mut source = String::from("<div>");
-                for _ in 0..siblings {
-                    for _ in 0..512 {
-                        source.push_str("<span>");
-                    }
-                    source.push_str("leaf");
-                    for _ in 0..512 {
-                        source.push_str("</span>");
-                    }
-                }
-                // A dynamic sibling prevents the single-child case from taking
-                // the all-static cached-array path too.
-                if siblings == 1 {
-                    source.push_str("{{ msg }}");
-                }
-                source.push_str("</div>");
-                let (code, map) = recorded_with_progress(&source, &surface, |stage| {
-                    eprintln!("deep cached links: siblings={siblings}, stage={stage}");
-                })
-                .expect("deep recorded tree");
-                eprintln!("deep cached links: siblings={siblings}, stage=after-recorded-helper");
+            for (siblings, source, reference) in cases {
+                let (code, map) = recorded(&source, &surface).expect("deep recorded tree");
                 assert_eq!(code.matches("_cache[").count(), 2);
                 assert_eq!(
                     code.matches("[...(_cache[").count(),
                     usize::from(siblings == 2)
                 );
                 assert_eq!(code.matches("\"span\"").count(), siblings * 512);
-                eprintln!("deep cached links: siblings={siblings}, stage=before-compat");
-                let reference = compat(&source, &surface.compat).expect("deep compatibility map");
-                eprintln!("deep cached links: siblings={siblings}, stage=after-compat");
                 assert_eq!(
                     (code, map),
                     reference,
