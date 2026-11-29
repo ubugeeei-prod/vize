@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import type { CustomBlockInfo, NativeCustomBlockInfo } from "./sfc-types.ts";
 
 const RESERVED_BLOCK_TYPES = new Set(["style", "script", "template"]);
@@ -57,12 +60,24 @@ export function customBlockQuery(block: CustomBlockInfo, index: number): string 
   return parts.join("&");
 }
 
+/**
+ * The file a custom block's module is: the SFC, or the file a `src` block
+ * names. A `src` that no file answers is an alias or a package specifier, which
+ * the host resolves as it resolves any import of the SFC.
+ */
+export function customBlockFile(filePath: string, block: CustomBlockInfo): string {
+  if (!block.src) return filePath;
+  const file = path.resolve(path.dirname(filePath), block.src);
+  if (!block.src.startsWith(".") && !fs.existsSync(file)) return block.src;
+  return file.replaceAll("\\", "/");
+}
+
 export function customBlockRequest(
   filePath: string,
   block: CustomBlockInfo,
   index: number,
 ): string {
-  return `${filePath}?${customBlockQuery(block, index)}`;
+  return `${customBlockFile(filePath, block)}?${customBlockQuery(block, index)}`;
 }
 
 /** Import plus call, matching the rspack custom-block wiring. */
