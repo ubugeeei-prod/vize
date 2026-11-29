@@ -1,9 +1,6 @@
 name: Patina projection owner qualification
 on:
   workflow_dispatch:
-  push:
-    branches: [test/jsx-listener-performance]
-    paths: [.github/workflows/patina-markup-qualification.yml]
 permissions:
   contents: read
 env:
@@ -19,11 +16,11 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 46c7ce089a7
+          ref: 46c7ce089a7246f7b96445532bb586a167f338d4
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ab178db45f
+          ref: ab178db45ff99a0f399a23bdef7e5481e39dc077
           path: head
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
