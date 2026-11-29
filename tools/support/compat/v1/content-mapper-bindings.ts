@@ -296,17 +296,6 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
     ],
   },
   {
-    obligations: ["generated-file-filtering"],
-    candidateSource: CANDIDATE,
-    receipts: [
-      host(
-        `${CLI}directive_tables::directive_tables_keep_files_checked_and_hide_only_unmapped_scaffolding`,
-        `${CLI}semantic_compile_errors_12522::the_reported_project_shows_the_compile_error_and_the_other_files_type_error`,
-        "content_mapper_tsgo_build::standard_tsgo_emits_authored_vue_declaration_maps",
-      ),
-    ],
-  },
-  {
     // Node serves the freshly installed package to the exact tsgo host. Bun
     // launches the same packaged entry.
     obligations: ["node-bun-hosts"],

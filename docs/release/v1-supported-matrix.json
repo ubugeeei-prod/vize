@@ -26034,38 +26034,10 @@
           "crates/vize/tests/content_mapper_tsgo_cli/semantic_compile_errors_12522.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": "571125939f48cfee02d11296c42ac315d5628499",
-        "candidateRuns": [
-          {
-            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
-            "runId": 46268086727,
-            "runAttempt": 1
-          }
-        ],
-        "receipts": [
-          {
-            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
-            "runId": 46268086727,
-            "runAttempt": 1,
-            "job": "exact-tsgo-project",
-            "artifact": "content-mapper-owner-46268086727-1",
-            "digest": "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
-            "steps": ["Run standard project and declaration conformance"],
-            "cases": [],
-            "log": {
-              "command": "run-standard-project-and-declaration-conformance.sh",
-              "environment": {
-                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
-              },
-              "cases": [
-                "content_mapper_tsgo_cli::directive_tables::directive_tables_keep_files_checked_and_hide_only_unmapped_scaffolding",
-                "content_mapper_tsgo_cli::semantic_compile_errors_12522::the_reported_project_shows_the_compile_error_and_the_other_files_type_error",
-                "content_mapper_tsgo_build::standard_tsgo_emits_authored_vue_declaration_maps"
-              ]
-            }
-          }
-        ],
-        "qualification": "bound"
+        "candidateSource": null,
+        "candidateRuns": [],
+        "receipts": [],
+        "qualification": "unbound"
       }
     ],
     "lifecycle": [
@@ -26248,8 +26220,8 @@
       "lifecycle": 1,
       "performance": 1,
       "runtimeAndCorpus": 2,
-      "unbound": 11,
-      "bound": 33,
+      "unbound": 12,
+      "bound": 32,
       "complete": 0
     }
   },
