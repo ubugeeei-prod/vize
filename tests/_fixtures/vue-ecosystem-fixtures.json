@@ -1023,6 +1023,13 @@
         "packageManager": "pnpm",
         "packageManagerVersion": "10.26.1",
         "lockfile": "pnpm-lock.yaml",
+        "baseline": {
+          "provider": "vue-language-tools-6371",
+          "prepare": [
+            ["pnpm", "--filter", "vuetify", "run", "build:lib"],
+            ["pnpm", "--filter", "vuetify", "run", "build:types:lib"]
+          ]
+        },
         "targets": [
           {
             "id": "lib",
@@ -1032,11 +1039,7 @@
           {
             "id": "docs",
             "tsconfig": "packages/docs/tsconfig.json",
-            "corpusGlobs": ["packages/docs/src/**/*.vue"],
-            "configurationOnly": {
-              "reason": "The docs tsconfig has no project reference to the library, so one program checks the library sources with the docs @/ paths; vue-tsc also stops at TS1005 in 4 docs SFCs",
-              "issue": 13300
-            }
+            "corpusGlobs": ["packages/docs/src/**/*.vue"]
           }
         ],
         "hangTimeoutMs": 2400000,
@@ -2922,6 +2925,7 @@
         "lockfile": "pnpm-lock.yaml",
         "requiredOutputs": ["node_modules/@intlify/unplugin-vue-i18n/package.json"]
       },
+      "note": "Typecheck corpus compared with vue-tsc 3.3.14 on frontend/tsconfig.app.json: both report no diagnostics. The matrix only checks it, because typecheckPerformance has no working directory for the frontend/ package.",
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
       "diff": "e2e-vrt"
     },
@@ -3985,6 +3989,7 @@
         "prepare": ["yarn", "nuxt", "prepare"],
         "requiredOutputs": [".nuxt/tsconfig.json"]
       },
+      "note": "use-recipe-tools.ts imports '~/types/vuetify', which the pinned source does not contain: plain tsc and vue-tsc report the same TS2307, an authored error that qualifies as findings. vue-tsc 3.3.14 stops on this project with a TypeScript Debug Failure in its unreachable-code check, so the matrix has no vue-tsc baseline for it.",
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
       "diff": "e2e-vrt"
     },

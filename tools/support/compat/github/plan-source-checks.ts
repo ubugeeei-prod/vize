@@ -15,6 +15,8 @@ export function isCensusToolingInput(path: string) {
   return (
     censusScripts.has(path) ||
     path === "docs/davinci/plan/croquis-consumption.md" ||
+    // This exact generated rule inventory has only Node check/read consumers.
+    path === "docs/davinci/plan/lint-substrate-ledger.tsv" ||
     /^docs\/davinci\/plan\/croquis-consumption\/vize(?:_[a-z0-9]+)*\.md$/.test(path)
   );
 }
@@ -60,6 +62,10 @@ export function planSourceChecks(
   // Compiler changes can affect the native JS binding and its package tests.
   const result = { rust: false, js: false, tooling: false, playground: false };
   for (const path of paths) {
+    if (path === "npm/marquette/README.md") {
+      result.js = result.tooling = true;
+      continue;
+    }
     if (path === "crates/vize_carton/src/config/loader/vite-runtime.mjs") {
       result.rust = result.js = result.playground = true;
       continue;

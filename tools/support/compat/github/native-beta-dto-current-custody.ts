@@ -58,11 +58,11 @@ export const watcherSuccessor = {
   mixedSha256: "405ec9fb51f76a5928eb7c58fca93f190cf474352cb853055525e56005399c9a",
   mixedRuntimeSha256: "f42c6516ae29e776a544e282e48de674e72308e3e37626204eff5a0ec34a79ef",
   ioPath: "tests/tooling/support/native-beta-dto/native-io.ts",
-  ioSha256: "ab25ff3e4520ddc1fde4f1bd5b4ba08774c3302ad6edc8bb48e00f4112eca82b",
-  ioRuntimeSha256: "b51ffbcd2dd5cd6de0e859e749c3b42ec0b9d7db3a8fac55380b0a1cc4a604d7",
+  ioSha256: "339bde47a35561a514f86357c0e40079f9005a7819c8da24d6be2ca439f6d805",
+  ioRuntimeSha256: "11d517b755cde3265d093485e4906812866a56e2383618f01db73b97f8ca5a1a",
   completionOrderPath: "tests/tooling/support/native-beta-dto/native-completion-order.ts",
-  completionOrderSha256: "b5fcbd717f1f0d377c39a904a4702cfb40412acda94f07540758049adb9340e8",
-  completionOrderRuntimeSha256: "b4adc3b92daf0b62b3982d2234be0b2cc0fb8bec0f4b89e5f96b2065b0ef1e11",
+  completionOrderSha256: "73c595dc1e0d4360dc4838cc9a2a722c9f2d9747afbb12fbecda80666c295320",
+  completionOrderRuntimeSha256: "be66e2b90d7c202b41b4d0bf77e11db82969bc38e27c3a32a472a8f2521e9137",
   nativeFramesPath: "tests/tooling/support/native-beta-dto/native-frames.ts",
   nativeFramesSha256: "c87cef00444b0d25dd3fdde0f0a15031914dcda05eb8e9dc4b8d910fdf4a7d9a",
   nativeFramesRuntimeSha256: "9b885b5dccd2e54d28aa9754b281440066726bc634d78cf848a5e658c27fe220",
@@ -112,8 +112,8 @@ export const watcherSuccessor = {
 export const postAckDependencies = [
   [
     "tests/tooling/support/native-beta-dto/historical-inflight-transcript.ts",
-    "eb7e7f5e37c53e1225eb5f1896de024268f2d700be16fcd9bda19206721636c3",
-    "3a6ec4d8afb87c98771be167d6a9c4310bc17f577238bffdc9ed41ac24cf38ca",
+    "a7e8c78b1e9b021e735b9ffcb492291b78a5e150859b9c99626f2b95ff0aa398",
+    "0e70c75b2099cd0d0a4f7908ed17144b5a1f5a62a4c7c1b99da211a46a93c9eb",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-post-ack-root-warning.ts",
@@ -127,8 +127,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.ts",
-    "dbe96f25fac7f0a025407829d2f3f4e437cd84288017bf34280f365beb84b8fa",
-    "541997671bcc1760c1b2a2f12e54c7f5dd2f3d8cb5696dd0976b8eb0191d4ab9",
+    "fa006d73d06d8c7e6716ab32bd29ccfbd41d02d47266287ba33442962c4fe375",
+    "84a4ea82f38e0338f770d8e041684b35b0382eb89426ee2f362d35ad6d0c4dc0",
   ],
   [
     "tests/tooling/support/native-beta-dto/exit-teardown.ts",

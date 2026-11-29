@@ -4,6 +4,7 @@ mod hoist_pair;
 mod legacy_constant;
 mod root_hoist;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::String;
 use vize_l0::id::NodeId;
 use vize_l2::op::{Attribute, BindingOp};
@@ -22,6 +23,38 @@ pub(super) use root_hoist::{
     cached_root_hoist_props, root_hoist_props, static_vnode_surface_can_hoist,
 };
 
+/// The exact first-occurrence static prop spelling, for the recording-only
+/// pass over an already serialized cached vnode.
+#[inline]
+pub(super) fn recorded_static_prop(
+    pieces: &[Piece<'_>],
+    index: usize,
+    is_ts: bool,
+) -> Option<(String, String)> {
+    let piece = pieces.get(index)?;
+    let mut prop = String::default();
+    // The direct cached-attribute writer can retain `ref`, even though the
+    // general props-hoist predicate declines it.
+    if let Piece::Attr(attr) = piece
+        && attr.name == "ref"
+    {
+        if pieces
+            .get(..index)?
+            .iter()
+            .any(|piece| matches!(piece, Piece::Attr(prior) if prior.name == attr.name))
+        {
+            return None;
+        }
+        push_attr_pair(&mut prop, attr);
+        return Some((String::from(attr.name), prop));
+    }
+    let key = hoist_pair::static_hoist_prop(&mut prop, piece, is_ts).ok()??;
+    if hoist_pair::has_prior_hoist_key(pieces.get(..index)?, key.as_str(), is_ts).ok()? {
+        return None;
+    }
+    Some((String::from(key.as_str()), prop))
+}
+
 #[derive(Clone, Copy)]
 pub(super) enum PropHoistPosition {
     Root,
@@ -29,8 +62,8 @@ pub(super) enum PropHoistPosition {
     ForItem,
 }
 
-pub(super) fn should_hoist(
-    cx: &EmitCx<'_>,
+pub(super) fn should_hoist<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     id: Option<NodeId>,
     position: PropHoistPosition,
 ) -> bool {
@@ -63,7 +96,7 @@ pub(super) fn should_hoist(
 /// is the pass's, and the option is the emit's — so a template whose
 /// root has static props and no component/structural descendant hoists
 /// them where a non-inlined render function would keep them inline.
-fn inline_root_arm(cx: &EmitCx<'_>, fact: &StaticAnalysis) -> bool {
+fn inline_root_arm<L: DomLinks>(cx: &EmitCx<'_, L>, fact: &StaticAnalysis) -> bool {
     cx.scope.inline() && fact.native_descendants
 }
 
@@ -74,8 +107,8 @@ fn inline_root_arm(cx: &EmitCx<'_>, fact: &StaticAnalysis) -> bool {
 /// transform hoists the props and codegen then always spells them
 /// `_hoisted_N` — so the component gate takes it as a separate
 /// disjunct rather than through that reconstruction.
-pub(super) fn inline_root_hoist(
-    cx: &EmitCx<'_>,
+pub(super) fn inline_root_hoist<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     id: Option<NodeId>,
     position: PropHoistPosition,
 ) -> bool {
@@ -86,7 +119,7 @@ pub(super) fn inline_root_hoist(
             .is_some_and(|fact| fact.props_hoistable && inline_root_arm(cx, fact))
 }
 
-pub(super) fn props_hoistable(cx: &EmitCx<'_>, id: Option<NodeId>) -> bool {
+pub(super) fn props_hoistable<L: DomLinks>(cx: &EmitCx<'_, L>, id: Option<NodeId>) -> bool {
     if !cx.hoist_static {
         return false;
     }
@@ -203,15 +236,18 @@ pub(super) fn for_item_hoist_props(
 /// The inline lane's `ref_key` pair: `ref="name"` naming a writable
 /// setup binding is emitted as `ref_key: "name", ref: name` so the
 /// runtime's `setRef` writes back into `instance.refs`.
-fn inline_template_ref<'a>(cx: &EmitCx<'_>, attr: &'a Attribute<'a>) -> Option<&'a str> {
+fn inline_template_ref<'a, L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    attr: &'a Attribute<'a>,
+) -> Option<&'a str> {
     (attr.name == "ref")
         .then_some(attr.value)
         .flatten()
         .filter(|name| cx.scope.writes_template_ref(name))
 }
 
-pub(super) fn emit_inline<'a>(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_inline<'a, L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     attributes: impl Iterator<Item = &'a Attribute<'a>>,
     force_multiline: bool,
 ) {
@@ -245,7 +281,11 @@ pub(super) fn emit_inline<'a>(
         }
         let mut pair = String::default();
         push_attr_pair(&mut pair, attr);
+        let at = cx.buf.code.len();
         cx.buf.push(pair.as_str());
+        if L::RECORDING {
+            cx.link_attr_pair(at, pair.as_str(), attr.name, attr.value);
+        }
     }
     if let Some(sid) = scope_id {
         if !unique.is_empty() {

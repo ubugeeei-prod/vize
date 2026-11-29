@@ -1,11 +1,16 @@
 import "../../lib/Actions.pkl" as ci
 
 name = "WSL2 type-check qualification"
-`run-name` = "WSL2 type-check ${{ inputs.vize }} (${{ inputs.sizes }}; giant ${{ inputs.giant_blocks }}; monorepo ${{ inputs.monorepo_sfcs }})"
+`run-name` = "WSL2 ${{ (github.event_name != 'workflow_dispatch' || inputs.capability_only) && 'capability (performance HOLD)' || inputs.vize }}"
 
 on {
   workflow_dispatch {
     inputs {
+      capability_only {
+        description = "Prove WSL2 capability only; performance acceptance remains HOLD"
+        type = "boolean"
+        ["default"] = true
+      }
       vize {
         description = "Published vize npm spec to measure"
         type = "string"
@@ -40,19 +45,21 @@ on {
     }
   }
   pull_request {
-    paths = List(".github/workflows/04-typecheck-wsl2.yml", "tools/ci/workflows/04-typecheck-wsl2/scripts/**", "tools/benchmarks/scripts/typecheck-wsl2.ts")
+    paths = List(".github/workflows/04-typecheck-wsl2.yml", "tools/ci/workflows/04-typecheck-wsl2/**", "tools/benchmarks/scripts/typecheck-wsl2.ts", "tools/benchmarks/scripts/wsl2-capability*.ts", "tests/tooling/wsl2-capability.test.ts")
   }
 }
 
 permissions { contents = "read" }
 concurrency {
-  group = "wsl2-typecheck-${{ github.event.pull_request.number || inputs.vize }}-${{ inputs.sizes }}-${{ inputs.giant_blocks }}-${{ inputs.monorepo_sfcs }}"
+  group = "wsl2-${{ (github.event_name != 'workflow_dispatch' || inputs.capability_only) && 'capability' || 'typecheck' }}-${{ github.event.pull_request.number || inputs.vize }}-${{ inputs.sizes }}-${{ inputs.giant_blocks }}-${{ inputs.monorepo_sfcs }}"
   `cancel-in-progress` = true
 }
 
 jobs {
+  capability = import("jobs/capability.pkl")
   qualify {
-    `if` = "github.event_name == 'workflow_dispatch'"
+    needs = "capability"
+    `if` = "github.event_name == 'workflow_dispatch' && !inputs.capability_only"
     // WSL2 needs nested virtualization; Blacksmith Windows runners lack it.
     `runs-on` = "windows-2025"
     `timeout-minutes` = 180

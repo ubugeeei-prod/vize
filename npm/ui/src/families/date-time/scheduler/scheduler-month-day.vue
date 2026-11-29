@@ -8,7 +8,7 @@ import type { SchedulerDay, SchedulerWeekState } from "./scheduler-types.ts";
 
 const { week, index } = defineProps<{
   /** Week row that owns this day. @default undefined (required) */
-  readonly week: SchedulerWeekState<unknown>;
+  readonly week: SchedulerWeekState;
   /** Day index inside the week. @default undefined (required) */
   readonly index: number;
 }>();
@@ -17,7 +17,7 @@ defineSlots<{
   /** Day number content. */
   day(props: SchedulerDay): unknown;
   /** Event bar content for events starting in this cell. */
-  event(props: RowPlacement<unknown>): unknown;
+  event(props: RowPlacement): unknown;
   /** Overflow indicator content when more events exist than `maxLanes`. */
   more(props: { readonly count: number; readonly day: SchedulerDay }): unknown;
 }>();

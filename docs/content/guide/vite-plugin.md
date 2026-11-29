@@ -123,6 +123,7 @@ vize({
 | ----------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `vueVersion`                        | `vize({ vueVersion })`                                                                      | Set `0.11`, `1`, `2`, or `"legacy"` to run in non-invasive legacy Vue compatibility mode and leave SFC compilation to the host compiler.                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `sourceMap`                         | `vue.compiler.sourceMap` or `vize({ sourceMap })`                                           | Generate source maps whose `sources` name the authored `.vue` file. Defaults to development on, production off unless `build.sourcemap` is set.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `templateSourceMap`                 | `vize({ templateSourceMap })`                                                               | Also map render code back to the `<template>`, so stack frames, breakpoints, and coverage in template expressions resolve to the `.vue` file. Applies when a source map is generated. Off by default; see [Template source maps](#template-source-maps). |
 | `ssr`                               | `vue.compiler.ssr` or `vize({ ssr })`                                                       | Force SSR compilation when Vite's SSR build flag is not enough.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `vapor`                             | `vue.compiler.vapor` or `vize({ vapor })`                                                   | Compile templates through the Vapor backend.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `jsxMode`                           | `vue.compiler.jsxMode` or `vize({ jsxMode })`                                               | Default output backend (`"vdom"` / `"vapor"`) for `.jsx`/`.tsx` components. Per-component `"use vue:*"` directives override it.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -175,6 +176,37 @@ vize({ vueVersion: 2 });
 compile `.vue` files in these modes, does not expose the Vue 3 `vite:vue` API shim, and does not
 inject Vue 3 bundler feature flags. Keep the existing Vue compiler plugin, `vue-loader`, or Nuxt 2's
 own compiler configured normally.
+
+### Template source maps
+
+By default the source map of a component covers its script: a frame in the
+render function stays on generated code. `templateSourceMap: true` also maps
+the render back to the `<template>` (client, server, Vapor, and inline
+`setup`), including setup-binding component reads and `v-for` aliases. It
+changes only the map: the emitted module is byte-identical either way.
+
+```ts
+vize({ templateSourceMap: true });
+```
+
+It is opt-in for now because a mapped compile builds the template map in a
+second template lane. The cost of one compile with a map, measured on the
+compiler benchmark fixtures (instructions per compile; main and the default
+are equal):
+
+| Fixture       | Lane   | Main (instructions) | `templateSourceMap: true` |
+| ------------- | ------ | ------------------: | ------------------------: |
+| small         | client |             852,786 |                    +15.2% |
+| small         | server |             920,223 |                     +4.1% |
+| medium        | client |           2,201,178 |                    +55.4% |
+| medium        | server |           3,736,790 |                     +3.5% |
+| large         | client |          20,008,335 |                     +8.0% |
+| large         | server |          20,367,200 |                    −10.5% |
+| stress-interp | client |           6,507,941 |                   +106.6% |
+| stress-interp | server |          11,252,086 |                    +29.3% |
+
+Template source maps become the default once the native template emitter
+records its own links, which removes the second lane.
 
 ## How It Works
 

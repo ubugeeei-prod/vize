@@ -1,6 +1,11 @@
 //! Linux physical native process controls; no wrapper/counter/zombie credit.
+// Clippy's relative tests/ input heuristic can suppress these lints, so these
+// existing fixture permissions cannot require a diagnostic.
 #![expect(
     clippy::disallowed_types,
+    reason = "test-only process controls fail loudly on malformed fixtures or unexpected process states"
+)]
+#![allow(
     clippy::indexing_slicing,
     clippy::panic,
     clippy::unwrap_used,

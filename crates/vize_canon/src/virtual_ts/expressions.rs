@@ -46,6 +46,8 @@ mod reserved_props;
 pub(crate) use spread_reserved_props::BindingRewrite;
 #[cfg(test)]
 mod sequence_prop_tests;
+mod slot_condition_reads;
+pub(crate) use slot_condition_reads::SlotConditionReads;
 mod spread_reserved_props;
 mod statement_guard;
 mod statements;
@@ -75,10 +77,11 @@ pub(crate) use reserved_props::{
 };
 pub(crate) use statements::{
     ExpressionListEmitContext, generate_expressions, generate_expressions_in_enclosing_guard,
-    guarded_callback_reads,
+    generate_isolated_interpolations, guarded_callback_reads, should_isolate_interpolations,
 };
 pub(crate) use ts_suppression_comments::{
     CallbackParameterRewrite, callback_parameters_on_ignored_line,
     callback_parameters_on_ignored_line_with_ranges,
 };
 pub(crate) use value_checks::{TemplateValueCheckTables, TemplateValueChecks};
+pub(crate) use vif_chain::is_v_if_chain_boundary;
