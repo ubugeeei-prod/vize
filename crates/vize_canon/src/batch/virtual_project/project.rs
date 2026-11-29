@@ -11,7 +11,7 @@ use vize_carton::{FxHashMap, FxHashSet, profile};
 
 use crate::batch::error::{CorsaError, CorsaResult};
 use crate::batch::import_rewriter::ImportRewriter;
-use crate::virtual_ts::{VirtualTsCheckOptions, VirtualTsOptions};
+use crate::virtual_ts::VirtualTsCheckOptions;
 
 mod artifacts;
 mod config;
@@ -47,7 +47,7 @@ impl VirtualProject {
             global_template_ref: Default::default(),
             source_policy: Default::default(),
             alias_rewrite_policy: Default::default(),
-            virtual_ts_options: VirtualTsOptions::default(),
+            virtual_ts_options: Default::default(),
             diagnostic_paths: FxHashSet::default(),
             foreign_sources: FxHashSet::default(),
             foreign_declaration_files: FxHashSet::default(),
@@ -254,7 +254,7 @@ impl VirtualProject {
         VirtualBuildContext {
             project_root: &self.project_root,
             virtual_root: &self.virtual_root,
-            virtual_ts_options: &self.virtual_ts_options,
+            virtual_ts_options: self.virtual_ts_options.sfc(),
             virtual_ts_check_options: self.virtual_ts_check_options,
             typed_router: self.typed_router.config(),
             preserve_unused_diagnostics: self.tsconfig_preserves_unused_diagnostics(),
@@ -353,7 +353,7 @@ impl VirtualProject {
         let build_context = VirtualBuildContext {
             project_root: self.project_root.as_path(),
             virtual_root: self.virtual_root.as_path(),
-            virtual_ts_options: &self.virtual_ts_options,
+            virtual_ts_options: self.virtual_ts_options.sfc(),
             virtual_ts_check_options: self.virtual_ts_check_options,
             typed_router: self.typed_router.config(),
             preserve_unused_diagnostics,
@@ -417,7 +417,7 @@ impl VirtualProject {
             VirtualBuildContext {
                 project_root: &self.project_root,
                 virtual_root: &self.virtual_root,
-                virtual_ts_options: &self.virtual_ts_options,
+                virtual_ts_options: self.virtual_ts_options.sfc(),
                 virtual_ts_check_options: self.virtual_ts_check_options,
                 typed_router: self.typed_router.config(),
                 preserve_unused_diagnostics: self.tsconfig_preserves_unused_diagnostics(),

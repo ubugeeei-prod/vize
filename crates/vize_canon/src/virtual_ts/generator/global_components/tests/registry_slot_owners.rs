@@ -131,7 +131,7 @@ fn real_values_self_art_autoimports_and_vue2_keep_their_existing_owners() {
             "",
             false,
             VirtualTsOptions {
-                external_template_bindings: vec!["RegistryChild".into()],
+                external_template_bindings: vec!["RegistryChild".into()].into(),
                 ..Default::default()
             },
         ),
