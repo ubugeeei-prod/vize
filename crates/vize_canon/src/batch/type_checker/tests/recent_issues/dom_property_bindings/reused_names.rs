@@ -29,7 +29,7 @@ fn reused_dom_target_reports_every_first_middle_and_last_bad_key() {
         &[
             (
                 "tsconfig.json",
-                r#"{"compilerOptions":{"strict":true,"noEmit":true,"skipLibCheck":true,"noUnusedLocals":true,"noUnusedParameters":true,"target":"ES2022","module":"ESNext","moduleResolution":"Bundler","lib":["ES2022","DOM","DOM.Iterable"]},"include":["src/**/*.vue"]}"#,
+                r#"{"compilerOptions":{"strict":true,"noEmit":true,"skipLibCheck":true,"noUnusedLocals":true,"noUnusedParameters":true,"target":"ES2022","module":"ESNext","moduleResolution":"Bundler","lib":["ES2022","DOM","DOM.Iterable"]},"vueCompilerOptions":{"strictTemplates":true},"include":["src/**/*.vue"]}"#,
             ),
             ("src/App.vue", &source),
         ],
