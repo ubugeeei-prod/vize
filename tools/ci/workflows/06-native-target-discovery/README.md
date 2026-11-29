@@ -6,11 +6,17 @@ the exact PR base and the candidate with their normal pack configuration, and cr
 tarballs using the ordinary publish manifest normalization. No package manifest or native
 producer source is changed by the feature.
 
-The source admission removes one exact lazy dispatch branch and compares the complete wrapper
-with its predecessor. Seven negative controls reject unrelated wrapper changes, removed version
-guards, changed native providers, added imports, duplicate branches, and changes to ordinary CLI
-implementation or build configuration. The complete existing CLI source/configuration, native
-Rust source, loader package, CLI package manifest and executable wrapper must match that predecessor.
+The initial source admission requires one exact lazy dispatch branch and compares the complete
+ordinary wrapper with its predecessor. Later PRs keep that same exact branch in both source
+revisions before modifying native TypeScript modules or the named native-target test. New modules
+stay within the feature directory. Deletion, rename and foreign CLI source changes are refused;
+the existing documentation and package-task allowances remain unchanged.
+The receipt records whether it admitted the initial addition or an existing feature's successor.
+Seven negative controls reject unrelated wrapper changes, removed version guards, changed native
+providers, added imports, duplicate branches, and changes to ordinary CLI implementation or build
+configuration. The native Rust source, loader package, CLI package manifest and executable wrapper
+must still match the actual PR base. Behavioral tests exercise both complete Git transitions and
+refuse missing/duplicate branches, premature modifications and ordinary-file changes.
 
 Node 22 and Node 24 jobs install those actual tarballs into three independent consumers outside
 the checkout. They verify the installed native image hash and its compiled build token, compare

@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       base:
-        description: Exact source predecessor of the additive npm CLI branch
+        description: Exact source baseline for npm CLI native target discovery
         required: true
         type: string
 permissions:
