@@ -1,4 +1,4 @@
-// Stage the private Nuxt 3, Nuxt 4, Vapor and Vite+ consumers of the live-edit
+// Stage the private Nuxt 3, 4 and 5, Vapor and Vite+ consumers of the live-edit
 // campaign and start their own development servers.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -10,7 +10,7 @@ import { closeConsumer, freePort } from "./host-types.ts";
 import type { SourceBindingCustody } from "./source-binding.ts";
 
 export interface Cohort {
-  id: "nuxt3" | "nuxt4" | "nuxt-vapor" | "vite-plus";
+  id: "nuxt3" | "nuxt4" | "nuxt5" | "nuxt-vapor" | "vite-plus";
   /** The installed fixture whose exact dependency graph the cohort copies. */
   install: string;
   versions: Readonly<Record<string, string>>;
@@ -47,6 +47,20 @@ export const cohorts: readonly Cohort[] = [
     id: "nuxt4",
     install: "nuxt-component-modes",
     versions: { nuxt: "4.6.4", vue: "3.5.44", "@vizejs/nuxt": "0.691.0" },
+    layers: [project],
+    command: nuxtDev,
+    source: "app",
+    config: "nuxt.config.ts",
+    vapor: false,
+  },
+  {
+    id: "nuxt5",
+    install: "nuxt5-dev-runtime",
+    versions: {
+      nuxt: "5.0.0-2611031025-9496b7e",
+      vue: "3.5.44",
+      "@vizejs/nuxt": "0.676.0",
+    },
     layers: [project],
     command: nuxtDev,
     source: "app",
