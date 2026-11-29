@@ -2401,9 +2401,17 @@
     {
       "id": "directives/v-once",
       "source": "const App = () => <main><p v-once>{state.label}</p><p>{state.label}</p></main>;",
-      "initial": { "label": "a" },
-      "steps": [{ "patch": { "label": "b" } }],
-      "expectedText": ["aa", "bb"],
+      "initial": {
+        "label": "a"
+      },
+      "steps": [
+        {
+          "patch": {
+            "label": "b"
+          }
+        }
+      ],
+      "expectedText": ["aa", "ab"],
       "expectedElementIdentities": [
         [0, 1, 2],
         [0, 1, 2]
@@ -2414,8 +2422,16 @@
             "tag": "main",
             "attributes": {},
             "children": [
-              { "tag": "p", "attributes": {}, "children": ["a"] },
-              { "tag": "p", "attributes": {}, "children": ["a"] }
+              {
+                "tag": "p",
+                "attributes": {},
+                "children": ["a"]
+              },
+              {
+                "tag": "p",
+                "attributes": {},
+                "children": ["a"]
+              }
             ]
           }
         ],
@@ -2424,35 +2440,20 @@
             "tag": "main",
             "attributes": {},
             "children": [
-              { "tag": "p", "attributes": {}, "children": ["b"] },
-              { "tag": "p", "attributes": {}, "children": ["b"] }
+              {
+                "tag": "p",
+                "attributes": {},
+                "children": ["a"]
+              },
+              {
+                "tag": "p",
+                "attributes": {},
+                "children": ["b"]
+              }
             ]
           }
         ]
-      ],
-      "expectedReferenceDom": [
-        [
-          {
-            "tag": "main",
-            "attributes": {},
-            "children": [
-              { "tag": "p", "attributes": {}, "children": ["a"] },
-              { "tag": "p", "attributes": {}, "children": ["a"] }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "main",
-            "attributes": {},
-            "children": [
-              { "tag": "p", "attributes": {}, "children": ["a"] },
-              { "tag": "p", "attributes": {}, "children": ["b"] }
-            ]
-          }
-        ]
-      ],
-      "expectedReferenceText": ["aa", "ab"]
+      ]
     },
     {
       "id": "props/ref-callback",
@@ -17673,6 +17674,244 @@
         [0, 1, 2],
         [0, 1, 2],
         [0, 1, 2]
+      ]
+    },
+    {
+      "id": "directives/v-once-nested-values",
+      "source": "const App = () => <main><section v-once title={state.label}><i>{state.label}</i><button onClick={() => state.count++}>{state.count}</button></section><p>{state.label}:{state.count}</p></main>;",
+      "initial": {
+        "label": "a",
+        "count": 0
+      },
+      "steps": [
+        {
+          "patch": {
+            "label": "b"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "label": "c"
+          }
+        }
+      ],
+      "expectedDom": [
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "section",
+                "attributes": {
+                  "title": "a"
+                },
+                "children": [
+                  {
+                    "tag": "i",
+                    "attributes": {},
+                    "children": ["a"]
+                  },
+                  {
+                    "tag": "button",
+                    "attributes": {},
+                    "children": ["0"]
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "attributes": {},
+                "children": ["a:0"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "section",
+                "attributes": {
+                  "title": "a"
+                },
+                "children": [
+                  {
+                    "tag": "i",
+                    "attributes": {},
+                    "children": ["a"]
+                  },
+                  {
+                    "tag": "button",
+                    "attributes": {},
+                    "children": ["0"]
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "attributes": {},
+                "children": ["b:0"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "section",
+                "attributes": {
+                  "title": "a"
+                },
+                "children": [
+                  {
+                    "tag": "i",
+                    "attributes": {},
+                    "children": ["a"]
+                  },
+                  {
+                    "tag": "button",
+                    "attributes": {},
+                    "children": ["0"]
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "attributes": {},
+                "children": ["b:1"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "section",
+                "attributes": {
+                  "title": "a"
+                },
+                "children": [
+                  {
+                    "tag": "i",
+                    "attributes": {},
+                    "children": ["a"]
+                  },
+                  {
+                    "tag": "button",
+                    "attributes": {},
+                    "children": ["0"]
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "attributes": {},
+                "children": ["b:2"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "main",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "section",
+                "attributes": {
+                  "title": "a"
+                },
+                "children": [
+                  {
+                    "tag": "i",
+                    "attributes": {},
+                    "children": ["a"]
+                  },
+                  {
+                    "tag": "button",
+                    "attributes": {},
+                    "children": ["0"]
+                  }
+                ]
+              },
+              {
+                "tag": "p",
+                "attributes": {},
+                "children": ["c:2"]
+              }
+            ]
+          }
+        ]
+      ],
+      "expectedText": ["a0a:0", "a0b:0", "a0b:1", "a0b:2", "a0c:2"],
+      "expectedElementIdentities": [
+        [0, 1, 2, 3, 4],
+        [0, 1, 2, 3, 4],
+        [0, 1, 2, 3, 4],
+        [0, 1, 2, 3, 4],
+        [0, 1, 2, 3, 4]
+      ],
+      "expectedWarnings": [[], [], [], [], []],
+      "expectedEvents": [
+        [],
+        [],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ]
       ]
     }
   ]

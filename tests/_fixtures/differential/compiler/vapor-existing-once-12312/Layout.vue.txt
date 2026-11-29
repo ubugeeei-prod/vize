@@ -1,0 +1,1 @@
+<template><main><section v-once :title="label"><p>{{ label }}</p></section><p>{{ label }}</p></main></template>
