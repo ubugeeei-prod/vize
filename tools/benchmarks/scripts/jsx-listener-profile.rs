@@ -33,6 +33,7 @@ fn emit(source: &str, mode: &str) -> String {
 #[test]
 fn capture_listener_profile() {
     let mut rows = Vec::new();
+    let selected = std::env::var("VIZE_LISTENER_FILTER").ok();
     for count in [1, 32, 128] {
         for kind in ["values", "callbacks", "once"] {
             let callbacks = kind == "callbacks";
@@ -45,6 +46,12 @@ fn capture_listener_profile() {
         }).collect::<String>();
             let source = format!("const App = () => <main>{children}</main>;");
             for mode in ["vapor", "composed-vapor", "vdom", "vapor-ssr"] {
+                if selected
+                    .as_ref()
+                    .is_some_and(|selected| selected != &format!("{count}:{kind}:{mode}"))
+                {
+                    continue;
+                }
                 let output = emit(&source, mode);
                 for _ in 0..20 {
                     black_box(emit(black_box(&source), mode));

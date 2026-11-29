@@ -24,26 +24,47 @@ for role in ['base','head']:
     receipt['roles'][role] = {'revision':revision,'binary':str(binary),'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'argv':argv,'features':built[0]['features'],'profile':built[0]['profile']}
     assert not built[0]['profile']['debug_assertions']
     assert 'profiling' not in built[0]['features']
-for pair in range(5):
-    for role in (['base','head'] if pair%2==0 else ['head','base']):
-        path = out/f'{role}-{pair}.json'
-        env = dict(os.environ,VIZE_LISTENER_PROFILE=str(path))
-        start = time.monotonic_ns()
-        run = subprocess.run([receipt['roles'][role]['binary'],'--exact','capture_listener_profile','--nocapture'],cwd=root/role,env=env,capture_output=True,text=True,timeout=180)
-        receipt['pairs'].append({'pair':pair,'role':role,'elapsedNs':time.monotonic_ns()-start,'status':run.returncode})
-        (out/f'{role}-{pair}.stdout.txt').write_text(run.stdout)
-        (out/f'{role}-{pair}.stderr.txt').write_text(run.stderr)
-        assert run.returncode==0,run.stderr
-rows=[]
-for index in range(36):
-    base=[json.loads((out/f'base-{pair}.json').read_text())[index] for pair in range(5)]
-    head=[json.loads((out/f'head-{pair}.json').read_text())[index] for pair in range(5)]
+def run_packet(role,pair,prefix,selector):
+    path=out/f'{prefix}-{role}-{pair}.json'
+    env=dict(os.environ,VIZE_LISTENER_PROFILE=str(path))
+    if selector is not None:env['VIZE_LISTENER_FILTER']=selector
+    else:env.pop('VIZE_LISTENER_FILTER',None)
+    started=time.monotonic_ns()
+    run=subprocess.run([receipt['roles'][role]['binary'],'--exact','capture_listener_profile','--nocapture'],cwd=root/role,env=env,capture_output=True,text=True,timeout=180)
+    receipt['pairs'].append({'prefix':prefix,'selector':selector,'pair':pair,'role':role,'elapsedNs':time.monotonic_ns()-started,'status':run.returncode})
+    path.with_suffix('.stdout.txt').write_text(run.stdout)
+    path.with_suffix('.stderr.txt').write_text(run.stderr)
+    assert run.returncode==0,run.stderr
+    return json.loads(path.read_text())
+
+def summary(base,head):
     for a,b in zip(base,head):
-        assert (a['source'],a['mode'],a['iterations'])==(b['source'],b['mode'],b['iterations'])
-        if a['callbacks'] or a['mode'] in ['vdom','vapor-ssr']: assert a['output']==b['output']
+        assert (a['source'],a['kind'],a['mode'],a['iterations'])==(b['source'],b['kind'],b['mode'],b['iterations'])
+        if a['callbacks'] or a['mode'] in ['vdom','vapor-ssr']:assert a['output']==b['output']
     a=[statistics.median(row['samplesNs'])/row['iterations'] for row in base]
     b=[statistics.median(row['samplesNs'])/row['iterations'] for row in head]
-    rows.append({'count':base[0]['count'],'kind':base[0]['kind'],'callbacks':base[0]['callbacks'],'mode':base[0]['mode'],'baseMedianNs':statistics.median(a),'headMedianNs':statistics.median(b),'pairedRatio':statistics.median([y/x for x,y in zip(a,b)]),'baseProcessMediansNs':a,'headProcessMediansNs':b,'baseOutputBytes':len(base[0]['output'].encode()),'headOutputBytes':len(head[0]['output'].encode())})
+    return {'count':base[0]['count'],'kind':base[0]['kind'],'callbacks':base[0]['callbacks'],'mode':base[0]['mode'],'baseMedianNs':statistics.median(a),'headMedianNs':statistics.median(b),'pairedRatio':statistics.median([y/x for x,y in zip(a,b)]),'baseProcessMediansNs':a,'headProcessMediansNs':b,'baseOutputBytes':len(base[0]['output'].encode()),'headOutputBytes':len(head[0]['output'].encode())}
+
+# The original mixed observer retains all preceding emitted-code packets.
+# Keep it as a separate diagnostic and qualify every API scenario independently.
+mixed={'base':[],'head':[]}
+for pair in range(5):
+    for role in (['base','head'] if pair%2==0 else ['head','base']):
+        mixed[role].append(run_packet(role,pair,'mixed',None))
+mixed_rows=[summary([trial[index] for trial in mixed['base']],[trial[index] for trial in mixed['head']]) for index in range(36)]
+(out/'summary-mixed.json').write_text(json.dumps(mixed_rows,indent=2)+'\n')
+rows=[]
+for index,reference in enumerate(mixed['base'][0]):
+    selector=f"{reference['count']}:{reference['kind']}:{reference['mode']}"
+    trial={'base':[],'head':[]}
+    for pair in range(5):
+        for role in (['base','head'] if pair%2==0 else ['head','base']):
+            packet=run_packet(role,pair,f'isolated-{index}',selector)
+            assert len(packet)==1
+            trial[role].append(packet[0])
+    rows.append(summary(trial['base'],trial['head']))
+    (out/'summary-isolated.json').write_text(json.dumps(rows,indent=2)+'\n')
+    print(selector,rows[-1]['pairedRatio'],flush=True)
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
 (out/'summary.json').write_text(json.dumps(rows,indent=2)+'\n')
 print(json.dumps(rows,indent=2))
