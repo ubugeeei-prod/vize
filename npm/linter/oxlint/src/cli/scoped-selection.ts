@@ -191,6 +191,7 @@ async function prepareScopedSelectionInner(
       "Scoped Vue transport cannot bind every selected file to an original candidate.",
     );
   const selectedTsrx = tsrx?.select() ?? [];
+  validateNestedConfigs(config, selectedTsrx);
   const selectedVue = vueFiles.filter(
     (file) => selected.includes(file) || selectedTsrx.includes(file),
   );

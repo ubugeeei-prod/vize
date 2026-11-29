@@ -171,7 +171,8 @@ export function createScopedMirror(cwd: string, config: ScopedConfig, files: rea
       const projected = contains(configDir, file)
         ? path.join(root, "inside", relative)
         : path.join(root, "outside", file.slice(path.parse(file).root.length));
-      const copy = isTsrxFile(file) ? `${projected}.vue` : projected;
+      // A regular original file cannot also contain an original descendant.
+      const copy = isTsrxFile(file) ? path.join(projected, "carrier.vue") : projected;
       if (path.parse(file).root !== path.parse(configDir).root)
         throw new Error("Scoped Vue transport cannot preserve files on another filesystem root.");
       const source = fs.readFileSync(file, "utf8");

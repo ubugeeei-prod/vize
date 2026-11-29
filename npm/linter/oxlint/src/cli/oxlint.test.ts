@@ -7,7 +7,8 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { expectsLintReport, getLintTargets } from "./args.ts";
-import { verifyOxlintCliEntrypoint } from "./oxlint.ts";
+import { resolveOxlintCliEntrypoint, verifyOxlintCliEntrypoint } from "./oxlint.ts";
+import { tsrxResourceSkip } from "../test-support/tsrx-resource-policy.ts";
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const cliEntry = path.join(packageDir, "dist", "cli.mjs");
@@ -191,4 +192,59 @@ void test("a child that answers the handshake but swallows the report fails clos
       assert.match(reportingRun.stderr, /no report|produced no/iu);
     }
   });
+});
+
+for (const layout of ["direct", "pnpm"] as const) {
+  void test(`resolveOxlintCliEntrypoint pins the ${layout} provider across link changes`, () => {
+    withTempWorkspace((root) => {
+      const program = fs.readFileSync(
+        new URL("./test-programs/oxlint-provider-path.cjs", import.meta.url),
+        "utf8",
+      );
+      const original = writeFakeOxlintEntrypoint(path.join(root, "provider-a"), program);
+      const replacement = writeFakeOxlintEntrypoint(path.join(root, "provider-b"), program);
+      const identity = JSON.stringify({ name: "oxlint", version: "1.86.0" });
+      for (const entrypoint of [original, replacement])
+        fs.writeFileSync(path.resolve(path.dirname(entrypoint), "../package.json"), identity);
+      const cwd = path.join(root, "consumer");
+      const alias =
+        layout === "direct"
+          ? path.join(cwd, "node_modules", "oxlint")
+          : path.join(cwd, "node_modules", ".pnpm", "oxlint@1.86.0", "node_modules", "oxlint");
+      fs.mkdirSync(path.dirname(alias), { recursive: true });
+      const linkType = process.platform === "win32" ? "junction" : "dir";
+      fs.symlinkSync(path.resolve(path.dirname(original), ".."), alias, linkType);
+      const entrypoint = resolveOxlintCliEntrypoint(cwd);
+      assert.equal(verifyOxlintCliEntrypoint(process.execPath, entrypoint), "1.86.0");
+      const captured = fs.realpathSync(entrypoint);
+      const providerBytes = fs.readFileSync(captured);
+      const metadata = path.resolve(path.dirname(captured), "../package.json");
+      const metadataBytes = fs.readFileSync(metadata);
+      fs.rmSync(alias, { force: true, recursive: true });
+      fs.symlinkSync(path.resolve(path.dirname(replacement), ".."), alias, linkType);
+      const result = spawnSync(process.execPath, [entrypoint], { cwd, encoding: "utf8" });
+      assert.equal(result.error, undefined);
+      assert.equal(result.signal, null);
+      assert.equal(result.status, 0, result.stderr);
+      assert.ok(fs.readFileSync(captured).equals(providerBytes));
+      assert.ok(fs.readFileSync(metadata).equals(metadataBytes));
+      assert.equal(result.stdout.trim(), captured);
+    });
+  });
+}
+
+void test("TSRX resources remain required in CI and capture qualification", () => {
+  assert.match(String(tsrxResourceSkip("linux", false, {})), /local resource capture is skipped/u);
+  assert.equal(tsrxResourceSkip("linux", true, {}), false);
+  for (const key of [
+    "CI",
+    "GITHUB_ACTIONS",
+    "VIZE_OXLINT_NATIVE_CUSTODY",
+    "VIZE_OXLINT_TSRX_CAPTURE",
+  ]) {
+    assert.equal(tsrxResourceSkip("linux", false, { [key]: "1" }), false);
+    assert.equal(tsrxResourceSkip("linux", false, { [key]: "" }), false);
+    assert.equal(tsrxResourceSkip("linux", true, { [key]: "1" }), false);
+  }
+  assert.match(String(tsrxResourceSkip("darwin", false, { CI: "1" })), /Linux-only/u);
 });

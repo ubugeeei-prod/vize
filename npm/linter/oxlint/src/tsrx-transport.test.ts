@@ -7,7 +7,9 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { formatPatinaMessage } from "./format.ts";
+import { tsrxResourceSkip } from "./test-support/tsrx-resource-policy.ts";
 import type { PatinaDiagnostic } from "./model.js";
+import { checkScopedTsrxRegressions } from "./test-support/tsrx-scoped-regressions.ts";
 
 const packageDir = fileURLToPath(new URL("..", import.meta.url));
 const repository = path.resolve(packageDir, "../../..");
@@ -348,6 +350,7 @@ void test(
     assert.match(externalIgnore.stderr, /CustomIgnoreFilename/u);
     assert.match(externalIgnore.stderr, /vize lint/u);
     fs.rmSync(path.join(root, "custom-ignore"), { recursive: true });
+    checkScopedTsrxRegressions(root, invoke, engine, cli, base, native, enabledRules, expected);
     for (const mutation of ["source", "ignore", "membership"] as const) {
       const module = path.join(root, `mutate-${mutation}.mjs`);
       const changed =
@@ -407,7 +410,7 @@ void test(
 
 void test(
   "representative TSRX batches retain complete reports and record CPU and peak RSS",
-  { skip: process.platform !== "linux" },
+  { skip: tsrxResourceSkip(process.platform, fs.existsSync("/usr/bin/time"), process.env) },
   (t) => {
     assert.ok(fs.existsSync("/usr/bin/time"), "resource qualification requires GNU time");
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-tsrx-resources-"));
