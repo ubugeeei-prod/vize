@@ -1,6 +1,6 @@
 //! A listener body can contain statements that are not one expression.
 
-use super::{IsolatedExpression, isolate_incomplete_expression};
+use super::{IsolatedExpression, isolate_incomplete_statement};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{Expression, Statement};
 use oxc_parser::Parser;
@@ -8,7 +8,7 @@ use oxc_span::{GetSpan, SourceType};
 use vize_carton::cstr;
 
 pub(crate) fn isolate_incomplete_handler(source: &str) -> IsolatedExpression<'_> {
-    let isolated = isolate_incomplete_expression(source);
+    let isolated = isolate_incomplete_statement(source);
     if isolated.is_owned() {
         let allocator = Allocator::default();
         const PREFIX: &str = "void (() => {\n";
@@ -50,7 +50,7 @@ mod tests {
         }
         let fallback = super::isolate_incomplete_handler(" (missing +");
         assert!(fallback.is_owned());
-        assert_eq!(fallback.as_str(), "undefined");
-        assert_eq!(fallback.mapped_str(), "undefined");
+        assert_eq!(fallback.as_str(), "[][0]");
+        assert_eq!(fallback.mapped_str(), "[][0]");
     }
 }

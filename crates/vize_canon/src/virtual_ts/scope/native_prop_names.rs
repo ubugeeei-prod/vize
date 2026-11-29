@@ -16,7 +16,7 @@ use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 
 mod dom_lookup;
 mod isolation;
-use dom_lookup::DomNameLookup;
+use dom_lookup::{DomNameLookup, NameTarget};
 use isolation::NameCheckChunks;
 
 /// `moved` holds the expectation owners whose checks are emitted at their
@@ -183,11 +183,15 @@ fn emit_element_names_inner(
                     continue;
                 }
                 if binds_dom_property(directive) {
-                    let shared = if let Some(context) = &mut isolation {
+                    let target = if let Some(context) = &mut isolation {
                         context.chunks.finish_run(ts);
-                        context.dom_lookup.prepare(ts, context.owner)
+                        context.dom_lookup.prepare(
+                            ts,
+                            context.owner,
+                            (element.tag, element.ns, argument.loc.span.start),
+                        )
                     } else {
-                        false
+                        NameTarget::Inline
                     };
                     emit_dom_property_name(
                         ts,
@@ -196,7 +200,7 @@ fn emit_element_names_inner(
                         &dom_property_key(directive, argument.content),
                         &argument.loc,
                         offset,
-                        shared,
+                        target,
                     );
                     continue;
                 }
@@ -254,29 +258,42 @@ fn emit_dom_property_name(
     key: &str,
     location: &vize_relief::SourceLocation,
     offset: u32,
-    shared: bool,
+    target: NameTarget,
 ) {
-    let partial = crate::virtual_ts::generated_names::lib("Partial");
-    append!(
-        *ts,
-        "  const __vize_native_key_{}: {partial}<",
-        location.span.start
-    );
-    if shared {
-        dom_lookup::push_reference(ts, element.tag, element.ns);
-        ts.push_str("> = { ");
+    if let NameTarget::Reuse(id) = target {
+        append!(*ts, "  __vize_native_key_{id} = {{ ");
     } else {
-        push_dom_element_lookup(ts, element.tag, element.ns);
-        ts.push_str("__E : { [key: string]: unknown })> = { ");
+        let partial = crate::virtual_ts::generated_names::lib("Partial");
+        let keyword = if matches!(target, NameTarget::Declare) {
+            "let"
+        } else {
+            "const"
+        };
+        append!(
+            *ts,
+            "  {keyword} __vize_native_key_{}: {partial}<",
+            location.span.start
+        );
+        if matches!(target, NameTarget::Inline) {
+            push_dom_element_lookup(ts, element.tag, element.ns);
+            ts.push_str("__E : { [key: string]: unknown })> = { ");
+        } else {
+            dom_lookup::push_reference(ts, element.tag, element.ns);
+            ts.push_str("> = { ");
+        }
     }
     let key_start = ts.len();
     push_ts_string_literal(ts, key);
     let key_end = ts.len();
-    append!(
-        *ts,
-        ": undefined as never }};\n  void __vize_native_key_{};\n",
-        location.span.start
-    );
+    if matches!(target, NameTarget::Reuse(_)) {
+        ts.push_str(": undefined as never };\n");
+    } else {
+        append!(
+            *ts,
+            ": undefined as never }};\n  void __vize_native_key_{};\n",
+            location.span.start
+        );
+    }
     mappings.push(VizeMapping {
         gen_range: key_start..key_end,
         src_range: (offset + location.span.start) as usize..(offset + location.span.end) as usize,

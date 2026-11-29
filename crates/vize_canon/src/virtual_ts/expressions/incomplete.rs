@@ -2,8 +2,10 @@
 
 mod delimiters;
 mod handler;
+mod retained;
 use delimiters::delimiter_imbalance;
 pub(crate) use handler::isolate_incomplete_handler;
+pub(crate) use retained::align_retained_values;
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
@@ -79,11 +81,55 @@ pub(crate) fn isolate_incomplete_expression(source: &str) -> IsolatedExpression<
     if trimmed.is_empty() || !looks_incomplete(trimmed) || expression_parses(trimmed) {
         return IsolatedExpression::Borrowed(source);
     }
-    let (text, mapped_start, mapped_len) = repair_incomplete(trimmed);
+    repaired_expression(source)
+}
+
+/// [`isolate_incomplete_expression`] for a value written as a statement,
+/// where the repair has no expected type to mismatch.
+pub(crate) fn isolate_incomplete_statement(source: &str) -> IsolatedExpression<'_> {
+    let trimmed = source.trim();
+    if trimmed.is_empty() || !looks_incomplete(trimmed) || expression_parses(trimmed) {
+        return IsolatedExpression::Borrowed(source);
+    }
+    repaired_statement(source)
+}
+
+/// The repair is typed `any`, so it adds no type error of its own: `run(` read
+/// as `run` is not a function in a condition or a string attribute. The
+/// compiler error the caller reports is the only diagnostic. The whole repair
+/// is grouped before the assertion: in `() => run as any` the assertion would
+/// type only the arrow's body.
+#[cold]
+fn repaired_expression(source: &str) -> IsolatedExpression<'_> {
+    let repair = repair_incomplete(source.trim());
+    let text = cstr!("(({}) as any)", repair.text);
+    let mapped_start = repair.mapped_start + 2;
+    retained::note(
+        text.as_str(),
+        mapped_start,
+        repair.mapped_len,
+        retained::authored_start(source),
+    );
     IsolatedExpression::Owned {
         text,
         mapped_start,
-        mapped_len,
+        mapped_len: repair.mapped_len,
+    }
+}
+
+#[cold]
+fn repaired_statement(source: &str) -> IsolatedExpression<'_> {
+    let repair = repair_incomplete(source.trim());
+    retained::note(
+        repair.text.as_str(),
+        repair.mapped_start,
+        repair.mapped_len,
+        retained::authored_start(source),
+    );
+    IsolatedExpression::Owned {
+        text: repair.text,
+        mapped_start: repair.mapped_start,
+        mapped_len: repair.mapped_len,
     }
 }
 
@@ -109,7 +155,9 @@ pub(crate) fn isolate_diagnostic_expression(source: &str) -> IsolatedExpression<
 
 /// Whether a value written verbatim before a generated terminator is one the
 /// repair rejects: it ends in an operator, member dot, keyword or opening
-/// delimiter. An authored closing delimiter keeps its native syntax owner.
+/// delimiter, or its delimiters do not balance (`(ready`, `load(items[0]`). A
+/// balanced value that ends in a closing delimiter keeps its native syntax
+/// owner.
 pub(crate) fn ends_unfinished(source: &str) -> bool {
     let trimmed = source.trim();
     let uncommented = if trimmed.ends_with("*/") {
@@ -118,37 +166,64 @@ pub(crate) fn ends_unfinished(source: &str) -> bool {
         std::borrow::Cow::Borrowed(trimmed)
     };
     let trimmed = uncommented.trim();
-    !trimmed.ends_with([')', ']', '}'])
+    let unfinished_tail = !trimmed.ends_with([')', ']', '}'])
         && (ends_with_dangling_operator(trimmed)
             || has_trailing_keyword_before_closers(trimmed)
-            || trimmed.ends_with(['(', '[', '{']))
+            || trimmed.ends_with(['(', '[', '{']));
+    (unfinished_tail || delimiter_imbalance(trimmed))
         && isolate_incomplete_expression(trimmed).is_owned()
 }
 
-fn repair_incomplete(trimmed: &str) -> (String, usize, usize) {
-    if let Some((open, close, inner)) = outermost_inner(trimmed) {
-        let (repaired_inner, inner_start, inner_len) =
-            if looks_incomplete(inner.as_str()) && !expression_parses(inner.as_str()) {
-                repair_incomplete(inner.as_str())
-            } else {
-                let len = inner.len();
-                (inner, 0, len)
-            };
-        let mut wrapped = String::from("");
-        wrapped.push(open);
-        wrapped.push_str(repaired_inner.as_str());
-        wrapped.push(close);
-        if expression_parses(wrapped.as_str()) {
-            let placeholder = inner_start + inner_len < repaired_inner.len();
-            if placeholder {
-                return (wrapped, 1 + inner_start, inner_len);
-            }
-            let len = wrapped.len();
-            return (wrapped, 0, len);
+/// A repaired value: `text` retains `mapped_len` authored bytes at
+/// `mapped_start`, which are at `authored_start` of the trimmed value.
+struct Repair {
+    text: String,
+    mapped_start: usize,
+    mapped_len: usize,
+    authored_start: usize,
+}
+
+impl Repair {
+    fn prefix(text: String, mapped_len: usize) -> Self {
+        Self {
+            text,
+            mapped_start: 0,
+            mapped_len,
+            authored_start: 0,
         }
     }
-    if let Some(repaired) = member_placeholder(trimmed) {
-        return repaired;
+}
+
+fn repair_incomplete(trimmed: &str) -> Repair {
+    if let Some((open, close, inner, inner_offset)) = outermost_inner(trimmed) {
+        let inner_repair = if looks_incomplete(inner.as_str()) && !expression_parses(inner.as_str())
+        {
+            repair_incomplete(inner.as_str())
+        } else {
+            let len = inner.len();
+            Repair::prefix(inner, len)
+        };
+        let mut wrapped = String::from("");
+        wrapped.push(open);
+        wrapped.push_str(inner_repair.text.as_str());
+        wrapped.push(close);
+        if expression_parses(wrapped.as_str()) {
+            // The rebuilt delimiters are authored bytes only when nothing
+            // between them was dropped or added.
+            if wrapped.as_str() == trimmed {
+                let len = wrapped.len();
+                return Repair::prefix(wrapped, len);
+            }
+            return Repair {
+                mapped_start: 1 + inner_repair.mapped_start,
+                mapped_len: inner_repair.mapped_len,
+                authored_start: inner_offset + inner_repair.authored_start,
+                text: wrapped,
+            };
+        }
+    }
+    if let Some((text, mapped_len)) = member_placeholder(trimmed) {
+        return Repair::prefix(text, mapped_len);
     }
     let mut current = String::from(trimmed);
     let limit = trimmed.len();
@@ -164,18 +239,21 @@ fn repair_incomplete(trimmed: &str) -> (String, usize, usize) {
         if expression_parses(candidate) {
             let repaired = String::from(candidate);
             let len = repaired.len();
-            return (repaired, 0, len);
+            return Repair::prefix(repaired, len);
         }
         if candidate.len() != current.len() {
             current = String::from(candidate);
         }
     }
-    let fallback = String::from("undefined");
+    // Nothing authored survives. `undefined` would be judged an always-falsy
+    // condition through the `any` assertion, and a global such as `Object`
+    // can be shadowed by a `v-for` alias; an element access names nothing.
+    let fallback = String::from("[][0]");
     let len = fallback.len();
-    (fallback, 0, len)
+    Repair::prefix(fallback, len)
 }
 
-fn member_placeholder(trimmed: &str) -> Option<(String, usize, usize)> {
+fn member_placeholder(trimmed: &str) -> Option<(String, usize)> {
     let bytes = trimmed.as_bytes();
     if bytes.last() != Some(&b'.') {
         return None;
@@ -189,11 +267,12 @@ fn member_placeholder(trimmed: &str) -> Option<(String, usize, usize)> {
     if !expression_parses(candidate.as_str()) {
         return None;
     }
-    let mapped_len = trimmed.len();
-    Some((candidate, 0, mapped_len))
+    Some((candidate, trimmed.len()))
 }
 
-fn outermost_inner(source: &str) -> Option<(char, char, String)> {
+/// The delimiters wrapping all of `source`, its trimmed inner text, and the
+/// inner text's byte offset in `source`.
+fn outermost_inner(source: &str) -> Option<(char, char, String, usize)> {
     let mut chars = source.chars();
     let open = chars.next()?;
     let close = match open {
@@ -216,7 +295,8 @@ fn outermost_inner(source: &str) -> Option<(char, char, String)> {
     if trimmed.is_empty() {
         return None;
     }
-    Some((open, close, String::from(trimmed)))
+    let offset = open.len_utf8() + inner.len() - inner.trim_start().len();
+    Some((open, close, String::from(trimmed), offset))
 }
 
 fn wrapper_covers_all(source: &str, open: char, close: char) -> bool {
@@ -329,6 +409,13 @@ fn has_trailing_keyword(trimmed: &str) -> bool {
         "of",
         "as",
     ];
+    // Every keyword ends in one of these bytes.
+    if !matches!(
+        trimmed.as_bytes().last(),
+        Some(b'd' | b'e' | b'f' | b'n' | b's' | b't' | b'w')
+    ) {
+        return false;
+    }
     KEYWORDS.iter().any(|keyword| {
         if !trimmed.ends_with(keyword) {
             return false;
@@ -399,79 +486,6 @@ fn is_identifier_char(ch: char) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::isolate_incomplete_expression;
-
-    #[test]
-    fn trailing_member_dot_keeps_a_completion_position() {
-        for (source, emitted, mapped) in [
-            ("foo.", "foo. x", "foo."),
-            ("foo.bar.", "foo.bar. x", "foo.bar."),
-            ("foo?.", "foo?. x", "foo?."),
-            ("getApi().", "getApi(). x", "getApi()."),
-            ("(foo.)", "(foo. x)", "foo."),
-            ("((foo.))", "((foo. x))", "foo."),
-        ] {
-            let isolated = isolate_incomplete_expression(source);
-            assert_eq!(isolated.as_str(), emitted, "{source}");
-            assert_eq!(isolated.mapped_str(), mapped, "{source}");
-        }
-    }
-
-    #[test]
-    fn valid_numeric_literal_and_non_null_assertion_stay() {
-        assert_eq!(isolate_incomplete_expression("1.").as_str(), "1.");
-        assert_eq!(isolate_incomplete_expression("foo!").as_str(), "foo!");
-        assert_eq!(isolate_incomplete_expression("foo.bar").as_str(), "foo.bar");
-        assert_eq!(isolate_incomplete_expression("(1.)").as_str(), "(1.)");
-        assert_eq!(isolate_incomplete_expression("foo()").as_str(), "foo()");
-    }
-
-    #[test]
-    fn unclosed_call_drops_the_incomplete_argument() {
-        assert_eq!(isolate_incomplete_expression("foo(bar").as_str(), "foo");
-        assert_eq!(isolate_incomplete_expression("foo(").as_str(), "foo");
-        assert_eq!(isolate_incomplete_expression("foo..").as_str(), "foo");
-    }
-
-    #[test]
-    fn dangling_operators_remain_with_the_diagnostic_owner() {
-        for source in ["count +", "ready &&", "value as"] {
-            let isolated = super::isolate_diagnostic_expression(source);
-            assert_eq!(isolated.as_str(), source, "{source}");
-            assert!(!isolated.is_owned(), "{source}");
-            assert!(isolated.has_unrepaired_syntax_error(), "{source}");
-        }
-        for (source, emitted) in [("foo.", "foo. x"), ("foo(", "foo")] {
-            let isolated = super::isolate_diagnostic_expression(source);
-            assert_eq!(isolated.as_str(), emitted, "{source}");
-            assert!(!isolated.has_unrepaired_syntax_error(), "{source}");
-        }
-        assert!(!super::isolate_diagnostic_expression("count + 1").has_unrepaired_syntax_error());
-    }
-
-    #[test]
-    fn only_rejected_tails_end_unfinished() {
-        for (source, unfinished) in [
-            ("count +", true),
-            (" ready && ", true),
-            ("foo.", true),
-            ("value as", true),
-            ("count++", false),
-            ("count--", false),
-            ("count + ++", true),
-            ("count + --", true),
-            ("load(", true),
-            ("load(value)", false),
-            ("() => { count + }", false),
-            ("() => count +", true),
-            ("count++; /* increment */", false),
-            ("count + /* c */", true),
-            ("count + 1", false),
-            ("a b", false),
-            ("", false),
-        ] {
-            assert_eq!(super::ends_unfinished(source), unfinished, "{source}");
-        }
-    }
-}
+mod mapping_tests;
+#[cfg(test)]
+mod tests;

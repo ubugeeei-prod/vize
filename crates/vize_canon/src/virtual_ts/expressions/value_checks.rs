@@ -34,6 +34,8 @@ pub(crate) struct TemplateValueChecks<'a> {
     pub(crate) native_literal_isolation_safe: bool,
     /// Isolated literal bodies need a read marker, without a redundant `void` node.
     pub(crate) compact_native_reads: bool,
+    /// Explicit DOM target reused only inside an admitted scalar-literal body.
+    pub(crate) native_literal_target: Option<u32>,
     pub(crate) share_dom_prop_types: bool,
     pub(crate) directive_values: &'a DirectiveValueBindings,
     pub(crate) component_ref_callbacks: &'a ComponentRefCallbackBindings,
@@ -156,6 +158,7 @@ impl TemplateValueCheckTables {
                     !source.contains("__vize_native_prop_check_") && !source.contains(['\\', '&'])
                 }),
             compact_native_reads: false,
+            native_literal_target: None,
             share_dom_prop_types: self.share_dom_prop_types,
             directive_values: &self.directive_values,
             component_ref_callbacks: &self.component_ref_callbacks,

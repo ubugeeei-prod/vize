@@ -1,5 +1,7 @@
 use super::generate_template_at;
 
+mod reused;
+
 #[test]
 fn dom_names_share_one_lookup_and_retain_every_check_and_mapping() {
     for checks in [1, 512, 8192] {
@@ -11,7 +13,7 @@ fn dom_names_share_one_lookup_and_retain_every_check_and_mapping() {
                 .code
                 .matches("Partial<__vize_dom_name<HTMLElementTagNameMap, \"video\">>")
                 .count(),
-            checks
+            if checks == 8192 { 1 } else { checks }
         );
         let actual = output
             .mapping
@@ -27,18 +29,55 @@ fn dom_names_share_one_lookup_and_retain_every_check_and_mapping() {
             .map(|(at, _)| 37 + at..37 + at + 9)
             .collect::<Vec<_>>();
         assert_eq!(actual, expected, "complete name diagnostic anchors");
-        for prefix in ["  const __vize_native_key_", "  void __vize_native_key_"] {
-            let actual = output
+        let expected = template
+            .match_indices("srcObject")
+            .map(|(at, _)| at.to_string())
+            .collect::<Vec<_>>();
+        let actual = output
+            .code
+            .lines()
+            .filter_map(|line| {
+                line.strip_prefix("  const __vize_native_key_")
+                    .or_else(|| line.strip_prefix("  let __vize_native_key_"))
+                    .map(|tail| tail.split(':').next().unwrap())
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            actual,
+            if checks == 8192 {
+                &expected[..1]
+            } else {
+                &expected[..]
+            },
+            "complete typed declaration sequence"
+        );
+        let reads = output
+            .code
+            .lines()
+            .filter_map(|line| line.strip_prefix("  void __vize_native_key_"))
+            .map(|tail| tail.strip_suffix(';').unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            reads,
+            if checks == 8192 {
+                &expected[..1]
+            } else {
+                &expected[..]
+            }
+        );
+        if checks == 8192 {
+            let writes = output
                 .code
                 .lines()
-                .filter_map(|line| line.strip_prefix(prefix))
-                .map(|tail| tail.split([':', ';']).next().unwrap())
+                .filter_map(|line| line.strip_prefix("  __vize_native_key_"))
                 .collect::<Vec<_>>();
-            let expected = template
-                .match_indices("srcObject")
-                .map(|(at, _)| at.to_string())
-                .collect::<Vec<_>>();
-            assert_eq!(actual, expected, "complete typed declaration/read sequence");
+            let expected_write =
+                format!("{} = {{ \"srcObject\": undefined as never }};", expected[0]);
+            let expected_writes = vec![expected_write; checks - 1];
+            assert_eq!(
+                writes, expected_writes,
+                "complete constrained write sequence"
+            );
         }
     }
 }

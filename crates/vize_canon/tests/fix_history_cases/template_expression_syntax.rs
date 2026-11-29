@@ -7,4 +7,5 @@ pub(crate) const CASES: &[&str] = &[
     "syntax-error-keeps-sfc-module",
     "template-value-operators",
     "template-value-listeners",
+    "template-value-delimiters",
 ];
