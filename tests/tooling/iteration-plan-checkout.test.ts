@@ -217,10 +217,11 @@ await test("the actual iteration-plan checkout preserves complete planning from 
       assert.equal(actual.result.stdout, reference.result.stdout);
       assert.equal(readFileSync(actual.summary, "utf8"), readFileSync(reference.summary, "utf8"));
       const fullQualification = ["schedule", "workflow_dispatch"].includes(event);
+      const fullSource = fullQualification || event === "merge_group";
       const dependencies = fullQualification || event !== "pull_request";
       assertExpectedOutputs(output, {
-        full: String(fullQualification),
-        rust: String(fullQualification),
+        full: String(fullSource),
+        rust: String(fullSource),
         dependencies: String(dependencies),
         engines: String(dependencies),
         apps: "true",
@@ -234,7 +235,9 @@ await test("the actual iteration-plan checkout preserves complete planning from 
         assert.ok(paths.includes("docs/theme/components/Deleted.tsx"));
         assert.match(
           readFileSync(actual.summary, "utf8"),
-          new RegExp(`${paths.length} changed paths against ${base}`),
+          event === "merge_group"
+            ? /full source selection/u
+            : new RegExp(`${paths.length} changed paths against ${base}`),
         );
       }
     });

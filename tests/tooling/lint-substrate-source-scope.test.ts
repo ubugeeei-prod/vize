@@ -134,7 +134,7 @@ void test("mixed Patina source preserves every actual Rust, JS, native and featu
   assert.deepEqual(mixed, { ...before, source: { ...before.source, tooling: true } });
 });
 
-void test("merge groups keep full required Rust checks while source dependencies stay exact", () => {
+void test("merge groups cover earlier product consumers after a tooling-only final PR", () => {
   const pr = request([ledger]);
   const queue = request([ledger], "merge_group");
   assert.equal(queue.rust.scope, "workspace");
@@ -144,8 +144,12 @@ void test("merge groups keep full required Rust checks while source dependencies
       .packages.map(({ name }) => name)
       .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
   );
-  assert.deepEqual(queue.js, pr.js);
-  assert.deepEqual(queue.native.matrix, pr.native.matrix);
+  assert.deepEqual(pr.js.packages, []);
+  assert.equal(queue.js.scope, "workspace");
+  assert.equal(queue.js.conformance.fresco, true);
+  assert.deepEqual(pr.native.matrix, { lane: ["none"] });
+  assert.equal(queue.native.matrix.lane.length, 8);
+  assert.equal(prCheckOutputs(queue).playground, "true");
   assert.equal(prCheckOutputs(queue).rust, "true");
   assert.equal(queue.sourceContracts, true);
 });

@@ -67,6 +67,9 @@ export function canonicalCorpusRequired(paths, eventName, links = []) {
   }
   if (!Array.isArray(links) || links.some((link) => !paths.includes(link)))
     throw new Error("expected changed link paths");
+  // The event base can include an earlier PR whose canonical consumers must
+  // still be qualified when HEADGREEN accepts this candidate's queued prefix.
+  if (eventName === "merge_group") return true;
   return paths.some(
     (path) =>
       inputs.some((pattern) => pattern.test(path)) ||

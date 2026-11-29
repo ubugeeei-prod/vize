@@ -98,8 +98,11 @@ await test("selection covers pinned inputs, drivers and real producers in both c
   for (const event of ["pull_request", "merge_group"]) {
     for (const input of inputs) assert.equal(canonicalCorpusRequired([input], event), true, input);
     assert.equal(canonicalCorpusRequired([], event), true);
-    assert.equal(canonicalCorpusRequired(["docs/status.md"], event), false);
-    assert.equal(canonicalCorpusRequired(["crates/vize_maestro/src/ide/rename.rs"], event), false);
+    assert.equal(canonicalCorpusRequired(["docs/status.md"], event), event === "merge_group");
+    assert.equal(
+      canonicalCorpusRequired(["crates/vize_maestro/src/ide/rename.rs"], event),
+      event === "merge_group",
+    );
     // Fixture metadata and workflows the canonical jobs never read.
     for (const unread of [
       "tests/_fixtures/fixture-compatibility-ledger.json",
@@ -108,7 +111,7 @@ await test("selection covers pinned inputs, drivers and real producers in both c
       ".github/workflows/10-app-e2e.yml",
       ".github/workflows/07-canonical-corpus-objects.yml",
     ])
-      assert.equal(canonicalCorpusRequired([unread], event), false, unread);
+      assert.equal(canonicalCorpusRequired([unread], event), event === "merge_group", unread);
   }
   assert.throws(() => canonicalCorpusRequired([".gitmodules"], "workflow_dispatch"));
   for (const path of ["/outside", "../escape", "a/./b", "", "a\0b"])

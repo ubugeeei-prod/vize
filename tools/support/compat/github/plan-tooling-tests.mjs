@@ -310,7 +310,7 @@ export function planToolingTests(paths, options = {}) {
 
 function planToolingTestsInCheckout(
   paths,
-  { tier = "pr", cwd = root, includeDedicated = false } = {},
+  { tier = "pr", cwd = root, includeDedicated = false, eventName } = {},
 ) {
   if (!["pr", "merge"].includes(tier)) throw new Error("tier must be pr or merge");
   // Tests can reference the owning manifest without naming its generated shell or driver.
@@ -339,6 +339,9 @@ function planToolingTestsInCheckout(
         path,
       ),
   );
+  // Retain this tier's eligibility, but a final queue candidate must cover
+  // earlier PRs that its event diff no longer includes.
+  const fullSource = eventName === "merge_group";
   const candidates = files.filter(
     (file) => tier === "pr" && !mergeOnly.has(file) && (includeDedicated || !dedicated.has(file)),
   );
@@ -366,7 +369,7 @@ function planToolingTestsInCheckout(
     if (tier === "merge") return true;
     if (mergeOnly.has(file)) return false;
     if (dedicated.has(file) && !includeDedicated) return false;
-    if (unknown || global || paths.includes(file)) return true;
+    if (fullSource || unknown || global || paths.includes(file)) return true;
     // The natural corpus scans tracked carriers across the checkout, including
     // prose and deleted files; literal import/path inference cannot name them all.
     if (file === V_ON_GATE && paths.some(isVOnCorpusInput)) return true;
@@ -423,17 +426,31 @@ function planToolingTestsInCheckout(
     reason:
       tier === "merge"
         ? "full merge suite"
-        : unknown
-          ? "unknown inputs: broad PR suite"
-          : global
-            ? "shared task or dependency inputs"
-            : "import closures and named repository paths",
+        : fullSource
+          ? "full merge-group source selection within PR tier"
+          : unknown
+            ? "unknown inputs: broad PR suite"
+            : global
+              ? "shared task or dependency inputs"
+              : "import closures and named repository paths",
   };
 }
 
 export function writeToolingPlan(plan, output) {
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, `${JSON.stringify(plan, null, 2)}\n`);
+}
+
+export function toolingCaptureSelection(paths, eventName) {
+  const fullSource = eventName === "merge_group";
+  return {
+    "native-ssr-capture":
+      fullSource || nativeSsrCaptureRequired(paths) || nativeScopedCaptureRequired(paths),
+    "native-setup-capture": fullSource || nativeSetupCaptureRequired(paths),
+    "native-vapor-capture": fullSource || nativeVaporCaptureRequired(paths),
+    "native-attribute-values-7502-capture":
+      fullSource || nativeAttributeValues7502CaptureRequired(paths),
+  };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -452,23 +469,22 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const paths = /^0+$/.test(base) ? [] : changedPaths(base, head, root);
   const capturePaths = /^0+$/.test(base) ? [".github/workflows/check.yml"] : paths;
+  const eventName = process.env.GITHUB_EVENT_NAME;
+  const captures = toolingCaptureSelection(capturePaths, eventName);
   // Matrix entry 1 also runs these captures; packing reserves their measured time there.
   const plan = {
-    ...planToolingTests(paths, { tier }),
-    leadSteps: toolingLeadSteps(tier, {
-      "native-ssr-capture":
-        nativeSsrCaptureRequired(capturePaths) || nativeScopedCaptureRequired(capturePaths),
-      "native-setup-capture": nativeSetupCaptureRequired(paths),
-      "native-vapor-capture": nativeVaporCaptureRequired(capturePaths),
-      "native-attribute-values-7502-capture":
-        nativeAttributeValues7502CaptureRequired(capturePaths),
-    }),
+    ...planToolingTests(paths, { tier, eventName }),
+    leadSteps: toolingLeadSteps(tier, captures),
   };
   writeToolingPlan(plan, output);
   if (githubOutput && process.env.GITHUB_OUTPUT) {
     appendFileSync(
       process.env.GITHUB_OUTPUT,
-      `tooling=${toolingChecksRequired(plan, paths) || nativeSsrCaptureRequired(capturePaths) || nativeVaporCaptureRequired(capturePaths) || nativeScopedCaptureRequired(capturePaths) || nativeAttributeValues7502CaptureRequired(capturePaths)}\nnative-vapor-capture=${nativeVaporCaptureRequired(capturePaths)}\nnative-setup-capture=${nativeSetupCaptureRequired(paths)}\nnative-ssr-capture=${nativeSsrCaptureRequired(capturePaths) || nativeScopedCaptureRequired(capturePaths)}\nnative-attribute-values-7502-capture=${nativeAttributeValues7502CaptureRequired(capturePaths)}\ntooling-matrix=${JSON.stringify(toolingShardMatrix(plan))}\n`,
+      `tooling=${toolingChecksRequired(plan, paths) || Object.values(captures).some(Boolean)}\n${Object.entries(
+        captures,
+      )
+        .map(([name, selected]) => `${name}=${selected}\n`)
+        .join("")}tooling-matrix=${JSON.stringify(toolingShardMatrix(plan))}\n`,
     );
   }
   const shards = toolingShards(plan).map(({ testMs }) => Math.round(testMs / 1000));

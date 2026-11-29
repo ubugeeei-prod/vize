@@ -51,26 +51,30 @@ function requiredRustPlan(
   };
 }
 
-/** Actual changed dependencies select JS/native work; Rust checks also enforce the PR/MQ policy. */
+/** PRs select affected consumers; each merge group qualifies the complete source. */
 export function planPrChecks({ paths, eventName, labels, workspace, cargoMetadata }: Request) {
-  const source = sourceChecks(paths, eventName);
+  // A merge-group base may be the preceding queue candidate. HEADGREEN can
+  // accept that whole prefix, so use the selectors' conservative full scope.
+  const sourcePaths = eventName === "merge_group" ? [] : paths;
+  const source = sourceChecks(sourcePaths, eventName);
   if (!cargoMetadata) throw new Error("Rust checks require Cargo workspace metadata");
-  const affectedRust = source.rust ? planAffectedRust(cargoMetadata, paths, eventName) : undefined;
+  const affectedRust = source.rust
+    ? planAffectedRust(cargoMetadata, sourcePaths, eventName)
+    : undefined;
   const requiredRust = requiredRustPlan(cargoMetadata, affectedRust, eventName);
-  // Feature rows follow the actual change, not the queue's whole-workspace scope.
-  const featureMatrix = selectRustFeatureRows(paths, affectedRust?.packages);
+  const featureMatrix = selectRustFeatureRows(sourcePaths, affectedRust?.packages);
   const rust = {
     ...requiredRust,
     testMatrix: rustTestMatrix(cargoMetadata, requiredRust.packages),
     featureTests: featureMatrix.include.length > 0,
     featureMatrix,
   };
-  const js = planAffectedJs(workspace, paths, affectedRust);
+  const js = planAffectedJs(workspace, sourcePaths, affectedRust);
   const tier = selectPrTier({ paths, eventName, labels });
   // Merge-queue tier: native runtime lanes execute real Vue and tsgo oracles. The merge
-  // queue plans the same affected lanes from the same diff; `full-ci` PRs and
-  // unknown diffs (heavy tier) keep them on the PR.
-  const affectedNative = planNativeRuntime(paths, affectedRust);
+  // queue runs every lane; `full-ci` PRs and unknown diffs keep affected lanes
+  // on the PR.
+  const affectedNative = planNativeRuntime(sourcePaths, affectedRust);
   const native =
     tier === "heavy" || !affectedNative.run
       ? { ...affectedNative, deferred: [] as string[] }
@@ -132,7 +136,7 @@ export function main(argv = process.argv.slice(2)) {
     .map(([name, value]) => `${name}=${value}\n`)
     .join("");
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, outputs);
-  const summary = `${paths.length} changed paths; Rust: ${plan.rust.packages.length} crates; JS: ${plan.js.groups.join(", ") || "none"}; native: ${plan.native.matrix.lane.join(", ")}${plan.native.deferred.length ? ` (T1: ${plan.native.deferred.join(", ")})` : ""}; tier: ${plan.tier}.\n`;
+  const summary = `${paths.length} changed paths; source selection: ${eventName === "merge_group" ? "full merge group" : "affected PR"}; Rust: ${plan.rust.packages.length} crates; JS: ${plan.js.groups.join(", ") || "none"}; native: ${plan.native.matrix.lane.join(", ")}${plan.native.deferred.length ? ` (T1: ${plan.native.deferred.join(", ")})` : ""}; tier: ${plan.tier}.\n`;
   process.stdout.write(summary);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
 }

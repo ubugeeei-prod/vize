@@ -82,15 +82,20 @@ test("daily source contracts cover the real Rust/docs failures without widening 
       const selected = plan([path], event);
       assert.equal(selected.sourceContracts, true, `${event}: ${path}`);
       assert.equal(prCheckOutputs(selected)["source-contracts"], "true", path);
-      if (originalFailures.includes(path)) assert.equal(selected.source.tooling, false, path);
+      if (event === "pull_request" && originalFailures.includes(path))
+        assert.equal(selected.source.tooling, false, path);
     }
     const unknownBase = plan([], event);
     assert.equal(unknownBase.sourceContracts, true, "an unknown predecessor cannot skip contracts");
     assert.equal(prCheckOutputs(unknownBase)["source-contracts"], "true");
     for (const path of ["npm/ui/src/Button.ts", "npm/linter/oxlint/src/runtime.ts", "README.md"]) {
       const selected = plan([path], event);
-      assert.equal(selected.sourceContracts, false, path);
-      assert.equal(prCheckOutputs(selected)["source-contracts"], "false", path);
+      assert.equal(selected.sourceContracts, event === "merge_group", path);
+      assert.equal(
+        prCheckOutputs(selected)["source-contracts"],
+        String(event === "merge_group"),
+        path,
+      );
     }
   }
 });
@@ -151,14 +156,13 @@ test("unknown, shared, deleted and empty PR inputs retain full workspace validat
   }
 });
 
-test("every merge candidate checks all Rust packages without widening actual JS/native changes", () => {
+test("every merge candidate qualifies all source consumers even when its diff is narrow", () => {
   for (const path of [
     "docs/guide.md",
     "npm/linter/oxlint/src/index.ts",
     "crates/vize_curator/src/lib.rs",
     "crates/vize_armature/src/lib.rs",
   ]) {
-    const pr = plan([path]);
     const merge = plan([path], "merge_group");
     assert.equal(prCheckOutputs(merge).rust, "true");
     assert.equal(merge.rust.scope, "workspace");
@@ -167,13 +171,10 @@ test("every merge candidate checks all Rust packages without widening actual JS/
       merge.rust.cargoArgs,
       allPackages.flatMap((name) => ["--package", name]),
     );
-    assert.deepEqual(merge.js, pr.js, path);
-    // The queue runs exactly the native lanes this PR deferred.
-    assert.deepEqual(
-      merge.native.matrix.lane,
-      pr.native.deferred.length ? pr.native.deferred : pr.native.matrix.lane,
-      path,
-    );
+    assert.equal(merge.js.scope, "workspace", path);
+    assert.deepEqual(merge.js.groups, ["builders", "ui", "oxlint"], path);
+    assert.equal(merge.native.matrix.lane.length, 8, path);
+    assert.equal(prCheckOutputs(merge).playground, "true", path);
     assert.deepEqual(merge.native.deferred, [], path);
   }
 });
@@ -267,7 +268,21 @@ test("the real CLI reads offline metadata for docs PRs and emits mandatory PR/MQ
         event === "pull_request" ? ["vize_relief"] : allPackages,
       );
       assert.equal(outputs.js, "false");
-      assert.deepEqual(JSON.parse(outputs["native-runtime-matrix"]), { lane: ["none"] });
+      assert.deepEqual(JSON.parse(outputs["native-runtime-matrix"]), {
+        lane:
+          event === "merge_group"
+            ? [
+                "canon",
+                "lsp",
+                "ssr",
+                "scoped-css",
+                "setup",
+                "vapor",
+                "attributes",
+                "selected-template",
+              ]
+            : ["none"],
+      });
     }
     const calls = readFileSync(callsPath, "utf8")
       .trim()
