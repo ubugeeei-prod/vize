@@ -225,11 +225,11 @@ void test("1 ms samples take every frame spanning a tick, B/E pairs per thread",
 
 type Types = Array<Record<string, unknown>>;
 
-function lane(t: TestContext) {
+function lane(t: TestContext, extension = ".vue") {
   const dir = scratch(t);
   const root = join(dir, "project");
   const helper = join(root, "node_modules", "vize", "virtual-ts.d.ts");
-  const sfc = join(root, "src", "App.vue");
+  const sfc = join(root, "src", `App${extension}`);
   const generated = join(dir, "generated");
   const traceDir = join(dir, "trace");
   mkdirSync(join(root, "node_modules", "vize"), { recursive: true });
@@ -237,7 +237,7 @@ function lane(t: TestContext) {
   mkdirSync(join(generated, "src"), { recursive: true });
   mkdirSync(traceDir);
   writeFileSync(helper, HELPERS);
-  writeFileSync(sfc, '<template><MkA to="/" /></template>\n');
+  writeFileSync(sfc, extension === ".vue" ? '<template><MkA to="/" /></template>\n' : GENERATED);
   writeFileSync(join(generated, "src", "App.vue.tsx"), GENERATED);
   const at = (path: string, text: string, needle: string) => ({
     path: path.toLowerCase(),
@@ -384,80 +384,85 @@ void test("anonymous types count for their creator; lib types for the helper tha
   assert.deepEqual([...census.siblings], [["8>9", "helper\t__MkA_Props_0"]]);
 });
 
-void test("a traced lane attributes samples, types, variance and union siblings", async (t) => {
-  const { root, generated, traceDir } = lane(t);
-  const report = await attributeLane({ traceDir, root, generated });
-  assert.equal(report.checkers, 1);
-  assert.equal(report.checkMs, 10);
-  assert.equal(report.sfcMs, 10);
-  assert.equal(report.typesCreated, 12);
-  const third = 4 / 3;
-  assert.deepEqual(report.families, {
-    "setup-glue (unframed)": 1,
-    "template/prop-check": 2,
-    "template/listener (unframed)": third,
-    "template/contract-alias (unframed)": third,
-    "template/template-context (unframed)": third,
-    "component-export/component-constructor (unframed)": 3,
-  });
-  assert.deepEqual(report.keys["helper\t$ReplaceComponentProps"], {
-    created: 1,
-    createdFor: 3,
-    inclusiveMs: 0,
-    varianceMs: 0.6,
-  });
-  assert.equal(report.keys["lib\tPick"]?.created, 2);
-  assert.equal(report.keys["local-generic\ttemplate/template-context __U"]?.created, 1);
-  assert.equal(report.keys["sfc\ttemplate/listener __C_N_*_args"]?.created, 1);
-  assert.equal(
-    report.keys["sfc\tcomponent-export/component-constructor $ComponentConstructor"]?.created,
-    1,
-  );
-  assert.equal(report.keys["sfc\ttemplate/prop-check"]?.inclusiveMs, 1);
-  assert.deepEqual(report.variance, [
-    {
-      key: "helper\t$ReplaceComponentProps",
-      ms: 0.6,
-      runs: 1,
-      checkers: 1,
-      example: "$ReplaceComponentProps<{}>",
-    },
-  ]);
-  assert.deepEqual(report.siblings, { "sfc\ttemplate/contract-alias __C_Props_N": 1 });
-  assert.deepEqual(report.unowned, [['StringLiteral: "x"', 1]]);
-  assert.deepEqual(
-    report.relations.map((row) => [row.key, row.ms, row.checkers]),
-    [["sfc\ttemplate/prop-check → sfc\ttemplate/prop-check", 1, 1]],
-  );
-  assert.deepEqual(report.files, [
-    { file: "src/App.vue", ms: 10, family: "component-export/component-constructor (unframed)" },
-  ]);
-
-  const head = {
-    ...report,
-    typesCreated: 10,
-    keys: {
-      ...report.keys,
-      "helper\t$ReplaceComponentProps": {
-        created: 1,
-        createdFor: 1,
-        inclusiveMs: 0,
-        varianceMs: 0,
+for (const extension of [".vue", ".vue.ts", ".vue.tsx"])
+  void test(`a traced ${extension} lane attributes samples, types, variance and union siblings`, async (t) => {
+    const { root, generated, traceDir } = lane(t, extension);
+    const report = await attributeLane({ traceDir, root, generated });
+    assert.equal(report.checkers, 1);
+    assert.equal(report.checkMs, 10);
+    assert.equal(report.sfcMs, 10);
+    assert.equal(report.typesCreated, 12);
+    const third = 4 / 3;
+    assert.deepEqual(report.families, {
+      "setup-glue (unframed)": 1,
+      "template/prop-check": 2,
+      "template/listener (unframed)": third,
+      "template/contract-alias (unframed)": third,
+      "template/template-context (unframed)": third,
+      "component-export/component-constructor (unframed)": 3,
+    });
+    assert.deepEqual(report.keys["helper\t$ReplaceComponentProps"], {
+      created: 1,
+      createdFor: 3,
+      inclusiveMs: 0,
+      varianceMs: 0.6,
+    });
+    assert.equal(report.keys["lib\tPick"]?.created, 2);
+    assert.equal(report.keys["local-generic\ttemplate/template-context __U"]?.created, 1);
+    assert.equal(report.keys["sfc\ttemplate/listener __C_N_*_args"]?.created, 1);
+    assert.equal(
+      report.keys["sfc\tcomponent-export/component-constructor $ComponentConstructor"]?.created,
+      1,
+    );
+    assert.equal(report.keys["sfc\ttemplate/prop-check"]?.inclusiveMs, 1);
+    assert.deepEqual(report.variance, [
+      {
+        key: "helper\t$ReplaceComponentProps",
+        ms: 0.6,
+        runs: 1,
+        checkers: 1,
+        example: "$ReplaceComponentProps<{}>",
       },
-    },
-  };
-  const markdown = renderAttribution("fixture", head, report);
-  assert.match(markdown, /^### Check-cost attribution: fixture$/mu);
-  assert.match(markdown, /10 types created \(base 12, -2\)/u);
-  assert.match(
-    markdown,
-    /\| `\$ReplaceComponentProps` \| shared helper \| 1 \| -2 \| 1 \| 0 \| 0 \| 0 \|/u,
-  );
-  assert.match(
-    markdown,
-    /\| `template\/template-context __U` \| local generic alias \| 1 \| 0 \| 1 \|/u,
-  );
-});
+    ]);
+    assert.deepEqual(report.siblings, { "sfc\ttemplate/contract-alias __C_Props_N": 1 });
+    assert.deepEqual(report.unowned, [['StringLiteral: "x"', 1]]);
+    assert.deepEqual(
+      report.relations.map((row) => [row.key, row.ms, row.checkers]),
+      [["sfc\ttemplate/prop-check → sfc\ttemplate/prop-check", 1, 1]],
+    );
+    assert.deepEqual(report.files, [
+      {
+        file: `src/App${extension}`,
+        ms: 10,
+        family: "component-export/component-constructor (unframed)",
+      },
+    ]);
+
+    const head = {
+      ...report,
+      typesCreated: 10,
+      keys: {
+        ...report.keys,
+        "helper\t$ReplaceComponentProps": {
+          created: 1,
+          createdFor: 1,
+          inclusiveMs: 0,
+          varianceMs: 0,
+        },
+      },
+    };
+    const markdown = renderAttribution("fixture", head, report);
+    assert.match(markdown, /^### Check-cost attribution: fixture$/mu);
+    assert.match(markdown, /10 types created \(base 12, -2\)/u);
+    assert.match(
+      markdown,
+      /\| `\$ReplaceComponentProps` \| shared helper \| 1 \| -2 \| 1 \| 0 \| 0 \| 0 \|/u,
+    );
+    assert.match(
+      markdown,
+      /\| `template\/template-context __U` \| local generic alias \| 1 \| 0 \| 1 \|/u,
+    );
+  });
 
 void test("the corpus pair layout yields one traced Vize lane per corpus and build", (t) => {
   const dir = scratch(t);
