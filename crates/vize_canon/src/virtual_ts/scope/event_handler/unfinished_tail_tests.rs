@@ -74,7 +74,7 @@ fn valid_statement_handler_tails_keep_all_statements_without_diagnostics() {
 
 #[test]
 fn rejected_handler_prefix_mappings_skip_leading_unicode_whitespace() {
-    for value in [" missing +", "\u{2003}\tmissing +", " (missing +"] {
+    for value in [" missing +", "\u{2003}\tmissing +", "  missing. +"] {
         let source = vize_carton::cstr!(
             "<script setup lang=\"ts\">const café = 'é'; void café;</script><template><button @click=\"{value}\" /></template>"
         );
