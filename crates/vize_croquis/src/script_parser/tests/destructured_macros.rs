@@ -1,5 +1,17 @@
 use super::parse_script_setup;
 use crate::macros::MacroKind;
+use vize_relief::BindingType;
+
+fn bindings(result: &super::super::ScriptParseResult) -> Vec<(&str, BindingType)> {
+    let mut bindings: Vec<_> = result
+        .bindings
+        .bindings
+        .iter()
+        .map(|(name, kind)| (name.as_str(), *kind))
+        .collect();
+    bindings.sort_unstable_by_key(|(name, _)| *name);
+    bindings
+}
 
 #[test]
 fn destructured_slots_keep_complete_authored_call_and_slot_facts() {
@@ -22,8 +34,13 @@ fn destructured_slots_keep_complete_authored_call_and_slot_facts() {
     assert_eq!(slots.len(), 1);
     assert_eq!(slots[0].name, "bottom");
     assert_eq!(slots[0].props_type.as_deref(), Some("{ num: number }"));
-    assert!(result.bindings.contains("footer"));
-    assert!(result.bindings.contains("rest"));
+    assert_eq!(
+        bindings(&result),
+        [
+            ("footer", BindingType::SetupMaybeRef),
+            ("rest", BindingType::SetupMaybeRef),
+        ]
+    );
 }
 
 #[test]
@@ -66,7 +83,18 @@ fn object_patterns_record_other_macros_once_and_keep_props_destructuring() {
             call,
             "{source}"
         );
-        assert!(result.bindings.contains("bottom"), "{source}");
+        assert_eq!(
+            bindings(&result),
+            [(
+                "bottom",
+                if kind == MacroKind::DefineProps {
+                    BindingType::Props
+                } else {
+                    BindingType::SetupMaybeRef
+                }
+            )],
+            "{source}"
+        );
     }
     let result = parse_script_setup(
         "const { bottom = 1 } = withDefaults(defineProps<{ bottom?: number }>(), { bottom: 2 });",
@@ -95,6 +123,10 @@ fn unrelated_and_member_calls_do_not_become_destructured_macro_facts() {
         let source = format!("const {{ bottom }} = {call};");
         let result = parse_script_setup(&source);
         assert!(result.macros.all_calls().is_empty(), "{source}");
-        assert!(result.bindings.contains("bottom"), "{source}");
+        assert_eq!(
+            bindings(&result),
+            [("bottom", BindingType::SetupMaybeRef)],
+            "{source}"
+        );
     }
 }
