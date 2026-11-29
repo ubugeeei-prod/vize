@@ -13,17 +13,32 @@ pub(super) fn expression_source<'a>(
     }
 }
 
-pub(super) fn expression_spreads_attrs(source: &str) -> bool {
+/// How a `v-bind` object reads `$attrs`, from its text alone.
+pub(super) enum AttrsUse {
+    /// `$attrs` itself, or a spread of it.
+    Forwarded,
+    /// `$attrs` appears in another position, which only its parse decides.
+    Mentioned,
+    Absent,
+}
+
+pub(super) fn attrs_use(source: &str) -> AttrsUse {
     if source == "$attrs" {
-        return true;
+        return AttrsUse::Forwarded;
     }
 
     let mut rest = source;
+    let mut mentioned = false;
     while let Some((before, after)) = rest.split_once("$attrs") {
         if before.trim_end().ends_with("...") {
-            return true;
+            return AttrsUse::Forwarded;
         }
+        mentioned = true;
         rest = after;
     }
-    false
+    if mentioned {
+        AttrsUse::Mentioned
+    } else {
+        AttrsUse::Absent
+    }
 }

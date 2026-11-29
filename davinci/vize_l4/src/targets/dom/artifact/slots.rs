@@ -153,7 +153,9 @@ fn region_references_scope(scope: &PrefixScope<'_>, region: &Region<'_>) -> bool
             }
             Op::For(for_op) => {
                 expression_references_scope(scope, for_op.binding.source)
-                    || region_references_scope(scope, &for_op.region)
+                    || for_op
+                        .regions()
+                        .any(|region| region_references_scope(scope, region))
             }
             Op::OriginalFor(for_op) => region_references_scope(scope, &for_op.region),
             Op::Slot(slot) => {
@@ -359,7 +361,11 @@ fn walk_admit(region: &Region<'_>) -> Result<(), EmitError> {
                 }
             }
             Op::And(and) => walk_admit(&and.region)?,
-            Op::For(for_op) => walk_admit(&for_op.region)?,
+            Op::For(for_op) => {
+                for region in for_op.regions() {
+                    walk_admit(region)?;
+                }
+            }
             Op::OriginalFor(for_op) => walk_admit(&for_op.region)?,
             Op::Slot(slot) => walk_admit(&slot.fallback)?,
         }
