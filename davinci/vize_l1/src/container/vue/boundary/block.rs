@@ -21,10 +21,11 @@ pub(super) const TAG_TEMPLATE: &[u8] = b"template";
 const TAG_SCRIPT: &[u8] = b"script";
 const TAG_STYLE: &[u8] = b"style";
 
-/// Fast tag name comparison using byte slices
+/// Fast tag name comparison using byte slices: one compare for the usual
+/// spelling, byte by byte only for another case of it.
 #[inline(always)]
 pub fn tag_name_eq(name: &[u8], expected: &[u8]) -> bool {
-    name.len() == expected.len() && name.eq_ignore_ascii_case(expected)
+    name.len() == expected.len() && (name == expected || name.eq_ignore_ascii_case(expected))
 }
 
 /// Fast byte slice prefix check
@@ -231,7 +232,7 @@ pub fn parse_block_fast<'a>(
 
     // The root blocks are never void, so they are dispatched before the void
     // lookup, which validates and hashes the name. Only custom blocks pay it.
-    if tag_name.eq_ignore_ascii_case(TAG_TEMPLATE) {
+    if tag_name_eq(tag_name, TAG_TEMPLATE) {
         return super::template_boundary::find_template_block_end(BlockEndSearch {
             bytes,
             source,
@@ -245,7 +246,7 @@ pub fn parse_block_fast<'a>(
         });
     }
 
-    if tag_name.eq_ignore_ascii_case(TAG_STYLE) {
+    if tag_name_eq(tag_name, TAG_STYLE) {
         return find_block_end(BlockEndSearch {
             bytes,
             source,
@@ -259,7 +260,7 @@ pub fn parse_block_fast<'a>(
         });
     }
 
-    if tag_name.eq_ignore_ascii_case(TAG_SCRIPT) {
+    if tag_name_eq(tag_name, TAG_SCRIPT) {
         return find_script_block_end(BlockEndSearch {
             bytes,
             source,
