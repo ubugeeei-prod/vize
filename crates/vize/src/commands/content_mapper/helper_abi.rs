@@ -20,6 +20,8 @@ pub(super) struct HelperCapability {
     pub virtual_module: bool,
     pub watched_files: Vec<CompactString>,
     pub fingerprint: CompactString,
+    /// The directory whose descendants resolve both admitted packages.
+    pub scope: Option<PathBuf>,
 }
 
 #[derive(Deserialize)]
@@ -97,31 +99,12 @@ pub(super) fn installed_helpers(
     fingerprint.update(manifest_bytes.as_deref().unwrap_or_default());
     // Watch missing declarations too: repairing an incomplete install must
     // invalidate the project settings, rather than retain an earlier fallback.
-    let mut declarations = FxHashMap::default();
-    for module in &contract.modules {
-        for declaration in &module.files {
-            declarations
-                .entry(declaration.path.as_str())
-                .or_insert_with(|| {
-                    fingerprint.update(declaration.path.as_bytes());
-                    let path = package.join(declaration.path.as_str());
-                    capability
-                        .watched_files
-                        .push(CompactString::from(path.to_string_lossy().as_ref()));
-                    match std::fs::read(path) {
-                        Ok(contents) => {
-                            let digest = Sha256::digest(contents);
-                            fingerprint.update(digest);
-                            digest_hex(&digest) == declaration.sha256
-                        }
-                        Err(_) => {
-                            fingerprint.update(b"missing");
-                            false
-                        }
-                    }
-                });
-        }
-    }
+    let declarations = verify_declarations(
+        contract,
+        package,
+        &mut capability.watched_files,
+        &mut fingerprint,
+    );
     // TypeScript normally resolves package imports through their real path.
     // A pnpm package's peer dependencies belong to that physical package, not
     // to the project's logical node_modules symlink. preserveSymlinks opts in
@@ -131,7 +114,7 @@ pub(super) fn installed_helpers(
     } else {
         package_identity.as_path()
     };
-    let project_vue = resolve_node_package(
+    let project_vue = locate_node_package(
         project_directory,
         "vue",
         &mut capability.watched_files,
@@ -144,8 +127,9 @@ pub(super) fn installed_helpers(
         &mut fingerprint,
     );
     let same_vue = project_vue
+        .as_ref()
         .zip(helper_vue)
-        .is_some_and(|(project_vue, helper_vue)| project_vue == helper_vue);
+        .is_some_and(|((_, project_vue), helper_vue)| *project_vue == helper_vue);
     let manifest =
         manifest_bytes.and_then(|contents| serde_json::from_slice::<Value>(&contents).ok());
     let qualified = |subpath: &str| {
@@ -171,6 +155,14 @@ pub(super) fn installed_helpers(
         && qualified("./virtual-ts")
         && qualified("./virtual-ts-checker")
         && qualified("./virtual-ts-checker-strict");
+    capability.scope = capability
+        .core_types
+        .then(|| helper_scope(&manifest_path, project_vue.as_ref()?.0.as_path()))
+        .flatten();
+    if capability.scope.is_none() {
+        capability.core_types = false;
+        capability.virtual_module = false;
+    }
     fingerprint.update([
         u8::from(capability.core_types),
         u8::from(capability.virtual_module),
@@ -239,6 +231,57 @@ fn supports_sdk_resolution(
         }
     }
     true
+}
+
+/// Hash every contracted declaration once and record whether it matches.
+fn verify_declarations<'a>(
+    contract: &'a Contract,
+    package: &Path,
+    watched_files: &mut Vec<CompactString>,
+    fingerprint: &mut Sha256,
+) -> FxHashMap<&'a str, bool> {
+    let mut declarations = FxHashMap::default();
+    for module in &contract.modules {
+        for declaration in &module.files {
+            declarations
+                .entry(declaration.path.as_str())
+                .or_insert_with(|| {
+                    fingerprint.update(declaration.path.as_bytes());
+                    let path = package.join(declaration.path.as_str());
+                    watched_files.push(CompactString::from(path.to_string_lossy().as_ref()));
+                    match std::fs::read(path) {
+                        Ok(contents) => {
+                            let digest = Sha256::digest(contents);
+                            fingerprint.update(digest);
+                            digest_hex(&digest) == declaration.sha256
+                        }
+                        Err(_) => {
+                            fingerprint.update(b"missing");
+                            false
+                        }
+                    }
+                });
+        }
+    }
+    declarations
+}
+
+/// TypeScript resolves a generated import from the importing file, not from
+/// the tsconfig. The lookups walked the config directory's ancestors, so only
+/// files below both winning `node_modules` owners reach the same packages.
+fn helper_scope(sdk_manifest: &Path, project_vue_manifest: &Path) -> Option<PathBuf> {
+    let sdk_scope = node_modules_owner(sdk_manifest)?;
+    let vue_scope = node_modules_owner(project_vue_manifest)?;
+    Some(if vue_scope.starts_with(sdk_scope) {
+        vue_scope.to_path_buf()
+    } else {
+        sdk_scope.to_path_buf()
+    })
+}
+
+/// The directory owning `node_modules/<package>/package.json`.
+fn node_modules_owner(manifest: &Path) -> Option<&Path> {
+    manifest.parent()?.parent()?.parent()
 }
 
 fn resolve_node_package(

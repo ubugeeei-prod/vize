@@ -434,7 +434,8 @@ fn transform_frame(job: &TransformJob, sources: &ContentMapperTypeSources) -> io
     match generate_vue_content_mapper_transform_with_type_sources(
         Path::new(job.file_name.as_str()),
         job.content.as_str(),
-        job.settings.transform_options,
+        job.settings
+            .transform_options_for(Path::new(job.file_name.as_str())),
         &job.settings.project_context,
         sources,
     ) {
