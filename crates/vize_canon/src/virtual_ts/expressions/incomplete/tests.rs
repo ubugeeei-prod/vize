@@ -73,6 +73,12 @@ fn only_rejected_tails_end_unfinished() {
         ("(ready", true),
         ("run(count", true),
         ("run(1); run(2)", false),
+        ("load(items[0]", true),
+        ("load(value))", true),
+        ("{ load(value)", true),
+        ("/[)]/.test(text)", false),
+        ("load(')')", false),
+        ("load(`(`)", false),
         ("/\\(/.test(text)", false),
         ("() => { count + }", false),
         ("() => count +", true),
@@ -104,6 +110,9 @@ fn authored_bounds_count_trimmed_and_regrouped_whitespace() {
         ("  run(count", (2, 3)),
         ("\t( foo. )", (3, 4)),
         ("run(", (0, 3)),
+        ("( foo + )", (2, 3)),
+        ("[ [ foo + ] ]", (4, 3)),
+        ("(foo +)", (1, 3)),
     ] {
         let isolated = isolate_incomplete_expression(source);
         assert_eq!(isolated.authored_bounds(source), authored, "{source}");

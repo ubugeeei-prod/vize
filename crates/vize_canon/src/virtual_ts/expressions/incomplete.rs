@@ -155,8 +155,9 @@ pub(crate) fn isolate_diagnostic_expression(source: &str) -> IsolatedExpression<
 
 /// Whether a value written verbatim before a generated terminator is one the
 /// repair rejects: it ends in an operator, member dot, keyword or opening
-/// delimiter, or leaves a delimiter open (`(ready`, `run(count`). An authored
-/// closing delimiter keeps its native syntax owner.
+/// delimiter, or its delimiters do not balance (`(ready`, `load(items[0]`). A
+/// balanced value that ends in a closing delimiter keeps its native syntax
+/// owner.
 pub(crate) fn ends_unfinished(source: &str) -> bool {
     let trimmed = source.trim();
     let uncommented = if trimmed.ends_with("*/") {
@@ -165,20 +166,12 @@ pub(crate) fn ends_unfinished(source: &str) -> bool {
         std::borrow::Cow::Borrowed(trimmed)
     };
     let trimmed = uncommented.trim();
-    !trimmed.ends_with([')', ']', '}'])
+    let unfinished_tail = !trimmed.ends_with([')', ']', '}'])
         && (ends_with_dangling_operator(trimmed)
             || has_trailing_keyword_before_closers(trimmed)
-            || trimmed.ends_with(['(', '[', '{'])
-            || (trimmed.bytes().any(is_delimiter) && delimiter_imbalance(trimmed)))
+            || trimmed.ends_with(['(', '[', '{']));
+    (unfinished_tail || delimiter_imbalance(trimmed))
         && isolate_incomplete_expression(trimmed).is_owned()
-}
-
-/// A byte without which [`delimiter_imbalance`] finds none.
-fn is_delimiter(byte: u8) -> bool {
-    matches!(
-        byte,
-        b'(' | b')' | b'[' | b']' | b'{' | b'}' | b'\'' | b'"' | b'`'
-    )
 }
 
 /// A repaired value: `text` retains `mapped_len` authored bytes at
@@ -215,18 +208,18 @@ fn repair_incomplete(trimmed: &str) -> Repair {
         wrapped.push_str(inner_repair.text.as_str());
         wrapped.push(close);
         if expression_parses(wrapped.as_str()) {
-            let placeholder =
-                inner_repair.mapped_start + inner_repair.mapped_len < inner_repair.text.len();
-            if placeholder {
-                return Repair {
-                    mapped_start: 1 + inner_repair.mapped_start,
-                    mapped_len: inner_repair.mapped_len,
-                    authored_start: inner_offset + inner_repair.authored_start,
-                    text: wrapped,
-                };
+            // The rebuilt delimiters are authored bytes only when nothing
+            // between them was dropped or added.
+            if wrapped.as_str() == trimmed {
+                let len = wrapped.len();
+                return Repair::prefix(wrapped, len);
             }
-            let len = wrapped.len();
-            return Repair::prefix(wrapped, len);
+            return Repair {
+                mapped_start: 1 + inner_repair.mapped_start,
+                mapped_len: inner_repair.mapped_len,
+                authored_start: inner_offset + inner_repair.authored_start,
+                text: wrapped,
+            };
         }
     }
     if let Some((text, mapped_len)) = member_placeholder(trimmed) {

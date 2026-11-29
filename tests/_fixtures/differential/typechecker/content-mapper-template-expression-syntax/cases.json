@@ -243,6 +243,22 @@
           "severity": 1,
           "code": null,
           "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 22,
+          "column": 17,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 23,
+          "column": 19,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
         }
       ]
     }

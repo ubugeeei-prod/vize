@@ -252,6 +252,30 @@ fn every_row_pairs_the_kept_bytes_with_their_authored_offset() {
             &[("foo.", "foo.")],
         ),
         (
+            "<p v-if=\"  ready &&\" />",
+            "  ready &&",
+            defaults,
+            &[("ready", "ready &&")],
+        ),
+        (
+            "<p v-if=\"ready\" /><p v-else-if=\" run(foo.bar[0]\" />",
+            " run(foo.bar[0]",
+            defaults,
+            &[("run", "run")],
+        ),
+        (
+            "<button @click=\" run(foo.bar[0]\" />",
+            " run(foo.bar[0]",
+            defaults,
+            &[("run", "run")],
+        ),
+        (
+            "<p :title=\" ( foo + )\" />",
+            " ( foo + )",
+            unchecked_props,
+            &[("foo", "foo + )")],
+        ),
+        (
             "<p v-if=\"ready\"><b v-if=\" run(count\" /></p>",
             " run(count",
             defaults,
