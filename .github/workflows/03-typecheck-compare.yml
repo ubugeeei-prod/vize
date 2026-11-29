@@ -16,13 +16,14 @@ on:
           - corpus
           - content-mapper
           - content-mapper-replay
+          - existing-provider
         default: generated
       base:
-        description: Full 40-hex commit measured first (the "before"; the head SHA again for an A/A run)
+        description: Full before SHA; existing-provider mode requires the exact reviewed observer SHA
         type: string
         required: true
       head:
-        description: Full 40-hex commit compared against it
+        description: Full after SHA; existing-provider mode requires the frozen provider PR head
         type: string
         required: true
       runs:
@@ -820,3 +821,34 @@ jobs:
           name: replay-out
           path: ${{ runner.temp }}/replay-out/
           if-no-files-found: warn
+  existing-provider:
+    name: Observe existing source NAPI delivery without a native build
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'existing-provider'
+    needs: test
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.1
+          package-manager-cache: false
+      - name: Verify existing artifact custody and observe the fixed host/corpus cohort
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEWED_OBSERVER_SHA: ${{ inputs.base }}
+          EXPECTED_PROVIDER_HEAD: ${{ inputs.head }}
+        run: node tools/benchmarks/scripts/content-mapper-existing-provider.ts --authority tools/benchmarks/scripts/content-mapper-existing-provider-authority.json --out "$RUNNER_TEMP/existing-provider-observer"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: existing-provider-observer-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: "${{ runner.temp }}/existing-provider-observer/\n!${{ runner.temp }}/existing-provider-observer/consumers/**/node_modules\n!${{ runner.temp }}/existing-provider-observer/consumers/**/node_modules/**\n!${{ runner.temp }}/existing-provider-observer/provider.zip"
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1

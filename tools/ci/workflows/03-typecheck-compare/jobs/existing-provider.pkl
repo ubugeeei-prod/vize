@@ -1,0 +1,49 @@
+import "../../../lib/Actions.pkl" as ci
+
+name = "Observe existing source NAPI delivery without a native build"
+`if` = "github.event_name == 'workflow_dispatch' && inputs.mode == 'existing-provider'"
+needs = "test"
+`runs-on` = ci.linux
+`timeout-minutes` = 25
+permissions {
+  contents = "read"
+  actions = "read"
+}
+steps = new Listing {
+  new Dynamic {
+    uses = ci.checkout
+    with { `persist-credentials` = false }
+  }
+  new Dynamic {
+    uses = ci.setupNode
+    with {
+      `node-version` = "24.14.1"
+      `package-manager-cache` = false
+    }
+  }
+  new Dynamic {
+    name = "Verify existing artifact custody and observe the fixed host/corpus cohort"
+    env {
+      GITHUB_TOKEN = "${{ github.token }}"
+      REVIEWED_OBSERVER_SHA = "${{ inputs.base }}"
+      EXPECTED_PROVIDER_HEAD = "${{ inputs.head }}"
+    }
+    run = #"node tools/benchmarks/scripts/content-mapper-existing-provider.ts --authority tools/benchmarks/scripts/content-mapper-existing-provider-authority.json --out "$RUNNER_TEMP/existing-provider-observer""#
+  }
+  new Dynamic {
+    uses = ci.uploadArtifact
+    `if` = "always()"
+    with {
+      name = "existing-provider-observer-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = """
+      ${{ runner.temp }}/existing-provider-observer/
+      !${{ runner.temp }}/existing-provider-observer/consumers/**/node_modules
+      !${{ runner.temp }}/existing-provider-observer/consumers/**/node_modules/**
+      !${{ runner.temp }}/existing-provider-observer/provider.zip
+      """
+      `if-no-files-found` = "error"
+      `retention-days` = 14
+      `compression-level` = 1
+    }
+  }
+}

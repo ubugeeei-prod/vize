@@ -1,0 +1,17 @@
+{
+  "schema": "vize.existing-mapper-provider.v1",
+  "ready": false,
+  "repository": "ubugeeei-prod/vize",
+  "sourceHead": "bb440d5e141f9835378086f4457308f79972a2c3",
+  "source": "68b5409844c2b0f2947adac3197a55102c3d8a5c",
+  "releaseSource": "aa24a3e02eeee6d7365a51f739ce61ad237c81ea",
+  "runId": 46211045089,
+  "attempt": 1,
+  "emitterSources": {
+    "crates/vize_canon/src/virtual_ts/scope/native_prop_names/isolation.rs": "e55f9ddc1599feb12237c835255afffea5fa388cb744471d2ae1797a61eefde4",
+    "crates/vize_canon/src/virtual_ts/scope/native_prop_names.rs": "0df204e61ddd2e7f0fcdf42c1ff111c9290f9a1963f87ffce512009fe12cc625",
+    "crates/vize_canon/src/virtual_ts/scope/closures.rs": "4fc69be0b70b85f8375fded69c75d4d7880dae06349fac26181ae1a62a6a2141"
+  },
+  "metadataScope": "Read-only PR/API and exact source-object proposal; these are not compiled-provider receipts. Actual merge source/tree must be confirmed from the producer after it runs.",
+  "reason": "Not dispatchable. Root must select the successor and freeze a passing source Check, actual source/tree/native token, artifact ID/digest, exact receipt member hashes and three package SRI/image identities before ready becomes true. No prior c09/b9 runtime proof transfers."
+}

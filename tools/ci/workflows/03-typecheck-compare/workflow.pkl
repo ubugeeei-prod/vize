@@ -21,16 +21,16 @@ on {
       mode {
         description = "What to compare"
         type = "choice"
-        options = List("generated", "corpus", "content-mapper", "content-mapper-replay")
+        options = List("generated", "corpus", "content-mapper", "content-mapper-replay", "existing-provider")
         ["default"] = "generated"
       }
       base {
-        description = #"Full 40-hex commit measured first (the "before"; the head SHA again for an A/A run)"#
+        description = #"Full before SHA; existing-provider mode requires the exact reviewed observer SHA"#
         type = "string"
         required = true
       }
       head {
-        description = "Full 40-hex commit compared against it"
+        description = "Full after SHA; existing-provider mode requires the frozen provider PR head"
         type = "string"
         required = true
       }
@@ -473,4 +473,5 @@ jobs {
   `replay-resolve` = import("jobs/replay-resolve.pkl")
   `replay-build` = import("jobs/replay-build.pkl")
   replay = import("jobs/replay.pkl")
+  `existing-provider` = import("jobs/existing-provider.pkl")
 }
