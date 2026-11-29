@@ -1,0 +1,40 @@
+import "../../../lib/Actions.pkl" as ci
+
+`if` = "github.event_name == 'pull_request'"
+`runs-on` = ci.linuxSmall
+`timeout-minutes` = 10
+env {
+  MICRO_BASE = "${{ github.event.pull_request.base.sha }}"
+  MICRO_HEAD = "${{ github.event.pull_request.head.sha }}"
+}
+steps = new Listing {
+  new Dynamic {
+    uses = ci.checkout
+    with {
+      `persist-credentials` = false
+      `fetch-depth` = 0
+    }
+  }
+  new Dynamic {
+    uses = ci.setupNode
+    with {
+      `node-version-file` = "package.json"
+      `package-manager-cache` = false
+    }
+  }
+  ci.rust("1.100.0")
+  new Dynamic {
+    name = "Compare exact source normalizers and separate allocation probes"
+    run = #"node tools/benchmarks/scripts/content-mapper-normalize-micro.ts --base "$MICRO_BASE" --head "$MICRO_HEAD" --out "$RUNNER_TEMP/mapper-normalize" --runs 8"#
+  }
+  new Dynamic {
+    uses = ci.uploadArtifact
+    `if` = "always()"
+    with {
+      name = "mapper-normalize-${{ github.event.pull_request.head.sha }}"
+      path = "${{ runner.temp }}/mapper-normalize/"
+      `if-no-files-found` = "error"
+      `retention-days` = 30
+    }
+  }
+}

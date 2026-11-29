@@ -47,6 +47,7 @@ fn main() {
     let allocation_start = allocations::begin();
     let start = Instant::now();
     let output = black_box(span_normalize::normalize(black_box(input)));
+    #[allow(unused_variables)]
     let nanos = start.elapsed().as_nanos();
     #[cfg(allocation_probe)]
     let allocation_counts = allocations::finish(allocation_start);
