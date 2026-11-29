@@ -219,6 +219,47 @@ fn assert_recorded_maps(cases: &[(&str, &str)]) -> usize {
 }
 
 #[test]
+fn recorded_cached_trees_keep_deep_links_on_a_small_stack() {
+    std::thread::Builder::new()
+        .stack_size(256 * 1024)
+        .spawn(|| {
+            let surface = surfaces()
+                .into_iter()
+                .find(|surface| surface.compat.inline)
+                .expect("the setup-inline surface records cached trees");
+            // Single cached children and cached sibling arrays share the link walk.
+            for siblings in [1, 2] {
+                let mut source = String::from("<div>");
+                for _ in 0..siblings {
+                    for _ in 0..512 {
+                        source.push_str("<span>");
+                    }
+                    source.push_str("leaf");
+                    for _ in 0..512 {
+                        source.push_str("</span>");
+                    }
+                }
+                source.push_str("</div>");
+                let (code, map) = recorded(&source, &surface).expect("deep recorded tree");
+                assert!(
+                    code.contains("_cache["),
+                    "the cached link path must execute"
+                );
+                assert_eq!(code.matches("\"span\"").count(), siblings * 512);
+                let reference = compat(&source, &surface.compat).expect("deep compatibility map");
+                assert_eq!(
+                    (code, map),
+                    reference,
+                    "whole module and map remain identical"
+                );
+            }
+        })
+        .expect("spawn small-stack recorder")
+        .join()
+        .expect("deep cached recording must finish without aborting");
+}
+
+#[test]
 fn recorded_links_rebuild_the_compatibility_map_for_the_dom_batteries() {
     let cases: Vec<(&str, &str)> = DOM_BATTERY
         .iter()

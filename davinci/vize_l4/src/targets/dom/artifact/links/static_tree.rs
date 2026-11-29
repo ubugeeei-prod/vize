@@ -6,7 +6,7 @@ use vize_l2::op::Op;
 
 impl<L: DomLinks> EmitCx<'_, L> {
     /// Link a static element tree the cache writer serialized at generated
-    /// byte `at`: its tags, static attributes and texts, found in the order
+    /// byte `at`: its tags, static props and texts, found in the order
     /// the writer spells them.
     #[cold]
     #[inline(never)]
@@ -34,7 +34,9 @@ impl<L: DomLinks> EmitCx<'_, L> {
         self.link_static_props(cursor, element);
         for op in element.children.ops.iter() {
             match op {
-                Op::Element(child) => self.link_static_element(cursor, child),
+                Op::Element(child) => {
+                    vize_l0::ensure_sufficient_stack(|| self.link_static_element(cursor, child));
+                }
                 Op::Text(text) => {
                     let escaped = super::super::js::escape_js_string(text.content);
                     if escaped.is_empty() {
