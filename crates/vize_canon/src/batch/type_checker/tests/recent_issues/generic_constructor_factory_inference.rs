@@ -161,7 +161,7 @@ declare const C: new<T>(props:{value:T;format:(value:T)=>T})=>{$props:typeof pro
                 vize_carton::String::from("src/Annotated.vue"),
                 Some(2322),
                 vize_carton::String::from(
-                    "5:20:error Type '(value: number) => number' is not assignable to type '(value: unknown) => unknown'.\n  Types of parameters 'value' and 'value' are incompatible.\n    Type 'unknown' is not assignable to type 'number'.",
+                    "5:20:error Type '(value: number) => number' is not assignable to type '(value: unknown) => unknown'.\nTypes of parameters 'value' and 'value' are incompatible.\nType 'unknown' is not assignable to type 'number'.",
                 ),
             )],
         );
