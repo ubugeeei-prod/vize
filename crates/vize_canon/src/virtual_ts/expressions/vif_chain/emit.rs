@@ -142,9 +142,18 @@ fn append_guard_condition(
                 .is_none_or(|value| value.mapped_str() == *source)
         })
         .unwrap_or_default();
+    // Recovery must not invent a truthy-function diagnostic for `load(`
+    // repaired to `load`. The inner expression still owns its genuine errors;
+    // only this rejected condition's invented predicate type is discarded.
+    if unfinished {
+        ts.push_str("((");
+    }
     let gen_start = ts.len();
     append_binding_expression(ts, projected, ctx.bindings);
     let gen_end = ts.len();
+    if unfinished {
+        ts.push_str(") as unknown as boolean)");
+    }
     if let Some(expr) = branch
         .condition_expr_index
         .and_then(|expr_index| exprs.get(expr_index))
@@ -184,11 +193,17 @@ fn append_guard_prefix(
         }
         let isolated = crate::virtual_ts::expressions::ends_unfinished(term.raw)
             .then(|| crate::virtual_ts::expressions::isolate_incomplete_expression(term.raw));
+        if isolated.is_some() {
+            ts.push_str("((");
+        }
         append_binding_expression(
             ts,
             isolated.as_ref().map_or(term.raw, |value| value.as_str()),
             bindings,
         );
+        if isolated.is_some() {
+            ts.push_str(") as unknown as boolean)");
+        }
     }
 }
 
