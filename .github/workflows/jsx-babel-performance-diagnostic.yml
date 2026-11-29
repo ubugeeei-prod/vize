@@ -1,5 +1,8 @@
 name: JSX Babel complete source API comparison
 on:
+  push:
+    branches: [test/jsx-listener-performance]
+    paths: [.github/workflows/jsx-babel-performance-diagnostic.yml]
   workflow_dispatch:
 permissions:
   contents: read
