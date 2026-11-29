@@ -251,7 +251,7 @@ fn use_list_jsx_direct_matches_lowered_for_element_boundaries() {
         assert_eq!(
             run_over_jsx_projected(&rule, source),
             expected,
-            "direct JSX markup boundary changed for {label}"
+            "projected JSX markup boundary changed for {label}"
         );
         assert_eq!(
             run_over_jsx_lowered(&rule, source),

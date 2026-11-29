@@ -135,14 +135,11 @@ fn heading_levels_jsx_single_root_projection_matches_lowered() {
         ),
     ] {
         let direct = run_over_jsx_projected(&rule, source);
-        assert_eq!(
-            direct, expected,
-            "direct JSX projection changed for {label}"
-        );
+        assert_eq!(direct, expected, "L2 JSX projection changed for {label}");
         assert_eq!(
             direct,
             run_over_jsx_lowered(&rule, source),
-            "direct JSX projection diverged from lowered JSX for {label}"
+            "L2 JSX projection diverged from lowered JSX for {label}"
         );
     }
 }

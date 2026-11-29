@@ -85,8 +85,7 @@ impl<'a> MarkupBinding<'a> {
 
     /// Whether this binding is a statically named handler for `expected`.
     ///
-    /// Plain JSX `onClick={...}` remains a bind in lowered contracts, while
-    /// the direct JSX facade classifies it as an event. Vue can express the
+    /// Plain JSX `onClick={...}` remains a bind in lowered contracts. Vue can express the
     /// same listener prop as `:onClick`, so recognize a static `onX` bind in
     /// either projection.
     pub(crate) fn is_static_event_handler_for(&self, expected: &str) -> bool {

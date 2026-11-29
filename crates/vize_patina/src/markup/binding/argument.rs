@@ -58,7 +58,7 @@ impl<'a> MarkupBinding<'a> {
         self.arg_name()
     }
 
-    /// Borrow the expression text for this callback, including a direct OXC view.
+    /// Borrow the expression text using its retained authored coordinates.
     pub(crate) fn source_expression<'b>(&'b self, source: &'b str) -> Option<&'b str> {
         if let Some(expression) = self.expression() {
             return Some(expression);

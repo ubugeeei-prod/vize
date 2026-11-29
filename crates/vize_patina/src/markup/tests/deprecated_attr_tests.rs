@@ -146,7 +146,7 @@ fn deprecated_attr_jsx_direct_matches_lowered_static_boundaries() {
         assert_eq!(
             run_over_jsx_projected(&rule, source),
             expected,
-            "direct JSX IR must match the lowered boundary for {label}"
+            "projected JSX IR must match the lowered boundary for {label}"
         );
     }
 }

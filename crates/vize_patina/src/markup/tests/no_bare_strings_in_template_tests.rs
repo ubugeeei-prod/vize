@@ -160,7 +160,7 @@ fn no_bare_strings_jsx_direct_matches_lowered_for_static_boundaries() {
         let direct = run_over_jsx_projected(&rule, source);
         assert_eq!(
             direct, expected,
-            "direct JSX markup boundary changed for {label}"
+            "projected JSX markup boundary changed for {label}"
         );
         assert_eq!(
             run_over_jsx_lowered(&rule, source),

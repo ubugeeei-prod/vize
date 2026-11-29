@@ -42,12 +42,12 @@ fn no_i_for_icon_template() {
 }
 
 #[test]
-fn no_i_for_icon_jsx_oxc() {
+fn no_i_for_icon_jsx_projected() {
     let rule = NoIForIcon;
     assert_eq!(
         run_over_jsx_projected(&rule, "const I = () => <i class=\"fas fa-home\" />;"),
         1,
-        "JSX <i> with a static icon class must warn through the OXC IR path"
+        "JSX <i> with a static icon class must warn through the L2 projection"
     );
     assert_eq!(
         run_over_jsx_projected(&rule, "const I = () => <i className=\"fas fa-home\" />;"),

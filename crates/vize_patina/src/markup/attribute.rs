@@ -30,10 +30,6 @@ pub struct MarkupAttribute<'a> {
 }
 
 impl<'a> MarkupAttribute<'a> {
-    pub(crate) fn is_plain_static(&self) -> bool {
-        true
-    }
-
     const fn from_inner(inner: MarkupAttributeInner<'a>) -> Self {
         Self {
             inner,

@@ -217,9 +217,8 @@ mod markup_ir_tests {
         total
     }
 
-    /// Run a markup rule over JSX projected **directly from the OXC AST** (no
-    /// relief lowering), the path HTML-shaped rules use. Returns the diagnostic
-    /// count.
+    /// Run a markup rule through the product's retained-syntax L2 projection
+    /// and explicit refusal fallback. Returns the diagnostic count.
     fn run_over_jsx_projected<R: MarkupRule>(rule: &R, source: &str) -> usize {
         crate::markup::tests::visit_jsx(rule, source, JsxLang::Jsx).len()
     }
@@ -293,13 +292,13 @@ mod markup_ir_tests {
     }
 
     #[test]
-    fn img_alt_jsx_oxc() {
+    fn img_alt_jsx_projected() {
         let rule = ImgAlt;
-        // Projected straight from the OXC AST — no synthetic template AST.
+        // Use the same projected document as the product lint entry.
         assert_eq!(
             run_over_jsx_projected(&rule, "const I = () => <img src=\"/photo.jpg\" />;"),
             1,
-            "JSX <img> without alt must warn through the OXC IR path"
+            "JSX <img> without alt must warn through the L2 projection"
         );
         assert_eq!(
             run_over_jsx_projected(
@@ -376,7 +375,7 @@ mod markup_ir_tests {
 
     #[test]
     fn jsx_binding_classification() {
-        // `onClick` is an event, `class={…}` is a bind, `id="x"` is a plain
+        // `onClick` is a listener prop, `class={…}` is a bind, `id="x"` is a plain
         // attribute, `key={…}` is a key binding.
         let arena = Allocator::new();
         let source = "const C = () => <li id=\"a\" class={cls} key={k} onClick={f} />;";
@@ -393,8 +392,8 @@ mod markup_ir_tests {
                 has_key = element.has_key_binding();
                 element.walk_bindings(&mut |binding| {
                     kinds.push((binding.arg_name().map(str::to_owned), binding.kind()));
-                    // `onClick` is an event; its argument matches `click`
-                    // case-insensitively (JSX event names are PascalCase).
+                    // The product lowering retains `onClick` as a bind.
+                    // Its event query still recognizes the authored listener.
                     if binding.is_static_event_handler_for("click") {
                         click_is_event = true;
                     }
