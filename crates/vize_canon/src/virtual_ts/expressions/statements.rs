@@ -339,6 +339,8 @@ fn emit_expression_statement(
     let native_prop = checks.native_props.get(&(expr.start, expr.end));
     let isolated_expression = if native_prop.is_some() {
         super::incomplete::isolate_diagnostic_expression(generated_expression)
+    } else if expr.kind == TemplateExpressionKind::VOn {
+        super::incomplete::isolate_incomplete_handler(generated_expression)
     } else {
         super::incomplete::isolate_incomplete_expression(generated_expression)
     };

@@ -28,7 +28,7 @@ fn diagnostics(tsgo: &std::path::Path, template: &str) -> Vec<String> {
     std::fs::write(
         project.path().join("src/App.vue"),
         cstr!(
-            "<script setup lang=\"ts\">\nimport Child from './Child.vue';\nlet count = 1; const ready = true; const load = () => true;\n</script>\n<template>\n{template}\n</template>\n"
+            "<script setup lang=\"ts\">\nimport Child from './Child.vue';\nlet count = 1; const ready = true; const load = () => true; const first = () => {{}};\n</script>\n<template>\n{template}\n</template>\n"
         )
         .as_str(),
     )
@@ -72,6 +72,16 @@ fn native_and_component_callback_tails_report_once() {
     for (template, expected) in [
         ("<button @click=\"count++; /* increment */\" />", vec![]),
         ("<button @click=\"count++\" />", vec![]),
+        ("<button @click=\"first(); count++\" />", vec![]),
+        ("<button @click=\"first(); count--\" />", vec![]),
+        ("<Child @save=\"first(); count++\" />", vec![]),
+        (
+            "<button @click=\" missing +\" />",
+            vec![
+                "src/App.vue(6,17): error vize100002: Error parsing JavaScript expression: Unexpected token",
+                "src/App.vue(6,18): error TS2304: Cannot find name 'missing'.",
+            ],
+        ),
         (
             "<button @click=\"() => { count + }\" />",
             vec!["src/App.vue(6,33): error TS1109: Expression expected."],

@@ -1,7 +1,9 @@
 //! Keep an unfinished template expression from making the virtual module unparseable.
 
 mod delimiters;
+mod handler;
 use delimiters::delimiter_imbalance;
+pub(crate) use handler::isolate_incomplete_handler;
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;

@@ -28,16 +28,24 @@ pub(super) fn generate_event_handler_expressions(
     if let Some(exprs) = ctx.expressions_by_scope.get(&scope_id) {
         for expr in exprs {
             let authored_content = expr.content.as_str();
-            let unfinished = crate::virtual_ts::expressions::ends_unfinished(authored_content);
             // Native parsers report an unfinished handler at our generated
             // closing token before mapper diagnostics can own it. Retain the
             // parseable authored prefix and report the complete source value.
-            let isolated = unfinished.then(|| {
-                crate::virtual_ts::expressions::isolate_incomplete_expression(authored_content)
-            });
-            let (mapped_offset, mapped_len) = isolated
+            let isolated = crate::virtual_ts::expressions::ends_unfinished(authored_content)
+                .then(|| {
+                    crate::virtual_ts::expressions::isolate_incomplete_handler(authored_content)
+                })
+                .filter(|value| value.is_owned());
+            let unfinished = isolated.is_some();
+            let (retained_offset, mapped_len) = isolated
                 .as_ref()
                 .map_or((0, authored_content.len()), |value| value.mapped_bounds());
+            let mapped_offset = retained_offset
+                + if unfinished {
+                    authored_content.len() - authored_content.trim_start().len()
+                } else {
+                    0
+                };
             let source_content = authored_content
                 .get(mapped_offset..mapped_offset.saturating_add(mapped_len))
                 .unwrap_or_default();
@@ -56,6 +64,13 @@ pub(super) fn generate_event_handler_expressions(
             let scoped_access = ctx.template_binding_access.for_scope(expr.scope_id);
             let rewritten = rewrite_reserved_template_binding(projected_content, &scoped_access);
             let content = rewritten.as_deref().unwrap_or(projected_content);
+            let mapped_generated_offset = if unfinished {
+                let retained_prefix = projected_content.get(..retained_offset).unwrap_or_default();
+                rewrite_reserved_template_binding(retained_prefix, &scoped_access)
+                    .map_or(retained_prefix.len(), |value| value.len())
+            } else {
+                0
+            };
             let mapped_generated_len = if unfinished {
                 rewrite_reserved_template_binding(source_content, &scoped_access)
                     .map_or(source_content.len(), |value| value.len())
@@ -274,9 +289,12 @@ pub(super) fn generate_event_handler_expressions(
             // A recovery placeholder has no authored bytes. Keep only the
             // retained prefix in source mappings and listener ownership.
             let gen_range = if unfinished {
-                gen_range.start
-                    ..gen_range
-                        .start
+                let start = gen_range
+                    .start
+                    .saturating_add(mapped_generated_offset)
+                    .min(gen_range.end);
+                start
+                    ..start
                         .saturating_add(mapped_generated_len)
                         .min(gen_range.end)
             } else {

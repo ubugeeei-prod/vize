@@ -46,6 +46,57 @@ fn rejected_chain_conditions_keep_one_complete_authored_diagnostic_and_parseable
     }
 }
 
+#[test]
+fn valid_statement_handler_tails_keep_all_statements_without_diagnostics() {
+    for (tag, event) in [("button", "click"), ("Child", "save")] {
+        for value in ["first(); count++", "first(); count--"] {
+            let source = vize_carton::cstr!(
+                "<script setup lang=\"ts\">import Child from './Child.vue'; const first = () => {{}}; let count = 1;</script><template><{tag} @{event}=\"{value}\" /></template>"
+            );
+            let transformed = generate_vue_content_mapper_transform(Path::new("App.vue"), &source)
+                .expect("statement handler transform");
+            assert_eq!(transformed.diagnostics, [], "{value}: {transformed:#?}");
+            assert!(
+                transformed.text.contains(value),
+                "{value}: {transformed:#?}"
+            );
+            let allocator = Allocator::default();
+            let parsed = Parser::new(&allocator, &transformed.text, SourceType::ts()).parse();
+            assert!(
+                !parsed.panicked && parsed.diagnostics.is_empty(),
+                "{value}: {:?}\n{}",
+                parsed.diagnostics,
+                transformed.text
+            );
+        }
+    }
+}
+
+#[test]
+fn rejected_handler_prefix_mappings_skip_leading_unicode_whitespace() {
+    for value in [" missing +", "\u{2003}\tmissing +", " (missing +"] {
+        let source = vize_carton::cstr!(
+            "<script setup lang=\"ts\">const café = 'é'; void café;</script><template><button @click=\"{value}\" /></template>"
+        );
+        let transformed = generate_vue_content_mapper_transform(Path::new("App.vue"), &source)
+            .expect("spaced handler transform");
+        let expected_start = source.find("missing").expect("authored missing identifier");
+        let retained: Vec<_> = transformed
+            .mappings
+            .iter()
+            .filter_map(|span| {
+                let [generated, length, original, original_length, _, _] = span.0;
+                (transformed.text.get(generated..generated + length) == Some("missing"))
+                    .then_some((original, original_length))
+            })
+            .collect();
+        assert!(!retained.is_empty(), "{value}: {transformed:#?}");
+        for actual in retained {
+            assert_eq!(actual, (expected_start, "missing".len()), "{value}");
+        }
+    }
+}
+
 fn check_projection(template: &str, value: &str, expected_message: &str) {
     let source = vize_carton::cstr!(
         "<script setup lang=\"ts\">\nimport Child from './Child.vue';\nconst café = 'é'; let count = 1; const ready = true; const load = () => true; void café;\n</script>\n<template>\n{template}\n</template>\n"
