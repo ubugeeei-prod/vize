@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkPacket } from "./pr-performance-observation-check.ts";
 import { parseHostRun, splitHostOutput } from "./typecheck-corpus-pair-parse.ts";
+import { coldCacheEnvironment } from "./typecheck-scaling-receipt.ts";
 
 export type RawRun = {
   stdout: Buffer;
@@ -98,12 +99,12 @@ export function batchCommand(build: string, project: string, backend: string, wi
   ];
 }
 export async function freshCache<T>(
-  run: (env: { XDG_CACHE_HOME: string }) => Promise<T>,
+  run: (env: ReturnType<typeof coldCacheEnvironment>) => Promise<T>,
 ): Promise<T> {
   const cache = mkdtempSync(join(tmpdir(), "vize-owned-pair-cache-"));
   try {
     assert.deepEqual(readdirSync(cache), []);
-    return await run({ XDG_CACHE_HOME: cache });
+    return await run(coldCacheEnvironment(cache));
   } finally {
     rmSync(cache, { recursive: true, force: true });
   }

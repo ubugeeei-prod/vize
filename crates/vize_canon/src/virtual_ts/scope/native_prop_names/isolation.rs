@@ -8,7 +8,7 @@ const THRESHOLD: usize = CHUNK * 2;
 const OPEN: &str = "  void (() => {\n";
 const CLOSE: &str = "  });\n";
 
-fn may_isolate(
+pub(super) fn may_isolate(
     root: &vize_relief::RootNode<'_>,
     summary: &vize_croquis::Croquis,
     script: Option<&str>,

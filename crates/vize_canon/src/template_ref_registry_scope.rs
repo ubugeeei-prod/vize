@@ -32,8 +32,9 @@ const label = 'hi'
         !virtual_ts.contains("$TemplateRefs"),
         "registry must stay out of an SFC that never names useTemplateRef:\n{virtual_ts}"
     );
-    assert!(
-        !virtual_ts.contains("$DomElement"),
+    assert_eq!(
+        virtual_ts.matches("type $DomElement<").count(),
+        0,
         "element helper must stay out with the registry:\n{virtual_ts}"
     );
 }

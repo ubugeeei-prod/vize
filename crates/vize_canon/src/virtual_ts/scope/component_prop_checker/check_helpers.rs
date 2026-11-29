@@ -139,6 +139,7 @@ fn append_prop_check_helpers_text(
         ts.push_str(
             "  type $ComponentNavigationProps<P> = $IsAny<P> extends true ? Record<string, unknown> : unknown extends P ? {} : P;\n",
         );
+        append_ref_callback_helper(ts, usages, true);
         return;
     }
     ts.push_str("  type $IsAny<T> = 0 extends (1 & T) ? true : false;\n");
@@ -358,5 +359,5 @@ fn append_prop_check_helpers_text(
             "  type $ResolvedProp<R, A, K extends PropertyKey, F, __S = $SelectedProps<R, A>, __E = $ResolvedPropEntry<__S, K>, __A = $ResolvedPropEntry<R, K>, __P = Extract<__E, { value: unknown }>> = [__S] extends [never] ? F : [__P] extends [never] ? [Extract<__A, { value: unknown }>] extends [never] ? F : never : __P extends { value: infer V } ? V : never;\n",
         );
     }
-    append_ref_callback_helper(ts, usages);
+    append_ref_callback_helper(ts, usages, false);
 }

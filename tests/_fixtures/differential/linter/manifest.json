@@ -26519,6 +26519,38 @@
       }
     },
     {
+      "id": "linter/script-vapor-setup",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "script-vapor-setup",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "d094fe9d814c14bd97ba66a4b308ac92595a4f3c62e8d3d059617061d03a1423"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/self-name-multi-dot-12336",
       "state": "active",
       "targets": [

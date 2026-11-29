@@ -20,7 +20,9 @@ use std::sync::{Mutex, OnceLock};
 use vize_atelier_sfc::croquis::{
     SfcCroquisAnalysis, SfcCroquisOptions, analyze_sfc_descriptor_with_context,
 };
-use vize_croquis::sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
+// The compiler's descriptor: `<script vapor>` is the setup block there.
+use vize_atelier_sfc::parse_sfc;
+use vize_croquis::sfc::{SfcDescriptor, SfcParseOptions};
 use vize_croquis::{
     Croquis,
     facts::{

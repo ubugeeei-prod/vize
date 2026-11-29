@@ -1,12 +1,12 @@
 use super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
 use super::real_vue::create_project_case;
 
-/// An unmarked generic constructor, alone or in an intersection, is
-/// constructed with the bound props, as vue-tsc's `new Component({ ... })`
-/// does. Its payloads then come from the instantiated `$props` listener, then
-/// the instantiated `$emit`, for both listener spellings and under `v-if`,
-/// while a non-generic constructor keeps its declared payload. The diagnostics
-/// are vue-tsc 3.3.14's on the same files.
+/// An overloaded constructor whose last signature is generic is constructed
+/// with the bound props, as vue-tsc's `new Component({ ... })` does. Its
+/// payloads then come from the instantiated `$props` listener, then the
+/// instantiated `$emit`, for both listener spellings and under `v-if`, while a
+/// lone generic or a non-generic constructor keeps its own inference. The
+/// diagnostics are vue-tsc 3.3.14's on the same files.
 #[test]
 fn generic_constructor_listeners_read_the_props_bound_instance() {
     if resolve_test_tsgo_binary().is_none() {
@@ -47,37 +47,32 @@ fn generic_constructor_listeners_read_the_props_bound_instance() {
             (
                 "src/App.vue",
                 Some(2345),
-                "32:61:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+                "31:61:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
             ),
             (
                 "src/App.vue",
                 Some(2345),
-                "33:84:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+                "32:84:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
             ),
             (
                 "src/App.vue",
                 Some(2345),
-                "34:60:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+                "33:55:error Argument of type 'number' is not assignable to parameter of type 'string[]'.",
             ),
             (
                 "src/App.vue",
                 Some(2345),
-                "35:55:error Argument of type 'number' is not assignable to parameter of type 'string[]'.",
-            ),
-            (
-                "src/App.vue",
-                Some(2345),
-                "37:65:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+                "35:65:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
             ),
             (
                 "src/Emits.vue",
                 Some(2345),
-                "31:37:error Argument of type 'string' is not assignable to parameter of type 'number'.",
+                "31:38:error Argument of type 'string' is not assignable to parameter of type 'number'.",
             ),
             (
                 "src/Emits.vue",
                 Some(2345),
-                "31:67:error Argument of type 'string' is not assignable to parameter of type 'number'.",
+                "31:68:error Argument of type 'string' is not assignable to parameter of type 'number'.",
             ),
             (
                 "src/Emits.vue",
@@ -87,22 +82,17 @@ fn generic_constructor_listeners_read_the_props_bound_instance() {
             (
                 "src/Emits.vue",
                 Some(2345),
-                "33:46:error Argument of type 'string' is not assignable to parameter of type 'number'.",
+                "33:47:error Argument of type 'string' is not assignable to parameter of type 'number'.",
             ),
             (
                 "src/Emits.vue",
                 Some(2345),
-                "34:46:error Argument of type 'string' is not assignable to parameter of type 'number'.",
+                "34:45:error Argument of type 'boolean' is not assignable to parameter of type 'string'.",
             ),
             (
                 "src/Emits.vue",
                 Some(2345),
-                "35:44:error Argument of type 'boolean' is not assignable to parameter of type 'string'.",
-            ),
-            (
-                "src/Emits.vue",
-                Some(2345),
-                "36:67:error Argument of type 'string' is not assignable to parameter of type 'number'.",
+                "35:68:error Argument of type 'string' is not assignable to parameter of type 'number'.",
             ),
         ]
     );

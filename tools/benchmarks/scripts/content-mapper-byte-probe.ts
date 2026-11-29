@@ -32,7 +32,10 @@ function dump(fileName: string, response: Record<string, unknown>): void {
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, text);
   const result = response.result as Record<string, unknown>;
-  writeFileSync(`${target}.shape.json`, JSON.stringify(shapeSidecar(result)));
+  writeFileSync(
+    `${target}.shape.json`,
+    JSON.stringify(shapeSidecar(result, process.env.VIZE_MAPPER_PROBE_FULL_MAPPINGS === "1")),
+  );
 }
 if (!mapperDir || separator !== "--" || !command || !recordPath) {
   process.stderr.write(

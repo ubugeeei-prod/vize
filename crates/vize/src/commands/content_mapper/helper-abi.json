@@ -111,7 +111,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "f4afa85d8f8de11cd0df5808fb156d6c348d4edaf455bdad4c381fdf0debd005"
+          "sha256": "fefa37106b3f78890cc90bb88a6ea46f1233b566868790ed921a8e2d7043d745"
         },
         {
           "path": "virtual-ts-listeners.d.ts",
@@ -171,7 +171,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "f4afa85d8f8de11cd0df5808fb156d6c348d4edaf455bdad4c381fdf0debd005"
+          "sha256": "fefa37106b3f78890cc90bb88a6ea46f1233b566868790ed921a8e2d7043d745"
         },
         {
           "path": "virtual-ts-listeners.d.ts",
@@ -219,7 +219,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "f4afa85d8f8de11cd0df5808fb156d6c348d4edaf455bdad4c381fdf0debd005"
+          "sha256": "fefa37106b3f78890cc90bb88a6ea46f1233b566868790ed921a8e2d7043d745"
         },
         {
           "path": "virtual-ts-listeners.d.ts",

@@ -19,6 +19,7 @@ mod context;
 mod dynamic_component;
 mod emit;
 mod empty_component_props;
+mod entry;
 mod event_handler;
 mod event_scope;
 mod expect_owner_splices;
@@ -46,7 +47,6 @@ mod slot_scope;
 mod vif_guard;
 mod vif_guard_chain;
 
-pub(crate) use closures::generate_scope_closures;
 pub(crate) use component_events::{emit_event_inference_helpers, emit_gate_aliases};
 pub(crate) use component_prop_checker::{
     contains_inline_function_prop_value, is_inline_callback_prop,
@@ -57,6 +57,7 @@ pub(crate) use context::{
 };
 pub(crate) use dynamic_component::is_owned_dynamic_component_alias;
 pub(crate) use dynamic_component::is_owned_named_dynamic_component;
+pub(crate) use entry::generate_scope_closures;
 pub(crate) use forwarded_roots::{FORWARDED_RETURN_KEY, FORWARDED_ROOT_HELPERS, SLOTS_RETURN_KEY};
 pub(crate) use globals::{
     authored_instance_declares_unknown_names, is_declared_template_context_name,

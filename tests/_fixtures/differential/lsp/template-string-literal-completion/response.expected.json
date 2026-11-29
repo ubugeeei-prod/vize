@@ -1,0 +1,38 @@
+[
+  {
+    "kind": 21,
+    "label": "/",
+    "sortText": "11",
+    "textEdit": {
+      "newText": "/",
+      "range": {
+        "end": {
+          "character": 30,
+          "line": 6
+        },
+        "start": {
+          "character": 30,
+          "line": 6
+        }
+      }
+    }
+  },
+  {
+    "kind": 21,
+    "label": "/about",
+    "sortText": "11",
+    "textEdit": {
+      "newText": "/about",
+      "range": {
+        "end": {
+          "character": 30,
+          "line": 6
+        },
+        "start": {
+          "character": 30,
+          "line": 6
+        }
+      }
+    }
+  }
+]

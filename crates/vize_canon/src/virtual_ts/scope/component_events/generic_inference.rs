@@ -224,12 +224,10 @@ pub(super) fn generate_inferred_emit_args(
             "{call_indent}// @ts-ignore Inference-only guard; authored binding checks own diagnostics.\n"
         );
         if gated {
-            super::emit_props_gate::append_guarded_input(
+            bound_instance::append_guarded_input(
+                bound,
                 ts,
-                call_indent,
-                guard,
-                library,
-                component_ref,
+                (call_indent, guard, library, component_ref),
                 (usage_idx, ctx.hoist_shared_preamble),
             );
         } else {
@@ -248,12 +246,10 @@ pub(super) fn generate_inferred_emit_args(
             );
         }
         if gated {
-            super::emit_props_gate::append_gated_call(
+            bound_instance::append_gated_call(
+                bound,
                 ts,
-                indent,
-                library,
-                component_ref,
-                &emit_props,
+                (indent, library, component_ref, &emit_props),
                 (usage_idx, ctx.hoist_shared_preamble),
             );
         } else {
@@ -368,8 +364,8 @@ pub(super) fn generate_inferred_emit_args(
         );
     }
     if first_listener && bound {
-        let guard = guard.and(full_guard.as_deref());
-        bound_instance::append_instance(ts, ctx, &usage, &entries, (usage_idx, guard));
+        let call = (usage_idx, gated, guard.is_some());
+        bound_instance::append_instance(ts, ctx, call);
     }
     let prop_key = ctx.prop_key;
     // A loose static emit has no declared runtime arity. Preserve the normal
@@ -381,7 +377,7 @@ pub(super) fn generate_inferred_emit_args(
     };
     let library_args =
         super::listener_contract::library_listener_args(&emit_props, prop_key, ctx.raw_prop_key);
-    let (open, close) = bound_instance::args_frame(bound, usage_idx, ctx);
+    let (open, close) = bound_instance::append_args(bound, ts, ctx, &inferred_args, usage_idx);
     append!(
         *ts,
         "{indent}type {inferred_args} = {library} extends true ? {library_args} : {open}typeof {emit_props} extends {{ readonly __vizeLooseListener: infer __L extends unknown[] }} ? {loose_args} : typeof {emit_props} extends {{ {prop_key}?: (...args: infer __A) => any }} ? __A : unknown[]{close};\n",
@@ -496,5 +492,6 @@ fn event_matches_scope(
 }
 
 mod bound_instance;
+pub(super) use bound_instance::append_module_aliases;
 #[cfg(test)]
 mod tests;

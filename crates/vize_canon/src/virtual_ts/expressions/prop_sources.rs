@@ -61,6 +61,11 @@ impl PropSpan<'_> {
         }
     }
 
+    /// Whether the value is a repair of an unfinished one.
+    pub(crate) fn is_repaired(&self) -> bool {
+        self.mapped_start != 0
+    }
+
     pub(crate) fn mapped_limit(&self, value_start: usize) -> usize {
         value_start + self.mapped_start + self.mapped_len
     }

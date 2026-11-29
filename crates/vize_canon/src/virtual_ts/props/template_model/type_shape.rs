@@ -6,7 +6,7 @@
 //! be indexed member-by-member. Both checks scan the type text, so they live
 //! next to their unit tests rather than in the model itself.
 
-pub(super) fn is_plain_inline_type_literal(type_name: &str) -> bool {
+pub(in crate::virtual_ts::props) fn is_plain_inline_type_literal(type_name: &str) -> bool {
     let type_name = type_name.trim();
     if !type_name.starts_with('{') {
         return false;

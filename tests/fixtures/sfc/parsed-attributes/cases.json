@@ -22,7 +22,7 @@
     "id": "script",
     "source": "<script vapor>export default {}</script><template><div/></template>",
     "attrs": {
-      "script": [["vapor", ""]],
+      "scriptSetup": [["vapor", ""]],
       "template": []
     },
     "vapor": true

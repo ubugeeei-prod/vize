@@ -8,10 +8,10 @@ TypeScript infers from the last construct signature of such a type with its
 type parameters erased, so the listener read `Props<unknown>`. vue-tsc
 constructs the component with the bound props instead, which infers `T` from
 them. `App.vue` checks `$props` listeners for both spellings and under `v-if`,
-a lone generic constructor without `$emit`, and a non-generic constructor.
-`Emits.vue` checks `$emit` payloads of a lone generic constructor (the upstream
-`events` shape) and of both intersection orders, a declared listener prop that
-takes precedence over `$emit`, a contextually typed callback prop, a required
-listener prop that selects the overload, and two listeners of one event.
+and a non-generic constructor. `Emits.vue` checks `$emit` payloads of an
+intersection, a declared listener prop that takes precedence over `$emit`, a
+required listener prop, two listeners of one event, and that a lone generic
+constructor (the upstream `events` shape) and its contextually typed callback
+keep their own inference.
 
 The diagnostics are the ones vue-tsc 3.3.14 reports on the same files.

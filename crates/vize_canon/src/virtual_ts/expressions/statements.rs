@@ -30,6 +30,7 @@ use vize_croquis::drawer::{
 
 mod comment_spans;
 mod giant_interpolations;
+mod native_literals;
 pub(crate) use giant_interpolations::{
     generate_isolated_interpolations, should_isolate_interpolations,
 };
@@ -45,6 +46,10 @@ pub(crate) fn generate_expressions(
 ) {
     if should_isolate_interpolations(exprs, context) {
         generate_isolated_interpolations(ts, mappings, exprs, template_binding_access, context);
+        return;
+    }
+    if native_literals::should_isolate_native_literals(exprs, context) {
+        native_literals::generate(ts, mappings, exprs, template_binding_access, context);
         return;
     }
 
@@ -338,6 +343,9 @@ fn emit_expression_statement(
                 mapped_bounds.0,
                 mapped_bounds.1,
                 map_recovery_terminator,
+                checks.compact_native_reads,
+                checks.share_dom_prop_types,
+                checks.native_literal_target,
             ),
             template_offset,
             indent,

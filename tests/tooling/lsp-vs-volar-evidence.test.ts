@@ -335,6 +335,41 @@ test("zombies no longer invalidate an otherwise complete PSS snapshot", () => {
   assert.equal(procStatHasAddressSpace("3 (node worker) X 1 0 0"), false);
 });
 
+test("PSS retries one transient live read and retains persistent failures", () => {
+  const reads = new Map<number, number>();
+  const alive = new Map<number, number>();
+  const snapshot = reconcilePssSnapshot(
+    [1, 2, 3, 4].map((pid) => ({ pid })),
+    (pid) => {
+      const count = (reads.get(pid) ?? 0) + 1;
+      reads.set(pid, count);
+      return pid === 1 ? 10 : pid === 2 && count === 2 ? 20 : null;
+    },
+    (pid) => {
+      const count = (alive.get(pid) ?? 0) + 1;
+      alive.set(pid, count);
+      return pid !== 4 || count === 1;
+    },
+  );
+  assert.deepEqual(snapshot, {
+    members: [
+      { member: { pid: 1 }, pssBytes: 10 },
+      { member: { pid: 2 }, pssBytes: 20 },
+      { member: { pid: 3 }, pssBytes: null },
+    ],
+    exited: 1,
+  });
+  assert.deepEqual(
+    [...reads],
+    [
+      [1, 1],
+      [2, 2],
+      [3, 2],
+      [4, 2],
+    ],
+  );
+});
+
 test("reports exclude failed samples from latency and say so", () => {
   const sessions = [session("vize head", 5, true), session("volar 3", 1, false)];
   const [vize, volar] = summarize(sessions);

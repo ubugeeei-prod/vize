@@ -1,28 +1,37 @@
-//! Bound instances of unmarked constructors.
+//! Bound instances of overloaded constructors.
 //!
-//! An unmarked constructor (a packaged `DefineComponent`, a hand-typed
-//! constructor intersection) reaches `$EmitPropsFactory` through inference
-//! from its construct signatures. Inference reads the last signature of an
-//! overloaded type with its type parameters erased to their constraints, so
-//! `new <T>(props: Props<T>)` answers `Props<unknown>`. vue-tsc constructs the
-//! component with the authored props, `new Comp({ ... })`, which resolves the
-//! overloads and infers `T` with the literal as its contextual argument.
+//! A constructor reaches `$EmitPropsFactory` through inference from its
+//! construct signatures. Inference reads the last signature of an overloaded
+//! type with its type parameters erased to their constraints, so the
+//! intersection `(new () => A) & (new <T>(props: Props<T>) => B)` answers
+//! `Props<unknown>`. vue-tsc constructs the component with the bound props
+//! instead, which resolves the overloads and infers `T` from them.
 //!
-//! The factory call is emitted exactly as for any other component. A usage
-//! whose component may be an unmarked constructor also constructs it with the
-//! same literal, and the payload reads, in vue-tsc's order, the instance's
-//! listener prop, its `$emit`, and then the factory. Marked SFCs, resolver
-//! components, library functions and `any` construct an empty instance, whose
-//! two answers are unknown, so they keep the factory's. A component imported
-//! from an SFC is always marked and emits none of this.
+//! A usage's gate alias is `true` only for such a constructor: unmarked, whose
+//! last signature requires props while another takes none. The emit-props call
+//! then returns the type of its own props literal, a `new` expression
+//! constructs the component with that value, and the payload reads, in
+//! vue-tsc's order, the instance's listener prop, its `$emit`, and then the
+//! chain every usage has.
+//!
+//! The generator cannot see the component's type, so the text is written for
+//! every static component that is not imported from an SFC. TypeScript checks
+//! each type node of it, also in a branch it does not take, so every node is
+//! either a reference whose arguments the gate has already collapsed to ones
+//! shared by the whole program, or an alias that is instantiated once per
+//! component (`$ClosedEmit`, `ConstructorParameters`). Elsewhere the gate is
+//! `false`: the call keeps its usual callee and literal, the `new` expression
+//! is untyped, and no payload is derived.
 
 use vize_carton::{String, append, cstr};
-use vize_croquis::{Croquis, ScopeData, analysis::ComponentUsage};
+use vize_croquis::{
+    Croquis, ScopeData, analysis::ComponentUsage, drawer::is_dynamic_component_alias,
+};
 
-/// Whether a usage constructs a bound instance: a static target with valued
-/// single-line props and no spread, in a closed template, whose binding is not
-/// an SFC import and is not narrowed by the usage's single-line guard. The
-/// answer depends on the usage alone, so every listener of it reads the same.
+/// Whether a usage writes the gate: a static target with a bound prop, only
+/// single-line values and no spread, in a closed template, whose binding is not an SFC
+/// import and is not narrowed by the usage's guard. The answer depends on the
+/// usage alone, so every listener of it reads the same.
 pub(super) fn applies(
     ctx: &super::EmitInferenceContext<'_, '_>,
     usage: &ComponentUsage,
@@ -31,13 +40,14 @@ pub(super) fn applies(
     use super::super::emit_props_gate::{guard_reads, is_single_line};
     ctx.gated_inference
         && usage.spread_props.is_empty()
+        && !is_dynamic_component_alias(usage.name.as_str())
+        && usage.props.iter().any(|prop| prop.is_dynamic)
         && !imports_sfc(ctx.summary, ctx.component_ref)
         && usage
             .props
             .iter()
             .all(|prop| !prop.is_dynamic || prop.value.as_deref().is_none_or(is_single_line))
-        && full_guard
-            .is_none_or(|guard| is_single_line(guard) && !guard_reads(guard, ctx.component_ref))
+        && full_guard.is_none_or(|guard| !guard_reads(guard, ctx.component_ref))
 }
 
 /// `component_ref`'s root binding is a value import from a `.vue` module.
@@ -58,85 +68,176 @@ fn imports_sfc(summary: &Croquis, component_ref: &str) -> bool {
     })
 }
 
-/// Constructs the component with the usage's props literal, inside the usage's
-/// own guard. The listeners are spread as `any`, as vue-tsc passes them: a
-/// required listener prop is present, and an undeclared attribute is not an
-/// excess property that rejects an overload.
-pub(super) fn append_instance(
+/// A standalone module has no shared `$PropsSelector` and `$ListenerArgs`, so
+/// it declares the two once when a usage may write the gate. A `:is` alias and
+/// an SFC import used by its own name never do.
+pub(in crate::virtual_ts::scope::component_events) fn append_module_aliases(
     ts: &mut crate::virtual_ts::TextBuf,
-    ctx: &super::EmitInferenceContext<'_, '_>,
-    usage: &ComponentUsage,
-    entries: &[super::InferenceEntry<'_>],
-    (usage_idx, guard): (usize, Option<&str>),
+    summary: &Croquis,
 ) {
-    let (indent, component) = (ctx.indent, ctx.component_ref);
-    // A branch that tests `typeof component` itself would intersect it with the
-    // tested constructor there, and that signature's `any` would win overload
-    // resolution. The test is therefore a separate boolean.
-    let constructor = cstr!(
-        "new (undefined as unknown as ((0 extends (1 & typeof {component}) ? false : typeof {component} extends {{ readonly __vizeComponentMarker: true }} | {{ __vizeResolveEmitProps?: any }} | {{ __vizeResolveProps?: any }} ? false : typeof {component} extends new (...args: any) => any ? true : false) extends true ? typeof {component} : new (props: unknown) => {{}}))("
-    );
-    const IGNORE: &str = "// @ts-ignore Inference-only bound instance; the canonical component-props call owns diagnostics.";
-    match guard {
-        Some(guard) => {
-            let guard = crate::virtual_ts::expressions::isolate_incomplete_expression(guard);
-            let guard = guard.as_str();
-            append!(
-                *ts,
-                "{indent}const __vize_emit_instance_{usage_idx} = (void 0, () => {{\n{indent}  {IGNORE}\n{indent}  if ({guard}) return {constructor}{{\n",
-            );
-        }
-        None => append!(
-            *ts,
-            "{indent}{IGNORE}\n{indent}const __vize_emit_instance_{usage_idx} = {constructor}{{\n",
-        ),
-    }
-    append!(
-        *ts,
-        "{indent}  ...(undefined as unknown as {{ [__K in never"
-    );
-    for event in usage.events.iter().filter(|event| !event.name_is_dynamic) {
-        let key = super::super::listener_contract::keys(event.name.as_str()).listener_key;
-        append!(*ts, " | {key}");
-    }
-    ts.push_str("]: any }),\n");
-    for entry in entries {
-        append!(
-            *ts,
-            "{indent}  // @ts-ignore Inference-only prop; the canonical component-props call owns diagnostics.\n{indent}  \"{}\": {},\n",
-            entry.name,
-            entry.value(),
-        );
-    }
-    append!(*ts, "{indent}}});\n");
-    if guard.is_some() {
-        append!(
-            *ts,
-            "{indent}  return undefined as never;\n{indent}}})();\n"
-        );
+    let candidate = vize_croquis::facts::component_usage_slice(summary)
+        .iter()
+        .any(|usage| {
+            usage.spread_props.is_empty()
+                && usage.events.iter().any(|event| !event.name_is_dynamic)
+                && usage.props.iter().any(|prop| prop.is_dynamic)
+                && !is_dynamic_component_alias(usage.name.as_str())
+                && !imports_sfc(summary, usage.name.as_str())
+        });
+    if candidate {
+        ts.push_str("type __vize_emit_capture<P> = <A extends globalThis.Partial<P> & globalThis.Record<string, unknown>>(props: A) => A;\ntype __vize_emit_listener<P, K extends string | number | symbol, R extends string | number | symbol> = P extends { [Q in K]?: (...args: infer A) => any } ? A : [R] extends [never] ? unknown[] : P extends { [Q in R]?: (...args: infer A) => any } ? A : unknown[];\n");
     }
 }
 
-/// Opens and closes the inferred-arguments alias around the factory's own
-/// inference: the bound instance's listener prop wins when it is known, then
-/// its `$emit`.
-pub(super) fn args_frame(
+/// The gate and capture aliases. Their constraint and index errors, which a
+/// component without constructor parameters raises, are on the ignored line.
+fn append_gate(
+    ts: &mut crate::virtual_ts::TextBuf,
+    indent: &str,
+    (library, component): (&str, &str),
+    (usage_idx, hoisted): (usize, bool),
+) {
+    use crate::virtual_ts::helpers::shared_types::{CLOSED_EMIT, PROPS_SELECTOR};
+    let closed = CLOSED_EMIT.select(hoisted);
+    let selector = if hoisted {
+        PROPS_SELECTOR.select(true)
+    } else {
+        "__vize_emit_capture"
+    };
+    let box_name = library.strip_suffix("library").unwrap_or(library);
+    // Qualified, so that an authored type of the same name cannot shadow it.
+    let parameters = cstr!("globalThis.ConstructorParameters<__vize_emit_ctor_{usage_idx}>");
+    append!(
+        *ts,
+        "{indent}// @ts-ignore Inference-only gate.\n{indent}type __vize_emit_ctor_{usage_idx} = {closed}<typeof {component}> extends false ? typeof {component} : any; type __vize_emit_bound_{usage_idx} = {box_name}emit_props extends [] ? number extends {parameters}[\"length\"] ? false : 0 extends {parameters}[\"length\"] ? false : __vize_emit_ctor_{usage_idx} extends new () => any ? true : false : false; type __vize_emit_capture_{usage_idx} = {selector}<__vize_emit_bound_{usage_idx} extends true ? {parameters}[0] : never>;\n",
+    );
+}
+
+/// The call's input: the usual one, or one that returns the literal's type.
+fn input_type(library: &str, component: &str, (usage_idx, hoisted): (usize, bool)) -> String {
+    let input = crate::virtual_ts::helpers::shared_types::EMIT_GATE_INPUT.select(hoisted);
+    cstr!(
+        "(__vize_emit_bound_{usage_idx} extends true ? __vize_emit_capture_{usage_idx} : {input}<{library}, typeof {component}, typeof __vize_emit_factory_{usage_idx}>)"
+    )
+}
+
+/// The gated call, with its input captured when `bound`.
+pub(super) fn append_gated_call(
     bound: bool,
-    usage_idx: usize,
-    ctx: &super::EmitInferenceContext<'_, '_>,
-) -> (String, &'static str) {
+    ts: &mut crate::virtual_ts::TextBuf,
+    (indent, library, component, emit_props): (&str, &str, &str, &str),
+    (usage_idx, hoisted): (usize, bool),
+) {
     if !bound {
-        return (String::default(), "");
+        super::super::emit_props_gate::append_gated_call(
+            ts,
+            indent,
+            library,
+            component,
+            emit_props,
+            (usage_idx, hoisted),
+        );
+        return;
     }
-    let emit_props =
-        crate::virtual_ts::helpers::shared_types::EMIT_PROPS.select(ctx.hoist_shared_preamble);
-    let args =
-        super::super::listener_contract::listener_args("__P", ctx.prop_key, ctx.raw_prop_key);
-    // Any, never or absent members answer `unknown[]` or `never`: unknown.
+    append_gate(ts, indent, (library, component), (usage_idx, hoisted));
+    let resolver = crate::virtual_ts::helpers::shared_types::EMIT_GATE_RESOLVER.select(hoisted);
+    let input = input_type(library, component, (usage_idx, hoisted));
+    append!(
+        *ts,
+        "{indent}const __vize_emit_factory_{usage_idx} = (undefined as unknown as {resolver}<{library}, typeof {component}>)({component}); const {emit_props} = (undefined as unknown as {input})(",
+    );
+}
+
+/// The guarded gated call, with its input captured when `bound`.
+pub(super) fn append_guarded_input(
+    bound: bool,
+    ts: &mut crate::virtual_ts::TextBuf,
+    (indent, guard, library, component): (&str, &str, &str, &str),
+    (usage_idx, hoisted): (usize, bool),
+) {
+    if !bound {
+        super::super::emit_props_gate::append_guarded_input(
+            ts,
+            indent,
+            guard,
+            library,
+            component,
+            (usage_idx, hoisted),
+        );
+        return;
+    }
+    let input = input_type(library, component, (usage_idx, hoisted));
+    append!(
+        *ts,
+        "{indent}if ({guard}) return (undefined as unknown as {input})(",
+    );
+}
+
+/// Constructs the component with the captured props, outside the usage's
+/// guard: the value is inference-only.
+pub(super) fn append_instance(
+    ts: &mut crate::virtual_ts::TextBuf,
+    ctx: &super::EmitInferenceContext<'_, '_>,
+    (usage_idx, gated, guarded): (usize, bool, bool),
+) {
+    let (indent, component) = (ctx.indent, ctx.component_ref);
+    if !gated {
+        // A direct call captures nothing.
+        append!(
+            *ts,
+            "{indent}type __vize_emit_bound_{usage_idx} = false;\n{indent}const __vize_emit_instance_{usage_idx} = undefined as any;\n",
+        );
+        return;
+    }
+    if guarded {
+        let hoisted = ctx.hoist_shared_preamble;
+        append_gate(ts, indent, (ctx.library, component), (usage_idx, hoisted));
+    }
+    append!(
+        *ts,
+        "{indent}// @ts-ignore Inference-only bound instance; the canonical component-props call owns diagnostics.\n{indent}const __vize_emit_instance_{usage_idx} = new (undefined as unknown as (__vize_emit_bound_{usage_idx} extends true ? typeof {component} : any))(__vize_emit_props_{usage_idx});\n",
+    );
+}
+
+/// Writes the bound instance's payload, `never` when it has none, and returns what opens and closes the factory's own inference around them.
+pub(super) fn append_args(
+    bound: bool,
+    ts: &mut crate::virtual_ts::TextBuf,
+    ctx: &super::EmitInferenceContext<'_, '_>,
+    inferred_args: &str,
+    usage_idx: usize,
+) -> (String, String) {
+    if !bound {
+        return (String::default(), String::default());
+    }
+    use crate::virtual_ts::helpers::shared_types::{EMIT_PROPS, LISTENER_ARGS};
+    let (indent, hoisted) = (ctx.indent, ctx.hoist_shared_preamble);
+    let emit_props = EMIT_PROPS.select(hoisted);
+    let listener = if hoisted {
+        LISTENER_ARGS.select(true)
+    } else {
+        "__vize_emit_listener"
+    };
+    let mut key = String::default();
+    if ctx.prop_key.starts_with('"') {
+        key.push_str(ctx.prop_key);
+    } else {
+        crate::virtual_ts::helpers::push_ts_string_literal(&mut key, ctx.prop_key);
+    }
+    let raw = ctx.raw_prop_key;
+    let gate = cstr!("__vize_emit_bound_{usage_idx} extends true ?");
+    let keys = cstr!("{gate} {key} : never, {gate} {raw} : never");
+    // The argument of a closed gate is the cheapest one for its helper.
+    let member = |name: &str, closed: &str| {
+        cstr!("({gate} (typeof __vize_emit_instance_{usage_idx})[\"{name}\"] : {closed})")
+    };
+    let (props, emit) = (member("$props", "never"), member("$emit", "{}"));
+    append!(
+        *ts,
+        "{indent}// @ts-ignore Inference-only payloads of an instance that may lack the member.\n{indent}type {inferred_args}_props = {listener}<{props}, {keys}>; type {inferred_args}_emit = {listener}<{emit_props}<{emit}>, {keys}>;\n{indent}type {inferred_args}_bound = {gate} unknown[] extends {inferred_args}_props ? unknown[] extends {inferred_args}_emit ? never : {inferred_args}_emit : {inferred_args}_props : never;\n",
+    );
     (
-        cstr!(
-            "([typeof __vize_emit_instance_{usage_idx}] extends [{{ $props: infer __P }}] ? {args} : unknown[]) extends infer __B ? [unknown[] extends __B ? never : __B] extends [never] ? ([typeof __vize_emit_instance_{usage_idx}] extends [{{ $emit: infer __E }}] ? {emit_props}<__E> extends infer __P ? {args} : never : unknown[]) extends infer __B ? [unknown[] extends __B ? never : __B] extends [never] ? ("
-        ),
-        ") : __B : never : __B : never",
+        cstr!("[{inferred_args}_bound] extends [never] ? "),
+        cstr!(" : {inferred_args}_bound"),
     )
 }

@@ -5,33 +5,32 @@ type Generic = new <T>(props: { value: T }) => { $props: typeof props } & Emits<
 
 declare const C4: Generic;
 declare const GenericLast: Zero & Generic;
-declare const GenericFirst: Generic & Zero;
-declare const PropsFirst: new <T>(props: { value: T }) => {
-  $props: typeof props & { onFooBar?: (value: boolean) => void };
-} & Emits<T>;
+declare const PropsFirst: Zero &
+  (new <T>(props: { value: T }) => {
+    $props: typeof props & { onFooBar?: (value: boolean) => void };
+  } & Emits<T>);
 declare const Format: new <T>(props: { value: T; format: (value: T) => T }) => {
   $props: typeof props;
 } & Emits<T>;
-declare const RequiredListener: (new (props: { other: number }) => {}) &
+declare const RequiredListener: (new () => {}) &
   (new <T>(props: { value: T; onFooBar: (value: T) => void }) => { $props: typeof props });
 declare const visible: boolean;
+const text: string = "text";
 const string = (value: string) => value;
 const number = (value: number) => value;
 const boolean = (value: boolean) => value;
 </script>
 
 <template>
-  <C4 value="text" @foo-bar="string($event)" @fooBar.once="string($event)" />
+  <C4 :value="text" @foo-bar="string($event)" @fooBar.once="string($event)" />
   <C4 v-if="visible" :value="123" data-extra @fooBar="number($event)" />
-  <GenericLast value="text" @foo-bar="string($event)" />
-  <GenericFirst value="text" @fooBar="string($event)" />
-  <PropsFirst value="text" @fooBar="boolean($event)" />
-  <Format value="text" :format="(value) => value" @fooBar="string($event)" />
-  <RequiredListener value="text" @fooBar="string($event)" />
-  <C4 value="text" @foo-bar="number($event)" @fooBar.once="number($event)" />
+  <GenericLast :value="text" @foo-bar="string($event)" />
+  <PropsFirst :value="text" @fooBar="boolean($event)" />
+  <Format :value="text" :format="(value) => value" @fooBar="string($event)" />
+  <RequiredListener :value="text" @fooBar="string($event)" />
+  <C4 :value="text" @foo-bar="number($event)" @fooBar.once="number($event)" />
   <C4 v-if="visible" :value="123" data-extra @fooBar="string($event)" />
-  <GenericLast value="text" @foo-bar="number($event)" />
-  <GenericFirst value="text" @fooBar="number($event)" />
-  <PropsFirst value="text" @fooBar="string($event)" />
-  <Format value="text" :format="(value) => value" @fooBar="number($event)" />
+  <GenericLast :value="text" @foo-bar="number($event)" />
+  <PropsFirst :value="text" @fooBar="string($event)" />
+  <Format :value="text" :format="(value) => value" @fooBar="number($event)" />
 </template>

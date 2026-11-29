@@ -33,7 +33,7 @@
       "diagnostics": [
         {
           "file": "src/App.vue",
-          "line": 32,
+          "line": 31,
           "column": 61,
           "severity": 1,
           "code": 2345,
@@ -41,7 +41,7 @@
         },
         {
           "file": "src/App.vue",
-          "line": 33,
+          "line": 32,
           "column": 84,
           "severity": 1,
           "code": 2345,
@@ -49,15 +49,7 @@
         },
         {
           "file": "src/App.vue",
-          "line": 34,
-          "column": 60,
-          "severity": 1,
-          "code": 2345,
-          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
-        },
-        {
-          "file": "src/App.vue",
-          "line": 35,
+          "line": 33,
           "column": 55,
           "severity": 1,
           "code": 2345,
@@ -65,7 +57,7 @@
         },
         {
           "file": "src/App.vue",
-          "line": 37,
+          "line": 35,
           "column": 65,
           "severity": 1,
           "code": 2345,
@@ -74,7 +66,7 @@
         {
           "file": "src/Emits.vue",
           "line": 31,
-          "column": 37,
+          "column": 38,
           "severity": 1,
           "code": 2345,
           "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
@@ -82,7 +74,7 @@
         {
           "file": "src/Emits.vue",
           "line": 31,
-          "column": 67,
+          "column": 68,
           "severity": 1,
           "code": 2345,
           "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
@@ -98,7 +90,7 @@
         {
           "file": "src/Emits.vue",
           "line": 33,
-          "column": 46,
+          "column": 47,
           "severity": 1,
           "code": 2345,
           "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
@@ -106,23 +98,15 @@
         {
           "file": "src/Emits.vue",
           "line": 34,
-          "column": 46,
-          "severity": 1,
-          "code": 2345,
-          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
-        },
-        {
-          "file": "src/Emits.vue",
-          "line": 35,
-          "column": 44,
+          "column": 45,
           "severity": 1,
           "code": 2345,
           "message": "Argument of type 'boolean' is not assignable to parameter of type 'string'."
         },
         {
           "file": "src/Emits.vue",
-          "line": 36,
-          "column": 67,
+          "line": 35,
+          "column": 68,
           "severity": 1,
           "code": 2345,
           "message": "Argument of type 'string' is not assignable to parameter of type 'number'."

@@ -220,3 +220,34 @@ fn binding_spans_map_reordered_split_scripts_without_changing_primary_facts() {
         authored
     );
 }
+
+#[test]
+fn script_vapor_is_the_setup_block_of_the_plugin_document() {
+    const VAPOR: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/linter/script-vapor-setup/App.vue.txt"
+    ));
+    // The same length, so every span stays comparable.
+    let setup = VAPOR.replace("<script vapor", "<script setup");
+    let facts = |source: &str| {
+        let document = PluginDocument::build(source, "App.vue").unwrap();
+        project(&document, &names()).unwrap()
+    };
+    let found = facts(VAPOR);
+    assert_eq!(found, facts(&setup));
+    let keys = |group: &str| {
+        found
+            .get(group)
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row.get(0).unwrap().clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        keys("bindings"),
+        ["@script-setup", "count", "label", "props", "ref", "size"]
+    );
+    assert!(keys("undefined-refs").is_empty());
+}
