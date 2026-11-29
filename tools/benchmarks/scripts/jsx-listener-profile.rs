@@ -30,6 +30,21 @@ fn emit(source: &str, mode: &str) -> String {
     output.module_code().to_string()
 }
 
+fn arena_bytes(source: &str, mode: &str) -> usize {
+    let arena = Allocator::new();
+    if mode == "composed-vapor" {
+        black_box(compile_to_vapor(&arena, source, JsxLang::Jsx, VaporCompileOptions::default()));
+    } else {
+        let config = JsxCompileConfig {
+            default_mode: if mode == "vdom" { JsxOutputMode::Vdom } else { JsxOutputMode::Vapor },
+            ssr: mode == "vapor-ssr",
+            ..Default::default()
+        };
+        black_box(compile_jsx(&arena, source, JsxLang::Jsx, &config));
+    }
+    arena.allocated_bytes()
+}
+
 #[test]
 fn capture_listener_profile() {
     let mut rows = Vec::new();
@@ -74,6 +89,12 @@ fn capture_listener_profile() {
                 if mixed_focus && focused { break 'cases; }
             }
         }
+    }
+    // Run the separate arena observation only after every timed cell, so it
+    // cannot alter the original mixed observer's allocation history.
+    for row in &mut rows {
+        let bytes = arena_bytes(row["source"].as_str().unwrap(), row["mode"].as_str().unwrap());
+        row["arenaBytes"] = json!(bytes);
     }
     std::fs::write(
         std::env::var_os("VIZE_LISTENER_PROFILE").unwrap(),

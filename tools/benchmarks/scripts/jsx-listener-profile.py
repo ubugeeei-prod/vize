@@ -22,23 +22,19 @@ for role in ['base','head']:
     assert subprocess.check_output(['git','diff','--name-only'],cwd=source,text=True)==''
     patch=''
     if role=='head' and not stack_profile:
-        modifier='crates/vize_atelier_jsx/src/lower/attr/compat.rs'
-        (source/modifier).write_bytes((root/'base'/modifier).read_bytes())
-        chain='crates/vize_croquis/src/scope/chain.rs'
-        content=(source/chain).read_text()
-        anchor='/// A single scope in the scope chain\n'
+        capacity='davinci/vize_l2_to_l3/src/lower/capacity.rs'
+        (source/capacity).write_bytes((root/'tools/benchmarks/scripts/l3-operand-capacity.rs').read_bytes())
+        binding='davinci/vize_l2_to_l3/src/lower/binding_operands.rs'
+        with (source/binding).open('a') as stream:
+            stream.write('\n'+(root/'tools/benchmarks/scripts/l3-binding-operand-capacity.rs').read_text())
+        lower='davinci/vize_l2_to_l3/src/lower.rs'
+        content=(source/lower).read_text().replace('mod operands;\n','mod operands;\nmod capacity;\n')
+        anchor="    fn finish(mut self, root: &l2::Region<'_>) -> Lowered<'a> {\n"
         assert content.count(anchor)==1
-        content=content.replace(anchor,"static EMPTY_SCOPE_DATA: ScopeData = ScopeData::None;\n\nenum ScopeDataStorage {\n    Shared(&'static ScopeData),\n    Owned(std::boxed::Box<ScopeData>),\n}\n\n"+anchor)
-        assert content.count("    data: Cow<'static, ScopeData>,")==1
-        content=content.replace("    data: Cow<'static, ScopeData>,","    data: ScopeDataStorage,")
-        assert content.count('data: Cow::Owned(ScopeData::None),')==4
-        content=content.replace('data: Cow::Owned(ScopeData::None),','data: ScopeDataStorage::Shared(&EMPTY_SCOPE_DATA),')
-        content=content.replace('data: Cow::Borrowed(&globals.data),','data: ScopeDataStorage::Shared(&globals.data),')
-        content=content.replace('self.data = Cow::Owned(data);','self.data = match data {\n            ScopeData::None => ScopeDataStorage::Shared(&EMPTY_SCOPE_DATA),\n            data => ScopeDataStorage::Owned(std::boxed::Box::new(data)),\n        };')
-        content=content.replace('        &self.data\n','        match &self.data {\n            ScopeDataStorage::Shared(data) => data,\n            ScopeDataStorage::Owned(data) => data,\n        }\n')
-        content=content.replace('.field("data", &self.data)','.field("data", self.data())')
-        (source/chain).write_text(content)
-        patch=subprocess.check_output(['git','diff','--',modifier,chain],cwd=source,text=True)
+        content=content.replace(anchor,anchor+'        self.l3ir.operands = vize_l0::Vec::with_capacity_in(capacity::operand_count(root), &self.allocator);\n')
+        (source/lower).write_text(content)
+        subprocess.run(['git','add','--intent-to-add',capacity],cwd=source,check=True)
+        patch=subprocess.check_output(['git','diff','--',capacity,binding,lower],cwd=source,text=True)
         (out/'head-source.patch').write_text(patch)
     env = dict(os.environ, CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/jsx-listener-'+role)
     argv = ['cargo','test','--locked','--profile','ci-opt','-p','vize_atelier_jsx','--test','listener_profile','--no-run','--message-format=json-render-diagnostics']
@@ -99,7 +95,7 @@ def summary(base,head):
         if a['callbacks'] or a['mode'] in ['vdom','vapor-ssr']:assert a['output']==b['output']
     a=[statistics.median(row['samplesNs'])/row['iterations'] for row in base]
     b=[statistics.median(row['samplesNs'])/row['iterations'] for row in head]
-    return {'count':base[0]['count'],'kind':base[0]['kind'],'callbacks':base[0]['callbacks'],'mode':base[0]['mode'],'baseMedianNs':statistics.median(a),'headMedianNs':statistics.median(b),'pairedRatio':statistics.median([y/x for x,y in zip(a,b)]),'baseProcessMediansNs':a,'headProcessMediansNs':b,'baseOutputBytes':len(base[0]['output'].encode()),'headOutputBytes':len(head[0]['output'].encode())}
+    return {'count':base[0]['count'],'kind':base[0]['kind'],'callbacks':base[0]['callbacks'],'mode':base[0]['mode'],'baseMedianNs':statistics.median(a),'headMedianNs':statistics.median(b),'pairedRatio':statistics.median([y/x for x,y in zip(a,b)]),'baseProcessMediansNs':a,'headProcessMediansNs':b,'baseOutputBytes':len(base[0]['output'].encode()),'headOutputBytes':len(head[0]['output'].encode()),'baseArenaBytes':base[0]['arenaBytes'],'headArenaBytes':head[0]['arenaBytes']}
 
 # The original mixed observer retains all preceding emitted-code packets.
 # Keep it as a separate diagnostic and qualify every API scenario independently.

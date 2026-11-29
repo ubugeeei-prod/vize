@@ -16,7 +16,6 @@ env:
   CARGO_INCREMENTAL: '0'
   CARGO_BUILD_JOBS: ${{ inputs.runner == 'ubuntu-24.04' && '2' || '8' }}
   RUSTUP_TOOLCHAIN: '1.100.0'
-  VIZE_LISTENER_STACK_PROFILE: '1'
 jobs:
   profile:
     runs-on: ${{ inputs.runner || 'blacksmith-16vcpu-ubuntu-2404' }}
