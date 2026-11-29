@@ -102,8 +102,19 @@ function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
   const eof = one(eofReads);
   assert.equal(eof.fd, 0);
   assert.ok(members.has(eof.tid));
-  assert.ok(eof.completion && eof.completion.returnedAt === null);
-  assert.ok(eof.completion.returnedBy);
+  if (sdkBoundary) {
+    assert.ok(eof.completion && eof.completion.returnedAt !== null);
+    const returned = eof.completion.returnedBy;
+    assert.ok(returned);
+    assert.equal(returned.basis, "explicit-resume");
+    assert.equal(returned.at, eof.completion.returnedAt);
+    assert.equal(returned.line, eof.line);
+    assert.ok(typeof eof.startedLine === "number" && eof.startedLine < eof.line);
+    assert.ok(micros(eof.at) < micros(returned.at));
+  } else {
+    assert.ok(eof.completion && eof.completion.returnedAt === null);
+    assert.ok(eof.completion.returnedBy);
+  }
   for (const part of watcherAck.parts) requireCompletedBefore(part, eof);
   for (const part of shutdownAck.parts) requireCompletedBefore(part, eof);
   assert.ok(micros(eof.at) < micros(watchLog.at));
@@ -134,6 +145,7 @@ function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
   if (sdkBoundary) {
     assert.ok(micros(eof.at) < micros(attempt.at));
     requireObservedEntryBefore(eof, attempt);
+    requireCompletedBefore(eof, attempt);
   }
   if (stderr) {
     assert.equal(stderr.tid, attempt.tid);

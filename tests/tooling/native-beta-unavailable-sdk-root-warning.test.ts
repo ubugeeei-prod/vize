@@ -304,6 +304,30 @@ test("no completed stderr or unknown-write mutation can become this zero-credit 
       },
     ],
     [
+      "missing explicit EOF return",
+      (a) => {
+        a[4][0]!.completion!.returnedAt = null;
+      },
+    ],
+    [
+      "inferred EOF return",
+      (a) => {
+        a[4][0]!.completion!.returnedBy!.basis = "next-same-thread-event";
+      },
+    ],
+    [
+      "foreign EOF return line",
+      (a) => {
+        a[4][0]!.completion!.returnedBy!.line += 1;
+      },
+    ],
+    [
+      "warning before explicit EOF return",
+      (a) => {
+        a[5].unknownWrites[0]!.at = at(43);
+      },
+    ],
+    [
       "missing raw packet",
       (a) => {
         a[1] = a[1].filter((_, index) => index !== 24);

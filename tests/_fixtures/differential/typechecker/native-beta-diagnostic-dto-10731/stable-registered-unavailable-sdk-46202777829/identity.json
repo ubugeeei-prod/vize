@@ -50,5 +50,22 @@
       "bytes": 623,
       "sha256": "3a3d44e9df4259f5ef2d4cc797fe5e689f2090f1fe12db0a8e2e6f0c77930a12"
     }
-  ]
+  ],
+  "actualEof": {
+    "tid": 19974,
+    "sourcePath": "before-7.0.2/native-trace-derived/syscalls.19974",
+    "sourceBytes": 10613,
+    "sourceSha256": "72718c930b49a7881e9d5b3d36a4caad31e49981255a021b20b5752c9be48760",
+    "entry": {
+      "line": 24,
+      "at": "1795913090.694054",
+      "raw": "1795913090.694054 read(0,  <unfinished ...>"
+    },
+    "explicitReturn": {
+      "line": 25,
+      "at": "1795913090.694218",
+      "raw": "1795913090.694218 <... read resumed>\"\", 4096) = 0"
+    },
+    "classification": "Observed explicit EOF return; unknown warning delivery is still unobserved; no lifecycle qualification"
+  }
 }

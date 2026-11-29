@@ -46,7 +46,11 @@ export function unavailableSdkArgs() {
     precedingNonProtocolBytes: identity.apiPrecedingNonProtocolBytes,
   };
   fixture.eof[0]!.at = at(40);
-  fixture.eof[0]!.completion!.returnedBy!.at = at(70);
+  fixture.eof[0]!.line = 101;
+  fixture.eof[0]!.completion = {
+    returnedAt: at(45),
+    returnedBy: { at: at(45), line: 101, basis: "explicit-resume" },
+  };
   fixture.owner.unknownWrites[0]!.at = at(50);
   fixture.owner.unknownWrites[0]!.line = 303;
   fixture.owner.unknownWrites[0]!.startedLine = 303;
