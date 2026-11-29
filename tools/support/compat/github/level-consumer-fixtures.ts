@@ -47,12 +47,12 @@ export function newLevelConsumerCases(
   const row = rows[0]!;
   require(hash(JSON.stringify(row)) ===
     levelConsumerDigests[product], "unregistered input/source/test closure");
-  pinned(read, "head", row.fixture.path, row.fixture.sha256);
   if (previous !== undefined) {
     require(JSON.stringify(previous) ===
       JSON.stringify(current), "historical registration changed");
     return result;
   }
+  pinned(read, "head", row.fixture.path, row.fixture.sha256);
   for (const source of row.sources) {
     if (source.before === null) {
       require(read("base", source.path) === null, `unexpected baseline source: ${source.path}`);

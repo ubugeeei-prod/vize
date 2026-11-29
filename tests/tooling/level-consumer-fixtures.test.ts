@@ -16,12 +16,14 @@ for (const product of ["compiler", "linter", "typechecker"]) {
     }
   };
 
-  test(`${product}: the historical registration retains its pinned authored input`, () => {
-    const result = newLevelConsumerCases(product, rows, rows, read);
+  test(`${product}: historical receipts supply no coverage and do not freeze live sources`, () => {
+    const result = newLevelConsumerCases(product, rows, rows, () => {
+      throw new Error("historical receipt read live sources");
+    });
     assert.deepEqual(result.ids, []);
     assert.equal(result.sources.size, 0);
     assert.throws(
-      () => newLevelConsumerCases(product, rows, rows, () => Buffer.from("changed input")),
+      () => newLevelConsumerCases(product, undefined, rows, () => Buffer.from("changed input")),
       /source\/input identity/,
     );
   });
