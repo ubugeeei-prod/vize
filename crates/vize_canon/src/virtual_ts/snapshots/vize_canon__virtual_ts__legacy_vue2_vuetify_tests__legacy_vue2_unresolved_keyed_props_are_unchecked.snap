@@ -131,7 +131,7 @@ function __setup() {
   
   defineProps<Props>()
   
-  // @vize-map: 14990:15019 -> 0:76
+  // @vize-map: 15249:15278 -> 0:76
 
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {
@@ -165,9 +165,9 @@ function __setup() {
 
   // Undefined references from template:
   void (__vize_keyed_template_context.width);
-  // @vize-map: 16592:16597 -> 18:23
+  // @vize-map: 16851:16856 -> 18:23
   void (__vize_keyed_template_context.hideDetails);
-  // @vize-map: 16675:16686 -> 40:51
+  // @vize-map: 16934:16945 -> 40:51
 
   // Auto-imported/built-in components (not in script bindings)
   const v_select: any = undefined as any;

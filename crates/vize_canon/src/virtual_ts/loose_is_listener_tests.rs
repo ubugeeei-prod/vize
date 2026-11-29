@@ -57,7 +57,7 @@ const take = (value: unknown) => value
         r#"<component :is="'span'" @pick="(v) => take(v)"></component>"#,
     );
     let code = generate(script, template);
-    // The new golden applies the authenticated shared-DOM declaration delta;
+    // The successor golden is observed in the current Rust unit producer;
     // the original artifact and producer receipt remain frozen beside it.
     assert_eq!(
         code.as_str(),

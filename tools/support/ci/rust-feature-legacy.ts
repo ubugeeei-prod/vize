@@ -3,6 +3,7 @@ export const legacyLanguageServerCommands = [
   "clippy -p vize_canon --features legacy --lib",
   "clippy -p vize_maestro --features legacy --all-targets",
   "test -p vize_canon --features legacy --lib corsa_bridge::vue_document_package_tests::symlink_workspace::",
+  "test -p vize_canon --features legacy --lib virtual_ts::legacy_vue2_vuetify_tests::",
   "test -p vize_canon --features legacy --lib batch::virtual_project::materialize::alias_transition_tests::",
   "test -p vize_canon --features legacy --lib corsa_bridge::vue_dependencies_alias::context::cache::tests::",
   "test -p vize_canon --features legacy --lib corsa_bridge::vue_document::build::tests::",

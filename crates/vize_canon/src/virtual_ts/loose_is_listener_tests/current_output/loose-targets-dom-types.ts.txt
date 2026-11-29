@@ -134,7 +134,7 @@ function __setup() {
   // User setup code
 const take = (value: unknown) => value
 
-  // @vize-map: 16503:16543 -> 0:272
+  // @vize-map: 16762:16802 -> 0:272
 
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {
