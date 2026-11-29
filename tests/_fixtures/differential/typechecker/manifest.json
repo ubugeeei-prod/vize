@@ -9632,7 +9632,7 @@
       "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
       "packReference": {
         "path": "content-mapper-template-expression-syntax/cases.json",
-        "sha256": "ee92df51b87699769f43181cccab86e201043212e02baf053e97f8d7e9a7280f"
+        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
       },
       "inputs": [
         {
@@ -9684,7 +9684,7 @@
       "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
       "packReference": {
         "path": "content-mapper-template-expression-syntax/cases.json",
-        "sha256": "ee92df51b87699769f43181cccab86e201043212e02baf053e97f8d7e9a7280f"
+        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
       },
       "inputs": [
         {
@@ -9711,6 +9711,100 @@
           "file": "src/broken.ts",
           "path": "content-mapper-template-expression-syntax/syntax-error-module-broken.ts.txt",
           "sha256": "198bcac429788f8132e1bc42a2e494c3e2221234ae5b245dd92deaa1f4ccce10"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/content-mapper-template-expression-syntax/template-value-operators",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "content-mapper-template-expression-syntax",
+      "case": "template-value-operators",
+      "test": "template_expression_syntax_preserves_complete_authored_diagnostics",
+      "regressionCommit": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
+      "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
+      "packReference": {
+        "path": "content-mapper-template-expression-syntax/cases.json",
+        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "content-mapper-template-expression-syntax/tsconfig.json.txt",
+          "sha256": "7c6274704a8448bca44cb4135f01b201824728fb5cfa2a8234dce61fe7d0003f"
+        },
+        {
+          "file": "src/TemplateValueOperators.vue",
+          "path": "content-mapper-template-expression-syntax/template-value-operators.vue.txt",
+          "sha256": "9746e0289171c91e891fc754da32f9206c6a371cacd2a1415df2e0f7cd41fcfa"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/content-mapper-template-expression-syntax/template-value-listeners",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "content-mapper-template-expression-syntax",
+      "case": "template-value-listeners",
+      "test": "template_expression_syntax_preserves_complete_authored_diagnostics",
+      "regressionCommit": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
+      "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
+      "packReference": {
+        "path": "content-mapper-template-expression-syntax/cases.json",
+        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "content-mapper-template-expression-syntax/tsconfig.json.txt",
+          "sha256": "7c6274704a8448bca44cb4135f01b201824728fb5cfa2a8234dce61fe7d0003f"
+        },
+        {
+          "file": "src/TemplateValueListeners.vue",
+          "path": "content-mapper-template-expression-syntax/template-value-listeners.vue.txt",
+          "sha256": "c057a84b2ba9b30054ef2b8bc2e5812f70b95bab2dcce468f82d32ef269161fb"
         }
       ],
       "dialectCoverage": {

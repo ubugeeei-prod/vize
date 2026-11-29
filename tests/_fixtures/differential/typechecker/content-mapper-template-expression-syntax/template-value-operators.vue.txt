@@ -1,0 +1,16 @@
+<script setup lang="ts">
+const count = 1;
+const ready = true;
+const items = [1];
+const total: number = 'x';
+</script>
+
+<template>
+  <p>{{ count + }}</p>
+  <p v-show="ready &&"></p>
+  <p v-if="count ==="></p>
+  <p v-for="item in items +" :key="item"></p>
+  <p v-for="item of"></p>
+  <p>{{ count. }}</p>
+  <p>{{ count + 1 }}</p>
+</template>
