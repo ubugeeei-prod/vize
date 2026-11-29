@@ -2,19 +2,27 @@ name: CSS authored-class corpus and performance
 on:
   workflow_dispatch:
     inputs:
+      corpus_revision:
+        type: string
+        default: 8bc648f550168822d433458e4314b295acebb593
+      runner:
+        type: choice
+        options: [ubuntu-24.04, blacksmith-16vcpu-ubuntu-2404]
+        default: ubuntu-24.04
       head:
         type: string
-        default: 3222ed0dc65e194f3839b57a124ce1c25af71a64
+        default: 8f15ef3b5f04e4fd4552bc673319614ad2e2dd05
 permissions:
   contents: read
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   CARGO_INCREMENTAL: '0'
-  CARGO_BUILD_JOBS: '4'
+  CARGO_BUILD_JOBS: '8'
+  VIZE_CSS_CORPUS_DIR: corpus
   RUSTUP_TOOLCHAIN: '1.100.0'
 jobs:
   compare:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -24,8 +32,12 @@ jobs:
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ${{ inputs.head || '3222ed0dc65e194f3839b57a124ce1c25af71a64' }}
+          ref: ${{ inputs.head || '8f15ef3b5f04e4fd4552bc673319614ad2e2dd05' }}
           path: head
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.corpus_revision || '8bc648f550168822d433458e4314b295acebb593' }}
+          path: corpus
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with:
           version: 1.8.0
@@ -34,8 +46,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
       - name: Materialize the pinned stylesheet corpus
-        working-directory: head
-        run: vp install --frozen-lockfile --prefer-offline
+        working-directory: corpus
+        run: vp install --frozen-lockfile --ignore-scripts --prefer-offline
       - name: Install CPU observers
         run: |
           sudo apt-get update -qq

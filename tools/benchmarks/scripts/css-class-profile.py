@@ -12,19 +12,21 @@ script = root / 'tools/benchmarks/scripts'
 receipt = {'driver': os.environ['GITHUB_SHA'], 'roles': {}, 'processes': []}
 paths = []
 head = root / 'head'
+corpus = root / os.environ.get('VIZE_CSS_CORPUS_DIR','head')
+receipt['corpusRevision'] = subprocess.check_output(['git','rev-parse','HEAD'],cwd=corpus,text=True).strip()
 for suffix in ['css']:
-    paths += subprocess.check_output(['rg', '--files', '--hidden', '--no-ignore', 'node_modules/.pnpm', '-g', '*.' + suffix], cwd=head, text=True).splitlines()
+    paths += subprocess.check_output(['rg', '--files', '--hidden', '--no-ignore', 'node_modules/.pnpm', '-g', '*.' + suffix], cwd=corpus, text=True).splitlines()
 for directory in ['tests/_fixtures', 'tests/fixtures', 'crates', 'playground', 'examples', 'npm']:
-    if not (head/directory).exists():
+    if not (corpus/directory).exists():
         continue
-    search = subprocess.run(['rg', '--files', '--hidden', '--no-ignore', directory, '-g', '*.vue'], cwd=head, capture_output=True, text=True)
+    search = subprocess.run(['rg', '--files', '--hidden', '--no-ignore', directory, '-g', '*.vue'], cwd=corpus, capture_output=True, text=True)
     assert search.returncode in [0, 1], search.stderr
     found = search.stdout.splitlines()
     paths += [p for p in found if 'node_modules' not in pathlib.Path(p).parts]
 paths = sorted(set(paths))
 manifest = out / 'manifest.json'
-manifest.write_text(json.dumps([str(head/p) for p in paths]))
-receipt['inputs'] = [{'path': p, 'sha256': hashlib.sha256((head/p).read_bytes()).hexdigest(), 'bytes': (head/p).stat().st_size} for p in paths]
+manifest.write_text(json.dumps([str(corpus/p) for p in paths]))
+receipt['inputs'] = [{'path': p, 'sha256': hashlib.sha256((corpus/p).read_bytes()).hexdigest(), 'bytes': (corpus/p).stat().st_size} for p in paths]
 receipt['manifestSha256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
 receipt['oldRevision'] = '8bc648f550168822d433458e4314b295acebb593'
 receipt['observerFiles'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in script.glob('css-class-*.rs')}
@@ -104,9 +106,9 @@ for dataset in ['standalone-css', 'vue-css']:
             roles.reverse()
         for role, reader in roles:
             samples.append(run(role, reader, dataset, pair))
-    for reader in ['old','full','selected']:
-        run('head',reader,dataset,'instructions','perf')
-        run('head',reader,dataset,'instrumented','callgrind')
+    for role,reader in [('base','selected'),('head','old'),('head','full'),('head','selected')]:
+        run(role,reader,dataset,'instructions','perf')
+        run(role,reader,dataset,'instrumented','callgrind')
 (out/'samples.json').write_text(json.dumps(samples,indent=2))
 summary = []
 for dataset in ['standalone-css','vue-css']:
@@ -138,3 +140,13 @@ if any(
         prefix.with_suffix('.counter-stderr.txt').write_text(child.stderr)
         receipt['cpuProfiles'].append({'reader':reader,'argv':argv,'status':child.returncode})
     (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+
+receipt['retiredUserInstructions'] = {}
+for role,reader in [('base','selected'),('head','old'),('head','full'),('head','selected')]:
+    for dataset in ['standalone-css','vue-css']:
+        path = out/f'{role}-{reader}-{dataset}-instructions.perf.txt'
+        lines = [line for line in path.read_text().splitlines() if ',instructions:u,' in line]
+        raw = lines[0].split(',')[0].strip() if lines else ''
+        receipt['retiredUserInstructions'][f'{role}:{reader}:{dataset}'] = int(raw) if raw.isdigit() else None
+(out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+assert all(value is not None for value in receipt['retiredUserInstructions'].values()), 'CI_PMU_UNAVAILABLE: this host cannot qualify the retired-instruction condition; all functional and timing evidence is retained'
