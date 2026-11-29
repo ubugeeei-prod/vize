@@ -20,9 +20,9 @@ defineSlots<{
   /** Time label content for each slot row. */
   time(props: SchedulerSlotRow): unknown;
   /** Timed event content. */
-  event(props: TimeGridPlacement<unknown>): unknown;
+  event(props: TimeGridPlacement): unknown;
   /** All-day event content. */
-  allDayEvent(props: RowPlacement<unknown>): unknown;
+  allDayEvent(props: RowPlacement): unknown;
 }>();
 
 const context = schedulerContext.use();
@@ -126,7 +126,7 @@ function onSlotKeydown(day: SchedulerDay, slot: SchedulerSlotRow, event: Keyboar
     </div>
     <div data-vize-ui="scheduler-event-layer" part="event-layer">
       <SchedulerDayColumn v-for="column in state.columns" :key="column.day.iso" :column>
-        <template #event="placement: TimeGridPlacement<unknown>">
+        <template #event="placement: TimeGridPlacement">
           <slot name="event" v-bind="placement">{{ placement.event.title }}</slot>
         </template>
       </SchedulerDayColumn>

@@ -1,6 +1,8 @@
 use std::path::Path;
 
-use vize_atelier_sfc::{SfcDescriptor, croquis::merge_resolved_props_into_croquis_with_sources};
+use vize_atelier_sfc::{
+    SfcDescriptor, croquis::merge_resolved_typed_props_into_croquis_with_sources,
+};
 use vize_carton::FxHashSet;
 use vize_croquis::{BindingType, Croquis, macros::PropDefinition};
 
@@ -39,7 +41,7 @@ pub(super) fn augment_type_based_props_from_script_context(
         .is_some()
     {
         let path_string = path.to_string_lossy();
-        merge_resolved_props_into_croquis_with_sources(
+        merge_resolved_typed_props_into_croquis_with_sources(
             parses,
             croquis,
             descriptor,
@@ -185,6 +187,26 @@ mod tests {
         let typed = augment("<script setup lang=\"ts\">defineProps<{ label: string }>();</script>");
         assert!(typed.types.resolved_world().is_some());
         assert!(typed.macros.props().iter().any(|prop| prop.name == "label"));
+    }
+
+    #[test]
+    fn batch_reads_no_import_for_props_spelled_in_the_component() {
+        let typed = augment(
+            "<script setup lang=\"ts\">import type { State } from './store';\n\
+             import { inject } from 'vue';\n\
+             const state = inject<State>('state');\n\
+             defineProps<{ label: string; state?: State | null }>();</script>",
+        );
+        let world = typed.types.resolved_world().unwrap();
+        assert_eq!(world.modules.len(), 1);
+        assert_eq!(typed.types.resolved_props_complete(), Some(true));
+        let props: Vec<_> = typed
+            .macros
+            .props()
+            .iter()
+            .map(|prop| (prop.name.as_str(), prop.required))
+            .collect();
+        assert_eq!(props, [("label", true), ("state", false)]);
     }
 
     #[test]
