@@ -3,7 +3,7 @@ root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
 source=root/'tools/support/compat/github/vue-tsc-exit-inputs'
 out=root/'target/vue-tsc-exit-probe';out.mkdir(parents=True)
 node=shutil.which('node')
-cli=subprocess.check_output([node,'--input-type=module','-e',"import {createRequire} from 'node:module'; import path from 'node:path'; const r=createRequire(import.meta.url); console.log(path.join(path.dirname(r.resolve('vue-tsc/package.json')),'bin/vue-tsc.js'))"],cwd=root,text=True).strip()
+cli=subprocess.check_output([node,'--input-type=module','-e',"import {createRequire} from 'node:module'; import path from 'node:path'; const r=createRequire(process.cwd()+'/tests/package.json'); console.log(path.join(path.dirname(r.resolve('vue-tsc/package.json')),'bin/vue-tsc.js'))"],cwd=root,text=True).strip()
 meta={'node':subprocess.check_output([node,'--version'],text=True).strip(),'flags':os.environ['PROBE_FLAGS'].split(),'provider':cli,'input':json.loads((source/'source.json').read_text()),'samples':[]}
 test_root=root/'target/vize-tests';test_root.mkdir(exist_ok=True)
 for attempt in range(90):
