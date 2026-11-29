@@ -36,12 +36,13 @@ fn reused_dom_target_reports_every_first_middle_and_last_bad_key() {
     );
     let actual = snapshot_project_diagnostics(&root).unwrap();
     std::fs::remove_dir_all(root).unwrap();
-    let expected: Vec<(String, Option<u32>, String)> = bad.iter().map(|(_, key)| {
+    let mut expected: Vec<(String, Option<u32>, String)> = bad.iter().map(|(_, key)| {
         let at = source.find(*key).unwrap();
         let prefix = source.get(..at).unwrap();
         let line = prefix.bytes().filter(|&byte| byte == b'\n').count()+1;
         let column = prefix.rsplit('\n').next().unwrap().len()+1;
         ("src/App.vue".into(), Some(2353), cstr!("{line}:{column}:error Object literal may only specify known properties, and '\"{key}\"' does not exist in type 'Partial<HTMLVideoElement>'."))
     }).collect::<Vec<_>>();
+    expected.sort();
     assert_eq!(actual, expected);
 }
