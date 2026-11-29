@@ -166,6 +166,22 @@ export const canonCheckCrates = [
   "upstream/forks/parcel_sourcemap",
 ] as const;
 
+// What a source-built `vize check` run depends on: the CLI crate, every crate
+// the check command reaches, the Rust build inputs and the type-checker
+// packages the checked projects resolve.
+const canonCheckInputs = [
+  ".cargo/**",
+  "Cargo.toml",
+  "Cargo.lock",
+  "rust-toolchain.toml",
+  "crates/vize/Cargo.toml",
+  "crates/vize/build.rs",
+  "crates/vize/src/**",
+  ...canonCheckCrates.map((directory) => `${directory}/**`),
+  "tests/package.json",
+  "tools/support/compat/github/source-cli*",
+] satisfies TaskInput;
+
 /**
  * Cache inputs for the root task catalog.
  *
@@ -219,32 +235,12 @@ export const cacheInputs = {
   // CLI and the provider helper verifies the complete frozen project first.
   toolingExperimentalRouter: [
     ".github/**",
-    ".cargo/**",
-    "Cargo.toml",
-    "Cargo.lock",
-    "rust-toolchain.toml",
-    "crates/vize_canon/**",
-    "crates/vize_corsa/**",
-    "crates/vize/src/commands/check*",
-    "crates/vize/src/commands/check/**",
+    ...canonCheckInputs,
     "tests/fixtures/typechecker/experimental-router-5.4/**",
-    "tools/support/compat/github/source-cli*",
   ],
-  // The upstream authored-error oracle runs the source-built `vize check`:
-  // the CLI crate, every workspace crate the check command reaches, the Rust
-  // build inputs and the type-checker packages the projects resolve.
-  toolingCanonCheckOracle: [
-    ".cargo/**",
-    "Cargo.toml",
-    "Cargo.lock",
-    "rust-toolchain.toml",
-    "crates/vize/Cargo.toml",
-    "crates/vize/build.rs",
-    "crates/vize/src/**",
-    ...canonCheckCrates.map((directory) => `${directory}/**`),
-    "tests/package.json",
-    "tools/support/compat/github/source-cli*",
-  ],
+  // Canon contracts and the upstream authored-error oracle that run the
+  // source-built `vize check` (tooling-test-scopes.ts).
+  toolingCanonCheckOracle: canonCheckInputs,
   toolingPlans: ["docs/**", "tests/tooling/**"],
   toolingLedgers: ["docs/**", "tests/**", "tools/support/compat/fixtures/**"],
   toolingFixtureUnits: ["tools/support/compat/fixtures/**", "tests/_fixtures/**", "npm/**"],
