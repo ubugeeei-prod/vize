@@ -1,23 +1,35 @@
 //! One structural DOM-name lookup per template, rather than per attribute.
 use crate::virtual_ts::{TextBuf, generated_names, helpers::push_ts_string_literal};
-use vize_carton::append;
+use vize_carton::{String, append};
 use vize_relief::Namespace;
 
 const NAME: &str = "__vize_dom_name";
 const DECLARATION: &str = include_str!("dom-name-lookup.d.ts.txt");
+const REUSE_MIN_BYTES: usize = 64 * 1024;
+
+#[derive(Clone, Copy)]
+pub(super) enum NameTarget {
+    Inline,
+    Shared,
+    Declare,
+    Reuse(u32),
+}
 
 #[derive(Default)]
 pub(super) struct DomNameLookup {
     eligible: Option<bool>,
     emitted: bool,
+    reuse_eligible: Option<bool>,
+    last_target: Option<(String, Namespace, u32)>,
 }
 
 impl DomNameLookup {
     pub(super) fn prepare(
         &mut self,
         ts: &mut TextBuf,
-        (root, summary, script, _): super::IsolationOwner<'_, '_, '_>,
-    ) -> bool {
+        (root, summary, script, parses): super::IsolationOwner<'_, '_, '_>,
+        (tag, namespace, id): (&str, Namespace, u32),
+    ) -> NameTarget {
         if !*self.eligible.get_or_insert_with(|| {
             // An authored reference (including escaped template text) keeps
             // its original lexical environment. Generic parameters and
@@ -29,13 +41,30 @@ impl DomNameLookup {
                 && !crate::virtual_ts::helpers::hygiene::authored_binding(summary, NAME)
                 && generated_names::declared(NAME) == NAME
         }) {
-            return false;
+            return NameTarget::Inline;
         }
         if !self.emitted {
             ts.push_str(DECLARATION);
             self.emitted = true;
         }
-        true
+        if !*self.reuse_eligible.get_or_insert_with(|| {
+            root.source.len() >= REUSE_MIN_BYTES
+                && super::isolation::may_isolate(root, summary, script, parses)
+        }) {
+            return NameTarget::Shared;
+        }
+        // Every write has the same explicit Partial<Element> target. These
+        // generated checks read no authored value, and admission excludes
+        // authored references to their private bindings. Read the variable
+        // once at its declaration, so later writes need no flow-type reads.
+        if let Some((previous_tag, previous_namespace, previous_id)) = &self.last_target
+            && previous_tag.as_str() == tag
+            && *previous_namespace == namespace
+        {
+            return NameTarget::Reuse(*previous_id);
+        }
+        self.last_target = Some((String::from(tag), namespace, id));
+        NameTarget::Declare
     }
 }
 
