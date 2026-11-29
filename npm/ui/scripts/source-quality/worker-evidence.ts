@@ -27,7 +27,7 @@ export function retainWorkerExecution<T extends Streams>(
   child.once("exit", (status, signal) => {
     exit = { observed: true, status, signal };
   });
-  const retain = (value: T | unknown, returned: boolean) => {
+  const retain = (value: unknown, returned: boolean) => {
     const finishedAt = new Date().toISOString();
     const finishedNs = process.hrtime.bigint();
     try {

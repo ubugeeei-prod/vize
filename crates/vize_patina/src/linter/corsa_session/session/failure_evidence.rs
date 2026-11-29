@@ -205,7 +205,17 @@ fn unix_ms() -> Option<u128> {
 }
 
 fn digest(bytes: &[u8]) -> std::string::String {
-    format!("{:x}", Sha256::digest(bytes))
+    hexadecimal(Sha256::digest(bytes))
+}
+
+fn hexadecimal(bytes: impl IntoIterator<Item = u8>) -> std::string::String {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut text = std::string::String::with_capacity(64);
+    for byte in bytes {
+        text.push(DIGITS[usize::from(byte >> 4)] as char);
+        text.push(DIGITS[usize::from(byte & 15)] as char);
+    }
+    text
 }
 
 fn file_bytes(path: &Path) -> Value {
@@ -230,7 +240,7 @@ fn file_identity(path: &Path) -> Value {
         }
         Ok(json!({
             "path":path, "realpath":fs::canonicalize(path).ok(),
-            "bytes":metadata.len(), "sha256":format!("{:x}", hash.finalize()),
+            "bytes":metadata.len(), "sha256":hexadecimal(hash.finalize()),
             "authority":"file opened after constructor failure; executed/loaded bytes UNKNOWN",
         }))
     };
