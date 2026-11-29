@@ -18,6 +18,61 @@ export const orders: SourceRole[][] = [
 export const hash = (bytes: string | Buffer): string =>
   createHash("sha256").update(bytes).digest("hex");
 
+/** Audit the separate production target, never the NAPI-enabled unit-test target/debug directory. */
+export function productionFeatures(target: string) {
+  assert.equal(path.basename(target), "imported-props");
+  const profile = path.join(target, "ci-opt");
+  const records: {
+    crate: string;
+    file: string;
+    sha256: string;
+    features: string[];
+    json: string;
+  }[] = [];
+  for (const [crate, library, required] of [
+    ["napi", "napi", ["napi8", "serde-json"]],
+    ["napi-sys", "napi_sys", ["napi8"]],
+    ["vize_vitrine", "vize_vitrine", ["napi", "legacy"]],
+  ] as const) {
+    const files: string[] = [];
+    const legacy = path.join(profile, ".fingerprint");
+    if (fs.existsSync(legacy))
+      for (const name of fs.readdirSync(legacy).sort())
+        if (name.startsWith(`${crate}-`))
+          files.push(path.join(legacy, name, `lib-${library}.json`));
+    // Cargo 1.100's emitted unit layout is also used by collectUnitEvidence.
+    const units = path.join(profile, "build", crate);
+    if (fs.existsSync(units))
+      for (const name of fs.readdirSync(units).sort())
+        if (/^[a-f0-9]{16}$/u.test(name))
+          files.push(path.join(units, name, "fingerprint", `lib-${library}.json`));
+    for (const file of files) {
+      if (!fs.existsSync(file)) continue;
+      const bytes = fs.readFileSync(file);
+      const raw = JSON.parse(bytes.toString("utf8")) as { features: string };
+      const features: unknown = JSON.parse(raw.features);
+      assert(Array.isArray(features) && features.every((value) => typeof value === "string"));
+      assert(
+        !features.includes("dyn-symbols") && !features.includes("noop"),
+        `${crate}: test-only features must not enter any production library fingerprint`,
+      );
+      for (const feature of required) assert(features.includes(feature), `${crate}: ${feature}`);
+      records.push({
+        crate,
+        file: path.relative(target, file),
+        sha256: hash(bytes),
+        features,
+        json: bytes.toString("utf8"),
+      });
+    }
+    assert(
+      records.some((record) => record.crate === crate),
+      `${crate}: retain actual Cargo feature proof`,
+    );
+  }
+  return records;
+}
+
 /** Require the original complete qualification; a partial attempt cannot feed the host. */
 export function originalReport(value: Report): Report {
   assert.equal(value.schema, "vize.importedPropsComparison.v1");

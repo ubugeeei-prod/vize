@@ -81,7 +81,7 @@ jobs:
       - name: Test shared native dependency path normalization
         run: cargo test --locked -p vize_vitrine --lib dependency_paths
       - name: Test complete owned and shared target packets
-        run: cargo test --locked -p vize_vitrine --features napi,legacy --lib batch_targets
+        run: cargo test --locked -p vize_vitrine --features napi,legacy,napi/dyn-symbols --lib batch_targets
       - name: Test default Vite host measurement controls
         run: node --test tools/benchmarks/scripts/native-target-host.test.ts
       - name: Test config membership against the previous normalization

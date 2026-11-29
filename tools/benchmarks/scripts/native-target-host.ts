@@ -12,6 +12,7 @@ import {
   orders,
   originalReport,
   outputFiles,
+  productionFeatures,
   roles,
 } from "./native-target-host-common.ts";
 import { reportInput } from "./vite-client-resolution-profile.ts";
@@ -51,6 +52,24 @@ const result = {
 const retain = () =>
   fs.writeFileSync(path.join(out, "host-report.json"), JSON.stringify(result, null, 2) + "\n");
 retain();
+const features = Object.fromEntries(
+  roles.map((side) => {
+    const provider = original.sources[side];
+    assert(provider);
+    assert.deepEqual(provider.cargoArgs, [
+      "build",
+      "--locked",
+      "--profile",
+      "ci-opt",
+      "-p",
+      "vize_vitrine",
+      "--features",
+      "napi,legacy",
+    ]);
+    return [side, productionFeatures(provider.target)];
+  }),
+);
+fs.writeFileSync(path.join(out, "cargo-features.json"), JSON.stringify(features, null, 2) + "\n");
 function run(
   program: string,
   args: string[],

@@ -8,6 +8,7 @@ import {
   hostEnvironment,
   originalReport,
   outputFiles,
+  productionFeatures,
   roles,
 } from "./native-target-host-common.ts";
 import type { Report, SourceBuild } from "./imported-props-types.ts";
@@ -178,6 +179,47 @@ test("only native packet clocks are omitted; nested metadata and the original pa
   });
   assert.equal(packet.timeMs, 4);
   assert.equal(packet.targets[0]!.timeMs, 3);
+});
+
+test("actual production Cargo fingerprints retain napi,legacy and reject test-only symbol features", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-native-cargo-features-"));
+  const target = path.join(root, "imported-props");
+  const write = (crate: string, library: string, features: string[], modern = false) => {
+    const directory = modern
+      ? path.join(target, "ci-opt/build", crate, "a".repeat(16), "fingerprint")
+      : path.join(target, "ci-opt/.fingerprint", `${crate}-abc`);
+    const file = path.join(directory, `lib-${library}.json`);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(
+      file,
+      JSON.stringify({
+        features: JSON.stringify(features),
+        declared_features: '["dyn-symbols","noop"]',
+      }),
+    );
+  };
+  try {
+    write("napi", "napi", ["napi8", "serde-json"]);
+    write("napi-sys", "napi_sys", ["napi8"]);
+    write("vize_vitrine", "vize_vitrine", ["napi", "legacy"]);
+    assert.equal(productionFeatures(target).length, 3);
+    write("napi", "napi", ["napi8", "serde-json"], true);
+    write("napi-sys", "napi_sys", ["napi8"], true);
+    write("vize_vitrine", "vize_vitrine", ["napi", "legacy"], true);
+    assert.equal(productionFeatures(target).length, 6);
+    for (const feature of ["dyn-symbols", "noop"]) {
+      write("napi", "napi", ["napi8", "serde-json", feature]);
+      assert.throws(() => productionFeatures(target));
+    }
+    write("napi", "napi", ["napi8", "serde-json"]);
+    write("napi", "napi", ["napi8", "serde-json", "dyn-symbols"], true);
+    assert.throws(() => productionFeatures(target));
+    write("napi", "napi", ["napi8", "serde-json"], true);
+    write("vize_vitrine", "vize_vitrine", ["napi"]);
+    assert.throws(() => productionFeatures(target));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("native conservation permits different batch partitions but detects lost inputs, paths and sharing metadata", () => {
