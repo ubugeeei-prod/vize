@@ -4,8 +4,7 @@ use std::borrow::Cow;
 use vize_carton::FxHashMap;
 use vize_l1::container::Vue;
 use vize_l1::container::vue::boundary::{
-    CompatBlock, CompatBlockLocation, CompatSplitError, has_vapor_attribute, is_setup_script,
-    split_blocks, tag_name_eq,
+    CompatBlock, CompatBlockLocation, CompatSplitError, is_setup_script, split_blocks, tag_name_eq,
 };
 
 use crate::types::{
@@ -243,7 +242,7 @@ fn parse_complete_sfc<'a, const SCRIPT_VAPOR: bool>(
     }
     if let Some(script) = &descriptor.script
         && !script.attrs.is_empty()
-        && has_vapor_attribute(&script.attrs)
+        && is_setup_script(&script.attrs)
     {
         return parse_script_vapor(source, descriptor.filename);
     }

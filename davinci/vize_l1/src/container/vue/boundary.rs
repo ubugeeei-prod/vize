@@ -22,17 +22,12 @@ pub type BlockAttrs<'a> = FxHashMap<Cow<'a, str>, Cow<'a, str>>;
 /// Whether a top-level `<script>` block with these attributes is the SFC's
 /// setup block. `vapor` alone also makes it one: `@vue/compiler-sfc` and
 /// `@vue/language-core` read `<script vapor>` as `<script setup vapor>`.
+///
+/// `#[inline]`, so it is compiled only where it is called and adds no code to
+/// this crate.
 #[inline]
 pub fn is_setup_script(attrs: &BlockAttrs<'_>) -> bool {
-    attrs.contains_key("setup") || has_vapor_attribute(attrs)
-}
-
-/// The `vapor` half of [`is_setup_script`]. Out of line and cold: `vapor`
-/// without `setup` is rare, and callers on a hot path test `setup` first.
-#[cold]
-#[inline(never)]
-pub fn has_vapor_attribute(attrs: &BlockAttrs<'_>) -> bool {
-    attrs.contains_key("vapor")
+    attrs.contains_key("setup") || attrs.contains_key("vapor")
 }
 
 pub type BlockParseOutput<'a> = (
