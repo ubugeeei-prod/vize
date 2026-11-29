@@ -96,7 +96,7 @@ fn ref_inside_map_collects_into_an_array_on_every_lane() {
         (
             JsxOutputMode::Vdom,
             JsxCompatMode::Babel,
-            r#"return (_openBlock(), _createElementBlock("li", { ref_for: true, ref: "row" }, ["#,
+            r#"return (_createElementVNode("li", { ref_for: true, ref: "row" }, ["#,
         ),
         (
             JsxOutputMode::Vdom,
