@@ -97,6 +97,12 @@ test("a restored sticky target cannot relabel a prior observation or remove othe
   assert.ok(ecosystem?.run);
   assert.equal(ecosystem.if, "${{ always() }}");
   assert.ok(steps.indexOf(ecosystem) < steps.findIndex((step) => step.id === "tests"));
+  assert.equal(
+    ecosystem.run,
+    "rm -f -- target/differential/ecosystem-producer-qualification/receipt.json",
+  );
+  const [ecosystemCommand, ...ecosystemArgs] = ecosystem.run.split(" ");
+  assert.ok(ecosystemCommand);
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "lsp-oracle-capture-freshness-"));
   const stale = [
     "target/differential/lsp-history-failures.json",
@@ -125,7 +131,7 @@ test("a restored sticky target cannot relabel a prior observation or remove othe
         encoding: "utf8",
       });
       assert.equal(result.status, 0, result.stderr);
-      const ecosystemResult = spawnSync("bash", ["-euo", "pipefail", "-c", ecosystem.run], {
+      const ecosystemResult = spawnSync(ecosystemCommand, ecosystemArgs, {
         cwd: directory,
         encoding: "utf8",
       });
