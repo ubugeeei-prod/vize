@@ -76,4 +76,5 @@ fn capture_listener_profile() {
         serde_json::to_vec_pretty(&rows).unwrap(),
     )
     .unwrap();
+    eprintln!("Scope bytes: {}; ScopeData bytes: {}", std::mem::size_of::<vize_croquis::Scope>(), std::mem::size_of::<vize_croquis::ScopeData>());
 }

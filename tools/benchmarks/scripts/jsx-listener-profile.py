@@ -15,7 +15,21 @@ for role in ['base','head']:
     if role=='head':
         modifier='crates/vize_atelier_jsx/src/lower/attr/compat.rs'
         (source/modifier).write_bytes((root/'base'/modifier).read_bytes())
-        patch=subprocess.check_output(['git','diff','--',modifier],cwd=source,text=True)
+        chain='crates/vize_croquis/src/scope/chain.rs'
+        content=(source/chain).read_text()
+        anchor='/// A single scope in the scope chain\n'
+        assert content.count(anchor)==1
+        content=content.replace(anchor,"static EMPTY_SCOPE_DATA: ScopeData = ScopeData::None;\n\nenum ScopeDataStorage {\n    Shared(&'static ScopeData),\n    Owned(std::boxed::Box<ScopeData>),\n}\n\n"+anchor)
+        assert content.count("    data: Cow<'static, ScopeData>,")==1
+        content=content.replace("    data: Cow<'static, ScopeData>,","    data: ScopeDataStorage,")
+        assert content.count('data: Cow::Owned(ScopeData::None),')==4
+        content=content.replace('data: Cow::Owned(ScopeData::None),','data: ScopeDataStorage::Shared(&EMPTY_SCOPE_DATA),')
+        content=content.replace('data: Cow::Borrowed(&globals.data),','data: ScopeDataStorage::Shared(&globals.data),')
+        content=content.replace('self.data = Cow::Owned(data);','self.data = match data {\n            ScopeData::None => ScopeDataStorage::Shared(&EMPTY_SCOPE_DATA),\n            data => ScopeDataStorage::Owned(std::boxed::Box::new(data)),\n        };')
+        content=content.replace('        &self.data\n','        match &self.data {\n            ScopeDataStorage::Shared(data) => data,\n            ScopeDataStorage::Owned(data) => data,\n        }\n')
+        content=content.replace('.field("data", &self.data)','.field("data", self.data())')
+        (source/chain).write_text(content)
+        patch=subprocess.check_output(['git','diff','--',modifier,chain],cwd=source,text=True)
         (out/'head-source.patch').write_text(patch)
     env = dict(os.environ, CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/jsx-listener-'+role)
     argv = ['cargo','test','--locked','--profile','ci-opt','-p','vize_atelier_jsx','--test','listener_profile','--no-run','--message-format=json-render-diagnostics']
