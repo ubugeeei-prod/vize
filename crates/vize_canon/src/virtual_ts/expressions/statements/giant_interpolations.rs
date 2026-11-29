@@ -39,7 +39,9 @@ pub(crate) fn should_isolate_interpolations(
     active >= INTERPOLATION_CFA_ISOLATION_THRESHOLD
 }
 
-pub(crate) fn generate_isolated_interpolations(
+/// Emit independent checks after the caller has established that a new
+/// function boundary cannot change their authored value semantics.
+pub(crate) fn generate_isolated_expression_chunks(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     exprs: &[&TemplateExpression],

@@ -30,8 +30,10 @@ use vize_croquis::drawer::{
 
 mod comment_spans;
 mod giant_interpolations;
+mod native_literals;
 pub(crate) use giant_interpolations::{
-    generate_isolated_interpolations, should_isolate_interpolations,
+    generate_isolated_expression_chunks as generate_isolated_interpolations,
+    should_isolate_interpolations,
 };
 
 /// Generate template expressions, compacting recognized v-if chains into
@@ -43,7 +45,9 @@ pub(crate) fn generate_expressions(
     template_binding_access: &TemplateBindingAccess,
     context: &ExpressionListEmitContext<'_>,
 ) {
-    if should_isolate_interpolations(exprs, context) {
+    if should_isolate_interpolations(exprs, context)
+        || native_literals::should_isolate_native_literals(exprs, context)
+    {
         generate_isolated_interpolations(ts, mappings, exprs, template_binding_access, context);
         return;
     }

@@ -64740,6 +64740,46 @@
       }
     },
     {
+      "id": "typechecker/giant-native-literal-isolation/checked-513-literal-values",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::native_prop_anchors::giant_native_literal_chunks_keep_the_complete_value_diagnostics",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "giant-native-literal-isolation/tsconfig.json.txt",
+          "sha256": "99bc4a9b8433cb7d1d375b1ae160ff04e00a8acb12ee88c266b41fe9445503c9"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "giant-native-literal-isolation/App.vue.txt",
+          "sha256": "c2f1786ff26a5b7ae4c48bb692aaa2963883047142d33f7a3bafaf2c4f845531"
+        },
+        {
+          "file": "cases.json",
+          "path": "giant-native-literal-isolation/cases.json",
+          "sha256": "0090834197ac5193c4d871794019e725c5ea6753a23b630534c27edc94bb493e"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "513 independent native scalar values retain every value check and both complete script/DOM-property diagnostics across the chunk boundary. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/giant-native-name-isolation/checked-512-name-boundary",
       "state": "active",
       "targets": [

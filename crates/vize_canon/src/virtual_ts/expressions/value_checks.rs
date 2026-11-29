@@ -10,6 +10,8 @@ use super::native_props::{NativePropBindings, collect_native_prop_bindings};
 use crate::virtual_ts::scope::ScopeGenerationOptions;
 use vize_croquis::Croquis;
 
+pub(super) const NATIVE_LITERAL_ISOLATION_THRESHOLD: usize = 512;
+
 /// The per-file binding tables that turn a plain template expression into a
 /// typed check rather than a bare `void (...)`: native element props and custom
 /// directive values. Both are keyed by the expression's authored range, and an
@@ -28,6 +30,8 @@ pub(crate) struct TemplateValueChecks<'a> {
         >,
     >,
     pub(crate) native_props: &'a NativePropBindings,
+    /// File-wide hygiene is inspected once, before scope-specific list emission.
+    pub(crate) native_literal_isolation_safe: bool,
     pub(crate) directive_values: &'a DirectiveValueBindings,
     pub(crate) component_ref_callbacks: &'a ComponentRefCallbackBindings,
     pub(crate) model_modifiers: &'a ModelModifierBindings,
@@ -138,6 +142,11 @@ impl TemplateValueCheckTables {
             diagnostic_ownership: None,
             prop_expression_owners: None,
             native_props: &self.native_props,
+            native_literal_isolation_safe: self.native_props.len()
+                >= NATIVE_LITERAL_ISOLATION_THRESHOLD
+                && template_source.is_some_and(|source| {
+                    !source.contains("__vize_native_prop_check_") && !source.contains(['\\', '&'])
+                }),
             directive_values: &self.directive_values,
             component_ref_callbacks: &self.component_ref_callbacks,
             model_modifiers: &self.model_modifiers,
