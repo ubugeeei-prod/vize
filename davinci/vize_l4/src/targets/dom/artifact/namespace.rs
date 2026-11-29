@@ -43,6 +43,7 @@ pub(super) fn crosses_boundary<L: DomLinks>(
         )
 }
 
+#[inline]
 fn structural_children_cross_boundary(
     source: &str,
     ns: Namespace,

@@ -412,6 +412,7 @@ pub(super) fn prefix_inline_handler(
 
 /// A component receives its method reference unchanged, except an Options API
 /// method keeps its live-lookup wrapper. Read the same erased text as emission.
+#[inline]
 pub(super) fn handler_bypasses_component_cache(
     scope: &PrefixScope<'_>,
     file: &str,

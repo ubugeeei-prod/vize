@@ -104,6 +104,7 @@ pub(super) fn array_children(name: &str) -> bool {
     matches!(name, "Teleport" | "teleport" | "KeepAlive" | "keep-alive")
 }
 
+#[inline]
 pub(super) fn always_dynamic_slots(name: &str) -> bool {
     matches!(name, "KeepAlive" | "keep-alive")
 }

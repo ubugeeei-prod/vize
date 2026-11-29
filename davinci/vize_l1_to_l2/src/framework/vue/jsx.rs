@@ -221,7 +221,6 @@ pub fn lower_component<'a>(
     root: JsxRoot<'_, '_>,
 ) -> Result<ComponentDef<'a>, JsxRefusal> {
     lower_component_with_sink(allocator, file, dialect, component, root, syntax::NoSyntax)
-        .map(|(component, _)| component)
 }
 
 /// Retain sparse original syntax observations while lowering this root.
@@ -236,14 +235,10 @@ pub fn lower_component_with_syntax<'a>(
     component: JsxComponent<'a>,
     root: JsxRoot<'_, '_>,
 ) -> Result<(ComponentDef<'a>, JsxSyntaxFacts<'a>), JsxRefusal> {
-    lower_component_with_sink(
-        allocator,
-        file,
-        dialect,
-        component,
-        root,
-        JsxSyntaxFacts::new(file.source),
-    )
+    let mut facts = JsxSyntaxFacts::new(file.source);
+    let component =
+        lower_component_with_sink(allocator, file, dialect, component, root, &mut facts)?;
+    Ok((component, facts))
 }
 
 fn lower_component_with_sink<'a, S: syntax::SyntaxSink>(
@@ -253,7 +248,7 @@ fn lower_component_with_sink<'a, S: syntax::SyntaxSink>(
     component: JsxComponent<'a>,
     root: JsxRoot<'_, '_>,
     syntax: S,
-) -> Result<(ComponentDef<'a>, S), JsxRefusal> {
+) -> Result<ComponentDef<'a>, JsxRefusal> {
     if *dialect != VIZE || component.exec != Exec::ReRender {
         return Err(JsxRefusal::Dialect);
     }
@@ -280,7 +275,7 @@ fn lower_component_with_sink<'a, S: syntax::SyntaxSink>(
         }
     };
     cx.syntax.finish();
-    let component = ComponentDef {
+    Ok(ComponentDef {
         name: component.name,
         exec: component.exec,
         scope: RenderScope::Lexical,
@@ -291,8 +286,7 @@ fn lower_component_with_sink<'a, S: syntax::SyntaxSink>(
             ..L2TemplateParts::new(file.source, Region { ops })
         },
         op_count: cx.op_count,
-    };
-    Ok((component, cx.syntax))
+    })
 }
 
 #[cfg(feature = "module-ir")]

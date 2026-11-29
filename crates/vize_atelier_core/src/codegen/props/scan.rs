@@ -318,12 +318,10 @@ fn has_inline_handler(ctx: &CodegenContext, dir: &DirectiveNode<'_>) -> bool {
             if is_component_method_handler(ctx, dir) {
                 return !crate::steps::is_simple_identifier(simple.loc.span.slice(&ctx.source));
             }
-            let content = simple.content;
-            content.contains('(')
-                || content.contains('+')
-                || content.contains('-')
-                || content.contains('=')
-                || content.contains(' ')
+            simple
+                .content
+                .bytes()
+                .any(|byte| matches!(byte, b'(' | b'+' | b'-' | b'=' | b' '))
         } else {
             false
         }

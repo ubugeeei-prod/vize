@@ -143,31 +143,25 @@ fn single_string_literal(expr: &str) -> bool {
 }
 
 pub(super) fn is_simple_path_expression(expr: &str) -> bool {
-    let mut has_segment = false;
-    for segment in expr.split('.') {
-        if segment.is_empty() || !is_simple_identifier(segment) {
+    let mut at_start = true;
+    for ch in expr.chars() {
+        if ch == '.' && !at_start {
+            at_start = true;
+            continue;
+        }
+        let in_identifier = ch == '_'
+            || ch == '$'
+            || if at_start {
+                ch.is_alphabetic()
+            } else {
+                ch.is_alphanumeric()
+            };
+        if !in_identifier {
             return false;
         }
-        has_segment = true;
+        at_start = false;
     }
-    has_segment
-}
-
-fn is_simple_identifier(name: &str) -> bool {
-    if name.is_empty() {
-        return false;
-    }
-
-    let mut chars = name.chars();
-    let Some(first) = chars.next() else {
-        return false;
-    };
-
-    if !first.is_alphabetic() && first != '_' && first != '$' {
-        return false;
-    }
-
-    chars.all(|ch| ch.is_alphanumeric() || ch == '_' || ch == '$')
+    !at_start
 }
 
 pub(super) struct Rewrite {
