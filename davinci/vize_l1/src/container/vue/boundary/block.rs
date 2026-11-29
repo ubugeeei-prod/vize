@@ -185,10 +185,10 @@ pub fn parse_block_fast<'a>(
         }
     }
 
-    // Handle self-closing tag.
-    let is_self_closing = bytes.get(pos) == Some(&b'/');
-
-    if is_self_closing {
+    if bytes.get(pos) == Some(&b'>') {
+        pos += 1;
+    } else if bytes.get(pos) == Some(&b'/') {
+        // Handle self-closing tag.
         pos += 1;
         while bytes.get(pos).is_some_and(|&b| is_whitespace_fast(b)) {
             pos += 1;
@@ -215,11 +215,6 @@ pub fn parse_block_fast<'a>(
             content_line,
             content_column,
         )));
-    }
-
-    // Skip '>'
-    if bytes.get(pos) == Some(&b'>') {
-        pos += 1;
     } else {
         return Err(build_malformed_error(
             tag_name,
