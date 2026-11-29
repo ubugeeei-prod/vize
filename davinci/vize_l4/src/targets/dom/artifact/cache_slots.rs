@@ -1,5 +1,6 @@
 //! Cache-slot renumbering.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l0::{ToCompactString, string_builder::TextBuf};
@@ -17,7 +18,7 @@ use super::EmitCx;
 /// The map must cover every allocated slot: a site the emit forgot to
 /// record would keep its old number while its neighbours moved, so a
 /// short map leaves the output untouched rather than corrupting it.
-pub(super) fn renumber(cx: &mut EmitCx<'_>) {
+pub(super) fn renumber<L: DomLinks>(cx: &mut EmitCx<'_, L>) {
     if cx.cache_sites.is_empty() {
         return;
     }
@@ -61,4 +62,35 @@ pub(super) fn renumber(cx: &mut EmitCx<'_>) {
     };
     out.push_str(tail);
     cx.buf.code = out;
+    if L::RECORDING {
+        shift_links(cx, &renumbered);
+    }
+}
+
+/// Move the links past each renumbered slot by the change in its width.
+#[cold]
+#[inline(never)]
+fn shift_links<L: DomLinks>(cx: &mut EmitCx<'_, L>, renumbered: &dyn Fn(u32) -> u32) {
+    let mut shifts: StdVec<(u32, i64)> = StdVec::new();
+    let mut total = 0i64;
+    for (offset, _, slot) in cx.cache_sites.iter().copied() {
+        let before = slot.to_compact_string().len();
+        let after = renumbered(slot).to_compact_string().len();
+        if before != after {
+            total += i64::try_from(after).unwrap_or(0) - i64::try_from(before).unwrap_or(0);
+            let end = u32::try_from(offset + before).unwrap_or(u32::MAX);
+            shifts.push((end, total));
+        }
+    }
+    if shifts.is_empty() {
+        return;
+    }
+    cx.buf.remap_links(|at| {
+        let passed = shifts.partition_point(|(end, _)| *end <= at);
+        let shift = passed
+            .checked_sub(1)
+            .and_then(|last| shifts.get(last))
+            .map_or(0, |(_, total)| *total);
+        u32::try_from(i64::from(at) + shift).unwrap_or(at)
+    });
 }

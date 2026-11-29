@@ -9,6 +9,17 @@
 //!   metadata, so the outer SFC path parses the descriptor once up front
 //!   instead of letting each rule re-parse the file.
 
+use crate::linter::config::Linter;
+
+impl Linter {
+    pub(super) fn has_active_semantic_template_rules(&self) -> bool {
+        SEMANTIC_TEMPLATE_RULES
+            .iter()
+            .copied()
+            .any(|rule_name| self.registry.has_rule(rule_name) && self.is_rule_enabled(rule_name))
+    }
+}
+
 pub(super) const SEMANTIC_TEMPLATE_RULES: &[&str] = &[
     "vue/no-template-shadow",
     "vue/no-unused-vars",

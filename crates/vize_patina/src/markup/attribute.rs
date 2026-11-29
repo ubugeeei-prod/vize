@@ -1,6 +1,8 @@
 //! [`MarkupAttribute`]: a written attribute.
 
-use super::jsx_names::{jsx_attribute_name, jsx_static_value, jsx_value_is_dynamic};
+use super::jsx_names::{
+    jsx_attribute_binding_kind, jsx_attribute_name, jsx_static_value, jsx_value_is_dynamic,
+};
 use super::l2::L2Markup;
 use super::l2::surface::{attr_span, attr_value, token_range};
 use super::{l2_range, loc_to_range, span_to_range};
@@ -37,6 +39,15 @@ pub struct MarkupAttribute<'a> {
 }
 
 impl<'a> MarkupAttribute<'a> {
+    pub(crate) fn is_plain_static(&self) -> bool {
+        match self.inner {
+            MarkupAttributeInner::Jsx { node, .. } => {
+                jsx_attribute_binding_kind(node) == super::MarkupBindingKind::Attribute
+            }
+            _ => true,
+        }
+    }
+
     const fn from_inner(inner: MarkupAttributeInner<'a>) -> Self {
         Self {
             inner,
@@ -83,6 +94,24 @@ impl<'a> MarkupAttribute<'a> {
             MarkupAttributeInner::Jsx { node, .. } => jsx_attribute_name(&node.name),
             MarkupAttributeInner::L2 { attribute, .. } => attribute.name,
             MarkupAttributeInner::Surface { name, .. } => name,
+        }
+    }
+
+    /// Configured legacy hooks match the actual Relief node name, even when a
+    /// caller canonicalized it while retaining its original source range.
+    /// OXC's ordinary name helper omits namespace prefixes, so other backends
+    /// retain the established complete source spelling when it is available.
+    pub(super) fn lint_header_name<'s>(
+        &'s self,
+        source: &'s str,
+        name_range: ByteRange,
+    ) -> &'s str {
+        if let MarkupAttributeInner::Relief(node) = self.inner {
+            return node.name;
+        }
+        match source.get(name_range.start as usize..name_range.end as usize) {
+            Some(name) if !name.is_empty() => name,
+            _ => self.name(),
         }
     }
 

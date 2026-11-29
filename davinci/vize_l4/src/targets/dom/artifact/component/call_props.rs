@@ -1,5 +1,6 @@
 mod scans;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l0::id::NodeId;
@@ -69,8 +70,8 @@ pub(super) fn hoistable_static_props(
     props_static::component_hoist_props(&component.attributes, &component.bindings, is_ts, scope_id)
 }
 
-pub(super) fn can_hoist_static_props(
-    cx: &EmitCx<'_>,
+pub(super) fn can_hoist_static_props<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     id: Option<NodeId>,
     position: props_static::PropHoistPosition,

@@ -101,7 +101,7 @@ runs:
         if-no-files-found: error
         retention-days: 7
     - name: Retain complete named oracle observations
-      if: ${{ always() && hashFiles('target/differential/template-ref-global-admission/*/*.json', 'target/differential/fallthrough-listener-inputs/css-module-absence/*') != '' }}
+      if: ${{ always() && hashFiles('target/differential/template-ref-global-admission/*/*', 'target/differential/*/template-ref-admission-global-*/*', 'target/differential/*/css-module-absence/*') != '' }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
       with:
         name: oracle-packets-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -142,6 +142,14 @@ runs:
           npm/native/.artifacts/native/build-token-receipt.json
         if-no-files-found: error
         retention-days: 7
+    - name: Retain complete kernel prefix unit observations
+      if: ${{ always() && hashFiles('target/ci-evidence/kernel-prefix/**/*.json') != '' }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: kernel-prefix-unit-tooling-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: target/ci-evidence/kernel-prefix/
+        if-no-files-found: error
+        retention-days: 14
     - name: Retain complete compiler and setup-export packets
       if: ${{ always() && hashFiles('target/differential/compiler-default.json', 'target/differential/lint-setup-export-defaults.json') != '' }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "lsp/regression/template-value-syntax-once",
+  "provenance": {
+    "fixCommit": "464d8e5111679aac51b0f3fcf33f7bfee0b79a25",
+    "inputOrigin": "An SFC whose template holds an unfinished interpolation and a malformed v-for, beside a script type error.",
+    "contractOrigin": "The editor type checker reports only the script TS2322: the linter owns template syntax. Folding provides the completed request barrier."
+  },
+  "files": [
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+    },
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "src/App.vue",
+      "sha256": "f7727713f9dde4905f9795c4326144e39b3072a0583ea34d59826e26182f1722"
+    }
+  ],
+  "entry": "src/App.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "initialDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 6
+        },
+        "end": {
+          "line": 2,
+          "character": 11
+        }
+      },
+      "severity": 1,
+      "code": 2322,
+      "source": "vize/types",
+      "message": "Type 'string' is not assignable to type 'number'."
+    }
+  ],
+  "method": "textDocument/foldingRange",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "14e9dcb9023cf76ae8a3628bceda1e55d40f5b100502547255c2cfd7c7902d82"
+  },
+  "scope": "The typecheck-only initial diagnostic packet is the regression contract: a template value the compiler rejects adds no editor type diagnostic."
+}

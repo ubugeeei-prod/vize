@@ -4945,15 +4945,15 @@
           },
           {
             "path": "Badge.vue.txt",
-            "sha256": "c900bdb5c52dc196e79c37e46851a45671474b807a4041e8a4b7316633de3f1a"
+            "sha256": "1705f354b1fdf7de34fe15641e80f1d3f76f406a54c4bf1fbe635621ac8a079c"
           }
         ]
       },
       "case": {
         "path": "script-vapor-moniker/case.json",
-        "sha256": "bec2bcdd47d93f50d6d9c16aef80a0c6bea571395abbdeb3ab97cb68503f5fdb"
+        "sha256": "88079af415360328a525447e6b549d4c75cd9aef265be8f513da3dd0325f4a7c"
       },
-      "requestCount": 2,
+      "requestCount": 3,
       "initializationOptions": {
         "editor": true,
         "lint": false,
@@ -5302,6 +5302,51 @@
         "editor": true,
         "lint": false,
         "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lsp/regression/template-value-syntax-once",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "template-value-syntax-once",
+        "files": [
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+          },
+          {
+            "path": "App.vue.txt",
+            "sha256": "f7727713f9dde4905f9795c4326144e39b3072a0583ea34d59826e26182f1722"
+          }
+        ]
+      },
+      "case": {
+        "path": "template-value-syntax-once/case.json",
+        "sha256": "bca79ce88ac3cd478f72a35d26decfc4305e56b7e3338d535b66fbdff43b1ec3"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true
       },
       "dialectCoverage": {
         "state": "source-inspected",

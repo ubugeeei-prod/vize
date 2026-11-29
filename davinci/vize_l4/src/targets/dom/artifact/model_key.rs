@@ -1,5 +1,6 @@
 //! Object key spelling for component `ui.model` product props.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use oxc_ast::ast as js;
 use vize_l0::{Span, String, camelize};
 use vize_l2::expr::{ExprRef, JsExpr};
@@ -25,8 +26,8 @@ pub(super) enum ModelModifiersKey<'a> {
     Dynamic(&'a JsExpr<'a>),
 }
 
-pub(super) fn emit_value(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_value<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     name: ModelName<'_>,
     source: &str,
 ) -> Result<(), EmitError> {
@@ -36,13 +37,37 @@ pub(super) fn emit_value(
     Ok(())
 }
 
-pub(super) fn emit_update(
-    cx: &mut EmitCx<'_>,
+/// [`emit_value`] with links. The compatibility transform synthesizes a
+/// `v-model`'s props as nodes located at the whole directive, so a static
+/// name's key, value and handler link there; a dynamic name's do not.
+#[cold]
+#[inline(never)]
+pub(super) fn emit_value_linked<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    name: ModelName<'_>,
+    model: &ModelOp<'_>,
+    source: &str,
+) -> Result<(), EmitError> {
+    let ModelName::Static(prop) = name else {
+        return emit_value(cx, name, source);
+    };
+    cx.push_named_key_at(prop, model.span, prop);
+    cx.buf.push(": ");
+    cx.push_expr(source, model.span);
+    Ok(())
+}
+
+pub(super) fn emit_update<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     key: &ModelUpdateKey<'_>,
     model: &ModelOp<'_>,
     source: &str,
 ) -> Result<(), EmitError> {
-    emit_update_key(cx, key)?;
+    if L::RECORDING {
+        emit_update_key_linked(cx, key, model)?;
+    } else {
+        emit_update_key(cx, key)?;
+    }
     cx.buf.push(": ");
     if matches!(key, ModelUpdateKey::Dynamic(_)) && cx.prefixing() {
         return emit_dynamic_assignment(cx, model);
@@ -56,8 +81,8 @@ pub(super) fn emit_update(
 /// lane because the key expression and modifier object share one normalized
 /// props object. Shared with the merged-handler array, where a `v-model` and an
 /// authored listener on the same static key both take a slot.
-pub(super) fn emit_cached_assignment(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_cached_assignment<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     model: &ModelOp<'_>,
     source: &str,
     cacheable: bool,
@@ -72,14 +97,29 @@ pub(super) fn emit_cached_assignment(
         cx.push_cache_index(slot);
         cx.buf.push("] = ");
     }
+    let at = cx.buf.code.len();
     emit_assignment(cx, model, source)?;
+    if L::RECORDING && cacheable {
+        // The nested legacy spelling wraps the synthesized handler once more,
+        // outside the node the link belongs to.
+        let at = if !cx.prefixing() && requires_legacy_nested_assignment(&model.contract.read) {
+            at + "$event => (".len()
+        } else {
+            at
+        };
+        let end = cx.buf.code.len();
+        cx.link_written(at, end, model.span, None);
+    }
     if cached {
         cx.buf.push(")");
     }
     Ok(())
 }
 
-fn emit_dynamic_assignment(cx: &mut EmitCx<'_>, model: &ModelOp<'_>) -> Result<(), EmitError> {
+fn emit_dynamic_assignment<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    model: &ModelOp<'_>,
+) -> Result<(), EmitError> {
     let source = super::model::value_source(cx, model, Site::Raw)?;
     cx.buf.push("$event => ((");
     cx.buf.push(source.as_str());
@@ -87,13 +127,42 @@ fn emit_dynamic_assignment(cx: &mut EmitCx<'_>, model: &ModelOp<'_>) -> Result<(
     Ok(())
 }
 
-pub(super) fn emit_modifiers(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_modifiers<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     name: &ModelModifiersKey<'_>,
     modifiers: &[&str],
 ) -> Result<(), EmitError> {
     emit_modifiers_key(cx, name)?;
     cx.buf.push(": { ");
+    emit_modifier_entries(cx, modifiers);
+    Ok(())
+}
+
+/// [`emit_modifiers`] with a static key and its object linked to the
+/// directive authored at `span`.
+#[cold]
+#[inline(never)]
+pub(super) fn emit_modifiers_linked<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    name: &ModelModifiersKey<'_>,
+    modifiers: &[&str],
+    span: Span,
+) -> Result<(), EmitError> {
+    let ModelModifiersKey::Static(key) = name else {
+        return emit_modifiers(cx, name, modifiers);
+    };
+    cx.push_named_key_at(key.as_str(), span, key.as_str());
+    cx.buf.push(": ");
+    let at = cx.buf.code.len();
+    cx.buf.push("{ ");
+    emit_modifier_entries(cx, modifiers);
+    let end = cx.buf.code.len();
+    cx.link_written(at, end, span, None);
+    Ok(())
+}
+
+#[inline(always)]
+fn emit_modifier_entries<L: DomLinks>(cx: &mut EmitCx<'_, L>, modifiers: &[&str]) {
     for (i, modifier) in modifiers.iter().enumerate() {
         if i > 0 {
             cx.buf.push(", ");
@@ -108,7 +177,6 @@ pub(super) fn emit_modifiers(
         cx.buf.push(": true");
     }
     cx.buf.push(" }");
-    Ok(())
 }
 
 pub(super) fn update_key_for(name: ModelName<'_>) -> ModelUpdateKey<'_> {
@@ -142,7 +210,7 @@ fn static_modifiers_key(prop: &str) -> String {
 
 /// A dynamic model argument, `generate_expression` over the transform's
 /// prefixed text.
-fn push_argument(cx: &mut EmitCx<'_>, js: &JsExpr<'_>) -> Result<(), EmitError> {
+fn push_argument<L: DomLinks>(cx: &mut EmitCx<'_, L>, js: &JsExpr<'_>) -> Result<(), EmitError> {
     if cx.prefixing() {
         return cx.push_prefixed_js(js, Site::Expression);
     }
@@ -150,7 +218,10 @@ fn push_argument(cx: &mut EmitCx<'_>, js: &JsExpr<'_>) -> Result<(), EmitError> 
     Ok(())
 }
 
-fn emit_model_name(cx: &mut EmitCx<'_>, name: ModelName<'_>) -> Result<(), EmitError> {
+fn emit_model_name<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    name: ModelName<'_>,
+) -> Result<(), EmitError> {
     match name {
         ModelName::Static(name) => push_ident_key(cx, name),
         // The shipped `generate_vmodel_prop` parenthesizes every dynamic
@@ -165,7 +236,10 @@ fn emit_model_name(cx: &mut EmitCx<'_>, name: ModelName<'_>) -> Result<(), EmitE
     Ok(())
 }
 
-fn emit_update_key(cx: &mut EmitCx<'_>, key: &ModelUpdateKey<'_>) -> Result<(), EmitError> {
+fn emit_update_key<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    key: &ModelUpdateKey<'_>,
+) -> Result<(), EmitError> {
     match key {
         ModelUpdateKey::Static(key) => push_ident_key(cx, key.as_str()),
         ModelUpdateKey::Dynamic(js) => {
@@ -177,7 +251,32 @@ fn emit_update_key(cx: &mut EmitCx<'_>, key: &ModelUpdateKey<'_>) -> Result<(), 
     Ok(())
 }
 
-fn emit_modifiers_key(cx: &mut EmitCx<'_>, key: &ModelModifiersKey<'_>) -> Result<(), EmitError> {
+/// [`emit_update_key`] with a static key linked to the directive, spelling
+/// the event it updates on (`update:` and the authored argument).
+#[cold]
+#[inline(never)]
+fn emit_update_key_linked<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    key: &ModelUpdateKey<'_>,
+    model: &ModelOp<'_>,
+) -> Result<(), EmitError> {
+    let ModelUpdateKey::Static(key) = key else {
+        return emit_update_key(cx, key);
+    };
+    let prop = match model.argument {
+        Some(vize_l2::op::DynamicName::Static(prop)) => prop,
+        _ => "modelValue",
+    };
+    let mut name = String::from("update:");
+    name.push_str(prop);
+    cx.push_named_key_at(key.as_str(), model.span, name.as_str());
+    Ok(())
+}
+
+fn emit_modifiers_key<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    key: &ModelModifiersKey<'_>,
+) -> Result<(), EmitError> {
     match key {
         ModelModifiersKey::Static(key) => push_ident_key(cx, key.as_str()),
         ModelModifiersKey::Dynamic(js) => {
@@ -189,8 +288,8 @@ fn emit_modifiers_key(cx: &mut EmitCx<'_>, key: &ModelModifiersKey<'_>) -> Resul
     Ok(())
 }
 
-pub(super) fn emit_assignment(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_assignment<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     model: &ModelOp<'_>,
     source: &str,
 ) -> Result<(), EmitError> {
@@ -228,8 +327,8 @@ pub(super) fn emit_assignment(
 /// The shipped `v-model` write under `prefix_identifiers`: the transform
 /// synthesizes `$event => ((<raw value>) = $event)` from the authored
 /// (padded) value text and runs it through `process_inline_handler`.
-fn emit_prefixed_assignment(
-    cx: &mut EmitCx<'_>,
+fn emit_prefixed_assignment<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     model: &ModelOp<'_>,
     source: &str,
 ) -> Result<(), EmitError> {

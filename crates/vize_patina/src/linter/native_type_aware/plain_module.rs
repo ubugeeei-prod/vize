@@ -15,6 +15,7 @@ use super::{
     has_promise_like_return, push_warning, should_warn_for_reactivity_loss, with_corsa_session,
 };
 use crate::diagnostic::LintDiagnostic;
+use crate::linter::PendingLintResult;
 
 mod prepared;
 mod syntax;
@@ -31,7 +32,7 @@ pub(in crate::linter) fn append_plain_module_type_diagnostics(
     linter: &Linter,
     source: &str,
     filename: &str,
-    result: &mut LintResult,
+    result: &mut PendingLintResult,
 ) {
     // Preserve the zero-work single-file path when no native rule can run.
     if !linter.type_aware_enabled
@@ -41,7 +42,7 @@ pub(in crate::linter) fn append_plain_module_type_diagnostics(
     {
         return;
     }
-    let initial = std::mem::replace(result, empty_result(filename));
+    let initial = std::mem::replace(result, empty_result(filename).into());
     let mut prepared = prepare_plain_module(linter, source, filename, initial);
     let failure = if prepared.virtual_content().is_some() {
         profile!("patina.type_aware.plain_module", {
@@ -64,8 +65,9 @@ pub(in crate::linter) fn prepare_plain_module(
     linter: &Linter,
     source: &str,
     filename: &str,
-    mut result: LintResult,
+    result: impl Into<PendingLintResult>,
 ) -> PreparedPlainModule {
+    let mut result = result.into();
     if !linter.type_aware_enabled || !is_plain_type_script(filename) {
         return PreparedPlainModule::new(result, None, false);
     }
@@ -80,7 +82,9 @@ pub(in crate::linter) fn prepare_plain_module(
         push_promise_slots(source, filename, &mut slots);
     }
     if reactivity {
-        push_reactivity_slots(linter, source, filename, &mut result, &mut slots);
+        result.append_rules_with(|rules| {
+            push_reactivity_slots(linter, source, filename, rules, &mut slots)
+        });
     }
     place_slots_after_statements(source, filename, &mut slots);
     if slots.is_empty() {

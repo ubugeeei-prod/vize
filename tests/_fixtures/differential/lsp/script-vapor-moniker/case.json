@@ -4,8 +4,8 @@
   "provenance": {
     "fixCommit": "60b60f8b12a64375b0f8fee3bb2f432369f0027e",
     "witnessPath": "crates/vize_maestro/src/ide/moniker.rs",
-    "inputOrigin": "An SFC whose <script vapor> block (a setup block, as @vue/compiler-sfc reads it) comes before a plain <script> that carries a data-setup attribute.",
-    "contractOrigin": "Monikers are named from the plain <script> exports: the template's size is the package export and local stays document-local. The former raw tag-text scan took the <script vapor> body as the module, so size was document-local, and it would have skipped any plain <script> whose tag text contains setup."
+    "inputOrigin": "An SFC whose <script vapor> block (a setup block, as @vue/compiler-sfc reads it) comes before a plain <script> that carries a data-setup attribute, and both blocks declare the same name.",
+    "contractOrigin": "Monikers are named from the plain <script> exports: the template's size is the package export and local stays document-local. The former raw tag-text scan took the <script vapor> body as the module, so size was document-local, and it would have skipped any plain <script> whose tag text contains setup. A setup binding shadowing a plain-script export of the same name is its own document-local symbol."
   },
   "files": [
     {
@@ -21,13 +21,13 @@
     {
       "source": "Badge.vue.txt",
       "runtimePath": "src/Badge.vue",
-      "sha256": "c900bdb5c52dc196e79c37e46851a45671474b807a4041e8a4b7316633de3f1a"
+      "sha256": "1705f354b1fdf7de34fe15641e80f1d3f76f406a54c4bf1fbe635621ac8a079c"
     }
   ],
   "entry": "src/Badge.vue",
   "expected": {
     "source": "responses.expected.json",
-    "sha256": "99f2a5527f1a7c8ed9ca00d766018c9798b56ea119f9461746f07c5427f2393b"
+    "sha256": "ca9f06cae8298c749954b6dca3401e5a3a8b0f916d1d6dfe943d12b8bb127e6c"
   },
   "method": "textDocument/moniker",
   "documentVersion": 1,
@@ -36,5 +36,5 @@
     "lint": false,
     "typecheck": true
   },
-  "scope": "Complete moniker responses for a template use of a plain-script export and of a setup-block binding; source-inspected input custody does not establish native whole-product parity"
+  "scope": "Complete moniker responses for a template use of a plain-script export, of a setup-block binding and of a setup-block binding shadowing a plain-script export; source-inspected input custody does not establish native whole-product parity"
 }

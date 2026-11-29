@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { createSync, deferred } from "./support/vscode-config-sync.ts";
-import { createDiscovery } from "./support/vscode-workspace-config.mjs";
+import { createDiscovery } from "./support/vscode-workspace-config.ts";
 
 await test("a root project config starts the client before the workspace-wide search returns", async () => {
   const search = deferred();

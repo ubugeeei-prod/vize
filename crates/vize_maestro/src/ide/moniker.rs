@@ -36,7 +36,14 @@ pub(crate) fn moniker_for_definition(path: &Path, text: &str, range: Range) -> O
         // A component definition lands on the SFC itself: its default export.
         ("default".to_owned(), Some("default".to_owned()))
     } else if is_identifier(name) {
-        let exported = exported_name(module_source(path, text)?, source_type(path), name);
+        // A setup binding shadowing a plain-script export of the same name is
+        // a different symbol, so only a definition inside the module counts.
+        let module = module_range(path, text)?;
+        let exported = if module.contains(&start) {
+            exported_name(text.get(module)?, source_type(path), name)
+        } else {
+            None
+        };
         (name.to_owned(), exported)
     } else {
         return None;
@@ -85,23 +92,20 @@ fn is_identifier(name: &str) -> bool {
 /// Module text to scan for exports: the whole file, or an SFC's plain
 /// `<script>`. A setup block (`<script setup>`, or `<script vapor>`, which
 /// `@vue/compiler-sfc` reads as one) exports nothing but types it hoists.
-fn module_source<'a>(path: &Path, text: &'a str) -> Option<&'a str> {
+fn module_range(path: &Path, text: &str) -> Option<std::ops::Range<usize>> {
     if path.extension().is_none_or(|extension| extension != "vue") {
-        return Some(text);
+        return Some(0..text.len());
     }
     let mut plain = None;
     split_blocks(text, |block| {
         if tag_name_eq(block.tag_name, b"script") && !is_setup_script(&block.attrs) {
-            plain = Some((block.location.start, block.location.end));
+            plain = Some(block.location.start..block.location.end);
             return false;
         }
         true
     })
     .ok()?;
-    match plain {
-        Some((start, end)) => text.get(start..end),
-        None => Some(""),
-    }
+    Some(plain.unwrap_or_default())
 }
 
 fn source_type(path: &Path) -> SourceType {
@@ -336,6 +340,39 @@ mod tests {
                     .map(|moniker| moniker.unique),
                 Some(UniquenessLevel::Document),
                 "{needle}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_setup_binding_shadowing_a_plain_script_export_stays_document_local() {
+        let (_root, root) = package("ui");
+        let path = root.join("src/Badge.vue");
+        for setup in ["setup", "vapor"] {
+            let text = format!(
+                "<script {setup} lang=\"ts\">\nconst size = 1\n</script>\n<script lang=\"ts\">\nexport const size = 2;\n</script>\n<template><b /></template>\n"
+            );
+            assert_eq!(
+                moniker_for_definition(&path, &text, range_of(&text, "size")),
+                Some(moniker(
+                    "Badge.vue:size:1:6",
+                    UniquenessLevel::Document,
+                    MonikerKind::Local
+                )),
+                "{setup}"
+            );
+            assert_eq!(
+                moniker_for_definition(
+                    &path,
+                    &text,
+                    Range::new(Position::new(4, 13), Position::new(4, 17))
+                ),
+                Some(moniker(
+                    "ui:src/Badge.vue:size",
+                    UniquenessLevel::Group,
+                    MonikerKind::Export
+                )),
+                "{setup}"
             );
         }
     }

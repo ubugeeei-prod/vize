@@ -8,6 +8,9 @@
     )
 )]
 
+#[cfg(any(feature = "napi", test))]
+mod dependency_paths;
+
 #[cfg(any(test, feature = "napi"))]
 pub mod napi;
 

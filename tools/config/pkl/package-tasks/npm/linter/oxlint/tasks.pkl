@@ -24,6 +24,7 @@ tasks {
     module.run("node", List("src/plugin-rules.test.ts"))
     module.run("node", List("src/template-style-fixes.test.mjs"))
     module.run("node", List("src/html-binding.test.mjs"))
+    module.run("node", List("--test", "src/tsrx-transport.test.ts"))
     module.run("node", List(
       "--test",
       "src/component-name-source.test.ts",

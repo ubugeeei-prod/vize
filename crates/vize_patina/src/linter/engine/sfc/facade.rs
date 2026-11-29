@@ -101,6 +101,11 @@ pub(in crate::linter::engine) const RULES: &[&str] = &[
     "vue/no-v-text",
     "a11y/role-img-has-name",
     "vue/a11y-img-alt",
+    "vue/no-unsafe-url",
+    "vapor/no-inline-template",
+    "vue/no-restricted-static-attribute",
+    "html/id-duplication",
+    "vue/no-restricted-v-on",
 ];
 
 pub(in crate::linter::engine) struct Dispatch<'a> {

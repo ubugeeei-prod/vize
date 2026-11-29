@@ -174,11 +174,12 @@ impl CodegenContext {
         self.out.anchor(source_offset);
     }
 
-    /// Serialize the document's links as a v3 map, when it records.
+    /// Serialize the document's links as a v3 map, when it records. A
+    /// composing compile hands them to its scope instead, and the map is empty.
     pub(super) fn source_map(&self, filename: &str, source: &str) -> Option<String> {
         self.out
             .is_recording()
-            .then(|| self.out.source_map(filename, source))
+            .then(|| super::document::recorded_map(&self.out, filename, source))
     }
 
     /// Byte length of the code generated so far.

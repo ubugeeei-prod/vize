@@ -7,6 +7,8 @@ export interface CompileFileOptions extends PluginVueCompileOptions {
   /** Vite project root used to derive checkout-independent scope identities. */
   root?: string;
   sourceMap: boolean;
+  /** Map the render back to the template as well; see `VizeOptions.templateSourceMap`. */
+  templateSourceMap?: boolean;
   ssr: boolean;
   vapor: boolean;
   nuxtPageMeta?: boolean;
@@ -36,6 +38,8 @@ export interface CompileBatchOptions extends PluginVueCompileOptions {
   /** Vite project root used to derive checkout-independent scope identities. */
   root?: string;
   sourceMap: boolean;
+  /** Map the render back to the template as well; see `VizeOptions.templateSourceMap`. */
+  templateSourceMap?: boolean;
   ssr: boolean;
   vapor: boolean;
   nuxtPageMeta?: boolean;
@@ -84,6 +88,7 @@ export function buildCompileFileOptions(
     experimentalSelfComponent: options.experimentalSelfComponent ?? false,
     experimentalStrictSlotChildren: options.experimentalStrictSlotChildren ?? false,
     experimentalServerScript: options.experimentalServerScript ?? false,
+    ...(options.templateSourceMap ? { templateSourceMap: true } : {}),
     scopeId: `data-v-${scopeId}`,
     styleTrim: options.styleTrim,
     ...(options.templateCacheHandlers === undefined
@@ -129,6 +134,7 @@ export function buildCompileBatchOptions(options: CompileBatchOptions): BatchCom
     experimentalSelfComponent: options.experimentalSelfComponent ?? false,
     experimentalStrictSlotChildren: options.experimentalStrictSlotChildren ?? false,
     experimentalServerScript: options.experimentalServerScript ?? false,
+    ...(options.templateSourceMap ? { templateSourceMap: true } : {}),
     // Opt into exactly the optional payloads the bundler pipeline consumes:
     // per-block style metadata, custom blocks, macro artifacts, and HMR hashes.
     includeStyles: true,

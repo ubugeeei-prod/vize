@@ -4,6 +4,7 @@
 //! children) wrap in
 //! `_createElementBlock(_Fragment, …, 64 /* STABLE_FRAGMENT */)`.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::PatchFlags;
 use vize_l2::expr::{ExprRef, OpaqueReason};
 use vize_l2::op::{InterpolationOp, Op, Region};
@@ -48,7 +49,10 @@ pub(super) fn prefer_root_fragment(buf: &mut Buf, root: &Region<'_>) {
     buf.prefer(Helper::Fragment);
 }
 
-pub(super) fn emit_root(cx: &mut EmitCx<'_>, root: &Region<'_>) -> Result<(), EmitError> {
+pub(super) fn emit_root<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    root: &Region<'_>,
+) -> Result<(), EmitError> {
     if root_needs_fragment(root) {
         return emit_fragment(cx, root);
     }
@@ -84,7 +88,7 @@ pub(super) fn emit_root(cx: &mut EmitCx<'_>, root: &Region<'_>) -> Result<(), Em
     }
 }
 
-fn emit_unique(cx: &mut EmitCx<'_>, op: &Op<'_>) -> Result<(), EmitError> {
+fn emit_unique<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) -> Result<(), EmitError> {
     match op {
         Op::ChildValue(child) => {
             let _id = cx.walk.mint();
@@ -131,7 +135,7 @@ fn emit_unique(cx: &mut EmitCx<'_>, op: &Op<'_>) -> Result<(), EmitError> {
     }
 }
 
-fn emit_fragment(cx: &mut EmitCx<'_>, root: &Region<'_>) -> Result<(), EmitError> {
+fn emit_fragment<L: DomLinks>(cx: &mut EmitCx<'_, L>, root: &Region<'_>) -> Result<(), EmitError> {
     cx.use_open_block();
     cx.use_element_block();
     cx.buf.use_fragment();
@@ -140,7 +144,8 @@ fn emit_fragment(cx: &mut EmitCx<'_>, root: &Region<'_>) -> Result<(), EmitError
         cx.buf.push(Buf::open_block_alias());
         cx.buf.push("(), ");
     }
-    cx.buf.push(cx.element_block_alias());
+    let alias = cx.element_block_alias();
+    cx.buf.push(alias);
     cx.buf.push("(");
     cx.buf.push(Buf::fragment_alias());
     cx.buf.push(", null, [");
@@ -221,7 +226,7 @@ fn emit_fragment(cx: &mut EmitCx<'_>, root: &Region<'_>) -> Result<(), EmitError
     Ok(())
 }
 
-fn start_item(cx: &mut EmitCx<'_>, first: &mut bool) {
+fn start_item<L: DomLinks>(cx: &mut EmitCx<'_, L>, first: &mut bool) {
     if !*first {
         cx.buf.push(",");
     }
@@ -229,7 +234,11 @@ fn start_item(cx: &mut EmitCx<'_>, first: &mut bool) {
     cx.buf.newline();
 }
 
-fn emit_units(cx: &mut EmitCx<'_>, op: &Op<'_>, first: &mut bool) -> Result<(), EmitError> {
+fn emit_units<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    op: &Op<'_>,
+    first: &mut bool,
+) -> Result<(), EmitError> {
     match op {
         Op::Text(_) => {
             start_item(cx, first);
@@ -284,8 +293,8 @@ fn emit_units(cx: &mut EmitCx<'_>, op: &Op<'_>, first: &mut bool) -> Result<(), 
     }
 }
 
-fn emit_interp(
-    cx: &mut EmitCx<'_>,
+fn emit_interp<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     interp: &InterpolationOp<'_>,
     first: &mut bool,
 ) -> Result<(), EmitError> {
@@ -313,16 +322,22 @@ fn emit_interp(
             for part in &parts {
                 start_item(cx, first);
                 if part.dynamic {
-                    emit_dynamic_part(cx, part.text.as_str(), part.raw_html, Site::Expression)?;
+                    emit_dynamic_part(
+                        cx,
+                        part.text.as_str(),
+                        L::at(|| part.span),
+                        part.raw_html,
+                        Site::Expression,
+                    )?;
                 } else {
-                    emit_plain_text_vnode(cx, part.text.as_str());
+                    emit_plain_text_vnode(cx, part.text.as_str(), L::at(|| part.span));
                 }
             }
             Ok(())
         }
         ExprRef::Opaque(opaque) if is_empty_interpolation(opaque) => {
             start_item(cx, first);
-            emit_to_display_string(cx, "");
+            emit_to_display_string(cx, "", L::unauthored());
             Ok(())
         }
         _ => {

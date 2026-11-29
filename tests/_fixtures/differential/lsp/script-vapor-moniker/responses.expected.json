@@ -1,7 +1,7 @@
 [
   {
     "position": {
-      "line": 9,
+      "line": 11,
       "character": 8
     },
     "result": [
@@ -15,7 +15,7 @@
   },
   {
     "position": {
-      "line": 9,
+      "line": 11,
       "character": 20
     },
     "result": [
@@ -24,6 +24,20 @@
         "kind": "export",
         "scheme": "tsc",
         "unique": "group"
+      }
+    ]
+  },
+  {
+    "position": {
+      "line": 11,
+      "character": 31
+    },
+    "result": [
+      {
+        "identifier": "Badge.vue:shadowed:2:6",
+        "kind": "local",
+        "scheme": "tsc",
+        "unique": "document"
       }
     ]
   }
