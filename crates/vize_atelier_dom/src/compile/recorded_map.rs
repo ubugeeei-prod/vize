@@ -42,7 +42,7 @@ pub(super) fn emit_l2_with_recorded_map(
         no_slotted,
         development,
     } = policy;
-    let recorded = super::selection::noting_refusal(
+    let mut recorded = super::selection::noting_refusal(
         emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax(
             allocator,
             source,
@@ -60,13 +60,12 @@ pub(super) fn emit_l2_with_recorded_map(
         super::stage_options::record_l2_budget(budget, None);
     }
     note_recorded_map();
-    let links = if document::composing() {
-        recorded.composed_links()
-    } else {
-        recorded.links
-    };
+    if document::composing() {
+        recorded.merge_composed();
+    }
     let emit = recorded.emit;
-    let doc = EmitDocument::from_parts(emit.code, links.into_iter().map(core_link).collect());
+    let links = recorded.links.into_iter().map(core_link).collect();
+    let doc = EmitDocument::from_parts(emit.code, links);
     let map = document::recorded_map(&doc, filename, source);
     Ok(CodegenResultWithSections {
         result: CodegenResult {

@@ -199,14 +199,14 @@ client render function beside `setup`, the server one inline):
 
 | Fixture       | Lane   | Script-only map (instructions) | `templateSourceMap: true` |
 | ------------- | ------ | -----------------------------: | ------------------------: |
-| small         | client |                        835,421 |                     +9.7% |
-| small         | server |                        900,354 |                    +11.6% |
-| medium        | client |                      2,173,038 |                    +29.6% |
-| medium        | server |                      3,682,614 |                     +4.5% |
-| large         | client |                     19,940,745 |                    +11.2% |
-| large         | server |                     20,298,313 |                     +8.3% |
-| stress-interp | client |                      6,468,881 |                    +68.7% |
-| stress-interp | server |                     11,104,481 |                   +901.0% |
+| small         | client |                        838,257 |                     +9.3% |
+| small         | server |                        900,885 |                    +11.7% |
+| medium        | client |                      2,179,672 |                    +29.2% |
+| medium        | server |                      3,693,417 |                     +4.5% |
+| large         | client |                     20,094,130 |                    +11.5% |
+| large         | server |                     20,330,616 |                     +8.3% |
+| stress-interp | client |                      6,409,462 |                    +68.9% |
+| stress-interp | server |                     11,120,559 |                   +901.8% |
 
 ## How It Works
 

@@ -9,7 +9,7 @@ use super::{
 use crate::write::SpanLink;
 
 use super::super::buf::DomRecorded;
-use vize_l0::{Allocator, TemplateSyntaxMode};
+use vize_l0::{Allocator, Span, TemplateSyntaxMode};
 
 /// A DOM render module and the template links over its render code
 /// ([`DomEmit::code`]), recorded while it was written.
@@ -29,23 +29,37 @@ pub struct RecordedDomEmit {
 }
 
 impl RecordedDomEmit {
-    /// [`Self::links`] with [`Self::composed`] merged in, in emission order:
-    /// the links of a map composed into a Vue file's.
-    #[must_use]
+    /// Merge [`Self::composed`] into [`Self::links`], in emission order: the
+    /// links of a map composed into a Vue file's. In place, from the back, so
+    /// one buffer holds them throughout.
     #[inline]
-    pub fn composed_links(&self) -> Vec<SpanLink> {
-        let mut links = Vec::with_capacity(self.links.len() + self.composed.len());
-        let mut composed = self.composed.iter().peekable();
-        for (index, link) in self.links.iter().enumerate() {
-            while let Some((_, extra)) = composed.next_if(|(at, _)| *at <= index) {
-                links.push(extra.clone());
+    pub fn merge_composed(&mut self) {
+        let composed = core::mem::take(&mut self.composed);
+        let mut from = self.links.len();
+        let mut to = from + composed.len();
+        self.links.reserve_exact(composed.len());
+        self.links.resize(to, UNWRITTEN);
+        for (at, link) in composed.into_iter().rev() {
+            while from > at {
+                from -= 1;
+                to -= 1;
+                self.links.swap(from, to);
             }
-            links.push(link.clone());
+            to -= 1;
+            if let Some(slot) = self.links.get_mut(to) {
+                *slot = link;
+            }
         }
-        links.extend(composed.map(|(_, extra)| extra.clone()));
-        links
     }
 }
+
+/// A place [`RecordedDomEmit::merge_composed`] fills.
+const UNWRITTEN: SpanLink = SpanLink {
+    generated: Span::new(0, 0),
+    authored: Span::new(0, 0),
+    name: None,
+    segment: false,
+};
 
 /// [`super::emit_dom_source_with_options_captured_slot_scope_environment_and_syntax`]
 /// that also records the render code's template links, for a source map

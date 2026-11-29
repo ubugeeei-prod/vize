@@ -190,12 +190,12 @@ fixtures/davinci-matrix/slot--custom.vue [InlineTemplate, SeparateTemplate]: eve
 
 fixtures/davinci-matrix/slot--v-memo.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
   native: import { renderSlot as _renderSlot } from "vue"
-  native: 
+  native:
   native: export function render(_ctx, _cache) {
   native:   return _renderSlot(_ctx.$slots, "default")
   native map: 2:0 "export function " <- 4:10 ""
   compat: import { renderSlot as _renderSlot, withMemo as _withMemo } from "vue"
-  compat: 
+  compat:
   compat: export function render(_ctx, _cache) {
   compat:   return _withMemo([_ctx.dep], () => _renderSlot(_ctx.$slots, "default"), _cache, 0)
   compat map: 2:0 "export function " <- 4:10 ""
@@ -206,12 +206,12 @@ fixtures/davinci-matrix/slot--v-model.vue [InlineTemplate, SeparateTemplate]: co
 
 fixtures/davinci-matrix/slot--v-once.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
   native: import { renderSlot as _renderSlot } from "vue"
-  native: 
+  native:
   native: export function render(_ctx, _cache) {
   native:   return _renderSlot(_ctx.$slots, "default")
   native map: 2:0 "export function " <- 4:10 ""
   compat: import { createElementVNode as _createElementVNode, setBlockTracking as _setBlockTracking } from "vue"
-  compat: 
+  compat:
   compat: export function render(_ctx, _cache) {
   compat:   return _cache[0] || (
   compat:     _setBlockTracking(-1, true),
@@ -224,12 +224,12 @@ fixtures/davinci-matrix/slot--v-once.vue [InlineTemplate, SeparateTemplate]: rec
 
 fixtures/davinci-matrix/slot--v-show.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
   native: import { renderSlot as _renderSlot } from "vue"
-  native: 
+  native:
   native: export function render(_ctx, _cache) {
   native:   return _renderSlot(_ctx.$slots, "default")
   native map: 2:0 "export function " <- 4:10 ""
   compat: import { withDirectives as _withDirectives, renderSlot as _renderSlot, vShow as _vShow } from "vue"
-  compat: 
+  compat:
   compat: export function render(_ctx, _cache) {
   compat:   return _withDirectives(_renderSlot(_ctx.$slots, "default")
   compat map: 2:0 "export function " <- 4:10 ""
