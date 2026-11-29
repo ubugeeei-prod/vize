@@ -32,6 +32,8 @@ impl CodeActionService {
             range,
             diagnostics,
             Some(LintEditStamp { revision, version }),
+            #[cfg(feature = "experimental-setup-actions")]
+            None,
         )
     }
 }

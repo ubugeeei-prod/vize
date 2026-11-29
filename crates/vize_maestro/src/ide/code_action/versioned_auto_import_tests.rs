@@ -175,7 +175,13 @@ fn actual_auto_import_collector_refuses_a_stale_request_before_returning_an_acti
     let ctx = IdeContext::new(&state, &uri, offset).unwrap();
     let captured = stamp(&state, &uri);
     let range = Range::new(Position::new(3, 0), Position::new(3, 0));
-    let actual = CodeActionService::collect_auto_import(&ctx, range, Some(captured));
+    let actual = CodeActionService::collect_auto_import(
+        &ctx,
+        range,
+        Some(captured),
+        #[cfg(feature = "experimental-setup-actions")]
+        None,
+    );
     eprintln!("whole current auto-import collector: {actual:#?}");
     assert_eq!(actual.len(), 1);
     assert!(state.documents.apply_changes(
@@ -187,7 +193,13 @@ fn actual_auto_import_collector_refuses_a_stale_request_before_returning_an_acti
         }],
         8
     ));
-    let stale = CodeActionService::collect_auto_import(&ctx, range, Some(captured));
+    let stale = CodeActionService::collect_auto_import(
+        &ctx,
+        range,
+        Some(captured),
+        #[cfg(feature = "experimental-setup-actions")]
+        None,
+    );
     eprintln!("whole stale auto-import collector: {stale:#?}");
     assert!(stale.is_empty());
     assert_eq!(state.documents.text(&uri).unwrap(), SOURCE);
