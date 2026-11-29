@@ -6,7 +6,24 @@ out.mkdir()
 receipt = {'driver':os.environ['GITHUB_SHA'],'roles':{},'processes':[]}
 head = root/'head'
 files = subprocess.check_output(['git','ls-files','-z'],cwd=head).split(b'\0')
-paths = [p.decode() for p in files if p.endswith((b'.html',b'.html.txt')) and (head/p.decode()).is_file()]
+paths = []
+non_string_inputs = []
+for name in files:
+    if not name.endswith((b'.html',b'.html.txt')) or not (head/name.decode()).is_file():
+        continue
+    path = name.decode()
+    data = (head/path).read_bytes()
+    try:
+        data.decode('utf-8')
+    except UnicodeDecodeError as error:
+        # This existing host-operation fixture cannot be an argument of the
+        # Rust API, whose source parameter is &str. Keep its exact identity and
+        # decode rejection in the receipt; never silently omit another file.
+        assert path == 'tests/_fixtures/differential/lint/oxlint-original-html-operation-7903/InvalidUtf8.html', path
+        non_string_inputs.append({'path':path,'sha256':hashlib.sha256(data).hexdigest(),'kind':'outside-&str-input-domain','decodeError':str(error)})
+    else:
+        paths.append(path)
+receipt['nonStringInputs'] = non_string_inputs
 assert paths
 manifest = out/'manifest.json'
 manifest.write_text(json.dumps([str(head/p) for p in paths]))
