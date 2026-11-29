@@ -56,7 +56,7 @@ fn original(
 
 #[test]
 fn parsed_directives_use_the_shared_production_route_and_exact_original_policy() {
-    let mut source = vize_carton::String::from("<template>\n");
+    let mut source = vize_l0::String::from("<template>\n");
     for index in 0..32 {
         let policy = match index % 3 {
             0 => "ignore",
@@ -186,7 +186,10 @@ fn empty_source_and_target_points_keep_strict_touching_membership() {
             expect: false,
         })
         .collect::<Vec<_>>();
-    assert_eq!(mapped_ranges(&points, &empty, &[]), vec![Vec::new(); 128]);
+    assert_eq!(
+        mapped_ranges(&points, &empty, &[]),
+        vec![Vec::<Range<usize>>::new(); 128]
+    );
     let crossed = (0..128)
         .map(|index: usize| {
             ContentMapperSpan([index * 10, 3, (index * 4).saturating_sub(1), 2, 0, 1])

@@ -97,7 +97,10 @@ fn empty_originals_keep_physical_source_grammar_and_recovery_refusals() {
             ..Default::default()
         },
     );
-    assert!(unjoined.bound_types.contains("Local"));
+    assert_eq!(
+        unjoined.bound_types,
+        FxHashSet::from_iter([CompactString::new("Local")])
+    );
     let wrong_grammar = AuthoredProgram::parse(&arena, block, SourceType::tsx());
     assert!(matches!(
         OriginalImportFacts::new(&wrong_grammar),
