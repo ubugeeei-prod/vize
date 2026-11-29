@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { lintPatinaSfc } from "@vizejs/native";
+import { getNativeBuildToken, lintPatinaSfc } from "@vizejs/native";
+import { retainNativeUse } from "./source-quality/native-use-evidence.ts";
 import {
   formatSfcLintResults,
   lintSfcFiles as lintFiles,
@@ -56,21 +57,27 @@ const packageCompatibilityRules = new Set([
 ]);
 
 const lintCoreSfc: SfcLintFunction = (source, options) => {
-  const result = lintPatinaSfc(source, {
-    ...options,
-    // The published UI package already exposes camelCase event names. Keep
-    // its native SFC gate aligned with the package's explicit Vite+ policy.
-    customEventNameCasing: "camelCase",
-    ...(workspaceCorsaPath == null ? {} : { corsaPath: workspaceCorsaPath }),
-  });
-  // Keep package-local compatibility exceptions out of the product preset.
-  if (Array.isArray(result?.diagnostics)) {
-    result.diagnostics = result.diagnostics.filter(
-      (diagnostic: { rule?: unknown }) =>
-        typeof diagnostic.rule !== "string" || !packageCompatibilityRules.has(diagnostic.rule),
-    );
+  let returned = false;
+  try {
+    const result = lintPatinaSfc(source, {
+      ...options,
+      // The published UI package already exposes camelCase event names. Keep
+      // its native SFC gate aligned with the package's explicit Vite+ policy.
+      customEventNameCasing: "camelCase",
+      ...(workspaceCorsaPath == null ? {} : { corsaPath: workspaceCorsaPath }),
+    });
+    returned = true;
+    // Keep package-local compatibility exceptions out of the product preset.
+    if (Array.isArray(result?.diagnostics)) {
+      result.diagnostics = result.diagnostics.filter(
+        (diagnostic: { rule?: unknown }) =>
+          typeof diagnostic.rule !== "string" || !packageCompatibilityRules.has(diagnostic.rule),
+      );
+    }
+    return result;
+  } finally {
+    retainNativeUse(getNativeBuildToken, { filename: options.filename, source, returned });
   }
-  return result;
 };
 
 /**

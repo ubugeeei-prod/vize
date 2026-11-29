@@ -62,7 +62,10 @@ test("discovers every SFC with the opinionated Vize contract", async () => {
 test("the SFC lint entrypoint applies the package compatibility rules", async () => {
   const lintScript = await readFile(path.resolve("scripts/lint-sfc.ts"), "utf8");
 
-  assert.match(lintScript, /import \{ lintPatinaSfc \} from "@vizejs\/native";/);
+  assert.match(
+    lintScript,
+    /import \{ getNativeBuildToken, lintPatinaSfc \} from "@vizejs\/native";/,
+  );
   assert.match(lintScript, /const lintCoreSfc: SfcLintFunction = \(source, options\) =>/);
   assert.match(lintScript, /customEventNameCasing: "camelCase"/);
   assert.match(lintScript, /const packageCompatibilityRules = new Set\(\[/);

@@ -1,0 +1,7 @@
+amends "../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  #"rm -rf -- "${RUNNER_TEMP:?}/ui-patina-failure-inputs""#
+}
