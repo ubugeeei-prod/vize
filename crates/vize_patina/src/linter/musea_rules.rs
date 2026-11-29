@@ -4,7 +4,7 @@
 //! opt-in: the default Vue SFC presets must not start linting Art metadata
 //! unless the host enables a `musea/*` rule by name.
 
-use super::{LintResult, Linter};
+use super::{Linter, PendingLintResult};
 use crate::rules::musea::MuseaLinter;
 use vize_l0::profile;
 
@@ -42,7 +42,7 @@ pub(crate) fn append_builtin_musea_diagnostics(
     linter: &Linter,
     source: &str,
     filename: &str,
-    result: &mut LintResult,
+    result: &mut PendingLintResult,
 ) {
     if !filename.ends_with(".art.vue") || !has_active_builtin_musea_rules(linter) {
         return;
@@ -66,7 +66,9 @@ pub(crate) fn append_builtin_musea_diagnostics(
         .into_iter()
         .filter(|diagnostic| rule_is_active(linter, diagnostic.rule_name))
         .collect();
-    super::severity::append_with_rule_overrides(result, diagnostics, &linter.severity_overrides);
+    result.append_rules_with(|rules| {
+        super::severity::append_with_rule_overrides(rules, diagnostics, &linter.severity_overrides);
+    });
     result
         .diagnostics
         .sort_unstable_by_key(|diagnostic| (diagnostic.start, diagnostic.end));

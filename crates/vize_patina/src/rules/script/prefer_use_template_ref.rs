@@ -30,9 +30,12 @@
 //!
 //! The callee is Vue's `ref` / `shallowRef` under any local name or through a
 //! Vue namespace, and the call may sit inside parentheses or a TypeScript
-//! wrapper (`as Ref<T>`, `!`). A ref whose `.value` the script assigns is
+//! wrapper (`as Ref<T>`, `!`). An imported callee must reach that exact Vue
+//! import binding; a same-named local binding cannot borrow its identity.
+//! A ref whose own binding has its `.value` assigned is
 //! skipped: `useTemplateRef` returns a readonly ref, so the suggestion would
-//! break the write. The suggested replacement keeps the declaration keyword
+//! break the write. A nested binding with the same name writes its own value
+//! and does not count. The suggested replacement keeps the declaration keyword
 //! and the authored element type without `| null`.
 //!
 //! ## Examples
@@ -64,13 +67,13 @@
 //! ```
 
 use oxc_ast::ast::{
-    BindingPattern, Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey,
-    Statement, VariableDeclaration,
+    BindingPattern, Expression, ImportDeclarationSpecifier, ObjectExpression, ObjectPropertyKind,
+    Program, PropertyKey, Statement, VariableDeclaration,
 };
 use oxc_ast_visit::{Visit, walk::walk_object_expression};
 
-use declarations::{RefCallees, ValueWrites};
-use oxc_semantic::SemanticBuilder;
+use declarations::{Callee, RefCallees, ValueWrites, WrittenBindings};
+use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::Span;
 use vize_l0::{CompactString, cstr};
 
@@ -79,8 +82,12 @@ use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
 
 mod declarations;
+mod factory_bindings;
 mod native;
 mod template_refs;
+
+#[cfg(test)]
+mod binding_tests;
 #[cfg(test)]
 mod tests;
 
@@ -153,10 +160,9 @@ impl ScriptRule for PreferUseTemplateRef {
             source,
             declarations: Vec::new(),
         };
-        if sfc.is_script_setup {
-            collector.collect(&program.body);
-        } else {
-            let built = SemanticBuilder::new().with_build_nodes(true).build(program);
+        let options_semantic = (!sfc.is_script_setup)
+            .then(|| SemanticBuilder::new().with_build_nodes(true).build(program));
+        if let Some(built) = &options_semantic {
             let objects = VueObjects::collect(
                 program,
                 source,
@@ -168,6 +174,8 @@ impl ScriptRule for PreferUseTemplateRef {
                 objects: &objects,
             };
             setup.visit_program(program);
+        } else {
+            collector.collect(&program.body);
         }
 
         let mut declarations = collector.declarations;
@@ -179,12 +187,115 @@ impl ScriptRule for PreferUseTemplateRef {
         // keeps its `ref()`.
         let mut writes = ValueWrites::default();
         writes.visit_program(program);
+        let owned_semantic;
+        let has_writes = declarations
+            .iter()
+            .any(|declaration| writes.names.contains(&declaration.name));
+        let has_imported = declarations
+            .iter()
+            .any(|declaration| matches!(declaration.callee, Callee::Imported { .. }));
+        let scoping = if has_writes || has_imported {
+            let scoping: &Scoping = match (&options_semantic, sfc.semantic_of(program)) {
+                (Some(built), _) => built.semantic.scoping(),
+                (None, Some(shared)) => shared.semantic.scoping(),
+                (None, None) => {
+                    owned_semantic = SemanticBuilder::new().build(program);
+                    owned_semantic.semantic.scoping()
+                }
+            };
+            Some(scoping)
+        } else {
+            None
+        };
+        let written = scoping
+            .filter(|_| has_writes)
+            .map(|scoping| WrittenBindings::collect(program, scoping, &writes.names));
+        let bindings = scoping.filter(|_| has_imported).map(|scoping| {
+            factory_bindings::FactoryBindings::collect(
+                program,
+                scoping,
+                declarations
+                    .iter()
+                    .filter_map(|declaration| match declaration.callee {
+                        Callee::Imported { reference, .. } => Some(reference),
+                        Callee::Vue(_) => None,
+                    }),
+            )
+        });
         for declaration in declarations {
-            if !writes.names.contains(&declaration.name) {
-                report(&declaration, offset, result);
+            if written.as_ref().is_some_and(|written| {
+                written.contains(&declaration.name, declaration.binding_span)
+            }) {
+                continue;
+            }
+            let callee = match &declaration.callee {
+                Callee::Vue(callee) => Some(*callee),
+                Callee::Imported {
+                    local,
+                    member,
+                    reference,
+                } => bindings.as_ref().and_then(|bindings| {
+                    bound_vue_factory(
+                        program,
+                        sfc,
+                        local.as_str(),
+                        member.as_ref().map(CompactString::as_str),
+                        *reference,
+                        bindings,
+                    )
+                }),
+            };
+            if let Some(callee) = callee {
+                report(&declaration, callee, offset, result);
             }
         }
     }
+}
+
+/// The canonical Vue factory whose exact import binding this call reaches.
+fn bound_vue_factory(
+    program: &Program<'_>,
+    sfc: SfcScriptContext<'_>,
+    local: &str,
+    member: Option<&str>,
+    reference: Span,
+    bindings: &factory_bindings::FactoryBindings<'_>,
+) -> Option<&'static str> {
+    let import = core::iter::once(program)
+        .chain(sfc.sibling_program)
+        .enumerate()
+        .flat_map(|(block, program)| program.body.iter().map(move |statement| (block, statement)))
+        .find_map(|(block, statement)| match statement {
+            Statement::ImportDeclaration(import) if !import.import_kind.is_type() => import
+                .specifiers
+                .iter()
+                .flatten()
+                .find(|specifier| specifier.local().name == local)
+                .map(|specifier| (import.source.value.as_str(), specifier, block)),
+            _ => None,
+        });
+    let (source, specifier, block) = import?;
+    let reaches_import = if block == 0 {
+        bindings.reaches(reference, specifier.local().span)
+    } else {
+        bindings.unresolved(reference)
+    };
+    if !reaches_import {
+        return None;
+    }
+    let export = match (specifier, member) {
+        (ImportDeclarationSpecifier::ImportSpecifier(specifier), None)
+            if !specifier.import_kind.is_type() =>
+        {
+            specifier.imported.name().as_str()
+        }
+        (ImportDeclarationSpecifier::ImportNamespaceSpecifier(_), Some(member)) => member,
+        _ => return None,
+    };
+    if super::composition_api::is_composition_api_module(source) {
+        return declarations::vue_factory(export);
+    }
+    None
 }
 
 /// A `const <name> = ref(...)` / `shallowRef(...)` declaration that could be a
@@ -192,8 +303,11 @@ impl ScriptRule for PreferUseTemplateRef {
 /// upstream, which reports the `CallExpression`).
 struct RefDeclaration {
     name: CompactString,
-    /// `"ref"` or `"shallowRef"`, echoed in the diagnostic message.
-    callee: &'static str,
+    /// The declared binding, which a `.value` write must reach to keep the ref.
+    binding_span: Span,
+    /// `ref` / `shallowRef`, echoed in the diagnostic message, or an import
+    /// whose module decides it.
+    callee: Callee<CompactString>,
     span: Span,
     /// The declaration keyword, kept by the suggested replacement.
     keyword: &'static str,
@@ -247,7 +361,8 @@ impl DeclarationCollector<'_, '_> {
             };
             self.declarations.push(RefDeclaration {
                 name: CompactString::new(id.name.as_str()),
-                callee,
+                binding_span: id.span,
+                callee: callee.owned(),
                 span: call.span,
                 keyword: declaration.kind.as_str(),
                 type_argument: declarations::template_ref_type_argument(call, self.source),
@@ -306,11 +421,15 @@ fn property_key_is_setup(key: &PropertyKey<'_>) -> bool {
     }
 }
 
-fn report(declaration: &RefDeclaration, offset: usize, result: &mut ScriptLintResult) {
+fn report(
+    declaration: &RefDeclaration,
+    callee: &'static str,
+    offset: usize,
+    result: &mut ScriptLintResult,
+) {
     let start = offset as u32 + declaration.span.start;
     let end = offset as u32 + declaration.span.end;
     let name = declaration.name.as_str();
-    let callee = declaration.callee;
     let keyword = declaration.keyword;
     result.add_diagnostic(
         LintDiagnostic::warn(

@@ -7,4 +7,5 @@ include!("../../../framework/vue/dom/budget.rs");
 
 mod capture;
 mod preflight;
+mod recorded;
 mod slot_scope;

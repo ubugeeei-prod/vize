@@ -135,6 +135,9 @@ test("every invocation receives a distinct empty cache, even after failure", asy
   let first = "";
   await freshCache(async (env) => {
     first = env.XDG_CACHE_HOME;
+    assert.equal(env.TMPDIR, first);
+    assert.equal(env.NODE_DISABLE_COMPILE_CACHE, "1");
+    assert.equal(env.VIZE_CONFIG_CACHE, "0");
     writeFileSync(join(first, "replay"), "stale");
   });
   await assert.rejects(

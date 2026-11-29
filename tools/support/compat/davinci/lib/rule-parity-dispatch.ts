@@ -62,7 +62,8 @@ export function validateJsxDispatch(source: string): void {
       /let\s+mut\s+result\s*=\s*self\s*\.\s*lint_jsx_without_types\s*\(\s*source\s*,\s*filename\s*,\s*lang\s*,?\s*\)/gu;
     const append =
       /super\s*::\s*native_type_aware\s*::\s*plain_module\s*::\s*append_plain_module_type_diagnostics\s*\(\s*self\s*,\s*source\s*,\s*filename\s*,\s*&\s*mut\s+result\s*,?\s*\)/gu;
-    const finish = /self\s*\.\s*apply_diagnostic_policy\s*\(\s*result\s*\)/gu;
+    const finish =
+      /self\s*\.\s*apply_diagnostic_policy\s*\(\s*result\s*\.\s*into_public\s*\(\s*\)\s*\)/gu;
     const delegates = [...wrapper.matchAll(delegate)];
     const appends = [...wrapper.matchAll(append)];
     const finishes = [...wrapper.matchAll(finish)];
@@ -70,6 +71,7 @@ export function validateJsxDispatch(source: string): void {
       delegates.length !== 1 ||
       appends.length !== 1 ||
       finishes.length !== 1 ||
+      (wrapper.match(/\.\s*into_public\s*\(/gu) ?? []).length !== 1 ||
       (wrapper.match(/\.\s*lint_jsx_without_types\s*\(/gu) ?? []).length !== 1 ||
       (wrapper.match(/\bappend_plain_module_type_diagnostics\s*\(/gu) ?? []).length !== 1 ||
       !(delegates[0].index < appends[0].index && appends[0].index < finishes[0].index)

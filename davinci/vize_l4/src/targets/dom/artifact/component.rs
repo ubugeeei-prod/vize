@@ -7,6 +7,7 @@ mod children_arg;
 mod entry;
 mod preamble;
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use call_props::{has_rendered_attrs, has_rendered_binds, rendered_hoist_attrs};
 use checks::admit;
 
@@ -33,10 +34,10 @@ use vize_l2::op::vue::asset_identifier;
 pub(super) use entry::{
     emit_for_item, emit_fragment_root, emit_if_branch, emit_nested, emit_once, emit_root,
 };
-pub(super) use preamble::{emit_resolves, note as note_name};
+pub(super) use preamble::{emit_resolves, emit_resolves_linked, note as note_name};
 
-pub(super) fn emit_call(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_call<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     component: &ComponentOp<'_>,
     block: bool,
     if_key: Option<&str>,

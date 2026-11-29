@@ -26,18 +26,23 @@ const TEMPLATE: &str = r#"<div class="subject-label" :style="borderStyle" x-smal
 <div cols="12" class="cards"></div>
 <Child not-a-real-prop="x" />"#;
 
-fn generate_template(template: &str, vue3: bool) -> VirtualTsOutput {
+fn generate_template_at(
+    template: &str,
+    vue3: bool,
+    script: &str,
+    template_offset: u32,
+) -> VirtualTsOutput {
     let allocator = vize_carton::Allocator::new();
     let (root, _) = vize_armature::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
-    analyzer.analyze_script_setup(SCRIPT);
+    analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
     generate_virtual_ts_with_offsets_and_checks(
         &analyzer.finish(),
-        Some(SCRIPT),
+        Some(script),
         Some(&root),
         0,
-        0,
+        template_offset,
         &VirtualTsOptions::default(),
         VirtualTsGenerationOptions {
             check_options: VirtualTsCheckOptions {
@@ -48,6 +53,14 @@ fn generate_template(template: &str, vue3: bool) -> VirtualTsOutput {
             ..Default::default()
         },
     )
+}
+
+fn generate_template_with_script(template: &str, vue3: bool, script: &str) -> VirtualTsOutput {
+    generate_template_at(template, vue3, script, 0)
+}
+
+fn generate_template(template: &str, vue3: bool) -> VirtualTsOutput {
+    generate_template_with_script(template, vue3, SCRIPT)
 }
 
 fn generate(vue3: bool) -> VirtualTsOutput {
@@ -151,3 +164,7 @@ fn omitted_target_excess_checks_intrinsic_names_without_never_assignment() {
     );
     assert_component_prop_still_checked(&output.code);
 }
+
+mod dom_lookup;
+mod isolation;
+mod literal_values;

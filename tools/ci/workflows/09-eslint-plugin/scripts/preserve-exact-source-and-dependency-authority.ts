@@ -12,6 +12,7 @@ const files = [
   "npm/linter/eslint/test/consumer.test.mjs",
   "npm/linter/eslint/test/packed-consumer.ts",
   "npm/linter/eslint/test/real-projects.ts",
+  "npm/linter/eslint/test/resolve-bridge-provider.ts",
   "npm/linter/eslint/test/legacy-consumer.ts",
   ".github/workflows/09-eslint-plugin.yml",
   "npm/linter/oxlint/src/eslint.ts",

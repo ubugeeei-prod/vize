@@ -1,4 +1,5 @@
 use vize_carton::{String, camelize, capitalize, cstr, is_native_tag};
+use vize_croquis::Croquis;
 use vize_relief::{ElementNode, ExpressionNode, IfNode, PropNode, RootNode, TemplateChildNode};
 
 use crate::virtual_ts::component_reference::resolves_before_setup_bindings;
@@ -33,42 +34,47 @@ pub(super) use forwarded::ForwardedRoots;
 pub(crate) use types::fallthrough_component_root_starts;
 pub(super) use types::{
     FallthroughComponentScope, fallthrough_attrs_type_ref, fallthrough_props_type_ref,
-    has_only_native_fallthrough_targets,
 };
 
-fn explicit_attrs_targets(root: &RootNode<'_>) -> Option<Vec<FallthroughRootTarget>> {
+/// The template an explicit `$attrs` scan walks.
+#[derive(Clone, Copy)]
+struct AttrsScan<'s, 'a> {
+    root: &'s RootNode<'a>,
+    /// Strict component attrs reads `$attrs` passed to Vue's `mergeProps`
+    /// as forwarded, resolving the callee through this summary. Without it
+    /// only `$attrs` itself and its spreads count.
+    merge_props: Option<&'s Croquis>,
+}
+
+fn explicit_attrs_targets(scan: AttrsScan<'_, '_>) -> Option<Vec<FallthroughRootTarget>> {
     let mut targets = Vec::new();
-    collect_explicit_attrs_targets_from_children(
-        root.children.as_slice(),
-        root.source,
-        &mut targets,
-    );
+    collect_explicit_attrs_targets_from_children(scan.root.children.as_slice(), scan, &mut targets);
     (!targets.is_empty()).then_some(targets)
 }
 
 fn collect_explicit_attrs_targets_from_children(
     children: &[TemplateChildNode<'_>],
-    source: &str,
+    scan: AttrsScan<'_, '_>,
     targets: &mut Vec<FallthroughRootTarget>,
 ) {
     for child in children {
-        collect_explicit_attrs_targets_from_child(child, source, targets);
+        collect_explicit_attrs_targets_from_child(child, scan, targets);
     }
 }
 
 fn collect_explicit_attrs_targets_from_child(
     child: &TemplateChildNode<'_>,
-    source: &str,
+    scan: AttrsScan<'_, '_>,
     targets: &mut Vec<FallthroughRootTarget>,
 ) {
     match child {
         TemplateChildNode::Element(element) => {
-            if element_binds_attrs_explicitly(element, source) {
+            if element_binds_attrs_explicitly(element, scan) {
                 targets.push(element_fallthrough_target(element));
             }
             collect_explicit_attrs_targets_from_children(
                 element.children.as_slice(),
-                source,
+                scan,
                 targets,
             );
         }
@@ -76,7 +82,7 @@ fn collect_explicit_attrs_targets_from_child(
             for branch in &node.branches {
                 collect_explicit_attrs_targets_from_children(
                     branch.children.as_slice(),
-                    source,
+                    scan,
                     targets,
                 );
             }
@@ -130,7 +136,7 @@ fn authored_prop_keys(element: &ElementNode<'_>) -> Vec<String> {
     keys
 }
 
-fn element_binds_attrs_explicitly(element: &ElementNode<'_>, source: &str) -> bool {
+fn element_binds_attrs_explicitly(element: &ElementNode<'_>, scan: AttrsScan<'_, '_>) -> bool {
     element.props.iter().any(|prop| {
         let PropNode::Directive(directive) = prop else {
             return false;
@@ -138,15 +144,22 @@ fn element_binds_attrs_explicitly(element: &ElementNode<'_>, source: &str) -> bo
         if directive.name != "bind" || directive.arg.is_some() {
             return false;
         }
-        directive
-            .exp
-            .as_ref()
-            .is_some_and(|exp| expression_spreads_attrs(expression_source(exp, source).trim()))
+        directive.exp.as_ref().is_some_and(|exp| {
+            let source = expression_source(exp, scan.root.source).trim();
+            match attrs_use(source) {
+                AttrsUse::Forwarded => true,
+                AttrsUse::Mentioned => scan.merge_props.is_some_and(|summary| {
+                    merged_attrs::merges_attrs(summary, scan.root, element, source)
+                }),
+                AttrsUse::Absent => false,
+            }
+        })
     })
 }
 
 mod attrs_expr;
-use attrs_expr::{expression_source, expression_spreads_attrs};
+mod merged_attrs;
+use attrs_expr::{AttrsUse, attrs_use, expression_source};
 
 fn possible_single_root_targets(root: &RootNode<'_>) -> Option<Vec<FallthroughRootTarget>> {
     possible_single_root_targets_from_children(root.children.as_slice())

@@ -178,6 +178,18 @@ impl<'a> LintContext<'a> {
         }
     }
 
+    /// Retain explicit origin until the engine's final suppression pass.
+    pub(crate) fn into_entries(self) -> crate::diagnostic::DiagnosticBatch {
+        let mut entries = crate::diagnostic::DiagnosticBatch::from_emissions(
+            self.diagnostics,
+            &self.operational_emissions,
+        );
+        if let Some(order) = self.callback_order {
+            order.finish_entries(&mut entries);
+        }
+        entries
+    }
+
     /// Get reference to collected diagnostics.
     #[inline]
     pub fn diagnostics(&self) -> &[LintDiagnostic] {

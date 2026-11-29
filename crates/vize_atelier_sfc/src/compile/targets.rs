@@ -19,6 +19,7 @@ use crate::types::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcCompileResult, SfcDescriptor, SfcError,
 };
 
+use super::dependency_products::{DependencyCapture, DependencyProducts};
 use super::prelude::{self, Outputs, Prelude, Target};
 use super::setup_component::{self, SetupInputs, SetupSources, SetupView};
 use super::{
@@ -54,6 +55,16 @@ pub(super) fn compile_sfc_targets_inner(
     options: &SfcCompileOptions,
     targets: &[SfcCompileTarget],
     call: &TargetsCall<'_>,
+) -> SfcTargetsCompileResult {
+    compile_sfc_targets_inner_with_dependency_capture(descriptor, options, targets, call, None)
+}
+
+pub(super) fn compile_sfc_targets_inner_with_dependency_capture(
+    descriptor: &SfcDescriptor,
+    options: &SfcCompileOptions,
+    targets: &[SfcCompileTarget],
+    call: &TargetsCall<'_>,
+    dependency_capture: Option<&DependencyCapture<'_>>,
 ) -> SfcTargetsCompileResult {
     let refused = |error: SfcError| SfcTargetsCompileResult::refused(targets.len(), &error);
     if let Err(error) = empty_component::validate_component(descriptor) {
@@ -107,6 +118,7 @@ pub(super) fn compile_sfc_targets_inner(
         call.nuxt_page_meta,
         call.type_project,
         call.pug_source_map,
+        dependency_capture,
     );
     let views = target_options
         .iter()
@@ -135,7 +147,7 @@ pub(super) fn compile_sfc_targets_inner(
                     template_only::compile(&prelude, &target, template, outputs, None)
                 })
                 .collect(),
-            Vec::new(),
+            DependencyProducts::default(),
         ),
         ComponentCase::Script(script) => (
             views
@@ -145,7 +157,7 @@ pub(super) fn compile_sfc_targets_inner(
                     script_component::compile(&prelude, &target, script, outputs, None)
                 })
                 .collect(),
-            Vec::new(),
+            DependencyProducts::default(),
         ),
         ComponentCase::Setup(script_setup) => {
             let (sources, mut runs) = SetupSources::new(&prelude, script_setup);
@@ -173,7 +185,7 @@ pub(super) fn compile_sfc_targets_inner(
                     script_tables: take_or_clone(&mut analyzed.script_tables, last),
                     // Every target reads the same imported types; the list is
                     // placed once every target has compiled.
-                    dependencies: Vec::new(),
+                    dependencies: DependencyProducts::default(),
                 };
                 let view = SetupView {
                     script_setup,
@@ -196,7 +208,14 @@ pub(super) fn compile_sfc_targets_inner(
             (results, std::mem::take(&mut analyzed.dependencies))
         }
     };
-    SfcTargetsCompileResult::with_dependencies(results, dependencies)
+    if let Some(capture) = dependency_capture {
+        let paths = dependencies.into_paths();
+        let product = SfcTargetsCompileResult::with_dependencies(results, Vec::new());
+        capture.targets(paths, &product);
+        product
+    } else {
+        SfcTargetsCompileResult::with_dependencies(results, dependencies.finish(None))
+    }
 }
 
 fn take_or_clone<T: Clone + Default>(value: &mut T, last: bool) -> T {

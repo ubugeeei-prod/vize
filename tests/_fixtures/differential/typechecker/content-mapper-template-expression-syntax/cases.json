@@ -82,6 +82,185 @@
           "message": "Type expected."
         }
       ]
+    },
+    {
+      "id": "template-value-operators",
+      "inputs": [
+        { "file": "tsconfig.json", "source": "tsconfig.json.txt" },
+        { "file": "src/TemplateValueOperators.vue", "source": "template-value-operators.vue.txt" }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/TemplateValueOperators.vue",
+          "line": 5,
+          "column": 7,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/TemplateValueOperators.vue",
+          "line": 9,
+          "column": 9,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Unexpected token"
+        },
+        {
+          "file": "src/TemplateValueOperators.vue",
+          "line": 10,
+          "column": 14,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Unexpected token"
+        },
+        {
+          "file": "src/TemplateValueOperators.vue",
+          "line": 11,
+          "column": 12,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Unexpected token"
+        },
+        {
+          "file": "src/TemplateValueOperators.vue",
+          "line": 12,
+          "column": 21,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Unexpected token"
+        },
+        {
+          "file": "src/TemplateValueOperators.vue",
+          "line": 14,
+          "column": 9,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Unexpected token"
+        }
+      ]
+    },
+    {
+      "id": "template-value-listeners",
+      "inputs": [
+        { "file": "tsconfig.json", "source": "tsconfig.json.txt" },
+        { "file": "src/TemplateValueListeners.vue", "source": "template-value-listeners.vue.txt" }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/TemplateValueListeners.vue",
+          "line": 8,
+          "column": 17,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Unexpected token"
+        },
+        {
+          "file": "src/TemplateValueListeners.vue",
+          "line": 9,
+          "column": 19,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Unexpected token"
+        }
+      ]
+    },
+    {
+      "id": "template-value-delimiters",
+      "inputs": [
+        { "file": "tsconfig.json", "source": "tsconfig.json.txt" },
+        { "file": "src/TemplateValueDelimiters.vue", "source": "template-value-delimiters.vue.txt" }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 3,
+          "column": 7,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 11,
+          "column": 17,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 12,
+          "column": 19,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 13,
+          "column": 19,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 15,
+          "column": 12,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 16,
+          "column": 14,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 17,
+          "column": 50,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 18,
+          "column": 18,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 20,
+          "column": 17,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 22,
+          "column": 17,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "line": 23,
+          "column": 19,
+          "severity": 1,
+          "code": null,
+          "message": "Error parsing JavaScript expression: Expected `)` but found `EOF`"
+        }
+      ]
     }
   ]
 }

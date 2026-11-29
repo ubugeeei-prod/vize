@@ -1,0 +1,5 @@
+Content-Length: 138
+
+{"jsonrpc":"2.0","id":1,"result":{"useCaseSensitiveFileNames":true,"currentDirectory":"/tmp/.tmpJCECmV/node_modules/.vize/corsa-overlay"}}Content-Length: 439
+
+{"jsonrpc":"2.0","id":2,"result":{"fileNames":["/tmp/.tmpJCECmV/main.ts","/tmp/.tmpJCECmV/support.ts","/tmp/.tmpJCECmV/node_modules/.vize/corsa-overlay/main.ts","/tmp/.tmpJCECmV/node_modules/.vize/corsa-overlay/support.ts"],"options":{"allowImportingTsExtensions":true,"module":99,"moduleResolution":100,"noEmit":true,"strict":true,"target":99,"types":[],"configFilePath":"/tmp/.tmpJCECmV/node_modules/.vize/corsa-overlay/tsconfig.json"}}}

@@ -1,0 +1,36 @@
+<script setup lang="ts">
+import { ref } from "vue"
+import Frame from "./Frame.vue"
+import Item from "./Item.vue"
+import Field from "./Field.vue"
+import Fmt from "./Fmt.vue"
+import Box from "./Box.vue"
+const items = ref([])
+const typed = ref([{ id: 1 }])
+const memo = "x"
+const title = "y"
+const flag = Math.random() > 0.5
+const attrs = { label: "z" }
+const onPick = (value: string) => console.log(value)
+const onUpdate = (value: string) => console.log(value)
+</script>
+<template>
+  <div>
+    <!-- @vue-expect-error --><input v-if="flag" :value="memo" @change="(event) => onUpdate(event?.target?.value)" />
+    <p :title="title" />
+  </div>
+  <div v-if="flag">
+    <!-- @vue-expect-error --><input :value="memo" @change="(event) => onUpdate(event?.target?.value)" />
+    <p :title="memo.nope" />
+  </div>
+  <Frame><template #menu>
+    <!-- @vue-expect-error --><Item v-if="flag.nope" :name="title" />
+    <!-- @vue-expect-error --><Item v-for="{ id } in typed" :key="id.nope" name="a" />
+    <Item :name="title" />
+  </template></Frame>
+  <ul><li v-for="{ id } in typed" :key="id">
+    <!-- @vue-expect-error --><input :value="id" @change="(event) => onUpdate(event?.target?.value)" />
+    <!-- @vue-expect-error --><input :value="id" @change="(event) => onUpdate(String(event))" />
+    <p :title="title" />
+  </li></ul>
+</template>

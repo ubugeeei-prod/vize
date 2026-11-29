@@ -34,7 +34,6 @@ import { reapedChildCpuMs } from "./typecheck-command.mjs";
 import {
   type ScaleProject,
   generateScaleProject,
-  monorepoMapperConfigs,
   monorepoOutDir,
   writeProject,
 } from "./scale-project-generator.ts";
@@ -54,7 +53,8 @@ import {
   scalingBudget,
 } from "./typecheck-scaling-report.ts";
 import { renderScalingSvg } from "./typecheck-scaling-svg.ts";
-import { writeRunReceipt } from "./typecheck-scaling-receipt.ts";
+import { coldCacheEnvironment, writeRunReceipt } from "./typecheck-scaling-receipt.ts";
+import { prepareMonorepoFixture } from "./typecheck-scaling-fixture.ts";
 import { NUXT_APP_DIR, prepareNuxtBenchInstall } from "./nuxt-bench-app.ts";
 import { VIZE_NUXT_MODULE, nuxtConfig } from "./scale-project-nuxt.ts";
 import { formatGrowthBudgetFailures } from "./typecheck-scaling-budget.ts";
@@ -73,7 +73,6 @@ import {
   resolveScalingEnv,
   topologyDiagnosticRefusal,
 } from "./typecheck-scaling-tools.ts";
-import { CONTENT_MAPPERS, mapperTsconfigName } from "./typecheck-mapper-hosts.ts";
 
 const GNU_TIME = "/usr/bin/time";
 const GNU_TIME_FORMAT = "vize-time wall=%e user=%U sys=%S maxrss_kb=%M status=%x";
@@ -128,9 +127,9 @@ export function measure(
       ...process.env,
       NO_COLOR: "1",
       FORCE_COLOR: "0",
-      XDG_CACHE_HOME: cacheDir,
       NODE_OPTIONS,
       ...extraEnv,
+      ...coldCacheEnvironment(cacheDir),
     },
     encoding: "utf8",
     maxBuffer: 1024 * 1024 * 1024,
@@ -379,11 +378,7 @@ function main(): void {
     const dir = join(work, `${corpus.kind}-${corpus.sfcs}`);
     writeProject(dir, corpus.files);
     prepareProjectPackages(dir, env, corpus.kind);
-    if (corpus.kind === "monorepo") {
-      for (const mapper of CONTENT_MAPPERS) {
-        writeProject(dir, monorepoMapperConfigs(corpus, mapper, mapperTsconfigName(mapper)), false);
-      }
-    }
+    prepareMonorepoFixture(corpus, dir, out);
     // Nuxt writes .nuxt/ (tsconfigs, components.d.ts, imports.d.ts); untimed, every lane needs it.
     const prepared =
       corpus.kind === "nuxt"
@@ -414,6 +409,7 @@ function main(): void {
         vize: tool.vize,
         kind: corpus.kind,
         sfcs: corpus.sfcs,
+        projects: corpus.packages.length,
         plants: corpus.plants.length,
         mode:
           tool.format === "build"

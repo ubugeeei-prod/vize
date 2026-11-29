@@ -81,6 +81,17 @@ impl CallbackOrder {
         });
     }
 
+    pub(super) fn finish_entries(self, entries: &mut crate::diagnostic::DiagnosticBatch) {
+        debug_assert_eq!(entries.len(), self.emissions.len());
+        entries.sort_by_emission_key(|index| {
+            self.emissions.get(index).copied().unwrap_or(EmissionOrder {
+                visit: usize::MAX,
+                rule: usize::MAX,
+                emission: index,
+            })
+        });
+    }
+
     pub(super) fn finish(self, diagnostics: Vec<LintDiagnostic>) -> Vec<LintDiagnostic> {
         debug_assert_eq!(diagnostics.len(), self.emissions.len());
         let mut rows: Vec<_> = diagnostics

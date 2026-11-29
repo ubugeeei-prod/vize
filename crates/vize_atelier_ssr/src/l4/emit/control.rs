@@ -134,6 +134,14 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
             }
         };
         self.ctx.push(", (");
+        if self.ctx.spans_enabled() {
+            vize_atelier_core::codegen::document::anchor_composed_aliases(
+                &mut self.ctx.out,
+                binding,
+                [Some(value), key, index],
+                &aliases,
+            );
+        }
         // The walker anchors the loop source but not the aliases it binds.
         for (index, alias) in aliases.iter().flatten().enumerate() {
             if index > 0 {

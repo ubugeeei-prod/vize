@@ -199,6 +199,8 @@ impl Drop for EditorStorage {
 }
 
 #[cfg(test)]
+mod owner_process_tests;
+#[cfg(test)]
 mod retained_tests;
 mod storage_root;
 pub(crate) use storage_root::create_user_temporary_root;
@@ -228,13 +230,16 @@ pub fn is_editor_mirror_path(path: &Path) -> bool {
 }
 
 fn create_storage() -> std::io::Result<EditorStorage> {
-    let base = storage_root::create_sessions_base()?;
+    create_storage_in(&storage_root::create_sessions_base()?)
+}
+
+fn create_storage_in(base: &Path) -> std::io::Result<EditorStorage> {
     // Held until the new session holds its own lifetime lock.
-    let gc = GcLock::acquire(&base)?;
+    let gc = GcLock::acquire(base)?;
     gc.reap_abandoned_sessions();
     let directory = tempfile::Builder::new()
         .prefix("session-")
-        .tempdir_in(&base)?;
+        .tempdir_in(base)?;
     let lifetime_lock = open_lock(&directory.path().join(".session.lock"))?;
     lifetime_lock.lock()?;
     #[cfg(unix)]

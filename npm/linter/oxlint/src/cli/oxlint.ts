@@ -11,7 +11,7 @@ export function resolveOxlintCliEntrypoint(cwd: string): string {
   for (;;) {
     const candidate = path.join(currentDir, ...OXLINT_ENTRYPOINT_SEGMENTS);
     if (fs.existsSync(candidate)) {
-      return candidate;
+      return fs.realpathSync(candidate);
     }
 
     const pnpmCandidate = fs.globSync(PNPM_OXLINT_ENTRYPOINT_PATTERN, {
@@ -19,7 +19,7 @@ export function resolveOxlintCliEntrypoint(cwd: string): string {
       withFileTypes: false,
     })[0];
     if (pnpmCandidate != null) {
-      return path.resolve(currentDir, pnpmCandidate);
+      return fs.realpathSync(path.resolve(currentDir, pnpmCandidate));
     }
 
     const parentDir = path.dirname(currentDir);

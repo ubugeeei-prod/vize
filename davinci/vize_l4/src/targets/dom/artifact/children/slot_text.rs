@@ -1,3 +1,4 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::id::NodeId;
 use vize_l2::expr::{ExprRef, OpaqueReason};
 use vize_l2::op::{InterpolationOp, Op};
@@ -12,13 +13,13 @@ use super::{
 };
 
 /// Slot default children emit one or more `_createTextVNode`s.
-pub(in crate::targets::dom::artifact) fn emit_slot_text_child(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_slot_text_child<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     op: &Op<'_>,
 ) -> Result<(), EmitError> {
     let Op::Interpolation(interp) = op else {
         if let Op::Text(text) = op {
-            emit_slot_plain_text_vnode(cx, text.content);
+            emit_slot_plain_text_vnode(cx, text.content, L::at(|| text.span));
             return Ok(());
         }
         return emit_create_text_vnode(cx, core::slice::from_ref(op));
@@ -26,9 +27,9 @@ pub(in crate::targets::dom::artifact) fn emit_slot_text_child(
     match interp.expression {
         ExprRef::Js(_) if cx.prefixing() => {
             let text = cx.prefixed_expr(&interp.expression, Site::SlotText)?;
-            emit_slot_raw_interpolation(cx, text.as_str())
+            emit_slot_raw_interpolation(cx, text.as_str(), L::at(|| interp.expression.span()))
         }
-        ExprRef::Js(js) => emit_slot_raw_interpolation(cx, js.source),
+        ExprRef::Js(js) => emit_slot_raw_interpolation(cx, js.source, L::at(|| js.span)),
         ExprRef::Opaque(opaque) if opaque.reason == OpaqueReason::Compound => {
             let id = cx.walk.mint().ok_or(EmitError::unsupported_at(
                 Reason::WalkIdOverflow,
@@ -51,13 +52,13 @@ pub(in crate::targets::dom::artifact) fn emit_slot_text_child(
         }
         _ if cx.prefixing() => {
             let text = cx.prefixed_expr(&interp.expression, Site::SlotText)?;
-            emit_slot_raw_interpolation(cx, text.as_str())
+            emit_slot_raw_interpolation(cx, text.as_str(), L::at(|| interp.expression.span()))
         }
         _ => {
             if let Some(source) =
                 super::super::js::parse_rejected_original_raw_js(&interp.expression, false)
             {
-                emit_slot_raw_interpolation(cx, source)
+                emit_slot_raw_interpolation(cx, source, L::at(|| interp.expression.span()))
             } else {
                 Err(EmitError::unsupported_at(
                     Reason::TextExpressionNotEmittable,
@@ -68,8 +69,8 @@ pub(in crate::targets::dom::artifact) fn emit_slot_text_child(
     }
 }
 
-pub(in crate::targets::dom::artifact) fn emit_slot_text_run(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_slot_text_run<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     ops: &[Op<'_>],
 ) -> Result<(), EmitError> {
     if ops.is_empty() {
@@ -87,23 +88,27 @@ pub(in crate::targets::dom::artifact) fn emit_slot_text_run(
     Ok(())
 }
 
-fn emit_slot_plain_text_vnode(cx: &mut EmitCx<'_>, content: &str) {
+fn emit_slot_plain_text_vnode<L: DomLinks>(cx: &mut EmitCx<'_, L>, content: &str, at: L::At) {
     let _id = cx.walk.mint();
     cx.buf.use_create_text();
     cx.buf.push(Buf::create_text_alias());
     cx.buf.push("(\"");
-    cx.buf.push(escape_js_string(content).as_str());
+    cx.buf
+        .push_linked_at(escape_js_string(content).as_str(), at);
     cx.buf.push("\")");
 }
 
-fn emit_slot_text_like(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Result<(), EmitError> {
+fn emit_slot_text_like<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    ops: &[Op<'_>],
+) -> Result<(), EmitError> {
     for (i, op) in ops.iter().enumerate() {
         let id = cx.walk.mint();
         if i > 0 {
             cx.buf.push(" + ");
         }
         match op {
-            Op::Text(text) => emit_quoted_text(cx, text.content),
+            Op::Text(text) => emit_quoted_text(cx, text.content, L::at(|| text.span)),
             Op::Interpolation(interp) => emit_slot_interpolation(cx, interp, id)?,
             Op::OriginalFor(for_op) => {
                 return Err(EmitError::original_for_provider_unavailable(for_op));
@@ -126,19 +131,19 @@ fn emit_slot_text_like(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) -> Result<(), EmitEr
     Ok(())
 }
 
-fn emit_slot_interpolation(
-    cx: &mut EmitCx<'_>,
+fn emit_slot_interpolation<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     interp: &InterpolationOp<'_>,
     id: Option<NodeId>,
 ) -> Result<(), EmitError> {
     match interp.expression {
         ExprRef::Js(_) if cx.prefixing() => {
             let text = cx.prefixed_expr(&interp.expression, Site::SlotText)?;
-            emit_to_display_string(cx, text.as_str());
+            emit_to_display_string(cx, text.as_str(), L::at(|| interp.expression.span()));
             Ok(())
         }
         ExprRef::Js(js) => {
-            emit_to_display_string(cx, js.source);
+            emit_to_display_string(cx, js.source, L::at(|| js.span));
             Ok(())
         }
         ExprRef::Opaque(opaque) if opaque.reason == OpaqueReason::Compound => {
@@ -154,19 +159,19 @@ fn emit_slot_interpolation(
             emit_compound_parts(cx, &facts.parts, interp.span, Site::SlotText)
         }
         ExprRef::Opaque(opaque) if is_empty_interpolation(opaque) => {
-            emit_to_display_string(cx, "");
+            emit_to_display_string(cx, "", L::unauthored());
             Ok(())
         }
         _ if cx.prefixing() => {
             let text = cx.prefixed_expr(&interp.expression, Site::SlotText)?;
-            emit_to_display_string(cx, text.as_str());
+            emit_to_display_string(cx, text.as_str(), L::at(|| interp.expression.span()));
             Ok(())
         }
         _ => {
             if let Some(source) =
                 super::super::js::parse_rejected_original_raw_js(&interp.expression, false)
             {
-                emit_to_display_string(cx, source);
+                emit_to_display_string(cx, source, L::at(|| interp.expression.span()));
                 Ok(())
             } else {
                 Err(EmitError::unsupported_at(
@@ -178,12 +183,16 @@ fn emit_slot_interpolation(
     }
 }
 
-fn emit_slot_raw_interpolation(cx: &mut EmitCx<'_>, source: &str) -> Result<(), EmitError> {
+fn emit_slot_raw_interpolation<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    source: &str,
+    at: L::At,
+) -> Result<(), EmitError> {
     let _id = cx.walk.mint();
     cx.buf.use_create_text();
     cx.buf.push(Buf::create_text_alias());
     cx.buf.push("(");
-    emit_to_display_string(cx, source);
+    emit_to_display_string(cx, source, at);
     cx.buf.push(", 1 /* TEXT */)");
     Ok(())
 }

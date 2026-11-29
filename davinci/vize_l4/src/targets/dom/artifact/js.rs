@@ -1,6 +1,7 @@
 //! JS-string escaping and raw expression helpers copied because this crate
 //! cannot depend on `vize_atelier_core`; byte-identical output is the P2-11 bar.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::general::quoted_name::{KeySpelling, key_spelling};
 use vize_l0::{Span, String};
 use vize_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
@@ -39,9 +40,9 @@ pub(super) fn js_expr_source<'a>(js: &JsExpr<'a>) -> RawJs<'a> {
         .unwrap_or_else(|| RawJs::Borrowed(js.source))
 }
 
-pub(super) fn push_js_expr(cx: &mut super::EmitCx<'_>, js: &JsExpr<'_>) {
+pub(super) fn push_js_expr<L: DomLinks>(cx: &mut super::EmitCx<'_, L>, js: &JsExpr<'_>) {
     let source = js_expr_source(js);
-    cx.buf.push(source.as_str());
+    cx.push_expr(source.as_str(), js.span);
 }
 
 pub(super) fn expr_source<'a>(expr: &ExprRef<'a>, allow_identifier: bool) -> Option<RawJs<'a>> {
@@ -149,7 +150,7 @@ pub(super) fn escape_js_string(s: &str) -> String {
     result
 }
 
-pub(super) fn push_ident_key(cx: &mut super::EmitCx<'_>, name: &str) {
+pub(super) fn push_ident_key<L: DomLinks>(cx: &mut super::EmitCx<'_, L>, name: &str) {
     match key_spelling(name) {
         KeySpelling::Bare => cx.buf.push(name),
         KeySpelling::Quoted => {
@@ -164,7 +165,7 @@ pub(super) fn push_ident_key(cx: &mut super::EmitCx<'_>, name: &str) {
 /// Authored names written between quotes. A name is final text, so a name
 /// with a backslash is spelled through the string-literal writer; every other
 /// name is copied as it is.
-impl super::EmitCx<'_> {
+impl<L: DomLinks> super::EmitCx<'_, L> {
     /// Push a dynamic prop name as a double-quoted JavaScript string literal.
     /// The name was already written as a key; see `escape_names`.
     #[inline(always)]

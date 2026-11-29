@@ -1,0 +1,4 @@
+import { defineAsyncComponent, h, type FunctionalComponent } from 'vue'
+
+export const Lazy = defineAsyncComponent(() => import('./Emits.vue'))
+export const Fn: FunctionalComponent<{ label?: string }> = () => h('p')

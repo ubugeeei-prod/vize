@@ -36,10 +36,12 @@ fn plain_plan_outlives_source_and_preserves_existing_findings_on_failure() {
             "export async function save() {}\nexport function submit() { save();\nfunction __vize_patina_promise_0() { return (save()); }\n }\n"
         ),
     );
-    let result = prepared.finish(
-        &linter,
-        Some(TypeAwareFailure::Runtime("checker failure".into())),
-    );
+    let result = prepared
+        .finish(
+            &linter,
+            Some(TypeAwareFailure::Runtime("checker failure".into())),
+        )
+        .into_public();
     let rules = result
         .diagnostics
         .iter()
@@ -65,10 +67,12 @@ fn no_query_plain_plan_keeps_type_severity_without_reporting_project_failure() {
     initial.warning_count = 1;
     let prepared = prepare_plain_module(&linter, "export const value = 1;", "owned.ts", initial);
     assert!(prepared.virtual_content().is_none());
-    let result = prepared.finish(
-        &linter,
-        Some(TypeAwareFailure::Runtime("unused project".into())),
-    );
+    let result = prepared
+        .finish(
+            &linter,
+            Some(TypeAwareFailure::Runtime("unused project".into())),
+        )
+        .into_public();
     assert_eq!(result.diagnostics.len(), 1);
     assert_eq!(result.error_count, 1);
     assert_eq!(result.warning_count, 0);
@@ -80,10 +84,12 @@ fn javascript_and_declaration_files_do_not_create_checker_plans() {
     for filename in ["owned.js", "owned.d.ts", "owned.d.mts", "owned.d.cts"] {
         let prepared = prepare_plain_module(&linter, "save();", filename, empty_result(filename));
         assert!(prepared.virtual_content().is_none());
-        let result = prepared.finish(
-            &linter,
-            Some(TypeAwareFailure::Runtime("unused project".into())),
-        );
+        let result = prepared
+            .finish(
+                &linter,
+                Some(TypeAwareFailure::Runtime("unused project".into())),
+            )
+            .into_public();
         assert!(result.diagnostics.is_empty());
     }
 }
