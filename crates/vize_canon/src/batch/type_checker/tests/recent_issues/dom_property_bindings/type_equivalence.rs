@@ -11,6 +11,9 @@ fn shared_dom_lookup_matches_inline_and_published_helpers() {
     source.push_str(include_str!(
         "../../../../../virtual_ts/helpers/declarations/native-elements.d.ts.txt"
     ));
+    source.push_str(include_str!(
+        "../../../../../virtual_ts/scope/native_prop_names/dom-name-lookup.d.ts.txt"
+    ));
     let sdk = include_str!("../../../../../../../../npm/cli/virtual-ts-globals.d.ts");
     let public = sdk
         .split_once("type $DomElementProp")
@@ -61,10 +64,14 @@ fn shared_dom_lookup_matches_inline_and_published_helpers() {
             source,
             "type Public{index} = Assert<Equal<Original{index}, PublicDom<{map}, \"{tag}\", \"{prop}\">>>;\n"
         );
+        append!(
+            source,
+            "type OriginalName{index} = Partial<({map}) extends {{ \"{tag}\": infer E }} ? E : {{ [key: string]: unknown }}>;\ntype Name{index} = Assert<Equal<OriginalName{index}, Partial<__vize_dom_name<{map}, \"{tag}\">>>>;\n"
+        );
     }
     source.push_str("export type Proofs = [");
     for index in 0..cases.len() {
-        append!(source, "Case{index}, Public{index},");
+        append!(source, "Case{index}, Public{index}, Name{index},");
     }
     source.push_str("];\n");
     let root = create_project_case(
@@ -86,6 +93,19 @@ const proof = null as unknown as $DomElementProp; void proof;
                 "src/Generic.vue",
                 r#"<script setup lang="ts" generic="$DomElementProp">
 const proof = null as unknown as $DomElementProp; void proof;
+</script><template><video :srcObject.prop="null" /></template>"#,
+            ),
+            (
+                "src/NameCollision.vue",
+                r#"<script setup lang="ts">
+type __vize_dom_name = never;
+const proof = null as unknown as __vize_dom_name; void proof;
+</script><template><video :srcObject.prop="null" /></template>"#,
+            ),
+            (
+                "src/NameGeneric.vue",
+                r#"<script setup lang="ts" generic="__vize_dom_name">
+const proof = null as unknown as __vize_dom_name; void proof;
 </script><template><video :srcObject.prop="null" /></template>"#,
             ),
             (
