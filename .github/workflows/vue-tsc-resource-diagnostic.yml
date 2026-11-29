@@ -1,6 +1,9 @@
 # Temporary, manually dispatched diagnosis; never a replacement for Check.
 name: Vue TSC resource diagnosis
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/vue-tsc-oracle-resources]
 permissions:
   contents: read
   actions: read
