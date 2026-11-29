@@ -586,6 +586,9 @@ npm/formatter/prettier/package.json	sha256:8514bfaef320631f35f91c80fdbe1d7a72e34
 npm/framework/nuxt-lint-config/test/nuxt-version-compat/process-flags.ts	sha256:2dcfa5bf523c99a7a669a453ddeca8085f5673fb80f01ac398cdf1db191c3ed6	record-only	docs/davinci/decisions/2026-10-05-nuxt2-lint-runtime-rules.md
 npm/linter/oxlint/src/component-name-source-successor.json	sha256:4370a7472aa136dbf9718505036c28bc1ee2d4f0d328dd71178c618fc5a1602d	enforced	npm/linter/oxlint/src/component-name-source.ts
 npm/linter/oxlint/src/format.ts	sha256:767b7f689ae84c1d4f29b6c57685a3c416d7e35b6156a21ef4878241c331bbe4	record-only	docs/davinci/decisions/2026-10-05-nuxt-oxlint-root-config.md
+npm/native-host-fixture/src/components/NativeButton.vue	sha256:d61e4fda9d0fd48d8f7a2da3db110c87f34ce4f3e203259234ecba3263797199	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/14018-sdk.json
+npm/native-host-fixture/src/components/NativeText.vue	sha256:ffb94ffa92c37827406b445aee0c1ea2379dd025e0d4e5b425bb8ac7cbefdf83	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/14018-sdk.json
+npm/native-host-fixture/src/components/NativeView.vue	sha256:7d36674ac53451c154e4f34dce687508f2ae6e48fa78e45e27233dc9823f5ef3	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/14018-sdk.json
 npm/native-runtime/src/components/NativeButton.vue	sha256:d61e4fda9d0fd48d8f7a2da3db110c87f34ce4f3e203259234ecba3263797199	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/14018-sdk.json
 npm/native-runtime/src/components/NativeText.vue	sha256:ffb94ffa92c37827406b445aee0c1ea2379dd025e0d4e5b425bb8ac7cbefdf83	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/14018-sdk.json
 npm/native-runtime/src/components/NativeView.vue	sha256:7d36674ac53451c154e4f34dce687508f2ae6e48fa78e45e27233dc9823f5ef3	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/14018-sdk.json
