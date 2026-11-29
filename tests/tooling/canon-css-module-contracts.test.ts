@@ -4,6 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { check, workspace } from "./support/upstream/vue-language-tools.ts";
 import { assertVueTsc } from "./support/vue-tsc-oracle.ts";
+import { root } from "./support/lsp/paths.ts";
 
 const assertion = `type Equal<X, Y> = (<T>() => T extends X ? 1 : 2) extends (<T>() => T extends Y ? 1 : 2) ? X : never;
 declare function exact<X, Y>(actual: X & Equal<X, Y>, expected: Y & Equal<X, Y>): void;`;
@@ -119,7 +120,14 @@ useCssModule();
 useCssModule('none');
 </script>`,
     );
-    assertVueTsc(directory);
+    const capture = path.join(
+      root,
+      "target/differential/fallthrough-listener-inputs/css-module-absence",
+    );
+    fs.mkdirSync(capture, { recursive: true });
+    for (const file of ["Empty.vue", "tsconfig.json"])
+      fs.copyFileSync(path.join(directory, file), path.join(capture, file));
+    assertVueTsc(directory, "css-module-absence");
     // Vue accepts arbitrary CSS-module names; language-tools 3.3.11 still emits
     // an invalid unquoted type key for hyphenated names. Keep this regression
     // independent of that version-specific oracle limitation.
