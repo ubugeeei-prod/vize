@@ -32,6 +32,10 @@ runs:
       with:
         key: test-scripts
         cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}-shard-1
+    - name: Clear prior ecosystem producer observation
+      if: ${{ always() }}
+      shell: bash
+      run: rm -f -- target/differential/ecosystem-producer-qualification/receipt.json
     - uses: ./.github/actions/setup-rust-script
     - name: Clear prior named LSP and oracle observations
       if: ${{ always() }}
@@ -119,6 +123,19 @@ runs:
           target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-stderr.txt
           target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-process.json
           target/differential/fallthrough-listener-inputs/css-module-absence/vue-tsc-providers.json
+          target/ci/vize.differential-build.json
+          target/ci/vize.source-build.json
+          target/ci/vize.source-use.json
+          npm/native/.artifacts/native/build-token-receipt.json
+        if-no-files-found: error
+        retention-days: 7
+    - name: Retain complete ecosystem producer qualification
+      if: ${{ always() && hashFiles('target/differential/ecosystem-producer-qualification/receipt.json') != '' }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: ecosystem-producer-tooling-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          target/differential/ecosystem-producer-qualification/receipt.json
           target/ci/vize.differential-build.json
           target/ci/vize.source-build.json
           target/ci/vize.source-use.json
