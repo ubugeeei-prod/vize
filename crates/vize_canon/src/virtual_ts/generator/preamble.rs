@@ -7,6 +7,15 @@ use crate::virtual_ts::{
     types::{ComponentHelperModule, VirtualTsGenerationOptions},
 };
 
+// The helper text carries no explanatory comments: every generated file would
+// copy them. In `$ComponentInstanceFor`, constructor arguments (templates,
+// `new`) bind `Authored` and TSX binds `Jsx` through `$props`; `Src` is the TSX
+// attribute type, whose union members may also each meet the declared props.
+// `$ComponentInputGuard` is the TSX check: a required prop needs its camel or
+// kebab key, not only as an optional one, and a props union TypeScript cannot
+// discriminate (`$JsxStrict` is `never`) admits another member's keys with the
+// types of the members declaring them. Its `{ [K in 0 as ..]: .. }[0]` wrapper
+// keeps inference from instantiating the check before the keys are known.
 const OWNER_SENSITIVE_COMPONENT_INSTANCE_HELPERS: &str = concat!(
     include_str!("../helpers/declarations/core-types.d.ts.txt"),
     include_str!("../helpers/declarations/vue3-types.d.ts.txt"),
@@ -16,8 +25,7 @@ const OWNER_SENSITIVE_COMPONENT_INSTANCE_HELPERS: &str = concat!(
 const OWNER_SENSITIVE_COMPONENT_INSTANCE_HELPER_EXPORTS: &str = concat!(
     "export type { __RuntimePropShape, __LooseRequired, __DefineProps, ",
     "__WithDefaultsArgs, __WithDefaultsResult, __Ref, __ShallowRef, ",
-    "$UnownedComponentAttrs, $Prettify, $ComponentFallthroughProps, ",
-    "$RelaxedDynamicUnionExtra };\n"
+    "$UnownedComponentAttrs, $Prettify, $ComponentFallthroughProps };\n"
 );
 
 /// Keep helpers outside setup so public component aliases can refer to them.
