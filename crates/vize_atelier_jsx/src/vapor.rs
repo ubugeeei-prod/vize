@@ -88,10 +88,10 @@ pub fn compile_to_vapor(
         // lowering facts must not gain new authority in a composed backend.
         JsxOutputMode::Vdom,
         crate::lower::BabelLoweringOptions {
-            literal_styles: if options.ssr {
-                crate::lower::LiteralStyleTarget::Disabled
+            vapor_client: if options.ssr {
+                crate::lower::VaporClientTarget::Disabled
             } else {
-                crate::lower::LiteralStyleTarget::AllVapor
+                crate::lower::VaporClientTarget::AllVapor
             },
             ..Default::default()
         },

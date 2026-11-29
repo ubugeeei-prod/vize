@@ -46,7 +46,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         on_component: bool,
     ) -> Vec<'a, PropNode<'a>> {
         let mut props = self.vec();
-        let mut literal_style = (!on_component && self.literal_styles_active)
+        let mut literal_style = (!on_component && self.vapor_client_active)
             .then(|| self.literal_style_attribute(items))
             .flatten();
         for item in items {
@@ -147,7 +147,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                     // `name={}` behaves like a boolean attribute.
                     None => self.boolean_attr(name, name_loc, loc),
                     Some(span) => {
-                        if self.literal_styles_active
+                        if self.vapor_client_active
                             && let Some(prop) = self.vapor_underscore_event(
                                 name,
                                 attr.name.span(),
@@ -259,7 +259,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             }
         };
 
-        if self.literal_styles_active
+        if self.vapor_client_active
             && let Some(prop) = self.vapor_underscore_directive(attr, raw_name, arg, loc)
         {
             return DirectiveAttributeLowering::Lowered(prop);
