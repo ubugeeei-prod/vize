@@ -33,11 +33,17 @@ const git = (...args: string[]) => execFileSync("git", args, { cwd: repo });
 const rustc = process.env.RUSTC ?? "rustc";
 const compiler = execFileSync(rustc, ["--version", "--verbose"], { encoding: "utf8" });
 const harness = readFileSync(join(scripts, "content-mapper-normalize-micro.rs.txt"));
+const allocationProbe = readFileSync(join(scripts, "content-mapper-normalize-alloc.rs.txt"));
 const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const module = "crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize";
 const sources: Record<
   string,
-  { sha: string; files: Record<string, string>; binarySha256: string }
+  {
+    sha: string;
+    files: Record<string, string>;
+    binarySha256: string;
+    allocationBinarySha256: string;
+  }
 > = {};
 for (const [side, ref] of [
   ["base", values.base],
@@ -48,6 +54,7 @@ for (const [side, ref] of [
   const dir = join(out, side);
   mkdirSync(dir);
   writeFileSync(join(dir, "main.rs"), harness);
+  writeFileSync(join(dir, "allocations.rs"), allocationProbe);
   const paths = git("ls-tree", "-r", "--name-only", sha, "--", `${module}.rs`, module)
     .toString()
     .trim()
@@ -62,7 +69,7 @@ for (const [side, ref] of [
     files[path] = hash(bytes);
   }
   const binary = join(dir, "normalize");
-  execFileSync(rustc, [
+  const recipe = [
     "--edition",
     "2024",
     "-C",
@@ -70,10 +77,16 @@ for (const [side, ref] of [
     "-C",
     "codegen-units=1",
     join(dir, "main.rs"),
-    "-o",
-    binary,
-  ]);
-  sources[side] = { sha, files, binarySha256: hash(readFileSync(binary)) };
+  ];
+  execFileSync(rustc, [...recipe, "-o", binary]);
+  const allocationBinary = join(dir, "normalize-allocations");
+  execFileSync(rustc, [...recipe, "--cfg", "allocation_probe", "-o", allocationBinary]);
+  sources[side] = {
+    sha,
+    files,
+    binarySha256: hash(readFileSync(binary)),
+    allocationBinarySha256: hash(readFileSync(allocationBinary)),
+  };
 }
 const raw: Array<{
   side: string;
@@ -117,14 +130,32 @@ const summary = sizes.map((size) => {
     headMs = ms("head");
   return { size, baseMs, headMs, speedup: baseMs / headMs };
 });
+const allocations = sizes.flatMap((size) =>
+  ["base", "head"].map((side) => {
+    const result = spawnSync(join(out, side, "normalize-allocations"), [String(size)], {
+      encoding: "utf8",
+      timeout: 120_000,
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stderr);
+    const row = JSON.parse(result.stdout) as Record<string, number>;
+    assert.equal(row.names, size);
+    assert.equal(row.pieces, size * 3 + 1);
+    return { side, size, ...row };
+  }),
+);
 const report = {
   scope:
     "actual source mapping normalization only; fresh process per sample; full analytical output oracle; OS page cache not evicted",
   compiler,
   harnessSha256: hash(harness),
+  allocationProbeSha256: hash(allocationProbe),
+  allocationScope:
+    "separate instrumented process; System requested heap bytes during normalization, input allocated before counters reset; excludes fixture generation and oracle; not RSS/PSS",
   sources,
   raw,
   summary,
+  allocations,
 };
 writeFileSync(join(out, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
 process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);

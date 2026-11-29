@@ -62,7 +62,9 @@ fn normalize_with<Index: RangeIndex>(mut candidates: Vec<SpanCandidate>) -> Vec<
             accepted.push(candidate);
             continue;
         }
-        for piece in split_original_overlaps(candidate, &mut overlaps) {
+        let pieces = split_original_overlaps(candidate, &mut overlaps);
+        accepted.reserve(pieces.len());
+        for piece in pieces {
             generated.insert(&piece.generated);
             original.insert(&piece.original);
             accepted.push(piece);

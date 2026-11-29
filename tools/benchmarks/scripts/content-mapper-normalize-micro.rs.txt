@@ -20,6 +20,8 @@ struct SpanCandidate {
 }
 
 struct ContentMapperSpan([usize; 6]);
+#[cfg(allocation_probe)]
+mod allocations;
 mod span_normalize;
 
 fn main() {
@@ -41,9 +43,13 @@ fn main() {
         original: 0..end,
         kind: ContentMapperSpanKind::Verbatim,
     });
+    #[cfg(allocation_probe)]
+    let allocation_start = allocations::begin();
     let start = Instant::now();
     let output = black_box(span_normalize::normalize(black_box(input)));
     let nanos = start.elapsed().as_nanos();
+    #[cfg(allocation_probe)]
+    let allocation_counts = allocations::finish(allocation_start);
     let rows = output
         .into_iter()
         .map(|span| (span.generated, span.original, span.kind))
@@ -75,6 +81,15 @@ fn main() {
         ContentMapperSpanKind::Verbatim,
     ));
     assert_eq!(rows, expected);
+    #[cfg(allocation_probe)]
+    {
+        let [initial, peak, extra, calls, bytes] = allocation_counts;
+        println!(
+            "{{\"names\":{names},\"pieces\":{},\"initialLiveBytes\":{initial},\"peakLiveBytes\":{peak},\"extraLiveBytes\":{extra},\"allocationCalls\":{calls},\"allocatedBytes\":{bytes}}}",
+            rows.len()
+        );
+    }
+    #[cfg(not(allocation_probe))]
     println!(
         "{{\"names\":{names},\"pieces\":{},\"nanos\":{nanos}}}",
         rows.len()

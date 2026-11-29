@@ -30,35 +30,38 @@ pub(super) fn split_original_overlaps(
     overlaps.sort_unstable_by_key(|span| span.start);
     let mut remaining = overlaps.iter().peekable();
     let mut furthest_end = 0;
-    boundaries
-        .windows(2)
-        .filter_map(|window| {
-            let &[start, end] = window else {
-                return None;
-            };
-            while remaining.peek().is_some_and(|span| span.start < start) {
-                if let Some(span) = remaining.next() {
-                    furthest_end = furthest_end.max(span.end);
-                }
+    let pieces = boundaries.windows(2).filter_map(move |window| {
+        let &[start, end] = window else {
+            return None;
+        };
+        while remaining.peek().is_some_and(|span| span.start < start) {
+            if let Some(span) = remaining.next() {
+                furthest_end = furthest_end.max(span.end);
             }
-            let crosses_start = furthest_end > start;
-            while remaining.peek().is_some_and(|span| span.start == start) {
-                if let Some(span) = remaining.next() {
-                    furthest_end = furthest_end.max(span.end);
-                }
+        }
+        let crosses_start = furthest_end > start;
+        while remaining.peek().is_some_and(|span| span.start == start) {
+            if let Some(span) = remaining.next() {
+                furthest_end = furthest_end.max(span.end);
             }
-            (!crosses_start && furthest_end <= end).then(|| {
-                let original = start..end;
-                let offset = start - candidate.original.start;
-                SpanCandidate {
-                    generated: candidate.generated.start + offset
-                        ..candidate.generated.start + offset + original.len(),
-                    original,
-                    kind: ContentMapperSpanKind::Verbatim,
-                }
-            })
+        }
+        (!crosses_start && furthest_end <= end).then(|| {
+            let original = start..end;
+            let offset = start - candidate.original.start;
+            SpanCandidate {
+                generated: candidate.generated.start + offset
+                    ..candidate.generated.start + offset + original.len(),
+                original,
+                kind: ContentMapperSpanKind::Verbatim,
+            }
         })
-        .collect()
+    });
+    // Count before allocating: a giant line otherwise doubles a nearly full
+    // result buffer, while crossing intervals may produce few or no pieces.
+    // Both passes are linear and only the second materializes the rows.
+    let mut output = Vec::with_capacity(pieces.clone().count());
+    output.extend(pieces);
+    output
 }
 
 /// The original all-pairs implementation, independent of the sweep. The
