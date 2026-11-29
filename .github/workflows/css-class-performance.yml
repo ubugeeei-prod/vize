@@ -1,6 +1,10 @@
 name: CSS authored-class corpus and performance
 on:
   workflow_dispatch:
+    inputs:
+      head:
+        type: string
+        default: 3222ed0dc65e194f3839b57a124ce1c25af71a64
 permissions:
   contents: read
 env:
@@ -20,7 +24,7 @@ jobs:
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: c8a4019f76edec1d54ab3bbf330df88d9da11970
+          ref: ${{ inputs.head || '3222ed0dc65e194f3839b57a124ce1c25af71a64' }}
           path: head
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with:
