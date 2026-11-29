@@ -19,7 +19,9 @@ pub(super) fn slot_v_pre_interpolates(source: &str, ops: &[vize_l2::op::Op<'_>])
             .branches
             .iter()
             .any(|branch| slot_v_pre_interpolates(source, &branch.region.ops)),
-        vize_l2::op::Op::For(for_op) => slot_v_pre_interpolates(source, &for_op.region.ops),
+        vize_l2::op::Op::For(for_op) => for_op
+            .regions()
+            .any(|region| slot_v_pre_interpolates(source, &region.ops)),
         vize_l2::op::Op::OriginalFor(for_op) => slot_v_pre_interpolates(source, &for_op.region.ops),
         _ => false,
     })
@@ -33,7 +35,9 @@ fn has_interpolation(ops: &[vize_l2::op::Op<'_>]) -> bool {
             .branches
             .iter()
             .any(|branch| has_interpolation(&branch.region.ops)),
-        vize_l2::op::Op::For(for_op) => has_interpolation(&for_op.region.ops),
+        vize_l2::op::Op::For(for_op) => for_op
+            .regions()
+            .any(|region| has_interpolation(&region.ops)),
         vize_l2::op::Op::OriginalFor(for_op) => has_interpolation(&for_op.region.ops),
         _ => false,
     })

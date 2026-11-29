@@ -29073,5 +29073,37 @@
         "languageParity": "not-claimed"
       }
     }
+  ],
+  "levelConsumerCases": [
+    {
+      "id": "linter/l2-host-empty-12557",
+      "state": "active",
+      "adapter": "l2-region-consumer-v1",
+      "fixture": {
+        "path": "tests/_fixtures/tsrx/mount/empty-consumers.tsrx",
+        "sha256": "d193b6b19f5dcf4882567536b96904978c7af2b744608289547692e83a2fa185"
+      },
+      "sources": [
+        {
+          "path": "crates/vize_patina/src/plugin_batch/document.rs",
+          "before": "55f7b608a3d49f1276a1e61f5e4769aa872babb512cbc04acb5edf60bb44c9dc",
+          "after": "848674b734d4ec58a06b3d7c9bd1050b01601d1ccafc4dc4de11a3a94f922bed"
+        },
+        {
+          "path": "crates/vize_patina/src/plugin_batch/document/host_empty_tests.rs",
+          "before": null,
+          "after": "c9a1db015890fcae10a3a5b9def532dfd9d4fc46fe045b2e6d152d89470a47e8"
+        }
+      ],
+      "tests": [
+        {
+          "package": "vize_patina",
+          "target": "lib",
+          "selector": "plugin_batch::document::host_empty_tests::host_empty_nodes_keep_page_ids_without_inheriting_item_aliases",
+          "source": "crates/vize_patina/src/plugin_batch/document/host_empty_tests.rs",
+          "sha256": "c9a1db015890fcae10a3a5b9def532dfd9d4fc46fe045b2e6d152d89470a47e8"
+        }
+      ]
+    }
   ]
 }
