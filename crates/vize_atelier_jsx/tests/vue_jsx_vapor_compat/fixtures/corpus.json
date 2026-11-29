@@ -19726,7 +19726,7 @@
     },
     {
       "id": "events/capture-passive-handler-updates",
-      "source": "const App = () => <main><button onClickCapturePassive={state.phase === 0 ? undefined : state.phase === 1 ? () => { state.log += \"A\" } : state.phase === 2 ? [() => { state.log += \"B\" }, () => { state.log += \"C\" }] : () => { state.log += \"D\" }}>go</button><span>{state.log}</span></main>;",
+      "source": "const App = () => <main><button onClickCapturePassiveCapturePassive={state.phase === 0 ? undefined : state.phase === 1 ? () => { state.log += \"A\" } : state.phase === 2 ? [() => { state.log += \"B\" }, () => { state.log += \"C\" }] : () => { state.log += \"D\" }}>go</button><span>{state.log}</span></main>;",
       "initial": {
         "phase": 0,
         "log": ""

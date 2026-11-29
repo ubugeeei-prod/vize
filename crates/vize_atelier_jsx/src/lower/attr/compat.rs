@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::{JSXAttribute, JSXAttributeName, JSXAttributeValue};
 use oxc_span::{GetSpan, Span};
-use vize_l0::String;
+use vize_l0::{SmallVec, String};
 use vize_relief::{DirectiveNode, PropNode, SourceLocation};
 
 use crate::lower::Lowerer;
@@ -109,7 +109,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
 /// Returns `None` for names without an `on<Event>` shape, without any
 /// recognized trailing modifier, or whose only content is modifiers (so bare
 /// `onCapture` / `onOnce` keep their plain-bind behavior).
-pub(super) fn split_on_event_modifiers(name: &str) -> Option<(String, std::vec::Vec<&str>)> {
+pub(super) fn split_on_event_modifiers(name: &str) -> Option<(String, SmallVec<[&str; 3]>)> {
     // Require an `on` prefix immediately followed by an uppercase event char.
     let rest = name.strip_prefix("on")?;
     if !rest.chars().next()?.is_ascii_uppercase() {
@@ -118,7 +118,7 @@ pub(super) fn split_on_event_modifiers(name: &str) -> Option<(String, std::vec::
 
     // Peel recognized option modifiers off the END, preserving source order.
     let mut event = rest;
-    let mut mods = std::vec::Vec::new();
+    let mut mods = SmallVec::new();
     loop {
         let modifier = if let Some(head) = event.strip_suffix("Capture") {
             event = head;
