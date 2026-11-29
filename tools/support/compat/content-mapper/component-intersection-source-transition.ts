@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { beforeComponentIntersectionLayoutSource } from "./component-intersection-layout-transition.ts";
 
 type Identity = { bytes: number; sha256: string; wholeUtf8: string };
 type Entry = {
@@ -106,6 +107,7 @@ export function componentIntersectionSourceRecords(): readonly ComponentIntersec
  * must authenticate them; there is no prefix, regex or partial-body admission.
  */
 export function beforeComponentIntersectionSource(path: string, current: string): string {
+  current = beforeComponentIntersectionLayoutSource(path, current);
   for (const record of loadRecords()) {
     const entry = record.files.find((entry) => entry.path === path);
     if (entry && identity(current).sha256 === entry.after.sha256) {
