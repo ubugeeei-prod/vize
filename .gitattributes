@@ -292,3 +292,7 @@ tools/benchmarks/fixtures/client-vue-resolution-13795/** -text
 tests/_fixtures/differential/compiler/imported-props-aliased-specifier/** -text
 tests/_fixtures/differential/compiler/imported-props-module-scoped-names/** -text
 tests/_fixtures/differential/compiler/vue-declaration-props-13577/** -text
+
+# The observer retains these complete historical source bytes on every host.
+tools/benchmarks/observers/patina-native.rs text eol=lf
+tools/benchmarks/scripts/patina-native-observation/plan.ts text eol=lf

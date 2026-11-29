@@ -3,9 +3,9 @@
 The owned `03-patina-native.yml` workflow compares exact product revisions on one
 16-vCPU Linux host. Its initial pair is `d1af7acf2062a54ab7ece3768187de79d2aa2638`
 to `b9e07b64da3cdfdd14245a8f238f29ef03dd77c8`: adding the two configured native
-callbacks and retaining the existing callback order. The workflow starts on this
-observer PR; once available on the default branch, dispatch accepts exact source
-SHAs. It does not change existing product checks or their runner selection.
+callbacks and retaining the existing callback order. The experiment is manual-only;
+workflow dispatch accepts exact source SHAs. Pull-request updates do not repeat
+the historical comparison. Existing product checks and their runner selection stay intact.
 
 Both clean checkouts build the normal locked release CLI graph independently.
 The unchanged observer links to the actual Patina, L0 and serde_json rlibs emitted

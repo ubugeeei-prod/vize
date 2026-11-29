@@ -2,17 +2,6 @@
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Patina native API observations
 on:
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-    paths:
-      - .github/workflows/03-patina-native.yml
-      - tools/config/pkl/workflows/performance/03-patina-native.pkl
-      - tools/benchmarks/observers/patina-native*
-      - tools/benchmarks/scripts/patina-native-observation.ts
-      - tools/benchmarks/scripts/patina-native-observation/**
   workflow_dispatch:
     inputs:
       base_sha:
@@ -44,7 +33,7 @@ env:
 jobs:
   observe:
     name: Native API packet and resource observations
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'p1/patina-native-observer-20261128'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 180
     steps:
