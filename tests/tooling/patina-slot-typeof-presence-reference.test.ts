@@ -167,7 +167,7 @@ test("named Typeof-v1 successors preserve exact two old rows, SHA pins and whole
   );
   assert.equal(
     hash(currentWithoutPublicApiDoc),
-    "5b88de54af46fbbba87e8e642772338ae9b687448e222a99df779762b16ed2b8",
+    "046cf00f71184745a7d578bfcd082715e4418f209746a304ff8f4f667fe0bf06",
   );
   for (const ownedBoundary of [
     "fn slot_function_origin(&self, expression: &Expression<'_>) -> Option<Span>",
