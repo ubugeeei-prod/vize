@@ -14,7 +14,8 @@ mod value;
 use compat::split_on_event_modifiers;
 
 use oxc_ast::ast::{
-    JSXAttribute, JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXSpreadAttribute,
+    Expression, JSXAttribute, JSXAttributeItem, JSXAttributeName, JSXAttributeValue,
+    JSXSpreadAttribute,
 };
 use oxc_span::{GetSpan, Span};
 use vize_l0::{Box, Vec, is_builtin_directive};
@@ -150,8 +151,17 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                         // arrays and absent handlers. Keep the option suffix
                         // on the binding so `setListener` owns normalization,
                         // replacement and the lifetime of a once listener.
-                        if !self.listener_values.selects(self.current_output_mode)
-                            && let Some((ev, mods)) = split_on_event_modifiers(name)
+                        // A literal callback already has the right call shape
+                        // and needs no reactive listener-value effect.
+                        let listener_value = self.listener_values.selects(self.current_output_mode)
+                            && !container.expression.as_expression().is_some_and(|value| {
+                                matches!(
+                                    value.get_inner_expression(),
+                                    Expression::ArrowFunctionExpression(_)
+                                        | Expression::FunctionExpression(_)
+                                )
+                            });
+                        if !listener_value && let Some((ev, mods)) = split_on_event_modifiers(name)
                         {
                             self.von_modifier_prop(&ev, attr.name.span(), span, &mods, loc)
                         } else {
