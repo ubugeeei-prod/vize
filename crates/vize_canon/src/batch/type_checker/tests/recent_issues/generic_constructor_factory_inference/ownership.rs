@@ -213,7 +213,7 @@ pub(super) fn assert_roles(
     let allocator = vize_carton::Allocator::default();
     let parsed = Parser::new(&allocator, &output.text, SourceType::tsx()).parse();
     assert!(!parsed.panicked);
-    assert_eq!(parsed.diagnostics, []);
+    assert!(parsed.diagnostics.is_empty(), "{:#?}", parsed.diagnostics);
     let mut owners = Owners {
         text: &output.text,
         callback,
