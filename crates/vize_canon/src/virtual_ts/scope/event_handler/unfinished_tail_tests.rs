@@ -65,15 +65,15 @@ fn valid_statement_handler_tails_keep_all_statements_without_diagnostics() {
                 .iter()
                 .filter_map(|span| {
                     let [generated, length, original, original_length, kind, _] = span.0;
-                    (original == authored_start && original_length == value.len() && kind == 0)
-                        .then(|| {
-                            (
-                                transformed.text.get(generated..generated + length),
-                                original,
-                                original_length,
-                                kind,
-                            )
-                        })
+                    if original != authored_start || original_length != value.len() || kind != 0 {
+                        return None;
+                    }
+                    Some((
+                        transformed.text.get(generated..generated + length),
+                        original,
+                        original_length,
+                        kind,
+                    ))
                 })
                 .collect();
             assert_eq!(
