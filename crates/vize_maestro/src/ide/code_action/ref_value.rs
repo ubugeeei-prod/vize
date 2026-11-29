@@ -16,13 +16,30 @@ use crate::virtual_code::BlockType;
 
 const VALUE: &str = ".value";
 
+#[cfg(feature = "experimental-setup-actions")]
+pub(super) fn requested_ref_names<'c>(ctx: &'c IdeContext) -> [Option<&'c str>; 2] {
+    let cursor = identifier_at_cursor(&ctx.content, ctx.offset).map(|(_, name)| name);
+    let receiver = value_access_at(&ctx.content, ctx.offset).and_then(|dot| {
+        ctx.content
+            .get(..dot)
+            .and_then(|prefix| identifier_at_cursor(prefix, prefix.len()))
+            .map(|(_, receiver)| receiver)
+    });
+    [cursor, receiver]
+}
+
 impl CodeActionService {
     /// Offer an "Unwrap `.value`" quick fix when the cursor sits on the
     /// `.value` segment of a reactive ref access in script context. Useful
     /// when the user copies template code (where refs auto-unwrap) into
     /// script and the trailing `.value` is now redundant — or when they
     /// pass `count.value` to a function that expects the wrapper itself.
-    pub(super) fn collect_unwrap_value(ctx: &IdeContext) -> Vec<CodeActionOrCommand> {
+    pub(super) fn collect_unwrap_value(
+        ctx: &IdeContext,
+        #[cfg(feature = "experimental-setup-actions")] products: Option<
+            &super::script_products::SetupActionProducts<'_, '_>,
+        >,
+    ) -> Vec<CodeActionOrCommand> {
         if !in_script(ctx) {
             return Vec::new();
         }
@@ -37,7 +54,12 @@ impl CodeActionService {
         else {
             return Vec::new();
         };
-        if !is_reactive_ref_in_script(ctx, receiver) {
+        if !is_reactive_ref_in_script(
+            ctx,
+            receiver,
+            #[cfg(feature = "experimental-setup-actions")]
+            products,
+        ) {
             return Vec::new();
         }
         let start = position(&ctx.content, dot);
@@ -55,7 +77,12 @@ impl CodeActionService {
     /// identifier that resolves to a reactive ref in script context. This is
     /// the most common Vue fix-up; complementary actions (unwrap, add to
     /// defineEmits, etc.) follow the same shape and will land in follow-ups.
-    pub(super) fn collect_wrap_with_value(ctx: &IdeContext) -> Vec<CodeActionOrCommand> {
+    pub(super) fn collect_wrap_with_value(
+        ctx: &IdeContext,
+        #[cfg(feature = "experimental-setup-actions")] products: Option<
+            &super::script_products::SetupActionProducts<'_, '_>,
+        >,
+    ) -> Vec<CodeActionOrCommand> {
         // Only activate on script blocks — refs in template are auto-unwrapped.
         if !in_script(ctx) {
             return Vec::new();
@@ -63,7 +90,13 @@ impl CodeActionService {
         let Some((range, identifier)) = identifier_at_cursor(&ctx.content, ctx.offset) else {
             return Vec::new();
         };
-        if !is_ref_read(&ctx.content, range.clone()) || !is_reactive_ref_in_script(ctx, identifier)
+        if !is_ref_read(&ctx.content, range.clone())
+            || !is_reactive_ref_in_script(
+                ctx,
+                identifier,
+                #[cfg(feature = "experimental-setup-actions")]
+                products,
+            )
         {
             return Vec::new();
         }
@@ -152,7 +185,17 @@ fn quick_fix(
 /// True when `name` resolves to a Vue ref (Ref / ShallowRef / ToRef /
 /// ComputedRef) declared anywhere in the SFC's script-setup block. Used to
 /// decide whether "Wrap with `.value`" makes sense at the cursor.
-fn is_reactive_ref_in_script(ctx: &IdeContext, name: &str) -> bool {
+pub(super) fn is_reactive_ref_in_script(
+    ctx: &IdeContext,
+    name: &str,
+    #[cfg(feature = "experimental-setup-actions")] products: Option<
+        &super::script_products::SetupActionProducts<'_, '_>,
+    >,
+) -> bool {
+    #[cfg(feature = "experimental-setup-actions")]
+    if let Some(answer) = products.and_then(|products| products.is_reactive_ref(name)) {
+        return answer;
+    }
     use vize_croquis::reactivity::ReactiveKind;
     let Some(descriptor) = ctx.descriptor() else {
         return false;

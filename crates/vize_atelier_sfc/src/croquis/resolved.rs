@@ -158,6 +158,7 @@ fn define_props_type_args(croquis: &Croquis) -> Option<vize_carton::CompactStrin
     ))
 }
 
+#[inline(never)]
 pub(super) fn merge_resolved(
     parses: Option<&ScriptParses<'_>>,
     croquis: &mut Croquis,

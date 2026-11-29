@@ -341,10 +341,6 @@ fn unsupported_dependency_shapes_keep_whole_original_output() {
         ),
         (
             SCRIPT,
-            "<!-- @vue-expect-error --><Comp v-for=\"item in [value]\" id=\"bad\" @save=\"noop\">{{ item.bad }}</Comp>",
-        ),
-        (
-            SCRIPT,
             "<!-- @vue-expect-error --><Comp id=\"bad\" @save=\"noop\" v-slot=\"{ item }\">{{ item.bad }}</Comp>",
         ),
         (

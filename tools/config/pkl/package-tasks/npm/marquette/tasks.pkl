@@ -4,6 +4,7 @@ tasks {
   ["build"] {
     module.run("vp", List("pack"))
     module.run("node", List("scripts/check-size.ts"))
+    module.run("node", List("scripts/check-documentation.ts"))
   }
   ["check"] {
     module.run("vp", List(

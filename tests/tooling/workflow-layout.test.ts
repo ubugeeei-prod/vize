@@ -73,6 +73,11 @@ const smallRunnerJobs: Readonly<Record<string, readonly string[]>> = {
   "title-policy.yml": ["issue-pr-title-policy"],
 };
 const smallRunner = "blacksmith-4vcpu-ubuntu-2404";
+const pairedQualificationRunner = "blacksmith-16vcpu-ubuntu-2404";
+const pairedQualificationJobs: Readonly<Record<string, string>> = {
+  "07-native-script-checker-products.yml": "native-script-checker-products",
+  "07-script-import-products.yml": "original-import-products",
+};
 // Jobs that run at most 8 ways take the 16-vCPU validation pool instead of a
 // 32-vCPU slot.
 const validationPoolJobs: Readonly<Record<string, readonly string[]>> = {
@@ -102,10 +107,41 @@ function workflowRunnerLabels(
   assert.ok(isRecord(workflow) && isRecord(workflow.jobs), "workflow must define jobs");
   return Object.entries(workflow.jobs).flatMap(([id, value]) => {
     assert.ok(isRecord(value), "workflow job must be a mapping");
+    if (pairedQualificationJobs[file] === id && value["runs-on"] === pairedQualificationRunner) {
+      assert.equal(value["timeout-minutes"], 30);
+      assert.deepEqual(value.env, {
+        CARGO_BUILD_JOBS: "12",
+        CARGO_INCREMENTAL: "0",
+        RUST_MIN_STACK: "16777216",
+        RUSTUP_TOOLCHAIN: "1.100.0",
+      });
+      assert.equal(value.strategy, undefined);
+      assert.equal(value["continue-on-error"], undefined);
+      return [];
+    }
     const sourceRunner = sourceRunnerChanges.find(
       (row) => row.workflow === `.github/workflows/${file}` && row.job === id,
     );
     if (sourceRunner && sourceRunner.after === value["runs-on"]) return [];
+    if (file === "03-imported-props.yml" && id === "measure") {
+      // This native comparison deliberately reproduces 16-worker contention
+      // and qualifies the original Windows host through a fixed choice.
+      assert.equal(
+        value["runs-on"],
+        "${{ inputs.platform == 'windows' && 'blacksmith-32vcpu-windows-2025' || 'blacksmith-16vcpu-ubuntu-2404' }}",
+      );
+      const on = workflow.on;
+      assert.ok(isRecord(on) && isRecord(on.workflow_dispatch));
+      const inputs = on.workflow_dispatch.inputs;
+      assert.ok(isRecord(inputs) && isRecord(inputs.platform));
+      assert.deepEqual(inputs.platform, {
+        description: "Native host for the exact-source comparison",
+        type: "choice",
+        options: ["linux", "windows"],
+        default: "linux",
+      });
+      return [];
+    }
     if (file === "03-vite-client-resolution.yml" && id === "measure") {
       assert.equal(value["runs-on"], "${{ matrix.runner }}");
       assert.ok(isRecord(value.strategy));
@@ -229,6 +265,30 @@ jobs:
   );
 });
 
+test("imported-props qualification keeps the exact reviewed hosts and selector", () => {
+  const file = "03-imported-props.yml";
+  const source = readRepoFile(`.github/workflows/${file}`);
+  assert.deepEqual(workflowRunnerLabels(source, [], file), []);
+  const changed: [readonly string[], unknown][] = [
+    [["jobs", "measure", "runs-on"], "blacksmith-32vcpu-ubuntu-2404"],
+    [["jobs", "measure", "runs-on"], "${{ inputs.runner }}"],
+    [["on", "workflow_dispatch", "inputs", "platform", "type"], "string"],
+    [["on", "workflow_dispatch", "inputs", "platform", "default"], "windows"],
+    [
+      ["on", "workflow_dispatch", "inputs", "platform", "options"],
+      ["linux", "windows", "unreviewed"],
+    ],
+  ];
+  for (const [keys, value] of changed) {
+    const document = parseDocument(source);
+    document.setIn([...keys], value);
+    assert.throws(() => workflowRunnerLabels(document.toString(), [], file));
+  }
+  for (const label of ["blacksmith-16vcpu-ubuntu-2404", "blacksmith-32vcpu-windows-2025"]) {
+    assert.throws(() => workflowRunnerLabels(source.replace(label, "unreviewed-runner"), [], file));
+  }
+});
+
 test("the validation pool accepts only exact reviewed source job selectors", () => {
   const missing = "jobs:\n  planner: {}\n";
   assert.throws(() => workflowRunnerLabels(missing, ["planner"], "unreviewed.yml"));
@@ -242,6 +302,37 @@ test("the validation pool accepts only exact reviewed source job selectors", () 
       [job(row.job), "unreviewed.yml"],
     ])
       assert.throws(() => assert.deepEqual(workflowRunnerLabels(source!, [], filename), []));
+  }
+});
+
+test("paired qualification runners require exact owned selectors and execution contracts", () => {
+  for (const [file, id] of Object.entries(pairedQualificationJobs)) {
+    const source = `jobs:
+  ${id}:
+    runs-on: ${pairedQualificationRunner}
+    timeout-minutes: 30
+    env:
+      CARGO_BUILD_JOBS: "12"
+      CARGO_INCREMENTAL: "0"
+      RUST_MIN_STACK: "16777216"
+      RUSTUP_TOOLCHAIN: "1.100.0"
+`;
+    assert.deepEqual(workflowRunnerLabels(source, [], file), []);
+    for (const [before, after] of [
+      ["timeout-minutes: 30", "timeout-minutes: 31"],
+      ['CARGO_BUILD_JOBS: "12"', 'CARGO_BUILD_JOBS: "24"'],
+      ['CARGO_INCREMENTAL: "0"', 'CARGO_INCREMENTAL: "1"'],
+      ['RUST_MIN_STACK: "16777216"', 'RUST_MIN_STACK: "8388608"'],
+      ['RUSTUP_TOOLCHAIN: "1.100.0"', 'RUSTUP_TOOLCHAIN: "stable"'],
+      ["    env:", "    continue-on-error: true\n    env:"],
+      ["    env:", "    strategy: {}\n    env:"],
+    ])
+      assert.throws(() => workflowRunnerLabels(source.replace(before!, after!), [], file));
+    for (const [changed, filename] of [
+      [source.replace(id, "unreviewed"), file],
+      [source, "unreviewed.yml"],
+    ])
+      assert.throws(() => assert.deepEqual(workflowRunnerLabels(changed!, [], filename), []));
   }
 });
 

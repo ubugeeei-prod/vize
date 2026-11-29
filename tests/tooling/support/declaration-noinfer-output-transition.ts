@@ -8,6 +8,10 @@ import {
   currentDefaultNativeType,
   previousDefaultNativeType,
 } from "../../../tools/support/compat/content-mapper/with-defaults-undefined-transition.ts";
+import {
+  jsxUnionSpreadGeneratedEdits,
+  jsxUnionSpreadHelperEdit,
+} from "../../../tools/support/compat/content-mapper/jsx-union-spread-transition.ts";
 
 type Identity = { sha256: string; bytes: number };
 type Output = {
@@ -50,9 +54,36 @@ assert.equal(
  */
 export function noinferOutputTransition(current: Buffer, direction: "forward" | "inverse"): Buffer {
   // #13179 is newer: undo it before this layer and replay it after.
+  // The TSX union-spread source is newer still: undo it first, replay it last.
   if (direction === "inverse")
-    return noinferOnly(withDefaultsUndefined(current, "inverse"), direction);
-  return withDefaultsUndefined(noinferOnly(current, direction), "forward");
+    return noinferOnly(
+      withDefaultsUndefined(jsxUnionSpread(current, "inverse"), "inverse"),
+      direction,
+    );
+  return jsxUnionSpread(
+    withDefaultsUndefined(noinferOnly(current, direction), "forward"),
+    "forward",
+  );
+}
+
+/**
+ * The union-spread helper text and constructor edits of a declaration output
+ * snapshot, which holds each output as an escaped JSON string.
+ */
+function jsxUnionSpread(current: Buffer, direction: "forward" | "inverse"): Buffer {
+  let text = current.toString("utf8");
+  const escaped = (value: string) => JSON.stringify(value).slice(1, -1);
+  const helper = jsxUnionSpreadHelperEdit();
+  for (const edit of [helper, ...jsxUnionSpreadGeneratedEdits()]) {
+    const [from, to] = (
+      direction === "forward" ? [edit.before, edit.after] : [edit.after, edit.before]
+    ).map(escaped);
+    const count = text.split(from!).length - 1;
+    if (edit === helper) assert.ok(count <= 1, "one union-spread helper declaration");
+    assert.equal(text.split(to!).length - 1, 0);
+    text = text.replaceAll(from!, () => to!);
+  }
+  return Buffer.from(text);
 }
 
 /** The #13179 `$DefaultNativeType` line of a declaration helper output, when it holds one. */

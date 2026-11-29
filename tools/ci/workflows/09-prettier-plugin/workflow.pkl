@@ -27,7 +27,9 @@ concurrency {
 env {
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
   CARGO_TERM_COLOR = "always"
-  SOURCE_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+  // Qualify the revision whose scripts run: on pull requests that is the merge
+  // ref, so the consumer harness always matches the staged comparison script.
+  SOURCE_SHA = "${{ github.workflow_sha }}"
 }
 jobs {
   `source-native` {

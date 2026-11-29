@@ -1,3 +1,4 @@
+use crate::compile::for_alias_spans::locate_for_composed_map;
 use vize_atelier_core::{
     CompilerError, RootNode,
     codegen::{
@@ -192,18 +193,25 @@ pub(in crate::compile) fn compile_template_inner_with_sections_captured<'a, C: C
         )
     });
     let codegen_result = match l2_emit {
-        Some(result) => source_map::attach_compat_map(
-            &root,
-            &codegen_opts,
-            codegen_experimental_options,
-            no_slotted,
-            development,
-            result,
-        )
-        .finish(capture),
+        // L2 emitted with a map requested: the compatibility generator builds it.
+        Some(result) => {
+            locate_for_composed_map(&mut root, source);
+            source_map::attach_compat_map(
+                &root,
+                &codegen_opts,
+                codegen_experimental_options,
+                no_slotted,
+                development,
+                result,
+            )
+            .finish(capture)
+        }
         None => {
-            if use_l2_emit && codegen_opts.source_map {
-                selection::record(Err(DomLegacyReason::EmitRefused));
+            if codegen_opts.source_map {
+                if use_l2_emit {
+                    selection::record(Err(DomLegacyReason::EmitRefused));
+                }
+                locate_for_composed_map(&mut root, source);
             }
             capture.finish(|| {
                 CaptureOutcome::Legacy(String::from(
