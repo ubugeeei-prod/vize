@@ -1,6 +1,7 @@
 use vize_l0::ToCompactString;
 
 use crate::diagnostic::Severity;
+use crate::linter::PendingLintResult;
 use crate::linter::config::{LintResult, Linter};
 
 impl Linter {
@@ -19,6 +20,7 @@ impl Linter {
             0,
             &mut result,
         );
+        let mut result: PendingLintResult = result.into();
         #[cfg(not(target_arch = "wasm32"))]
         super::super::native_type_aware::plain_module::append_plain_module_type_diagnostics(
             self,
@@ -35,7 +37,7 @@ impl Linter {
     pub(super) fn finish_script_result(
         &self,
         suppression: Option<&crate::context::ScriptSuppression>,
-        mut result: LintResult,
+        mut result: PendingLintResult,
     ) -> LintResult {
         if !self.no_inline_config
             && let Some(suppression) = suppression
@@ -59,6 +61,6 @@ impl Linter {
         result
             .diagnostics
             .sort_unstable_by_key(|diagnostic| (diagnostic.start, diagnostic.end));
-        self.apply_diagnostic_policy(result)
+        self.apply_diagnostic_policy(result.into_public())
     }
 }

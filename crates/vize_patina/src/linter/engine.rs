@@ -18,6 +18,8 @@ mod jsx;
 mod jsx_lowering;
 mod markup;
 mod offset;
+#[cfg(test)]
+mod origin_tests;
 mod parse_diagnostics;
 mod rule_sets;
 mod script;
@@ -47,9 +49,11 @@ use vize_l0::ToCompactString;
 use vize_l0::dialect::VueDialect;
 use vize_l0::profile;
 
+use super::PendingLintResult;
 use super::config::{LintResult, Linter};
 
 use ecosystem_hint::source_may_contain_ecosystem_template_rule;
+pub(crate) use offset::offset_pending_result;
 pub(crate) use offset::offset_result;
 use rule_sets::SHARED_SFC_DESCRIPTOR_RULES;
 
@@ -124,7 +128,7 @@ impl Linter {
             &'a vize_atelier_sfc::SfcDescriptor<'a>,
             &'a dyn crate::linter::sfc_scripts::ScriptParses,
         )>,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let capacity = (source.len() * 2).max(self.initial_capacity);
         let allocator = Allocator::with_capacity(capacity);
         let script_allocator = oxc_allocator::Allocator::default();
@@ -186,10 +190,10 @@ impl Linter {
 
         let error_count = ctx.error_count();
         let warning_count = ctx.warning_count();
-        let mut diagnostics = ctx.into_diagnostics();
+        let mut diagnostics = ctx.into_entries();
         diagnostics.sort_unstable_by_key(|diagnostic| (diagnostic.start, diagnostic.end));
 
-        LintResult {
+        PendingLintResult {
             filename: filename.to_compact_string(),
             diagnostics,
             error_count,
@@ -197,27 +201,11 @@ impl Linter {
         }
     }
 
-    pub(crate) fn merge_lint_results(
-        mut template_result: LintResult,
-        mut sfc_result: LintResult,
-    ) -> LintResult {
-        if sfc_result.diagnostics.is_empty() {
-            return template_result;
-        }
-
-        if template_result.diagnostics.is_empty() {
-            return sfc_result;
-        }
-
-        template_result.error_count += sfc_result.error_count;
-        template_result.warning_count += sfc_result.warning_count;
-        template_result
-            .diagnostics
-            .append(&mut sfc_result.diagnostics);
-        template_result
-            .diagnostics
-            .sort_unstable_by_key(|diagnostic| (diagnostic.start, diagnostic.end));
-        template_result
+    pub(crate) fn merge_pending_results(
+        left: impl Into<PendingLintResult>,
+        right: impl Into<PendingLintResult>,
+    ) -> PendingLintResult {
+        PendingLintResult::merge(left.into(), right.into())
     }
 
     pub(crate) fn has_resolved_macro_type_demand(&self) -> bool {
@@ -292,7 +280,20 @@ impl Linter {
             filename,
             &mut result,
         );
-        self.apply_diagnostic_policy(result)
+        self.apply_diagnostic_policy(result.into_public())
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn lint_template_pending(&self, source: &str, filename: &str) -> PendingLintResult {
+        let allocator = Allocator::with_capacity((source.len() * 4).max(self.initial_capacity));
+        self.lint_template_with_allocator_config(
+            &allocator,
+            source,
+            filename,
+            true,
+            true,
+            TemplateRuleEnv::bare(VueDialect::Vue),
+        )
     }
 
     fn lint_jsx_without_types(
@@ -300,7 +301,7 @@ impl Linter {
         source: &str,
         filename: &str,
         lang: vize_atelier_jsx::JsxLang,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let capacity = (source.len() * 4).max(self.initial_capacity);
         let allocator = Allocator::with_capacity(capacity);
 
@@ -352,7 +353,8 @@ impl Linter {
             "patina.jsx.parse",
             vize_atelier_jsx::parse_module(&oxc_allocator, source, lang)
         );
-        let mut result = Self::jsx_diagnostics_lint_result(filename, &parsed.diagnostics);
+        let mut result: PendingLintResult =
+            Self::jsx_diagnostics_lint_result(filename, &parsed.diagnostics).into();
 
         if needs_l2 || any_legacy {
             let lowered = profile!(
@@ -368,7 +370,7 @@ impl Linter {
                 let mut lower_diags =
                     Self::jsx_diagnostics_lint_result(filename, lowered.diagnostics());
                 Self::dedupe_against(&mut lower_diags, &result);
-                result = Self::merge_lint_results(result, lower_diags);
+                result = Self::merge_pending_results(result, lower_diags);
             }
 
             for lowered_root in lowered.roots() {
@@ -393,7 +395,7 @@ impl Linter {
                             rules,
                         ),
                     };
-                    result = Self::merge_lint_results(result, markup_result);
+                    result = Self::merge_pending_results(result, markup_result);
                 }
                 if any_legacy {
                     let legacy = self.lint_jsx_fallback_root(
@@ -403,7 +405,7 @@ impl Linter {
                         &lowered_root.root,
                         &legacy_keep_mask,
                     );
-                    result = Self::merge_lint_results(result, legacy);
+                    result = Self::merge_pending_results(result, legacy);
                 }
             }
         }
@@ -427,7 +429,7 @@ impl Linter {
             true,
             TemplateRuleEnv::bare(VueDialect::Vue),
         );
-        self.apply_diagnostic_policy(result)
+        self.apply_diagnostic_policy(result.into_public())
     }
 
     fn lint_template_with_allocator_config(
@@ -438,7 +440,7 @@ impl Linter {
         report_parse_errors: bool,
         gate_semantic_on_fatal_parse: bool,
         env: TemplateRuleEnv<'_>,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         let l2 = profile!(
             "patina.template.l1_parse_lower",
             crate::markup::LintInput::lower_for(allocator, source, env.document_kind)
@@ -466,7 +468,7 @@ impl Linter {
         });
 
         if report_parse_errors {
-            Self::merge_lint_results(parse_result, lint_result)
+            Self::merge_pending_results(parse_result, lint_result)
         } else {
             lint_result
         }
