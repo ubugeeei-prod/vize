@@ -146,13 +146,14 @@ pub(super) fn append_instance(
 pub(super) fn args_frame(
     bound: bool,
     usage_idx: usize,
-    prop_key: &str,
-    raw_key: &str,
-    hoisted: bool,
+    ctx: &super::EmitInferenceContext<'_, '_>,
 ) -> (String, &'static str) {
     if !bound {
         return (String::default(), "");
     }
+    let prop_key = ctx.prop_key;
+    let raw_key = ctx.raw_prop_key;
+    let hoisted = ctx.hoist_shared_preamble;
     let props = cstr!(
         "(typeof __vize_emit_instance_{usage_idx} extends {{ $props: infer __P }} ? __P : {{}})"
     );
