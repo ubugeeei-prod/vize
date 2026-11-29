@@ -1,7 +1,8 @@
 //! Owned plain-module checker work and its static findings.
 
-use super::super::{CorsaTypeAwareSession, LintResult, Linter, TypeAwareFailure};
+use super::super::{CorsaTypeAwareSession, Linter, TypeAwareFailure};
 use super::{Probe, report_probe};
+use crate::linter::PendingLintResult;
 use vize_l0::String;
 
 pub(super) struct PlainQueryPlan {
@@ -10,14 +11,14 @@ pub(super) struct PlainQueryPlan {
 }
 
 pub(in crate::linter) struct PreparedPlainModule {
-    result: LintResult,
+    result: PendingLintResult,
     plan: Option<PlainQueryPlan>,
     apply_severity: bool,
 }
 
 impl PreparedPlainModule {
     pub(super) fn new(
-        result: LintResult,
+        result: PendingLintResult,
         plan: Option<PlainQueryPlan>,
         apply_severity: bool,
     ) -> Self {
@@ -48,7 +49,8 @@ impl PreparedPlainModule {
             .collect::<Vec<_>>();
         let probes = session.probe_types_at_offsets(&plan.content, &requests)?;
         for ((_, kind), probe) in plan.probes.iter().zip(probes) {
-            report_probe(&mut self.result, kind, probe.as_ref());
+            self.result
+                .append_rules_with(|rules| report_probe(rules, kind, probe.as_ref()));
         }
         Ok(())
     }
@@ -57,11 +59,12 @@ impl PreparedPlainModule {
         mut self,
         linter: &Linter,
         failure: Option<TypeAwareFailure>,
-    ) -> LintResult {
+    ) -> PendingLintResult {
         if self.plan.is_some()
             && let Some(failure) = failure
         {
-            super::super::push_type_aware_failure(&mut self.result, failure);
+            self.result
+                .append_rules_with(|rules| super::super::push_type_aware_failure(rules, failure));
         }
         if self.apply_severity {
             super::super::super::severity::apply_severity_overrides(

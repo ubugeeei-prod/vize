@@ -149,6 +149,13 @@ impl From<NativeLintRefusal> for NativeTemplateLintRefusal {
 /// Descriptor-selected wrapper. Results remain private until the driver's
 /// single original traversal admits the entire supported input profile.
 pub trait NativeTemplateRule: Send + Sync {
+    /// Preserve a document-shaped rule's original template-phase emission
+    /// order while its findings are gathered by the single element traversal.
+    /// This declares reporting order and grants no broader syntax capability.
+    fn reports_in_template_order(&self) -> bool {
+        false
+    }
+
     /// Declares the strongest original-attribute grammar accepted by the rule.
     fn attribute_profile(&self) -> NativeTemplateAttributeProfile {
         NativeTemplateAttributeProfile::StaticOnly

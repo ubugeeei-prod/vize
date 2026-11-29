@@ -1,7 +1,7 @@
 //! Actual configured registry dispatch and once-parsed bare ownership.
 
 use crate::{LintResult, Linter};
-use vize_l0::{Allocator, SourceRoot, String, config::VueVersion};
+use vize_l0::{Allocator, SmallVec, SourceRoot, String, config::VueVersion};
 use vize_l1::markup::ComponentTagAnalysis;
 
 use super::super::admission;
@@ -48,6 +48,11 @@ impl Linter {
             .copied()
             .reduce(NativeTemplateOwnerProfile::intersect)
             .unwrap_or_default();
+        let template_callbacks: SmallVec<[usize; 4]> = callbacks
+            .iter()
+            .enumerate()
+            .filter_map(|(ordinal, (_, rule))| rule.reports_in_template_order().then_some(ordinal))
+            .collect();
         let block = SourceRoot::new(source)
             .map_err(NativeTemplateLintRefusal::Source)?
             .whole_block();
@@ -55,12 +60,15 @@ impl Linter {
             .map_err(NativeTemplateLintRefusal::Parse)?;
         admission::component(root.component())?;
         let mut context = NativeTemplateLintContext::new(self, &root, filename);
+        context.template_callbacks = template_callbacks;
+        context.in_template_callback = true;
         for (ordinal, (&(name, callback), &owner)) in callbacks.iter().zip(&owners).enumerate() {
             context.current_rule = name;
             context.current_callback = Some(ordinal);
             context.current_owner_profile = owner;
             callback.run_on_template(&mut context, &root)?;
         }
+        context.in_template_callback = false;
         // Root findings are pending. A late refusal discards them wholesale.
         // There is no suppression pre-scan, second tree/header walk or reparse.
         admission::children_with_owner_profile(

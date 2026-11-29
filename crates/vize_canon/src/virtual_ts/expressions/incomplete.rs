@@ -1,7 +1,9 @@
 //! Keep an unfinished template expression from making the virtual module unparseable.
 
 mod delimiters;
+mod handler;
 use delimiters::delimiter_imbalance;
+pub(crate) use handler::isolate_incomplete_handler;
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
@@ -103,6 +105,24 @@ pub(crate) fn isolate_diagnostic_expression(source: &str) -> IsolatedExpression<
     } else {
         isolated
     }
+}
+
+/// Whether a value written verbatim before a generated terminator is one the
+/// repair rejects: it ends in an operator, member dot, keyword or opening
+/// delimiter. An authored closing delimiter keeps its native syntax owner.
+pub(crate) fn ends_unfinished(source: &str) -> bool {
+    let trimmed = source.trim();
+    let uncommented = if trimmed.ends_with("*/") {
+        vize_croquis::drawer::strip_js_comments(trimmed)
+    } else {
+        std::borrow::Cow::Borrowed(trimmed)
+    };
+    let trimmed = uncommented.trim();
+    !trimmed.ends_with([')', ']', '}'])
+        && (ends_with_dangling_operator(trimmed)
+            || has_trailing_keyword_before_closers(trimmed)
+            || trimmed.ends_with(['(', '[', '{']))
+        && isolate_incomplete_expression(trimmed).is_owned()
 }
 
 fn repair_incomplete(trimmed: &str) -> (String, usize, usize) {
@@ -428,5 +448,30 @@ mod tests {
             assert!(!isolated.has_unrepaired_syntax_error(), "{source}");
         }
         assert!(!super::isolate_diagnostic_expression("count + 1").has_unrepaired_syntax_error());
+    }
+
+    #[test]
+    fn only_rejected_tails_end_unfinished() {
+        for (source, unfinished) in [
+            ("count +", true),
+            (" ready && ", true),
+            ("foo.", true),
+            ("value as", true),
+            ("count++", false),
+            ("count--", false),
+            ("count + ++", true),
+            ("count + --", true),
+            ("load(", true),
+            ("load(value)", false),
+            ("() => { count + }", false),
+            ("() => count +", true),
+            ("count++; /* increment */", false),
+            ("count + /* c */", true),
+            ("count + 1", false),
+            ("a b", false),
+            ("", false),
+        ] {
+            assert_eq!(super::ends_unfinished(source), unfinished, "{source}");
+        }
     }
 }

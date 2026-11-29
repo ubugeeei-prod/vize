@@ -61,6 +61,7 @@ mod pattern_diagnostics;
 mod props;
 #[cfg(test)]
 mod public_instance_guard_tests;
+pub(crate) mod repaired_values;
 mod scope;
 mod script_facts;
 mod semantic_links;

@@ -1,3 +1,4 @@
+use crate::targets::dom::artifact::buf::DomLinks;
 use oxc_ast::ast::{ChainElement, Expression};
 use vize_l0::Span;
 use vize_l2::expr::{ExprRef, JsExpr, OpaqueReason};
@@ -7,8 +8,8 @@ use super::super::{EmitCx, EmitError, UnsupportedReason as Reason, buf::Buf};
 use super::Classified;
 use super::cache::needs_handler_cache;
 
-pub(in crate::targets::dom::artifact) fn emit_wrapped_handler(
-    cx: &mut EmitCx<'_>,
+pub(in crate::targets::dom::artifact) fn emit_wrapped_handler<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     on: &OnOp<'_>,
     classified: &Classified<'_>,
     is_plain_element: bool,
@@ -51,7 +52,7 @@ pub(in crate::targets::dom::artifact) fn emit_wrapped_handler(
         }
         (None, Some(expr)) if cx.prefixing() => {
             let text = cx.prefixed_handler(&expr, cached)?;
-            cx.buf.push(text.as_str());
+            cx.push_node_expr(text.as_str(), expr.source(), expr.span());
         }
         (None, Some(ExprRef::Js(js))) => emit_handler(cx, on, js, is_plain_element, cached),
         (None, Some(ExprRef::Opaque(opaque))) if opaque.reason == OpaqueReason::MultiStatement => {
@@ -59,9 +60,7 @@ pub(in crate::targets::dom::artifact) fn emit_wrapped_handler(
             // Only a complete reference may be emitted without a callback.
             if super::super::prefix::handler_source_is_reference(opaque.source) {
                 let (leading, trailing) = padding.unwrap_or(("", ""));
-                cx.buf.push(leading);
-                cx.buf.push(opaque.source);
-                cx.buf.push(trailing);
+                cx.push_padded_expr(leading, opaque.source, trailing, opaque.span);
             } else if !opaque.source.contains(';')
                 && super::super::prefix::handler_source_is_expression(opaque.source)
             {
@@ -70,12 +69,10 @@ pub(in crate::targets::dom::artifact) fn emit_wrapped_handler(
                 // comment and all; statement bodies keep the block form.
                 let (leading, trailing) = padding.unwrap_or(("", ""));
                 cx.buf.push("$event => (");
-                cx.buf.push(leading);
-                cx.buf.push(opaque.source);
-                cx.buf.push(trailing);
+                cx.push_padded_expr(leading, opaque.source, trailing, opaque.span);
                 cx.buf.push(")");
             } else {
-                super::super::on_body::emit(cx, opaque.source, padding);
+                super::super::on_body::emit(cx, opaque.source, L::at(|| opaque.span), padding);
             }
         }
         (None, None) => cx.buf.push("() => {}"),
@@ -104,7 +101,10 @@ pub(in crate::targets::dom::artifact) fn emit_wrapped_handler(
 
 /// `options_api_handler_name`: the trimmed authored text is a simple
 /// identifier the binding table records as an Options API member.
-pub(super) fn options_api_handler_name<'a>(cx: &EmitCx<'_>, expr: &ExprRef<'a>) -> Option<&'a str> {
+pub(super) fn options_api_handler_name<'a, L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    expr: &ExprRef<'a>,
+) -> Option<&'a str> {
     let source = match expr {
         ExprRef::Js(js) => js.source,
         ExprRef::Opaque(opaque) => opaque.source,
@@ -121,7 +121,7 @@ pub(super) fn options_api_handler_name<'a>(cx: &EmitCx<'_>, expr: &ExprRef<'a>) 
         .map(|_| source)
 }
 
-fn emit_mod_array(cx: &mut EmitCx<'_>, mods: &[&str]) {
+fn emit_mod_array<L: DomLinks>(cx: &mut EmitCx<'_, L>, mods: &[&str]) {
     cx.buf.push("[");
     for (i, modifier) in mods.iter().enumerate() {
         if i > 0 {
@@ -132,8 +132,8 @@ fn emit_mod_array(cx: &mut EmitCx<'_>, mods: &[&str]) {
     cx.buf.push("]");
 }
 
-fn emit_handler(
-    cx: &mut EmitCx<'_>,
+fn emit_handler<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     on: &OnOp<'_>,
     js: &JsExpr<'_>,
     is_plain_element: bool,
@@ -164,7 +164,7 @@ fn emit_handler(
     }
     if js.source.contains(';') {
         let padding = authored_handler_padding(cx.source, on, js.source, js.span);
-        super::super::on_body::emit(cx, js.source, padding);
+        super::super::on_body::emit(cx, js.source, L::at(|| js.span), padding);
     } else {
         cx.buf.push("$event => (");
         emit_authored_handler_expr(cx, on, js);
@@ -172,39 +172,33 @@ fn emit_handler(
     }
 }
 
-fn emit_raw_handler(cx: &mut EmitCx<'_>, on: &OnOp<'_>, js: &JsExpr<'_>) {
+fn emit_raw_handler<L: DomLinks>(cx: &mut EmitCx<'_, L>, on: &OnOp<'_>, js: &JsExpr<'_>) {
     if let Some((leading, trailing)) = authored_handler_padding(cx.source, on, js.source, js.span) {
-        cx.buf.push(leading);
-        cx.buf.push(js.source);
-        cx.buf.push(trailing);
+        cx.push_padded_expr(leading, js.source, trailing, js.span);
     } else {
-        cx.buf.push(js.source);
+        cx.push_expr(js.source, js.span);
     }
 }
 
-fn emit_raw_handler_expr(cx: &mut EmitCx<'_>, on: &OnOp<'_>, js: &JsExpr<'_>) {
+fn emit_raw_handler_expr<L: DomLinks>(cx: &mut EmitCx<'_, L>, on: &OnOp<'_>, js: &JsExpr<'_>) {
     let source = super::super::js::js_expr_source(js);
     if let Some((leading, trailing)) =
         authored_handler_padding(cx.source, on, source.as_str(), js.span)
     {
-        cx.buf.push(leading);
-        cx.buf.push(source.as_str());
-        cx.buf.push(trailing);
+        cx.push_padded_expr(leading, source.as_str(), trailing, js.span);
     } else {
-        cx.buf.push(source.as_str());
+        cx.push_expr(source.as_str(), js.span);
     }
 }
 
-fn emit_authored_handler_expr(cx: &mut EmitCx<'_>, on: &OnOp<'_>, js: &JsExpr<'_>) {
+fn emit_authored_handler_expr<L: DomLinks>(cx: &mut EmitCx<'_, L>, on: &OnOp<'_>, js: &JsExpr<'_>) {
     let source = handler_expr_source(js);
     if let Some((leading, trailing)) =
         authored_handler_padding(cx.source, on, source.as_str(), js.span)
     {
-        cx.buf.push(leading);
-        cx.buf.push(source.as_str());
-        cx.buf.push(trailing);
+        cx.push_padded_expr(leading, source.as_str(), trailing, js.span);
     } else {
-        cx.buf.push(source.as_str());
+        cx.push_expr(source.as_str(), js.span);
     }
 }
 

@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { writeBuildReceipt } from "../differential/build-receipt.ts";
+import { taskCacheSourceBinarySha256 } from "../../npm/builder/vite/scripts/prepare-task-cache-source-cli.ts";
 import {
   packSourceCli,
   restoreSourceCli,
@@ -314,6 +315,63 @@ law(
       assert.throws(() => sharedOracleAuthority(value.consumer, executable), /identity changed/);
       fs.writeFileSync(path.join(value.consumer, "target/ci/vize.source-build.json"), "{}");
       assert.throws(() => sharedOracleAuthority(value.consumer, executable), /receipt changed/);
+    } finally {
+      fields.forEach((field, index) => {
+        if (before[index] === undefined) delete process.env[field];
+        else process.env[field] = before[index];
+      });
+    }
+  },
+);
+
+law(
+  "task-cache binary authority retains producer, executable, receipt and original path custody",
+  (value) => {
+    restoreSourceCli(value.consumer, value.archive, value.hashes.sha256, value.identity);
+    const fields = [
+      "GITHUB_SHA",
+      "GITHUB_RUN_ID",
+      "GITHUB_RUN_ATTEMPT",
+      "VIZE_SOURCE_CLI_RECEIPT_SHA256",
+      "VIZE_SOURCE_CLI_USE_RECEIPT_SHA256",
+    ];
+    const before = fields.map((field) => process.env[field]);
+    try {
+      process.env.GITHUB_SHA = value.identity.sourceRevision;
+      process.env.GITHUB_RUN_ID = value.identity.runId;
+      process.env.GITHUB_RUN_ATTEMPT = value.identity.runAttempt;
+      process.env.VIZE_SOURCE_CLI_RECEIPT_SHA256 = value.hashes.receiptSha256;
+      delete process.env.VIZE_SOURCE_CLI_USE_RECEIPT_SHA256;
+      const binary = path.join(value.consumer, CLI_MEMBERS[0]);
+      const expected = digest(fs.readFileSync(binary));
+      assert.notEqual(
+        value.hashes.sha256,
+        expected,
+        "transport digest is not the executable digest",
+      );
+      assert.equal(taskCacheSourceBinarySha256(value.consumer, binary), expected);
+      assert.throws(() => taskCacheSourceBinarySha256(value.consumer, `${binary}-foreign`), /path/);
+      for (const member of [
+        CLI_MEMBERS[0],
+        CLI_MEMBERS[1],
+        CLI_MEMBERS[2],
+        "target/ci/vize.source-build.json",
+      ]) {
+        const file = path.join(value.consumer, member);
+        const bytes = fs.readFileSync(file);
+        fs.appendFileSync(file, "\n");
+        assert.throws(
+          () => taskCacheSourceBinarySha256(value.consumer, binary),
+          /identity changed|receipt changed/,
+        );
+        fs.writeFileSync(file, bytes);
+        assert.equal(taskCacheSourceBinarySha256(value.consumer, binary), expected);
+      }
+      process.env.GITHUB_SHA = "f".repeat(40);
+      assert.throws(() => taskCacheSourceBinarySha256(value.consumer, binary));
+      process.env.GITHUB_SHA = value.identity.sourceRevision;
+      delete process.env.VIZE_SOURCE_CLI_RECEIPT_SHA256;
+      assert.throws(() => taskCacheSourceBinarySha256(value.consumer, binary), /authenticated/);
     } finally {
       fields.forEach((field, index) => {
         if (before[index] === undefined) delete process.env[field];

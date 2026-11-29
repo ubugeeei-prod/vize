@@ -39,7 +39,9 @@ fn component_oracle<'a>(region: &Region<'a>, source: &str, names: &mut StdVec<&'
                         component_oracle(&branch.region, source, names);
                     }
                 }
-                Op::For(for_op) => component_oracle(&for_op.region, source, names),
+                Op::For(for_op) => for_op
+                    .regions()
+                    .for_each(|region| component_oracle(region, source, names)),
                 Op::OriginalFor(for_op) => component_oracle(&for_op.region, source, names),
                 Op::And(_)
                 | Op::Text(_)
@@ -75,7 +77,9 @@ fn directive_oracle<'a>(region: &Region<'a>, names: &mut StdVec<&'a str>) {
                     }
                 }
                 Op::And(and) => directive_oracle(&and.region, names),
-                Op::For(for_op) => directive_oracle(&for_op.region, names),
+                Op::For(for_op) => for_op
+                    .regions()
+                    .for_each(|region| directive_oracle(region, names)),
                 Op::OriginalFor(for_op) => directive_oracle(&for_op.region, names),
                 Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
             }

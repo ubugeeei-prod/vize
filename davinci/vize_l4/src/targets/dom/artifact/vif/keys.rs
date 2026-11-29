@@ -3,6 +3,7 @@
 //! Prefixing already visits each key expression. Keep its identifier-reference
 //! observation even when a reference is local and needs no textual rewrite.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
 use vize_l0::id::NodeId;
@@ -25,9 +26,9 @@ pub(super) struct BranchKeys {
 }
 
 impl BranchKeys {
-    pub(super) fn emit(
+    pub(super) fn emit<L: DomLinks>(
         &mut self,
-        cx: &EmitCx<'_>,
+        cx: &EmitCx<'_, L>,
         facts: Option<&IfAnalysis>,
         index: usize,
         branch: &IfBranch<'_>,
@@ -69,7 +70,12 @@ impl BranchKeys {
         }
     }
 
-    fn check(&self, cx: &EmitCx<'_>, attribute: bool, raw: &str) -> Result<(), EmitError> {
+    fn check<L: DomLinks>(
+        &self,
+        cx: &EmitCx<'_, L>,
+        attribute: bool,
+        raw: &str,
+    ) -> Result<(), EmitError> {
         if cx.prefix_identifiers
             && (self
                 .simple
@@ -82,9 +88,9 @@ impl BranchKeys {
         Ok(())
     }
 
-    fn prefix(
+    fn prefix<L: DomLinks>(
         &mut self,
-        cx: &EmitCx<'_>,
+        cx: &EmitCx<'_, L>,
         key: &BranchKey,
         js: Option<&JsExpr<'_>>,
         erased_wrapper: bool,
@@ -113,9 +119,9 @@ impl BranchKeys {
         Ok(prefix::consume(&cx.scope, text, Site::Expression))
     }
 
-    fn observe_slot(
+    fn observe_slot<L: DomLinks>(
         &mut self,
-        cx: &EmitCx<'_>,
+        cx: &EmitCx<'_, L>,
         key: &BranchKey,
         branch: &IfBranch<'_>,
     ) -> Result<(), EmitError> {
@@ -176,8 +182,8 @@ pub(in crate::targets::dom::artifact) struct SlotKeys {
 }
 
 impl SlotKeys {
-    pub(in crate::targets::dom::artifact) fn new(
-        cx: &EmitCx<'_>,
+    pub(in crate::targets::dom::artifact) fn new<L: DomLinks>(
+        cx: &EmitCx<'_, L>,
         id: Option<NodeId>,
         if_op: &IfOp<'_>,
     ) -> Self {
@@ -189,9 +195,9 @@ impl SlotKeys {
         }
     }
 
-    pub(in crate::targets::dom::artifact) fn observe(
+    pub(in crate::targets::dom::artifact) fn observe<L: DomLinks>(
         &mut self,
-        cx: &EmitCx<'_>,
+        cx: &EmitCx<'_, L>,
         id: Option<NodeId>,
         index: usize,
         branch: &IfBranch<'_>,

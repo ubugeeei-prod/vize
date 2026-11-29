@@ -32,11 +32,15 @@ pub struct MarkupDocumentVisitor<'rule, 'ctx, 'mc, 'a, R: ?Sized> {
 }
 
 impl<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized> MarkupDocumentVisitor<'rule, 'ctx, 'mc, 'a, R> {
-    pub(super) fn new(rule: &'rule R, ctx: &'ctx mut MarkupContext<'mc, 'a>) -> Self {
+    pub(super) fn new(
+        rule: &'rule R,
+        ctx: &'ctx mut MarkupContext<'mc, 'a>,
+        traversal: MarkupTraversal,
+    ) -> Self {
         Self {
             rule,
             name: rule.name(),
-            traversal: rule.traversal(),
+            traversal,
             shares_element_reads: rule.shares_element_reads(),
             ctx,
         }

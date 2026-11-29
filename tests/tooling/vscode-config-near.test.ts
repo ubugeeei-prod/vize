@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
 import { createSync, deferred } from "./support/vscode-config-sync.ts";
-import { createDiscovery } from "./support/vscode-workspace-config.mjs";
+import { createDiscovery } from "./support/vscode-workspace-config.ts";
 
 const configs = ["vite.config.ts", "tsconfig.json", "jsconfig.json"];
 

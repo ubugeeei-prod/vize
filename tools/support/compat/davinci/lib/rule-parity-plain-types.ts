@@ -111,12 +111,13 @@ export function derivePlainTypeDispatch(
   );
   if (new Set(rules).size !== 2) fail("plain-module branches must retain distinct rule identities");
   const prefix =
+    "letmutresult=result.into();" +
     "if!linter.type_aware_enabled||!is_plain_type_script(filename){returnPreparedPlainModule::new(result,None,false);}" +
     `letpromises=rule_active(linter,${branches[0][2]});letreactivity=rule_active(linter,${branches[1][2]});` +
     "if!promises&&!reactivity{returnPreparedPlainModule::new(result,None,false);}" +
     "letmutslots=Vec::new();" +
     "ifpromises{push_promise_slots(source,filename,&mutslots);}" +
-    "ifreactivity{push_reactivity_slots(linter,source,filename,&mutresult,&mutslots);}" +
+    "ifreactivity{result.append_rules_with(|rules|{push_reactivity_slots(linter,source,filename,rules,&mutslots)});}" +
     "place_slots_after_statements(source,filename,&mutslots);" +
     "ifslots.is_empty(){returnPreparedPlainModule::new(result,None,true);}";
   if (!compact(prepare).startsWith(prefix))
@@ -133,7 +134,7 @@ export function derivePlainTypeDispatch(
   );
   requireCode(
     prepare,
-    "ifreactivity{push_reactivity_slots(linter,source,filename,&mutresult,&mutslots);}",
+    "ifreactivity{result.append_rules_with(|rules|{push_reactivity_slots(linter,source,filename,rules,&mutslots)});}",
     "reactivity branch is no longer reachable",
   );
   requireCode(
@@ -180,7 +181,7 @@ export function derivePlainTypeDispatch(
   );
   requireCode(
     body(sources.prepared, "evaluate"),
-    "report_probe(&mutself.result,kind,probe.as_ref());",
+    "self.result.append_rules_with(|rules|report_probe(rules,kind,probe.as_ref()));",
     "checker results no longer reach the rule branches",
   );
   const report = body(sources.module, "report_probe");
@@ -224,7 +225,7 @@ export function derivePlainTypeDispatch(
     compact(jsx) !==
     "letmutresult=self.lint_jsx_without_types(source,filename,lang);" +
       "#[cfg(not(target_arch=))]super::native_type_aware::plain_module::append_plain_module_type_diagnostics(self,source,filename,&mutresult,);" +
-      "self.apply_diagnostic_policy(result)"
+      "self.apply_diagnostic_policy(result.into_public())"
   ) {
     fail("public JSX completion changed order or reachability");
   }

@@ -8,6 +8,7 @@ import { inverseMatrixRuleOptions12336 } from "./lint-matrix-rule-options-12336.
 import { inverseRuleOptions12944 } from "./lint-preset-rule-options-12944.ts";
 import { inverseScriptUnusedAndTypeAwarePresets } from "./lint-preset-script-unused-type-aware.ts";
 import { inverseTemplateRefOutsideInstance } from "./lint-preset-template-ref-outside-instance.ts";
+import { inverseTemplateRuleOptions } from "./lint-preset-template-rule-options.ts";
 
 const publicApiDocSuccessors = [
   {
@@ -155,7 +156,10 @@ export function inversePatinaCurrentSource(name: string, body: Buffer): Buffer {
                       name,
                       inverseComponentFileNameCasing(
                         name,
-                        inverseTemplateRefOutsideInstance(name, body),
+                        inverseTemplateRefOutsideInstance(
+                          name,
+                          inverseTemplateRuleOptions(name, body),
+                        ),
                       ),
                     ),
                   ),

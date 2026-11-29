@@ -1,5 +1,6 @@
 //! Walk helpers for `createSlots` entry collection.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::ensure_sufficient_stack;
 use vize_l0::id::NodeId;
 use vize_l2::op::{BindingOp, ElementOp, ForOp, IfBranch, IfOp, Op, Region, SlotContentOp};
@@ -50,7 +51,11 @@ pub(super) fn first_slot_template<'a>(region: &'a Region<'a>) -> Option<SlotTemp
     })
 }
 
-pub(super) fn is_slot_if(cx: &EmitCx<'_>, id: Option<NodeId>, if_op: &IfOp<'_>) -> bool {
+pub(super) fn is_slot_if<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    id: Option<NodeId>,
+    if_op: &IfOp<'_>,
+) -> bool {
     if_op
         .branches
         .iter()
@@ -58,7 +63,11 @@ pub(super) fn is_slot_if(cx: &EmitCx<'_>, id: Option<NodeId>, if_op: &IfOp<'_>) 
         .any(|(branch_index, branch)| is_slot_if_branch(cx, id, branch_index, branch))
 }
 
-pub(super) fn is_slot_for(cx: &EmitCx<'_>, id: Option<NodeId>, for_op: &ForOp<'_>) -> bool {
+pub(super) fn is_slot_for<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    id: Option<NodeId>,
+    for_op: &ForOp<'_>,
+) -> bool {
     id.and_then(|id| cx.for_wrappers.get(id)).is_none() && is_slot_template_carrier(&for_op.region)
 }
 
@@ -78,7 +87,9 @@ pub(super) fn advance_after_op(walk: &mut PageWalk, op: &Op<'_>) {
             }
         }
         Op::And(and) => advance_after_ops(walk, &and.region.ops),
-        Op::For(for_op) => advance_after_ops(walk, &for_op.region.ops),
+        Op::For(for_op) => for_op
+            .regions()
+            .for_each(|region| advance_after_ops(walk, &region.ops)),
         Op::OriginalFor(for_op) => advance_after_ops(walk, &for_op.region.ops),
         Op::Slot(slot) => {
             walk.skip(slot.bindings.len());
@@ -103,8 +114,8 @@ fn advance_after_ops_guarded(walk: &mut PageWalk, ops: &[Op<'_>]) {
 /// `<template v-if>` / `<template v-for>` that merely *contains* nested
 /// `#slot` children must stay on the default-slot path — otherwise
 /// `skip_ops` keeps only `first_slot_template` and drops the rest.
-fn is_slot_if_branch(
-    cx: &EmitCx<'_>,
+fn is_slot_if_branch<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
     id: Option<NodeId>,
     branch_index: usize,
     branch: &IfBranch<'_>,
@@ -130,17 +141,17 @@ fn is_slot_template_carrier(region: &Region<'_>) -> bool {
     slot_templates == 1
 }
 
-pub(super) fn skip_ops(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) {
+pub(super) fn skip_ops<L: DomLinks>(cx: &mut EmitCx<'_, L>, ops: &[Op<'_>]) {
     ensure_sufficient_stack(|| skip_ops_guarded(cx, ops));
 }
 
-fn skip_ops_guarded(cx: &mut EmitCx<'_>, ops: &[Op<'_>]) {
+fn skip_ops_guarded<L: DomLinks>(cx: &mut EmitCx<'_, L>, ops: &[Op<'_>]) {
     for op in ops {
         skip_op(cx, op);
     }
 }
 
-fn skip_op(cx: &mut EmitCx<'_>, op: &Op<'_>) {
+fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
     let _id = cx.walk.mint();
     match op {
         Op::Element(element) => {
@@ -157,7 +168,9 @@ fn skip_op(cx: &mut EmitCx<'_>, op: &Op<'_>) {
             }
         }
         Op::And(and) => skip_ops(cx, &and.region.ops),
-        Op::For(for_op) => skip_ops(cx, &for_op.region.ops),
+        Op::For(for_op) => for_op
+            .regions()
+            .for_each(|region| skip_ops(cx, &region.ops)),
         Op::OriginalFor(for_op) => skip_ops(cx, &for_op.region.ops),
         Op::Slot(slot) => {
             cx.walk.skip(slot.bindings.len());

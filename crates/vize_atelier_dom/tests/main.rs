@@ -98,6 +98,7 @@ mod l2_v_pre;
 mod l2_von;
 mod l2_vslots;
 mod l2_whitespace_text_vnode;
+mod l4_recorded_links;
 mod nested_interactive_recovery;
 mod nested_scope_bindings;
 mod production_capture;

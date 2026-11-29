@@ -19,6 +19,10 @@ mod bindings;
 mod closure;
 mod collect;
 mod declarations;
+mod dependency_products;
+pub use dependency_products::{
+    BatchDependencyNames, SharedDependencyPaths, with_batch_dependency_names,
+};
 mod modules;
 mod required;
 mod summary_cache;
@@ -35,6 +39,7 @@ use work::{Step, count};
 pub(crate) struct ImportedTypes {
     pub imports: Vec<(String, String)>,
     pub dependencies: Vec<String>,
+    pub shared_dependencies: Option<Box<SharedDependencyPaths>>,
     /// Declarations walked in the batch's shared graph and not merged yet.
     pub declarations: Vec<std::sync::Arc<declarations::Declarations>>,
     /// The declarations the script's named type imports bind, not merged yet.

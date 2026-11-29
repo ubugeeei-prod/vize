@@ -732,15 +732,19 @@ impl<'a, C: Config> ParserImpl<'a, C> {
     }
 
     fn parse_type_literal(&mut self, opening_span: Span) -> TSType<'a> {
-        let member_list = self.collect_list(|p| {
-            if p.at(Kind::RCurly) || p.has_fatal_error() {
-                None
-            } else {
-                Some(p.parse_ts_type_signature())
-            }
-        });
-        self.expect_closing(Kind::RCurly, opening_span);
-        TSType::new_ts_type_literal(self.end_span(opening_span.start), member_list, self)
+        // Signatures can re-enter type literals through parameter initializers
+        // and speculative type arguments, before reaching a guarded array.
+        stacker::maybe_grow(512 * 1024, 4 * 1024 * 1024, || {
+            let member_list = self.collect_list(|p| {
+                if p.at(Kind::RCurly) || p.has_fatal_error() {
+                    None
+                } else {
+                    Some(p.parse_ts_type_signature())
+                }
+            });
+            self.expect_closing(Kind::RCurly, opening_span);
+            TSType::new_ts_type_literal(self.end_span(opening_span.start), member_list, self)
+        })
     }
 
     fn parse_type_query(&mut self) -> TSType<'a> {

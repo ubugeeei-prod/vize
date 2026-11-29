@@ -15,17 +15,18 @@ use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
 /// counts too. A non-literal `v-is` can render any registered component,
 /// which, like a dynamic `:is`, leaves nothing to report.
 ///
-/// The caller has already returned for a dynamic `is` binding, so every
-/// `:is` reaching here is a literal. The walk only runs when a candidate is
-/// otherwise unused, so files without one do no extra work.
+/// A configured rule can retain candidates despite a dynamic `is`. Keep that
+/// policy while still removing names established by the other literal uses.
+/// The walk only runs for otherwise-unused candidates.
 pub(super) fn retain_unnamed_by_is<'a>(
+    rule: &NoUnusedComponents,
     nodes: &'a [TemplateChildNode<'a>],
     candidates: &mut Vec<ComponentCandidate>,
 ) {
     if candidates.is_empty() {
         return;
     }
-    let Some(names) = names_through_is(nodes) else {
+    let Some(names) = names_through_is(nodes, rule.report_with_dynamic_is) else {
         candidates.clear();
         return;
     };
@@ -41,7 +42,10 @@ pub(super) fn retain_unnamed_by_is<'a>(
 /// The walk is an explicit worklist rather than recursion: the template parser
 /// accepts up to `MAX_ELEMENT_NESTING_DEPTH` nested elements, and a stack
 /// overflow on a valid file would take the LSP process down with it.
-fn names_through_is<'a>(nodes: &'a [TemplateChildNode<'a>]) -> Option<Vec<CompactString>> {
+fn names_through_is<'a>(
+    nodes: &'a [TemplateChildNode<'a>],
+    report_with_dynamic_is: bool,
+) -> Option<Vec<CompactString>> {
     let mut names = Vec::new();
     let mut worklist: Vec<&'a [TemplateChildNode<'a>]> = vec![nodes];
     while let Some(children) = worklist.pop() {
@@ -51,7 +55,8 @@ fn names_through_is<'a>(nodes: &'a [TemplateChildNode<'a>]) -> Option<Vec<Compac
                     for prop in &element.props {
                         match prop_is(prop) {
                             PropIs::None => {}
-                            PropIs::Dynamic => return None,
+                            PropIs::Dynamic if !report_with_dynamic_is => return None,
+                            PropIs::Dynamic => {}
                             PropIs::Named(name) => names.push(name),
                         }
                     }

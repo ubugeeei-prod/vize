@@ -1,0 +1,5 @@
+<script setup lang="ts">
+const model = defineModel<string>()
+defineProps<{ label?: string }>()
+</script>
+<template><input v-model="model" :title="label" /></template>

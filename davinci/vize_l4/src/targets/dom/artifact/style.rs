@@ -1,5 +1,6 @@
 //! Static style-attribute serialization used by dynamic `:style` merges.
 
+use crate::targets::dom::artifact::buf::DomLinks;
 use oxc_ast::ast::{
     ArrayExpressionElement, Expression, IdentifierReference, ObjectPropertyKind, PropertyKey,
 };
@@ -158,8 +159,8 @@ fn unwrap_static_expression<'a>(mut expr: &'a Expression<'a>) -> &'a Expression<
     }
 }
 
-pub(super) fn emit_style_value(
-    cx: &mut EmitCx<'_>,
+pub(super) fn emit_style_value<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     static_style: Option<(&Attribute<'_>, &str)>,
     bind: &BindOp<'_>,
     js: &JsExpr<'_>,
@@ -193,30 +194,28 @@ pub(super) fn emit_style_value(
     Ok(())
 }
 
-fn emit_bound_style_source(
-    cx: &mut EmitCx<'_>,
+fn emit_bound_style_source<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     bind: &BindOp<'_>,
     js: &JsExpr<'_>,
 ) -> Result<(), EmitError> {
     if cx.prefixing() {
         let text = cx.prefixed_bind_js(js)?;
-        cx.buf.push(text.as_str());
+        cx.push_node_expr(text.as_str(), js.source, js.span);
         return Ok(());
     }
     let source = js_expr_source(js);
     if let Some((leading, trailing)) =
         authored_value_padding(cx.source, bind, source.as_str(), js.span)
     {
-        cx.buf.push(leading);
-        cx.buf.push(source.as_str());
-        cx.buf.push(trailing);
+        cx.push_padded_expr(leading, source.as_str(), trailing, js.span);
     } else {
-        cx.buf.push(source.as_str());
+        cx.push_expr(source.as_str(), js.span);
     }
     Ok(())
 }
 
-fn emit_static_style_object(cx: &mut EmitCx<'_>, value: &str) {
+fn emit_static_style_object<L: DomLinks>(cx: &mut EmitCx<'_, L>, value: &str) {
     cx.buf.push("{");
     let mut depth = 0i32;
     let mut start = 0usize;
@@ -236,7 +235,7 @@ fn emit_static_style_object(cx: &mut EmitCx<'_>, value: &str) {
     cx.buf.push("}");
 }
 
-fn emit_declaration(cx: &mut EmitCx<'_>, declaration: &str, emitted: &mut usize) {
+fn emit_declaration<L: DomLinks>(cx: &mut EmitCx<'_, L>, declaration: &str, emitted: &mut usize) {
     let declaration = declaration.trim();
     if declaration.is_empty() {
         return;

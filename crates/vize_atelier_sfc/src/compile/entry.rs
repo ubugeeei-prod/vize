@@ -1,6 +1,9 @@
 mod pug;
 mod root_match;
 mod targets;
+use super::dependency_products::{
+    DependencyCapture, SfcSharedCompileResult, SfcSharedTargetsCompileResult,
+};
 use crate::types::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcCompileResult, SfcDescriptor, SfcError,
 };
@@ -11,6 +14,75 @@ pub use targets::{
 };
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
 use vize_l0::dump::capture::{CaptureClock, StageCapture};
+
+/// Compile with dependency data scoped to the caller's native batch.
+#[doc(hidden)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "adapter inputs and dependency context"
+)]
+pub fn compile_sfc_for_adapter_with_shared_dependencies(
+    descriptor: &SfcDescriptor,
+    options: SfcCompileOptions,
+    template_syntax: TemplateSyntaxMode,
+    custom_elements: CustomElementMatcher,
+    codegen_options: CodegenOptions,
+    script_output: SfcScriptOutputMode,
+    experimental_options: SfcCompileExperimentalOptions,
+    nuxt_page_meta: bool,
+    project: Option<&crate::script::SfcTypeProject>,
+    names: &crate::script::BatchDependencyNames,
+) -> Result<SfcSharedCompileResult, SfcError> {
+    let capture = DependencyCapture::new(names);
+    let product = root_match::compile_sfc_inner_with_dependency_capture(
+        descriptor,
+        options,
+        template_syntax,
+        custom_elements,
+        codegen_options,
+        script_output,
+        experimental_options,
+        nuxt_page_meta,
+        project,
+        None,
+        Some(&capture),
+    )?;
+    Ok(SfcSharedCompileResult::new(product, capture.take_single()))
+}
+
+/// Compile targets while preserving shared and partial-error dependency placement.
+#[doc(hidden)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "adapter inputs and dependency context"
+)]
+pub fn compile_sfc_for_adapter_targets_with_shared_dependencies(
+    descriptor: &SfcDescriptor,
+    options: &SfcCompileOptions,
+    targets: &[SfcCompileTarget],
+    template_syntax: TemplateSyntaxMode,
+    custom_elements: &CustomElementMatcher,
+    codegen_options: &CodegenOptions,
+    experimental_options: &SfcCompileExperimentalOptions,
+    nuxt_page_meta: bool,
+    project: Option<&crate::script::SfcTypeProject>,
+    names: &crate::script::BatchDependencyNames,
+) -> SfcSharedTargetsCompileResult {
+    let capture = DependencyCapture::new(names);
+    let product = targets::compile_with_dependency_capture(
+        descriptor,
+        options,
+        targets,
+        template_syntax,
+        custom_elements,
+        codegen_options,
+        experimental_options,
+        nuxt_page_meta,
+        project,
+        Some(&capture),
+    );
+    SfcSharedTargetsCompileResult::new(product, capture.take_targets())
+}
 
 /// Compile against the immutable project selected by the host. Omitting a
 /// project retains ordinary nearest-config discovery for filesystem inputs.

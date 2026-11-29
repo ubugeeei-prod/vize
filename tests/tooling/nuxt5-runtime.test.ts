@@ -197,6 +197,7 @@ void test("Nuxt 5 failures remain failures while the original and additional raw
       "vite-relative-glob-proof",
       "javascript-workspace-proof",
       "nuxt5-runtime-proof",
+      "nuxt-sfc-module-id-proof",
       "nuxt5-dev-runtime-proof",
     ].map((name) => `\${{ runner.temp }}/${name}`),
   );

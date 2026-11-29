@@ -3,7 +3,7 @@
 //! `<Transition>` / `<KeepAlive>` wrappers.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_atelier_core::codegen::document::EmitDocument;
+use vize_atelier_core::codegen::document::{EmitDocument, anchor_binding_read};
 use vize_l0::{String, ToCompactString, cstr};
 use vize_l2::op::{self as l2, DynamicName};
 use vize_l4::targets::dom::artifact::{TransformContent, decode_template_entities};
@@ -212,7 +212,14 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         self.ctx.use_ssr_helper(RuntimeHelper::SsrRenderComponent);
         // The resolved name maps to the authored tag, as the AST walker's does.
         let callee = match binding {
-            Some(binding) => EmitDocument::from(binding),
+            Some(binding) => {
+                let mut read = EmitDocument::from(binding);
+                // A composed map anchors a setup binding read at the tag.
+                if self.ctx.out.is_recording() {
+                    anchor_binding_read(&mut read, component.span.start + 1);
+                }
+                read
+            }
             None => self
                 .ctx
                 .component_callee(name, Some(component.span.start + 1)),
