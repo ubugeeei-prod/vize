@@ -261,6 +261,9 @@ const typescriptPluginRuntimeLoad =
   /(?:\b(?:from|import)\s*\(?\s*|(?:\brequire|\))\s*\(\s*(?:[\w$.]+\s*\([^"'()]*)?)["'][^"']*npm\/typescript-plugin\/index\.cjs["']/u;
 const workspaceNativePackageImport =
   /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)["']@vizejs\/native["']/u;
+// Runs the workspace CLI from a packed consumer, so no import names the addon. Without a
+// build the CLI loads the published binding, which is older than the options it passes.
+const nativeBuildRequiredTests = new Set(["tests/tooling/vite-plus-fast-path.test.ts"]);
 const nativeBuildExemptTests = new Set([
   // Calls the build coordinator with a fully controlled runner; it validates
   // commands without consuming the real workspace addon/artifacts.
@@ -401,6 +404,7 @@ function planToolingTestsInCheckout(
     tier === "pr"
       ? tests.filter((file) => {
           if (nativeBuildExemptTests.has(file)) return false;
+          if (nativeBuildRequiredTests.has(file)) return true;
           const imports = closures.get(file);
           return imports?.files.some((input) => {
             const source = readSource(cwd, input);

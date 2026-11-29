@@ -111,6 +111,9 @@ test("the original seven paths honor the exact audit and retain the Glyph checks
 test("native build planning follows runtime imports without fixture source false positives", (t) => {
   const appHmr = "tests/tooling/app-hmr-client-module-identity.test.ts";
   assert.ok(planToolingTests([appHmr]).nativeBuildTests.includes(appHmr));
+  // The packed Vite+ consumer runs the workspace CLI without importing the addon.
+  const packed = "tests/tooling/vite-plus-fast-path.test.ts";
+  assert.ok(planToolingTests([packed]).nativeBuildTests.includes(packed));
   const cwd = mkdtempSync(path.join(tmpdir(), "vize-native-build-plan-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   for (const directory of ["tests/tooling", "tests/tooling/davinci", "tests/tooling/release"])
