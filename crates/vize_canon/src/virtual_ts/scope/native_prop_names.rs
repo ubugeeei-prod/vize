@@ -14,7 +14,9 @@ use vize_carton::{FxHashSet, append, is_native_tag};
 use vize_croquis::script_parser::ScriptParses;
 use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 
+mod dom_lookup;
 mod isolation;
+use dom_lookup::DomNameLookup;
 use isolation::NameCheckChunks;
 
 /// `moved` holds the expectation owners whose checks are emitted at their
@@ -49,15 +51,16 @@ pub(super) fn emit(
         } else {
             FxHashSet::default()
         };
-    let context = VisitContext {
+    let mut context = VisitContext {
         offset,
         vue3_compiler_target,
         expected_native_owners: &expected_native_owners,
         moved,
+        dom_lookup: DomNameLookup::default(),
     };
     let mut chunks = NameCheckChunks::default();
     for child in &root.children {
-        visit(ts, mappings, child, &context, &mut chunks, owner);
+        visit(ts, mappings, child, &mut context, &mut chunks, owner);
     }
     chunks.finish_run(ts);
 }
@@ -67,6 +70,7 @@ struct VisitContext<'a> {
     vue3_compiler_target: bool,
     expected_native_owners: &'a FxHashSet<(usize, usize)>,
     moved: &'a FxHashSet<(u32, u32)>,
+    dom_lookup: DomNameLookup,
 }
 
 type IsolationOwner<'a, 'template, 'script> = (
@@ -81,6 +85,7 @@ type IsolationOwner<'a, 'template, 'script> = (
 struct NameChunkContext<'a, 'template, 'script> {
     chunks: &'a mut NameCheckChunks,
     owner: IsolationOwner<'a, 'template, 'script>,
+    dom_lookup: &'a mut DomNameLookup,
 }
 
 /// Whether `element` has its own attribute-name checks.
@@ -100,7 +105,7 @@ fn visit(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     child: &TemplateChildNode<'_>,
-    context: &VisitContext<'_>,
+    context: &mut VisitContext<'_>,
     chunks: &mut NameCheckChunks,
     owner: IsolationOwner<'_, '_, '_>,
 ) {
@@ -141,6 +146,7 @@ fn visit(
             Some(NameChunkContext {
                 chunks: &mut *chunks,
                 owner,
+                dom_lookup: &mut context.dom_lookup,
             }),
         );
     }
@@ -177,9 +183,12 @@ fn emit_element_names_inner(
                     continue;
                 }
                 if binds_dom_property(directive) {
-                    if let Some(context) = &mut isolation {
+                    let shared = if let Some(context) = &mut isolation {
                         context.chunks.finish_run(ts);
-                    }
+                        context.dom_lookup.prepare(ts, context.owner)
+                    } else {
+                        false
+                    };
                     emit_dom_property_name(
                         ts,
                         mappings,
@@ -187,6 +196,7 @@ fn emit_element_names_inner(
                         &dom_property_key(directive, argument.content),
                         &argument.loc,
                         offset,
+                        shared,
                     );
                     continue;
                 }
@@ -244,6 +254,7 @@ fn emit_dom_property_name(
     key: &str,
     location: &vize_relief::SourceLocation,
     offset: u32,
+    shared: bool,
 ) {
     let partial = crate::virtual_ts::generated_names::lib("Partial");
     append!(
@@ -251,8 +262,13 @@ fn emit_dom_property_name(
         "  const __vize_native_key_{}: {partial}<",
         location.span.start
     );
-    push_dom_element_lookup(ts, element.tag, element.ns);
-    ts.push_str("__E : { [key: string]: unknown })> = { ");
+    if shared {
+        dom_lookup::push_reference(ts, element.tag, element.ns);
+        ts.push_str("> = { ");
+    } else {
+        push_dom_element_lookup(ts, element.tag, element.ns);
+        ts.push_str("__E : { [key: string]: unknown })> = { ");
+    }
     let key_start = ts.len();
     push_ts_string_literal(ts, key);
     let key_end = ts.len();
