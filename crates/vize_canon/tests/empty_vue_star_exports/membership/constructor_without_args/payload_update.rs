@@ -15,6 +15,7 @@ mod constructor_noinfer_return;
 mod current_loose_emit;
 mod default_export_projection;
 mod dependency_ownership;
+mod dom_property_shared_types;
 mod emit_member_infer;
 mod emit_overload_stall;
 mod emit_overload_window;

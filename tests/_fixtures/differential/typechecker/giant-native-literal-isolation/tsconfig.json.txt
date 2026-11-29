@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "lib": [
+      "ESNext",
+      "DOM"
+    ],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "vueCompilerOptions": {
+    "checkUnknownProps": true
+  },
+  "include": [
+    "src/**/*"
+  ]
+}

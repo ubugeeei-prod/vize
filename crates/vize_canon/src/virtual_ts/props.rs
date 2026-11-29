@@ -1,5 +1,6 @@
 mod keyed_template_names;
 mod mappings;
+mod model_base;
 mod model_props;
 mod opaque_runtime;
 mod options_api;
@@ -13,6 +14,7 @@ mod with_defaults;
 use super::generated_names as names;
 use super::generic_parameters::GenericParameters;
 pub(crate) use mappings::{PropBindingMappings, PropsSource, prop_source};
+use model_base::append_model_base;
 pub(crate) use model_props::emitted_model_prop_names;
 use model_props::{append_macro_props_type_literal, append_model_props_type_literal};
 use opaque_runtime::{opaque_runtime_props_binding, opaque_runtime_public_props_type};
@@ -113,10 +115,12 @@ pub(crate) fn generate_props_type(
     if emission.is_deferred_to_setup() && define_props_type_args.is_some() {
     } else if imported_props_would_collide {
         if let Some(inner_type) = define_props_inner_type {
-            append!(*ts, "type {resolved} = {inner_type}");
+            append!(*ts, "type {resolved} = ");
             if has_models {
-                ts.push_str(" & ");
+                append_model_base(ts, inner_type);
                 append_model_props_type_literal(ts, summary, script, models, generic_param);
+            } else {
+                ts.push_str(inner_type);
             }
             ts.push_str(";\n");
         } else if has_props || has_models {
@@ -144,10 +148,12 @@ pub(crate) fn generate_props_type(
         if let Some(inner_type) =
             define_props_inner_type.filter(|_| hoisted_props_alias_replaced(summary))
         {
-            append!(*ts, "type {resolved}{generic_decl} = {inner_type}");
+            append!(*ts, "type {resolved}{generic_decl} = ");
             if has_models {
-                ts.push_str(" & ");
+                append_model_base(ts, inner_type);
                 append_model_props_type_literal(ts, summary, script, models, generic_param);
+            } else {
+                ts.push_str(inner_type);
             }
             ts.push_str(";\n");
         } else if has_models {
@@ -160,7 +166,8 @@ pub(crate) fn generate_props_type(
         exports_props = true;
         ts.push_str(unused_generic_comment(generic_param, inner_type));
         if has_models {
-            append!(*ts, "{props_head}{generic_decl} = {inner_type} & ");
+            append!(*ts, "{props_head}{generic_decl} = ");
+            append_model_base(ts, inner_type);
             append_model_props_type_literal(ts, summary, script, models, generic_param);
             ts.push_str(";\n");
         } else {

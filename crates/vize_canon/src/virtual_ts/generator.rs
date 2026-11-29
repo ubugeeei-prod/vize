@@ -770,7 +770,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
             )
             .as_deref(),
             check_options.infers_omitted_native_fallthrough_listeners(legacy_vue2)
-                && self::fallthrough::has_only_native_fallthrough_targets(summary, template_ast),
+                && fallthrough_scope.has_only_native_targets(template_ast),
             check_options,
             hoist_shared_preamble,
         ),

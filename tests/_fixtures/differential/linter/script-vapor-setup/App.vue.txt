@@ -1,0 +1,14 @@
+<script lang="ts">
+export const size = 2
+</script>
+
+<script vapor lang="ts">
+import { ref } from 'vue'
+
+const props = defineProps<{ label: string }>()
+const count = ref(0)
+</script>
+
+<template>
+  <button @click="count++">{{ props.label }} {{ count }} {{ size }}</button>
+</template>

@@ -216,6 +216,10 @@ await test("original literal unions keep complete native candidates, resolution 
           $NATIVE_FILE: owned.fileName,
           $NATIVE_POSITION: owned.position,
           $NATIVE_RANGE: owned.range,
+          $AUTHORED_RANGE: {
+            start: position,
+            end: offsetToPosition(current.source, current.source.indexOf(token) + token.length - 1),
+          },
         }) as Record<string, unknown>[];
         record({ kind: "domain", current: current.name, domain, position, owned });
         const result = (await request(

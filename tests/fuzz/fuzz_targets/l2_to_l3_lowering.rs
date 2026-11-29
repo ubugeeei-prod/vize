@@ -38,31 +38,31 @@ fuzz_target!(|data: &[u8]| {
     let s2 = lower_l1_to_l2(&allocator, &tree, &errors);
     let mut lowered = lower_l2_to_l3(&allocator, &s2.artifact.root);
 
-    assert_eq!(verify(&lowered.program), vec![]);
+    assert_eq!(verify(&lowered.l3ir), vec![]);
     assert_spans_resolve(root, &lowered);
     assert_partition_matches_program(&lowered);
 
-    let folio = L3Page::of(&lowered.program);
+    let folio = L3Page::of(&lowered.l3ir);
     let printed = folio.print_to_string(DumpMode::Full);
     let reparsed = L3Page::parse(printed.as_str()).expect("canonical print must re-parse");
     assert_eq!(reparsed, folio);
 
-    annotate(&mut lowered.program);
-    assert_eq!(verify(&lowered.program), vec![]);
-    assert_eq!(L3Page::of(&lowered.program), folio);
+    annotate(&mut lowered.l3ir);
+    assert_eq!(verify(&lowered.l3ir), vec![]);
+    assert_eq!(L3Page::of(&lowered.l3ir), folio);
     assert_partition_matches_program(&lowered);
-    let placements = PlacementPage::of(&lowered.program);
+    let placements = PlacementPage::of(&lowered.l3ir);
     let printed = placements.print_to_string(DumpMode::Full);
     assert_eq!(PlacementPage::parse(printed.as_str()), Ok(placements));
 
     // P3-10 extraction at the largest tier commits a verified plan, keeps the
     // graph and the partition export exact, and reports a round-tripping page.
     let mut collector = RemarkCollector::new();
-    let extraction = optimize(&mut lowered.program, OptTier::O3, &mut collector)
+    let extraction = optimize(&mut lowered.l3ir, OptTier::O3, &mut collector)
         .expect("the optimization pipeline is closed");
-    assert_eq!(verify(&lowered.program), vec![]);
-    assert_eq!(L3Page::of(&lowered.program), folio);
-    assert_eq!(lowered.partition.stale(&lowered.program), None);
+    assert_eq!(verify(&lowered.l3ir), vec![]);
+    assert_eq!(L3Page::of(&lowered.l3ir), folio);
+    assert_eq!(lowered.partition.stale(&lowered.l3ir), None);
     let report = ExtractionPage::of(&extraction);
     let printed = report.print_to_string(DumpMode::Full);
     assert_eq!(ExtractionPage::parse(printed.as_str()), Ok(report));
@@ -73,13 +73,13 @@ fuzz_target!(|data: &[u8]| {
 });
 
 fn assert_spans_resolve(root: SourceRoot<'_>, lowered: &Lowered<'_>) {
-    for region in &lowered.program.regions {
+    for region in &lowered.l3ir.regions {
         assert_span_resolves(root, region.span, "region");
     }
-    for op in &lowered.program.ops {
+    for op in &lowered.l3ir.ops {
         assert_span_resolves(root, op.span, "op");
     }
-    for effect in &lowered.program.effects {
+    for effect in &lowered.l3ir.effects {
         assert_span_resolves(root, effect.span, "effect");
     }
     for fact in &lowered.partition.ops {
@@ -97,8 +97,8 @@ fn assert_span_resolves(root: SourceRoot<'_>, span: Span, label: &str) {
 }
 
 fn assert_partition_matches_program(lowered: &Lowered<'_>) {
-    assert_eq!(lowered.partition.ops.len(), lowered.program.ops.len());
-    for (op, fact) in lowered.program.ops.iter().zip(lowered.partition.ops.iter()) {
+    assert_eq!(lowered.partition.ops.len(), lowered.l3ir.ops.len());
+    for (op, fact) in lowered.l3ir.ops.iter().zip(lowered.partition.ops.iter()) {
         assert_eq!(fact.op, op.id);
         assert_eq!(fact.span, op.span);
         assert_eq!(fact.kind == PartitionKind::Dynamic, op.effect.is_some());
