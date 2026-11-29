@@ -7,6 +7,8 @@ use super::{ContentMapperSpanKind, SpanCandidate};
 
 mod runs;
 pub(super) use runs::join_verbatim_runs;
+mod split;
+use split::split_original_overlaps;
 
 fn ranges_overlap(left: &Range<usize>, right: &Range<usize>) -> bool {
     left.start < right.end && right.start < left.end
@@ -60,7 +62,7 @@ fn normalize_with<Index: RangeIndex>(mut candidates: Vec<SpanCandidate>) -> Vec<
             accepted.push(candidate);
             continue;
         }
-        for piece in split_original_overlaps(candidate, &overlaps) {
+        for piece in split_original_overlaps(candidate, &mut overlaps) {
             generated.insert(&piece.generated);
             original.insert(&piece.original);
             accepted.push(piece);
@@ -171,48 +173,6 @@ impl RangeIndex for LengthClassIndex {
     }
 }
 
-fn split_original_overlaps(
-    candidate: SpanCandidate,
-    overlaps: &[Range<usize>],
-) -> Vec<SpanCandidate> {
-    if overlaps.is_empty() || overlaps.iter().all(|span| *span == candidate.original) {
-        return vec![candidate];
-    }
-    if candidate.kind != ContentMapperSpanKind::Verbatim {
-        return Vec::new();
-    }
-
-    let mut boundaries = vec![candidate.original.start, candidate.original.end];
-    for span in overlaps {
-        boundaries.push(span.start.max(candidate.original.start));
-        boundaries.push(span.end.min(candidate.original.end));
-    }
-    boundaries.sort_unstable();
-    boundaries.dedup();
-
-    boundaries
-        .windows(2)
-        .filter_map(|window| {
-            let &[start, end] = window else {
-                return None;
-            };
-            let original = start..end;
-            let valid = overlaps
-                .iter()
-                .all(|span| !ranges_overlap(&original, span) || *span == original);
-            valid.then(|| {
-                let offset = original.start - candidate.original.start;
-                SpanCandidate {
-                    generated: candidate.generated.start + offset
-                        ..candidate.generated.start + offset + original.len(),
-                    original,
-                    kind: ContentMapperSpanKind::Verbatim,
-                }
-            })
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -239,7 +199,7 @@ mod tests {
                 .filter(|span| ranges_overlap(&candidate.original, &span.original))
                 .map(|span| span.original.clone())
                 .collect::<Vec<_>>();
-            accepted.extend(split_original_overlaps(candidate, &overlaps));
+            accepted.extend(split::reference(candidate, &overlaps));
         }
         accepted
     }

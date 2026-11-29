@@ -1,0 +1,82 @@
+//! Standalone harness for the actual source normalizer. The driver stages its
+//! complete module tree from each exact Git source beside this identical file.
+#![allow(dead_code, unused_imports)]
+
+use std::{hint::black_box, ops::Range, time::Instant};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(usize)]
+enum ContentMapperSpanKind {
+    Verbatim = 0,
+    Atom = 1,
+    Alias = 2,
+}
+
+#[derive(Clone, Debug)]
+struct SpanCandidate {
+    generated: Range<usize>,
+    original: Range<usize>,
+    kind: ContentMapperSpanKind,
+}
+
+struct ContentMapperSpan([usize; 6]);
+mod span_normalize;
+
+fn main() {
+    let names: usize = std::env::args().nth(1).unwrap().parse().unwrap();
+    assert!(names > 0 && names <= 65_536);
+    let end = names * 4 + 1;
+    let generated_base = end * 2;
+    let mut input = (0..names)
+        .map(|index| SpanCandidate {
+            generated: index * 4 + 1..index * 4 + 2,
+            original: index * 4 + 1..index * 4 + 2,
+            kind: ContentMapperSpanKind::Atom,
+        })
+        .collect::<Vec<_>>();
+    // A copied long setup line with one narrower diagnostic/name mapping per
+    // identifier. No filesystem, application cache or retained index is used.
+    input.push(SpanCandidate {
+        generated: generated_base..generated_base + end,
+        original: 0..end,
+        kind: ContentMapperSpanKind::Verbatim,
+    });
+    let start = Instant::now();
+    let output = black_box(span_normalize::normalize(black_box(input)));
+    let nanos = start.elapsed().as_nanos();
+    let rows = output
+        .into_iter()
+        .map(|span| (span.generated, span.original, span.kind))
+        .collect::<Vec<_>>();
+    let mut expected = (0..names)
+        .map(|index| {
+            (
+                index * 4 + 1..index * 4 + 2,
+                index * 4 + 1..index * 4 + 2,
+                ContentMapperSpanKind::Atom,
+            )
+        })
+        .collect::<Vec<_>>();
+    let mut at = 0;
+    for index in 0..names {
+        let name = index * 4 + 1..index * 4 + 2;
+        for original in [at..name.start, name.clone()] {
+            expected.push((
+                generated_base + original.start..generated_base + original.end,
+                original,
+                ContentMapperSpanKind::Verbatim,
+            ));
+        }
+        at = name.end;
+    }
+    expected.push((
+        generated_base + at..generated_base + end,
+        at..end,
+        ContentMapperSpanKind::Verbatim,
+    ));
+    assert_eq!(rows, expected);
+    println!(
+        "{{\"names\":{names},\"pieces\":{},\"nanos\":{nanos}}}",
+        rows.len()
+    );
+}
