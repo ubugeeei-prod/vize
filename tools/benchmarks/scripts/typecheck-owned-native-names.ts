@@ -6,6 +6,8 @@ import {
 } from "./typecheck-native-mapping-index.ts";
 export { nativeMappingIndex, assertNativeSourceMapping } from "./typecheck-native-mapping-index.ts";
 
+import { assertNativeDomNameHelper } from "./typecheck-native-dom-helper-proof.ts";
+
 const sharedType = 'Partial<__vize_dom_name<HTMLElementTagNameMap, "video">>';
 const types = new Set([
   'Partial<(HTMLElementTagNameMap extends { "video": infer __E } ? __E : { [key: string]: unknown })>',
@@ -39,6 +41,7 @@ export function assertNativeNameProjection(
     writes.length,
     "unparsed native name write",
   );
+  if (declarations.some((row) => row[3] === sharedType)) assertNativeDomNameHelper(text);
   const reused = declarations.some((row) => row[1] === "let");
   let nameIds: number[], readIds: number[];
   if (reused) {

@@ -5,7 +5,8 @@ import { nativeMappingIndex } from "../../tools/benchmarks/scripts/typecheck-nat
 
 const target = '$DomElementProp<HTMLElementTagNameMap, "video", "srcObject">';
 const ids = Array.from({ length: 513 }, (_, index) => 100 + index * 40);
-let text = "";
+let text =
+  "type $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [Map] extends [{ [K in Tag]: infer __Element }] ? Prop extends keyof __Element ? __Element[Prop] : unknown : unknown;\n";
 for (let first = 0; first < ids.length; first += 64) {
   const id = ids[first]!;
   text += `void (() => {\nlet __vize_native_prop_check_${id}: ${target} = (null);\n__vize_native_prop_check_${id};\n`;
@@ -90,4 +91,11 @@ test("bounded scalar evidence refuses absent, missing, shifted or ambiguous mapp
     [first, 4, 601, 4, 0],
   ]);
   assert.throws(() => assertNativeValueProjection(text, spans, ids, ambiguous, 500));
+});
+
+test("bounded scalar evidence refuses a retained read outside or before its typed body", () => {
+  const read = "__vize_native_prop_check_100;\n";
+  assert.throws(() => qualify(read + text.replace(read, "")), /retained value read escaped/);
+  const misplaced = text.replace(read, "").replace("void (() => {\n", "void (() => {\n" + read);
+  assert.throws(() => qualify(misplaced), /retained value read escaped/);
 });

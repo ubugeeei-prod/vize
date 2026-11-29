@@ -23,6 +23,7 @@ export function assertNativeLiteralProjection(
   spans: readonly number[],
   expected: number,
   mappings?: readonly (readonly unknown[])[],
+  sdkGlobals?: string,
 ) {
   assert.equal(Buffer.byteLength(source), source.length, "ASCII source fixture");
   assert.equal(Buffer.byteLength(text), text.length, "ASCII projection fixture");
@@ -35,7 +36,7 @@ export function assertNativeLiteralProjection(
   const mapped = new Set(spans);
   const sourceMappings = nativeMappingIndex(mappings);
   assertNativeNameProjection(text, mapped, nameIds, sourceMappings, offset);
-  assertNativeValueProjection(text, mapped, valueIds, sourceMappings, offset);
+  assertNativeValueProjection(text, mapped, valueIds, sourceMappings, offset, sdkGlobals);
   return {
     checkedValues: expected,
     checkedNames: expected,

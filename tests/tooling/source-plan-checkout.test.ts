@@ -304,7 +304,7 @@ await test("the source plan checkout carries every JSON import target followed b
   for (const file of sources) {
     const source = readFileSync(join(root, file), "utf8");
     for (const [, specifier] of source.matchAll(
-      /(?:\bfrom\s*|\bimport\s*\(\s*)["'](\.[^"']+\.json)["']/gm,
+      /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["'](\.[^"']+\.json)["']/gm,
     )) {
       const target = join(dirname(file), specifier);
       if (existsSync(join(root, target)) && !patterns.some((pattern) => pattern.test(target)))

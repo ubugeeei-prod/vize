@@ -340,6 +340,7 @@ async function main() {
             shape.spans,
             workload.generated!.features,
             shape.mappings,
+            readFileSync(join(builds[role], "npm/cli/virtual-ts-globals.d.ts"), "utf8"),
           ),
         );
       }

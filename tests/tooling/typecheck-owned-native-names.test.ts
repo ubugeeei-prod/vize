@@ -6,7 +6,7 @@ import {
 } from "../../tools/benchmarks/scripts/typecheck-owned-native-names.ts";
 
 const projection =
-  'let __vize_native_key_8: Partial<__vize_dom_name<HTMLElementTagNameMap, "video">> = { "srcObject": undefined as never };\nvoid __vize_native_key_8;\n__vize_native_key_8 = { "srcObject": undefined as never };\n';
+  'type __vize_dom_name<Map, Tag extends string | number | symbol> = [Map] extends [{ [K in Tag]: infer Element }] ? Element : { [key: string]: unknown };\nlet __vize_native_key_8: Partial<__vize_dom_name<HTMLElementTagNameMap, "video">> = { "srcObject": undefined as never };\nvoid __vize_native_key_8;\n__vize_native_key_8 = { "srcObject": undefined as never };\n';
 const anchors = (text: string) =>
   new Set([...text.matchAll(/"srcObject"/g)].flatMap((row) => [row.index, row.index + 1]));
 const tuples = (text: string) =>
@@ -39,6 +39,12 @@ test("reused native targets retain every source ID, explicit target, write, read
     (text: string) =>
       text.replaceAll('"srcObject": undefined as never };', '"srcObject": undefined as any };'),
     (text: string) => text + "__vize_native_key_8 = anything;\n",
+    (text: string) => text + "type __vize_dom_name<M, K> = any;\n",
+    (text: string) =>
+      text.replace(
+        "[Map] extends [{ [K in Tag]: infer Element }] ? Element : { [key: string]: unknown }",
+        "any",
+      ),
   ]) {
     const changed = mutate(projection);
     assert.throws(() =>

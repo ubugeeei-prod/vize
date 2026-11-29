@@ -5,6 +5,8 @@ import {
   type NativeMappingIndex,
 } from "./typecheck-native-mapping-index.ts";
 
+import { assertNativeDomValueHelper } from "./typecheck-native-dom-helper-proof.ts";
+
 const types = new Set([
   '(HTMLElementTagNameMap extends { "video": infer __E } ? "srcObject" extends keyof __E ? __E["srcObject"] : unknown : unknown)',
   '$DomElementProp<HTMLElementTagNameMap, "video", "srcObject">',
@@ -16,6 +18,7 @@ export function assertNativeValueProjection(
   ids: number[],
   mappings?: NativeMappingIndex,
   templateOffset = 0,
+  sdkGlobals?: string,
 ) {
   const declarations = [
     ...text.matchAll(
@@ -35,10 +38,13 @@ export function assertNativeValueProjection(
   );
   for (const row of declarations)
     assert.ok(types.has(row[3]!), "value target was widened or changed");
+  if (declarations.some((row) => row[3]!.startsWith("$DomElementProp<")))
+    assertNativeDomValueHelper(text, sdkGlobals);
   const reused = declarations.some((row) => row[1] === "let");
   const rows = [...declarations, ...writes].sort((a, b) => a.index - b.index);
   assert.equal(rows.length, ids.length, "every authored value is checked once");
   let readIds: number[];
+  const readBounds: Array<[number, number]> = [];
   if (reused) {
     assert.ok(ids.length >= 512 && mappings, "bounded value reuse requires full source ownership");
     assert.ok(declarations.every((row) => row[1] === "let"));
@@ -55,6 +61,7 @@ export function assertNativeValueProjection(
       const declaration = declarations[index]!;
       const id = ids[first]!;
       readIds.push(id);
+      readBounds.push([declaration.index + declaration[0].length, body.index + body[0].length]);
       assert.equal(Number(declaration[2]), id, "explicit target belongs to this chunk");
       const chunk = rows.slice(first, first + 64);
       assert.equal(chunk[0], declaration, "chunk starts at its typed target");
@@ -87,6 +94,14 @@ export function assertNativeValueProjection(
     readIds,
     "complete retained value reads",
   );
+  if (reused)
+    for (const [index, read] of reads.entries()) {
+      const [start, end] = readBounds[index]!;
+      assert.ok(
+        read.index >= start && read.index + read[0].length < end,
+        "retained value read escaped its typed body",
+      );
+    }
   for (const [index, row] of rows.entries()) {
     const at = row.index + row[0].lastIndexOf("null");
     assert.ok(spans.has(at), "unmapped native value");
