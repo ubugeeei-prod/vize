@@ -248,6 +248,12 @@ void test("release recomputes the real v2 admission from raw packets and origina
       item.declarationAssets.find((asset) => asset.role === "canonical")!.contents += " ";
     },
     (item: Mutable<typeof admission>) => {
+      item.declarationAssets[0]!.sha256 = "0".repeat(64);
+    },
+    (item: Mutable<typeof admission>) => {
+      item.declarationAssets[0]!.bytes++;
+    },
+    (item: Mutable<typeof admission>) => {
       item.declarationAssets = item.declarationAssets.filter((asset) => asset.file !== mapFile);
     },
     (item: Mutable<typeof admission>) => {
@@ -258,7 +264,7 @@ void test("release recomputes the real v2 admission from raw packets and origina
     },
   ];
   for (const [index, change] of controls.entries()) {
-    const corrupted = structuredClone(admission) as Mutable<typeof admission>;
+    const corrupted = JSON.parse(JSON.stringify(admission)) as Mutable<typeof admission>;
     change(corrupted);
     assert.throws(
       () => replaySourceTypeAdmission(corrupted, reader(value), fixture),
