@@ -46,8 +46,9 @@ def run(role, pair, prefix, selector):
 def summarize(base, head):
     for a, b in zip(base, head):
         assert (a['source'], a['kind'], a['mode'], a['iterations']) == (b['source'], b['kind'], b['mode'], b['iterations'])
-        if a['kind'] == 'callbacks' or a['mode'] in ['vdom', 'vapor-ssr']:
-            assert a['output'] == b['output']
+        # The independent underscore fix leaves every CamelCase/once control
+        # in this observer unchanged, including arbitrary Vapor listener values.
+        assert a['output'] == b['output']
     a = [statistics.median(row['samplesNs']) / row['iterations'] for row in base]
     b = [statistics.median(row['samplesNs']) / row['iterations'] for row in head]
     return {'count': base[0]['count'], 'kind': base[0]['kind'], 'mode': base[0]['mode'], 'baseMedianNs': statistics.median(a), 'headMedianNs': statistics.median(b), 'pairedRatio': statistics.median([y / x for x, y in zip(a, b)]), 'baseProcessMediansNs': a, 'headProcessMediansNs': b}

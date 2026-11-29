@@ -16,11 +16,11 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 84569436220ff4bd2eab4c2795f8be71009bd322
+          ref: 46c7ce089a7246f7b96445532bb586a167f338d4
           path: base
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: d4257af8e37155a28fbce274aea009b4de7679a5
+          ref: e18f46dc23ec57e97850bc17724bac28c634f6a4
           path: head
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with:
