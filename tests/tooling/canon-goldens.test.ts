@@ -25,7 +25,7 @@ test("a moved projection record moves its receipt and the receipt's digest const
   const moved = text.replace(/^text=(\d+):/mu, (_, bytes: string) => `text=${Number(bytes) + 5}:`);
   fs.writeFileSync(path.join(capture, "options-api-slots.record"), moved);
 
-  const { changed } = await refreshAll(root, capture);
+  const { changed } = await refreshAll(root, { capture });
   const golden = path.normalize(path.join(evidence, record));
   const receipt = path.join(path.dirname(golden), "receipt.json");
   assert.deepEqual([...changed.keys()].sort(), [golden, receipt, `${evidence}/${layer}.rs`].sort());

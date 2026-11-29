@@ -1,7 +1,7 @@
 // Refresh the goldens, receipts and digests that pin canon's generated text.
 //
 //   node tools/commands/fixtures/canon-goldens.ts --check [--capture DIR]
-//   node tools/commands/fixtures/canon-goldens.ts --write [--capture DIR] [--base REV]
+//   node tools/commands/fixtures/canon-goldens.ts --write [--capture DIR] [--base REV] [--record FILE]
 //
 // DIR holds what the real producers wrote under `VIZE_GOLDEN_CAPTURE=DIR`:
 //   cargo test -p vize_canon --lib loose_is_listener
@@ -15,9 +15,10 @@
 //
 // Only the newest layer is refreshed: each owner names it through the golden it
 // includes, and older layers stay frozen. `--base` (default: the merge base with
-// origin/main) supplies the predecessor sources of a changed record.
+// origin/main) supplies the predecessor sources of a changed record, and
+// `--record` names the newest one after a merge put another under it.
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -36,12 +37,19 @@ type SourceRecord = {
 };
 // Receipts keep fields this tool does not own.
 type Json = any;
+type Options = { capture?: string; base?: string; record?: string };
 
 const records = "tests/_fixtures/tooling";
 const router = "tests/_fixtures/differential/lsp/experimental-router-params-10518";
 const projection = "crates/vize_maestro/tests/davinci_ts40_projection_support";
 const helperImports =
   "crates/vize_canon/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt";
+
+/** Modules that authenticate a source record by its digest. */
+const recordOwners = [
+  "tools/support/compat/content-mapper",
+  "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update",
+];
 
 /** Producers whose golden is one whole captured text, named by its owner. */
 const included = [
@@ -103,38 +111,20 @@ class Tree {
     });
   }
 
-  /** Files that spell a digest. The registry refreshes itself. */
-  spelling(digest: string): string[] {
-    const { stdout } = spawnSync(
-      "git",
-      ["grep", "-lI", "-F", digest, "--", ".", ":!tools/config/byte-custody.tsv"],
-      { cwd: this.root, encoding: "utf8", maxBuffer: 1 << 28 },
-    );
-    const files = new Set(stdout.split("\n").filter(Boolean));
-    for (const [file, text] of this.changed) {
-      if (text.includes(digest)) files.add(file);
-      else files.delete(file);
-    }
-    return [...files].sort();
+  write(file: string, next: string): void {
+    if (this.read(file) !== next) this.changed.set(file, next);
   }
 
-  /** Replace a file and every pinned identity of its old bytes. */
-  write(file: string, next: string): void {
-    const previous = this.read(file);
-    if (previous === next) return;
-    this.changed.set(file, next);
-    const before = identity(previous);
-    const after = identity(next);
-    for (const owner of this.spelling(before.sha256)) {
-      if (owner === file) continue;
-      const text = this.read(owner);
-      this.write(
-        owner,
-        owner.endsWith(".json")
-          ? render(text, repin(parse(text, owner), before, after))
-          : text.replaceAll(before.sha256, after.sha256),
-      );
-    }
+  /** Set the one digest literal `owner` pins `file` by, inside `scope` when given. */
+  pin(file: string, owner: string, scope?: string): void {
+    const text = this.read(owner);
+    const part = scope ?? text;
+    const digest = only([...part.matchAll(/"([0-9a-f]{64})"/gu)], `${owner}: ${file}`)[1]!;
+    const pinned = part.replace(digest, sha256(this.read(file)));
+    this.write(
+      owner,
+      text.replace(part, () => pinned),
+    );
   }
 
   json(file: string, edit: (value: Json) => void): void {
@@ -154,23 +144,11 @@ function parse(text: string, file: string): Json {
   return value;
 }
 
-/** Move every `{ sha256, bytes? }` identity of `before` to `after`. */
-function repin(value: Json, before: Identity, after: Identity): Json {
-  if (Array.isArray(value)) return value.map((entry) => repin(entry, before, after));
-  if (value === null || typeof value !== "object") return value;
-  const entries = Object.entries(value).map(([key, entry]) => [key, repin(entry, before, after)]);
-  const next = Object.fromEntries(entries);
-  if (next.sha256 !== before.sha256) return next;
-  next.sha256 = after.sha256;
-  if ("bytes" in next) next.bytes = after.bytes;
-  return next;
-}
-
 /** Keep the recorded value when it equals the observed one, with its key order. */
 const observed = (recorded: Json, actual: Json): Json =>
   isDeepStrictEqual(recorded, actual) ? recorded : actual;
 
-export function refresh(root: string, capture: string | undefined, base?: string): Tree {
+function refresh(root: string, { capture, base, record }: Options): Tree {
   const tree = new Tree(root, base);
   const produced = (name: string): string | undefined => {
     const file = capture && path.join(capture, name);
@@ -183,7 +161,7 @@ export function refresh(root: string, capture: string | undefined, base?: string
     if (text !== undefined) tree.write(file, text);
   }
   for (const entry of projections) refreshProjection(tree, entry, produced(entry.capture));
-  refreshSourceRecord(tree, produced);
+  refreshSourceRecord(tree, produced, record);
   return tree;
 }
 
@@ -198,7 +176,8 @@ function refreshProjection(
     new RegExp(String.raw`record\.as_str\(\),\s*(?:super::)?(\w+)::${lane}\(`, "u"),
     `${owner}: newest ${lane} layer`,
   );
-  const module = tree.read(path.join(projection, "evidence", `${newest}.rs`));
+  const moduleFile = path.join(projection, "evidence", `${newest}.rs`);
+  const module = tree.read(moduleFile);
   const body = captured(
     module,
     new RegExp(String.raw`fn ${lane}\(([\s\S]*?)\n\}`, "u"),
@@ -232,6 +211,7 @@ function refreshProjection(
       field(text, "content-mapper", "authored-hits"),
     );
   });
+  tree.pin(receipt, moduleFile, body);
 }
 
 const field = (record: string, section: string, key: string): number => {
@@ -243,7 +223,11 @@ const field = (record: string, section: string, key: string): number => {
 };
 
 /** The record that no other record continues: its images are the current ones. */
-function refreshSourceRecord(tree: Tree, produced: (name: string) => string | undefined): void {
+function refreshSourceRecord(
+  tree: Tree,
+  produced: (name: string) => string | undefined,
+  named: string | undefined,
+): void {
   const parsed = fs
     .readdirSync(path.join(tree.root, records))
     .filter((name) => name.endsWith(".json"))
@@ -253,7 +237,8 @@ function refreshSourceRecord(tree: Tree, produced: (name: string) => string | un
   const strict = (value: Partial<SourceRecord>) => value.compiledPreambles!.at(-1)!;
   const { file } = only(
     parsed.filter(
-      ({ value }) =>
+      ({ file, value }) =>
+        (named === undefined || path.normalize(named) === file) &&
         !parsed.some((other) => strict(other.value).before.sha256 === strict(value).after.sha256),
     ),
     "newest source record",
@@ -296,6 +281,12 @@ function refreshSourceRecord(tree: Tree, produced: (name: string) => string | un
       Object.assign(entry, { before: predecessor, after: identity(text), hunks: embedded });
     }
   });
+  for (const directory of recordOwners)
+    for (const name of fs.readdirSync(path.join(tree.root, directory))) {
+      const owner = path.join(directory, name);
+      if (/\.(?:rs|ts)$/u.test(name) && tree.read(owner).includes(path.basename(file)))
+        tree.pin(file, owner);
+    }
 }
 
 const isCanonicalHelper = (file: string) =>
@@ -324,11 +315,16 @@ async function refreshRouter(tree: Tree, capture: string | undefined): Promise<v
     "newest router layer",
   );
   const support = `tests/tooling/support/lsp/experimental-router-${layer}.ts`;
-  const module = await import(pathToFileURL(path.join(tree.root, support)).href);
-  const apply = only(
-    Object.entries(module).filter(([name]) => name.startsWith("apply")),
-    support,
-  )[1] as (previous: Buffer) => Buffer;
+  // The certified edit reads the record from disk, so a pending one hides it.
+  const certified =
+    capture === undefined || tree.changed.size > 0
+      ? undefined
+      : (only(
+          Object.entries(await import(pathToFileURL(path.join(tree.root, support)).href)).filter(
+            ([name]) => name.startsWith("apply"),
+          ),
+          support,
+        )[1] as (previous: Buffer) => Buffer);
   const receipt = path.join(router, `${layer}.json`);
   const receiptRows = JSON.parse(tree.read(receipt)).entries as Json[];
   for (const variant of ["lf", "crlf", "explicit"]) {
@@ -339,20 +335,20 @@ async function refreshRouter(tree: Tree, capture: string | undefined): Promise<v
         observation && fs.existsSync(observation)
           ? JSON.parse(fs.readFileSync(observation, "utf8"))
           : undefined;
-      if (packet && kind === "valid")
-        tree.json(expected(variant), (value) => {
-          value.requests = observed(value.requests, packet.requests);
-          value.resolved = observed(value.resolved, packet.resolved);
-        });
       // The session edits only the files it opens; the rest follow the certified edit.
       const row = receiptRows.find(({ current }) => current.file === path.basename(file));
       assert.ok(row, `${receipt}: ${file}`);
       if (packet) tree.write(file, packet.generated);
-      else if (capture)
-        tree.write(
-          file,
-          apply(Buffer.from(tree.read(path.join(router, row.previous.file)))).toString("utf8"),
-        );
+      else if (certified) {
+        const previous = Buffer.from(tree.read(path.join(router, row.previous.file)));
+        tree.write(file, certified(previous).toString("utf8"));
+      }
+      tree.json(expected(variant), (value) => {
+        value.generated[kind].sha256 = sha256(tree.read(file));
+        if (!packet || kind !== "valid") return;
+        value.requests = observed(value.requests, packet.requests);
+        value.resolved = observed(value.resolved, packet.resolved);
+      });
     }
   }
   tree.json(receipt, (value) => {
@@ -365,6 +361,7 @@ async function refreshRouter(tree: Tree, capture: string | undefined): Promise<v
       moved.after = only([...positions], `${key}: completion data position`);
     }
   });
+  tree.pin(receipt, support);
 }
 
 async function main(): Promise<void> {
@@ -374,22 +371,32 @@ async function main(): Promise<void> {
       write: { type: "boolean" },
       capture: { type: "string" },
       base: { type: "string" },
+      record: { type: "string" },
     },
   });
   assert.notEqual(Boolean(values.check), Boolean(values.write), "pass --check or --write");
   const root = path.resolve(import.meta.dirname, "../../..");
-  const tree = await refreshAll(root, values.capture, values.base);
-  for (const [file, text] of tree.changed) {
-    process.stdout.write(`${values.write ? "wrote" : "stale"} ${file}\n`);
-    if (values.write) fs.writeFileSync(path.join(root, file), text);
-  }
-  if (values.check && tree.changed.size > 0) process.exitCode = 1;
+  const report = (tree: Tree) => {
+    for (const [file, text] of tree.changed) {
+      process.stdout.write(`${values.write ? "wrote" : "stale"} ${file}\n`);
+      if (values.write) fs.writeFileSync(path.join(root, file), text);
+      else process.exitCode = 1;
+    }
+    if (values.write) tree.changed.clear();
+  };
+  report(await refreshAll(root, values, values.write ? report : undefined));
 }
 
-/** Every refreshed file that differs from the working tree. */
-export async function refreshAll(root: string, capture?: string, base?: string): Promise<Tree> {
-  const tree = refresh(root, capture && path.resolve(capture), base);
-  await refreshRouter(tree, capture && path.resolve(capture));
+/** Every refreshed file that differs from the working tree; `commit` may write the first part. */
+export async function refreshAll(
+  root: string,
+  options: Options = {},
+  commit?: (tree: Tree) => void,
+): Promise<Tree> {
+  const capture = options.capture && path.resolve(options.capture);
+  const tree = refresh(root, { ...options, capture });
+  commit?.(tree);
+  await refreshRouter(tree, capture);
   return tree;
 }
 

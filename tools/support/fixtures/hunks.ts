@@ -54,21 +54,26 @@ function changedRanges(before: string[], after: string[]): number[][] {
 
 const lines = (text: string) => text.split(/(?<=\n)/u);
 
-/** The line changes, each grown until both sides are unique and not empty. */
+/** The line changes, each grown until both sides are unique; one edit when they touch. */
 export function lineHunks(before: string, after: string): Hunk[] {
   const [a, b] = [lines(before), lines(after)];
-  const hunks = changedRanges(a, b).map(([i, iEnd, j, jEnd]) => {
+  const hunks: Hunk[] = [];
+  let [takenA, takenB] = [0, 0];
+  for (const [i, iEnd, j, jEnd] of changedRanges(a, b)) {
     let [loA, hiA, loB, hiB] = [i!, iEnd!, j!, jEnd!];
     const hunk = () => ({ before: a.slice(loA, hiA).join(""), after: b.slice(loB, hiB).join("") });
     while (!once(before, hunk().before) || !once(after, hunk().after)) {
       if (hiA < a.length && hiB < b.length) [hiA, hiB] = [hiA + 1, hiB + 1];
       else if (loA > 0 && loB > 0) [loA, loB] = [loA - 1, loB - 1];
-      else assert.fail("a line change has no unique text");
+      else return [embeddedHunk(before, after)];
     }
-    return hunk();
-  });
-  assert.equal(replayHunks(before, hunks, "before"), after, "line changes replay");
-  return hunks;
+    if (loA < takenA || loB < takenB) return [embeddedHunk(before, after)];
+    [takenA, takenB] = [hiA, hiB];
+    hunks.push(hunk());
+  }
+  const exact =
+    replayHunks(before, hunks, "before") === after && replayHunks(after, hunks, "after") === before;
+  return exact ? hunks : [embeddedHunk(before, after)];
 }
 
 /** One edit spanning every changed line. */
