@@ -6,11 +6,13 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
 import type { Diagnostic } from "./upstream/vue-language-tools.ts";
+import { vueTscProviderIdentity } from "./vue-tsc-provider-identity.ts";
+import { beginVueTscProcessObservation } from "./vue-tsc-process-observer.ts";
 
 const require = createRequire(import.meta.url);
 
-export function assertVueTsc(directory: string): void {
-  assert.deepEqual(vueTscDiagnostics(directory), []);
+export function assertVueTsc(directory: string, captureName?: string): void {
+  assert.deepEqual(vueTscDiagnostics(directory, captureName), []);
 }
 
 export function vueTscDiagnostics(
@@ -19,12 +21,50 @@ export function vueTscDiagnostics(
 ): Pick<Diagnostic, "file" | "line" | "column" | "code">[] {
   const cli = path.join(path.dirname(require.resolve("vue-tsc/package.json")), "bin/vue-tsc.js");
   if (captureName) assert.match(captureName, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  let providers: ReturnType<typeof vueTscProviderIdentity> | undefined;
+  let providerError: unknown;
+  if (captureName) {
+    try {
+      providers = vueTscProviderIdentity(cli, directory);
+    } catch (error) {
+      providerError = error;
+    }
+  }
   const argv = [cli, "--noEmit", "--pretty", "false"];
+  let observation: ReturnType<typeof beginVueTscProcessObservation> | undefined;
+  let observer: unknown;
+  if (captureName) {
+    try {
+      const root = fileURLToPath(new URL("../../..", import.meta.url));
+      observation = beginVueTscProcessObservation({
+        parent: process.pid,
+        executable: process.execPath,
+        argv,
+        cwd: directory,
+        captureRoot: root,
+        output: path.join(root, "target/differential/fallthrough-listener-inputs", captureName),
+        captureName,
+        sourceRevision: process.env.GITHUB_SHA,
+        runId: process.env.GITHUB_RUN_ID,
+        runAttempt: process.env.GITHUB_RUN_ATTEMPT,
+      });
+      observation.start();
+    } catch (error) {
+      observer = { availability: "UNKNOWN", error: inspect(error) };
+    }
+  }
   const result = spawnSync(process.execPath, argv, {
     cwd: directory,
     encoding: "utf8",
     timeout: 60_000,
   });
+  if (observation) {
+    try {
+      observer = observation.finish(result.pid);
+    } catch (error) {
+      observer = { availability: "UNKNOWN", error: inspect(error) };
+    }
+  }
   let captureError: unknown;
   if (captureName) {
     try {
@@ -47,6 +87,7 @@ export function vueTscDiagnostics(
           status: result.status,
           signal: result.signal,
           sourceRevision: process.env.GITHUB_SHA,
+          observer,
           error: result.error
             ? {
                 name: result.error.name,
@@ -57,6 +98,11 @@ export function vueTscDiagnostics(
               }
             : null,
         }),
+      );
+      if (providerError) throw providerError;
+      fs.writeFileSync(
+        path.join(output, "vue-tsc-providers.json"),
+        JSON.stringify(providers, null, 2) + "\n",
       );
     } catch (original) {
       captureError = original;
