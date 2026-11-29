@@ -43,12 +43,16 @@ test("kernel observation retention preserves the original case-upload adjacency 
       "retention-days": 14,
     },
   };
-  const restore = (job: Job) => {
+  const restore = (job: Job, required: boolean) => {
+    assert.equal(job.steps?.filter((step) => step.name === retained.name).length, required ? 1 : 0);
     restoreHistoryToolchainSelection(job, original);
     job["runs-on"] = original["runs-on"];
     assert.deepEqual(job, original);
   };
-  restore(structuredClone(current));
+  const observerPresent = fs.existsSync(
+    new URL("./support/kernel-prefix-observation.ts", import.meta.url),
+  );
+  restore(structuredClone(current), observerPresent);
   const candidate = structuredClone(current);
   assert(candidate.steps);
   candidate.steps = candidate.steps.filter((step) => step.name !== retained.name);
@@ -57,8 +61,9 @@ test("kernel observation retention preserves the original case-upload adjacency 
   );
   assert(upload >= 0);
   candidate.steps.splice(upload + 1, 0, retained);
-  restore(structuredClone(candidate));
+  restore(structuredClone(candidate), true);
   for (const mutate of [
+    (job: Job) => job.steps!.splice(upload + 1, 1),
     (job: Job) => job.steps!.splice(upload + 2, 0, structuredClone(retained)),
     (job: Job) => {
       const step = job.steps!.splice(upload + 1, 1)[0];
@@ -82,6 +87,6 @@ test("kernel observation retention preserves the original case-upload adjacency 
   ]) {
     const changed = structuredClone(candidate);
     mutate(changed);
-    assert.throws(() => restore(changed), assert.AssertionError);
+    assert.throws(() => restore(changed, true), assert.AssertionError);
   }
 });
