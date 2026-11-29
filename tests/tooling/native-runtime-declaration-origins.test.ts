@@ -277,16 +277,21 @@ void test("release recomputes the real v2 admission from raw packets and origina
   assert.throws(() =>
     replaySourceTypeAdmission({ ...admission, formatVersion: 3 }, reader(value), fixture),
   );
+  const downgrade = admitNegativePackets(
+    admission.sourceOriginInstalledPacket,
+    admission.sourcePacket,
+    fixture,
+  );
+  assert.throws(() => replaySourceTypeAdmission(downgrade, reader(value), fixture));
 });
 
-void test("the historical v1 release path remains exactly the original raw-equality contract", () => {
+void test("the original raw comparator remains exact and cannot downgrade the first SDK release", () => {
   const value = witness();
   const fixture = (file: string) => value.fixtures[file]!;
   const originalAdmission = admitNegativePackets(value.source, value.source, fixture);
-  assert.deepEqual(
-    replaySourceTypeAdmission(originalAdmission, reader(value), fixture),
-    originalAdmission,
-  );
+  assert.deepEqual(admitNegativePackets(value.source, value.source, fixture), originalAdmission);
+  assert.equal(originalAdmission.formatVersion, 1);
+  assert.throws(() => replaySourceTypeAdmission(originalAdmission, reader(value), fixture));
   assert.throws(() =>
     replaySourceTypeAdmission(
       { ...originalAdmission, installedPacket: value.installed },

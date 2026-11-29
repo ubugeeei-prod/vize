@@ -42,12 +42,11 @@ export function replaySourceTypeAdmission(
     sourcePacket: Packet;
     declarationAssets?: readonly DeclarationAsset[];
   };
-  if (input.formatVersion === 1) {
-    const original = admitNegativePackets(input.installedPacket, input.sourcePacket, fixture);
-    assert.deepEqual(value, original, "historical v1 admissions remain exact and raw-equal");
-    return original;
-  }
-  assert.equal(input.formatVersion, 2);
+  assert.equal(
+    input.formatVersion,
+    2,
+    "the first published SDK requires complete raw origin provenance",
+  );
   const retained = input.declarationAssets;
   assert(Array.isArray(retained), "retained original declaration assets required");
   function asset(role: DeclarationAsset["role"], file: string): Buffer {
