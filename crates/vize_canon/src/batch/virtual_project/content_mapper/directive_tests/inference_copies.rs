@@ -64,7 +64,14 @@ fn assert_inert_copy(case: &str, source: &str, authored: &str) {
     let result = published(source);
     let text = result.text.as_str();
     let start = text.find("const __vize_resolved_").expect(case);
-    let end = start + text[start..].find("}));\n").expect(case) + "}));\n".len();
+    // The resolver owns both the inference call and its private constructor.
+    // Keep the complete declaration inside the unmapped/ignored assertion.
+    let end = start + text[start..].find("const __vize_selected_").expect(case);
+    assert_eq!(
+        text[start..end].trim_end().lines().last().map(str::trim),
+        Some("})));"),
+        "{case}: complete resolver/constructor declaration"
+    );
     let mut ignored = vec![false; end - start];
     for row in result
         .diagnostic_directives
