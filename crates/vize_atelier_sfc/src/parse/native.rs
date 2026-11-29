@@ -112,16 +112,10 @@ pub(super) fn parse_sfc<'a>(
             should_force_reload: false,
         });
     }
-    parse_complete_sfc::<false>(source, options)
+    parse_complete_sfc(source, options)
 }
 
-/// The complete descriptor walk. `SCRIPT_VAPOR` also reads `vapor` as a setup
-/// block. The ordinary walk reads only `setup`; a `<script vapor>` block, which
-/// `@vue/compiler-sfc` reads as `<script setup vapor>`, then sits in `script`
-/// or ends the walk with an error, and both take the cold `SCRIPT_VAPOR` walk.
-/// Kept out of `parse_sfc` so the template-only path compiles alone.
-#[inline(never)]
-fn parse_complete_sfc<'a, const SCRIPT_VAPOR: bool>(
+fn parse_complete_sfc<'a>(
     source: &'a str,
     options: SfcParseOptions,
 ) -> Result<SfcDescriptor<'a>, SfcError> {
@@ -131,7 +125,7 @@ fn parse_complete_sfc<'a, const SCRIPT_VAPOR: bool>(
         ..Default::default()
     };
     let mut policy_error = None;
-    let walked = split_blocks(source, |block: CompatBlock<'a>| {
+    split_blocks(source, |block: CompatBlock<'a>| {
         let CompatBlock {
             tag_name,
             attrs,
@@ -156,7 +150,8 @@ fn parse_complete_sfc<'a, const SCRIPT_VAPOR: bool>(
                 attrs,
             });
         } else if tag_name_eq(tag_name, TAG_SCRIPT) {
-            let is_setup = attrs.contains_key("setup") || (SCRIPT_VAPOR && is_setup_script(&attrs));
+            // `<script vapor>` is a setup block too, as `@vue/compiler-sfc` reads it.
+            let is_setup = is_setup_script(&attrs);
             let script = SfcScriptBlock {
                 content,
                 loc,
@@ -226,52 +221,9 @@ fn parse_complete_sfc<'a, const SCRIPT_VAPOR: bool>(
         }
         true
     })
-    .map_err(split_error);
-    if SCRIPT_VAPOR {
-        walked?;
-        return match policy_error {
-            Some(error) => Err(error),
-            None => Ok(descriptor),
-        };
-    }
-    if let Err(error) = walked {
-        return script_vapor_after_error(source, descriptor.filename, error);
-    }
+    .map_err(split_error)?;
     if let Some(error) = policy_error {
-        return script_vapor_after_error(source, descriptor.filename, error);
-    }
-    if let Some(script) = &descriptor.script
-        && !script.attrs.is_empty()
-        && is_setup_script(&script.attrs)
-    {
-        return parse_script_vapor(source, descriptor.filename);
-    }
-    Ok(descriptor)
-}
-
-/// The ordinary walk failed: walk again if the source may hold `vapor`.
-#[cold]
-#[inline(never)]
-fn script_vapor_after_error<'a>(
-    source: &'a str,
-    filename: Cow<'a, str>,
-    error: SfcError,
-) -> Result<SfcDescriptor<'a>, SfcError> {
-    if memchr::memmem::find(source.as_bytes(), b"vapor").is_none() {
         return Err(error);
     }
-    parse_script_vapor(source, filename)
-}
-
-#[cold]
-#[inline(never)]
-fn parse_script_vapor<'a>(
-    source: &'a str,
-    filename: Cow<'a, str>,
-) -> Result<SfcDescriptor<'a>, SfcError> {
-    let options = SfcParseOptions {
-        filename: filename.as_ref().into(),
-        ..Default::default()
-    };
-    parse_complete_sfc::<true>(source, options)
+    Ok(descriptor)
 }
