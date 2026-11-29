@@ -1,0 +1,97 @@
+use vize_l1::container::vue::boundary::{CompatBlockLocation, split_blocks};
+
+#[derive(Debug, PartialEq, Eq)]
+struct Block {
+    tag: std::string::String,
+    attrs: std::vec::Vec<(std::string::String, std::string::String)>,
+    content: std::string::String,
+    location: CompatBlockLocation,
+}
+
+fn blocks(source: &str) -> std::vec::Vec<Block> {
+    let mut blocks = std::vec::Vec::new();
+    split_blocks(source, |block| {
+        let mut attrs: std::vec::Vec<_> = block
+            .attrs
+            .into_iter()
+            .map(|(key, value)| (key.into_owned(), value.into_owned()))
+            .collect();
+        attrs.sort_unstable();
+        blocks.push(Block {
+            tag: core::str::from_utf8(block.tag_name).unwrap().to_owned(),
+            attrs,
+            content: block.content.into_owned(),
+            location: block.location,
+        });
+        true
+    })
+    .unwrap();
+    blocks
+}
+
+#[test]
+fn form_feed_separates_sfc_attributes_and_closing_tags_without_changing_locations() {
+    let source = "\u{c}<template\u{c}lang\u{c}=\u{c}\"html\"\u{c}>\n<p />\n</template\u{c}>\u{c}<script\u{c}setup\u{c}lang=ts\u{c}>const n = 1;</script\u{c}>\u{c}<style\u{c}scoped\u{c}lang=css\u{c}>.x{}</style\u{c}>";
+    let actual = blocks(source);
+    assert_eq!(actual, blocks(&source.replace('\u{c}', " ")));
+    assert_eq!(
+        actual
+            .iter()
+            .map(|block| (
+                block.tag.as_str(),
+                block
+                    .attrs
+                    .iter()
+                    .map(|(key, value)| (key.as_str(), value.as_str()))
+                    .collect::<std::vec::Vec<_>>(),
+                block.content.as_str()
+            ))
+            .collect::<std::vec::Vec<_>>(),
+        [
+            ("template", vec![("lang", "html")], "\n<p />\n"),
+            (
+                "script",
+                vec![("lang", "ts"), ("setup", "")],
+                "const n = 1;"
+            ),
+            ("style", vec![("lang", "css"), ("scoped", "")], ".x{}"),
+        ]
+    );
+}
+
+#[test]
+fn form_feed_in_quoted_values_is_preserved() {
+    let source = "<docs title=\"a\u{c}b\"\u{c}other=next\u{c}>body</docs\u{c}>";
+    let actual = blocks(source);
+    assert_eq!(
+        actual[0].attrs,
+        [
+            ("other".to_owned(), "next".to_owned()),
+            ("title".to_owned(), "a\u{c}b".to_owned())
+        ]
+    );
+    assert_eq!(actual[0].content, "body");
+}
+
+#[test]
+fn form_feed_marks_nested_template_and_raw_text_boundaries() {
+    for content in [
+        "<template\u{c}><p /></template\u{c}><i />",
+        "<script\u{c}>const text = '</template>';</script\u{c}><i />",
+        "<style\u{c}>.x::before { content: '</template>' }</style\u{c}><i />",
+        "<textarea\u{c}></template></textarea\u{c}><i />",
+        "<title\u{c}></template></title\u{c}><i />",
+        "<template /\u{c}><i />",
+    ] {
+        let source = format!("<template>{content}</template><script>after()</script>");
+        let actual = blocks(&source);
+        assert_eq!(
+            actual
+                .iter()
+                .map(|block| (block.tag.as_str(), block.content.as_str()))
+                .collect::<std::vec::Vec<_>>(),
+            [("template", content), ("script", "after()")],
+            "{source}"
+        );
+    }
+}

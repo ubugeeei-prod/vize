@@ -119,7 +119,7 @@ pub fn find_closing_tag_end(
     {
         match byte {
             b'>' => return Some(check_pos + 1),
-            b' ' | b'\t' | b'\n' | b'\r' => check_pos += 1,
+            b' ' | b'\t' | b'\n' | b'\r' | b'\x0c' => check_pos += 1,
             _ => return None,
         }
     }

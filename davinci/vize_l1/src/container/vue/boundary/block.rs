@@ -44,7 +44,7 @@ fn is_tag_name_char_fast(b: u8) -> bool {
 /// Fast whitespace check
 #[inline(always)]
 pub(super) fn is_whitespace_fast(b: u8) -> bool {
-    matches!(b, b' ' | b'\t' | b'\n' | b'\r')
+    matches!(b, b' ' | b'\t' | b'\n' | b'\r' | b'\x0c')
 }
 
 #[inline]
@@ -114,6 +114,7 @@ pub fn parse_block_fast<'a>(
                 || c == b'\t'
                 || c == b'\n'
                 || c == b'\r'
+                || c == b'\x0c'
             {
                 break;
             }
