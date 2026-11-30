@@ -7,6 +7,7 @@
 //! position inputs, then the VNode writer only applies the few position-local
 //! masks (`v-for`, `v-once`, `v-memo`).
 
+mod names;
 mod storage;
 #[cfg(test)]
 mod tests;
@@ -204,10 +205,7 @@ pub(super) fn binding_patch_facts<'a>(
                             else {
                                 continue;
                             };
-                            let owned = String::from(key.as_str());
-                            if !dynamic_props.contains(&owned) {
-                                dynamic_props.push(owned);
-                            }
+                            dynamic_props.push(String::from(key.as_str()));
                             if has_prop_modifier(bind) {
                                 flag |= 32;
                             }
@@ -232,9 +230,7 @@ pub(super) fn binding_patch_facts<'a>(
                 };
                 if !handler_is_constant(on) && !handler_is_cached(on) {
                     flag |= 8;
-                    if !dynamic_props.contains(&key) {
-                        dynamic_props.push(key.clone());
-                    }
+                    dynamic_props.push(key.clone());
                 }
                 if !is_component && super::on::needs_hydration(key.as_str(), on) {
                     flag |= 32;
@@ -252,17 +248,11 @@ pub(super) fn binding_patch_facts<'a>(
             }
             BindingOp::VueHtml(_) => {
                 flag |= 8;
-                let key = String::from("innerHTML");
-                if !dynamic_props.contains(&key) {
-                    dynamic_props.push(key);
-                }
+                dynamic_props.push(String::from("innerHTML"));
             }
             BindingOp::VueText(_) => {
                 flag |= 8;
-                let key = String::from("textContent");
-                if !dynamic_props.contains(&key) {
-                    dynamic_props.push(key);
-                }
+                dynamic_props.push(String::from("textContent"));
             }
             _ => {}
         }
@@ -280,6 +270,7 @@ pub(super) fn binding_patch_facts<'a>(
     if flag & 16 != 0 {
         flag &= !(2 | 4 | 8);
     }
+    names::retain_first(&mut dynamic_props);
     PatchAnalysis {
         flag,
         dynamic_props,
