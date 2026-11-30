@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import Child from './Child.vue'
+
+function onClick() {}
+function onClose() {}
+</script>
+
+<template>
+  <Child @click="onClick" @close="onClose" />
+</template>

@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import {
+  beforeLibraryGenericSlots,
+  beforeLibraryGenericSlotsIn,
+} from "./library-generic-slots-transition.ts";
+
 type Identity = { bytes: number; sha256: string };
 type Entry = {
   path: string;
@@ -40,9 +45,11 @@ function restore(current: string, entry: Entry): string {
   return current;
 }
 export function beforeWrapperProps(path: string, current: string): string {
+  current = beforeLibraryGenericSlots(path, current);
   const entry = record.files.find((row) => row.path === path);
   return entry ? restore(current, entry) : current;
 }
 export function beforeWrapperPropsIn(current: string): string {
+  current = beforeLibraryGenericSlotsIn(current);
   return record.compiledPreambles.reduce((value, entry) => restore(value, entry), current);
 }

@@ -9,9 +9,9 @@ on {
   workflow_dispatch {
     inputs {
       `targeted-test` {
-        description = "Run the full suite or the original 16-state/four-host generic body-error cohort"
+        description = "Run the full suite, generic body-error cohort, or reported library component regressions"
         type = "choice"
-        options = List("full", "generic-body-error")
+        options = List("full", "generic-body-error", "reported-library-components")
         ["default"] = "full"
       }
       `expected-source-sha` {
@@ -24,7 +24,7 @@ on {
 }
 
 concurrency {
-  group = "content-mapper-${{ github.ref }}${{ inputs.targeted-test == 'generic-body-error' && '-generic-body-error' || '' }}"
+  group = "content-mapper-${{ github.ref }}${{ inputs.targeted-test != '' && inputs.targeted-test != 'full' && format('-{0}', inputs.targeted-test) || '' }}"
   `cancel-in-progress` = true
 }
 

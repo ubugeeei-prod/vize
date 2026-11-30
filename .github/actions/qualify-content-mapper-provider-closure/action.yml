@@ -7,7 +7,7 @@ runs:
   using: composite
   steps:
     - name: Qualify the complete provider closure
-      if: ${{ github.event.inputs['targeted-test'] != 'generic-body-error' }}
+      if: ${{ github.event.inputs['targeted-test'] != 'generic-body-error' && github.event.inputs['targeted-test'] != 'reported-library-components' }}
       shell: bash
       env:
         VIZE_CONTENT_MAPPER_PROVIDER_CLOSURE_DIR: ${{ runner.temp }}/content-mapper-editor-stress/provider-closure

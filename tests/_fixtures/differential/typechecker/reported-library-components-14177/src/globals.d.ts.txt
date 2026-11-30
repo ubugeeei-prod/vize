@@ -1,0 +1,8 @@
+export {}
+
+declare module 'vue' {
+  interface ComponentCustomProps {
+    onClick?: unknown
+    onBlur?: unknown
+  }
+}

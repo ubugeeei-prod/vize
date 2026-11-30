@@ -57,7 +57,10 @@ test("scheduled conformance always runs and retains the provider closure", () =>
   );
   assert.equal(action.runs.using, "composite");
   assert.equal(invocation?.if, undefined);
-  assert.equal(closure?.if, "${{ github.event.inputs['targeted-test'] != 'generic-body-error' }}");
+  assert.equal(
+    closure?.if,
+    "${{ github.event.inputs['targeted-test'] != 'generic-body-error' && github.event.inputs['targeted-test'] != 'reported-library-components' }}",
+  );
   assert.equal(closure?.shell, "bash");
   assert.equal(closure?.run, "node tools/support/compat/content-mapper/provider-closure.ts");
   assert.deepEqual(closure?.env, {

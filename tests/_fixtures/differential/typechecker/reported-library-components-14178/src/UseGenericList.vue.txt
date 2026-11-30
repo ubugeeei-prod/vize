@@ -1,0 +1,21 @@
+<script setup lang="ts">
+import GenericList from './GenericList'
+
+interface Recipient {
+  email: string
+}
+
+const recipients: Recipient[] = [{ email: 'a@example.com' }]
+
+const fetchItems = (_query: string, cb: (items: Recipient[]) => void) => {
+  cb(recipients)
+}
+</script>
+
+<template>
+  <GenericList :fetch-items="fetchItems">
+    <template #default="{ item }: { item: Recipient }">
+      {{ item.email }}
+    </template>
+  </GenericList>
+</template>

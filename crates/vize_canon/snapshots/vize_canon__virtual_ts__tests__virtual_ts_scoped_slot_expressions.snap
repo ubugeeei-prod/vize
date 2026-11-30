@@ -1,5 +1,6 @@
 ---
 source: crates/vize_canon/src/virtual_ts/tests.rs
+assertion_line: 39
 expression: value
 ---
 /// <reference lib="es2022" />
@@ -106,7 +107,7 @@ declare function __vizeDirectiveTail<F extends (...args: any[]) => any>(hook: F)
 
 type $SlotHostSlots<C> = C extends { readonly __vizeSlots?: infer __S } ? NonNullable<__S> : C extends { new (): { $slots: infer __S } } ? __S : C extends (props: any, context: infer __Ctx, ...args: any[]) => any ? NonNullable<__Ctx> extends { slots: infer __S } ? __S : any : unknown;
 declare function __vizeFunctionalSlots<P, C, R>(component: (props: P, context: C, ...args: any[]) => R): (props: P) => "__ctx" extends keyof R ? NonNullable<R["__ctx"]> extends { slots: infer S } ? S : any : NonNullable<C> extends { slots: infer S } ? S : any;
-type $NativeSlotsFactory<C> = [C] extends [new (...args: any[]) => any] ? (component: C) => (props: any) => $SlotHostSlots<C> : C extends (...args: any[]) => any ? typeof __vizeFunctionalSlots : (component: C) => (props: any) => $SlotHostSlots<C>;
+type $NativeSlotsFactory<C> = [C] extends [new (...args: any[]) => any] ? (component: C) => (props: any) => $SlotHostSlots<C> : C extends (...args: any[]) => infer R ? "__ctx" extends keyof R ? (component: C) => C : typeof __vizeFunctionalSlots : (component: C) => (props: any) => $SlotHostSlots<C>;
 type $SlotsFactory<C> = $IsAny<C> extends true ? (component: C) => (props: any) => any : [C] extends [{ __vizeResolveSlots?: infer F }] ? F extends (...args: any[]) => any ? (component: C) => F : $NativeSlotsFactory<C> : [C] extends [{ readonly __vizeComponentMarker: true }] ? (component: C) => (props: any) => $SlotHostSlots<C> : $NativeSlotsFactory<C>;
 type $HasSlotResolver<C> = C extends { __vizeResolveSlots?: infer F } ? F extends (...args: any[]) => any ? true : false : false;
 type $DirectSlotConstructor<C> = $IsAny<C> extends true ? never : $HasSlotResolver<C> extends true ? never : C extends { readonly __vizeComponentMarker: true } ? never : C extends new (...args: any[]) => { $slots: any } ? C : never;
@@ -129,7 +130,7 @@ type $SlotContractHasKeys<S> = [keyof S] extends [never] ? false : true;
 type $SlotConstructorFallback<C, Z, P> = $SlotContractIsUsable<$SlotHostSlots<C>> extends true ? { $slots: $SlotHostSlots<C> } : Z extends unknown ? P extends unknown ? { $slots: any } : never : never;
 type $SlotConstructorInstance<C, Z, P> = [$SlotConstructorHasArguments<C>] extends [never] ? Z : P extends { $slots: infer S } ? $SlotContractIsUsable<S> extends true ? $SlotContractHasKeys<S> extends true ? P : $SlotConstructorFallback<C, Z, P> : $SlotConstructorFallback<C, Z, P> : $SlotConstructorFallback<C, Z, P>;
 declare function __vizeSlotConstructorInstance<C>(): <Z, P>(withoutArguments: Z, withArguments: P) => $SlotConstructorInstance<C, Z, P>;
-type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => S : <I extends { $slots: any }>(instance: I, slots: unknown) => I["$slots"];
+type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? "__ctx" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I["$slots"];
 // @ts-ignore A missing provider keeps its framework error-any fallback.
 type $SilentAny = {}["__vizeSilentAny"];
 type $RegisteredSlotProvider<__G, __K extends string | number | symbol, __F extends string | number | symbol = __K, __L extends string | number | symbol = __F> = $IsAny<__G> extends true ? $SilentAny : __K extends keyof __G ? __G[__K] : __F extends keyof __G ? __G[__F] : __L extends keyof __G ? __G[__L] : $SilentAny;
@@ -163,7 +164,7 @@ function __setup() {
   // User setup code
 const items = ['a', 'b']
 
-  // @vize-map: 21870:21896 -> 0:59
+  // @vize-map: 22131:22157 -> 0:59
 
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {

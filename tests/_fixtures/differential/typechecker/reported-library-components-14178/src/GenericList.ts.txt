@@ -1,0 +1,43 @@
+import type { App, PublicProps, VNode } from 'vue'
+
+type Item = Record<string, any>
+
+type FetchItems<T extends Item> = ((query: string, cb: (items: T[]) => void) => void) | T[]
+
+interface ListProps<T extends Item = Item> {
+  fetchItems?: FetchItems<T>
+}
+
+// Same shape that vue-tsc emits into `.vue.d.ts` for a generic SFC
+// (for example, Element Plus ElAutocomplete).
+declare const GenericList: <T extends Item = Item>(
+  props: PublicProps & ListProps<T>,
+  ctx?: {
+    attrs: any
+    slots: { default?: (props: { item: T }) => any }
+    emit: () => void
+  },
+  expose?: (exposed: {}) => void,
+  setup?: Promise<{
+    props: PublicProps & ListProps<T>
+    expose: (exposed: {}) => void
+    attrs: any
+    slots: { default?: (props: { item: T }) => any }
+    emit: () => void
+  }>,
+) => VNode & {
+  __ctx?: {
+    props: PublicProps & ListProps<T>
+    expose: (exposed: {}) => void
+    attrs: any
+    slots: { default?: (props: { item: T }) => any }
+    emit: () => void
+  }
+}
+
+// Element Plus exports its components as `SFCWithInstall<typeof Component>`.
+type WithInstall<C> = C & { install(app: App): void }
+
+declare const GenericListWithInstall: WithInstall<typeof GenericList>
+
+export default GenericListWithInstall
