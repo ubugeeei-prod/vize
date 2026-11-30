@@ -181,12 +181,18 @@ function outsideCompilerOptions(
   packageRoot: string,
 ): Record<string, unknown> {
   const options: Record<string, unknown> = {};
+  const runtimePaths = rewriteLocalVueRuntimePaths(packageRoot, configDir);
+  if (packageRoot !== fixtureRoot && runtimePaths != null) {
+    for (const [name, paths] of Object.entries(runtimePaths)) {
+      runtimePaths[`${name}/*`] = paths.map((path) => `${path}/*`);
+    }
+  }
   const paths = mergeLocalVueRuntimePaths(
     mergePathRewrites(
       rewriteOutsidePackagePaths(fixtureRoot, sourcePath, configDir),
       rewriteOutsideAliasPaths(fixtureRoot, sourcePath, configDir),
     ),
-    rewriteLocalVueRuntimePaths(packageRoot, configDir),
+    runtimePaths,
   );
   if (paths != null) options.paths = paths;
   if (paths != null && isolatedOverlayBaseUrl(sourcePath, fixtureRoot) != null) {

@@ -159,8 +159,11 @@ test("nested baselines pin the application's Vue instead of a root package", () 
     const config = JSON.parse(result.source);
     assert.deepEqual(config.compilerOptions.paths, {
       vue: ["../node_modules/vue"],
+      "vue/*": ["../node_modules/vue/*"],
       "@vue/runtime-core": ["../node_modules/@vue/runtime-core"],
+      "@vue/runtime-core/*": ["../node_modules/@vue/runtime-core/*"],
       "@vue/runtime-dom": ["../node_modules/@vue/runtime-dom"],
+      "@vue/runtime-dom/*": ["../node_modules/@vue/runtime-dom/*"],
     });
   } finally {
     cleanup(fixture);
