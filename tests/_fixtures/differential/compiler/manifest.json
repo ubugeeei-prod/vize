@@ -7897,7 +7897,7 @@
       }
     },
     {
-      "id": "compiler/jsx/babel-block-child-values-12334",
+      "id": "compiler/jsx/babel-block-child-values",
       "state": "active",
       "adapter": "compiler-jsx-entry-source-v1",
       "compat": "babel",
@@ -7908,7 +7908,7 @@
         "vapor-ssr"
       ],
       "inputs": {
-        "root": "jsx-babel-block-child-values-12334",
+        "root": "jsx-babel-block-child-values",
         "files": [
           {
             "path": "App.jsx.txt",
@@ -7918,7 +7918,7 @@
         ]
       },
       "reference": {
-        "path": "jsx-babel-block-child-values-12334/modules.expected.json",
+        "path": "jsx-babel-block-child-values/modules.expected.json",
         "sha256": "6522b4827aeaf2ee8110dcbe20798c9472c79b975477ddfee549110d1ac731ba",
         "source": "Complete compile_jsx packets for the original Babel-compatible fragment reproduction. Raw child roots use full runtime normalization and patching. Mounted explicit Babel cases and original ten-value block/map/getter/disposal controls reject the real parent and pass on head. Complete Vapor and both SSR packets stay identical, including the existing Vapor-compat and expression-bodied VDOM SSR diagnostics. This scheduling flag does not grant native L2 child facts."
       }
