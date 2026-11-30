@@ -3,11 +3,13 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 
+import type { EslintModule } from "./support/eslint-module.ts";
+
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const requireFromBench = createRequire(
   path.join(repoRoot, "tools", "benchmarks", "scripts", "package.json"),
 );
-const { ESLint } = requireFromBench("eslint") as typeof import("eslint");
+const { ESLint } = requireFromBench("eslint") as EslintModule;
 const pluginVue = requireFromBench("eslint-plugin-vue");
 const vueParser = requireFromBench("vue-eslint-parser");
 const typescriptParser = requireFromBench("@typescript-eslint/parser");

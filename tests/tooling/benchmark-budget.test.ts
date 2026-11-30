@@ -23,7 +23,7 @@ const stableResult = {
   headMs: 102,
   rate: 1.02,
   changePercent: 2,
-  status: "stable",
+  status: "stable" as const,
   baseRuns: [100, 101, 99],
   headRuns: [102, 101, 103],
 };
@@ -35,7 +35,7 @@ const regressionResult = {
   headMs: 115,
   rate: 1.15,
   changePercent: 15,
-  status: "regression",
+  status: "regression" as const,
   baseRuns: [99, 100, 101],
   headRuns: [114, 115, 116],
 };

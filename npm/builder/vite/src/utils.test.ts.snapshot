@@ -89,8 +89,16 @@ if (import.meta.hot) {
 if (import.meta.hot) {
   const rerenderRequested = import.meta.hot.data.vizeRerender === true;
   import.meta.hot.data.vizeRerender = false;
-  if (!rerenderRequested && _sfc_main.__hmrUpdateType === "template-only") {
+  const setupBindings = [];
+  const returnedBindings = import.meta.hot.data.vizeSetupBindings ?? [];
+  if (
+    _sfc_main.__hmrUpdateType === "template-only" &&
+    !(rerenderRequested && setupBindings.every((name) => returnedBindings.includes(name)))
+  ) {
     _sfc_main.__hmrUpdateType = "full-reload";
+  }
+  if (_sfc_main.__hmrUpdateType !== "template-only") {
+    import.meta.hot.data.vizeSetupBindings = setupBindings;
   }
   import.meta.hot.on("vize:rerender", (data) => {
     import.meta.hot.data.vizeRerender = data.ids.includes(_sfc_main.__hmrId);
@@ -162,8 +170,16 @@ if (import.meta.hot) {
 if (import.meta.hot) {
   const rerenderRequested = import.meta.hot.data.vizeRerender === true;
   import.meta.hot.data.vizeRerender = false;
-  if (!rerenderRequested && _sfc_main.__hmrUpdateType === "template-only") {
+  const setupBindings = [];
+  const returnedBindings = import.meta.hot.data.vizeSetupBindings ?? [];
+  if (
+    _sfc_main.__hmrUpdateType === "template-only" &&
+    !(rerenderRequested && setupBindings.every((name) => returnedBindings.includes(name)))
+  ) {
     _sfc_main.__hmrUpdateType = "full-reload";
+  }
+  if (_sfc_main.__hmrUpdateType !== "template-only") {
+    import.meta.hot.data.vizeSetupBindings = setupBindings;
   }
   import.meta.hot.on("vize:rerender", (data) => {
     import.meta.hot.data.vizeRerender = data.ids.includes(_sfc_main.__hmrId);

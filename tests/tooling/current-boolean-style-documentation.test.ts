@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { currentBooleanStylePacket } from "./support/current-boolean-style-documentation.ts";
-import { loadCases, wholeJson } from "./boolean-attribute-fix-reference.mjs";
+import { loadCases, wholeJson } from "./boolean-attribute-fix-reference.ts";
 
 await test("current boolean/style expectations preserve the whole historical oracle", () => {
   const { cases } = loadCases(fileURLToPath(new URL("../../", import.meta.url)));

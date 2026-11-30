@@ -8,6 +8,7 @@ import { emitInferenceExports } from "../../npm/cli/scripts/emit-inference-expor
 import { beforeGenericEventSpecialization } from "./support/generic-event-specialization-source.ts";
 import { beforeSharedListenerRelationSource } from "./support/listener-relation-source-transition.ts";
 import { beforeCanonLeftoversSource } from "./support/canon-leftovers-output-transition.ts";
+import { reviewedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const files = ["ts", "mts", "cts"].map((extension) => `npm/cli/virtual-ts.d.${extension}`);
@@ -81,6 +82,10 @@ void test("unknown, partial, duplicate, foreign, and newly exported families are
 });
 
 void test("the private module repair exactly restores the authenticated SDK sync", () => {
+  const historicalRead = (file: string) =>
+    file === "npm/cli/package.json"
+      ? read("tests/_fixtures/tooling/instance-props-sharing/package-before.json.txt")
+      : fs.readFileSync(reviewedSource(file), "utf8");
   const corpus =
     "tests/_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/";
   const oldBytes = read(corpus + "canonical-loose-emit-sdk-update-11815.json");
@@ -137,13 +142,13 @@ void test("the private module repair exactly restores the authenticated SDK sync
       return current;
     };
     const current = beforeGenericEventSpecialization(
-      read,
+      historicalRead,
       entry.path,
       beforeOverloadSuccessor(
         entry.path,
         beforeSharedListenerRelationSource(
           entry.path,
-          beforeCanonLeftoversSource(entry.path, read(entry.path)),
+          beforeCanonLeftoversSource(entry.path, historicalRead(entry.path)),
         ),
       ),
     );

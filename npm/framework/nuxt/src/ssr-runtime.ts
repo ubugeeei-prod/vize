@@ -1,20 +1,48 @@
+import { realpathSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+
 // Nitro must see the same external Vue runtime from Nuxt's entry and from
 // Vize-compiled SFC chunks. Nuxt 4's Rolldown server build otherwise inlines
 // Vue into its entry while Nitro externalizes Vue from the async SFC chunks.
 const VUE_SSR_EXTERNAL = ["vue", "vue/server-renderer", "@vue/server-renderer"] as const;
-const VUE_RUNTIME_DEDUPE = [
-  "vue",
+const VUE_RUNTIME_PACKAGES = [
   "@vue/reactivity",
   "@vue/runtime-core",
   "@vue/runtime-dom",
   "@vue/shared",
-];
+] as const;
 
-export function dedupeVueRuntimePackages(vite: { resolve?: { dedupe?: string[] } }): void {
+function packageDirectory(from: string, name: string): string | undefined {
+  try {
+    return dirname(
+      realpathSync(createRequire(join(from, "package.json")).resolve(`${name}/package.json`)),
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Dedupe makes Vite resolve a package from the project, whoever imports it. The
+ * project can also hold an `@vue/*` copy that its `vue` does not use, such as
+ * the one another dependency pins, and Vue would then run on that copy. So an
+ * `@vue/*` package is deduped only where the project resolves Vue's own copy.
+ */
+export function dedupeVueRuntimePackages(
+  vite: { resolve?: { dedupe?: string[] } },
+  rootDir: string,
+): void {
   vite.resolve ||= {};
   const dedupe = new Set(vite.resolve.dedupe ?? []);
-  for (const packageName of VUE_RUNTIME_DEDUPE) {
-    dedupe.add(packageName);
+  dedupe.add("vue");
+  const vue = packageDirectory(rootDir, "vue");
+  const runtime = vue && packageDirectory(vue, "@vue/runtime-dom");
+  for (const name of VUE_RUNTIME_PACKAGES) {
+    // A strict install lets only the runtime itself resolve its dependencies.
+    const own =
+      vue && (packageDirectory(vue, name) ?? (runtime && packageDirectory(runtime, name)));
+    if (own && own === packageDirectory(rootDir, name)) dedupe.add(name);
   }
   vite.resolve.dedupe = [...dedupe];
 }

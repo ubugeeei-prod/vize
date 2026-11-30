@@ -113,7 +113,7 @@ fn expression_roots_keep_import_external_and_type_only_authority() {
     analyzer.analyze_script_setup("import * as registry from './choices'; const Registry = {};");
     let summary = analyzer.finish();
     let options = crate::virtual_ts::VirtualTsOptions {
-        external_template_bindings: vec!["external".into(), "registry".into()],
+        external_template_bindings: vec!["external".into(), "registry".into()].into(),
         ..Default::default()
     };
     let mut type_only = vize_carton::FxHashSet::default();

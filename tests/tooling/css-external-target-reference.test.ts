@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { fixture, frozenCorpus } from "./css-external-target-reference.mjs";
+import { fixture, frozenCorpus } from "./css-external-target-reference.ts";
 
 await test("authored docs-path correction preserves all other complete reference bytes", () => {
   const { source } = frozenCorpus();
@@ -32,7 +32,7 @@ await test("authored docs-path correction preserves all other complete reference
 
 await test("CSS target corpus retains both distinct originals and whole conservative controls", () => {
   const { cases } = frozenCorpus();
-  const row = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const row = (id: string) => cases.find((entry) => entry.id === id)!;
   assert.notEqual(row("original-7976").source, row("original-7984").source);
   for (const id of [
     "local",

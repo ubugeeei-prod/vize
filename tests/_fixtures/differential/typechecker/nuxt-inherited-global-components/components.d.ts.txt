@@ -1,0 +1,20 @@
+import type { DefineComponent } from 'vue'
+
+type HydrationStrategies = {
+  hydrateOnIdle?: number | true
+  hydrateNever?: true
+}
+type LazyComponent<T> = DefineComponent<HydrationStrategies, {}, {}, {}, {}, {}, {}, { hydrated: () => void }> & T
+
+interface _GlobalComponents {
+  TheGreeting: typeof import("../../app/components/TheGreeting.vue")['default']
+  LazyTheGreeting: LazyComponent<typeof import("../../app/components/TheGreeting.vue")['default']>
+  NuxtLink: typeof import("../../node_modules/nuxt-kit/link")['default']
+  'Lazy-Panel': LazyComponent<typeof import("../../app/components/TheGreeting.vue")['default']>
+}
+
+declare module 'vue' {
+  export interface GlobalComponents extends _GlobalComponents { }
+}
+
+export {}

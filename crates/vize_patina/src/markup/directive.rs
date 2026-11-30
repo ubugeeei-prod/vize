@@ -1,16 +1,13 @@
 //! [`MarkupDirective`]: a Vue directive or a directive-like JSX attribute.
 
 use super::binding::MarkupBindingKind;
-use super::jsx_names::{jsx_attribute_arg_name, jsx_attribute_directive_kind};
 use super::l2::L2Markup;
 use super::l2::binding::kind_of_directive;
 use super::l2::bound::L2Bound;
 use super::l2::surface::{SurfaceDirective, attr_span};
 use super::spelling;
-use super::{l2_range, loc_to_range, span_to_range};
+use super::{l2_range, loc_to_range};
 use crate::ir::ByteRange;
-use oxc_ast::ast::JSXAttribute;
-use oxc_span::GetSpan;
 use vize_relief::{DirectiveNode, ExpressionNode};
 
 mod binding;
@@ -18,10 +15,6 @@ mod binding;
 #[derive(Clone, Copy)]
 enum MarkupDirectiveInner<'a> {
     Relief(&'a DirectiveNode<'a>),
-    Jsx {
-        node: &'a JSXAttribute<'a>,
-        offset: u32,
-    },
     L2(L2Bound<'a>),
     Surface {
         attr: &'a vize_l1::markup::Attribute<'a>,
@@ -39,12 +32,6 @@ impl<'a> MarkupDirective<'a> {
     pub(crate) const fn from_relief(node: &'a DirectiveNode<'a>) -> Self {
         Self {
             inner: MarkupDirectiveInner::Relief(node),
-        }
-    }
-
-    pub(super) const fn from_jsx(node: &'a JSXAttribute<'a>, offset: u32) -> Self {
-        Self {
-            inner: MarkupDirectiveInner::Jsx { node, offset },
         }
     }
 
@@ -73,10 +60,6 @@ impl<'a> MarkupDirective<'a> {
     pub fn name(&self) -> &'a str {
         match self.inner {
             MarkupDirectiveInner::Relief(node) => node.name,
-            MarkupDirectiveInner::Jsx { node, .. } => match jsx_attribute_directive_kind(node) {
-                Some(MarkupBindingKind::On) => "on",
-                _ => "bind",
-            },
             MarkupDirectiveInner::L2(binding) => binding.name(),
             MarkupDirectiveInner::Surface { attr, .. } => {
                 Self::surface(attr).map_or("", |directive| directive.name)
@@ -101,16 +84,12 @@ impl<'a> MarkupDirective<'a> {
             MarkupDirectiveInner::L2(_) | MarkupDirectiveInner::Surface { .. } => self
                 .authored()
                 .is_some_and(|(attr, _)| attr.name.text.starts_with(expected)),
-            MarkupDirectiveInner::Jsx { .. } => false,
         }
     }
 
     /// The normalized [`MarkupBindingKind`] this directive represents.
     pub fn kind(&self) -> MarkupBindingKind {
         match self.inner {
-            MarkupDirectiveInner::Jsx { node, .. } => {
-                jsx_attribute_directive_kind(node).unwrap_or(MarkupBindingKind::Bind)
-            }
             MarkupDirectiveInner::Relief(_)
             | MarkupDirectiveInner::L2(_)
             | MarkupDirectiveInner::Surface { .. } => kind_of_directive(self.name()),
@@ -125,7 +104,6 @@ impl<'a> MarkupDirective<'a> {
                 Some(ExpressionNode::Simple(simple)) => Some(simple.content),
                 _ => None,
             },
-            MarkupDirectiveInner::Jsx { node, .. } => jsx_attribute_arg_name(node),
             MarkupDirectiveInner::L2(binding) => binding.arg().map(|(arg, _)| arg),
             MarkupDirectiveInner::Surface { attr, .. } => {
                 Self::surface(attr).and_then(|directive| directive.arg)
@@ -148,9 +126,6 @@ impl<'a> MarkupDirective<'a> {
                 }
                 _ => false,
             },
-            MarkupDirectiveInner::Jsx { node, .. } => {
-                jsx_attribute_arg_name(node) == Some(expected)
-            }
             MarkupDirectiveInner::L2(binding) => binding
                 .arg()
                 .is_some_and(|(argument, is_static)| is_static && argument == expected),
@@ -160,8 +135,7 @@ impl<'a> MarkupDirective<'a> {
     }
 
     /// Visit the directive's modifiers (`stop`/`prevent` for `@click.stop`,
-    /// `trim` for `v-model.trim`). OXC JSX has no modifier syntax, so this is
-    /// empty for directives read straight off the OXC AST.
+    /// `trim` for `v-model.trim`). Plain attributes have no modifiers.
     pub fn walk_modifiers(&self, visitor: &mut impl FnMut(&'a str)) {
         match self.inner {
             MarkupDirectiveInner::Relief(node) => {
@@ -175,7 +149,6 @@ impl<'a> MarkupDirective<'a> {
                     directive.walk_modifiers(visitor);
                 }
             }
-            MarkupDirectiveInner::Jsx { .. } => {}
         }
     }
 
@@ -194,7 +167,6 @@ impl<'a> MarkupDirective<'a> {
     pub fn range(&self) -> ByteRange {
         match self.inner {
             MarkupDirectiveInner::Relief(node) => loc_to_range(&node.loc),
-            MarkupDirectiveInner::Jsx { node, offset } => span_to_range(node.span, offset),
             MarkupDirectiveInner::L2(binding) => l2_range(binding.span()),
             MarkupDirectiveInner::Surface { attr, doc } => l2_range(attr_span(doc.source, attr)),
         }
@@ -210,7 +182,7 @@ impl<'a> MarkupDirective<'a> {
             MarkupDirectiveInner::Surface { attr, doc } => {
                 Some((attr, attr_span(doc.source, attr).start))
             }
-            MarkupDirectiveInner::Relief(_) | MarkupDirectiveInner::Jsx { .. } => None,
+            MarkupDirectiveInner::Relief(_) => None,
         }
     }
 
@@ -236,9 +208,6 @@ impl<'a> MarkupDirective<'a> {
             MarkupDirectiveInner::Surface { attr, doc } => {
                 spelling::argument_range(attr, attr_span(doc.source, attr).start)
             }
-            MarkupDirectiveInner::Jsx { node, offset } => {
-                Some(span_to_range(node.name.span(), offset))
-            }
         }
     }
 
@@ -261,7 +230,6 @@ impl<'a> MarkupDirective<'a> {
                     spelling::walk_modifier_ranges(attr, offset, visitor);
                 }
             }
-            MarkupDirectiveInner::Jsx { .. } => {}
         }
     }
 
@@ -282,7 +250,6 @@ impl<'a> MarkupDirective<'a> {
                 None => binding.expression().is_some(),
             },
             MarkupDirectiveInner::Surface { attr, .. } => spelling::has_value(attr),
-            MarkupDirectiveInner::Jsx { node, .. } => node.value.is_some(),
         }
     }
 

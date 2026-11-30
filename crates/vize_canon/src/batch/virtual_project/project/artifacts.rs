@@ -68,7 +68,9 @@ impl VirtualProject {
                 .filter(|_| self.editor_document_options.is_none()),
             ..Default::default()
         };
-        apply_musea_art_globals(&registered.file.original_path, &mut self.virtual_ts_options);
+        self.virtual_ts_options.add_stubs(|options| {
+            apply_musea_art_globals(&registered.file.original_path, options);
+        });
         self.diagnostics.extend(registered.diagnostics);
         self.original_index.insert(
             registered.file.original_path.clone(),

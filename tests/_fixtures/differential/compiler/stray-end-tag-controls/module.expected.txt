@@ -1,0 +1,23 @@
+import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<section${_ssrRenderAttrs(_attrs)}><p title="</b>">${_ssrInterpolate("</b>")} ${_ssrInterpolate($setup.count <$setup.limit)}</p><svg><foreignObject><div>${_ssrInterpolate($setup.count)}</div></foreignObject></svg><ul><li>${_ssrInterpolate($setup.limit)}</li></ul></section>`)
+}
+
+const count = 1;
+const limit = 2;
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+
+const __returned__ = { limit, count }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { slotPayloadExports } from "./slot-payload-exports.ts";
 import { emitInferenceExports } from "./emit-inference-exports.ts";
 import { listenerArgumentExports } from "./listener-argument-exports.ts";
+import { instancePropExports } from "./instance-prop-exports.ts";
 import {
   assertForwardedSlotExports,
   deriveForwardedSlotAliases,
@@ -476,6 +477,8 @@ for (const extension of ["ts", "mts", "cts"]) {
 for (const [file, contents] of await emitInferenceExports(root, outputs))
   outputs.set(file, contents);
 for (const [file, contents] of await listenerArgumentExports(root, outputs))
+  outputs.set(file, contents);
+for (const [file, contents] of await instancePropExports(root, outputs))
   outputs.set(file, contents);
 // Refuse every malformed or unknown input before replacing any SDK copy.
 for (const [relativePath, contents] of outputs) {
