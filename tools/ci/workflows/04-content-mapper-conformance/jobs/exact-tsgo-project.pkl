@@ -156,7 +156,6 @@ steps = new Listing {
   }
   new Dynamic {
     uses = "./.github/actions/qualify-content-mapper-provider-closure"
-    `if` = "inputs.targeted-test != 'reported-library-components'"
   }
   new Dynamic {
     name = "Preserve whole owner calibration observations"

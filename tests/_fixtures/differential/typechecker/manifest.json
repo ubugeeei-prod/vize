@@ -71088,8 +71088,7 @@
       "id": "typechecker/regression/reported-library-components-14177",
       "state": "active",
       "targets": [
-        "batch",
-        "content-mapper"
+        "batch"
       ],
       "inputs": [
         {
@@ -71138,8 +71137,7 @@
       "id": "typechecker/regression/reported-library-components-14178",
       "state": "active",
       "targets": [
-        "batch",
-        "content-mapper"
+        "batch"
       ],
       "inputs": [
         {

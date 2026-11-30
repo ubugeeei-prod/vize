@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { beforeLibraryGenericSlots } from "./library-generic-slots-transition.ts";
 import { beforeAuthoredComponentInfer } from "./authored-component-infer-transition.ts";
 import { certifiedTransition } from "./canonical-helper-transition.ts";
 import { beforeGenericConstructorBoundInstance } from "./generic-constructor-bound-instance-transition.ts";
@@ -65,6 +66,7 @@ function load(): Transition {
 
 /** The pre-gate bytes of a recorded producer's current image; older images pass through. */
 export function beforeSharedUsageGates(path: string, current: string): string {
+  current = beforeLibraryGenericSlots(path, current);
   current = beforeAuthoredComponentInfer(
     path,
     beforeLibraryKebabListeners(path, beforeGenericConstructorBoundInstance(path, current)),
