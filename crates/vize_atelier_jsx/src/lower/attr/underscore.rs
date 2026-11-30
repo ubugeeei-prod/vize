@@ -43,13 +43,11 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             return None;
         }
         let (argument, modifiers) = if let Some((arg_name, span)) = arg {
-            let (argument, suffix) = arg_name
-                .split_once('_')
-                .map_or((arg_name, None), |(name, suffix)| (name, Some(suffix)));
+            let (argument, suffix) = split_argument_modifiers(arg_name);
             if name_suffix.is_none() && suffix.is_none() {
                 return None;
             }
-            (Some((argument, span)), suffix)
+            (argument.map(|argument| (argument, span)), suffix)
         } else {
             (None, Some(name_suffix?))
         };
@@ -80,5 +78,22 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             }
         }
         Some(PropNode::Directive(directive))
+    }
+}
+
+/// Leading underscores belong to the argument (`_arg_a` is argument `_arg`
+/// with modifier `a`); an argument of only underscores is all modifiers, as in
+/// the pinned Vapor JSX compiler.
+fn split_argument_modifiers(arg: &str) -> (Option<&str>, Option<&str>) {
+    if arg.bytes().all(|byte| byte == b'_') {
+        return (None, arg.strip_prefix('_'));
+    }
+    let end = arg
+        .char_indices()
+        .skip_while(|&(_, c)| c == '_')
+        .find_map(|(at, c)| (c == '_').then_some(at));
+    match end.and_then(|end| arg.split_at_checked(end)) {
+        Some((argument, suffix)) => (Some(argument), suffix.strip_prefix('_')),
+        None => (Some(arg), None),
     }
 }

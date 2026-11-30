@@ -2134,13 +2134,13 @@
       }
     },
     {
-      "id": "compiler/sfc/jsx-listener-template-control-12313",
+      "id": "compiler/sfc/jsx-listener-template-control",
       "state": "active",
       "targets": [
         "ssr"
       ],
       "inputs": {
-        "root": "jsx-listener-template-control-12313",
+        "root": "jsx-listener-template-control",
         "files": [
           {
             "path": "Layout.vue.txt",
@@ -2150,7 +2150,7 @@
         ]
       },
       "reference": {
-        "path": "jsx-listener-template-control-12313/module.expected.txt",
+        "path": "jsx-listener-template-control/module.expected.txt",
         "sha256": "0e2bf17d60bee489082253391bdeeaa6437104b75a069d5887f2c0e1460f8c2e",
         "source": "Original ordinary-template SSR packet from compiler/sfc/jsx-vdom-template-control-6890. Added capture, once and passive event bindings do not emit server event listeners; the complete source-built CLI packet must remain unchanged. Client template handler closures remain covered by the existing Vapor event and source-map suites."
       },
@@ -7062,13 +7062,13 @@
       }
     },
     {
-      "id": "compiler/sfc/vapor-existing-once-12312",
+      "id": "compiler/sfc/vapor-existing-once",
       "state": "active",
       "targets": [
         "ssr"
       ],
       "inputs": {
-        "root": "vapor-existing-once-12312",
+        "root": "vapor-existing-once",
         "files": [
           {
             "path": "Layout.vue.txt",
@@ -7078,7 +7078,7 @@
         ]
       },
       "reference": {
-        "path": "vapor-existing-once-12312/module.expected.txt",
+        "path": "vapor-existing-once/module.expected.txt",
         "sha256": "40b5c4da28e3ea823bb2ebb8438be53a87eb1dcaa29a4841c6e7e956c0055664",
         "source": "Source-built SFC SSR positive control for a nested once element and reactive sibling. The shared Vapor child-lowering correction must preserve these server module bytes; the separately registered JSX inputs and mounted value/handler traces exercise the client defect. Captured with Layout.vue and default SSR options; source CLI validation runs through the existing adapter."
       },
@@ -7976,7 +7976,7 @@
       }
     },
     {
-      "id": "compiler/jsx/underscore-modifiers-12313",
+      "id": "compiler/jsx/underscore-modifiers",
       "state": "active",
       "adapter": "compiler-jsx-entry-source-v1",
       "compat": "native",
@@ -7987,7 +7987,7 @@
         "vapor-ssr"
       ],
       "inputs": {
-        "root": "jsx-underscore-modifiers-12313",
+        "root": "jsx-underscore-modifiers",
         "files": [
           {
             "path": "App.jsx.txt",
@@ -7997,13 +7997,13 @@
         ]
       },
       "reference": {
-        "path": "jsx-underscore-modifiers-12313/modules.expected.json",
+        "path": "jsx-underscore-modifiers/modules.expected.json",
         "sha256": "d8ea6463656f1e40a5bc47d074f04c25d06621fd82b11680a985578b0bb6effb",
         "source": "Source-built compile_jsx packets for underscore event options, event/key guards, and custom directive name/argument modifiers. Independently mounted 136 semantic cases pass. Exact parent controls keep complete VDOM and both SSR packets byte-identical; only client Vapor changes."
       }
     },
     {
-      "id": "compiler/jsx/underscore-values-12313",
+      "id": "compiler/jsx/underscore-values",
       "state": "active",
       "adapter": "compiler-jsx-entry-source-v1",
       "compat": "native",
@@ -8014,7 +8014,7 @@
         "vapor-ssr"
       ],
       "inputs": {
-        "root": "jsx-underscore-values-12313",
+        "root": "jsx-underscore-values",
         "files": [
           {
             "path": "App.jsx.txt",
@@ -8024,7 +8024,7 @@
         ]
       },
       "reference": {
-        "path": "jsx-underscore-values-12313/modules.expected.json",
+        "path": "jsx-underscore-values/modules.expected.json",
         "sha256": "e5e653b4bcde3e87bd4d57cecd60a770298d457b2d04b5a7a4fe1e6c9cd05b43",
         "source": "Complete source-built packets at d2e684b for custom underscore literal tuple precedence and mount-time nonliteral native-event handler values; source-built 154-case mounted replay passes with all original 136 reference records unchanged. All four targets are captured; only client Vapor changes against the reviewed parent."
       }
@@ -8057,7 +8057,7 @@
       }
     },
     {
-      "id": "compiler/jsx/v-once-12312",
+      "id": "compiler/jsx/v-once",
       "state": "active",
       "adapter": "compiler-jsx-entry-source-v1",
       "compat": "native",
@@ -8068,7 +8068,7 @@
         "vapor-ssr"
       ],
       "inputs": {
-        "root": "jsx-v-once-12312",
+        "root": "jsx-v-once",
         "files": [
           {
             "path": "App.jsx.txt",
@@ -8078,7 +8078,7 @@
         ]
       },
       "reference": {
-        "path": "jsx-v-once-12312/modules.expected.json",
+        "path": "jsx-v-once/modules.expected.json",
         "sha256": "fafdd0e1077288193b023c8e2e6844afd7aab3abf6f0f7094c1ac086d1abe22e",
         "source": "Source-built compile_jsx: an existing DOM child inherits its once scope through bound attributes, child normalization and descendants; the following sibling stays reactive. All code, diagnostics and styles are pinned for client and server modes; complete mounted nested-value and listener traces match the real reference."
       }

@@ -630,6 +630,10 @@
       "verdict": "equivalent",
       "basis": "complete value-sensitive mounted trace matches the independent pinned Vapor JSX reference"
     },
+    "directives/custom-leading-underscore-argument-values": {
+      "verdict": "equivalent",
+      "basis": "leading underscores stay in the argument and an underscore-only argument is all modifiers, as in the pinned reference"
+    },
     "events/combined-underscore-guards": {
       "verdict": "equivalent",
       "basis": "complete value-sensitive mounted trace matches the independent pinned Vapor JSX reference"
