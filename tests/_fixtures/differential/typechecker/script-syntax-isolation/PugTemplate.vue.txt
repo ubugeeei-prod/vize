@@ -1,0 +1,6 @@
+<script setup lang="ts">
+const icon = "💥"; function open() {
+</script>
+<template lang="pug">
+p {{ 1 }}
+</template>
