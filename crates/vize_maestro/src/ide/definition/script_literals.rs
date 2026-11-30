@@ -6,10 +6,10 @@
 //! template ref, not a same-spelled `const field`.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{StringLiteral, TemplateElement};
-use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
+
+use crate::ast_hooks::{self, Next, Node};
 
 /// Whether `offset` (into `script`) falls inside a string literal, the text of
 /// a template literal, or a comment. Unparsable scripts answer `false`, so the
@@ -35,7 +35,7 @@ pub(super) fn offset_is_in_literal_text(script: &str, offset: usize) -> bool {
             .iter()
             .any(|comment| comment.span.start < offset && offset < comment.span.end),
     };
-    finder.visit_program(&parsed.program);
+    ast_hooks::walk_program(&parsed.program, &mut |node, _| finder.on(node));
     finder.found
 }
 
@@ -44,16 +44,21 @@ struct LiteralFinder {
     found: bool,
 }
 
-impl<'a> Visit<'a> for LiteralFinder {
-    fn visit_string_literal(&mut self, literal: &StringLiteral<'a>) {
-        // Strictly inside the quotes.
-        self.found |= literal.span.start < self.offset && self.offset < literal.span.end;
-    }
-
-    fn visit_template_element(&mut self, element: &TemplateElement<'a>) {
-        // A quasi's span covers only its text, so its edges are text too.
-        self.found |= element.span.start <= self.offset && self.offset <= element.span.end;
-        walk::walk_template_element(self, element);
+impl LiteralFinder {
+    fn on(&mut self, node: Node<'_, '_>) -> Next {
+        match node {
+            Node::StringLiteral(literal) => {
+                // Strictly inside the quotes.
+                self.found |= literal.span.start < self.offset && self.offset < literal.span.end;
+                Next::Skip
+            }
+            Node::TemplateElement(element) => {
+                // A quasi's span covers only its text, so its edges are text too.
+                self.found |= element.span.start <= self.offset && self.offset <= element.span.end;
+                Next::Children
+            }
+            _ => Next::Children,
+        }
     }
 }
 

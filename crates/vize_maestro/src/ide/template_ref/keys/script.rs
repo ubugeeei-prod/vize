@@ -2,13 +2,11 @@
 //! `this.$refs.box` / `this.$refs['box']` reads.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{
-    Argument, CallExpression, ComputedMemberExpression, Expression, ImportDeclarationSpecifier,
-    Program, Statement, StaticMemberExpression,
-};
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::ast::{Argument, Expression, ImportDeclarationSpecifier, Program, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
+
+use crate::ast_hooks::{self, Next, Node};
 
 use super::{Site, Spellings, every_refs_is_known, verbatim_key};
 
@@ -38,7 +36,7 @@ pub(super) fn collect(content: &str, lang: Option<&str>, base: usize, spellings:
         spellings,
         refs: Vec::new(),
     };
-    collector.visit_program(&parsed.program);
+    ast_hooks::walk_program(&parsed.program, &mut |node, _| collector.on(node));
     let complete = every_refs_is_known(content, &collector.refs);
     spellings.complete &= complete;
 }
@@ -104,52 +102,55 @@ fn this_refs(object: &Expression<'_>) -> Option<u32> {
         .then_some(member.property.span.start)
 }
 
-impl<'a> Visit<'a> for Collector<'_, 'a> {
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
-        if let Expression::Identifier(callee) = &call.callee
-            && self.callees.contains(&callee.name.as_str())
-        {
-            match call.arguments.first() {
-                Some(Argument::StringLiteral(literal)) => self.push_literal(
-                    literal.span.start,
-                    literal.span.end,
-                    literal.value.as_str(),
-                    Site::Call,
-                ),
-                _ => self.spellings.complete = false,
+impl Collector<'_, '_> {
+    fn on(&mut self, node: Node<'_, '_>) -> Next {
+        match node {
+            Node::Call(call) => {
+                if let Expression::Identifier(callee) = &call.callee
+                    && self.callees.contains(&callee.name.as_str())
+                {
+                    match call.arguments.first() {
+                        Some(Argument::StringLiteral(literal)) => self.push_literal(
+                            literal.span.start,
+                            literal.span.end,
+                            literal.value.as_str(),
+                            Site::Call,
+                        ),
+                        _ => self.spellings.complete = false,
+                    }
+                }
+                Next::Children
             }
+            Node::StaticMember(member) => {
+                let Some(refs) = this_refs(&member.object) else {
+                    return Next::Children;
+                };
+                self.refs.push(refs as usize);
+                let span = member.property.span;
+                self.spellings.push(
+                    member.property.name.as_str(),
+                    self.base + span.start as usize,
+                    self.base + span.end as usize,
+                    Site::Member,
+                );
+                Next::Skip
+            }
+            Node::ComputedMember(member) => {
+                if let Some(refs) = this_refs(&member.object)
+                    && let Expression::StringLiteral(literal) = &member.expression
+                {
+                    self.refs.push(refs as usize);
+                    self.push_literal(
+                        literal.span.start,
+                        literal.span.end,
+                        literal.value.as_str(),
+                        Site::Index,
+                    );
+                    return Next::Skip;
+                }
+                Next::Children
+            }
+            _ => Next::Children,
         }
-        walk::walk_call_expression(self, call);
-    }
-
-    fn visit_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
-        if let Some(refs) = this_refs(&member.object) {
-            self.refs.push(refs as usize);
-            let span = member.property.span;
-            self.spellings.push(
-                member.property.name.as_str(),
-                self.base + span.start as usize,
-                self.base + span.end as usize,
-                Site::Member,
-            );
-            return;
-        }
-        walk::walk_static_member_expression(self, member);
-    }
-
-    fn visit_computed_member_expression(&mut self, member: &ComputedMemberExpression<'a>) {
-        if let Some(refs) = this_refs(&member.object)
-            && let Expression::StringLiteral(literal) = &member.expression
-        {
-            self.refs.push(refs as usize);
-            self.push_literal(
-                literal.span.start,
-                literal.span.end,
-                literal.value.as_str(),
-                Site::Index,
-            );
-            return;
-        }
-        walk::walk_computed_member_expression(self, member);
     }
 }
