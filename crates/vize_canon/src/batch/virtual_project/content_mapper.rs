@@ -4,10 +4,9 @@ use std::ops::Range;
 use std::path::Path;
 
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_atelier_sfc::{SfcError, SfcParseOptions, parse_sfc};
+use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_l0::{ToCompactString, config::VueVersion};
 
-use crate::batch::Diagnostic;
 use crate::batch::error::CorsaResult;
 use crate::virtual_ts::{ProjectionFeatures, ProjectionMeta, VirtualTsOptions, VizeMapping};
 
@@ -22,6 +21,9 @@ pub use protocol::{
     ContentMapperDiagnosticDirectives, ContentMapperSemanticLink, ContentMapperSpan,
     ContentMapperTransform, ContentMapperUnusedExpectDiagnostic,
 };
+
+mod diagnostics;
+use diagnostics::sfc_parse_diagnostic;
 
 mod directive_table;
 mod directives;
@@ -43,6 +45,7 @@ mod masked_spans;
 mod quoted_spans;
 mod span_features;
 mod span_normalize;
+mod unfinished_script;
 
 use span_features::content_mapper_span_features;
 
@@ -161,7 +164,8 @@ fn transform_with_shared_sources(
         mut generic_copies,
         mut semantic_links,
         mut prop_default_key_links,
-        mut diagnostics,
+        diagnostics,
+        script_syntax_error,
         ..
     } = generate_vue_virtual_ts(
         path,
@@ -203,6 +207,18 @@ fn transform_with_shared_sources(
             runtime_prop_resolve_cache: type_sources,
         },
     )?;
+    let diagnostics = diagnostics::publish(&authored, authored_content, diagnostics);
+    if script_syntax_error
+        && transform_options.diagnostics_only()
+        && let Some(script) = unfinished_script::project(
+            &authored,
+            authored_content,
+            &descriptor,
+            suppress_typescript_diagnostics,
+        )
+    {
+        return Ok(script.into_transform(diagnostics));
+    }
     publish::publish_content_mapper_text(
         &mut code,
         &mut mappings,
@@ -249,10 +265,6 @@ fn transform_with_shared_sources(
     // Echo ownership is read on the analyzed text (see `directive_table`).
     let analyzed_mappings = authored.is_derived().then(|| mappings.clone());
     authored.remap_mappings(&mut mappings);
-    for diagnostic in &mut diagnostics {
-        (diagnostic.line, diagnostic.column) =
-            authored.to_authored_line_column(diagnostic.line, diagnostic.column);
-    }
     let content = authored_content;
     let spans = protocol_spans(content, &code, &mappings, &mapping_meta);
     let (mut diagnostic_echoes, callback_primaries, diagnostic_primaries) = diagnostic_ownership
@@ -284,62 +296,9 @@ fn transform_with_shared_sources(
         diagnostic_directives: with_owned_input_echoes(directives, &diagnostic_echoes),
         mappings: spans,
         semantic_links: protocol_semantic_links(&semantic_links),
-        diagnostics: diagnostics
-            .iter()
-            .map(|diagnostic| generated_diagnostic(content, diagnostic))
-            .chain(authored.preprocessing_errors().map(|error| {
-                let (start, length) =
-                    checked_source_span(content, error.start as usize, error.end as usize);
-                ContentMapperDiagnostic {
-                    message_text: error.message.into(),
-                    start,
-                    length,
-                    code: CONTENT_MAPPER_SFC_PARSE_ERROR_CODE,
-                }
-            }))
-            .collect(),
+        diagnostics,
         text: code,
     })
-}
-
-fn sfc_parse_diagnostic(source: &str, error: &SfcError) -> ContentMapperDiagnostic {
-    let (start, length) = error
-        .loc
-        .as_ref()
-        .map(|loc| checked_source_span(source, loc.start, loc.end))
-        .unwrap_or_else(|| checked_source_span(source, 0, 0));
-    ContentMapperDiagnostic {
-        message_text: error.message.clone(),
-        start,
-        length,
-        code: CONTENT_MAPPER_SFC_PARSE_ERROR_CODE,
-    }
-}
-
-fn generated_diagnostic(source: &str, diagnostic: &Diagnostic) -> ContentMapperDiagnostic {
-    let index = vize_l0::line_index::LineIndex::new(source);
-    let start = index
-        .line_col_to_offset(diagnostic.line, diagnostic.column)
-        .unwrap_or(0);
-    let (start, length) = checked_source_span(source, start, start);
-    ContentMapperDiagnostic {
-        message_text: diagnostic.message.clone(),
-        start,
-        length,
-        code: CONTENT_MAPPER_GENERATED_DIAGNOSTIC_CODE,
-    }
-}
-
-fn checked_source_span(source: &str, start: usize, end: usize) -> (usize, usize) {
-    let start = start.min(source.len());
-    let start = source.floor_char_boundary(start);
-    let end = end.min(source.len()).max(start);
-    let end = source.ceil_char_boundary(end);
-    let default_length = source
-        .get(start..)
-        .and_then(|rest| rest.chars().next())
-        .map_or(0, char::len_utf8);
-    (start, end.saturating_sub(start).max(default_length))
 }
 
 #[derive(Clone, Debug)]
@@ -492,3 +451,7 @@ mod directive_tests;
 
 #[cfg(test)]
 mod typed_router_profile_tests;
+
+#[expect(clippy::string_slice, reason = "tests assert by panicking")]
+#[cfg(test)]
+mod unfinished_script_tests;

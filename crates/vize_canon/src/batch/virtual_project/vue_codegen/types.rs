@@ -23,6 +23,8 @@ pub(in crate::batch::virtual_project) struct GeneratedVueFile {
     pub(in crate::batch::virtual_project) prop_default_key_links:
         Vec<crate::virtual_ts::VizeSemanticLink>,
     pub(in crate::batch::virtual_project) diagnostics: Vec<Diagnostic>,
+    /// Whether a projected script block has a syntax error.
+    pub(in crate::batch::virtual_project) script_syntax_error: bool,
     pub(in crate::batch::virtual_project) typed_router_import: bool,
     pub(in crate::batch::virtual_project) empty_module_exports: bool,
     /// Every authored named export when the SFC's export set is provable.

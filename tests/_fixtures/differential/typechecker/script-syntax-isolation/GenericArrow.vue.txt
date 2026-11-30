@@ -1,0 +1,4 @@
+<script setup lang="ts">
+const icon = "💥"; const same = <T>(value: T) => value; function open() {
+</script>
+<template><p>{{ 1 }}</p></template>
