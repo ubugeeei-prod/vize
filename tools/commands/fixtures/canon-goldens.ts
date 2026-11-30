@@ -14,9 +14,11 @@
 // recomputed, and a value that is still right keeps its exact bytes.
 //
 // Only the newest layer is refreshed: each owner names it through the golden it
-// includes, and older layers stay frozen. `--base` (default: the merge base with
-// origin/main) supplies the predecessor sources of a changed record, and
-// `--record` names the newest one after a merge put another under it.
+// includes, and older layers stay frozen. Without `--record`, the newest source
+// record is the one whose recorded files are unchanged, which is what `--check`
+// verifies. After its helpers change, name it with `--record FILE`; `--base`
+// (default: the merge base with origin/main) then supplies their predecessor
+// sources.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
