@@ -1,0 +1,5 @@
+<script setup lang="jsx">
+// @ts-check
+const icon = "💥"; const link = <a href={} />;
+</script>
+<template><component :is="link" />{{ icon }}</template>

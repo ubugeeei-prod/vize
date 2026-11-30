@@ -157,10 +157,10 @@ pub(super) fn build_vue_registered_file(
                 vize_carton::config::VueVersion::V2 | vize_carton::config::VueVersion::V2_7
             ));
     let denied_javascript = context.editor_document_options.is_none()
-        && !context.allow_javascript
+        && !context.source_policy.allows_javascript()
         && !typed_options_projection
         && descriptor_is_javascript(&descriptor)
-        && (context.javascript_explicitly_denied
+        && (context.source_policy.explicitly_denies_javascript()
             || descriptor_is_unchecked_javascript(&descriptor));
     let source_type = if use_tsx_virtual {
         SourceType::tsx()
@@ -179,6 +179,7 @@ pub(super) fn build_vue_registered_file(
                 check_options: context.virtual_ts_check_options,
                 typed_router: context.typed_router,
                 preserve_unused_diagnostics: context.preserve_unused_diagnostics,
+                check_javascript: context.source_policy.checks_javascript(),
                 configured_global_template_ref: context.configured_global_template_ref,
                 options_api: context.options_api,
                 // Batch check/declaration codegen must keep the authored
@@ -283,7 +284,7 @@ pub(super) fn build_vue_registered_file(
     let star_projection = super::star_exports::StarProjection::from_rewrite(&rewritten, stars);
     let rewrote_literals =
         rewritten.source_map != crate::batch::import_rewriter::ImportSourceMap::empty();
-    let preserve_module_source = !context.allow_javascript && rewrote_literals;
+    let preserve_module_source = !context.source_policy.allows_javascript() && rewrote_literals;
     let pre_rewrite_code = context.editor_document_options.is_some()
         || context.jsx_typecheck
         || preserve_module_source;

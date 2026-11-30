@@ -183,8 +183,14 @@ pub(super) fn generate_vue_virtual_ts(
         || (codegen_options.preserve_script_on_template_error
             && incomplete_tag
             && (descriptor.script.is_some() || descriptor.script_setup.is_some()));
-    let script_diagnostics =
-        collect_script_parse_fallbacks(shared, path, source, descriptor, has_script_projection);
+    let script_diagnostics = collect_script_parse_fallbacks(
+        shared,
+        path,
+        source,
+        descriptor,
+        has_script_projection,
+        codegen_options.check_javascript,
+    );
     diagnostics.extend(script_diagnostics.diagnostics);
 
     // Batch projections keep the fallback. Editor and Content Mapper projections

@@ -66570,6 +66570,62 @@
       }
     },
     {
+      "id": "typechecker/recovered-jsx-syntax/reported-once",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::recovered_jsx_syntax::a_recovered_jsx_syntax_error_is_reported_once",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "recovered-jsx-syntax/tsconfig.json.txt",
+          "sha256": "aa99752e7545bbccafc48eb42ae961e59f45f256658fe4f65c8354a9a52fd2e6"
+        },
+        {
+          "file": "tsconfig.unchecked.json",
+          "path": "recovered-jsx-syntax/tsconfig.unchecked.json.txt",
+          "sha256": "d1d65895d3b8ddf8c378b79c33456e6ca9f703ed26778dcb5cbc9691f4fd5690"
+        },
+        {
+          "file": "src/Jsx.vue",
+          "path": "recovered-jsx-syntax/Jsx.vue.txt",
+          "sha256": "b7f179c09da6c199a87addbac6d9d49b6638771677dc40a9b024d64c32621213"
+        },
+        {
+          "file": "src/OptIn.vue",
+          "path": "recovered-jsx-syntax/OptIn.vue.txt",
+          "sha256": "de514f31aa093ec54e0a96d50b00d1bcbc8b45fc7e0b2f698085ebd9ad37b8f0"
+        },
+        {
+          "file": "src/Options.vue",
+          "path": "recovered-jsx-syntax/Options.vue.txt",
+          "sha256": "fdb02f8a413e6c48ebfc6c5ff646e1140dda5ee77e2dc6072d38de07244cb935"
+        },
+        {
+          "file": "src/Tsx.vue",
+          "path": "recovered-jsx-syntax/Tsx.vue.txt",
+          "sha256": "fdd39b6c1080e60bf3a0234c73952cc58bcb5e5e45fd90151233f1523f86674c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "jsx",
+              "tsx"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::recovered_jsx_syntax::a_recovered_jsx_syntax_error_is_reported_once; a recovered JSX syntax error in a checked script is reported once, by TypeScript, at vue-tsc's position; an unchecked script keeps the Vize report. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/referenced-tsconfig-paths-13090/reported-project",
       "state": "active",
       "targets": [

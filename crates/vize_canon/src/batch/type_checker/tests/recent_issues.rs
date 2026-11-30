@@ -92,6 +92,7 @@ mod public_base_pattern_keys;
 mod public_instance_contract;
 mod real_project_parity;
 mod real_vue;
+mod recovered_jsx_syntax;
 mod reference_path_dot_directory;
 mod reference_path_module;
 mod release_opaque_slot_hosts;
