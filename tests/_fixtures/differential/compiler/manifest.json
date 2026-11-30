@@ -7895,6 +7895,33 @@
         "sha256": "512f450f12f76fe839f2cddd57f96ca8cca2c89103014fcddcac14bd6e35d91d",
         "source": "Source-built vize_atelier_jsx compile_jsx at c22d137d0efa86de904056a0b098060ceda7eaf6: directly expression-contained elements/fragments reuse structural child lowering. Native VDOM no longer retains raw JSX; Vapor and Vapor SSR emit the input/span subtree. The existing expression-bodied VDOM SSR refusal stays pinned. Complete code, errors, warnings and scoped styles were reviewed against the source; mounted independent references and the actual-parent negative control are retained in Actions run 46292394045."
       }
+    },
+    {
+      "id": "compiler/jsx/babel-block-child-values",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "babel",
+      "targets": [
+        "vdom",
+        "vapor",
+        "vdom-ssr",
+        "vapor-ssr"
+      ],
+      "inputs": {
+        "root": "jsx-babel-block-child-values",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "a4057f5ba0489bee402dab219df00f0a946caa44e96da0ceaccf3613efc3429c"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-babel-block-child-values/modules.expected.json",
+        "sha256": "6522b4827aeaf2ee8110dcbe20798c9472c79b975477ddfee549110d1ac731ba",
+        "source": "Complete compile_jsx packets for the original Babel-compatible fragment reproduction. Raw child roots use full runtime normalization and patching. Mounted explicit Babel cases and original ten-value block/map/getter/disposal controls reject the real parent and pass on head. Complete Vapor and both SSR packets stay identical, including the existing Vapor-compat and expression-bodied VDOM SSR diagnostics. This scheduling flag does not grant native L2 child facts."
+      }
     }
   ],
   "levelConsumerCases": [

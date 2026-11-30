@@ -1,0 +1,34 @@
+[
+  {
+    "target": "vdom",
+    "code": "import { createElementVNode as _createElementVNode, Fragment as _Fragment } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(_Fragment, null, [\n    _createElementVNode(\"span\", { \"data-kind\": \"left\" }, [\n      state.left\n    ]),\n    _createElementVNode(\"span\", { \"data-kind\": \"right\" }, [\n      state.right\n    ])\n  ], 64 /* STABLE_FRAGMENT */))\n})(undefined, [])\n})();\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vapor",
+    "code": "",
+    "errors": [
+      "compiler.jsxCompat: \"babel\" is not supported with Vapor output: @vue/babel-plugin-jsx has no Vapor equivalent. Use jsxMode \"vdom\" for babel compatibility, or drop jsxCompat to use Vize's own Vapor semantics."
+    ],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vdom-ssr",
+    "code": "",
+    "errors": [
+      "SSR expression-bodied VDOM components require an explicit functional props and attribute fallthrough projection; use a stateful block-body component or the Vapor component role"
+    ],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vapor-ssr",
+    "code": "import { ssrInterpolate as _ssrInterpolate } from \"@vue/server-renderer\"\n\nconst App = ({\n__ssrInlineRender: true,\n__vapor: true,\nname: \"App\",\nsetup() {\nreturn (() => {\n\n\nreturn ((_ctx, _push, _parent, _attrs) => {\n  _push(`<!--[--><span data-kind=\"left\">${_ssrInterpolate(state.left)}</span><span data-kind=\"right\">${_ssrInterpolate(state.right)}</span><!--]-->`)\n})\n})()\n}\n});\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  }
+]
