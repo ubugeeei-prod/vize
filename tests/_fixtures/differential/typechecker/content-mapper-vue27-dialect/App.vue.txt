@@ -1,0 +1,17 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import Child from "./Child.vue";
+import Setup from "./Setup.vue";
+const total = ref(1);
+const name = ref("💥");
+function picked(id: number) {
+  total.value = id;
+}
+</script>
+<template>
+  <div>
+    <Child :count="total" label="a" @change="total = $event" />
+    <Setup :title="name" @pick="picked" />
+    <p>{{ total.toFixed() }}{{ name.length }}</p>
+  </div>
+</template>

@@ -1,0 +1,109 @@
+{
+  "package": "vue",
+  "version": "2.7.16",
+  "registryUrl": "https://registry.npmjs.org/vue/-/vue-2.7.16.tgz",
+  "integrity": "sha512-4gCtFXaAA3zYZdTp5s4Hl2sozuySsgz4jy1EnpBHNfpMa9dK1ZCG7viqBPCwXtmgc8nHqUsAu3G4gtmXkkY3Sw==",
+  "scope": "The package manifest and every published types/*.d.ts file, byte for byte. The runtime and compiler are not vendored; the types import only csstype, which the workspace lock already installs.",
+  "files": {
+    "package.json": {
+      "fixture": "vue/package.json.txt",
+      "bytes": 4536,
+      "sha256": "6e1a69987f7a1938e56b35f8fbddb10594708b520d3189dea536b5ecf8e63ad1"
+    },
+    "types/built-in-components.d.ts": {
+      "fixture": "vue/types/built-in-components.d.ts.txt",
+      "bytes": 1701,
+      "sha256": "bf8ed7fb09b8ad5cc244877d0cb0355a3e2a712034af061d89a6d20df4dd817c"
+    },
+    "types/common.d.ts": {
+      "fixture": "vue/types/common.d.ts.txt",
+      "bytes": 817,
+      "sha256": "c1efe4cefe90bdbaa0c13ae3057eba1a93b448bfb756dcae281f51173f846441"
+    },
+    "types/index.d.ts": {
+      "fixture": "vue/types/index.d.ts.txt",
+      "bytes": 1869,
+      "sha256": "bf8a5c34df856da374c0ba21c56827a2a05bab0cd557bd208ef6404493498573"
+    },
+    "types/jsx.d.ts": {
+      "fixture": "vue/types/jsx.d.ts.txt",
+      "bytes": 36183,
+      "sha256": "14d04f6ab1fe2a1241e758eb703a2020407ace64bb9b23e34e9aa0069200c717"
+    },
+    "types/options.d.ts": {
+      "fixture": "vue/types/options.d.ts.txt",
+      "bytes": 9069,
+      "sha256": "a8637991d21aa14213322a322fcab2e424ed46add8aefc98dc7226f71b6b7f75"
+    },
+    "types/plugin.d.ts": {
+      "fixture": "vue/types/plugin.d.ts.txt",
+      "bytes": 197,
+      "sha256": "445f10b292e86af14a775a962ddc617907126510e2e19ea42c57020320f1873c"
+    },
+    "types/umd.d.ts": {
+      "fixture": "vue/types/umd.d.ts.txt",
+      "bytes": 2237,
+      "sha256": "d15ea5ae6484cb2607ccfc95e8e139f8cc3cb78c55d31bcd03860836fe93ecfd"
+    },
+    "types/v3-component-options.d.ts": {
+      "fixture": "vue/types/v3-component-options.d.ts.txt",
+      "bytes": 5399,
+      "sha256": "2f8da698a709bcc06341c377d17337abd3c26d86b67ae3c2ab145a34fa84b03d"
+    },
+    "types/v3-component-props.d.ts": {
+      "fixture": "vue/types/v3-component-props.d.ts.txt",
+      "bytes": 3044,
+      "sha256": "b18bfef15925c4bc28ac3cce02be4299f52fd6bb055c075058f9fc046bf8f1c6"
+    },
+    "types/v3-component-public-instance.d.ts": {
+      "fixture": "vue/types/v3-component-public-instance.d.ts.txt",
+      "bytes": 5505,
+      "sha256": "e6fa5b1b2b33cb3daaaafe685fef14e651a5b7f77cbbacc110dc92782a76ba0a"
+    },
+    "types/v3-define-async-component.d.ts": {
+      "fixture": "vue/types/v3-define-async-component.d.ts.txt",
+      "bytes": 659,
+      "sha256": "91718454bd0acb488efc4eb5f29d61a023b23839b70834550c80798988e801f2"
+    },
+    "types/v3-define-component.d.ts": {
+      "fixture": "vue/types/v3-define-component.d.ts.txt",
+      "bytes": 4822,
+      "sha256": "52721fd135133263fa5b0ae1e0b5e79ea65cf66ab51d5cd59299fb6f6860e9ec"
+    },
+    "types/v3-directive.d.ts": {
+      "fixture": "vue/types/v3-directive.d.ts.txt",
+      "bytes": 850,
+      "sha256": "680a3007565a1d785ba3a7711dda7eda3f3a6c82bc79c04ea6005b57fd5d68e5"
+    },
+    "types/v3-generated.d.ts": {
+      "fixture": "vue/types/v3-generated.d.ts.txt",
+      "bytes": 15839,
+      "sha256": "a946d43895482291ec5cb34a07c1c65ee601263ff5e26053263c0b171057c7fc"
+    },
+    "types/v3-manual-apis.d.ts": {
+      "fixture": "vue/types/v3-manual-apis.d.ts.txt",
+      "bytes": 344,
+      "sha256": "47e03a25122f95a5d9af9461b521b079ad48acfab4ddd979071eb013f6ceb32c"
+    },
+    "types/v3-setup-context.d.ts": {
+      "fixture": "vue/types/v3-setup-context.d.ts.txt",
+      "bytes": 1270,
+      "sha256": "03fe1289f9b1ffcf0950aa06a370badc11b3e6a793308d2bee811955fe79df12"
+    },
+    "types/v3-setup-helpers.d.ts": {
+      "fixture": "vue/types/v3-setup-helpers.d.ts.txt",
+      "bytes": 4246,
+      "sha256": "a3970021befe3a68b5f0b076e6887db8b84ae0fa5332781cd8e35d8d3ef917a0"
+    },
+    "types/vnode.d.ts": {
+      "fixture": "vue/types/vnode.d.ts.txt",
+      "bytes": 2780,
+      "sha256": "41a04f7afd58b9696cafd248a775524fa633aa47424c13c08922e029bd8fb03c"
+    },
+    "types/vue.d.ts": {
+      "fixture": "vue/types/vue.d.ts.txt",
+      "bytes": 10910,
+      "sha256": "f0e647e9f289a4acff1b3b4212ecc2ed2182df93bc2fdbc09f9ecc0c55b28804"
+    }
+  }
+}

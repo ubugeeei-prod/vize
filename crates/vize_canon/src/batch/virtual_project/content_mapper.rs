@@ -5,7 +5,7 @@ use std::path::Path;
 
 use vize_atelier_core::TemplateSyntaxMode;
 use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::{ToCompactString, config::VueVersion};
+use vize_l0::ToCompactString;
 
 use crate::batch::error::CorsaResult;
 use crate::virtual_ts::{ProjectionFeatures, ProjectionMeta, VirtualTsOptions, VizeMapping};
@@ -194,7 +194,11 @@ fn transform_with_shared_sources(
             preserve_event_navigation: !transform_options.diagnostics_only(),
             omit_navigation_references: transform_options.diagnostics_only(),
             legacy_vue2: false,
-            dialect: VueVersion::default(),
+            // The dialect `vize check` derives from `vueCompilerOptions.target`.
+            dialect: transform_options
+                .checks
+                .vue_compiler_target
+                .unwrap_or_default(),
             template_syntax: TemplateSyntaxMode::default(),
             experimental_in_tag_comments: false,
             experimental_patterned_template: false,
