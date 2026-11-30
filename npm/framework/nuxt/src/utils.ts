@@ -255,7 +255,10 @@ type NamedImportStatement = {
   start: number;
 };
 
-const NAMED_IMPORT_RE = /^import\s*\{([\s\S]*?)\}\s*from\s*(['"])(vue|#imports|#entry)\2\s*;?/gm;
+// A named import must stop at its own closing brace. Spanning a Vue runtime
+// import to a later #imports statement rewrites compiler helpers as Nuxt imports.
+const NAMED_IMPORT_RE =
+  /^import\s*\{([^{}]*?)\}\s*from\s*(['"])(vue(?:\/dist\/[^'"\r\n]+)?|#imports|#entry)\2\s*;?/gm;
 
 function parseNamedImportSpecifiers(specifierSource: string): NamedImportSpecifier[] {
   return specifierSource
@@ -303,13 +306,14 @@ export function preserveExplicitVueImportsFromNuxtAutoImports(
   originalCode: string,
   injectedCode: string,
 ): string {
-  const originalVueSpecifiers = new Map<string, NamedImportSpecifier>();
+  type VueSpecifier = NamedImportSpecifier & { source: string };
+  const originalVueSpecifiers = new Map<string, VueSpecifier>();
   for (const statement of collectNamedImports(originalCode)) {
-    if (statement.source !== "vue") {
+    if (statement.source !== "vue" && !statement.source.startsWith("vue/dist/")) {
       continue;
     }
     for (const specifier of statement.specifiers) {
-      originalVueSpecifiers.set(specifier.local, specifier);
+      originalVueSpecifiers.set(specifier.local, { ...specifier, source: statement.source });
     }
   }
 
@@ -317,7 +321,7 @@ export function preserveExplicitVueImportsFromNuxtAutoImports(
     return injectedCode;
   }
 
-  const restoredSpecifiers = new Map<string, NamedImportSpecifier>();
+  const restoredSpecifiers = new Map<string, VueSpecifier>();
   const replacements: Array<{ start: number; end: number; text: string }> = [];
 
   for (const statement of collectNamedImports(injectedCode)) {
@@ -359,7 +363,7 @@ export function preserveExplicitVueImportsFromNuxtAutoImports(
 
   const currentVueLocals = new Set<string>();
   for (const statement of collectNamedImports(output)) {
-    if (statement.source !== "vue") {
+    if (statement.source !== "vue" && !statement.source.startsWith("vue/dist/")) {
       continue;
     }
     for (const specifier of statement.specifiers) {
@@ -370,8 +374,17 @@ export function preserveExplicitVueImportsFromNuxtAutoImports(
   const missing = [...restoredSpecifiers.values()].filter(
     (specifier) => !currentVueLocals.has(specifier.local),
   );
-  if (missing.length > 0) {
-    output = `${renderNamedImport(missing, "vue", '"')}\n${output}`;
+  const missingBySource = new Map<string, NamedImportSpecifier[]>();
+  for (const specifier of missing) {
+    const specifiers = missingBySource.get(specifier.source) ?? [];
+    specifiers.push(specifier);
+    missingBySource.set(specifier.source, specifiers);
+  }
+  const restoredImports = [...missingBySource].map(([source, specifiers]) =>
+    renderNamedImport(specifiers, source, '"'),
+  );
+  if (restoredImports.length > 0) {
+    output = `${restoredImports.join("\n")}\n${output}`;
   }
 
   return output.replace(/\n{3,}/g, "\n\n");
