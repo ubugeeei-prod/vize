@@ -9,7 +9,7 @@
 
 use crate::ide::{IdeContext, offset_to_position};
 use std::collections::HashSet;
-use tower_lsp::lsp_types::{CompletionItem, Position, Range, TextEdit};
+use tower_lsp::lsp_types::{CompletionItem, CompletionTextEdit, Position, Range, TextEdit};
 
 pub(super) struct ImportContext {
     bound: HashSet<String>,
@@ -17,6 +17,7 @@ pub(super) struct ImportContext {
     prefix: String,
     suffix: String,
     newline: &'static str,
+    in_import: bool,
 }
 
 impl ImportContext {
@@ -32,11 +33,15 @@ impl ImportContext {
             "\n"
         };
         let mut bound = HashSet::new();
+        let mut in_import = false;
         for (script, setup) in [
             (descriptor.script.as_ref(), false),
             (descriptor.script_setup.as_ref(), true),
         ] {
             let Some(script) = script else { continue };
+            if setup && !script_setup {
+                continue;
+            }
             let mut analyzer = vize_croquis::Drawer::with_options(vize_croquis::DrawerOptions {
                 analyze_script: true,
                 ..Default::default()
@@ -56,6 +61,21 @@ impl ImportContext {
             );
             if ctx.offset >= script.loc.start && ctx.offset <= script.loc.end {
                 let offset = (ctx.offset - script.loc.start) as u32;
+                let allocator = oxc_allocator::Allocator::default();
+                let source_type = if matches!(script.lang.as_deref(), Some("jsx" | "tsx")) {
+                    oxc_span::SourceType::tsx()
+                } else {
+                    oxc_span::SourceType::ts()
+                };
+                let parsed =
+                    oxc_parser::Parser::new(&allocator, &script.content, source_type).parse();
+                in_import = parsed.program.body.iter().any(|statement| {
+                    matches!(
+                        statement,
+                        oxc_ast::ast::Statement::ImportDeclaration(import)
+                            if import.span.start <= offset && offset <= import.span.end
+                    )
+                });
                 bound.extend(
                     croquis
                         .scopes
@@ -107,6 +127,7 @@ impl ImportContext {
             prefix,
             suffix,
             newline,
+            in_import,
         })
     }
 
@@ -156,13 +177,73 @@ pub(super) fn add_vue_import_edits(
     let Some(imports) = ImportContext::new(ctx, script_setup, false) else {
         return;
     };
+    if imports.in_import {
+        return;
+    }
+    let word = completed_word_range(ctx);
     let api = super::script::composition_api_completions();
     for item in items {
         if item.additional_text_edits.is_none()
             && api.iter().any(|candidate| candidate.label == item.label)
             && let Some(edit) = imports.edit(&item.label, "vue", true)
         {
-            item.additional_text_edits = Some(vec![edit]);
+            attach_import_edit(item, edit, word);
         }
     }
+}
+
+fn completed_word_range(ctx: &IdeContext<'_>) -> Option<Range> {
+    let before = ctx.content.get(..ctx.offset)?;
+    let start = before
+        .char_indices()
+        .rev()
+        .find(|(_, ch)| !oxc_syntax::identifier::is_identifier_part(*ch))
+        .map_or(0, |(offset, ch)| offset + ch.len_utf8());
+    let end = ctx.offset
+        + ctx
+            .content
+            .get(ctx.offset..)?
+            .chars()
+            .take_while(|ch| oxc_syntax::identifier::is_identifier_part(*ch))
+            .map(char::len_utf8)
+            .sum::<usize>();
+    let (line, character) = offset_to_position(&ctx.content, start);
+    let (end_line, end_character) = offset_to_position(&ctx.content, end);
+    Some(Range::new(
+        Position::new(line, character),
+        Position::new(end_line, end_character),
+    ))
+}
+
+fn attach_import_edit(item: &mut CompletionItem, edit: TextEdit, word: Option<Range>) {
+    // A completion at the first script token shares the import's start. Keep
+    // the import and replacement in one primary edit, as required by LSP.
+    match &mut item.text_edit {
+        Some(CompletionTextEdit::Edit(primary)) if primary.range.start == edit.range.start => {
+            primary.new_text.insert_str(0, &edit.new_text);
+            return;
+        }
+        Some(CompletionTextEdit::InsertAndReplace(primary))
+            if primary.insert.start == edit.range.start
+                && primary.replace.start == edit.range.start =>
+        {
+            primary.new_text.insert_str(0, &edit.new_text);
+            return;
+        }
+        None => {
+            if let Some(range) = word
+                && range.start == edit.range.start
+            {
+                let mut text = edit.new_text;
+                text.push_str(item.insert_text.as_deref().unwrap_or(&item.label));
+                item.text_edit = Some(CompletionTextEdit::Edit(TextEdit {
+                    range,
+                    new_text: text,
+                }));
+                return;
+            }
+        }
+        _ => {}
+    }
+    item.additional_text_edits = Some(vec![edit]);
 }

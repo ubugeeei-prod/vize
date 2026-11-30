@@ -71,7 +71,6 @@ pub(crate) fn script_extras(ctx: &IdeContext, is_setup: bool) -> Vec<CompletionI
         return Vec::new();
     }
     let mut extras = composition_api_completions();
-    super::imports::add_vue_import_edits(ctx, is_setup, &mut extras);
     if is_setup {
         extras.extend(macro_completions());
     }
@@ -212,7 +211,9 @@ pub(crate) fn complete_script(ctx: &IdeContext, is_setup: bool) -> Vec<Completio
     let mut items_vec = Vec::new();
 
     // Composition API candidates carry their authored import edits.
-    items_vec.extend(script_extras(ctx, is_setup));
+    let mut extras = script_extras(ctx, is_setup);
+    super::imports::add_vue_import_edits(ctx, is_setup, &mut extras);
+    items_vec.extend(extras);
 
     // Add common imports
     items_vec.extend(import_completions());

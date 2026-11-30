@@ -254,10 +254,8 @@ async fn append_unimported_components(
             || !name
                 .chars()
                 .next()
-                .is_some_and(|c| c.is_alphabetic() || c == '_' || c == '$')
-            || !name
-                .chars()
-                .all(|c| c.is_alphanumeric() || c == '_' || c == '$')
+                .is_some_and(oxc_syntax::identifier::is_identifier_start)
+            || !name.chars().all(oxc_syntax::identifier::is_identifier_part)
         {
             continue;
         }
