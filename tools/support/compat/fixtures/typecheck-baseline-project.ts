@@ -21,12 +21,14 @@ import {
   rewriteLocalVueRuntimePaths,
 } from "./typecheck-baseline-outside-vue-runtime-paths.ts";
 import { typecheckCorpusGlobs, type CorpusProject } from "./tool-matrix-command.ts";
+import { typecheckWorkingDirectory } from "./typecheck-working-directory.ts";
 
 /** A fixture project with the source tsconfig its baseline extends. */
 export interface BaselineProject extends CorpusProject {
   readonly id: string;
   readonly tsconfig: string;
   readonly typecheckPerformance?: {
+    readonly workingDirectory?: unknown;
     readonly corpusGlobs?: readonly string[];
     readonly baseline?: { readonly tsconfig?: string };
   };
@@ -144,7 +146,12 @@ export function materializeBaselineProject(
       // that directory becomes TS6059 noise and the baseline stops measuring
       // Vize. Pin it to the fixture corpus root instead.
       rootDir: configRelativePath(configDir, fixtureRoot),
-      ...outsideCompilerOptions(fixtureRoot, sourcePath, configDir),
+      ...outsideCompilerOptions(
+        fixtureRoot,
+        sourcePath,
+        configDir,
+        typecheckWorkingDirectory(project, fixtureRoot),
+      ),
     },
     files: vizeReport.files
       .slice(0, vizeReport.fileCount)
@@ -171,14 +178,21 @@ function outsideCompilerOptions(
   fixtureRoot: string,
   sourcePath: string,
   configDir: string,
+  packageRoot: string,
 ): Record<string, unknown> {
   const options: Record<string, unknown> = {};
+  const runtimePaths = rewriteLocalVueRuntimePaths(packageRoot, configDir);
+  if (packageRoot !== fixtureRoot && runtimePaths != null) {
+    for (const [name, paths] of Object.entries(runtimePaths)) {
+      runtimePaths[`${name}/*`] = paths.map((path) => `${path}/*`);
+    }
+  }
   const paths = mergeLocalVueRuntimePaths(
     mergePathRewrites(
       rewriteOutsidePackagePaths(fixtureRoot, sourcePath, configDir),
       rewriteOutsideAliasPaths(fixtureRoot, sourcePath, configDir),
     ),
-    rewriteLocalVueRuntimePaths(fixtureRoot, configDir),
+    runtimePaths,
   );
   if (paths != null) options.paths = paths;
   if (paths != null && isolatedOverlayBaseUrl(sourcePath, fixtureRoot) != null) {

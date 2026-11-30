@@ -1126,7 +1126,7 @@ fn materialize_baseline_project(
             source_path_mappings(path_mapping_root, &config_dir, &paths.value)
         })
         .unwrap_or_default();
-    extend_local_vue_runtime_paths(fixture_root, &config_dir, &mut paths)?;
+    typecheck_dependency_preparation::pin_paths(project, fixture_root, &config_dir, &mut paths)?;
     if !paths.is_empty() {
         compiler_options.insert("paths".to_string(), Value::Object(paths));
         if compiler_paths.base_url.is_some() {

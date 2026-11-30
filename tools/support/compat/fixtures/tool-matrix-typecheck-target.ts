@@ -3,6 +3,7 @@ import { readFileSync, statSync, type Stats } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 
 import { typecheckUnits } from "./typecheck-targets.ts";
+import { typecheckWorkingDirectory } from "./typecheck-working-directory.ts";
 import { typecheckProvider } from "./typecheck-baseline-provider.ts";
 import {
   typecheckInputOverlays,
@@ -41,6 +42,7 @@ export function validateTypecheckPerformanceTarget(
   if (performance.compareTo !== "vue-tsc") {
     invalid(project, "compareTo must be vue-tsc");
   }
+  const workingDirectory = typecheckWorkingDirectory(project, fixtureRoot);
   requireFile(project, fixtureRoot, project.tsconfig, "tsconfig");
   // Optional: when shared `vueGlobs` reach past what `tsconfig` owns, the
   // typechecker corpus is narrowed here so one config is never asked to
@@ -87,7 +89,7 @@ export function validateTypecheckPerformanceTarget(
   ) {
     invalid(project, "workspacePackages must be injected and is only supported for pnpm");
   }
-  requireFile(project, fixtureRoot, performance.lockfile, "lockfile");
+  requireFile(project, workingDirectory, performance.lockfile, "lockfile");
   const baseline = performance.baseline as Readonly<Record<string, unknown>> | null | undefined;
   if (baseline == null) return;
   if (

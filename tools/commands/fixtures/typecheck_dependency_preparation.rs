@@ -3,7 +3,10 @@
 use regex::Regex;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::{fs, path::Path};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 use vize_tool_support::common;
 
@@ -22,25 +25,35 @@ pub(super) fn read_and_validate_dependency_preparation(
     let artifact = serde_json::from_str::<Value>(&raw).map_err(|error| {
         format!("Invalid typecheck dependency preparation JSON for {project_id}: {error}")
     })?;
+    let performance = project
+        .get("typecheckPerformance")
+        .ok_or_else(|| format!("{project_id} has no typecheckPerformance"))?;
+    let fixture_root = root.join(project_string(project, "fixturePath")?);
+    let working_directory = working_directory(&fixture_root, performance)?;
+    let nested = working_directory != fixture_root;
+    let mut keys = vec![
+        "baselinePrepare",
+        "evidence",
+        "install",
+        "lockfile",
+        "packageManager",
+        "project",
+        "qualificationLockfile",
+        "revision",
+        "schema",
+        "version",
+    ];
+    if nested {
+        keys.push("workingDirectory");
+    }
     require_exact_keys(
         &artifact,
-        &[
-            "baselinePrepare",
-            "evidence",
-            "install",
-            "lockfile",
-            "packageManager",
-            "project",
-            "qualificationLockfile",
-            "revision",
-            "schema",
-            "version",
-        ],
+        &keys,
         &format!("Typecheck dependency preparation keys are invalid for {project_id}"),
     )?;
     if artifact.get("schema").and_then(Value::as_str)
         != Some("vize.fixtureTypecheckDependencyInstall")
-        || artifact.get("version").and_then(Value::as_u64) != Some(3)
+        || artifact.get("version").and_then(Value::as_u64) != Some(if nested { 4 } else { 3 })
         || artifact.get("project").and_then(Value::as_str) != Some(project_id.as_str())
         || artifact.get("revision") != project.get("revision")
         || artifact.pointer("/evidence/commitSha") != summary.pointer("/evidence/commitSha")
@@ -49,9 +62,11 @@ pub(super) fn read_and_validate_dependency_preparation(
             "Typecheck dependency preparation identity is invalid for {project_id}"
         ));
     }
-    let performance = project
-        .get("typecheckPerformance")
-        .ok_or_else(|| format!("{project_id} has no typecheckPerformance"))?;
+    if nested && artifact.get("workingDirectory") != performance.get("workingDirectory") {
+        return Err(format!(
+            "Typecheck dependency working directory evidence is invalid for {project_id}"
+        ));
+    }
     if artifact.pointer("/packageManager/name") != performance.get("packageManager")
         || artifact.pointer("/packageManager/version") != performance.get("packageManagerVersion")
     {
@@ -59,7 +74,6 @@ pub(super) fn read_and_validate_dependency_preparation(
             "Typecheck dependency package manager evidence is invalid for {project_id}"
         ));
     }
-    let fixture_root = root.join(project_string(project, "fixturePath")?);
     let lockfile_path = artifact
         .pointer("/lockfile/path")
         .and_then(Value::as_str)
@@ -71,7 +85,7 @@ pub(super) fn read_and_validate_dependency_preparation(
             "Typecheck dependency lockfile evidence is invalid for {project_id}"
         ));
     }
-    let lockfile = fs::read(fixture_root.join(lockfile_path)).map_err(|error| {
+    let lockfile = fs::read(working_directory.join(lockfile_path)).map_err(|error| {
         format!("Typecheck dependency lockfile evidence is invalid for {project_id}: {error}")
     })?;
     if artifact
@@ -115,9 +129,9 @@ pub(super) fn read_and_validate_dependency_preparation(
     }
     let input_overlays =
         super::typecheck_input_overlays::validate(root, &fixture_root, project, &artifact)?;
-    Ok(json!({
+    let mut prepared = json!({
         "schema": "vize.fixtureTypecheckPreparationEvidence",
-        "version": 1,
+        "version": if nested { 2 } else { 1 },
         "payloadSha256": sha256(raw.as_bytes()),
         "packageManager": artifact["packageManager"],
         "lockfile": artifact["lockfile"],
@@ -143,7 +157,57 @@ pub(super) fn read_and_validate_dependency_preparation(
                 Some(observed)
             }
         }).unwrap_or(Value::Null),
-    }))
+    });
+    if nested {
+        prepared["workingDirectory"] = artifact["workingDirectory"].clone();
+    }
+    Ok(prepared)
+}
+
+pub(super) fn pin_paths(
+    project: &Value,
+    fixture: &Path,
+    config_dir: &Path,
+    paths: &mut serde_json::Map<String, Value>,
+) -> Result<(), String> {
+    let performance = project.get("typecheckPerformance").unwrap_or(&Value::Null);
+    super::extend_local_vue_runtime_paths(
+        &working_directory(fixture, performance)?,
+        config_dir,
+        paths,
+    )
+}
+
+fn working_directory(fixture: &Path, performance: &Value) -> Result<PathBuf, String> {
+    let Some(value) = performance.get("workingDirectory") else {
+        return Ok(fixture.to_path_buf());
+    };
+    if value.as_str() == Some(".") {
+        return Ok(fixture.to_path_buf());
+    }
+    let invalid = || {
+        "typecheckPerformance.workingDirectory must name a normalized directory inside the fixture"
+            .to_string()
+    };
+    let requested = value.as_str().ok_or_else(invalid)?;
+    if requested.contains(['\\', '\0'])
+        || requested.as_bytes().get(1) == Some(&b':')
+        || requested
+            .split('/')
+            .any(|part| matches!(part, "" | "." | ".."))
+    {
+        return Err(invalid());
+    }
+    let directory = fixture.join(requested);
+    if !directory.is_dir()
+        || !directory
+            .canonicalize()
+            .map_err(|_| invalid())?
+            .starts_with(fixture.canonicalize().map_err(|_| invalid())?)
+    {
+        return Err(invalid());
+    }
+    Ok(directory)
 }
 
 fn qualify_lockfile_bytes(performance: &Value, source: &[u8]) -> Result<Vec<u8>, String> {
@@ -224,4 +288,92 @@ fn sha256(value: &[u8]) -> String {
 
 fn sha256_bytes(value: &[u8]) -> String {
     sha256(value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nested_custody_cannot_replay_a_root_receipt_or_lockfile() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "vize-nested-custody-{}-{nonce}",
+            std::process::id()
+        ));
+        fs::create_dir_all(root.join("app/frontend")).unwrap();
+        let result = (|| -> Result<(), String> {
+            let lock = b"nested lockfile\n";
+            fs::write(root.join("app/frontend/pnpm-lock.yaml"), lock).unwrap();
+            fs::write(
+                root.join("app/pnpm-lock.yaml"),
+                b"unrelated root lockfile\n",
+            )
+            .unwrap();
+            let project = json!({"id":"fixture", "fixturePath":"app", "revision":"revision",
+                "typecheckPerformance":{"workingDirectory":"frontend", "packageManager":"pnpm",
+                    "packageManagerVersion":"10.0.0", "lockfile":"pnpm-lock.yaml"}});
+            let summary = json!({"evidence":{"commitSha":"commit"}});
+            let receipt = json!({"schema":"vize.fixtureTypecheckDependencyInstall", "version":4,
+                "workingDirectory":"frontend", "project":"fixture", "revision":"revision",
+                "evidence":{"commitSha":"commit"}, "packageManager":{"name":"pnpm", "version":"10.0.0"},
+                "lockfile":{"path":"pnpm-lock.yaml", "sizeBytes":lock.len(), "sha256":sha256(lock)},
+                "qualificationLockfile":null, "install":{}, "baselinePrepare":null});
+            let read = |value: &Value| {
+                fs::write(
+                    root.join("fixture-typecheck-dependencies.json"),
+                    value.to_string(),
+                )
+                .unwrap();
+                read_and_validate_dependency_preparation(&root, &root, &project, &summary)
+            };
+            let prepared = read(&receipt)?;
+            assert_eq!(prepared["version"], 2);
+            assert_eq!(prepared["workingDirectory"], "frontend");
+            for package_root in ["app/node_modules/vue", "app/frontend/node_modules/vue"] {
+                fs::create_dir_all(root.join(package_root)).unwrap();
+                fs::write(root.join(package_root).join("package.json"), "{}").unwrap();
+            }
+            let mut paths = serde_json::Map::new();
+            pin_paths(
+                &project,
+                &root.join("app"),
+                &root.join("app/frontend/.vize-baseline"),
+                &mut paths,
+            )?;
+            assert_eq!(paths["vue"], json!(["../node_modules/vue"]));
+            let mut changed = receipt.clone();
+            changed["workingDirectory"] = json!(".");
+            assert!(
+                read(&changed)
+                    .unwrap_err()
+                    .contains("working directory evidence")
+            );
+            changed = receipt.clone();
+            changed["version"] = json!(3);
+            changed.as_object_mut().unwrap().remove("workingDirectory");
+            assert!(read(&changed).unwrap_err().contains("preparation keys"));
+            changed = receipt.clone();
+            let root_lock = fs::read(root.join("app/pnpm-lock.yaml")).unwrap();
+            changed["lockfile"]["sizeBytes"] = json!(root_lock.len());
+            changed["lockfile"]["sha256"] = json!(sha256(&root_lock));
+            assert!(read(&changed).unwrap_err().contains("lockfile evidence"));
+            for requested in [
+                "../app/frontend",
+                "frontend/../frontend",
+                "C:/frontend",
+                "frontend\\src",
+                "",
+            ] {
+                let performance = json!({"workingDirectory": requested});
+                assert!(working_directory(&root.join("app"), &performance).is_err());
+            }
+            Ok(())
+        })();
+        fs::remove_dir_all(root).unwrap();
+        result.unwrap();
+    }
 }

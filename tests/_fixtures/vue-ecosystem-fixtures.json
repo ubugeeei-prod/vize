@@ -2917,15 +2917,19 @@
       "license": { "spdx": "Apache-2.0", "files": ["LICENSE"] },
       "vueGlobs": ["**/*.vue"],
       "tsconfig": "frontend/tsconfig.json",
-      "typecheckSetup": {
+      "typecheckPerformance": {
         "enabled": true,
+        "compareTo": "vue-tsc",
         "workingDirectory": "frontend",
         "packageManager": "pnpm",
         "packageManagerVersion": "10.33.4",
         "lockfile": "pnpm-lock.yaml",
-        "requiredOutputs": ["node_modules/@intlify/unplugin-vue-i18n/package.json"]
+        "hangTimeoutMs": 2400000,
+        "baseline": { "tsconfig": "frontend/tsconfig.app.json" },
+        "maxFalsePositiveRatio": 0,
+        "maxFalseNegativeRatio": 0
       },
-      "note": "Typecheck corpus compared with vue-tsc 3.3.14 on frontend/tsconfig.app.json: both report no diagnostics. The matrix only checks it, because typecheckPerformance has no working directory for the frontend/ package.",
+      "note": "The gated corpus installs the pinned frontend package and compares its authored Vue inputs with vue-tsc on frontend/tsconfig.app.json, with no unexplained diagnostic differences allowed.",
       "coverage": ["compiler","linter","typechecker","formatter","syntax-highlighter","lsp"],
       "diff": "e2e-vrt"
     },

@@ -9,6 +9,7 @@ import {
   verifyTypecheckInputOverlays,
 } from "./typecheck-input-overlays.ts";
 import { verifyPreparedTypecheckProvider } from "./typecheck-baseline-provider.ts";
+import { typecheckWorkingDirectory } from "./typecheck-working-directory.ts";
 import {
   buildSeededMutation,
   executeSeededMutationOracle,
@@ -43,6 +44,8 @@ export function readAndValidateDependencyPreparation({
     });
   }
 
+  const workingDirectory = typecheckWorkingDirectory(project, fixtureRoot);
+  const nested = workingDirectory !== fixtureRoot;
   requireExactKeys(
     artifact,
     [
@@ -56,24 +59,33 @@ export function readAndValidateDependencyPreparation({
       "revision",
       "schema",
       "version",
+      ...(nested ? ["workingDirectory"] : []),
     ],
     "typecheck dependency preparation evidence",
   );
   if (
     artifact.schema !== "vize.fixtureTypecheckDependencyInstall" ||
-    artifact.version !== 3 ||
+    artifact.version !== (nested ? 4 : 3) ||
     artifact.project !== project.id ||
     artifact.revision !== project.revision ||
     artifact.evidence?.commitSha !== commitSha
   ) {
     throw new Error(`Typecheck dependency preparation identity is invalid for ${project.id}`);
   }
+  if (nested && artifact.workingDirectory !== project.typecheckPerformance.workingDirectory) {
+    throw new Error(`Typecheck dependency working directory evidence is invalid for ${project.id}`);
+  }
 
   const performance = project.typecheckPerformance;
   assertPackageManager(artifact.packageManager, performance, project.id);
-  assertLockfile(artifact.lockfile, performance, fixtureRoot, project.id);
-  assertQualificationLockfile(artifact.qualificationLockfile, performance, fixtureRoot, project.id);
-  assertInstall(artifact.install, performance, fixtureRoot, project.id);
+  assertLockfile(artifact.lockfile, performance, workingDirectory, project.id);
+  assertQualificationLockfile(
+    artifact.qualificationLockfile,
+    performance,
+    workingDirectory,
+    project.id,
+  );
+  assertInstall(artifact.install, performance, workingDirectory, project.id);
   assertBaselinePrepare(artifact.baselinePrepare, performance, project.id, fixtureRoot);
   const provider = verifyPreparedTypecheckProvider(
     fixtureRoot,
@@ -83,7 +95,8 @@ export function readAndValidateDependencyPreparation({
 
   return {
     schema: preparationSchema,
-    version: 1,
+    version: nested ? 2 : 1,
+    ...(nested ? { workingDirectory: artifact.workingDirectory } : {}),
     payloadSha256: sha256(rawPayload),
     ...(provider == null ? {} : { provider }),
     packageManager: artifact.packageManager,

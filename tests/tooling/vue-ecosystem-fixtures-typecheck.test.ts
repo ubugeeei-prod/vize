@@ -54,6 +54,7 @@ const releaseBaselineTimeouts = {
   misskey: 2_400_000,
   "lx-music-desktop": 2_400_000,
   "vuestic-admin": 2_400_000,
+  filebrowser: 2_400_000,
 } as const;
 
 function readRegistry(): { projects: FixtureProject[] } {
@@ -67,7 +68,7 @@ test("typecheck baselines have complete budgets and bounded release coverage", (
     return true;
   });
 
-  assert.equal(targets.length, 13);
+  assert.equal(targets.length, 14);
   for (const project of targets) {
     const performance = project.typecheckPerformance!;
     assert.equal(performance.compareTo, "vue-tsc", `${project.id} baseline`);
