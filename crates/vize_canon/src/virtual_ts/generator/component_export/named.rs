@@ -3,7 +3,7 @@
 use vize_carton::{String, append, cstr};
 
 use super::ComponentNames;
-use crate::virtual_ts::VirtualTsOptions;
+use crate::virtual_ts::types::VirtualTsCheckOptions;
 
 /// How the generated default export is spelled.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -20,11 +20,11 @@ pub(in crate::virtual_ts::generator) enum DefaultExport<'a> {
 impl<'a> DefaultExport<'a> {
     pub(in crate::virtual_ts::generator) fn new(
         names: Option<&'a ComponentNames>,
-        options: &VirtualTsOptions,
+        checks: VirtualTsCheckOptions,
     ) -> Self {
         match names {
             Some(names) => Self::Type(names.type_name()),
-            None if options.component_declaration_names => Self::Declaration,
+            None if checks.component_declaration_names => Self::Declaration,
             None => Self::Value,
         }
     }

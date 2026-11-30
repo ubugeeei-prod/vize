@@ -185,7 +185,6 @@ pub(super) fn prepare_program(
         super::warn_for_disabled_legacy(legacy_vue2);
     }
     let mut virtual_ts_options = settings.virtual_ts_options.clone();
-    virtual_ts_options.component_declaration_names = input.emits_declarations;
     let nuxt_path_aliases = nuxt::detect(
         &mut virtual_ts_options,
         input.nuxt_project_root,
@@ -265,6 +264,9 @@ pub(super) fn prepare_program(
     }
     if settings.jsx_typecheck {
         checker.enable_jsx_typecheck();
+    }
+    if input.emits_declarations {
+        checker.enable_component_declaration_names();
     }
     let augmentation_imports =
         crate::commands::check::tsconfig_inputs::AugmentationImports::default();

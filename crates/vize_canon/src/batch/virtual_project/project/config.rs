@@ -220,6 +220,10 @@ impl VirtualProject {
             .is_none_or(|roots| roots.contains(original_path))
     }
 
+    pub(crate) fn set_component_declaration_names(&mut self, enabled: bool) {
+        self.virtual_ts_check_options.component_declaration_names = enabled;
+    }
+
     pub(crate) fn set_options_api(&mut self, enabled: bool) {
         self.options_api = enabled;
     }

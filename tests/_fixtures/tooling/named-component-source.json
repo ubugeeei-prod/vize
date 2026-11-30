@@ -38,7 +38,7 @@
   ],
   "added": {
     "path": "crates/vize_canon/src/virtual_ts/generator/component_export/named.rs",
-    "bytes": 3728,
-    "sha256": "e770cd603ed62e422d798126eb238635979a3f9ef32b1f55119954ee72cca16e"
+    "bytes": 3742,
+    "sha256": "a68e66400dccc3bbb0320c2600c3d202b36944779ab2eaa9779671ffc7b88e9d"
   }
 }

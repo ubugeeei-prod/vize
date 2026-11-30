@@ -152,6 +152,13 @@ impl BatchTypeChecker {
         self.project.set_jsx_typecheck(true);
     }
 
+    /// Name each authored component type for declaration consumers. Enable
+    /// before scanning a program whose declarations will be emitted; checking
+    /// alone keeps the cheaper anonymous type.
+    pub fn enable_component_declaration_names(&mut self) {
+        self.project.set_component_declaration_names(true);
+    }
+
     /// Keep sources whose bare imports load a module augmentation visible to
     /// every CLI shard. Without a probe only sources that declare one do.
     pub fn set_module_augmentation_probe(&mut self, probe: crate::batch::ModuleAugmentationProbe) {

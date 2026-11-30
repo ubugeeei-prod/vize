@@ -19,7 +19,7 @@ use super::super::{
     resolve_test_tsgo_binary, with_workspace_node_modules_override,
 };
 use super::public_instance_contract::{assert_downstream_compiler, resolve_javascript_tsc};
-use crate::batch::{BatchTypeCheckerOptions, TypeChecker};
+use crate::batch::TypeChecker;
 
 mod constructor_scaling;
 mod fixtures;
@@ -128,10 +128,10 @@ fn checker_for(
     legacy_vue2: bool,
     declarations: bool,
 ) -> BatchTypeChecker {
-    let mut options = BatchTypeCheckerOptions::default();
-    options.virtual_ts_options.component_declaration_names = declarations;
-    let mut checker =
-        BatchTypeChecker::with_options(project_root, options).expect("batch checker construction");
+    let mut checker = BatchTypeChecker::new(project_root).expect("batch checker construction");
+    if declarations {
+        checker.enable_component_declaration_names();
+    }
     if legacy_vue2 {
         checker.enable_legacy_vue2();
     } else if options_api {

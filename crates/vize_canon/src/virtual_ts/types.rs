@@ -103,10 +103,6 @@ pub struct VirtualTsOptions {
     /// Vue 3 dollar references already read the typed public instance when this
     /// is false; legacy Vue 2 keeps its structural compatibility fallback.
     pub strict_instance_globals: bool,
-    /// The program will emit declarations, so name each authored component
-    /// type for its declaration consumers. Checking alone keeps the cheaper
-    /// anonymous type.
-    pub component_declaration_names: bool,
 }
 
 impl Default for VirtualTsOptions {
@@ -119,7 +115,6 @@ impl Default for VirtualTsOptions {
             external_template_bindings: SharedNames::default(),
             reference_paths: Vec::new(),
             strict_instance_globals: false,
-            component_declaration_names: false,
         }
     }
 }

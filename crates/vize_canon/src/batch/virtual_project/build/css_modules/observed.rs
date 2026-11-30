@@ -64,7 +64,6 @@ impl VirtualTsOptions {
             external_template_bindings: self.external_template_bindings.clone(),
             reference_paths: self.reference_paths.clone(),
             strict_instance_globals: self.strict_instance_globals,
-            component_declaration_names: self.component_declaration_names,
         };
         if ALL && descriptor.styles.is_empty() {
             return Ok(options(
