@@ -1,0 +1,30 @@
+function __setup() {
+  const __vize_resolved_ASelect_props_10 = (undefined as unknown as import("vize:virtual-ts").$ResolvedContextProps)((undefined as unknown as import("vize:virtual-ts").$PropsResolver<typeof ASelect>)({
+    "value": antValue,
+    "options": libraryOptions,
+    // @ts-ignore Inference-only callback prop; mapped prop owner checks diagnostics.
+    "filterOption": (inputValue, option) => inputValue.length > 0 && option?.value !== undefined,
+    // @ts-ignore Inference-only callback prop; mapped prop owner checks diagnostics.
+    "filterSort": (left, right) => String(left.value).localeCompare(String(right.value)),
+    "style": {"width":"240px",},
+  }));
+  const __vize_selected_ASelect_props_10 = (undefined as unknown as import("vize:virtual-ts").$PropsSelector<typeof __vize_resolved_ASelect_props_10>)({
+    "value": antValue,
+    "options": libraryOptions,
+    "filterOption": undefined as any,
+    "filterSort": undefined as any,
+    "style": {"width":"240px",},
+  });
+  // @vize-map: prop -> 2904:2928
+  const __vize_prop_check_10_value: __ASelect_10_prop_value = antValue;
+  void __vize_prop_check_10_value;
+  // @vize-map: prop -> 2937:2962
+  const __vize_prop_check_10_options: __ASelect_10_prop_options = libraryOptions;
+  void __vize_prop_check_10_options;
+  // @vize-map: prop -> 2971:3064
+  const __vize_prop_check_10_filter_option: import("vize:virtual-ts").$ResolvedProp<typeof __vize_resolved_ASelect_props_10, typeof __vize_selected_ASelect_props_10, 'filterOption', __ASelect_10_prop_filter_option> = (inputValue, option) => inputValue.length > 0 && option?.value !== undefined;
+  void __vize_prop_check_10_filter_option;
+  // @vize-map: prop -> 3073:3158
+  const __vize_prop_check_10_filter_sort: import("vize:virtual-ts").$ResolvedProp<typeof __vize_resolved_ASelect_props_10, typeof __vize_selected_ASelect_props_10, 'filterSort', __ASelect_10_prop_filter_sort> = (left, right) => String(left.value).localeCompare(String(right.value));
+  void __vize_prop_check_10_filter_sort;
+}

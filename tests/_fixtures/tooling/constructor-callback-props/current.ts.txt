@@ -1,0 +1,36 @@
+function __setup() {
+  // @ts-ignore Inference-only gate.
+  type __vize_props_bound_10_ctor = typeof ASelect extends { readonly __vizeComponentMarker: true } ? any : typeof ASelect; type __vize_props_bound_10_length = globalThis.ConstructorParameters<__vize_props_bound_10_ctor>["length"]; type __vize_props_bound_10 = number extends __vize_props_bound_10_length ? false : 0 extends __vize_props_bound_10_length ? false : 1 extends __vize_props_bound_10_length ? true : 2 extends __vize_props_bound_10_length ? true : false; type __vize_props_bound_10_input = __vize_props_bound_10 extends true ? globalThis.ConstructorParameters<__vize_props_bound_10_ctor>[0] : never;
+  const __vize_resolved_ASelect_props_10 = (undefined as unknown as import("vize:virtual-ts").$ResolvedContextProps)((undefined as unknown as import("vize:virtual-ts").$PropsResolver<typeof ASelect>)({
+    "value": antValue,
+    "options": libraryOptions,
+    // @ts-ignore Inference-only callback prop; mapped prop owner checks diagnostics.
+    "filterOption": (inputValue, option) => inputValue.length > 0 && option?.value !== undefined,
+    // @ts-ignore Inference-only callback prop; mapped prop owner checks diagnostics.
+    "filterSort": (left, right) => String(left.value).localeCompare(String(right.value)),
+    "style": {"width":"240px",},
+  }));
+  const __vize_selected_ASelect_props_10 = (undefined as unknown as import("vize:virtual-ts").$PropsSelector<__vize_props_bound_10 extends true ? __vize_props_bound_10_input : typeof __vize_resolved_ASelect_props_10>)({
+    "value": antValue,
+    "options": libraryOptions,
+    "filterOption": undefined as any,
+    "filterSort": undefined as any,
+    "style": {"width":"240px",},
+  });
+  // @ts-ignore Inference-only bound instance; the canonical component-props call owns diagnostics.
+  const __vize_props_instance_10 = new (undefined as unknown as (__vize_props_bound_10 extends true ? typeof ASelect : any))(undefined as unknown as typeof __vize_selected_ASelect_props_10);
+  // @ts-ignore An instance may lack the member.
+  type __vize_props_bound_10_props = __vize_props_bound_10 extends true ? 0 extends (1 & (typeof __vize_props_instance_10)["$props"]) ? typeof __vize_resolved_ASelect_props_10 : (typeof __vize_props_instance_10)["$props"] : typeof __vize_resolved_ASelect_props_10;
+  // @vize-map: prop -> 2904:2928
+  const __vize_prop_check_10_value: __ASelect_10_prop_value = antValue;
+  void __vize_prop_check_10_value;
+  // @vize-map: prop -> 2937:2962
+  const __vize_prop_check_10_options: __ASelect_10_prop_options = libraryOptions;
+  void __vize_prop_check_10_options;
+  // @vize-map: prop -> 2971:3064
+  const __vize_prop_check_10_filter_option: import("vize:virtual-ts").$ResolvedProp<__vize_props_bound_10_props, typeof __vize_selected_ASelect_props_10, 'filterOption', __ASelect_10_prop_filter_option> = (inputValue, option) => inputValue.length > 0 && option?.value !== undefined;
+  void __vize_prop_check_10_filter_option;
+  // @vize-map: prop -> 3073:3158
+  const __vize_prop_check_10_filter_sort: import("vize:virtual-ts").$ResolvedProp<__vize_props_bound_10_props, typeof __vize_selected_ASelect_props_10, 'filterSort', __ASelect_10_prop_filter_sort> = (left, right) => String(left.value).localeCompare(String(right.value));
+  void __vize_prop_check_10_filter_sort;
+}

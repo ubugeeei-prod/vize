@@ -64876,6 +64876,51 @@
       }
     },
     {
+      "id": "typechecker/generic-constructor-callback-props/bound-instance-callbacks",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_constructor_callback_props::generic_constructor_callback_props_read_the_bound_instance",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-constructor-callback-props/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "generic-constructor-callback-props/App.vue.txt",
+          "sha256": "5dea4becabdc9c605636475f71baae18b701dba2f9b5fe3d9f6f6a28489aa6ef"
+        },
+        {
+          "file": "src/Factory.vue",
+          "path": "generic-constructor-callback-props/Factory.vue.txt",
+          "sha256": "60de23a07889c6882e69e971fbb751654fd998f083832fab61ce186c9954a893"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-constructor-callback-props/cases.json",
+          "sha256": "a3175aab5a825861ae5f8b224a445e3b2f174cd7479c440cec80f4556c20b088"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_callback_props::generic_constructor_callback_props_read_the_bound_instance; an inline callback prop of an overloaded or lone generic constructor is typed from the instance its usage's other props construct, as vue-tsc's new Component(props). Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/generic-constructor-model-payload/bound-instance-payloads",
       "state": "active",
       "targets": [
