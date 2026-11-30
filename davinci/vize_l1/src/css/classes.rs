@@ -41,10 +41,11 @@ impl AuthoredClasses {
 }
 
 pub(super) fn collect_classes_from_selector_prelude(
-    prelude: &[u8],
+    prelude: &str,
     classes: &mut BTreeSet<String>,
 ) -> Option<()> {
-    let trimmed = prelude.trim_ascii_start();
+    let text = prelude.trim_ascii_start();
+    let trimmed = text.as_bytes();
     if trimmed.starts_with(b"@") {
         return Some(());
     }
@@ -103,7 +104,7 @@ pub(super) fn collect_classes_from_selector_prelude(
                     while trimmed.get(end).is_some_and(|&b| is_css_class_continue(b)) {
                         end += 1;
                     }
-                    let class_name = core::str::from_utf8(trimmed.get(start..end)?).ok()?;
+                    let class_name = text.get(start..end)?;
                     classes.insert(class_name.to_compact_string());
                     index = end;
                     continue;

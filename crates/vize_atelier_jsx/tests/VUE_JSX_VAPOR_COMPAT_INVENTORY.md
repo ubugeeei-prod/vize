@@ -250,6 +250,16 @@ VDOM invoker ignores an event stamped no later than the listener's attachment.
 TSX rows keep erasable type syntax in both emitted modules; the oracle strips
 it with Node's `stripTypeScriptTypes` before linking, as a bundler would.
 
+| `babel-blocks/elements-fragment-updates` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/children-dynamic-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/props-key-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/directives-v-model-component-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/optimize-class-and-props-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/optimize-ref-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/optimize-event-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/optimize-v-model-input-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/optimize-map-list-value` | divergent | explicit Babel mode uses complete child normalization and patching |
+
 ## Value coverage
 
 Rows with `valueMatrix` drive one value position through `0`, `""`, `NaN`,
@@ -321,3 +331,5 @@ records each source read and the number of runtime prop publications: every
 reactive effect reads the three sources once in source order and publishes one
 combined prop state. The same shared lowering contract is checked through
 retained template, native template, and VDOM mounted witnesses (#10458).
+
+| Babel block child normalization | `babel-blocks/elements-fragment-updates`, `babel-blocks/children-dynamic-value`, `babel-blocks/props-key-value`, `babel-blocks/directives-v-model-component-value`, `babel-blocks/optimize-class-and-props-value`, `babel-blocks/optimize-ref-value`, `babel-blocks/optimize-event-value`, `babel-blocks/optimize-v-model-input-value`, `babel-blocks/optimize-map-list-value` |

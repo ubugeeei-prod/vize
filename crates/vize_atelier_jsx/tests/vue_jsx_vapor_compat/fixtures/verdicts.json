@@ -611,6 +611,48 @@
     "children/embedded-fragment": {
       "verdict": "equivalent",
       "basis": "direct expression-contained JSX retains original DOM and element identity across live value updates"
+    },
+    "babel-blocks/elements-fragment-updates": {
+      "verdict": "equivalent",
+      "basis": "Mounted explicit Babel compatibility mode: both fragment children update in place under each runtime"
+    },
+    "babel-blocks/children-dynamic-value": {
+      "verdict": "equivalent",
+      "basis": "Mounted explicit Babel compatibility mode: both Vize backends match their own JSX reference for falsy, array and nested-VNode child updates; vue-jsx-vapor stringifies the nested VNode while Babel renders its DOM",
+      "referenceConflicts": [8]
+    },
+    "babel-blocks/props-key-value": {
+      "verdict": "equivalent",
+      "basis": "Mounted explicit Babel compatibility mode: both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
+      "referenceConflicts": [4, 5, 6, 7, 8, 9]
+    },
+    "babel-blocks/directives-v-model-component-value": {
+      "verdict": "equivalent",
+      "basis": "Mounted explicit Babel compatibility mode: both Vize/reference pairs agree across the falsy, array and nested-VNode phases"
+    },
+    "babel-blocks/optimize-class-and-props-value": {
+      "verdict": "equivalent",
+      "basis": "Mounted explicit Babel compatibility mode: both Vize/reference pairs agree across the falsy, array and nested-VNode phases; the references disagree at the recorded phases",
+      "referenceConflicts": [0, 1, 2, 5, 6, 7, 8, 9]
+    },
+    "babel-blocks/optimize-ref-value": {
+      "verdict": "equivalent",
+      "basis": "Mounted explicit Babel compatibility mode: the ref value matrix mounts and updates the element in place like vue-jsx-vapor",
+      "referenceConflicts": [5, 6, 7, 8, 9]
+    },
+    "babel-blocks/optimize-event-value": {
+      "verdict": "equivalent",
+      "basis": "Mounted explicit Babel compatibility mode: both Vize/reference pairs agree across the falsy, array and nested-VNode phases"
+    },
+    "babel-blocks/optimize-v-model-input-value": {
+      "verdict": "equivalent",
+      "basis": "Mounted explicit Babel compatibility mode: both Vize/reference pairs agree across the falsy, array and nested-VNode phases"
+    },
+    "babel-blocks/optimize-map-list-value": {
+      "verdict": "divergent",
+      "basis": "Mounted explicit Babel compatibility mode: Vapor differs from vue-jsx-vapor in dom, text across the falsy, array and nested-VNode phases",
+      "differs": ["dom", "text"],
+      "issue": 6885
     }
   }
 }

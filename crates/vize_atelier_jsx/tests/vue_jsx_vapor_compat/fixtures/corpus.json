@@ -17705,6 +17705,2008 @@
         [0, 1],
         [0, 1]
       ]
+    },
+    {
+      "id": "babel-blocks/elements-fragment-updates",
+      "babelCorpusId": "elements/fragment",
+      "source": "const App = () => <><span data-kind=\"left\">{state.left}</span><span data-kind=\"right\">{state.right}</span></>;",
+      "initial": {
+        "left": "I",
+        "right": "F"
+      },
+      "steps": [
+        {
+          "patch": {
+            "left": "J"
+          }
+        },
+        {
+          "patch": {
+            "right": "G"
+          }
+        },
+        {
+          "patch": {
+            "left": "K",
+            "right": "H"
+          }
+        }
+      ],
+      "expectedText": ["IF", "JF", "JG", "KH"],
+      "expectedElementIdentities": [
+        [0, 1],
+        [0, 1],
+        [0, 1],
+        [0, 1]
+      ],
+      "vdomCompat": "babel"
+    },
+    {
+      "id": "babel-blocks/children-dynamic-value",
+      "babelCorpusId": "optimize/text_only",
+      "valueMatrix": true,
+      "source": "const App = () => <main>{state.value}</main>;",
+      "initial": {
+        "value": {
+          "$jsxValue": "zero"
+        }
+      },
+      "steps": [
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "empty-string"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nan"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "null"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "undefined"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "false"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "true"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "array"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nested-vnode"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "zero"
+            }
+          }
+        }
+      ],
+      "expectedText": ["0", "", "NaN", "", "", "", "", "0NaN", "[object Object]", "0"],
+      "expectedVdomText": ["0", "", "NaN", "", "", "", "", "0NaN", "innerleaf", "0"],
+      "expectedElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
+      "expectedVdomElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0, 1, 2, 3], [0]],
+      "vdomCompat": "babel"
+    },
+    {
+      "id": "babel-blocks/props-key-value",
+      "babelCorpusId": "props/key",
+      "valueMatrix": true,
+      "source": "const App = () => <main><p key={state.value}>k</p></main>;",
+      "initial": {
+        "value": {
+          "$jsxValue": "zero"
+        }
+      },
+      "steps": [
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "empty-string"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nan"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "null"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "undefined"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "false"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "true"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "array"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nested-vnode"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "zero"
+            }
+          }
+        }
+      ],
+      "expectedText": ["k", "k", "k", "k", "k", "k", "k", "k", "k", "k"],
+      "expectedElementIdentities": [
+        [0, 1],
+        [0, 2],
+        [0, 3],
+        [0, 4],
+        [0, 5],
+        [0, 6],
+        [0, 7],
+        [0, 8],
+        [0, 9],
+        [0, 10]
+      ],
+      "expectedVdomElementIdentities": [
+        [0, 1],
+        [0, 2],
+        [0, 3],
+        [0, 4],
+        [0, 4],
+        [0, 5],
+        [0, 6],
+        [0, 7],
+        [0, 8],
+        [0, 9]
+      ],
+      "vdomCompat": "babel"
+    },
+    {
+      "id": "babel-blocks/directives-v-model-component-value",
+      "babelCorpusId": "directives/v_model_component",
+      "valueMatrix": true,
+      "source": "const App = () => <FixtureInput v-model={state.value}/>;",
+      "componentFixtures": ["FixtureInput"],
+      "initial": {
+        "value": {
+          "$jsxValue": "zero"
+        }
+      },
+      "steps": [
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "empty-string"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nan"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "null"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "undefined"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "false"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "true"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "array"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nested-vnode"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "zero"
+            }
+          }
+        }
+      ],
+      "expectedText": ["", "", "", "", "", "", "", "", "", ""],
+      "expectedElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
+      "vdomCompat": "babel"
+    },
+    {
+      "id": "babel-blocks/optimize-class-and-props-value",
+      "babelCorpusId": "optimize/class_and_props",
+      "valueMatrix": true,
+      "source": "const App = () => <div class={state.value} id={state.value}>{state.value}</div>;",
+      "initial": {
+        "value": {
+          "$jsxValue": "zero"
+        }
+      },
+      "steps": [
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "empty-string"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nan"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "null"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "undefined"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "false"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "true"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "array"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nested-vnode"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "zero"
+            }
+          }
+        }
+      ],
+      "expectedText": ["0", "", "NaN", "", "", "", "", "0NaN", "[object Object]", "0"],
+      "expectedElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
+      "expectedVdomText": ["0", "", "NaN", "", "", "", "", "0NaN", "innerleaf", "0"],
+      "expectedVdomElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0, 1, 2, 3], [0]],
+      "vdomCompat": "babel"
+    },
+    {
+      "id": "babel-blocks/optimize-ref-value",
+      "babelCorpusId": "optimize/ref",
+      "valueMatrix": true,
+      "source": "const App = () => <p ref={state.value}>r</p>;",
+      "initial": {
+        "value": {
+          "$jsxValue": "zero"
+        }
+      },
+      "steps": [
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "empty-string"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nan"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "null"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "undefined"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "false"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "true"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "array"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nested-vnode"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "zero"
+            }
+          }
+        }
+      ],
+      "expectedText": ["r", "r", "r", "r", "r", "r", "r", "r", "r", "r"],
+      "expectedElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
+      "expectedVdomText": ["r", "r", "r", "r", "r", "r", "r", "r", "r", "r"],
+      "expectedVdomElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
+      "expectedVdomWarnings": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        ["TypeError: Cannot read properties of undefined (reading 'refs')"],
+        [
+          "TypeError: Cannot read properties of undefined (reading 'refs')",
+          "TypeError: Cannot read properties of undefined (reading 'refs')"
+        ],
+        [
+          "TypeError: Cannot read properties of undefined (reading 'refs')",
+          "TypeError: Cannot read properties of undefined (reading 'refs')",
+          "TypeError: Cannot read properties of undefined (reading 'refs')"
+        ],
+        [
+          "TypeError: Cannot read properties of undefined (reading 'refs')",
+          "TypeError: Cannot read properties of undefined (reading 'refs')",
+          "TypeError: Cannot read properties of undefined (reading 'refs')",
+          "TypeError: Cannot read properties of undefined (reading 'refs')"
+        ],
+        [
+          "TypeError: Cannot read properties of undefined (reading 'refs')",
+          "TypeError: Cannot read properties of undefined (reading 'refs')",
+          "TypeError: Cannot read properties of undefined (reading 'refs')",
+          "TypeError: Cannot read properties of undefined (reading 'refs')"
+        ]
+      ],
+      "expectedVdomDom": [
+        [
+          {
+            "tag": "p",
+            "attributes": {},
+            "children": ["r"]
+          }
+        ],
+        [
+          {
+            "tag": "p",
+            "attributes": {},
+            "children": ["r"]
+          }
+        ],
+        [
+          {
+            "tag": "p",
+            "attributes": {},
+            "children": ["r"]
+          }
+        ],
+        [
+          {
+            "tag": "p",
+            "attributes": {},
+            "children": ["r"]
+          }
+        ],
+        [
+          {
+            "tag": "p",
+            "attributes": {},
+            "children": ["r"]
+          }
+        ],
+        [
+          {
+            "tag": "p",
+            "attributes": {},
+            "children": ["r"]
+          }
+        ],
+        [
+          {
+            "tag": "p",
+            "attributes": {},
+            "children": ["r"]
+          }
+        ],
+        [
+          {
+            "tag": "p",
+            "attributes": {},
+            "children": ["r"]
+          }
+        ],
+        [
+          {
+            "tag": "p",
+            "attributes": {},
+            "children": ["r"]
+          }
+        ],
+        [
+          {
+            "tag": "p",
+            "attributes": {},
+            "children": ["r"]
+          }
+        ]
+      ],
+      "vdomCompat": "babel"
+    },
+    {
+      "id": "babel-blocks/optimize-event-value",
+      "babelCorpusId": "optimize/event",
+      "valueMatrix": true,
+      "source": "const App = () => <button onClick={state.value}>x</button>;",
+      "initial": {
+        "value": {
+          "$jsxValue": "zero"
+        }
+      },
+      "steps": [
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "empty-string"
+            }
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nan"
+            }
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "null"
+            }
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "undefined"
+            }
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "false"
+            }
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "true"
+            }
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "array"
+            }
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nested-vnode"
+            }
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "zero"
+            }
+          }
+        },
+        {
+          "event": {
+            "selector": "button",
+            "type": "click"
+          }
+        }
+      ],
+      "expectedText": [
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "expectedElementIdentities": [
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0],
+        [0]
+      ],
+      "expectedEvents": [
+        [],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ],
+        [
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          },
+          {
+            "selector": "button",
+            "type": "click",
+            "defaultPrevented": false,
+            "dispatchResult": true
+          }
+        ]
+      ],
+      "vdomCompat": "babel"
+    },
+    {
+      "id": "babel-blocks/optimize-v-model-input-value",
+      "babelCorpusId": "optimize/v_model_input",
+      "valueMatrix": true,
+      "source": "const App = () => <input v-model={state.value}/>;",
+      "initial": {
+        "value": {
+          "$jsxValue": "zero"
+        }
+      },
+      "steps": [
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "empty-string"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nan"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "null"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "undefined"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "false"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "true"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "array"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nested-vnode"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "zero"
+            }
+          }
+        }
+      ],
+      "expectedText": ["", "", "", "", "", "", "", "", "", ""],
+      "expectedElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0]],
+      "vdomCompat": "babel"
+    },
+    {
+      "id": "babel-blocks/optimize-map-list-value",
+      "babelCorpusId": "optimize/map_list",
+      "valueMatrix": true,
+      "source": "const App = () => <div>{[state.value].map((i) => <span key={i}>{i}</span>)}</div>;",
+      "initial": {
+        "value": {
+          "$jsxValue": "zero"
+        }
+      },
+      "steps": [
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "empty-string"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nan"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "null"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "undefined"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "false"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "true"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "array"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "nested-vnode"
+            }
+          }
+        },
+        {
+          "patch": {
+            "value": {
+              "$jsxValue": "zero"
+            }
+          }
+        }
+      ],
+      "expectedText": ["0", "", "NaN", "", "", "", "", "0NaN ", "[object Object]", "0"],
+      "expectedElementIdentities": [
+        [0, 1],
+        [0, 2],
+        [0, 3],
+        [0, 4],
+        [0, 5],
+        [0, 6],
+        [0, 7],
+        [0, 8],
+        [0, 9],
+        [0, 10]
+      ],
+      "expectedDom": [
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["NaN"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0NaN "]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["[object Object]"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0"]
+              }
+            ]
+          }
+        ]
+      ],
+      "expectedReferenceDom": [
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0"]
+              },
+              " "
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              },
+              " "
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["NaN"]
+              },
+              " "
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              },
+              " "
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              },
+              " "
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              },
+              " "
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              },
+              " "
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0NaN "]
+              },
+              " "
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["[object Object]"]
+              },
+              " "
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0"]
+              },
+              " "
+            ]
+          }
+        ]
+      ],
+      "expectedReferenceText": [
+        "0 ",
+        " ",
+        "NaN ",
+        " ",
+        " ",
+        " ",
+        " ",
+        "0NaN  ",
+        "[object Object] ",
+        "0 "
+      ],
+      "expectedVdomText": ["0", "", "NaN", "", "", "", "", "0NaN", "innerleaf", "0"],
+      "expectedVdomElementIdentities": [
+        [0, 1],
+        [0, 2],
+        [0, 3],
+        [0, 4],
+        [0, 4],
+        [0, 5],
+        [0, 6],
+        [0, 7],
+        [0, 8, 9, 10, 11],
+        [0, 12]
+      ],
+      "expectedVdomDom": [
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["NaN"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0NaN"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "i",
+                    "attributes": {
+                      "data-kind": "nested"
+                    },
+                    "children": [
+                      {
+                        "tag": "b",
+                        "attributes": {},
+                        "children": ["inner"]
+                      },
+                      {
+                        "tag": "u",
+                        "attributes": {},
+                        "children": ["leaf"]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "div",
+            "attributes": {},
+            "children": [
+              {
+                "tag": "span",
+                "attributes": {},
+                "children": ["0"]
+              }
+            ]
+          }
+        ]
+      ],
+      "vdomCompat": "babel"
     }
   ]
 }

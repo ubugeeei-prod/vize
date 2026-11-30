@@ -64031,6 +64031,71 @@
       }
     },
     {
+      "id": "typechecker/content-mapper-vue27-dialect/vue27-types",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "content_mapper_tsgo_cli::vue27_dialect::a_vue27_project_is_checked_against_its_vue_types",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "content-mapper-vue27-dialect/tsconfig.json.txt",
+          "sha256": "ad707583267dc87260a0f5613ecd57184b68a88b082164e9fde54b4efb420d75"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "content-mapper-vue27-dialect/App.vue.txt",
+          "sha256": "e68762de674a512626574050158a835f83e79a5033e8e4bfc79e0a30b61e0bfa"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "content-mapper-vue27-dialect/Child.vue.txt",
+          "sha256": "4a07823b0f8b3f5607c3102665ea8fb20ffba69f284abfb8df7632be3110ebc0"
+        },
+        {
+          "file": "src/Setup.vue",
+          "path": "content-mapper-vue27-dialect/Setup.vue.txt",
+          "sha256": "9c11e5f7c9d710c6af45c550463dfc6595276f5f3e04d036668e8bea1dd47b75"
+        },
+        {
+          "file": "src/App.broken.vue",
+          "path": "content-mapper-vue27-dialect/App.broken.vue.txt",
+          "sha256": "b1b45ac276f29c119e12f34138ab8330390ee1d3bb19d30af601ffa266a8fceb"
+        },
+        {
+          "file": "src/Child.broken.vue",
+          "path": "content-mapper-vue27-dialect/Child.broken.vue.txt",
+          "sha256": "882b5c5dd0acaf644301135a19cbc43fc8ce539aeb391f4124fa7bfc8bda93bd"
+        },
+        {
+          "file": "src/Setup.broken.vue",
+          "path": "content-mapper-vue27-dialect/Setup.broken.vue.txt",
+          "sha256": "8ae7d38db3d2c534e5f40bec97a68b1fbd98c72e863357faaff5261d5741ece9"
+        },
+        {
+          "file": "node_modules/vue/provenance.json",
+          "path": "content-mapper-vue27-dialect/vue/provenance.json",
+          "sha256": "9b01f15ccec26966737edc74fc565ce1a5e21b58a270d5461155165ba6e7ed4b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue2.7-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::vue27_dialect::a_vue27_project_is_checked_against_its_vue_types; a Content Mapper project with vueCompilerOptions.target 2.7 is checked in the Vue 2.7 dialect against vue@2.7.16, with vue-tsc's files, positions and codes. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/degraded-session-result/exhausted-session",
       "state": "active",
       "targets": [
@@ -73682,6 +73747,96 @@
               "tsx"
             ],
             "selector": "content_mapper_tsgo_cli::tsx_inline_union_spread::standard_tsgo_checks_inline_union_spreads_member_by_member; TSX spreads of inline, non-normalized unions of object literals into optional, union, required and exclusive-union SFC props, with missing, mistyped, unmatched and conflicting members that stay rejected exactly as in vue-tsc 3.3.13. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/tsx-required-spread-keys/optional-kebab-and-union-keys",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "tsx-required-spread-keys/tsconfig.json.txt",
+          "role": "strict-tsx-content-mapper-config",
+          "sha256": "55637d38a4a56a8ae111408268920c2e7f098fed56a369506386b433d254451f"
+        },
+        {
+          "path": "tsx-required-spread-keys/tsconfig.exact.json.txt",
+          "role": "exact-optional-content-mapper-config",
+          "sha256": "9656561e46a1b1209afea30b456835daca2ed7b80434961d0b95910221799fea"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/ClassProps.vue.txt",
+          "role": "fallthrough-named-union-props-component",
+          "sha256": "d51a7ad12f6a70336b3b8607ea3a33f1f6db33922a1b8db7ce0cb5d7929f00b0"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/KebabProps.vue.txt",
+          "role": "required-camel-prop-component",
+          "sha256": "1dbe99a1400d5a0323539402b268ae48b7405bf43da4a234276ed9b82c333360"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/KindProps.vue.txt",
+          "role": "discriminated-union-props-component",
+          "sha256": "321efb1e5e18a3aaf72be2b3cd98191d70098084e96c2be80753d3249f9c9d0d"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/RequiredProps.vue.txt",
+          "role": "required-and-optional-props-component",
+          "sha256": "8014dac5199cf1047008953f9c5a7a998f51415a30b666a4bc1e0766c1783290"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/SizeProps.vue.txt",
+          "role": "shared-literal-union-props-component",
+          "sha256": "e4e604873d6ffd3f97858ea2bd15afc7e6847fe800ba86e38da40c1cd13d3065"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/UnionProps.vue.txt",
+          "role": "union-props-component",
+          "sha256": "707b7d1b4f2c9f0448f2dc0eb732290fd1a853aec327f9f1e027465393dc7674"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/use.tsx.txt",
+          "role": "issue-authored-tsx-required-spread-keys-regression",
+          "sha256": "0efa7e707d05557efe30d3bbee277560e479d1553477e823387eacd8f4870728"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/BigintProps.vue.txt",
+          "role": "bigint-discriminated-union-props-component",
+          "sha256": "d380009a0baf9237f7dc8b65310879848c7cec04837d9188f5901096ff2d1a73"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/SymbolProps.vue.txt",
+          "role": "unique-symbol-discriminated-union-props-component",
+          "sha256": "decadd3916d94fbbf80ed165857735a140ad21cc273f1de4418dfa27d3347f32"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/keys.ts.txt",
+          "role": "unique-symbol-discriminant-module",
+          "sha256": "e598250d5409f8f7fac2a7e8a8cf312896240175d0c3a3f56c08fb8d29423f57"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/ClassNumberProps.vue.txt",
+          "role": "member-declared-class-union-props-component",
+          "sha256": "43b281e049a820692bba7f259afe551e18283bae9aec0b3dca2db5e1cec05c98"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx"
+            ],
+            "selector": "content_mapper_tsgo_cli::tsx_required_spread_keys::standard_tsgo_checks_required_props_through_spread_and_kebab_keys; TSX optional-keyed spreads into required props are rejected as in vue-tsc 3.3.14, kebab keys are accepted and checked as their camelized props (vue-tsc rejects them), and undiscriminated union-props components accept attributes from several members, each value checked against the members declaring it, under both exactOptionalPropertyTypes modes. Input-only registration; no native parity claim."
           }
         ]
       }

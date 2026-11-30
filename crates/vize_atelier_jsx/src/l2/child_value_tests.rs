@@ -92,7 +92,7 @@ fn unmarked_or_malformed_compounds_keep_the_original_transformed_child_refusal()
 }
 
 #[test]
-fn babel_configurations_retain_unmarked_roles_without_a_native_scope_fact() {
+fn babel_raw_roles_require_complete_patching_without_native_l2_facts() {
     let allocator = Allocator::new();
     let source = "const App=()=> <main>{state.value}</main>;";
     for vdom_compat in [false, true] {
@@ -111,7 +111,7 @@ fn babel_configurations_retain_unmarked_roles_without_a_native_scope_fact() {
         );
         assert!(!lowered.has_errors());
         let root = &lowered.roots[0];
-        assert!(!root.vdom_value_children);
+        assert_eq!(root.vdom_value_children, vdom_compat);
         let TemplateChildNode::Element(element) = &root.root.children[0] else {
             panic!("original element")
         };

@@ -36,6 +36,7 @@ mod instance_props;
 mod integrated_source;
 mod island_raw_props;
 mod jsx_exact_keys;
+mod jsx_required_keys;
 mod jsx_shared_helpers;
 mod jsx_union_spread;
 mod lib_type_qualification;

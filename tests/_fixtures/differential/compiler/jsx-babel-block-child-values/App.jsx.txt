@@ -1,0 +1,1 @@
+const App = () => <><span data-kind="left">{state.left}</span><span data-kind="right">{state.right}</span></>;

@@ -43,6 +43,7 @@ fn restore_if_current(current: String, file: &Value) -> String {
 /// pass through; the layers below authenticate them.
 pub(super) fn source_before(path: &str, current: String) -> String {
     let current = super::wrapper_props::source_before(path, current);
+    let current = super::jsx_required_keys::source_before(path, current);
     let record = record();
     match record["files"]
         .as_array()
@@ -57,15 +58,14 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 
 /// A compiled shared preamble with this layer removed.
 pub(super) fn preamble_before(current: &str) -> String {
-    let current = &super::wrapper_props::preamble_before(current);
+    let current = super::wrapper_props::preamble_before(current);
+    let current = super::jsx_required_keys::preamble_before(&current);
     let record = record();
     record["compiledPreambles"]
         .as_array()
         .unwrap()
         .iter()
-        .fold(current.to_owned(), |current, file| {
-            restore_if_current(current, file)
-        })
+        .fold(current, |current, file| restore_if_current(current, file))
 }
 
 #[cfg(test)]
@@ -101,14 +101,19 @@ mod tests {
         );
         images.push((
             &preambles[0],
-            super::super::wrapper_props::preamble_before(
-                vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            // The newer required-key layer is peeled first.
+            super::super::jsx_required_keys::preamble_before(
+                &super::super::wrapper_props::preamble_before(
+                    vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+                ),
             ),
         ));
         images.push((
             &preambles[1],
-            super::super::wrapper_props::preamble_before(
-                vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+            super::super::jsx_required_keys::preamble_before(
+                &super::super::wrapper_props::preamble_before(
+                    vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+                ),
             ),
         ));
         for (file, current) in images {

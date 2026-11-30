@@ -1,4 +1,4 @@
-// Edit a running Nuxt 3, Nuxt 4, Vapor and Vite+ application and require the
+// Edit a running Nuxt 3, Nuxt 4, Nuxt 5, Vapor and Vite+ application and require the
 // browser and server observations that Vue's own toolchain gives for each edit.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

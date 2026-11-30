@@ -62,12 +62,12 @@
     {
       "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
       "before": {
-        "bytes": 59402,
-        "sha256": "d50923c2d208cf0f9cb2350942ec747a27261859e39ae5240fb4f8d61a31c605"
+        "bytes": 59397,
+        "sha256": "ec9f26b36a2de6f29c33e9fe413270e9eb9be625711bfe1e6c06d14d60cc1a09"
       },
       "after": {
-        "bytes": 60692,
-        "sha256": "5ce1545c4047e50917fb5f46e6768584d8e0008a42a424acf142a89c8b9720ff"
+        "bytes": 60687,
+        "sha256": "2afda8d47ff1ea86da3cfed6b94089c2bedd26630a9326d848d1f951bc9b31b4"
       },
       "hunks": [
         {
@@ -79,12 +79,12 @@
     {
       "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
       "before": {
-        "bytes": 59193,
-        "sha256": "f90051f994e28c41d1d7f1a66a8018ccd79362d3dc8f1e6f571800087f3852a0"
+        "bytes": 59188,
+        "sha256": "369b50e77a5b839c9e374c3ddbbc8f8744ef8ea99ace21e790617e16e2b0be5d"
       },
       "after": {
-        "bytes": 60483,
-        "sha256": "eb9eb4f1a315ac33b584a3f6cf0b0b969329698579b0d0d5e63a1b6708abc435"
+        "bytes": 60478,
+        "sha256": "04d7f783644b4f186d598b0a2ca25efb342bd217be3e66220c947192303c01b8"
       },
       "hunks": [
         {

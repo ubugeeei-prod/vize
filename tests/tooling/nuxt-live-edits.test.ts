@@ -30,6 +30,7 @@ void test("every live-edit host is one whose exact dependencies the lane already
     [
       ["nuxt3", false],
       ["nuxt4", false],
+      ["nuxt5", false],
       ["nuxt-vapor", true],
       ["vite-plus", true],
     ],
@@ -51,7 +52,7 @@ void test("every live-edit host is one whose exact dependencies the lane already
     );
     const install = steps.findIndex(
       (step) =>
-        step.run === "npm ci --no-audit --no-fund" &&
+        /^npm ci(?: --legacy-peer-deps)? --no-audit --no-fund\b/m.test(step.run ?? "") &&
         step["working-directory"] === `tools/support/compat/nuxt/fixtures/${cohort.install}`,
     );
     assert.ok(install >= 0 && install < campaign, `${cohort.install} is installed first`);

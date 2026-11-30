@@ -104,6 +104,12 @@ fn every_target_reports_a_stray_end_tag() {
         ),
         ("<div><Foo>a</Bar></Foo></div>", &[(11, "</Bar>")]),
         ("<div></i><p>a</p></u></div>", &[(5, "</i>"), (17, "</u>")]),
+        // The tag-like string is text, so the end tag after it closes nothing.
+        ("<div>{{ '<span>' }}</span></div>", &[(19, "</span>")]),
+        (
+            "<div>{{ '<i>' }}</i>{{ '<b>' }}</b></div>",
+            &[(16, "</i>"), (31, "</b>")],
+        ),
         ("<div>a</p></div>", &[(6, "</p>")]),
         ("<div>a</div></div>", &[(12, "</div>")]),
         ("<div><span>a</span></div>", &[]),

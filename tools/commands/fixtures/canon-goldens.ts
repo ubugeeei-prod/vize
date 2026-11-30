@@ -14,9 +14,11 @@
 // recomputed, and a value that is still right keeps its exact bytes.
 //
 // Only the newest layer is refreshed: each owner names it through the golden it
-// includes, and older layers stay frozen. `--base` (default: the merge base with
-// origin/main) supplies the predecessor sources of a changed record, and
-// `--record` names the newest one after a merge put another under it.
+// includes, and older layers stay frozen. Without `--record`, the newest source
+// record is the one whose recorded files are unchanged, which is what `--check`
+// verifies. After its helpers change, name it with `--record FILE`; `--base`
+// (default: the merge base with origin/main) then supplies their predecessor
+// sources.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -222,7 +224,7 @@ const field = (record: string, section: string, key: string): number => {
   );
 };
 
-/** The record that no other record continues: its images are the current ones. */
+/** The record whose images are the current ones: no record continues it and no edit followed. */
 function refreshSourceRecord(
   tree: Tree,
   produced: (name: string) => string | undefined,
@@ -233,7 +235,9 @@ function refreshSourceRecord(
     .filter((name) => name.endsWith(".json"))
     .map((name) => path.join(records, name))
     .map((file) => ({ file, value: JSON.parse(tree.read(file)) as Partial<SourceRecord> }))
-    .filter(({ value }) => value.compiledPreambles && value.files?.every((entry) => entry.hunks));
+    .filter(
+      ({ value }) => value.compiledPreambles?.length && value.files?.every((entry) => entry.hunks),
+    );
   const strict = (value: Partial<SourceRecord>) => value.compiledPreambles!.at(-1)!;
   // A layer that removes its preamble addition by content carries no compiled
   // hunks; it continues the record whose images it names as predecessors.
@@ -249,11 +253,18 @@ function refreshSourceRecord(
       .flatMap((row) => (row as Partial<Identity> | undefined)?.sha256 ?? []),
   );
   const { file } = only(
-    parsed.filter(
-      ({ file, value }) =>
-        (named === undefined || path.normalize(named) === file) &&
-        !predecessors.has(strict(value).after.sha256) &&
-        !parsed.some((other) => strict(other.value).before.sha256 === strict(value).after.sha256),
+    parsed.filter(({ file, value }) =>
+      named === undefined
+        ? !predecessors.has(strict(value).after.sha256) &&
+          !parsed.some(
+            (other) => strict(other.value).before.sha256 === strict(value).after.sha256,
+          ) &&
+          // A layer without a source record may sit between two records,
+          // so the newest one is also the one no later edit changed.
+          value.files!.every((entry) =>
+            isDeepStrictEqual(identity(tree.read(entry.path)), entry.after),
+          )
+        : path.normalize(named) === file,
     ),
     "newest source record",
   );
@@ -284,14 +295,9 @@ function refreshSourceRecord(
       if (text === undefined) continue;
       const before = replayHunks(text, embedded, "after");
       assert.ok(before !== undefined, `${entry.path}: the capture holds each helper edit once`);
+      // Older layers need not record a preamble image; the owning Rust test
+      // peels every layer down to frozen bytes, so it authenticates this one.
       const predecessor = identity(before);
-      assert.ok(
-        isDeepStrictEqual(predecessor, entry.before) ||
-          parsed.some(({ value: other }) =>
-            other.compiledPreambles!.some((row) => isDeepStrictEqual(row.after, predecessor)),
-          ),
-        `${entry.path}: its predecessor is the preamble an older record ends at`,
-      );
       Object.assign(entry, { before: predecessor, after: identity(text), hunks: embedded });
     }
   });

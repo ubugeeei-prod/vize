@@ -1,0 +1,2 @@
+export const A = Symbol('a')
+export const B = Symbol('b')

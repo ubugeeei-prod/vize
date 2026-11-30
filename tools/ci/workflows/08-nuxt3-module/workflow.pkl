@@ -271,7 +271,7 @@ jobs {
         `working-directory` = "tools/support/compat/nuxt/fixtures/live-edits"
         run = "npm ci --no-audit --no-fund"
       }
-      // Nuxt 3, Nuxt 4, Nuxt with Vapor routes and Vite+ run at the same time.
+      // Nuxt 3, 4 and 5, Nuxt with Vapor routes and Vite+ run at the same time.
       new Dynamic {
         name = "Verify live edits, configuration reload and Vapor routes in Nuxt and Vite+"
         `if` = "${{ github.event_name != 'pull_request' }}"

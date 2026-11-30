@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+const props = defineProps<{ title: string; size?: number }>();
+const emit = defineEmits<{ (event: "pick", id: number): void }>();
+const open = ref(false);
+const width = computed(() => props.size.toFixed());
+</script>
+<template>
+  <div :title="title" @click="emit('pick', width)">{{ open ? title.length : width.toFixed() }}</div>
+</template>

@@ -9,11 +9,11 @@
   "successor": {
     "path": "successor-shared-dom-types/projection-record.txt",
     "bytes": 2234,
-    "sha256": "4fa72e9b4c24eda1af9e9423e0ca98c1379b0886bec865188960c196f9a3b7f3"
+    "sha256": "7f5c09cb02eb9f9ae708c7577490b019917e937cf750af8317b79298996094e0"
   },
   "delta": {
     "canonGeneratedTextBytes": 259,
-    "contentMapperGeneratedTextBytes": 297,
+    "contentMapperGeneratedTextBytes": 259,
     "maestroGeneratedTextBytes": 259,
     "contentMapperMappings": 0,
     "contentMapperAuthoredHits": 0
