@@ -64262,6 +64262,36 @@
       }
     },
     {
+      "id": "typechecker/editor-idle-session-retirement/busy-session",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "corsa_bridge::editor_session::idle_retirement_tests::only_sessions_holding_nothing_but_their_lock_are_retired",
+      "inputs": [
+        {
+          "path": "editor-idle-session-retirement/App.vue.ts.txt",
+          "role": "projects/App.vue.ts",
+          "sha256": "46d0cadea03b8b1c3ff295dde8df202cdaf76794f4bed4c0c93c9727729bccb6"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "The ordinary Rust regression test reads the pinned declaration bytes and checks that an editor revision registers project-local referenced declarations from their open buffer or the disk; the maestro editor tests replay the same project through the shipped diagnostics path. Input-only registration; no batch parity credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/editor-mirror-storage-owner/linked-shared-name",
       "state": "active",
       "targets": [

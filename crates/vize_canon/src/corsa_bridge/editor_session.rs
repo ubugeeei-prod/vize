@@ -184,20 +184,30 @@ impl EditorMirrorSession {
 }
 
 const RETAINED_FAILURE: &str = ".retained-after-failed-shutdown";
+const LIFETIME_LOCK: &str = ".session.lock";
 
 impl Drop for EditorStorage {
     fn drop(&mut self) {
-        if self.retain_after_failure.load(Ordering::Acquire)
-            && let Some(directory) = self.directory.take()
-        {
+        let Some(directory) = self.directory.take() else {
+            return;
+        };
+        // A stopping server waits for a removal in progress, so process exit
+        // cannot cut it short.
+        let _owned = idle_retirement::unregister(directory.path());
+        if self.retain_after_failure.load(Ordering::Acquire) {
             // The marker was created and flushed before either physical
             // factory could enter. Drop performs no fallible marker write.
             let retained = directory.keep();
             tracing::warn!(path = %retained.display(), "retaining editor mirror after incomplete native shutdown");
+        } else {
+            drop(directory);
         }
     }
 }
 
+mod idle_retirement;
+#[cfg(test)]
+mod idle_retirement_tests;
 #[cfg(test)]
 mod owner_process_tests;
 #[cfg(test)]
@@ -221,6 +231,13 @@ pub(crate) fn fallback_editor_session() -> &'static EditorMirrorSession {
     SESSION.with(|session| *session)
 }
 
+/// Remove this process's editor sessions that shutdown left empty. Call it
+/// once the server has stopped; a session still in use or kept after a failed
+/// native shutdown is never touched.
+pub fn retire_idle_editor_sessions() {
+    idle_retirement::retire_idle_in(&sessions_base());
+}
+
 /// True for a file in any editor session's private mirror tree. Those files
 /// are generated checker inputs, never a location an editor client can open.
 pub fn is_editor_mirror_path(path: &Path) -> bool {
@@ -240,13 +257,14 @@ fn create_storage_in(base: &Path) -> std::io::Result<EditorStorage> {
     let directory = tempfile::Builder::new()
         .prefix("session-")
         .tempdir_in(base)?;
-    let lifetime_lock = open_lock(&directory.path().join(".session.lock"))?;
+    let lifetime_lock = open_lock(&directory.path().join(LIFETIME_LOCK))?;
     lifetime_lock.lock()?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(directory.path(), std::fs::Permissions::from_mode(0o700))?;
     }
+    idle_retirement::register(directory.path());
     Ok(EditorStorage {
         directory: Some(directory),
         _lifetime_lock: lifetime_lock,
