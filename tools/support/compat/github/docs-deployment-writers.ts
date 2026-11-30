@@ -106,6 +106,21 @@ export async function verifySolePagesWriter(
         }
       }
       if (trusted && page?.conclusion === "skipped") continue;
+      // GitHub creates the environment record before runner setup. A failed
+      // setup has exactly one primary step and never starts workflow code;
+      // unlike an absent Pages step alone, that proves no publication effect.
+      const [setup] = job.steps;
+      if (
+        trusted &&
+        job.status === "completed" &&
+        job.steps.length === 1 &&
+        setup?.name === "Set up job" &&
+        setup.conclusion === "failure" &&
+        Number.isFinite(Date.parse(setup.started_at ?? "")) &&
+        Number.isFinite(Date.parse(setup.completed_at ?? "")) &&
+        Date.parse(setup.started_at!) <= Date.parse(setup.completed_at!)
+      )
+        continue;
       assert(
         !page || (page.conclusion !== null && page.completed_at),
         "An uncertain actual Pages effect refuses publication even without a configured site",
