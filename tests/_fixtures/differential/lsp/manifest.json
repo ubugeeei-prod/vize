@@ -1629,6 +1629,40 @@
       }
     },
     {
+      "id": "lsp/regression/completion-auto-imports-14176",
+      "state": "active",
+      "targets": [
+        "completion"
+      ],
+      "inputs": [
+        {
+          "path": "completion-auto-imports-14176/App.vue.txt",
+          "sha256": "899ab02fbc8190aa7c87c3fa459d204165caaabcec97822a86da9e8849c69336",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "completion-auto-imports-14176/HelloWorld.vue.txt",
+          "sha256": "114131dcf2b1067468ea05a6f5aa817b88cf1864f874b1479a8103c5977d7a47",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "auto_import_tests: accepting computed adds its Vue import; selecting a closed component adds its relative import and complete tag name; existing bindings, member access, macros, and deleted files retain their behavior."
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/component-alias-hover-10787",
       "state": "active",
       "targets": [

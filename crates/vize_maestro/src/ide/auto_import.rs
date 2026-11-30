@@ -148,7 +148,7 @@ fn composable_file_stem(file_name: &str) -> Option<&str> {
         .and_then(|extension| file_name.get(..file_name.len() - extension.len()))
 }
 
-fn pascal_case(s: &str) -> String {
+pub(in crate::ide) fn pascal_case(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut capitalize = true;
     for ch in s.chars() {

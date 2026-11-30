@@ -1,0 +1,193 @@
+//! #14176: accepting local completion candidates produces usable Vue source.
+#![cfg(feature = "native")]
+#![expect(
+    clippy::disallowed_macros,
+    clippy::disallowed_types,
+    clippy::disallowed_methods,
+    reason = "LSP test packets use standard String values"
+)]
+
+use super::{CompletionService, script};
+use crate::{
+    ide::{IdeContext, offset_to_position, position_to_offset},
+    server::ServerState,
+};
+use tower_lsp::lsp_types::{CompletionItem, CompletionResponse, CompletionTextEdit, TextEdit, Url};
+
+fn array(response: Option<CompletionResponse>) -> Vec<CompletionItem> {
+    match response.expect("completion response") {
+        CompletionResponse::Array(items) => items,
+        CompletionResponse::List(list) => list.items,
+    }
+}
+
+fn apply(source: &str, item: &CompletionItem, primary: Option<TextEdit>) -> String {
+    let mut edits = item.additional_text_edits.clone().unwrap_or_default();
+    if let Some(CompletionTextEdit::Edit(edit)) = &item.text_edit {
+        edits.push(edit.clone());
+    } else if let Some(edit) = primary {
+        edits.push(edit);
+    }
+    let mut edits = edits
+        .into_iter()
+        .map(|edit| {
+            let start =
+                position_to_offset(source, edit.range.start.line, edit.range.start.character)
+                    .unwrap();
+            let end =
+                position_to_offset(source, edit.range.end.line, edit.range.end.character).unwrap();
+            (start, end, edit.new_text)
+        })
+        .collect::<Vec<_>>();
+    edits.sort_by_key(|(start, _, _)| std::cmp::Reverse(*start));
+    let mut result = source.to_owned();
+    for (start, end, text) in edits {
+        result.replace_range(start..end, &text);
+    }
+    result
+}
+
+#[test]
+fn vue_api_candidates_insert_an_import_and_keep_native_metadata() {
+    for newline in ["\n", "\r\n"] {
+        let source = format!(
+            "<script setup lang=\"ts\">{newline}// 🦊{newline}const value = compu{newline}</script>{newline}<template><div /></template>"
+        );
+        let state = ServerState::new();
+        let uri = Url::parse("file:///completion/App.vue").unwrap();
+        state
+            .documents
+            .open(uri.clone(), source.clone(), 1, "vue".into());
+        let offset = source.find("compu").unwrap() + 5;
+        let ctx = IdeContext::at_completion(&state, &uri, offset).unwrap();
+        let items = array(CompletionService::complete(&ctx));
+        let computed = items.iter().find(|item| item.label == "computed").unwrap();
+        assert_eq!(computed.additional_text_edits.as_ref().unwrap().len(), 1);
+        let (line, character) = offset_to_position(&source, offset - 5);
+        let primary = TextEdit {
+            range: tower_lsp::lsp_types::Range::new(
+                tower_lsp::lsp_types::Position::new(line, character),
+                tower_lsp::lsp_types::Position::new(line, character + 5),
+            ),
+            new_text: "computed".into(),
+        };
+        let applied = apply(&source, computed, Some(primary));
+        assert!(applied.contains("const value = computed"));
+        assert!(
+            applied.contains(&format!("import {{ computed }} from 'vue';{newline}// 🦊")),
+            "{applied}"
+        );
+        let native = CompletionItem {
+            label: "computed".into(),
+            sort_text: Some("native-rank".into()),
+            data: Some(serde_json::json!({"native":"identity"})),
+            ..Default::default()
+        };
+        let merged = script::merge_checker_completions(&ctx, true, vec![native.clone()]);
+        let computed = merged.iter().find(|item| item.label == "computed").unwrap();
+        assert_eq!(computed.sort_text, native.sort_text);
+        assert_eq!(computed.data, native.data);
+        assert!(computed.additional_text_edits.is_some());
+        assert!(
+            merged
+                .iter()
+                .filter(|item| item.label.starts_with("define"))
+                .all(|item| item.additional_text_edits.is_none())
+        );
+    }
+}
+
+#[test]
+fn existing_bindings_member_access_and_import_positions_get_no_extra_vue_import() {
+    for (source, needle) in [
+        (
+            "<script setup>import { computed } from 'vue';\nconst value = compu</script>",
+            "= compu",
+        ),
+        (
+            "<script setup>const computed = 1;\nconst value = compu</script>",
+            "= compu",
+        ),
+        (
+            "<script setup>const value = object.compu</script>",
+            ".compu",
+        ),
+        (
+            "<script setup>\nimport { compu } from 'vue'\n</script>",
+            "{ compu",
+        ),
+    ] {
+        let state = ServerState::new();
+        let uri = Url::parse("file:///completion/App.vue").unwrap();
+        state
+            .documents
+            .open(uri.clone(), source.into(), 1, "vue".into());
+        let ctx =
+            IdeContext::at_completion(&state, &uri, source.find(needle).unwrap() + needle.len())
+                .unwrap();
+        let merged = script::merge_checker_completions(
+            &ctx,
+            true,
+            vec![CompletionItem {
+                label: "computed".into(),
+                ..Default::default()
+            }],
+        );
+        let computed = merged.iter().find(|item| item.label == "computed").unwrap();
+        assert!(
+            computed.additional_text_edits.is_none(),
+            "{source}: {computed:?}"
+        );
+    }
+}
+
+#[test]
+fn closed_local_components_are_suggested_imported_and_invalidated() {
+    crate::runtime::block_on(async {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(root.path().join("src/components")).unwrap();
+        let component = root.path().join("src/components/HelloWorld.vue");
+        std::fs::write(&component, "<template><div>Hello</div></template>").unwrap();
+        let source =
+            "<script setup lang=\"ts\">\nconst value = 1\n</script>\n<template>🦊 <Hel</template>";
+        let uri = Url::from_file_path(root.path().join("src/App.vue")).unwrap();
+        let state = ServerState::new();
+        state.set_workspace_root(root.path().to_path_buf());
+        state
+            .documents
+            .open(uri.clone(), source.into(), 1, "vue".into());
+        let offset = source.find("<Hel").unwrap() + 4;
+        let ctx = IdeContext::at_completion(&state, &uri, offset).unwrap();
+        let items = array(CompletionService::complete_with_corsa(&ctx, None).await);
+        let item = items
+            .iter()
+            .find(|item| item.label == "HelloWorld")
+            .expect("closed component candidate");
+        let applied = apply(source, item, None);
+        assert_eq!(
+            applied,
+            "<script setup lang=\"ts\">\nimport HelloWorld from './components/HelloWorld.vue';\nconst value = 1\n</script>\n<template>🦊 <HelloWorld</template>"
+        );
+        state
+            .documents
+            .open(uri.clone(), applied.clone(), 2, "vue".into());
+        let ctx = IdeContext::at_completion(&state, &uri, applied.find("<HelloWorld").unwrap() + 4)
+            .unwrap();
+        let imported = array(CompletionService::complete_with_corsa(&ctx, None).await);
+        assert!(
+            imported
+                .iter()
+                .filter(|item| item.label == "HelloWorld")
+                .all(|item| item.additional_text_edits.is_none())
+        );
+        state
+            .documents
+            .open(uri.clone(), source.into(), 3, "vue".into());
+        let component_uri = Url::from_file_path(&component).unwrap();
+        state.forget_workspace_vue_files(component_uri.as_str());
+        std::fs::remove_file(&component).unwrap();
+        let ctx = IdeContext::at_completion(&state, &uri, offset).unwrap();
+        let deleted = array(CompletionService::complete_with_corsa(&ctx, None).await);
+        assert!(deleted.iter().all(|item| item.label != "HelloWorld"));
+    });
+}

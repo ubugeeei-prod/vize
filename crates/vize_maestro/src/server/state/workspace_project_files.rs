@@ -93,6 +93,22 @@ fn read_sources(uris: &[Url], retired: &[PathBuf]) -> (Vec<(Url, Arc<String>)>, 
 }
 
 impl ServerState {
+    /// Paths for import completions reuse discovery without reading source text.
+    #[cfg(feature = "native")]
+    pub(crate) async fn workspace_project_file_uris(&self) -> Vec<Url> {
+        let paths = self.current_project_paths().await;
+        let retired = self.workspace_project_files.retired.read();
+        let mut uris = paths.uris.iter().cloned().collect::<Vec<_>>();
+        uris.extend(self.documents.uris());
+        uris.retain(|uri| {
+            uri.to_file_path()
+                .is_ok_and(|path| !retired.iter().any(|prefix| path.starts_with(prefix)))
+        });
+        uris.sort_by(|a, b| a.as_str().cmp(b.as_str()));
+        uris.dedup();
+        uris
+    }
+
     pub(crate) fn observe_workspace_project_file_events(&self, events: &[FileEvent]) {
         for event in events {
             if event.typ == FileChangeType::CHANGED {

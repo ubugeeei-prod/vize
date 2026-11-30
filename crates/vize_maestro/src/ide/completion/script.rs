@@ -66,12 +66,12 @@ pub(crate) fn complete_static_object_member_access(
 /// composition APIs, plus compiler macros in `<script setup>`. After `.` or
 /// `?.` only the accessed type's members belong, the list tsserver and Volar
 /// show, so member-access positions get none (#3933).
-#[cfg(any(test, feature = "native"))]
 pub(crate) fn script_extras(ctx: &IdeContext, is_setup: bool) -> Vec<CompletionItem> {
     if completes_a_member(&ctx.content, ctx.offset) {
         return Vec::new();
     }
     let mut extras = composition_api_completions();
+    super::imports::add_vue_import_edits(ctx, is_setup, &mut extras);
     if is_setup {
         extras.extend(macro_completions());
     }
@@ -88,11 +88,13 @@ pub(crate) fn merge_checker_completions(
     is_setup: bool,
     checker_items: Vec<CompletionItem>,
 ) -> Vec<CompletionItem> {
-    merge_completion_items(
+    let mut items = merge_completion_items(
         checker_items
             .into_iter()
             .chain(script_extras(ctx, is_setup)),
-    )
+    );
+    super::imports::add_vue_import_edits(ctx, is_setup, &mut items);
+    items
 }
 
 #[cfg(feature = "native")]
@@ -142,8 +144,7 @@ fn merge_completion_metadata(retained: &mut CompletionItem, duplicate: Completio
 /// in-progress decimal literal (`1.`) is not a member position. The scan is
 /// ASCII-conservative — an exotic identifier falls back to including the
 /// extras, today's behavior.
-#[cfg(any(test, feature = "native"))]
-fn completes_a_member(content: &str, offset: usize) -> bool {
+pub(super) fn completes_a_member(content: &str, offset: usize) -> bool {
     let clamped = offset.min(content.len());
     let Some(before_cursor) = content.get(..clamped) else {
         return false;
@@ -210,13 +211,8 @@ pub(crate) fn complete_script(ctx: &IdeContext, is_setup: bool) -> Vec<Completio
 
     let mut items_vec = Vec::new();
 
-    // Add Vue Composition API
-    items_vec.extend(composition_api_completions());
-
-    // Add Vue macros (script setup only)
-    if is_setup {
-        items_vec.extend(macro_completions());
-    }
+    // Composition API candidates carry their authored import edits.
+    items_vec.extend(script_extras(ctx, is_setup));
 
     // Add common imports
     items_vec.extend(import_completions());
