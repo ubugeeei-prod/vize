@@ -148,7 +148,10 @@ fn prepare_candidate(
     canonical_paths: &mut CanonicalPathCache,
     package_route_resolver: &mut vize_canon::PackageRouteResolver,
     import_session: &mut LocalImportSession,
-    shared: &shared_declarations::SharedDeclarations,
+    (shared, referenced): (
+        &shared_declarations::SharedDeclarations,
+        &vize_l0::FxHashSet<std::path::PathBuf>,
+    ),
 ) -> Result<ProgramPreparation, vize_l0::String> {
     let initial_root = candidate
         .tsconfig_path
@@ -346,6 +349,10 @@ fn prepare_candidate(
     sort_package_route_bindings(&mut package_routes);
     let discover_global_component_declarations =
         !args.patterns.is_empty() && program_tsconfig_path.is_none();
+    let emits_declarations = args.declaration
+        || program_tsconfig_path
+            .as_deref()
+            .is_some_and(|config| referenced.contains(config));
     let mut execution = prepare_program(
         ProgramExecutionInput {
             files: &candidate.files,
@@ -359,6 +366,7 @@ fn prepare_candidate(
             discover_global_component_declarations,
             ensure_included_sources: args.patterns.is_empty(),
             foreign_declarations,
+            emits_declarations,
         },
         settings,
     )?;

@@ -6,6 +6,7 @@ import {
 } from "./dom-property-shared-types-transition.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { beforeConstructorExport } from "./component-constructor-export-transition.ts";
 
 export const jsxUnionSpreadRecord = "tests/_fixtures/tooling/jsx-union-spread.json";
 export const jsxUnionSpreadRecordSha256 =
@@ -46,7 +47,7 @@ function load(): Transition {
  * images pass through; the layers below authenticate them.
  */
 export function beforeJsxUnionSpread(path: string, current: string): string {
-  current = beforeDomPropertySharedTypes(path, current);
+  current = beforeDomPropertySharedTypes(path, beforeConstructorExport(path, current));
   const file = load().files.find((entry) => entry.path === path);
   if (!file || identity(current).sha256 !== file.after.sha256) return current;
   assert.equal(Buffer.byteLength(current), file.after.bytes, `JSX union spread helper: ${path}`);

@@ -1,0 +1,31 @@
+<script lang="ts">
+import { defineComponent, type PropType } from 'vue';
+import type { Entity } from './model';
+import { shared } from './mixin';
+import Child from './Component3.vue';
+export default defineComponent({
+  name: 'Component2',
+  mixins: [shared],
+  components: { Child },
+  props: { value: { type: Object as PropType<Entity>, required: true }, modelValue: { type: String, required: true } },
+  emits: { select: (value: Entity) => typeof value.id === 'number' },
+  data() { return { selected: null as Entity | null }; },
+  computed: {
+    display(): string { return this.value.label + this.modelValue; },
+    metric0(): number { return this.value.details.rank + 2 + this.revision; },
+    metric1(): number { return this.value.details.rank + 3 + this.revision; },
+    metric2(): number { return this.value.details.rank + 4 + this.revision; },
+    metric3(): number { return this.value.details.rank + 5 + this.revision; },
+    metric4(): number { return this.value.details.rank + 6 + this.revision; },
+    metric5(): number { return this.value.details.rank + 7 + this.revision; },
+    metric6(): number { return this.value.details.rank + 8 + this.revision; },
+    metric7(): number { return this.value.details.rank + 9 + this.revision; },
+    metric8(): number { return this.value.details.rank + 10 + this.revision; },
+    metric9(): number { return this.value.details.rank + 11 + this.revision; },
+    metric10(): number { return this.value.details.rank + 12 + this.revision; },
+    metric11(): number { return this.value.details.rank + 13 + this.revision; },
+  },
+  methods: { choose(value: Entity): void { this.selected = value; this.$emit('select', value); } },
+});
+</script>
+<template><section><h2>{{ display }} {{ revisionLabel }}</h2><Child :value="value" :model-value="modelValue" @select="choose" /></section></template>

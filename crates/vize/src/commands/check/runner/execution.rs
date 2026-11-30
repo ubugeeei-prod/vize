@@ -106,6 +106,8 @@ pub(super) struct ProgramExecutionInput<'a> {
     /// Sources a referenced project owns, with the declarations its program
     /// emitted; they enter this program as those declarations (#12102).
     pub(super) foreign_declarations: Vec<(PathBuf, PathBuf)>,
+    /// This program emits declarations: `--declaration`, or importers mirror it.
+    pub(super) emits_declarations: bool,
 }
 
 fn resolve_program_dialect(
@@ -262,6 +264,9 @@ pub(super) fn prepare_program(
     }
     if settings.jsx_typecheck {
         checker.enable_jsx_typecheck();
+    }
+    if input.emits_declarations {
+        checker.enable_component_declaration_names();
     }
     let augmentation_imports =
         crate::commands::check::tsconfig_inputs::AugmentationImports::default();

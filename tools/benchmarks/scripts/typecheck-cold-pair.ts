@@ -40,6 +40,8 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { generateOptionsApiScaleFixture } from "./options-api-scale-fixture.ts";
+
 import {
   type CheckerWidth,
   assertCheckerEnvironment,
@@ -120,13 +122,29 @@ function installChecker(root: string, workspace: string, runtime: string): Check
 }
 
 function prepareProject(root: string, spec: string, vue: string): Project {
-  const [kind = "", count = ""] = spec.split(":");
-  if (!["vue", "monorepo"].includes(kind) || !/^\d+$/u.test(count)) {
-    throw new Error(`--projects wants vue:<sfcs> or monorepo:<sfcs>, got ${spec}`);
+  const [kind = "", count = "", features, ...extra] = spec.split(":");
+  if (
+    !["vue", "monorepo", "options"].includes(kind) ||
+    !/^\d+$/u.test(count) ||
+    extra.length ||
+    (features !== undefined && (kind !== "options" || !/^\d+$/u.test(features)))
+  ) {
+    throw new Error(
+      `--projects wants vue:<sfcs>, monorepo:<sfcs> or options:<sfcs>:<packages>, got ${spec}`,
+    );
   }
-  const name = `${kind}-${count}`;
+  const name = `${kind}-${count}${features === undefined ? "" : `-${features}`}`;
   const dir = join(root, name);
-  const project = generateScaleProject({ kind: kind as ScaleKind, sfcs: Number(count) });
+  const project =
+    kind === "options"
+      ? {
+          files: generateOptionsApiScaleFixture({
+            sfcs: Number(count),
+            features: Number(features ?? "60"),
+          }).files,
+          tsconfig: "tsconfig.json",
+        }
+      : generateScaleProject({ kind: kind as ScaleKind, sfcs: Number(count) });
   writeProject(dir, project.files);
   npmInstall(dir, { vue });
   return { name, dir, tsconfig: join(dir, project.tsconfig ?? "tsconfig.json") };

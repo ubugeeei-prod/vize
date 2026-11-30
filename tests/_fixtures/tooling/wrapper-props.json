@@ -26,12 +26,12 @@
     {
       "path": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
       "before": {
-        "bytes": 17753,
-        "sha256": "2312f07fb9aad9a1882414dab249e73fd469f28c956a7a15e6aa2cb9f7c9fd04"
+        "bytes": 18259,
+        "sha256": "fb2def6972e005616a5e869f935458f1093625ab8081806ca328e56cd0c88f65"
       },
       "after": {
-        "bytes": 18108,
-        "sha256": "35bd7534f8d2c0030b901e5ec4431c38e7d56c61fe93eba06cf8c339ff0b0b7f"
+        "bytes": 18614,
+        "sha256": "93eda9b2b829c96eb971f41f12e6f357418b9184444ae93c2948bea2edfc10b8"
       },
       "hunks": [
         {

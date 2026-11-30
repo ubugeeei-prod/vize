@@ -1,0 +1,44 @@
+{
+  "schema": "vize.namedComponentSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "source": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
+  "before": {
+    "bytes": 17753,
+    "sha256": "2312f07fb9aad9a1882414dab249e73fd469f28c956a7a15e6aa2cb9f7c9fd04"
+  },
+  "after": {
+    "bytes": 18259,
+    "sha256": "fb2def6972e005616a5e869f935458f1093625ab8081806ca328e56cd0c88f65"
+  },
+  "hunks": [
+    {
+      "before": "",
+      "after": "mod named;\n"
+    },
+    {
+      "before": "",
+      "after": "pub(super) use named::DefaultExport;\n"
+    },
+    {
+      "before": "    component_type: Option<&str>,\n",
+      "after": "    export: named::DefaultExport<'_>,\n"
+    },
+    {
+      "before": "    // A named type prints as the component, not as its generated members.\n    match component_type {\n        Some(name) => append!(*ts, \"type {name} = \"),\n        None => ts.push_str(\"declare const __vize_component__: \"),\n",
+      "after": "    let captured = (hoist_shared_preamble\n        && authored_default == AuthoredDefaultKind::Component\n        && generic_component_params.is_none()\n        && export == named::DefaultExport::Declaration)\n        .then(|| named::Names::fresh(ts))\n        .flatten();\n    // The original full type remains available to the equality guard.\n    match (export, captured.as_ref()) {\n        (named::DefaultExport::Type(name), _) => append!(*ts, \"type {name} = \"),\n        (_, Some(names)) => append!(*ts, \"type {} = \", names.original),\n        _ => ts.push_str(\"declare const __vize_component__: \"),\n"
+    },
+    {
+      "before": "    if let Some(name) = component_type {\n",
+      "after": "    if let Some(names) = captured {\n        names.emit(ts);\n    } else if let named::DefaultExport::Type(name) = export {\n"
+    }
+  ],
+  "added": {
+    "path": "crates/vize_canon/src/virtual_ts/generator/component_export/named.rs",
+    "bytes": 3742,
+    "sha256": "a68e66400dccc3bbb0320c2600c3d202b36944779ab2eaa9779671ffc7b88e9d"
+  }
+}

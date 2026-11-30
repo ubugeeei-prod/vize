@@ -1,11 +1,9 @@
 //! Cache authored GlobalComponents declaration names for tag completion.
 use super::ServerState;
+use crate::ast_hooks::{Next, Node, Phase};
 use futures::{channel::oneshot, lock::Mutex as AsyncMutex};
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{
-    Expression, TSInterfaceDeclaration, TSModuleDeclaration, TSModuleDeclarationName, TSSignature,
-};
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::ast::{Expression, TSInterfaceDeclaration, TSModuleDeclarationName, TSSignature};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use parking_lot::RwLock;
@@ -155,20 +153,32 @@ struct Declarations {
     roots: Vec<String>,
 }
 
-impl<'a> Visit<'a> for Declarations {
-    fn visit_ts_module_declaration(&mut self, module: &TSModuleDeclaration<'a>) {
-        let previous = self.vue_module;
-        self.vue_module = matches!(&module.id, TSModuleDeclarationName::StringLiteral(name) if matches!(name.value.as_str(), "vue" | "@vue/runtime-core"));
-        walk::walk_ts_module_declaration(self, module);
-        self.vue_module = previous;
+impl Declarations {
+    fn collect(&mut self, program: &oxc_ast::ast::Program<'_>) {
+        // Whether each enclosing module was Vue's, restored on leaving it.
+        let mut outer = Vec::new();
+        crate::ast_hooks::walk_program(program, &mut |node, phase| match (node, phase) {
+            (Node::TsModule(module), Phase::Enter) => {
+                outer.push(self.vue_module);
+                self.vue_module = matches!(&module.id, TSModuleDeclarationName::StringLiteral(name) if matches!(name.value.as_str(), "vue" | "@vue/runtime-core"));
+                Next::ChildrenThenLeave
+            }
+            (Node::TsModule(_), Phase::Leave) => {
+                self.vue_module = outer.pop().unwrap_or_default();
+                Next::Children
+            }
+            (Node::TsInterface(interface), Phase::Enter) => self.interface(interface),
+            _ => Next::Children,
+        });
     }
-    fn visit_ts_interface_declaration(&mut self, interface: &TSInterfaceDeclaration<'a>) {
+
+    fn interface(&mut self, interface: &TSInterfaceDeclaration<'_>) -> Next {
         let name = interface.id.name.as_str().to_compact_string();
         if name == "GlobalComponents" && self.vue_module {
             self.roots.push(name.clone());
         }
         if name == "GlobalComponents" && !self.vue_module {
-            return;
+            return Next::Skip;
         }
         let info = self.interfaces.entry(name).or_default();
         for member in &interface.body.body {
@@ -185,6 +195,7 @@ impl<'a> Visit<'a> for Declarations {
                     .push(identifier.name.as_str().to_compact_string());
             }
         }
+        Next::Skip
     }
 }
 
@@ -195,7 +206,7 @@ fn declared_names(source: &str) -> Vec<String> {
         return Vec::new();
     }
     let mut declarations = Declarations::default();
-    declarations.visit_program(&parsed.program);
+    declarations.collect(&parsed.program);
     let mut pending = declarations.roots;
     let mut visited = BTreeSet::new();
     let mut result = BTreeSet::new();

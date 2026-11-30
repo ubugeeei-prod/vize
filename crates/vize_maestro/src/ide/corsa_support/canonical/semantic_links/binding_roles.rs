@@ -2,10 +2,10 @@
 
 use std::ops::Range;
 
-use oxc_ast::ast::BindingIdentifier;
-use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
+
+use crate::ast_hooks::{self, Next, Node};
 use tower_lsp::lsp_types::{Location, Url};
 use vize_l0::FxHashMap;
 
@@ -77,7 +77,16 @@ fn setup_binding_ranges(ctx: &IdeContext<'_>, uri: &Url, source: &str) -> Vec<Ra
         offset: script.loc.start,
         ranges: Vec::new(),
     };
-    bindings.visit_program(&parsed.program);
+    ast_hooks::walk_program(&parsed.program, &mut |node, _| {
+        if let Node::BindingIdentifier(binding) = node {
+            bindings.ranges.push(
+                bindings.offset + binding.span.start as usize
+                    ..bindings.offset + binding.span.end as usize,
+            );
+            return Next::Skip;
+        }
+        Next::Children
+    });
     bindings.ranges
 }
 
@@ -86,14 +95,6 @@ fn setup_binding_ranges(ctx: &IdeContext<'_>, uri: &Url, source: &str) -> Vec<Ra
 struct BindingRanges {
     offset: usize,
     ranges: Vec<Range<usize>>,
-}
-
-impl<'a> Visit<'a> for BindingRanges {
-    fn visit_binding_identifier(&mut self, binding: &BindingIdentifier<'a>) {
-        self.ranges.push(
-            self.offset + binding.span.start as usize..self.offset + binding.span.end as usize,
-        );
-    }
 }
 
 #[cfg(test)]

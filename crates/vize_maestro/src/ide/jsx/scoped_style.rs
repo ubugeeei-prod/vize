@@ -22,8 +22,9 @@
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{JSXAttributeItem, JSXAttributeName, JSXChild, JSXElement, JSXElementName};
-use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
+
+use crate::ast_hooks::{self, Next, Node};
 use tower_lsp::lsp_types::Url;
 use vize_atelier_jsx::{JsxLang, parse_module};
 
@@ -55,7 +56,16 @@ impl JsxScopedStyleService {
             source: content,
             styles: Vec::new(),
         };
-        collector.visit_program(&parsed.program);
+        ast_hooks::walk_program(&parsed.program, &mut |node, _| {
+            if let Node::JsxElement(element) = node
+                && let Some(style) = collector.try_extract(element)
+            {
+                collector.styles.push(style);
+            }
+            // Descend so a `<style scoped>` nested in fragments/children is still
+            // found, and so multiple components in one module each contribute.
+            Next::Children
+        });
         collector.styles
     }
 
@@ -105,23 +115,10 @@ impl JsxScopedStyleService {
     }
 }
 
-/// Walks the parsed program collecting `<style scoped>` CSS spans. Only
-/// `visit_jsx_element` is overridden, so no scope bookkeeping (and hence no
-/// `oxc_syntax`) is needed — `walk` still descends into nested elements.
+/// Collects `<style scoped>` CSS spans from every JSX element of a program.
 struct ScopedStyleCollector<'s> {
     source: &'s str,
     styles: Vec<JsxScopedStyle>,
-}
-
-impl<'a, 's> Visit<'a> for ScopedStyleCollector<'s> {
-    fn visit_jsx_element(&mut self, element: &JSXElement<'a>) {
-        if let Some(style) = self.try_extract(element) {
-            self.styles.push(style);
-        }
-        // Descend so a `<style scoped>` nested in fragments/children is still
-        // found, and so multiple components in one module each contribute.
-        walk::walk_jsx_element(self, element);
-    }
 }
 
 impl ScopedStyleCollector<'_> {
