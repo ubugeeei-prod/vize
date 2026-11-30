@@ -41,6 +41,7 @@ fn expected(paths: &[&Path]) -> VirtualTsOptions {
             })
             .collect(),
         strict_instance_globals: false,
+        component_declaration_names: false,
     }
 }
 
