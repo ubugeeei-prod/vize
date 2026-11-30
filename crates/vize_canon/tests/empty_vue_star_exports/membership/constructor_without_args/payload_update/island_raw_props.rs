@@ -42,6 +42,7 @@ fn restore_if_current(current: String, file: &Value) -> String {
 /// The pre-rewrite bytes of a recorded helper's current image. Older images
 /// pass through; the layers below authenticate them.
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::wrapper_props::source_before(path, current);
     let record = record();
     match record["files"]
         .as_array()
@@ -56,6 +57,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 
 /// A compiled shared preamble with this layer removed.
 pub(super) fn preamble_before(current: &str) -> String {
+    let current = &super::wrapper_props::preamble_before(current);
     let record = record();
     record["compiledPreambles"]
         .as_array()
@@ -79,7 +81,10 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = super::super::wrapper_props::source_before(
+                    path,
+                    fs::read_to_string(support::repository().join(path)).unwrap(),
+                );
                 (file, current)
             })
             .collect();
@@ -96,11 +101,15 @@ mod tests {
         );
         images.push((
             &preambles[0],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS.into(),
+            super::super::wrapper_props::preamble_before(
+                vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            ),
         ));
         images.push((
             &preambles[1],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS.into(),
+            super::super::wrapper_props::preamble_before(
+                vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+            ),
         ));
         for (file, current) in images {
             assert_eq!(support::hash(current.as_bytes()), file["after"]["sha256"]);

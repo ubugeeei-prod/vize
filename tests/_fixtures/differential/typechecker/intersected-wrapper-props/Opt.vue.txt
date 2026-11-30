@@ -1,0 +1,14 @@
+<script lang="ts">
+import { defineComponent } from "vue";
+
+export default defineComponent({
+  props: { title: { type: String, required: true }, count: Number },
+  data() {
+    return { local: 1 };
+  },
+});
+</script>
+
+<template>
+  <div>{{ title }}{{ local }}</div>
+</template>

@@ -68914,6 +68914,66 @@
       }
     },
     {
+      "id": "typechecker/regression/intersected-wrapper-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_intersected_wrapper_props_cli::wrapper_props_check_like_vue_tsc_in_either_order",
+      "inputs": [
+        {
+          "path": "intersected-wrapper-props/App.vue.txt",
+          "sha256": "ec72743996c5f39760c8f639f44e43b43cd1c4b42d6a3f2484410fcbf146ae2b",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "intersected-wrapper-props/Bare.vue.txt",
+          "sha256": "acc43dd168ab619a55bc1ef7fc708c685a2e2eed9474d6bf4e27261fafbb1c75",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "intersected-wrapper-props/Emit.vue.txt",
+          "sha256": "3e15ea54e6114e29a3ca6985d52d60bbfac3898300f8a2411b5bd0920e39188a",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "intersected-wrapper-props/Foo.vue.txt",
+          "sha256": "615bf5b551e5c3315083bf2560de74e971c927f0a2dc160c2320d76b47b21b1d",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "intersected-wrapper-props/Opt.vue.txt",
+          "sha256": "934f617e6707e3c583f00a6dae8b82c3d3eef0a10e52c1703f3fd7dbb16e3929",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "intersected-wrapper-props/tsconfig.json.txt",
+          "sha256": "9a8aa26f8951fdb1b6e03ee097f52ff93b50225055348d8c8ec0a30f3917fba8",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "intersected-wrapper-props/wrap.ts.txt",
+          "sha256": "f400ad9d1b4bd22fa5dfafab8f8ac1f64fc1bece510c4ba3bb13a15c788b3b40",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_intersected_wrapper_props_cli; a wrapper component type intersected with a generated SFC in either order, a serialized island, emits and an authored Options component, checked against vue-tsc 3.3.14 rows. Input-only registration; no native parity credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/kebab-global-component-ref-13237",
       "state": "active",
       "targets": [

@@ -261,7 +261,9 @@ fn empty_options_component_does_not_infer_unowned_optional_raw_metadata() {
     // The navigation completion pattern must receive `{}`, not `unknown`,
     // even when this usage has no authored props to check.
     assert_eq!(
-        code.matches("$HasStaticRawProps<C> extends true ? $StaticRawProps<C> : $PublicProps<C>")
+        code.matches(
+            "C extends { readonly __vizeRawProps?: infer __P } ? unknown extends __P ? $PublicProps<C> : __P : $PublicProps<C>;"
+        )
             .count(),
         1,
         "{code}"
