@@ -78,6 +78,8 @@
     "events/combined-underscore-guards": "events/stop-listener-values",
     "events/combined-options-observable": "events/capture-listener-values",
     "children/embedded-element": "children/dynamic-value",
-    "children/embedded-fragment": "children/dynamic-value"
+    "children/embedded-fragment": "children/dynamic-value",
+    "directives/v-once": "children/dynamic-value",
+    "directives/v-once-nested-values": "children/dynamic-value"
   }
 }
