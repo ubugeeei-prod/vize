@@ -7,6 +7,10 @@ use tower_lsp::lsp_types::Url;
 
 use super::{DocumentStore, is_vue_uri};
 
+fn sort_by_uri(snapshots: &mut [(Url, Arc<String>)]) {
+    snapshots.sort_by(|(left, _), (right, _)| left.as_str().cmp(right.as_str()));
+}
+
 impl DocumentStore {
     /// Shared sorted snapshot of every open document and exact text revision.
     /// Warm project-wide requests clone one `Arc` instead of rebuilding a URI
@@ -22,7 +26,7 @@ impl DocumentStore {
             .iter()
             .map(|document| (document.key().clone(), document.value().text_snapshot()))
             .collect::<Vec<_>>();
-        snapshots.sort_by(|(left, _), (right, _)| left.as_str().cmp(right.as_str()));
+        sort_by_uri(&mut snapshots);
         let snapshots = Arc::from(snapshots);
         if revision == self.text_revision.load(Ordering::Acquire) {
             self.text_snapshots.publish(revision, snapshots)
@@ -54,7 +58,7 @@ impl DocumentStore {
                         is_vue_uri(uri).then(|| (uri.clone(), document.value().text_snapshot()))
                     })
                     .collect::<Vec<_>>();
-                snapshots.sort_by(|(left, _), (right, _)| left.as_str().cmp(right.as_str()));
+                sort_by_uri(&mut snapshots);
                 let snapshots = Arc::from(snapshots);
 
                 // A concurrent edit may make this batch a legitimate older view,

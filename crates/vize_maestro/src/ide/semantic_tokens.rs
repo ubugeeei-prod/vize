@@ -179,7 +179,7 @@ impl SemanticTokensService {
         }
 
         // Sort by position
-        tokens.sort_by_key(|token| (token.line, token.start));
+        AbsoluteToken::sort(&mut tokens);
 
         tokens
     }

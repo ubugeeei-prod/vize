@@ -53,7 +53,7 @@ pub(crate) fn build_provide_inject_tree_with_index(
     }
 
     for children in child_map.values_mut() {
-        children.sort_by(|left, right| index.compare_files(*left, *right));
+        index.sort_file_ids(children);
         children.dedup();
     }
 
@@ -276,7 +276,7 @@ fn select_root_ids(
         .filter_map(|branch| branch.path.first().copied())
         .filter(|file_id| !covered.contains(file_id))
         .collect::<Vec<_>>();
-    cyclic_starts.sort_by(|left, right| index.compare_files(*left, *right));
+    index.sort_file_ids(&mut cyclic_starts);
     cyclic_starts.dedup();
     roots.extend(cyclic_starts.iter().copied());
     for root in cyclic_starts {
@@ -293,7 +293,7 @@ fn select_root_ids(
         mark_reachable(root, child_map, &mut covered);
     }
 
-    roots.sort_by(|left, right| index.compare_files(*left, *right));
+    index.sort_file_ids(&mut roots);
     roots.dedup();
     roots
 }

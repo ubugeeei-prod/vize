@@ -20,10 +20,12 @@ use super::type_references::{
 
 mod augmentation_imports;
 mod content_mapper;
+mod installed_references;
 mod realpaths;
 mod top_level;
 
 pub(crate) use augmentation_imports::AugmentationImports;
+pub(crate) use installed_references::installed_reference_declarations;
 
 pub(crate) use content_mapper::{
     collect_content_mapper_ambient_declarations, collect_selected_nuxt_import_manifests,

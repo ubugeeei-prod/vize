@@ -1,0 +1,5 @@
+/// <reference path="types/app.d.ts" />
+/// <reference path="types/imports.d.ts" />
+/// <reference path="../node_modules/server-kit/dist/augments.d.mts" />
+
+export {}

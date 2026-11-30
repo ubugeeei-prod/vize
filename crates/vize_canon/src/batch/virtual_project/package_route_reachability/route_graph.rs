@@ -59,6 +59,13 @@ pub(super) fn seed_route_graph(
     Some(queued_vue)
 }
 
+/// Every queued entry, next pop first.
+pub(super) fn in_pop_order(queue: &BinaryHeap<QueueEntry>) -> Vec<&QueueEntry> {
+    let mut entries = queue.iter().collect::<Vec<_>>();
+    entries.sort_unstable_by(|left, right| right.cmp(left));
+    entries
+}
+
 #[cfg(test)]
 mod tests {
     #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]

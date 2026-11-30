@@ -42,7 +42,7 @@ pub(crate) fn merge_authored_rename(
 pub(crate) fn order_edits_by_position(mut edit: WorkspaceEdit) -> WorkspaceEdit {
     if let Some(changes) = edit.changes.as_mut() {
         for edits in changes.values_mut() {
-            edits.sort_by(|a, b| compare_ranges(&a.range, &b.range));
+            sort_text_edits(edits);
         }
     }
 
@@ -63,6 +63,11 @@ pub(crate) fn order_edits_by_position(mut edit: WorkspaceEdit) -> WorkspaceEdit 
     }
 
     edit
+}
+
+/// Document order; edits of one range keep their authored order.
+pub(crate) fn sort_text_edits(edits: &mut [TextEdit]) {
+    edits.sort_by(|a, b| compare_ranges(&a.range, &b.range));
 }
 
 fn sort_annotatable_edits(edits: &mut [OneOf<TextEdit, AnnotatedTextEdit>]) {
@@ -189,7 +194,7 @@ fn compare_ranges(a: &Range, b: &Range) -> Ordering {
         .then(a.end.character.cmp(&b.end.character))
 }
 
-fn annotatable_edit_range(edit: &OneOf<TextEdit, AnnotatedTextEdit>) -> Range {
+pub(super) fn annotatable_edit_range(edit: &OneOf<TextEdit, AnnotatedTextEdit>) -> Range {
     match edit {
         OneOf::Left(edit) => edit.range,
         OneOf::Right(edit) => edit.text_edit.range,
