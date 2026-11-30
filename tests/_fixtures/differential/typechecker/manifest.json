@@ -68232,6 +68232,34 @@
       }
     },
     {
+      "id": "typechecker/regression/documented-sfc-alias-forms-14170",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "documented-sfc-alias-forms-14170/index.ts.txt",
+          "sha256": "661d072b4c2eeb4891974a88c005c36fe2d483da79c179b906c65b5f27bffcb7",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "alternate_default_imports_and_bare_sfc_paths_keep_their_types; exact declaration-input output and inverse source map cover named default imports, quoted default imports, and retained bare SFC specifiers; ordinary named imports remain unannotated."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/dynamic-component-scoped-aliases-11491",
       "state": "active",
       "targets": [

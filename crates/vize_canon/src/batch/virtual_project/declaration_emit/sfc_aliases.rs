@@ -24,6 +24,11 @@ pub(super) fn alias_annotations(program: &Program<'_>) -> Vec<(u32, u32, String)
             ImportDeclarationSpecifier::ImportDefaultSpecifier(default) => {
                 Some(default.local.name.as_str())
             }
+            ImportDeclarationSpecifier::ImportSpecifier(named)
+                if named.imported.name() == "default" =>
+            {
+                Some(named.local.name.as_str())
+            }
             _ => None,
         })
         .collect();
