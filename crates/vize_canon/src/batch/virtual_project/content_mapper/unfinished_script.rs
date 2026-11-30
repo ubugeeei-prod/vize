@@ -13,9 +13,7 @@
 
 use std::ops::Range;
 
-use oxc_span::SourceType;
 use vize_atelier_sfc::{SfcDescriptor, SfcScriptBlock};
-use vize_croquis::script_parser::with_shared_parse;
 use vize_l0::String as CompactString;
 
 use super::publish::TYPESCRIPT_NOCHECK_DIRECTIVE;
@@ -63,14 +61,15 @@ pub(super) fn project(
     };
     // A plain TypeScript script may hold generic arrows and assertions that
     // TSX reads as elements.
-    let (source_type, extension) = if blocks().all(is_plain_typescript) {
-        (SourceType::ts(), ".ts")
+    let plain_typescript = blocks().all(is_plain_typescript);
+    let extension = if plain_typescript {
+        ".ts"
     } else {
-        (SourceType::tsx(), CONTENT_MAPPER_VIRTUAL_EXTENSION)
+        CONTENT_MAPPER_VIRTUAL_EXTENSION
     };
     // A script the parser recovers from may still be valid to the host.
     let (mut ordered, unfinished): (Vec<_>, Vec<_>) = blocks().partition(|block| {
-        !with_shared_parse(None, &block.content, source_type, |parsed| parsed.panicked)
+        !crate::script_parse::parser_gives_up(&block.content, plain_typescript)
     });
     if unfinished.is_empty() {
         return None;
