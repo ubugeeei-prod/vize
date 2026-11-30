@@ -126,6 +126,7 @@ export function setup(options: FixtureOptions = {}) {
       hangTimeoutMs: 5_000,
       maxFalsePositiveRatio: 0.05,
       maxFalseNegativeRatio: 0.05,
+      baseline: undefined,
     },
   };
   fs.mkdirSync(path.join(fixtureRoot, "src"));
@@ -430,6 +431,6 @@ export function updateJson(pathname: string, update: (value: any) => void) {
   writeJson(pathname, value);
 }
 
-export function sha256(value: string | Buffer) {
+export function sha256(value: string | Uint8Array) {
   return createHash("sha256").update(value).digest("hex");
 }

@@ -3380,7 +3380,8 @@
           "tests/_fixtures/_git/elk",
           "tests/_fixtures/_git/misskey",
           "tests/_fixtures/_git/lx-music-desktop",
-          "tests/_fixtures/_git/vuestic-admin"
+          "tests/_fixtures/_git/vuestic-admin",
+          "tests/_fixtures/_git/filebrowser"
         ]
       },
       "evidence": {
