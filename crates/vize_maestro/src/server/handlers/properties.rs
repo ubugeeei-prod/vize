@@ -30,6 +30,10 @@ impl MaestroServer {
             return Ok(None);
         };
 
+        let highlights = DocumentHighlightService::highlights(&ctx);
+        if highlights.is_some() || !server.state.prepare_virtual_docs(uri) {
+            return Ok(highlights);
+        }
         Ok(DocumentHighlightService::highlights(&ctx))
     }
 
@@ -70,6 +74,10 @@ impl MaestroServer {
         let server = self.for_document(&params.text_document.uri).await;
         if !server.state.lsp_features().code_lens {
             return Ok(None);
+        }
+        let lenses = super::super::annotations::code_lens(&server.state, &params);
+        if lenses.is_some() || !server.state.prepare_virtual_docs(&params.text_document.uri) {
+            return Ok(lenses);
         }
         Ok(super::super::annotations::code_lens(&server.state, &params))
     }

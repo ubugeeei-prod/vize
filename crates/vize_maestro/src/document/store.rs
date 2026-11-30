@@ -57,6 +57,8 @@ pub struct Document {
     /// content is byte-identical, which is what makes reusing a cached
     /// snapshot safe rather than merely likely.
     revision: u64,
+    /// The revision whose virtual documents were last produced.
+    prepared_revision: AtomicU64,
     /// Lazily computed structural petite-vue detection result, memoized per
     /// document version so per-request consumers (completion, definition, ...)
     /// never re-scan the content. Reset on every edit.
@@ -85,6 +87,7 @@ impl Document {
             content: DocumentText::new(content.as_str()),
             language_id,
             revision: next_revision(),
+            prepared_revision: AtomicU64::new(0),
             petite_vue_detected: OnceLock::new(),
             text_snapshot,
             structural_snapshot: OnceLock::new(),
@@ -100,6 +103,16 @@ impl Document {
     #[inline]
     pub fn revision(&self) -> u64 {
         self.revision
+    }
+
+    pub(crate) fn note_prepared(&self, revision: u64) {
+        self.prepared_revision
+            .fetch_max(revision, Ordering::Release);
+    }
+
+    /// Whether this exact revision has its virtual documents, with or without facts.
+    pub(crate) fn is_prepared(&self) -> bool {
+        self.prepared_revision.load(Ordering::Acquire) == self.revision
     }
 
     /// Whether the document structurally uses petite-vue (see

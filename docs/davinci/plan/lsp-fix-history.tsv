@@ -9,7 +9,7 @@ d15a41f5d30eae45df29a6ec82292890f69756b9	fix(lsp): preserve published type-check
 a4d89982cb91bb3bcb0a267f01ca1676be9f615d	fix(maestro): honor scoped lint rules and ignores (#7113)	response-fixture-covered	lsp/fix-history/scoped-lint-rules-ignores-7113,lsp/fix-history/folder-config-order-7113	-
 4c52d0e39dca6ad888774281f7c231c094b84433	fix(maestro): allow cold Corsa projects to finish type diagnostics (#7127)	response-fixture-covered	lsp/fix-history/cold-project-type-diagnostics-7127	-
 8e9ca8de9065ea6a896b6c832edf8dfe849d08a4	fix(lsp): deduplicate template macro props (#7087)	response-fixture-covered	lsp/fix-history/template-macro-props-dedupe-7087,lsp/fix-history/component-emit-completion-7087	-
-c1545ef05e0f9d78eec28506a98db87dd258739b	fix(lsp): place code lenses on declarations (#7086)	response-fixture-covered	lsp/fix-history/code-lens-declarations-7086	-
+c1545ef05e0f9d78eec28506a98db87dd258739b	fix(lsp): place code lenses on declarations (#7086)	response-fixture-covered	lsp/fix-history/code-lens-declarations-7086,lsp/fix-history/code-lens-immediate-requests	-
 370caeafee07cec57e78a7b0c75569b299ccd160	fix(lsp): navigate Unicode script identifiers (#7060)	response-fixture-covered	lsp/fix-history/script-unicode-navigation-7060	-
 9150b60adddfe60515e79bde6d02824da55ff5fe	fix(lsp): preserve Unicode template identifier tokens (#7057)	response-fixture-covered	lsp/fix-history/template-unicode-semantic-tokens-7057	-
 7100d7a790146d4252103088f69dbf15756e36a5	fix(lsp): typecheck plain TypeScript and JavaScript files (#7061)	response-fixture-covered	lsp/fix-history/plain-script-typecheck-7061	-

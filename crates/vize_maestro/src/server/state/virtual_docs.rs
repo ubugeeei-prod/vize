@@ -59,10 +59,31 @@ mod tests;
 impl ServerState {
     /// Generate and cache virtual documents for a document.
     pub fn update_virtual_docs(&self, uri: &Url, content: &str) {
+        let revision = self.occurrence_source_revision(uri, content);
+        self.produce_virtual_docs(uri, content, revision);
+        if let Some((document, revision)) = self.documents.get(uri).zip(revision) {
+            document.note_prepared(revision);
+        }
+    }
+
+    /// Produce the facts of a revision whose notification is still waiting for
+    /// its project configuration. A prepared revision costs one lookup, also
+    /// when its source yields no facts.
+    pub(crate) fn prepare_virtual_docs(&self, uri: &Url) -> bool {
+        if (self.documents.get(uri)).is_none_or(|document| document.is_prepared()) {
+            return false;
+        }
+        let Some(content) = self.documents.text_snapshot(uri) else {
+            return false;
+        };
+        self.update_virtual_docs(uri, &content);
+        true
+    }
+
+    fn produce_virtual_docs(&self, uri: &Url, content: &str, revision: Option<u64>) {
         self.open_imports.update(uri, content);
         self.binding_occurrences.remove(uri);
         let config = self.occurrence_config();
-        let revision = self.occurrence_source_revision(uri, content);
         if uri.path().ends_with(".art.vue") {
             self.update_art_virtual_docs(uri, content);
             return;

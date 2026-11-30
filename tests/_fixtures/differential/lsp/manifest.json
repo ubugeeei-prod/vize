@@ -1587,6 +1587,48 @@
       }
     },
     {
+      "id": "lsp/regression/code-lens-immediate-requests",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "code-lens-immediate-requests",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "f64b09393860110e174db37ebd9d72fb5856bd184c13d2886ed42e0ceff9a31e"
+          }
+        ]
+      },
+      "case": {
+        "path": "code-lens-immediate-requests/case.json",
+        "sha256": "a8287bec34d2971fbddfc889f74ab7b79f893eb61b5b573279a62d54ff5cbf78"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "codeLens": true
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/component-alias-hover-10787",
       "state": "active",
       "targets": [
