@@ -222,7 +222,7 @@ const field = (record: string, section: string, key: string): number => {
   );
 };
 
-/** The record that no other record continues: its images are the current ones. */
+/** The record whose images are the current ones: no record continues it and no edit followed. */
 function refreshSourceRecord(
   tree: Tree,
   produced: (name: string) => string | undefined,
@@ -236,10 +236,17 @@ function refreshSourceRecord(
     .filter(({ value }) => value.compiledPreambles && value.files?.every((entry) => entry.hunks));
   const strict = (value: Partial<SourceRecord>) => value.compiledPreambles!.at(-1)!;
   const { file } = only(
-    parsed.filter(
-      ({ file, value }) =>
-        (named === undefined || path.normalize(named) === file) &&
-        !parsed.some((other) => strict(other.value).before.sha256 === strict(value).after.sha256),
+    parsed.filter(({ file, value }) =>
+      named === undefined
+        ? !parsed.some(
+            (other) => strict(other.value).before.sha256 === strict(value).after.sha256,
+          ) &&
+          // A layer without a source record may sit between two records,
+          // so the newest one is also the one no later edit changed.
+          value.files!.every((entry) =>
+            isDeepStrictEqual(identity(tree.read(entry.path)), entry.after),
+          )
+        : path.normalize(named) === file,
     ),
     "newest source record",
   );
