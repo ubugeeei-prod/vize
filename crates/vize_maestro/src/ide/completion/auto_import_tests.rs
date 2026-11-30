@@ -89,12 +89,18 @@ fn vue_api_candidates_insert_an_import_and_keep_native_metadata() {
         assert_eq!(computed.sort_text, native.sort_text);
         assert_eq!(computed.data, native.data);
         assert!(computed.additional_text_edits.is_some());
-        assert!(
-            merged
-                .iter()
-                .filter(|item| item.label.starts_with("define"))
-                .all(|item| item.additional_text_edits.is_none())
-        );
+        for name in [
+            "defineProps",
+            "defineEmits",
+            "defineExpose",
+            "defineSlots",
+            "defineModel",
+            "defineArt",
+            "defineArtMeta",
+        ] {
+            let item = merged.iter().find(|item| item.label == name).unwrap();
+            assert_eq!(item.additional_text_edits, None);
+        }
     }
 }
 
