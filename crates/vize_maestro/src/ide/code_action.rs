@@ -356,7 +356,7 @@ fn unversioned_import_edit(ctx: &IdeContext, range: Range, new_text: String) -> 
 }
 
 /// Preserve ordinary edit bytes and encode paths that need a JS literal escape.
-fn push_import_specifier(output: &mut String, value: &str) {
+pub(in crate::ide) fn push_import_specifier(output: &mut String, value: &str) {
     if value
         .bytes()
         .any(|byte| matches!(byte, b'\'' | b'\\' | 0..=0x1f))
@@ -402,7 +402,10 @@ fn get_line_indent(source: &str, offset: usize) -> &str {
 /// Convert an absolute path to a relative module specifier suitable for an
 /// import statement (`./Button.vue`, `../shared/useCounter`). Returns `None`
 /// when the two paths share no common root.
-fn relative_specifier(from_dir: &std::path::Path, target: &std::path::Path) -> Option<String> {
+pub(in crate::ide) fn relative_specifier(
+    from_dir: &std::path::Path,
+    target: &std::path::Path,
+) -> Option<String> {
     let target = target
         .canonicalize()
         .unwrap_or_else(|_| target.to_path_buf());

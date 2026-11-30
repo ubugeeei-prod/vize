@@ -13,6 +13,7 @@
 )]
 
 mod dispatch;
+mod imports;
 mod items;
 mod literal_context;
 #[cfg(feature = "native")]
@@ -31,6 +32,8 @@ pub(crate) mod template;
 
 #[cfg(test)]
 mod art_tests;
+#[cfg(test)]
+mod auto_import_tests;
 #[cfg(test)]
 mod component_alias_props_tests;
 #[cfg(test)]

@@ -184,13 +184,108 @@ pub(in crate::ide::completion) async fn complete_with_globals(
 ) -> Option<Vec<CompletionItem>> {
     let tag = context(ctx)?;
     let globals = ctx.state.global_component_tag_names().await;
-    if !ctx.state.is_lsp_typecheck_enabled() || bridge.is_none() {
-        return complete(ctx, &globals);
-    }
-    let Some((croquis, _)) = crate::ide::template_scope::analyze(ctx) else {
-        return complete_analyzed(ctx, tag, &globals, None, &BTreeMap::new());
+    let mut items = if !ctx.state.is_lsp_typecheck_enabled() || bridge.is_none() {
+        complete(ctx, &globals)?
+    } else if let Some((croquis, _)) = crate::ide::template_scope::analyze(ctx) {
+        let analysis = super::tag_types::script_analysis(ctx, croquis)?;
+        let types = super::tag_types::classify(ctx, &analysis, bridge?, tag.prefix).await;
+        complete_analyzed(
+            ctx,
+            context(ctx)?,
+            &globals,
+            Some(&analysis.croquis),
+            &types,
+        )?
+    } else {
+        complete_analyzed(ctx, context(ctx)?, &globals, None, &BTreeMap::new())?
     };
-    let analysis = super::tag_types::script_analysis(ctx, croquis)?;
-    let types = super::tag_types::classify(ctx, &analysis, bridge?, tag.prefix).await;
-    complete_analyzed(ctx, tag, &globals, Some(&analysis.croquis), &types)
+    append_unimported_components(ctx, &tag, &mut items).await;
+    Some(items)
+}
+
+#[cfg(feature = "native")]
+#[expect(
+    clippy::disallowed_macros,
+    reason = "LSP completion detail owns standard String text"
+)]
+async fn append_unimported_components(
+    ctx: &IdeContext<'_>,
+    tag: &TagNameContext<'_>,
+    items: &mut Vec<CompletionItem>,
+) {
+    if tag.prefix.is_empty()
+        || ctx.content.as_bytes().get(tag.start.saturating_sub(1)) == Some(&b'/')
+    {
+        return;
+    }
+    let Some(imports) = crate::ide::completion::imports::ImportContext::new(ctx, true, true) else {
+        return;
+    };
+    let Some(directory) = ctx
+        .uri
+        .to_file_path()
+        .ok()
+        .and_then(|path| path.parent().map(std::path::Path::to_path_buf))
+    else {
+        return;
+    };
+    let occupied = items
+        .iter()
+        .map(|item| item.label.clone())
+        .collect::<vize_l0::FxHashSet<_>>();
+    let (start_line, start_character) = offset_to_position(&ctx.content, tag.start);
+    let (end_line, end_character) = offset_to_position(&ctx.content, tag.end);
+    let range = Range::new(
+        Position::new(start_line, start_character),
+        Position::new(end_line, end_character),
+    );
+    for uri in ctx.state.workspace_project_file_uris().await {
+        if uri == *ctx.uri || !uri.path().ends_with(".vue") || uri.path().ends_with(".art.vue") {
+            continue;
+        }
+        let Ok(path) = uri.to_file_path() else {
+            continue;
+        };
+        let Some(stem) = path.file_stem().and_then(|name| name.to_str()) else {
+            continue;
+        };
+        let name = crate::ide::auto_import::pascal_case(stem);
+        if imports.declares(&name)
+            || !name
+                .chars()
+                .next()
+                .is_some_and(oxc_syntax::identifier::is_identifier_start)
+            || !name.chars().all(oxc_syntax::identifier::is_identifier_part)
+        {
+            continue;
+        }
+        if !component_matches_prefix(&name, tag.prefix) {
+            continue;
+        }
+        let Some(source) = crate::ide::code_action::relative_specifier(&directory, &path) else {
+            continue;
+        };
+        #[cfg(windows)]
+        let source = source.replace('\\', "/");
+        let Some(edit) = imports.edit(&name, &source, false) else {
+            continue;
+        };
+        for label in [name.clone(), component_alias(&name).as_str().to_owned()] {
+            if !label.starts_with(tag.prefix) || occupied.contains(&label) {
+                continue;
+            }
+            items.push(CompletionItem {
+                label: label.clone(),
+                kind: Some(CompletionItemKind::CLASS),
+                detail: Some(format!("Auto-import from {source}")),
+                text_edit: Some(CompletionTextEdit::Edit(TextEdit {
+                    range,
+                    new_text: label,
+                })),
+                additional_text_edits: Some(vec![edit.clone()]),
+                insert_text_format: Some(InsertTextFormat::PLAIN_TEXT),
+                ..Default::default()
+            });
+        }
+    }
 }

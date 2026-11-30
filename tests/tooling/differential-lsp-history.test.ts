@@ -17,6 +17,8 @@ import {
   runHistoryPack,
 } from "../differential/lsp-history.ts";
 
+import { verifyVueCompletionImportSuccessor } from "../differential/lsp-vue-import-successor.ts";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const binary = path.join(root, "target/ci", process.platform === "win32" ? "vize.exe" : "vize");
 const TERMINAL = new Set(["response-fixture-covered", "no-response-behavior"]);
@@ -92,6 +94,31 @@ void test("LSP fix-history helpers resolve markers, labels and host paths", () =
     uri: "${workspace}/App.vue",
     text: "${workspacePath}/x",
   });
+});
+
+void test("Vue completion import successors preserve both complete original packets", () => {
+  const receipt = JSON.parse(
+    fs.readFileSync(
+      path.join(root, "tests/_fixtures/differential/lsp-history/vue-import-successor-14176.json"),
+      "utf8",
+    ),
+  );
+  const loaded = loadHistoryManifest(root);
+  for (const entry of receipt.cases) {
+    const before = JSON.parse(fs.readFileSync(path.join(root, entry.before.path), "utf8"));
+    const after = JSON.parse(fs.readFileSync(path.join(root, entry.after.path), "utf8"));
+    verifyVueCompletionImportSuccessor(before, after, entry.additions);
+    assert.deepEqual(loaded.cases.find(({ data }) => data.id === entry.id)?.expected, after);
+    const changed = structuredClone(after);
+    changed[0].step = 999;
+    assert.throws(() => verifyVueCompletionImportSuccessor(before, changed, entry.additions));
+    assert.throws(() =>
+      verifyVueCompletionImportSuccessor(before, after, entry.additions.slice(1)),
+    );
+    assert.throws(() =>
+      verifyVueCompletionImportSuccessor(before, after, [...entry.additions, entry.additions[0]]),
+    );
+  }
 });
 
 void test("source-built LSP reproduces every pinned fix-history response", async (t) => {

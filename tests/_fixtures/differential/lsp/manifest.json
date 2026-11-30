@@ -1629,6 +1629,54 @@
       }
     },
     {
+      "id": "lsp/regression/completion-auto-imports-14176",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "completion-auto-imports-14176",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "899ab02fbc8190aa7c87c3fa459d204165caaabcec97822a86da9e8849c69336"
+          },
+          {
+            "path": "HelloWorld.vue.txt",
+            "sha256": "114131dcf2b1067468ea05a6f5aa817b88cf1864f874b1479a8103c5977d7a47"
+          }
+        ]
+      },
+      "case": {
+        "path": "completion-auto-imports-14176/case.json",
+        "sha256": "28b4b840bf6578cf6dec257df22cccebf91ba555c78bbf24c76421cbf82e5288"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "crossFile": true,
+        "completion": true,
+        "ecosystem": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/component-alias-hover-10787",
       "state": "active",
       "targets": [

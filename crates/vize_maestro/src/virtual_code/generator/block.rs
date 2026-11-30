@@ -98,7 +98,10 @@ fn find_block_at_position(
     // Check template
     if let Some(ref template) = descriptor.template
         && offset >= template.loc.start
-        && offset < template.loc.end
+        && (offset < template.loc.end
+            || (completion
+                && offset == template.loc.end
+                && template.loc.end < template.loc.tag_end))
     {
         return Some(BlockType::Template);
     }
