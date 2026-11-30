@@ -121,14 +121,24 @@ const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-custom-block-src-"
 try {
   const owner = path.join(directory, "App.vue");
   fs.writeFileSync(path.join(directory, "beside.yaml"), "");
+  // A sibling directory does not take a specifier that names an alias or a package.
+  fs.mkdirSync(path.join(directory, "locales"));
+  fs.writeFileSync(path.join(directory, "locales", "en.yaml"), "");
   const inside = (file: string) => path.join(directory, file).replaceAll("\\", "/");
   assert.deepEqual(
-    ["./en.yaml", "../en.yaml", "beside.yaml", "@/en.yaml", "locales/en.yaml", "/src/en.yaml"].map(
-      (src) => customBlockFile(owner, { ...srcBlock, src }),
-    ),
+    [
+      "./en.yaml",
+      "../en.yaml",
+      "./locales/en.yaml",
+      "beside.yaml",
+      "@/en.yaml",
+      "locales/en.yaml",
+      "/src/en.yaml",
+    ].map((src) => customBlockFile(owner, { ...srcBlock, src })),
     [
       inside("en.yaml"),
       inside("../en.yaml"),
+      inside("locales/en.yaml"),
       inside("beside.yaml"),
       // The host resolves aliases, packages and root-relative paths.
       "@/en.yaml",

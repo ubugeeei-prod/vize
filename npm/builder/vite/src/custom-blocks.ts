@@ -62,14 +62,17 @@ export function customBlockQuery(block: CustomBlockInfo, index: number): string 
 
 /**
  * The file a custom block's module is: the SFC, or the file a `src` block
- * names. A `src` that no file answers is an alias or a package specifier, which
- * the host resolves as it resolves any import of the SFC.
+ * names. A relative `src` resolves from the SFC. Any other specifier is the
+ * host's to resolve as an import of the SFC (an alias, a package or a
+ * root-relative path), as @vitejs/plugin-vue does, except a bare file name
+ * that only a file beside the SFC answers, which earlier versions resolved.
  */
 export function customBlockFile(filePath: string, block: CustomBlockInfo): string {
   if (!block.src) return filePath;
+  const relative = block.src.startsWith("./") || block.src.startsWith("../");
   const file = path.resolve(path.dirname(filePath), block.src);
-  if (!block.src.startsWith(".") && !fs.existsSync(file)) return block.src;
-  return file.replaceAll("\\", "/");
+  const besideOnly = !/[\\/]/.test(block.src) && fs.existsSync(file);
+  return relative || besideOnly ? file.replaceAll("\\", "/") : block.src;
 }
 
 export function customBlockRequest(
@@ -122,7 +125,12 @@ function sfcMainDefaultExportLineStart(code: string): number {
 export interface CustomBlockQuery {
   type: string;
   index: number;
+  /** The module is the file a `src` block names. */
+  src: boolean;
 }
+
+/** A custom block's `src` module: the file itself with the block's query. */
+export const CUSTOM_BLOCK_SRC_MODULE = /[?&]vue=?&type=[^&]+&index=\d+&src=true(?:&|$)/;
 
 /** A Vue custom-block query: `type` is present and is not a built-in block. */
 export function parseCustomBlockQuery(id: string): CustomBlockQuery | null {
@@ -134,5 +142,5 @@ export function parseCustomBlockQuery(id: string): CustomBlockQuery | null {
   if (!type || RESERVED_BLOCK_TYPES.has(type)) return null;
   const index = Number.parseInt(params.get("index") ?? "0", 10);
   if (!Number.isInteger(index) || index < 0) return null;
-  return { type, index };
+  return { type, index, src: params.get("src") === "true" };
 }

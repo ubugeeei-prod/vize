@@ -5,7 +5,8 @@ import path from "node:path";
 
 import type { CompiledModule } from "../types.ts";
 import type { VizePluginState } from "./state.ts";
-import { loadHook } from "./load.ts";
+import { customBlockRequest } from "../custom-blocks.ts";
+import { LOAD_ID_FILTER, loadHook } from "./load.ts";
 
 const emptyState: VizePluginState = {
   cache: new Map(),
@@ -106,6 +107,41 @@ try {
   );
   assert.equal(srcCode, "from src file\n", "a src custom block reads the external file");
   assert.deepEqual(watched, [srcFile], "the external file is a watch dependency");
+
+  // The request the component emits names the src file itself. Its text is the
+  // module, whatever Vite would make of the extension, and a .vue src is read whole.
+  const other = path.join(dir, "Other.vue");
+  fs.writeFileSync(other, "<template><p>other</p></template>\n<docs>other docs</docs>\n");
+  const emitted: string[] = [];
+  const emittedRequest = customBlockRequest(
+    srcOwner,
+    {
+      type: "message",
+      content: "",
+      src: "./message.txt",
+      attrs: { src: "./message.txt" },
+      index: 0,
+    },
+    0,
+  );
+  const otherRequest = customBlockRequest(
+    srcOwner,
+    { type: "docs", content: "", src: "./Other.vue", attrs: { src: "./Other.vue" }, index: 1 },
+    1,
+  );
+  assert.deepEqual(
+    [emittedRequest, otherRequest].map((id) => [
+      LOAD_ID_FILTER.some((pattern) => pattern.test(id)),
+      loadedCode(
+        loadHook(emptyState, id, { ssr: false, addWatchFile: (file) => emitted.push(file) }),
+      ),
+    ]),
+    [
+      [true, "from src file\n"],
+      [true, "<template><p>other</p></template>\n<docs>other docs</docs>\n"],
+    ],
+  );
+  assert.deepEqual(emitted, [srcFile, other]);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
