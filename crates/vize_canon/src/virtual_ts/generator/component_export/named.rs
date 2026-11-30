@@ -2,6 +2,34 @@
 
 use vize_carton::{String, append, cstr};
 
+use super::ComponentNames;
+use crate::virtual_ts::VirtualTsOptions;
+
+/// How the generated default export is spelled.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::virtual_ts::generator) enum DefaultExport<'a> {
+    /// A Content Mapper type name prints as the component.
+    Type(&'a str),
+    /// Declarations will be emitted: name the component so a declaration
+    /// consumer references it instead of serializing every registered child.
+    Declaration,
+    /// Checking only reads the anonymous type.
+    Value,
+}
+
+impl<'a> DefaultExport<'a> {
+    pub(in crate::virtual_ts::generator) fn new(
+        names: Option<&'a ComponentNames>,
+        options: &VirtualTsOptions,
+    ) -> Self {
+        match names {
+            Some(names) => Self::Type(names.type_name()),
+            None if options.component_declaration_names => Self::Declaration,
+            None => Self::Value,
+        }
+    }
+}
+
 pub(super) struct Names {
     pub(super) original: String,
     equal: String,

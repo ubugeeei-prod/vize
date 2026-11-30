@@ -106,6 +106,8 @@ pub(super) struct ProgramExecutionInput<'a> {
     /// Sources a referenced project owns, with the declarations its program
     /// emitted; they enter this program as those declarations (#12102).
     pub(super) foreign_declarations: Vec<(PathBuf, PathBuf)>,
+    /// This program emits declarations: `--declaration`, or importers mirror it.
+    pub(super) emits_declarations: bool,
 }
 
 fn resolve_program_dialect(
@@ -183,6 +185,7 @@ pub(super) fn prepare_program(
         super::warn_for_disabled_legacy(legacy_vue2);
     }
     let mut virtual_ts_options = settings.virtual_ts_options.clone();
+    virtual_ts_options.component_declaration_names = input.emits_declarations;
     let nuxt_path_aliases = nuxt::detect(
         &mut virtual_ts_options,
         input.nuxt_project_root,

@@ -8,56 +8,24 @@ use super::{
 };
 
 const COMPONENTS: usize = 12;
-const MODEL: &str =
-    "export interface Entity { id: number; label: string; details: { rank: number } }\n";
-const MIXIN: &str = r#"import { defineComponent } from 'vue';
-export const shared = defineComponent({
-  data() { return { revision: 0 }; },
-  computed: { revisionLabel(): string { return String(this.revision); } },
-});
-"#;
+/// Pinned authored inputs: a chain of Options API components, each
+/// registering the next, sharing a mixin and a model module.
+const FIXTURE: &str = "tests/_fixtures/differential/typechecker/options-api-registered-chain";
 
-fn component(index: usize) -> String {
-    let child = if index + 1 < COMPONENTS {
-        format!("import Child from './Component{}.vue';\n", index + 1)
-    } else {
-        String::new()
-    };
-    let registration = if child.is_empty() { "" } else { "Child" };
-    let template = if child.is_empty() {
-        String::new()
-    } else {
-        "<Child :value=\"value\" :model-value=\"modelValue\" @select=\"choose\" />".into()
-    };
-    let computed = (0..12)
-        .map(|metric| {
-            format!(
-                "    metric{metric}(): number {{ return this.value.details.rank + {} + this.revision; }},\n",
-                index + metric
-            )
-        })
-        .collect::<String>();
-    format!(
-        r#"<script lang="ts">
-import {{ defineComponent, type PropType }} from 'vue';
-import type {{ Entity }} from './model';
-import {{ shared }} from './mixin';
-{child}export default defineComponent({{
-  name: 'Component{index}',
-  mixins: [shared],
-  components: {{ {registration} }},
-  props: {{ value: {{ type: Object as PropType<Entity>, required: true }}, modelValue: {{ type: String, required: true }} }},
-  emits: {{ select: (value: Entity) => typeof value.id === 'number' }},
-  data() {{ return {{ selected: null as Entity | null }}; }},
-  computed: {{
-    display(): string {{ return this.value.label + this.modelValue; }},
-{computed}  }},
-  methods: {{ choose(value: Entity): void {{ this.selected = value; this.$emit('select', value); }} }},
-}});
-</script>
-<template><section><h2>{{{{ display }}}} {{{{ revisionLabel }}}}</h2>{template}</section></template>
-"#
-    )
+fn fixture_files() -> Vec<(String, String)> {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(FIXTURE);
+    let read = |name: &str| std::fs::read_to_string(fixture.join(format!("{name}.txt"))).unwrap();
+    let mut files = vec![
+        ("src/model.ts".to_owned(), read("model.ts")),
+        ("src/mixin.ts".to_owned(), read("mixin.ts")),
+    ];
+    files.extend((0..COMPONENTS).map(|index| {
+        let name = format!("Component{index}.vue");
+        (format!("src/{name}"), read(&name))
+    }));
+    files
 }
 
 fn consumer() -> String {
@@ -127,13 +95,7 @@ fn registered_options_api_chains_emit_precise_declarations() {
     let Some(tsgo) = resolve_test_tsgo_binary() else {
         return;
     };
-    let mut owned = vec![
-        ("src/model.ts".to_owned(), MODEL.to_owned()),
-        ("src/mixin.ts".to_owned(), MIXIN.to_owned()),
-    ];
-    owned.extend(
-        (0..COMPONENTS).map(|index| (format!("src/Component{index}.vue"), component(index))),
-    );
+    let owned = fixture_files();
     let files: Vec<_> = owned
         .iter()
         .map(|(file, source)| (file.as_str(), source.as_str()))

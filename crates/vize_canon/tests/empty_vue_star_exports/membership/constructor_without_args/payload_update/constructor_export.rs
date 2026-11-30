@@ -1,28 +1,35 @@
-//! Restore the complete frozen constructor before the mirror-only export.
+//! Restore the complete frozen constructor before the declaration-only export.
 
 use super::support;
 use std::fs;
 
 const SOURCE: &str = "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs";
 const BEFORE: &str = "16a03c4ef2936ea7d6454630fa1389323b86fa1813307cc8db3170c99bae79f4";
-const AFTER: &str = "6dffd584cd8762671339be0b9bd257fac93bc2d76ad98c5e593d96eb57ad7fd5";
-const ADDITION: &str = r#"        // Declaration consumers can name the signature instead of recursively
+const AFTER: &str = "f9c47594188ccf5ecd8c18e4f7c2e925ee02bc16bd4e92b2a7f6a61fcd043a4b";
+const ADDITIONS: [&str; 2] = [
+    "    /// Declarations will be emitted from this program.\n    pub(super) declaration_names: bool,\n",
+    r#"        // Declaration consumers can name the signature instead of recursively
         // serializing its conditional return through every registered child.
-        if aliases.hoist_shared_preamble
+        if aliases.declaration_names
+            && aliases.hoist_shared_preamble
             && aliases.has_authored_default
             && !aliases.named_component_export
         {
             ts.push_str("export ");
         }
-"#;
+"#,
+];
 
 pub(super) fn source_before(path: &str, current: String) -> String {
     let current = super::named_component::source_before(path, current);
     if path != SOURCE || support::hash(current.as_bytes()) != AFTER {
         return current;
     }
-    assert_eq!(current.matches(ADDITION).count(), 1);
-    let previous = current.replacen(ADDITION, "", 1);
+    let mut previous = current;
+    for addition in ADDITIONS {
+        assert_eq!(previous.matches(addition).count(), 1);
+        previous = previous.replacen(addition, "", 1);
+    }
     let frozen = fs::read_to_string(
         support::repository().join(format!("tests/_fixtures/byte-custody/{SOURCE}")),
     )

@@ -743,6 +743,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
             jsx_slots: check_options.jsx_slots,
             has_authored_default: authored_default == super::types::AuthoredDefaultKind::Component,
             hoist_shared_preamble,
+            declaration_names: options.component_declaration_names,
             named_component_export: generation_options.component_name.is_some(),
         },
         generic_parameters
@@ -774,9 +775,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
             check_options,
             hoist_shared_preamble,
         ),
-        public_names
-            .as_ref()
-            .map(component_export::ComponentNames::type_name),
+        component_export::DefaultExport::new(public_names.as_ref(), options),
     );
     let export = component_export::default_export(&mut ts, public_names.as_ref());
     binding_output::publish(

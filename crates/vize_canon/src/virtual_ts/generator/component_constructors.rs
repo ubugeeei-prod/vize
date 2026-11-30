@@ -37,6 +37,8 @@ pub(super) struct ComponentInstanceAliases<'a> {
     pub(super) jsx_slots: bool,
     pub(super) has_authored_default: bool,
     pub(super) hoist_shared_preamble: bool,
+    /// Declarations will be emitted from this program.
+    pub(super) declaration_names: bool,
     pub(super) named_component_export: bool,
 }
 
@@ -218,7 +220,8 @@ pub(super) fn emit_component_constructors<'a>(
         };
         // Declaration consumers can name the signature instead of recursively
         // serializing its conditional return through every registered child.
-        if aliases.hoist_shared_preamble
+        if aliases.declaration_names
+            && aliases.hoist_shared_preamble
             && aliases.has_authored_default
             && !aliases.named_component_export
         {

@@ -66324,6 +66324,101 @@
       }
     },
     {
+      "id": "typechecker/options-api-registered-chain/declaration-emit",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::options_api_declaration_instance::constructor_scaling::registered_options_api_chains_emit_precise_declarations",
+      "inputs": [
+        {
+          "path": "options-api-registered-chain/model.ts.txt",
+          "role": "regression-reproduction",
+          "sha256": "70180b1312ce75da50aa8769ed35a9efb312374ccb9f404e2e84081bc4141955"
+        },
+        {
+          "path": "options-api-registered-chain/mixin.ts.txt",
+          "role": "regression-reproduction",
+          "sha256": "7719c30229a06c408517fe600b0561ef9a89b55f9159ee78fb0e66b1ce4db4b3"
+        },
+        {
+          "path": "options-api-registered-chain/Component0.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "367525e95cb72f6c70b6824a248edfe2cf0fc7d77450ef3df838d85b2e3f72cc"
+        },
+        {
+          "path": "options-api-registered-chain/Component1.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "e8a9f2d587d2a9c62b1c98daafc6cd0352d30d8ce556e2c90af08c17fc1bc861"
+        },
+        {
+          "path": "options-api-registered-chain/Component2.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "1b26f9201e4f86905a4d6cb840c3b8549e96c1ba76c86c93835e3779f5073c53"
+        },
+        {
+          "path": "options-api-registered-chain/Component3.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "d08f8b2dcf512e7247b8399c649d6d82dcec4cf48acba24f1e5a697b5bd0b105"
+        },
+        {
+          "path": "options-api-registered-chain/Component4.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "360fb65c968f6ae5c13b4b64e78cb4c4859cbfc026d7435f34c8bf7c52d4d73b"
+        },
+        {
+          "path": "options-api-registered-chain/Component5.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "668a2ca55de7105571813de5082409375876fa1b6f81c66ff6112f2213f5c3f9"
+        },
+        {
+          "path": "options-api-registered-chain/Component6.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "daf714f9a624564f2a1e19be6bd3750f88726a6a44041d6c3cc3202a08234d92"
+        },
+        {
+          "path": "options-api-registered-chain/Component7.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "772e9a994fc260b7c4f5d15964dac3095717ae1a8d759bf2249393fd1d3e7979"
+        },
+        {
+          "path": "options-api-registered-chain/Component8.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "25854144a31cb7ddaba31bf92956efe2a47e83d8b24f528e3f8fe777bacd89da"
+        },
+        {
+          "path": "options-api-registered-chain/Component9.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "1d70fe35cf18f27a959c0ee8aa8f8b585ffd5ffc98aee16b88f1a439586d97a3"
+        },
+        {
+          "path": "options-api-registered-chain/Component10.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "514500b280d80d85528732cc6776ed227b8e88c20e6bfede462349a9a8b63063"
+        },
+        {
+          "path": "options-api-registered-chain/Component11.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "2fdf4b9c65b138316d0c5800a98def4fcc5a62e66cd0615bdf2038adb171cb63"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "constructor_scaling; a chain of twelve Options API components each registering the next must emit declarations (vue-tsc 3.3.14 does) and keep their public instance for strict consumers. Input-only registration; no native parity credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/page-route-normalization-11776",
       "state": "active",
       "targets": [

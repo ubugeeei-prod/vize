@@ -19,7 +19,7 @@ use super::super::{
     resolve_test_tsgo_binary, with_workspace_node_modules_override,
 };
 use super::public_instance_contract::{assert_downstream_compiler, resolve_javascript_tsc};
-use crate::batch::TypeChecker;
+use crate::batch::{BatchTypeCheckerOptions, TypeChecker};
 
 mod constructor_scaling;
 mod fixtures;
@@ -117,7 +117,21 @@ fn write_tsconfig(project_root: &Path) {
 }
 
 fn checker(project_root: &Path, options_api: bool, legacy_vue2: bool) -> BatchTypeChecker {
-    let mut checker = BatchTypeChecker::new(project_root).expect("batch checker construction");
+    checker_for(project_root, options_api, legacy_vue2, false)
+}
+
+/// `declarations` mirrors `vize check --declaration`, which names each
+/// authored component for declaration consumers.
+fn checker_for(
+    project_root: &Path,
+    options_api: bool,
+    legacy_vue2: bool,
+    declarations: bool,
+) -> BatchTypeChecker {
+    let mut options = BatchTypeCheckerOptions::default();
+    options.virtual_ts_options.component_declaration_names = declarations;
+    let mut checker =
+        BatchTypeChecker::with_options(project_root, options).expect("batch checker construction");
     if legacy_vue2 {
         checker.enable_legacy_vue2();
     } else if options_api {
@@ -160,7 +174,7 @@ fn emit_declarations(
     options_api: bool,
     legacy_vue2: bool,
 ) -> Vec<String> {
-    let emitted = checker(project_root, options_api, legacy_vue2)
+    let emitted = checker_for(project_root, options_api, legacy_vue2, true)
         .emit_declarations(&DeclarationEmitOptions::new(out_dir.to_path_buf()))
         .expect("Options API declarations should emit");
     let mut paths: Vec<_> = emitted

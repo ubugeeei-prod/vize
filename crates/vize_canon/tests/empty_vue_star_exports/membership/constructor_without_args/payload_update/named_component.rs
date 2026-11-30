@@ -6,7 +6,7 @@ use std::fs;
 
 const SOURCE: &str = "crates/vize_canon/src/virtual_ts/generator/component_export.rs";
 const RECORD: &str = "tests/_fixtures/tooling/named-component-source.json";
-const RECORD_SHA: &str = "4b65b2c7aef4ce538ef53cc849426d59b486334517284940e13b71525b3925da";
+const RECORD_SHA: &str = "21aa32009b93130002c4396b17ad09b88907c02fc6d2b174a7ecf97eecbbbe6c";
 
 pub(super) fn source_before(path: &str, current: String) -> String {
     if path != SOURCE {

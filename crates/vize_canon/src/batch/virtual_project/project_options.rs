@@ -21,6 +21,7 @@ impl ProjectVirtualTsOptions {
             external_template_bindings: project.external_template_bindings.clone(),
             reference_paths: project.reference_paths.clone(),
             strict_instance_globals: project.strict_instance_globals,
+            component_declaration_names: project.component_declaration_names,
         };
         Self { project, sfc }
     }

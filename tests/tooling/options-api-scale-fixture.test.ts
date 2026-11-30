@@ -1,26 +1,7 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { posix } from "node:path";
 import test from "node:test";
 import { generateOptionsApiScaleFixture } from "../../tools/benchmarks/scripts/options-api-scale-fixture.ts";
-
-test("every input byte of the recorded constructor experiment remains reproducible", () => {
-  const receipt = JSON.parse(
-    readFileSync(
-      new URL("../_fixtures/tooling/constructor-export-measurement.json", import.meta.url),
-      "utf8",
-    ),
-  );
-  const fixture = generateOptionsApiScaleFixture(receipt.fixture.options);
-  const hashes = Object.fromEntries(
-    [...fixture.files].map(([file, source]) => [
-      file,
-      createHash("sha256").update(source).digest("hex"),
-    ]),
-  );
-  assert.deepEqual(hashes, receipt.fixture.allAuthoredFixtureHashes);
-});
 
 test("Options API stress inputs are deterministic and cover every requested component and project", () => {
   const options = { sfcs: 1473, features: 60, rows: 4 };

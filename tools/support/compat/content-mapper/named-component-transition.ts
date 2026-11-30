@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 export const namedComponentSource =
   "crates/vize_canon/src/virtual_ts/generator/component_export.rs";
 const recordPath = "tests/_fixtures/tooling/named-component-source.json";
-const recordSha = "4b65b2c7aef4ce538ef53cc849426d59b486334517284940e13b71525b3925da";
+const recordSha = "21aa32009b93130002c4396b17ad09b88907c02fc6d2b174a7ecf97eecbbbe6c";
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 const read = (path: string) =>
   readFileSync(new URL(`../../../../${path}`, import.meta.url), "utf8");
