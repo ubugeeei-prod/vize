@@ -143,6 +143,7 @@ pub(crate) fn generate_vue_document_virtual_ts_with_options_and_alias_resolver(
             check_options: VirtualTsCheckOptions::default(),
             typed_router: None,
             preserve_unused_diagnostics: false,
+            check_javascript: false,
             configured_global_template_ref: crate::virtual_ts::TemplateRefOwnership {
                 global: document_options.configured_global_template_ref,
                 imports_alias: document_options.imports_alias_template_ref,

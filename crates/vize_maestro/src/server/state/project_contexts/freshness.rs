@@ -470,10 +470,7 @@ impl ServerState {
                         .map(|(key, _)| key.clone()),
                 );
             }
-            affected.sort_by(|a, b| {
-                (&a.root, a.inferred, &a.tsconfig).cmp(&(&b.root, b.inferred, &b.tsconfig))
-            });
-            affected.dedup();
+            ProjectContextKey::sort_dedup(&mut affected);
             let mut scope = super::watched::ConfigEventScope::for_owners(affected);
             scope.confirmations = confirmations;
             // One checked attempt, with the same per-root admission/CAS route

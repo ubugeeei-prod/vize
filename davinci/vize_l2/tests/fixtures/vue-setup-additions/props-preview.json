@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "npm/builder/vite-musea/gallery/components/PropsPanel.vue",
+      "sha256": "4e8ad7b546332d762860e6f24abd4d901e8aaa313ea3ebe2f5c6d488ddeaff38",
+      "differences": [],
+      "reactiveSources": [
+        {
+          "name": "previewExcludedFields",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        }
+      ]
+    }
+  ]
+}

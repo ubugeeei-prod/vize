@@ -114,3 +114,10 @@ pub(crate) struct AbsoluteToken {
     pub token_type: u32,
     pub modifiers: u32,
 }
+
+impl AbsoluteToken {
+    /// Sort by position.
+    pub(crate) fn sort(tokens: &mut [Self]) {
+        tokens.sort_by_key(|token| (token.line, token.start));
+    }
+}

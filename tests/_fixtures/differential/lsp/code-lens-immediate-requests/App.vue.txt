@@ -1,0 +1,5 @@
+<script setup>
+const count = 0
+const label = 'x'
+</script>
+<template>{{ count }} {{ count }} {{ label }}</template>

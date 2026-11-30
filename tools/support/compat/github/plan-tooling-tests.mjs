@@ -56,6 +56,13 @@ function isFile(cwd, file) {
   return checkout.files.get(key);
 }
 
+// Node ESM loads a relative specifier as that exact file and tooling tests
+// register no loaders, so an extensionless or `.vue` specifier naming nothing
+// in the checkout is generated SFC or project text, not a module. A missing
+// loadable module may be generated, so it stays unresolved.
+const nodeLoadable = (specifier) =>
+  /\.(?:[cm]?[jt]sx?|json|node|wasm)$/u.test(specifier.split("/").at(-1) ?? "");
+
 // Add every literal local import, including transitive helpers, to the input
 // set. Unresolved imports restore broad inputs rather than making a skip safe.
 export function localImportInputs(file, cwd = root, visited = new Set(), typed = false) {
@@ -70,6 +77,7 @@ export function localImportInputs(file, cwd = root, visited = new Set(), typed =
   for (const [, specifier] of source.matchAll(imports)) {
     if (!specifier.startsWith(".")) continue;
     const literal = relative(cwd, resolve(cwd, dirname(file), specifier));
+    if (!typed && !nodeLoadable(specifier) && !existsSync(join(cwd, literal))) continue;
     if (literal.startsWith("..")) {
       complete = false;
       continue;

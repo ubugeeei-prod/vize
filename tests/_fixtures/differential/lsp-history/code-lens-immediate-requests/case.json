@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "commit": "c1545ef05e0f9d78eec28506a98db87dd258739b",
+  "id": "lsp/fix-history/code-lens-immediate-requests",
+  "requirement": "Code lenses and highlights sent right after an open or an edit answer for that text, without waiting for a diagnostics publication.",
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false,
+    "codeLens": true
+  },
+  "files": {
+    "App.vue": "<script setup>\nconst count = 0\nconst label = 'x'\n</script>\n<template>{{ count }} {{ count }} {{ label }}</template>\n"
+  },
+  "steps": [
+    {
+      "open": "App.vue"
+    },
+    {
+      "request": "textDocument/codeLens",
+      "uri": "App.vue"
+    },
+    {
+      "request": "textDocument/documentHighlight",
+      "uri": "App.vue",
+      "at": {
+        "find": "label",
+        "nth": 0,
+        "delta": 1
+      }
+    },
+    {
+      "change": "App.vue",
+      "version": 2,
+      "contentChanges": [
+        {
+          "text": "<script setup>\n\nconst label = 'x'\n</script>\n<template>{{ label }}</template>\n"
+        }
+      ]
+    },
+    {
+      "request": "textDocument/codeLens",
+      "uri": "App.vue"
+    },
+    {
+      "request": "textDocument/documentHighlight",
+      "uri": "App.vue",
+      "at": {
+        "find": "label",
+        "nth": 0,
+        "delta": 1
+      }
+    }
+  ]
+}

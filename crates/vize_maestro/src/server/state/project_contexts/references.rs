@@ -13,12 +13,12 @@ impl ServerState {
     ) -> Option<Arc<registry::ProjectContext>> {
         let snapshot = state.project_contexts.loaded_config.read().clone()?;
         let key = self.document_reference_key(uri, state)?;
-        if self.get_virtual_docs(uri).is_some() {
+        if self.has_virtual_docs(uri) {
             self.remove_virtual_docs(uri);
         }
         for previous in self.cached_project_states() {
             if previous.project_contexts.key.read().as_ref() != Some(&key)
-                && previous.get_virtual_docs(uri).is_some()
+                && previous.has_virtual_docs(uri)
             {
                 previous.remove_virtual_docs(uri);
             }

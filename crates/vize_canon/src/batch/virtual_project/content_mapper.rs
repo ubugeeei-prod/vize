@@ -177,6 +177,7 @@ fn transform_with_shared_sources(
             check_options: transform_options.virtual_ts_check_options(),
             typed_router,
             preserve_unused_diagnostics: transform_options.preserve_unused_diagnostics,
+            check_javascript: transform_options.check_javascript,
             configured_global_template_ref: transform_options.configured_global_template_ref,
             options_api: transform_options.options_api(),
             preserve_authored_component: true,

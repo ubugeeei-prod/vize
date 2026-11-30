@@ -57,6 +57,9 @@ pub struct Document {
     /// content is byte-identical, which is what makes reusing a cached
     /// snapshot safe rather than merely likely.
     revision: u64,
+    /// A revision whose notification stored it but has not produced its
+    /// virtual documents yet; zero otherwise.
+    awaiting_revision: AtomicU64,
     /// Lazily computed structural petite-vue detection result, memoized per
     /// document version so per-request consumers (completion, definition, ...)
     /// never re-scan the content. Reset on every edit.
@@ -85,6 +88,7 @@ impl Document {
             content: DocumentText::new(content.as_str()),
             language_id,
             revision: next_revision(),
+            awaiting_revision: AtomicU64::new(0),
             petite_vue_detected: OnceLock::new(),
             text_snapshot,
             structural_snapshot: OnceLock::new(),
@@ -100,6 +104,19 @@ impl Document {
     #[inline]
     pub fn revision(&self) -> u64 {
         self.revision
+    }
+
+    /// Its notification will produce this revision once configuration allows.
+    pub(crate) fn await_production(&self) {
+        self.awaiting_revision
+            .store(self.revision, Ordering::Release);
+    }
+
+    /// Claim the production of this revision if it is still awaited.
+    pub(crate) fn claim_production(&self, revision: u64) -> bool {
+        self.awaiting_revision
+            .compare_exchange(revision, 0, Ordering::AcqRel, Ordering::Acquire)
+            .is_ok()
     }
 
     /// Whether the document structurally uses petite-vue (see
@@ -304,6 +321,13 @@ impl DocumentStore {
     /// can only release by being polled on that same parked thread (#3315).
     pub fn text(&self, uri: &Url) -> Option<String> {
         self.documents.get(uri).map(|document| document.text())
+    }
+
+    /// Requests may produce this stored revision before its notification does.
+    pub(crate) fn await_production(&self, uri: &Url) {
+        if let Some(document) = self.documents.get(uri) {
+            document.await_production();
+        }
     }
 
     /// Shared immutable text for one exact revision, with no shard guard on

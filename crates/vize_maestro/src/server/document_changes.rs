@@ -38,6 +38,7 @@ impl MaestroServer {
         if !self.state.documents.apply_changes(uri, changes, version) {
             return;
         }
+        self.state.documents.await_production(uri);
         let project = self.for_document(uri).await;
         #[cfg(feature = "native")]
         project.state.note_corsa_document_boundary();

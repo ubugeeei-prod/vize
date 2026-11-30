@@ -1,0 +1,4 @@
+export interface RuntimeConfig {
+  name: string;
+}
+export declare function useRuntimeConfig(): RuntimeConfig;
