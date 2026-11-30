@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { readAndValidateDependencyPreparation } from "../../tools/support/compat/fixtures/typecheck-divergence-provenance.mjs";
 import { typecheckWorkingDirectory } from "../../tools/support/compat/fixtures/typecheck-working-directory.ts";
+import { materializeBaselineProject } from "../../tools/support/compat/fixtures/typecheck-baseline-project.ts";
 import * as divergence from "./_helpers/typecheck-divergence-report-fixture.ts";
 import {
   artifactPath,
@@ -125,6 +126,42 @@ test("a package working directory cannot escape its fixture or change path synta
         /workingDirectory/u,
       );
     }
+  } finally {
+    cleanup(fixture);
+  }
+});
+
+test("nested baselines pin the application's Vue instead of a root package", () => {
+  const fixture = setup();
+  try {
+    const directory = join(fixture.fixtureRoot, "frontend");
+    mkdirSync(directory);
+    writeJson(join(directory, "tsconfig.json"), {});
+    for (const root of [fixture.fixtureRoot, directory]) {
+      for (const name of ["vue", "@vue/runtime-core", "@vue/runtime-dom"]) {
+        const packageRoot = join(root, "node_modules", name);
+        mkdirSync(packageRoot, { recursive: true });
+        writeJson(join(packageRoot, "package.json"), { name });
+      }
+    }
+    const project = {
+      ...fixture.project,
+      typecheckPerformance: {
+        ...fixture.project.typecheckPerformance,
+        workingDirectory: "frontend",
+        baseline: { tsconfig: "frontend/tsconfig.json" },
+      },
+    };
+    const result = materializeBaselineProject(fixture.fixtureRoot, fixture.outputDir, project, {
+      fileCount: 1,
+      files: [{ file: "src/App.vue" }],
+    });
+    const config = JSON.parse(result.source);
+    assert.deepEqual(config.compilerOptions.paths, {
+      vue: ["../node_modules/vue"],
+      "@vue/runtime-core": ["../node_modules/@vue/runtime-core"],
+      "@vue/runtime-dom": ["../node_modules/@vue/runtime-dom"],
+    });
   } finally {
     cleanup(fixture);
   }

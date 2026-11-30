@@ -164,6 +164,20 @@ pub(super) fn read_and_validate_dependency_preparation(
     Ok(prepared)
 }
 
+pub(super) fn pin_paths(
+    project: &Value,
+    fixture: &Path,
+    config_dir: &Path,
+    paths: &mut serde_json::Map<String, Value>,
+) -> Result<(), String> {
+    let performance = project.get("typecheckPerformance").unwrap_or(&Value::Null);
+    super::extend_local_vue_runtime_paths(
+        &working_directory(fixture, performance)?,
+        config_dir,
+        paths,
+    )
+}
+
 fn working_directory(fixture: &Path, performance: &Value) -> Result<PathBuf, String> {
     let Some(value) = performance.get("workingDirectory") else {
         return Ok(fixture.to_path_buf());
@@ -319,6 +333,18 @@ mod tests {
             let prepared = read(&receipt)?;
             assert_eq!(prepared["version"], 2);
             assert_eq!(prepared["workingDirectory"], "frontend");
+            for package_root in ["app/node_modules/vue", "app/frontend/node_modules/vue"] {
+                fs::create_dir_all(root.join(package_root)).unwrap();
+                fs::write(root.join(package_root).join("package.json"), "{}").unwrap();
+            }
+            let mut paths = serde_json::Map::new();
+            pin_paths(
+                &project,
+                &root.join("app"),
+                &root.join("app/frontend/.vize-baseline"),
+                &mut paths,
+            )?;
+            assert_eq!(paths["vue"], json!(["../node_modules/vue"]));
             let mut changed = receipt.clone();
             changed["workingDirectory"] = json!(".");
             assert!(
