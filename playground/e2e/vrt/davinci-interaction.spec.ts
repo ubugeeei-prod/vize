@@ -139,8 +139,8 @@ test("pane dividers resize every layer, keep traces aligned, and restore widths"
         .first()
         .evaluate((circle) => {
           const source = document.querySelector('[data-pane="source"]')!.getBoundingClientRect();
-          const workspace = document.querySelector(".dv-workspace")!.getBoundingClientRect();
-          return Math.abs(Number(circle.getAttribute("cx")) - (source.right - workspace.left - 16));
+          const dot = circle.getBoundingClientRect();
+          return Math.abs((dot.left + dot.right) / 2 - (source.right - 16));
         }),
     )
     .toBeLessThan(1);
