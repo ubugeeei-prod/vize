@@ -1,0 +1,20 @@
+{
+  "schema": "vize.constructorCallbackByteTransition.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "previous": {
+    "producer": "published CLI v0.817.0",
+    "archiveSha256": "9ce4fef65b9d8c256e42a82fd25038808af1527e4b704fe06f07505014c8c430",
+    "bytes": 2023,
+    "sha256": "0d8c1f37735e81e6576646feffddbc681a5292027665c83d8b45cc96c4e661bf"
+  },
+  "current": {
+    "producer": "source CLI e47c355c097703cdef8a6d60d5200cab2319227e",
+    "bytes": 3320,
+    "sha256": "855186e11e82a9b8ce7300d44937cfd8c5edb9bfd4a339a818d921f17d83960c"
+  },
+  "scope": "The complete ASelect callback projection section of the positive ecosystem control. Only historical byte restoration is qualified here; diagnostics and provider closure remain separately enforced by all four ecosystem runs."
+}
