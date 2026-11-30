@@ -67,19 +67,23 @@ fn install_vue27(modules: &Path) {
                 .join(file["fixture"].as_str().unwrap()),
         )
         .unwrap();
-        let digest = sha2::Sha256::digest(&bytes)
-            .iter()
-            .fold(CompactString::default(), |mut hex, byte| {
-                hex.push_str(&vize_l0::cstr!("{byte:02x}"));
-                hex
-            });
+        let digest =
+            sha2::Sha256::digest(&bytes)
+                .iter()
+                .fold(CompactString::default(), |mut hex, byte| {
+                    hex.push_str(&vize_l0::cstr!("{byte:02x}"));
+                    hex
+                });
         assert_eq!(digest, file["sha256"].as_str().unwrap(), "{path}");
         let target = modules.join("vue").join(path);
         std::fs::create_dir_all(target.parent().unwrap()).unwrap();
         std::fs::write(target, bytes).unwrap();
     }
     let store = workspace_root().join("node_modules/.pnpm/csstype@3.2.3/node_modules/csstype");
-    assert!(store.join("package.json").is_file(), "install workspace dependencies");
+    assert!(
+        store.join("package.json").is_file(),
+        "install workspace dependencies"
+    );
     #[cfg(unix)]
     std::os::unix::fs::symlink(&store, modules.join("csstype")).unwrap();
     #[cfg(windows)]
