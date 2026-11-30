@@ -1,0 +1,423 @@
+{
+  "schema": "vize.lsp.vue-completion-import-successor.v1",
+  "issue": 14176,
+  "source": {
+    "revision": "4196ee7e212461af7ae21022dbed923797ae8fc4",
+    "headRevision": "f5c461435b5ee417f7251e1d78f9796fe699b7eb",
+    "run": 46487611777,
+    "buildReceipt": {
+      "path": "tests/_fixtures/differential/lsp-history/vue-import-successor-14176.build.json",
+      "sha256": "257ba0e95999f928f602350cb3a52c1e879471d163f2ec05a336797b2cf09ade"
+    }
+  },
+  "credit": {
+    "wholeProductNative": false,
+    "parity": false
+  },
+  "cases": [
+    {
+      "id": "lsp/fix-history/member-completion-without-vue-extras-3936",
+      "before": {
+        "path": "tests/_fixtures/differential/lsp-history/member-completion-without-vue-extras-3936/expected.json",
+        "sha256": "69331942ad1777e96a8415337ba9bfa6df251ff090866a5b32fb4d2162f40d0f"
+      },
+      "after": {
+        "path": "tests/_fixtures/differential/lsp-history/member-completion-without-vue-extras-3936/expected.import-edits-14176.json",
+        "sha256": "ed80bf3070397486c1430c2e7353c1e47b345766fd0d1b688de7445c5e27f96f"
+      },
+      "additions": [
+        {
+          "at": [3, "result", "items", 1],
+          "value": [
+            {
+              "newText": "import { ref } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lsp/fix-history/panic-free-completion-inlay-selection",
+      "before": {
+        "path": "tests/_fixtures/differential/lsp-history/panic-free-completion-inlay-selection/expected.json",
+        "sha256": "71ca4387c95e44e5aea38d364ae293e6d62b87a3196d9e786ae7407857a40dda"
+      },
+      "after": {
+        "path": "tests/_fixtures/differential/lsp-history/panic-free-completion-inlay-selection/expected.import-edits-14176.json",
+        "sha256": "51a9bc64d29789821e6431e28013547293e8949404f5e2a66c69fb9bb1a8f55c"
+      },
+      "additions": [
+        {
+          "at": [1, "result", 1],
+          "value": [
+            {
+              "newText": "import { reactive } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 2],
+          "value": [
+            {
+              "newText": "import { computed } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 3],
+          "value": [
+            {
+              "newText": "import { watch } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 4],
+          "value": [
+            {
+              "newText": "import { watchEffect } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 5],
+          "value": [
+            {
+              "newText": "import { onMounted } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 6],
+          "value": [
+            {
+              "newText": "import { onUnmounted } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 7],
+          "value": [
+            {
+              "newText": "import { onBeforeMount } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 8],
+          "value": [
+            {
+              "newText": "import { onBeforeUnmount } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 9],
+          "value": [
+            {
+              "newText": "import { onUpdated } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 10],
+          "value": [
+            {
+              "newText": "import { onBeforeUpdate } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 11],
+          "value": [
+            {
+              "newText": "import { toRef } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 12],
+          "value": [
+            {
+              "newText": "import { toRefs } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 13],
+          "value": [
+            {
+              "newText": "import { unref } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 14],
+          "value": [
+            {
+              "newText": "import { isRef } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 15],
+          "value": [
+            {
+              "newText": "import { shallowRef } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 16],
+          "value": [
+            {
+              "newText": "import { shallowReactive } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 17],
+          "value": [
+            {
+              "newText": "import { readonly } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 18],
+          "value": [
+            {
+              "newText": "import { nextTick } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 19],
+          "value": [
+            {
+              "newText": "import { provide } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "at": [1, "result", 20],
+          "value": [
+            {
+              "newText": "import { inject } from 'vue';\n",
+              "range": {
+                "end": {
+                  "character": 0,
+                  "line": 1
+                },
+                "start": {
+                  "character": 0,
+                  "line": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

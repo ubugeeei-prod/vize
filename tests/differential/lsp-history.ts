@@ -14,6 +14,7 @@ import { isDeepStrictEqual } from "node:util";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { sha256 } from "./sha256.ts";
+import { withVueCompletionImportSuccessor } from "./lsp-vue-import-successor.ts";
 import { LspWire } from "./lsp-wire.ts";
 import { INITIALIZE_CAPABILITIES } from "./lsp-manifest.ts";
 import { sourceLspRuntimeEnvironment } from "../tooling/support/lsp/runtime-environment.ts";
@@ -140,7 +141,11 @@ export function loadHistoryManifest(root = repositoryRoot) {
       assert.equal(data.id, entry.id);
       assert.equal(data.commit, entry.commit);
       assert.equal(entry.case, `${caseDirectory(entry.id)}/case.json`);
-      const expected = JSON.parse(expectedBytes.toString("utf8")) as HistoryRecord[];
+      const expected = withVueCompletionImportSuccessor(
+        root,
+        entry.id,
+        expectedBytes,
+      ) as HistoryRecord[];
       assert.equal(expected.length, recordCount(data), `${entry.id}: one record per step`);
       return { data, expected };
     }),
