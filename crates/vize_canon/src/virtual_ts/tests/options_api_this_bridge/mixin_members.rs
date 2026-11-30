@@ -42,6 +42,9 @@ fn legacy_bridge_header(script: &str) -> String {
     bridge_header(&output.code)
 }
 
+/// Vue's instance API, which every bridged receiver has.
+const INSTANCE_API: &str = "  type $Vue2InstanceApi = { readonly [K in \"$el\" | \"$options\" | \"$parent\" | \"$root\" | \"$children\" | \"$refs\" | \"$slots\" | \"$scopedSlots\" | \"$isServer\" | \"$data\" | \"$props\" | \"$ssrContext\" | \"$vnode\" | \"$attrs\" | \"$listeners\" | \"$mount\" | \"$forceUpdate\" | \"$destroy\" | \"$set\" | \"$delete\" | \"$watch\" | \"$on\" | \"$once\" | \"$off\" | \"$emit\" | \"$nextTick\" | \"$createElement\"]: any };";
+
 const HELPERS: &str = concat!(
     "  type $InheritedInstance<T> = 0 extends (1 & T) ? any : [T] extends [never] ? $NoInheritedMembers : T extends abstract new (...args: any[]) => infer __I ? __I : T extends { methods: infer __M } ? 0 extends (1 & __M) ? $NoInheritedMembers : [__M] extends [never] ? $NoInheritedMembers : __M extends object ? [keyof __M] extends [never] ? $NoInheritedMembers : string extends keyof __M ? $NoInheritedMembers : number extends keyof __M ? $NoInheritedMembers : symbol extends keyof __M ? $NoInheritedMembers : { [__K in keyof __M]: __M[__K] } : $NoInheritedMembers : $NoInheritedMembers;\n",
     "  interface $NoInheritedMembers {}\n",
@@ -72,9 +75,10 @@ export default defineComponent({
              {HELPERS}\n\
              \x20 type $Inherited0 = $InheritedMembers<typeof greeter>;\n\
              \x20 type $Inherited1 = $InheritedMembers<typeof counter>;\n\
+             {INSTANCE_API}\n\
              \x20 type $This = {{\n\
              \x20   shout: any;\n\
-             \x20 }} & $Inherited0 & $Inherited1;"
+             \x20 }} & $Vue2InstanceApi & $Inherited0 & $Inherited1;"
         )
     );
 }
@@ -110,9 +114,10 @@ export default defineComponent({
             "  // Options API typed instance bridge\n\
              {HELPERS}\n\
              \x20 type $Inherited0 = $InheritedMembers<typeof inlineGreeter>;\n\
+             {INSTANCE_API}\n\
              \x20 type $This = {{\n\
              \x20   double: any;\n\
-             \x20 }} & $Inherited0;"
+             \x20 }} & $Vue2InstanceApi & $Inherited0;"
         )
     );
 }
@@ -139,9 +144,10 @@ export default defineComponent({
             "  // Options API typed instance bridge\n\
              {HELPERS}\n\
              \x20 type $Inherited0 = $InheritedMembers<typeof shared.greeter>;\n\
+             {INSTANCE_API}\n\
              \x20 type $This = {{\n\
              \x20   shout: any;\n\
-             \x20 }} & $Inherited0;"
+             \x20 }} & $Vue2InstanceApi & $Inherited0;"
         )
     );
 }
@@ -158,10 +164,14 @@ export default defineComponent({
 
     assert_eq!(
         legacy_bridge_header(script),
-        "  // Options API typed instance bridge\n  \
-         type $This = {\n    \
-         greet: any;\n    \
-         shout: any;\n  };"
+        cstr!(
+            "  // Options API typed instance bridge\n\
+             {INSTANCE_API}\n\
+             \x20 type $This = {{\n\
+             \x20   greet: any;\n\
+             \x20   shout: any;\n\
+             \x20 }} & $Vue2InstanceApi;"
+        )
     );
 }
 
@@ -182,9 +192,10 @@ export default defineComponent({
             "  // Options API typed instance bridge\n\
              {HELPERS}\n\
              \x20 type $Inherited0 = $InheritedMembers<typeof untyped>;\n\
+             {INSTANCE_API}\n\
              \x20 type $This = {{\n\
              \x20   own: any;\n\
-             \x20 }} & $Inherited0;"
+             \x20 }} & $Vue2InstanceApi & $Inherited0;"
         )
     );
 }
