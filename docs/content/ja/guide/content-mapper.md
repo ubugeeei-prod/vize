@@ -156,6 +156,34 @@ Vue の検査設定は、選択された tsconfig のトップレベルの `vueC
 `strictCssModules` の既定値は `false` です。Vize は設定の依存ファイルを TypeScript ホストに
 返すため、継承した設定が変更された場合も生成結果を無効化できます。
 
+## 未使用変数と文字列のテンプレート ref
+
+Vize は、静的なテンプレート ref と同名の `<script setup>` の ref バインディングを、
+実行時に使用される変数として扱います。`noUnusedLocals: true` でも、次のコンポーネントは
+TS6133 を報告しません。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+const floatingElement = ref<HTMLElement | null>(null);
+</script>
+
+<template>
+  <div ref="floatingElement">preview</div>
+</template>
+```
+
+Vue のインライン描画関数は、ref を登録するために setup のバインディングを読みます。
+Vize はこの使用を型チェックにも反映します。`vue-tsc` 3.3.14 は、この例の `floatingElement` を
+未使用として報告します。そのため、両方で `noUnusedLocals` を有効にしていても診断が異なる場合があります。
+
+属性を `ref="otherElement"` に変更すると、`floatingElement` は未使用になり、Vize も TS6133 を
+報告します。無関係な未使用変数も引き続き報告します。`v-for` 変数など、テンプレート内の
+別スコープにある同名のバインディングは、setup の変数を使用したことにはなりません。
+この動作は Content Mapper と `vize check` に共通です。
+[報告された比較例](https://github.com/ubugeeei-prod/vize/issues/14146)も参照してください。
+
 ## テンプレートディレクティブ
 
 `<script>` ブロックでは、通常どおり `@ts-expect-error` を使えます。テンプレート式には
