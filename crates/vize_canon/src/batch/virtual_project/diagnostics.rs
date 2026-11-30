@@ -11,6 +11,7 @@ use vize_atelier_sfc::{
     validate_script_setup_semantics_with_parses,
 };
 
+use super::javascript_sfc::descriptor_is_unchecked_javascript;
 use crate::batch::source_map::SfcBlockRange;
 use crate::batch::{Diagnostic, SfcBlockType};
 
@@ -102,7 +103,9 @@ pub(super) fn invalid_sfc_fallback_virtual_ts() -> CompactString {
 ///
 /// When hard template errors prevent projection, retain the parser fallback.
 /// JavaScript also retains it because the existing `checkJs` mapping gate can
-/// discard native diagnostics; syntax errors must survive that gate.
+/// discard native diagnostics; syntax errors must survive that gate. A checked
+/// JavaScript block passes it, so an error the native checker reports by itself
+/// is not repeated.
 pub(super) struct ScriptDiagnosticPlan {
     pub(super) diagnostics: Vec<Diagnostic>,
     pub(super) boundaries: Vec<usize>,
@@ -114,6 +117,7 @@ pub(super) fn collect_script_parse_fallbacks(
     source: &str,
     descriptor: &SfcDescriptor,
     has_script_projection: bool,
+    check_javascript: bool,
 ) -> ScriptDiagnosticPlan {
     let mut diagnostics = Vec::new();
     let mut boundaries = Vec::new();
@@ -142,7 +146,23 @@ pub(super) fn collect_script_parse_fallbacks(
         {
             continue;
         }
-        diagnostics.extend(errors.into_iter().map(|diagnostic| {
+        let native = if has_script_projection
+            && !errors.is_empty()
+            && (check_javascript || !descriptor_is_unchecked_javascript(descriptor))
+        {
+            crate::script_parse::natively_reported_starts(
+                parses,
+                &block.content,
+                block.loc.start as u32,
+                block.lang.as_deref(),
+            )
+        } else {
+            Vec::new()
+        };
+        let errors = errors
+            .into_iter()
+            .filter(|diagnostic| !native.contains(&diagnostic.start));
+        diagnostics.extend(errors.map(|diagnostic| {
             diagnostic_for_offset(
                 path,
                 source,
