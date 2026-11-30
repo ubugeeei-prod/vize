@@ -283,7 +283,8 @@ const accepts = {
     id === RESOLVED_CSS_MODULE ||
     id.startsWith("\0") ||
     id.includes(".vue") ||
-    id.includes("vize-file="),
+    id.includes("vize-file=") ||
+    /[?&]vue=?&type=[^&]+&index=\d+&src=true(?:&|$)/.test(id),
   transform: (id: string) =>
     id.startsWith("\0") ||
     id.includes(".vue") ||
@@ -320,6 +321,7 @@ function idCorpus(): string[] {
     "?vue&type=style&index=0&lang=css",
     "?vue&type=style&index=0&lang.tsx",
     "?vue&type=i18n&index=0&lang.json",
+    "?vue&type=i18n&index=0&src=true&lang.json",
     "?macro=true",
     "?definePage",
     "?nuxt_component=async",
@@ -374,8 +376,8 @@ void test("the main hooks declare the ids their handlers accept", async (t) => {
       transform: corpus.filter((id) => accepts.transform(id) === accepted).length,
     })),
     [
-      { load: 1016, transform: 1076 },
-      { load: 628, transform: 568 },
+      { load: 1142, transform: 1154 },
+      { load: 628, transform: 616 },
     ],
   );
   assert.equal(typeof loadHook(state, RESOLVED_CSS_MODULE), "string");
