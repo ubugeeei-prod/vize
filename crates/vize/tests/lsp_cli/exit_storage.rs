@@ -158,7 +158,10 @@ fn repeated_typechecked_sessions_never_leave_a_removal_cut_short() {
             "vite.config.mjs",
         ),
     ] {
-        assert_eq!(FILES.iter().find(|(name, _)| *name == file).unwrap().1, pinned);
+        assert_eq!(
+            FILES.iter().find(|(name, _)| *name == file).unwrap().1,
+            pinned
+        );
     }
     let case: Value = serde_json::from_str(include_str!(
         "../../../../tests/_fixtures/differential/lsp/exit-editor-session-removal/case.json"
