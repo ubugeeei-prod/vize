@@ -1,0 +1,45 @@
+<script setup lang="ts">
+type Props<T> = {
+  modelValue?: T;
+  format?: (value: T) => T;
+  filter?: (value: T) => boolean;
+  columns?: { key: T; render?: (value: T) => T }[];
+  "onUpdate:modelValue"?: (value: T) => void;
+};
+type Filter = (value: any) => boolean;
+declare const Field: (new () => { $emit: (event: "update:modelValue", value: any) => void }) &
+  (new <T>(props: Props<T>) => { $props: Props<T> });
+declare const Emits: (new () => { $emit: (event: "change", value: any) => void }) &
+  (new <T>(props: { value: T; format?: (value: T) => T }) => {
+    $props: { value: T; format?: (value: T) => T };
+    $emit: (event: "change", value: T) => void;
+  });
+declare const visible: boolean;
+const selected: string[] = [];
+const filter = (value: any) => !!value;
+const accept = (value: string[]) => value.length;
+const count = (value: number) => value;
+</script>
+
+<template>
+  <Field :model-value="selected" @update:model-value="accept($event)" />
+  <Field :model-value="selected" :format="(value) => value" @update:model-value="accept($event)" />
+  <Field :format="value => value" :model-value="selected" @update:modelValue="accept($event)" />
+  <Field :model-value="selected" :format="function (value) { return value; }" @update:model-value="accept($event)" />
+  <Field :model-value="selected" :format="visible ? (value) => value : undefined" @update:model-value="accept($event)" />
+  <Field :model-value="selected" :filter="filter" @update:model-value="accept($event)" />
+  <Field :model-value="selected" :filter="((value) => !!value) as Filter" @update:model-value="accept($event)" />
+  <Field :model-value="selected" :columns="[{ key: selected, render: (value) => value }]" @update:model-value="accept($event)" />
+  <Field v-if="visible" :model-value="selected" :format="(value) => value" @update:model-value="accept($event)" />
+  <Emits :value="selected" :format="(value) => value" @change="accept($event)" />
+  <Field :model-value="selected" @update:model-value="count($event)" />
+  <Field :model-value="selected" :format="(value) => value" @update:model-value="count($event)" />
+  <Field :format="value => value" :model-value="selected" @update:modelValue="count($event)" />
+  <Field :model-value="selected" :format="function (value) { return value; }" @update:model-value="count($event)" />
+  <Field :model-value="selected" :format="visible ? (value) => value : undefined" @update:model-value="count($event)" />
+  <Field :model-value="selected" :filter="filter" @update:model-value="count($event)" />
+  <Field :model-value="selected" :filter="((value) => !!value) as Filter" @update:model-value="count($event)" />
+  <Field :model-value="selected" :columns="[{ key: selected, render: (value) => value }]" @update:model-value="count($event)" />
+  <Field v-if="visible" :model-value="selected" :format="(value) => value" @update:model-value="count($event)" />
+  <Emits :value="selected" :format="(value) => value" @change="count($event)" />
+</template>
