@@ -154,6 +154,32 @@ These options follow the existing tsconfig `extends` chain. `checkUnknownProps` 
 `strictCssModules` defaults to `false`. Vize reports the configuration dependencies to the
 TypeScript host so it can invalidate transformed files when an inherited setting changes.
 
+## Unused locals and string template refs
+
+Vize counts a matching static template ref as a runtime use of a `<script setup>` ref binding.
+With `noUnusedLocals: true`, this component does not report TS6133:
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+const floatingElement = ref<HTMLElement | null>(null);
+</script>
+
+<template>
+  <div ref="floatingElement">preview</div>
+</template>
+```
+
+Vue's inline render function reads the setup binding to register the ref, and Vize models that
+use. `vue-tsc` 3.3.14 reports `floatingElement` as unused for this example, so its unused-local
+diagnostics can differ from Vize's even when both tools enable `noUnusedLocals`.
+
+Changing the attribute to `ref="otherElement"` leaves `floatingElement` unused, and Vize reports
+TS6133. Unrelated unused locals are still reported. A same-named template-local binding, such as
+a `v-for` variable, does not make the setup binding used. This behavior applies to the Content
+Mapper and `vize check`; see [the reported comparison](https://github.com/ubugeeei-prod/vize/issues/14146).
+
 ## Template Directives
 
 `@ts-expect-error` works as usual inside `<script>` blocks, which pass through verbatim. Template
