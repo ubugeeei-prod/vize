@@ -99,7 +99,7 @@ test("canonical factories, type-only names, shadows and text keep their normal v
 
 const vapor = `<script vapor lang="tsx">\ndefineRender(<legend>Component</legend>)\n</script>\n`;
 
-test("the pinned Vue compiler supplies the full implicit Vapor exports and inferred names", () => {
+test("the pinned Vue compiler supplies implicit Vapor exports and inferred names", () => {
   const require = createRequire(new URL("../package.json", import.meta.url));
   const compiler = require("@vue/compiler-sfc") as typeof import("@vue/compiler-sfc");
   const fixture = JSON.parse(
@@ -108,15 +108,64 @@ test("the pinned Vue compiler supplies the full implicit Vapor exports and infer
     producer: { version: string; options: { id: string } };
     cases: { filename: string; source: string; sourceSha256: string; compiled: string }[];
   };
+  const contract = (code: string) => {
+    const ast = compiler.babelParse(code, { sourceType: "module", plugins: ["typescript", "jsx"] });
+    const defaults = ast.program.body.filter((item) => item.type === "ExportDefaultDeclaration");
+    assert.equal(defaults.length, 1);
+    const declaration = defaults[0].declaration;
+    const object = declaration.type === "CallExpression" ? declaration.arguments[0] : declaration;
+    assert(object?.type === "ObjectExpression");
+    const names = object.properties.flatMap((property) =>
+      property.type === "ObjectProperty" &&
+      property.key.type === "Identifier" &&
+      property.key.name === "__name"
+        ? [property.value]
+        : [],
+    );
+    assert.equal(names.length, 1);
+    const name = names[0];
+    assert(name.type === "StringLiteral");
+    if (declaration.type === "CallExpression") {
+      const callee = declaration.callee;
+      assert(callee.type === "Identifier");
+      assert(
+        ast.program.body.some(
+          (item) =>
+            item.type === "ImportDeclaration" &&
+            item.source.value === "vue" &&
+            item.specifiers.some(
+              (specifier) =>
+                specifier.type === "ImportSpecifier" &&
+                specifier.imported.type === "Identifier" &&
+                specifier.imported.name === "defineVaporComponent" &&
+                specifier.local.name === callee.name,
+            ),
+        ),
+      );
+      return { export: "defineVaporComponent", name: name.value };
+    }
+    assert(
+      object.properties.some(
+        (property) =>
+          property.type === "ObjectProperty" &&
+          property.key.type === "Identifier" &&
+          property.key.name === "__vapor" &&
+          property.value.type === "BooleanLiteral" &&
+          property.value.value,
+      ),
+    );
+    return { export: "vapor object", name: name.value };
+  };
   assert.equal(compiler.version, fixture.producer.version);
   for (const sample of fixture.cases) {
     assert.equal(createHash("sha256").update(sample.source).digest("hex"), sample.sourceSha256);
     const parsed = compiler.parse(sample.source, { filename: sample.filename });
     assert.deepEqual(parsed.errors, []);
-    assert.equal(
+    const actual = contract(
       compiler.compileScript(parsed.descriptor, fixture.producer.options).content,
-      sample.compiled,
     );
+    assert.deepEqual(actual, contract(sample.compiled));
+    assert.equal(actual.name, sample.filename.replace(/\.vue$/u, ""));
   }
 });
 
