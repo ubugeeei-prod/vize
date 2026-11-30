@@ -3,12 +3,12 @@
 //! custom property's value is any token run, so its braces nest inside it.
 
 use super::lex::{Lexeme, char_end, is_name_byte, lex, plain_run};
-use super::{Builder, NodeSink, Prelude, PreludeDetails};
+use super::{Builder, NodeSink, Prelude};
 
 pub(super) fn read<S: NodeSink>(builder: &mut Builder<'_, S>) {
     let bytes = builder.bytes();
     let lexis = builder.sheet.lexis;
-    let mut statement: Option<Prelude<S::Details>> = None;
+    let mut statement: Option<Prelude> = None;
     // Parentheses and square brackets open in the current statement.
     let mut parens = 0usize;
     let mut brackets = 0usize;
@@ -107,13 +107,11 @@ pub(super) fn read<S: NodeSink>(builder: &mut Builder<'_, S>) {
             },
         };
         let prelude = statement.get_or_insert(Prelude::new(index));
-        if S::STORE_NODES && byte == b':' && parens == 0 && brackets == 0 {
-            prelude.details.record_colon(index);
+        if byte == b':' && parens == 0 && brackets == 0 && prelude.colon.is_none() {
+            prelude.colon = Some(index);
         }
         prelude.end = end;
-        if S::STORE_NODES {
-            prelude.details.record_interpolation(interpolated);
-        }
+        prelude.interpolated |= interpolated;
         index = end;
     }
     if let Some(prelude) = statement {

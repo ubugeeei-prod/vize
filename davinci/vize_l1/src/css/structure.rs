@@ -15,6 +15,9 @@ mod braced;
 mod classify;
 mod indented;
 mod lex;
+mod sink;
+
+use sink::{BlockPreludes, NodeSink};
 
 /// One style block's nodes and comments over its authored source.
 #[derive(Debug, Clone)]
@@ -297,57 +300,20 @@ impl<'a> StyleSheet<'a> {
 /// outside strings, comments, interpolation and brackets, and whether it
 /// interpolates. Offsets are block-relative.
 #[derive(Clone, Copy)]
-struct Prelude<D = NodeDetails> {
+struct Prelude {
     start: usize,
     end: usize,
-    details: D,
-}
-
-#[derive(Clone, Copy, Default)]
-struct NodeDetails {
     colon: Option<usize>,
     interpolated: bool,
 }
 
-trait PreludeDetails: Copy + Default {
-    fn colon(&self) -> Option<usize>;
-    fn record_colon(&mut self, index: usize);
-    fn interpolated(&self) -> bool;
-    fn record_interpolation(&mut self, interpolated: bool);
-}
-
-impl PreludeDetails for NodeDetails {
-    fn colon(&self) -> Option<usize> {
-        self.colon
-    }
-    fn record_colon(&mut self, index: usize) {
-        self.colon.get_or_insert(index);
-    }
-    fn interpolated(&self) -> bool {
-        self.interpolated
-    }
-    fn record_interpolation(&mut self, interpolated: bool) {
-        self.interpolated |= interpolated;
-    }
-}
-
-impl PreludeDetails for () {
-    fn colon(&self) -> Option<usize> {
-        None
-    }
-    fn record_colon(&mut self, _index: usize) {}
-    fn interpolated(&self) -> bool {
-        false
-    }
-    fn record_interpolation(&mut self, _interpolated: bool) {}
-}
-
-impl<D: PreludeDetails> Prelude<D> {
-    fn new(start: usize) -> Self {
+impl Prelude {
+    const fn new(start: usize) -> Self {
         Self {
             start,
             end: start,
-            details: D::default(),
+            colon: None,
+            interpolated: false,
         }
     }
 }
@@ -358,28 +324,6 @@ struct Builder<'a, S = ()> {
     /// The innermost open block; closing it reopens its parent.
     open: Option<u32>,
     sink: S,
-}
-
-trait NodeSink {
-    const STORE_NODES: bool;
-    type Details: PreludeDetails;
-    fn block(&mut self, code: &str);
-}
-
-impl NodeSink for () {
-    const STORE_NODES: bool = true;
-    type Details = NodeDetails;
-    fn block(&mut self, _code: &str) {}
-}
-
-struct BlockPreludes<F>(F);
-
-impl<F: FnMut(&str)> NodeSink for BlockPreludes<F> {
-    const STORE_NODES: bool = false;
-    type Details = ();
-    fn block(&mut self, code: &str) {
-        (self.0)(code);
-    }
 }
 
 impl<'a, S: NodeSink> Builder<'a, S> {
@@ -420,7 +364,7 @@ impl<'a, S: NodeSink> Builder<'a, S> {
     }
 
     /// A prelude that opens a block at `block_start`.
-    fn open(&mut self, prelude: Prelude<S::Details>, block_start: usize) {
+    fn open(&mut self, prelude: Prelude, block_start: usize) {
         if !S::STORE_NODES {
             let span = self.span(prelude.start, prelude.end);
             self.sink.block(&self.sheet.code(span));
@@ -452,7 +396,7 @@ impl<'a, S: NodeSink> Builder<'a, S> {
     }
 
     /// A statement whose terminator ends at `terminated`.
-    fn statement(&mut self, prelude: Prelude<S::Details>, terminated: usize) {
+    fn statement(&mut self, prelude: Prelude, terminated: usize) {
         if !S::STORE_NODES {
             self.sheet.comments.clear();
             return;
@@ -463,18 +407,15 @@ impl<'a, S: NodeSink> Builder<'a, S> {
         }
     }
 
-    fn push(&mut self, prelude: Prelude<S::Details>, block: Option<usize>) {
+    fn push(&mut self, prelude: Prelude, block: Option<usize>) {
         let span = self.span(prelude.start, prelude.end);
         let node = StyleNode {
             span,
             prelude_end: span.end,
             block_start: block.map(|block| self.sheet.base + block as u32),
             parent: self.open,
-            colon: prelude
-                .details
-                .colon()
-                .map(|colon| (colon - prelude.start) as u32),
-            interpolated: prelude.details.interpolated(),
+            colon: prelude.colon.map(|colon| (colon - prelude.start) as u32),
+            interpolated: prelude.interpolated,
         };
         self.sheet.nodes.push(node);
     }
