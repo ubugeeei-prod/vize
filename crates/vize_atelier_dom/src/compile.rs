@@ -17,6 +17,7 @@ mod inner;
 #[cfg(feature = "legacy-differential")]
 pub(crate) mod legacy;
 mod pipeline;
+mod recorded_map;
 mod script_tables;
 mod selection;
 mod sfc;

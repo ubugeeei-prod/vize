@@ -59,12 +59,7 @@ pub(super) fn collect_component_prop_expression_ranges(
     } else {
         Default::default()
     };
-    let external_template_bindings: FxHashSet<&str> = options
-        .virtual_ts_options
-        .external_template_bindings
-        .iter()
-        .map(|name| name.as_str())
-        .collect();
+    let external_template_bindings = &options.virtual_ts_options.external_template_bindings;
     let usages = vize_croquis::facts::component_usage_slice(summary);
     if usages.is_empty() {
         return plan;
@@ -78,7 +73,7 @@ pub(super) fn collect_component_prop_expression_ranges(
             let has_checkable_binding = component_usage_has_checkable_binding(
                 bindings,
                 usage,
-                &external_template_bindings,
+                external_template_bindings,
                 options.component_binding_check,
                 options.legacy_vue2,
                 &callbacks,
@@ -90,7 +85,7 @@ pub(super) fn collect_component_prop_expression_ranges(
                 && !has_script_binding(bindings, usage)
                 && component_name_matches_external_template_binding(
                     usage.name.as_str(),
-                    &external_template_bindings,
+                    external_template_bindings,
                 );
             if let Some(collector) = options.diagnostic_ownership {
                 refuse_ambiguous_prop_spans(collector, usage);

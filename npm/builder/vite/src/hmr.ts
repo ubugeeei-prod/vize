@@ -67,6 +67,19 @@ export function detectHmrUpdateType(
   return "full-reload";
 }
 
+const SETUP_BINDINGS = "const __returned__ = { ";
+
+/** The names `setup` hands to a standalone render, as the compiler lists them. */
+function setupBindings(code: string): string[] {
+  const start = code.lastIndexOf(SETUP_BINDINGS);
+  if (start < 0) return [];
+  const list = code.slice(start + SETUP_BINDINGS.length, code.indexOf(" }\n", start));
+  return list
+    .split(", ")
+    .filter((entry) => entry !== "" && !entry.startsWith("set "))
+    .map((entry) => /^get ([^(]+)\(/.exec(entry)?.[1] ?? entry);
+}
+
 /**
  * The custom event a hot update sends, before Vite's own update, with the HMR
  * ids of the SFCs whose save changed only their template.
@@ -81,14 +94,27 @@ export const VIZE_RERENDER_EVENT = "vize:rerender";
  * module only rerenders when the update that runs it is the save of this SFC.
  * The previous instance's listener records that, and this instance reads it
  * once, so any later execution reloads the component.
+ *
+ * What `setup` returns follows the template: an import joins it once the
+ * template uses it, and the first Vapor template ref adds its setter. A
+ * rerender keeps the state of the `setup` that ran last, so a template that
+ * reads anything else reloads the component as well.
  */
-function rerenderOnlyForItsOwnSave(): string {
+function rerenderOnlyForItsOwnSave(code: string): string {
   return `
 if (import.meta.hot) {
   const rerenderRequested = import.meta.hot.data.vizeRerender === true;
   import.meta.hot.data.vizeRerender = false;
-  if (!rerenderRequested && _sfc_main.__hmrUpdateType === "template-only") {
+  const setupBindings = ${JSON.stringify(setupBindings(code))};
+  const returnedBindings = import.meta.hot.data.vizeSetupBindings ?? [];
+  if (
+    _sfc_main.__hmrUpdateType === "template-only" &&
+    !(rerenderRequested && setupBindings.every((name) => returnedBindings.includes(name)))
+  ) {
     _sfc_main.__hmrUpdateType = "full-reload";
+  }
+  if (_sfc_main.__hmrUpdateType !== "template-only") {
+    import.meta.hot.data.vizeSetupBindings = setupBindings;
   }
   import.meta.hot.on(${JSON.stringify(VIZE_RERENDER_EVENT)}, (data) => {
     import.meta.hot.data.vizeRerender = data.ids.includes(_sfc_main.__hmrId);
@@ -100,8 +126,8 @@ if (import.meta.hot) {
 /**
  * Generate HMR-aware code output based on update type.
  */
-export function generateHmrCode(scopeId: string, updateType: HmrUpdateType): string {
-  return `${generateViteHmrCode(scopeId, updateType)}${rerenderOnlyForItsOwnSave()}`;
+export function generateHmrCode(scopeId: string, updateType: HmrUpdateType, code: string): string {
+  return `${generateViteHmrCode(scopeId, updateType)}${rerenderOnlyForItsOwnSave(code)}`;
 }
 
 /**

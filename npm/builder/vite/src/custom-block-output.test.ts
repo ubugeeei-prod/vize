@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 
+import { customBlockQuery } from "./custom-blocks.ts";
 import type { CompiledModule, CustomBlockInfo } from "./types.ts";
 import { generateOutputWithMap } from "../test/shaped-output.ts";
 
@@ -31,7 +32,7 @@ const output = generateOutputWithMap(compiled([message]), {
 
 assert.match(
   output.code,
-  /import block0 from "\/src\/App\.vue\?vue&type=message&index=0";/,
+  /import block0 from "\/src\/App\.vue\?vue&type=message&index=0&lang\.message";/,
   "custom block import uses vue&type= and the block list index",
 );
 assert.match(
@@ -58,7 +59,7 @@ const templateOnly = generateOutputWithMap(
 assert.match(templateOnly.code, /const _sfc_main = \{ render \};/);
 assert.match(
   templateOnly.code,
-  /import block0 from "\/src\/App\.vue\?vue&type=message&index=0&lang=txt";/,
+  /import block0 from "\/src\/App\.vue\?vue&type=message&index=0&lang\.txt";/,
 );
 const templateCall = templateOnly.code.indexOf("block0(_sfc_main)");
 const templateExport = templateOnly.code.lastIndexOf("export default _sfc_main");
@@ -82,8 +83,35 @@ const srcOutput = generateOutputWithMap(compiled([srcBlock]), {
 });
 assert.match(
   srcOutput.code,
-  /import block0 from "\/src\/App\.vue\?vue&type=message&index=0&src=true";/,
+  /import block0 from "\/src\/App\.vue\?vue&type=message&index=0&src=true&lang\.message";/,
   "src custom blocks set src=true and omit the src attribute",
+);
+
+// The requests @vitejs/plugin-vue 6.0.8 makes for the same blocks.
+assert.deepEqual(
+  [
+    { ...message, type: "docs", attrs: { lang: "json" } },
+    { ...message, type: "docs", attrs: { lang: true as const } },
+    {
+      ...message,
+      type: "other",
+      attrs: {
+        "data-x": "a b&c",
+        lang: "custom",
+        module: true as const,
+        scoped: true as const,
+        id: "ignored",
+        title: true as const,
+      },
+    },
+    { ...message, type: "i18n", src: "./en.yaml", attrs: { src: "./en.yaml", lang: "yaml" } },
+  ].map((block, index) => customBlockQuery(block, index)),
+  [
+    "vue&type=docs&index=0&lang.json",
+    "vue&type=docs&index=1&lang.true",
+    "vue&type=other&index=2&data-x=a%20b%26c&title=true&lang.custom",
+    "vue&type=i18n&index=3&src=true&lang.yaml",
+  ],
 );
 
 const absent = generateOutputWithMap(compiled(undefined), {

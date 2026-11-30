@@ -157,7 +157,7 @@ pub fn try_lower_root<'a>(
     source: &'a str,
     root: &RootNode<'a>,
 ) -> Result<JsxL2Root<'a>, L2Refusal> {
-    project_with_sink(allocator, source, root, NoSyntax).map(|(root, _)| root)
+    project_with_sink(allocator, source, root, NoSyntax)
 }
 
 pub(crate) fn try_lower_root_with_syntax<'a>(
@@ -165,7 +165,9 @@ pub(crate) fn try_lower_root_with_syntax<'a>(
     source: &'a str,
     root: &RootNode<'a>,
 ) -> Result<(JsxL2Root<'a>, ProjectionFacts), L2Refusal> {
-    project_with_sink(allocator, source, root, ProjectionFacts::new())
+    let mut facts = ProjectionFacts::new();
+    let root = project_with_sink(allocator, source, root, &mut facts)?;
+    Ok((root, facts))
 }
 
 fn project_with_sink<'a, S: ProjectionSink>(
@@ -173,19 +175,18 @@ fn project_with_sink<'a, S: ProjectionSink>(
     source: &'a str,
     root: &RootNode<'a>,
     syntax: S,
-) -> Result<(JsxL2Root<'a>, S), L2Refusal> {
+) -> Result<JsxL2Root<'a>, L2Refusal> {
     let mut cx = ProjectCx::new(syntax);
     let ops = lower_children(allocator, source, &root.children, &mut cx)?;
     cx.syntax.finish();
-    let root = JsxL2Root {
+    Ok(JsxL2Root {
         source,
         root: Region { ops },
         op_count: cx.op_count,
         scopes: cx.scopes,
         features: cx.features,
         native: false,
-    };
-    Ok((root, cx.syntax))
+    })
 }
 
 fn lower_children<'a>(

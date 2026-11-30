@@ -1,6 +1,7 @@
 import { readToolingProgram } from "./support/program-path.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -104,10 +105,7 @@ function createFixture(mode: string): { argsFile: string; binDir: string; counte
   return { argsFile, binDir, counterFile };
 }
 
-function runAuditCommand(
-  binDir: string,
-  env: Record<string, string>,
-): ReturnType<typeof spawnSync> {
+function runAuditCommand(binDir: string, env: Record<string, string>): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [scriptPath], {
     cwd: root,
     encoding: "utf8",

@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
+import type { EslintMessage } from "./support/eslint-module.ts";
+
 import {
   baselineConfig,
   resolveBaselineRuntime,
@@ -29,7 +31,7 @@ test("recorded v-on-event-hyphenation findings and fixes are eslint-plugin-vue 1
       filePath: path.join(repoRoot, name.replace(/\.txt$/, "")),
     });
     const findings = result.messages.map(
-      ({ ruleId, line, column, endLine, endColumn, message, fix }) => ({
+      ({ ruleId, line, column, endLine, endColumn, message, fix }: EslintMessage) => ({
         ruleId,
         line,
         column,

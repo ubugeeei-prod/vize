@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { test } from "node:test";
 import { asArray, asRecord, asString } from "../../tools/support/json-value.ts";
 import { wholeJson } from "./lint-default-correctness-reference.mjs";
-import { withoutHelp } from "./support/lint-help-policy.mjs";
+import { withoutHelp } from "./support/lint-help-policy.ts";
 import {
   currentRuleDocumentationMessage,
   currentRuleDocumentationMessages,

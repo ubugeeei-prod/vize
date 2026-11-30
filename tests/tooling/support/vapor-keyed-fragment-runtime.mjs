@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { loadRuntime, observeChildren } from "./davinci-mounted-trace.mjs";
-import { keyedCases, keyedExpectations } from "./vapor-keyed-fragment-expectations.mjs";
+import { keyedCases, keyedExpectations } from "./vapor-keyed-fragment-expectations.ts";
 
 const evidence = { versions: null, stock: [], maps: [], observations: [], stage: "startup" };
 let window;

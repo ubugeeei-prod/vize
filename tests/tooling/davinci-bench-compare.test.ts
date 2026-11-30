@@ -8,6 +8,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -22,7 +23,7 @@ const fixtureDir = path.join(repoRoot, fixtureRel);
 function runCompare(
   args: string[],
   options: { cwd?: string; refreshEnv?: string } = {},
-): ReturnType<typeof spawnSync<string>> {
+): SpawnSyncReturns<string> {
   const env = { ...process.env };
   delete env.DAVINCI_BASELINE_REFRESH;
   if (options.refreshEnv != null) env.DAVINCI_BASELINE_REFRESH = options.refreshEnv;
