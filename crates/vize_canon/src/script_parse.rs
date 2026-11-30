@@ -62,6 +62,17 @@ pub(crate) fn collect_script_parse_diagnostics(
     diagnostics
 }
 
+/// Whether the parser stops before the end of `source`, read as TypeScript or,
+/// unless `plain_typescript`, as TSX.
+pub(crate) fn parser_gives_up(source: &str, plain_typescript: bool) -> bool {
+    let source_type = if plain_typescript {
+        SourceType::ts()
+    } else {
+        SourceType::tsx()
+    };
+    with_shared_parse(None, source, source_type, |parsed| parsed.panicked)
+}
+
 /// Resolve the oxc [`SourceType`] for an SFC `<script>` block's `lang`.
 ///
 /// `<script lang="tsx">` / `<script lang="jsx">` must parse with JSX enabled so
