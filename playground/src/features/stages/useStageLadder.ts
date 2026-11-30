@@ -66,6 +66,8 @@ export function useStageLadder(getCompiler: () => WasmModule | null) {
   const cursorBytes = ref<number | null>(null);
   const pageView = ref<PageView>("page");
   const pinnedSpan = ref<Range | null>(null);
+  /** The exact dump row a pin came from; rows sharing its span are not pinned. */
+  const pinnedRow = ref<{ rung: RungId; page: string; index: number } | null>(null);
   const previewSpan = ref<Range | null>(null);
   const remarks = computed<StageRemark[]>(() => ladder.value?.remarks ?? []);
 
@@ -192,6 +194,7 @@ export function useStageLadder(getCompiler: () => WasmModule | null) {
 
   function preserveFocus() {
     pinnedSpan.value = focusSpan.value;
+    pinnedRow.value = null;
     previewSpan.value = null;
     hoveredLine.value = null;
     selectedLine.value = null;
@@ -218,20 +221,22 @@ export function useStageLadder(getCompiler: () => WasmModule | null) {
     hoveredLine.value = null;
     previewSpan.value = null;
     pinnedSpan.value = null;
+    pinnedRow.value = null;
     cursorBytes.value = null;
   }
 
   function selectTraceLine(rungId: RungId, page: LadderPage, line: DumpLine | null) {
     const span = line?.span ?? null;
+    const pinned = pinnedRow.value;
     const alreadySelected =
-      pinnedSpan.value?.start === span?.start &&
-      pinnedSpan.value?.end === span?.end &&
-      stage.value === rungId &&
-      pageKeys.value[rungId] === page.key;
+      pinned?.rung === rungId && pinned.page === page.key && pinned.index === line?.index;
     selectPage(rungId, page.key);
     pageView.value = "page";
-    if (alreadySelected || !span) clearFocus();
-    else pinnedSpan.value = span;
+    if (alreadySelected || !span || !line) clearFocus();
+    else {
+      pinnedSpan.value = span;
+      pinnedRow.value = { rung: rungId, page: page.key, index: line.index };
+    }
   }
 
   function hoverTraceLine(line: DumpLine | null) {
@@ -407,6 +412,7 @@ export function useStageLadder(getCompiler: () => WasmModule | null) {
     overviewPages,
     surfaceUnits,
     revealSpan,
+    pinnedRow,
     clearFocus,
     selectTraceLine,
     hoverTraceLine,

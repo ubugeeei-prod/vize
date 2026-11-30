@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "playground/src/features/stages/all-layers.vue",
-      "sha256": "8b61f8a900e742f9b89d9fd3740c14caf80d766c06907bc3f03e469edab95093",
+      "sha256": "2656a8c836f21383088f9b7122455c7290cae887ff32a587d91f3d52285e2666",
       "differences": [
         {
           "name": "computed",
@@ -97,7 +97,7 @@
     },
     {
       "path": "playground/src/features/stages/stage-playground.vue",
-      "sha256": "5ed9e51cd9f16163ae77fa8c0bc0fbc5d0e31333a7f5a1a813d776c8578512cc",
+      "sha256": "52ed27e877c6dd3fcef5fd67bf49add80a3a2767040ae2f7dc5853818a580157",
       "differences": [],
       "reactiveSources": [
         {

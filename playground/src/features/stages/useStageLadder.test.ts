@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { CompilerOptions, SfcCompileResult, WasmModule } from "../../wasm/index";
 import { formatCode } from "../atelier/formatters";
 import { useStageLadder } from "./useStageLadder";
+import type { DumpLine } from "./dumpLines";
 
 vi.mock("../atelier/formatters", () => ({
   formatCode: vi.fn(async (code: string) => code),
@@ -112,6 +113,24 @@ describe("product stage tab", () => {
     state.selectStage("l3");
     state.onCursor(cursor);
     expect(state.focusSpan.value).toEqual({ start: 8, end: 11 });
+    wrapper.unmount();
+  });
+
+  it("pins the clicked row itself, not every row sharing its span", async () => {
+    const { state, wrapper } = harness();
+    await vi.waitFor(() => expect(state.ladder.value).not.toBeNull());
+    const page = state.ladder.value!.rungs.find(({ id }) => id === "l2")!.pages[0];
+    const span = { start: 5, end: 14 };
+    const first = { index: 1, text: "", tokens: [], span, depth: 0 } as DumpLine;
+    const second = { index: 2, text: "", tokens: [], span, depth: 0 } as DumpLine;
+    state.selectTraceLine("l2", page, first);
+    expect(state.pinnedRow.value).toEqual({ rung: "l2", page: page.key, index: 1 });
+    state.selectTraceLine("l2", page, second);
+    expect(state.pinnedRow.value).toEqual({ rung: "l2", page: page.key, index: 2 });
+    expect(state.focusSpan.value).toEqual(span);
+    state.selectTraceLine("l2", page, second);
+    expect(state.pinnedRow.value).toBeNull();
+    expect(state.focusSpan.value).toBeNull();
     wrapper.unmount();
   });
 

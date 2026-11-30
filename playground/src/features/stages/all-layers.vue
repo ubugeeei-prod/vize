@@ -13,19 +13,35 @@ import type { OutputTarget, StageId } from "./useStageLadder";
 import { traceMatches } from "./sourceTrace";
 import { linkedSurfaceUnits } from "./surfaceUnits";
 
-const { pages, ladder, span, reveal, surfaceUnits, target, outputs, theme, stage, notation } =
-  defineProps<{
-    pages: { rung: Rung; page: LadderPage; lines: DumpLine[]; marks: Map<number, string> }[];
-    ladder: StageLadder;
-    span: Range | null;
-    reveal: Range | null;
-    surfaceUnits: DumpLine[];
-    target: OutputTarget;
-    outputs: CodeOutputs;
-    theme: "dark" | "light";
-    stage: StageId;
-    notation: "dsl" | "raw";
-  }>();
+const {
+  pages,
+  ladder,
+  span,
+  reveal,
+  surfaceUnits,
+  target,
+  outputs,
+  theme,
+  stage,
+  notation,
+  wrap = false,
+  pinnedRow = null,
+} = defineProps<{
+  pages: { rung: Rung; page: LadderPage; lines: DumpLine[]; marks: Map<number, string> }[];
+  ladder: StageLadder;
+  span: Range | null;
+  reveal: Range | null;
+  surfaceUnits: DumpLine[];
+  target: OutputTarget;
+  outputs: CodeOutputs;
+  theme: "dark" | "light";
+  stage: StageId;
+  notation: "dsl" | "raw";
+  /** Wrapping moves rows without resizing a pane, so the trace links redraw with it. */
+  wrap?: boolean;
+  /** The exact dump row the current pin came from. */
+  pinnedRow?: { rung: RungId; page: string; index: number } | null;
+}>();
 
 const emit = defineEmits<{
   page: [RungId, string];
@@ -58,6 +74,10 @@ const layers = computed(() =>
   }),
 );
 
+function pinnedIndex(id: RungId, page: string): number | null {
+  return pinnedRow?.rung === id && pinnedRow.page === page ? pinnedRow.index : null;
+}
+
 function changePage(id: RungId, event: Event) {
   emit("page", id, (event.target as HTMLSelectElement).value);
 }
@@ -65,7 +85,10 @@ function changePage(id: RungId, event: Event) {
 
 <template>
   <div class="davinci-layers" aria-label="All intermediate representations">
-    <TraceLinks :span :revision="`${notation}:${pages.map(({ page }) => page.key).join(',')}`" />
+    <TraceLinks
+      :span
+      :revision="`${notation}:${wrap}:${pages.map(({ page }) => page.key).join(',')}`"
+    />
     <section
       v-for="layer in layers"
       :key="layer.id"
@@ -138,7 +161,7 @@ function changePage(id: RungId, event: Event) {
           :lines="layer.data.lines"
           :kind="layer.data.page.kind"
           :marks="layer.data.marks"
-          :selected="null"
+          :selected="pinnedIndex(layer.id, layer.data.page.key)"
           :linked="layer.linked"
           @highlight="emit('preview', $event === null ? null : layer.data!.lines[$event])"
           @select="

@@ -81,6 +81,7 @@ const {
   overviewPages,
   surfaceUnits,
   revealSpan,
+  pinnedRow,
   clearFocus,
   selectTraceLine,
   hoverTraceLine,
@@ -287,6 +288,8 @@ function snippet(text: string): string {
         :theme
         :stage
         :notation
+        :wrap
+        :pinned-row
         @page="selectPage"
         @select="selectTraceLine"
         @preview="hoverTraceLine"
