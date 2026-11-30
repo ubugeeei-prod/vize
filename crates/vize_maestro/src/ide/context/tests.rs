@@ -300,7 +300,7 @@ fn self_closing_scripts_have_no_body_insertion_point() {
 }
 
 #[test]
-fn non_script_blocks_keep_their_existing_boundaries() {
+fn template_completion_insertion_preserves_style_and_point_boundaries() {
     let state = ServerState::new();
     let uri = Url::parse("file:///workspace/App.vue").unwrap();
     for (source, end, expected) in [
@@ -315,7 +315,12 @@ fn non_script_blocks_keep_their_existing_boundaries() {
             let point = IdeContext::testing(&state, &uri, offset, source.into());
             let insertion = IdeContext::testing_completion(&state, &uri, offset, source.into());
             assert_eq!(point.block_type, expected);
-            assert_eq!(insertion.block_type, expected);
+            let expected_insertion = if source == "<template>x</template>" && offset == end {
+                Some(BlockType::Template)
+            } else {
+                expected
+            };
+            assert_eq!(insertion.block_type, expected_insertion);
         }
     }
 }
