@@ -28,18 +28,7 @@ pub(super) struct ProjectContextKey {
     pub(super) inferred: bool,
 }
 
-fn sort_records(records: &mut [(ProjectContextKey, freshness::ConfigurationObservation)]) {
-    records.sort_by(|(a, _), (b, _)| (a.inferred, &a.tsconfig).cmp(&(b.inferred, &b.tsconfig)));
-}
-
 impl ProjectContextKey {
-    fn sort_dedup(keys: &mut Vec<Self>) {
-        keys.sort_by(|a, b| {
-            (&a.root, a.inferred, &a.tsconfig).cmp(&(&b.root, b.inferred, &b.tsconfig))
-        });
-        keys.dedup();
-    }
-
     fn inferred(root: PathBuf) -> Self {
         Self {
             root,
