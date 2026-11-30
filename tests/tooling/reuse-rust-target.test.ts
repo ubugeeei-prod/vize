@@ -430,7 +430,7 @@ await test(
       repo.commit("change c");
       assert.deepEqual(job({ record: false }), ["c"]);
       assert.deepEqual(job({ record: true }), ["c"]);
-      const rewrite = (work) => writeFileSync(join(work, "a/data.txt"), "generated\n");
+      const rewrite = (work: string) => writeFileSync(join(work, "a/data.txt"), "generated\n");
       assert.deepEqual(job({ record: true, mutate: rewrite }), ["b"]);
       assert.deepEqual(job({ record: false }), ["b"]);
     } finally {

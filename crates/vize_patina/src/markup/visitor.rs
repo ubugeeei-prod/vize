@@ -7,10 +7,7 @@ use super::loc_to_range;
 use super::node::{MarkupNode, MarkupText};
 use super::relief_scopes::{BranchKind, ReliefChain, branch_of, list_of};
 use super::scope::{MarkupConditional, MarkupList};
-use super::{
-    MarkupContext, MarkupDocument, MarkupDocumentInner, MarkupRule, MarkupTraversal, jsx_roots,
-};
-use oxc_ast::ast::{JSXChild, Program};
+use super::{MarkupContext, MarkupDocument, MarkupDocumentInner, MarkupRule, MarkupTraversal};
 use vize_l0::profile;
 use vize_l2::op::Op;
 use vize_relief::{ElementNode, TemplateChildNode};
@@ -61,9 +58,6 @@ impl<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized> MarkupDocumentVisitor<'rule, 
         profile!("patina.markup.visit", {
             match document.inner {
                 MarkupDocumentInner::Relief(root) => self.visit_relief_children(&root.children),
-                MarkupDocumentInner::Jsx { program, offset } => {
-                    self.visit_jsx_program(program, offset)
-                }
                 MarkupDocumentInner::L2(markup) => self.visit_l2_region(markup, &markup.root.ops),
             }
         });
@@ -251,15 +245,6 @@ impl<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized> MarkupDocumentVisitor<'rule, 
                 })
             }
             MarkupElementInner::Relief(node) => self.visit_relief_children(&node.children),
-            MarkupElementInner::JsxElement { node, offset } => {
-                self.ctx.push_jsx_attribute_value();
-                jsx_roots::visit_attribute_roots(self, node, offset);
-                self.ctx.pop_jsx_attribute_value();
-                self.visit_jsx_children(&node.children, offset)
-            }
-            MarkupElementInner::JsxFragment { node, offset } => {
-                self.visit_jsx_children(&node.children, offset)
-            }
             MarkupElementInner::L2 { op, doc, .. } => self.visit_l2_region(doc, op.children()),
             MarkupElementInner::L2Carrier { doc, region, .. } => {
                 self.visit_l2_region(doc, region);
@@ -276,35 +261,5 @@ impl<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized> MarkupDocumentVisitor<'rule, 
             popped.is_some(),
             "markup visitor must pop the element it just visited"
         );
-    }
-
-    fn visit_jsx_program(&mut self, program: &'a Program<'a>, offset: u32) {
-        // Stream each outermost JSX element/fragment into `visit_element` in
-        // source order, with no root container allocated. Nested JSX roots are
-        // handled by our own element/attribute/expression recursion.
-        jsx_roots::walk_program_roots(program, offset, &mut |element| {
-            self.visit_element(element);
-        });
-    }
-
-    fn visit_jsx_children(&mut self, children: &'a [JSXChild<'a>], offset: u32) {
-        for child in children {
-            match MarkupNode::from_jsx_child(child, offset) {
-                MarkupNode::Element(element) => self.visit_element(element),
-                MarkupNode::Text(text) => self.text(text),
-                MarkupNode::Interpolation(range) => {
-                    self.interpolation(range);
-                    if let JSXChild::ExpressionContainer(container) = child {
-                        jsx_roots::visit_expression_container_roots(self, container, offset);
-                    }
-                }
-                MarkupNode::If(_) | MarkupNode::For(_) => {
-                    if let JSXChild::ExpressionContainer(container) = child {
-                        jsx_roots::visit_expression_container_roots(self, container, offset);
-                    }
-                }
-                _ => {}
-            }
-        }
     }
 }

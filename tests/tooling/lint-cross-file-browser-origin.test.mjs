@@ -7,7 +7,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
-import { browserOriginCurrentReference } from "../differential/browser-origin-current-reference.mjs";
+import { browserOriginCurrentReference } from "../differential/browser-origin-current-reference.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixtures = path.join(root, "crates/vize/tests/fixtures/issue-7907");

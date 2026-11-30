@@ -1,16 +1,14 @@
 //! [`MarkupText`] and the [`MarkupNode`] child view.
 
 use super::element::MarkupElement;
-use super::{loc_to_range, span_to_range};
+use super::loc_to_range;
 use crate::ir::ByteRange;
-use oxc_ast::ast::JSXText;
 use std::marker::PhantomData;
 use vize_relief::{TemplateChildNode, TextNode};
 
 #[derive(Clone, Copy)]
 enum MarkupTextInner<'a> {
     Relief(&'a TextNode<'a>),
-    Jsx { node: &'a JSXText<'a>, offset: u32 },
     Static { content: &'a str, range: ByteRange },
 }
 
@@ -33,10 +31,6 @@ impl<'a> MarkupText<'a> {
         Self::from_inner(MarkupTextInner::Relief(node))
     }
 
-    pub(super) const fn from_jsx(node: &'a JSXText<'a>, offset: u32) -> Self {
-        Self::from_inner(MarkupTextInner::Jsx { node, offset })
-    }
-
     pub(super) const fn from_static(content: &'a str, range: ByteRange) -> Self {
         Self::from_inner(MarkupTextInner::Static { content, range })
     }
@@ -45,7 +39,6 @@ impl<'a> MarkupText<'a> {
     pub fn content(&self) -> &'a str {
         match self.inner {
             MarkupTextInner::Relief(node) => node.content,
-            MarkupTextInner::Jsx { node, .. } => node.value.as_str(),
             MarkupTextInner::Static { content, .. } => content,
         }
     }
@@ -54,7 +47,6 @@ impl<'a> MarkupText<'a> {
     pub fn range(&self) -> ByteRange {
         match self.inner {
             MarkupTextInner::Relief(node) => loc_to_range(&node.loc),
-            MarkupTextInner::Jsx { node, offset } => span_to_range(node.span, offset),
             MarkupTextInner::Static { range, .. } => range,
         }
     }

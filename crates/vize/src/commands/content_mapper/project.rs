@@ -42,8 +42,8 @@ pub(super) struct ProjectSettings {
     pub no_emit: bool,
     /// The tsconfig the host opened; imported prop types resolve through it.
     pub type_config: Option<std::path::PathBuf>,
-    /// Files outside this directory cannot resolve the qualified helper SDK.
-    pub helper_scope: Option<std::path::PathBuf>,
+    /// Files outside this scope do not resolve the qualified helper SDK.
+    pub helper_scope: Option<super::helper_abi::HelperScope>,
 }
 
 impl ProjectSettings {
@@ -51,7 +51,7 @@ impl ProjectSettings {
     /// resolves the generated `vize/*` imports to the qualified package.
     pub fn transform_options_for(&self, file: &Path) -> ContentMapperTransformOptions {
         match &self.helper_scope {
-            Some(scope) if !file.starts_with(scope) => self
+            Some(scope) if !scope.admits(file) => self
                 .transform_options
                 .with_external_component_attrs_module(false)
                 .with_external_component_type_helpers(false)

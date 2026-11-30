@@ -6,7 +6,8 @@ use vize_canon::virtual_ts::{TemplateGlobal, VirtualTsOptions};
 use vize_l0::{FxHashSet, String, ToCompactString, cstr};
 
 use super::super::dts::{
-    GlobalTypeReexport, parse_declared_globals, parse_interface_members_with_rewritten_imports,
+    GlobalTypeReexport, parse_declared_globals, parse_global_components_with_rewritten_imports,
+    parse_interface_members_with_rewritten_imports,
 };
 use super::super::tsconfig_inputs::normalize_input_path;
 use super::generated_ast::{
@@ -60,7 +61,14 @@ pub(super) fn collect_generated_stubs(
         let reexports =
             collect_declared_global_stubs(cwd, path, stubs, seen_names, external_template_bindings);
         collect_manifest_type_reexports(path, reexports, &mut types);
-        collect_global_component_stubs(cwd, path, stubs, seen_names, external_template_bindings);
+        collect_global_component_stubs(
+            cwd,
+            path,
+            declaration_graph,
+            stubs,
+            seen_names,
+            external_template_bindings,
+        );
     }
 
     for path in generated_files
@@ -192,6 +200,7 @@ fn collect_root_generated_component_stubs(
         collect_global_component_stubs(
             cwd,
             path.as_path(),
+            declaration_graph,
             stubs,
             seen_names,
             external_template_bindings,
@@ -202,23 +211,38 @@ fn collect_root_generated_component_stubs(
 fn collect_global_component_stubs(
     cwd: &Path,
     path: &Path,
+    declaration_graph: Option<&FxHashSet<PathBuf>>,
     stubs: &mut Vec<String>,
     seen_names: &mut FxHashSet<String>,
     external_template_bindings: &mut FxHashSet<String>,
 ) {
-    let Ok(components) =
-        parse_interface_members_with_rewritten_imports(path, "interface GlobalComponents")
-    else {
+    let Ok(components) = parse_global_components_with_rewritten_imports(path) else {
         return;
     };
 
-    for (name, type_annotation) in components {
+    for (name, type_annotation) in components.own {
         let Some(name) = normalize_component_binding_name(name.as_str()) else {
             continue;
         };
         let type_annotation =
             rewrite_component_imports_for_virtual_project(type_annotation.as_str(), cwd);
         external_template_bindings.insert(name.clone());
+        push_declared_const(stubs, seen_names, name.as_str(), type_annotation.as_str());
+    }
+
+    // Nuxt 4 declares its components on an interface `GlobalComponents`
+    // extends, typed through aliases local to the file (`LazyComponent<T>`)
+    // that a copied member could not name. The program holds the declaration,
+    // so the members are read off Vue's merged interface instead.
+    if declaration_graph.is_none() {
+        return;
+    }
+    for member in components.inherited {
+        let Some(name) = normalize_component_binding_name(member.as_str()) else {
+            continue;
+        };
+        external_template_bindings.insert(name.clone());
+        let type_annotation = cstr!("import('vue').GlobalComponents[{member:?}]");
         push_declared_const(stubs, seen_names, name.as_str(), type_annotation.as_str());
     }
 }

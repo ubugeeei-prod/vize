@@ -4,16 +4,14 @@
 //! methods. With [`NoLinks`] each is the plain append it replaces: the link
 //! work sits behind `L::RECORDING`, a constant, so a render function emitted
 //! without a map compiles to the code it did before links existed. With
-//! [`Recorded`] the same calls keep the links the compatibility codegen's
+//! [`crate::write::Recorded`] the same calls keep the links the compatibility codegen's
 //! document keeps for the same bytes.
-
-use alloc::vec::Vec as StdVec;
 
 use vize_l0::Span;
 
 use super::Buf;
-use crate::write::document::expression_links;
-use crate::write::{LinkSink, NoLinks, Recorded, SpanLink};
+use super::recorded_spans::recorded_expression_links;
+use crate::write::{LinkSink, NoLinks, SpanLink};
 
 /// A [`LinkSink`] the DOM emitter can also cut and re-place: a slot body
 /// rendered away from where it prints carries its links with its text.
@@ -35,11 +33,12 @@ pub(in crate::targets::dom::artifact) trait DomLinks:
     fn span(at: Self::At) -> Option<Span>;
 
     /// Links recorded so far.
-    fn mark(&self) -> usize;
+    /// The ordinary and composed-only links recorded so far.
+    fn mark(&self) -> (usize, usize);
 
     /// The links recorded from `mark` on, moved back by `base` generated
     /// bytes.
-    fn split_off(&mut self, mark: usize, base: u32) -> Self;
+    fn split_off(&mut self, mark: (usize, usize), base: u32) -> Self;
 
     /// Move every generated offset through `map`.
     fn remap(&mut self, map: impl Fn(u32) -> u32);
@@ -61,6 +60,9 @@ pub(in crate::targets::dom::artifact) trait DomLinks:
 
     /// Whether static props are written without links.
     fn quiet_static(&self) -> bool;
+
+    /// Record a link only a map composed into a Vue file's carries.
+    fn push_composed(&mut self, link: SpanLink);
 }
 
 impl DomLinks for NoLinks {
@@ -78,12 +80,12 @@ impl DomLinks for NoLinks {
     }
 
     #[inline(always)]
-    fn mark(&self) -> usize {
-        0
+    fn mark(&self) -> (usize, usize) {
+        (0, 0)
     }
 
     #[inline(always)]
-    fn split_off(&mut self, _mark: usize, _base: u32) -> Self {
+    fn split_off(&mut self, _mark: (usize, usize), _base: u32) -> Self {
         Self
     }
 
@@ -110,124 +112,9 @@ impl DomLinks for NoLinks {
     fn quiet_static(&self) -> bool {
         false
     }
-}
 
-/// The recording sink of the DOM emitter: the links, plus notes of the
-/// authored ranges of emitted strings that travel to their write site by
-/// value (a branch key, a loop key), looked up there by address.
-#[derive(Debug, Default, Clone)]
-pub(in crate::targets::dom::artifact) struct DomRecorded {
-    links: Recorded,
-    /// `(address, length, authored)` of each noted string.
-    notes: StdVec<(usize, usize, Span)>,
-    /// See [`DomLinks::set_quiet_static`].
-    quiet_static: bool,
-}
-
-impl DomRecorded {
-    #[inline]
-    pub(in crate::targets::dom::artifact) fn into_recorded(self) -> Recorded {
-        self.links
-    }
-}
-
-impl LinkSink for DomRecorded {
-    const RECORDING: bool = true;
-
-    #[inline]
-    fn record(&mut self, generated: Span, authored: Span, name: Option<&str>) {
-        self.links.record(generated, authored, name);
-    }
-
-    #[inline]
-    fn append(&mut self, other: Self, base: u32) {
-        self.links.append(other.links, base);
-        self.notes.extend(other.notes);
-    }
-
-    #[inline]
-    fn into_document(self, text: vize_l0::String) -> crate::write::EmitDocument {
-        self.links.into_document(text)
-    }
-}
-
-impl DomLinks for DomRecorded {
-    type At = Option<Span>;
-
-    #[inline]
-    fn at(span: impl FnOnce() -> Span) -> Option<Span> {
-        Some(span())
-    }
-
-    #[inline]
-    fn unauthored() -> Option<Span> {
-        None
-    }
-
-    #[inline]
-    fn span(at: Option<Span>) -> Option<Span> {
-        at
-    }
-
-    #[inline]
-    fn mark(&self) -> usize {
-        self.links.links().len()
-    }
-
-    #[inline]
-    fn split_off(&mut self, mark: usize, base: u32) -> Self {
-        let mut split = Self::default();
-        let tail: StdVec<SpanLink> = self.links.links_mut().split_off(mark);
-        split
-            .links
-            .links_mut()
-            .extend(tail.into_iter().map(|mut link| {
-                link.generated = Span::new(
-                    link.generated.start.saturating_sub(base),
-                    link.generated.end.saturating_sub(base),
-                );
-                link
-            }));
-        split
-    }
-
-    #[inline]
-    fn remap(&mut self, map: impl Fn(u32) -> u32) {
-        for link in self.links.links_mut() {
-            link.generated = Span::new(map(link.generated.start), map(link.generated.end));
-        }
-    }
-
-    #[inline]
-    fn push(&mut self, link: SpanLink) {
-        self.links.links_mut().push(link);
-    }
-
-    #[inline]
-    fn note(&mut self, text: &str, authored: Span) {
-        self.notes
-            .push((text.as_ptr() as usize, text.len(), authored));
-    }
-
-    #[inline]
-    fn noted(&self, text: &str) -> Option<Span> {
-        let address = (text.as_ptr() as usize, text.len());
-        self.notes
-            .iter()
-            .rev()
-            .find(|(at, len, _)| (*at, *len) == address)
-            .map(|(_, _, authored)| *authored)
-    }
-
-    #[inline]
-    fn set_quiet_static(&mut self, quiet: bool) -> bool {
-        core::mem::replace(&mut self.quiet_static, quiet)
-    }
-
-    #[inline]
-    fn quiet_static(&self) -> bool {
-        self.quiet_static
-    }
+    #[inline(always)]
+    fn push_composed(&mut self, _link: SpanLink) {}
 }
 
 /// [`Buf`] plus the template links over its code, when `L` records. For
@@ -253,6 +140,12 @@ impl<L> LinkedBuf<L> {
     #[inline(always)]
     pub(in crate::targets::dom::artifact) fn into_parts(self) -> (Buf, L) {
         (self.buf, self.links)
+    }
+
+    /// The links recorded so far.
+    #[inline(always)]
+    pub(in crate::targets::dom::artifact) fn links_mut(&mut self) -> &mut L {
+        &mut self.links
     }
 }
 
@@ -351,7 +244,7 @@ impl<L: DomLinks> LinkedBuf<L> {
     #[inline(never)]
     fn record_expression(&mut self, code: &str, span: Span, source: &str) {
         let base = self.cursor();
-        for mut link in expression_links(code, span, source) {
+        for mut link in recorded_expression_links(code, span, source) {
             link.generated = Span::new(link.generated.start + base, link.generated.end + base);
             self.links.push(link);
         }
@@ -368,7 +261,7 @@ impl<L: DomLinks> LinkedBuf<L> {
         source: &str,
     ) {
         let base = u32::try_from(start).unwrap_or(u32::MAX);
-        for mut link in expression_links(code, span, source) {
+        for mut link in recorded_expression_links(code, span, source) {
             link.generated = Span::new(link.generated.start + base, link.generated.end + base);
             self.links.push(link);
         }
@@ -387,16 +280,28 @@ impl<L: DomLinks> LinkedBuf<L> {
         }
     }
 
+    /// Record `link`, which only a map composed into a Vue file's carries.
+    #[inline(always)]
+    pub(in crate::targets::dom::artifact) fn push_composed(&mut self, link: SpanLink) {
+        if L::RECORDING {
+            self.links.push_composed(link);
+        }
+    }
+
     /// Links recorded so far, for [`Self::split_links`].
     #[inline(always)]
-    pub(in crate::targets::dom::artifact) fn link_mark(&self) -> usize {
+    pub(in crate::targets::dom::artifact) fn link_mark(&self) -> (usize, usize) {
         self.links.mark()
     }
 
     /// Cut the links recorded since `mark`, rebased onto generated byte
     /// `base`, as a piece that prints elsewhere.
     #[inline(always)]
-    pub(in crate::targets::dom::artifact) fn split_links(&mut self, mark: usize, base: usize) -> L {
+    pub(in crate::targets::dom::artifact) fn split_links(
+        &mut self,
+        mark: (usize, usize),
+        base: usize,
+    ) -> L {
         if L::RECORDING {
             self.links
                 .split_off(mark, u32::try_from(base).unwrap_or(u32::MAX))

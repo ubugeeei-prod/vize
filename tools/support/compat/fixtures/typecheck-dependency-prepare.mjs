@@ -8,7 +8,7 @@ import {
   baselinePrepareCommands,
   validateTypecheckPerformanceTarget,
 } from "./tool-matrix-typecheck-target.ts";
-import { runTypecheckCommand } from "./typecheck-command-runner.mjs";
+import { runTypecheckCommand } from "./typecheck-command-runner.ts";
 import { isolateFixtureTypePackages } from "./typecheck-baseline-isolation.ts";
 import {
   isolateUniqueLocalTypePackages,

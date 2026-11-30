@@ -8,7 +8,6 @@ impl<'a> MarkupDirective<'a> {
     pub(crate) fn as_binding(&self) -> MarkupBinding<'a> {
         match self.inner {
             MarkupDirectiveInner::Relief(node) => MarkupBinding::from_relief_directive(node),
-            MarkupDirectiveInner::Jsx { node, offset } => MarkupBinding::from_jsx(node, offset),
             MarkupDirectiveInner::L2(binding) => {
                 MarkupBinding::from_l2_item(L2Item::Binding(binding))
             }

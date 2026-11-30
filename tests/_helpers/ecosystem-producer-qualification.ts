@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { CORSA_BIN, VIZE_BIN, ecosystemProductsApp } from "./apps.ts";
+import { beforeSharedInstanceProps } from "./instance-props-output-transition.ts";
 import {
   runVizeCheckJsonWithReceipt,
   type VizeCheckJson,
@@ -275,7 +276,14 @@ function assertRun(
   assert.equal(receipt.process.command, VIZE_BIN);
   assert.deepEqual(JSON.parse(receipt.process.stdout), receipt.parsed);
   assert.deepEqual(flatDiagnostics(receipt.parsed), diagnostics);
-  assert.deepEqual(generatedSourceHashes(receipt.parsed), virtualTsSha256);
+  const historical = {
+    ...receipt.parsed,
+    files: receipt.parsed.files.map((file) => ({
+      ...file,
+      virtualTs: beforeSharedInstanceProps(file.virtualTs ?? ""),
+    })),
+  };
+  assert.deepEqual(generatedSourceHashes(historical), virtualTsSha256);
 }
 
 function providerClosure(): { readonly cli: ProviderIdentity; readonly corsa: ProviderIdentity } {

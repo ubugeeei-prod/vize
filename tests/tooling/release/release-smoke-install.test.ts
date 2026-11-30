@@ -374,7 +374,10 @@ function readPackage(packageDir: string): Record<string, unknown> {
 
 function oppositeLibc(): "glibc" | "musl" {
   if (process.platform !== "linux") return "glibc";
-  const header = process.report?.getReport?.().header;
+  const report = process.report?.getReport?.() as
+    | { header?: { glibcVersionRuntime?: unknown } }
+    | undefined;
+  const header = report?.header;
   return header != null && typeof header.glibcVersionRuntime === "string" ? "musl" : "glibc";
 }
 
