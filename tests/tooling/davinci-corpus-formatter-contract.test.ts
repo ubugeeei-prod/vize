@@ -97,7 +97,7 @@ test("formatter corpus baseline hashes formatterCheck and excludes stderr orderi
 
 test("formatter corpus baseline requires formatterCheck evidence", () => {
   const payload = formatterPayload();
-  delete payload.formatterCheck;
+  delete (payload as Record<string, unknown>).formatterCheck;
   assert.throws(
     () => reduceFormatter(payload),
     /synthetic-formatter\/formatter payload has no formatterCheck field/u,

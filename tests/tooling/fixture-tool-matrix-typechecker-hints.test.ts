@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 
 import { validateTypecheckerOutput } from "../../tools/support/compat/fixtures/tool-matrix-typechecker.ts";
-import { compareTypecheckDiagnostics } from "../../tools/support/compat/fixtures/typecheck-divergence.mjs";
+import { compareTypecheckDiagnostics } from "../../tools/support/compat/fixtures/typecheck-divergence.ts";
 
 const evidence = new URL("./fixtures/typechecker-native-hints/", import.meta.url);
 const receipts = JSON.parse(readFileSync(new URL("receipts.json", evidence), "utf8"));

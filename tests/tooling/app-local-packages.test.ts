@@ -19,8 +19,12 @@ function readManifest(packageDir: string): PackageManifest {
 }
 
 test("app fixture links cover local packages' runtime workspace dependency graph", () => {
-  const packagesByName = new Map(VIZE_LOCAL_PACKAGES.map((pkg) => [pkg.packageName, pkg]));
-  const packageOrder = new Map(VIZE_LOCAL_PACKAGES.map((pkg, index) => [pkg.packageName, index]));
+  const packagesByName = new Map<string, (typeof VIZE_LOCAL_PACKAGES)[number]>(
+    VIZE_LOCAL_PACKAGES.map((pkg) => [pkg.packageName, pkg]),
+  );
+  const packageOrder = new Map<string, number>(
+    VIZE_LOCAL_PACKAGES.map((pkg, index) => [pkg.packageName, index]),
+  );
   const omissions: string[] = [];
 
   for (const [index, pkg] of VIZE_LOCAL_PACKAGES.entries()) {

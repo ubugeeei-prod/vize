@@ -174,10 +174,9 @@ pub fn lint(source: &str, filename: &str) -> LintResult {
 
 /// Lint JSX/TSX source with default rules.
 ///
-/// Runs rules over the zero-cost markup IR projected straight from the OXC AST
-/// ([`MarkupDocument::from_jsx`](markup::MarkupDocument::from_jsx)) — no
-/// synthetic template AST on the common path. Rules not yet migrated to the
-/// markup IR fall back to a lowering pass. See [`Linter::lint_jsx`].
+/// Runs markup rules over the shared L2 projection. Refused roots and rules
+/// without a markup entry use the explicit Relief fallback. See
+/// [`Linter::lint_jsx`].
 pub fn lint_jsx(source: &str, filename: &str, lang: JsxLang) -> LintResult {
     Linter::new().lint_jsx(source, filename, lang)
 }

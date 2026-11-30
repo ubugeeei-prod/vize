@@ -96,6 +96,32 @@ pub(in crate::targets::dom::artifact) fn push_tag<L: DomLinks>(
     true
 }
 
+/// [`push_tag`]; in a composed map the binding read is anchored at its tag:
+/// a resolved asset is anchored where it resolves, a binding is read in
+/// place.
+#[inline(always)]
+pub(in crate::targets::dom::artifact) fn push_tag_anchored<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    component: &str,
+) -> bool {
+    if L::RECORDING {
+        push_tag_recorded(cx, component)
+    } else {
+        push_tag(cx, component)
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn push_tag_recorded<L: DomLinks>(cx: &mut EmitCx<'_, L>, component: &str) -> bool {
+    let mark = cx.buf.code.len();
+    if !push_tag(cx, component) {
+        return false;
+    }
+    cx.anchor_composed_at(mark, component);
+    true
+}
+
 /// A prop used as a tag reads the props object (`__props` inline, `$props`
 /// otherwise) through `_unref`, as Vue does. Out of line: an ordinary tag
 /// never takes this path.

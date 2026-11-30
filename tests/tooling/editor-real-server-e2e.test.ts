@@ -16,7 +16,7 @@ import { checkWorkflowJobSources, readRepoFile, root } from "./support/github-wo
 // not the scenario contents themselves.
 
 function taskCommand(name: string): string {
-  return (testAndBenchmarkTasks[name] as { command: string }).command;
+  return (testAndBenchmarkTasks as Readonly<Record<string, { command: string }>>)[name].command;
 }
 
 // Composite-action steps in declaration order, so tests can assert what a step

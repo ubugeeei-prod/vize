@@ -1,6 +1,7 @@
 import { writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncOptions } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -139,7 +140,7 @@ await test("whole original bind-style diagnostics have configured fixes and supp
         },
         timeout: 35000,
         detached: true,
-      },
+      } as SpawnSyncOptions,
     );
     if (original.error) {
       try {

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { SourceMap } from "node:module";
+import type { SourceMapping } from "node:module";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -104,7 +105,7 @@ export const widgetValue = 1;
           fs.readFileSync(path.join(project, "types", `${output}.d.ts.map`), "utf8"),
         );
         const map = new SourceMap(json);
-        const entry = map.findEntry(...position(declaration, name));
+        const entry = map.findEntry(...position(declaration, name)) as SourceMapping;
         assert.deepEqual(
           [entry.originalLine, entry.originalColumn],
           position(sources[file], authored),
@@ -116,7 +117,7 @@ export const widgetValue = 1;
         );
         if (file.endsWith(".vue")) {
           assert.equal(
-            map.findEntry(0, 0).originalSource,
+            (map.findEntry(0, 0) as Partial<SourceMapping>).originalSource,
             undefined,
             "helper import has no authored target",
           );

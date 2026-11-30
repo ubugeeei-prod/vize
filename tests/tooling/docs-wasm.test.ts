@@ -67,7 +67,7 @@ test("Japanese WASM review retains complete examples, API contracts and bookmark
       ),
     ].toSorted();
   assert.deepEqual(contracts(japanese), contracts(english));
-  const ids = new Set(Array.from(rendered.html.matchAll(/\bid="([^"]+)"/g), (m) => m[1]));
+  const ids = new Set(Array.from(String(rendered.html).matchAll(/\bid="([^"]+)"/g), (m) => m[1]));
   assert.equal(baseline.headings.length, 16);
   for (const id of baseline.headings) assert.ok(ids.has(id), `original #${id}`);
   const retained = await collectReviewedTranslations(
