@@ -23,6 +23,7 @@ fn service() -> tower_lsp::LspService<MaestroServer> {
 /// The state didOpen leaves while its configuration is pending.
 fn store(server: &MaestroServer, uri: &Url, source: &str) {
     (server.state.documents).open(uri.clone(), source.to_string(), 1, "vue".to_string());
+    server.state.documents.await_production(uri);
 }
 
 /// The state didChange leaves while its configuration is pending.
@@ -33,6 +34,7 @@ fn change(server: &MaestroServer, uri: &Url, version: i32, text: &str) {
         text: text.to_string(),
     };
     assert!((server.state.documents).apply_changes(uri, vec![edit], version));
+    server.state.documents.await_production(uri);
 }
 
 fn lenses(server: &MaestroServer, uri: &Url) -> serde_json::Value {
@@ -171,9 +173,7 @@ fn a_rename_overtaking_an_open_keeps_its_edits() {
     open_vue(ready.inner(), &uri, RENAMED);
     let expected = rename(ready.inner(), &uri);
     assert_eq!(
-        expected["changes"][uri.as_str()]
-            .as_array()
-            .map(Vec::len),
+        expected["changes"][uri.as_str()].as_array().map(Vec::len),
         Some(3)
     );
     let overtaken = service();
@@ -187,14 +187,16 @@ fn open_and_change_notifications_produce_their_revision_once() {
     let service = service();
     let server = service.inner();
     let uri = uri("Notified.vue");
-    futures::executor::block_on(server.did_open(tower_lsp::lsp_types::DidOpenTextDocumentParams {
-        text_document: tower_lsp::lsp_types::TextDocumentItem {
-            uri: uri.clone(),
-            language_id: "vue".to_string(),
-            version: 1,
-            text: SOURCE.to_string(),
-        },
-    }));
+    futures::executor::block_on(
+        server.did_open(tower_lsp::lsp_types::DidOpenTextDocumentParams {
+            text_document: tower_lsp::lsp_types::TextDocumentItem {
+                uri: uri.clone(),
+                language_id: "vue".to_string(),
+                version: 1,
+                text: SOURCE.to_string(),
+            },
+        }),
+    );
     assert_eq!(parses(server), (1, 1));
     futures::executor::block_on(server.did_change(
         tower_lsp::lsp_types::DidChangeTextDocumentParams {
