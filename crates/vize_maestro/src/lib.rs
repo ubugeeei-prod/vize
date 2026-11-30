@@ -59,6 +59,7 @@
 //! vize_maestro::serve_blocking().unwrap();
 //! ```
 
+mod ast_hooks;
 pub mod document;
 pub mod ide;
 mod logging;

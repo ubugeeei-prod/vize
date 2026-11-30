@@ -2,7 +2,6 @@
 use super::super::workspace_project_files::is_project_source;
 use super::{Declarations, ServerState};
 use crate::source_project::{SnapshotRefusal, SourceSnapshot};
-use oxc_ast_visit::Visit;
 use std::collections::BTreeSet;
 use vize_canon::batch::declaration_products::{
     DeclarationCheckerProducts, DeclarationProjectionConflict,
@@ -73,7 +72,7 @@ impl SourceSnapshot {
 
 fn names_from_program(program: &oxc_ast::ast::Program<'_>) -> Vec<String> {
     let mut declarations = Declarations::default();
-    declarations.visit_program(program);
+    declarations.collect(program);
     let mut pending = declarations.roots;
     let mut names = BTreeSet::new();
     while let Some(name) = pending.pop() {

@@ -29,8 +29,8 @@ fn type_fragment(source: &str, prefix_width: usize) -> Cow<'_, str> {
 #[cfg(feature = "glyph")]
 #[cold]
 fn format_long_type(source: &str) -> Option<String> {
-    use oxc_ast::ast::{Statement, StringLiteral, TSTemplateLiteralType, TemplateLiteral};
-    use oxc_ast_visit::Visit;
+    use crate::ast_hooks::{self, Next, Node};
+    use oxc_ast::ast::Statement;
     use oxc_span::GetSpan;
 
     let input = format!("type $Hover = {source};");
@@ -54,22 +54,23 @@ fn format_long_type(source: &str) -> Option<String> {
     }
     let span = alias.type_annotation.span();
     let value = formatted.get(span.start as usize..span.end as usize)?;
-    #[derive(Default)]
-    struct QuotedTypes(Vec<oxc_span::Span>);
-    impl<'a> Visit<'a> for QuotedTypes {
-        fn visit_string_literal(&mut self, literal: &StringLiteral<'a>) {
-            self.0.push(literal.span);
+    let mut quoted = Vec::new();
+    ast_hooks::walk_ts_type(&alias.type_annotation, &mut |node, _| match node {
+        Node::StringLiteral(literal) => {
+            quoted.push(literal.span);
+            Next::Skip
         }
-        fn visit_template_literal(&mut self, literal: &TemplateLiteral<'a>) {
-            self.0.push(literal.span);
+        Node::TemplateLiteral(literal) => {
+            quoted.push(literal.span);
+            Next::Skip
         }
-        fn visit_ts_template_literal_type(&mut self, literal: &TSTemplateLiteralType<'a>) {
-            self.0.push(literal.span);
+        Node::TsTemplateLiteralType(literal) => {
+            quoted.push(literal.span);
+            Next::Skip
         }
-    }
-    let mut quoted = QuotedTypes::default();
-    quoted.visit_ts_type(&alias.type_annotation);
-    quoted.0.sort_unstable_by_key(|span| span.start);
+        _ => Next::Children,
+    });
+    quoted.sort_unstable_by_key(|span| span.start);
     let before = formatted.get(..span.start as usize)?;
     let preceding = before.rsplit('\n').next()?;
     let mut output = String::new();
@@ -85,7 +86,7 @@ fn format_long_type(source: &str) -> Option<String> {
     }
     // Raw newlines inside literal types are part of the type's value. Only
     // syntax whitespace gains the enclosing field's two-space indentation.
-    append_indented(&mut output, value, span.start, &quoted.0)?;
+    append_indented(&mut output, value, span.start, &quoted)?;
     Some(output)
 }
 

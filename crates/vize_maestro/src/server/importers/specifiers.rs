@@ -1,20 +1,18 @@
 //! Static module specifiers that can make an open script depend on a file.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{
-    CallExpression, ExportAllDeclaration, ExportNamedDeclaration, Expression, ImportDeclaration,
-    ImportExpression, StringLiteral, TSExternalModuleReference, TSImportType,
-};
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::ast::{Expression, StringLiteral};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_l0::{String, ToCompactString};
+
+use crate::ast_hooks::{self, Next, Node};
 
 pub(super) fn collect(source: &str, source_type: SourceType) -> Vec<String> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, source_type).parse();
     let mut collector = Collector::default();
-    collector.visit_program(&parsed.program);
+    ast_hooks::walk_program(&parsed.program, &mut |node, _| collector.on(node));
     collector.specifiers
 }
 
@@ -32,45 +30,30 @@ impl Collector {
     }
 }
 
-impl<'a> Visit<'a> for Collector {
-    fn visit_import_declaration(&mut self, declaration: &ImportDeclaration<'a>) {
-        self.push(&declaration.source);
-        walk::walk_import_declaration(self, declaration);
-    }
-
-    fn visit_export_named_declaration(&mut self, declaration: &ExportNamedDeclaration<'a>) {
-        if let Some(source) = &declaration.source {
-            self.push(source);
+impl Collector {
+    fn on(&mut self, node: Node<'_, '_>) -> Next {
+        match node {
+            Node::ImportDeclaration(declaration) => self.push(&declaration.source),
+            Node::ExportNamed(declaration) => {
+                if let Some(source) = &declaration.source {
+                    self.push(source);
+                }
+            }
+            Node::ExportAll(declaration) => self.push(&declaration.source),
+            Node::Import(expression) => {
+                if let Expression::StringLiteral(source) = &expression.source {
+                    self.push(source);
+                }
+            }
+            Node::Call(expression) => {
+                if let Some(source) = expression.common_js_require() {
+                    self.push(source);
+                }
+            }
+            Node::TsImportType(import_type) => self.push(&import_type.source),
+            Node::TsExternalModuleReference(reference) => self.push(&reference.expression),
+            _ => {}
         }
-        walk::walk_export_named_declaration(self, declaration);
-    }
-
-    fn visit_export_all_declaration(&mut self, declaration: &ExportAllDeclaration<'a>) {
-        self.push(&declaration.source);
-        walk::walk_export_all_declaration(self, declaration);
-    }
-
-    fn visit_import_expression(&mut self, expression: &ImportExpression<'a>) {
-        if let Expression::StringLiteral(source) = &expression.source {
-            self.push(source);
-        }
-        walk::walk_import_expression(self, expression);
-    }
-
-    fn visit_call_expression(&mut self, expression: &CallExpression<'a>) {
-        if let Some(source) = expression.common_js_require() {
-            self.push(source);
-        }
-        walk::walk_call_expression(self, expression);
-    }
-
-    fn visit_ts_import_type(&mut self, import_type: &TSImportType<'a>) {
-        self.push(&import_type.source);
-        walk::walk_ts_import_type(self, import_type);
-    }
-
-    fn visit_ts_external_module_reference(&mut self, reference: &TSExternalModuleReference<'a>) {
-        self.push(&reference.expression);
-        walk::walk_ts_external_module_reference(self, reference);
+        Next::Children
     }
 }
