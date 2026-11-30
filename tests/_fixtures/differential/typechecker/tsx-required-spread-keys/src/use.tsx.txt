@@ -50,3 +50,6 @@ export const bigintKind = <BigintProps kind={1n} a={1} />
 export const bigintMixed = <BigintProps kind={1n} a={1} b={2} />
 export const undefinedTypo = <RequiredProps count={1} typo={undefined} />
 export const undefinedTypoUnion = <UnionProps a={1} typo={undefined} />
+import ClassNumberProps from './ClassNumberProps.vue'
+export const classNumber = <ClassNumberProps a={1} class={3} />
+export const classWrong = <ClassNumberProps a={1} class="wrong" />

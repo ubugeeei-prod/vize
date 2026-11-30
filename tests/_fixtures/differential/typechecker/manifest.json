@@ -73676,7 +73676,7 @@
         {
           "path": "tsx-required-spread-keys/src/use.tsx.txt",
           "role": "issue-authored-tsx-required-spread-keys-regression",
-          "sha256": "4c754179c84bb0f86e615062a25ac3544e4807286b246cdb10889a5784632144"
+          "sha256": "0efa7e707d05557efe30d3bbee277560e479d1553477e823387eacd8f4870728"
         },
         {
           "path": "tsx-required-spread-keys/src/BigintProps.vue.txt",
@@ -73692,6 +73692,11 @@
           "path": "tsx-required-spread-keys/src/keys.ts.txt",
           "role": "unique-symbol-discriminant-module",
           "sha256": "e598250d5409f8f7fac2a7e8a8cf312896240175d0c3a3f56c08fb8d29423f57"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/ClassNumberProps.vue.txt",
+          "role": "member-declared-class-union-props-component",
+          "sha256": "43b281e049a820692bba7f259afe551e18283bae9aec0b3dca2db5e1cec05c98"
         }
       ],
       "dialectCoverage": {

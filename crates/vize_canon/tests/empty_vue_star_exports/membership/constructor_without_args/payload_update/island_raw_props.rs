@@ -63,9 +63,7 @@ pub(super) fn preamble_before(current: &str) -> String {
         .as_array()
         .unwrap()
         .iter()
-        .fold(current, |current, file| {
-            restore_if_current(current, file)
-        })
+        .fold(current, |current, file| restore_if_current(current, file))
 }
 
 #[cfg(test)]

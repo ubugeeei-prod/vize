@@ -24,10 +24,14 @@ macro_rules! reported {
     };
 }
 
-const FILES: [(&str, &str); 12] = [
+const FILES: [(&str, &str); 13] = [
     ("tsconfig.json", reported!("tsconfig.json.txt")),
     ("tsconfig.exact.json", reported!("tsconfig.exact.json.txt")),
     ("src/BigintProps.vue", reported!("src/BigintProps.vue.txt")),
+    (
+        "src/ClassNumberProps.vue",
+        reported!("src/ClassNumberProps.vue.txt"),
+    ),
     ("src/ClassProps.vue", reported!("src/ClassProps.vue.txt")),
     ("src/KebabProps.vue", reported!("src/KebabProps.vue.txt")),
     ("src/KindProps.vue", reported!("src/KindProps.vue.txt")),
@@ -64,12 +68,14 @@ const EXPECTED: [&str; 14] = [
 
 /// Unique-symbol and bigint discriminants keep the per-member check, and an
 /// undeclared key stays an error with an `undefined` value. vue-tsc reports
-/// these rows at a later column.
-const TAIL: [&str; 4] = [
+/// these rows at a later column. A `class` prop declared by one member keeps
+/// its type there, at the same position as vue-tsc.
+const TAIL: [&str; 5] = [
     "src/use.tsx(48,29) TS2322",
     "src/use.tsx(50,29) TS2322",
     "src/use.tsx(51,55) TS2322",
     "src/use.tsx(52,53) TS2322",
+    "src/use.tsx(55,28) TS2322",
 ];
 
 /// The optional camel and kebab spread, whose code depends on the config.
