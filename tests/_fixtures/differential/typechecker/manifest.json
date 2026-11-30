@@ -72505,6 +72505,124 @@
       }
     },
     {
+      "id": "typechecker/script-syntax-isolation/unfinished-scripts",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::virtual_project::content_mapper::unfinished_script_tests::an_unfinished_script_ends_its_module_and_is_mapped_whole",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "script-syntax-isolation/tsconfig.json.txt",
+          "sha256": "97214b3ae1eb2c73d3d02eda2dcf110b58408621409a2d1043b32f88b921638a"
+        },
+        {
+          "file": "src/Block.vue",
+          "path": "script-syntax-isolation/Block.vue.txt",
+          "sha256": "eebf98d56ebd7209be53db1de75ffe862a581d83f09463115c837c9f74433194"
+        },
+        {
+          "file": "src/Blocks.vue",
+          "path": "script-syntax-isolation/Blocks.vue.txt",
+          "sha256": "5d419a76de37c75637364ead84defc8cebda491ddbf7aa3b8a94a26895a2983a"
+        },
+        {
+          "file": "src/BothBlocks.vue",
+          "path": "script-syntax-isolation/BothBlocks.vue.txt",
+          "sha256": "f96184a35e597e678fd42d5b7e54a6baf002c66463274446bfc3aa11c973c8e1"
+        },
+        {
+          "file": "src/Call.vue",
+          "path": "script-syntax-isolation/Call.vue.txt",
+          "sha256": "b46fe909ffaca6a653ebccb97375baa3450edb9c0a1372967b774d18dff6e95b"
+        },
+        {
+          "file": "src/Class.vue",
+          "path": "script-syntax-isolation/Class.vue.txt",
+          "sha256": "40f940a0487084228633d08345b20169818342b2cb5a1b861fc31605e6496c99"
+        },
+        {
+          "file": "src/Element.vue",
+          "path": "script-syntax-isolation/Element.vue.txt",
+          "sha256": "46430ca81352b2ad6647fdddbadfe0be60e0974f2859d84f87d69cb494fd94e1"
+        },
+        {
+          "file": "src/ExtraBrace.vue",
+          "path": "script-syntax-isolation/ExtraBrace.vue.txt",
+          "sha256": "cdbcd134e852d51a3874f101155cd2bd5132c4a8937a2efe888e1ad4e965910b"
+        },
+        {
+          "file": "src/Fragment.vue",
+          "path": "script-syntax-isolation/Fragment.vue.txt",
+          "sha256": "f24089af5971c6fc878b14a3937f3eda8d56c2cdceec1968c6ad6d27e422bf98"
+        },
+        {
+          "file": "src/GenericArrow.vue",
+          "path": "script-syntax-isolation/GenericArrow.vue.txt",
+          "sha256": "23b4bb4763a64c9b5415547559fedfc114bc105da0ddb27bcad693d5db20a672"
+        },
+        {
+          "file": "src/Initializer.vue",
+          "path": "script-syntax-isolation/Initializer.vue.txt",
+          "sha256": "3460d9ebdad8e909d63db76d7860c5c5aa5b9aac7f1cf106fdaba2fb44399538"
+        },
+        {
+          "file": "src/Member.vue",
+          "path": "script-syntax-isolation/Member.vue.txt",
+          "sha256": "13be6eeda60687836efc08094053fb68d082e164eed983ce9d7e6ce4a628d373"
+        },
+        {
+          "file": "src/OptionsDefault.vue",
+          "path": "script-syntax-isolation/OptionsDefault.vue.txt",
+          "sha256": "66a69740d35c1c105c506e6003fb0434213978e8ebbfd903bf120c8ff05fb56c"
+        },
+        {
+          "file": "src/PlainElement.vue",
+          "path": "script-syntax-isolation/PlainElement.vue.txt",
+          "sha256": "7dccfbf37557e2ab383ca19a7e697dca263555e3646216f5af4d5be1cb958f0d"
+        },
+        {
+          "file": "src/PlainScript.vue",
+          "path": "script-syntax-isolation/PlainScript.vue.txt",
+          "sha256": "61d6f8cf62b8074b2440cf2920939eabb6af86425baaed676046333a0aa24361"
+        },
+        {
+          "file": "src/PugTemplate.vue",
+          "path": "script-syntax-isolation/PugTemplate.vue.txt",
+          "sha256": "a2e66acafb2a256d211cc2b567f1dbbfdc12f3e0b27872f0836f56e7d6e07f56"
+        },
+        {
+          "file": "src/Text.vue",
+          "path": "script-syntax-isolation/Text.vue.txt",
+          "sha256": "694a4f86b47f4fab3099c0deb921ec3cd7827929ec019a0dd0cb6bcf7d715323"
+        },
+        {
+          "file": "src/TypeLiteral.vue",
+          "path": "script-syntax-isolation/TypeLiteral.vue.txt",
+          "sha256": "a03109f8a59a83fdfda4c148eee26b4f3f6a98dc3c046979a5e62a00167710bc"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx",
+              "js",
+              "jsx"
+            ],
+            "selector": "batch::virtual_project::content_mapper::unfinished_script_tests::an_unfinished_script_ends_its_module_and_is_mapped_whole; a script that does not parse ends its Content Mapper module and is mapped whole, so its syntax errors keep the positions of the same text in a module. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/script-vapor-setup/checked-as-setup",
       "state": "active",
       "targets": [
