@@ -266,7 +266,10 @@ mod tests {
                 } else if *name == "Element" {
                     // Three occurrences belong to the helper's own generic
                     // parameter. Only the remaining DOM references qualify.
-                    assert_eq!(output.matches("__Element").count(), 3);
+                    assert_eq!(
+                        output.matches("__Element").count(),
+                        original.matches("__Element").count() + 3
+                    );
                     assert_eq!(exact_qualified_count(&output, name), original_count - 3);
                 } else {
                     assert_eq!(
