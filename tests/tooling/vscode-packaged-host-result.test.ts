@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { readPinnedCreateVueHostResult } from "../../editors/vscode/test/pinned-create-vue-host-result.mjs";
+import { readPinnedCreateVueHostResult } from "../../editors/vscode/test/pinned-create-vue-host-result.ts";
 
 test("packaged host result proves the pinned create-vue diagnostic transition", () => {
   const resultDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-create-vue-host-result-"));

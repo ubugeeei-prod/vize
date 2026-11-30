@@ -17,10 +17,17 @@ pub(super) use probes::PassthroughProbes;
 use resolution::{is_file, resolve_relative_passthrough_module};
 
 impl VirtualProject {
+    /// Mirrored JavaScript the program has as a root. A declaration mirrored
+    /// beside a file answers every import of it, and TypeScript's own include
+    /// expansion drops the JavaScript of such a pair.
     pub(super) fn javascript_passthrough_files(&self) -> impl Iterator<Item = &Path> {
         self.passthrough_files
             .keys()
             .filter(|path| is_javascript_passthrough(path))
+            .filter(|path| {
+                declaration_sibling(path)
+                    .is_none_or(|sibling| !self.passthrough_files.contains_key(&sibling))
+            })
             .map(PathBuf::as_path)
     }
 }
@@ -198,15 +205,18 @@ fn normalize_existing_path(path: &Path) -> PathBuf {
 }
 
 fn adjacent_declaration_path(path: &Path, probes: Option<&PassthroughProbes>) -> Option<PathBuf> {
-    let extension = path.extension().and_then(|extension| extension.to_str())?;
-    let declaration_extension = match extension {
+    let candidate = declaration_sibling(path)?;
+    is_file(probes, &candidate).then(|| normalize_existing_path(&candidate))
+}
+
+fn declaration_sibling(path: &Path) -> Option<PathBuf> {
+    let declaration_extension = match path.extension()?.to_str()? {
         "js" | "jsx" => "d.ts",
         "mjs" => "d.mts",
         "cjs" => "d.cts",
         _ => return None,
     };
-    let candidate = path.with_extension(declaration_extension);
-    is_file(probes, &candidate).then(|| normalize_existing_path(&candidate))
+    Some(path.with_extension(declaration_extension))
 }
 
 fn is_javascript_passthrough(path: &Path) -> bool {
@@ -214,6 +224,9 @@ fn is_javascript_passthrough(path: &Path) -> bool {
         .and_then(|extension| extension.to_str())
         .is_some_and(|extension| matches!(extension, "js" | "jsx" | "mjs" | "cjs"))
 }
+
+#[cfg(test)]
+mod root_tests;
 
 #[cfg(test)]
 mod tests {

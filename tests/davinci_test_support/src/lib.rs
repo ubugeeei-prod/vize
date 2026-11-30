@@ -5,6 +5,7 @@
 
 pub mod corpus;
 pub mod evidence_renames;
+pub mod golden_capture;
 pub mod schema;
 pub mod surface_fixture;
 

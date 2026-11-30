@@ -80,7 +80,9 @@ function readScorecard(): Scorecard {
 }
 
 function taskCommand(name: string): string {
-  const entry = testAndBenchmarkTasks[name] as { command?: string } | undefined;
+  const entry = (testAndBenchmarkTasks as Readonly<Record<string, unknown>>)[name] as
+    | { command?: string }
+    | undefined;
   assert.ok(entry?.command, `missing task ${name}`);
   return entry.command;
 }

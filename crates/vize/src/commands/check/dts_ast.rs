@@ -41,6 +41,38 @@ pub(super) fn parse_interface_members_content(
     interface.members.clone()
 }
 
+/// What a declaration's `GlobalComponents` holds.
+pub(super) struct GlobalComponents {
+    /// Its own members, `(name, type text)`.
+    pub(super) own: Vec<(String, String)>,
+    /// The names it inherits from interfaces local to the file (Nuxt's
+    /// `_GlobalComponents`).
+    pub(super) inherited: Vec<String>,
+}
+
+pub(super) fn parse_global_components_content(content: &str) -> GlobalComponents {
+    let interfaces = collect_interfaces(content);
+    let own = interfaces
+        .get("GlobalComponents")
+        .map(|interface| interface.members.clone())
+        .unwrap_or_default();
+    let mut members = Vec::new();
+    collect_interface_members_recursive(
+        "GlobalComponents",
+        &interfaces,
+        &mut Vec::new(),
+        &mut members,
+    );
+    // A member of the interface itself is collected first and shadows an
+    // inherited one of the same name.
+    let inherited = members
+        .into_iter()
+        .skip(own.len())
+        .map(|(name, _)| name)
+        .collect();
+    GlobalComponents { own, inherited }
+}
+
 pub(super) fn parse_global_component_members_content(content: &str) -> Vec<(String, String)> {
     let interfaces = collect_interfaces(content);
     let mut members = Vec::new();

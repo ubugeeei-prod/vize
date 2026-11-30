@@ -47,16 +47,23 @@ export function isStyleSrcModuleId(id: string): boolean {
 /**
  * The src file's own path for a `<style src>` module requested root-relative
  * (a production import), relative to the root (Nuxt's inline style entries)
- * or through `/@fs`.
+ * or through `/@fs`. A dev URL is relative to the root Vite serves, which is
+ * the source directory of a Nuxt project.
  */
-export function resolveStyleSrcModuleId(id: string, root: string): string {
+export function resolveStyleSrcModuleId(id: string, root: string, viteRoot = root): string {
   const start = id.indexOf("?");
   let file = id.slice(0, start);
   if (file.startsWith("/@fs/")) file = file.slice("/@fs".length);
-  const physical =
-    path.isAbsolute(file) && fs.existsSync(file)
-      ? file
-      : path.resolve(root, file.replace(/^\//, ""));
+  let physical = file;
+  if (!path.isAbsolute(file) || !fs.existsSync(file)) {
+    const relative = file.replace(/^\//, "");
+    const served = path.resolve(viteRoot, relative);
+    const emitted = new URLSearchParams(id.slice(start + 1)).has("vize-root-relative");
+    physical =
+      !emitted && viteRoot !== root && fs.existsSync(served)
+        ? served
+        : path.resolve(root, relative);
+  }
   return `${physical.split(path.sep).join("/")}${id.slice(start)}`;
 }
 
@@ -84,9 +91,9 @@ export function createStyleVirtualId(id: string): string {
 }
 
 /** Give Vite's CSS resolvers a physical origin without changing emitted imports. */
-export function resolveStyleVirtualId(id: string, root: string): string {
+export function resolveStyleVirtualId(id: string, root: string, viteRoot = root): string {
   // A `<style src>` module resolves to its src file.
-  if (isStyleSrcModuleId(id)) return resolveStyleSrcModuleId(id, root);
+  if (isStyleSrcModuleId(id)) return resolveStyleSrcModuleId(id, root, viteRoot);
   const styleId = createStyleVirtualId(id);
   const queryStart = styleId.indexOf("?");
   const marker = styleId.slice(0, queryStart).lastIndexOf(STYLE_MARKER);

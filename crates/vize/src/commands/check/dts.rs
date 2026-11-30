@@ -40,6 +40,21 @@ pub(super) fn parse_interface_members_with_rewritten_imports(
     )
 }
 
+/// A declaration's `GlobalComponents`, its own members' imports made absolute.
+pub(super) fn parse_global_components_with_rewritten_imports(
+    path: &Path,
+) -> Result<dts_ast::GlobalComponents, std::io::Error> {
+    let content = read_dts(path)?;
+    let source_dir = path.parent().unwrap_or_else(|| Path::new("."));
+    let import_aliases = collect_import_type_aliases(content.as_str(), source_dir);
+    let mut components = dts_ast::parse_global_components_content(&content);
+    for (_, type_annotation) in &mut components.own {
+        *type_annotation =
+            normalize_rewritten_type(type_annotation.as_str(), source_dir, &import_aliases);
+    }
+    Ok(components)
+}
+
 pub(super) fn parse_global_component_members_with_rewritten_imports(
     path: &Path,
 ) -> Result<Vec<(String, String)>, std::io::Error> {

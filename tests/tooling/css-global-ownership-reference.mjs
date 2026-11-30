@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { frozenCorpus, root, sha256 } from "./css-external-target-reference.mjs";
+import { frozenCorpus, root, sha256 } from "./css-external-target-reference.ts";
 import { compoundTransition } from "./css-global-compound-transition.mjs";
 
 export { root, sha256 };

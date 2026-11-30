@@ -49,6 +49,9 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         container_span: Span,
     ) -> Option<TemplateChildNode<'a>> {
         match unwrap_parens(expr) {
+            Expression::JSXElement(_) | Expression::JSXFragment(_) => {
+                self.lower_jsx_expression(expr)
+            }
             Expression::LogicalExpression(logical) => {
                 if logical.operator != LogicalOperator::And {
                     // `||` / `??` are value coalescing, not conditional

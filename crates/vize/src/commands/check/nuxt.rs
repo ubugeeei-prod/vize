@@ -206,7 +206,7 @@ pub(in crate::commands::check) fn detect(
     options.auto_import_stubs.extend(collected);
     let mut external_template_bindings = external_template_bindings.into_iter().collect::<Vec<_>>();
     external_template_bindings.sort();
-    options.external_template_bindings = external_template_bindings;
+    options.external_template_bindings = external_template_bindings.into();
     path_aliases
 }
 

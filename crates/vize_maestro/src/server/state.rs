@@ -84,6 +84,8 @@ use crate::virtual_code::{VirtualCodeGenerator, VirtualDocuments};
 use config::host::ProjectModel;
 
 #[cfg(feature = "native")]
+pub(crate) use config::host::ConfigurationStorageLease;
+#[cfg(feature = "native")]
 pub(crate) use corsa_requests::{CorsaRequestScope, CorsaRequestStamp};
 pub use features::LspFeatureConfig;
 #[cfg(feature = "experimental-source-navigation")]

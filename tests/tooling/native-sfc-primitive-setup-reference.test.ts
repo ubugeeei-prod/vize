@@ -111,9 +111,10 @@ for (const [family, count] of [
           nativeSetupInvocations: 1,
           nativeRenders: 2,
         });
-        if (process.env[`VIZE_NATIVE_SFC_${prefix}_SETUP_RUNTIME_CAPTURE`]) {
+        const capture = process.env[`VIZE_NATIVE_SFC_${prefix}_SETUP_RUNTIME_CAPTURE`];
+        if (capture) {
           fs.writeFileSync(
-            process.env[`VIZE_NATIVE_SFC_${prefix}_SETUP_RUNTIME_CAPTURE`],
+            capture,
             JSON.stringify(
               {
                 schema: `vize.native-sfc.${family}-setup-runtime`,

@@ -62,7 +62,7 @@ export interface Props<T> extends Pick<Base<T>, 'value' | 'disabled'> {}
   try {
     const expected = vueTscDiagnostics(directory).sort(compareIdentity);
     assert.deepEqual(
-      expected.map((d) => d.code).sort((a, b) => a - b),
+      expected.map((d) => d.code).sort((a, b) => a! - b!),
       [2307, 2345],
     );
     assert.deepEqual(

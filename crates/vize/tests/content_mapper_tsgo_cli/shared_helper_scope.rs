@@ -108,6 +108,60 @@ fn standard_tsgo_keeps_helpers_inline_for_sources_outside_the_sdk_scope() {
     );
 }
 
+/// A package below the tsconfig may install its own `vize`. TypeScript then
+/// resolves that package's generated imports to the nearer install, which the
+/// project never qualified, so its sources keep inline helpers.
+#[test]
+fn standard_tsgo_keeps_helpers_inline_below_a_nearer_sdk_install() {
+    let Some(tsgo) = std::env::var_os(TSGO_ENV).map(std::path::PathBuf::from) else {
+        eprintln!("skipping nearer SDK install check: {TSGO_ENV} is not set");
+        return;
+    };
+    let cases_root = workspace_root().join("target/vize-tests/tests");
+    std::fs::create_dir_all(&cases_root).unwrap();
+    let project = tempfile::Builder::new()
+        .prefix("content-mapper-nearer-sdk-install-")
+        .tempdir_in(&cases_root)
+        .unwrap();
+    let root = project.path();
+    let pinned = root.join("packages/pinned");
+    for package in ["pinned", "plain"] {
+        for (path, contents) in &REPORTED[3..] {
+            let path = root.join("packages").join(package).join(&path[4..]);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
+        }
+    }
+    let mut config: serde_json::Value =
+        serde_json::from_str(reported!("tools/tsconfig.json")).unwrap();
+    config["include"] = serde_json::json!(["packages/*/src"]);
+    std::fs::write(
+        root.join("tsconfig.json"),
+        serde_json::to_vec_pretty(&config).unwrap(),
+    )
+    .unwrap();
+    for owner in [root, pinned.as_path()] {
+        install_mapper_manifest(owner);
+        install_helper_sdk(owner);
+    }
+    install_vue_package(root);
+
+    let output = check(&tsgo, root, "tsconfig.json");
+    assert_success(&output);
+    assert_eq!(
+        loaded_sdk_files(&pinned, &output),
+        Vec::<&str>::new(),
+        "sources below a nearer install must not import it: {}",
+        output_text(&output)
+    );
+    assert_eq!(
+        loaded_sdk_files(root, &output),
+        SHARED_SDK_FILES,
+        "sources that reach the qualified SDK must keep the shared helpers: {}",
+        output_text(&output)
+    );
+}
+
 /// Install every helper subpath and declaration exactly as published.
 fn install_helper_sdk(project: &Path) {
     let published = workspace_root().join("npm/cli");
