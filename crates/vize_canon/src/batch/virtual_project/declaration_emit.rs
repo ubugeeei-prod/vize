@@ -1,3 +1,4 @@
+mod sfc_aliases;
 mod tsx_shims;
 
 use std::ffi::OsString;

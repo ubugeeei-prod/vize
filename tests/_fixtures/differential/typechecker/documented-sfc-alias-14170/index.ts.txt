@@ -1,0 +1,4 @@
+import Component from "./Greeting.vue"
+
+/** Greets a user by name. */
+export const Greeting = Component

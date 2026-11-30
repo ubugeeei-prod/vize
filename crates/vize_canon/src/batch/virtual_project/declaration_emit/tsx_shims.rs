@@ -33,14 +33,18 @@ pub(super) fn rewrite_tsx_vue_shim_specifiers(
         let result = parser.parse();
         let mut collector = ModuleSpecifierCollector::default();
         collector.visit_program(&result.program);
-        collector
+        let mut rewrites = collector
             .specifiers
             .into_iter()
             .filter_map(|(start, end, path)| {
                 rewrite_tsx_vue_shim_specifier(path.as_str(), source_dir)
                     .map(|rewrite| (start, end, rewrite))
             })
-            .collect::<Vec<_>>()
+            .collect::<Vec<_>>();
+        if !serialize_setup_scoped_props && source_type.is_typescript() {
+            rewrites.extend(super::sfc_aliases::alias_annotations(&result.program));
+        }
+        rewrites
     } else {
         Vec::new()
     };
@@ -190,5 +194,49 @@ mod tests {
                 .get_original_offset(rewritten.code.find("after").unwrap() as u32),
             source.find("after").unwrap() as u32
         );
+    }
+}
+
+#[cfg(test)]
+mod sfc_alias_tests {
+    use super::*;
+
+    #[test]
+    fn direct_sfc_alias_keeps_its_imported_type_and_original_map() {
+        let source = "import Component from './Greeting.vue.ts';\n/** Greets 🦊. */\nexport const Greeting = Component;\nexport const count = 1;\n";
+        let rewritten =
+            rewrite_tsx_vue_shim_specifiers(source, SourceType::ts(), Path::new("."), false)
+                .expect("direct SFC alias needs an annotation");
+        assert_eq!(
+            rewritten.code,
+            "import Component from './Greeting.vue.ts';\n/** Greets 🦊. */\nexport const Greeting: typeof Component = Component;\nexport const count = 1;\n"
+        );
+        assert_eq!(
+            rewritten
+                .source_map
+                .pre_rewrite_text(&rewritten.code)
+                .as_deref(),
+            Some(source)
+        );
+        assert_eq!(
+            rewritten
+                .source_map
+                .get_original_offset(rewritten.code.find("count =").unwrap() as u32),
+            source.find("count =").unwrap() as u32
+        );
+    }
+
+    #[test]
+    fn alias_annotations_preserve_authored_types_and_nested_scopes() {
+        for source in [
+            "import Component from './Greeting.vue.ts'; export const Greeting: typeof Component = Component;",
+            "import Component from './ordinary.ts'; export const Greeting = Component;",
+            "import Component from './Greeting.vue.ts'; function f(Component: number) { const value = Component; return value; }",
+        ] {
+            assert!(
+                rewrite_tsx_vue_shim_specifiers(source, SourceType::ts(), Path::new("."), false)
+                    .is_none()
+            );
+        }
     }
 }

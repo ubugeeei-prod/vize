@@ -28,7 +28,9 @@ defineProps<PublicProps>()
             ),
             (
                 "src/index.ts",
-                r#"export { default as App } from "./App.vue";
+                r#"import Component from "./App.vue";
+/** A documented component alias. */
+export const App = Component;
 export type { PublicProps } from "./App.vue";
 "#,
             ),
