@@ -16,7 +16,8 @@ export interface Node {
 interface Block {
   content: string;
   lang?: string;
-  loc: { start: { offset: number } };
+  attrs: Record<string, string | true>;
+  loc: { start: { offset: number }; end: { offset: number } };
 }
 export interface TemplateNode {
   type: number;
@@ -106,6 +107,10 @@ export interface SetupScript {
   program: Node;
   /** Offset of the setup block's content in the SFC source. */
   start: number;
+  /** End of the setup content, immediately before its closing tag. */
+  end: number;
+  /** Vue 3.6's `<script vapor>` without a separate script or explicit `setup`. */
+  implicitVapor: boolean;
   /** Content of a sibling `<script>` block, if the SFC has one. */
   sibling: string | null;
 }
@@ -119,7 +124,31 @@ export function setupScript(source: string): SetupScript | null {
   return {
     program: sfc.babelParse(script.content, { sourceType: "module", plugins }).program,
     start: script.loc.start.offset,
+    end: script.loc.end.offset,
+    implicitVapor:
+      parsed.descriptor.script === null &&
+      script.attrs.vapor === true &&
+      script.attrs.setup === undefined,
     sibling: parsed.descriptor.script?.content ?? null,
+  };
+}
+
+/** Parse the valid script block containing an authored offset. */
+export function scriptAt(source: string, at: number): { program: Node; start: number } | null {
+  const sfc = compiler(),
+    parsed = sfc.parse(source);
+  if (parsed.errors.length) return null;
+  const block = [parsed.descriptor.script, parsed.descriptor.scriptSetup].find(
+    (candidate) =>
+      candidate !== null && at >= candidate.loc.start.offset && at < candidate.loc.end.offset,
+  );
+  if (!block) return null;
+  return {
+    program: sfc.babelParse(block.content, {
+      sourceType: "module",
+      plugins: block.lang?.endsWith("x") ? ["typescript", "jsx"] : ["typescript"],
+    }).program,
+    start: block.loc.start.offset,
   };
 }
 /** The parsed template root of a valid SFC; node offsets are SFC offsets. */

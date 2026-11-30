@@ -92,7 +92,7 @@ void test("an exception requires the exact reported call, valid source and mappe
     null,
   );
   assert.equal(
-    baselineIntentionalReason(finding, source.replace("from 'vue'", "from './custom'")),
+    mutableTemplateRefReason(finding, source.replace("from 'vue'", "from './custom'")),
     null,
   );
 });
