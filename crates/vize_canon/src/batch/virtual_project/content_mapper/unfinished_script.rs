@@ -68,9 +68,8 @@ pub(super) fn project(
         CONTENT_MAPPER_VIRTUAL_EXTENSION
     };
     // A script the parser recovers from may still be valid to the host.
-    let (mut ordered, unfinished): (Vec<_>, Vec<_>) = blocks().partition(|block| {
-        !crate::script_parse::parser_gives_up(&block.content, plain_typescript)
-    });
+    let (mut ordered, unfinished): (Vec<_>, Vec<_>) = blocks()
+        .partition(|block| !crate::script_parse::parser_gives_up(&block.content, plain_typescript));
     if unfinished.is_empty() {
         return None;
     }
