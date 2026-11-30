@@ -1,0 +1,26 @@
+import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+const count = 1;
+const limit = 2;
+
+export default {
+  __name: 'Layout',
+  setup(__props) {
+
+
+return (_ctx, _cache) => {
+  return (_openBlock(), _createElementBlock("section", null, [
+    _createElementVNode("p", { title: "</b>" }, _toDisplayString("</b>") + " " + _toDisplayString(count <limit), 1 /* TEXT */),
+    (_openBlock(), _createElementBlock("svg", null, [
+      (_openBlock(), _createElementBlock("foreignObject", null, [
+        _createElementVNode("div", null, _toDisplayString(count))
+      ]))
+    ])),
+    _createElementVNode("ul", null, [
+      _createElementVNode("li", null, _toDisplayString(limit))
+    ])
+  ]))
+}
+}
+
+}

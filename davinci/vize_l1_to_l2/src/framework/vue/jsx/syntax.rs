@@ -55,7 +55,7 @@ impl<'a> JsxSyntaxFacts<'a> {
     }
 }
 
-impl SyntaxSink for JsxSyntaxFacts<'_> {
+impl SyntaxSink for &mut JsxSyntaxFacts<'_> {
     fn slot_range(&mut self, element: &ElementOp<'_>, authored: Span) {
         self.slot_ranges
             .push((core::ptr::from_ref(element).addr(), authored));

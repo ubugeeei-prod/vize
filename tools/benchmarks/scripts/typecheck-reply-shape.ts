@@ -16,13 +16,18 @@ import { sectionStarts, siteFamily, sourceText } from "./typecheck-cost-families
 import { familyLabel } from "./typecheck-cost-sites.ts";
 
 /** Virtual starts of one reply's tuples. */
-export type ShapeSidecar = { spans: number[]; ignoreGaps: number[]; directives: number[] };
+export type ShapeSidecar = {
+  spans: number[];
+  ignoreGaps: number[];
+  directives: number[];
+  mappings?: unknown[][];
+};
 export type FamilyShape = { spans: number; ignoreGaps: number; directives: number };
 
 const rows = (value: unknown): unknown[][] =>
   Array.isArray(value) ? value.filter((row): row is unknown[] => Array.isArray(row)) : [];
 
-export function shapeSidecar(result: Record<string, unknown>): ShapeSidecar {
+export function shapeSidecar(result: Record<string, unknown>, fullMappings = false): ShapeSidecar {
   const directives = rows(
     (result.diagnosticDirectives as { directives?: unknown } | undefined)?.directives,
   );
@@ -31,6 +36,7 @@ export function shapeSidecar(result: Record<string, unknown>): ShapeSidecar {
     spans: rows(result.mappings).map((row) => Number(row[0])),
     ignoreGaps: directives.filter(gap).map((row) => Number(row[2])),
     directives: directives.filter((row) => !gap(row)).map((row) => Number(row[2])),
+    ...(fullMappings ? { mappings: rows(result.mappings) } : {}),
   };
 }
 

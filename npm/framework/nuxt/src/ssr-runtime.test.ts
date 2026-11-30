@@ -1,7 +1,72 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 
-import { externalizeVueRuntimeForNuxtSsr } from "./ssr-runtime.ts";
+import { dedupeVueRuntimePackages, externalizeVueRuntimeForNuxtSsr } from "./ssr-runtime.ts";
+
+const RUNTIME = ["@vue/reactivity", "@vue/runtime-core", "@vue/runtime-dom", "@vue/shared"];
+
+/** The dedupe list for a project whose `node_modules` holds these package directories. */
+function dedupeFor(packages: readonly string[], links: Readonly<Record<string, string>> = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-nuxt-dedupe-"));
+  try {
+    fs.writeFileSync(path.join(root, "package.json"), "{}");
+    for (const name of packages) {
+      const directory = path.join(root, "node_modules", name);
+      fs.mkdirSync(directory, { recursive: true });
+      fs.writeFileSync(path.join(directory, "package.json"), "{}");
+    }
+    for (const [link, target] of Object.entries(links)) {
+      const from = path.join(root, "node_modules", link);
+      fs.mkdirSync(path.dirname(from), { recursive: true });
+      fs.symlinkSync(path.join(root, "node_modules", target), from, "junction");
+    }
+    const vite: { resolve?: { dedupe?: string[] } } = { resolve: { dedupe: ["existing", "vue"] } };
+    dedupeVueRuntimePackages(vite, root);
+    return vite.resolve?.dedupe;
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+void test("Vue's packages are deduped where the project resolves Vue's own copies", () => {
+  assert.deepEqual(dedupeFor(["vue", ...RUNTIME]), ["existing", "vue", ...RUNTIME]);
+});
+
+void test("a project copy of @vue/shared that Vue does not use is not deduped", () => {
+  assert.deepEqual(
+    dedupeFor([
+      "vue",
+      ...RUNTIME,
+      ...["reactivity", "runtime-core", "runtime-dom"].map(
+        (name) => `@vue/${name}/node_modules/@vue/shared`,
+      ),
+      "vue/node_modules/@vue/shared",
+    ]),
+    ["existing", "vue", "@vue/reactivity", "@vue/runtime-core", "@vue/runtime-dom"],
+  );
+});
+
+void test("packages that only Vue's runtime can resolve are not deduped", () => {
+  const store = (name: string) => `.pnpm/${name.replace("/", "+")}/node_modules`;
+  assert.deepEqual(
+    dedupeFor(
+      ["vue", ...RUNTIME].map((name) => `${store(name)}/${name}`),
+      {
+        vue: `${store("vue")}/vue`,
+        [`${store("vue")}/@vue/runtime-dom`]: `${store("@vue/runtime-dom")}/@vue/runtime-dom`,
+        [`${store("@vue/runtime-dom")}/@vue/shared`]: `${store("@vue/shared")}/@vue/shared`,
+      },
+    ),
+    ["existing", "vue"],
+  );
+});
+
+void test("a project without Vue adds only the package it names", () => {
+  assert.deepEqual(dedupeFor(RUNTIME), ["existing", "vue"]);
+});
 
 void test("Nuxt SSR build shares external Vue with Vize SFC chunks", () => {
   const nitroRuntime = /^nitro\/runtime$/;

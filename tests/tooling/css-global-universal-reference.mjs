@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { root, sha256 } from "./css-external-target-reference.mjs";
+import { root, sha256 } from "./css-external-target-reference.ts";
 
 export const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-7976-universal");
 

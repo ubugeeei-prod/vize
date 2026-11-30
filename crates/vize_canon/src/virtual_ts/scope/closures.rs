@@ -20,29 +20,6 @@ use super::root_owner_packets::RootOwnerPackets;
 use super::slot_outlet_props::{SlotOutletChecks, generate_scope_slot_outlet_checks};
 use super::vif_guard::common_vif_guard_prefix_outside_v_for_scope;
 
-pub(crate) fn generate_scope_closures(
-    ts: &mut crate::virtual_ts::TextBuf,
-    mappings: &mut ScopeMappings<'_>,
-    semantic_links: &mut Vec<VizeSemanticLink>,
-    summary: &Croquis,
-    template_binding_access: &TemplateBindingAccess,
-    template_offset: u32,
-    (options, parses): (
-        ScopeGenerationOptions<'_, '_>,
-        Option<&vize_croquis::script_parser::ScriptParses<'_>>,
-    ),
-) {
-    emit_scope_closures(
-        ts,
-        mappings,
-        semantic_links,
-        summary,
-        template_binding_access,
-        template_offset,
-        (options, true, parses),
-    );
-}
-
 pub(super) fn emit_scope_closures(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut ScopeMappings<'_>,

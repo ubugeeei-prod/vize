@@ -1,0 +1,15 @@
+<script setup lang="ts">
+const count: number = 1
+const limit: number = 2
+</script>
+
+<template>
+  <section>
+    <!-- a comment may hold </i> -->
+    <p title="</b>">{{ "</b>" }} {{ count <limit }}</p>
+    <svg><foreignObject><div>{{ count }}</div></foreignObject></svg>
+    <ul>
+      <li>{{ limit }}</li>
+    </ul>
+  </section>
+</template>

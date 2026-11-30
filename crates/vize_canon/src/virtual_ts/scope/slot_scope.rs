@@ -464,7 +464,7 @@ mod tests {
     fn incomplete_dynamic_slot_name_keeps_payload_lookup_parseable() {
         assert_eq!(
             dynamic_slot_name_binding("  ", "__slot_name", "names.").as_str(),
-            "  const __slot_name = { name: (names. x) } as const;\n"
+            "  const __slot_name = { name: (((names. x) as any)) } as const;\n"
         );
     }
 }

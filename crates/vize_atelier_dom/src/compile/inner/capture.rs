@@ -1,4 +1,5 @@
 use crate::compile::for_alias_spans::locate_for_composed_map;
+use crate::compile::recorded_map::RecordedMap;
 use vize_atelier_core::{
     CompilerError, RootNode,
     codegen::{
@@ -106,6 +107,38 @@ pub(in crate::compile) fn compile_template_inner_with_sections_captured<'a, C: C
     });
     let use_l2_emit = l2_refusal.is_none();
     let l2_custom_elements = custom_elements.clone();
+    // A map-requested compile records its template links while L2 emits, so
+    // it takes the lane a compile without a map takes.
+    let mut recorded_map_declined = false;
+    if use_l2_emit && codegen_opts.source_map && !C::RECORDING {
+        match crate::compile::recorded_map::try_recorded_map(
+            allocator,
+            source,
+            template_syntax,
+            &options,
+            &codegen_opts,
+            &l2_custom_elements,
+            (
+                hoisted_scope_id.as_deref(),
+                codegen_experimental_options.component_name.as_deref(),
+            ),
+            stage_options::SlotEmitPolicy {
+                strict_slot_params,
+                no_slotted,
+                development,
+            },
+            false,
+            &mut None,
+        ) {
+            RecordedMap::Emitted(result) => {
+                selection::record(Ok(()));
+                capture.finish(|| CaptureOutcome::Accepted);
+                return (root, errors.to_vec(), result);
+            }
+            RecordedMap::Declined => recorded_map_declined = true,
+            RecordedMap::Skipped => {}
+        }
+    }
     if use_l2_emit && !codegen_opts.source_map {
         if let Some(result) = stage_options::try_emit_l2_captured(
             allocator,
@@ -131,8 +164,11 @@ pub(in crate::compile) fn compile_template_inner_with_sections_captured<'a, C: C
         selection::record(Err(reason));
     }
 
-    let l2_emit_after_transform = (use_l2_emit && codegen_opts.source_map)
-        .then(|| (options.clone(), hoisted_scope_id.clone()));
+    // L2 already declined a map-requested template above; the compatibility
+    // generator emits it whole.
+    let l2_emit_after_transform =
+        (use_l2_emit && codegen_opts.source_map && !recorded_map_declined)
+            .then(|| (options.clone(), hoisted_scope_id.clone()));
     let experimental_component_name = codegen_experimental_options.component_name.clone();
     let transform_opts = stage_options::transform_options(&options);
     // Park the summary on the allocator so it shares the allocator lifetime.

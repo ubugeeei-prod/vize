@@ -87,9 +87,6 @@ impl<'a> LintHeader<'a> {
                 }
             }
             HeaderInner::Markup(element) => element.walk_attributes(&mut |attribute| {
-                if !attribute.is_plain_static() {
-                    return;
-                }
                 let name_range = attribute.name_range();
                 let name = attribute.lint_header_name(markup_source, name_range);
                 visitor(LintHeaderAttribute {

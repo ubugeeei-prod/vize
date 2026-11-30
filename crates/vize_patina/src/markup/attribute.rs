@@ -1,14 +1,9 @@
 //! [`MarkupAttribute`]: a written attribute.
 
-use super::jsx_names::{
-    jsx_attribute_binding_kind, jsx_attribute_name, jsx_static_value, jsx_value_is_dynamic,
-};
 use super::l2::L2Markup;
 use super::l2::surface::{attr_span, attr_value, token_range};
-use super::{l2_range, loc_to_range, span_to_range};
+use super::{l2_range, loc_to_range};
 use crate::ir::ByteRange;
-use oxc_ast::ast::JSXAttribute;
-use oxc_span::GetSpan;
 use std::marker::PhantomData;
 use vize_l2::op::Attribute;
 use vize_relief::AttributeNode;
@@ -16,10 +11,6 @@ use vize_relief::AttributeNode;
 #[derive(Clone, Copy)]
 enum MarkupAttributeInner<'a> {
     Relief(&'a AttributeNode<'a>),
-    Jsx {
-        node: &'a JSXAttribute<'a>,
-        offset: u32,
-    },
     L2 {
         attribute: &'a Attribute<'a>,
         doc: &'a L2Markup<'a>,
@@ -39,15 +30,6 @@ pub struct MarkupAttribute<'a> {
 }
 
 impl<'a> MarkupAttribute<'a> {
-    pub(crate) fn is_plain_static(&self) -> bool {
-        match self.inner {
-            MarkupAttributeInner::Jsx { node, .. } => {
-                jsx_attribute_binding_kind(node) == super::MarkupBindingKind::Attribute
-            }
-            _ => true,
-        }
-    }
-
     const fn from_inner(inner: MarkupAttributeInner<'a>) -> Self {
         Self {
             inner,
@@ -57,10 +39,6 @@ impl<'a> MarkupAttribute<'a> {
 
     pub(super) const fn from_relief(node: &'a AttributeNode) -> Self {
         Self::from_inner(MarkupAttributeInner::Relief(node))
-    }
-
-    pub(super) const fn from_jsx(node: &'a JSXAttribute<'a>, offset: u32) -> Self {
-        Self::from_inner(MarkupAttributeInner::Jsx { node, offset })
     }
 
     pub(super) const fn from_l2(attribute: &'a Attribute<'a>, doc: &'a L2Markup<'a>) -> Self {
@@ -91,7 +69,6 @@ impl<'a> MarkupAttribute<'a> {
     pub fn name(&self) -> &str {
         match self.inner {
             MarkupAttributeInner::Relief(node) => node.name,
-            MarkupAttributeInner::Jsx { node, .. } => jsx_attribute_name(&node.name),
             MarkupAttributeInner::L2 { attribute, .. } => attribute.name,
             MarkupAttributeInner::Surface { name, .. } => name,
         }
@@ -99,8 +76,7 @@ impl<'a> MarkupAttribute<'a> {
 
     /// Configured legacy hooks match the actual Relief node name, even when a
     /// caller canonicalized it while retaining its original source range.
-    /// OXC's ordinary name helper omits namespace prefixes, so other backends
-    /// retain the established complete source spelling when it is available.
+    /// L2 retains the complete source spelling when it is available.
     pub(super) fn lint_header_name<'s>(
         &'s self,
         source: &'s str,
@@ -125,7 +101,6 @@ impl<'a> MarkupAttribute<'a> {
     pub fn value(&self) -> Option<&'a str> {
         match self.inner {
             MarkupAttributeInner::Relief(node) => node.value.as_ref().map(|value| value.content),
-            MarkupAttributeInner::Jsx { node, .. } => jsx_static_value(node),
             MarkupAttributeInner::L2 { attribute, doc } => {
                 attribute.value.map(|value| doc.decode_attribute(value))
             }
@@ -137,19 +112,13 @@ impl<'a> MarkupAttribute<'a> {
 
     /// Whether the attribute value is dynamic.
     pub fn is_dynamic(&self) -> bool {
-        match self.inner {
-            MarkupAttributeInner::Jsx { node, .. } => jsx_value_is_dynamic(node.value.as_ref()),
-            MarkupAttributeInner::Relief(_)
-            | MarkupAttributeInner::L2 { .. }
-            | MarkupAttributeInner::Surface { .. } => false,
-        }
+        false
     }
 
     /// Attribute byte range.
     pub fn range(&self) -> ByteRange {
         match self.inner {
             MarkupAttributeInner::Relief(node) => loc_to_range(&node.loc),
-            MarkupAttributeInner::Jsx { node, offset } => span_to_range(node.span, offset),
             MarkupAttributeInner::L2 { attribute, .. } => l2_range(attribute.span),
             MarkupAttributeInner::Surface { attr, doc, .. } => {
                 l2_range(attr_span(doc.source, attr))
@@ -161,7 +130,6 @@ impl<'a> MarkupAttribute<'a> {
     pub fn name_range(&self) -> ByteRange {
         match self.inner {
             MarkupAttributeInner::Relief(node) => loc_to_range(&node.name_loc),
-            MarkupAttributeInner::Jsx { node, offset } => span_to_range(node.name.span(), offset),
             MarkupAttributeInner::L2 { attribute, .. } => ByteRange::new(
                 attribute.span.start,
                 attribute.span.start + attribute.name.len() as u32,

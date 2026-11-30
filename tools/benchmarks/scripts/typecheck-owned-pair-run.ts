@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { reapedChildCpuMs } from "./typecheck-command.mjs";
 import { TreeSampler } from "./lsp-vs-volar-metrics.ts";
+import { evictLinuxOsCaches, requestedOsCacheEviction } from "./typecheck-owned-os-cache.ts";
 import { GNU_TIME_FORMAT, parseGnuTime } from "./typecheck-corpus-pair-parse.ts";
 import {
   assertNativeReceipt,
@@ -57,6 +58,7 @@ export type Invocation = {
   native: NativeAuthority | null;
   timeoutMs: number;
   memory: boolean;
+  dropOsCaches?: boolean;
   probeEnv?: Record<string, string>;
 };
 
@@ -85,7 +87,7 @@ function nativeEvidence(directory: string, expected: NativeAuthority | null) {
 /** Every launched command gets fresh user cache; no output is parsed before raw files close. */
 export async function runOwnedInvocation(invocation: Invocation) {
   requireMeasurementRunner();
-  return runLinuxInvocation(invocation);
+  return runLinuxInvocation({ ...invocation, dropOsCaches: requestedOsCacheEviction() });
 }
 
 /** The same raw execution primitive used by finite Actions integration tests.
@@ -108,6 +110,7 @@ export async function runLinuxInvocation(invocation: Invocation) {
       NODE_OPTIONS: `--require=${hook}`,
       VIZE_PAIR_NATIVE_RECEIPTS: nativeDir,
     };
+    const osCacheEviction = invocation.dropOsCaches ? evictLinuxOsCaches(invocation.out) : null;
     const stdoutFile = join(invocation.out, "stdout.raw"),
       stderrFile = join(invocation.out, "stderr.raw");
     const stdout = openSync(stdoutFile, "wx"),
@@ -174,12 +177,14 @@ export async function runLinuxInvocation(invocation: Invocation) {
       cwd: realpathSync(invocation.cwd),
       cache: { path: cache.XDG_CACHE_HOME, emptyAtLaunch: true },
       controlledEnvironment: {
+        ...cache,
         NO_COLOR: "1",
         NUXT_TELEMETRY_DISABLED: "1",
         NODE_OPTIONS: env.NODE_OPTIONS,
         ...invocation.probeEnv,
       },
       memoryPass: invocation.memory,
+      osCacheEviction,
       wallMs,
       treeCpuMs: cpuBefore == null || cpuAfter == null ? null : cpuAfter - cpuBefore,
       nativeHook: { path: hook, sha256: sha256(readFileSync(hook)), includedInTiming: true },

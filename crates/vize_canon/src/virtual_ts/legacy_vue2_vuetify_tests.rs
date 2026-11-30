@@ -191,7 +191,7 @@ fn legacy_vue2_checks_external_values_with_loose_extra_attributes() {
         auto_import_stubs: vec![
             "declare const VDatePicker: { new (): { $props: { mini?: boolean } } };".into(),
         ],
-        external_template_bindings: vec!["VDatePicker".into()],
+        external_template_bindings: vec!["VDatePicker".into()].into(),
         ..Default::default()
     };
 
@@ -278,7 +278,7 @@ fn vue2_instance_members_are_declared_once() {
 fn legacy_external_inline_callbacks_keep_the_existing_loose_route() {
     let options = VirtualTsOptions {
         auto_import_stubs: vec!["declare const ExternalInput: any;".into()],
-        external_template_bindings: vec!["ExternalInput".into()],
+        external_template_bindings: vec!["ExternalInput".into()].into(),
         ..Default::default()
     };
     let legacy = legacy_virtual_ts(
@@ -296,7 +296,7 @@ fn legacy_external_inline_callbacks_keep_the_existing_loose_route() {
 fn legacy_local_import_shadow_keeps_the_original_strict_check_tail() {
     let options = VirtualTsOptions {
         auto_import_stubs: vec!["declare const ExternalInput: any;".into()],
-        external_template_bindings: vec!["ExternalInput".into()],
+        external_template_bindings: vec!["ExternalInput".into()].into(),
         ..Default::default()
     };
     let legacy = legacy_virtual_ts(

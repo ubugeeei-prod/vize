@@ -93,7 +93,11 @@ test("unknown failures, partial retirement, changed input, ignored config and ex
   ]) {
     const fixture = binaryFixture(t, mode);
     const retained = path.join(fixture.directory, "qualification.json");
-    assert.throws(() => qualifyBenchmarkConfig(fixture.binary, retained), undefined, mode);
+    assert.throws(
+      () => qualifyBenchmarkConfig(fixture.binary, retained),
+      () => true,
+      mode,
+    );
     if (mode !== "changed-binary") {
       const refused = JSON.parse(fs.readFileSync(retained, "utf8"));
       assert.equal(

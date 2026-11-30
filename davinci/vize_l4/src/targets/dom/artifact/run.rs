@@ -62,15 +62,15 @@ pub(super) fn emit_dom_observed<'f, P>(
     no_slotted: bool,
     development: bool,
 ) -> Result<DomEmitObservation, EmitError> {
-    emit_dom_observed_linked::<P, NoLinks>(
+    emit_dom_observed_into(
         lowered,
         facts,
         options,
         strict_slot_params,
         no_slotted,
         development,
+        &mut NoLinks,
     )
-    .map(|(observation, NoLinks)| observation)
 }
 
 /// The emitter's entry points the render function calls, per sink. Each
@@ -128,6 +128,8 @@ impl EmitBody for DomRecorded {
 
     #[inline]
     fn emit_root(cx: &mut EmitCx<'_, Self>, root: &Region<'_>) -> Result<(), EmitError> {
+        let source = cx.source;
+        cx.buf.links_mut().collect_loops(source, root);
         emit_root(cx, root)
     }
 
@@ -152,18 +154,21 @@ impl EmitBody for DomRecorded {
     }
 }
 
-/// [`emit_dom_observed`] with the render code's template links kept in `L`.
-/// Inlined into its callers so the non-recording render function is the one
-/// [`emit_dom_observed`] always compiled to.
+/// [`emit_dom_observed`] with the render code's template links put in
+/// `recorded`: an out-parameter, so a sink that keeps none does not move the
+/// observation to pair it with nothing. Inlined into its callers so the
+/// non-recording render function is the one [`emit_dom_observed`] always
+/// compiled to.
 #[inline(always)]
-pub(super) fn emit_dom_observed_linked<'f, P, L: EmitBody>(
+pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
     lowered: &'f Lowered<'_, P>,
     facts: &'f L2Analyses,
     options: &DomEmitOptions<'f>,
     strict_slot_params: bool,
     no_slotted: bool,
     development: bool,
-) -> Result<(DomEmitObservation, L), EmitError> {
+    recorded: &mut L,
+) -> Result<DomEmitObservation, EmitError> {
     if options.is_ts && !cfg!(feature = "typescript") {
         return Err(EmitError::unsupported(
             UnsupportedReason::TypeScriptLaneUnavailable,
@@ -360,7 +365,8 @@ pub(super) fn emit_dom_observed_linked<'f, P, L: EmitBody>(
     let helpers = cx.buf.helpers();
     let (buf, links) = cx.buf.into_parts();
     let code = buf.code.into_compact();
-    let observation = DomEmitObservation {
+    *recorded = links;
+    Ok(DomEmitObservation {
         emit: DomEmit {
             preamble,
             code,
@@ -376,6 +382,5 @@ pub(super) fn emit_dom_observed_linked<'f, P, L: EmitBody>(
         emit_visits,
         #[cfg(any(test, feature = "legacy-differential"))]
         patch_fact_entries,
-    };
-    Ok((observation, links))
+    })
 }
