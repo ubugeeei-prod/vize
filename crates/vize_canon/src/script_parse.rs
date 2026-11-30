@@ -62,6 +62,41 @@ pub(crate) fn collect_script_parse_diagnostics(
     diagnostics
 }
 
+/// Where TypeScript reports the syntax errors of a checked JavaScript block by
+/// itself: it reads the block as TypeScript, and the parser recovers from every
+/// error, so none is noticed in generated code.
+pub(crate) fn natively_reported_starts(
+    parses: Option<&ScriptParses<'_>>,
+    source: &str,
+    source_offset: u32,
+    lang: Option<&str>,
+) -> Vec<u32> {
+    let lang = if lang.map(str::trim) == Some("jsx") {
+        Some("tsx")
+    } else {
+        lang
+    };
+    let source_type = script_source_type(lang);
+    if with_shared_parse(parses, source, source_type, |parsed| parsed.panicked) {
+        return Vec::new();
+    }
+    collect_script_parse_diagnostics(parses, source, source_offset, lang)
+        .into_iter()
+        .map(|diagnostic| diagnostic.start)
+        .collect()
+}
+
+/// Whether the parser stops before the end of `source`, read as TypeScript or,
+/// unless `plain_typescript`, as TSX.
+pub(crate) fn parser_gives_up(source: &str, plain_typescript: bool) -> bool {
+    let source_type = if plain_typescript {
+        SourceType::ts()
+    } else {
+        SourceType::tsx()
+    };
+    with_shared_parse(None, source, source_type, |parsed| parsed.panicked)
+}
+
 /// Resolve the oxc [`SourceType`] for an SFC `<script>` block's `lang`.
 ///
 /// `<script lang="tsx">` / `<script lang="jsx">` must parse with JSX enabled so

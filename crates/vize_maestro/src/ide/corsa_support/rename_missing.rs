@@ -5,6 +5,7 @@ use tower_lsp::lsp_types::{
     OptionalVersionedTextDocumentIdentifier, Range, TextDocumentEdit, TextEdit, Url, WorkspaceEdit,
 };
 
+use super::rename_merge::{annotatable_edit_range, order_edits_by_position};
 use crate::ide::IdeContext;
 
 /// Keep the canonical rename answer, then append authored SFC edits for ranges
@@ -205,40 +206,6 @@ fn workspace_edit_touch_count(edit: &WorkspaceEdit, uri: &Url) -> usize {
     count
 }
 
-fn order_edits_by_position(mut edit: WorkspaceEdit) -> WorkspaceEdit {
-    if let Some(changes) = edit.changes.as_mut() {
-        for edits in changes.values_mut() {
-            edits.sort_by(|a, b| compare_ranges(&a.range, &b.range));
-        }
-    }
-
-    match edit.document_changes.as_mut() {
-        Some(DocumentChanges::Edits(edits)) => {
-            for edit in edits.iter_mut() {
-                sort_annotatable_edits(&mut edit.edits);
-            }
-        }
-        Some(DocumentChanges::Operations(operations)) => {
-            for operation in operations.iter_mut() {
-                if let DocumentChangeOperation::Edit(edit) = operation {
-                    sort_annotatable_edits(&mut edit.edits);
-                }
-            }
-        }
-        None => {}
-    }
-
-    edit
-}
-
-fn sort_annotatable_edits(edits: &mut [OneOf<TextEdit, AnnotatedTextEdit>]) {
-    edits.sort_by(|a, b| compare_ranges(&annotatable_edit_range(a), &annotatable_edit_range(b)));
-}
-
-fn compare_ranges(a: &Range, b: &Range) -> Ordering {
-    compare_positions(a.start, b.start).then(compare_positions(a.end, b.end))
-}
-
 fn ranges_overlap(a: Range, b: Range) -> bool {
     compare_positions(a.start, b.end).is_lt() && compare_positions(b.start, a.end).is_lt()
 }
@@ -248,13 +215,6 @@ fn compare_positions(
     b: tower_lsp::lsp_types::Position,
 ) -> Ordering {
     a.line.cmp(&b.line).then(a.character.cmp(&b.character))
-}
-
-fn annotatable_edit_range(edit: &OneOf<TextEdit, AnnotatedTextEdit>) -> Range {
-    match edit {
-        OneOf::Left(edit) => edit.range,
-        OneOf::Right(edit) => edit.text_edit.range,
-    }
 }
 
 #[cfg(test)]

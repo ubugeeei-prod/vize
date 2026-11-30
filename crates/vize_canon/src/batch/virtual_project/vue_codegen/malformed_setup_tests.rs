@@ -32,6 +32,7 @@ fn options() -> VueCodegenOptions<'static> {
         check_options: Default::default(),
         typed_router: None,
         preserve_unused_diagnostics: false,
+        check_javascript: false,
         configured_global_template_ref: Default::default(),
         options_api: false,
         preserve_authored_component: false,
@@ -71,6 +72,7 @@ fn project(source: &str) -> (GeneratedVueFile, GeneratedVueFile, serde_json::Val
         source,
         &descriptor,
         true,
+        false,
     );
     let generic_parameters =
         crate::virtual_ts::generic_parameters::GenericParameters::from_setup(source, &descriptor);
@@ -111,6 +113,7 @@ fn project(source: &str) -> (GeneratedVueFile, GeneratedVueFile, serde_json::Val
         semantic_links,
         prop_default_key_links,
         diagnostics: retained.diagnostics,
+        script_syntax_error: !retained.boundaries.is_empty(),
         typed_router_import: false,
         empty_module_exports: false,
         module_exports: None,

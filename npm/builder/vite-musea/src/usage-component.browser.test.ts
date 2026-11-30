@@ -29,6 +29,7 @@ void test(
   { skip: process.env.VIZE_MUSEA_NATIVE_BROWSER_TESTS !== "1" },
   async () => {
     const fixture = await usageComponentFixture();
+    const previewCustom = { name: "data-probe-state", value: "Live custom attribute" };
     const output = path.join(repository, "artifacts/musea-native-inline/usage-components");
     await mkdir(output, { recursive: true });
     const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "musea-usage-component-")));
@@ -91,27 +92,58 @@ void test(
           .getByRole("textbox", { name: "hasOwnProperty", exact: true })
           .fill(fixture.editedHasOwnProperty);
         await addProp(page, fixture.customName, fixture.customValue);
+        await addProp(page, previewCustom.name, previewCustom.value);
         await addProp(page, "__proto__", fixture.reservedValue);
         const props = {
           label: fixture.editedLabel,
           constructor: fixture.editedConstructor,
           hasOwnProperty: fixture.editedHasOwnProperty,
         };
-        const attrs = { [fixture.customName]: fixture.customValue };
+        const copiedAttrs = {
+          [fixture.customName]: fixture.customValue,
+          [previewCustom.name]: previewCustom.value,
+        };
         const values = Object.fromEntries([
           ...Object.entries(props),
-          ...Object.entries(attrs),
+          ...Object.entries(copiedAttrs),
           ["__proto__", fixture.reservedValue],
         ]);
-        const expected = { props, attrs };
-        await page.waitForFunction((serialized) => {
-          const frame = document.querySelector<HTMLIFrameElement>(".props-preview iframe");
-          return frame?.contentDocument?.querySelector("output")?.textContent === serialized;
-        }, JSON.stringify(expected));
-        observed.rendered = await page
-          .frameLocator(".props-preview iframe")
-          .locator("output")
-          .textContent();
+        const previewExpected = { props, attrs: { [previewCustom.name]: previewCustom.value } };
+        const copiedExpected = { props, attrs: copiedAttrs };
+        observed.previewExpected = previewExpected;
+        observed.copiedExpected = copiedExpected;
+        try {
+          await page.waitForFunction(
+            ({ serialized, excludedName }) => {
+              const frame = document.querySelector<HTMLIFrameElement>(".props-preview iframe");
+              const notice = document.querySelector(".props-preview-excluded");
+              return (
+                frame?.contentDocument?.querySelector("output")?.textContent === serialized &&
+                notice?.textContent?.includes(excludedName)
+              );
+            },
+            { serialized: JSON.stringify(previewExpected), excludedName: fixture.customName },
+          );
+        } finally {
+          // Keep the actual preview and raw values even when an assertion times out.
+          observed.previewState = await page.evaluate(() => {
+            const frame = document.querySelector<HTMLIFrameElement>(".props-preview iframe");
+            return {
+              rendered: frame?.contentDocument?.querySelector("output")?.textContent,
+              rawValues: document.querySelector(".props-json-code code")?.textContent,
+              excludedFields: document.querySelector(".props-preview-excluded")?.textContent,
+            };
+          });
+        }
+        const previewState = observed.previewState as {
+          rendered?: string;
+          rawValues?: string;
+          excludedFields?: string;
+        };
+        observed.rendered = previewState.rendered;
+        assert.deepEqual(JSON.parse(previewState.rendered!), previewExpected);
+        assert.ok(previewState.excludedFields?.includes(fixture.customName));
+        assert.ok(previewState.excludedFields?.includes("retained"));
         observed.values = JSON.parse((await page.locator(".props-json-code code").textContent())!);
         assert.deepEqual(observed.values, values);
         await page.locator(".props-copy-btn").click();
@@ -155,7 +187,7 @@ void test(
         }));
         const executed = observed.executed as { runtime: { error?: string }; rendered?: string };
         assert.equal(executed.runtime.error, undefined);
-        assert.deepEqual(JSON.parse(executed.rendered!), expected);
+        assert.deepEqual(JSON.parse(executed.rendered!), copiedExpected);
         await page.screenshot({
           path: path.join(output, `${vector.filename}.png`),
           fullPage: true,

@@ -13,6 +13,10 @@ use super::{IdeContext, helpers};
 
 #[cfg(feature = "native")]
 mod alias;
+#[cfg(feature = "native")]
+mod native_target;
+#[cfg(feature = "native")]
+pub(crate) use native_target::resolve_native_component_file;
 
 const MAX_REEXPORT_DEPTH: usize = 8;
 

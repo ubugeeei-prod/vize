@@ -3,12 +3,13 @@
 use serde::Serialize;
 use vize_l0::String as CompactString;
 
-/// The virtual extension every Vize transform output is parsed as.
+/// The virtual extension a generated Vue module is parsed as.
 ///
 /// TypeScript resolves the virtual syntax per transform response rather than
-/// from the package manifest, so this travels on the wire. Vize always emits
-/// `.tsx` because the generated module can contain a JSX render expression even
-/// when the authored `<script>` block has no JSX of its own.
+/// from the package manifest, so this travels on the wire. A generated module
+/// is always `.tsx` because it can contain a JSX render expression even when
+/// the authored `<script>` block has no JSX of its own. A script that does not
+/// parse is published in its own dialect instead.
 pub const CONTENT_MAPPER_VIRTUAL_EXTENSION: &str = ".tsx";
 pub const CONTENT_MAPPER_SFC_PARSE_ERROR_CODE: i32 = 100_001;
 pub const CONTENT_MAPPER_GENERATED_DIAGNOSTIC_CODE: i32 = 100_002;

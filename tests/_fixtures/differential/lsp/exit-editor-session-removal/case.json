@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "lsp/regression/exit-editor-session-removal",
+  "provenance": {
+    "fixCommit": "bdc1dfe51d505f5e27b886cd846b7a8e296dec70",
+    "inputOrigin": "The exit-temp-storage project, edited by repeated typechecked editor sessions.",
+    "contractOrigin": "A session's own removal of its editor storage can still be running on a worker thread when the process exits; a graceful exit must wait for it and leave only the empty sweep lock."
+  },
+  "files": [
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+    },
+    {
+      "source": "vite.config.mjs.txt",
+      "runtimePath": "vite.config.mjs",
+      "sha256": "c138d9d12e5ab8c9a0fc58af8865214331e783ab3d8b750cc243566dbff1a952"
+    },
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "src/App.vue",
+      "sha256": "46d0cadea03b8b1c3ff295dde8df202cdaf76794f4bed4c0c93c9727729bccb6"
+    }
+  ],
+  "entry": "src/App.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "initialDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 1,
+          "character": 6
+        },
+        "end": {
+          "line": 1,
+          "character": 11
+        }
+      },
+      "severity": 1,
+      "code": 2322,
+      "source": "vize/types",
+      "message": "Type 'number' is not assignable to type 'string'."
+    }
+  ],
+  "method": "textDocument/foldingRange",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "0b88519dd662703bc8eccafd5452f7c5f6ed81fe895444f954d2918c92a51e6a"
+  },
+  "scope": "The initial diagnostic packet proves the native checker ran; the storage contract is observed by the lsp_cli exit_storage test over repeated sessions."
+}

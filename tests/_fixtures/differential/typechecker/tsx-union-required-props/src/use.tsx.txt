@@ -1,0 +1,37 @@
+import ClassProps from './ClassProps.vue'
+import KebabProps from './KebabProps.vue'
+import KindProps from './KindProps.vue'
+import RequiredProps from './RequiredProps.vue'
+import UnionProps from './UnionProps.vue'
+
+declare const any: any
+declare const c: boolean
+declare const named: { a: number } | { b: number }
+declare const namedWrong: { a: number } | { b: string }
+declare const optional: { a?: number; b?: number }
+declare const optionalOther: { a: number; b?: number }
+declare const maybeCount: { count: number } | undefined
+
+export const one = <UnionProps a={1} />
+export const both = <UnionProps a={1} b={2} />
+export const bothUndefined = <UnionProps a={1} b={undefined} />
+export const namedSpread = <UnionProps {...named} />
+export const branchSpread = <UnionProps {...(c ? { a: 1 } : { b: 2 })} />
+export const optionalSpread = <UnionProps {...optionalOther} />
+export const anySpread = <UnionProps {...any} />
+export const anyRequired = <RequiredProps {...any} />
+export const kind = <KindProps kind="x" a={1} />
+export const kindUnion = <KindProps kind={c ? 'x' : 'y'} a={1} b={2} />
+export const kebab = <KebabProps foo-bar="x" a={1} />
+export const classAttr = <ClassProps class={['x']} b={1} />
+
+export const missing = <UnionProps />
+export const missingSpread = <UnionProps {...{}} />
+export const missingOptional = <UnionProps {...optional} />
+export const wrong = <UnionProps a={1} b="wrong" />
+export const wrongSpread = <UnionProps {...{ a: 1, b: 'wrong' }} />
+export const wrongNamed = <UnionProps {...namedWrong} />
+export const outside = <UnionProps a={1} z={3} />
+export const kindMixed = <KindProps kind="x" a={1} b={2} />
+export const kindMissing = <KindProps kind="x" b={2} />
+export const undefinedSpread = <RequiredProps {...maybeCount} />

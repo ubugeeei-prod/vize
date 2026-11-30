@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "lsp/regression/code-lens-immediate-requests",
+  "provenance": {
+    "fixCommit": "22176f14b1614fa31b5c08aa48038f82f3af76af",
+    "witnessPath": "crates/vize_maestro/src/server/handlers/tests/requests/document_facts.rs",
+    "witnessTest": "code_lenses_overtaking_an_open_or_an_edit_answer_the_current_text; highlights_overtaking_an_open_or_an_edit_answer_the_current_text",
+    "inputOrigin": "authored script setup SFC with two template-referenced bindings",
+    "contractOrigin": "The witnesses send codeLens and documentHighlight while the open is still waiting for its configuration; lsp/fix-history/code-lens-immediate-requests pins the same source's complete stdio responses. Folding is the completed request barrier here."
+  },
+  "files": [
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "App.vue",
+      "sha256": "f64b09393860110e174db37ebd9d72fb5856bd184c13d2886ed42e0ceff9a31e"
+    }
+  ],
+  "entry": "App.vue",
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false,
+    "codeLens": true
+  },
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "92368b6c8328da1378956ee2f6e9da916ccd98e231e4fa21963e6d612347755c"
+  },
+  "method": "textDocument/foldingRange",
+  "documentVersion": 1,
+  "scope": "authored input custody plus focused handler witnesses; no native adapter credit"
+}

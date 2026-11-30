@@ -136,8 +136,16 @@ where
             candidates.push((start, star.source_start, target, star.type_only));
         }
     }
+    replace_stars(base_code, base_map, &candidates)
+}
+
+fn replace_stars(
+    base_code: &str,
+    base_map: &ImportSourceMap,
+    candidates: &[(u32, u32, VueStarTarget<'_>, bool)],
+) -> RewriteResult {
     let mut name_counts: vize_carton::FxHashMap<&str, usize> = vize_carton::FxHashMap::default();
-    for (_, _, target, _) in &candidates {
+    for (_, _, target, _) in candidates {
         if let VueStarTarget::Names(names) = target {
             for export in names.iter() {
                 *name_counts.entry(export.name.as_str()).or_default() += 1;
