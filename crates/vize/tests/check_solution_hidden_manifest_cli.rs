@@ -53,9 +53,11 @@ fn a_solution_run_loads_what_the_hidden_nuxt_manifest_references() {
         std::fs::create_dir_all(target.parent().unwrap()).unwrap();
         std::fs::copy(workspace_root().join(FIXTURE).join(source), target).unwrap();
     }
-    // The solution and its config selected directly check the same program.
+    // The solution, a file it owns, and its config selected directly check
+    // the same program.
     for args in [
         vec!["check", "--format", "json"],
+        vec!["check", "app/App.vue", "--format", "json"],
         vec![
             "check",
             "--tsconfig",
