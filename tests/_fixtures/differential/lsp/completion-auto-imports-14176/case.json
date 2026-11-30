@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "lsp/regression/completion-auto-imports-14176",
+  "provenance": {
+    "fixCommit": "5b456171c81e88f5b255ba64d5c68b0090680636",
+    "witnessPath": "crates/vize_maestro/src/ide/completion/auto_import_tests.rs",
+    "witnessTest": "closed_local_components_are_suggested_imported_and_invalidated",
+    "inputOrigin": "exact App.vue and closed HelloWorld.vue inputs from issue 14176",
+    "contractOrigin": "authored complete completion packet, validated by the source regression serialization; no transport capture claim"
+  },
+  "files": [
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "src/App.vue",
+      "sha256": "899ab02fbc8190aa7c87c3fa459d204165caaabcec97822a86da9e8849c69336"
+    },
+    {
+      "source": "HelloWorld.vue.txt",
+      "runtimePath": "src/components/HelloWorld.vue",
+      "sha256": "114131dcf2b1067468ea05a6f5aa817b88cf1864f874b1479a8103c5977d7a47"
+    }
+  ],
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false,
+    "crossFile": true,
+    "completion": true,
+    "ecosystem": false
+  },
+  "entry": "src/App.vue",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "217a108ebfce9f0670dda3deb878a297f5ed0ef8d7a906b3bfda5566ac7a3c64"
+  },
+  "method": "textDocument/completion",
+  "request": {
+    "params": {
+      "position": {
+        "line": 3,
+        "character": 14
+      },
+      "context": {
+        "triggerKind": 1
+      }
+    }
+  },
+  "documentVersion": 1,
+  "scope": "Whole local component completion response and import edit; source regression also checks Vue API imports, Unicode/CRLF, existing bindings and deletion. No whole-product native adapter credit."
+}

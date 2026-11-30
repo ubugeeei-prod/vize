@@ -15,11 +15,15 @@ use tower_lsp::lsp_types::{CompletionItem, CompletionResponse, CompletionTextEdi
 
 const REPORTED_APP: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../tests/_fixtures/lsp/completion-auto-imports-14176/App.vue.txt"
+    "/../../tests/_fixtures/differential/lsp/completion-auto-imports-14176/App.vue.txt"
 ));
 const REPORTED_COMPONENT: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../tests/_fixtures/lsp/completion-auto-imports-14176/HelloWorld.vue.txt"
+    "/../../tests/_fixtures/differential/lsp/completion-auto-imports-14176/HelloWorld.vue.txt"
+));
+const REPORTED_COMPLETIONS: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/lsp/completion-auto-imports-14176/response.expected.json"
 ));
 
 #[track_caller]
@@ -173,6 +177,18 @@ fn closed_local_components_are_suggested_imported_and_invalidated() {
         let uri = Url::from_file_path(root.path().join("src/App.vue")).unwrap();
         let state = ServerState::new();
         state.set_workspace_root(root.path().to_path_buf());
+        state
+            .documents
+            .open(uri.clone(), REPORTED_APP.into(), 0, "vue".into());
+        let reported_ctx =
+            IdeContext::at_completion(&state, &uri, REPORTED_APP.find("<Hel").unwrap() + 4)
+                .unwrap();
+        let reported_items =
+            array(CompletionService::complete_with_corsa(&reported_ctx, None).await);
+        assert_eq!(
+            serde_json::to_value(&reported_items).unwrap(),
+            serde_json::from_str::<serde_json::Value>(REPORTED_COMPLETIONS).unwrap(),
+        );
         state
             .documents
             .open(uri.clone(), source.clone(), 1, "vue".into());
