@@ -140,6 +140,34 @@ test("all platform guards accept automatic sizing without admitting shell fragme
     assert.equal(pattern.test(value), false, value);
 });
 
+test("all platform guards admit Options API projects and refuse malformed project tokens", () => {
+  const workflow = readWorkflowShell("03-typecheck-compare");
+  const patterns = [
+    ...[...workflow.matchAll(/\[\[ "\$PROJECTS" =~ (\S+) \]\]/gu)].map((match) => match[1]!),
+    ...[...workflow.matchAll(/\$env:PROJECTS -notmatch '([^']+)'/gu)].map((match) => match[1]!),
+  ];
+  assert.equal(patterns.length, 3);
+  assert.equal(new Set(patterns).size, 1);
+  const pattern = new RegExp(patterns[0]!, "u");
+  for (const value of [
+    "vue:1000",
+    "monorepo:1500",
+    "options:50:4",
+    "options:1473:60",
+    "vue:1000,options:1473:60",
+  ])
+    assert.ok(pattern.test(value), value);
+  for (const value of [
+    "options:50",
+    "monorepo:50:4",
+    "options:50:4extra",
+    "options:NaN:4",
+    "options:50:4,",
+    "options:50:4;echo injected",
+  ])
+    assert.equal(pattern.test(value), false, value);
+});
+
 const roots = {
   mirror: "/cache/run",
   modules: "/p/node_modules",

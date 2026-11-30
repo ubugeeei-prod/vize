@@ -7,9 +7,17 @@ use crate::batch::{CorsaResult, import_rewriter::ImportRewriter};
 use oxc_span::SourceType;
 
 mod fields;
-use fields::{include_line_whitespace, internal_field_ranges};
+mod named_fields;
+use fields::include_line_whitespace;
 use std::path::Path;
 use vize_carton::String;
+
+fn internal_field_ranges(program: &oxc_ast::ast::Program<'_>) -> Vec<std::ops::Range<usize>> {
+    let mut ranges = fields::internal_field_ranges(program);
+    ranges.extend(named_fields::internal_field_ranges(program));
+    ranges.sort_by_key(|range| range.start);
+    ranges
+}
 
 pub(super) fn rewrite_declaration_outputs(out_dir: &Path) -> CorsaResult<()> {
     let rewriter = ImportRewriter::new();

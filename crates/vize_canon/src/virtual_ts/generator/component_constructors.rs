@@ -37,6 +37,8 @@ pub(super) struct ComponentInstanceAliases<'a> {
     pub(super) jsx_slots: bool,
     pub(super) has_authored_default: bool,
     pub(super) hoist_shared_preamble: bool,
+    /// Declarations will be emitted from this program.
+    pub(super) declaration_names: bool,
     pub(super) named_component_export: bool,
 }
 
@@ -216,6 +218,15 @@ pub(super) fn emit_component_constructors<'a>(
         } else {
             ""
         };
+        // Declaration consumers can name the signature instead of recursively
+        // serializing its conditional return through every registered child.
+        if aliases.declaration_names
+            && aliases.hoist_shared_preamble
+            && aliases.has_authored_default
+            && !aliases.named_component_export
+        {
+            ts.push_str("export ");
+        }
         append!(
             *ts,
             "type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : {no_infer}<$ComponentInstanceFor<$ComponentInstance, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps, $JsxSource>>{public_instance};\n"

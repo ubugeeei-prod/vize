@@ -6,7 +6,9 @@ use vize_croquis::Croquis;
 
 use super::emits::EmitsInfo;
 mod generic;
+mod named;
 use generic::{generic_check_props_param, slot_resolver_field};
+pub(super) use named::DefaultExport;
 
 pub(super) struct GenericComponentContract<'a> {
     pub(super) declaration: &'a str,
@@ -147,7 +149,7 @@ pub(super) fn emit_default_export_declaration(
         VirtualTsCheckOptions,
         bool,
     ),
-    component_type: Option<&str>,
+    export: named::DefaultExport<'_>,
 ) {
     emit_vue_component_options_type(ts, generic_component_params.is_some(), static_raw_props_ref);
     let static_slots_ref =
@@ -227,10 +229,17 @@ pub(super) fn emit_default_export_declaration(
             " readonly __vizeFallthroughSource?: {fallthrough_ref}; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: {forwarded};"
         );
     }
-    // A named type prints as the component, not as its generated members.
-    match component_type {
-        Some(name) => append!(*ts, "type {name} = "),
-        None => ts.push_str("declare const __vize_component__: "),
+    let captured = (hoist_shared_preamble
+        && authored_default == AuthoredDefaultKind::Component
+        && generic_component_params.is_none()
+        && export == named::DefaultExport::Declaration)
+        .then(|| named::Names::fresh(ts))
+        .flatten();
+    // The original full type remains available to the equality guard.
+    match (export, captured.as_ref()) {
+        (named::DefaultExport::Type(name), _) => append!(*ts, "type {name} = "),
+        (_, Some(names)) => append!(*ts, "type {} = ", names.original),
+        _ => ts.push_str("declare const __vize_component__: "),
     }
     // A normal script may export a primitive. Adding the generated Vue
     // constructor to that value would change its authored public type.
@@ -313,7 +322,9 @@ pub(super) fn emit_default_export_declaration(
         ts.push_str(" : $AuthoredComponent");
     }
     ts.push_str(";\n");
-    if let Some(name) = component_type {
+    if let Some(names) = captured {
+        names.emit(ts);
+    } else if let named::DefaultExport::Type(name) = export {
         append!(*ts, "declare const __vize_component__: {name};\n");
     }
 }
