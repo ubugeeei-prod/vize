@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createHash } from "node:crypto";
+import { reviewedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 import { assertTypedContextWrapperMappings } from "../../tools/support/github/typed-context-wrapper-mappings.ts";
 
 const family = "tests/_fixtures/differential/typechecker/template-context-undefined-10667";
 const capture = JSON.parse(readFileSync(`${family}/wrapper-successor/capture.json.txt`, "utf8"));
-const producer = readFileSync("crates/vize_canon/src/batch/virtual_project/content_mapper.rs");
+const producer = readFileSync(
+  reviewedSource("crates/vize_canon/src/batch/virtual_project/content_mapper.rs"),
+);
 const integratedCapture = (): typeof capture => {
   const data = structuredClone(capture);
   const exportStatement = "export default Route as typeof Route;";

@@ -1,0 +1,7 @@
+<script lang="ts">
+const icon = "💥"; function open() {
+</script>
+<script setup lang="ts">
+const value = 1;
+</script>
+<template><p>{{ value }}</p></template>
