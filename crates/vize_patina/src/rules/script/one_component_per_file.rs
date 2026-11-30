@@ -17,7 +17,7 @@
 //! }
 //! ```
 
-use super::component_options::component_definitions;
+use super::component_options::component_definition_spans;
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::Program;
@@ -68,12 +68,12 @@ impl ScriptRule for OneComponentPerFile {
         _sfc: SfcScriptContext<'_>,
         result: &mut ScriptLintResult,
     ) {
-        let definitions = component_definitions(program);
+        let definitions = component_definition_spans(program);
         if definitions.len() < 2 {
             return;
         }
-        for object in definitions {
-            report(object.span, offset, result);
+        for span in definitions {
+            report(span, offset, result);
         }
     }
 }
