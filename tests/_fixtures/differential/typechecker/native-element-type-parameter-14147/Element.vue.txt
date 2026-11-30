@@ -1,0 +1,5 @@
+<script setup lang="ts">
+type Element = "Pyro";
+</script>
+
+<template><div /></template>

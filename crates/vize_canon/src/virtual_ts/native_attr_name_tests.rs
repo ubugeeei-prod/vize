@@ -168,3 +168,27 @@ fn omitted_target_excess_checks_intrinsic_names_without_never_assignment() {
 mod dom_lookup;
 mod isolation;
 mod literal_values;
+
+#[test]
+fn authored_element_bindings_keep_the_inline_helper_parseable() {
+    use oxc_allocator::Allocator;
+    use oxc_parser::Parser;
+    use oxc_span::SourceType;
+
+    for script in [
+        "type Element = 'Pyro';",
+        "const Element = 1;",
+        "import type { Element } from './Element';",
+        "import { Element } from './Element'; void Element;",
+    ] {
+        let output = generate_template_with_script("<div />", true, script);
+        let allocator = Allocator::default();
+        let parsed = Parser::new(&allocator, &output.code, SourceType::tsx()).parse();
+        assert!(
+            !parsed.panicked && parsed.diagnostics.is_empty(),
+            "authored {script} must produce valid TypeScript: {:?}\n{}",
+            parsed.diagnostics,
+            output.code
+        );
+    }
+}
