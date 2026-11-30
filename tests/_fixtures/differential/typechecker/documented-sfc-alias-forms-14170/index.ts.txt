@@ -1,0 +1,9 @@
+import { default as RelativeComponent } from './Greeting.vue';
+import PackageComponent from 'greeting/Greeting.vue';
+import { 'default' as QuotedComponent, helper } from '@greeting/components/Greeting.vue';
+
+/** Greets 🦊. */
+export const Relative = RelativeComponent;
+export const Package = PackageComponent;
+export const Quoted = QuotedComponent;
+export const unchanged = helper;

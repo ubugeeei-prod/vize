@@ -27,7 +27,7 @@ pub(super) fn rewrite_tsx_vue_shim_specifiers(
     source_dir: &Path,
     serialize_setup_scoped_props: bool,
 ) -> Option<RewriteResult> {
-    let mut rewrites = if source.contains(".vue.ts") {
+    let mut rewrites = if source.contains(".vue") {
         let allocator = Allocator::default();
         let parser = Parser::new(&allocator, source, source_type);
         let result = parser.parse();
@@ -200,6 +200,34 @@ mod tests {
 #[cfg(test)]
 mod sfc_alias_tests {
     use super::*;
+
+    #[test]
+    fn alternate_default_imports_and_bare_sfc_paths_keep_their_types() {
+        let source = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/differential/typechecker/documented-sfc-alias-forms-14170/index.ts.txt"
+        ));
+        let rewritten =
+            rewrite_tsx_vue_shim_specifiers(source, SourceType::ts(), Path::new("."), false)
+                .expect("each default import form should keep its SFC type");
+        assert_eq!(
+            rewritten.code,
+            "import { default as RelativeComponent } from './Greeting.vue';\nimport PackageComponent from 'greeting/Greeting.vue';\nimport { 'default' as QuotedComponent, helper } from '@greeting/components/Greeting.vue';\n\n/** Greets 🦊. */\nexport const Relative: typeof RelativeComponent = RelativeComponent;\nexport const Package: typeof PackageComponent = PackageComponent;\nexport const Quoted: typeof QuotedComponent = QuotedComponent;\nexport const unchanged = helper;\n"
+        );
+        assert_eq!(
+            rewritten
+                .source_map
+                .pre_rewrite_text(&rewritten.code)
+                .as_deref(),
+            Some(source)
+        );
+        assert_eq!(
+            rewritten
+                .source_map
+                .get_original_offset(rewritten.code.find("unchanged =").unwrap() as u32),
+            source.find("unchanged =").unwrap() as u32
+        );
+    }
 
     #[test]
     fn direct_sfc_alias_keeps_its_imported_type_and_original_map() {
