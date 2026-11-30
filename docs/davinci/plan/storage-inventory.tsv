@@ -248,6 +248,7 @@ l4	emit	davinci/vize_l4/src/targets/dom/artifact/on_dynamic.rs	1	5	0	0	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/options.rs	1	6	1	9	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/options/reactive.rs	0	0	1	1	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/patch.rs	1	4	1	5	0	0	0	0
+l4	emit	davinci/vize_l4/src/targets/dom/artifact/patch/names.rs	1	2	1	2	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/patch/storage.rs	0	0	1	1	0	0	1	4
 l4	-	davinci/vize_l4/src/targets/dom/artifact/patch/tests.rs	0	0	0	0	1	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/prefix.rs	0	0	1	25	0	0	0	0

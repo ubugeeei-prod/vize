@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineProps<{ size: 'sm' | 'lg', a: number } | { size: 'sm' | 'lg', b: number }>()
+</script>
+
+<template>
+  <div />
+</template>

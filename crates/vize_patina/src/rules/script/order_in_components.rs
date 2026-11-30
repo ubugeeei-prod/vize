@@ -25,7 +25,7 @@
 //! }
 //! ```
 
-use super::component_options::{component_definitions, property_key_name};
+use super::component_options::{for_each_component_definition, property_key_name};
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::{ObjectPropertyKind, Program};
@@ -58,7 +58,7 @@ impl ScriptRule for OrderInComponents {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        for options in component_definitions(program) {
+        for_each_component_definition(program, |options| {
             let mut keys = Vec::new();
             for property in &options.properties {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
@@ -81,7 +81,7 @@ impl ScriptRule for OrderInComponents {
                 });
             }
             report_unordered(&keys, offset, result);
-        }
+        });
     }
 }
 

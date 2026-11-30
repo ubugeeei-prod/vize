@@ -1,0 +1,4 @@
+<script setup lang="jsx">
+const icon = "💥"; const link = <a href={} />;
+</script>
+<template><component :is="link" />{{ icon }}</template>

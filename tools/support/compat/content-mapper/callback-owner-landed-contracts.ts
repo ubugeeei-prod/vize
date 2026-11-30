@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { closedEmitGateEdits } from "./callback-owner-closed-emit.ts";
 import { beforeInstanceInputKeys } from "./instance-input-keys-transition.ts";
+import { beforeJsxRequiredKeys } from "./jsx-required-keys-transition.ts";
 import { beforeJsxUnionSpread } from "./jsx-union-spread-transition.ts";
 import { beforeUnownedOwnedKeys } from "./unowned-owned-keys-transition.ts";
 import { propValueOrPreambleEdit } from "./prop-value-or-transition.ts";
@@ -12,11 +13,13 @@ type Edit = { start: number; end: number; replacement: Buffer };
 /** Whole component-helper images the audit admits, oldest first; the current image is last. */
 export function certifiedHelperImages(path: string, current: string, older: string[]): string[] {
   // #12446 rewrote the TSX instance input-key set; #12467 hoisted the owned key set.
-  // A TSX union-spread source then joined `$ComponentInstanceFor`.
+  // A TSX union-spread source then joined `$ComponentInstanceFor`, and its
+  // required-key guard followed.
   const landed = [
     beforeInstanceInputKeys(path, current),
     beforeUnownedOwnedKeys(path, current),
     beforeJsxUnionSpread(path, current),
+    beforeJsxRequiredKeys(path, current),
   ];
   const known = new Set([...older, current]);
   return [...older, ...new Set(landed.filter((image) => !known.has(image))), current];

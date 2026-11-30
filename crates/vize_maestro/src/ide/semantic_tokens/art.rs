@@ -231,7 +231,7 @@ impl SemanticTokensService {
         Self::collect_art_script_tokens(content, &mut tokens, &line_index);
 
         // Sort by position
-        tokens.sort_by_key(|token| (token.line, token.start));
+        AbsoluteToken::sort(&mut tokens);
 
         tokens
     }

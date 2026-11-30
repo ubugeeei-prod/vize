@@ -53,7 +53,7 @@
                 "data": {
                   "fileName": "$VIRTUAL/src/pages/products/[id=int].vue.ts",
                   "name": "at",
-                  "position": 12098
+                  "position": 12066
                 },
                 "kind": 5,
                 "label": "at",
@@ -75,7 +75,7 @@
                 "data": {
                   "fileName": "$VIRTUAL/src/pages/products/[id=int].vue.ts",
                   "name": "heading",
-                  "position": 12098
+                  "position": 12066
                 },
                 "kind": 5,
                 "label": "heading",
@@ -97,7 +97,7 @@
                 "data": {
                   "fileName": "$VIRTUAL/src/pages/products/[id=int].vue.ts",
                   "name": "id",
-                  "position": 12098
+                  "position": 12066
                 },
                 "kind": 5,
                 "label": "id",
@@ -119,7 +119,7 @@
                 "data": {
                   "fileName": "$VIRTUAL/src/pages/products/[id=int].vue.ts",
                   "name": "page",
-                  "position": 12098
+                  "position": 12066
                 },
                 "kind": 5,
                 "label": "page",
@@ -141,7 +141,7 @@
                 "data": {
                   "fileName": "$VIRTUAL/src/pages/products/[id=int].vue.ts",
                   "name": "tags",
-                  "position": 12098
+                  "position": 12066
                 },
                 "kind": 5,
                 "label": "tags",
@@ -248,7 +248,7 @@
             "data": {
               "fileName": "$VIRTUAL/src/pages/products/[id=int].vue.ts",
               "name": "at",
-              "position": 12098
+              "position": 12066
             },
             "kind": 5,
             "label": "at",
@@ -275,7 +275,7 @@
             "data": {
               "fileName": "$VIRTUAL/src/pages/products/[id=int].vue.ts",
               "name": "heading",
-              "position": 12098
+              "position": 12066
             },
             "kind": 5,
             "label": "heading",
@@ -302,7 +302,7 @@
             "data": {
               "fileName": "$VIRTUAL/src/pages/products/[id=int].vue.ts",
               "name": "id",
-              "position": 12098
+              "position": 12066
             },
             "kind": 5,
             "label": "id",
@@ -329,7 +329,7 @@
             "data": {
               "fileName": "$VIRTUAL/src/pages/products/[id=int].vue.ts",
               "name": "page",
-              "position": 12098
+              "position": 12066
             },
             "kind": 5,
             "label": "page",
@@ -356,7 +356,7 @@
             "data": {
               "fileName": "$VIRTUAL/src/pages/products/[id=int].vue.ts",
               "name": "tags",
-              "position": 12098
+              "position": 12066
             },
             "kind": 5,
             "label": "tags",
@@ -447,12 +447,12 @@
   },
   "generated": {
     "valid": {
-      "file": "crlf.valid.jsx-union-spread.virtual.ts.txt",
-      "sha256": "615b19dfe7fa1634b3c834fd429ab78a19596b1ae782c2b0cc7769684fc3fedb"
+      "file": "crlf.valid.jsx-required-keys.virtual.ts.txt",
+      "sha256": "2c89685fe5296fae2ce5fa6132df98abc9dba6ac405668e3cff839d9dedeed95"
     },
     "invalid": {
-      "file": "crlf.invalid.jsx-union-spread.virtual.ts.txt",
-      "sha256": "2a81c776ce66118458831421c08a9908185b9c437019d733cbd8172d7a6a41e3"
+      "file": "crlf.invalid.jsx-required-keys.virtual.ts.txt",
+      "sha256": "424e5909116d3f59d7f3275c0eb019e242a0ada6d584132e0ab3ca725afe53f5"
     }
   }
 }

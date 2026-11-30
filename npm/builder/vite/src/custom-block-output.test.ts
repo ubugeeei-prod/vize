@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
-import { customBlockQuery } from "./custom-blocks.ts";
+import { customBlockFile, customBlockQuery } from "./custom-blocks.ts";
 import type { CompiledModule, CustomBlockInfo } from "./types.ts";
 import { generateOutputWithMap } from "../test/shaped-output.ts";
 
@@ -83,8 +86,8 @@ const srcOutput = generateOutputWithMap(compiled([srcBlock]), {
 });
 assert.match(
   srcOutput.code,
-  /import block0 from "\/src\/App\.vue\?vue&type=message&index=0&src=true&lang\.message";/,
-  "src custom blocks set src=true and omit the src attribute",
+  /import block0 from "\/src\/message\.txt\?vue&type=message&index=0&src=true&lang\.message";/,
+  "a src block's module is the src file, and its query omits the src attribute",
 );
 
 // The requests @vitejs/plugin-vue 6.0.8 makes for the same blocks.
@@ -113,6 +116,40 @@ assert.deepEqual(
     "vue&type=i18n&index=3&src=true&lang.yaml",
   ],
 );
+
+const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-custom-block-src-"));
+try {
+  const owner = path.join(directory, "App.vue");
+  fs.writeFileSync(path.join(directory, "beside.yaml"), "");
+  // A sibling directory does not take a specifier that names an alias or a package.
+  fs.mkdirSync(path.join(directory, "locales"));
+  fs.writeFileSync(path.join(directory, "locales", "en.yaml"), "");
+  const inside = (file: string) => path.join(directory, file).replaceAll("\\", "/");
+  assert.deepEqual(
+    [
+      "./en.yaml",
+      "../en.yaml",
+      "./locales/en.yaml",
+      "beside.yaml",
+      "@/en.yaml",
+      "locales/en.yaml",
+      "/src/en.yaml",
+    ].map((src) => customBlockFile(owner, { ...srcBlock, src })),
+    [
+      inside("en.yaml"),
+      inside("../en.yaml"),
+      inside("locales/en.yaml"),
+      inside("beside.yaml"),
+      // The host resolves aliases, packages and root-relative paths.
+      "@/en.yaml",
+      "locales/en.yaml",
+      "/src/en.yaml",
+    ],
+  );
+  assert.equal(customBlockFile(owner, message), owner);
+} finally {
+  fs.rmSync(directory, { recursive: true, force: true });
+}
 
 const absent = generateOutputWithMap(compiled(undefined), {
   isProduction: true,

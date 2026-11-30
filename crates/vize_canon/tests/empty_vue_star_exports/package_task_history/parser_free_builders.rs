@@ -81,7 +81,7 @@ pub(crate) fn qualification_successor(
 /// The current lock as the successors before this one recorded it.
 #[cfg(test)]
 pub(crate) fn current_lock_before_parser_free_builders() -> String {
-    let current = fs::read(support::repository().join(LOCK)).unwrap();
+    let current = super::current_lock_before_native_host_importer();
     String::from_utf8(before_parser_free_builders(LOCK, &current).unwrap_or(current)).unwrap()
 }
 
@@ -91,7 +91,7 @@ mod tests {
 
     #[test]
     fn exact_inverse_reconstructs_the_whole_previous_lock() {
-        let current = fs::read(support::repository().join(LOCK)).unwrap();
+        let current = super::super::current_lock_before_native_host_importer();
         let previous = before_parser_free_builders(LOCK, &current).unwrap();
         assert!(bound(&update()["previousQualificationLock"], &previous));
         assert!(before_parser_free_builders(LOCK, &previous).is_none());
@@ -108,7 +108,8 @@ mod tests {
 
     #[test]
     fn foreign_and_changed_lock_bytes_cannot_use_the_successor() {
-        let current = fs::read_to_string(support::repository().join(LOCK)).unwrap();
+        let current =
+            String::from_utf8(super::super::current_lock_before_native_host_importer()).unwrap();
         assert!(before_parser_free_builders("foreign-lock.yaml", current.as_bytes()).is_none());
         for changed in [
             current.replacen("pythonia@1.2.6", "pythonia@0.0.0", 1),

@@ -262,6 +262,15 @@ it with Node's `stripTypeScriptTypes` before linking, as a bundler would.
 | `events/prevent-modifier-values` | equivalent | full value-sensitive DOM and event traces |
 | `events/combined-underscore-options` | equivalent | full value-sensitive DOM and event traces |
 | `events/combined-underscore-guards` | equivalent | full value-sensitive DOM and event traces |
+| `babel-blocks/elements-fragment-updates` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/children-dynamic-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/props-key-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/directives-v-model-component-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/optimize-class-and-props-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/optimize-ref-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/optimize-event-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/optimize-v-model-input-value` | equivalent | explicit Babel mode uses complete child normalization and patching |
+| `babel-blocks/optimize-map-list-value` | divergent | explicit Babel mode uses complete child normalization and patching |
 
 ## Value coverage
 
@@ -366,3 +375,4 @@ retained template, native template, and VDOM mounted witnesses (#10458).
 | Additional listener surface | Mounted cases                                                                                                                                                                                                                                                                                                          |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Initial handler values      | `events/stop-listener-absent-values`, `events/stop-listener-array-values`, `events/prevent-listener-absent-values`, `events/prevent-listener-array-values`, `events/capture-listener-absent-values`, `events/capture-listener-array-values`, `events/once-listener-absent-values`, `events/once-listener-array-values` |
+| Babel block child normalization | `babel-blocks/elements-fragment-updates`, `babel-blocks/children-dynamic-value`, `babel-blocks/props-key-value`, `babel-blocks/directives-v-model-component-value`, `babel-blocks/optimize-class-and-props-value`, `babel-blocks/optimize-ref-value`, `babel-blocks/optimize-event-value`, `babel-blocks/optimize-v-model-input-value`, `babel-blocks/optimize-map-list-value` |

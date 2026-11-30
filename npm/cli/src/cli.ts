@@ -24,6 +24,12 @@ try {
     // `init` prompts, so it is the one command that has to be async. Failures
     // land in the same reporter as the synchronous commands.
     runInitCli(args.slice(1)).catch(fail);
+  } else if (args[0] === "native") {
+    import("./native/cli.js")
+      .then(({ runNativeTargetCli }) => {
+        process.exitCode = runNativeTargetCli(args.slice(1));
+      })
+      .catch(fail);
   } else if (args[0] === "content-mapper") {
     assertMatchingNativeVersion();
     // Reply before the addon loads; the host's `initialize` wait is fixed (#12530).

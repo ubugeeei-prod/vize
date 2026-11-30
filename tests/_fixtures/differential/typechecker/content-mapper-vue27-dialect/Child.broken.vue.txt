@@ -1,0 +1,16 @@
+<script lang="ts">
+import { defineComponent } from "vue";
+export default defineComponent({
+  props: { count: { type: Number, required: true }, label: String },
+  emits: ["change"],
+  data() {
+    return { note: "💥" };
+  },
+  methods: {
+    bump(step: number) {
+      this.$emit("change", this.count + step);
+    },
+  },
+});
+</script>
+<template><span @click="bump(1)">{{ note.gone }}{{ label }}{{ count.toFixed() }}</span></template>

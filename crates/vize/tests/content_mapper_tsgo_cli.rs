@@ -82,6 +82,7 @@ mod template_expression_syntax;
 mod template_model_props;
 mod template_ref_inference_scope;
 mod tsx_inline_union_spread;
+mod tsx_required_spread_keys;
 mod tsx_script_syntax;
 mod tsx_union_props_spread;
 mod type_only_import_use;
@@ -89,6 +90,7 @@ mod typed_context_undefined;
 mod unicode_prop_bindings;
 mod unknown_options_10218;
 mod vfor_const_listener_narrowing_11973;
+mod vue27_dialect;
 mod with_defaults_undefined_13179;
 mod workspace_runtime_props_13110;
 

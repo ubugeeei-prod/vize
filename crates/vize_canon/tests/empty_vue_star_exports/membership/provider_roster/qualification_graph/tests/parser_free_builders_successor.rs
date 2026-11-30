@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn parser_free_builders_successor_binds_the_whole_current_lock_to_its_predecessor() {
-    let lock = fs::read(support::repository().join("pnpm-lock.yaml")).unwrap();
+    let lock = crate::package_task_history::current_lock_before_native_host_importer();
     let package = fs::read(support::repository().join("package.json")).unwrap();
     let previous_lock =
         crate::package_task_history::before_parser_free_builders("pnpm-lock.yaml", &lock).unwrap();

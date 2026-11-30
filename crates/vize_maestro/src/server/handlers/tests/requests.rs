@@ -9,6 +9,7 @@ use tower_lsp::{
     },
 };
 
+mod document_facts;
 mod guards_extra;
 mod params;
 mod responses;

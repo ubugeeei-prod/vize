@@ -335,14 +335,7 @@ async fn component_prop_references(
     // binding. Ask for references at the mapped declaration as well.
     let mut positions = matches.positions.clone();
     positions.extend(matches.authored_definition_positions(ctx, document, true));
-    positions.sort_by(|left, right| {
-        (&left.request_uri, left.line, left.character).cmp(&(
-            &right.request_uri,
-            right.line,
-            right.character,
-        ))
-    });
-    positions.dedup();
+    corsa_support::CanonicalSemanticPosition::sort_dedup(&mut positions);
 
     let queries = positions
         .iter()

@@ -15,6 +15,9 @@ mod braced;
 mod classify;
 mod indented;
 mod lex;
+mod sink;
+
+use sink::{BlockPreludes, NodeSink};
 
 /// One style block's nodes and comments over its authored source.
 #[derive(Debug, Clone)]
@@ -271,24 +274,25 @@ impl<'a> StyleSheet<'a> {
     /// Read `source`, which starts at file offset `base`, with one language's
     /// lexical rules.
     pub(super) fn read(source: &'a str, base: u32, lexis: &Lexis) -> Self {
-        let mut builder = Builder {
-            sheet: StyleSheet {
-                source,
-                base,
-                lexis: *lexis,
-                nodes: Vec::new(),
-                comments: Vec::new(),
-                balanced: true,
-                terminated: true,
-            },
-            open: None,
-        };
+        let mut builder = Builder::new(source, base, lexis, ());
         if lexis.indented {
             indented::read(&mut builder);
         } else {
             braced::read(&mut builder);
         }
         builder.finish()
+    }
+
+    /// Observe block preludes with the structural reader's comment handling,
+    /// without retaining nodes. Returns the same lexical termination status.
+    pub(super) fn visit_braced_block_preludes(
+        source: &'a str,
+        lexis: &Lexis,
+        visitor: impl FnMut(&str),
+    ) -> bool {
+        let mut builder = Builder::new(source, 0, lexis, BlockPreludes(visitor));
+        braced::read(&mut builder);
+        builder.sheet.terminated
     }
 }
 
@@ -315,13 +319,29 @@ impl Prelude {
 }
 
 /// Collects nodes as a reader finds them. Offsets are block-relative.
-struct Builder<'a> {
+struct Builder<'a, S = ()> {
     sheet: StyleSheet<'a>,
     /// The innermost open block; closing it reopens its parent.
     open: Option<u32>,
+    sink: S,
 }
 
-impl<'a> Builder<'a> {
+impl<'a, S: NodeSink> Builder<'a, S> {
+    fn new(source: &'a str, base: u32, lexis: &Lexis, sink: S) -> Self {
+        Self {
+            sheet: StyleSheet {
+                source,
+                base,
+                lexis: *lexis,
+                nodes: Vec::new(),
+                comments: Vec::new(),
+                balanced: true,
+                terminated: true,
+            },
+            open: None,
+            sink,
+        }
+    }
     fn span(&self, start: usize, end: usize) -> Span {
         Span::new(self.sheet.base + start as u32, self.sheet.base + end as u32)
     }
@@ -345,6 +365,12 @@ impl<'a> Builder<'a> {
 
     /// A prelude that opens a block at `block_start`.
     fn open(&mut self, prelude: Prelude, block_start: usize) {
+        if !S::STORE_NODES {
+            let span = self.span(prelude.start, prelude.end);
+            self.sink.block(&self.sheet.code(span));
+            self.sheet.comments.clear();
+            return;
+        }
         let index = self.sheet.nodes.len() as u32;
         self.push(prelude, Some(block_start));
         self.open = Some(index);
@@ -352,6 +378,10 @@ impl<'a> Builder<'a> {
 
     /// Close the innermost open block at `end`; a close without one is stray.
     fn close(&mut self, end: usize) {
+        if !S::STORE_NODES {
+            self.sheet.comments.clear();
+            return;
+        }
         let span_end = self.sheet.base + end as u32;
         match self
             .open
@@ -367,6 +397,10 @@ impl<'a> Builder<'a> {
 
     /// A statement whose terminator ends at `terminated`.
     fn statement(&mut self, prelude: Prelude, terminated: usize) {
+        if !S::STORE_NODES {
+            self.sheet.comments.clear();
+            return;
+        }
         self.push(prelude, None);
         if let Some(node) = self.sheet.nodes.last_mut() {
             node.span.end = self.sheet.base + terminated as u32;

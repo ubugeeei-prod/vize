@@ -1,0 +1,92 @@
+{
+  "schema": "vize.experimental-router-jsx-required-keys-transition.v1",
+  "qualificationCredit": false,
+  "entries": [
+    {
+      "previous": {
+        "file": "lf.valid.jsx-union-spread.virtual.ts.txt",
+        "sha256": "10ceba478eb4e4a4a4169ce90bdb8f5bfce8335bedf8b6a58a0dd5a3e6e34fa6",
+        "bytes": 15798
+      },
+      "current": {
+        "file": "lf.valid.jsx-required-keys.virtual.ts.txt",
+        "sha256": "350d8c636d7d0d731f1e402b748d3b85921237072d9015829ccfade82ab2202e",
+        "bytes": 15766
+      }
+    },
+    {
+      "previous": {
+        "file": "lf.invalid.jsx-union-spread.virtual.ts.txt",
+        "sha256": "ac6df95366fb4f083b0bc69bd305c15023dbfa930391524c960b8ec63f41d5f4",
+        "bytes": 15802
+      },
+      "current": {
+        "file": "lf.invalid.jsx-required-keys.virtual.ts.txt",
+        "sha256": "feb567254f559b481c0c56113af50325e7320e327fa3478db42034df706b90ce",
+        "bytes": 15770
+      }
+    },
+    {
+      "previous": {
+        "file": "crlf.valid.jsx-union-spread.virtual.ts.txt",
+        "sha256": "615b19dfe7fa1634b3c834fd429ab78a19596b1ae782c2b0cc7769684fc3fedb",
+        "bytes": 15798
+      },
+      "current": {
+        "file": "crlf.valid.jsx-required-keys.virtual.ts.txt",
+        "sha256": "2c89685fe5296fae2ce5fa6132df98abc9dba6ac405668e3cff839d9dedeed95",
+        "bytes": 15766
+      }
+    },
+    {
+      "previous": {
+        "file": "crlf.invalid.jsx-union-spread.virtual.ts.txt",
+        "sha256": "2a81c776ce66118458831421c08a9908185b9c437019d733cbd8172d7a6a41e3",
+        "bytes": 15802
+      },
+      "current": {
+        "file": "crlf.invalid.jsx-required-keys.virtual.ts.txt",
+        "sha256": "424e5909116d3f59d7f3275c0eb019e242a0ada6d584132e0ab3ca725afe53f5",
+        "bytes": 15770
+      }
+    },
+    {
+      "previous": {
+        "file": "explicit.valid.jsx-union-spread.virtual.ts.txt",
+        "sha256": "7de2386d9ce736935fab2354002cf6adfbc03ff2b65c5f2a99e549899dd3c7c9",
+        "bytes": 15726
+      },
+      "current": {
+        "file": "explicit.valid.jsx-required-keys.virtual.ts.txt",
+        "sha256": "e3889fea7ca034c28ad21425ef0ced5d9722a2bee24025bd6a9c548be3ca8297",
+        "bytes": 15694
+      }
+    },
+    {
+      "previous": {
+        "file": "explicit.invalid.jsx-union-spread.virtual.ts.txt",
+        "sha256": "17983e2b4b4ba613e90e0b8b3f7cf595f70faf5b966ef4e539016decf7eade23",
+        "bytes": 15659
+      },
+      "current": {
+        "file": "explicit.invalid.jsx-required-keys.virtual.ts.txt",
+        "sha256": "f36901c94e345e268bdbb8f7f6d08d7e4a7cba92173518333f91c818605fe590",
+        "bytes": 15627
+      }
+    }
+  ],
+  "completionDataPositions": {
+    "lf:12098": {
+      "before": 12098,
+      "after": 12066
+    },
+    "crlf:12098": {
+      "before": 12098,
+      "after": 12066
+    },
+    "explicit:12026": {
+      "before": 12026,
+      "after": 11994
+    }
+  }
+}

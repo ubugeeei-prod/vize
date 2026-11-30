@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineProps<{ 'foo-bar': string, a: number } | { fooBar: number }>()
+</script>
+
+<template>
+  <div />
+</template>

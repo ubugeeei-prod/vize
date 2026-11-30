@@ -6,7 +6,8 @@
 //! No *new* diagnostic accompanies a drop — the tokenizer's
 //! `SurfaceError`s already cover the malformed spellings (stray end
 //! tags, bogus declarations), and L1→L2 must not report the same bytes
-//! twice.
+//! twice. The one exception is an end tag that closes nothing on the DOM and
+//! Vapor compile lanes, whose parse runs without those structural errors.
 
 use vize_l0::{Box, Span, String, Vec, cstr};
 use vize_l1::markup::{Interpolation, SurfaceChild, Token};
@@ -51,10 +52,25 @@ pub(crate) fn lower_leaf<'a>(
                 span,
             );
         }
-        SurfaceChild::Unexpected(token) => {
-            let span = cx.token_span(token);
-            cx.record("drop.unexpected", None, token.text, String::default, span);
-        }
+        SurfaceChild::Unexpected(token) => lower_unexpected(cx, token),
+    }
+}
+
+/// Bytes with no structural home: dropped, with a provenance record. The DOM
+/// and Vapor compile lanes, the ones that keep `v-pre` tags literal, emit
+/// without the shipped parser, so they refuse a page with an end tag that
+/// closes nothing; that parser then reports it. Out of line, as every page
+/// without such bytes never calls it.
+#[cold]
+#[inline(never)]
+fn lower_unexpected<'a>(cx: &mut Cx<'a, impl ProvenanceSink>, token: &Token<'a>) {
+    let span = cx.token_span(token);
+    cx.record("drop.unexpected", None, token.text, String::default, span);
+    if cx.literal_v_pre_tags() && token.text.starts_with("</") {
+        cx.diagnostics.push(crate::exemptions::surface_syntax(
+            span,
+            vize_l0::ErrorCode::InvalidEndTag.message(),
+        ));
     }
 }
 

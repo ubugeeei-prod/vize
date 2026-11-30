@@ -80,6 +80,7 @@
     "children/embedded-element": "children/dynamic-value",
     "children/embedded-fragment": "children/dynamic-value",
     "directives/v-once": "children/dynamic-value",
-    "directives/v-once-nested-values": "children/dynamic-value"
+    "directives/v-once-nested-values": "children/dynamic-value",
+    "babel-blocks/elements-fragment-updates": "babel-blocks/children-dynamic-value"
   }
 }
