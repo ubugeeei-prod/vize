@@ -150,12 +150,6 @@ impl<'a, P: ProvenanceSink> Cx<'a, P> {
         self.implied_table_sections
     }
 
-    /// The DOM and Vapor compile lanes, which are the ones that keep `v-pre`
-    /// tags literal.
-    pub(crate) fn refuses_unmatched_end_tags(&self) -> bool {
-        self.literal_v_pre_tags
-    }
-
     pub(crate) fn literal_v_pre_tags(&self) -> bool {
         self.literal_v_pre_tags
     }

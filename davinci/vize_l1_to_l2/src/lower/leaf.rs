@@ -6,8 +6,10 @@
 //! No *new* diagnostic accompanies a drop — the tokenizer's
 //! `SurfaceError`s already cover the malformed spellings (stray end
 //! tags, bogus declarations), and L1→L2 must not report the same bytes
-//! twice.
+//! twice. The one exception is an end tag that closes nothing on the DOM and
+//! Vapor compile lanes, whose parse runs without those structural errors.
 
+use vize_l0::diag::Diagnostic;
 use vize_l0::{Box, Span, String, Vec, cstr};
 use vize_l1::markup::{Interpolation, SurfaceChild, Token};
 
@@ -54,8 +56,9 @@ pub(crate) fn lower_leaf<'a>(
         SurfaceChild::Unexpected(token) => {
             let span = cx.token_span(token);
             cx.record("drop.unexpected", None, token.text, String::default, span);
-            if token.text.starts_with("</") {
-                report_unmatched_end_tag(cx, span);
+            // The DOM and Vapor compile lanes, the ones that keep `v-pre` tags literal.
+            if cx.literal_v_pre_tags() && token.text.starts_with("</") {
+                report_unmatched_end_tag(&mut cx.diagnostics, span);
             }
         }
     }
@@ -63,15 +66,14 @@ pub(crate) fn lower_leaf<'a>(
 
 /// The compile lanes emit without the shipped parser, so they refuse a page
 /// with an end tag that closes nothing; that parser then decides its error.
+/// One instance for every provenance sink, so the lowering compiles as before.
 #[cold]
 #[inline(never)]
-fn report_unmatched_end_tag(cx: &mut Cx<'_, impl ProvenanceSink>, span: Span) {
-    if cx.refuses_unmatched_end_tags() {
-        cx.diagnostics.push(crate::exemptions::surface_syntax(
-            span,
-            vize_l0::ErrorCode::InvalidEndTag.message(),
-        ));
-    }
+fn report_unmatched_end_tag(diagnostics: &mut alloc::vec::Vec<Diagnostic>, span: Span) {
+    diagnostics.push(crate::exemptions::surface_syntax(
+        span,
+        vize_l0::ErrorCode::InvalidEndTag.message(),
+    ));
 }
 
 /// `ui.text`. `content` is the rendered text — the authored bytes, or
