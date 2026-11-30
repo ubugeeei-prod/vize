@@ -60,6 +60,7 @@ docs/content/rules/reference/script-no-with-defaults.md whitespace=-blank-at-eol
 docs/content/ja/rules/reference/script-no-with-defaults.md whitespace=-blank-at-eol
 **/__snapshots__/** linguist-generated=true
 npm/fresco-native/index.d.ts linguist-generated=true text eol=lf
+npm/fresco-native/scripts/package.json text eol=lf
 
 # Historical observer parser controls retain the complete original command bytes.
 tests/tooling/fixtures/canonical-observer-logs/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
