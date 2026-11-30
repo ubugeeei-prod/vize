@@ -1,0 +1,7 @@
+<script setup lang="ts">
+const count: number = "text";
+</script>
+
+<template>
+  <p>{{ count }}</p>
+</template>

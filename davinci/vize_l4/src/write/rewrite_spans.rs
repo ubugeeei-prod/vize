@@ -22,7 +22,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 /// Accessor prefixes the rewrite inserts before an identifier reference.
-const PREFIXES: [&str; 8] = [
+pub(crate) const PREFIXES: [&str; 8] = [
     "_ctx.",
     "$setup.",
     "$props.",
@@ -34,11 +34,11 @@ const PREFIXES: [&str; 8] = [
 ];
 
 /// Tokens the rewrite inserts after an identifier reference.
-const SUFFIXES: [&str; 2] = [")", ".value"];
+pub(crate) const SUFFIXES: [&str; 2] = [")", ".value"];
 
 /// Largest alignment table (authored bytes × inserted bytes) worth building.
 /// Beyond it the expression keeps only its whole-expression anchor.
-const MAX_CELLS: usize = 1 << 22;
+pub(crate) const MAX_CELLS: usize = 1 << 22;
 
 /// One rewritten identifier: its offset in the emitted text, its offset in the
 /// authored text, its authored name, and the length of the accessor prefix

@@ -5,6 +5,7 @@ mod constructor_noinfer_return;
 mod jsx_union_spread;
 mod mixed_vue2;
 mod receipt;
+mod shared_dom_types;
 mod shared_listener_args;
 mod unextracted_options_props;
 mod unowned_owned_keys;
@@ -12,6 +13,7 @@ mod verbatim_runs;
 mod with_defaults_undefined;
 
 use super::{capture_fixture, load_matrix};
+use davinci_test_support::golden_capture::capture_golden;
 use receipt::{authenticate_join_receipt, authenticate_packets, authenticate_successor_receipt};
 
 #[test]
@@ -276,8 +278,12 @@ fn public_instance_slot_packets_remain_authenticated() {
         .iter()
         .find(|fixture| fixture.id == "options-api-slots")
         .expect("reviewed Options API slot fixture");
+    let record = capture_fixture(fixture).render();
+    capture_golden("options-api-slots.record", &record);
     assert_eq!(
-        capture_fixture(fixture).render().as_str(),
-        jsx_union_spread::slots(unextracted_options_props::slots(unowned_successor))
+        record.as_str(),
+        shared_dom_types::slots(jsx_union_spread::slots(unextracted_options_props::slots(
+            unowned_successor
+        )))
     );
 }

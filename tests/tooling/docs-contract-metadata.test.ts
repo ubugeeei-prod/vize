@@ -12,6 +12,7 @@ import { COMPOSABLE_CATALOG } from "../../npm/compose/core/src/catalog.ts";
 import { uiFamilyCatalog } from "../../npm/ui/src/catalog/family-catalog.ts";
 import { documentationSourceContractTests } from "../../docs/scripts/check-source-contracts.ts";
 import { jsrPackages } from "../../tools/support/release/jsr/packages.ts";
+import { publishedCrates } from "../../tools/support/release/publish_crates/main.ts";
 
 void test("the published docs contract covers every required product surface", () => {
   const metadata = documentationContractMetadata();
@@ -60,7 +61,8 @@ void test("hover and completion records come from the exact UI and Compose catal
 void test("installation claims follow the release inventory and preserve workspace-only packages", () => {
   const metadata = documentationContractMetadata();
   for (const surface of metadata.surfaces) {
-    if (!("distribution" in surface.installation)) continue;
+    if (!("distribution" in surface.installation) || surface.packageName.startsWith("vize_"))
+      continue;
     const published = jsrPackages.some((entry) => entry.npmName === surface.packageName);
     assert.equal(surface.installation.distribution, published ? "registry" : "workspace");
     assert.equal(
@@ -77,6 +79,28 @@ void test("installation claims follow the release inventory and preserve workspa
     readFileSync(new URL("../../npm/devtools/README.md", import.meta.url), "utf8"),
     /workspace-only and has not been published/u,
   );
+});
+
+void test("Rust installation claims follow the crate release inventory", () => {
+  const metadata = documentationContractMetadata();
+  const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+  const installations = Object.fromEntries(
+    metadata.surfaces
+      .filter(({ packageName }) => packageName.startsWith("vize_"))
+      .map(({ packageName, installation }) => {
+        const unpublished = /^publish = false$/mu.test(read(`crates/${packageName}/Cargo.toml`));
+        assert.equal(publishedCrates.includes(packageName), !unpublished, packageName);
+        return [packageName, installation];
+      }),
+  );
+  assert.deepEqual(installations, {
+    vize_patina: { distribution: "registry", package: "cargo add vize_patina" },
+    vize_glyph: {
+      distribution: "workspace",
+      package: "cargo add vize_glyph --path ../vize/crates/vize_glyph",
+    },
+  });
+  assert.ok(read("docs/content/guide/formatter.md").includes(installations.vize_glyph!.package));
 });
 
 void test("docs builds publish a deterministic machine-readable endpoint", () => {

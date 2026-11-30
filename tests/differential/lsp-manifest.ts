@@ -255,6 +255,11 @@ export function loadLspManifest(manifestPath: string): LoadedLspManifest {
       requests = (expected as { position: unknown; result: unknown }[]).map(
         ({ position, result }) => ({ params: { position }, result }),
       );
+    } else if (data.method === "textDocument/moniker") {
+      assert(Array.isArray(expected) && expected.length > 0, "positioned monikers required");
+      requests = (expected as { position: unknown; result: unknown }[]).map(
+        ({ position, result }) => ({ params: { position }, result }),
+      );
     } else if (data.method === "textDocument/rename") {
       assert(
         Array.isArray(expected) && expected.length === 2,

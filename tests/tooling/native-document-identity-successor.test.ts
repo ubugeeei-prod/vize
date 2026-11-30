@@ -365,6 +365,9 @@ test("the mandatory source gate admits only the complete current corrective tran
   // unrelated-source negative control. Keep those cases in both comparison sides.
   const before = JSON.parse(read("base", manifestPath)!.toString("utf8"));
   before.cases = manifest.cases;
+  // Region-consumer receipts are unrelated to this historical LSP transition.
+  // Keep them historical on both sides, so they provide no source coverage.
+  before.levelConsumerCases = manifest.levelConsumerCases;
   const sourceRead: Read = (side, path) =>
     side === "base" && path === manifestPath
       ? Buffer.from(JSON.stringify(before))

@@ -1,0 +1,10 @@
+<script setup>
+import Panel from './panels/../Panel.vue'
+
+const pattern = /[\\/]pages[\\/]/
+const path = 'C:\\app\\src\\Layout.vue'
+</script>
+
+<template>
+  <Panel :file="path" :matched="pattern.test(path)">\</Panel>
+</template>

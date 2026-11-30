@@ -110,7 +110,7 @@ test("V2 class history rejects missing, forged, reordered, failed and zero-test 
       mutate(changed);
       assert.throws(() => validateClassHistory7502(changed, directory));
     }
-    assert.throws(() => validateClassHistory7502(null, directory));
+    assert.throws(() => validateClassHistory7502(null as never, directory));
     const zero = structuredClone(original);
     const bytes = Buffer.from("test result: ok. 0 passed; 0 failed\n");
     zero.attempts[2].stdoutBase64 = bytes.toString("base64");

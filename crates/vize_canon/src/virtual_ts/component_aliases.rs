@@ -105,8 +105,6 @@ impl Aliases {
                 .iter()
                 .map(|global| global.name.clone()),
         );
-        reserved.extend(options.external_template_bindings.iter().cloned());
-        reserved.extend(options.auto_import_binding_names());
         // Legal references retain their existing value/dynamic ownership. A
         // generated identifier cannot capture one of those authored tag names.
         reserved.extend(
@@ -115,6 +113,13 @@ impl Aliases {
                 .filter(|name| to_safe_identifier(name.as_str()).as_str() == name.as_str())
                 .map(|name| String::from(name.as_str())),
         );
+        // Ambient names are looked up, not copied: a framework project lists
+        // one or more per component.
+        let auto_imports = options.auto_import_binding_names();
+        let is_ambient = |name: &str| {
+            options.external_template_bindings.contains_name(name)
+                || auto_imports.contains_name(name)
+        };
         let mut identities: Vec<_> = identities.into_iter().collect();
         identities.sort_unstable_by(|left, right| left.as_str().cmp(right.as_str()));
         let mut reference_counts = FxHashMap::<String, usize>::default();
@@ -132,6 +137,7 @@ impl Aliases {
             let existing = existing_reference(identity.as_str(), type_only);
             if reference_counts.get(existing.as_str()) == Some(&1)
                 && !existing_reserved.contains(existing.as_str())
+                && !is_ambient(existing.as_str())
             {
                 generated.insert(identity, existing);
                 continue;
@@ -139,7 +145,7 @@ impl Aliases {
             let mut reference = cstr!("$Component_{}", fragment(identity.as_str()));
             // Encoded fragments end in at most one underscore, so a pair is
             // outside the encoded-name language and cannot merge two owners.
-            while reserved.contains(reference.as_str()) {
+            while reserved.contains(reference.as_str()) || is_ambient(reference.as_str()) {
                 reference.push_str("__");
             }
             reserved.insert(reference.clone());

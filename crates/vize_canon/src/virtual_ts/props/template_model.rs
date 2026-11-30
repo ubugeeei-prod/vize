@@ -34,8 +34,7 @@ mod runtime_boolean;
 mod type_shape;
 
 use opaque_defaults::{generate_opaque_defaults_capture, opaque_defaults_props_type_ref};
-pub(super) use type_shape::has_top_level_type_operator;
-use type_shape::is_plain_inline_type_literal;
+pub(super) use type_shape::{has_top_level_type_operator, is_plain_inline_type_literal};
 
 /// The component's resolved prop contract as the template sees it.
 pub(crate) struct TemplatePropsModel {

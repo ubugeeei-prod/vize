@@ -7,6 +7,7 @@
 // `--locked` and `--profile ci` (unless a command names its own profile) and
 // `-- -D warnings` to Clippy. Ignored tests stay out of the lane: they read
 // corpora selected outside the repository or measure time and allocations.
+import { legacyLanguageServerCommands } from "./rust-feature-legacy.ts";
 import { rustFeatureMatrix } from "./rust-feature-batches.ts";
 import type { RustFeatureMatrix } from "./rust-feature-batches.ts";
 
@@ -195,23 +196,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     id: "legacy-language-server",
     packages: ["vize", "vize_canon", "vize_maestro"],
     env: { RAYON_NUM_THREADS: "4" },
-    commands: [
-      "clippy -p vize_canon --features legacy --lib",
-      "clippy -p vize_maestro --features legacy --all-targets",
-      "test -p vize_canon --features legacy --lib corsa_bridge::vue_document_package_tests::symlink_workspace::",
-      "test -p vize_canon --features legacy --lib batch::virtual_project::materialize::alias_transition_tests::",
-      "test -p vize_canon --features legacy --lib corsa_bridge::vue_dependencies_alias::context::cache::tests::",
-      "test -p vize_canon --features legacy --lib corsa_bridge::vue_document::build::tests::",
-      "test -p vize_canon --features legacy --lib lsp_client::editor_lsp::completion_resolve::issued::tests::",
-      "test -p vize_canon --features legacy --lib corsa_bridge::bridge::initial_diagnostics::tests::",
-      "test -p vize_maestro --features legacy --lib server::initial_diagnostics::",
-      "test -p vize_maestro --features legacy --lib server::native_requests::",
-      "test -p vize_maestro --features legacy --lib server::state::project_contexts::",
-      "test -p vize_maestro --features legacy --lib server::importers::canonical::tests::",
-      "test -p vize --features legacy --test integration -- lsp_completion_sibling_overlay_cli::",
-      "test -p vize --features legacy --test integration -- lsp_symlink_workspace_staging_cli::original_include_and_open_order_controls_keep_all_authored_bytes",
-      "test -p vize --features profiling --test integration -- lsp_component_attribute_authority_cli::library_refusal::original_emit_string_keeps_atomic_owned_updates_and_unsafe_name_refusals_without_file_writes --exact",
-    ],
+    commands: legacyLanguageServerCommands,
   },
   {
     id: "lexical-arrows",
@@ -288,6 +273,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     packages: ["vize_atelier_sfc"],
     commands: [
       "test -p vize_atelier_sfc --features legacy-dom-differential --test davinci_production_reach",
+      "test -p vize_atelier_sfc --features legacy-dom-differential --test recorded_template_maps",
     ],
   },
   {
@@ -514,6 +500,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
 /** Files whose change can alter what any row runs. */
 export const rustFeatureLaneInputs: readonly string[] = [
   "tools/support/ci/rust-feature-tests.ts",
+  "tools/support/ci/rust-feature-legacy.ts",
   "tools/support/ci/rust-feature-batches.ts",
   "tools/support/ci/job-packing.ts",
   "tools/ci/commands/rust-feature-tests.ts",

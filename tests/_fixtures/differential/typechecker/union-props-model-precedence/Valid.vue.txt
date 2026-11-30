@@ -1,0 +1,29 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import Conditional from './Conditional.vue'
+import Defaults from './Defaults.vue'
+import Generic from './Generic.vue'
+import Inline from './Inline.vue'
+import ReplacedProps from './ReplacedProps.vue'
+import SetupScoped from './SetupScoped.vue'
+import Union from './Union.vue'
+
+const text = ref('')
+const open = ref(false)
+</script>
+
+<template>
+  <Union kind="a" a="" v-model="text" v-model:open="open" />
+  <Union kind="b" :b="1" v-model="text" v-model:open="open" />
+  <Inline kind="a" a="" v-model="text" />
+  <Inline kind="b" :b="1" v-model="text" />
+  <Conditional x="" v-model="text" />
+  <SetupScoped kind="a" v-model="text" />
+  <SetupScoped kind="b2" :b="1" v-model="text" />
+  <ReplacedProps kind="a" a="" v-model="text" />
+  <ReplacedProps kind="b" :b="1" v-model="text" />
+  <Defaults kind="a" v-model="text" />
+  <Defaults kind="b" :b="1" v-model="text" />
+  <Generic kind="a" :item="text" v-model="text" />
+  <Generic kind="b" :items="[text]" v-model="text" />
+</template>

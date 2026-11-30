@@ -120,13 +120,23 @@ fn op_has_legacy_hoist(
             wrappers,
             allow_component_props_hoist,
         ),
-        Op::For(for_op) => for_children_have_legacy_hoist(
-            walk,
-            &for_op.region.ops,
-            facts,
-            wrappers,
-            allow_component_props_hoist,
-        ),
+        Op::For(for_op) => {
+            for_children_have_legacy_hoist(
+                walk,
+                &for_op.region.ops,
+                facts,
+                wrappers,
+                allow_component_props_hoist,
+            ) || for_op.empty_region().is_some_and(|empty| {
+                branch_roots_have_legacy_hoist(
+                    walk,
+                    &empty.ops,
+                    facts,
+                    wrappers,
+                    allow_component_props_hoist,
+                )
+            })
+        }
         Op::OriginalFor(for_op) => for_children_have_legacy_hoist(
             walk,
             &for_op.region.ops,

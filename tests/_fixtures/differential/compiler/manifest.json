@@ -4008,6 +4008,61 @@
       }
     },
     {
+      "id": "compiler/sfc/script-vapor-setup",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "script-vapor-setup",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "c59822398203ecdafe9c85381a10a2fb5aac658ed76d7a28f40392f9debaed71",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "script-vapor-setup/module.expected.txt",
+        "sha256": "4f7006cf74ca9b02aa4dac9ca6c6d9baa69d04319e5af3af81704841c52bb83c",
+        "source": "crates/vize_atelier_sfc/tests/script_vapor_setup.rs:ssr_module_matches_the_pinned_differential_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "The SSR CLI provides this whole-module reference: the `<script vapor>` block compiles as the setup block beside the normal `<script>`, as @vue/compiler-sfc 3.6.0-beta.10 reads it. The Vapor module of the same input is pinned in the Rust API test, which also checks that `<script vapor>` with `lang` and `generic` compiles byte for byte as `<script setup vapor>`."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/setup-binding-kinds-12404",
       "state": "active",
       "targets": [
@@ -5194,6 +5249,61 @@
             "dialects": [
               "vue3-sfc",
               "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/sfc/stray-end-tag-controls",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "stray-end-tag-controls",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "8f96a2d753014e79fc744c4fbd4c52f5057fc114ce52f03bc00c64b03e897895",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "stray-end-tag-controls/module.expected.txt",
+        "sha256": "1133d4440fa974670487b1e4d81aa02d960a921535704da55e0d24db27656db6",
+        "source": "crates/vize_atelier_sfc/tests/stray_end_tags.rs:ssr_module_matches_the_pinned_differential_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this source-built SSR observation pins the valid controls of stray end tag detection: end tags and `<` in comments, attribute values and interpolations. The DOM, SSR and Vapor rejection of a stray end tag, and the DOM module of the same input, are checked in the Rust API tests."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
             ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
@@ -7113,6 +7223,59 @@
           }
         ]
       }
+    },
+    {
+      "id": "compiler/sfc/windows-module-ids",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "windows-module-ids",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "b05b839f1e8c063a6b2e89adb9730a9b368a0b19fb05e2886b6a7f4ffb3891db",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "windows-module-ids/module.expected.txt",
+        "sha256": "6edf13f2137f9a341eb284dc7e5720e0d366ec6a4acbfb937d67343574fd0aae",
+        "source": "crates/vize_atelier_sfc/src/vite_plugin/windows_path.rs:drive_paths_spell_the_id_vite_normalizes_them_to"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC and Vue markup paths are unavailable (#6835, #6842); parser and codegen remain legacy-backed."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
     }
   ],
   "runtimePacks": [
@@ -7705,6 +7868,104 @@
         "sha256": "edd19b1ac7b7f56935d3dfa2ffe8e4a5e61f894b7ff4bfdd82af752e78735c5c",
         "source": "Source-built vize_atelier_jsx compile_jsx: an optional-chain v-model target (`state?.val`) cannot be assigned to, so it is an error diagnostic on every target instead of a backend failure with no render code. @vue/babel-plugin-jsx and Vue templates emit `state?.val = $event`, which does not parse. The issue reproduction is the entry; the reference was reviewed against the issue."
       }
+    },
+    {
+      "id": "compiler/jsx/embedded-controls-11714",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "native",
+      "targets": [
+        "vdom",
+        "vapor",
+        "vdom-ssr",
+        "vapor-ssr"
+      ],
+      "inputs": {
+        "root": "jsx-embedded-controls-11714",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "6fe5ce0b36ef45373d70bf5493b6ea70c6f97cf201bc977861906562025d20db"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-embedded-controls-11714/modules.expected.json",
+        "sha256": "512f450f12f76fe839f2cddd57f96ca8cca2c89103014fcddcac14bd6e35d91d",
+        "source": "Source-built vize_atelier_jsx compile_jsx at c22d137d0efa86de904056a0b098060ceda7eaf6: directly expression-contained elements/fragments reuse structural child lowering. Native VDOM no longer retains raw JSX; Vapor and Vapor SSR emit the input/span subtree. The existing expression-bodied VDOM SSR refusal stays pinned. Complete code, errors, warnings and scoped styles were reviewed against the source; mounted independent references and the actual-parent negative control are retained in Actions run 46292394045."
+      }
+    }
+  ],
+  "levelConsumerCases": [
+    {
+      "id": "compiler/l2-host-empty-12557",
+      "state": "active",
+      "adapter": "l2-region-consumer-v1",
+      "fixture": {
+        "path": "tests/_fixtures/tsrx/mount/empty-consumers.tsrx",
+        "sha256": "d193b6b19f5dcf4882567536b96904978c7af2b744608289547692e83a2fa185"
+      },
+      "sources": [
+        {
+          "path": "crates/vize_atelier_jsx/src/vdom/l2_emit/control_flow.rs",
+          "before": "190659f4dcafb44e26b883ed5314225b25b6ddcee3bccf2adaea511ef054931c",
+          "after": "8aee148532c2957e155058ccb0491debf44261907be3187422aeee9a9e15d8ce"
+        },
+        {
+          "path": "crates/vize_atelier_ssr/src/l4/string_plan.rs",
+          "before": "a6264c39a75be6a414f4d50d558196d46c4d4da5fe6d8c2cbd0cf9ab5feb8a4a",
+          "after": "f223a188b5b19bebb0486b306d320fcad52bbcd93408affba6d5480fb6b17ba8"
+        },
+        {
+          "path": "crates/vize_atelier_ssr/src/l4/string_plan/lower.rs",
+          "before": "961d0d9faf36410e521fb007d8a65d034597a9e1a786ff328e54dead88535d88",
+          "after": "afef79a948fcd326402aa70f409679e058928cea37f3e664573349f2abfec1ad"
+        },
+        {
+          "path": "crates/vize_atelier_ssr/src/l4/string_plan/tests.rs",
+          "before": "e93e066acc3c60209a41b410c215b6b694f2b61ae788fc59ca41d71679d0525c",
+          "after": "8823817a2deeefd5d178fb47078cc1f1486a281de7e6af43cc6e84ac2a032955"
+        },
+        {
+          "path": "crates/vize_atelier_ssr/src/l4/surface_gate.rs",
+          "before": "5c6c5f2dffdee18e428ebb8eef2464e6c3117b28a81437124762547fc5c446b7",
+          "after": "b37a03469f55959d9b15aefc1a93ea8fb733f09f3218f810e6738040e936401a"
+        },
+        {
+          "path": "crates/vize_atelier_vapor/src/l3/retained.rs",
+          "before": "277651507700532b346b774b53b967f40d4dce26bfc57e6d4ece3bf0a056a9fc",
+          "after": "f6c8299221832116fd48215aa8ee207c1f97714c62ac088d381d66c6a48afea8"
+        },
+        {
+          "path": "crates/vize_atelier_vapor/src/l3/retained/host_empty_tests.rs",
+          "before": null,
+          "after": "dd724ffc87b4b0ace710894a5d88601e497d7f0c25e3817966a69b2d881a090b"
+        }
+      ],
+      "tests": [
+        {
+          "package": "vize_atelier_ssr",
+          "target": "lib",
+          "selector": "l4::string_plan::tests::host_empty_is_a_typed_refusal_without_corrupting_the_partition_cursor",
+          "source": "crates/vize_atelier_ssr/src/l4/string_plan/tests.rs",
+          "sha256": "8823817a2deeefd5d178fb47078cc1f1486a281de7e6af43cc6e84ac2a032955"
+        },
+        {
+          "package": "vize_atelier_vapor",
+          "target": "lib",
+          "selector": "l3::retained::host_empty_tests::host_empty_expressions_remain_available_to_the_retained_generator",
+          "source": "crates/vize_atelier_vapor/src/l3/retained/host_empty_tests.rs",
+          "sha256": "dd724ffc87b4b0ace710894a5d88601e497d7f0c25e3817966a69b2d881a090b"
+        },
+        {
+          "package": "vize_atelier_jsx",
+          "target": "lib",
+          "selector": "vdom::l2_emit::control_flow::tests::host_empty_is_not_admitted_as_an_authored_jsx_callback",
+          "source": "crates/vize_atelier_jsx/src/vdom/l2_emit/control_flow.rs",
+          "sha256": "8aee148532c2957e155058ccb0491debf44261907be3187422aeee9a9e15d8ce"
+        }
+      ]
     }
   ]
 }

@@ -15,8 +15,26 @@ fn html_void_element_does_not_keep_parent_open_after_close() {
 
 #[test]
 fn stray_end_tag_requires_parser_diagnostics() {
-    assert!(!l2_sfc_fast_path_supported_source("<div></div></div>"));
-    assert!(l2_sfc_fast_path_supported_source("<div></div>"));
+    for source in [
+        "<div></div></div>",
+        "<div>a</span></div>",
+        "<div></span>a</div>",
+        "<div><section>a</article></section></div>",
+        "<svg><lineargradient></linearGradient></svg>",
+        // The `</ul>` closes both, so nothing is left for the second one.
+        "<ul><li>a</ul></li>",
+    ] {
+        assert!(!l2_sfc_fast_path_supported_source(source), "{source}");
+    }
+    for source in [
+        "<div></div>",
+        "<DIV><span>a</SPAN></div>",
+        "<ul><li>a<li>b</ul><p>c</p>",
+        "<p>{{ count <limit }}</p><p>a</p>",
+        "<div title='</b>'><!-- </i> -->a</div>",
+    ] {
+        assert!(l2_sfc_fast_path_supported_source(source), "{source}");
+    }
 }
 
 #[test]

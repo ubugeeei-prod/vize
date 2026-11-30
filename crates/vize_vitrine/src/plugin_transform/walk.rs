@@ -38,7 +38,9 @@ fn visit_guarded<'a>(
                 }
             }
             Op::And(owner) => visit(&mut owner.region, next, visitor),
-            Op::For(owner) => visit(&mut owner.region, next, visitor),
+            Op::For(owner) => owner
+                .regions_mut()
+                .for_each(|region| visit(region, next, visitor)),
             Op::OriginalFor(owner) => visit(&mut owner.region, next, visitor),
             Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
         }
@@ -72,5 +74,44 @@ fn attribute(attr: &Attribute<'_>) -> WireAttribute {
         value: attr.value.map(|value| {
             vize_l4::targets::dom::artifact::decode_html_attribute_entities(value).to_string()
         }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::nodes;
+    use vize_l0::Allocator;
+
+    #[test]
+    fn host_empty_elements_keep_their_canonical_transform_ids() {
+        let source = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
+        ));
+        let allocator = Allocator::new();
+        let module = vize_l1::markup::tsrx::parse(&allocator, source);
+        let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+        let mut parts = lowered
+            .into_regions()
+            .remove(0)
+            .into_artifact()
+            .into_parts();
+        let actual = nodes(&mut parts.root);
+        assert_eq!(
+            actual
+                .iter()
+                .map(|node| (node.id, node.tag.as_str()))
+                .collect::<std::vec::Vec<_>>(),
+            [
+                (0, "main"),
+                (2, "p"),
+                (4, "section"),
+                (6, "svg"),
+                (7, "title"),
+                (9, "circle"),
+                (12, "p"),
+                (14, "aside")
+            ]
+        );
     }
 }

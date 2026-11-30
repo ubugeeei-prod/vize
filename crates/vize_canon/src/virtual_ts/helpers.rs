@@ -73,7 +73,11 @@ pub(crate) fn generate_template_context(
         ctx.push_str("    // Vue template context (delegates to ComponentPublicInstance)\n    // @ts-ignore TS2694/TS2307: a `vue` without `ComponentPublicInstance` must degrade template context extras to unchecked, never error.\n    type __Ctx = import('vue').ComponentPublicInstance;\n");
     }
     if needs_global_helper {
-        ctx.push_str("    type $GlobalContextIsAny<T> = 0 extends (1 & T) ? true : false;\n    type $GlobalContextProperty<T, F> = $GlobalContextIsAny<T> extends true ? T : unknown extends T ? F : T;\n    type __Global<K extends string, F = unknown> = K extends keyof __Ctx ? $GlobalContextProperty<__Ctx[K], F> : F;\n");
+        // The instance reaches the lookup as a type parameter. Indexing
+        // `__Ctx` directly makes TypeScript distribute `K & keyof __Ctx` over
+        // every instance key in every file, and Nuxt's generated
+        // `ComponentCustomProperties` has one key per auto-import.
+        ctx.push_str("    type $GlobalContextIsAny<T> = 0 extends (1 & T) ? true : false;\n    type $GlobalContextProperty<T, F> = $GlobalContextIsAny<T> extends true ? T : unknown extends T ? F : T;\n    type __Global<K, F = unknown, C = __Ctx> = K extends keyof C ? $GlobalContextProperty<C[K], F> : F;\n");
     }
     // A prop or authored binding may be named `undefined` in this scope.
     // Operator literals never read that lexical binding when creating placeholders.

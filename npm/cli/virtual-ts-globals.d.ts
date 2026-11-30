@@ -345,8 +345,20 @@ declare global {
   type $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element
     ? Element[Prop]
     : unknown;
-  function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey>(
+  type $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [Map] extends [
+    { [K in Tag]: infer __Element },
+  ]
+    ? Prop extends keyof __Element
+      ? __Element[Prop]
+      : unknown
+    : unknown;
+  function __vizeNativeElementProp<
+    __Tag extends PropertyKey,
+    __Prop extends PropertyKey,
+    __Map = never,
+  >(
     value: $NativeElementProp<$NativeElement<__Tag>, __Prop>,
+    __dom?: $DomElementProp<__Map, __Tag, __Prop>,
   ): void;
   type $ComponentAttrCamel<S extends string> = S extends `${infer __H}-${infer __T}`
     ? `${__H}${Capitalize<$ComponentAttrCamel<__T>>}`

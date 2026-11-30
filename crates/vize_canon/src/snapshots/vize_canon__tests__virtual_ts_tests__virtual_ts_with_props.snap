@@ -86,7 +86,8 @@ type $ComponentPublicBase<I = import('vue').ComponentPublicInstance, C = import(
 type $NativeElements = import('vue').NativeElements;
 type $NativeElement<Tag extends PropertyKey> = Tag extends keyof $NativeElements ? $NativeElements[Tag] : unknown;
 type $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element ? Element[Prop] : unknown;
-declare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>): void;
+type $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [Map] extends [{ [K in Tag]: infer __Element }] ? Prop extends keyof __Element ? __Element[Prop] : unknown : unknown;
+declare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey, __Map = never>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>, __dom?: $DomElementProp<__Map, __Tag, __Prop>): void;
 type $ComponentAttrCamel<S extends string> = S extends `${infer __H}-${infer __T}` ? `${__H}${Capitalize<$ComponentAttrCamel<__T>>}` : S;
 type $ComponentNativeElementNames = Extract<keyof $NativeElements, string>;
 type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: Extract<keyof $NativeElements[K], string> }[$ComponentNativeElementNames];
@@ -136,7 +137,7 @@ function __setup() {
 
 const props = defineProps<Props>()
 
-  // @vize-map: 16299:16337 -> 0:90
+  // @vize-map: 16558:16596 -> 0:90
 
   // ========== Template Scope (inherits from setup) ==========
   // Anchor before the template scope shadows `props`

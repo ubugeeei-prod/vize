@@ -70,6 +70,18 @@ pub struct ForOp<'a> {
 }
 
 impl<'a> ForOp<'a> {
+    /// All owned regions in page order: the repeated body, then `@empty`.
+    /// Loop bindings apply only to the first region.
+    pub fn regions(&self) -> impl Iterator<Item = &Region<'a>> {
+        core::iter::once(&self.region).chain(self.empty_region())
+    }
+
+    /// Mutable regions in the same order as [`Self::regions`].
+    pub fn regions_mut(&mut self) -> impl Iterator<Item = &mut Region<'a>> {
+        core::iter::once(&mut self.region)
+            .chain(self.host.as_mut().and_then(|host| host.empty.as_mut()))
+    }
+
     /// A host loop's `@empty` region: content rendered once, outside the
     /// loop, when the collection yields no item.
     #[must_use]

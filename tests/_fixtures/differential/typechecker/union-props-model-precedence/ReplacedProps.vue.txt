@@ -1,0 +1,7 @@
+<script setup lang="ts">
+export type Props = { kind: 'a'; a: string }
+interface B { kind: 'b'; b: number }
+defineProps<Props | B>()
+const model = defineModel<string>({ required: true })
+</script>
+<template><p>{{ model }}{{ kind }}</p></template>

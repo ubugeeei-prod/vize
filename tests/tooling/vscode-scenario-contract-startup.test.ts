@@ -7,7 +7,7 @@ import vm from "node:vm";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { prepareScenarioContracts } from "../../editors/vscode/test/prepare-scenario-contracts.mjs";
+import { prepareScenarioContracts } from "../../editors/vscode/test/prepare-scenario-contracts.ts";
 import { runPackagedExtensionHost } from "../../editors/vscode/test/packaged-host-contract.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -51,7 +51,7 @@ await test("the client starts with both complete original contract-hover inputs 
   try {
     prepareScenarioContracts(workspacePath);
     await runPackagedExtensionHost(
-      async (args) => {
+      async (args: string[]) => {
         if (args.includes("--install-extension")) {
           const installed = path.join(extensionsPath, "ubugeeei.vize-0.432.0");
           fs.mkdirSync(installed);

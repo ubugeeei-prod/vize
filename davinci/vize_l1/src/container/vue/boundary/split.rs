@@ -72,7 +72,7 @@ pub fn split_blocks<'a>(
         while pos < len
             && let Some(&byte) = bytes.get(pos)
         {
-            if matches!(byte, b' ' | b'\t' | b'\r') {
+            if matches!(byte, b' ' | b'\t' | b'\r' | b'\x0c') {
                 pos += 1;
                 column += 1;
             } else if byte == b'\n' {

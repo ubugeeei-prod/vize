@@ -46,10 +46,6 @@ type Visitor<'v, 'a> = dyn FnMut(MarkupElement<'a>, &[MarkupBranch]) + 'v;
 impl<'a> MarkupDocument<'a> {
     /// Walk every element in tree order with the alternatives it renders in,
     /// outermost first.
-    ///
-    /// A document read straight from the OXC AST has no scopes, so every
-    /// element reports an empty path there; branch-sensitive rules lint the
-    /// lowered document (`Rule::jsx_needs_lowering`).
     pub fn walk_branched_elements(
         &self,
         visitor: &mut impl FnMut(MarkupElement<'a>, &[MarkupBranch]),
@@ -57,9 +53,6 @@ impl<'a> MarkupDocument<'a> {
         let mut path = Vec::new();
         match self.inner {
             MarkupDocumentInner::Relief(root) => relief(&root.children, &mut path, visitor),
-            MarkupDocumentInner::Jsx { .. } => self.walk_elements(&mut |element| {
-                visitor(element, &[]);
-            }),
             MarkupDocumentInner::L2(doc) => l2(doc, &doc.root.ops, &mut path, visitor),
         }
     }

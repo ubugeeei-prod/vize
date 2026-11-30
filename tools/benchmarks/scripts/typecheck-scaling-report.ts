@@ -34,6 +34,7 @@ export type Cell = {
   vize: boolean;
   kind: ScaleKind;
   sfcs: number;
+  projects?: number;
   plants: number;
   mode: string;
   cold: Sample | null;
@@ -328,7 +329,7 @@ export function renderSummary(results: ScalingResults): string {
     const { cell } = row;
     const per = (value: number | null, digits: number) =>
       value == null ? "n/a" : (value / cell.sfcs).toFixed(digits);
-    return `| ${cell.label} | ${cell.kind === "monorepo" ? `${cell.mode}, ${cell.sfcs}` : cell.sfcs} | ${fixed(row.wallMs, 2, 1000)} | ${fixed(row.wallDeviationMs, 2, 1000)} | ${fixed(row.cpuMs, 2, 1000)} | ${fixed(row.cpuDeviationMs, 2, 1000)} | ${fixed(row.rssKb, 0, 1024)} | ${fixed(row.rssDeviationKb, 0, 1024)} | ${per(row.wallMs, 3)} | ${per(row.cpuMs, 3)} | ${per(row.rssKb, 1)} | ${count(row.types)} | ${count(row.instantiations)} | ${fixed(row.checkTimeS, 2)} | ${cell.refused ? "refused" : fixed(cell.cold?.wallMs ?? null, 2, 1000)} | ${cell.refused ? "refused" : fixed(cell.cold?.cpuMs ?? null, 2, 1000)} |`;
+    return `| ${cell.label} | ${cell.kind === "monorepo" ? `${cell.mode}, ${cell.sfcs}${cell.projects === undefined ? "" : `, ${cell.projects} projects`}` : cell.sfcs} | ${fixed(row.wallMs, 2, 1000)} | ${fixed(row.wallDeviationMs, 2, 1000)} | ${fixed(row.cpuMs, 2, 1000)} | ${fixed(row.cpuDeviationMs, 2, 1000)} | ${fixed(row.rssKb, 0, 1024)} | ${fixed(row.rssDeviationKb, 0, 1024)} | ${per(row.wallMs, 3)} | ${per(row.cpuMs, 3)} | ${per(row.rssKb, 1)} | ${count(row.types)} | ${count(row.instantiations)} | ${fixed(row.checkTimeS, 2)} | ${cell.refused ? "refused" : fixed(cell.cold?.wallMs ?? null, 2, 1000)} | ${cell.refused ? "refused" : fixed(cell.cold?.cpuMs ?? null, 2, 1000)} |`;
   };
   for (const [kind, title] of [
     ["vue", "Single project"],

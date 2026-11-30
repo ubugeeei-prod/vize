@@ -1,0 +1,15 @@
+<script setup lang="ts">
+const name = "a";
+</script>
+
+<template>
+  <TheGreeting :name="name" />
+  <TheGreeting :name="1" />
+  <LazyTheGreeting :name="name" hydrate-on-idle />
+  <LazyTheGreeting :name="1" />
+  <LazyTheGreeting />
+  <NuxtLink to="/" :prefetch="true" />
+  <NuxtLink :to="1" />
+  <NuxtLink to="/" prefetch="no" />
+  <NuxtLink />
+</template>

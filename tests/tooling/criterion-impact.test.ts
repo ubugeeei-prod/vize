@@ -40,7 +40,10 @@ function metadata(dependencies: Record<string, string[]> = {}) {
         ? `${repoDir}/tools/benchmarks/crates/vize/Cargo.toml`
         : `${repoDir}/crates/${name}/Cargo.toml`,
   }));
-  const effectiveDependencies = { vize_benchmarks: ["vize"], ...dependencies };
+  const effectiveDependencies: Record<string, string[]> = {
+    vize_benchmarks: ["vize"],
+    ...dependencies,
+  };
   return {
     packages,
     workspace_members: packages.map((pkg) => pkg.id),

@@ -123,6 +123,8 @@ pub enum SsrStringPlanErrorKind {
     UnsupportedOriginalFor,
     /// Opaque client JSX values require a child renderer, not the SSR text plan.
     UnsupportedClientChildValue,
+    /// Host heads and their empty branch need a host-loop SSR realization.
+    UnsupportedHostFor,
 }
 
 /// Build the SSR L4 string plan from an L2 root and the shared L2->L3

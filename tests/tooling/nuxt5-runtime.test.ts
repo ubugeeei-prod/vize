@@ -200,6 +200,7 @@ void test("Nuxt 5 failures remain failures while the original and additional raw
       "nuxt5-runtime-proof",
       "nuxt-sfc-module-id-proof",
       "nuxt5-dev-runtime-proof",
+      "live-edits-proof",
     ].map((name) => `\${{ runner.temp }}/${name}`),
   );
   const install = step("Install the frozen Nuxt 5 production reproduction");

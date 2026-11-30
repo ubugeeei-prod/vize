@@ -177,6 +177,14 @@ fn is_in_mustache_expression(content: &str, offset: usize) -> bool {
         .is_some_and(|rest| rest.contains("}}"))
 }
 
+/// The quote that delimits the HTML directive value around `offset`.
+#[cfg(feature = "native")]
+pub(crate) fn directive_value_delimiter(content: &str, offset: usize) -> Option<u8> {
+    let quote = directive_expression_start(content, offset)?.checked_sub(1)?;
+    let quote = *content.as_bytes().get(quote)?;
+    matches!(quote, b'"' | b'\'').then_some(quote)
+}
+
 fn directive_expression_start(content: &str, offset: usize) -> Option<usize> {
     let bytes = content.as_bytes();
     let before = content.get(..offset)?;

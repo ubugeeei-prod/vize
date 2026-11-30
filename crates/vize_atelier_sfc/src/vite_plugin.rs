@@ -18,6 +18,8 @@ mod request;
 mod resolver;
 mod style;
 mod transform;
+#[cfg(any(windows, test))]
+pub mod windows_path;
 
 #[cfg(test)]
 mod tests;

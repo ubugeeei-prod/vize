@@ -1,0 +1,29 @@
+<script setup lang="ts">
+import { ref, type ComponentPublicInstance } from 'vue'
+import { Fn } from './components'
+import Emits from './Emits.vue'
+import Generic from './Generic.vue'
+import Options from './Options.vue'
+
+const exact = ref<InstanceType<typeof Emits> | null>(null)
+const flag = ref(true)
+
+function setOne(el: Element | ComponentPublicInstance | null) {
+  void el
+}
+function setInstance(el: ComponentPublicInstance | null, event: string) {
+  el?.$emit(event)
+}
+</script>
+
+<template>
+  <Emits :ref="(el: ComponentPublicInstance | null) => setInstance(el, 'x')" />
+  <Emits :ref="(el: InstanceType<typeof Emits> | null) => { exact = el }" />
+  <Emits :ref="(el) => setInstance(el, 'x')" />
+  <Emits :ref="(el) => { exact = el }" />
+  <Emits :ref="(el) => { el?.focus(); el?.$emit('placed', 1); void el?.$el }" />
+  <Generic :item="1" :ref="(el) => { setOne(el); el?.focus(); void el?.$el }" />
+  <Options :ref="(el) => { setOne(el); el?.$emit('done', 1) }" />
+  <Fn :ref="(el) => setOne(el)" />
+  <component :is="flag ? 'div' : Emits" :ref="(el) => setOne(el)" />
+</template>

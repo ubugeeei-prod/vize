@@ -23,11 +23,8 @@ use vize_l2::framework::vue::{
 };
 use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
 
-/// Files where Croquis disagrees with Vue, which is the authority. Croquis
-/// records no macro in an object-pattern declarator except `defineProps`;
-/// Vue processes `defineSlots` there (`const { bottom } = defineSlots<T>()`).
-const CROQUIS_DEFECTS: &[&str] =
-    &["tests/_fixtures/vue-language-tools/upstream/test-workspace/tsc/#4326/main.vue"];
+/// No known macro-call differences may be hidden by the corpus comparison.
+const CROQUIS_DEFECTS: &[&str] = &[];
 
 /// `(name, start, end, runtime arguments, type arguments)`, script-relative.
 type Row = (String, u32, u32, Option<String>, Option<String>);

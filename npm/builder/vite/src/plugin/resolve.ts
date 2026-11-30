@@ -926,7 +926,7 @@ export async function resolveIdHook(
       state.logger.log(`resolveId: skipping vitepress-plugin-llms style import ${id}`);
       return null;
     }
-    return resolveStyleVirtualId(request.normalizedFsId ?? id, state.root);
+    return resolveStyleVirtualId(request.normalizedFsId ?? id, state.root, state.viteRoot);
   }
 
   if (isBuild && request.normalizedFsId) {

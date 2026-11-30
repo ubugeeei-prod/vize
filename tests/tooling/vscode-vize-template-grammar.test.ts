@@ -47,12 +47,17 @@ function assertTextDoesNotHaveScope(
   );
 }
 
+interface GrammarPattern {
+  begin?: string;
+  include?: string;
+  match?: string;
+  name?: string;
+  patterns?: GrammarPattern[];
+}
+
 test("vscode-vize template grammar recurses through template content", () => {
   const grammar = readJson<{
-    repository?: Record<
-      string,
-      { patterns?: Array<{ include?: string; match?: string; name?: string }> }
-    >;
+    repository?: Record<string, { patterns?: GrammarPattern[] }>;
   }>("editors/vscode/syntaxes/vue.tmLanguage.json");
   const repository = grammar.repository ?? {};
 

@@ -189,24 +189,24 @@ changes only the map: the emitted module is byte-identical either way.
 vize({ templateSourceMap: true });
 ```
 
-It is opt-in for now because a mapped compile builds the template map in a
-second template lane. The cost of one compile with a map, measured on the
-compiler benchmark fixtures (instructions per compile; main and the default
-are equal):
+It is opt-in because the template map still costs a compile with a map
+extra work. The client lane builds it from links the native emitter records
+while it writes the render function, with no second template lane; the server
+and Vapor lanes still build it in a second lane. The cost against the
+default script-only map, measured on the compiler benchmark fixtures with the
+process instruction counter on Apple Silicon (instructions per compile; the
+client render function beside `setup`, the server one inline):
 
-| Fixture       | Lane   | Main (instructions) | `templateSourceMap: true` |
-| ------------- | ------ | ------------------: | ------------------------: |
-| small         | client |             852,786 |                    +15.2% |
-| small         | server |             920,223 |                     +4.1% |
-| medium        | client |           2,201,178 |                    +55.4% |
-| medium        | server |           3,736,790 |                     +3.5% |
-| large         | client |          20,008,335 |                     +8.0% |
-| large         | server |          20,367,200 |                    −10.5% |
-| stress-interp | client |           6,507,941 |                   +106.6% |
-| stress-interp | server |          11,252,086 |                    +29.3% |
-
-Template source maps become the default once the native template emitter
-records its own links, which removes the second lane.
+| Fixture       | Lane   | Script-only map (instructions) | `templateSourceMap: true` |
+| ------------- | ------ | -----------------------------: | ------------------------: |
+| small         | client |                        838,257 |                     +9.3% |
+| small         | server |                        900,885 |                    +11.7% |
+| medium        | client |                      2,179,672 |                    +29.2% |
+| medium        | server |                      3,693,417 |                     +4.5% |
+| large         | client |                     20,094,130 |                    +11.5% |
+| large         | server |                     20,330,616 |                     +8.3% |
+| stress-interp | client |                      6,409,462 |                    +68.9% |
+| stress-interp | server |                     11,120,559 |                   +901.8% |
 
 ## How It Works
 

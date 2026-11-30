@@ -280,10 +280,10 @@ await test("the source plan keeps complete Git selection outside its sparse work
     });
 });
 
-// The tooling planner follows a runtime import only when its target exists in
+// The tooling planner follows an import (including type-only imports) when its target exists in
 // the sparse planner checkout. A missing JSON target silently shrinks the
 // planned matrix below what every shard selects, and each shard then refuses.
-await test("the source plan checkout carries every runtime JSON import target", () => {
+await test("the source plan checkout carries every JSON import target followed by the tooling planner", () => {
   const patterns = readFileSync(join(root, sparseCheckoutPath), "utf8")
     .split("\n")
     .filter((line) => line.startsWith("/"))
@@ -304,10 +304,11 @@ await test("the source plan checkout carries every runtime JSON import target", 
   for (const file of sources) {
     const source = readFileSync(join(root, file), "utf8");
     for (const [, specifier] of source.matchAll(
-      /^import\s+\w+\s+from\s+"(\.[^"]+\.json)"\s+with\s*\{\s*type:\s*"json"\s*\}/gm,
+      /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["'](\.[^"']+\.json)["']/gm,
     )) {
       const target = join(dirname(file), specifier);
-      if (!patterns.some((pattern) => pattern.test(target))) missing.push(`${file} -> ${target}`);
+      if (existsSync(join(root, target)) && !patterns.some((pattern) => pattern.test(target)))
+        missing.push(`${file} -> ${target}`);
     }
   }
   assert.deepEqual(missing, []);

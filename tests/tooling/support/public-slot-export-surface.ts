@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "../../../npm/cli/node_modules/typescript/lib/typescript.js";
+import { withProvenInstancePropsAdditionRemoved } from "./instance-props-export-surface.ts";
 
 export function publicSlotExportSurface(checker: ts.TypeChecker, source: ts.SourceFile) {
   const imported = source.statements.find(ts.isImportDeclaration);
@@ -53,7 +54,7 @@ export function publicSlotExportSurface(checker: ts.TypeChecker, source: ts.Sour
   return { module: module.name, exports };
 }
 
-type ExportSurface = ReturnType<typeof publicSlotExportSurface>;
+export type ExportSurface = ReturnType<typeof publicSlotExportSurface>;
 
 /**
  * An exported type-parameter default that may differ from the frozen SDK. Each
@@ -442,7 +443,10 @@ export function assertPublicSlotExportSurface(
                   withProvenPropValueOrAdditionRemoved(
                     withProvenListenerAdditionRemoved(
                       withProvenListenerContractRemoved(
-                        withProvenSlotCallbackAdditionRemoved(actual, expected),
+                        withProvenSlotCallbackAdditionRemoved(
+                          withProvenInstancePropsAdditionRemoved(actual, expected),
+                          expected,
+                        ),
                         expected,
                       ),
                       expected,

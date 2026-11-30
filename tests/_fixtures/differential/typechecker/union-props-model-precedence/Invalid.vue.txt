@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import Conditional from './Conditional.vue'
+import Defaults from './Defaults.vue'
+import Generic from './Generic.vue'
+import Inline from './Inline.vue'
+import ReplacedProps from './ReplacedProps.vue'
+import SetupScoped from './SetupScoped.vue'
+import Union from './Union.vue'
+
+const count = ref(0)
+const text = ref('')
+</script>
+
+<template>
+  <Union kind="a" a="" />
+  <Union kind="a" a="" v-model="count" />
+  <Union kind="a" a="" v-model="text" v-model:open="count" />
+  <Union kind="b" :b="1" />
+  <Union kind="b" :b="1" v-model="count" />
+  <Inline kind="a" a="" />
+  <Inline kind="a" a="" v-model="count" />
+  <Conditional x="" />
+  <Conditional x="" v-model="count" />
+  <SetupScoped kind="a" />
+  <SetupScoped kind="a" v-model="count" />
+  <ReplacedProps kind="a" a="" />
+  <ReplacedProps kind="a" a="" v-model="count" />
+  <Defaults kind="a" />
+  <Defaults kind="a" v-model="count" />
+  <Generic kind="a" item="" />
+  <Generic kind="a" item="" v-model="count" />
+</template>
