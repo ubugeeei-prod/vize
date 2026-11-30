@@ -12,6 +12,7 @@ mod unextracted_options_props;
 mod unowned_owned_keys;
 mod verbatim_runs;
 mod with_defaults_undefined;
+mod wrapper_props;
 
 use super::{capture_fixture, load_matrix};
 use davinci_test_support::golden_capture::capture_golden;
@@ -283,8 +284,8 @@ fn public_instance_slot_packets_remain_authenticated() {
     capture_golden("options-api-slots.record", &record);
     assert_eq!(
         record.as_str(),
-        jsx_required_keys::slots(shared_dom_types::slots(jsx_union_spread::slots(
-            unextracted_options_props::slots(unowned_successor)
+        wrapper_props::slots(jsx_required_keys::slots(shared_dom_types::slots(
+            jsx_union_spread::slots(unextracted_options_props::slots(unowned_successor))
         )))
     );
 }

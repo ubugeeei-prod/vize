@@ -1,0 +1,24 @@
+<script setup lang="ts">
+import { FooLazy, LazyBare, LazyEmit, LazyFoo, LazyIsland, LazyOpt, PlainExtra } from "./wrap";
+</script>
+
+<template>
+  <LazyFoo title="a" hydrate-mode="a" hydrate-on-idle />
+  <FooLazy title="a" hydrate-mode="b" :hydrate-on-idle="5" />
+  <LazyBare hydrate-mode="a" />
+  <LazyFoo title="a" />
+  <FooLazy hydrate-mode="a" />
+  <LazyFoo title="a" hydrate-mode="c" />
+  <FooLazy :title="1" hydrate-mode="a" />
+  <LazyFoo title="a" hydrate-mode="a" unknown-name="x" />
+  <LazyBare hydrate-mode="a" unknown-name="x" />
+  <LazyIsland title="a" hydrate-mode="a" />
+  <LazyIsland :title="1" hydrate-mode="a" />
+  <LazyIsland title="a" hydrate-mode="a" unknown-name="x" />
+  <LazyEmit :value="1" hydrate-mode="a" @save="(amount) => amount.toFixed()" />
+  <LazyEmit hydrate-mode="a" unknown-name="x" />
+  <LazyOpt title="a" hydrate-mode="a" />
+  <LazyOpt title="a" hydrate-mode="c" />
+  <PlainExtra title="a" />
+  <PlainExtra title="a" unknown-name="x" />
+</template>

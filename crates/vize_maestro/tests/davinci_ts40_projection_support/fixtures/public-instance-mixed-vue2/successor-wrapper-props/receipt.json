@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "pullRequest": 14168,
+  "predecessor": {
+    "path": "successor-jsx-required-keys/projection-record.txt",
+    "bytes": 2326,
+    "sha256": "ef86b49bfeeba4b275ac1cb0dea21603d3ff55256cd992623f3c69bfa93f4008"
+  },
+  "successor": {
+    "path": "successor-wrapper-props/projection-record.txt",
+    "bytes": 2326,
+    "sha256": "96a3017b1cdb41051d6b93d753eb9d0bae345b4795b63990b0dc7cdd592dcd55"
+  },
+  "delta": {
+    "canonGeneratedTextBytes": 0,
+    "contentMapperGeneratedTextBytes": 38,
+    "maestroGeneratedTextBytes": 0,
+    "contentMapperMappings": 0,
+    "contentMapperAuthoredHits": 0
+  },
+  "nativeAcceptanceCredit": false,
+  "scope": "The intersected-wrapper change adds authored Options API metadata to the Content Mapper component export. This complete producer record preserves diagnostics, authored hits and prior frozen projections; native consumer acceptance is checked separately."
+}

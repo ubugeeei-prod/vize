@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { beforeWrapperProps } from "./wrapper-props-transition.ts";
 
 export const namedComponentSource =
   "crates/vize_canon/src/virtual_ts/generator/component_export.rs";
@@ -13,6 +14,7 @@ const read = (path: string) =>
 
 export function beforeNamedComponent(path: string, current: string): string {
   if (path !== namedComponentSource) return current;
+  current = beforeWrapperProps(path, current);
   const raw = read(recordPath);
   assert.equal(sha(raw), recordSha, "immutable named-component source transition");
   const record = JSON.parse(raw) as {

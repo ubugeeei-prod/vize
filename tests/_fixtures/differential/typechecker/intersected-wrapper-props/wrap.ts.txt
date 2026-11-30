@@ -1,0 +1,21 @@
+import type { DefineComponent, VNodeProps } from "vue";
+import Bare from "./Bare.vue";
+import Emit from "./Emit.vue";
+import Foo from "./Foo.vue";
+import Opt from "./Opt.vue";
+
+type Hydration = { hydrateOnIdle?: number | true; hydrateMode: "a" | "b" };
+type Lazy<T> = DefineComponent<Hydration> & T;
+type Serialized<T> = T extends string | number ? T : { [K in keyof T]: Serialized<T[K]> };
+type IslandProps<T> = T extends new (...args: any) => { $props: infer P }
+  ? new () => { $props: { [K in keyof P]: K extends keyof VNodeProps ? P[K] : P[K] & Serialized<P[K]> } }
+  : unknown;
+type Island<T> = DefineComponent<{}, { refresh: () => Promise<void> }> & T & IslandProps<T>;
+
+export declare const LazyFoo: Lazy<typeof Foo>;
+export declare const FooLazy: typeof Foo & DefineComponent<Hydration>;
+export declare const LazyBare: Lazy<typeof Bare>;
+export declare const LazyIsland: Lazy<Island<typeof Foo>>;
+export declare const LazyEmit: Lazy<typeof Emit>;
+export declare const LazyOpt: Lazy<typeof Opt>;
+export declare const PlainExtra: typeof Foo & { install(): void };

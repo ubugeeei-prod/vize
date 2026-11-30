@@ -184,6 +184,12 @@ pub(super) fn emit_default_export_declaration(
         || fallthrough_props_ref.is_some()
     {
         component_contract_fields.push_str("readonly __vizeComponentMarker: true;");
+        // The authored options object already carries every prop the
+        // component declares; only a wrapper intersected with a generated
+        // component contributes props of its own.
+        if authored_default != AuthoredDefaultKind::None {
+            component_contract_fields.push_str(" readonly __vizeAuthoredOptions: true;");
+        }
     }
     if let Some(props_ref) = static_raw_props_ref {
         append!(

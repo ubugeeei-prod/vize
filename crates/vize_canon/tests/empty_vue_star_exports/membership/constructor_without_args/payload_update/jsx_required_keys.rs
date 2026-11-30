@@ -81,7 +81,10 @@ mod tests {
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
                 let current = fs::read_to_string(support::repository().join(path)).unwrap();
-                (file, current)
+                (
+                    file,
+                    super::super::wrapper_props::source_before(path, current),
+                )
             })
             .collect();
         let preambles = record["compiledPreambles"].as_array().unwrap();
@@ -97,11 +100,15 @@ mod tests {
         );
         images.push((
             &preambles[0],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS.into(),
+            super::super::wrapper_props::preamble_before(
+                vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            ),
         ));
         images.push((
             &preambles[1],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS.into(),
+            super::super::wrapper_props::preamble_before(
+                vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+            ),
         ));
         for (file, current) in images {
             assert_eq!(support::hash(current.as_bytes()), file["after"]["sha256"]);

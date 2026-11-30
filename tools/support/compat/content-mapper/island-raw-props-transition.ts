@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeJsxRequiredKeys, beforeJsxRequiredKeysIn } from "./jsx-required-keys-transition.ts";
 
+import { beforeWrapperProps, beforeWrapperPropsIn } from "./wrapper-props-transition.ts";
+
 type Identity = { bytes: number; sha256: string };
 type Entry = {
   path: string;
@@ -41,11 +43,13 @@ function restore(current: string, entry: Entry): string {
   return current;
 }
 export function beforeIslandRawProps(path: string, current: string): string {
+  current = beforeWrapperProps(path, current);
   current = beforeJsxRequiredKeys(path, current);
   const entry = record.files.find((row) => row.path === path);
   return entry ? restore(current, entry) : current;
 }
 export function beforeIslandRawPropsIn(current: string): string {
+  current = beforeWrapperPropsIn(current);
   current = beforeJsxRequiredKeysIn(current);
   return record.compiledPreambles.reduce((value, entry) => restore(value, entry), current);
 }

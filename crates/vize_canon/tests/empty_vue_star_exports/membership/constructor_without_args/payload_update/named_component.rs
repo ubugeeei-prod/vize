@@ -12,6 +12,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
     if path != SOURCE {
         return current;
     }
+    let current = super::wrapper_props::source_before(path, current);
     let raw = fs::read(support::repository().join(RECORD)).unwrap();
     assert_eq!(support::hash(&raw), RECORD_SHA);
     let record: Value = serde_json::from_slice(&raw).unwrap();

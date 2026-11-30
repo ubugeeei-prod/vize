@@ -1,0 +1,9 @@
+<script setup lang="ts">
+defineProps<{ value?: number }>();
+defineEmits<{ save: [amount: number] }>();
+const model = defineModel<string>();
+</script>
+
+<template>
+  <div>{{ value }}{{ model }}</div>
+</template>

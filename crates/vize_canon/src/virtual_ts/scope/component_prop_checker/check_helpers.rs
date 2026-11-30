@@ -228,12 +228,6 @@ fn append_prop_check_helpers_text(
     ts.push_str(
         "  type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};\n",
     );
-    ts.push_str(
-        "  type $InstanceRawProps<C> = C extends { new (): { readonly __vizeRawProps?: infer __P } } ? $IsAny<__P> extends true ? $PublicProps<C> : __P : $PublicProps<C>;\n",
-    );
-    ts.push_str(
-        "  type $StaticRawProps<C> = C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? $PublicProps<C> : __P : $PublicProps<C>;\n",
-    );
     // The last constructor of an intersection (Nuxt's `IslandComponent<T>`)
     // answers for the component. One without the marker infers `unknown`: the
     // component's own static marker then holds its props.
@@ -247,7 +241,20 @@ fn append_prop_check_helpers_text(
     // `unknown`. Trust raw metadata only when its generated identity is proven,
     // otherwise use the public component contract (including the empty one).
     ts.push_str(
-        "  type $ComponentRawProps<C, __P = $HasInstanceRawProps<C> extends true ? $InstanceRawProps<C> : $HasStaticRawProps<C> extends true ? $StaticRawProps<C> : $PublicProps<C>> = unknown extends __P ? Record<string, unknown> : __P;\n",
+        "  type $GeneratedStaticRawProps<C> = C extends { readonly __vizeRawProps?: infer __P } ? unknown extends __P ? $PublicProps<C> : __P : $PublicProps<C>;\n",
+    );
+    ts.push_str(
+        "  type $PickInstanceProps<I, K> = I extends { $props: infer __P } ? Pick<__P, Extract<keyof __P, K>> : unknown;\n",
+    );
+    ts.push_str(
+        "  type $IntersectedConstructorProps<C, P, K> = [K] extends [never] ? P : C extends { new (): infer __A; new (): infer __B; new (): infer __D; new (): infer __E } ? P & $PickInstanceProps<__A, K> & $PickInstanceProps<__B, K> & $PickInstanceProps<__D, K> & $PickInstanceProps<__E, K> : P;\n",
+    );
+    ts.push_str("  type $OwnPropKeys<P> = keyof P | `on${string}`;\n");
+    ts.push_str(
+        "  type $WrapperAddedProps<C, P> = C extends { setup?: { (this: void, props: infer __A, ctx: any): any; (this: void, props: infer __B, ctx: any): any } } ? C extends { setup?: { (this: void, props: infer __X, ctx: any): any; (this: void, props: any, ctx: any): any; (this: void, props: any, ctx: any): any } } ? $IntersectedConstructorProps<C, P, Exclude<keyof __X | keyof __A | keyof __B, $OwnPropKeys<P>>> : $IntersectedConstructorProps<C, P, Exclude<keyof __A | keyof __B, $OwnPropKeys<P>>> : P;\n",
+    );
+    ts.push_str(
+        "  type $ComponentRawProps<C, __P = C extends { readonly __vizeComponentMarker: true; mixins?: infer __M } ? unknown extends __M ? C extends { new (): { readonly __vizeRawProps?: infer __R } } ? unknown extends __R ? $GeneratedStaticRawProps<C> : __R : $GeneratedStaticRawProps<C> : C extends { readonly __vizeAuthoredOptions: true } ? C extends { new (): { readonly __vizeRawProps?: infer __R } } ? unknown extends __R ? $GeneratedStaticRawProps<C> : __R : $GeneratedStaticRawProps<C> : $WrapperAddedProps<C, C extends { new (): { readonly __vizeRawProps?: infer __R } } ? unknown extends __R ? $GeneratedStaticRawProps<C> : __R : $GeneratedStaticRawProps<C>> : $PublicProps<C>> = unknown extends __P ? Record<string, unknown> : __P;\n",
     );
     ts.push_str(
         "  type $HasRawProps<C> = $HasInstanceRawProps<C> extends true ? true : $HasStaticRawProps<C>;\n",

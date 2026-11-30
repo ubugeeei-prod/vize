@@ -5,7 +5,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { CORSA_BIN, VIZE_BIN, ecosystemProductsApp } from "./apps.ts";
-import { beforeSharedInstanceProps } from "./instance-props-output-transition.ts";
+import {
+  beforeAuthoredOptionsMetadata,
+  beforeSharedInstanceProps,
+} from "./instance-props-output-transition.ts";
 import {
   runVizeCheckJsonWithReceipt,
   type VizeCheckJson,
@@ -280,7 +283,7 @@ function assertRun(
     ...receipt.parsed,
     files: receipt.parsed.files.map((file) => ({
       ...file,
-      virtualTs: beforeSharedInstanceProps(file.virtualTs ?? ""),
+      virtualTs: beforeAuthoredOptionsMetadata(beforeSharedInstanceProps(file.virtualTs ?? "")),
     })),
   };
   assert.deepEqual(generatedSourceHashes(historical), virtualTsSha256);
