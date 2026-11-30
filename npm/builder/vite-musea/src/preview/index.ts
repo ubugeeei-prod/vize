@@ -62,7 +62,21 @@ let currentApp = null;
 // Replace raw JSON snapshots so every literal prop name stays an own key.
 const propsOverride = shallowRef({});
 const attrsOverride = shallowRef({});
+let propsRequestId = null;
+let propsFeedbackRequestId = null;
 const slotsOverride = reactive({ default: '' });
+
+function __museaReportExcludedProps(input, rendered, attrs = {}, renderedAttrs = {}) {
+  if (propsRequestId === null || propsFeedbackRequestId === propsRequestId) return;
+  propsFeedbackRequestId = propsRequestId;
+  const appliedNames = new Set([...Object.keys(rendered), ...Object.keys(renderedAttrs)]);
+  const inputNames = new Set([...Object.keys(input), ...Object.keys(attrs)]);
+  const names = [...inputNames].filter((name) => !appliedNames.has(name));
+  window.parent.postMessage({
+    type: 'musea:props-excluded',
+    payload: { requestId: propsRequestId, names },
+  }, window.location.origin);
+}
 
 function renderError(title, error) {
   container.textContent = '';
@@ -90,9 +104,10 @@ function renderError(title, error) {
 
 ${mountHelper}
 ${RENDERED_PROPS_SNIPPET}
-window.__museaSetProps = (props, attrs = {}) => {
+window.__museaSetProps = (props, attrs = {}, requestId) => {
   propsOverride.value = { ...props };
   attrsOverride.value = { ...attrs };
+  propsRequestId = Number.isSafeInteger(requestId) && requestId > 0 ? requestId : null;
 };
 
 window.__museaSetSlots = (slots) => {
@@ -124,9 +139,10 @@ async function mount() {
 
     // Override set-props to remount with raw component + props
     const TargetComponent = RawComponent || VariantComponent;
-    window.__museaSetProps = (props, attrs = {}) => {
+    window.__museaSetProps = (props, attrs = {}, requestId) => {
       propsOverride.value = { ...props };
       attrsOverride.value = { ...attrs };
+      propsRequestId = Number.isSafeInteger(requestId) && requestId > 0 ? requestId : null;
       remountWithProps(TargetComponent);
     };
     window.__museaSetSlots = (slots) => {
@@ -216,7 +232,12 @@ function vue2RemountAppSnippet(): string {
         slotFns[name] = slot;
         if (name === 'default') children.push(...slot());
       }
-      return h(Component, { props: __museaRenderedProps(Component, propsOverride.value), attrs: __museaRenderedProps(Component, attrsOverride.value), scopedSlots: slotFns }, children);
+      const input = propsOverride.value;
+      const attrs = attrsOverride.value;
+      const rendered = __museaRenderedProps(Component, input);
+      const renderedAttrs = __museaRenderedProps(Component, attrs);
+      __museaReportExcludedProps(input, rendered, attrs, renderedAttrs);
+      return h(Component, { props: rendered, attrs: renderedAttrs, scopedSlots: slotFns }, children);
     }
   });`;
 }
@@ -229,7 +250,10 @@ function vue3RemountAppSnippet(): string {
         for (const [name, content] of Object.entries(slotsOverride)) {
           if (content) slotFns[name] = () => h('span', String(content));
         }
-        return h(Component, __museaRenderedProps(Component, { ...attrsOverride.value, ...propsOverride.value }), slotFns);
+        const input = { ...attrsOverride.value, ...propsOverride.value };
+        const rendered = __museaRenderedProps(Component, input);
+        __museaReportExcludedProps(input, rendered);
+        return h(Component, rendered, slotFns);
       };
     }
   });`;

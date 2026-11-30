@@ -52,9 +52,9 @@ pub(crate) use module_target::{
 #[cfg(feature = "native")]
 pub use state::BatchTypeCheckCache;
 #[cfg(feature = "native")]
-pub(crate) use state::ConfigurationStorageLease;
-#[cfg(feature = "native")]
 pub(crate) use state::CorsaRequestStamp;
+#[cfg(feature = "native")]
+pub(crate) use state::ExitStorageLease;
 #[cfg(feature = "native")]
 pub(crate) use state::NuxtTemplateNames;
 pub use state::{LspFeatureConfig, ServerState};
@@ -244,8 +244,8 @@ impl MaestroServer {
     /// Keep this until the transport has stopped: detached workers can hold the
     /// server state past that point, so its destructors may never run.
     #[cfg(feature = "native")]
-    pub(crate) fn configuration_storage_lease(&self) -> ConfigurationStorageLease {
-        self.state.configuration_storage_lease()
+    pub(crate) fn exit_storage_lease(&self) -> ExitStorageLease {
+        self.state.exit_storage_lease()
     }
 
     #[cfg(feature = "experimental-source-navigation")]

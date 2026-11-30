@@ -34,6 +34,7 @@ mod input_channels;
 mod instance_input_keys;
 mod instance_props;
 mod integrated_source;
+mod island_raw_props;
 mod jsx_exact_keys;
 mod jsx_required_keys;
 mod jsx_shared_helpers;

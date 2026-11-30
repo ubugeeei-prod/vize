@@ -237,10 +237,24 @@ function refreshSourceRecord(
       ({ value }) => value.compiledPreambles?.length && value.files?.every((entry) => entry.hunks),
     );
   const strict = (value: Partial<SourceRecord>) => value.compiledPreambles!.at(-1)!;
+  // A layer that removes its preamble addition by content carries no compiled
+  // hunks; it continues the record whose images it names as predecessors.
+  const predecessors = new Set(
+    fs
+      .readdirSync(path.join(tree.root, records), { recursive: true, encoding: "utf8" })
+      .filter((name) => name.endsWith(".json"))
+      .flatMap(
+        (name) =>
+          (JSON.parse(tree.read(path.join(records, name))) as { preamblePredecessors?: unknown })
+            .preamblePredecessors,
+      )
+      .flatMap((row) => (row as Partial<Identity> | undefined)?.sha256 ?? []),
+  );
   const { file } = only(
     parsed.filter(({ file, value }) =>
       named === undefined
-        ? !parsed.some(
+        ? !predecessors.has(strict(value).after.sha256) &&
+          !parsed.some(
             (other) => strict(other.value).before.sha256 === strict(value).after.sha256,
           ) &&
           // A layer without a source record may sit between two records,

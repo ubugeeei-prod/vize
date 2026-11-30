@@ -64262,6 +64262,36 @@
       }
     },
     {
+      "id": "typechecker/editor-idle-session-retirement/busy-session",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "corsa_bridge::editor_session::idle_retirement_tests::only_sessions_holding_nothing_but_their_lock_are_retired",
+      "inputs": [
+        {
+          "path": "editor-idle-session-retirement/App.vue.ts.txt",
+          "role": "projects/App.vue.ts",
+          "sha256": "46d0cadea03b8b1c3ff295dde8df202cdaf76794f4bed4c0c93c9727729bccb6"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "The ordinary Rust regression test reads the pinned declaration bytes and checks that an editor revision registers project-local referenced declarations from their open buffer or the disk; the maestro editor tests replay the same project through the shipped diagnostics path. Input-only registration; no batch parity credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/editor-mirror-storage-owner/linked-shared-name",
       "state": "active",
       "targets": [
@@ -66615,6 +66645,62 @@
               "ts"
             ],
             "selector": "content_mapper_tsgo_cli::pug_prop_expression_duplicates_13284; exact #13284 project, its HTML control, and HTML/Pug pairs of component prop bindings that must report each authored diagnostic once under the content mapper and `vize check`. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/recovered-jsx-syntax/reported-once",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::recovered_jsx_syntax::a_recovered_jsx_syntax_error_is_reported_once",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "recovered-jsx-syntax/tsconfig.json.txt",
+          "sha256": "aa99752e7545bbccafc48eb42ae961e59f45f256658fe4f65c8354a9a52fd2e6"
+        },
+        {
+          "file": "tsconfig.unchecked.json",
+          "path": "recovered-jsx-syntax/tsconfig.unchecked.json.txt",
+          "sha256": "d1d65895d3b8ddf8c378b79c33456e6ca9f703ed26778dcb5cbc9691f4fd5690"
+        },
+        {
+          "file": "src/Jsx.vue",
+          "path": "recovered-jsx-syntax/Jsx.vue.txt",
+          "sha256": "b7f179c09da6c199a87addbac6d9d49b6638771677dc40a9b024d64c32621213"
+        },
+        {
+          "file": "src/OptIn.vue",
+          "path": "recovered-jsx-syntax/OptIn.vue.txt",
+          "sha256": "de514f31aa093ec54e0a96d50b00d1bcbc8b45fc7e0b2f698085ebd9ad37b8f0"
+        },
+        {
+          "file": "src/Options.vue",
+          "path": "recovered-jsx-syntax/Options.vue.txt",
+          "sha256": "fdb02f8a413e6c48ebfc6c5ff646e1140dda5ee77e2dc6072d38de07244cb935"
+        },
+        {
+          "file": "src/Tsx.vue",
+          "path": "recovered-jsx-syntax/Tsx.vue.txt",
+          "sha256": "fdd39b6c1080e60bf3a0234c73952cc58bcb5e5e45fd90151233f1523f86674c"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "jsx",
+              "tsx"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::recovered_jsx_syntax::a_recovered_jsx_syntax_error_is_reported_once; a recovered JSX syntax error in a checked script is reported once, by TypeScript, at vue-tsc's position; an unchecked script keeps the Vize report. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -69816,6 +69902,50 @@
               "ts"
             ],
             "selector": "type_projects::tests::pinned_nuxt_config_rewrites_retire_a_revision_only_when_bytes_change; physically consumes the #12871 Nuxt reference graph through Canon ownership snapshot and SFC compile. A content-identical rewrite with a new mtime keeps the captured revision and its watch admission; the nuxt dev exclude edit retires it and recompiles msg:String/required:true. Input-only registration; no native SDK, diagnostic pack or Nuxt dev-server qualification."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/nuxt-island-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "nuxt-island-props/App.vue.txt",
+          "sha256": "52c27c08794b513e339a0761a1da9ab2ca92e8889e8c35ad62a625fc899692d7",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "nuxt-island-props/ServerProps.server.vue.txt",
+          "sha256": "5d687a66242bb77733927c447b86af87ac3b66b278b116fef1ff22d417584f5b",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "nuxt-island-props/components.d.ts.txt",
+          "sha256": "c4a341b15daadea300a236d986b0d3592d35399d15f462a3ad48894f3106fb8b",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "nuxt-island-props/tsconfig.json.txt",
+          "sha256": "bc79059c0f41127361bdc5b835649e4229253fb02875cb9b5a8237b8c602bd50",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::nuxt_island_props::serialized_islands_check_wrong_and_missing_props_like_plain_components; a generated SFC keeps wrong-type and missing-required-prop diagnostics through the serialized IslandComponent constructor used by Nuxt. Plain-component controls use the same source. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -73667,6 +73797,71 @@
               "tsx"
             ],
             "selector": "content_mapper_tsgo_cli::tsx_union_props_spread::standard_tsgo_accepts_union_props_spread_under_exact_optional_property_types; a TSX spread of a normalized named union of props objects into union and all-optional SFC props under exactOptionalPropertyTypes, with missing, conflicting and mistyped uses that stay rejected exactly as in vue-tsc 3.3.13. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/tsx-union-required-props/one-union-member",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "tsx-union-required-props/tsconfig.json.txt",
+          "role": "strict-tsx-check-config",
+          "sha256": "447a4d7223dc0fc59220f8817ccd78975ce8df79720c82cf9e89e139534cd6a3"
+        },
+        {
+          "path": "tsx-union-required-props/tsconfig.exact.json.txt",
+          "role": "exact-optional-check-config",
+          "sha256": "9656561e46a1b1209afea30b456835daca2ed7b80434961d0b95910221799fea"
+        },
+        {
+          "path": "tsx-union-required-props/src/ClassProps.vue.txt",
+          "role": "fallthrough-named-union-props-component",
+          "sha256": "d51a7ad12f6a70336b3b8607ea3a33f1f6db33922a1b8db7ce0cb5d7929f00b0"
+        },
+        {
+          "path": "tsx-union-required-props/src/KebabProps.vue.txt",
+          "role": "kebab-declared-union-props-component",
+          "sha256": "37aa3933748d17460abd88545960fa6ac53ae65d7e64be920477f56aedf2f5fe"
+        },
+        {
+          "path": "tsx-union-required-props/src/KindProps.vue.txt",
+          "role": "discriminated-union-props-component",
+          "sha256": "321efb1e5e18a3aaf72be2b3cd98191d70098084e96c2be80753d3249f9c9d0d"
+        },
+        {
+          "path": "tsx-union-required-props/src/RequiredProps.vue.txt",
+          "role": "required-props-component",
+          "sha256": "ffb71a4f30659c27d2a4d49ce8cdcb2ebfef3aa09c17293cf9001e4a2beb3127"
+        },
+        {
+          "path": "tsx-union-required-props/src/UnionProps.vue.txt",
+          "role": "issue-authored-union-props-component",
+          "sha256": "707b7d1b4f2c9f0448f2dc0eb732290fd1a853aec327f9f1e027465393dc7674"
+        },
+        {
+          "path": "tsx-union-required-props/src/use.tsx.txt",
+          "role": "issue-authored-tsx-required-union-props-regression",
+          "sha256": "4c41a5b48b3a840f555712ee96d59051bdb24e40a3e5de6940de50166afdd1fb"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx"
+            ],
+            "selector": "check_tsx_union_required_props_cli::check_tsx_requires_the_props_of_one_union_member; a TSX element of a union-props component satisfies the required props of one member as in vue-tsc 3.3.14, under both exactOptionalPropertyTypes modes, and a spread value another member declares is checked, which vue-tsc leaves unchecked. Input-only registration; no native parity claim."
           }
         ]
       }
