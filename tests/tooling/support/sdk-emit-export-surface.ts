@@ -169,6 +169,17 @@ function requireDeclarationClosure(observation: ReturnType<typeof observe>, pkg:
     undefined,
     "private declaration is not a NodeNext package subpath export",
   );
+  assert.ok(dependencies.has("./virtual-ts-instance-props.js"));
+  assert.equal(
+    ts.resolveModuleName(
+      "vize/virtual-ts-instance-props",
+      observation.input,
+      options,
+      observation.host,
+    ).resolvedModule,
+    undefined,
+    "instance predicates are not a package subpath export",
+  );
   return [...dependencies].sort();
 }
 
@@ -190,7 +201,11 @@ export function verifyEmitExportSurface(
     const pkg = stage(root, currentDirectory, false, dependencyRoot);
     const before = observe(beforeDirectory, extension, mode === "direct"),
       current = observe(currentDirectory, extension, mode === "direct");
-    assert.equal(before.diagnostics.length, 3, "frozen named imports are rejected");
+    assert.equal(
+      before.diagnostics.length,
+      privateNames.length,
+      "frozen named imports are rejected",
+    );
     assert.deepEqual(
       current.diagnostics,
       before.diagnostics,
@@ -213,6 +228,17 @@ export function verifyEmitExportSurface(
         .sort(),
       ["$EmitPropsFactory", "$NativeEmitPropsFactory"],
       "the dedicated leaf exposes only the two forwarded aliases",
+    );
+    const instanceLeaf = current.program.getSourceFile(
+      path.join(pkg, "virtual-ts-instance-props.d.ts"),
+    );
+    assert.ok(instanceLeaf);
+    const instanceSymbol = checker.getSymbolAtLocation(instanceLeaf);
+    assert.ok(instanceSymbol);
+    assert.deepEqual(
+      checker.getExportsOfModule(instanceSymbol).map((entry) => entry.name),
+      ["$UsageInstanceProps"],
+      "the raw predicate stays private in the dedicated leaf",
     );
     const physicalDeclarations = current.program
       .getSourceFiles()

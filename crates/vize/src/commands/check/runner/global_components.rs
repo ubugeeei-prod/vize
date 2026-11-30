@@ -197,7 +197,7 @@ pub(super) fn collect_project_global_component_stubs(
     }
     let mut external_template_bindings = external_template_bindings.into_iter().collect::<Vec<_>>();
     external_template_bindings.sort();
-    options.external_template_bindings = external_template_bindings;
+    options.external_template_bindings = external_template_bindings.into();
 }
 
 fn push_declaration_source(

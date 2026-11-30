@@ -25,7 +25,13 @@ struct Edit {
 }
 
 pub(crate) fn read(path: &str) -> io::Result<String> {
-    let current = fs::read_to_string(support::repository().join(path))?;
+    let source = if path == "npm/cli/package.json" {
+        support::repository()
+            .join("tests/_fixtures/tooling/instance-props-sharing/package-before.json.txt")
+    } else {
+        support::reviewed_source(path)
+    };
+    let current = fs::read_to_string(source)?;
     Ok(restore(path, current))
 }
 

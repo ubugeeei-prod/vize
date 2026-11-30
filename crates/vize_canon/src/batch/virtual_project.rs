@@ -24,7 +24,7 @@ use super::import_rewriter::{ImportRewriter, VirtualAliasRewritePolicy};
 use super::source_map::CompositeSourceMap;
 use super::source_policy::SourceFilePolicy;
 use super::{Diagnostic, SfcBlockType};
-use crate::virtual_ts::{VirtualTsCheckOptions, VirtualTsOptions};
+use crate::virtual_ts::VirtualTsCheckOptions;
 
 mod art_usage;
 mod authored_vue_fallbacks;
@@ -124,6 +124,7 @@ mod passthrough;
 mod paths;
 pub(in crate::batch) use paths::script_virtual_path;
 mod project;
+mod project_options;
 mod setup_props;
 mod topology;
 mod typed_router;
@@ -269,7 +270,7 @@ pub struct VirtualProject {
     alias_rewrite_policy: VirtualAliasRewritePolicy,
 
     /// Global virtual TS options applied to every Vue file.
-    virtual_ts_options: VirtualTsOptions,
+    virtual_ts_options: project_options::ProjectVirtualTsOptions,
 
     /// Authored program files diagnosed in place instead of materialized.
     diagnostic_paths: FxHashSet<PathBuf>,

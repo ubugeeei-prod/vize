@@ -112,7 +112,7 @@ test("only the explicit zero-Vue expectation makes an empty corpus usable", () =
   for (const expectedCount of [undefined, null, 1, -1, "0"]) {
     const unexpected = attachBudget({
       ...baseArtifact(),
-      files: { comparedCount: 0, expectedCount },
+      files: { comparedCount: 0, expectedCount: expectedCount as number },
     });
     assert.equal(unexpected.budget.verdict, "unusable");
     assert.throws(() => assertBudgetsPassed([unexpected]), /the project selected no Vue files/u);

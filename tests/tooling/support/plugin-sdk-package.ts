@@ -24,7 +24,10 @@ export function verifyStandalonePluginSdk(
   installPolicy: "offline" | "default" = "offline",
 ) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-plugin-sdk-install-"));
-  const env = {
+  const env: NodeJS.ProcessEnv & {
+    npm_config_userconfig: string;
+    npm_config_globalconfig: string;
+  } = {
     ...process.env,
     npm_config_registry:
       installPolicy === "offline" ? "http://127.0.0.1:9" : "https://registry.npmjs.org",

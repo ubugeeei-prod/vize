@@ -57,6 +57,7 @@ const take = (value: unknown) => value
         r#"<component :is="'span'" @pick="(v) => take(v)"></component>"#,
     );
     let code = generate(script, template);
+    davinci_test_support::golden_capture::capture_golden("loose-targets.ts", &code);
     // The successor golden is observed in the current Rust unit producer;
     // the original artifact and producer receipt remain frozen beside it.
     assert_eq!(

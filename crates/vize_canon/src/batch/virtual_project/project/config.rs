@@ -10,7 +10,7 @@ use vize_atelier_core::TemplateSyntaxMode;
 use crate::batch::source_policy::SourceFilePolicy;
 use crate::virtual_ts::{VirtualTsCheckOptions, VirtualTsOptions};
 
-use super::super::VirtualProject;
+use super::super::{VirtualProject, project_options::ProjectVirtualTsOptions};
 
 impl VirtualProject {
     pub(crate) fn scope_editor_namespace(&mut self, storage_root: &Path, identity: u64) {
@@ -130,7 +130,7 @@ impl VirtualProject {
 
     /// Set the shared virtual TS options.
     pub fn set_virtual_ts_options(&mut self, options: VirtualTsOptions) {
-        self.virtual_ts_options = options;
+        self.virtual_ts_options = ProjectVirtualTsOptions::new(options);
     }
 
     pub(crate) fn set_virtual_ts_check_options(&mut self, options: VirtualTsCheckOptions) {

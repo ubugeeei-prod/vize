@@ -488,8 +488,5 @@ pub(crate) fn is_declared_template_context_name(name: &str, options: &VirtualTsO
             .iter()
             .any(|module_name| module_name.as_str() == name)
         || options.has_auto_import_binding_name(name)
-        || options
-            .external_template_bindings
-            .iter()
-            .any(|binding| binding.as_str() == name)
+        || options.external_template_bindings.contains_name(name)
 }

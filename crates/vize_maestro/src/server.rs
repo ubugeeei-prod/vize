@@ -52,6 +52,8 @@ pub(crate) use module_target::{
 #[cfg(feature = "native")]
 pub use state::BatchTypeCheckCache;
 #[cfg(feature = "native")]
+pub(crate) use state::ConfigurationStorageLease;
+#[cfg(feature = "native")]
 pub(crate) use state::CorsaRequestStamp;
 #[cfg(feature = "native")]
 pub(crate) use state::NuxtTemplateNames;
@@ -237,6 +239,13 @@ impl MaestroServer {
         self.configuration_watchers
             .as_ref()
             .and_then(|watchers| watchers.transport_lease())
+    }
+
+    /// Keep this until the transport has stopped: detached workers can hold the
+    /// server state past that point, so its destructors may never run.
+    #[cfg(feature = "native")]
+    pub(crate) fn configuration_storage_lease(&self) -> ConfigurationStorageLease {
+        self.state.configuration_storage_lease()
     }
 
     #[cfg(feature = "experimental-source-navigation")]

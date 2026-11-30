@@ -41,7 +41,7 @@ export function inboundFragments(target: string): Set<string> {
 export function renderedIds(target: string): Set<string> {
   const result = native.transform(readFileSync(join(content, target), "utf8"), {});
   if (result.errors.length > 0) throw new Error(`${target}: ${result.errors.join(", ")}`);
-  return new Set(Array.from(result.html.matchAll(/\bid="([^"]+)"/g), (match) => match[1]));
+  return new Set(Array.from(String(result.html).matchAll(/\bid="([^"]+)"/g), (match) => match[1]));
 }
 
 /** Inbound fragments of `target` that no rendered element carries. */

@@ -156,6 +156,7 @@ export function vize(
       startedEnvironments.clear();
       precompileConfig = resolvedConfig;
       state.root = options.root ?? resolvedConfig.root;
+      state.viteRoot = resolvedConfig.root;
       state.viteCacheDir = resolvedConfig.cacheDir;
       state.isProduction = options.isProduction ?? resolvedConfig.isProduction;
       state.viteBuildSourcemap = !!resolvedConfig.build?.sourcemap;

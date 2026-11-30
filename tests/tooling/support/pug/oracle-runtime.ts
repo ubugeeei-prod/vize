@@ -20,6 +20,7 @@ export const pug = require("pug") as {
     source: string,
     options: Record<string, unknown>,
   ) => { body: string; dependencies: string[] };
+  render: (source: string, options: Record<string, unknown>) => string;
 };
 const lexPug = createRequire(require.resolve("pug"))("pug-lexer") as (
   source: string,
@@ -50,6 +51,7 @@ export const { parse: parseSfc } = require("@vue/compiler-sfc") as {
       template: {
         content: string;
         lang?: string;
+        attrs?: Record<string, string | true>;
         loc: { start: { offset: number }; end: { offset: number } };
       } | null;
     };

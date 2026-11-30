@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   checkedRustTheorems,
@@ -18,6 +18,9 @@ import {
 // typed TypeScript and Lean proofs become Rust Kani harnesses. The ledger lists
 // every file that still waits for its port, and this test makes the ledger a ratchet.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const pinnedPath = "tools/config/retired-tooling-pinned.json";
+const byteCustody = "tools/config/byte-custody.tsv";
+const testsProject = "tests/tsconfig.json";
 const replacement: Readonly<Record<Language, string>> = {
   py: "write TypeScript instead",
   lean: "write a Rust Kani harness instead",
@@ -80,9 +83,47 @@ function parseLedger(text: string): Ledger {
   };
 }
 
+function parsePinned(text: string): readonly (readonly [path: string, by: string])[] {
+  const parsed: unknown = JSON.parse(text);
+  assert.ok(isRecord(parsed) && isRecord(parsed.pinned), `${pinnedPath} must map files`);
+  return Object.entries(parsed.pinned).map(([file, by]) => {
+    assert.ok(typeof by === "string", `${file} must name the file that holds it`);
+    return [file, by];
+  });
+}
+
 function git(args: readonly string[]): { readonly status: number | null; readonly stdout: string } {
   const run = spawnSync("git", [...args], { cwd: repoRoot, encoding: "utf8", maxBuffer: 1 << 26 });
   return { status: run.status, stdout: run.stdout };
+}
+
+function comparisonBase(t: TestContext): string | undefined {
+  const base = process.env.BASE_SHA ?? "";
+  if (!/^[0-9a-f]{40}$/u.test(base) || /^0+$/u.test(base)) {
+    t.skip("no comparison base in this run");
+    return undefined;
+  }
+  if (git(["cat-file", "-e", `${base}^{commit}`]).status !== 0) {
+    t.skip("the comparison base is not fetched in this checkout");
+    return undefined;
+  }
+  return base;
+}
+
+// Directory globs are scope; every other entry is one file that is not typed yet.
+function untypedTests(text: string): readonly string[] {
+  const project: unknown = JSON.parse(text);
+  assert.ok(isRecord(project), `${testsProject} must be an object`);
+  return stringList(project.exclude, `${testsProject} exclude`).filter(
+    (entry) => !entry.includes("*"),
+  );
+}
+
+function relativeModules(file: string): readonly string[] {
+  const source = readFileSync(path.join(repoRoot, file), "utf8");
+  return [...source.matchAll(/["'](\.{1,2}\/[^"'\n]+\.mjs)["']/gu)].map(([, specifier]) =>
+    path.posix.join(path.posix.dirname(file), specifier),
+  );
 }
 
 function comparePaths(left: string, right: string): number {
@@ -135,16 +176,64 @@ void test("every Python, Lean, MoonBit and .mjs tooling file is listed for retir
   }
 });
 
+void test("pinned names the retiring files another file holds in place", () => {
+  const pinned = parsePinned(readFileSync(path.join(repoRoot, pinnedPath), "utf8"));
+  const paths = pinned.map(([file]) => file);
+  assert.deepEqual([...paths].sort(comparePaths), paths, "pinned is sorted");
+  const retiring = new Set(languages.flatMap((language) => ledger.retiring[language]));
+  assert.deepEqual(
+    paths.filter((file) => !retiring.has(file)),
+    [],
+    "pinned only annotates files that still wait for their port",
+  );
+  for (const [file, by] of pinned) {
+    const holder = readFileSync(path.join(repoRoot, by), "utf8");
+    const mentions = holder.split(path.posix.basename(file)).length - 1;
+    assert.notEqual(mentions, 0, `${by} no longer names ${file}; correct its pinned entry`);
+  }
+  const enforced = readFileSync(path.join(repoRoot, byteCustody), "utf8")
+    .split("\n")
+    .map((line) => line.split("\t"))
+    .flatMap(([file = "", , custody]) => (custody === "enforced" ? [file] : []));
+  // A pinned source cannot change the specifiers it imports either.
+  const held = enforced.flatMap((file) =>
+    /\.[cm]?[jt]s$/u.test(file) ? [file, ...relativeModules(file)] : [],
+  );
+  assert.deepEqual(
+    held.filter((file) => retiring.has(file) && !paths.includes(file)),
+    [],
+    "an enforced byte-custody row pins its retiring file and the retiring files it imports",
+  );
+  const host = "editors/vscode/test/suite";
+  const loaded = readdirSync(path.join(repoRoot, host)).flatMap((name) =>
+    name.endsWith(".cjs") ? relativeModules(`${host}/${name}`) : [],
+  );
+  assert.deepEqual(
+    loaded.filter((file) => retiring.has(file) && !paths.includes(file)),
+    [],
+    "the VS Code extension host loads these retiring files",
+  );
+});
+
+void test("the tests project only shrinks its list of unchecked files", (t) => {
+  const listed = untypedTests(readFileSync(path.join(repoRoot, testsProject), "utf8"));
+  const missing = listed.filter((file) => !existsSync(path.join(repoRoot, "tests", file)));
+  assert.deepEqual(missing, [], `${testsProject} excludes files that are gone`);
+  const base = comparisonBase(t);
+  if (base === undefined) return;
+  const before = git(["show", `${base}:${testsProject}`]);
+  assert.equal(before.status, 0, `git show must read ${testsProject} at the comparison base`);
+  const known = new Set(untypedTests(before.stdout));
+  assert.deepEqual(
+    listed.filter((file) => !known.has(file)),
+    [],
+    `type these files instead of excluding them from ${testsProject}`,
+  );
+});
+
 void test("the retirement ledger never accepts a file the comparison base lacks", (t) => {
-  const base = process.env.BASE_SHA ?? "";
-  if (!/^[0-9a-f]{40}$/u.test(base) || /^0+$/u.test(base)) {
-    t.skip("no comparison base in this run");
-    return;
-  }
-  if (git(["cat-file", "-e", `${base}^{commit}`]).status !== 0) {
-    t.skip("the comparison base is not fetched in this checkout");
-    return;
-  }
+  const base = comparisonBase(t);
+  if (base === undefined) return;
   for (const language of languages) {
     const listed = ledger.retiring[language];
     if (listed.length === 0) continue;

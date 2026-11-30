@@ -36,6 +36,7 @@ pub(super) struct PatchAnalysis {
 }
 
 impl<L: DomLinks> super::EmitCx<'_, L> {
+    #[inline]
     pub(super) fn materialize_patch_facts<'a>(
         &mut self,
         owner: Option<NodeId>,
@@ -44,7 +45,29 @@ impl<L: DomLinks> super::EmitCx<'_, L> {
         if_key: Option<&str>,
         for_item: bool,
     ) -> PatchAnalysis {
-        let facts = binding_patch_facts(
+        // Every fact comes from a binding, and most vnodes have none.
+        let facts = if bindings.is_empty() {
+            PatchAnalysis {
+                flag: 0,
+                dynamic_props: StdVec::new(),
+            }
+        } else {
+            self.bound_patch_facts(bindings, is_component, if_key, for_item)
+        };
+        self.patch_facts.materialize(owner, facts)
+    }
+
+    /// [`binding_patch_facts`] under this emit's inputs, kept out of its
+    /// callers: the predicates and their call are work only bindings need.
+    #[inline(never)]
+    fn bound_patch_facts<'a>(
+        &self,
+        bindings: &[BindingOp<'a>],
+        is_component: bool,
+        if_key: Option<&str>,
+        for_item: bool,
+    ) -> PatchAnalysis {
+        binding_patch_facts(
             bindings,
             is_component,
             if_key,
@@ -66,8 +89,7 @@ impl<L: DomLinks> super::EmitCx<'_, L> {
             },
             &|on| super::on::caches_owned_handler(self, on, is_component),
             self.caches_handlers(),
-        );
-        self.patch_facts.materialize(owner, facts)
+        )
     }
 
     fn literal_const_identifier(&self, bind: &BindOp<'_>) -> bool {
@@ -106,6 +128,7 @@ impl<L: DomLinks> super::EmitCx<'_, L> {
     }
 }
 
+#[inline]
 #[expect(clippy::too_many_arguments, reason = "independent patch-flag inputs")]
 pub(super) fn binding_patch_facts<'a>(
     bindings: &[BindingOp<'a>],

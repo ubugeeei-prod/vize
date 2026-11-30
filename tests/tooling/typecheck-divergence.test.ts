@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { compareTypecheckDiagnostics } from "../../tools/support/compat/fixtures/typecheck-divergence.mjs";
+import { compareTypecheckDiagnostics } from "../../tools/support/compat/fixtures/typecheck-divergence.ts";
 import { compare, cwd } from "./_helpers/typecheck-divergence-fixture.ts";
 
 test("typecheck divergence classifies exact diagnostics deterministically", () => {

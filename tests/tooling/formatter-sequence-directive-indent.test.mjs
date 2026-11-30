@@ -11,7 +11,7 @@ import { expectedBuildIdentity, validateBuildReceipt } from "../differential/bui
 import { sha256 } from "../differential/manifest.mjs";
 import { compareSfcEquivalence } from "./support/sfc-equivalence.ts";
 import { observeSemantics } from "./support/formatter-template-semantics.mjs";
-import { sequenceControls } from "./support/formatter-sequence-controls.mjs";
+import { sequenceControls } from "./support/formatter-sequence-controls.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const corpusPath =

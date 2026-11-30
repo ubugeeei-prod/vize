@@ -1,6 +1,9 @@
+use std::time::Instant;
+
 use serde_json::{Value, json};
 use vize_l0::cstr;
 
+use super::helper_abi::INSTALLS_MAX_AGE;
 use super::helper_abi_fixture::{InstalledSdk, Mode};
 
 #[test]
@@ -80,19 +83,125 @@ fn files_outside_the_sdk_lookup_scope_keep_helpers_inline() {
     }
 }
 
+/// The project's `vue` is a link to the one beside the SDK, as in a pnpm
+/// workspace: a file outside the project still imports that same package.
 #[cfg(unix)]
 #[test]
-fn files_outside_the_project_vue_owner_keep_helpers_inline() {
+fn files_reaching_the_project_vue_by_another_path_share_unless_symlinks_are_preserved() {
     let sdk = InstalledSdk::new();
     let root = sdk._directory.path();
     let project_vue = sdk.config.parent().unwrap().join("node_modules/vue");
     std::fs::create_dir_all(project_vue.parent().unwrap()).unwrap();
     std::os::unix::fs::symlink(root.join("node_modules/vue"), project_vue).unwrap();
     let source = "<template><main /></template>";
-    for (file, mode) in [
-        (root.join("app/src/App.vue"), Mode::Shared),
-        (root.join("lib/App.vue"), Mode::Inline),
+    for (file, preserve_symlinks, mode) in [
+        (root.join("app/src/App.vue"), false, Mode::Shared),
+        (root.join("lib/App.vue"), false, Mode::Shared),
+        (root.join("app/src/App.vue"), true, Mode::Shared),
+        (root.join("lib/App.vue"), true, Mode::Inline),
     ] {
-        sdk.assert_projection_at(&file, source, mode, json!({}));
+        let options = json!({ "preserveSymlinks": preserve_symlinks });
+        sdk.assert_projection_at(&file, source, mode, options);
     }
+}
+
+/// A nearer install wins over the one the tsconfig's lookup admitted, with
+/// or without a manifest: its declarations are not the qualified ones.
+#[test]
+fn files_below_a_nearer_sdk_or_vue_install_keep_helpers_inline() {
+    for (package, manifest) in [("vize", true), ("vue", true), ("vize", false)] {
+        let sdk = InstalledSdk::new();
+        let packages = sdk.config.parent().unwrap().join("packages");
+        let nearer = packages.join("pinned/node_modules").join(package);
+        std::fs::create_dir_all(&nearer).unwrap();
+        if manifest {
+            std::fs::write(nearer.join("package.json"), "{}").unwrap();
+        }
+        let source = "<template><main /></template>";
+        for (file, mode) in [
+            (packages.join("pinned/src/App.vue"), Mode::Inline),
+            (packages.join("plain/src/App.vue"), Mode::Shared),
+        ] {
+            sdk.assert_projection_at(&file, source, mode, json!({}));
+        }
+    }
+}
+
+/// A workspace sibling outside the project reaches both admitted packages
+/// through its own links.
+#[cfg(unix)]
+#[test]
+fn a_sibling_linking_both_admitted_packages_shares_unless_symlinks_are_preserved() {
+    let sdk = InstalledSdk::new();
+    let root = sdk._directory.path();
+    let workspace = tempfile::tempdir().unwrap();
+    let sibling = workspace.path().join("packages/ui");
+    std::fs::create_dir_all(sibling.join("node_modules")).unwrap();
+    for package in ["vize", "vue"] {
+        std::os::unix::fs::symlink(
+            root.join("node_modules").join(package),
+            sibling.join("node_modules").join(package),
+        )
+        .unwrap();
+    }
+    let file = sibling.join("src/App.vue");
+    let source = "<template><main /></template>";
+    sdk.assert_projection_at(&file, source, Mode::Shared, json!({}));
+    let preserved = json!({ "preserveSymlinks": true });
+    sdk.assert_projection_at(&file, source, Mode::Inline, preserved);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_nearer_link_to_the_admitted_package_shares_unless_symlinks_are_preserved() {
+    for package in ["vize", "vue"] {
+        let sdk = InstalledSdk::new();
+        let root = sdk._directory.path();
+        let linked = sdk.config.parent().unwrap().join("packages/linked");
+        std::fs::create_dir_all(linked.join("node_modules")).unwrap();
+        std::os::unix::fs::symlink(
+            root.join("node_modules").join(package),
+            linked.join("node_modules").join(package),
+        )
+        .unwrap();
+        let file = linked.join("src/App.vue");
+        let source = "<template><main /></template>";
+        sdk.assert_projection_at(&file, source, Mode::Shared, json!({}));
+        sdk.assert_projection_at(
+            &file,
+            source,
+            Mode::Inline,
+            json!({ "preserveSymlinks": true }),
+        );
+    }
+}
+
+/// A burst of transforms reuses a directory's installs; a nearer one that
+/// appears is seen once they expire or the project is reopened.
+#[test]
+fn a_nearer_install_that_appears_is_seen_once_the_known_installs_expire() {
+    let sdk = InstalledSdk::new();
+    let scope = || {
+        super::helper_abi::installed_helpers(&sdk.config, &json!({}))
+            .scope
+            .unwrap()
+    };
+    let opened = scope();
+    let package = sdk.config.parent().unwrap().join("packages/pinned");
+    let file = package.join("src/App.vue");
+    let sibling = package.join("src/parts/Part.vue");
+    let start = Instant::now();
+    assert!(opened.admits_at(&file, start));
+
+    let nearer = package.join("node_modules/vize");
+    std::fs::create_dir_all(&nearer).unwrap();
+    std::fs::write(nearer.join("package.json"), "{}").unwrap();
+    assert!(opened.admits_at(&file, start));
+    // A directory first asked later does not extend what its ancestor knows.
+    let later = start + INSTALLS_MAX_AGE / 2;
+    assert!(opened.admits_at(&sibling, later));
+    let expired = start + INSTALLS_MAX_AGE;
+    assert!(!opened.admits_at(&sibling, expired));
+    assert!(!opened.admits_at(&file, expired));
+    assert!(!scope().admits_at(&file, start));
 }

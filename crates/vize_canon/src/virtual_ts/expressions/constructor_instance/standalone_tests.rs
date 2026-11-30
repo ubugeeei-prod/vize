@@ -91,9 +91,15 @@ fn standalone_and_shared_props_use_the_actual_constructor_pair() {
         } else {
             "$IsAny"
         };
-        let props = cstr!(
-            "type __ElBadge_Props_0 = typeof ElBadge extends {{ __vizeCheck: infer __F }} ? ({is_any}<__F> extends true ? {raw} : Record<string, unknown>) : {raw};"
-        );
+        let props = if hoisted {
+            cstr!(
+                "type __ElBadge_Props_0 = {prefix}$UsageInstanceProps<typeof ElBadge, {selected}>;"
+            )
+        } else {
+            cstr!(
+                "type __ElBadge_Props_0 = typeof ElBadge extends {{ __vizeCheck: infer __F }} ? ({is_any}<__F> extends true ? {raw} : Record<string, unknown>) : {raw};"
+            )
+        };
         assert_eq!(
             declarations
                 .props
