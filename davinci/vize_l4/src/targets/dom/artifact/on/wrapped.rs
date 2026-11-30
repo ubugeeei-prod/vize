@@ -52,7 +52,7 @@ pub(in crate::targets::dom::artifact) fn emit_wrapped_handler<L: DomLinks>(
         }
         (None, Some(expr)) if cx.prefixing() => {
             let text = cx.prefixed_handler(&expr, cached)?;
-            cx.push_node_expr(text.as_str(), expr.source(), expr.span());
+            cx.push_handler_expr(text.as_str(), expr.source(), expr.span());
         }
         (None, Some(ExprRef::Js(js))) => emit_handler(cx, on, js, is_plain_element, cached),
         (None, Some(ExprRef::Opaque(opaque))) if opaque.reason == OpaqueReason::MultiStatement => {

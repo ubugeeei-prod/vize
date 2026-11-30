@@ -76,6 +76,8 @@
     "events/once-modifier-values": "events/once-listener-values",
     "events/combined-underscore-options": "events/capture-listener-values",
     "events/combined-underscore-guards": "events/stop-listener-values",
-    "events/combined-options-observable": "events/capture-listener-values"
+    "events/combined-options-observable": "events/capture-listener-values",
+    "children/embedded-element": "children/dynamic-value",
+    "children/embedded-fragment": "children/dynamic-value"
   }
 }

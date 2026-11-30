@@ -5309,6 +5309,61 @@
       }
     },
     {
+      "id": "compiler/sfc/stray-end-tag-controls",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "stray-end-tag-controls",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "8f96a2d753014e79fc744c4fbd4c52f5057fc114ce52f03bc00c64b03e897895",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "stray-end-tag-controls/module.expected.txt",
+        "sha256": "1133d4440fa974670487b1e4d81aa02d960a921535704da55e0d24db27656db6",
+        "source": "crates/vize_atelier_sfc/tests/stray_end_tags.rs:ssr_module_matches_the_pinned_differential_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this source-built SSR observation pins the valid controls of stray end tag detection: end tags and `<` in comments, attribute values and interpolations. The DOM, SSR and Vapor rejection of a stray end tag, and the DOM module of the same input, are checked in the Rust API tests."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/stylesheet-served-roots",
       "state": "active",
       "targets": [
@@ -7919,6 +7974,33 @@
         "path": "jsx-underscore-values-12313/modules.expected.json",
         "sha256": "e5e653b4bcde3e87bd4d57cecd60a770298d457b2d04b5a7a4fe1e6c9cd05b43",
         "source": "Complete source-built packets at d2e684b for custom underscore literal tuple precedence and mount-time nonliteral native-event handler values; source-built 154-case mounted replay passes with all original 136 reference records unchanged. All four targets are captured; only client Vapor changes against the reviewed parent."
+      }
+    },
+    {
+      "id": "compiler/jsx/embedded-controls-11714",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "native",
+      "targets": [
+        "vdom",
+        "vapor",
+        "vdom-ssr",
+        "vapor-ssr"
+      ],
+      "inputs": {
+        "root": "jsx-embedded-controls-11714",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "6fe5ce0b36ef45373d70bf5493b6ea70c6f97cf201bc977861906562025d20db"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-embedded-controls-11714/modules.expected.json",
+        "sha256": "512f450f12f76fe839f2cddd57f96ca8cca2c89103014fcddcac14bd6e35d91d",
+        "source": "Source-built vize_atelier_jsx compile_jsx at c22d137d0efa86de904056a0b098060ceda7eaf6: directly expression-contained elements/fragments reuse structural child lowering. Native VDOM no longer retains raw JSX; Vapor and Vapor SSR emit the input/span subtree. The existing expression-bodied VDOM SSR refusal stays pinned. Complete code, errors, warnings and scoped styles were reviewed against the source; mounted independent references and the actual-parent negative control are retained in Actions run 46292394045."
       }
     }
   ],

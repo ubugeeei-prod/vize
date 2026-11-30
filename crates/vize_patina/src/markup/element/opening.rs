@@ -1,11 +1,9 @@
 //! Opening-tag projections for each markup backend.
 
 use super::{MarkupElement, MarkupElementInner};
-use crate::markup::jsx_names::jsx_attribute_directive_kind;
 use crate::markup::l2::binding::{L2Item, walk_items};
 use crate::markup::l2::surface::SurfaceDirective;
 use crate::markup::{MarkupAttribute, MarkupBinding, MarkupDirective, relief_scopes};
-use oxc_ast::ast::JSXAttributeItem;
 use vize_relief::PropNode;
 
 impl<'a> MarkupElement<'a> {
@@ -28,14 +26,6 @@ impl<'a> MarkupElement<'a> {
                     }
                 }
             }
-            MarkupElementInner::JsxElement { node, offset } => {
-                for attribute in &node.opening_element.attributes {
-                    if let JSXAttributeItem::Attribute(attr) = attribute {
-                        visitor(MarkupAttribute::from_jsx(attr, offset));
-                    }
-                }
-            }
-            MarkupElementInner::JsxFragment { .. } => {}
             MarkupElementInner::L2 {
                 op,
                 doc,
@@ -104,16 +94,6 @@ impl<'a> MarkupElement<'a> {
                     }
                 }
             }
-            MarkupElementInner::JsxElement { node, offset } => {
-                for attribute in &node.opening_element.attributes {
-                    if let JSXAttributeItem::Attribute(attr) = attribute
-                        && jsx_attribute_directive_kind(attr).is_some()
-                    {
-                        visitor(MarkupDirective::from_jsx(attr, offset));
-                    }
-                }
-            }
-            MarkupElementInner::JsxFragment { .. } => {}
             MarkupElementInner::L2 { frozen: true, .. } => {}
             MarkupElementInner::L2 { .. } | MarkupElementInner::L2Carrier { .. } => self
                 .walk_l2_items(&mut |item| match item {
@@ -157,14 +137,6 @@ impl<'a> MarkupElement<'a> {
                     }
                 }
             }
-            MarkupElementInner::JsxElement { node, offset } => {
-                for attribute in &node.opening_element.attributes {
-                    if let JSXAttributeItem::Attribute(attr) = attribute {
-                        visitor(MarkupBinding::from_jsx(attr, offset));
-                    }
-                }
-            }
-            MarkupElementInner::JsxFragment { .. } => {}
             MarkupElementInner::L2 {
                 op,
                 doc,
@@ -199,10 +171,7 @@ impl<'a> MarkupElement<'a> {
             MarkupElementInner::L2Carrier { element, doc, .. } => {
                 walk_items(doc, &[], &[], Some(element), visitor);
             }
-            MarkupElementInner::Authored { .. }
-            | MarkupElementInner::Relief(_)
-            | MarkupElementInner::JsxElement { .. }
-            | MarkupElementInner::JsxFragment { .. } => {}
+            MarkupElementInner::Authored { .. } | MarkupElementInner::Relief(_) => {}
         }
     }
 }

@@ -1,12 +1,10 @@
 //! [`MarkupElement`]: one element / component / fragment / template / slot.
 
-use super::jsx_names::{jsx_element_kind, jsx_element_name};
 use super::l2::binding::{L2Item, arena_items};
 use super::l2::{L2ElementOp, L2Markup};
 use super::node::MarkupNode;
-use super::{MarkupElementKind, relief_scopes, span_to_range};
+use super::{MarkupElementKind, relief_scopes};
 use crate::ir::ByteRange;
-use oxc_ast::ast::{JSXElement, JSXFragment};
 use std::marker::PhantomData;
 use vize_relief::{ElementNode, ElementType};
 
@@ -27,14 +25,6 @@ pub(super) enum MarkupElementInner<'a> {
         frozen: bool,
         opens_v_pre: bool,
         ns: vize_relief::Namespace,
-    },
-    JsxElement {
-        node: &'a JSXElement<'a>,
-        offset: u32,
-    },
-    JsxFragment {
-        node: &'a JSXFragment<'a>,
-        offset: u32,
     },
     L2 {
         op: L2ElementOp<'a>,
@@ -74,14 +64,6 @@ impl<'a> MarkupElement<'a> {
             inner,
             _marker: PhantomData,
         }
-    }
-
-    pub(super) const fn from_jsx_element(node: &'a JSXElement<'a>, offset: u32) -> Self {
-        Self::from_inner(MarkupElementInner::JsxElement { node, offset })
-    }
-
-    pub(super) const fn from_jsx_fragment(node: &'a JSXFragment<'a>, offset: u32) -> Self {
-        Self::from_inner(MarkupElementInner::JsxFragment { node, offset })
     }
 
     /// Wrap an L2 element-shaped op, locating its authored L1 element when the
@@ -143,10 +125,6 @@ impl<'a> MarkupElement<'a> {
         match self.inner {
             MarkupElementInner::Relief(node) => node.tag,
             MarkupElementInner::Authored { element, .. } => element.tag(),
-            MarkupElementInner::JsxElement { node, .. } => {
-                jsx_element_name(&node.opening_element.name)
-            }
-            MarkupElementInner::JsxFragment { .. } => "",
             MarkupElementInner::L2 {
                 surface: Some(element),
                 ..
@@ -172,10 +150,6 @@ impl<'a> MarkupElement<'a> {
                 ElementType::Slot => MarkupElementKind::Slot,
                 ElementType::Template => MarkupElementKind::Template,
             },
-            MarkupElementInner::JsxElement { node, .. } => {
-                jsx_element_kind(&node.opening_element.name)
-            }
-            MarkupElementInner::JsxFragment { .. } => MarkupElementKind::Template,
             MarkupElementInner::L2 {
                 op: L2ElementOp::Slot(_),
                 ..
@@ -228,8 +202,6 @@ impl<'a> MarkupElement<'a> {
             MarkupElementInner::Authored { element, doc, .. } => {
                 super::authored::range(element, doc)
             }
-            MarkupElementInner::JsxElement { node, offset } => span_to_range(node.span, offset),
-            MarkupElementInner::JsxFragment { node, offset } => span_to_range(node.span, offset),
             // An implicit table owner (`tbody` / `tr`) is zero-width at the
             // tag name of the row or cell that opened it, as the parser's
             // tree construction records it.
@@ -259,12 +231,6 @@ impl<'a> MarkupElement<'a> {
                     .map_or(node.loc.span.end, |at| (from + at + 1) as u32);
                 ByteRange::new(start, end.min(node.loc.span.end))
             }
-            MarkupElementInner::JsxElement { node, offset } => {
-                span_to_range(node.opening_element.span, offset)
-            }
-            MarkupElementInner::JsxFragment { node, offset } => {
-                span_to_range(node.opening_fragment.span, offset)
-            }
             _ => self.range(),
         }
     }
@@ -288,16 +254,6 @@ impl<'a> MarkupElement<'a> {
             MarkupElementInner::Relief(node) => {
                 for child in &node.children {
                     visitor(MarkupNode::from_relief_child(child));
-                }
-            }
-            MarkupElementInner::JsxElement { node, offset } => {
-                for child in &node.children {
-                    visitor(MarkupNode::from_jsx_child(child, offset));
-                }
-            }
-            MarkupElementInner::JsxFragment { node, offset } => {
-                for child in &node.children {
-                    visitor(MarkupNode::from_jsx_child(child, offset));
                 }
             }
             MarkupElementInner::L2 { op, doc, .. } => {

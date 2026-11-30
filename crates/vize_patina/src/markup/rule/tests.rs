@@ -68,12 +68,14 @@ fn dispatch<'a>(
 }
 
 #[test]
-fn packet_only_requirements_refuse_raw_jsx_identically_on_direct_and_ranked_routes() {
+fn packet_only_requirements_refuse_unqualified_l2_identically_on_direct_and_ranked_routes() {
     let arena = Allocator::new();
     let source = "const View = () => <button onClick={handler}/>;";
-    let parsed = vize_atelier_jsx::parse_module(arena.as_oxc(), source, JsxLang::Tsx);
-    assert!(parsed.diagnostics.is_empty());
-    let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
+    let lowered = vize_atelier_jsx::lower_source(&arena, arena.as_oxc(), source, JsxLang::Tsx);
+    assert!(lowered.diagnostics.is_empty());
+    let markup =
+        crate::markup::L2Markup::from_projected_root(lowered.roots[0].l2.as_ref().unwrap());
+    let document = MarkupDocument::from_l2(&markup, TemplateSyntax::Vue);
     for (element, listener) in [(true, false), (false, true), (false, false)] {
         for ranked in [false, true] {
             let rule = PacketOnly {

@@ -2,19 +2,15 @@
 use super::super::context::{ComponentBindingCheck, ComponentPropsContext};
 use super::super::inline_callback_classifier::LegacyInlineCallbacks;
 use super::named_dynamic_reference;
+use crate::virtual_ts::SharedNames;
 use crate::virtual_ts::script_facts::{self, ScriptBindings};
-use vize_carton::{FxHashSet, camelize, capitalize};
+use vize_carton::{camelize, capitalize};
 use vize_croquis::analysis::ComponentUsage;
 
 pub(in crate::virtual_ts::scope) fn collect_checkable_usages(
     ctx: &ComponentPropsContext<'_, '_>,
 ) -> Vec<(usize, ComponentUsage)> {
-    let external_template_bindings: FxHashSet<&str> = ctx
-        .options
-        .external_template_bindings
-        .iter()
-        .map(|name| name.as_str())
-        .collect();
+    let external_template_bindings = &ctx.options.external_template_bindings;
     let usages = vize_croquis::facts::component_usage_slice(ctx.summary);
     if usages.is_empty() {
         return Vec::new();
@@ -31,7 +27,7 @@ pub(in crate::virtual_ts::scope) fn collect_checkable_usages(
                 component_usage_has_checkable_binding(
                     bindings,
                     usage,
-                    &external_template_bindings,
+                    external_template_bindings,
                     ctx.component_binding_check,
                     ctx.legacy_vue2,
                     &callbacks,
@@ -45,7 +41,7 @@ pub(in crate::virtual_ts::scope) fn collect_checkable_usages(
 pub(in crate::virtual_ts::scope) fn component_usage_has_checkable_binding(
     bindings: ScriptBindings<'_>,
     usage: &ComponentUsage,
-    external_template_bindings: &FxHashSet<&str>,
+    external_template_bindings: &SharedNames,
     component_binding_check: ComponentBindingCheck<'_>,
     legacy_vue2: bool,
     callbacks: &LegacyInlineCallbacks<'_>,
@@ -92,11 +88,11 @@ pub(in crate::virtual_ts::scope) fn has_script_binding(
 
 pub(in crate::virtual_ts::scope) fn component_name_matches_external_template_binding(
     name: &str,
-    external_template_bindings: &FxHashSet<&str>,
+    external_template_bindings: &SharedNames,
 ) -> bool {
     let camel_name = camelize(name);
     let pascal_name = capitalize(camel_name.as_str());
     [name, camel_name.as_str(), pascal_name.as_str()]
         .iter()
-        .any(|candidate| external_template_bindings.contains(candidate))
+        .any(|candidate| external_template_bindings.contains_name(candidate))
 }
