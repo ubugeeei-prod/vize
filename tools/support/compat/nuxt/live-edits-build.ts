@@ -16,6 +16,7 @@ import {
   verifySourceCompiles,
 } from "./live-edits-hosts.ts";
 import type { Cohort } from "./live-edits-hosts.ts";
+import { sourceCli } from "./javascript-workspace-cli.ts";
 import { runProduction } from "./live-edits-production.ts";
 import { runEdits } from "./live-edits-steps.ts";
 import { readSourceBindingCustody } from "./source-binding.ts";
