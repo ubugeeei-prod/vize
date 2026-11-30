@@ -44,14 +44,15 @@ export function verifyVueCompletionImportSuccessor(
     visited.add(key);
     const previous = itemAt(before, addition.at);
     const current = itemAt(restored, addition.at);
-    assert.equal(typeof previous.label, "string");
-    assert.match(previous.label as string, /^[A-Za-z_$][\w$]*$/u);
+    const label = previous.label;
+    assert(typeof label === "string");
+    assert.match(label, /^[A-Za-z_$][\w$]*$/u);
     assert(!Object.hasOwn(previous, "additionalTextEdits"));
     assert.deepEqual(current.additionalTextEdits, addition.value);
     assert.deepEqual(addition.value, [
       {
         range: { start: { line: 1, character: 0 }, end: { line: 1, character: 0 } },
-        newText: `import { ${previous.label} } from 'vue';\n`,
+        newText: `import { ${label} } from 'vue';\n`,
       },
     ]);
     delete current.additionalTextEdits;
