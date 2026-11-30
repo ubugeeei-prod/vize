@@ -52,21 +52,23 @@ pub(crate) struct HeadSplit<'a> {
 /// attribute. Reads no argument or modifier, so it allocates nothing.
 pub(crate) fn split_head(name: &str) -> Option<HeadSplit<'_>> {
     // `.prop="x"` — v-bind's `.prop` shorthand; the leading dot is the
-    // spelling, the argument follows it.
-    for (prefix, head) in [
-        (':', Head::Bind),
-        ('.', Head::Bind),
-        ('@', Head::On),
-        ('#', Head::Slot),
-    ] {
-        if let Some(rest) = name.strip_prefix(prefix) {
-            return Some(HeadSplit {
-                head,
-                name: "",
-                rest,
-                arg_first: true,
-            });
-        }
+    // spelling, the argument follows it. One read of the first byte selects
+    // every shorthand.
+    let shorthand = match name.as_bytes().first() {
+        Some(b':' | b'.') => Some(Head::Bind),
+        Some(b'@') => Some(Head::On),
+        Some(b'#') => Some(Head::Slot),
+        _ => None,
+    };
+    if let Some(head) = shorthand {
+        return Some(HeadSplit {
+            head,
+            name: "",
+            // The selected first byte is ASCII, so the rest starts on a
+            // character boundary.
+            rest: name.get(1..).unwrap_or(""),
+            arg_first: true,
+        });
     }
     let rest = name.strip_prefix("v-")?;
     // Head runs to the first `:` (argument) or `.` (modifiers).

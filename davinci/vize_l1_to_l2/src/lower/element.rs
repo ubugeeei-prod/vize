@@ -76,7 +76,18 @@ pub(crate) fn analyze<'a>(element: &Element<'a>, in_v_pre: bool) -> Analyzed<'a>
         }
         forms.push(form);
     }
-    let read = structure(element, in_v_pre);
+    // The forms already carry every directive head, so the structural
+    // reading does not split the names again.
+    let read = structure_of_heads(
+        forms
+            .iter()
+            .enumerate()
+            .filter_map(|(index, form)| match form {
+                AttrForm::Directive(directive) => Some((index, directive.head)),
+                AttrForm::Static => None,
+            }),
+        in_v_pre,
+    );
     let mut analyzed = Analyzed {
         forms,
         branch: read.branch,
@@ -176,6 +187,20 @@ pub(crate) fn template_unwraps(element: &Element<'_>, slot_spelling: bool) -> bo
 /// authored as. On the element that opens the subtree the structural
 /// directives are forgotten while its other spellings stand.
 pub fn structure(element: &Element<'_>, in_v_pre: bool) -> Structure {
+    structure_of_heads(
+        element
+            .open
+            .attrs
+            .iter()
+            .enumerate()
+            .filter_map(|(index, attr)| Some((index, split_head(attr.name.text)?.head))),
+        in_v_pre,
+    )
+}
+
+/// The structural reading of one element's directive heads, each with its
+/// attribute index, in authored order.
+fn structure_of_heads(heads: impl Iterator<Item = (usize, Head)>, in_v_pre: bool) -> Structure {
     let none = Structure {
         branch: None,
         vfor: None,
@@ -187,11 +212,8 @@ pub fn structure(element: &Element<'_>, in_v_pre: bool) -> Structure {
         return none;
     }
     let mut read = none;
-    for (index, attr) in element.open.attrs.iter().enumerate() {
-        let Some(split) = split_head(attr.name.text) else {
-            continue;
-        };
-        let kind = match split.head {
+    for (index, head) in heads {
+        let kind = match head {
             Head::If => Some(BranchKind::If),
             Head::ElseIf => Some(BranchKind::ElseIf),
             Head::Else => Some(BranchKind::Else),
@@ -202,7 +224,7 @@ pub fn structure(element: &Element<'_>, in_v_pre: bool) -> Structure {
         {
             read.branch = Some((index, kind));
         }
-        match split.head {
+        match head {
             Head::For if read.vfor.is_none() => read.vfor = Some(index),
             Head::Pre if read.v_pre.is_none() => read.v_pre = Some(index),
             Head::Slot => read.slot_spelling = true,

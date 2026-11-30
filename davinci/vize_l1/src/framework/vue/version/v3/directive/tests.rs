@@ -116,3 +116,39 @@ fn directive_kind_reads_the_decomposed_head() {
         assert_eq!(DirectiveKind::of(&head, &source), expected, "{authored}");
     }
 }
+
+#[test]
+fn full_names_select_only_their_exact_spelling() {
+    use super::DirectiveKind;
+    for (name, expected) in [
+        ("if", DirectiveKind::If),
+        ("else-if", DirectiveKind::ElseIf),
+        ("else", DirectiveKind::Else),
+        ("for", DirectiveKind::For),
+        ("model", DirectiveKind::Model),
+        ("slot", DirectiveKind::Slot),
+        ("bind", DirectiveKind::Bind),
+        ("on", DirectiveKind::On),
+        ("html", DirectiveKind::Html),
+        ("text", DirectiveKind::Text),
+        ("show", DirectiveKind::Show),
+        ("cloak", DirectiveKind::Cloak),
+        ("once", DirectiveKind::Once),
+        ("pre", DirectiveKind::Pre),
+        ("memo", DirectiveKind::Memo),
+    ] {
+        assert_eq!(DirectiveKind::from_full_name(name), expected, "{name}");
+    }
+    // Prefixes, extensions, one-byte edits and case changes stay custom.
+    for name in [
+        "", "i", "iff", "f", "fo", "fore", "else-i", "else-iff", "elseif", "els", "On", "o", "onc",
+        "onces", "pr", "pree", "IF", "Model", "mode", "models", "slots", "bin", "html5", "tex",
+        "shows", "cloa", "mem", "memos", "focus", "in", "of",
+    ] {
+        assert_eq!(
+            DirectiveKind::from_full_name(name),
+            DirectiveKind::Custom,
+            "{name}"
+        );
+    }
+}
