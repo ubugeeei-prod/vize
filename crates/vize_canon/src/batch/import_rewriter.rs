@@ -312,7 +312,7 @@ impl ImportRewriter {
         source: &str,
         occurrences: impl IntoIterator<Item = (u32, u32, &'s str, crate::PackageResolutionMode)>,
         rewrite_specifier: F,
-        mut replaced: Option<&mut ReplacedLiterals>,
+        replaced: Option<&mut ReplacedLiterals>,
     ) -> RewriteResult
     where
         F: Fn(u32, u32, &str, crate::PackageResolutionMode) -> Option<String>,
@@ -326,43 +326,7 @@ impl ImportRewriter {
                 rewrites.push((start, end, rewrite));
             }
         }
-        rewrites.sort_by_key(|rewrite| std::cmp::Reverse(rewrite.0));
-
-        // Reserve every replacement up front: growing per literal leaves the
-        // retained projection with up to twice its length in capacity.
-        let mut output = String::with_capacity(
-            rewrites
-                .iter()
-                .map(|(_, _, path)| path.len())
-                .sum::<usize>()
-                .saturating_add(source.len()),
-        );
-        output.push_str(source);
-        let mut source_map = ImportSourceMap::for_rewrites(rewrites.len());
-
-        for (start, end, new_path) in rewrites {
-            if let Some(length) =
-                literal_rewrite::replace(&mut output, source, start, end, &new_path)
-            {
-                // `replace` admitted the literal only with a quote on each side.
-                let literal = source
-                    .get((start as usize).saturating_sub(1)..=end as usize)
-                    .unwrap_or_default();
-                source_map.record_replacement(start, end, length, literal);
-                if let Some(replaced) = replaced.as_deref_mut() {
-                    replaced.push(start, new_path);
-                }
-            }
-        }
-        source_map.finish_descending_replacements();
-        if let Some(replaced) = replaced {
-            replaced.finish();
-        }
-
-        RewriteResult {
-            code: output,
-            source_map,
-        }
+        literal_rewrite::apply(source, rewrites, replaced)
     }
 
     /// Relative SFC dependencies of `source`, always spelled with the `.vue`

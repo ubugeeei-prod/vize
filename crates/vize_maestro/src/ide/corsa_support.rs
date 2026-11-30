@@ -67,7 +67,7 @@ pub(crate) use html_attribute::{
 };
 pub(crate) use html_tag::{html_tag_request_path, html_tag_virtual_document, native_dom_tag_info};
 pub(crate) use location_merge::merge_canonical_locations;
-pub(crate) use rename_merge::merge_authored_rename;
+pub(crate) use rename_merge::{merge_authored_rename, sort_text_edits};
 pub(crate) use rename_missing::merge_missing_authored_rename;
 pub(crate) use rename_scope::RenameScope;
 use virtual_document::{
