@@ -1,0 +1,38 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/06-native-target-discovery/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Native target discovery
+on:
+  pull_request:
+    paths:
+      - npm/cli/src/cli.ts
+      - npm/cli/src/native/**
+      - tools/ci/workflows/06-native-target-discovery/**
+      - .github/workflows/06-native-target-discovery.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: native-target-discovery-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  smoke:
+    name: Installed iOS simulators
+    runs-on: blacksmith-12vcpu-macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - name: Install npm CLI dependencies
+        run: node tools/support/github/vp-install.ts --filter './npm/cli...'
+      - name: Pack the npm CLI
+        working-directory: npm/cli
+        run: vp pack
+      - name: Discover installed simulators
+        run: node tools/ci/workflows/06-native-target-discovery/scripts/smoke.ts

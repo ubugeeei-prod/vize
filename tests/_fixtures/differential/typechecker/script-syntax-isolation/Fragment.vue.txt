@@ -1,0 +1,4 @@
+<script setup lang="tsx">
+const icon = "💥"; const view = <><b />;
+</script>
+<template><p>{{ 1 }}</p></template>

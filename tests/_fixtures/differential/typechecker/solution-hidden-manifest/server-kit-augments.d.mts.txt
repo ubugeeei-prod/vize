@@ -1,0 +1,6 @@
+declare module "runtime-kit" {
+  interface RuntimeConfig {
+    server: { prefix: string };
+  }
+}
+export {};

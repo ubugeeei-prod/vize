@@ -157,6 +157,13 @@
       "expectedSha256": "94bf9d6308f2623ca1bcf9328f7dbd2450c977bc05f99215df4b851525e7d3e7"
     },
     {
+      "id": "lsp/fix-history/code-lens-immediate-requests",
+      "commit": "c1545ef05e0f9d78eec28506a98db87dd258739b",
+      "case": "code-lens-immediate-requests/case.json",
+      "sha256": "3f62119998dd90ce8515def15a117cfc0bab32aaabdba00a9ab13dc4ca688369",
+      "expectedSha256": "1cd22de9d4a42ad1535ececc52920e45a07b7ff5ac63eae5fb7fa4adf5ab4e0f"
+    },
+    {
       "id": "lsp/fix-history/cold-project-type-diagnostics-7127",
       "commit": "4c52d0e39dca6ad888774281f7c231c094b84433",
       "case": "cold-project-type-diagnostics-7127/case.json",
