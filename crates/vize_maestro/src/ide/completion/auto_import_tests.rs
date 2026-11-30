@@ -13,6 +13,15 @@ use crate::{
 };
 use tower_lsp::lsp_types::{CompletionItem, CompletionResponse, CompletionTextEdit, TextEdit, Url};
 
+const REPORTED_APP: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/lsp/completion-auto-imports-14176/App.vue.txt"
+));
+const REPORTED_COMPONENT: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/lsp/completion-auto-imports-14176/HelloWorld.vue.txt"
+));
+
 #[track_caller]
 fn array(response: Option<CompletionResponse>) -> Vec<CompletionItem> {
     match response.expect("completion response") {
@@ -50,9 +59,11 @@ fn apply(source: &str, item: &CompletionItem, primary: Option<TextEdit>) -> Stri
 #[test]
 fn vue_api_candidates_insert_an_import_and_keep_native_metadata() {
     for newline in ["\n", "\r\n"] {
-        let source = format!(
-            "<script setup lang=\"ts\">{newline}// 🦊{newline}const value = compu{newline}</script>{newline}<template><div /></template>"
-        );
+        let source = REPORTED_APP
+            .trim_end()
+            .replace("const value", "// 🦊\nconst value")
+            .replace("<template><Hel</template>", "<template><div /></template>")
+            .replace('\n', newline);
         let state = ServerState::new();
         let uri = Url::parse("file:///completion/App.vue").unwrap();
         state
@@ -154,15 +165,17 @@ fn closed_local_components_are_suggested_imported_and_invalidated() {
         let root = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(root.path().join("src/components")).unwrap();
         let component = root.path().join("src/components/HelloWorld.vue");
-        std::fs::write(&component, "<template><div>Hello</div></template>").unwrap();
-        let source =
-            "<script setup lang=\"ts\">\nconst value = 1\n</script>\n<template>🦊 <Hel</template>";
+        std::fs::write(&component, REPORTED_COMPONENT).unwrap();
+        let source = REPORTED_APP
+            .trim_end()
+            .replace("compu", "1")
+            .replace("<template>", "<template>🦊 ");
         let uri = Url::from_file_path(root.path().join("src/App.vue")).unwrap();
         let state = ServerState::new();
         state.set_workspace_root(root.path().to_path_buf());
         state
             .documents
-            .open(uri.clone(), source.into(), 1, "vue".into());
+            .open(uri.clone(), source.clone(), 1, "vue".into());
         let offset = source.find("<Hel").unwrap() + 4;
         let ctx = IdeContext::at_completion(&state, &uri, offset).unwrap();
         let items = array(CompletionService::complete_with_corsa(&ctx, None).await);
@@ -170,7 +183,7 @@ fn closed_local_components_are_suggested_imported_and_invalidated() {
             .iter()
             .find(|item| item.label == "HelloWorld")
             .expect("closed component candidate");
-        let applied = apply(source, item, None);
+        let applied = apply(&source, item, None);
         assert_eq!(
             applied,
             "<script setup lang=\"ts\">\nimport HelloWorld from './components/HelloWorld.vue';\nconst value = 1\n</script>\n<template>🦊 <HelloWorld</template>"
@@ -189,7 +202,7 @@ fn closed_local_components_are_suggested_imported_and_invalidated() {
         );
         state
             .documents
-            .open(uri.clone(), source.into(), 3, "vue".into());
+            .open(uri.clone(), source.clone(), 3, "vue".into());
         let component_uri = Url::from_file_path(&component).unwrap();
         state.forget_workspace_vue_files(component_uri.as_str());
         std::fs::remove_file(&component).unwrap();
