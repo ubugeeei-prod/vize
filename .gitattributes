@@ -295,6 +295,9 @@ playground/src/features/stages/trace-links.vue text eol=lf
 tests/_fixtures/differential/typechecker/static-template-ref-runtime-11377/StaticRef.vue.txt -text
 tests/_fixtures/differential/typechecker/static-template-ref-uninitialized-runtime-11377/StaticRef.vue.txt -text
 
+# The native host setup witness authenticates the exact LF source bytes.
+npm/native-host-fixture/src/App.vue text eol=lf
+
 # Frozen source copies are hashed byte for byte.
 tests/_fixtures/byte-custody/** -text
 

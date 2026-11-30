@@ -1,6 +1,7 @@
 use super::js_tooling_refresh;
 use super::*;
 mod eslint_vue_scorecard_successor;
+mod native_host_importer_successor;
 mod node_forge_security_successor;
 mod parser_free_builders_successor;
 mod picomatch_security_successor;
