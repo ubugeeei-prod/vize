@@ -1,0 +1,30 @@
+[
+  {
+    "target": "vdom",
+    "code": "import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nfunction App() {\n  return (() => {\nreturn ((_ctx, _cache) => {\n  const _directive_custom_a = _resolveDirective(\"custom_a\")\n  \n  return (_openBlock(), _createElementBlock(\"main\", null, [\n    _withDirectives(_createElementVNode(\"p\", null, null, 512 /* NEED_PATCH */), [\n      [_directive_custom_a, state.value, \"left\", { b: true }]\n    ]),\n    _withDirectives(_createElementVNode(\"p\", null, null, 512 /* NEED_PATCH */), [\n      [_directive_custom_a, state.value, \"left\"]\n    ]),\n    _createElementVNode(\"button\", { onClick_once: state.handler }, \"once\", 8 /* PROPS */, [\"onClick_once\"]),\n    _createElementVNode(\"button\", { onClick_stop: state.handler }, \"stop\", 8 /* PROPS */, [\"onClick_stop\"]),\n    _createElementVNode(\"button\", { onClick_capture: state.enabled ? state.handler : undefined }, \"capture\", 8 /* PROPS */, [\"onClick_capture\"])\n  ]))\n})(undefined, [])\n})();\n}\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vapor",
+    "code": "import { resolveDirective as _resolveDirective, child as _child, next as _next, withModifiers as _withModifiers, on as _on, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';\nconst t0 = _template(\"<main><p></p><p></p><button>once</button><button>stop</button><button>capture</button></main>\", true)\n\nexport function render(_ctx) {\n  const _directive_custom = _resolveDirective(\"custom\")\n  const n5 = t0()\n  const n0 = _child(n5)\n  const n1 = _next(n0)\n  const n2 = _next(n1)\n  const n3 = _next(n2)\n  const n4 = _next(n3)\n  _withVaporDirectives(n0, [[_directive_custom, () => (state.value), () => (\"left\"), { \"b\": true }]])\n  _withVaporDirectives(n1, [[_directive_custom, () => (state.value), () => (\"left\"), { \"a\": true }]])\n  _on(n2, \"click\", state.handler, {\n    once: true\n  })\n  _on(n3, \"click\", _withModifiers(state.handler, [\"stop\"]))\n  _on(n4, \"click\", state.enabled ? state.handler : undefined, {\n    capture: true\n  })\n  return n5\n}\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vdom-ssr",
+    "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrGetDirectiveProps as _ssrGetDirectiveProps } from \"@vue/server-renderer\"\nimport { resolveDirective as _resolveDirective } from \"vue\"\n\nfunction ssrRender(_ctx, _push, _parent, _attrs) {\n  const _directive_custom_a = _resolveDirective(\"custom_a\")\n  let _temp0, _temp1\n  _push(`<main${_ssrRenderAttrs(_attrs)}><p${_ssrRenderAttrs(_temp0 = _ssrGetDirectiveProps(_ctx, _directive_custom_a, state.value, \"left\", { b: true }))}>${(\"textContent\" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''}</p><p${_ssrRenderAttrs(_temp1 = _ssrGetDirectiveProps(_ctx, _directive_custom_a, state.value, \"left\"))}>${(\"textContent\" in _temp1) ? _ssrInterpolate(_temp1.textContent) : _temp1.innerHTML ?? ''}</p><button${_ssrRenderAttr(\"onClick_once\", state.handler)}>once</button><button${_ssrRenderAttr(\"onClick_stop\", state.handler)}>stop</button><button${_ssrRenderAttr(\"onClick_capture\", state.enabled ? state.handler : undefined)}>capture</button></main>`)\n}\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  },
+  {
+    "target": "vapor-ssr",
+    "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrGetDirectiveProps as _ssrGetDirectiveProps } from \"@vue/server-renderer\"\nimport { resolveDirective as _resolveDirective } from \"vue\"\n\nfunction ssrRender(_ctx, _push, _parent, _attrs) {\n  const _directive_custom_a = _resolveDirective(\"custom_a\")\n  let _temp0, _temp1\n  _push(`<main${_ssrRenderAttrs(_attrs)}><p${_ssrRenderAttrs(_temp0 = _ssrGetDirectiveProps(_ctx, _directive_custom_a, state.value, \"left\", { b: true }))}>${(\"textContent\" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''}</p><p${_ssrRenderAttrs(_temp1 = _ssrGetDirectiveProps(_ctx, _directive_custom_a, state.value, \"left\"))}>${(\"textContent\" in _temp1) ? _ssrInterpolate(_temp1.textContent) : _temp1.innerHTML ?? ''}</p><button${_ssrRenderAttr(\"onClick_once\", state.handler)}>once</button><button${_ssrRenderAttr(\"onClick_stop\", state.handler)}>stop</button><button${_ssrRenderAttr(\"onClick_capture\", state.enabled ? state.handler : undefined)}>capture</button></main>`)\n}\n",
+    "errors": [],
+    "warnings": [],
+    "scopedStyles": []
+  }
+]

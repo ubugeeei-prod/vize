@@ -1,0 +1,9 @@
+function App() {
+  return <main>
+    <p v-custom_a={[state.value, 'left', ['b']]}/>
+    <p v-custom_a={[state.value, 'left', []]}/>
+    <button onClick_once={state.handler}>once</button>
+    <button onClick_stop={state.handler}>stop</button>
+    <button onClick_capture={state.enabled ? state.handler : undefined}>capture</button>
+  </main>;
+}

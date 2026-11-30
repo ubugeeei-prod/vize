@@ -389,6 +389,10 @@ fn transform_existing_element<'a, const SPLIT: bool>(
 ) {
     let previous = ctx.non_reactive_keys;
     ctx.non_reactive_keys = super::super::key::is_non_reactive(el, previous);
+    let enter_once = ctx.non_reactive_keys && !ctx.is_non_reactive();
+    if enter_once {
+        ctx.enter_non_reactive_scope();
+    }
     let dynamic_child_count = count_dynamic_element_children::<SPLIT>(Some(el), &el.children);
 
     for prop in el.props.iter() {
@@ -404,4 +408,7 @@ fn transform_existing_element<'a, const SPLIT: bool>(
     let child_ids: std::vec::Vec<usize> = (0..dynamic_child_count).map(|_| ctx.next_id()).collect();
     transform_dynamic_children_with_ids::<SPLIT>(ctx, el, element_id, block, &child_ids);
     ctx.non_reactive_keys = previous;
+    if enter_once {
+        ctx.exit_non_reactive_scope();
+    }
 }
