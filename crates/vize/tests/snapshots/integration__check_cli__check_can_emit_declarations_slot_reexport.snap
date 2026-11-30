@@ -21,7 +21,7 @@ expression: "serde_json::to_string_pretty(&snapshot).unwrap()"
     ],
     [
       "index.d.ts",
-      "export { default as App } from './App.vue';\n"
+      "export { default as App } from './App.vue.js';\n"
     ]
   ],
   "status": 0

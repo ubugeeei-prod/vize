@@ -89,7 +89,7 @@ fn emitted_sfc_declarations_resolve_in_bundler_node16_and_nodenext() {
                 let expected = if succeeds {
                     ""
                 } else {
-                    "src/index.ts(3,56): error TS2322: Type 'number' is not assignable to type 'string'.\n"
+                    "src/index.ts(3,58): error TS2322: Type 'number' is not assignable to type 'string'.\n"
                 };
                 assert_eq!(stdout.replace('\\', "/"), expected);
             }

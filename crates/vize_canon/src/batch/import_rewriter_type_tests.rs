@@ -25,8 +25,8 @@ export type AppProps = import("./App.vue.ts").PublicProps;"#;
 
     assert_eq!(
         result.code,
-        r#"export type AppModule = typeof import('./App.vue');
-export type AppProps = import("./App.vue").PublicProps;"#
+        r#"export type AppModule = typeof import('./App.vue.js');
+export type AppProps = import("./App.vue.js").PublicProps;"#
     );
 }
 
@@ -39,8 +39,8 @@ export type AppProps = import("./App.vue.tsx").PublicProps;"#;
 
     assert_eq!(
         result.code,
-        r#"export { default as App } from "./App.vue";
-export type AppProps = import("./App.vue").PublicProps;"#
+        r#"export { default as App } from "./App.vue.js";
+export type AppProps = import("./App.vue.js").PublicProps;"#
     );
 }
 
@@ -81,7 +81,7 @@ export { App };"#;
 
     assert_eq!(
         result.code,
-        r#"import App = require("./App.vue");
+        r#"import App = require("./App.vue.js");
 export { App };"#
     );
 }
@@ -132,7 +132,7 @@ fn rewrites_declaration_module_declaration_specifiers() {
 
     assert_eq!(
         result.code,
-        r#"declare module "./App.vue" {
+        r#"declare module "./App.vue.js" {
   export const marker: true;
 }"#
     );

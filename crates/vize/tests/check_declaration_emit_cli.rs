@@ -192,16 +192,16 @@ export const answer = 42;
         "declaration import should point at .vue:\n{modern_declaration}"
     );
     assert!(
-        modern_declaration.contains(r#"typeof import("./App.vue")"#),
-        "declaration import types should point at .vue:\n{modern_declaration}"
+        modern_declaration.contains(r#"typeof import("./App.vue.js")"#),
+        "declaration import types should point at .vue.js:\n{modern_declaration}"
     );
     assert!(
         modern_declaration.contains("./TsxWidget.vue"),
         "TSX SFC declaration import should point at .vue:\n{modern_declaration}"
     );
     assert!(
-        modern_declaration.contains(r#"typeof import("./TsxWidget.vue")"#),
-        "TSX SFC declaration import types should point at .vue:\n{modern_declaration}"
+        modern_declaration.contains(r#"typeof import("./TsxWidget.vue.js")"#),
+        "TSX SFC declaration import types should point at .vue.js:\n{modern_declaration}"
     );
     assert!(
         !modern_declaration.contains(".vue.ts"),

@@ -1,5 +1,6 @@
 ---
 source: crates/vize_canon/src/batch/type_checker/tests.rs
+assertion_line: 1821
 expression: snapshot
 ---
 [
@@ -13,6 +14,6 @@ expression: snapshot
     ),
     (
         "index.d.ts",
-        "export { default as App } from './App.vue';\n",
+        "export { default as App } from './App.vue.js';\n",
     ),
 ]
