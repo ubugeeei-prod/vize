@@ -207,7 +207,6 @@ fn complete_default_run_files(
             &mut files,
             context.project_root,
             context.tsconfig_path,
-            None,
             tsconfig_input_cache,
         )
     );
@@ -247,18 +246,14 @@ pub(super) fn register_ambient_declaration_files(
     files: &mut Vec<PathBuf>,
     project_root: &Path,
     tsconfig_path: Option<&Path>,
-    solution_inputs: Option<&[PathBuf]>,
     tsconfig_input_cache: &mut TsconfigInputCache,
 ) {
     let implicit_type_files = collect_tsconfig_type_declaration_files(project_root, tsconfig_path)
         .into_iter()
         .collect::<FxHashSet<_>>();
-    for path in collect_hidden_ambient_declaration_files(
-        project_root,
-        tsconfig_path,
-        solution_inputs,
-        tsconfig_input_cache,
-    ) {
+    for path in
+        collect_hidden_ambient_declaration_files(project_root, tsconfig_path, tsconfig_input_cache)
+    {
         // TypeScript resolves compilerOptions.types from the mirrored real
         // node_modules tree. Registering those files as virtual sources can
         // shadow a package's .d.mts entry and raise a false TS2688 (#6695).

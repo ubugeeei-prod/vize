@@ -1,5 +1,5 @@
-//! A referenced project's declaration manifest beside its hidden config
-//! (`.nuxt/nuxt.d.ts`) loads when `vize check` starts from the solution.
+//! The installed declarations Nuxt's hidden manifest references load when
+//! `vize check` starts from the solution.
 #![cfg(test)]
 #![expect(clippy::disallowed_methods, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
@@ -15,9 +15,11 @@ use crate::support::corsa_requirement;
 const FIXTURE: &str = "tests/_fixtures/differential/typechecker/solution-hidden-manifest";
 const FILES: &[(&str, &str)] = &[
     ("tsconfig.json.txt", "tsconfig.json"),
+    ("nuxt.config.ts.txt", "nuxt.config.ts"),
     ("tsconfig.app.json.txt", ".nuxt/tsconfig.app.json"),
     ("nuxt.d.ts.txt", ".nuxt/nuxt.d.ts"),
     ("app.d.ts.txt", ".nuxt/types/app.d.ts"),
+    ("imports.d.ts.txt", ".nuxt/types/imports.d.ts"),
     (
         "server-kit-package.json.txt",
         "node_modules/server-kit/package.json",
@@ -38,7 +40,7 @@ const FILES: &[(&str, &str)] = &[
 ];
 
 #[test]
-fn a_solution_run_loads_the_manifest_beside_a_hidden_referenced_config() {
+fn a_solution_run_loads_what_the_hidden_nuxt_manifest_references() {
     let Some(corsa_path) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
         return;
     };

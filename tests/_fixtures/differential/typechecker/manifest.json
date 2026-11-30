@@ -72548,7 +72548,7 @@
       "targets": [
         "batch"
       ],
-      "test": "check_solution_hidden_manifest_cli::a_solution_run_loads_the_manifest_beside_a_hidden_referenced_config",
+      "test": "check_solution_hidden_manifest_cli::a_solution_run_loads_what_the_hidden_nuxt_manifest_references",
       "inputs": [
         {
           "path": "solution-hidden-manifest/tsconfig.json.txt",
@@ -72563,7 +72563,7 @@
         {
           "path": "solution-hidden-manifest/nuxt.d.ts.txt",
           "role": "hidden-reference-manifest",
-          "sha256": "68deacd0c01b6c7a73c110e1bb52f639e71fdf54d90aa5a08122441a5da9d771"
+          "sha256": "9cb5c8e929dbd1ef7ae8e5215a34e215d563fd93a6d4a8129ca9579aafc65ced"
         },
         {
           "path": "solution-hidden-manifest/app.d.ts.txt",
@@ -72594,6 +72594,16 @@
           "path": "solution-hidden-manifest/App.vue.txt",
           "role": "checked-sfc",
           "sha256": "e131c854984c4a518d61ad91ff18c51b4c137aecbaf4357233ede35a62c0bde9"
+        },
+        {
+          "path": "solution-hidden-manifest/nuxt.config.ts.txt",
+          "role": "nuxt-project-marker",
+          "sha256": "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+        },
+        {
+          "path": "solution-hidden-manifest/imports.d.ts.txt",
+          "role": "generated-import-manifest",
+          "sha256": "5a2ad712d9d9cd39d1f1cf14f5d72a745dede72533cee5a374a322ccba5e0c92"
         }
       ],
       "dialectCoverage": {
