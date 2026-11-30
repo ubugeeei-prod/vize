@@ -10,5 +10,6 @@ const { public: config } = useRuntimeConfig();
       <i>b</i>
     </p>
     <LiveLeaf label="leaf" />
+    <PluginOrder />
   </main>
 </template>
