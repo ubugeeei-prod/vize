@@ -23,7 +23,7 @@
 //! }
 //! ```
 
-use super::component_options::{component_definitions, property_key_name};
+use super::component_options::{for_each_component_definition, property_key_name};
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::{Expression, ObjectPropertyKind, Program};
@@ -60,7 +60,7 @@ impl ScriptRule for NoDeprecatedModelDefinition {
         if !source.contains("model") {
             return;
         }
-        for options in component_definitions(program) {
+        for_each_component_definition(program, |options| {
             for property in &options.properties {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     continue;
@@ -75,7 +75,7 @@ impl ScriptRule for NoDeprecatedModelDefinition {
                     report(property.span, offset, result);
                 }
             }
-        }
+        });
     }
 }
 
