@@ -26,6 +26,7 @@ import {
   getVirtualStyleContent,
   normalizeStyleVirtualId,
 } from "./load-style.ts";
+import { CUSTOM_BLOCK_SRC_MODULE } from "../custom-blocks.ts";
 import { loadCustomBlock } from "./custom-block-load.ts";
 import { isServedFileAllowed, servedStylesheetRoots } from "./served-files.ts";
 import { getSfcModuleRequest, loadSfcModuleSource } from "./sfc-module.ts";
@@ -45,10 +46,16 @@ const JSX_MODULE = /\.[jt]sx$/;
  * handler's own first test, so the two cannot disagree. A host tests the
  * patterns against the id with forward slashes; none of them names a separator.
  *
- * `load`: virtual modules, anything naming a `.vue` file, and a `<style src>`
- * module, which is the src file with the owning SFC in its query.
+ * `load`: virtual modules, anything naming a `.vue` file, a `<style src>`
+ * module, which is the src file with the owning SFC in its query, and a custom
+ * block's `src` module, which is the src file with the block's query.
  */
-export const LOAD_ID_FILTER: RegExp[] = [VIRTUAL_MODULE, /\.vue/, /vize-file=/];
+export const LOAD_ID_FILTER: RegExp[] = [
+  VIRTUAL_MODULE,
+  /\.vue/,
+  /vize-file=/,
+  CUSTOM_BLOCK_SRC_MODULE,
+];
 /** `transform`: virtual modules, `.vue` and `.tsrx` ids, and `.jsx`/`.tsx` modules. */
 export const TRANSFORM_ID_FILTER: RegExp[] = [VIRTUAL_MODULE, /\.vue/, /\.tsrx/, JSX_MODULE];
 

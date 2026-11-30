@@ -60,6 +60,7 @@ docs/content/rules/reference/script-no-with-defaults.md whitespace=-blank-at-eol
 docs/content/ja/rules/reference/script-no-with-defaults.md whitespace=-blank-at-eol
 **/__snapshots__/** linguist-generated=true
 npm/fresco-native/index.d.ts linguist-generated=true text eol=lf
+npm/fresco-native/scripts/package.json text eol=lf
 
 # Historical observer parser controls retain the complete original command bytes.
 tests/tooling/fixtures/canonical-observer-logs/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
@@ -281,6 +282,14 @@ npm/cli/*.d.mts text eol=lf
 npm/cli/*.d.cts text eol=lf
 npm/cli/generated/*.d.ts text eol=lf
 crates/vize/src/commands/content_mapper/helper-abi.json text eol=lf
+
+# These additive stage-corpus witnesses authenticate the exact LF source bytes.
+playground/src/features/stages/all-layers.vue text eol=lf
+playground/src/features/stages/dump-view.vue text eol=lf
+playground/src/features/stages/pane-resizer.vue text eol=lf
+playground/src/features/stages/stage-playground.vue text eol=lf
+playground/src/features/stages/surface-view.vue text eol=lf
+playground/src/features/stages/trace-links.vue text eol=lf
 
 # Complete retained static-ref initialization regression inputs.
 tests/_fixtures/differential/typechecker/static-template-ref-runtime-11377/StaticRef.vue.txt -text

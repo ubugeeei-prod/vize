@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { CompilerOptions, SfcCompileResult, WasmModule } from "../../wasm/index";
 import { formatCode } from "../atelier/formatters";
 import { useStageLadder } from "./useStageLadder";
+import type { DumpLine } from "./dumpLines";
 
 vi.mock("../atelier/formatters", () => ({
   formatCode: vi.fn(async (code: string) => code),
@@ -50,7 +51,16 @@ function result(input: string, target: "dom" | "ssr" | "vapor"): SfcCompileResul
         ? []
         : [
             { level: "l1", step: "parse", text: content },
-            { level: "l2", step: "lower", text: "ops=1\n" },
+            {
+              level: "l2",
+              step: "lower",
+              text: '[l2-dump-v2.ops]\nui.interpolation js("x" @8:11) @5:14\n',
+            },
+            {
+              level: "l2",
+              step: "after",
+              text: '[l2-dump-v2.ops]\nui.interpolation js("x" @8:11) @8:11\n',
+            },
             ...(target === "ssr"
               ? [{ level: "l3", step: "lower", text: "[l3-dump-v2.ops]\n" }]
               : []),
@@ -89,6 +99,41 @@ afterEach(() => {
 });
 
 describe("product stage tab", () => {
+  it("uses the overview's selected L2 page for cursor tracing while L3 is active", async () => {
+    const { state, wrapper } = harness();
+    await vi.waitFor(() => expect(state.outputs.value.ssr.code).toContain("ssr-module"));
+    state.outputTarget.value = "ssr";
+    await nextTick();
+    const cursor = state.source.value.indexOf("<template>") + "<template>".length + 9;
+    state.selectStage("l3");
+    state.onCursor(cursor);
+    expect(state.focusSpan.value).toEqual({ start: 5, end: 14 });
+
+    state.selectPage("l2", "l2/after");
+    state.selectStage("l3");
+    state.onCursor(cursor);
+    expect(state.focusSpan.value).toEqual({ start: 8, end: 11 });
+    wrapper.unmount();
+  });
+
+  it("pins the clicked row itself, not every row sharing its span", async () => {
+    const { state, wrapper } = harness();
+    await vi.waitFor(() => expect(state.ladder.value).not.toBeNull());
+    const page = state.ladder.value!.rungs.find(({ id }) => id === "l2")!.pages[0];
+    const span = { start: 5, end: 14 };
+    const first = { index: 1, text: "", tokens: [], span, depth: 0 } as DumpLine;
+    const second = { index: 2, text: "", tokens: [], span, depth: 0 } as DumpLine;
+    state.selectTraceLine("l2", page, first);
+    expect(state.pinnedRow.value).toEqual({ rung: "l2", page: page.key, index: 1 });
+    state.selectTraceLine("l2", page, second);
+    expect(state.pinnedRow.value).toEqual({ rung: "l2", page: page.key, index: 2 });
+    expect(state.focusSpan.value).toEqual(span);
+    state.selectTraceLine("l2", page, second);
+    expect(state.pinnedRow.value).toBeNull();
+    expect(state.focusSpan.value).toBeNull();
+    wrapper.unmount();
+  });
+
   it("uses each target's own compiled module and stages without analyzeSfc", async () => {
     const { state, wrapper, compileSfc, analyzeSfc } = harness();
     await vi.waitFor(() => expect(state.outputs.value.vapor.code).toContain("vapor-module"));

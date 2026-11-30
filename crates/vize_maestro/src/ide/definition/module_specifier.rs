@@ -8,7 +8,7 @@ use vize_canon::{PackageRouteResolver, PackageSourceOptions};
 use vize_l0::cstr;
 
 #[cfg(feature = "native")]
-use vize_canon::CorsaBridge;
+use vize_canon::{CorsaBridge, LspLocation};
 
 use super::IdeContext;
 #[cfg(feature = "native")]
@@ -43,22 +43,65 @@ pub(super) async fn definition_with_corsa(
     bridge: &CorsaBridge,
 ) -> Option<GotoDefinitionResponse> {
     specifier_at_offset(&ctx.content, ctx.offset)?;
+    definition_at_offset_with_corsa_impl(ctx, bridge, ctx.offset, ModuleLocationMapping::Accessible)
+        .await
+}
+
+/// Resolve another authored import position through this request's exact text
+/// and canonical-project snapshot; component tags reuse their bound import.
+/// The caller authenticated `offset` inside a parsed import source, which may
+/// sit on its own line. An unmappable native identity refuses this fallback.
+#[cfg(feature = "native")]
+pub(super) async fn definition_at_offset_with_corsa(
+    ctx: &IdeContext<'_>,
+    bridge: &CorsaBridge,
+    offset: usize,
+) -> Option<GotoDefinitionResponse> {
+    definition_at_offset_with_corsa_impl(ctx, bridge, offset, ModuleLocationMapping::Complete).await
+}
+
+#[cfg(feature = "native")]
+enum ModuleLocationMapping {
+    Accessible,
+    Complete,
+}
+
+#[cfg(feature = "native")]
+async fn definition_at_offset_with_corsa_impl(
+    ctx: &IdeContext<'_>,
+    bridge: &CorsaBridge,
+    offset: usize,
+    mapping: ModuleLocationMapping,
+) -> Option<GotoDefinitionResponse> {
     let document = corsa_support::open_canonical_virtual_document(ctx, bridge).await?;
-    let (line, character) =
-        corsa_support::canonical_source_offset_to_position(&document, ctx.offset)?;
+    let (line, character) = corsa_support::canonical_source_offset_to_position(&document, offset)?;
     let selected = bridge
         .definition(&document.request_uri, line, character)
         .await
         .ok()?;
-    let mut mapped = selected
-        .iter()
-        .filter_map(|location| {
-            corsa_support::map_canonical_corsa_location(ctx, &document, location).or_else(|| {
-                corsa_support::map_canonical_materialized_module_location(ctx, &document, location)
+    module_definition_from_native(ctx, &document, &selected, mapping)
+}
+
+/// Component contracts need every native module identity to remain accounted
+/// for. Ordinary import navigation retains its existing accessible subset.
+#[cfg(feature = "native")]
+fn module_definition_from_native(
+    ctx: &IdeContext<'_>,
+    document: &corsa_support::CanonicalVirtualDocument,
+    selected: &[LspLocation],
+    mapping: ModuleLocationMapping,
+) -> Option<GotoDefinitionResponse> {
+    let locations = selected.iter().map(|location| {
+        corsa_support::map_canonical_corsa_location(ctx, document, location)
+            .or_else(|| {
+                corsa_support::map_canonical_materialized_module_location(ctx, document, location)
             })
-        })
-        .map(pin_to_module_origin)
-        .collect::<Vec<_>>();
+            .map(pin_to_module_origin)
+    });
+    let mut mapped: Vec<_> = match mapping {
+        ModuleLocationMapping::Accessible => locations.flatten().collect(),
+        ModuleLocationMapping::Complete => locations.collect::<Option<_>>()?,
+    };
     mapped.sort_by(|left, right| {
         left.uri
             .as_str()
