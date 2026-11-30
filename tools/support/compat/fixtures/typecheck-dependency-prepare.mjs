@@ -32,6 +32,7 @@ import { prepareTypecheckSetupProject } from "./typecheck-setup-prepare.ts";
 import { typecheckUnitTsconfigs } from "./typecheck-targets.ts";
 import { prepareTypecheckInputOverlays } from "./typecheck-input-overlays.ts";
 import { prepareTypecheckProvider } from "./typecheck-baseline-provider.ts";
+import { typecheckWorkingDirectory } from "./typecheck-working-directory.ts";
 
 export { installArguments } from "./typecheck-package-manager.ts";
 
@@ -75,7 +76,9 @@ async function preparePerformanceProject({ args, commitSha, project }) {
   const fixtureRoot = resolve(repoRoot, project.fixturePath);
   validateTypecheckPerformanceTarget(project, fixtureRoot);
   const performance = project.typecheckPerformance;
-  const lockfilePath = resolve(fixtureRoot, performance.lockfile);
+  const workingDirectory = typecheckWorkingDirectory(project, fixtureRoot);
+  const nested = workingDirectory !== fixtureRoot;
+  const lockfilePath = resolve(workingDirectory, performance.lockfile);
   const lockfileBefore = readFileSync(lockfilePath);
   const qualifiedLockfile = qualifyLockfileBytes(performance.packageManager, lockfileBefore, {
     workspacePackages: performance.workspacePackages,
@@ -85,7 +88,7 @@ async function preparePerformanceProject({ args, commitSha, project }) {
   const manager = performance.packageManager;
   const managerRunner = packageManagerRunner(manager, performance.packageManagerVersion);
   const probe = await runPackageManager(managerRunner, ["--version"], {
-    cwd: fixtureRoot,
+    cwd: workingDirectory,
     encoding: "utf8",
     timeout: 10_000,
   });
@@ -101,10 +104,15 @@ async function preparePerformanceProject({ args, commitSha, project }) {
     );
   }
 
-  const installArgs = installArguments(manager, fixtureRoot, performance.packageManagerVersion, {
-    nodeLinker: performance.nodeLinker,
-    workspacePackages: performance.workspacePackages,
-  });
+  const installArgs = installArguments(
+    manager,
+    workingDirectory,
+    performance.packageManagerVersion,
+    {
+      nodeLinker: performance.nodeLinker,
+      workspacePackages: performance.workspacePackages,
+    },
+  );
   const startedAt = Date.now();
   const transformedLockfile = !lockfileBefore.equals(qualifiedLockfile);
   if (transformedLockfile) writeFileSync(lockfilePath, qualifiedLockfile);
@@ -112,7 +120,7 @@ async function preparePerformanceProject({ args, commitSha, project }) {
   let lockfileAfter;
   try {
     install = await runPackageManager(managerRunner, installArgs, {
-      cwd: fixtureRoot,
+      cwd: workingDirectory,
       encoding: "utf8",
       env: {
         ...process.env,
@@ -146,6 +154,7 @@ async function preparePerformanceProject({ args, commitSha, project }) {
     fixtureRoot,
     args.timeoutMs,
     managerRunner,
+    workingDirectory,
   );
   validateTypecheckPerformanceTarget(project, fixtureRoot, { requireBaseline: true });
   // Both tools run against this tree, so the type environment is closed here
@@ -155,9 +164,12 @@ async function preparePerformanceProject({ args, commitSha, project }) {
   requireCleanFixture(fixtureRoot, "after baseline preparation");
   const artifact = {
     schema: "vize.fixtureTypecheckDependencyInstall",
-    version: 3,
+    version: nested ? 4 : 3,
     project: project.id,
     revision: project.revision,
+    ...(nested
+      ? { workingDirectory: relative(fixtureRoot, workingDirectory).split("\\").join("/") }
+      : {}),
     evidence: {
       commitSha,
       runtime: { name: "node", version: process.versions.node },
@@ -241,7 +253,13 @@ function isolateFixture(project, fixtureRoot) {
   }
 }
 
-async function runBaselinePrepare(project, fixtureRoot, timeoutMs, managerRunner) {
+async function runBaselinePrepare(
+  project,
+  fixtureRoot,
+  timeoutMs,
+  managerRunner,
+  workingDirectory,
+) {
   const command = project.typecheckPerformance.baseline?.prepare;
   if (command == null) return null;
   const commands = baselinePrepareCommands(command);
@@ -258,7 +276,7 @@ async function runBaselinePrepare(project, fixtureRoot, timeoutMs, managerRunner
   // Commands run in order; each one sees the inputs the previous one generated.
   for (const [index, step] of commands.entries()) {
     const label = commands.length === 1 ? "baseline prepare" : `baseline prepare step ${index + 1}`;
-    const prepared = await runBaselineCommand(step, fixtureRoot, timeoutMs, managerRunner);
+    const prepared = await runBaselineCommand(step, workingDirectory, timeoutMs, managerRunner);
     if (prepared.error != null) {
       throw new Error(`${label} failed to run: ${errorMessage(prepared.error)}`);
     }
