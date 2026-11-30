@@ -10,7 +10,7 @@ use std::borrow::Cow;
 use vize_l0::{FxHashMap, String, is_void_tag};
 use vize_l1::container::Vue;
 use vize_l1::container::vue::TemplateOnlyDescriptor;
-use vize_l1::container::vue::boundary::{CompatBlock, split_blocks, tag_name_eq};
+use vize_l1::container::vue::boundary::{CompatBlock, is_setup_script, split_blocks, tag_name_eq};
 
 use crate::error::FormatError;
 
@@ -74,7 +74,7 @@ pub(super) fn split(source: &str) -> Result<Vec<SfcBlock<'_>>, FormatError> {
         let kind = if tag_name_eq(tag_name, b"template") {
             BlockKind::Template
         } else if tag_name_eq(tag_name, b"script") {
-            if attrs.contains_key("setup") {
+            if is_setup_script(&attrs) {
                 BlockKind::ScriptSetup
             } else {
                 BlockKind::Script

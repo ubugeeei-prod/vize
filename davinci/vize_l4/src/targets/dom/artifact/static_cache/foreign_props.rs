@@ -80,7 +80,9 @@ pub(super) fn region_has_non_branch_foreign_props_hoist(
                         &for_op.region.ops,
                         facts,
                         false,
-                    )
+                    ) || for_op.empty_region().is_some_and(|empty| {
+                        region_has_non_branch_foreign_props_hoist(walk, &empty.ops, facts, true)
+                    })
                 }) {
                     return true;
                 }

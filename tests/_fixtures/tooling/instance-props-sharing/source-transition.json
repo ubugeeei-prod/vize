@@ -1,0 +1,146 @@
+{
+  "schema": "vize.sharedInstancePropsSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 9797,
+        "sha256": "92f4e4462707432d2e41b5c63674fb5b912e6a8812c4d777f87783f9ce9010de"
+      },
+      "after": {
+        "bytes": 10287,
+        "sha256": "026a14f58c34b35ee83e99e376e930caef8f04d9224d7f87c0bcb85eaad5f206"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "type $UsageInstanceRawProps<C, I> = NoInfer<C> extends { readonly __vizeComponentMarker: true } ? $ComponentRawProps<C> : 0 extends (1 & I) ? $ComponentRawProps<C> : NoInfer<I> extends { $props: infer __P } ? unknown extends __P ? Record<string, unknown> : __P : $ComponentRawProps<C>;\nexport type $UsageInstanceProps<C, I> = NoInfer<C> extends { __vizeCheck: infer __F } ? ($IsAny<__F> extends true ? $UsageInstanceRawProps<C, I> : Record<string, unknown>) : $UsageInstanceRawProps<C, I>;\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/shared_types.rs",
+      "before": {
+        "bytes": 4953,
+        "sha256": "d29c24aeb9fca4b3e2c129c7c0c80bf4d04c2ee388a1d1a86f9ef7b49b485529"
+      },
+      "after": {
+        "bytes": 5029,
+        "sha256": "a5c5a4f0c6368eb929eda1f7728b726e14c55f548c4e3e5c4f4193e5418a3376"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "    USAGE_INSTANCE_PROPS => (\"$UsageInstanceProps\", \"$UsageInstanceProps\"),\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/package.json",
+      "before": {
+        "bytes": 4418,
+        "sha256": "0fe343f7ba147aa7cf08f495b09d5f81ff7b469b2a062695c004651638bb6616"
+      },
+      "after": {
+        "bytes": 4456,
+        "sha256": "bc053c0c2073b97ee5f1db8108a48cfdfa6fbc860c095d86c7d38e72622c216a"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "    \"virtual-ts-instance-props.d.ts\",\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/scripts/generate-content-mapper-types.ts",
+      "before": {
+        "bytes": 19675,
+        "sha256": "a714c8c282ca3cf02fd18ed7ec6be1dfda093c7336456d726616e87f840b03fa"
+      },
+      "after": {
+        "bytes": 19845,
+        "sha256": "76526a94396edc96cb2226e79ae1806255f081e6f33c9dd35c79849ead8668e8"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "import { instancePropExports } from \"./instance-prop-exports.ts\";\n"
+        },
+        {
+          "before": "",
+          "after": "for (const [file, contents] of await instancePropExports(root, outputs))\n  outputs.set(file, contents);\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "before": {
+        "bytes": 18231,
+        "sha256": "e9d74e7eccd5201a4662b072fb2cd8317a204858ad8874ed8a31f569874485cc"
+      },
+      "after": {
+        "bytes": 18406,
+        "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "import type * as __inst from \"./virtual-ts-instance-props.js\" with { \"resolution-mode\": \"import\" };\nexport type $UsageInstanceProps<C, I> = __inst.$UsageInstanceProps<C, I>;\n\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "before": {
+        "bytes": 18231,
+        "sha256": "e9d74e7eccd5201a4662b072fb2cd8317a204858ad8874ed8a31f569874485cc"
+      },
+      "after": {
+        "bytes": 18406,
+        "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "import type * as __inst from \"./virtual-ts-instance-props.js\" with { \"resolution-mode\": \"import\" };\nexport type $UsageInstanceProps<C, I> = __inst.$UsageInstanceProps<C, I>;\n\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "before": {
+        "bytes": 18231,
+        "sha256": "e9d74e7eccd5201a4662b072fb2cd8317a204858ad8874ed8a31f569874485cc"
+      },
+      "after": {
+        "bytes": 18406,
+        "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "import type * as __inst from \"./virtual-ts-instance-props.js\" with { \"resolution-mode\": \"import\" };\nexport type $UsageInstanceProps<C, I> = __inst.$UsageInstanceProps<C, I>;\n\n"
+        }
+      ]
+    }
+  ],
+  "preambleAddition": "type $UsageInstanceRawProps<C, I> = NoInfer<C> extends { readonly __vizeComponentMarker: true } ? $ComponentRawProps<C> : 0 extends (1 & I) ? $ComponentRawProps<C> : NoInfer<I> extends { $props: infer __P } ? unknown extends __P ? Record<string, unknown> : __P : $ComponentRawProps<C>;\nexport type $UsageInstanceProps<C, I> = NoInfer<C> extends { __vizeCheck: infer __F } ? ($IsAny<__F> extends true ? $UsageInstanceRawProps<C, I> : Record<string, unknown>) : $UsageInstanceRawProps<C, I>;\n",
+  "preamblePredecessors": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "bytes": 58917,
+      "sha256": "ea4e32a9b85cc01e0d213ded019e1cd271496a831d03348513aec8cacd535ff9"
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "bytes": 58708,
+      "sha256": "6be5209093db067d5a7304b134962ba985084b792d5497211b23d406913ee2d5"
+    }
+  ]
+}

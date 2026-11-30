@@ -1,0 +1,6 @@
+<script setup lang="ts">
+type Flag = true
+defineProps<Flag extends true ? { x: string } : { y: number }>()
+const model = defineModel<string>({ required: true })
+</script>
+<template><p>{{ model }}</p></template>

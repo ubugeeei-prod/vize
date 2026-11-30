@@ -27,7 +27,13 @@ pub(super) fn has_nested_for_component_static_bind_props(
                 found
             }
             Op::And(and) => has_nested_for_component_static_bind_props(&and.region, is_ts)?,
-            Op::For(for_op) => region_has_component_static_bind_props(&for_op.region, is_ts)?,
+            Op::For(for_op) => {
+                region_has_component_static_bind_props(&for_op.region, is_ts)?
+                    || match for_op.empty_region() {
+                        Some(empty) => has_nested_for_component_static_bind_props(empty, is_ts)?,
+                        None => false,
+                    }
+            }
             Op::OriginalFor(for_op) => {
                 region_has_component_static_bind_props(&for_op.region, is_ts)?
             }
@@ -62,7 +68,13 @@ fn region_has_component_static_bind_props(
                 found
             }
             Op::And(and) => region_has_component_static_bind_props(&and.region, is_ts)?,
-            Op::For(for_op) => region_has_component_static_bind_props(&for_op.region, is_ts)?,
+            Op::For(for_op) => {
+                let mut found = false;
+                for region in for_op.regions() {
+                    found |= region_has_component_static_bind_props(region, is_ts)?;
+                }
+                found
+            }
             Op::OriginalFor(for_op) => {
                 region_has_component_static_bind_props(&for_op.region, is_ts)?
             }

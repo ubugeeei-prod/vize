@@ -198,7 +198,7 @@ fn kebab_case_slot_host_uses_ambient_pascal_global_component() {
     let summary = analyzer.finish();
 
     let options = super::VirtualTsOptions {
-        external_template_bindings: vec!["ElBadge".into()],
+        external_template_bindings: vec!["ElBadge".into()].into(),
         ..Default::default()
     };
     let output = generate_virtual_ts_with_offsets(&summary, None, Some(&root), 0, 0, &options);
@@ -242,7 +242,7 @@ type BadgeInstance = typeof ElBadge
     let summary = analyzer.finish();
 
     let options = super::VirtualTsOptions {
-        external_template_bindings: vec!["ElBadge".into()],
+        external_template_bindings: vec!["ElBadge".into()].into(),
         ..Default::default()
     };
     let output =

@@ -10,6 +10,7 @@ mod catalog;
 mod component_completion;
 mod component_project;
 mod exact_edits;
+mod literal_projections;
 mod local_binding_references;
 mod mapping;
 mod model_links;
@@ -30,6 +31,9 @@ use uri_index::IndexedDocument;
 pub(crate) use component_completion::canonical_component_prop_position;
 pub(crate) use component_project::open_canonical_virtual_navigation_project_document_strict;
 pub(crate) use exact_edits::map_canonical_exact_edit_range;
+pub(crate) use literal_projections::{
+    LiteralProjection, canonical_literal_projections, canonical_projection_at,
+};
 pub(crate) use local_binding_references::local_binding_reference_position;
 use mapping::source_offset_to_virtual_generated_offset;
 pub(crate) use mapping::{

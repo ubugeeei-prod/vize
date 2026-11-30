@@ -106,7 +106,7 @@ function upstreamOf(ruleMap: unknown): { package: unknown; version: unknown } {
 /**
  * Compare a patina lint run against an `eslint-plugin-vue` run over the same
  * files and classify every finding, mirroring
- * [`compareTypecheckDiagnostics`](./typecheck-divergence.mjs) for the linter.
+ * [`compareTypecheckDiagnostics`](./typecheck-divergence.ts) for the linter.
  *
  * Two linters agreeing on a *count* is not parity, so findings are normally
  * matched on the full location tuple — file, rule, severity and the whole

@@ -1,5 +1,7 @@
 //! Destructuring names own identifier byte ranges, independently of source kind.
 
+mod macros;
+
 #[test]
 fn destructured_bindings_keep_authored_identifier_spans() {
     let source = "// 日本語\r\nconst { source: renamed = fallback, nested: { deep }, ...rest } = objectFactory();\r\nconst [first, , ...tail] = arrayFactory();";

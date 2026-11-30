@@ -188,6 +188,7 @@ mod tests {
                 "mount/default.tsrx",
                 "mount/directive.tsrx",
                 "mount/dynamic.tsrx",
+                "mount/empty-consumers.tsrx",
                 "mount/empty.tsrx",
                 "mount/loops.tsrx",
                 "mount/map.tsrx",

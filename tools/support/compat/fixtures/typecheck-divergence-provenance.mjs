@@ -13,7 +13,7 @@ import {
   buildSeededMutation,
   executeSeededMutationOracle,
   seededMutationDiagnostic,
-} from "./typecheck-divergence-mutation.mjs";
+} from "./typecheck-divergence-mutation.ts";
 
 const mutationSchema = "vize.fixtureTypecheckSeededMutationOracle";
 const preparationSchema = "vize.fixtureTypecheckPreparationEvidence";

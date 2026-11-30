@@ -340,7 +340,9 @@ test("compatibility seeded assertion carries the same opt-in policy through cano
   fs.writeFileSync(baselineLintJson, JSON.stringify(baseline));
   fs.writeFileSync(seededLintJson, JSON.stringify(seeded));
   const report = assertSeededTree({
-    manifest: readJson(path.join(seedOut, "manifest.json")),
+    manifest: readJson(path.join(seedOut, "manifest.json")) as Parameters<
+      typeof assertSeededTree
+    >[0]["manifest"],
     outDir: seedOut,
     hooks: { baselineLintJson, seededLintJson },
   });

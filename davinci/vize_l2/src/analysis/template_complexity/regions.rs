@@ -3,7 +3,7 @@
 //! attribute. The rules are `complexity-metrics.md`'s; each arm below
 //! names the rule it implements.
 
-use crate::op::{AndOp, BindingOp, DynamicName, IfOp, Op};
+use crate::op::{AndOp, BindingOp, DynamicName, ForOp, IfOp, Op};
 use crate::walk::PageWalk;
 use vize_l0::ensure_sufficient_stack;
 use vize_l0::id::NodeId;
@@ -56,6 +56,9 @@ fn visit_region_guarded(
                 );
                 score(for_op.binding.source, id, depth, facts);
                 visit_nested(walk, &for_op.region.ops, depth + 1, facts);
+                if for_op.host.is_some() {
+                    visit_empty(walk, for_op, depth, facts);
+                }
             }
             Op::OriginalFor(for_op) => {
                 // The original head remains File-qualified; score only real structure.
@@ -80,8 +83,25 @@ fn visit_nested(walk: &mut PageWalk, ops: &[Op<'_>], depth: u32, facts: &mut Com
     if ops.is_empty() {
         return;
     }
-    facts.max_nesting = facts.max_nesting.max(depth);
+    // Most regions stand no deeper than one already seen: store only a new depth.
+    if facts.max_nesting < depth {
+        facts.max_nesting = depth;
+    }
     visit_region(walk, ops, depth, facts);
+}
+
+/// A host loop's `@empty` stands at the loop's own depth. Kept out of line:
+/// templates never reach it.
+#[inline(never)]
+fn visit_empty(
+    walk: &mut PageWalk,
+    for_op: &ForOp<'_>,
+    depth: u32,
+    facts: &mut ComplexityAnalysis,
+) {
+    if let Some(empty) = for_op.empty_region() {
+        visit_nested(walk, &empty.ops, depth, facts);
+    }
 }
 
 /// `left && <region>` decides like a one-branch `if`. Kept out of line:

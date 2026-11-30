@@ -39,7 +39,7 @@ fn source_vapor_route_requires_a_real_vapor_selection() {
     let _guard = crate::PROFILER_TEST_LOCK.lock().unwrap();
     for source in [
         "<script setup vapor>const x = 1</script><template>{{ x }}</template>",
-        "<script vapor>export default {}</script><template>hi</template>",
+        "<script vapor>const y = 1</script><template>{{ y }}</template>",
     ] {
         let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
         assert!(explicit_vapor_source(&descriptor));

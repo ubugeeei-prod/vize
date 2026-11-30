@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire, SourceMap } from "node:module";
+import type { SourceMapping } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -224,7 +225,7 @@ test("isolated transforms and output hooks compose into an executable Vue module
     for (const name of ["class", "save", "label"]) {
       const before = output.result.code.slice(0, output.result.code.indexOf(name));
       const rows = before.split("\n");
-      const entry = map.findEntry(rows.length - 1, rows.at(-1)!.length);
+      const entry = map.findEntry(rows.length - 1, rows.at(-1)!.length) as SourceMapping;
       assert.equal(entry.originalSource, options.filename);
       assert.equal(entry.originalLine, 0);
       assert.equal(entry.originalColumn, source.indexOf(name));

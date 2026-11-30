@@ -4,7 +4,7 @@ use std::borrow::Cow;
 use vize_carton::FxHashMap;
 use vize_l1::container::Vue;
 use vize_l1::container::vue::boundary::{
-    CompatBlock, CompatBlockLocation, CompatSplitError, split_blocks, tag_name_eq,
+    CompatBlock, CompatBlockLocation, CompatSplitError, is_setup_script, split_blocks, tag_name_eq,
 };
 
 use crate::types::{
@@ -150,7 +150,8 @@ fn parse_complete_sfc<'a>(
                 attrs,
             });
         } else if tag_name_eq(tag_name, TAG_SCRIPT) {
-            let is_setup = attrs.contains_key("setup");
+            // `<script vapor>` is a setup block too, as `@vue/compiler-sfc` reads it.
+            let is_setup = is_setup_script(&attrs);
             let script = SfcScriptBlock {
                 content,
                 loc,

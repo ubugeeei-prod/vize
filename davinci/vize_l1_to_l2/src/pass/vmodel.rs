@@ -226,6 +226,9 @@ fn visit<'a>(
             }
             region(walk, channels, env, &for_op.region.ops);
             env.truncate(before);
+            if let Some(empty) = for_op.empty_region() {
+                region(walk, channels, env, &empty.ops);
+            }
         }
         Op::OriginalFor(for_op) => {
             // Alias facts live in the original File, not in neutral expression texts.

@@ -162,7 +162,7 @@ fn emit_dynamic_key_source<L: DomLinks>(
     if cx.prefixing() {
         let text = cx.prefixed_dynamic_arg(js)?;
         // Only a `<script setup>` key goes through the expression writer.
-        if L::RECORDING && cx.scope.is_script_setup() {
+        if L::RECORDING && cx.dynamic_arg_is_expression(js) {
             cx.push_expr(text.as_str(), js.span);
         } else {
             cx.buf.push(text.as_str());

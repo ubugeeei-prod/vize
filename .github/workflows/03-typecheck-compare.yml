@@ -14,6 +14,7 @@ on:
         options:
           - generated
           - corpus
+          - corpus-os-cold
           - content-mapper
           - content-mapper-replay
         default: generated
@@ -137,7 +138,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: typecheck-cold-pair-${{ github.event.pull_request.number || github.ref }}-${{ inputs.mode }}-${{ inputs.head }}-${{ inputs.base }}-${{ inputs.projects }}-${{ inputs.platforms }}-${{ inputs.runtime }}-${{ inputs.checkers }}-${{ inputs.sizes }}-${{ inputs.corpora }}
+  group: typecheck-cold-pair-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-${{ inputs.mode }}
   cancel-in-progress: true
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -391,7 +392,7 @@ jobs:
           path: ${{ runner.temp }}/pair-out/
           if-no-files-found: warn
   corpus:
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'corpus'
+    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'corpus' || inputs.mode == 'corpus-os-cold')
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: ${{ inputs.owned_pair && 240 || 120 }}
     env:
@@ -401,6 +402,7 @@ jobs:
       RUNS: ${{ inputs.runs }}
       BATCH: ${{ inputs.batch }}
       OWNED_PAIR: ${{ inputs.owned_pair }}
+      VIZE_PAIR_DROP_OS_CACHES: ${{ inputs.mode == 'corpus-os-cold' && '1' || '0' }}
       OWNED_WORKLOADS: ${{ inputs.workloads }}
       OWNED_LANES: ${{ inputs.lanes }}
       FLOORS: ${{ inputs.floors }}

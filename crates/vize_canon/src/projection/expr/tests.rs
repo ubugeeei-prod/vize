@@ -131,3 +131,50 @@ fn static_and_v_pre_content_create_no_projection_rows() {
         &[],
     );
 }
+#[test]
+fn host_empty_expressions_and_following_sibling_keep_their_authored_links() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
+    ));
+    let allocator = vize_l0::Allocator::new();
+    let module = vize_l1::markup::tsrx::parse(&allocator, source);
+    let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+    let document =
+        super::project_template_expression_document(lowered.regions()[0].artifact().root());
+    assert_eq!(
+        document.as_str(),
+        "rows\nrow.text\nlabel\nlabel\nlabel\nlabel.length\nlabel\nlabel"
+    );
+    let linked: std::vec::Vec<_> = document
+        .links()
+        .iter()
+        .map(|link| {
+            let authored = source
+                .get(link.authored.start as usize..link.authored.end as usize)
+                .unwrap();
+            (authored, link.authored)
+        })
+        .collect();
+    assert_eq!(
+        linked
+            .iter()
+            .map(|(text, _)| *text)
+            .collect::<std::vec::Vec<_>>(),
+        [
+            "rows",
+            "row.text",
+            "label",
+            "label",
+            "label",
+            "label.length",
+            "label",
+            "label"
+        ]
+    );
+    assert!(
+        linked
+            .windows(2)
+            .all(|pair| pair[0].1.end <= pair[1].1.start)
+    );
+}

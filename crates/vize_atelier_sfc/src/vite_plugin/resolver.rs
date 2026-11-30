@@ -94,7 +94,7 @@ pub fn normalize_resolved_vue_path(id: &str) -> Option<String> {
         return None;
     }
 
-    Some(String::from(strip_vite_fs_prefix(split.path)))
+    Some(path_module_id(strip_vite_fs_prefix(split.path)))
 }
 
 /// Resolve a Vue path against a Vite root/importer pair.
@@ -295,7 +295,20 @@ fn path_with_suffix(path: &Path, suffix: &str) -> PathBuf {
 
 fn path_to_string(path: &Path) -> String {
     let value = path.to_string_lossy();
-    String::from(value.as_ref())
+    path_module_id(value.as_ref())
+}
+
+/// Vite spells Windows module ids with forward slashes.
+#[cfg(windows)]
+fn path_module_id(path: &str) -> String {
+    super::windows_path::module_id(path)
+}
+
+/// A backslash is an ordinary filename character outside Windows.
+#[cfg(not(windows))]
+#[inline(always)]
+fn path_module_id(path: &str) -> String {
+    String::from(path)
 }
 
 fn lexical_normalize(path: &Path) -> PathBuf {
@@ -324,6 +337,9 @@ fn lexical_normalize(path: &Path) -> PathBuf {
 
     normalized
 }
+
+#[cfg(test)]
+mod module_id_tests;
 
 #[cfg(test)]
 #[expect(clippy::disallowed_macros, reason = "insta and fixtures use format!")]

@@ -1,6 +1,18 @@
 {
   "rows": [
     {
+      "id": "empty/consumer-walks",
+      "file": "tests/_fixtures/tsrx/mount/empty-consumers.tsrx",
+      "component": "EmptyConsumers",
+      "props": { "rows": [{ "id": 1, "text": "one" }], "label": "none" },
+      "steps": [
+        { "props": { "rows": [] } },
+        { "props": { "label": "empty" } },
+        { "props": { "rows": [{ "id": 2, "text": "two" }] } },
+        { "props": { "rows": [] } }
+      ]
+    },
+    {
       "id": "counter/clicks",
       "file": "tests/_fixtures/tsrx/mount/counter.tsrx",
       "component": "Counter",

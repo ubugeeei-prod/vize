@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runVSCodeCommand } from "@vscode/test-electron";
 import { runPackagedExtensionHost } from "./packaged-host-contract.mjs";
-import { retainHostOutputBeforeCleanup } from "./host-output.mjs";
+import { retainHostOutputBeforeCleanup } from "./host-output.ts";
 
 const extensionPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceSha = execFileSync("git", ["rev-parse", "HEAD"], {

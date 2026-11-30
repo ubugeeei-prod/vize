@@ -40,16 +40,8 @@ fn run_over_jsx_lowered<R: MarkupRule>(rule: &R, source: &str) -> Vec<(u32, u32)
     ranges
 }
 
-fn run_over_jsx_oxc<R: MarkupRule>(rule: &R, source: &str) -> Vec<(u32, u32)> {
-    let oxc_allocator = oxc_allocator::Allocator::default();
-    let parsed = vize_atelier_jsx::parse_module(&oxc_allocator, source, JsxLang::Jsx);
-    let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
-
-    let lint_allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-    let mut lint = LintContext::new(&lint_allocator, source, "test.jsx");
-    let mut ctx = MarkupContext::new(&mut lint, &document);
-    document.visit_with(rule, &mut ctx);
-    lint.diagnostics()
+fn run_over_jsx_projected<R: MarkupRule>(rule: &R, source: &str) -> Vec<(u32, u32)> {
+    crate::markup::tests::visit_jsx(rule, source, JsxLang::Jsx)
         .iter()
         .map(|diagnostic| (diagnostic.start, diagnostic.end))
         .collect()
@@ -216,7 +208,7 @@ fn no_inline_style_jsx_direct_matches_lowered_boundaries() {
             "only static JSX styles report",
         ),
     ] {
-        let direct = run_over_jsx_oxc(&rule, source);
+        let direct = run_over_jsx_projected(&rule, source);
         assert_eq!(
             slices(source, &direct),
             expected,

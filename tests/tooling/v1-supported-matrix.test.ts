@@ -13,8 +13,10 @@ import { CONTENT_MAPPER_PROTOCOL_FEATURES } from "../../tools/support/compat/v1/
 import {
   CONTENT_MAPPER_V1_BINDINGS,
   type ContentMapperV1Binding,
+  type ContentMapperV1Receipt,
   validateContentMapperV1Bindings,
 } from "../../tools/support/compat/v1/content-mapper-bindings.ts";
+import { stepLogEvidence } from "../../tools/support/compat/v1/job-log-evidence.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const output = path.join(root, "docs/release/v1-supported-matrix.json");
@@ -151,8 +153,8 @@ void test("the Content Mapper v1 obligation inventory is complete, owned and fai
   assert.equal(qualification.counts.lifecycle, 1);
   assert.equal(qualification.counts.performance, 1);
   assert.equal(qualification.counts.runtimeAndCorpus, 2);
-  assert.equal(qualification.counts.unbound, 24);
-  assert.equal(qualification.counts.bound, 20);
+  assert.equal(qualification.counts.unbound, 12);
+  assert.equal(qualification.counts.bound, 32);
   assert.equal(qualification.counts.complete, 0);
 
   const obligations = [
@@ -247,10 +249,95 @@ void test("Content Mapper bindings carry an exact source, run and artifact diges
   rejects([binding({ receipts: [] })], /no receipt/u);
   rejects([binding({ receipts: [{ ...receipt, digest: "sha256:abc" }] })], /digest/u);
   rejects([binding({ receipts: [{ ...receipt, runId: 0 }] })], /run ID/u);
+  rejects([binding({ receipts: [{ ...receipt, cases: [] }] })], /names no step or test case/u);
   rejects(
     [binding({ receipts: [{ ...receipt, workflow: ".github/workflows/x.yml" }] })],
     /workflow/u,
   );
+});
+
+void test("Content Mapper host tests count only where their host ran", () => {
+  const hosted = CONTENT_MAPPER_V1_BINDINGS.flatMap(({ receipts }) => receipts).find(
+    ({ log }) => log !== null && log.environment.VIZE_TEST_CONTENT_MAPPER_TSGO !== undefined,
+  );
+  assert.ok(hosted?.log, "a conformance receipt carries its step log");
+  const { log } = hosted;
+  const accepts = (change: Partial<ContentMapperV1Receipt>) =>
+    validateContentMapperV1Bindings(
+      root,
+      [
+        {
+          obligations: ["Hover"],
+          candidateSource: "0".repeat(40),
+          receipts: [{ ...hosted, ...change }],
+        },
+      ],
+      new Set(["Hover"]),
+    );
+  assert.equal(accepts({}).size, 1);
+  assert.throws(() => accepts({ log: { ...log, environment: {} } }), /host tests need VIZE_TEST/u);
+  assert.throws(() => accepts({ log: { ...log, cases: [] } }), /names no test case/u);
+  assert.throws(() => accepts({ log: { ...log, command: "" } }), /names no command/u);
+  assert.throws(
+    () => accepts({ log: { ...log, cases: [log.cases[0], log.cases[0]] } }),
+    /duplicate test case in the step log/u,
+  );
+  assert.throws(
+    () =>
+      accepts({
+        artifact: "test-cases-rust-cli-and-integrations-1",
+        cases: [`vize::integration ${log.cases[0]}`],
+        log: null,
+      }),
+    /does not run without a host/u,
+  );
+});
+
+void test("a step's job log proves its environment and its complete case lines", () => {
+  const at = "2026-11-29T13:38:40.7656122Z ";
+  const log = [
+    `\uFEFF${at}##[group]Run . "/work/scripts/first.sh"`,
+    `${at}env:`,
+    `${at}  HOST: /opt/first`,
+    `${at}##[endgroup]`,
+    `${at}test suite::shared ... FAILED`,
+    `${at}##[group]Run . "/work/scripts/second.sh"`,
+    `${at}\u001b[36;1m. "/work/scripts/second.sh"\u001b[0m`,
+    `${at}shell: /usr/bin/bash -e {0}`,
+    `${at}env:`,
+    `${at}  HOST: /opt/tsgo`,
+    `${at}##[endgroup]`,
+    `${at}  HOST: printed by a test`,
+    `${at}test suite::shared ... ok`,
+    `${at}test suite::gated ... ignored, requires a host`,
+    `${at}captured output test suite::interleaved ... ok`,
+    `${at}test suite::twice ... FAILED`,
+    `${at}test suite::twice ... ok`,
+    `${at}##[group]Run bun test a.test.ts`,
+    `${at}env:`,
+    `${at}##[endgroup]`,
+    `${at}(pass) keeps its arguments [16.13ms]`,
+    `${at}(fail) drops its arguments [1.00ms]`,
+  ].join("\n");
+  const second = stepLogEvidence(log, "second.sh");
+  assert.deepEqual([...second.environment], [["HOST", "/opt/tsgo"]]);
+  assert.deepEqual(
+    [...second.outcomes],
+    [
+      ["suite::shared", "passed"],
+      ["suite::gated", "skipped"],
+      ["suite::twice", "failed"],
+    ],
+  );
+  assert.deepEqual(
+    [...stepLogEvidence(log, "bun test a.test.ts").outcomes],
+    [
+      ["keeps its arguments", "passed"],
+      ["drops its arguments", "failed"],
+    ],
+  );
+  assert.throws(() => stepLogEvidence(log, "third.sh"), /0 steps match/u);
+  assert.throws(() => stepLogEvidence(`${log}\n${log}`, "second.sh"), /2 steps match/u);
 });
 
 void test("Content Mapper protocol features match the pinned Rust protocol contract", () => {

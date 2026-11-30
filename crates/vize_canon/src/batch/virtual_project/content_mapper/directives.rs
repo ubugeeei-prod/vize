@@ -12,7 +12,7 @@ use expectations::expect_interval;
 mod semantic_diagnostics;
 
 use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::String as CompactString;
+use vize_l0::{FxHashSet, String as CompactString};
 
 use super::super::vue_codegen::generic_attribute::GenericCopies;
 use crate::template_diagnostic_directives::{DirectivePolicy, TemplateDiagnosticDirectives};
@@ -181,23 +181,9 @@ pub(super) fn with_component_prop_echoes(
 ) -> Option<ContentMapperDiagnosticDirectives> {
     // A linear index of actual emitted statement identities. Text equality of
     // a callback in another invocation cannot establish its contextual type.
-    let protected: vize_l0::FxHashSet<_> =
-        callback_primaries.iter().map(|range| range.start).collect();
-    let literal_owners = mappings
-        .iter()
-        .filter(|candidate| {
-            generated
-                .get(candidate.gen_range.clone())
-                .is_some_and(|entry| {
-                    entry.starts_with('"')
-                        && entry.contains("\": ")
-                        && !entry.contains("undefined as never")
-                        && !preceded_by_ts_ignore(generated, candidate.gen_range.start)
-                        && !preceded_by_named_prop_ignore(generated, candidate.gen_range.start)
-                })
-        })
-        .map(|candidate| &candidate.src_range)
-        .collect::<Vec<_>>();
+    let protected: FxHashSet<_> = callback_primaries.iter().map(|range| range.start).collect();
+    // Owned annotations never ask for a literal owner, so most files skip this.
+    let mut literal_owners: Option<FxHashSet<&Range<usize>>> = None;
     let mut echoes = Vec::new();
     for mapping in mappings {
         if protected.contains(&mapping.gen_range.start) {
@@ -227,10 +213,10 @@ pub(super) fn with_component_prop_echoes(
             ]));
             continue;
         }
-        let has_literal_owner = literal_owners
-            .iter()
-            .any(|source| **source == mapping.src_range);
-        if has_literal_owner {
+        if literal_owners
+            .get_or_insert_with(|| literal_owners_of(generated, mappings))
+            .contains(&mapping.src_range)
+        {
             echoes.push(ContentMapperDiagnosticDirective([
                 mapping.src_range.start,
                 mapping.src_range.len(),
@@ -248,13 +234,23 @@ pub(super) fn with_component_prop_echoes(
         unused_expect_directive_diagnostics: Vec::new(),
         directives: Vec::new(),
     });
+    // Echoes arrive almost in generated order, so one that starts after every
+    // earlier end overlaps none of them.
+    let mut last_end = directives
+        .directives
+        .iter()
+        .map(|existing| existing.0[3])
+        .max()
+        .unwrap_or_default();
     for echo in echoes {
         let [_, _, start, end, _, _] = echo.0;
-        let overlaps_existing = directives.directives.iter().any(|existing| {
-            let [_, _, existing_start, existing_end, _, _] = existing.0;
-            start < existing_end && existing_start < end
-        });
+        let overlaps_existing = start < last_end
+            && directives.directives.iter().any(|existing| {
+                let [_, _, existing_start, existing_end, _, _] = existing.0;
+                start < existing_end && existing_start < end
+            });
         if !overlaps_existing {
+            last_end = last_end.max(end);
             directives.directives.push(echo);
         }
     }
@@ -262,6 +258,28 @@ pub(super) fn with_component_prop_echoes(
         .directives
         .sort_unstable_by_key(|directive| directive.0[2]);
     Some(directives)
+}
+
+/// Authored ranges whose canonical props-literal entry owns the diagnostic.
+fn literal_owners_of<'a>(
+    generated: &str,
+    mappings: &'a [VizeMapping],
+) -> FxHashSet<&'a Range<usize>> {
+    mappings
+        .iter()
+        .filter(|candidate| {
+            generated
+                .get(candidate.gen_range.clone())
+                .is_some_and(|entry| {
+                    entry.starts_with('"')
+                        && entry.contains("\": ")
+                        && !entry.contains("undefined as never")
+                        && !preceded_by_ts_ignore(generated, candidate.gen_range.start)
+                        && !preceded_by_named_prop_ignore(generated, candidate.gen_range.start)
+                })
+        })
+        .map(|candidate| &candidate.src_range)
+        .collect()
 }
 
 /// In loose mode, old generic library declarations can close their direct
@@ -470,3 +488,5 @@ fn echo_owns_mapping(
 
 #[cfg(test)]
 mod ownership_tests;
+#[cfg(test)]
+mod prop_echo_tests;

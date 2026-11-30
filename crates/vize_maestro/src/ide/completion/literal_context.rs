@@ -7,6 +7,10 @@ use oxc_span::SourceType;
 use crate::ide::IdeContext;
 use crate::virtual_code::{BlockType, ProjectionFeatures, VirtualDocument};
 
+#[cfg(feature = "native")]
+mod native;
+#[cfg(feature = "native")]
+pub(super) use native::complete;
 #[cfg(test)]
 mod tests;
 
@@ -47,7 +51,7 @@ pub(super) fn contains_cursor(ctx: &IdeContext<'_>) -> bool {
             else {
                 return false;
             };
-            let Some(offset) = template_offset(document, ctx.offset) else {
+            let Some(offset) = template_offset(document, &ctx.content, ctx.offset) else {
                 return false;
             };
             let Some(span) = quoted_token(&document.content, offset, SourceType::ts()) else {
@@ -69,8 +73,10 @@ pub(super) fn contains_cursor(ctx: &IdeContext<'_>) -> bool {
 }
 
 // Attribute values have exact sub-spans inside a coarse property mapping.
-// Use the existing producer's narrowest authored range, like Canon requests.
-fn template_offset(document: &VirtualDocument, offset: usize) -> Option<usize> {
+// Use the existing producer's narrowest authored range, like Canon requests,
+// and prefer a projection that repeats the authored bytes: the synthetic key of
+// a directive value owns the whole expression but holds none of its tokens.
+fn template_offset(document: &VirtualDocument, source: &str, offset: usize) -> Option<usize> {
     document
         .source_map
         .rows()
@@ -82,9 +88,15 @@ fn template_offset(document: &VirtualDocument, offset: usize) -> Option<usize> {
                 .map(|span| (&span.src_range, &span.gen_range))
                 .chain(std::iter::once((&row.span.src_range, &row.span.gen_range)))
         })
-        .filter(|(source, _)| source.contains(&offset))
-        .min_by_key(|(source, generated)| (source.len(), generated.len()))
-        .map(|(source, generated)| generated.start + (offset - source.start).min(generated.len()))
+        .filter(|(authored, _)| authored.contains(&offset))
+        .min_by_key(|(authored, generated)| {
+            let exact =
+                source.get((*authored).clone()) == document.content.get((*generated).clone());
+            (!exact, authored.len(), generated.len())
+        })
+        .map(|(authored, generated)| {
+            generated.start + (offset - authored.start).min(generated.len())
+        })
 }
 
 fn source_type(lang: Option<&str>) -> SourceType {
@@ -165,24 +177,4 @@ fn quoted_token(
                 .then_some(start..end)
             })
         })
-}
-
-#[cfg(feature = "native")]
-pub(super) async fn complete(
-    ctx: &IdeContext<'_>,
-    bridge: Option<&vize_canon::CorsaBridge>,
-) -> Option<tower_lsp::lsp_types::CompletionResponse> {
-    let bridge = bridge.filter(|bridge| bridge.is_initialized())?;
-    let document = crate::ide::corsa_support::open_canonical_virtual_document(ctx, bridge).await?;
-    let (line, character) =
-        crate::ide::corsa_support::canonical_source_offset_to_position(&document, ctx.offset)?;
-    let items = super::CompletionService::request_resolvable(
-        ctx,
-        bridge,
-        &document.request_uri,
-        line,
-        character,
-    )
-    .await;
-    (!items.is_empty()).then_some(tower_lsp::lsp_types::CompletionResponse::Array(items))
 }

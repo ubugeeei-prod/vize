@@ -1,5 +1,9 @@
 /** Invert the TSX union-spread source parameter of the component constructor before older custody. */
 import assert from "node:assert/strict";
+import {
+  beforeDomPropertySharedTypes,
+  beforeDomPropertySharedTypesIn,
+} from "./dom-property-shared-types-transition.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -42,6 +46,7 @@ function load(): Transition {
  * images pass through; the layers below authenticate them.
  */
 export function beforeJsxUnionSpread(path: string, current: string): string {
+  current = beforeDomPropertySharedTypes(path, current);
   const file = load().files.find((entry) => entry.path === path);
   if (!file || identity(current).sha256 !== file.after.sha256) return current;
   assert.equal(Buffer.byteLength(current), file.after.bytes, `JSX union spread helper: ${path}`);
@@ -72,6 +77,7 @@ export function applyJsxUnionSpreadIn(previous: string): string {
 
 /** Inverse of {@link applyJsxUnionSpreadIn}. */
 export function beforeJsxUnionSpreadIn(current: string): string {
+  current = beforeDomPropertySharedTypesIn(current);
   const edit = jsxUnionSpreadHelperEdit();
   assert.equal(current.split(edit.after).length, 2, "JSX union spread current text");
   return current.replace(edit.after, () => edit.before);

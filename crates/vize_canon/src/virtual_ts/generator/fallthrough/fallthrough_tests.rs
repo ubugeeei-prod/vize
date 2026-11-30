@@ -6,8 +6,8 @@ use vize_relief::{
 };
 
 use super::{
-    FallthroughComponentScope, fallthrough_props_type_ref, has_only_native_fallthrough_targets,
-    possible_raw_if_chain_tags,
+    FallthroughComponentScope, fallthrough_props_type_ref, possible_raw_if_chain_tags,
+    types::has_only_native_fallthrough_targets,
 };
 use crate::virtual_ts::types::{VirtualTsCheckOptions, VirtualTsOptions};
 
@@ -55,7 +55,7 @@ fn only_native_targets(script: &str, template: &str) -> bool {
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
-    has_only_native_fallthrough_targets(&analyzer.finish(), Some(&root))
+    has_only_native_fallthrough_targets(&analyzer.finish(), Some(&root), Default::default())
 }
 
 #[test]
@@ -78,7 +78,8 @@ fn native_listener_marker_excludes_component_and_open_roots() {
     let analyzer = Analyzer::with_options(AnalyzerOptions::full());
     assert!(!has_only_native_fallthrough_targets(
         &analyzer.finish(),
-        None
+        None,
+        Default::default()
     ));
 }
 

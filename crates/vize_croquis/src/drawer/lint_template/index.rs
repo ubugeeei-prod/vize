@@ -50,7 +50,9 @@ pub(super) fn collect_region<'a>(
                 expressions.extend([for_op.binding.source, for_op.binding.value]);
                 expressions.extend(for_op.binding.key);
                 expressions.extend(for_op.binding.index);
-                collect_region(&for_op.region, expressions, elements);
+                for region in for_op.regions() {
+                    collect_region(region, expressions, elements);
+                }
             }
             Op::And(and) => {
                 expressions.push(and.left);
@@ -122,3 +124,5 @@ fn collect_dynamic_name<'a>(name: DynamicName<'a>, expressions: &mut std::vec::V
         expressions.push(expression);
     }
 }
+#[cfg(test)]
+mod host_empty_tests;

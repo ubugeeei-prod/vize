@@ -9632,7 +9632,7 @@
       "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
       "packReference": {
         "path": "content-mapper-template-expression-syntax/cases.json",
-        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
+        "sha256": "dc6d6a66c040a0c4b5761b45e05979af3a1a8e8a3670370f66df9cc5a9bb39be"
       },
       "inputs": [
         {
@@ -9684,7 +9684,7 @@
       "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
       "packReference": {
         "path": "content-mapper-template-expression-syntax/cases.json",
-        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
+        "sha256": "dc6d6a66c040a0c4b5761b45e05979af3a1a8e8a3670370f66df9cc5a9bb39be"
       },
       "inputs": [
         {
@@ -9746,7 +9746,7 @@
       "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
       "packReference": {
         "path": "content-mapper-template-expression-syntax/cases.json",
-        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
+        "sha256": "dc6d6a66c040a0c4b5761b45e05979af3a1a8e8a3670370f66df9cc5a9bb39be"
       },
       "inputs": [
         {
@@ -9793,7 +9793,7 @@
       "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
       "packReference": {
         "path": "content-mapper-template-expression-syntax/cases.json",
-        "sha256": "da5ba40c7a11c1c98f9f074b0a41491822d7b1bbcfad64c4177edbb68ad4ea34"
+        "sha256": "dc6d6a66c040a0c4b5761b45e05979af3a1a8e8a3670370f66df9cc5a9bb39be"
       },
       "inputs": [
         {
@@ -9805,6 +9805,53 @@
           "file": "src/TemplateValueListeners.vue",
           "path": "content-mapper-template-expression-syntax/template-value-listeners.vue.txt",
           "sha256": "c057a84b2ba9b30054ef2b8bc2e5812f70b95bab2dcce468f82d32ef269161fb"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/content-mapper-template-expression-syntax/template-value-delimiters",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "content-mapper-template-expression-syntax",
+      "case": "template-value-delimiters",
+      "test": "template_expression_syntax_preserves_complete_authored_diagnostics",
+      "regressionCommit": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
+      "sourceRevision": "a5ae4d313fa333c8bc7168d5da4acf3dc2bb8ee3",
+      "packReference": {
+        "path": "content-mapper-template-expression-syntax/cases.json",
+        "sha256": "dc6d6a66c040a0c4b5761b45e05979af3a1a8e8a3670370f66df9cc5a9bb39be"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "content-mapper-template-expression-syntax/tsconfig.json.txt",
+          "sha256": "7c6274704a8448bca44cb4135f01b201824728fb5cfa2a8234dce61fe7d0003f"
+        },
+        {
+          "file": "src/TemplateValueDelimiters.vue",
+          "path": "content-mapper-template-expression-syntax/template-value-delimiters.vue.txt",
+          "sha256": "5c9ca9d0dc32a790eecc5ccba87054939fe6e68b7322c4a2dbe990c869080bf0"
         }
       ],
       "dialectCoverage": {
@@ -63592,6 +63639,76 @@
       }
     },
     {
+      "id": "typechecker/component-function-ref-contract/vnode-ref-parameters",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::component_function_ref_contract::component_function_refs_accept_the_vnode_ref_contract",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "component-function-ref-contract/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Emits.vue",
+          "path": "component-function-ref-contract/Emits.vue.txt",
+          "sha256": "36fda1953222443977c3ba988bc1e23c6b89bbf80aeb3dee8932f33ecef3d1cb"
+        },
+        {
+          "file": "src/Plain.vue",
+          "path": "component-function-ref-contract/Plain.vue.txt",
+          "sha256": "61c7e356391e7c3fb1c58e863856ac1db57c8ada8514b1366ea12218463992fb"
+        },
+        {
+          "file": "src/Generic.vue",
+          "path": "component-function-ref-contract/Generic.vue.txt",
+          "sha256": "f8f8bbe03ce527138f1865d73d94e64fcefd052316f3dd541523b23c940ba9d1"
+        },
+        {
+          "file": "src/Options.vue",
+          "path": "component-function-ref-contract/Options.vue.txt",
+          "sha256": "eb3e3a579a1aa2a9445a1d36d467272b072bd203b07ffa3161cc1a00bb308e2b"
+        },
+        {
+          "file": "src/components.ts",
+          "path": "component-function-ref-contract/components.ts.txt",
+          "sha256": "1eff7021f158aff0800a31357e018252715877884a6a91752250206494ec8aa8"
+        },
+        {
+          "file": "src/Contract.vue",
+          "path": "component-function-ref-contract/Contract.vue.txt",
+          "sha256": "e922a34317ecabff82a60a199ff0399549d705dc77f797d5ea411981dc782130"
+        },
+        {
+          "file": "src/Precise.vue",
+          "path": "component-function-ref-contract/Precise.vue.txt",
+          "sha256": "dc1a37a1152ee3b32178b4a5e0435b3a67eac00f66f497d53547aefe5b5e0bff"
+        },
+        {
+          "file": "src/Invalid.vue",
+          "path": "component-function-ref-contract/Invalid.vue.txt",
+          "sha256": "0eb1170db078ffae3f11e7c282c36cca43bda49b2bb8847c298c0a797c3a9269"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::component_function_ref_contract::component_function_refs_accept_the_vnode_ref_contract, content_mapper_tsgo_cli::component_function_ref_contract and lsp_component_function_ref_cli; a function ref on a component accepts Vue's VNodeRef parameter type for children with emits, generic, Options API, async, functional and dynamic children, keeps the precise instance, and reports the ten incompatible uses vue-tsc reports. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/component-function-ref-instance/function-ref-parameters",
       "state": "active",
       "targets": [
@@ -63914,6 +64031,36 @@
       }
     },
     {
+      "id": "typechecker/degraded-session-result/exhausted-session",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_degraded_session_cli::a_degraded_session_reports_the_cli_diagnostics_or_fails_the_run",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "degraded-session-result/App.vue.txt",
+          "role": "one-type-error",
+          "sha256": "280b359a01d13241e8f48d2b9d1f45317d3de50bc1c66343ac41480c99116c31"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "a_degraded_session_reports_the_cli_diagnostics_or_fails_the_run; the Corsa CLI dies by signal, so the project session answers. A faithful session reports exactly the clean run's TS2322; a session reporting TS2859 fails the run with no report."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/dom-property-bindings/prop-bindings",
       "state": "active",
       "targets": [
@@ -64186,6 +64333,41 @@
           "path": "editor-referenced-global-components/App.vue.txt",
           "role": "src/App.vue",
           "sha256": "0638e5cd8b78608921345075779c9e400e234b6ef034c4503b700bec1db21b75"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "The ordinary Rust regression test reads the pinned declaration bytes and checks that an editor revision registers project-local referenced declarations from their open buffer or the disk; the maestro editor tests replay the same project through the shipped diagnostics path. Input-only registration; no batch parity credit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/editor-refused-attachment-storage/authored-mismatch",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "lsp_client::editor_lsp::configured_project::shared_transport::tests::a_refused_attachment_releases_its_storage_and_a_failed_spawn_keeps_it",
+      "inputs": [
+        {
+          "path": "editor-refused-attachment-storage/tsconfig.json.txt",
+          "role": "tsconfig.json",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "path": "editor-refused-attachment-storage/App.vue.txt",
+          "role": "src/App.vue",
+          "sha256": "46d0cadea03b8b1c3ff295dde8df202cdaf76794f4bed4c0c93c9727729bccb6"
         }
       ],
       "dialectCoverage": {
@@ -64735,6 +64917,46 @@
               "ts"
             ],
             "selector": "content_mapper_tsgo_cli::generic_slot_props_13239::standard_tsgo_types_generic_child_slot_props_inside_a_generic_parent and batch::type_checker::tests::recent_issues::generic_slot_props::generic_child_slot_props_are_inferred_inside_a_generic_parent; #13239 generic parent filling `#name-cell` of a generic child whose slot record keys depend on the parent's type parameter (Nuxt UI `UTable` `DynamicCellSlots`), with plain-record, exact-key-union, Nuxt UI `TableSlots`-shaped intersection and dynamic-name variants and a typed control. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/giant-native-literal-isolation/checked-513-literal-values",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::native_prop_anchors::giant_native_literal_chunks_keep_the_complete_value_diagnostics",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "giant-native-literal-isolation/tsconfig.json.txt",
+          "sha256": "ebb48bc172e8c7abc077d9c58ce3fc3705f037c4975cf90845d4806d989c4bbc"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "giant-native-literal-isolation/App.vue.txt",
+          "sha256": "af10e8dad59bb074ff1d130f9381d8159f9cfe5c80ac6bfa73cb4bbdea345123"
+        },
+        {
+          "file": "cases.json",
+          "path": "giant-native-literal-isolation/cases.json",
+          "sha256": "0090834197ac5193c4d871794019e725c5ea6753a23b630534c27edc94bb493e"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "513 independent native scalar values retain every value check and both complete script/DOM-property diagnostics across the chunk boundary. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -65900,6 +66122,71 @@
               "ts"
             ],
             "selector": "content_mapper_tsgo_cli::npm_runtime_props_13238::standard_tsgo_types_template_props_from_declared_runtime_props; exact #13238 project with an npm package that ships only declarations for its runtime props object, plus the relative-import control. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/nuxt-inherited-global-components/lazy-and-built-in",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_nuxt_inherited_components_cli::nuxt_components_inherited_by_global_components_check_their_props",
+      "inputs": [
+        {
+          "path": "nuxt-inherited-global-components/tsconfig.json.txt",
+          "role": "project-config",
+          "sha256": "512ad43b6c359ce354a041eb219a7c8e9dec8fdc750ebfd0bceaf02ff41546a9"
+        },
+        {
+          "path": "nuxt-inherited-global-components/nuxt.config.ts.txt",
+          "role": "nuxt-project-marker",
+          "sha256": "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+        },
+        {
+          "path": "nuxt-inherited-global-components/nuxt.d.ts.txt",
+          "role": "generated-reference-manifest",
+          "sha256": "fd64797894bcef757b78e58e97dba6009ef05615bc07c65f5ee70916ced3c23a"
+        },
+        {
+          "path": "nuxt-inherited-global-components/imports.d.ts.txt",
+          "role": "generated-import-manifest",
+          "sha256": "5a2ad712d9d9cd39d1f1cf14f5d72a745dede72533cee5a374a322ccba5e0c92"
+        },
+        {
+          "path": "nuxt-inherited-global-components/components.d.ts.txt",
+          "role": "generated-component-declaration",
+          "sha256": "b26d9734139ecbf62d099c8e62eff361a49a348d18b0b885ab042345d50c507c"
+        },
+        {
+          "path": "nuxt-inherited-global-components/link.d.ts.txt",
+          "role": "installed-component-declaration",
+          "sha256": "99f0d325a641b9c1ef24582b73e789bec56bd9501db2a8c8b90016111e886a8c"
+        },
+        {
+          "path": "nuxt-inherited-global-components/TheGreeting.vue.txt",
+          "role": "local-component",
+          "sha256": "64a027d23841fa5c5229d3d48a9c99e7f2cd9cadf9a290472cdc1c5309e98f4b"
+        },
+        {
+          "path": "nuxt-inherited-global-components/App.vue.txt",
+          "role": "checked-sfc",
+          "sha256": "31e8bf0db6cbe9380fa4813119cf38556f902e25c29c8b5ebdbeb87c5d6667dc"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_nuxt_inherited_components_cli; pinned authored sources in the shape Nuxt 4 generates. Input-only registration; no native parity credit."
           }
         ]
       }
@@ -72174,6 +72461,51 @@
       }
     },
     {
+      "id": "typechecker/script-vapor-setup/checked-as-setup",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::script_vapor_setup::script_vapor_is_checked_as_script_setup",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "script-vapor-setup/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Counter.vue",
+          "path": "script-vapor-setup/Counter.vue.txt",
+          "sha256": "225ad5794c65edbdad603f4647d44ef8be517c6c0cb22be4376a01bb429e5fa3"
+        },
+        {
+          "file": "src/Generic.vue",
+          "path": "script-vapor-setup/Generic.vue.txt",
+          "sha256": "6a51618d94750c558f17e0c6ef5804267fe3f3618f0986298bd2c7125b05e5a6"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "script-vapor-setup/App.vue.txt",
+          "sha256": "c0062faaa7f6b41fca0ab3c84412d6ce91f44fcbe1d904394d735f2806ff19b5"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::script_vapor_setup::script_vapor_is_checked_as_script_setup; a <script vapor> block without setup is the setup block, as @vue/language-core 3.3.14 reads it: its props and bindings reach the template, a normal <script> beside it still exports to the template, generic types its props, and a parent template checks its props. The four diagnostics match vue-tsc 3.3.14 by code, position and message. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/setup-enum-computed-keys-12998/reported-project",
       "state": "active",
       "targets": [
@@ -72415,6 +72747,226 @@
               "ts"
             ],
             "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/strict-attrs-merge-props/aliased-merge-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "strict-attrs-merge-props/tsconfig.json.txt",
+          "sha256": "b4ea9aa6b4803df27af92b3e8e18feadacfd039531b8e0bd2475863faa333229"
+        },
+        {
+          "file": "merge.ts",
+          "path": "strict-attrs-merge-props/merge.ts.txt",
+          "sha256": "2a5d36e20c046ee2ee1fd1c405b07d95704505db529cbe8c93efa96d311195c6"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "strict-attrs-merge-props/Bar.vue.txt",
+          "sha256": "15d56b7b19f238fbd1054192b38177cc2245d64d3790f80e5e7cc75643af1aaf"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "strict-attrs-merge-props/AliasedMergeProps.vue.txt",
+          "sha256": "90f1ed12fee2704105fbbd78753ad6d59d3845ffe094756374f14d3feed1afad"
+        },
+        {
+          "file": "App.vue",
+          "path": "strict-attrs-merge-props/Attribute.vue.txt",
+          "sha256": "b6d7f53b54ef1e476cb5b1f4dcad02231f3036bebf8965dfd27f08ebeacb7032"
+        },
+        {
+          "file": "cases.json",
+          "path": "strict-attrs-merge-props/cases.json",
+          "sha256": "c96dcac4e651af19ec83fcb55275bc925fe23beb875249b41282440a7408ae1b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded; with strictComponentAttrs, an aliased Vue mergeProps import given $attrs beside other props forwards the root component's props. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/strict-attrs-merge-props/foreign-merge-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "strict-attrs-merge-props/tsconfig.json.txt",
+          "sha256": "b4ea9aa6b4803df27af92b3e8e18feadacfd039531b8e0bd2475863faa333229"
+        },
+        {
+          "file": "merge.ts",
+          "path": "strict-attrs-merge-props/merge.ts.txt",
+          "sha256": "2a5d36e20c046ee2ee1fd1c405b07d95704505db529cbe8c93efa96d311195c6"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "strict-attrs-merge-props/Bar.vue.txt",
+          "sha256": "15d56b7b19f238fbd1054192b38177cc2245d64d3790f80e5e7cc75643af1aaf"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "strict-attrs-merge-props/ForeignMergeProps.vue.txt",
+          "sha256": "d2c7229368b181b9852bef6afdaf9e30371ca74aec8b1585b0f82fc088d5e526"
+        },
+        {
+          "file": "App.vue",
+          "path": "strict-attrs-merge-props/Attribute.vue.txt",
+          "sha256": "b6d7f53b54ef1e476cb5b1f4dcad02231f3036bebf8965dfd27f08ebeacb7032"
+        },
+        {
+          "file": "cases.json",
+          "path": "strict-attrs-merge-props/cases.json",
+          "sha256": "c96dcac4e651af19ec83fcb55275bc925fe23beb875249b41282440a7408ae1b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded; with strictComponentAttrs, a mergeProps imported from another module forwards nothing, so the root's prop stays unknown. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/strict-attrs-merge-props/merge-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "strict-attrs-merge-props/tsconfig.json.txt",
+          "sha256": "b4ea9aa6b4803df27af92b3e8e18feadacfd039531b8e0bd2475863faa333229"
+        },
+        {
+          "file": "merge.ts",
+          "path": "strict-attrs-merge-props/merge.ts.txt",
+          "sha256": "2a5d36e20c046ee2ee1fd1c405b07d95704505db529cbe8c93efa96d311195c6"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "strict-attrs-merge-props/Bar.vue.txt",
+          "sha256": "15d56b7b19f238fbd1054192b38177cc2245d64d3790f80e5e7cc75643af1aaf"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "strict-attrs-merge-props/MergeProps.vue.txt",
+          "sha256": "4114ed009a429d7074c96f02cfe94991dae70da6a95375db41dfb70758f6d041"
+        },
+        {
+          "file": "App.vue",
+          "path": "strict-attrs-merge-props/Attribute.vue.txt",
+          "sha256": "b6d7f53b54ef1e476cb5b1f4dcad02231f3036bebf8965dfd27f08ebeacb7032"
+        },
+        {
+          "file": "cases.json",
+          "path": "strict-attrs-merge-props/cases.json",
+          "sha256": "c96dcac4e651af19ec83fcb55275bc925fe23beb875249b41282440a7408ae1b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded; with strictComponentAttrs, $attrs passed to Vue's mergeProps forwards the root component's props, so its declared prop is a known attribute. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/strict-attrs-merge-props/unknown-attribute",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "strict-attrs-merge-props/tsconfig.json.txt",
+          "sha256": "b4ea9aa6b4803df27af92b3e8e18feadacfd039531b8e0bd2475863faa333229"
+        },
+        {
+          "file": "merge.ts",
+          "path": "strict-attrs-merge-props/merge.ts.txt",
+          "sha256": "2a5d36e20c046ee2ee1fd1c405b07d95704505db529cbe8c93efa96d311195c6"
+        },
+        {
+          "file": "Bar.vue",
+          "path": "strict-attrs-merge-props/Bar.vue.txt",
+          "sha256": "15d56b7b19f238fbd1054192b38177cc2245d64d3790f80e5e7cc75643af1aaf"
+        },
+        {
+          "file": "Foo.vue",
+          "path": "strict-attrs-merge-props/MergeProps.vue.txt",
+          "sha256": "4114ed009a429d7074c96f02cfe94991dae70da6a95375db41dfb70758f6d041"
+        },
+        {
+          "file": "App.vue",
+          "path": "strict-attrs-merge-props/UnknownAttribute.vue.txt",
+          "sha256": "0c78aa3d19e9bbaa5510ba5233943ed5db509f13b46c359723f554cf20f7e320"
+        },
+        {
+          "file": "cases.json",
+          "path": "strict-attrs-merge-props/cases.json",
+          "sha256": "c96dcac4e651af19ec83fcb55275bc925fe23beb875249b41282440a7408ae1b"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::strict_attrs_merge_props::attrs_merged_by_vue_merge_props_are_forwarded; with strictComponentAttrs, a name the mergeProps-forwarded root does not declare stays an unknown attribute. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -72872,6 +73424,86 @@
               "ts"
             ],
             "selector": "batch::type_checker::tests::recent_issues::undeclared_listener_index_signature::undeclared_listeners_stay_clean_under_no_property_access_from_index_signature; under noPropertyAccessFromIndexSignature a listener for an undeclared event (@click, @blur, kebab @focus-in) reads its navigation key with element access, so it is not TS4111; a declared event keeps its handler check. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/union-props-model-precedence/model-props-on-every-arm",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::union_props_model_precedence::every_arm_of_a_union_props_type_has_the_model_props",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "union-props-model-precedence/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Union.vue",
+          "path": "union-props-model-precedence/Union.vue.txt",
+          "sha256": "6968090fe108bb0371736cddcc11b58fe5b3602c0b9352eddbbf68a42a02c896"
+        },
+        {
+          "file": "src/Inline.vue",
+          "path": "union-props-model-precedence/Inline.vue.txt",
+          "sha256": "4b2ba0a4539712a48e4085a8c0ac00cf8f4204da20520ad2738a82bf7df99ea5"
+        },
+        {
+          "file": "src/Conditional.vue",
+          "path": "union-props-model-precedence/Conditional.vue.txt",
+          "sha256": "5e6d3477048d9d57eb1e199a9058aeb20668e73a14fd7f5396d577cc5732d84c"
+        },
+        {
+          "file": "src/SetupScoped.vue",
+          "path": "union-props-model-precedence/SetupScoped.vue.txt",
+          "sha256": "b5001ad49d3e5181866699ec8e3fb7140be4fe330b19d41df6e931de085b40d8"
+        },
+        {
+          "file": "src/ReplacedProps.vue",
+          "path": "union-props-model-precedence/ReplacedProps.vue.txt",
+          "sha256": "8caa01c34628a64af6bf3cff9ddc3d7f254997abf47ec1e1405f49d85542cd1a"
+        },
+        {
+          "file": "src/Defaults.vue",
+          "path": "union-props-model-precedence/Defaults.vue.txt",
+          "sha256": "7e88ba03588153e2e666204a60dd790f6cd4d2823577f9ecab676b45161586ab"
+        },
+        {
+          "file": "src/Generic.vue",
+          "path": "union-props-model-precedence/Generic.vue.txt",
+          "sha256": "42061856f50378003a6edbe674539ad1da9338e44ed7fe5d7d1f9961ecb9b9b6"
+        },
+        {
+          "file": "src/UnknownTypes.vue",
+          "path": "union-props-model-precedence/UnknownTypes.vue.txt",
+          "sha256": "42da5607f45cf955f063c73571b7038890772e3c8d74c162571ac536864c325b"
+        },
+        {
+          "file": "src/Valid.vue",
+          "path": "union-props-model-precedence/Valid.vue.txt",
+          "sha256": "8f94c631ff3a357bf335f4b11fa4552e84271cc098624c1c73421a30ac43964d"
+        },
+        {
+          "file": "src/Invalid.vue",
+          "path": "union-props-model-precedence/Invalid.vue.txt",
+          "sha256": "a24cb6c24b60c8834bee706ebac9f92064462012420bb1f19411a14bf3c19b32"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::union_props_model_precedence::every_arm_of_a_union_props_type_has_the_model_props; defineModel props apply to every arm of a union or conditional defineProps type (module, setup-scoped, defaulted, generic and replaced Props), with vue-tsc's codes and positions. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -81981,6 +82613,38 @@
         "native-document-identity"
       ],
       "nativeQualification": false
+    }
+  ],
+  "levelConsumerCases": [
+    {
+      "id": "typechecker/l2-host-empty-12557",
+      "state": "active",
+      "adapter": "l2-region-consumer-v1",
+      "fixture": {
+        "path": "tests/_fixtures/tsrx/mount/empty-consumers.tsrx",
+        "sha256": "d193b6b19f5dcf4882567536b96904978c7af2b744608289547692e83a2fa185"
+      },
+      "sources": [
+        {
+          "path": "crates/vize_canon/src/projection/expr.rs",
+          "before": "aa3bf4320cf46062d4c8635763a808dd62b89d585a74d19ef5e74d767afed64d",
+          "after": "c0a867ee80e8a32940eb3c13bfdcf5efc5e21a94072cbedec0ba837021c4c3dc"
+        },
+        {
+          "path": "crates/vize_canon/src/projection/expr/tests.rs",
+          "before": "9a3d47271f4469b649a83309d0d9642a6740c3b847b761106ad6ff85c6b3b586",
+          "after": "02579bc6adacc53f15e23634e07db54a64ae960acd0213dadb46dd242794fd4a"
+        }
+      ],
+      "tests": [
+        {
+          "package": "vize_canon",
+          "target": "lib",
+          "selector": "projection::expr::tests::host_empty_expressions_and_following_sibling_keep_their_authored_links",
+          "source": "crates/vize_canon/src/projection/expr/tests.rs",
+          "sha256": "02579bc6adacc53f15e23634e07db54a64ae960acd0213dadb46dd242794fd4a"
+        }
+      ]
     }
   ]
 }
