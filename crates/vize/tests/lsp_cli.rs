@@ -12,6 +12,7 @@ use crate::support::lsp_process;
 
 use lsp_process::{LspProcess, file_uri};
 
+mod exit_storage;
 mod logging;
 mod overlay_storage;
 

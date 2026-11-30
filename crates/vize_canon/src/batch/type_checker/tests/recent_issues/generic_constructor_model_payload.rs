@@ -4,7 +4,8 @@ use super::real_vue::create_project_case;
 /// An overloaded constructor whose last signature is generic is constructed
 /// with the bound props, as vue-tsc's `new Component({ ... })` does. Its
 /// payloads then come from the instantiated `$props` listener, then the
-/// instantiated `$emit`, for both listener spellings and under `v-if`, while a
+/// instantiated `$emit`, for both listener spellings, under `v-if` and beside
+/// callback props, while a
 /// lone generic or a non-generic constructor keeps its own inference. The
 /// diagnostics are vue-tsc 3.3.14's on the same files.
 #[test]
@@ -25,6 +26,12 @@ fn generic_constructor_listeners_read_the_props_bound_instance() {
                 "src/App.vue",
                 include_str!(
                     "../../../../../../../tests/_fixtures/differential/typechecker/generic-constructor-model-payload/App.vue.txt"
+                ),
+            ),
+            (
+                "src/Callbacks.vue",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/generic-constructor-model-payload/Callbacks.vue.txt"
                 ),
             ),
             (
@@ -63,6 +70,56 @@ fn generic_constructor_listeners_read_the_props_bound_instance() {
                 "src/App.vue",
                 Some(2345),
                 "35:65:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+            ),
+            (
+                "src/Callbacks.vue",
+                Some(2345),
+                "35:61:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+            ),
+            (
+                "src/Callbacks.vue",
+                Some(2345),
+                "36:88:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+            ),
+            (
+                "src/Callbacks.vue",
+                Some(2345),
+                "37:85:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+            ),
+            (
+                "src/Callbacks.vue",
+                Some(2345),
+                "38:106:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+            ),
+            (
+                "src/Callbacks.vue",
+                Some(2345),
+                "39:110:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+            ),
+            (
+                "src/Callbacks.vue",
+                Some(2345),
+                "40:78:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+            ),
+            (
+                "src/Callbacks.vue",
+                Some(2345),
+                "41:102:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+            ),
+            (
+                "src/Callbacks.vue",
+                Some(2345),
+                "42:118:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+            ),
+            (
+                "src/Callbacks.vue",
+                Some(2345),
+                "43:103:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
+            ),
+            (
+                "src/Callbacks.vue",
+                Some(2345),
+                "44:70:error Argument of type 'string[]' is not assignable to parameter of type 'number'.",
             ),
             (
                 "src/Emits.vue",

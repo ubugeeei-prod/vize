@@ -40,7 +40,7 @@ impl ProjectionFacts {
     }
 }
 
-impl ProjectionSink for ProjectionFacts {
+impl ProjectionSink for &mut ProjectionFacts {
     fn slot_range(&mut self, element: &ElementOp<'_>, authored: Span) {
         self.slot_ranges
             .push((core::ptr::from_ref(element).addr(), authored));

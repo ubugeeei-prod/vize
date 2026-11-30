@@ -24,12 +24,7 @@ pub(super) fn collect(
     if !ctx.legacy_vue2 || ctx.options.external_template_bindings.is_empty() {
         return None;
     }
-    let external = ctx
-        .options
-        .external_template_bindings
-        .iter()
-        .map(|name| name.as_str())
-        .collect::<FxHashSet<_>>();
+    let external = &ctx.options.external_template_bindings;
     let already_checked = ordinary
         .iter()
         .map(|(_, usage)| usage.start)
@@ -47,7 +42,7 @@ pub(super) fn collect(
         {
             if already_checked.contains(&usage.start)
                 || has_script_binding(bindings, usage)
-                || !component_name_matches_external_template_binding(usage.name.as_str(), &external)
+                || !component_name_matches_external_template_binding(usage.name.as_str(), external)
                 || super::named_dynamic_reference(ctx, usage).is_some()
                 || usage.props.len() < 2
             {

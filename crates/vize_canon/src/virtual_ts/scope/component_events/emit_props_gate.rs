@@ -88,7 +88,7 @@ pub(crate) fn emit_gate_aliases(
                 EMIT_PROPS_FACTORY.select(hoist_shared_preamble),
             ),
     );
-    super::generic_inference::append_module_aliases(ts, summary);
+    super::generic_inference::bound_instance::append_module_aliases(ts, summary);
 }
 
 /// The gate resolver and input: the shared SDK aliases when hoisted.

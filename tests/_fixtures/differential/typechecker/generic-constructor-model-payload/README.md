@@ -14,4 +14,8 @@ required listener prop, two listeners of one event, and that a lone generic
 constructor (the upstream `events` shape) and its contextually typed callback
 keep their own inference.
 
+`Callbacks.vue` checks that arrow, `function`, conditional, named, asserted and
+nested callback props beside the bound value leave the payload as it is: each
+accepts the bound type and rejects another.
+
 The diagnostics are the ones vue-tsc 3.3.14 reports on the same files.

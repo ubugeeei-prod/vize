@@ -26,6 +26,10 @@
           "source": "App.vue.txt"
         },
         {
+          "file": "src/Callbacks.vue",
+          "source": "Callbacks.vue.txt"
+        },
+        {
           "file": "src/Emits.vue",
           "source": "Emits.vue.txt"
         }
@@ -59,6 +63,86 @@
           "file": "src/App.vue",
           "line": 35,
           "column": 65,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callbacks.vue",
+          "line": 35,
+          "column": 61,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callbacks.vue",
+          "line": 36,
+          "column": 88,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callbacks.vue",
+          "line": 37,
+          "column": 85,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callbacks.vue",
+          "line": 38,
+          "column": 106,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callbacks.vue",
+          "line": 39,
+          "column": 110,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callbacks.vue",
+          "line": 40,
+          "column": 78,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callbacks.vue",
+          "line": 41,
+          "column": 102,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callbacks.vue",
+          "line": 42,
+          "column": 118,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callbacks.vue",
+          "line": 43,
+          "column": 103,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Callbacks.vue",
+          "line": 44,
+          "column": 70,
           "severity": 1,
           "code": 2345,
           "message": "Argument of type 'string[]' is not assignable to parameter of type 'number'."

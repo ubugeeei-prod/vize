@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import test, { type TestContext } from "node:test";
-import { downloadAttempts } from "../../editors/vscode/test/download-attempts.mjs";
+import { downloadAttempts } from "../../editors/vscode/test/download-attempts.ts";
 
 function fixture(t: TestContext, body: string) {
   const directory = mkdtempSync(join(tmpdir(), "vize-vscode-download-"));
@@ -76,7 +76,7 @@ await test("both original child streams survive retries without rewriting", (t) 
   `,
   );
   const driver = join(directory, "driver.mjs");
-  const helper = new URL("../../editors/vscode/test/download-attempts.mjs", import.meta.url).href;
+  const helper = new URL("../../editors/vscode/test/download-attempts.ts", import.meta.url).href;
   writeFileSync(
     driver,
     readToolingProgram("commands/vscode-download-attempts/retry-server-download.js.in", {

@@ -42,8 +42,8 @@ export default defineComponent({
         lsp
           .map((d) => ({
             file: "App.vue",
-            line: d.range.start.line + 1,
-            column: d.range.start.character + 1,
+            line: d.range!.start!.line! + 1,
+            column: d.range!.start!.character! + 1,
             code: Number(d.code),
           }))
           .sort(compareIdentity),

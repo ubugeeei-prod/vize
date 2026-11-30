@@ -1,0 +1,839 @@
+_fixtures/differential/compiler/asset-import-binding-collision-10710/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/benchmark-mixed-style-scope/original.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/build-sfc-errors/Memo.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/build-sfc-errors/Options.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/build-sfc-errors/TemplateOnly.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Template compilation errors: [CompilerError { code: InvalidExpression, message: "Error parsing JavaScript expression: Unexpected token", loc: Some(SourceLocation { start: Position { offset: 11, line: 2, column: 11 }, end: Position { offset: 14, line: 2, column: 14 }, source: "a +" }) }]
+
+_fixtures/differential/compiler/build-sfc-errors/VIf.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/build-sfc-errors/ValidTemplateOnly.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/build-sfc-errors/ValidWithScript.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/build-sfc-errors/WithScript.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/builtin-computed-props-11073/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/cli-whitespace-7880/App.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/compact-scoped-at-rules-10639/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/component-event-modifiers-10894/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/component-slot-text-7970/App.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/component-slot-text-7970/MyTitle.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/component-v-once-10815/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/computed-keep-alive-filter-11101/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/computed-v-once-event-6839/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/conditional-branch-whitespace/app.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/conditional-branch-whitespace/index.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/conditional-macro-props/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/css-module-preprocessor-syntax/Card.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/default-export-statement-boundary-11617/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/define-expose-props-destructure-12174/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/dev-comment-hydration/groups.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/dev-comment-hydration/inline-slot-non-ascii.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/dev-comment-hydration/inline-slot.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/dev-comment-hydration/slots.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/element-v-once-10875/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/enum-template-bindings-7893/Badge.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/escaped-for-bindings-10714/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/expression-character-references/Entities.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/expression-character-references/PugEntities.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/for-alias-initializers-10746/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/generic-keyof-operands-skip-check/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/generic-union-skip-check-11466/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/implicit-default-slot-comments/Reported.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/imported-props-aliased-specifier/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `Alias`.
+
+_fixtures/differential/compiler/imported-props-module-scoped-names/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/imported-props-path-alias-11794/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `FooProps`.
+
+_fixtures/differential/compiler/imported-props-referenced-extends-13090/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `FooProps`.
+
+_fixtures/differential/compiler/imported-props-referenced-paths-13090/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `FooProps`.
+
+_fixtures/differential/compiler/imported-props-source-exports-13110/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `Props`.
+
+_fixtures/differential/compiler/inline-for-ref-shadow-11210/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/inline-for-ref-shadow-11210/renamed.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/inline-method-handlers-10777/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/inspector-production-mode/Mutes.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/inspector-ssr-css-vars/NavSideItem.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/inspector-ssr-css-vars/StatusMedia.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/jsx-class-template-control-11516/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/jsx-vapor-runtime-slots-6889/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/jsx-vdom-template-control-6890/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/legacy-for-alias-initializers-10811/Layout.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/macro-export-conditions-11918/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `Props`.
+
+_fixtures/differential/compiler/macro-type-world-parity/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/maybe-ref-authored-handlers-10164/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/maybe-ref-model-parity-10044/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/n8n-default-slot-loop/template.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: At least one <template> or <script> is required in a single file component.
+
+_fixtures/differential/compiler/n8n-helper-props/ConditionalComputedProp.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/n8n-helper-props/NestedConditionalSlot.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/n8n-if-key-regression/InstanceAiConfirmationPanel.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/n8n-prop-comments/RunDataJsonActions.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/n8n-slot-loop-regression/UserSelect.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/nested-dynamic-vfor-11728/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/new-unref-constructor-11915/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/nullable-model-runtime-13546/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/nuxt-compiler-defaults/LooseRow.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/nuxt-compiler-defaults/TightRow.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/nuxt-compiler-defaults/app.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ordered-object-props-10458/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native:   return (_openBlock(), _createElementBlock("div", _mergeProps({ class: "base" }, _ctx.first, {
+  native:     title: _ctx.title
+  native:   }, _ctx.last), null, 16 /* FULL_PROPS */, ["title"]))
+  native map: 3:9 "(_openBlock(), _" <- 0:10 "<div class=\"base"
+  native map: 3:45 "div\", _mergeProp" <- 0:11 "div class=\"base\""
+  native map: 3:65 "class: \"base\" }," <- 0:15 "class=\"base\" v-b"
+  native map: 3:73 "base\" }, _ctx.fi" <- 0:22 "base\" v-bind=\"fi"
+  native map: 3:82 "_ctx.first, {" <- 0:36 "first\" :title=\"t"
+  native map: 4:4 "title: _ctx.titl" <- 0:44 "title=\"title\" v-"
+  native map: 4:11 "_ctx.title" <- 0:51 "title\" v-bind=\"l"
+  native map: 5:5 "_ctx.last), null" <- 0:66 "last\"></div></te"
+  compat:   return (_openBlock(), _createElementBlock("div", _mergeProps({ class: "base" }, _ctx.first, { title: _ctx.title }, _ctx.last), null, 16 /* FULL_PROPS */, ["title"]))
+  compat map: 3:9 "(_openBlock(), _" <- 0:10 "<div class=\"base"
+  compat map: 3:45 "div\", _mergeProp" <- 0:11 "div class=\"base\""
+  compat map: 3:65 "class: \"base\" }," <- 0:15 "class=\"base\" v-b"
+  compat map: 3:73 "base\" }, _ctx.fi" <- 0:22 "base\" v-bind=\"fi"
+  compat map: 3:82 "_ctx.first, { ti" <- 0:36 "first\" :title=\"t"
+  compat map: 3:96 "title: _ctx.titl" <- 0:44 "title=\"title\" v-"
+  compat map: 3:103 "_ctx.title }, _c" <- 0:51 "title\" v-bind=\"l"
+  compat map: 3:117 "_ctx.last), null" <- 0:66 "last\"></div></te"
+
+_fixtures/differential/compiler/package-import-prop-type-9894/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/page-meta-runtime/Page.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/page-meta-runtime/alias.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/page-meta-runtime/global.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/page-meta-runtime/local.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/page-meta-runtime/mixed.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/page-meta-runtime/shadowed.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/plain-script-import-10903/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/plain-script-import-10903/src/App.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/plain-script-import-10903/src/Child.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/pre-textarea-first-newline/App.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/pre-textarea-first-newline/TrailingSpace.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/production-v-if-comment-9920/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/props-component-tags/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/props-rest-runtime-8835/Alias.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/props-rest-runtime-8835/Child.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/props-rest-runtime-8835/FollowedByCall.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/props-rest-runtime-8835/RestOnly.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/qualification-20261105/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native:     [_directive_x, _ctx.x, _ctx.a]
+  native map: 6:19 "_ctx.x, _ctx.a]" <- 0:27 "x\"></div></templ"
+  compat:     [_directive_x, _ctx.x, "foo"]
+  compat map: 6:19 "_ctx.x, \"foo\"]" <- 0:27 "x\"></div></templ"
+
+_fixtures/differential/compiler/quoted-name-backslashes/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/real-project-lint-scopes-12069/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/recovered-attribute-boundary-11731/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/resolved-macro-prop-shapes-11487/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/root-fragment-interpolation-13024/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/root-text-patch-flag-10168/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/runtime-prop-binding-keys-12510/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-checkout-stability-10067/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-css-string-ends/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-deep-nested-list-11109/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-keyframes-nesting-9829/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-list-nesting-10606/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-scope-nesting-10648/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-slot-closure-10169/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-slotted-where-7942/App.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-starting-style-11850/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-union-props/Imported.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `Props`.
+
+_fixtures/differential/compiler/scoped-union-props/Inline.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-union-props/Plain.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-v-bind-checkout-stability-12056/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/scoped-where-nesting-9830/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/script-setup-default-expose-10891/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-binding-kinds-12404/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-component-literal-const-10877/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-dynamic-args-7881/App.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-dynamic-args-7881/Child.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-dynamic-args-7881/Const.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-dynamic-args-7881/For.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-dynamic-args-7881/Maybe.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-dynamic-args-7881/Mutable.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-dynamic-args-7881/Names.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-dynamic-args-7881/Slot.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-dynamic-args-7881/Static.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-scope-await/Probe.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/setup-var-template-write/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/sfc-authored-structure/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/sfc-entry-grammar-11869/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: `v-match` / `v-when` patterned templates require `experimentals.patternedTemplate`.
+
+_fixtures/differential/compiler/sfc-entry-grammar-11869/spaced-control.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: `v-match` / `v-when` patterned templates require `experimentals.patternedTemplate`.
+
+_fixtures/differential/compiler/sfc-entry-validation-11262-11263/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/sfc-runtime-options-native/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/sibling-script-import-reads-10616/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/slot-fallback-adjacent-text-10087/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/slot-fallback-compound-text-9889/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/App.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/Async.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/Attrs.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/DefaultOnly.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/DynamicSlot.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/DynamicTag.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/Explicit.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/FallbackOnly.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/Lowercase.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/NoTag.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-builtins-7891/OtherSlot.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-component-scope-attrs-11921/App.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-component-scope-attrs-11921/Frame.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-component-scope-attrs-11921/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-component-scope-attrs-11921/Leaf.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-component-scope-attrs-11921/Panel.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-declared-directives/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-dotted-slot-names/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-fragment-css-vars/Reported.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-nested-dynamic-arguments/Child.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-nested-dynamic-arguments/Longhand.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-nested-dynamic-arguments/Shorthand.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-setup-dynamic-attributes/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-slot-forwarding/App.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-slot-forwarding/Forward.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-slot-forwarding/Inner.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-slot-forwarding/InnerNamed.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-slot-param-defaults-11621/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-slot-scalar-text-11610/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-slot-scope/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-slot-text-runs-11593/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-template-text-fragments-11920/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-transition-children-11594/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ssr-v-for-erasure-mode-11815/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/star-export-shadow-pruning-12059/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `Props`.
+
+_fixtures/differential/compiler/static-text-backslashes/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/stylesheet-served-roots/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/table-authored-rows/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/table-section-cells-12307/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/template-asset-markup-10761/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/template-asset-urls-9895/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/template-assignment-shorthand-11707/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/template-global-prefix-10927/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/template-handler-javascript-body-11708/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/template-handler-typescript-declaration/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/template-host-globals-10927/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/template-only-ssr-context-11406/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/template-source-map-script-setup/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/template-ts-unscanned-erasure/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ts-import-inline-type-specifier/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ts-import-reexported/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ts-import-side-effect/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ts-import-type-declaration/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ts-import-used-as-type-and-in-template/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ts-import-used-as-type/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/ts-import-used-in-template/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/tsx-normal-script-beside-setup/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/tsx-normal-script/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/tsx-setup-jsx-bindings/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/typed-handler-runtime-spelling-11815/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/typescript-literal-tabs/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/uppercase-native-event-keys-10826/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/v-model-maybe-ref-9897/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/v-pre-component-tags-and-v-for-key-pattern/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/v-pre-literal-boundary/literal-other.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: const _hoisted_1 = { "v-bindkeys'name'": "literal" }
+  compat: const _hoisted_1 = { "v-bindkeys['name]']": "literal" }
+
+_fixtures/differential/compiler/v-pre-literal-boundary/order-1.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: const _hoisted_1 = { "v-bindkeys'name'": "literal" }
+  compat: const _hoisted_1 = { "v-bindkeys['name]']": "literal" }
+
+_fixtures/differential/compiler/v-pre-literal-boundary/order-2.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: const _hoisted_1 = { "v-bindkeys'name'.camel": "literal" }
+  compat: const _hoisted_1 = { "v-bindkeys['name]']": "literal" }
+
+_fixtures/differential/compiler/v-pre-literal-boundary/order-3.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: const _hoisted_1 = { "v-bindkeys'name'.camel": "literal" }
+  compat: const _hoisted_1 = { "v-bindkeys['name]']": "literal" }
+
+_fixtures/differential/compiler/v-pre-literal-boundary/order-4.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Template compilation errors: [CompilerError { code: UnexpectedCharacterInAttributeName, message: "Attribute name contains an invalid character; inferred the nearest attribute boundary and continued.", loc: Some(SourceLocation { start: Position { offset: 31, line: 1, column: 32 }, end: Position { offset: 32, line: 1, column: 33 }, source: "'" }) }, CompilerError { code: MissingWhitespaceBetweenAttributes, message: "Missing whitespace between attributes; inferred a new attribute boundary.", loc: Some(SourceLocation { start: Position { offset: 38, line: 1, column: 39 }, end: Position { offset: 39, line: 1, column: 40 }, source: "]" }) }]
+
+_fixtures/differential/compiler/v-pre-literal-boundary/original-1.vue.txt [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: const _hoisted_1 = { "v-bindkeys'name'": "literal" }
+  compat: const _hoisted_1 = { "v-bindkeys['name]']": "literal" }
+
+_fixtures/differential/compiler/v-pre-literal-boundary/original-2.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Template compilation errors: [CompilerError { code: UnexpectedCharacterInAttributeName, message: "Attribute name contains an invalid character; inferred the nearest attribute boundary and continued.", loc: Some(SourceLocation { start: Position { offset: 25, line: 1, column: 26 }, end: Position { offset: 26, line: 1, column: 27 }, source: "'" }) }, CompilerError { code: MissingWhitespaceBetweenAttributes, message: "Missing whitespace between attributes; inferred a new attribute boundary.", loc: Some(SourceLocation { start: Position { offset: 32, line: 1, column: 33 }, end: Position { offset: 33, line: 1, column: 34 }, source: "]" }) }]
+
+_fixtures/differential/compiler/v-pre-literal-boundary/original-3.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/v-pre-whitespace/format-v-pre-content.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-attribute-modifiers/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-attribute-modifiers/Reactive.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-authored-attribute-quotes/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-component-listeners/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-listeners/Callbacks.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-listeners/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-listeners/Spread.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-listeners/Vdom.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-component-listeners/VdomChild.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-component-template-refs-7882/computed-prop-and-callback.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-component-template-refs-7882/loop-and-scalar.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-css-properties-hydration/dynamic.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-css-properties-hydration/static.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-css-vars/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-css-vars/flag.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-css-vars/typed.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-dynamic-template-refs/Layout.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-dynamic-template-refs/binding.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-dynamic-template-refs/callback.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-dynamic-template-refs/switch.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/callback.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/dynamic.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/loop-only.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/nested.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/object-shadow.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/removal.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/single.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-for-template-refs-7882/upstream.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-hmr-9180/Child.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-hmr-9180/Parent.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-hmr-9180/ProductionParent.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-invalid-expression-control-11622/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-invalid-nesting-templates/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/Counter.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/element.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/if-attrs.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/nested-attrs.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/nested-if-attrs.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/root-attrs.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-keyed-fragment/stable.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-literal-object-styles-10749/App.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-root-fallthrough-8625/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-root-fallthrough-8625/reported.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  parse: SFC can only contain one <script setup> block
+
+_fixtures/differential/compiler/vapor-setup-resolution/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-setup-resolution/Imported.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-setup-resolution/Mixed.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-setup-resolution/Tree.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-slot-defaults-7886/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-slot-defaults-7886/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-slot-destructure-8626/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-slot-destructure-8626/reported.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  parse: SFC can only contain one <script setup> block
+
+_fixtures/differential/compiler/vapor-svg-8624/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-svg-8624/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-svg-8624/reported.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-svg-namespace-8624/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-svg-namespace-8624/Child.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-trailing-line-comments/Reported.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vapor-typed-element-handler-8627/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-typed-element-handler-8627/Child.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vapor-typed-element-handler-8627/reported.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vite-relative-glob/Alpha.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vite-relative-glob/First.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vite-relative-glob/Lookup.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vite-relative-glob/Options.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vite-relative-glob/Plain.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vite-relative-glob/Skip.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vue-declaration-props-13577/Layout.vue.txt [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Cannot resolve macro type `NavbarProps`.
+
+_fixtures/differential/compiler/vue-declaration-props-13577/lib.Navbar.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vue2-duplicate-attribute-vue2-elm/App.vue.txt [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+_fixtures/differential/compiler/vue2-preserve-boundaries-9886/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vue2-preserve-comment-edges-10065/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vuefes-app-component-order/app.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vuefes-heading-cascade/VFHeading.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/vuefes-page-meta-dependencies/Photo.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/whitespace-vue2-preserve-8259/App.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+_fixtures/differential/compiler/windows-module-ids/Layout.vue.txt [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--custom.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-bind.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-cloak.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-else-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-else.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-for.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-html.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-memo.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-model.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-on.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-once.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-pre.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-show.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/component--v-text.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--custom.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-bind.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-cloak.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-else-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-else.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-for.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-html.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-memo.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-model.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-on.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-once.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-pre.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-show.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/mathml--v-text.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--custom.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-bind.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-cloak.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-else-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-else.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-for.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-html.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-memo.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-model.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-on.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-once.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-pre.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-show.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/native--v-text.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/slot--custom.vue [InlineTemplate, SeparateTemplate]: every lane fails
+  compile: Template compilation errors: [CompilerError { code: VSlotUnexpectedDirectiveOnSlotOutlet, message: "Unexpected custom directive on <slot> outlet.", loc: Some(SourceLocation { start: Position { offset: 9, line: 2, column: 9 }, end: Position { offset: 28, line: 2, column: 28 }, source: "v-example=\"payload\"" }) }]
+
+fixtures/davinci-matrix/slot--v-bind.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/slot--v-cloak.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/slot--v-else-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/slot--v-else.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/slot--v-for.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/slot--v-html.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/slot--v-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/slot--v-memo.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: import { renderSlot as _renderSlot } from "vue"
+  native:
+  native: export function render(_ctx, _cache) {
+  native:   return _renderSlot(_ctx.$slots, "default")
+  native map: 2:0 "export function " <- 4:10 ""
+  compat: import { renderSlot as _renderSlot, withMemo as _withMemo } from "vue"
+  compat:
+  compat: export function render(_ctx, _cache) {
+  compat:   return _withMemo([_ctx.dep], () => _renderSlot(_ctx.$slots, "default"), _cache, 0)
+  compat map: 2:0 "export function " <- 4:10 ""
+  compat map: 3:19 "[_ctx.dep], () =" <- 5:16 "[dep]\"></slot>"
+  compat map: 3:20 "_ctx.dep], () =>" <- 5:17 "dep]\"></slot>"
+
+fixtures/davinci-matrix/slot--v-model.vue [InlineTemplate, SeparateTemplate]: compatibility lane, the same map
+
+fixtures/davinci-matrix/slot--v-on.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/slot--v-once.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: import { renderSlot as _renderSlot } from "vue"
+  native:
+  native: export function render(_ctx, _cache) {
+  native:   return _renderSlot(_ctx.$slots, "default")
+  native map: 2:0 "export function " <- 4:10 ""
+  compat: import { createElementVNode as _createElementVNode, setBlockTracking as _setBlockTracking } from "vue"
+  compat:
+  compat: export function render(_ctx, _cache) {
+  compat:   return _cache[0] || (
+  compat:     _setBlockTracking(-1, true),
+  compat:     (_cache[0] = _createElementVNode("slot")).cacheIndex = 0,
+  compat:     _setBlockTracking(1),
+  compat:     _cache[0]
+  compat:   )
+  compat map: 2:0 "export function " <- 4:10 ""
+  compat map: 5:38 "slot\")).cacheInd" <- 5:3 "slot v-once></sl"
+
+fixtures/davinci-matrix/slot--v-pre.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/slot--v-show.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native: import { renderSlot as _renderSlot } from "vue"
+  native:
+  native: export function render(_ctx, _cache) {
+  native:   return _renderSlot(_ctx.$slots, "default")
+  native map: 2:0 "export function " <- 4:10 ""
+  compat: import { withDirectives as _withDirectives, renderSlot as _renderSlot, vShow as _vShow } from "vue"
+  compat:
+  compat: export function render(_ctx, _cache) {
+  compat:   return _withDirectives(_renderSlot(_ctx.$slots, "default")
+  compat map: 2:0 "export function " <- 4:10 ""
+
+fixtures/davinci-matrix/slot--v-text.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--custom.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-bind.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-cloak.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-else-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-else.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-for.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-html.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-memo.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-model.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-on.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-once.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-pre.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-show.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/svg--v-text.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--custom.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-bind.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-cloak.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-else-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-else.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-for.vue [InlineTemplate, SeparateTemplate]: recorded, over its own module
+  native:     return (_openBlock(), _createElementBlock(_Fragment, null, null, 64 /* STABLE_FRAGMENT */))
+  compat:     return (_openBlock(), _createElementBlock(_Fragment, 64 /* STABLE_FRAGMENT */))
+
+fixtures/davinci-matrix/template--v-html.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-if.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-memo.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-model.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-on.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-once.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-pre.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-show.vue [InlineTemplate, SeparateTemplate]: recorded, the same map
+
+fixtures/davinci-matrix/template--v-text.vue [InlineTemplate, SeparateTemplate]: recorded, the same map

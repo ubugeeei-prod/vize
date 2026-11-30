@@ -294,7 +294,7 @@ async function setupVizeNuxtModule(raw: Partial<VizeNuxtOptions>, nuxt: NuxtWith
       }
       isNuxtBuild = true;
       nuxt.options.vite ||= {};
-      dedupeVueRuntimePackages(nuxt.options.vite);
+      dedupeVueRuntimePackages(nuxt.options.vite, nuxt.options.rootDir);
     });
     nuxt.hook(
       "vite:extendConfig",

@@ -20,8 +20,8 @@ test("keyed and positional fixtures share updates but require different actual n
   const unkeyed = fixture("unkeyed", "behavior");
   assert.deepEqual(fixture("keyed", "scenario"), fixture("unkeyed", "scenario"));
   assert.deepEqual(
-    keyed.map(({ tree, events }) => ({ tree, events })),
-    unkeyed.map(({ tree, events }) => ({ tree, events })),
+    keyed.map(({ tree, events }: { tree: unknown; events: unknown }) => ({ tree, events })),
+    unkeyed.map(({ tree, events }: { tree: unknown; events: unknown }) => ({ tree, events })),
   );
   assert.deepEqual(keyed[2].identities, [
     ["b", 2],

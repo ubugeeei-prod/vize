@@ -9,7 +9,7 @@ import { runExtensionHost } from "../../editors/vscode/test/run-extension-host.m
 import {
   retainHostOutput,
   retainHostOutputBeforeCleanup,
-} from "../../editors/vscode/test/host-output.mjs";
+} from "../../editors/vscode/test/host-output.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 

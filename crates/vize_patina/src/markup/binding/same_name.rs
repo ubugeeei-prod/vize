@@ -93,9 +93,9 @@ impl<'a> MarkupBinding<'a> {
             MarkupBindingInner::ReliefDirective(node) => node.raw_name.is_some(),
             MarkupBindingInner::L2Binding(binding) => binding.surface.is_some(),
             MarkupBindingInner::Surface { .. } => true,
-            MarkupBindingInner::ReliefAttribute(_)
-            | MarkupBindingInner::L2Attribute { .. }
-            | MarkupBindingInner::Jsx { .. } => false,
+            MarkupBindingInner::ReliefAttribute(_) | MarkupBindingInner::L2Attribute { .. } => {
+                false
+            }
         }
     }
 
@@ -108,9 +108,9 @@ impl<'a> MarkupBinding<'a> {
                 binding.surface.is_some_and(|attr| attr.value.is_none())
             }
             MarkupBindingInner::Surface { attr, .. } => attr.value.is_none(),
-            MarkupBindingInner::ReliefAttribute(_)
-            | MarkupBindingInner::L2Attribute { .. }
-            | MarkupBindingInner::Jsx { .. } => false,
+            MarkupBindingInner::ReliefAttribute(_) | MarkupBindingInner::L2Attribute { .. } => {
+                false
+            }
         }
     }
 }

@@ -32,6 +32,7 @@ mod generic_slot_payload;
 mod guarded_inference_arrow;
 mod input_channels;
 mod instance_input_keys;
+mod instance_props;
 mod integrated_source;
 mod jsx_exact_keys;
 mod jsx_shared_helpers;
@@ -255,6 +256,10 @@ mod tests {
 
     #[test]
     fn complete_current_package_and_compiled_preamble_reconstruct_frozen_inputs() {
+        use davinci_test_support::golden_capture::capture_golden;
+        use vize_canon::virtual_ts::{SHARED_PREAMBLE_DTS, SHARED_PREAMBLE_STRICT_DTS};
+        capture_golden("SHARED_PREAMBLE_DTS", SHARED_PREAMBLE_DTS);
+        capture_golden("SHARED_PREAMBLE_STRICT_DTS", SHARED_PREAMBLE_STRICT_DTS);
         let update = load();
         for (index, path) in PATHS.iter().enumerate() {
             assert_eq!(

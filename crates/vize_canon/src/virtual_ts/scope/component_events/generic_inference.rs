@@ -224,10 +224,12 @@ pub(super) fn generate_inferred_emit_args(
             "{call_indent}// @ts-ignore Inference-only guard; authored binding checks own diagnostics.\n"
         );
         if gated {
-            bound_instance::append_guarded_input(
-                bound,
+            super::emit_props_gate::append_guarded_input(
                 ts,
-                (call_indent, guard, library, component_ref),
+                call_indent,
+                guard,
+                library,
+                component_ref,
                 (usage_idx, ctx.hoist_shared_preamble),
             );
         } else {
@@ -246,10 +248,12 @@ pub(super) fn generate_inferred_emit_args(
             );
         }
         if gated {
-            bound_instance::append_gated_call(
-                bound,
+            super::emit_props_gate::append_gated_call(
                 ts,
-                (indent, library, component_ref, &emit_props),
+                indent,
+                library,
+                component_ref,
+                &emit_props,
                 (usage_idx, ctx.hoist_shared_preamble),
             );
         } else {
@@ -364,8 +368,8 @@ pub(super) fn generate_inferred_emit_args(
         );
     }
     if first_listener && bound {
-        let call = (usage_idx, gated, guard.is_some());
-        bound_instance::append_instance(ts, ctx, call);
+        let call = (usage_idx, guard.and(full_guard.as_deref()));
+        bound_instance::append_instance(ts, ctx, &entries, call);
     }
     let prop_key = ctx.prop_key;
     // A loose static emit has no declared runtime arity. Preserve the normal
@@ -491,7 +495,6 @@ fn event_matches_scope(
     exact || event_contains_scope || (scope_in_usage && same_handler)
 }
 
-mod bound_instance;
-pub(super) use bound_instance::append_module_aliases;
+pub(super) mod bound_instance;
 #[cfg(test)]
 mod tests;

@@ -51,7 +51,7 @@ const marker = 1
     assert.deepEqual(fallthrough?.range?.start, { line: 5, character: 2 });
     assert.ok(
       fallthrough?.message?.includes("Multi-root component may lose fallthrough attributes"),
-      fallthroughPublish.diagnostics.map((diagnostic) => diagnostic.message),
+      JSON.stringify(fallthroughPublish.diagnostics.map((diagnostic) => diagnostic.message)),
     );
 
     const plainFragment = multiRoot.replace(' :class="$attrs.class"', "");
@@ -196,7 +196,7 @@ import Child from './Child.vue'
     )) as PublishDiagnosticsParams;
     assert.ok(
       hasUnknownAttrDiagnostic(initialParent),
-      initialParent.diagnostics.map((diagnostic) => diagnostic.message),
+      JSON.stringify(initialParent.diagnostics.map((diagnostic) => diagnostic.message)),
     );
 
     session.notify("textDocument/didChange", {

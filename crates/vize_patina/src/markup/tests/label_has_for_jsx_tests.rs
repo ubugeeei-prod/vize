@@ -2,8 +2,6 @@
 mod tests {
     use crate::context::LintContext;
     use crate::diagnostic::LintDiagnostic;
-    use crate::ir::TemplateSyntax;
-    use crate::markup::{MarkupContext, MarkupDocument};
     use crate::rules::a11y::LabelHasFor;
     use vize_atelier_jsx::JsxLang;
     use vize_l0::Allocator;
@@ -59,13 +57,13 @@ mod tests {
             ),
         ] {
             for lang in [JsxLang::Jsx, JsxLang::Tsx] {
-                let oxc_allocator = oxc_allocator::Allocator::default();
-                let parsed = vize_atelier_jsx::parse_module(&oxc_allocator, source, lang);
-                let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
-                let allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-                let mut lint = LintContext::new(&allocator, source, "test.jsx");
-                let mut ctx = MarkupContext::new(&mut lint, &document);
-                document.visit_with(&LabelHasFor, &mut ctx);
+                let mut registry = crate::RuleRegistry::new();
+                registry.register(Box::new(LabelHasFor));
+                let actual =
+                    crate::Linter::with_registry(registry).lint_jsx(source, "test.jsx", lang);
+                let diagnostics = actual.diagnostics;
+                let allocator = Allocator::new();
+                let lint = LintContext::new(&allocator, source, "test.jsx");
 
                 let expected = if has_control {
                     Vec::new()
@@ -81,7 +79,7 @@ mod tests {
                     ]
                 };
                 assert_eq!(
-                    format!("{:?}", lint.diagnostics()),
+                    format!("{diagnostics:?}"),
                     format!("{expected:?}"),
                     "{lang:?}: {source}"
                 );

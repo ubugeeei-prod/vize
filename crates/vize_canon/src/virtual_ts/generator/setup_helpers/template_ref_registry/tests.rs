@@ -295,7 +295,7 @@ fn kebab_case_component_refs_use_the_declared_component_binding() {
 #[test]
 fn external_kebab_case_component_refs_use_the_declared_template_binding() {
     let options = VirtualTsOptions {
-        external_template_bindings: vec!["NuxtLink".into()],
+        external_template_bindings: vec!["NuxtLink".into()].into(),
         ..VirtualTsOptions::default()
     };
     assert_eq!(

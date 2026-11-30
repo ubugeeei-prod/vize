@@ -33,16 +33,8 @@ fn run_over_jsx_lowered<R: MarkupRule>(rule: &R, source: &str) -> usize {
     total
 }
 
-fn run_over_jsx_oxc<R: MarkupRule>(rule: &R, source: &str) -> usize {
-    let oxc_allocator = oxc_allocator::Allocator::default();
-    let parsed = vize_atelier_jsx::parse_module(&oxc_allocator, source, JsxLang::Jsx);
-    let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
-
-    let lint_allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-    let mut lint = LintContext::new(&lint_allocator, source, "test.jsx");
-    let mut ctx = MarkupContext::new(&mut lint, &document);
-    document.visit_with(rule, &mut ctx);
-    lint.diagnostics().len()
+fn run_over_jsx_projected<R: MarkupRule>(rule: &R, source: &str) -> usize {
+    crate::markup::tests::visit_jsx(rule, source, JsxLang::Jsx).len()
 }
 
 #[test]
@@ -165,10 +157,10 @@ fn no_bare_strings_jsx_direct_matches_lowered_for_static_boundaries() {
             "style expression is clean",
         ),
     ] {
-        let direct = run_over_jsx_oxc(&rule, source);
+        let direct = run_over_jsx_projected(&rule, source);
         assert_eq!(
             direct, expected,
-            "direct JSX markup boundary changed for {label}"
+            "projected JSX markup boundary changed for {label}"
         );
         assert_eq!(
             run_over_jsx_lowered(&rule, source),

@@ -5,15 +5,15 @@ import { fileURLToPath } from "node:url";
 
 import { resolveVizeLaunch } from "./tool-matrix-run.mjs";
 import { validateTypecheckPerformanceTarget } from "./tool-matrix-typecheck-target.ts";
-import { selectTypecheckPerformanceProjects } from "./typecheck-performance-shard.mjs";
+import { selectTypecheckPerformanceProjects } from "./typecheck-performance-shard.ts";
 import { evaluateBaselineAmbientEnvironment } from "./typecheck-baseline-ambient.ts";
 import { evaluateBaselineConfiguration } from "./typecheck-baseline-configuration.ts";
 import { materializeBaselineProject } from "./typecheck-baseline-project.ts";
 import { applyIsolatedJsxBaseline } from "./typecheck-baseline-outside-jsx.ts";
 import { typecheckSourceTsconfig } from "./tool-matrix-command.ts";
-import { runVueTscBaseline } from "./typecheck-baseline-run.mjs";
-import { evaluateVueProgramCoverage } from "./typecheck-baseline-coverage.mjs";
-import { runTypecheckCommand } from "./typecheck-command-runner.mjs";
+import { runVueTscBaseline } from "./typecheck-baseline-run.ts";
+import { evaluateVueProgramCoverage } from "./typecheck-baseline-coverage.ts";
+import { runTypecheckCommand } from "./typecheck-command-runner.ts";
 import { assertBudgetsPassed, evaluateBudget } from "./typecheck-divergence-budget.ts";
 import { renderMarkdown } from "./typecheck-divergence-markdown.ts";
 import {
@@ -25,7 +25,7 @@ import {
   readAndValidateSummary,
   readAndValidateVizeRun,
 } from "./typecheck-divergence-report-inputs.mjs";
-import { compareTypecheckDiagnostics } from "./typecheck-divergence.mjs";
+import { compareTypecheckDiagnostics } from "./typecheck-divergence.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..", "..", "..");

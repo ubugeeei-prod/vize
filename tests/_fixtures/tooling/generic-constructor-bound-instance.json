@@ -13,13 +13,13 @@
         "sha256": "228f341b2bcacbb9a9f6e5b715f86b803d6a977a12392bbaa29f0123b285471f"
       },
       "after": {
-        "bytes": 10368,
-        "sha256": "a758de21dc68307bc7a8a16f0346d75c788e4b75c5ff2d23f46039248dc49dba"
+        "bytes": 10384,
+        "sha256": "06becf74d35ef217b2811b77b30573ed9b4c7aa54c33670ea0521026ebeaf65f"
       },
       "hunks": [
         {
           "before": "            ),\n    );\n}\n\n",
-          "after": "            ),\n    );\n    super::generic_inference::append_module_aliases(ts, summary);\n}\n\n"
+          "after": "            ),\n    );\n    super::generic_inference::bound_instance::append_module_aliases(ts, summary);\n}\n\n"
         }
       ]
     },
@@ -30,8 +30,8 @@
         "sha256": "9e54f86c43332c63d90f1c7bdcd69abd60bd77a29f55563ba9e810fed2ac4009"
       },
       "after": {
-        "bytes": 20489,
-        "sha256": "c85726216ae5f1ea2f0b322eec977e2a8648d808b2afea2643bedd9c7ef0685e"
+        "bytes": 20528,
+        "sha256": "37b58048a1ccc6b8d5bab778e45d92cedc45637e0df07474a2e235960479cd99"
       },
       "hunks": [
         {
@@ -39,24 +39,8 @@
           "after": "            .all(|entry| super::emit_props_gate::is_single_line(entry.value()));\n    let bound = !dynamic_component && bound_instance::applies(ctx, &usage, full_guard.as_deref());\n    let (indent, library, component_ref) = (ctx.indent, ctx.library, ctx.component_ref);\n"
         },
         {
-          "before": "        if gated {\n            super::emit_props_gate::append_guarded_input(\n                ts,\n",
-          "after": "        if gated {\n            bound_instance::append_guarded_input(\n                bound,\n                ts,\n"
-        },
-        {
-          "before": "                ts,\n                call_indent,\n                guard,\n                library,\n                component_ref,\n                (usage_idx, ctx.hoist_shared_preamble),\n",
-          "after": "                ts,\n                (call_indent, guard, library, component_ref),\n                (usage_idx, ctx.hoist_shared_preamble),\n"
-        },
-        {
-          "before": "        if gated {\n            super::emit_props_gate::append_gated_call(\n                ts,\n",
-          "after": "        if gated {\n            bound_instance::append_gated_call(\n                bound,\n                ts,\n"
-        },
-        {
-          "before": "                ts,\n                indent,\n                library,\n                component_ref,\n                &emit_props,\n                (usage_idx, ctx.hoist_shared_preamble),\n",
-          "after": "                ts,\n                (indent, library, component_ref, &emit_props),\n                (usage_idx, ctx.hoist_shared_preamble),\n"
-        },
-        {
           "before": "    }\n    let prop_key = ctx.prop_key;\n",
-          "after": "    }\n    if first_listener && bound {\n        let call = (usage_idx, gated, guard.is_some());\n        bound_instance::append_instance(ts, ctx, call);\n    }\n    let prop_key = ctx.prop_key;\n"
+          "after": "    }\n    if first_listener && bound {\n        let call = (usage_idx, guard.and(full_guard.as_deref()));\n        bound_instance::append_instance(ts, ctx, &entries, call);\n    }\n    let prop_key = ctx.prop_key;\n"
         },
         {
           "before": "        super::listener_contract::library_listener_args(&emit_props, prop_key, ctx.raw_prop_key);\n    append!(\n",
@@ -68,7 +52,7 @@
         },
         {
           "before": "\n#[cfg(test)]\n",
-          "after": "\nmod bound_instance;\npub(super) use bound_instance::append_module_aliases;\n#[cfg(test)]\n"
+          "after": "\npub(super) mod bound_instance;\n#[cfg(test)]\n"
         }
       ]
     }

@@ -21,6 +21,8 @@ on:
       - tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/**
       - tools/support/compat/nuxt/nuxt5-runtime-build.ts
       - tools/support/compat/nuxt/fixtures/nuxt-sfc-module-id/**
+      - tools/support/compat/nuxt/fixtures/live-edits/**
+      - tools/support/compat/nuxt/live-edits-*
       - tools/support/compat/nuxt/nuxt-sfc-module-id.ts
       - tools/support/node-runtime-identity.cjs
       - tests/tooling/nuxt5-runtime.test.ts
@@ -200,6 +202,13 @@ jobs:
           VIZE_NUXT_SOURCE_NODE: ${{ steps.nuxt-source-runtime.outputs.path }}
           VIZE_NUXT_SOURCE_NODE_SHA256: ${{ steps.nuxt-source-runtime.outputs.sha256 }}
         run: . "${{ env.VIZE_CI_FILES }}/verify-source-bound-nuxt-5-development-stylesheets-and-hydration.sh"
+      - name: Install the pinned Vapor and Vite+ live-edit consumers
+        if: ${{ github.event_name != 'pull_request' }}
+        working-directory: tools/support/compat/nuxt/fixtures/live-edits
+        run: npm ci --no-audit --no-fund
+      - name: Verify live edits, configuration reload and Vapor routes in Nuxt and Vite+
+        if: ${{ github.event_name != 'pull_request' }}
+        run: . "${{ env.VIZE_CI_FILES }}/verify-live-edits-in-nuxt-and-vite-plus.sh"
       - name: Upload Nuxt 3 build and SSR evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -217,4 +226,5 @@ jobs:
             ${{ runner.temp }}/nuxt5-runtime-proof
             ${{ runner.temp }}/nuxt-sfc-module-id-proof
             ${{ runner.temp }}/nuxt5-dev-runtime-proof
+            ${{ runner.temp }}/live-edits-proof
           if-no-files-found: ignore

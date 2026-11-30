@@ -27,41 +27,70 @@ interface TreeNodeBase<Value> {
   disabled?: boolean;
 }
 
+/** Hierarchical display metadata paired with a selected value or string key. */
 export type TreeNode<Value = string> = TreeNodeBase<Value> &
   ([Value] extends [string] ? { value?: Value } : { value: Value });
 
+/** Object property accepted as the selected-node comparison key. */
 export type TreeValueKey<Value> = CollectionValueKey<Value>;
+/** Property-key or callback policy for comparing selected tree values. */
 export type TreeBy<Value> = CollectionBy<Value>;
 
+/** Tree nodes, expansion, selection, comparison policy, and keyboard ownership. */
 export interface TreeProps<Value = string> {
   /** Tree data */
   data: readonly TreeNode<Value>[];
-  /** Expanded node keys */
+  /** Expanded node keys; omission creates a fresh array per component instance.
+   * @default []
+   */
   expanded?: readonly string[];
-  /** Selected node value */
+  /** Selected node value
+   * @default undefined
+   */
   selected?: Value;
-  /** Compare selected values by an object key or a custom equality function */
+  /** Compare selected values by an object key or a custom equality function
+   * @default undefined
+   */
   by?: TreeBy<Value>;
-  /** Whether the tree owns keyboard input */
+  /** Whether the tree owns keyboard input
+   * @default false
+   */
   focused?: boolean;
-  /** Maximum visible flattened nodes before the tree window scrolls */
+  /** Maximum visible flattened nodes before the tree window scrolls
+   * @default undefined
+   */
   maxHeight?: number;
-  /** Show lines */
+  /** Show lines
+   * @default true
+   */
   showLines?: boolean;
-  /** Indent size */
+  /** Indent size
+   * @default 2
+   */
   indent?: number;
-  /** Expanded icon */
+  /** Expanded icon
+   * @default "▼"
+   */
   expandedIcon?: string;
-  /** Collapsed icon */
+  /** Collapsed icon
+   * @default "▶"
+   */
   collapsedIcon?: string;
-  /** Leaf icon */
+  /** Leaf icon
+   * @default "•"
+   */
   leafIcon?: string;
-  /** Foreground color */
+  /** Foreground color
+   * @default undefined
+   */
   fg?: string;
-  /** Selected foreground color */
+  /** Foreground color of selected or highlighted nodes.
+   * @default "cyan"
+   */
   selectedFg?: string;
 }
 
+/** Erased recursive node shape used by the Vue runtime prop declaration. */
 export interface RuntimeTreeNode {
   key: string;
   label: string;
@@ -75,6 +104,7 @@ function treeNodeValue(node: RuntimeTreeNode): unknown {
   return Object.hasOwn(node, "value") ? node.value : node.key;
 }
 
+/** Navigate visible tree nodes and emit expansion and selection changes. */
 export const Tree = defineComponent({
   name: "Tree",
   props: {

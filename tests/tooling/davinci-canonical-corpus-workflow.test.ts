@@ -168,7 +168,9 @@ await test("ordinary source and queue reports require the strict reusable execut
   assert.equal(worker.strategy["max-parallel"], 3);
   assert.deepEqual(worker.strategy.matrix.observer, ["dom", "ssr-pug", "reach"]);
   assert.equal(
-    worker.steps.find((step) => step.name === "Upload required observer evidence").with.overwrite,
+    worker.steps.find(
+      (step: { name?: string }) => step.name === "Upload required observer evidence",
+    ).with.overwrite,
     undefined,
   );
   assert.deepEqual(matrix.jobs["davinci-dom-corpus"], {

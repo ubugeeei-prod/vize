@@ -13,7 +13,6 @@ import {
   type HostTestLanguageClient,
   type HostTestServerInfo,
   type TestCompletionRequest,
-  type TestReferencesRequest,
 } from "../../editors/vscode/src/host-test-core.ts";
 import {
   HOST_TEST_COMPLETION_COMMAND as suiteHostCompletionCommand,
@@ -154,7 +153,7 @@ test("the host references command forwards the request to the Vize language clie
       includeDeclaration: "yes",
       line: 9,
       uri: "file:///App.vue",
-    } as TestReferencesRequest),
+    } as never),
     /Invalid Vize test references request/,
   );
   assert.equal(client.requests.length, 2);

@@ -41,3 +41,15 @@ void test("Fresco Markdown documents its public extension boundary", () => {
   assert.match(markdown, /renderer/u);
   assert.doesNotMatch(markdown, /@vizejs\/fresco\/src\//u);
 });
+
+for (const guide of ["testing.md", "markdown.md"]) {
+  void test(`docs/fresco/${guide} displays the executed Fresco examples`, () => {
+    const fences = [...read(`docs/fresco/${guide}`).matchAll(/^```\w(.*)\n([\s\S]*?)^```$/gmu)];
+    assert.ok(fences.length > 0);
+    for (const [, info, displayed] of fences) {
+      const filename = /^\w+ filename="([\w.-]+)"$/u.exec(info ?? "")?.[1];
+      assert.ok(filename, `every displayed module must name its file: ${info}`);
+      assert.equal(displayed, read(`npm/fresco/examples/guides/${filename}`), filename);
+    }
+  });
+}
