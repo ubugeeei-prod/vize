@@ -25,7 +25,7 @@
 //! }
 //! ```
 
-use super::component_options::{component_definitions, property_key_name};
+use super::component_options::{for_each_component_definition, property_key_name};
 use super::return_in_computed_property::{body_returns_value, declared_type};
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
@@ -63,7 +63,7 @@ impl ScriptRule for RequireRenderReturn {
         if !source.contains("render") {
             return;
         }
-        for options in component_definitions(program) {
+        for_each_component_definition(program, |options| {
             for property in &options.properties {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     continue;
@@ -75,7 +75,7 @@ impl ScriptRule for RequireRenderReturn {
                     report(property.key.span(), offset, result);
                 }
             }
-        }
+        });
     }
 }
 
