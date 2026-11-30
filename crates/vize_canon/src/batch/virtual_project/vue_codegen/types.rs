@@ -23,6 +23,8 @@ pub(in crate::batch::virtual_project) struct GeneratedVueFile {
     pub(in crate::batch::virtual_project) prop_default_key_links:
         Vec<crate::virtual_ts::VizeSemanticLink>,
     pub(in crate::batch::virtual_project) diagnostics: Vec<Diagnostic>,
+    /// Whether a projected script block has a syntax error.
+    pub(in crate::batch::virtual_project) script_syntax_error: bool,
     pub(in crate::batch::virtual_project) typed_router_import: bool,
     pub(in crate::batch::virtual_project) empty_module_exports: bool,
     /// Every authored named export when the SFC's export set is provable.
@@ -38,6 +40,8 @@ pub(in crate::batch::virtual_project) struct VueCodegenOptions<'a> {
     pub(in crate::batch::virtual_project) typed_router:
         Option<super::super::typed_router::Config<'a>>,
     pub(in crate::batch::virtual_project) preserve_unused_diagnostics: bool,
+    /// The project type-checks JavaScript (`checkJs`).
+    pub(in crate::batch::virtual_project) check_javascript: bool,
     pub(in crate::batch::virtual_project) configured_global_template_ref:
         crate::virtual_ts::TemplateRefOwnership,
     pub(in crate::batch::virtual_project) options_api: bool,

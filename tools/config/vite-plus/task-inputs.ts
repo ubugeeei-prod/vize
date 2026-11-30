@@ -133,6 +133,56 @@ const toolingInputs = [
 ] satisfies TaskInput;
 
 /**
+ * Workspace crates that `vize check` reaches: the crates its command sources
+ * use and their normal/build dependency closure, optional ones included. A
+ * guard test recomputes it from the Cargo manifests, so a new dependency must
+ * be listed here.
+ */
+export const canonCheckCrates = [
+  "crates/vize_armature",
+  "crates/vize_atelier_core",
+  "crates/vize_atelier_dom",
+  "crates/vize_atelier_jsx",
+  "crates/vize_atelier_sfc",
+  "crates/vize_atelier_ssr",
+  "crates/vize_atelier_vapor",
+  "crates/vize_canon",
+  "crates/vize_carton",
+  "crates/vize_croquis",
+  "crates/vize_croquis_cf",
+  "crates/vize_curator",
+  "crates/vize_fresco",
+  "crates/vize_relief",
+  "davinci/vize_l0",
+  "davinci/vize_l0_derive",
+  "davinci/vize_l1",
+  "davinci/vize_l1_to_l2",
+  "davinci/vize_l2",
+  "davinci/vize_l2_to_l3",
+  "davinci/vize_l3",
+  "davinci/vize_l4",
+  "upstream/forks/lightningcss",
+  "upstream/forks/oxc_parser",
+  "upstream/forks/parcel_sourcemap",
+] as const;
+
+// What a source-built `vize check` run depends on: the CLI crate, every crate
+// the check command reaches, the Rust build inputs and the type-checker
+// packages the checked projects resolve.
+const canonCheckInputs = [
+  ".cargo/**",
+  "Cargo.toml",
+  "Cargo.lock",
+  "rust-toolchain.toml",
+  "crates/vize/Cargo.toml",
+  "crates/vize/build.rs",
+  "crates/vize/src/**",
+  ...canonCheckCrates.map((directory) => `${directory}/**`),
+  "tests/package.json",
+  "tools/support/compat/github/source-cli*",
+] satisfies TaskInput;
+
+/**
  * Cache inputs for the root task catalog.
  *
  * These groups are deliberately broad enough to protect correctness across the
@@ -185,17 +235,12 @@ export const cacheInputs = {
   // CLI and the provider helper verifies the complete frozen project first.
   toolingExperimentalRouter: [
     ".github/**",
-    ".cargo/**",
-    "Cargo.toml",
-    "Cargo.lock",
-    "rust-toolchain.toml",
-    "crates/vize_canon/**",
-    "crates/vize_corsa/**",
-    "crates/vize/src/commands/check*",
-    "crates/vize/src/commands/check/**",
+    ...canonCheckInputs,
     "tests/fixtures/typechecker/experimental-router-5.4/**",
-    "tools/support/compat/github/source-cli*",
   ],
+  // Canon contracts and the upstream authored-error oracle that run the
+  // source-built `vize check` (tooling-test-scopes.ts).
+  toolingCanonCheckOracle: canonCheckInputs,
   toolingPlans: ["docs/**", "tests/tooling/**"],
   toolingLedgers: ["docs/**", "tests/**", "tools/support/compat/fixtures/**"],
   toolingFixtureUnits: ["tools/support/compat/fixtures/**", "tests/_fixtures/**", "npm/**"],
@@ -263,6 +308,10 @@ export const cacheInputs = {
     "editors/**/package.json",
     "tools/support/release/**",
     "tools/commands/release/**",
+    // The shared entrypoint runtime of the release commands these tests spawn
+    // by path; a spawned command's imports never enter the test's closure.
+    "tools/support/command-runtime.ts",
+    "tools/support/command-invocation.ts",
     "tests/tooling/release/**",
     "tests/_fixtures/release/**",
     "docs/release/**",

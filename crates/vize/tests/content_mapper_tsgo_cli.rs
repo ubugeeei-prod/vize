@@ -65,6 +65,7 @@ mod reported_model_events_11390_11391;
 mod reported_model_props_11359;
 mod runtime_null_prop;
 mod runtime_required_wrappers;
+mod script_syntax_isolation;
 mod semantic_compile_errors_12522;
 mod setup_local_public_types;
 mod setup_verbatim_lines_12481;
@@ -88,6 +89,7 @@ mod typed_context_undefined;
 mod unicode_prop_bindings;
 mod unknown_options_10218;
 mod vfor_const_listener_narrowing_11973;
+mod vue27_dialect;
 mod with_defaults_undefined_13179;
 mod workspace_runtime_props_13110;
 

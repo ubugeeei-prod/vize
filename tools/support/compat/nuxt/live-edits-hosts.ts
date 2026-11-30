@@ -1,4 +1,4 @@
-// Stage the private Nuxt 3, Nuxt 4, Vapor and Vite+ consumers of the live-edit
+// Stage the private Nuxt 3, 4 and 5, Vapor and Vite+ consumers of the live-edit
 // campaign and start their own development servers.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -10,7 +10,7 @@ import { closeConsumer, freePort } from "./host-types.ts";
 import type { SourceBindingCustody } from "./source-binding.ts";
 
 export interface Cohort {
-  id: "nuxt3" | "nuxt4" | "nuxt-vapor" | "vite-plus";
+  id: "nuxt3" | "nuxt4" | "nuxt5" | "nuxt-vapor" | "vite-plus";
   /** The installed fixture whose exact dependency graph the cohort copies. */
   install: string;
   versions: Readonly<Record<string, string>>;
@@ -47,6 +47,20 @@ export const cohorts: readonly Cohort[] = [
     id: "nuxt4",
     install: "nuxt-component-modes",
     versions: { nuxt: "4.6.4", vue: "3.5.44", "@vizejs/nuxt": "0.691.0" },
+    layers: [project],
+    command: nuxtDev,
+    source: "app",
+    config: "nuxt.config.ts",
+    vapor: false,
+  },
+  {
+    id: "nuxt5",
+    install: "nuxt5-dev-runtime",
+    versions: {
+      nuxt: "5.0.0-2611031025-9496b7e",
+      vue: "3.5.44",
+      "@vizejs/nuxt": "0.676.0",
+    },
     layers: [project],
     command: nuxtDev,
     source: "app",
@@ -105,7 +119,8 @@ export function stageCohort(root: string, parent: string, cohort: Cohort): strin
   fs.mkdirSync(workspace);
   for (const [from, to] of cohort.layers)
     fs.cpSync(path.join(inputs, from), path.join(workspace, to), { recursive: true });
-  fs.copyFileSync(path.join(inputs, "note-block.mjs"), path.join(workspace, "note-block.mjs"));
+  for (const plugin of ["note-block.mjs", "host-plugins.mjs"])
+    fs.copyFileSync(path.join(inputs, plugin), path.join(workspace, plugin));
   const dependencies = Object.fromEntries(
     Object.entries(cohort.versions).filter(([name]) => !name.startsWith("@vizejs/")),
   );
@@ -150,32 +165,28 @@ export interface DevelopmentHost {
   running(): boolean;
 }
 
-export async function startHost(
-  cohort: Cohort,
+/** Start one server of a staged consumer in its own process group. */
+export function startServer(
+  command: readonly string[],
   workspace: string,
-  artifacts: string,
+  log: string,
+  port: number,
   environment: NodeJS.ProcessEnv,
-): Promise<DevelopmentHost> {
-  const port = await freePort();
-  const log = path.join(artifacts, "dev.log");
+): DevelopmentHost {
   const fd = fs.openSync(log, "w");
-  const server = spawn(
-    process.execPath,
-    [...cohort.command, "--host", "127.0.0.1", "--port", String(port)],
-    {
-      cwd: workspace,
-      env: {
-        ...process.env,
-        ...environment,
-        PATH: `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}`,
-        NO_COLOR: "1",
-        NUXT_TELEMETRY_DISABLED: "1",
-      },
-      stdio: ["ignore", fd, fd],
-      // `vp dev` runs Vite as its child, so the group is what stops the server.
-      detached: true,
+  const server = spawn(process.execPath, command, {
+    cwd: workspace,
+    env: {
+      ...process.env,
+      ...environment,
+      PATH: `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}`,
+      NO_COLOR: "1",
+      NUXT_TELEMETRY_DISABLED: "1",
     },
-  );
+    stdio: ["ignore", fd, fd],
+    // `vp` runs Vite as its child, so the group is what stops the server.
+    detached: true,
+  });
   fs.closeSync(fd);
   return {
     origin: `http://127.0.0.1:${port}`,
@@ -183,6 +194,17 @@ export async function startHost(
     log,
     running: () => server.exitCode === null && server.signalCode === null,
   };
+}
+
+export async function startHost(
+  cohort: Cohort,
+  workspace: string,
+  artifacts: string,
+  environment: NodeJS.ProcessEnv,
+): Promise<DevelopmentHost> {
+  const port = await freePort();
+  const command = [...cohort.command, "--host", "127.0.0.1", "--port", String(port)];
+  return startServer(command, workspace, path.join(artifacts, "dev.log"), port, environment);
 }
 
 /** The same source addon for every cohort, with a private call log per cohort. */

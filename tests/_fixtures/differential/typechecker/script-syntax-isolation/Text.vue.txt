@@ -1,0 +1,4 @@
+<script setup lang="ts">
+const icon = "💥"; const text = "open
+</script>
+<template><p>{{ 1 }}</p></template>

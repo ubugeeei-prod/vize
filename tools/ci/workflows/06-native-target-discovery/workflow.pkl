@@ -1,0 +1,46 @@
+import "../../lib/Actions.pkl" as ci
+
+// Smoke for the npm CLI's read-only `vize native devices` command on a host
+// that has Xcode and iOS simulators. Unit tests cover parsing and refusals;
+// this job only checks the real tools' output. It is not a required check.
+name = "Native target discovery"
+
+on {
+  pull_request {
+    paths = new Listing {
+      "npm/cli/src/cli.ts"
+      "npm/cli/src/native/**"
+      "tools/ci/workflows/06-native-target-discovery/**"
+      ".github/workflows/06-native-target-discovery.yml"
+    }
+  }
+  workflow_dispatch {}
+}
+
+permissions { contents = "read" }
+
+concurrency {
+  group = "native-target-discovery-${{ github.event.pull_request.number || github.ref }}"
+  `cancel-in-progress` = true
+}
+
+env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
+
+jobs {
+  smoke {
+    name = "Installed iOS simulators"
+    `runs-on` = ci.macos
+    `timeout-minutes` = 15
+    steps = new Listing {
+      ci.use(ci.checkout)
+      ci.workspaceVp()
+      ci.command("Install npm CLI dependencies", "node tools/support/github/vp-install.ts --filter './npm/cli...'")
+      new Dynamic {
+        name = "Pack the npm CLI"
+        `working-directory` = "npm/cli"
+        run = "vp pack"
+      }
+      ci.command("Discover installed simulators", "node tools/ci/workflows/06-native-target-discovery/scripts/smoke.ts")
+    }
+  }
+}

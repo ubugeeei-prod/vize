@@ -77,7 +77,7 @@ impl JsxSemanticTokensService {
             tokenize_expression(expr_text, content, start, 0, &mut tokens);
         }
 
-        tokens.sort_by_key(|token| (token.line, token.start));
+        AbsoluteToken::sort(&mut tokens);
         tokens
     }
 }

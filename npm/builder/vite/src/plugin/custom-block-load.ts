@@ -17,7 +17,8 @@ export interface CustomBlockLoadOptions {
 /**
  * Raw source for `?vue&type=<block>&index=N`, or `null` when `id` is not a
  * custom-block query. Style, script, and template queries stay on their own
- * paths. A `src` block reads that file and watches it.
+ * paths. A `src` block's module is that file, which is read and watched; an
+ * owner SFC still answers the request form earlier versions emitted.
  */
 export function loadCustomBlock(
   state: VizePluginState,
@@ -27,10 +28,14 @@ export function loadCustomBlock(
   const query = parseCustomBlockQuery(id);
   if (!query) return null;
   const request = classifyVitePluginRequest(id);
+  const ssr = !!options?.ssr;
+  if (query.src && !ownsSrcBlock(state, request, query.index, ssr)) {
+    const file = requestFile(state, id.slice(0, id.indexOf("?")).replace(/^\0/, ""));
+    return readSrcFile(state, file, `<${query.type} src>`, ssr, options?.addWatchFile);
+  }
   if (!request.isVueSfcPath) return null;
 
-  const owner = vueOwnerPath(state, request.path);
-  const ssr = !!options?.ssr;
+  const owner = requestFile(state, request.path);
   // Vite's own load then answers for an owner its `server.fs` rules refuse.
   if (!isServedFileAllowed(state, owner, ssr)) return null;
   const compiled = getCompiledStyleSource(state, owner, ssr);
@@ -40,7 +45,19 @@ export function loadCustomBlock(
   return { code: block.content, map: null };
 }
 
-function vueOwnerPath(state: VizePluginState, requestPath: string): string {
+/** The SFC a request names holds a `src` block at `index`: a request of earlier versions. */
+function ownsSrcBlock(
+  state: VizePluginState,
+  request: ReturnType<typeof classifyVitePluginRequest>,
+  index: number,
+  ssr: boolean,
+): boolean {
+  if (!request.isVueSfcPath) return false;
+  const compiled = getCompiledStyleSource(state, requestFile(state, request.path), ssr);
+  return !!compiled?.customBlocks?.[index]?.src;
+}
+
+function requestFile(state: VizePluginState, requestPath: string): string {
   const owner = requestPath.startsWith("/@fs/") ? requestPath.slice("/@fs".length) : requestPath;
   if (owner.startsWith("/") && !fs.existsSync(owner)) {
     const projectPath = path.resolve(state.root, owner.slice(1));
@@ -58,18 +75,29 @@ function loadSrcBlock(
   addWatchFile: ((file: string) => void) | undefined,
 ): { code: string; map: null } {
   const blockPath = withoutVerbatimPrefix(path.resolve(path.dirname(owner), block.src ?? ""));
-  if (!isServedFileAllowed(state, blockPath, ssr)) {
+  const label = `<${blockType} src="${block.src}">`;
+  return readSrcFile(state, blockPath, label, ssr, addWatchFile, ` in ${owner}`);
+}
+
+/** The raw text of a custom block's `src` file, which the dev server must be allowed to read. */
+function readSrcFile(
+  state: VizePluginState,
+  file: string,
+  label: string,
+  ssr: boolean,
+  addWatchFile: ((file: string) => void) | undefined,
+  where = "",
+): { code: string; map: null } {
+  if (!isServedFileAllowed(state, file, ssr)) {
     throw new Error(
-      `[vize] Custom block <${blockType} src="${block.src}"> is outside the files the dev server may read (resolved: ${blockPath}) in ${owner}. See Vite's server.fs.allow.`,
+      `[vize] Custom block ${label} is outside the files the dev server may read (resolved: ${file})${where}. See Vite's server.fs.allow.`,
     );
   }
-  addWatchFile?.(blockPath);
-  state.server?.watcher.add(blockPath);
+  addWatchFile?.(file);
+  state.server?.watcher.add(file);
   try {
-    return { code: fs.readFileSync(blockPath, "utf8"), map: null };
+    return { code: fs.readFileSync(file, "utf8"), map: null };
   } catch {
-    throw new Error(
-      `[vize] Custom block <${blockType} src="${block.src}"> not found (resolved: ${blockPath}) in ${owner}`,
-    );
+    throw new Error(`[vize] Custom block ${label} not found (resolved: ${file})${where}`);
   }
 }

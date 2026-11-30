@@ -257,8 +257,7 @@ where
         if !sources.is_loaded(&path) {
             // Load the files this scan can still pop, in pop order, at once;
             // later pops and other scans of this pass reuse them.
-            let mut next = queue.iter().collect::<Vec<_>>();
-            next.sort_unstable_by(|left, right| right.cmp(left));
+            let next = route_graph::in_pop_order(&queue);
             let remaining = budget.max_files - work.files;
             sources.prefetch(
                 std::iter::once(&path).chain(

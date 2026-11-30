@@ -101,6 +101,17 @@ pub(in crate::ide) fn analyzed_for_completion<'a>(
     analyzed_at(ctx, true)
 }
 
+/// Map another token in this request's original Pug source through its cached map.
+#[cfg(feature = "native")]
+pub(in crate::ide) fn source_offset_to_html(
+    ctx: &IdeContext<'_>,
+    source_offset: usize,
+) -> Option<u32> {
+    let scope = scope(ctx)?;
+    let local = u32::try_from(source_offset.checked_sub(scope.start)?).ok()?;
+    scope.template.map.verbatim_offset_to_html(local)
+}
+
 fn analyzed_at<'a>(ctx: &'a IdeContext<'_>, completion: bool) -> Option<(&'a Croquis, u32)> {
     let scope = scope(ctx)?;
     let local = u32::try_from(ctx.offset.checked_sub(scope.start)?).ok()?;

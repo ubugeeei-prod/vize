@@ -175,10 +175,7 @@ impl ServerState {
                 affected.push(root.into());
             }
         }
-        affected.sort_by(|a, b| {
-            (&a.root, a.inferred, &a.tsconfig).cmp(&(&b.root, b.inferred, &b.tsconfig))
-        });
-        affected.dedup();
+        super::ProjectContextKey::sort_dedup(&mut affected);
         ConfigEventScope {
             affected,
             confirmations: Vec::new(),
