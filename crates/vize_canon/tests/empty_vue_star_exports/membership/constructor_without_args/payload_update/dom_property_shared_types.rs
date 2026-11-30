@@ -82,7 +82,11 @@ mod tests {
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
                 let current = fs::read_to_string(support::repository().join(path)).unwrap();
-                (file, current)
+                // The newer layers are peeled first.
+                (
+                    file,
+                    super::super::instance_props::source_before(path, current),
+                )
             })
             .collect();
         let preambles = record["compiledPreambles"].as_array().unwrap();

@@ -73692,6 +73692,96 @@
       }
     },
     {
+      "id": "typechecker/tsx-required-spread-keys/optional-kebab-and-union-keys",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "tsx-required-spread-keys/tsconfig.json.txt",
+          "role": "strict-tsx-content-mapper-config",
+          "sha256": "55637d38a4a56a8ae111408268920c2e7f098fed56a369506386b433d254451f"
+        },
+        {
+          "path": "tsx-required-spread-keys/tsconfig.exact.json.txt",
+          "role": "exact-optional-content-mapper-config",
+          "sha256": "9656561e46a1b1209afea30b456835daca2ed7b80434961d0b95910221799fea"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/ClassProps.vue.txt",
+          "role": "fallthrough-named-union-props-component",
+          "sha256": "d51a7ad12f6a70336b3b8607ea3a33f1f6db33922a1b8db7ce0cb5d7929f00b0"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/KebabProps.vue.txt",
+          "role": "required-camel-prop-component",
+          "sha256": "1dbe99a1400d5a0323539402b268ae48b7405bf43da4a234276ed9b82c333360"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/KindProps.vue.txt",
+          "role": "discriminated-union-props-component",
+          "sha256": "321efb1e5e18a3aaf72be2b3cd98191d70098084e96c2be80753d3249f9c9d0d"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/RequiredProps.vue.txt",
+          "role": "required-and-optional-props-component",
+          "sha256": "8014dac5199cf1047008953f9c5a7a998f51415a30b666a4bc1e0766c1783290"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/SizeProps.vue.txt",
+          "role": "shared-literal-union-props-component",
+          "sha256": "e4e604873d6ffd3f97858ea2bd15afc7e6847fe800ba86e38da40c1cd13d3065"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/UnionProps.vue.txt",
+          "role": "union-props-component",
+          "sha256": "707b7d1b4f2c9f0448f2dc0eb732290fd1a853aec327f9f1e027465393dc7674"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/use.tsx.txt",
+          "role": "issue-authored-tsx-required-spread-keys-regression",
+          "sha256": "0efa7e707d05557efe30d3bbee277560e479d1553477e823387eacd8f4870728"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/BigintProps.vue.txt",
+          "role": "bigint-discriminated-union-props-component",
+          "sha256": "d380009a0baf9237f7dc8b65310879848c7cec04837d9188f5901096ff2d1a73"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/SymbolProps.vue.txt",
+          "role": "unique-symbol-discriminated-union-props-component",
+          "sha256": "decadd3916d94fbbf80ed165857735a140ad21cc273f1de4418dfa27d3347f32"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/keys.ts.txt",
+          "role": "unique-symbol-discriminant-module",
+          "sha256": "e598250d5409f8f7fac2a7e8a8cf312896240175d0c3a3f56c08fb8d29423f57"
+        },
+        {
+          "path": "tsx-required-spread-keys/src/ClassNumberProps.vue.txt",
+          "role": "member-declared-class-union-props-component",
+          "sha256": "43b281e049a820692bba7f259afe551e18283bae9aec0b3dca2db5e1cec05c98"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx"
+            ],
+            "selector": "content_mapper_tsgo_cli::tsx_required_spread_keys::standard_tsgo_checks_required_props_through_spread_and_kebab_keys; TSX optional-keyed spreads into required props are rejected as in vue-tsc 3.3.14, kebab keys are accepted and checked as their camelized props (vue-tsc rejects them), and undiscriminated union-props components accept attributes from several members, each value checked against the members declaring it, under both exactOptionalPropertyTypes modes. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/tsx-script-syntax-projection/typescript-only-syntax",
       "state": "active",
       "targets": [

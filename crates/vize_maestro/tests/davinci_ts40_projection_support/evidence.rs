@@ -2,6 +2,7 @@
 mod authored_component_infer;
 mod component_metadata;
 mod constructor_noinfer_return;
+mod jsx_required_keys;
 mod jsx_union_spread;
 mod mixed_vue2;
 mod receipt;
@@ -282,8 +283,8 @@ fn public_instance_slot_packets_remain_authenticated() {
     capture_golden("options-api-slots.record", &record);
     assert_eq!(
         record.as_str(),
-        shared_dom_types::slots(jsx_union_spread::slots(unextracted_options_props::slots(
-            unowned_successor
+        jsx_required_keys::slots(shared_dom_types::slots(jsx_union_spread::slots(
+            unextracted_options_props::slots(unowned_successor)
         )))
     );
 }

@@ -128,7 +128,6 @@ type $FallthroughAttrs<Owned = {}> = { class?: unknown; style?: unknown } & {
     $DomListenerProps,
     keyof Owned
   >;
-// Match Vue's public prop contract, including runtime-core module augmentations.
 type $PublicComponentInputProps = import("vue").VNodeProps &
   import("vue").AllowedComponentProps &
   import("vue").ComponentCustomProps;
@@ -169,36 +168,14 @@ type $ComponentInputProps<T, Declared = {}> = T extends unknown
       $FallthroughAttrs<T & Declared> &
       $PublicComponentInputProps
   : never;
-type $MissingRequiredInputKeys<
-  T,
-  Authored,
-  K extends $RequiredKeys<T> & string = $RequiredKeys<T> & string,
-> = K extends unknown
-  ? K extends keyof Authored
+type $MissingRequiredInputKeys<T, A, K = $RequiredKeys<T>> = K extends string
+  ? K extends keyof A
     ? never
-    : $KebabCase<K> extends keyof Authored
+    : $KebabCase<K> extends keyof A
       ? never
       : K
   : never;
-type $IsPropKeyUnion<T, U = T> = T extends unknown ? ([U] extends [T] ? false : true) : false;
-type $IsSinglePropKey<T> = [T] extends [never]
-  ? false
-  : $IsPropKeyUnion<T> extends true
-    ? false
-    : true;
-type $RelaxedDynamicUnionExtra<T, Declared, Authored, K extends keyof Authored> = [
-  keyof Declared,
-] extends [never]
-  ? $IsSinglePropKey<$RequiredKeys<T>> extends true
-    ? K extends string
-      ? K extends `on${string}`
-        ? false
-        : Authored[K] extends true
-          ? false
-          : true
-      : false
-    : false
-  : false;
+type $IsPropKeyUnion<T, U = T> = T extends unknown ? (U extends T ? false : true) : false;
 type $ExtraInputKeys<_T, _Declared, Authored, Allowed> = Exclude<keyof Authored, keyof Allowed>;
 type $ComponentMissingInputGuard<T, Authored> = T extends unknown
   ? [$MissingRequiredInputKeys<T, Authored>] extends [never]
@@ -210,24 +187,17 @@ type $ComponentMissingInputGuard<T, Authored> = T extends unknown
         };
       }
   : never;
-type $ComponentInputGuardFor<T, Declared, Authored, Allowed> = [
-  $MissingRequiredInputKeys<T, Authored> | $ExtraInputKeys<T, Declared, Authored, Allowed>,
-] extends [never]
+type $ComponentInputGuardFor<
+  T,
+  D,
+  A,
+  B,
+  M = $MissingRequiredInputKeys<T, A>,
+  X = $ExtraInputKeys<T, D, A, B>,
+> = [M | X] extends [never]
   ? {}
-  : {
-      readonly __vizeInvalidComponentProps: {
-        readonly missing: $MissingRequiredInputKeys<T, Authored>;
-        readonly extra: $ExtraInputKeys<T, Declared, Authored, Allowed>;
-      };
-    };
-type $ComponentInputGuard<T, Declared, Authored> =
-  $UsePublicInstance<Authored> extends true
-    ? {}
-    : T extends unknown
-      ? $ComponentInputGuardFor<T, Declared, Authored, $ComponentInputProps<T, Declared>>
-      : never;
-type $ComponentInputFor<T, Declared, Authored, Allowed> = Allowed &
-  $ComponentInputGuardFor<T, Declared, Authored, Allowed>;
+  : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X } };
+type $ComponentInputFor<T, D, A, B> = B & $ComponentInputGuardFor<T, D, A, B>;
 type $ComponentInput<T, Declared, Authored> =
   $UsePublicInstance<Authored> extends true
     ? $ComponentInputProps<T, Declared>
@@ -235,9 +205,46 @@ type $ComponentInput<T, Declared, Authored> =
       ? $ComponentInputFor<T, Declared, Authored, $ComponentInputProps<T, Declared>>
       : never;
 type $AuthoredKeyWitness<T> = { [K in keyof T]: unknown };
-// Constructor arguments (templates, `new`) bind `Authored`; TSX binds `Jsx` through `$props` (#11629).
-// `Src` is the TSX attribute type; each member of a union of spreads may also meet the declared props.
-type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown> =
+type $JsxWeakKeys<T, A, K = $RequiredKeys<T>> = K extends string
+  ? A extends { [P in K]: unknown }
+    ? never
+    : A extends { [P in $KebabCase<K>]: unknown }
+      ? never
+      : K
+  : never;
+type $IsUnit<T> = [T] extends [string | number | bigint | boolean | symbol | null | undefined]
+  ? [Extract<string | number | bigint | symbol, T>] extends [never]
+    ? true
+    : false
+  : false;
+type $JsxStrict<T, K = keyof T> = string extends (T extends unknown ? keyof T : never)
+  ? unknown
+  : K extends keyof T
+    ? true extends $IsPropKeyUnion<T extends unknown ? [T[K]] : never>
+      ? true extends (T extends unknown ? $IsUnit<T[K]> : never)
+        ? unknown
+        : never
+      : never
+    : never;
+type $ComponentInputGuard<
+  T,
+  D,
+  A,
+  U,
+  X = Exclude<keyof A, keyof $ComponentInputProps<T, D>>,
+  M = $MissingRequiredInputKeys<T, A>,
+  O = $JsxWeakKeys<T, A>,
+  W = U extends unknown ? U & $KebabProps<U> : never,
+> = [M | (X extends $JsxStrict<U> ? X : never)] extends [never]
+  ? [X | O] extends [never]
+    ? {}
+    : {
+        [P in X & string]?:
+          | (W extends unknown ? (P extends keyof W ? W[P] : never) : never)
+          | undefined;
+      } & Pick<T, O & keyof T>
+  : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X } };
+type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U = T> =
   $IsAny<Authored> extends true
     ? I
     : $IsUnknown<Authored> extends true
@@ -245,7 +252,7 @@ type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown> =
         ? I
         : $ReplaceComponentProps<
             O,
-            [Src] extends [unknown]
+            keyof Src extends keyof any
               ?
                   | (Pick<
                       $AuthoredKeyWitness<Jsx>,
@@ -253,16 +260,19 @@ type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown> =
                         ($IsAny<Declared & $PublicComponentInputProps> extends true
                           ? never
                           : T extends unknown
-                            ?
-                                | keyof Partial<T>
-                                | keyof Partial<$KebabProps<T>>
-                                | keyof Declared
-                                | keyof $FallthroughAttrs
-                                | keyof $PublicComponentInputProps
+                            ? keyof $ComponentInputProps<T, Declared>
                             : never)
                     > &
                       (T extends unknown
-                        ? $ComponentInputProps<T, Declared> & $ComponentInputGuard<T, Declared, Jsx>
+                        ? $ComponentInputProps<T, Declared> &
+                            {
+                              [K in 0 as Jsx extends 0 ? 0 : 0]: $ComponentInputGuard<
+                                T,
+                                Declared,
+                                Jsx,
+                                U
+                              >;
+                            }[0]
                         : never))
                   | (true extends $IsPropKeyUnion<Src>
                       ? T extends unknown
@@ -374,15 +384,16 @@ export type {
   $ComponentInputProps,
   $MissingRequiredInputKeys,
   $IsPropKeyUnion,
-  $IsSinglePropKey,
-  $RelaxedDynamicUnionExtra,
   $ExtraInputKeys,
   $ComponentMissingInputGuard,
   $ComponentInputGuardFor,
-  $ComponentInputGuard,
   $ComponentInputFor,
   $ComponentInput,
   $AuthoredKeyWitness,
+  $JsxWeakKeys,
+  $IsUnit,
+  $JsxStrict,
+  $ComponentInputGuard,
   $ComponentInstanceFor,
   $IsUnknown,
   $UsePublicInstance,
