@@ -37,6 +37,10 @@ import {
 import { baselineParserIntentionalReason } from "./parser_intentional.ts";
 import { ruleSemanticsBaselineReason } from "./rule_semantics_intentional.ts";
 import {
+  runtimeContractBaselineReason,
+  runtimeContractPatinaReason,
+} from "./runtime_contract_intentional.ts";
+import {
   templateRefIsOtherwiseUnread,
   templateRefPatinaReason,
 } from "./template_ref_intentional.ts";
@@ -244,6 +248,8 @@ export function baselineIntentionalReason(
   source?: string | null,
 ): string | null {
   if (source !== undefined && source !== null) {
+    const runtime = runtimeContractBaselineReason(finding, source);
+    if (runtime !== null) return runtime;
     const parser = baselineParserIntentionalReason(finding, source);
     if (parser !== null) return parser;
     const semantics = ruleSemanticsBaselineReason(finding, source);
@@ -633,6 +639,8 @@ export function patinaIntentionalReason(
   source: string,
   project?: string,
 ): string | null {
+  const runtime = runtimeContractPatinaReason(finding, source);
+  if (runtime !== null) return runtime;
   if (hasUtsScript(source))
     return "Patina preserves linting for Vue files with UTS scripts; vue-eslint-parser rejects the UTS block before eslint-plugin-vue can run mapped rules.";
   if (project !== undefined) {

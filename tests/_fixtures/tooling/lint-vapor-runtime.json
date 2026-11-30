@@ -1,0 +1,26 @@
+{
+  "schema": "vize.lintVaporRuntime.v1",
+  "producer": {
+    "package": "@vue/compiler-sfc",
+    "version": "3.6.0-beta.10",
+    "options": {
+      "id": "vize-vapor-lint"
+    }
+  },
+  "cases": [
+    {
+      "filename": "VaporComp.vue",
+      "sourceUrl": "https://github.com/vuejs/core/blob/3adb225775c9b28223a56e07f7a2f874b6fbb138/packages-private/vapor-e2e-test/transition-group/components/VaporComp.vue",
+      "sourceSha256": "91837afaa9f95537783ebadd8157708deb864bf68e4afcb51c2d7968802aabe4",
+      "source": "<script vapor>\nconst msg = 'vapor comp'\n</script>\n\n<template>\n  <div>\n    <slot />\n  </div>\n</template>\n",
+      "compiled": "const msg = 'vapor comp'\n\nexport default {\n  __name: 'VaporComp',\n  __multiRoot: false,\n  __vapor: true,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\n\nconst __returned__ = { msg }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}"
+    },
+    {
+      "filename": "Comp.vue",
+      "sourceUrl": "https://github.com/vuejs/vue-jsx-vapor/blob/817e137c2847c7e4cca7d283637660f176060453/playground/src/Comp.vue",
+      "sourceSha256": "2d6e0ba8d645f03266ee560236963a3552c522d81b81cb1f105660fe9f108929",
+      "source": "<script vapor lang=\"tsx\">\ndefineRender(<legend>Component</legend>)\n</script>\n",
+      "compiled": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'Comp',\n  setup(__props, { expose: __expose }) {\n  __expose();\n\ndefineRender(<legend>Component</legend>)\n\nconst __returned__ = {  }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n})"
+    }
+  ]
+}
