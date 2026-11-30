@@ -69,25 +69,26 @@ pub(crate) struct Analyzed<'a> {
 pub(crate) fn analyze<'a>(element: &Element<'a>, in_v_pre: bool) -> Analyzed<'a> {
     let mut forms = StdVec::with_capacity(element.open.attrs.len());
     let mut static_is = None;
+    // The structural reading rides the classification, so no name is
+    // split a second time. Inside a `v-pre` subtree it stays empty.
+    let mut read = Structure::NONE;
     for (index, attr) in element.open.attrs.iter().enumerate() {
         let form = classify(attr.name.text);
-        if static_is.is_none() && attr.name.text == "is" && matches!(form, AttrForm::Static) {
-            static_is = Some(index);
+        match &form {
+            AttrForm::Static => {
+                if static_is.is_none() && attr.name.text == "is" {
+                    static_is = Some(index);
+                }
+            }
+            AttrForm::Directive(directive) => {
+                if !in_v_pre {
+                    read.note(index, directive.head);
+                }
+            }
         }
         forms.push(form);
     }
-    // The forms already carry every directive head, so the structural
-    // reading does not split the names again.
-    let read = structure_of_heads(
-        forms
-            .iter()
-            .enumerate()
-            .filter_map(|(index, form)| match form {
-                AttrForm::Directive(directive) => Some((index, directive.head)),
-                AttrForm::Static => None,
-            }),
-        in_v_pre,
-    );
+    let read = read.finish();
     let mut analyzed = Analyzed {
         forms,
         branch: read.branch,
@@ -187,32 +188,30 @@ pub(crate) fn template_unwraps(element: &Element<'_>, slot_spelling: bool) -> bo
 /// authored as. On the element that opens the subtree the structural
 /// directives are forgotten while its other spellings stand.
 pub fn structure(element: &Element<'_>, in_v_pre: bool) -> Structure {
-    structure_of_heads(
-        element
-            .open
-            .attrs
-            .iter()
-            .enumerate()
-            .filter_map(|(index, attr)| Some((index, split_head(attr.name.text)?.head))),
-        in_v_pre,
-    )
+    if in_v_pre {
+        return Structure::NONE;
+    }
+    let mut read = Structure::NONE;
+    for (index, attr) in element.open.attrs.iter().enumerate() {
+        if let Some(split) = split_head(attr.name.text) {
+            read.note(index, split.head);
+        }
+    }
+    read.finish()
 }
 
-/// The structural reading of one element's directive heads, each with its
-/// attribute index, in authored order.
-fn structure_of_heads(heads: impl Iterator<Item = (usize, Head)>, in_v_pre: bool) -> Structure {
-    let none = Structure {
+impl Structure {
+    /// The reading of an element without structural directives.
+    const NONE: Self = Self {
         branch: None,
         vfor: None,
         opens_v_pre: false,
         slot_spelling: false,
         v_pre: None,
     };
-    if in_v_pre {
-        return none;
-    }
-    let mut read = none;
-    for (index, head) in heads {
+
+    /// Note one directive head at its attribute index, in authored order.
+    fn note(&mut self, index: usize, head: Head) {
         let kind = match head {
             Head::If => Some(BranchKind::If),
             Head::ElseIf => Some(BranchKind::ElseIf),
@@ -220,26 +219,30 @@ fn structure_of_heads(heads: impl Iterator<Item = (usize, Head)>, in_v_pre: bool
             _ => None,
         };
         if let Some(kind) = kind
-            && read.branch.is_none()
+            && self.branch.is_none()
         {
-            read.branch = Some((index, kind));
+            self.branch = Some((index, kind));
         }
         match head {
-            Head::For if read.vfor.is_none() => read.vfor = Some(index),
-            Head::Pre if read.v_pre.is_none() => read.v_pre = Some(index),
-            Head::Slot => read.slot_spelling = true,
+            Head::For if self.vfor.is_none() => self.vfor = Some(index),
+            Head::Pre if self.v_pre.is_none() => self.v_pre = Some(index),
+            Head::Slot => self.slot_spelling = true,
             _ => {}
         }
     }
-    if read.v_pre.is_some() {
-        // On the opening element the tokenizer had not yet entered
-        // `v-pre` when it read these attributes, so they arrive split and
-        // the element lowering rebuilds each name from the parts.
-        read.opens_v_pre = true;
-        read.branch = None;
-        read.vfor = None;
+
+    /// Close the reading after every head is noted.
+    fn finish(mut self) -> Self {
+        if self.v_pre.is_some() {
+            // On the opening element the tokenizer had not yet entered
+            // `v-pre` when it read these attributes, so they arrive split and
+            // the element lowering rebuilds each name from the parts.
+            self.opens_v_pre = true;
+            self.branch = None;
+            self.vfor = None;
+        }
+        self
     }
-    read
 }
 
 impl<'a> Analyzed<'a> {

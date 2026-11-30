@@ -92,29 +92,28 @@ pub enum DirectiveKind {
 impl DirectiveKind {
     /// The directive a full `v-` head spells, from its name without `v-`.
     ///
-    /// Byte patterns select on the length and then each byte, so no head
-    /// compares through `memcmp`. The selection always inlines: the L1→L2
-    /// head split calls it for every full spelling, and an outlined call
-    /// turned that split from a leaf into a function that saves registers
-    /// on every attribute name, shorthands included.
+    /// Always inlined: the L1→L2 head split selects through it for every
+    /// full spelling, and an outlined call turned that split from a leaf into
+    /// a function that saves registers on every attribute name, shorthands
+    /// included.
     #[inline(always)]
     pub fn from_full_name(name: &str) -> Self {
-        match name.as_bytes() {
-            [b'i', b'f'] => Self::If,
-            [b'e', b'l', b's', b'e', b'-', b'i', b'f'] => Self::ElseIf,
-            [b'e', b'l', b's', b'e'] => Self::Else,
-            [b'f', b'o', b'r'] => Self::For,
-            [b'm', b'o', b'd', b'e', b'l'] => Self::Model,
-            [b's', b'l', b'o', b't'] => Self::Slot,
-            [b'b', b'i', b'n', b'd'] => Self::Bind,
-            [b'o', b'n'] => Self::On,
-            [b'h', b't', b'm', b'l'] => Self::Html,
-            [b't', b'e', b'x', b't'] => Self::Text,
-            [b's', b'h', b'o', b'w'] => Self::Show,
-            [b'c', b'l', b'o', b'a', b'k'] => Self::Cloak,
-            [b'o', b'n', b'c', b'e'] => Self::Once,
-            [b'p', b'r', b'e'] => Self::Pre,
-            [b'm', b'e', b'm', b'o'] => Self::Memo,
+        match name {
+            "if" => Self::If,
+            "else-if" => Self::ElseIf,
+            "else" => Self::Else,
+            "for" => Self::For,
+            "model" => Self::Model,
+            "slot" => Self::Slot,
+            "bind" => Self::Bind,
+            "on" => Self::On,
+            "html" => Self::Html,
+            "text" => Self::Text,
+            "show" => Self::Show,
+            "cloak" => Self::Cloak,
+            "once" => Self::Once,
+            "pre" => Self::Pre,
+            "memo" => Self::Memo,
             _ => Self::Custom,
         }
     }
