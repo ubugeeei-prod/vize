@@ -7,6 +7,7 @@
 //! position inputs, then the VNode writer only applies the few position-local
 //! masks (`v-for`, `v-once`, `v-memo`).
 
+mod names;
 mod storage;
 #[cfg(test)]
 mod tests;
@@ -158,6 +159,7 @@ pub(super) fn binding_patch_facts<'a>(
     }
     let mut flag = 0i32;
     let mut dynamic_props = StdVec::new();
+    let mut seen = names::DynamicNames::default();
     for binding in bindings.iter() {
         match binding {
             BindingOp::Bind(bind) => match bind_name(bind) {
@@ -204,10 +206,7 @@ pub(super) fn binding_patch_facts<'a>(
                             else {
                                 continue;
                             };
-                            let owned = String::from(key.as_str());
-                            if !dynamic_props.contains(&owned) {
-                                dynamic_props.push(owned);
-                            }
+                            seen.push(&mut dynamic_props, String::from(key.as_str()));
                             if has_prop_modifier(bind) {
                                 flag |= 32;
                             }
@@ -230,14 +229,12 @@ pub(super) fn binding_patch_facts<'a>(
                 let Ok(key) = super::on::event_key_for(on, !is_component) else {
                     continue;
                 };
-                if !handler_is_constant(on) && !handler_is_cached(on) {
-                    flag |= 8;
-                    if !dynamic_props.contains(&key) {
-                        dynamic_props.push(key.clone());
-                    }
-                }
                 if !is_component && super::on::needs_hydration(key.as_str(), on) {
                     flag |= 32;
+                }
+                if !handler_is_constant(on) && !handler_is_cached(on) {
+                    flag |= 8;
+                    seen.push(&mut dynamic_props, key);
                 }
             }
             BindingOp::Model(model) => {
