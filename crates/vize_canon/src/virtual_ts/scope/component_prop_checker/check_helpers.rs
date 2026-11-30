@@ -234,8 +234,11 @@ fn append_prop_check_helpers_text(
     ts.push_str(
         "  type $StaticRawProps<C> = C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? $PublicProps<C> : __P : $PublicProps<C>;\n",
     );
+    // The last constructor of an intersection (Nuxt's `IslandComponent<T>`)
+    // answers for the component. One without the marker infers `unknown`: the
+    // component's own static marker then holds its props.
     ts.push_str(
-        "  type $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? $IsAny<__P> extends true ? false : true : false : false;\n",
+        "  type $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;\n",
     );
     ts.push_str(
         "  type $HasStaticRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? false : true : false : false;\n",
