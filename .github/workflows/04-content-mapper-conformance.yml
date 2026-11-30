@@ -10,7 +10,7 @@ on:
       targeted-test:
         description: "Run the full suite, generic body-error cohort, or reported library component regressions"
         type: choice
-        options: [full, generic-body-error, reported-library-components]
+        options: [ full, generic-body-error, reported-library-components ]
         default: full
       expected-source-sha:
         description: "Exact reviewed source for the targeted mode"
@@ -147,6 +147,7 @@ jobs:
           name: content-mapper-owner-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             target/vize-tests/content-mapper-directive-owners
+            crates/vize/tests/content_mapper_tsgo_cli/snapshots/*.snap.new
             target/vize-tests/content-mapper-quoted-generic-parameters
             ${{ runner.temp }}/content-mapper-native-host.json
             ${{ runner.temp }}/content-mapper-editor-stress

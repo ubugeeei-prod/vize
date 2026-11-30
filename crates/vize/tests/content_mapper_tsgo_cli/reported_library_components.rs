@@ -28,6 +28,7 @@ fn augmented_listeners_and_installed_generic_slots_keep_their_contracts() {
     };
     let cases = workspace_root().join("target/vize-tests/tests");
     std::fs::create_dir_all(&cases).unwrap();
+    let mut invalid_outputs = Vec::new();
     for (issue, file, from, to) in [
         (
             14177,
@@ -55,7 +56,7 @@ fn augmented_listeners_and_installed_generic_slots_keep_their_contracts() {
         assert_success(&check_project(&tsgo, project.path(), "tsconfig.vize.json"));
         let target = project.path().join(file);
         let original = std::fs::read_to_string(&target).unwrap();
-        assert!(original.contains(from));
+        assert_eq!(original.matches(from).count(), 1);
         std::fs::write(&target, original.replace(from, to)).unwrap();
         let wrong = check_project(&tsgo, project.path(), "tsconfig.vize.json");
         assert!(
@@ -63,13 +64,12 @@ fn augmented_listeners_and_installed_generic_slots_keep_their_contracts() {
             "invalid control must fail: {}",
             output_text(&wrong)
         );
-        let stdout = std::str::from_utf8(&wrong.stdout).unwrap();
-        assert!(
-            stdout.contains(if issue == 14177 { "TS2353" } else { "TS2345" }),
-            "{}",
-            output_text(&wrong)
-        );
+        invalid_outputs.push(format!("Issue #{issue}\n{}", output_text(&wrong)));
         std::fs::write(&target, original).unwrap();
         assert_success(&check_project(&tsgo, project.path(), "tsconfig.vize.json"));
     }
+    insta::assert_snapshot!(
+        "reported_library_invalid_inputs",
+        invalid_outputs.join("\n")
+    );
 }

@@ -166,6 +166,7 @@ steps = new Listing {
       name = "content-mapper-owner-${{ github.run_id }}-${{ github.run_attempt }}"
       path = """
       target/vize-tests/content-mapper-directive-owners
+      crates/vize/tests/content_mapper_tsgo_cli/snapshots/*.snap.new
       target/vize-tests/content-mapper-quoted-generic-parameters
       ${{ runner.temp }}/content-mapper-native-host.json
       ${{ runner.temp }}/content-mapper-editor-stress
