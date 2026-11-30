@@ -20,10 +20,12 @@ use super::type_references::{
 
 mod augmentation_imports;
 mod content_mapper;
+mod installed_references;
 mod realpaths;
 mod top_level;
 
 pub(crate) use augmentation_imports::AugmentationImports;
+pub(crate) use installed_references::installed_reference_declarations;
 
 pub(crate) use content_mapper::{
     collect_content_mapper_ambient_declarations, collect_selected_nuxt_import_manifests,
@@ -407,23 +409,6 @@ fn reference_path_declaration_files(
                 && is_declaration_file(&resolved)
                 && resolved.is_file())
             .then_some(resolved)
-        })
-        .collect()
-}
-
-/// The installed declarations the `/// <reference path>` lines of `path` name.
-/// [`reference_path_declaration_files`] leaves these out of mirrored inputs.
-pub(crate) fn installed_reference_declarations(path: &Path) -> Vec<PathBuf> {
-    let (Some(base_dir), Ok(content)) = (path.parent(), fs::read_to_string(path)) else {
-        return Vec::new();
-    };
-    reference_directive_lines(&content)
-        .filter_map(reference_path_attribute)
-        .map(|reference| normalize_input_path(&base_dir.join(reference)))
-        .filter(|path| {
-            path_has_component(path, NODE_MODULES_DIR)
-                && is_declaration_file(path)
-                && path.is_file()
         })
         .collect()
 }
