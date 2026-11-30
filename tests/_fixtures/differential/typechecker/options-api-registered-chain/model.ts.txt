@@ -1,0 +1,1 @@
+export interface Entity { id: number; label: string; details: { rank: number } }

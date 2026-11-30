@@ -1,5 +1,5 @@
 //! Read the original file-rename visitor's literals from retained syntax.
-use super::{ModuleSpecifierCollector, SourceType, Visit, script_source_type};
+use super::{ModuleSpecifierCollector, SourceType, script_source_type};
 use crate::source_project::{ScriptModuleSpecifier, ScriptQueryProducts};
 use memchr::memmem::Finder;
 use std::sync::LazyLock;
@@ -20,7 +20,7 @@ impl ScriptQueryProducts {
 
     pub(crate) fn read_specifiers(&mut self, syntax: &AuthoredProgram<'_>) {
         let mut collector = ModuleSpecifierCollector::default();
-        collector.visit_program(&syntax.parsed().program);
+        collector.collect(&syntax.parsed().program);
         let base = syntax.block().start();
         self.module_specifiers
             .extend(
@@ -104,7 +104,7 @@ impl ScriptQueryProducts {
             )
             .parse();
             let mut collector = ModuleSpecifierCollector::default();
-            collector.visit_program(&parsed.program);
+            collector.collect(&parsed.program);
             selected.extend(
                 collector
                     .specifiers

@@ -1,9 +1,7 @@
 //! Collect file-absolute occurrences directly into the editor's response.
 use super::{AuthoredProgram, ScriptModuleSpecifier, ScriptQueryProducts, Span};
-use oxc_ast::ast::{
-    Argument, CallExpression, Expression, ImportExpression, Program, StringLiteral, TSImportType,
-};
-use oxc_ast_visit::{Visit, walk};
+use crate::ast_hooks::{self, Next, Node};
+use oxc_ast::ast::{Argument, Expression, Program, StringLiteral};
 
 struct AuthoredSpecifiers<'a> {
     out: &'a mut ScriptQueryProducts,
@@ -22,27 +20,26 @@ impl AuthoredSpecifiers<'_> {
     }
 }
 
-impl<'a> Visit<'a> for AuthoredSpecifiers<'_> {
-    fn visit_import_expression(&mut self, expression: &ImportExpression<'a>) {
-        if let Expression::StringLiteral(literal) = &expression.source {
-            self.push(literal);
+impl AuthoredSpecifiers<'_> {
+    fn on(&mut self, node: Node<'_, '_>) -> Next {
+        match node {
+            Node::Import(expression) => {
+                if let Expression::StringLiteral(literal) = &expression.source {
+                    self.push(literal);
+                }
+            }
+            Node::Call(call) => {
+                if let Expression::Identifier(identifier) = &call.callee
+                    && identifier.name.as_str() == "require"
+                    && let Some(Argument::StringLiteral(literal)) = call.arguments.first()
+                {
+                    self.push(literal);
+                }
+            }
+            Node::TsImportType(import) => self.push(&import.source),
+            _ => {}
         }
-        walk::walk_import_expression(self, expression);
-    }
-
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
-        if let Expression::Identifier(identifier) = &call.callee
-            && identifier.name.as_str() == "require"
-            && let Some(Argument::StringLiteral(literal)) = call.arguments.first()
-        {
-            self.push(literal);
-        }
-        walk::walk_call_expression(self, call);
-    }
-
-    fn visit_ts_import_type(&mut self, import: &TSImportType<'a>) {
-        self.push(&import.source);
-        walk::walk_ts_import_type(self, import);
+        Next::Children
     }
 }
 
@@ -65,11 +62,11 @@ impl ScriptQueryProducts {
             self.read_static_specifier(base, statement);
         }
         if visit_nested {
-            AuthoredSpecifiers {
+            let mut specifiers = AuthoredSpecifiers {
                 out: self,
                 start: base,
-            }
-            .visit_program(program);
+            };
+            ast_hooks::walk_program(program, &mut |node, _| specifiers.on(node));
         }
     }
 }

@@ -2,12 +2,11 @@
 
 use std::ops::Range as OffsetRange;
 
-use oxc_ast::ast::{
-    ComputedMemberExpression, Expression, IdentifierReference, StaticMemberExpression,
-};
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::ast::Expression;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
+
+use crate::ast_hooks::{self, Next, Node};
 use tower_lsp::lsp_types::{
     DocumentChangeOperation, DocumentChanges, Location, OneOf, WorkspaceEdit,
 };
@@ -191,7 +190,7 @@ fn value_expression_ranges(source: &str) -> Option<Vec<OffsetRange<usize>>> {
         return None;
     }
     let mut values = ValueExpressions::default();
-    values.visit_program(&parsed.program);
+    ast_hooks::walk_program(&parsed.program, &mut |node, _| values.on(node));
     Some(values.ranges)
 }
 
@@ -200,24 +199,28 @@ struct ValueExpressions {
     ranges: Vec<OffsetRange<usize>>,
 }
 
-impl<'a> Visit<'a> for ValueExpressions {
-    fn visit_identifier_reference(&mut self, identifier: &IdentifierReference<'a>) {
-        self.ranges
-            .push(identifier.span.start as usize..identifier.span.end as usize);
-    }
-
-    fn visit_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
-        self.ranges
-            .push(member.property.span.start as usize..member.property.span.end as usize);
-        walk::walk_static_member_expression(self, member);
-    }
-
-    fn visit_computed_member_expression(&mut self, member: &ComputedMemberExpression<'a>) {
-        if let Expression::StringLiteral(literal) = &member.expression {
-            self.ranges
-                .push(literal.span.start as usize..literal.span.end as usize);
+impl ValueExpressions {
+    fn on(&mut self, node: Node<'_, '_>) -> Next {
+        match node {
+            Node::IdentifierReference(identifier) => {
+                self.ranges
+                    .push(identifier.span.start as usize..identifier.span.end as usize);
+                Next::Skip
+            }
+            Node::StaticMember(member) => {
+                self.ranges
+                    .push(member.property.span.start as usize..member.property.span.end as usize);
+                Next::Children
+            }
+            Node::ComputedMember(member) => {
+                if let Expression::StringLiteral(literal) = &member.expression {
+                    self.ranges
+                        .push(literal.span.start as usize..literal.span.end as usize);
+                }
+                Next::Children
+            }
+            _ => Next::Children,
         }
-        walk::walk_computed_member_expression(self, member);
     }
 }
 

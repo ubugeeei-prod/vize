@@ -1,0 +1,5 @@
+import { defineComponent } from 'vue';
+export const shared = defineComponent({
+  data() { return { revision: 0 }; },
+  computed: { revisionLabel(): string { return String(this.revision); } },
+});

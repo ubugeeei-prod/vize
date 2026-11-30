@@ -1,11 +1,13 @@
 amends "../../../lib/ShellScript.pkl"
 
+import "../project-pattern.pkl" as projects
+
 interpreter = "bash"
 
 commands {
   module.strictMode
   #"""
-  [[ "$PROJECTS" =~ ^(vue|monorepo):[0-9]+(,(vue|monorepo):[0-9]+)*$ ]] && [[ "$RUNS" =~ ^[1-9][0-9]?$ ]]
+  [[ "$PROJECTS" =~ \#(projects.value) ]] && [[ "$RUNS" =~ ^[1-9][0-9]?$ ]]
   [[ "$RUNTIME" =~ ^(tsgo|tsrs)$ ]] && [[ "$CHECKERS" =~ ^(auto|1|8)$ ]]
   # Binaries and the cache root stay on ext4 in both cells; only the project location differs.
   bin="$HOME/pair-bin"

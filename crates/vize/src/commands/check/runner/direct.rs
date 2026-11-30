@@ -192,7 +192,7 @@ pub(crate) fn run_direct(args: &CheckArgs) {
                 &mut canonical_paths,
                 &mut package_route_resolver,
                 &mut import_session,
-                &shared,
+                (&shared, &referenced),
             )?;
             only_excluded_explicit_inputs &= prepared.excluded_explicit_inputs;
             let Some(pending) = prepared.execution else {

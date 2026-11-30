@@ -2,11 +2,12 @@
 //! `$refs.box` / `$refs['box']` in expressions.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{ComputedMemberExpression, Expression, StaticMemberExpression};
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::ast::Expression;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+
+use crate::ast_hooks::{self, Next, Node};
 
 use super::{Site, Spellings, every_refs_is_known, verbatim_key};
 
@@ -154,7 +155,7 @@ impl Collector<'_> {
         // an expression parse stops after the first statement.
         match Parser::new(&allocator, exp.content, SourceType::ts()).parse_expression() {
             Ok(expression) if expression.span().end as usize >= exp.content.trim_end().len() => {
-                reads.visit_expression(&expression);
+                ast_hooks::walk_expression(&expression, &mut |node, _| reads.on(node));
             }
             _ => {
                 let parsed = Parser::new(&allocator, exp.content, SourceType::ts()).parse();
@@ -162,7 +163,7 @@ impl Collector<'_> {
                     self.spellings.complete = false;
                     return;
                 }
-                reads.visit_program(&parsed.program);
+                ast_hooks::walk_program(&parsed.program, &mut |node, _| reads.on(node));
             }
         }
         if !reads.complete() {
@@ -203,37 +204,41 @@ fn refs(object: &Expression<'_>) -> Option<usize> {
     }
 }
 
-impl<'a, 's> Visit<'a> for Reads<'s> {
-    fn visit_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
-        if let Some(refs) = refs(&member.object) {
-            let span = member.property.span;
-            let (start, end) = (span.start as usize, span.end as usize);
-            if let Some(key) = self.content.get(start..end) {
-                self.refs.push(refs);
-                self.found.push((key, start, end, Site::Member));
-                return;
-            }
-        }
-        walk::walk_static_member_expression(self, member);
-    }
-
-    fn visit_computed_member_expression(&mut self, member: &ComputedMemberExpression<'a>) {
-        if let Some(refs) = refs(&member.object)
-            && let Expression::StringLiteral(literal) = &member.expression
-        {
-            let (start, end) = (literal.span.start as usize, literal.span.end as usize);
-            match verbatim_key(self.content, start, end, literal.value.as_str()) {
-                Some((start, end)) => {
+impl<'s> Reads<'s> {
+    fn on(&mut self, node: Node<'_, '_>) -> Next {
+        match node {
+            Node::StaticMember(member) => {
+                if let Some(refs) = refs(&member.object) {
+                    let span = member.property.span;
+                    let (start, end) = (span.start as usize, span.end as usize);
                     if let Some(key) = self.content.get(start..end) {
                         self.refs.push(refs);
-                        self.found.push((key, start, end, Site::Index));
+                        self.found.push((key, start, end, Site::Member));
+                        return Next::Skip;
                     }
                 }
-                None => self.escaped = true,
+                Next::Children
             }
-            return;
+            Node::ComputedMember(member) => {
+                if let Some(refs) = refs(&member.object)
+                    && let Expression::StringLiteral(literal) = &member.expression
+                {
+                    let (start, end) = (literal.span.start as usize, literal.span.end as usize);
+                    match verbatim_key(self.content, start, end, literal.value.as_str()) {
+                        Some((start, end)) => {
+                            if let Some(key) = self.content.get(start..end) {
+                                self.refs.push(refs);
+                                self.found.push((key, start, end, Site::Index));
+                            }
+                        }
+                        None => self.escaped = true,
+                    }
+                    return Next::Skip;
+                }
+                Next::Children
+            }
+            _ => Next::Children,
         }
-        walk::walk_computed_member_expression(self, member);
     }
 }
 

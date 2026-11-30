@@ -74,6 +74,10 @@ pub(crate) struct VirtualTsCheckOptions {
     /// The program's `noPropertyAccessFromIndexSignature`: a dot read that
     /// resolves to an index signature is `TS4111`.
     pub(crate) no_property_access_from_index_signature: bool,
+    /// The program emits declarations: name each authored component type for
+    /// its declaration consumers. Checking alone keeps the cheaper anonymous
+    /// type.
+    pub(crate) component_declaration_names: bool,
 }
 
 impl VirtualTsCheckOptions {
@@ -150,6 +154,7 @@ impl Default for VirtualTsCheckOptions {
             strict_css_modules: false,
             unchecked_prop_values: false,
             no_property_access_from_index_signature: false,
+            component_declaration_names: false,
         }
     }
 }

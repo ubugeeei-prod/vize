@@ -3,12 +3,12 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{CallExpression, Expression, ImportExpression, Statement, TSImportType};
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast::ast::{Expression, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::TextEdit;
 
+use crate::ast_hooks::{self, Next, Node};
 use crate::server::ServerState;
 
 use super::super::alias::Importer;
@@ -43,8 +43,8 @@ impl ModuleSpecifierCollector {
     }
 }
 
-impl<'a> Visit<'a> for ModuleSpecifierCollector {
-    fn visit_program(&mut self, program: &oxc_ast::ast::Program<'a>) {
+impl ModuleSpecifierCollector {
+    fn collect(&mut self, program: &oxc_ast::ast::Program<'_>) {
         for statement in &program.body {
             match statement {
                 Statement::ImportDeclaration(decl) => {
@@ -74,45 +74,43 @@ impl<'a> Visit<'a> for ModuleSpecifierCollector {
             }
         }
 
-        walk::walk_program(self, program);
+        ast_hooks::walk_program(program, &mut |node, _| self.on(node));
     }
 
-    fn visit_import_expression(&mut self, expression: &ImportExpression<'a>) {
-        if let Expression::StringLiteral(literal) = &expression.source {
-            self.push(
-                literal.span.start + 1,
-                literal.span.end - 1,
-                literal.value.as_str(),
-            );
+    fn on(&mut self, node: Node<'_, '_>) -> Next {
+        match node {
+            Node::Import(expression) => {
+                if let Expression::StringLiteral(literal) = &expression.source {
+                    self.push(
+                        literal.span.start + 1,
+                        literal.span.end - 1,
+                        literal.value.as_str(),
+                    );
+                }
+            }
+            Node::Call(expression) => {
+                if let Expression::Identifier(identifier) = &expression.callee
+                    && identifier.name.as_str() == "require"
+                    && let Some(oxc_ast::ast::Argument::StringLiteral(literal)) =
+                        expression.arguments.first()
+                {
+                    self.push(
+                        literal.span.start + 1,
+                        literal.span.end - 1,
+                        literal.value.as_str(),
+                    );
+                }
+            }
+            Node::TsImportType(import_type) => {
+                self.push(
+                    import_type.source.span.start + 1,
+                    import_type.source.span.end - 1,
+                    import_type.source.value.as_str(),
+                );
+            }
+            _ => {}
         }
-
-        walk::walk_import_expression(self, expression);
-    }
-
-    fn visit_call_expression(&mut self, expression: &CallExpression<'a>) {
-        if let Expression::Identifier(identifier) = &expression.callee
-            && identifier.name.as_str() == "require"
-            && let Some(oxc_ast::ast::Argument::StringLiteral(literal)) =
-                expression.arguments.first()
-        {
-            self.push(
-                literal.span.start + 1,
-                literal.span.end - 1,
-                literal.value.as_str(),
-            );
-        }
-
-        walk::walk_call_expression(self, expression);
-    }
-
-    fn visit_ts_import_type(&mut self, import_type: &TSImportType<'a>) {
-        self.push(
-            import_type.source.span.start + 1,
-            import_type.source.span.end - 1,
-            import_type.source.value.as_str(),
-        );
-
-        walk::walk_ts_import_type(self, import_type);
+        Next::Children
     }
 }
 
@@ -199,7 +197,7 @@ fn collect_script_content_edits(
     let parsed = Parser::new(&allocator, script_source, source_type).parse();
 
     let mut collector = ModuleSpecifierCollector::default();
-    collector.visit_program(&parsed.program);
+    collector.collect(&parsed.program);
 
     let Some(future_dir) = context.future_path.parent() else {
         return Vec::new();
