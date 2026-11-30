@@ -21,6 +21,8 @@ mod fallback;
 mod keys;
 #[cfg(test)]
 mod named_value_tests;
+#[cfg(all(test, unix))]
+mod open_alias_tests;
 mod presentation;
 pub(super) use fallback::vue_component_import_hover;
 use keys::field_name as key;
@@ -159,6 +161,17 @@ fn component_source(ctx: &IdeContext<'_>, path: &Path) -> Option<String> {
         && let Some(source) = ctx.state.documents.text(&uri)
     {
         return Some(source);
+    }
+    // The editor may hold the same file under a symlinked path; its unsaved
+    // buffer is still the authority over the saved disk text.
+    let physical = ctx.state.canonical_editor_path(path);
+    for uri in ctx.state.documents.uris().iter() {
+        if let Ok(open) = uri.to_file_path()
+            && ctx.state.canonical_editor_path(&open) == physical
+            && let Some(source) = ctx.state.documents.text(uri)
+        {
+            return Some(source);
+        }
     }
     std::fs::read_to_string(path).ok()
 }

@@ -315,3 +315,27 @@ fn attribute_string_markup_does_not_become_a_native_component_request() {
         bridge.shutdown().await.unwrap();
     });
 }
+
+#[test]
+fn a_multiline_setup_import_still_selects_its_native_package_branch() {
+    crate::runtime::block_on(async {
+        let Some(runtime) = crate::test_support::tsgo() else {
+            return;
+        };
+        let workspace = Workspace::new(false);
+        let source = Workspace::source("Level11").replace(
+            "import Child from '@scope/ui/Level11.vue';",
+            "import Child from\n  '@scope/ui/Level11.vue';",
+        );
+        let state = ServerState::new();
+        workspace.open(&state, &source, 1);
+        let bridge = workspace.bridge(runtime.clone()).await;
+        let tag =
+            IdeContext::new(&state, &workspace.uri, source.rfind("<Child").unwrap() + 2).unwrap();
+        assert_eq!(
+            resolve_native_component_file(&tag, "Child", &bridge).await,
+            Some(workspace.target("Level11"))
+        );
+        bridge.shutdown().await.unwrap();
+    });
+}

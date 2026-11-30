@@ -42,13 +42,15 @@ pub(super) async fn definition_with_corsa(
     ctx: &IdeContext<'_>,
     bridge: &CorsaBridge,
 ) -> Option<GotoDefinitionResponse> {
+    specifier_at_offset(&ctx.content, ctx.offset)?;
     definition_at_offset_with_corsa_impl(ctx, bridge, ctx.offset, ModuleLocationMapping::Accessible)
         .await
 }
 
 /// Resolve another authored import position through this request's exact text
 /// and canonical-project snapshot; component tags reuse their bound import.
-/// An unmappable native identity refuses this component-only fallback.
+/// The caller authenticated `offset` inside a parsed import source, which may
+/// sit on its own line. An unmappable native identity refuses this fallback.
 #[cfg(feature = "native")]
 pub(super) async fn definition_at_offset_with_corsa(
     ctx: &IdeContext<'_>,
@@ -71,7 +73,6 @@ async fn definition_at_offset_with_corsa_impl(
     offset: usize,
     mapping: ModuleLocationMapping,
 ) -> Option<GotoDefinitionResponse> {
-    specifier_at_offset(&ctx.content, offset)?;
     let document = corsa_support::open_canonical_virtual_document(ctx, bridge).await?;
     let (line, character) = corsa_support::canonical_source_offset_to_position(&document, offset)?;
     let selected = bridge
