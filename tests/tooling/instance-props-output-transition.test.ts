@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { beforeSharedInstanceProps } from "../_helpers/instance-props-output-transition.ts";
+import {
+  beforeAuthoredOptionsMetadata,
+  beforeSharedInstanceProps,
+} from "../_helpers/instance-props-output-transition.ts";
 
 // The predecessor is one complete alias emitted by the public 0.816 producer.
 const previous = readFileSync(
@@ -30,4 +33,29 @@ test("historical byte restoration refuses a changed constructor selection or ali
     shared.replace("__KitTabs_Props_1", "Foreign"),
   ])
     assert.throws(() => beforeSharedInstanceProps(changed));
+});
+
+test("Options metadata restores the full captured predecessor without touching authored types", () => {
+  const snapshot = readFileSync(
+    new URL(
+      "../../crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_options_api_export_default.snap",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const source = snapshot.slice(snapshot.indexOf("\n---\n") + 5);
+  const predecessor = readFileSync(
+    new URL("../_fixtures/tooling/instance-props-sharing/previous-options.ts.txt", import.meta.url),
+    "utf8",
+  );
+  const authored =
+    'type Authored = { readonly __vizeAuthoredOptions: true };\nconst text = "readonly __vizeAuthoredOptions: true;";\n';
+  assert.equal(beforeAuthoredOptionsMetadata(source + authored), predecessor + authored);
+  assert.equal(beforeAuthoredOptionsMetadata(predecessor), predecessor);
+  assert.equal(beforeAuthoredOptionsMetadata(authored), authored);
+  assert.throws(() =>
+    beforeAuthoredOptionsMetadata(
+      source.replace("__vizeAuthoredOptions: true;", "__vizeAuthoredOptions: false;"),
+    ),
+  );
 });

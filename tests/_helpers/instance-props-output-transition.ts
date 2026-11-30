@@ -1,6 +1,43 @@
 import assert from "node:assert/strict";
 import ts from "../../npm/cli/node_modules/typescript/lib/typescript.js";
 
+/** Restore generated Options metadata while retaining every authored byte. */
+export function beforeAuthoredOptionsMetadata(source: string): string {
+  const parsed = ts.createSourceFile("projection.ts", source, ts.ScriptTarget.Latest, true);
+  const edits: { start: number; end: number }[] = [];
+  function visit(node: ts.Node) {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === "__vize_component__" &&
+      node.type &&
+      ts.isConditionalTypeNode(node.type) &&
+      node.type.checkType.getText(parsed) === "$AuthoredComponent"
+    ) {
+      assert.ok(ts.isIntersectionTypeNode(node.type.trueType));
+      const contract = node.type.trueType.types[0];
+      assert.ok(contract && ts.isTypeLiteralNode(contract));
+      assert.equal(contract.members[0]?.getText(parsed), "readonly __vizeComponentMarker: true;");
+      for (const member of contract.members) {
+        if (
+          ts.isPropertySignature(member) &&
+          ts.isIdentifier(member.name) &&
+          member.name.text === "__vizeAuthoredOptions"
+        ) {
+          assert.equal(member.getText(parsed), "readonly __vizeAuthoredOptions: true;");
+          const start = member.getStart(parsed) - 1;
+          assert.equal(source[start], " ");
+          edits.push({ start, end: member.end });
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(parsed);
+  for (const edit of edits.reverse()) source = source.slice(0, edit.start) + source.slice(edit.end);
+  return source;
+}
+
 /** Restore only the shared root-instance expression for historical byte oracles. */
 export function beforeSharedInstanceProps(source: string): string {
   const parsed = ts.createSourceFile("projection.ts", source, ts.ScriptTarget.Latest, true);
