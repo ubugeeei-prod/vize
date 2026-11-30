@@ -23,21 +23,37 @@ export function normalizeCustomBlocks(
   });
 }
 
+// @vitejs/plugin-vue leaves these attributes out of a block request.
+const QUERY_IGNORED_ATTRS = new Set([
+  "id",
+  "index",
+  "src",
+  "type",
+  "lang",
+  "module",
+  "scoped",
+  "generic",
+]);
+
 /**
  * Query for one custom block, without the leading `?`.
  *
  * `vue` is a bare flag (`vue&type=`), which is what user plugins match.
  * Vite may re-serialize that empty param as `vue=&type=`; load accepts both.
  * `index` is the block's position in the custom-block list. A `src` block
- * carries `src=true` rather than the path. Other attributes follow, except `src`.
+ * carries `src=true` rather than the path. The other attributes follow, and
+ * the request ends in `lang.<lang>`, or `lang.<type>` without a `lang`, as
+ * @vitejs/plugin-vue's does: Vite's JSON plugin and user plugins that filter
+ * on a file extension pick the block up by that ending.
  */
 export function customBlockQuery(block: CustomBlockInfo, index: number): string {
   const parts = ["vue", `type=${block.type}`, `index=${index}`];
   if (block.src) parts.push("src=true");
   for (const [key, value] of Object.entries(block.attrs)) {
-    if (key === "src") continue;
-    parts.push(value === true ? key : `${key}=${value}`);
+    if (QUERY_IGNORED_ATTRS.has(key)) continue;
+    parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
   }
+  parts.push(`lang.${block.attrs.lang ?? block.type}`);
   return parts.join("&");
 }
 

@@ -15,6 +15,25 @@ pub(in crate::server::state) use vize_carton::config::matcher::CompilerWhitespac
 #[cfg(feature = "native")]
 pub(in crate::server::state) use vize_carton::config::ConfigEvaluationSession;
 
+/// Removes the server's configuration storage when its transport stops.
+#[cfg(feature = "native")]
+#[must_use = "keep the lease until the transport has stopped"]
+pub(crate) struct ConfigurationStorageLease(std::sync::Arc<ConfigEvaluationSession>);
+
+#[cfg(feature = "native")]
+impl Drop for ConfigurationStorageLease {
+    fn drop(&mut self) {
+        self.0.retire();
+    }
+}
+
+#[cfg(feature = "native")]
+impl crate::server::ServerState {
+    pub(crate) fn configuration_storage_lease(&self) -> ConfigurationStorageLease {
+        ConfigurationStorageLease(self.configuration_evaluation_session())
+    }
+}
+
 /// Raw policy and actual observations from before its one host evaluation.
 #[cfg(feature = "native")]
 #[derive(Clone)]

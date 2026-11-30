@@ -161,7 +161,7 @@ fn test_strict_template_unknown_refs_read_context_without_shadowing_auto_imports
         0,
         0,
         &VirtualTsOptions {
-            auto_import_bindings: vec!["currentUser".into()],
+            auto_import_bindings: vec!["currentUser".into()].into(),
             strict_instance_globals: true,
             template_globals: vec![TemplateGlobal {
                 name: "$shout".into(),

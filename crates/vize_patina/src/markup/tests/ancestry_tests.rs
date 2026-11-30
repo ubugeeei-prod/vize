@@ -136,16 +136,9 @@ fn run_over_template(source: &str) -> AncestryProbe {
     probe
 }
 
-fn run_over_jsx_oxc(source: &str) -> AncestryProbe {
-    let oxc_allocator = oxc_allocator::Allocator::default();
-    let parsed = vize_atelier_jsx::parse_module(&oxc_allocator, source, JsxLang::Jsx);
-    let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
-
-    let lint_allocator = Allocator::with_capacity(source.len() * 4 + 1024);
+fn run_over_jsx_projected(source: &str) -> AncestryProbe {
     let probe = AncestryProbe::default();
-    let mut lint = LintContext::new(&lint_allocator, source, "test.jsx");
-    let mut ctx = MarkupContext::new(&mut lint, &document);
-    document.visit_with(&probe, &mut ctx);
+    assert!(crate::markup::tests::visit_jsx(&probe, source, JsxLang::Jsx).is_empty());
     probe
 }
 
@@ -187,7 +180,7 @@ fn template_callbacks_observe_the_current_element_stack() {
 
 #[test]
 fn jsx_callbacks_observe_the_current_element_stack() {
-    let probe = run_over_jsx_oxc(
+    let probe = run_over_jsx_projected(
         r#"const C = () => <section id="root" onClick={go}>hello {name}<span>leaf</span></section>;"#,
     );
 
@@ -195,8 +188,8 @@ fn jsx_callbacks_observe_the_current_element_stack() {
         probe.callbacks.into_inner(),
         vec![
             "binding:id current=section parent=- ancestors=[]",
-            "binding:Click current=section parent=- ancestors=[]",
-            "directive:on:Click current=section parent=- ancestors=[]",
+            "binding:onClick current=section parent=- ancestors=[]",
+            "directive:bind:onClick current=section parent=- ancestors=[]",
             "text current=section parent=- ancestors=[]",
             "interpolation current=section parent=- ancestors=[]",
             "text current=span parent=section ancestors=[section]",
@@ -249,32 +242,30 @@ fn template_directive_scopes_do_not_reset_element_ancestry() {
 }
 
 #[test]
-fn jsx_ancestry_tracks_elements_and_fragments() {
+fn projected_jsx_fragments_do_not_add_semantic_parents() {
     let probe =
-        run_over_jsx_oxc("const C = () => <section><><p><span /></p></><aside /></section>;");
+        run_over_jsx_projected("const C = () => <section><><p><span /></p></><aside /></section>;");
 
     assert_eq!(
         probe.entries.into_inner(),
         vec![
             "enter:section current=section parent=- ancestors=[] has_section=false",
-            "enter:#fragment current=#fragment parent=section ancestors=[section] has_section=true",
-            "enter:p current=p parent=#fragment ancestors=[section/#fragment] has_section=true",
-            "enter:span current=span parent=p ancestors=[section/#fragment/p] has_section=true",
+            "enter:p current=p parent=section ancestors=[section] has_section=true",
+            "enter:span current=span parent=p ancestors=[section/p] has_section=true",
             "enter:aside current=aside parent=section ancestors=[section] has_section=true",
         ]
     );
 }
 
 #[test]
-fn jsx_attribute_value_roots_keep_the_host_traversal_parent() {
-    let probe = run_over_jsx_oxc("const C = () => <Panel header={<ul><li /></ul>}><p /></Panel>;");
+fn projected_jsx_keeps_attribute_value_roots_outside_the_render_tree() {
+    let probe =
+        run_over_jsx_projected("const C = () => <Panel header={<ul><li /></ul>}><p /></Panel>;");
 
     assert_eq!(
         probe.entries.into_inner(),
         vec![
             "enter:Panel current=Panel parent=- ancestors=[] has_section=false",
-            "enter:ul current=ul parent=Panel ancestors=[Panel] has_section=false",
-            "enter:li current=li parent=ul ancestors=[Panel/ul] has_section=false",
             "enter:p current=p parent=Panel ancestors=[Panel] has_section=false",
         ]
     );

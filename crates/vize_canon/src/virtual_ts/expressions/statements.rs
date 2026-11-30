@@ -345,6 +345,7 @@ fn emit_expression_statement(
                 map_recovery_terminator,
                 checks.compact_native_reads,
                 checks.share_dom_prop_types,
+                checks.native_literal_target,
             ),
             template_offset,
             indent,

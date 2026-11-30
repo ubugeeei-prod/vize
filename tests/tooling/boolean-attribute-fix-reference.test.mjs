@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { fixedSource, loadCases, wholeJson } from "./boolean-attribute-fix-reference.mjs";
+import { fixedSource, loadCases, wholeJson } from "./boolean-attribute-fix-reference.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 

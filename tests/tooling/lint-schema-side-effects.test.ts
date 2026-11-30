@@ -151,7 +151,7 @@ test("source CLI preserves lint output without schema side effects and refuses r
     status: "PENDING",
   };
   const save = () => fs.writeFileSync(output, `${JSON.stringify(record, null, 2)}\n`);
-  const env = { ...process.env, NO_COLOR: "1" };
+  const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1" };
   for (const key of ["FORCE_COLOR", "CLICOLOR_FORCE"]) delete env[key];
   try {
     for (const scenario of scenarios) {

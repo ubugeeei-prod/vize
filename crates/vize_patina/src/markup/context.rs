@@ -20,7 +20,6 @@ pub struct MarkupContext<'ctx, 'a> {
     is_template: bool,
     analysis: Option<&'a Croquis>,
     element_stack: SmallVec<[MarkupElement<'a>; 32]>,
-    jsx_attribute_value_depth: u32,
 }
 
 impl<'ctx, 'a> MarkupContext<'ctx, 'a> {
@@ -36,7 +35,6 @@ impl<'ctx, 'a> MarkupContext<'ctx, 'a> {
             is_template: document.is_template(),
             analysis: document.analysis(),
             element_stack: SmallVec::new(),
-            jsx_attribute_value_depth: 0,
             lint,
         }
     }
@@ -108,16 +106,12 @@ impl<'ctx, 'a> MarkupContext<'ctx, 'a> {
         self.ancestor_elements().any(predicate)
     }
 
-    /// Whether the current JSX element was reached through an attribute value.
-    ///
-    /// The legacy JSX fallback only lowered render roots and their children. It
-    /// did not lint JSX passed as props such as `<Comp render={<h1 />} />`.
-    /// Rules that are migrating from the fallback can use this to preserve that
-    /// visible boundary while the facade still exposes attribute-value roots for
-    /// rules that intentionally inspect them.
+    /// Compatibility query for rules that used the removed direct OXC facade.
+    /// Product projections expose render roots and their children, so this is
+    /// always false; JSX expressions passed as props are outside that traversal.
     #[inline]
     pub const fn is_jsx_attribute_value(&self) -> bool {
-        self.jsx_attribute_value_depth > 0
+        false
     }
 
     #[inline]
@@ -128,15 +122,5 @@ impl<'ctx, 'a> MarkupContext<'ctx, 'a> {
     #[inline]
     pub(super) fn pop_element(&mut self) -> Option<MarkupElement<'a>> {
         self.element_stack.pop()
-    }
-
-    #[inline]
-    pub(super) fn push_jsx_attribute_value(&mut self) {
-        self.jsx_attribute_value_depth += 1;
-    }
-
-    #[inline]
-    pub(super) fn pop_jsx_attribute_value(&mut self) {
-        self.jsx_attribute_value_depth = self.jsx_attribute_value_depth.saturating_sub(1);
     }
 }

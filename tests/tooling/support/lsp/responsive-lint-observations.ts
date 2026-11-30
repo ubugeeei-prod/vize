@@ -130,7 +130,9 @@ async function run(
         gate!.assertStopped();
         gate!.resume();
       }
-      const terminal = typecheck ? await wait(session, uri, version + 1) : repaired;
+      const terminal: typeof repaired = typecheck
+        ? await wait(session, uri, version + 1)
+        : repaired;
       assert.equal(alt(terminal), false);
       assert.deepEqual(terminal.diagnostics, initial.diagnostics, "full restored original result");
       if (typecheck)

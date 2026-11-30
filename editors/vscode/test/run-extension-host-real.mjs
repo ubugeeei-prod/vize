@@ -15,11 +15,11 @@ import {
 } from "../../../tests/_helpers/create-vue-typecheck-patch.ts";
 import { withPinnedFixtureWorkspace } from "../../../tests/_helpers/realworld-patch.ts";
 import { createRealHostEnvironment, runPackagedExtensionHost } from "./packaged-host-contract.mjs";
-import { readPinnedCreateVueHostResult } from "./pinned-create-vue-host-result.mjs";
+import { readPinnedCreateVueHostResult } from "./pinned-create-vue-host-result.ts";
 import { runTsxHostScenarios } from "./run-tsx-host-scenarios.mjs";
 import { runExistingConfigHostScenarios } from "./run-existing-config-host-real.mjs";
-import { retainRealHostFailure } from "./real-host-failure.mjs";
-import { prepareScenarioContracts } from "./prepare-scenario-contracts.mjs";
+import { retainRealHostFailure } from "./real-host-failure.ts";
+import { prepareScenarioContracts } from "./prepare-scenario-contracts.ts";
 
 const sourceExtensionPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const testDataPath = path.join(sourceExtensionPath, ".vscode-test", "host-smoke-real");

@@ -584,7 +584,7 @@ fn test_external_template_bindings_do_not_shadow_auto_imported_components() {
             "declare const AutoCard: typeof import('./components/AutoCard.vue.ts')['default'];"
                 .into(),
         ],
-        external_template_bindings: vec!["AutoCard".into()],
+        external_template_bindings: vec!["AutoCard".into()].into(),
         ..Default::default()
     };
     let output =

@@ -382,3 +382,11 @@ These differences remain, even with the preset:
 The [editor setup](./vite-plus-editor.md) selects Vize as the formatter for Vue files and keeps your existing formatter for everything else.
 
 Format Selection also applies the selected profile to the contents of Musea `<art>` blocks. It keeps the block tags and unselected blocks unchanged. On-type formatting only adjusts indentation; other custom block languages remain outside these partial-formatting requests.
+
+## Use the Rust library
+
+`vize_glyph` is not published to crates.io. With a Vize checkout at `../vize`, add it from the checkout and build with the Rust toolchain pinned there:
+
+```bash
+cargo add vize_glyph --path ../vize/crates/vize_glyph
+```

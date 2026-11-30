@@ -212,6 +212,7 @@ pub(super) fn build_vue_registered_file(
     let GeneratedVueFile {
         diagnostic_route,
         generic_copies: _,
+        script_syntax_error: _,
         mut code,
         mut mappings,
         mapping_meta,

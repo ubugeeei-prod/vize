@@ -28,7 +28,7 @@ test("GoGoCode's mixed Vue corpus is an exact dialect partition", () => {
   if (!fs.existsSync(fixtureDir) || fs.readdirSync(fixtureDir).length === 0) return;
   const files = collectVueInputPaths(fixtureDir, record.vueGlobs);
   const partition = resolveSfcDialectPartition({ ...record, fixtureDir }, files);
-  const counts = { "2": 0, "3": 0 };
+  const counts: Record<string, number> = { "2": 0, "3": 0 };
   for (const selected of partition.values()) counts[selected.dialect] += 1;
 
   assert.equal(files.length, 186);

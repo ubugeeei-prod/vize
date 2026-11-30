@@ -81,7 +81,7 @@ mod tests {
         let record = record();
         for file in record["files"].as_array().unwrap() {
             let path = file["path"].as_str().unwrap();
-            let current = fs::read_to_string(support::repository().join(path)).unwrap();
+            let current = fs::read_to_string(support::reviewed_source(path)).unwrap();
             let current = super::super::forwarded_slot_exports::source_edits_before(path, current);
             let current = super::super::template_ref_targets::source_before(path, current);
             assert!(is_after(&current, file), "{path}");

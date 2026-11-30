@@ -4,6 +4,7 @@ use vize_carton::{CompactString, FxHashSet, append, camelize, capitalize};
 use vize_croquis::Croquis;
 
 use super::global_components::GlobalComponentPlan;
+use crate::virtual_ts::SharedNames;
 use crate::virtual_ts::{
     component_reference::{
         component_binding_reference_with_bindings, component_binding_reference_with_provider,
@@ -32,11 +33,6 @@ pub(super) fn emit_unresolved_components(
         return components;
     }
     crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
-        let external_template_bindings: FxHashSet<&str> = options
-            .external_template_bindings
-            .iter()
-            .map(|name| name.as_str())
-            .collect();
         let mut has_unresolved = false;
         for component in &components {
             let name = component.as_str();
@@ -46,7 +42,7 @@ pub(super) fn emit_unresolved_components(
                     && !contains_compact_name(syntactic_type_only_imported_names, name))
                 || component_name_matches_external_template_binding(
                     name,
-                    &external_template_bindings,
+                    &options.external_template_bindings,
                 )
                 || global_components.keeps_unresolved_binding(name)
                 || component_binding_reference_with_provider(
@@ -95,11 +91,11 @@ pub(super) fn emit_unresolved_components(
 
 fn component_name_matches_external_template_binding(
     name: &str,
-    external_template_bindings: &FxHashSet<&str>,
+    external_template_bindings: &SharedNames,
 ) -> bool {
     let camel_name = camelize(name);
     let pascal_name = capitalize(camel_name.as_str());
     [name, camel_name.as_str(), pascal_name.as_str()]
         .iter()
-        .any(|candidate| external_template_bindings.contains(candidate))
+        .any(|candidate| external_template_bindings.contains_name(candidate))
 }
