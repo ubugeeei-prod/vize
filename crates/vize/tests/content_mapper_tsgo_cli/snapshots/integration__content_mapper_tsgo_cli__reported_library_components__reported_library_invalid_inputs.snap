@@ -1,0 +1,21 @@
+---
+source: crates/vize/tests/content_mapper_tsgo_cli/reported_library_components.rs
+expression: invalid_outputs.join("\n")
+---
+Issue #14177
+status: exit status: 2
+stdout:
+src/Parent.vue(9,11): error TS2353: Object literal may only specify known properties, and '"onNotDeclared"' does not exist in type '{ onClose?: unknown; } & { onClick?: unknown; onBlur?: unknown; }'.
+
+stderr:
+
+Issue #14178
+status: exit status: 2
+stdout:
+src/UseGenericList.vue(17,25): error TS2345: Argument of type '(_: { item: { email: number; }; }) => any' is not assignable to parameter of type '(props: { item: Recipient; }) => any'.
+  Types of parameters '_' and 'props' are incompatible.
+    Type '{ item: Recipient; }' is not assignable to type '{ item: { email: number; }; }'.
+      The types of 'item.email' are incompatible between these types.
+        Type 'string' is not assignable to type 'number'.
+
+stderr:
