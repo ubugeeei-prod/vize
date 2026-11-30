@@ -13,6 +13,7 @@ use crate::{
 };
 use tower_lsp::lsp_types::{CompletionItem, CompletionResponse, CompletionTextEdit, TextEdit, Url};
 
+#[track_caller]
 fn array(response: Option<CompletionResponse>) -> Vec<CompletionItem> {
     match response.expect("completion response") {
         CompletionResponse::Array(items) => items,

@@ -383,3 +383,23 @@ fn bare_void_substrings_map_to_emitted_expression_instead_of_keyword() {
         }
     }
 }
+
+#[test]
+fn template_body_end_is_a_completion_insertion_point() {
+    for source in ["<template><Hel</template>", "<template></template>"] {
+        let descriptor = vize_incremental::parse_descriptor("", source).unwrap();
+        let end = descriptor.template.as_ref().unwrap().loc.end;
+        assert_eq!(find_block_at_offset(&descriptor, end), None);
+        assert_eq!(
+            super::find_block_at_completion_offset(&descriptor, end),
+            Some(BlockType::Template)
+        );
+    }
+    let source = "<template />";
+    let descriptor = vize_incremental::parse_descriptor("", source).unwrap();
+    let end = descriptor.template.as_ref().unwrap().loc.end;
+    assert_eq!(
+        super::find_block_at_completion_offset(&descriptor, end),
+        None
+    );
+}
