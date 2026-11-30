@@ -149,3 +149,17 @@ declare module "*.vue" {}"#;
         vec!["./App.vue"]
     );
 }
+
+#[test]
+fn relative_sfc_declarations_use_runtime_specifiers_without_changing_package_exports() {
+    let source = "export { default as A } from './A.vue';\nexport type B = typeof import('../B.vue.tsx').default;\nexport { C } from 'library/C.vue';\nexport type Label = './A.vue';\n";
+    let result = ImportRewriter::new().rewrite_declaration_specifiers(source, SourceType::ts());
+    assert_eq!(
+        result.code,
+        "export { default as A } from './A.vue.js';\nexport type B = typeof import('../B.vue.js').default;\nexport { C } from 'library/C.vue';\nexport type Label = './A.vue';\n"
+    );
+    assert_eq!(
+        result.source_map.pre_rewrite_text(&result.code).as_deref(),
+        Some(source)
+    );
+}

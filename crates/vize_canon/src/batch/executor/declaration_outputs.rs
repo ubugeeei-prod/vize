@@ -6,7 +6,6 @@ use crate::batch::declaration_path::is_declaration_file;
 use crate::batch::{CorsaResult, import_rewriter::ImportRewriter};
 use oxc_span::SourceType;
 
-mod arbitrary_extensions;
 mod fields;
 mod named_fields;
 use fields::include_line_whitespace;
@@ -106,7 +105,6 @@ pub(super) fn rewrite_declaration_outputs(out_dir: &Path) -> CorsaResult<()> {
         )?;
     }
 
-    arbitrary_extensions::write_vue_resolution_bridges(out_dir)?;
     Ok(())
 }
 

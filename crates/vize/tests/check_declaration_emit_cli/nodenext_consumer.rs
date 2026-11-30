@@ -36,7 +36,11 @@ fn emitted_sfc_declarations_resolve_in_bundler_node16_and_nodenext() {
         .output()
         .unwrap();
     assert!(emit.status.success(), "{emit:?}");
-    assert!(library.join("types/Greeting.d.vue.ts").is_file());
+    let entry = std::fs::read_to_string(library.join("types/index.d.ts")).unwrap();
+    assert_eq!(
+        entry,
+        "export { default as Greeting } from './Greeting.vue.js';\nexport type { PublicProps } from './Greeting.vue.js';\n"
+    );
     assert!(library.join("types/Greeting.vue.d.ts").is_file());
 
     let consumer = create_cli_project(
@@ -81,10 +85,13 @@ fn emitted_sfc_declarations_resolve_in_bundler_node16_and_nodenext() {
                     succeeds,
                     "{resolution} skipLibCheck={skip}: {stdout}\n{stderr}"
                 );
-                if !succeeds {
-                    assert!(stdout.contains("TS2322"), "{stdout}\n{stderr}");
-                    assert!(!stdout.contains("TS2307"), "{stdout}\n{stderr}");
-                }
+                assert_eq!(stderr, "");
+                let expected = if succeeds {
+                    ""
+                } else {
+                    "src/index.ts(3,56): error TS2322: Type 'number' is not assignable to type 'string'.\n"
+                };
+                assert_eq!(stdout.replace('\\', "/"), expected);
             }
         }
     }
