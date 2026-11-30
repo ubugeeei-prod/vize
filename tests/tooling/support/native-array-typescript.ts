@@ -4,6 +4,16 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
+interface Diagnostic {
+  readonly file?: { readonly fileName: string };
+  readonly start: number;
+  readonly length: number;
+  readonly code: number;
+  readonly category: number;
+  readonly messageText: unknown;
+  readonly relatedInformation?: readonly Diagnostic[];
+}
+
 const fromUi = createRequire(path.join(process.cwd(), "npm/ui/package.json"));
 const ts = process.env.VIZE_TYPESCRIPT_PACKAGE
   ? createRequire(process.env.VIZE_TYPESCRIPT_PACKAGE)("./lib/typescript.js")
@@ -25,16 +35,16 @@ for (const input of JSON.parse(fs.readFileSync(0, "utf8"))) {
     skipLibCheck: true,
     jsx: ts.JsxEmit.Preserve,
   };
-  const check = (text) => {
+  const check = (text: string) => {
     const host = ts.createCompilerHost(options);
     const read = host.readFile.bind(host);
-    host.readFile = (name) => (name === filename ? text : read(name));
+    host.readFile = (name: string) => (name === filename ? text : read(name));
     const program = ts.createProgram([filename], options, host);
     assert.equal(
       program.getSourceFile(filename).scriptKind,
       input.extension === "tsx" ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
     );
-    const record = (diagnostic) => {
+    const record = (diagnostic: Diagnostic): unknown => {
       assert.equal(diagnostic.file?.fileName, filename);
       assert.equal(typeof diagnostic.start, "number");
       assert.equal(typeof diagnostic.length, "number");

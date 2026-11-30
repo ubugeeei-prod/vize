@@ -29,7 +29,8 @@ test("current initializer changes only the declared generated-plan capability", 
     const current = CONFIG_FREE_PROJECT_SHAPES[id];
     assert.deepEqual(Object.keys(current), Object.keys(historical), id);
     for (const [key, value] of Object.entries(historical)) {
-      if (!CHANGED_FIELDS.has(key)) assert.deepEqual(current[key], value, `${id}.${key}`);
+      if (!CHANGED_FIELDS.has(key))
+        assert.deepEqual(current[key as keyof typeof current], value, `${id}.${key}`);
     }
     assert.deepEqual(current.files(PEERS), historical.files(PEERS), `${id}: whole authored inputs`);
     assert.deepEqual(current.check, historical.check, `${id}: whole diagnostic triples`);
@@ -109,7 +110,7 @@ test("the delivered Yarn cell retains its whole archive and declares three curre
   const shape = CONFIG_FREE_PROJECT_SHAPES["vite-vue-js-checkjs"];
   const manager = PACKAGE_MANAGERS.yarn;
   for (const [key, value] of Object.entries(historical)) {
-    if (key !== "expected") assert.deepEqual(current[key], value, key);
+    if (key !== "expected") assert.deepEqual(current[key as keyof typeof current], value, key);
   }
   assert.deepEqual(Object.keys(current), Object.keys(historical));
   assert.deepEqual(Object.keys(current.expected), Object.keys(historical.expected));
@@ -132,7 +133,7 @@ test("the delivered Yarn cell retains its whole archive and declares three curre
   assert.equal(typeof archivedConfig, "string");
   assert.deepEqual(current.expected.files, retainedFiles);
   assert.deepEqual(shape.expectedFiles, current.expected.files);
-  for (const mode of ["dry", "apply", "rerun"])
+  for (const mode of ["dry", "apply", "rerun"] as const)
     assert.equal(
       expectedInitOutput(shape, current.projectRootToken, manager, mode),
       current.expected[`${mode}Stdout`].replaceAll(

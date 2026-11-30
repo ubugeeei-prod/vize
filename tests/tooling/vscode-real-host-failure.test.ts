@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { retainRealHostFailure } from "../../editors/vscode/test/real-host-failure.mjs";
+import { retainRealHostFailure } from "../../editors/vscode/test/real-host-failure.ts";
 
 test("real host failure preserves full log and controlled source bytes before cleanup", () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-host-failure-"));

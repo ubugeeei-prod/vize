@@ -124,7 +124,7 @@ async function exercise(code: string, after: Record[], options: Options = {}) {
   });
   context.crypto = {
     subtle: {
-      digest: async (algorithm: string, data: Uint8Array) => {
+      digest: async (algorithm: string, data: Uint8Array<ArrayBuffer>) => {
         assert.equal(algorithm, "SHA-256");
         const index = ++digests;
         events.push(`digest:${index}`);

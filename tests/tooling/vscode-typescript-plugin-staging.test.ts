@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -97,7 +98,7 @@ function createFixture(): { root: string } {
   return { root };
 }
 
-function runStage(repoRoot: string): ReturnType<typeof spawnSync> {
+function runStage(repoRoot: string): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [syncCommand, "stage"], {
     cwd: repoRoot,
     encoding: "utf8",

@@ -13,7 +13,7 @@ import {
   RULE,
   sha256,
   wholeJson,
-} from "./boolean-attribute-fix-reference.mjs";
+} from "./boolean-attribute-fix-reference.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 

@@ -2,6 +2,7 @@
  * useFocus - Focus management composable
  */
 
+import { createFocusId } from "./focusId.js";
 import {
   computed,
   inject,
@@ -336,7 +337,7 @@ export function useFocus(options: UseFocusOptions = {}) {
   const inheritedParentId = inject(FOCUS_PARENT_KEY, null);
   const {
     autoFocus = false,
-    id = `focus-${Math.random().toString(36).slice(2)}`,
+    id = createFocusId("focus"),
     isActive: isActiveOption = true,
     delegateFocusTo: delegateFocusToOption = null,
     trapFocus: trapFocusOption = false,
