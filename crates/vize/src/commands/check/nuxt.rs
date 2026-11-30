@@ -10,6 +10,7 @@ mod generated;
 mod generated_ast;
 mod generated_dir;
 mod generated_values;
+mod installed_references;
 mod legacy_template_globals;
 mod parsing;
 mod plugins;
@@ -26,6 +27,8 @@ mod generated_membership_tests;
 #[cfg(test)]
 mod generated_tests;
 #[cfg(test)]
+mod installed_references_tests;
+#[cfg(test)]
 mod legacy_template_globals_tests;
 #[cfg(test)]
 mod strict_globals_tests;
@@ -37,6 +40,7 @@ use fallback::{
 };
 use generated::{GeneratedImports, collect_generated_stubs, collect_generated_template_globals};
 use generated_dir::resolve_nuxt_generated_dir;
+use installed_references::installed_reference_stubs;
 use plugins::collect_plugin_injection_stubs;
 use source_scan::collect_source_auto_import_stubs;
 use stubs::{declared_name, is_template_component_binding};
@@ -203,6 +207,11 @@ pub(in crate::commands::check) fn detect(
         }
     }
 
+    if let (Some(graph), Some(files)) = (&declaration_graph, configured_files) {
+        // Triple-slash directives count only ahead of the first statement.
+        let references = installed_reference_stubs(&generated_files, graph, files);
+        options.auto_import_stubs.splice(0..0, references);
+    }
     options.auto_import_stubs.extend(collected);
     let mut external_template_bindings = external_template_bindings.into_iter().collect::<Vec<_>>();
     external_template_bindings.sort();

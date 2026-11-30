@@ -148,14 +148,7 @@ fn component_prop_navigation_positions(
             );
         }
     }
-    positions.sort_by(|left, right| {
-        (&left.request_uri, left.line, left.character).cmp(&(
-            &right.request_uri,
-            right.line,
-            right.character,
-        ))
-    });
-    positions.dedup();
+    CanonicalSemanticPosition::sort_dedup(&mut positions);
     positions
 }
 

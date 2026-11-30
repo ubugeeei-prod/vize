@@ -466,7 +466,7 @@ fn relayout(text: &str, generated: &str, (indent, crlf): (&str, bool)) -> String
 }
 
 fn ordered_edits(mut edits: Vec<TextEdit>) -> Option<Vec<TextEdit>> {
-    edits.sort_by_key(|edit| (edit.range.start, edit.range.end));
+    crate::ide::corsa_support::sort_text_edits(&mut edits);
     let mut ordered: Vec<TextEdit> = Vec::new();
     for edit in edits {
         if let Some(previous) = ordered.last_mut() {

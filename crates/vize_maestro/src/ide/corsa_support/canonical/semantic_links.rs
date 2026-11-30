@@ -24,6 +24,19 @@ pub(crate) struct CanonicalSemanticPosition {
     pub(crate) character: u32,
 }
 
+impl CanonicalSemanticPosition {
+    pub(crate) fn sort_dedup(positions: &mut Vec<Self>) {
+        positions.sort_by(|left, right| {
+            (&left.request_uri, left.line, left.character).cmp(&(
+                &right.request_uri,
+                right.line,
+                right.character,
+            ))
+        });
+        positions.dedup();
+    }
+}
+
 #[derive(Default)]
 pub(crate) struct ComponentPropNavigationMatches {
     pub(crate) positions: Vec<CanonicalSemanticPosition>,
@@ -107,14 +120,7 @@ pub(crate) fn materialized_semantic_positions(
                 })
             }),
     );
-    positions.sort_by(|left, right| {
-        (&left.request_uri, left.line, left.character).cmp(&(
-            &right.request_uri,
-            right.line,
-            right.character,
-        ))
-    });
-    positions.dedup();
+    CanonicalSemanticPosition::sort_dedup(&mut positions);
     positions
 }
 
