@@ -212,12 +212,10 @@ type $JsxWeakKeys<T, A, K = $RequiredKeys<T>> = K extends string
       ? never
       : K
   : never;
-type $IsUnit<T> = [T] extends [string | number | boolean | null | undefined]
-  ? string extends T
-    ? false
-    : number extends T
-      ? false
-      : true
+type $IsUnit<T> = [T] extends [string | number | bigint | boolean | symbol | null | undefined]
+  ? [Extract<string | number | bigint | symbol, T>] extends [never]
+    ? true
+    : false
   : false;
 type $JsxStrict<T, K = keyof T> = string extends (T extends unknown ? keyof T : never)
   ? unknown

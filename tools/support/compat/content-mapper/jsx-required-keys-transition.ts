@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 export const jsxRequiredKeysRecord = "tests/_fixtures/tooling/jsx-required-keys.json";
 export const jsxRequiredKeysRecordSha256 =
-  "b6ca70f94f2218efee6147e57b1c663af4be258d957f39a2f5323a2e5b10bc84";
+  "f4857f6cbe4e05c1d21d17472a652917cfffcc2f9aa9cd6065e3efde3c8611d7";
 
 type Identity = { bytes: number; sha256: string };
 type Hunk = { before: string; after: string };

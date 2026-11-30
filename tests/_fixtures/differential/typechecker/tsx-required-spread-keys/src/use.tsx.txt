@@ -41,3 +41,12 @@ declare const kebabGiven: { fooBar?: number; 'foo-bar': number }
 declare const kebabMaybe: { fooBar?: number; 'foo-bar'?: number }
 export const kebabOverOptional = <KebabProps {...kebabGiven} />
 export const kebabBothOptional = <KebabProps {...kebabMaybe} />
+import BigintProps from './BigintProps.vue'
+import SymbolProps from './SymbolProps.vue'
+import { A } from './keys'
+export const symbolKind = <SymbolProps kind={A} a={1} />
+export const symbolMixed = <SymbolProps kind={A} a={1} b={2} />
+export const bigintKind = <BigintProps kind={1n} a={1} />
+export const bigintMixed = <BigintProps kind={1n} a={1} b={2} />
+export const undefinedTypo = <RequiredProps count={1} typo={undefined} />
+export const undefinedTypoUnion = <UnionProps a={1} typo={undefined} />

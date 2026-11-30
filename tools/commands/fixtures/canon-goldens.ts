@@ -233,7 +233,9 @@ function refreshSourceRecord(
     .filter((name) => name.endsWith(".json"))
     .map((name) => path.join(records, name))
     .map((file) => ({ file, value: JSON.parse(tree.read(file)) as Partial<SourceRecord> }))
-    .filter(({ value }) => value.compiledPreambles && value.files?.every((entry) => entry.hunks));
+    .filter(
+      ({ value }) => value.compiledPreambles?.length && value.files?.every((entry) => entry.hunks),
+    );
   const strict = (value: Partial<SourceRecord>) => value.compiledPreambles!.at(-1)!;
   const { file } = only(
     parsed.filter(({ file, value }) =>

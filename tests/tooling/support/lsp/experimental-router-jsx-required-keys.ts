@@ -12,7 +12,7 @@ type GoldenEntry = { file: string; sha256: string };
 type Identity = { file: string; sha256: string; bytes: number };
 type Edit = { before: string; after: string };
 
-const receiptSha256 = "28c0ba9d6acfe4b0a77e0f0dac8799e5ec45cd656f430d57daa4ae2dacd2bdcb";
+const receiptSha256 = "5096f6cefa373d3c25647df09b6a2c7938106847ee17bc3f97fbb6740517a5d7";
 const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 
 /** Every byte offset at which an edit starts, with the bytes it adds. */

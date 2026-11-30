@@ -24,9 +24,10 @@ macro_rules! reported {
     };
 }
 
-const FILES: [(&str, &str); 9] = [
+const FILES: [(&str, &str); 12] = [
     ("tsconfig.json", reported!("tsconfig.json.txt")),
     ("tsconfig.exact.json", reported!("tsconfig.exact.json.txt")),
+    ("src/BigintProps.vue", reported!("src/BigintProps.vue.txt")),
     ("src/ClassProps.vue", reported!("src/ClassProps.vue.txt")),
     ("src/KebabProps.vue", reported!("src/KebabProps.vue.txt")),
     ("src/KindProps.vue", reported!("src/KindProps.vue.txt")),
@@ -35,7 +36,9 @@ const FILES: [(&str, &str); 9] = [
         reported!("src/RequiredProps.vue.txt"),
     ),
     ("src/SizeProps.vue", reported!("src/SizeProps.vue.txt")),
+    ("src/SymbolProps.vue", reported!("src/SymbolProps.vue.txt")),
     ("src/UnionProps.vue", reported!("src/UnionProps.vue.txt")),
+    ("src/keys.ts", reported!("src/keys.ts.txt")),
     ("src/use.tsx", reported!("src/use.tsx.txt")),
 ];
 
@@ -57,6 +60,16 @@ const EXPECTED: [&str; 14] = [
     "src/use.tsx(35,27) TS2322",
     "src/use.tsx(36,29) TS2322",
     "src/use.tsx(38,53) TS2322",
+];
+
+/// Unique-symbol and bigint discriminants keep the per-member check, and an
+/// undeclared key stays an error with an `undefined` value. vue-tsc reports
+/// these rows at a later column.
+const TAIL: [&str; 4] = [
+    "src/use.tsx(48,29) TS2322",
+    "src/use.tsx(50,29) TS2322",
+    "src/use.tsx(51,55) TS2322",
+    "src/use.tsx(52,53) TS2322",
 ];
 
 /// The optional camel and kebab spread, whose code depends on the config.
@@ -111,7 +124,11 @@ fn standard_tsgo_checks_required_props_through_spread_and_kebab_keys() {
             let located = located(std::str::from_utf8(&output.stdout).unwrap());
             assert_eq!(
                 located.iter().map(|at| at.as_str()).collect::<Vec<_>>(),
-                EXPECTED.into_iter().chain([last]).collect::<Vec<_>>(),
+                EXPECTED
+                    .into_iter()
+                    .chain([last])
+                    .chain(TAIL)
+                    .collect::<Vec<_>>(),
                 "{mode} {config}: {}",
                 output_text(&output)
             );

@@ -10,8 +10,8 @@
       },
       "current": {
         "file": "lf.valid.jsx-required-keys.virtual.ts.txt",
-        "sha256": "c7abaffd61412b4e580abcfceeaae00d8f25821317c7f33e369c2feaa3972a3f",
-        "bytes": 15728
+        "sha256": "350d8c636d7d0d731f1e402b748d3b85921237072d9015829ccfade82ab2202e",
+        "bytes": 15766
       }
     },
     {
@@ -22,8 +22,8 @@
       },
       "current": {
         "file": "lf.invalid.jsx-required-keys.virtual.ts.txt",
-        "sha256": "77dffd1f1ba5c27e74db0d00340f47a8117600404f035ce1df4414503d2dc8ec",
-        "bytes": 15732
+        "sha256": "feb567254f559b481c0c56113af50325e7320e327fa3478db42034df706b90ce",
+        "bytes": 15770
       }
     },
     {
@@ -34,8 +34,8 @@
       },
       "current": {
         "file": "crlf.valid.jsx-required-keys.virtual.ts.txt",
-        "sha256": "996eb96d2f2ea740506b029c7b3c6babc01d76d3f7089b6865d20c1488c0e463",
-        "bytes": 15728
+        "sha256": "2c89685fe5296fae2ce5fa6132df98abc9dba6ac405668e3cff839d9dedeed95",
+        "bytes": 15766
       }
     },
     {
@@ -46,8 +46,8 @@
       },
       "current": {
         "file": "crlf.invalid.jsx-required-keys.virtual.ts.txt",
-        "sha256": "b13b5e7862d9874ba70cee7f2839e05f19c4d8ce5480f683346ab0fcaabaa59e",
-        "bytes": 15732
+        "sha256": "424e5909116d3f59d7f3275c0eb019e242a0ada6d584132e0ab3ca725afe53f5",
+        "bytes": 15770
       }
     },
     {
@@ -58,8 +58,8 @@
       },
       "current": {
         "file": "explicit.valid.jsx-required-keys.virtual.ts.txt",
-        "sha256": "588a3eac7fb736c7a5b1991439043bedc3bfa46c54e3c6ed5a52eb17d22b7906",
-        "bytes": 15656
+        "sha256": "e3889fea7ca034c28ad21425ef0ced5d9722a2bee24025bd6a9c548be3ca8297",
+        "bytes": 15694
       }
     },
     {
@@ -70,23 +70,23 @@
       },
       "current": {
         "file": "explicit.invalid.jsx-required-keys.virtual.ts.txt",
-        "sha256": "6e50fecce8fb2215d2aa4c34e962b44f7d0162e1d590fc2cee68508158ef7b1e",
-        "bytes": 15589
+        "sha256": "f36901c94e345e268bdbb8f7f6d08d7e4a7cba92173518333f91c818605fe590",
+        "bytes": 15627
       }
     }
   ],
   "completionDataPositions": {
     "lf:12098": {
       "before": 12098,
-      "after": 12028
+      "after": 12066
     },
     "crlf:12098": {
       "before": 12098,
-      "after": 12028
+      "after": 12066
     },
     "explicit:12026": {
       "before": 12026,
-      "after": 11956
+      "after": 11994
     }
   }
 }

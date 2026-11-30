@@ -236,7 +236,7 @@ declare global {
   // prettier-ignore
   type $JsxWeakKeys<T, A, K = $RequiredKeys<T>> = K extends string ? A extends { [P in K]: unknown } ? never : A extends { [P in $KebabCase<K>]: unknown } ? never : K : never;
   // prettier-ignore
-  type $IsUnit<T> = [T] extends [string | number | boolean | null | undefined] ? string extends T ? false : number extends T ? false : true : false;
+  type $IsUnit<T> = [T] extends [string | number | bigint | boolean | symbol | null | undefined] ? [Extract<string | number | bigint | symbol, T>] extends [never] ? true : false : false;
   // prettier-ignore
   type $JsxStrict<T, K = keyof T> = string extends (T extends unknown ? keyof T : never) ? unknown : K extends keyof T ? true extends $IsPropKeyUnion<T extends unknown ? [T[K]] : never> ? true extends (T extends unknown ? $IsUnit<T[K]> : never) ? unknown : never : never : never;
   // prettier-ignore
