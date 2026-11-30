@@ -13,7 +13,10 @@ pub(super) fn is_declaration_file(path: &Path) -> bool {
 }
 
 pub(super) fn is_declaration_file_name(name: &str) -> bool {
-    name.ends_with(".d.ts") || name.ends_with(".d.mts") || name.ends_with(".d.cts")
+    name.ends_with(".d.ts")
+        || name.ends_with(".d.mts")
+        || name.ends_with(".d.cts")
+        || name.ends_with(".d.vue.ts")
 }
 
 #[derive(Debug)]

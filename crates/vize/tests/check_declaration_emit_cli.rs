@@ -1,5 +1,6 @@
 #![cfg(test)]
 use crate::support::corsa_requirement;
+mod nodenext_consumer;
 mod packed_consumer;
 mod project_reference_packed_consumer;
 mod workspace_package_vue_exports;
