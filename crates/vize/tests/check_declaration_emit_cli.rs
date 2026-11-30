@@ -1,5 +1,6 @@
 #![cfg(test)]
 use crate::support::corsa_requirement;
+mod nodenext_consumer;
 mod packed_consumer;
 mod project_reference_packed_consumer;
 mod workspace_package_vue_exports;
@@ -191,16 +192,16 @@ export const answer = 42;
         "declaration import should point at .vue:\n{modern_declaration}"
     );
     assert!(
-        modern_declaration.contains(r#"typeof import("./App.vue")"#),
-        "declaration import types should point at .vue:\n{modern_declaration}"
+        modern_declaration.contains(r#"typeof import("./App.vue.js")"#),
+        "declaration import types should point at .vue.js:\n{modern_declaration}"
     );
     assert!(
         modern_declaration.contains("./TsxWidget.vue"),
         "TSX SFC declaration import should point at .vue:\n{modern_declaration}"
     );
     assert!(
-        modern_declaration.contains(r#"typeof import("./TsxWidget.vue")"#),
-        "TSX SFC declaration import types should point at .vue:\n{modern_declaration}"
+        modern_declaration.contains(r#"typeof import("./TsxWidget.vue.js")"#),
+        "TSX SFC declaration import types should point at .vue.js:\n{modern_declaration}"
     );
     assert!(
         !modern_declaration.contains(".vue.ts"),

@@ -129,7 +129,7 @@ impl ImportRewriter {
         source: &str,
         source_type: SourceType,
     ) -> RewriteResult {
-        if !source.contains(".vue.ts") && !source.contains(".vue.tsx") {
+        if !source.contains(".vue") {
             return RewriteResult {
                 code: source.to_compact_string(),
                 source_map: ImportSourceMap::empty(),
@@ -401,17 +401,18 @@ impl ImportRewriter {
     }
 
     fn rewrite_declaration_specifier(&self, path: &str) -> Option<String> {
-        if path.ends_with(".vue.tsx") {
-            return path
-                .strip_suffix(".tsx")
-                .map(|value| value.to_compact_string());
+        let restored = path
+            .strip_suffix(".tsx")
+            .or_else(|| path.strip_suffix(".ts"))
+            .filter(|path| path.ends_with(".vue"));
+        let module = restored.unwrap_or(path);
+        // The emitted X.vue.d.ts describes X.vue.js under every TypeScript
+        // module mode. A relative .vue spelling needs arbitrary-extension
+        // declarations (and allowArbitraryExtensions) under NodeNext.
+        if (module.starts_with("./") || module.starts_with("../")) && module.ends_with(".vue") {
+            return Some(cstr!("{module}.js"));
         }
-        if path.ends_with(".vue.ts") {
-            return path
-                .strip_suffix(".ts")
-                .map(|value| value.to_compact_string());
-        }
-        None
+        restored.map(|value| value.to_compact_string())
     }
 }
 

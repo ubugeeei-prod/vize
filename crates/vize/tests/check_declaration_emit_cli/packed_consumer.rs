@@ -156,7 +156,7 @@ void componentProps;
     let _ = std::fs::remove_dir_all(&consumer_root);
 }
 
-fn copy_tree(source: &Path, target: &Path) {
+pub(super) fn copy_tree(source: &Path, target: &Path) {
     std::fs::create_dir_all(target).unwrap();
     for entry in std::fs::read_dir(source).unwrap() {
         let entry = entry.unwrap();

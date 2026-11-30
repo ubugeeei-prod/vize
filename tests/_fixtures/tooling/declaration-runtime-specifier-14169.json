@@ -1,0 +1,22 @@
+{
+  "schema": "vize.declaration-runtime-specifier-successor.v1",
+  "issue": 14169,
+  "qualificationCredit": false,
+  "beforeRevision": "23667efa70c698f8c0ce9a02aeddaaab5449793e",
+  "observedRun": 46477789769,
+  "output": {
+    "path": "crates/vize/tests/snapshots/integration__check_cli__check_can_emit_declarations_slot_reexport.snap",
+    "before": {
+      "sha256": "9686717c486aed005301f8ca519bf8ef7b949cd87ea32bbdb9d3893e10fed7a5",
+      "bytes": 17670
+    },
+    "after": {
+      "sha256": "54c94256134d5788ed0af1a4020f586a9dd3d71f332d7a343cfa7f08bcd202b3",
+      "bytes": 17673
+    },
+    "edit": {
+      "before": "      \"export { default as App } from './App.vue';\\n\"",
+      "after": "      \"export { default as App } from './App.vue.js';\\n\""
+    }
+  }
+}

@@ -17,6 +17,8 @@ import {
   jsxUnionSpreadHelperEdit,
 } from "../../../tools/support/compat/content-mapper/jsx-union-spread-transition.ts";
 
+import { runtimeSpecifierOutputTransition } from "./declaration-runtime-specifier-output-transition.ts";
+
 type Identity = { sha256: string; bytes: number };
 type Output = {
   path: string;
@@ -63,13 +65,19 @@ export function noinferOutputTransition(current: Buffer, direction: "forward" | 
   if (direction === "inverse")
     return noinferOnly(
       withDefaultsUndefined(
-        jsxUnionSpread(jsxRequiredKeys(current, "inverse"), "inverse"),
+        jsxUnionSpread(
+          jsxRequiredKeys(runtimeSpecifierOutputTransition(current, "inverse"), "inverse"),
+          "inverse",
+        ),
         "inverse",
       ),
       direction,
     );
-  return jsxRequiredKeys(
-    jsxUnionSpread(withDefaultsUndefined(noinferOnly(current, direction), "forward"), "forward"),
+  return runtimeSpecifierOutputTransition(
+    jsxRequiredKeys(
+      jsxUnionSpread(withDefaultsUndefined(noinferOnly(current, direction), "forward"), "forward"),
+      "forward",
+    ),
     "forward",
   );
 }

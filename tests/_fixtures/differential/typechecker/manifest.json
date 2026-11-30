@@ -70205,6 +70205,49 @@
       }
     },
     {
+      "id": "typechecker/regression/nodenext-sfc-declaration-14169",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "nodenext-sfc-declaration-14169/Greeting.vue.txt",
+          "sha256": "9f1b85cc76a7125719441c78b904cb3e0c80c2e9f30683709ab4def0f839fadd",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "nodenext-sfc-declaration-14169/index.ts.txt",
+          "sha256": "193dbd29dcafc73d866fd6049e9e599cf0cf0b6a2bdb4ec66d1b5c7b3cfb06cf",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "nodenext-sfc-declaration-14169/consumer.ts.txt",
+          "sha256": "6b137a9c5ea4d15379b62b55ca1bd392a349d387bfabf14a43139afe3c54a385",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "nodenext-sfc-declaration-14169/tsconfig.json.txt",
+          "sha256": "14a07b91afa5b1981c92e081a830ba92ab42072cd26cddba3bd974a84715eaad",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "emitted_sfc_declarations_resolve_in_bundler_node16_and_nodenext; declarations-only consumer checks default/named exports, valid/invalid props, and both skipLibCheck values under three module resolution modes."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/nuxt-generated-config-rewrite-12871",
       "state": "active",
       "targets": [

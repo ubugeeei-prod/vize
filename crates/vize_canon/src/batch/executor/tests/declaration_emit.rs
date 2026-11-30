@@ -176,7 +176,7 @@ fn declaration_map_composes_import_rewrite_owned_deletions_and_helper_prefix() {
         after,
         concat!(
             "import type {  } from \"./__vize_helpers.js\";\n",
-            "import type { Remote } from './Remote.vue'; /* 💥 */ export type Alias = Remote;\r\n",
+            "import type { Remote } from './Remote.vue.js'; /* 💥 */ export type Alias = Remote;\r\n",
             "declare const __vize_component__: {\r\n",
             "    readonly __vizeRawProps?: PublicProps;\r\n",
             "} & Constructor;\r\n",

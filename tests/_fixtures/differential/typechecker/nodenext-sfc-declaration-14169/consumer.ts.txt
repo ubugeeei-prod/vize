@@ -1,0 +1,3 @@
+import { Greeting } from "greeting-lib"
+const props: InstanceType<typeof Greeting>["$props"] = { name: 123 }
+void props

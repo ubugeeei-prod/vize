@@ -25,8 +25,8 @@ export type AppProps = import("./App.vue.ts").PublicProps;"#;
 
     assert_eq!(
         result.code,
-        r#"export type AppModule = typeof import('./App.vue');
-export type AppProps = import("./App.vue").PublicProps;"#
+        r#"export type AppModule = typeof import('./App.vue.js');
+export type AppProps = import("./App.vue.js").PublicProps;"#
     );
 }
 
@@ -39,8 +39,8 @@ export type AppProps = import("./App.vue.tsx").PublicProps;"#;
 
     assert_eq!(
         result.code,
-        r#"export { default as App } from "./App.vue";
-export type AppProps = import("./App.vue").PublicProps;"#
+        r#"export { default as App } from "./App.vue.js";
+export type AppProps = import("./App.vue.js").PublicProps;"#
     );
 }
 
@@ -81,7 +81,7 @@ export { App };"#;
 
     assert_eq!(
         result.code,
-        r#"import App = require("./App.vue");
+        r#"import App = require("./App.vue.js");
 export { App };"#
     );
 }
@@ -132,7 +132,7 @@ fn rewrites_declaration_module_declaration_specifiers() {
 
     assert_eq!(
         result.code,
-        r#"declare module "./App.vue" {
+        r#"declare module "./App.vue.js" {
   export const marker: true;
 }"#
     );
@@ -147,5 +147,19 @@ declare module "*.vue" {}"#;
     assert_eq!(
         rewriter.collect_relative_vue_specifiers(source, SourceType::ts(), None),
         vec!["./App.vue"]
+    );
+}
+
+#[test]
+fn relative_sfc_declarations_use_runtime_specifiers_without_changing_package_exports() {
+    let source = "export { default as A } from './A.vue';\nexport type B = typeof import('../B.vue.tsx').default;\nexport { C } from 'library/C.vue';\nexport type Label = './A.vue';\n";
+    let result = ImportRewriter::new().rewrite_declaration_specifiers(source, SourceType::ts());
+    assert_eq!(
+        result.code,
+        "export { default as A } from './A.vue.js';\nexport type B = typeof import('../B.vue.js').default;\nexport { C } from 'library/C.vue';\nexport type Label = './A.vue';\n"
+    );
+    assert_eq!(
+        result.source_map.pre_rewrite_text(&result.code).as_deref(),
+        Some(source)
     );
 }
