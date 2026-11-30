@@ -43,6 +43,7 @@ mod jsx_union_spread;
 mod lib_type_qualification;
 mod lib_type_qualification_listeners;
 mod lib_type_shadowing_audit;
+mod library_generic_slots;
 mod library_kebab_listeners;
 mod library_props_fallthrough;
 mod listener_contract;
@@ -337,4 +338,8 @@ mod tests {
             assert!(std::panic::catch_unwind(|| previous(current, &changed)).is_err());
         }
     }
+}
+
+pub(super) fn slot_resolver_source_before(path: &str, current: String) -> String {
+    library_generic_slots::source_before(path, current)
 }

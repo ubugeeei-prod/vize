@@ -65,6 +65,7 @@ fn load_uncached() -> Value {
 }
 
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::library_generic_slots::source_before(path, current);
     let current = super::jsx_union_spread::source_before(path, current);
     let record = load();
     let Some(entry) = record["files"]
@@ -85,6 +86,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 }
 
 pub(super) fn source_edits_before(path: &str, current: String) -> String {
+    let current = super::library_generic_slots::source_before(path, current);
     let record = load();
     let Some(entry) = record["files"]
         .as_array()
