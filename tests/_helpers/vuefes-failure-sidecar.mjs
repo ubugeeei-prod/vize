@@ -11,7 +11,7 @@ import {
 import { ciSourceIdentity } from "../../npm/native/scripts/formatter-history-ci-build.mjs";
 import { collectFailureCssom } from "./vuefes-failure-cssom.mjs";
 import { recordFailureTransport } from "./vuefes-failure-transport.mjs";
-import { writeFailureJson } from "./vuefes-failure-json.mjs";
+import { writeFailureJson } from "./vuefes-failure-json.ts";
 
 const nativeDir = fileURLToPath(new URL("../../npm/native/", import.meta.url));
 export function vuefesFailureIntent() {

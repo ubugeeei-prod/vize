@@ -124,7 +124,9 @@ await test("raw Vize factory authority survives bundling and its source evaluate
     );
     const loaded = await importConfigModule(selected);
     assert.equal(typeof loaded.default, "function");
-    const config = await resolveViteConfigExport(loaded.default);
+    const config = (await resolveViteConfigExport(loaded.default)) as {
+      formatter: { printWidth: number };
+    };
     assert.equal(config.formatter.printWidth, 91);
     assert.deepEqual(JSON.parse(await readFile(counter, "utf8")), { module: 1, source: 1 });
   });

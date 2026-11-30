@@ -64352,6 +64352,41 @@
       }
     },
     {
+      "id": "typechecker/editor-refused-attachment-storage/authored-mismatch",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "lsp_client::editor_lsp::configured_project::shared_transport::tests::a_refused_attachment_releases_its_storage_and_a_failed_spawn_keeps_it",
+      "inputs": [
+        {
+          "path": "editor-refused-attachment-storage/tsconfig.json.txt",
+          "role": "tsconfig.json",
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047"
+        },
+        {
+          "path": "editor-refused-attachment-storage/App.vue.txt",
+          "role": "src/App.vue",
+          "sha256": "46d0cadea03b8b1c3ff295dde8df202cdaf76794f4bed4c0c93c9727729bccb6"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "The ordinary Rust regression test reads the pinned declaration bytes and checks that an editor revision registers project-local referenced declarations from their open buffer or the disk; the maestro editor tests replay the same project through the shipped diagnostics path. Input-only registration; no batch parity credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/editor-retained-native-owner-gc-race/stale-marker-observation",
       "state": "active",
       "targets": [
@@ -66087,6 +66122,71 @@
               "ts"
             ],
             "selector": "content_mapper_tsgo_cli::npm_runtime_props_13238::standard_tsgo_types_template_props_from_declared_runtime_props; exact #13238 project with an npm package that ships only declarations for its runtime props object, plus the relative-import control. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/nuxt-inherited-global-components/lazy-and-built-in",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_nuxt_inherited_components_cli::nuxt_components_inherited_by_global_components_check_their_props",
+      "inputs": [
+        {
+          "path": "nuxt-inherited-global-components/tsconfig.json.txt",
+          "role": "project-config",
+          "sha256": "512ad43b6c359ce354a041eb219a7c8e9dec8fdc750ebfd0bceaf02ff41546a9"
+        },
+        {
+          "path": "nuxt-inherited-global-components/nuxt.config.ts.txt",
+          "role": "nuxt-project-marker",
+          "sha256": "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+        },
+        {
+          "path": "nuxt-inherited-global-components/nuxt.d.ts.txt",
+          "role": "generated-reference-manifest",
+          "sha256": "fd64797894bcef757b78e58e97dba6009ef05615bc07c65f5ee70916ced3c23a"
+        },
+        {
+          "path": "nuxt-inherited-global-components/imports.d.ts.txt",
+          "role": "generated-import-manifest",
+          "sha256": "5a2ad712d9d9cd39d1f1cf14f5d72a745dede72533cee5a374a322ccba5e0c92"
+        },
+        {
+          "path": "nuxt-inherited-global-components/components.d.ts.txt",
+          "role": "generated-component-declaration",
+          "sha256": "b26d9734139ecbf62d099c8e62eff361a49a348d18b0b885ab042345d50c507c"
+        },
+        {
+          "path": "nuxt-inherited-global-components/link.d.ts.txt",
+          "role": "installed-component-declaration",
+          "sha256": "99f0d325a641b9c1ef24582b73e789bec56bd9501db2a8c8b90016111e886a8c"
+        },
+        {
+          "path": "nuxt-inherited-global-components/TheGreeting.vue.txt",
+          "role": "local-component",
+          "sha256": "64a027d23841fa5c5229d3d48a9c99e7f2cd9cadf9a290472cdc1c5309e98f4b"
+        },
+        {
+          "path": "nuxt-inherited-global-components/App.vue.txt",
+          "role": "checked-sfc",
+          "sha256": "31e8bf0db6cbe9380fa4813119cf38556f902e25c29c8b5ebdbeb87c5d6667dc"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_nuxt_inherited_components_cli; pinned authored sources in the shape Nuxt 4 generates. Input-only registration; no native parity credit."
           }
         ]
       }

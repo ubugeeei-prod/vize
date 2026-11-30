@@ -24,7 +24,7 @@ import { toVirtualId } from "../virtual.ts";
     true,
   );
 
-  const blockId = `${vueFile}?vue&type=message&index=0`;
+  const blockId = `${vueFile}?vue&type=message&index=0&lang.message`;
   const blockModule = { url: blockId };
   const componentModule = { url: toVirtualId(vueFile) };
   const invalidated: unknown[] = [];

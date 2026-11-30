@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
+import type { EslintMessage } from "./support/eslint-module.ts";
+
 import {
   baselineConfig,
   resolveBaselineRuntime,
@@ -34,7 +36,7 @@ test("recorded require-explicit-emits findings are eslint-plugin-vue 10.9.2's", 
       filePath: path.join(repoRoot, name.replace(/\.txt$/, "")),
     });
     const findings = result.messages.map(
-      ({ ruleId, line, column, endLine, endColumn, message }) => ({
+      ({ ruleId, line, column, endLine, endColumn, message }: EslintMessage) => ({
         ruleId,
         line,
         column,

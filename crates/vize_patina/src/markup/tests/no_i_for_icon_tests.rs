@@ -17,16 +17,8 @@ fn run_over_template<R: MarkupRule>(rule: &R, source: &str) -> usize {
     lint.diagnostics().len()
 }
 
-fn run_over_jsx_oxc<R: MarkupRule>(rule: &R, source: &str) -> usize {
-    let oxc_allocator = oxc_allocator::Allocator::default();
-    let parsed = vize_atelier_jsx::parse_module(&oxc_allocator, source, JsxLang::Jsx);
-    let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
-
-    let lint_allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-    let mut lint = LintContext::new(&lint_allocator, source, "test.jsx");
-    let mut ctx = MarkupContext::new(&mut lint, &document);
-    document.visit_with(rule, &mut ctx);
-    lint.diagnostics().len()
+fn run_over_jsx_projected<R: MarkupRule>(rule: &R, source: &str) -> usize {
+    crate::markup::tests::visit_jsx(rule, source, JsxLang::Jsx).len()
 }
 
 #[test]
@@ -50,35 +42,35 @@ fn no_i_for_icon_template() {
 }
 
 #[test]
-fn no_i_for_icon_jsx_oxc() {
+fn no_i_for_icon_jsx_projected() {
     let rule = NoIForIcon;
     assert_eq!(
-        run_over_jsx_oxc(&rule, "const I = () => <i class=\"fas fa-home\" />;"),
+        run_over_jsx_projected(&rule, "const I = () => <i class=\"fas fa-home\" />;"),
         1,
-        "JSX <i> with a static icon class must warn through the OXC IR path"
+        "JSX <i> with a static icon class must warn through the L2 projection"
     );
     assert_eq!(
-        run_over_jsx_oxc(&rule, "const I = () => <i className=\"fas fa-home\" />;"),
+        run_over_jsx_projected(&rule, "const I = () => <i className=\"fas fa-home\" />;"),
         0,
         "className is not the legacy Vue/JSX class spelling for this rule"
     );
     assert_eq!(
-        run_over_jsx_oxc(&rule, "const I = () => <i class={iconClass} />;"),
+        run_over_jsx_projected(&rule, "const I = () => <i class={iconClass} />;"),
         0,
         "dynamic class={{…}} stays outside the legacy rule"
     );
     assert_eq!(
-        run_over_jsx_oxc(&rule, "const I = () => <Icons.i class=\"fas fa-home\" />;"),
+        run_over_jsx_projected(&rule, "const I = () => <Icons.i class=\"fas fa-home\" />;"),
         0,
         "JSX member components with local property `i` are not intrinsic <i>"
     );
     assert_eq!(
-        run_over_jsx_oxc(&rule, "const I = () => <svg:i class=\"fas fa-home\" />;"),
+        run_over_jsx_projected(&rule, "const I = () => <svg:i class=\"fas fa-home\" />;"),
         0,
         "JSX namespaced tags are not unqualified intrinsic <i> elements"
     );
     assert_eq!(
-        run_over_jsx_oxc(&rule, "const I = () => <i icon:class=\"fas fa-home\" />;"),
+        run_over_jsx_projected(&rule, "const I = () => <i icon:class=\"fas fa-home\" />;"),
         0,
         "JSX namespaced attributes are not unqualified static class attributes"
     );

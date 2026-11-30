@@ -83,11 +83,12 @@ export function hasDelegatedStyles(compiled: CompiledModule): boolean {
 /**
  * Template-only HMR swaps in `updated.render`, so the render function must be
  * standalone rather than the closure an inline-template `setup` returns.
- * Script setup attaches it as `render: _sfc_render` in the component literal;
- * other shapes assign `_sfc_main.render = _sfc_render` (or `= render`).
+ * Script setup attaches it as `render: _sfc_render` in the component literal,
+ * or as the hoisted `__vaporRender` alias of a Vapor component; other shapes
+ * assign `_sfc_main.render = _sfc_render` (or `= render`).
  */
 const STANDALONE_RENDER =
-  /(?:^|\n)(?:(?:_sfc_main|__sfc__)\.render\s*=\s*(?:_sfc_render|render)\b|\s+render:\s*_sfc_render\b)/m;
+  /(?:^|\n)(?:(?:_sfc_main|__sfc__)\.render\s*=\s*(?:_sfc_render|render)\b|\s+render:\s*(?:_sfc_render|__vaporRender\w*)\b)/m;
 
 function supportsTemplateOnlyHmr(output: string): boolean {
   return STANDALONE_RENDER.test(output);
@@ -335,7 +336,8 @@ export function generateOutputWithMap(
       !supportsTemplateOnlyHmr(emitted.code)
         ? "full-reload"
         : (hmrUpdateType ?? "full-reload");
-    emitted.edit(`${emitted.code}${generateHmrCode(compiled.scopeId, effectiveHmrUpdateType)}`);
+    const hmr = generateHmrCode(compiled.scopeId, effectiveHmrUpdateType, compiled.code);
+    emitted.edit(`${emitted.code}${hmr}`);
   }
 
   return { code: emitted.code, map: emitted.map };

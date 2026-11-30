@@ -10,17 +10,16 @@
 //! `cond && <x/>` rather than as directives.
 //!
 //! This module lifts the rule API onto a small, typed, **borrow-based** facade
-//! projected from three backends without materializing a synthetic AST:
+//! projected from two backends without materializing a synthetic AST:
 //!
 //! - **L2 (Disegno)** — the Davinci semantic IR ([`L2Markup`]): SFC templates
 //!   through the L1→L2 lowering, JSX/TSX through the P2-16 L2 projection. This
 //!   is the backend the lint lanes converge on (Davinci P4-7).
 //! - **Relief** — a `vize_relief` template root (a raw template parse, or a
 //!   JSX root lowered to Relief).
-//! - **OXC** — a JSX/TSX program read straight from the OXC AST.
 //!
 //! Every wrapper is `Copy` and holds a shared reference into the backing arena
-//! or the borrowed OXC program. Names and values are `&str` slices that
+//! or projected L2 artifact. Names and values are `&str` slices that
 //! borrow the original source; nothing allocates unless a rule explicitly asks
 //! for normalized owned data (e.g. [`MarkupElement::direct_text_content`]).
 //!
@@ -64,8 +63,6 @@
 //! document, whatever the input.
 
 use crate::ir::{ByteRange, TemplateSyntax};
-use oxc_ast::ast::Program;
-use oxc_span::Span;
 use vize_croquis::Croquis;
 use vize_relief::{RootNode, SourceLocation};
 
@@ -80,9 +77,6 @@ pub mod differential;
 mod directive;
 mod element;
 mod exact;
-mod jsx_child;
-mod jsx_names;
-mod jsx_roots;
 mod l2;
 pub(crate) mod lint_elements;
 pub(crate) mod lint_headers;
@@ -147,17 +141,12 @@ pub enum MarkupElementKind {
 #[derive(Clone, Copy)]
 enum MarkupDocumentInner<'a> {
     Relief(&'a RootNode<'a>),
-    Jsx {
-        program: &'a Program<'a>,
-        offset: u32,
-    },
     L2(&'a L2Markup<'a>),
 }
 
 /// Document-level markup view.
 ///
-/// Borrows an L2 artifact, a `vize_relief` template root, or an OXC JSX/TSX
-/// program, and optionally a [`Croquis`] for semantic / type-aware rules.
+/// Borrows an L2 artifact or a `vize_relief` template root, and optionally a [`Croquis`] for semantic / type-aware rules.
 /// `Copy` so it can be passed by value into the [`MarkupDocumentVisitor`].
 #[derive(Clone, Copy)]
 pub struct MarkupDocument<'a> {
@@ -171,15 +160,6 @@ impl<'a> MarkupDocument<'a> {
     pub const fn new(root: &'a RootNode<'a>, syntax: TemplateSyntax) -> Self {
         Self {
             inner: MarkupDocumentInner::Relief(root),
-            syntax,
-            analysis: None,
-        }
-    }
-
-    /// Create a markup document from a parsed JSX/TSX program.
-    pub const fn from_jsx(program: &'a Program<'a>, syntax: TemplateSyntax, offset: u32) -> Self {
-        Self {
-            inner: MarkupDocumentInner::Jsx { program, offset },
             syntax,
             analysis: None,
         }
@@ -218,7 +198,6 @@ impl<'a> MarkupDocument<'a> {
     pub const fn is_template(&self) -> bool {
         match self.inner {
             MarkupDocumentInner::Relief(_) => true,
-            MarkupDocumentInner::Jsx { .. } => false,
             MarkupDocumentInner::L2(markup) => markup.is_template(),
         }
     }
@@ -252,9 +231,6 @@ impl<'a> MarkupDocument<'a> {
         match self.inner {
             MarkupDocumentInner::Relief(root) => {
                 relief_children::walk_relief_children(&root.children, enter, exit);
-            }
-            MarkupDocumentInner::Jsx { program, offset } => {
-                jsx_roots::walk_jsx_program(program, offset, enter, exit)
             }
             MarkupDocumentInner::L2(markup) => l2::walk::walk_tree(markup, enter, exit),
         }
@@ -312,15 +288,9 @@ impl<'a> MarkupDocument<'a> {
     fn has_original_element_syntax(&self, source: &str) -> bool {
         match self.inner {
             MarkupDocumentInner::Relief(_) => true,
-            MarkupDocumentInner::Jsx { .. } => false,
             MarkupDocumentInner::L2(markup) => markup.has_original_element_syntax(source),
         }
     }
-}
-
-#[inline]
-fn span_to_range(span: Span, offset: u32) -> ByteRange {
-    ByteRange::new(offset + span.start, offset + span.end)
 }
 
 #[inline]

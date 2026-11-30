@@ -8,7 +8,10 @@ use super::helper::{Helper, RuntimeHelpers};
 
 mod alias;
 mod links;
-pub(super) use links::{DomLinks, DomRecorded, LinkedBuf};
+mod recorded;
+mod recorded_spans;
+pub(super) use links::{DomLinks, LinkedBuf};
+pub(super) use recorded::DomRecorded;
 mod call_position;
 mod helper_order;
 mod preamble;

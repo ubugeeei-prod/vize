@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { rustFeatureRow } from "../../tools/support/ci/rust-feature-tests.ts";
 import { differentialSteps } from "../../tools/support/compat/github/rust-differential-lanes.ts";
 
 import {
@@ -13,6 +14,8 @@ import {
 // and the plan record names every shape the Rust gate measures.
 const reachCommand =
   "test --locked -p vize_atelier_sfc --features legacy-dom-differential --test davinci_production_reach -- --nocapture";
+const recordedMapsCommand =
+  "test --locked -p vize_atelier_sfc --features legacy-dom-differential --test recorded_template_maps -- --nocapture";
 const shapes = ["dom_inline", "dom_module", "ssr", "vapor"];
 
 function reachSection(budgets: string): string {
@@ -22,6 +25,23 @@ function reachSection(budgets: string): string {
   const next = rest.search(/^\[/mu);
   return next === -1 ? rest : rest.slice(0, next);
 }
+
+test("the recorded template map gate runs in the feature lane and the differential recipe", () => {
+  assert.match(
+    readRepoFile("crates", "vize_atelier_sfc", "Cargo.toml"),
+    /^\[\[test\]\]\nname = "recorded_template_maps"\nrequired-features = \["legacy-dom-differential"\]$/mu,
+  );
+  assert.deepEqual(
+    differentialSteps("sfc", ["vize_atelier_sfc"])
+      .map((step) => step.args.join(" "))
+      .filter((command) => command === recordedMapsCommand),
+    [recordedMapsCommand],
+  );
+  assert.deepEqual(rustFeatureRow("production-reach").commands, [
+    "test -p vize_atelier_sfc --features legacy-dom-differential --test davinci_production_reach",
+    "test -p vize_atelier_sfc --features legacy-dom-differential --test recorded_template_maps",
+  ]);
+});
 
 test("the P3-17 production-reach gate is wired, budgeted and recorded", () => {
   const workflow = checkWorkflowJobSources();

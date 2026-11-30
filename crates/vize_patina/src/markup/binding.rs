@@ -1,16 +1,12 @@
 //! [`MarkupBinding`]: the normalized view of anything written on an opening tag.
 
-use super::jsx_names::{
-    jsx_attribute_arg_name, jsx_attribute_binding_kind, jsx_attribute_name, jsx_static_value,
-    jsx_value_is_dynamic,
-};
 use super::l2::L2Markup;
 use super::l2::binding::{L2Item, kind_of_directive, surface_expression};
 use super::l2::bound::L2Bound;
 use super::l2::surface::{SurfaceDirective, attr_span, attr_value};
-use super::{l2_range, loc_to_range, span_to_range};
+use super::{l2_range, loc_to_range};
 use crate::ir::ByteRange;
-use oxc_ast::ast::{Expression, JSXAttribute, JSXAttributeValue, JSXExpression};
+use oxc_ast::ast::Expression;
 use oxc_span::Span;
 use std::marker::PhantomData;
 use vize_l2::op::Attribute;
@@ -53,10 +49,6 @@ pub enum MarkupBindingKind {
 pub(super) enum MarkupBindingInner<'a> {
     ReliefAttribute(&'a AttributeNode<'a>),
     ReliefDirective(&'a DirectiveNode<'a>),
-    Jsx {
-        node: &'a JSXAttribute<'a>,
-        offset: u32,
-    },
     L2Attribute {
         attribute: &'a Attribute<'a>,
         doc: &'a L2Markup<'a>,
@@ -125,10 +117,6 @@ impl<'a> MarkupBinding<'a> {
         Self::from_inner(MarkupBindingInner::ReliefDirective(node))
     }
 
-    pub(super) const fn from_jsx(node: &'a JSXAttribute<'a>, offset: u32) -> Self {
-        Self::from_inner(MarkupBindingInner::Jsx { node, offset })
-    }
-
     pub(super) const fn from_l2_item(item: L2Item<'a>) -> Self {
         Self::from_inner(match item {
             L2Item::Attribute { attribute, doc } => {
@@ -162,7 +150,6 @@ impl<'a> MarkupBinding<'a> {
                 MarkupBindingKind::Attribute
             }
             MarkupBindingInner::ReliefDirective(node) => kind_of_directive(node.name),
-            MarkupBindingInner::Jsx { node, .. } => jsx_attribute_binding_kind(node),
             MarkupBindingInner::L2Binding(binding) => kind_of_directive(binding.name()),
             MarkupBindingInner::Surface {
                 attr, static_name, ..
@@ -190,13 +177,6 @@ impl<'a> MarkupBinding<'a> {
                     _ => None,
                 },
             },
-            MarkupBindingInner::Jsx { node, .. } => {
-                let attr = node;
-                match jsx_attribute_binding_kind(attr) {
-                    MarkupBindingKind::On => jsx_attribute_arg_name(attr),
-                    _ => Some(jsx_attribute_name(&attr.name)),
-                }
-            }
             MarkupBindingInner::L2Attribute { attribute, .. } => Some(attribute.name),
             MarkupBindingInner::L2Binding(binding) => {
                 let name = binding.name();
@@ -240,7 +220,6 @@ impl<'a> MarkupBinding<'a> {
                 false
             }
             MarkupBindingInner::ReliefDirective(_) | MarkupBindingInner::L2Binding(_) => true,
-            MarkupBindingInner::Jsx { node, .. } => jsx_value_is_dynamic(node.value.as_ref()),
             MarkupBindingInner::Surface {
                 attr, static_name, ..
             } => surface_directive(attr, static_name).is_some(),
@@ -255,7 +234,6 @@ impl<'a> MarkupBinding<'a> {
                 node.value.as_ref().map(|value| value.content)
             }
             MarkupBindingInner::ReliefDirective(_) | MarkupBindingInner::L2Binding(_) => None,
-            MarkupBindingInner::Jsx { node, .. } => jsx_static_value(node),
             MarkupBindingInner::L2Attribute { attribute, doc } => {
                 attribute.value.map(|value| doc.decode_attribute(value))
             }
@@ -274,16 +252,11 @@ impl<'a> MarkupBinding<'a> {
     /// The bound *expression* source for a dynamic binding, trimmed.
     ///
     /// `:class="'a'"` / `class={'a'}` yields `'a'` — the JS expression text,
-    /// quotes included. A binding projected *directly* from the OXC AST
-    /// ([`super::MarkupDocument::from_jsx`]) returns `None`, because the raw
-    /// expression slice requires the source string the OXC-direct facade does
-    /// not carry. Plain static attributes, blank values, and compound
-    /// expressions also return `None`.
+    /// quotes included. Plain static attributes, blank values, and compound
+    /// expressions return `None`.
     pub fn expression(&self) -> Option<&'a str> {
         match self.inner {
-            MarkupBindingInner::ReliefAttribute(_)
-            | MarkupBindingInner::L2Attribute { .. }
-            | MarkupBindingInner::Jsx { .. } => None,
+            MarkupBindingInner::ReliefAttribute(_) | MarkupBindingInner::L2Attribute { .. } => None,
             MarkupBindingInner::ReliefDirective(node) => relief_expression(node),
             MarkupBindingInner::L2Binding(binding) => binding.expression(),
             MarkupBindingInner::Surface {
@@ -313,7 +286,6 @@ impl<'a> MarkupBinding<'a> {
                         None => false,
                     }
             }
-            MarkupBindingInner::Jsx { node, .. } => node.value.is_some(),
             MarkupBindingInner::L2Attribute { attribute, doc } => attribute
                 .value
                 .is_some_and(|value| !doc.decode_attribute(value).trim().is_empty()),
@@ -344,19 +316,6 @@ impl<'a> MarkupBinding<'a> {
                     coordinates: RetainedExpressionCoordinates::Relative(loc.start),
                 })
             }
-            MarkupBindingInner::Jsx { node, offset } => {
-                let JSXAttributeValue::ExpressionContainer(container) = node.value.as_ref()? else {
-                    return None;
-                };
-                let expression = match &container.expression {
-                    JSXExpression::EmptyExpression(_) => return None,
-                    other => other.as_expression()?,
-                };
-                Some(RetainedMarkupExpression {
-                    ast: expression,
-                    coordinates: RetainedExpressionCoordinates::Relative(offset),
-                })
-            }
             MarkupBindingInner::L2Binding(binding) => {
                 let expression = binding.retained_expression()?;
                 Some(RetainedMarkupExpression {
@@ -371,8 +330,7 @@ impl<'a> MarkupBinding<'a> {
     }
 
     /// Visit modifiers on this binding (`stop` for `@click.stop`, `trim` for
-    /// `v-model.trim`). Empty for plain attributes and for OXC JSX (no
-    /// modifier syntax).
+    /// `v-model.trim`). Empty for plain attributes.
     pub fn walk_modifiers(&self, visitor: &mut impl FnMut(&'a str)) {
         match self.inner {
             MarkupBindingInner::ReliefDirective(node) => {
@@ -388,9 +346,7 @@ impl<'a> MarkupBinding<'a> {
                     directive.walk_modifiers(visitor);
                 }
             }
-            MarkupBindingInner::ReliefAttribute(_)
-            | MarkupBindingInner::L2Attribute { .. }
-            | MarkupBindingInner::Jsx { .. } => {}
+            MarkupBindingInner::ReliefAttribute(_) | MarkupBindingInner::L2Attribute { .. } => {}
         }
     }
 
@@ -410,7 +366,6 @@ impl<'a> MarkupBinding<'a> {
         match self.inner {
             MarkupBindingInner::ReliefAttribute(node) => loc_to_range(&node.loc),
             MarkupBindingInner::ReliefDirective(node) => loc_to_range(&node.loc),
-            MarkupBindingInner::Jsx { node, offset } => span_to_range(node.span, offset),
             MarkupBindingInner::L2Attribute { attribute, .. } => l2_range(attribute.span),
             MarkupBindingInner::L2Binding(binding) => l2_range(binding.span()),
             MarkupBindingInner::Surface { attr, doc, .. } => l2_range(attr_span(doc.source, attr)),

@@ -8,8 +8,8 @@ import { dehydrateCorpus } from "../../tools/support/compat/fixtures/davinci-dom
 
 test("L2 DOM corpus dehydrate unregisters selected fixture gitlinks", () => {
   const artifact = mkdtempSync(join(tmpdir(), "vize-dom-corpus-"));
-  const calls = [];
-  const runCommand = (command, args) => {
+  const calls: [string, readonly string[]][] = [];
+  const runCommand = (command: string, args: readonly string[]) => {
     calls.push([command, args]);
     return "";
   };

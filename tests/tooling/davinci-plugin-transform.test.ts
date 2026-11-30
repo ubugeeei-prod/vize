@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire, SourceMap } from "node:module";
+import type { SourceMapping } from "node:module";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -55,7 +56,7 @@ test("native L2 transform compiles real attribute edits and authored source maps
   for (const name of ["class", "label"]) {
     const before = transformed.result.code.slice(0, transformed.result.code.indexOf(name));
     const rows = before.split("\n");
-    const entry = map.findEntry(rows.length - 1, rows.at(-1)!.length);
+    const entry = map.findEntry(rows.length - 1, rows.at(-1)!.length) as SourceMapping;
     assert.equal(entry.originalSource, "src/Design.vue");
     assert.equal(entry.originalLine, 0);
     assert.equal(entry.originalColumn, source.indexOf(name));

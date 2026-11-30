@@ -30,7 +30,10 @@ function wasmCacheStep(workflow: string, job: string): Step {
   const step = parsed.jobs?.[job]?.steps?.find(
     (candidate) => candidate.name === "Cache WASM build",
   );
-  assert.ok(step?.uses?.startsWith("actions/cache@"), `${workflow} ${job} caches its WASM build`);
+  assert.ok(
+    step && step.uses?.startsWith("actions/cache@"),
+    `${workflow} ${job} caches its WASM build`,
+  );
   return step;
 }
 
