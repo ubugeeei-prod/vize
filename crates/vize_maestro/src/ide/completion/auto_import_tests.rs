@@ -72,10 +72,11 @@ fn vue_api_candidates_insert_an_import_and_keep_native_metadata() {
             new_text: "computed".into(),
         };
         let applied = apply(&source, computed, Some(primary));
-        assert!(applied.contains("const value = computed"));
-        assert!(
-            applied.contains(&format!("import {{ computed }} from 'vue';{newline}// 🦊")),
-            "{applied}"
+        assert_eq!(
+            applied,
+            format!(
+                "<script setup lang=\"ts\">{newline}import {{ computed }} from 'vue';{newline}// 🦊{newline}const value = computed{newline}</script>{newline}<template><div /></template>"
+            )
         );
         let native = CompletionItem {
             label: "computed".into(),

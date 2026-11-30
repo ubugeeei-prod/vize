@@ -99,7 +99,7 @@ impl ServerState {
         let paths = self.current_project_paths().await;
         let retired = self.workspace_project_files.retired.read();
         let mut uris = paths.uris.iter().cloned().collect::<Vec<_>>();
-        uris.extend(self.documents.uris());
+        uris.extend(self.documents.uris().iter().cloned());
         uris.retain(|uri| {
             uri.to_file_path()
                 .is_ok_and(|path| !retired.iter().any(|prefix| path.starts_with(prefix)))
