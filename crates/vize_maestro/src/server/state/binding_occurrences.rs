@@ -122,6 +122,14 @@ impl ServerState {
         uri: &Url,
         source: &str,
     ) -> Option<Arc<CachedOccurrences>> {
+        self.cached_occurrence_facts(uri, source).or_else(|| {
+            self.prepare_virtual_docs(uri)
+                .then(|| self.cached_occurrence_facts(uri, source))
+                .flatten()
+        })
+    }
+
+    fn cached_occurrence_facts(&self, uri: &Url, source: &str) -> Option<Arc<CachedOccurrences>> {
         let revision = self.occurrence_source_revision(uri, source)?;
         let config = self.occurrence_config();
         let packet = self.binding_occurrences.get(uri).and_then(|entry| {
