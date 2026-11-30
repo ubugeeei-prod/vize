@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "issue": 14053,
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics in returned order",
+    "missingFields": ["end", "relatedInformation", "raw backend diagnostics"],
+    "native": "unsupported"
+  },
+  "cases": [
+    {
+      "id": "bound-instance-callbacks",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "src/App.vue",
+          "source": "App.vue.txt"
+        },
+        {
+          "file": "src/Factory.vue",
+          "source": "Factory.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/App.vue",
+          "line": 14,
+          "column": 47,
+          "severity": 1,
+          "code": 2551,
+          "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+        },
+        {
+          "file": "src/App.vue",
+          "line": 16,
+          "column": 24,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type '(value: string) => number' is not assignable to type '(value: string) => string'.\nType 'number' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 17,
+          "column": 24,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type '(value: string) => number' is not assignable to type '(value: string) => string'.\nType 'number' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 20,
+          "column": 47,
+          "severity": 1,
+          "code": 2551,
+          "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+        },
+        {
+          "file": "src/App.vue",
+          "line": 21,
+          "column": 21,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type '(value: number) => string' is not assignable to type '(value: number) => number'.\nType 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 23,
+          "column": 45,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'missing' does not exist on type '{ name: string; }'."
+        },
+        {
+          "file": "src/Factory.vue",
+          "line": 14,
+          "column": 71,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        },
+        {
+          "file": "src/Factory.vue",
+          "line": 15,
+          "column": 72,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'string' is not assignable to parameter of type 'number'."
+        }
+      ]
+    }
+  ]
+}

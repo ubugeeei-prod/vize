@@ -4,6 +4,7 @@
 //! v-if narrowing) and component prop value type assertions.
 
 mod binding_mapping;
+mod bound_props;
 mod callback_prop_resolution;
 #[cfg(test)]
 mod callback_prop_resolution_tests;

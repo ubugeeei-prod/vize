@@ -14,6 +14,7 @@ use vize_carton::{String, cstr};
 use vize_croquis::croquis::ComponentUsage;
 
 pub(super) struct CallbackPropsResolution {
+    /// The type of the resolved props.
     pub(super) resolved_props: String,
     pub(super) selected_props: String,
 }
@@ -37,12 +38,12 @@ pub(super) fn append_prop_check_type(
         let resolved_prop = crate::virtual_ts::helpers::shared_types::RESOLVED_PROP.select(true);
         vize_l0::emit_ts!(
             ts,
-            ": {resolved_prop}<typeof {resolved_props}, typeof {selected_props}, '{camel_prop_name}', __{component_type_name}_{idx}_prop_{safe_prop_name}> = "
+            ": {resolved_prop}<{resolved_props}, typeof {selected_props}, '{camel_prop_name}', __{component_type_name}_{idx}_prop_{safe_prop_name}> = "
         );
     } else {
         vize_l0::emit_ts!(
             ts,
-            ": $ResolvedProp<typeof {resolved_props}, typeof {selected_props}, '{camel_prop_name}', __{component_type_name}_{idx}_prop_{safe_prop_name}> = "
+            ": $ResolvedProp<{resolved_props}, typeof {selected_props}, '{camel_prop_name}', __{component_type_name}_{idx}_prop_{safe_prop_name}> = "
         );
     }
 }
@@ -75,6 +76,10 @@ pub(super) fn generate_callback_props_resolution(
     let resolved_props = cstr!("__vize_resolved_{component_type_name}_props_{idx}");
     let selected_props = cstr!("__vize_selected_{component_type_name}_props_{idx}");
     let expr_indent = String::from(indent);
+    let bound = super::bound_props::applies(usage, component_ref, source_context.scopes);
+    if bound {
+        super::bound_props::append_gate(ts, indent, component_ref, idx);
+    }
     if hoist_shared_preamble {
         let resolved_context_props =
             crate::virtual_ts::helpers::shared_types::RESOLVED_CONTEXT_PROPS.select(true);
@@ -99,16 +104,21 @@ pub(super) fn generate_callback_props_resolution(
         false,
     );
     vize_l0::emit_ts!(ts, "{expr_indent}}}));\n");
+    let selector_input = if bound {
+        super::bound_props::selector_input(resolved_props.as_str(), idx)
+    } else {
+        cstr!("typeof {resolved_props}")
+    };
     if hoist_shared_preamble {
         let props_selector = crate::virtual_ts::helpers::shared_types::PROPS_SELECTOR.select(true);
         vize_l0::emit_ts!(
             ts,
-            "{expr_indent}const {selected_props} = (undefined as unknown as {props_selector}<typeof {resolved_props}>)({{\n"
+            "{expr_indent}const {selected_props} = (undefined as unknown as {props_selector}<{selector_input}>)({{\n"
         );
     } else {
         vize_l0::emit_ts!(
             ts,
-            "{expr_indent}const {selected_props} = (undefined as unknown as $PropsSelector<typeof {resolved_props}>)({{\n"
+            "{expr_indent}const {selected_props} = (undefined as unknown as $PropsSelector<{selector_input}>)({{\n"
         );
     }
     append_props_object(
@@ -120,6 +130,17 @@ pub(super) fn generate_callback_props_resolution(
         true,
     );
     vize_l0::emit_ts!(ts, "{expr_indent}}});\n");
+    let resolved_props = if bound {
+        super::bound_props::append_instance(
+            ts,
+            indent,
+            component_ref,
+            (resolved_props.as_str(), selected_props.as_str()),
+            idx,
+        )
+    } else {
+        cstr!("typeof {resolved_props}")
+    };
     Some(CallbackPropsResolution {
         resolved_props,
         selected_props,

@@ -1,0 +1,25 @@
+<script setup lang="ts">
+type Zero = new () => { $props: {} };
+type Inst<T> = { $props: { value: T; format?: (value: T) => string; map?: (value: T) => T; kind?: "a" | "b" } };
+type Generic = new <T>(props: Inst<T>["$props"]) => Inst<T>;
+declare const Over: Zero & Generic;
+declare const Lone: Generic;
+declare const Items: Zero & (new <T extends object>(props: { items: T[]; title?: (item: T) => string; onPick?: (item: T) => void }) => { $props: { items: T[]; title?: (item: T) => string; onPick?: (item: T) => void } });
+declare const visible: boolean;
+const text: string = "text"; const rows = [{ name: "a" }];
+const s = (value: string) => value;
+</script>
+<template>
+  <Over :value="text" :format="value => value.toUpperCase()" />
+  <Over :value="text" :format="value => value.toFixed()" />
+  <Over v-if="visible" :value="text" :map="value => value.trim()" />
+  <Over :value="text" :format="value => 1" />
+  <Over :value="text" :map="value => 1" />
+  <Over value="text" kind="a" :format="value => value.trim()" />
+  <Lone :value="text" :format="value => value.toUpperCase()" />
+  <Lone :value="text" :format="value => value.toFixed()" />
+  <Lone :value="1" :map="value => value.toFixed()" />
+  <Items :items="rows" :title="item => item.name" @pick="item => s(item.name)" />
+  <Items :items="rows" :title="item => item.missing" />
+  <Items v-for="r in rows" :key="r.name" :items="[r]" :title="item => item.name + r.name" />
+</template>
