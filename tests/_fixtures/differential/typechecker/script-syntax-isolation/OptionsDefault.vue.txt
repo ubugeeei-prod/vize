@@ -1,0 +1,4 @@
+<script lang="ts">
+const icon = "💥"; export default { data() { return { a: 1 };
+</script>
+<template><p>{{ 1 }}</p></template>
