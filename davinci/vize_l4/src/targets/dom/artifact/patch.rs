@@ -159,7 +159,6 @@ pub(super) fn binding_patch_facts<'a>(
     }
     let mut flag = 0i32;
     let mut dynamic_props = StdVec::new();
-    let mut seen = names::DynamicNames::default();
     for binding in bindings.iter() {
         match binding {
             BindingOp::Bind(bind) => match bind_name(bind) {
@@ -206,7 +205,7 @@ pub(super) fn binding_patch_facts<'a>(
                             else {
                                 continue;
                             };
-                            seen.push(&mut dynamic_props, String::from(key.as_str()));
+                            dynamic_props.push(String::from(key.as_str()));
                             if has_prop_modifier(bind) {
                                 flag |= 32;
                             }
@@ -229,12 +228,12 @@ pub(super) fn binding_patch_facts<'a>(
                 let Ok(key) = super::on::event_key_for(on, !is_component) else {
                     continue;
                 };
-                if !is_component && super::on::needs_hydration(key.as_str(), on) {
-                    flag |= 32;
-                }
                 if !handler_is_constant(on) && !handler_is_cached(on) {
                     flag |= 8;
-                    seen.push(&mut dynamic_props, key);
+                    dynamic_props.push(key.clone());
+                }
+                if !is_component && super::on::needs_hydration(key.as_str(), on) {
+                    flag |= 32;
                 }
             }
             BindingOp::Model(model) => {
@@ -249,17 +248,11 @@ pub(super) fn binding_patch_facts<'a>(
             }
             BindingOp::VueHtml(_) => {
                 flag |= 8;
-                let key = String::from("innerHTML");
-                if !dynamic_props.contains(&key) {
-                    dynamic_props.push(key);
-                }
+                dynamic_props.push(String::from("innerHTML"));
             }
             BindingOp::VueText(_) => {
                 flag |= 8;
-                let key = String::from("textContent");
-                if !dynamic_props.contains(&key) {
-                    dynamic_props.push(key);
-                }
+                dynamic_props.push(String::from("textContent"));
             }
             _ => {}
         }
@@ -277,6 +270,7 @@ pub(super) fn binding_patch_facts<'a>(
     if flag & 16 != 0 {
         flag &= !(2 | 4 | 8);
     }
+    names::retain_first(&mut dynamic_props);
     PatchAnalysis {
         flag,
         dynamic_props,

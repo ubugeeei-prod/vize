@@ -1,51 +1,50 @@
 //! First-seen dynamic prop names without repeats.
 //!
-//! A wide element lists every dynamic prop once, so a linear `contains` per
-//! name is quadratic in full string compares. Past a few names, a 1024-bit
-//! filter answers "not seen" for nearly every new name, and only a filter
-//! hit compares strings.
+//! Patch facts append each dynamic prop name as they meet it and drop the
+//! repeats once at the end. Checking each name against every earlier one
+//! is quadratic in full string compares on a wide element. Past a few
+//! names, a 1024-bit filter answers "not seen" for nearly every name, and
+//! only a filter hit compares strings.
 
 use alloc::vec::Vec as StdVec;
 use vize_l0::String;
 
-/// Names below this count are compared directly: no filter is built.
-const DIRECT: usize = 8;
+/// Lists up to this long are checked name by name, without a filter.
+const DIRECT: usize = 16;
 
-#[derive(Default)]
-pub(super) struct DynamicNames {
-    filter: Option<[u64; 16]>,
-    /// Names already in `filter`; later names, pushed by any writer, are
-    /// added before the next query.
-    indexed: usize,
+/// Keep the first occurrence of each name in `names`, in order.
+#[inline]
+pub(super) fn retain_first(names: &mut StdVec<String>) {
+    if names.len() > 1 {
+        retain_first_of_many(names);
+    }
 }
 
-impl DynamicNames {
-    /// Append `name` unless `names` already holds it.
-    #[inline]
-    pub(super) fn push(&mut self, names: &mut StdVec<String>, name: String) {
-        if !self.contains(names, name.as_str()) {
-            names.push(name);
-        }
-    }
-
-    fn contains(&mut self, names: &[String], name: &str) -> bool {
-        if names.len() < DIRECT {
-            return names.iter().any(|seen| seen.as_str() == name);
-        }
-        let filter = self.filter.get_or_insert([0; 16]);
-        for seen in names.get(self.indexed..).unwrap_or_default() {
-            for bit in bits(seen.as_str()) {
+#[inline(never)]
+fn retain_first_of_many(names: &mut StdVec<String>) {
+    let mut filter = [0u64; 16];
+    let filtered = names.len() > DIRECT;
+    let mut at = 0;
+    while let Some(name) = names.get(at) {
+        let mut maybe_seen = true;
+        if filtered {
+            for bit in bits(name.as_str()) {
                 if let Some(word) = filter.get_mut(bit / 64) {
-                    *word |= 1 << (bit % 64);
+                    let mask = 1 << (bit % 64);
+                    maybe_seen &= *word & mask != 0;
+                    *word |= mask;
                 }
             }
         }
-        self.indexed = names.len();
-        bits(name).iter().all(|&bit| {
-            filter
-                .get(bit / 64)
-                .is_some_and(|word| word & (1 << (bit % 64)) != 0)
-        }) && names.iter().any(|seen| seen.as_str() == name)
+        let seen = maybe_seen
+            && names
+                .get(..at)
+                .is_some_and(|earlier| earlier.contains(name));
+        if seen {
+            names.remove(at);
+        } else {
+            at += 1;
+        }
     }
 }
 
@@ -60,25 +59,29 @@ fn bits(name: &str) -> [usize; 2] {
 
 #[cfg(test)]
 mod tests {
-    use super::{DIRECT, DynamicNames};
+    use super::{DIRECT, retain_first};
     use alloc::vec::Vec as StdVec;
     use vize_l0::String;
 
+    fn names(count: usize) -> StdVec<String> {
+        (0..count).map(|i| vize_l0::cstr!("bound-{i:02}")).collect()
+    }
+
     #[test]
-    fn keeps_first_seen_order_without_repeats_on_both_sides_of_the_filter() {
-        let mut names = StdVec::new();
-        let mut set = DynamicNames::default();
-        let spelled: StdVec<String> = (0..40).map(|i| vize_l0::cstr!("bound-{i:02}")).collect();
-        for name in spelled.iter().chain(spelled.iter().rev()) {
-            set.push(&mut names, name.clone());
+    fn keeps_first_seen_order_with_and_without_the_filter() {
+        for count in [2, DIRECT, DIRECT + 1, 40] {
+            let spelled = names(count);
+            let mut seen: StdVec<String> = spelled
+                .iter()
+                .chain(spelled.iter().rev())
+                .cloned()
+                .collect();
+            seen.insert(1, String::from("bound-00"));
+            retain_first(&mut seen);
+            assert_eq!(seen, spelled, "{count}");
         }
-        // A writer that bypasses the set is still seen by the next query.
-        names.push(String::from("onUpdate:modelValue"));
-        set.push(&mut names, String::from("onUpdate:modelValue"));
-        set.push(&mut names, String::from("bound-00"));
-        let mut expected = spelled.clone();
-        expected.push(String::from("onUpdate:modelValue"));
-        assert_eq!(names, expected);
-        assert!(names.len() > DIRECT);
+        let mut one = names(1);
+        retain_first(&mut one);
+        assert_eq!(one, names(1));
     }
 }

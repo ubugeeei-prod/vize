@@ -12,7 +12,6 @@ use super::ts_view::ts_view;
 /// `is_const_handler`: the handler text the codegen reads is a lone
 /// constant binding name. A padded value is a compound expression in Vue,
 /// which is never constant.
-#[inline]
 pub(in crate::targets::dom::artifact) fn handler_is_constant(
     file: &str,
     on: &vize_l2::op::OnOp<'_>,
