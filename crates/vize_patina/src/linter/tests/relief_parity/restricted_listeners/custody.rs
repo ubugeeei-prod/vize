@@ -24,12 +24,13 @@ fn refusal(filename: &str) -> LintResult {
 }
 
 #[test]
-fn raw_oxc_and_public_direct_document_hooks_cannot_claim_original_listener_policy() {
+fn unqualified_l2_and_public_direct_document_hooks_cannot_claim_original_listener_policy() {
     let source = "const A = () => <button onClickCapture={h}/>;";
     let arena = Allocator::new();
-    let parsed = vize_atelier_jsx::parse_module(arena.as_oxc(), source, JsxLang::Tsx);
-    assert!(parsed.diagnostics.is_empty());
-    let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
+    let output = vize_atelier_jsx::lower_source(&arena, arena.as_oxc(), source, JsxLang::Tsx);
+    assert!(output.diagnostics.is_empty());
+    let markup = L2Markup::from_projected_root(output.roots[0].l2.as_ref().unwrap());
+    let document = MarkupDocument::from_l2(&markup, TemplateSyntax::Vue);
     let (actual, _) = policies(OPTIONS);
     let rule = actual.as_markup_rule().unwrap();
     for direct_hook in [false, true] {

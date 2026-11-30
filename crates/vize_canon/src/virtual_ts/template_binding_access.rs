@@ -235,9 +235,12 @@ impl<'a> TemplateBindingAccess<'a> {
                     .map(|row| row.name.clone()),
             );
             names.extend(instance.options.css_modules.iter().cloned());
-            names.extend(instance.options.external_template_bindings.iter().cloned());
             let mut candidate = String::from("__vize_template_instance");
             while names.contains(candidate.as_str())
+                || instance
+                    .options
+                    .external_template_bindings
+                    .contains_name(candidate.as_str())
                 || instance
                     .options
                     .has_auto_import_binding_name(candidate.as_str())

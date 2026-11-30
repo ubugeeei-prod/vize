@@ -48,14 +48,17 @@ pub(super) fn collect(
         return Vec::new();
     }
 
-    let reserved = reserved_template_names(options);
-    let mut names: Vec<String> = options
-        .auto_import_binding_names()
-        .into_iter()
-        .filter(|name| template_referenced_names.contains(name.as_str()))
+    let auto_imports = options.auto_import_binding_names();
+    if auto_imports.is_empty() {
+        return Vec::new();
+    }
+    // A framework declares far more names than one template references.
+    let mut names: Vec<String> = template_referenced_names
+        .iter()
+        .filter(|name| auto_imports.contains_name(name.as_str()))
         .filter(|name| !crate::virtual_ts::script_facts::contains_binding(summary, name.as_str()))
         .filter(|name| !vize_croquis::facts::used_component_contains(summary, name.as_str()))
-        .filter(|name| !reserved.contains(name.as_str()))
+        .filter(|name| !is_reserved_template_name(options, name.as_str()))
         // An Options API `setup()` return spread infers its bindings from the
         // template, so it claims names `summary.bindings` never holds. It
         // already emits a `__R_<name>` capture and a `__U` shadow for each of
@@ -67,29 +70,27 @@ pub(super) fn collect(
         // ever emitted for a name the generated module really declares
         // ambiently.
         .filter(|name| !imported_names.contains(name.as_str()))
+        .cloned()
         .collect();
     names.sort_unstable();
     names.dedup();
     names
 }
 
-/// Names that already own a declaration inside `__template()`: the configured
+/// Whether a name already owns a declaration inside `__template()`: the configured
 /// template globals (`$t`, `$route`, CSS modules) and the component bindings
 /// that are deliberately left unshadowed so their real props keep checking.
 /// Re-declaring any of them as an unwrap shadow would be a `TS2451`.
-fn reserved_template_names(options: &VirtualTsOptions) -> FxHashSet<&str> {
+fn is_reserved_template_name(options: &VirtualTsOptions, name: &str) -> bool {
     options
         .template_globals
         .iter()
-        .map(|global| global.name.as_str())
-        .chain(options.css_modules.iter().map(|module| module.as_str()))
-        .chain(
-            options
-                .external_template_bindings
-                .iter()
-                .map(|binding| binding.as_str()),
-        )
-        .collect()
+        .any(|global| global.name.as_str() == name)
+        || options
+            .css_modules
+            .iter()
+            .any(|module| module.as_str() == name)
+        || options.external_template_bindings.contains_name(name)
 }
 
 #[cfg(test)]
@@ -146,6 +147,7 @@ mod tests {
             ..Default::default()
         }
         .auto_import_binding_names()
+        .to_vec()
     }
 
     #[test]

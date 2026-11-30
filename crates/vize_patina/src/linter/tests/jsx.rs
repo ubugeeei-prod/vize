@@ -2,10 +2,9 @@
 //!
 //! [`Linter::lint_jsx`] runs two layers:
 //!
-//! 1. the **zero-cost markup-IR pass** — rules with a
-//!    [`MarkupRule`](crate::markup::MarkupRule) projection run straight over the
-//!    OXC AST via [`MarkupDocument::from_jsx`](crate::markup::MarkupDocument::from_jsx),
-//!    with no synthetic template AST; and
+//! 1. the **shared L2 pass** — rules with a
+//!    [`MarkupRule`](crate::markup::MarkupRule) projection run over the same
+//!    semantic view as the other lint products; and
 //! 2. a **lowering fallback** — rules without a markup entry point run over the
 //!    relief AST produced by `vize_atelier_jsx::lower_source`.
 //!

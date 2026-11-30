@@ -273,6 +273,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     packages: ["vize_atelier_sfc"],
     commands: [
       "test -p vize_atelier_sfc --features legacy-dom-differential --test davinci_production_reach",
+      "test -p vize_atelier_sfc --features legacy-dom-differential --test recorded_template_maps",
     ],
   },
   {

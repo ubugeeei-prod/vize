@@ -153,8 +153,10 @@ pub(super) fn emit_props_object<L: DomLinks>(
         }
         match piece {
             // The compatibility codegen writes the static props of a keyed
-            // branch or loop item without links.
-            Piece::Attr(attr) if L::RECORDING && (if_key.is_some() || cx.buf.quiet_static()) => {
+            // branch or of a loop item without links.
+            Piece::Attr(attr)
+                if L::RECORDING && (if_key.is_some() || for_item || cx.buf.quiet_static()) =>
+            {
                 bind_pair::emit_unlinked_static_pair(cx, attr);
             }
             Piece::Attr(attr) => emit_static_pair(cx, attr),

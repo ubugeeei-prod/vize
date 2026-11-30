@@ -3,9 +3,8 @@
 use super::element::{MarkupElement, MarkupElementInner};
 use super::l2::binding::{L2Item, is_v_pre, opens_v_pre};
 use super::l2::surface::{SurfaceDirective, attr_span};
-use super::{l2_range, loc_to_range, span_to_range};
+use super::{l2_range, loc_to_range};
 use crate::ir::ByteRange;
-use oxc_ast::ast::JSXAttributeItem;
 
 impl MarkupElement<'_> {
     /// Visit authored directive ranges, including malformed structural
@@ -85,19 +84,6 @@ impl MarkupElement<'_> {
                     visitor(loc_to_range(prop.loc()));
                 }
             }
-            MarkupElementInner::JsxElement { node, offset } => {
-                for attribute in &node.opening_element.attributes {
-                    match attribute {
-                        JSXAttributeItem::Attribute(attr) => {
-                            visitor(span_to_range(attr.span, offset));
-                        }
-                        JSXAttributeItem::SpreadAttribute(spread) => {
-                            visitor(span_to_range(spread.span, offset));
-                        }
-                    }
-                }
-            }
-            MarkupElementInner::JsxFragment { .. } => {}
             MarkupElementInner::L2 {
                 surface: Some(element),
                 doc,

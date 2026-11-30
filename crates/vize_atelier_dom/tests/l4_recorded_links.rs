@@ -40,6 +40,8 @@ use vize_l4::write::EmitDocument;
 use crate::support;
 use crate::support::battery::{dom::DOM_BATTERY, model::MODEL_BATTERY, outlets::OUTLET_BATTERY};
 
+mod loop_items;
+
 const FILENAME: &str = "Recorded.vue";
 
 /// One option surface, spelled for both lanes.
@@ -159,6 +161,8 @@ fn recorded(source: &str, surface: &Surface) -> Option<(String, String)> {
         false,
         true,
         TemplateSyntaxMode::Standard,
+        None,
+        false,
     )
     .ok()?;
     let plain = emit_dom_source_with_options_captured_slot_scope_environment_and_syntax(
