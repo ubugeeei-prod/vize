@@ -46,11 +46,12 @@ on:
           - tsrs
         default: tsgo
       checkers:
-        description: "generated: explicit checker width used by both builds"
+        description: "generated: checker width; auto uses the product's program/worker budget"
         type: choice
         options:
           - "1"
           - "8"
+          - auto
         default: "8"
       strace:
         description: "generated: attribute filesystem calls per process, syscall and path on Linux"

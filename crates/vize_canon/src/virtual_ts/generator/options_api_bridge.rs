@@ -36,6 +36,10 @@ use crate::virtual_ts::types::VizeMapping;
 use vize_carton::{CompactString, String, append, profile};
 use vize_l0::ts;
 
+/// The public members of a Vue 2 component instance, as `vue@2.7` declares
+/// them on `Vue`. Their types come from Vue in the authored copy.
+const VUE2_INSTANCE_API: &str = "  type $Vue2InstanceApi = { readonly [K in \"$el\" | \"$options\" | \"$parent\" | \"$root\" | \"$children\" | \"$refs\" | \"$slots\" | \"$scopedSlots\" | \"$isServer\" | \"$data\" | \"$props\" | \"$ssrContext\" | \"$vnode\" | \"$attrs\" | \"$listeners\" | \"$mount\" | \"$forceUpdate\" | \"$destroy\" | \"$set\" | \"$delete\" | \"$watch\" | \"$on\" | \"$once\" | \"$off\" | \"$emit\" | \"$nextTick\" | \"$createElement\"]: any };\n";
+
 pub(super) fn generate_options_api_bridge(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
@@ -103,6 +107,7 @@ fn emit_options_api_bridge(
         });
     }
     emit_inherited_aliases(ts, mappings, &bridge.inherited, script_offset);
+    ts.push_str(VUE2_INSTANCE_API);
     ts! { &mut *ts =>
         #("  type $This = ")
         {
@@ -115,6 +120,8 @@ fn emit_options_api_bridge(
             #("  ")
         }
     }
+    // Vue's own instance API. Anything else is reported as unknown.
+    ts.push_str(" & $Vue2InstanceApi");
     for index in 0..bridge.mapped_types.len() {
         append!(ts, " & $OptionsMap{index}");
     }

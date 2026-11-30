@@ -3,7 +3,7 @@
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 set -euo pipefail
 [[ "$PROJECTS" =~ ^((vue|monorepo):[0-9]+|options:[0-9]+:[0-9]+)(,((vue|monorepo):[0-9]+|options:[0-9]+:[0-9]+))*$ ]] && [[ "$RUNS" =~ ^[1-9][0-9]?$ ]]
-[[ "$RUNTIME" =~ ^(tsgo|tsrs)$ ]] && [[ "$CHECKERS" =~ ^(1|8)$ ]]
+[[ "$RUNTIME" =~ ^(tsgo|tsrs)$ ]] && [[ "$CHECKERS" =~ ^(auto|1|8)$ ]]
 # Binaries and the cache root stay on ext4 in both cells; only the project location differs.
 bin="$HOME/pair-bin"
 mkdir -p "$bin/base" "$bin/head" "$WSL_MOUNT_ROOT"

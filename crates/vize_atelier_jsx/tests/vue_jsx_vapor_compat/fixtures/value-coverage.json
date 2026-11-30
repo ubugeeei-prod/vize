@@ -66,6 +66,7 @@
     "props/ref-callback": "props/ref-value",
     "tsx/typed-expressions": "tsx/child-value",
     "children/embedded-element": "children/dynamic-value",
-    "children/embedded-fragment": "children/dynamic-value"
+    "children/embedded-fragment": "children/dynamic-value",
+    "babel-blocks/elements-fragment-updates": "babel-blocks/children-dynamic-value"
   }
 }

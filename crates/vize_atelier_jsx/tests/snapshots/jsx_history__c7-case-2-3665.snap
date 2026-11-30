@@ -25,7 +25,7 @@ Case {
     errors: 0,
 }
 Observation {
-    module: "import { normalizeProps as _normalizeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nconst B = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps({\n    class: c,\n    id: i\n  }), [\n    t\n  ], 10 /* CLASS, PROPS */, [\"id\"]))\n})(undefined, [])\n})();",
+    module: "import { createElementVNode as _createElementVNode, normalizeProps as _normalizeProps } from \"vue\"\n\nconst B = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"div\", _normalizeProps({\n    class: c,\n    id: i\n  }), [\n    t\n  ], 10 /* CLASS, PROPS */, [\"id\"]))\n})(undefined, [])\n})();",
     module_map: None,
     components: [
         Component {
@@ -34,8 +34,8 @@ Observation {
             ),
             mode: Vdom,
             setup: None,
-            preamble: "import { normalizeProps as _normalizeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n",
-            code: "export function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps({\n    class: c,\n    id: i\n  }), [\n    t\n  ], 10 /* CLASS, PROPS */, [\"id\"]))\n}",
+            preamble: "import { createElementVNode as _createElementVNode, normalizeProps as _normalizeProps } from \"vue\"\n",
+            code: "export function render(_ctx, _cache) {\n  return (_createElementVNode(\"div\", _normalizeProps({\n    class: c,\n    id: i\n  }), [\n    t\n  ], 10 /* CLASS, PROPS */, [\"id\"]))\n}",
             map: None,
         },
     ],

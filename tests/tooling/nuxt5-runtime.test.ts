@@ -160,11 +160,12 @@ void test("the additional Node 26 consumer follows the unchanged source pack and
     ],
     [
       "Verify real JavaScript Nuxt and Vite workspace products",
-      'vp env exec node tools/support/compat/nuxt/javascript-workspace-build.ts "$RUNNER_TEMP/javascript-workspace-proof" "$RUNNER_TEMP/nuxt3-module-proof/source-native/custody.json"',
+      'vp env exec node tools/ci/lib/scripts/temp-leak-gate.ts --label nuxt-vite-workspace -- node tools/support/compat/nuxt/javascript-workspace-build.ts "$RUNNER_TEMP/javascript-workspace-proof" "$RUNNER_TEMP/nuxt3-module-proof/source-native/custody.json"',
     ],
   ]) {
     const original = step(name);
-    assert.equal(original.run, run);
+    // The words the shell runs, whatever line layout the script gives them.
+    assert.equal(original.run?.replace(/\s*\\\n\s*/gu, " ").trimEnd(), run);
     assert.ok(job.steps.indexOf(original) < job.steps.indexOf(reportedNode));
   }
   const consumer = step("Verify source-bound Nuxt 5 browser and isolated server output");

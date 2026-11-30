@@ -4,7 +4,7 @@
 //! static key is reported. The values of those keys are not checked: an empty
 //! `prop` string is still a valid key. The rule is Vue 2-only and stays opt-in.
 
-use super::component_options::{component_definitions, property_key_name};
+use super::component_options::{for_each_component_definition, property_key_name};
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, Program};
@@ -46,9 +46,9 @@ impl ScriptRule for ValidModelDefinition {
         if !source.contains("model") {
             return;
         }
-        for options in component_definitions(program) {
+        for_each_component_definition(program, |options| {
             check_options(options, offset, result);
-        }
+        });
     }
 }
 

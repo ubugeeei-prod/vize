@@ -1,0 +1,55 @@
+import ClassProps from './ClassProps.vue'
+import KebabProps from './KebabProps.vue'
+import KindProps from './KindProps.vue'
+import RequiredProps from './RequiredProps.vue'
+import SizeProps from './SizeProps.vue'
+import UnionProps from './UnionProps.vue'
+
+declare const maybe: { count?: number }
+declare const withCount: { count: number }
+declare const c: boolean
+
+export const both = <UnionProps a={1} b={2} />
+export const one = <UnionProps a={1} />
+export const present = <RequiredProps {...withCount} />
+export const camel = <KebabProps fooBar={1} />
+export const optionalSpread = <RequiredProps {...maybe} />
+export const optionalBranch = <RequiredProps {...(c ? { count: 1 } : undefined)} />
+export const kebabSpread = <KebabProps {...{ 'foo-bar': 1 }} />
+export const kebabAttr = <KebabProps foo-bar={1} />
+export const neither = <UnionProps />
+declare const maybeKebab: { 'foo-bar'?: number }
+export const kebabWrong = <KebabProps foo-bar="x" />
+export const kebabSpreadWrong = <KebabProps {...{ 'foo-bar': 'x' }} />
+export const kebabOptional = <KebabProps {...maybeKebab} />
+export const wrongOther = <UnionProps a={1} b="wrong" />
+export const wrongFirst = <UnionProps a="wrong" b={2} />
+export const wrongSpread = <UnionProps {...{ a: 1, b: 'wrong' }} />
+export const outside = <UnionProps a={1} b={2} z={3} />
+declare const optionalOther: { a: number; b?: number }
+declare const wrongNamed: { a: number; b: string }
+export const optionalUnion = <UnionProps {...optionalOther} />
+export const undefinedOther = <UnionProps a={1} b={undefined} />
+export const wrongNamedSpread = <UnionProps {...wrongNamed} />
+export const kind = <KindProps kind="x" a={1} />
+export const kindMixed = <KindProps kind="x" a={1} b={2} />
+export const kindMissing = <KindProps kind="x" b={2} />
+export const size = <SizeProps size="sm" a={1} b={2} />
+export const sizeWrong = <SizeProps size="sm" a={1} b="wrong" />
+export const classAttr = <ClassProps class={['x']} b={1} />
+declare const kebabGiven: { fooBar?: number; 'foo-bar': number }
+declare const kebabMaybe: { fooBar?: number; 'foo-bar'?: number }
+export const kebabOverOptional = <KebabProps {...kebabGiven} />
+export const kebabBothOptional = <KebabProps {...kebabMaybe} />
+import BigintProps from './BigintProps.vue'
+import SymbolProps from './SymbolProps.vue'
+import { A } from './keys'
+export const symbolKind = <SymbolProps kind={A} a={1} />
+export const symbolMixed = <SymbolProps kind={A} a={1} b={2} />
+export const bigintKind = <BigintProps kind={1n} a={1} />
+export const bigintMixed = <BigintProps kind={1n} a={1} b={2} />
+export const undefinedTypo = <RequiredProps count={1} typo={undefined} />
+export const undefinedTypoUnion = <UnionProps a={1} typo={undefined} />
+import ClassNumberProps from './ClassNumberProps.vue'
+export const classNumber = <ClassNumberProps a={1} class={3} />
+export const classWrong = <ClassNumberProps a={1} class="wrong" />

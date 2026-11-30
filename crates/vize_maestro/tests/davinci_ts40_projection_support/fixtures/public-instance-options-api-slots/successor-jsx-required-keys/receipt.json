@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "pullRequest": 14060,
+  "predecessor": {
+    "path": "successor-shared-dom-types/projection-record.txt",
+    "bytes": 2234,
+    "sha256": "7f5c09cb02eb9f9ae708c7577490b019917e937cf750af8317b79298996094e0"
+  },
+  "successor": {
+    "path": "successor-jsx-required-keys/projection-record.txt",
+    "bytes": 2234,
+    "sha256": "316fcdc04e10dff48f236f9ffe27183afded289f0b412309ed99b0dc09590237"
+  },
+  "delta": {
+    "canonGeneratedTextBytes": -5,
+    "contentMapperGeneratedTextBytes": -5,
+    "maestroGeneratedTextBytes": -5,
+    "contentMapperMappings": 0,
+    "contentMapperAuthoredHits": 0
+  },
+  "nativeAcceptanceCredit": false,
+  "scope": "The TSX prop check admits a required prop by its definite camel or kebab key and types another union member's keys by the members declaring them; an unused helper and the copied comments leave the shared preamble, so later generated coordinates move. Mapping counts, diagnostics and authored hits remain exact. No native TypeScript consumer acceptance credit."
+}

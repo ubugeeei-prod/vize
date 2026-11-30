@@ -17,6 +17,7 @@ import { ownRecordValue, sendMessage, snapshotMessageRecord } from "../composabl
 import { indentUsage, usagePropsAttributes, usageScript } from "../utils/usageCode";
 import { safeUrl } from "../utils/safeUrl";
 import { getControlComponent } from "./controlComponent";
+import { createPreviewFrameController } from "../composables/previewFrameController";
 import { supportedProps, unsupportedPropEdit } from "../utils/supportedProps";
 import {
   MUSEA_PROPS_QUERY,
@@ -63,6 +64,7 @@ const { getArt } = useArts();
 
 const iframeRef = useTemplateRef<HTMLIFrameElement>("iframeRef");
 const iframeReady = ref(false);
+const previewExcludedFields = ref<string[]>([]);
 const slotContent = shallowRef<Record<string, string>>({});
 const copiedUsage = ref(false);
 const art = computed(() => getArt(props.artPath));
@@ -114,12 +116,18 @@ const previewUrl = computed(() => {
   return getPreviewUrl(props.artPath, selectedVariant.value.name);
 });
 
-function sendPreviewProps(iframe: HTMLIFrameElement, values: Record<string, unknown>): void {
-  sendMessage(iframe, "musea:set-props", {
-    props: snapshotMessageRecord(values),
-    attrs: snapshotMessageRecord(variantAttrs.value),
+const { sendPreviewProps, clearPreviewFeedback, onReadyMessage, requestIframeReady } =
+  createPreviewFrameController({
+    iframe: iframeRef,
+    ready: iframeReady,
+    excluded: previewExcludedFields,
+    values: appliedValues,
+    attrs: variantAttrs,
+    slots: slotContent,
+    origin: () => window.location.origin,
+    send: sendMessage,
+    snapshot: snapshotMessageRecord,
   });
-}
 
 watch(
   [() => props.artPath, () => selectedVariant.value?.name, () => route.query[MUSEA_PROPS_QUERY]],
@@ -129,6 +137,7 @@ watch(
     shareStatus.value = "";
     if (path) void load(path, parsed?.state?.palette, variantValues.value);
     iframeReady.value = false;
+    clearPreviewFeedback();
     slotContent.value = parsed?.state?.slots ?? {};
     controlsMode.value = "controls";
   },
@@ -204,31 +213,6 @@ function onCodeEditorUpdate(newContent: string) {
   } catch (e) {
     codeError.value = e instanceof Error ? e.message : "Invalid JSON";
   }
-}
-
-// Listen for musea:ready from iframe instead of @load
-function onReadyMessage(event: MessageEvent) {
-  if (event.origin !== window.location.origin) return;
-  const data = event.data;
-  if (data?.type !== "musea:ready") return;
-  if (event.source !== iframeRef.value?.contentWindow) return;
-  iframeReady.value = true;
-  // Send initial props if any
-  const iframe = iframeRef.value;
-  if (!iframe) return;
-  if (Object.keys(appliedValues.value).length > 0 || Object.keys(variantAttrs.value).length > 0) {
-    sendPreviewProps(iframe, appliedValues.value);
-  }
-  if (Object.keys(slotContent.value).length > 0) {
-    sendMessage(iframe, "musea:set-slots", { slots: slotContent.value });
-  }
-}
-
-function requestIframeReady() {
-  const iframe = iframeRef.value;
-  if (!iframe) return;
-  iframeReady.value = false;
-  sendMessage(iframe, "musea:request-ready");
 }
 
 onMounted(() => {
@@ -406,6 +390,11 @@ const controlKindOptions = [
             <div class="props-preview-header">
               <span class="props-preview-label">Live Preview</span>
             </div>
+            <p v-if="previewExcludedFields.length" class="props-preview-excluded" role="status">
+              These fields are excluded from the live preview and retained in Current Values and
+              copied usage:
+              <code v-for="name in previewExcludedFields" :key="name">{{ name }}</code>
+            </p>
             <div class="props-preview-frame">
               <iframe
                 ref="iframeRef"

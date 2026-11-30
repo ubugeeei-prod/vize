@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import { A, B } from './keys'
+defineProps<{ kind: typeof A, a: number } | { kind: typeof B, b: number }>()
+</script>
+
+<template>
+  <div />
+</template>

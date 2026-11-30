@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "playground/src/features/stages/all-layers.vue",
+      "sha256": "2656a8c836f21383088f9b7122455c7290cae887ff32a587d91f3d52285e2666",
+      "differences": [
+        {
+          "name": "computed",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "reactiveSources": [
+        {
+          "name": "layers",
+          "native": "Some(Computed)",
+          "oracle": "Some(Computed)"
+        }
+      ]
+    },
+    {
+      "path": "playground/src/features/stages/dump-view.vue",
+      "sha256": "19db2841e6f22f9fd192920bb3a967a1ed15d849ce999d6dcd0c3cbf86182efc",
+      "differences": [
+        {
+          "name": "computed",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "reactiveSources": [
+        {
+          "name": "displayLines",
+          "native": "Some(Computed)",
+          "oracle": "Some(Computed)"
+        },
+        {
+          "name": "revealLine",
+          "native": "Some(Computed)",
+          "oracle": "Some(Computed)"
+        }
+      ]
+    },
+    {
+      "path": "playground/src/features/stages/pane-resizer.vue",
+      "sha256": "33ef7bfc865d87b61d2eac0be1b8a8ab786055118eea9bc9bc57a387e989d171",
+      "differences": [
+        {
+          "name": "onMounted",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "onUnmounted",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "ref",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "useTemplateRef",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "reactiveSources": [
+        {
+          "name": "handle",
+          "native": "Some(TemplateRef)",
+          "oracle": "Some(ShallowRef)"
+        },
+        {
+          "name": "dragging",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        },
+        {
+          "name": "value",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        },
+        {
+          "name": "minimum",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        },
+        {
+          "name": "maximum",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        }
+      ]
+    },
+    {
+      "path": "playground/src/features/stages/stage-playground.vue",
+      "sha256": "52ed27e877c6dd3fcef5fd67bf49add80a3a2767040ae2f7dc5853818a580157",
+      "differences": [],
+      "reactiveSources": [
+        {
+          "name": "layout",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        },
+        {
+          "name": "notation",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        },
+        {
+          "name": "wrap",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        },
+        {
+          "name": "overviewWidths",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        },
+        {
+          "name": "focusWidths",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        },
+        {
+          "name": "isOverview",
+          "native": "Some(Computed)",
+          "oracle": "Some(Computed)"
+        },
+        {
+          "name": "paneColumns",
+          "native": "Some(Computed)",
+          "oracle": "Some(Computed)"
+        }
+      ]
+    },
+    {
+      "path": "playground/src/features/stages/surface-view.vue",
+      "sha256": "ce7068e5163afebd1716115e7ca9cc78a24cc5fb158a182f2ee0c17eba69c93b",
+      "differences": [
+        {
+          "name": "computed",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "nextTick",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "useTemplateRef",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "watch",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "reactiveSources": [
+        {
+          "name": "root",
+          "native": "Some(TemplateRef)",
+          "oracle": "Some(ShallowRef)"
+        },
+        {
+          "name": "lines",
+          "native": "Some(Computed)",
+          "oracle": "Some(Computed)"
+        },
+        {
+          "name": "linked",
+          "native": "Some(Computed)",
+          "oracle": "Some(Computed)"
+        }
+      ]
+    },
+    {
+      "path": "playground/src/features/stages/trace-links.vue",
+      "sha256": "35a44e9b61887f1ce9ea5c984b69444349a078b049f8df9ab98b6a5c1635b5e2",
+      "differences": [
+        {
+          "name": "nextTick",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "onMounted",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "onUnmounted",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "ref",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "useTemplateRef",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "watch",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "reactiveSources": [
+        {
+          "name": "root",
+          "native": "Some(TemplateRef)",
+          "oracle": "Some(ShallowRef)"
+        },
+        {
+          "name": "links",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        }
+      ]
+    }
+  ]
+}

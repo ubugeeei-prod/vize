@@ -15,22 +15,25 @@ pub(in crate::server::state) use vize_carton::config::matcher::CompilerWhitespac
 #[cfg(feature = "native")]
 pub(in crate::server::state) use vize_carton::config::ConfigEvaluationSession;
 
-/// Removes the server's configuration storage when its transport stops.
+/// Removes the server's temporary storage when its transport stops: the config
+/// compile cache, and the editor sessions that shutdown left empty. Worker
+/// threads can still hold their owners then, so no destructor would run.
 #[cfg(feature = "native")]
 #[must_use = "keep the lease until the transport has stopped"]
-pub(crate) struct ConfigurationStorageLease(std::sync::Arc<ConfigEvaluationSession>);
+pub(crate) struct ExitStorageLease(std::sync::Arc<ConfigEvaluationSession>);
 
 #[cfg(feature = "native")]
-impl Drop for ConfigurationStorageLease {
+impl Drop for ExitStorageLease {
     fn drop(&mut self) {
         self.0.retire();
+        vize_canon::corsa_bridge::retire_idle_editor_sessions();
     }
 }
 
 #[cfg(feature = "native")]
 impl crate::server::ServerState {
-    pub(crate) fn configuration_storage_lease(&self) -> ConfigurationStorageLease {
-        ConfigurationStorageLease(self.configuration_evaluation_session())
+    pub(crate) fn exit_storage_lease(&self) -> ExitStorageLease {
+        ExitStorageLease(self.configuration_evaluation_session())
     }
 }
 

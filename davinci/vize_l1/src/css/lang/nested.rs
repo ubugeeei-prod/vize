@@ -76,7 +76,7 @@ pub(super) fn authored_classes(
         for selector in selectors.iter().flatten() {
             // A rule outside the supported selector grammar adds no names.
             let mut rule = BTreeSet::new();
-            if collect_classes_from_selector_prelude(selector.as_bytes(), &mut rule).is_some() {
+            if collect_classes_from_selector_prelude(selector, &mut rule).is_some() {
                 classes.extend(rule);
             } else {
                 complete = false;

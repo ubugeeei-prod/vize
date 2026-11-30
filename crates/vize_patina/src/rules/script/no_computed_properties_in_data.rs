@@ -29,7 +29,7 @@
 //! }
 //! ```
 
-use super::component_options::{component_definitions, property_key_name, static_property};
+use super::component_options::{for_each_component_definition, property_key_name, static_property};
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, Program, Statement};
@@ -73,16 +73,16 @@ impl ScriptRule for NoComputedPropertiesInData {
         if !(source.contains("data") && source.contains("computed")) {
             return;
         }
-        for options in component_definitions(program) {
+        for_each_component_definition(program, |options| {
             let names = computed_names(options);
             if names.is_empty() {
-                continue;
+                return;
             }
             let Some(value) = static_property(options, "data") else {
-                continue;
+                return;
             };
             let Some(statements) = data_statements(value) else {
-                continue;
+                return;
             };
             let mut visitor = DataVisitor {
                 names: &names,
@@ -93,7 +93,7 @@ impl ScriptRule for NoComputedPropertiesInData {
             for statement in statements {
                 visitor.visit_statement(statement);
             }
-        }
+        });
     }
 }
 

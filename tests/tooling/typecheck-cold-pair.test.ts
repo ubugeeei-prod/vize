@@ -15,6 +15,11 @@ import {
   tracedPath,
 } from "../../tools/benchmarks/scripts/typecheck-cold-pair-report.ts";
 import { catalogVersion } from "../../tools/benchmarks/scripts/typecheck-cold-pair.ts";
+import {
+  assertCheckerEnvironment,
+  checkArguments,
+  parseCheckerWidth,
+} from "../../tools/benchmarks/scripts/typecheck-cold-pair-checkers.ts";
 
 const sample = (wallMs: number, outputSha = "a", exitCode = 1): CheckSample => ({
   wallMs,
@@ -89,8 +94,50 @@ test("the cold pair exposes the qualified runtime and checker-width matrix", () 
 
   const workflow = readWorkflowShell("03-typecheck-compare");
   assert.match(workflow, /options:\n\s+- tsgo\n\s+- tsrs\n/u);
-  assert.match(workflow, /options:\n\s+- "1"\n\s+- "8"\n/u);
+  assert.match(workflow, /options:\n\s+- "1"\n\s+- "8"\n\s+- auto\n/u);
   assert.match(workflow, /--runtime "\$RUNTIME" --checkers "\$CHECKERS"/u);
+});
+
+test("automatic sizing leaves both worker and program budgets to the actual CLI", () => {
+  assert.equal(parseCheckerWidth("auto"), "auto");
+  const prefix = [
+    "check",
+    "--format",
+    "json",
+    "--quiet",
+    "--tsconfig",
+    "/space dir/配置.json",
+    "--corsa-path",
+    "/checker dir/tsc",
+  ];
+  assert.deepEqual(checkArguments(prefix[5]!, prefix[7]!, "auto"), prefix);
+  for (const width of [1, 8, 64]) {
+    assert.equal(parseCheckerWidth(String(width)), width);
+    assert.deepEqual(checkArguments(prefix[5]!, prefix[7]!, width), [
+      ...prefix,
+      "--checkers",
+      String(width),
+    ]);
+  }
+  for (const value of ["AUTO", "auto;echo", "", "0", "-1", "65", "1.5", "NaN"])
+    assert.throws(() => parseCheckerWidth(value), /--checkers wants/u);
+  assert.doesNotThrow(() => assertCheckerEnvironment("auto", {}));
+  assert.throws(() => assertCheckerEnvironment("auto", { VIZE_CHECKERS: "8" }), /unset/u);
+  assert.doesNotThrow(() => assertCheckerEnvironment(1, { VIZE_CHECKERS: "8" }));
+});
+
+test("all platform guards accept automatic sizing without admitting shell fragments", () => {
+  const workflow = readWorkflowShell("03-typecheck-compare");
+  const patterns = [
+    ...[...workflow.matchAll(/\[\[ "\$CHECKERS" =~ (\S+) \]\]/gu)].map((m) => m[1]!),
+    ...[...workflow.matchAll(/\$env:CHECKERS -notmatch '([^']+)'/gu)].map((m) => m[1]!),
+  ];
+  assert.equal(patterns.length, 3);
+  assert.equal(new Set(patterns).size, 1);
+  const pattern = new RegExp(patterns[0]!, "u");
+  for (const value of ["auto", "1", "8"]) assert.ok(pattern.test(value), value);
+  for (const value of ["auto;echo", "auto8", "AUTO", "8 1", "0", "2", ""])
+    assert.equal(pattern.test(value), false, value);
 });
 
 test("all platform guards admit Options API projects and refuse malformed project tokens", () => {

@@ -9,6 +9,10 @@ import {
   previousDefaultNativeType,
 } from "../../../tools/support/compat/content-mapper/with-defaults-undefined-transition.ts";
 import {
+  jsxRequiredKeysGeneratedEdits,
+  jsxRequiredKeysHelperEdit,
+} from "../../../tools/support/compat/content-mapper/jsx-required-keys-transition.ts";
+import {
   jsxUnionSpreadGeneratedEdits,
   jsxUnionSpreadHelperEdit,
 } from "../../../tools/support/compat/content-mapper/jsx-union-spread-transition.ts";
@@ -54,16 +58,37 @@ assert.equal(
  */
 export function noinferOutputTransition(current: Buffer, direction: "forward" | "inverse"): Buffer {
   // #13179 is newer: undo it before this layer and replay it after.
-  // The TSX union-spread source is newer still: undo it first, replay it last.
+  // The TSX union-spread source and then its required-key guard are newer
+  // still: undo them first, replay them last.
   if (direction === "inverse")
     return noinferOnly(
-      withDefaultsUndefined(jsxUnionSpread(current, "inverse"), "inverse"),
+      withDefaultsUndefined(
+        jsxUnionSpread(jsxRequiredKeys(current, "inverse"), "inverse"),
+        "inverse",
+      ),
       direction,
     );
-  return jsxUnionSpread(
-    withDefaultsUndefined(noinferOnly(current, direction), "forward"),
+  return jsxRequiredKeys(
+    jsxUnionSpread(withDefaultsUndefined(noinferOnly(current, direction), "forward"), "forward"),
     "forward",
   );
+}
+
+/** The required-key helper text and export list of a declaration output snapshot, when it holds them. */
+function jsxRequiredKeys(current: Buffer, direction: "forward" | "inverse"): Buffer {
+  let text = current.toString("utf8");
+  const escaped = (value: string) => JSON.stringify(value).slice(1, -1);
+  for (const edit of [jsxRequiredKeysHelperEdit(), ...jsxRequiredKeysGeneratedEdits()]) {
+    const [from, to] = (
+      direction === "forward" ? [edit.before, edit.after] : [edit.after, edit.before]
+    ).map(escaped);
+    const count = text.split(from!).length - 1;
+    if (count === 0) continue;
+    assert.equal(count, 1, "one required-key helper declaration");
+    assert.equal(text.split(to!).length - 1, 0);
+    text = text.replace(from!, () => to!);
+  }
+  return Buffer.from(text);
 }
 
 /**

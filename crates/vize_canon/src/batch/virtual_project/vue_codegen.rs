@@ -111,6 +111,7 @@ pub(super) fn generate_vue_virtual_ts(
             return Ok(GeneratedVueFile {
                 diagnostic_route,
                 generic_copies: None,
+                script_syntax_error: false,
                 typed_router_import: false,
                 empty_module_exports: false,
                 module_exports: None,
@@ -183,8 +184,14 @@ pub(super) fn generate_vue_virtual_ts(
         || (codegen_options.preserve_script_on_template_error
             && incomplete_tag
             && (descriptor.script.is_some() || descriptor.script_setup.is_some()));
-    let script_diagnostics =
-        collect_script_parse_fallbacks(shared, path, source, descriptor, has_script_projection);
+    let script_diagnostics = collect_script_parse_fallbacks(
+        shared,
+        path,
+        source,
+        descriptor,
+        has_script_projection,
+        codegen_options.check_javascript,
+    );
     diagnostics.extend(script_diagnostics.diagnostics);
 
     // Batch projections keep the fallback. Editor and Content Mapper projections
@@ -194,6 +201,7 @@ pub(super) fn generate_vue_virtual_ts(
         return Ok(GeneratedVueFile {
             diagnostic_route,
             generic_copies: None,
+            script_syntax_error: false,
             typed_router_import: false,
             empty_module_exports: false,
             module_exports: None,
@@ -450,6 +458,7 @@ pub(super) fn generate_vue_virtual_ts(
         semantic_links,
         prop_default_key_links,
         diagnostics,
+        script_syntax_error: !script_diagnostics.boundaries.is_empty(),
         typed_router_import,
         empty_module_exports: module_exports.as_ref().is_some_and(Vec::is_empty),
         module_exports: module_exports.map(Into::into),

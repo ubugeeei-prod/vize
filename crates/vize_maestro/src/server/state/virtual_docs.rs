@@ -59,10 +59,32 @@ mod tests;
 impl ServerState {
     /// Generate and cache virtual documents for a document.
     pub fn update_virtual_docs(&self, uri: &Url, content: &str) {
+        let revision = self.occurrence_source_revision(uri, content);
+        self.produce_virtual_docs(uri, content, revision);
+        if let Some((document, revision)) = self.documents.get(uri).zip(revision) {
+            document.claim_production(revision);
+        }
+    }
+
+    /// Produce the documents of an open revision whose notification is still
+    /// waiting for its project configuration, so a request that overtakes it
+    /// answers for the current text. Readers call this only on a miss, and only
+    /// the first one after the notification stored the revision produces it.
+    pub(crate) fn prepare_virtual_docs(&self, uri: &Url) -> bool {
+        let Some(content) = (self.documents.get(uri)).and_then(|document| {
+            let claimed = document.claim_production(document.revision());
+            claimed.then(|| document.text_snapshot())
+        }) else {
+            return false;
+        };
+        self.update_virtual_docs(uri, &content);
+        true
+    }
+
+    fn produce_virtual_docs(&self, uri: &Url, content: &str, revision: Option<u64>) {
         self.open_imports.update(uri, content);
         self.binding_occurrences.remove(uri);
         let config = self.occurrence_config();
-        let revision = self.occurrence_source_revision(uri, content);
         if uri.path().ends_with(".art.vue") {
             self.update_art_virtual_docs(uri, content);
             return;
@@ -300,6 +322,12 @@ impl ServerState {
         }
     }
 
+    /// Cache presence only; never produces the documents of an open revision.
+    #[cfg(feature = "native")]
+    pub(crate) fn has_virtual_docs(&self, uri: &Url) -> bool {
+        self.virtual_docs_cache.contains_key(uri)
+    }
+
     /// Owned snapshot of a document's cached virtual documents: an `Arc` clone,
     /// never a `DashMap` shard guard, so nothing stays locked after it returns.
     ///
@@ -315,10 +343,16 @@ impl ServerState {
     /// removed the same shape from the open-document store, see
     /// [`crate::document::DocumentStore::text`]. The `Arc` keeps the cost at a
     /// refcount bump instead of cloning every virtual document per request.
+    ///
+    /// A miss for an open revision that its notification has not produced yet
+    /// produces it here (see [`Self::prepare_virtual_docs`]).
     pub fn get_virtual_docs(&self, uri: &Url) -> Option<Arc<VirtualDocuments>> {
-        self.virtual_docs_cache
-            .get(uri)
-            .map(|entry| Arc::clone(entry.value()))
+        let cached = || {
+            self.virtual_docs_cache
+                .get(uri)
+                .map(|entry| Arc::clone(entry.value()))
+        };
+        cached().or_else(|| self.prepare_virtual_docs(uri).then(cached).flatten())
     }
 
     /// Remove cached virtual documents when a document is closed.

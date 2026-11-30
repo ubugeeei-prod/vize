@@ -152,6 +152,26 @@ export const toolingTestScopes = [
       "tests/tooling/reference-path-compiler-oracle.test.ts",
     ],
   },
+  // PR-tier canon contracts that spawn the source-built `vize check`, and the
+  // authored-error oracle over 230 upstream projects: their import closures
+  // and fixture paths never name the product they check.
+  {
+    input: "toolingCanonCheckOracle",
+    tests: [
+      "tests/tooling/canon-css-module-contracts.test.ts",
+      "tests/tooling/canon-directive-contracts.test.ts",
+      "tests/tooling/canon-event-ownership.test.ts",
+      "tests/tooling/canon-generic-fallthrough-roots.test.ts",
+      "tests/tooling/canon-generic-public-contracts.test.ts",
+      "tests/tooling/canon-global-ref-admission.test.ts",
+      "tests/tooling/canon-pattern-reference.test.ts",
+      "tests/tooling/canon-template-contracts.test.ts",
+      "tests/tooling/canon-template-public-contracts.test.ts",
+      "tests/tooling/canon-template-ref-instances.test.ts",
+      "tests/tooling/canon-type-admission.test.ts",
+      "tests/tooling/canon-upstream-diagnostics.test.ts",
+    ],
+  },
   {
     input: "toolingTypeScriptProjects",
     tests: [
