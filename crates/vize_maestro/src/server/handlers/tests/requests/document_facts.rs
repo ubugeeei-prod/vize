@@ -154,3 +154,65 @@ fn a_closed_document_is_not_produced() {
     assert!(!server.state.prepare_virtual_docs(&uri));
     assert_eq!(parses(server), (0, 0));
 }
+
+const RENAMED: &str = "<script setup lang=\"ts\">\nconst title = 'x'\nconst copy = title + 'title'\n</script>\n<template><p :title=\"title\" title=\"literal\" /></template>\n";
+
+fn rename(server: &MaestroServer, uri: &Url) -> serde_json::Value {
+    let mut params = rename_params(uri);
+    params.text_document_position.position = Position::new(1, 8);
+    params.new_name = "heading".to_string();
+    json!(futures::executor::block_on(server.rename(params)).unwrap())
+}
+
+#[test]
+fn a_rename_overtaking_an_open_keeps_its_edits() {
+    let ready = service();
+    let uri = uri("Rename.vue");
+    open_vue(ready.inner(), &uri, RENAMED);
+    let expected = rename(ready.inner(), &uri);
+    assert_eq!(
+        expected["changes"][uri.as_str()]
+            .as_array()
+            .map(Vec::len),
+        Some(3)
+    );
+    let overtaken = service();
+    store(overtaken.inner(), &uri, RENAMED);
+    assert_eq!(rename(overtaken.inner(), &uri), expected);
+}
+
+/// The notifications themselves still produce each revision exactly once.
+#[test]
+fn open_and_change_notifications_produce_their_revision_once() {
+    let service = service();
+    let server = service.inner();
+    let uri = uri("Notified.vue");
+    futures::executor::block_on(server.did_open(tower_lsp::lsp_types::DidOpenTextDocumentParams {
+        text_document: tower_lsp::lsp_types::TextDocumentItem {
+            uri: uri.clone(),
+            language_id: "vue".to_string(),
+            version: 1,
+            text: SOURCE.to_string(),
+        },
+    }));
+    assert_eq!(parses(server), (1, 1));
+    futures::executor::block_on(server.did_change(
+        tower_lsp::lsp_types::DidChangeTextDocumentParams {
+            text_document: tower_lsp::lsp_types::VersionedTextDocumentIdentifier {
+                uri: uri.clone(),
+                version: 2,
+            },
+            content_changes: vec![TextDocumentContentChangeEvent {
+                range: None,
+                range_length: None,
+                text: EDITED.to_string(),
+            }],
+        },
+    ));
+    assert_eq!(parses(server), (1, 1));
+    assert_eq!(
+        lenses(server, &uri),
+        json!([[2, "1 template/style reference"]])
+    );
+    assert_eq!(parses(server), (0, 0));
+}

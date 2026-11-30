@@ -66,16 +66,24 @@ impl ServerState {
         }
     }
 
-    /// Produce the facts of a revision whose notification is still waiting for
-    /// its project configuration. A prepared revision costs one lookup, also
-    /// when its source yields no facts.
+    /// Produce the documents of an open revision whose notification is still
+    /// waiting for its project configuration, so a request that overtakes it
+    /// answers for the current text. Readers call this only on a miss; a
+    /// prepared revision costs one lookup, also when it yields no documents.
     pub(crate) fn prepare_virtual_docs(&self, uri: &Url) -> bool {
-        if (self.documents.get(uri)).is_none_or(|document| document.is_prepared()) {
+        let Some(revision) = (self.documents.get(uri))
+            .filter(|document| !document.is_prepared())
+            .map(|document| document.revision())
+        else {
             return false;
-        }
+        };
         let Some(content) = self.documents.text_snapshot(uri) else {
             return false;
         };
+        // Marked first: production reading its own documents must not recurse.
+        if let Some(document) = self.documents.get(uri) {
+            document.note_prepared(revision);
+        }
         self.update_virtual_docs(uri, &content);
         true
     }
@@ -337,9 +345,12 @@ impl ServerState {
     /// [`crate::document::DocumentStore::text`]. The `Arc` keeps the cost at a
     /// refcount bump instead of cloning every virtual document per request.
     pub fn get_virtual_docs(&self, uri: &Url) -> Option<Arc<VirtualDocuments>> {
-        self.virtual_docs_cache
-            .get(uri)
-            .map(|entry| Arc::clone(entry.value()))
+        let cached = || {
+            self.virtual_docs_cache
+                .get(uri)
+                .map(|entry| Arc::clone(entry.value()))
+        };
+        cached().or_else(|| self.prepare_virtual_docs(uri).then(cached).flatten())
     }
 
     /// Remove cached virtual documents when a document is closed.
