@@ -323,6 +323,7 @@ impl ServerState {
     }
 
     /// Cache presence only; never produces the documents of an open revision.
+    #[cfg(feature = "native")]
     pub(crate) fn has_virtual_docs(&self, uri: &Url) -> bool {
         self.virtual_docs_cache.contains_key(uri)
     }
