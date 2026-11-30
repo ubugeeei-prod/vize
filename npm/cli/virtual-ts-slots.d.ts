@@ -25,8 +25,10 @@ declare function __vizeFunctionalSlots<P, C, R>(
     : any;
 export type $NativeSlotsFactory<C> = [C] extends [new (...args: any[]) => any]
   ? (component: C) => (props: any) => $SlotHostSlots<C>
-  : C extends (...args: any[]) => any
-    ? typeof __vizeFunctionalSlots
+  : C extends (...args: any[]) => infer R
+    ? "__ctx" extends keyof R
+      ? (component: C) => C
+      : typeof __vizeFunctionalSlots
     : (component: C) => (props: any) => $SlotHostSlots<C>;
 export type $SlotsFactory<C> =
   $IsAny<C> extends true
@@ -102,5 +104,18 @@ export type $SlotConstructorInstance<C, Z, P> = [$SlotConstructorHasArguments<C>
       : $SlotConstructorFallback<C, Z, P>
     : $SlotConstructorFallback<C, Z, P>;
 export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never]
-  ? <S>(instance: unknown, slots: S) => S
+  ? <S>(
+      instance: unknown,
+      slots: S,
+    ) => $HasSlotResolver<C> extends true
+      ? S
+      : C extends (...args: any[]) => infer R
+        ? "__ctx" extends keyof R
+          ? S extends { __ctx?: infer X }
+            ? NonNullable<X> extends { slots: infer Slots }
+              ? Slots
+              : any
+            : any
+          : S
+        : S
   : <I extends { $slots: any }>(instance: I, slots: unknown) => I["$slots"];

@@ -71085,6 +71085,101 @@
       }
     },
     {
+      "id": "typechecker/regression/reported-library-components-14177",
+      "state": "active",
+      "targets": [
+        "batch",
+        "content-mapper"
+      ],
+      "inputs": [
+        {
+          "path": "reported-library-components-14177/src/Child.vue.txt",
+          "sha256": "a5275da993cebc91e524f858905cee4a895f88c9fe177c76ab75fb41cb8c4a2e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "reported-library-components-14177/src/Parent.vue.txt",
+          "sha256": "d254f5f35a84e1310d17979d85e7a022aabc3c0cc760c3c79da01b8581adbc9f",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "reported-library-components-14177/src/globals.d.ts.txt",
+          "sha256": "b709f6cb592a6f19bb2c2d71ad369595c50cec677578ff93148d2256486366c9",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "reported-library-components-14177/tsconfig.json.txt",
+          "sha256": "18ed3dffeac68746747332b6cf441a89f34d01c6554eb84857cef70f630b045e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "reported-library-components-14177/tsconfig.vize.json.txt",
+          "sha256": "e5bda905ff64dd0749939cd494d12137b06d08758139dc114c28a64534992668",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "augmented_listeners_and_installed_generic_slots_keep_their_contracts; exact reported projects, invalid listener/slot controls, and repair phases through a source-built Content Mapper host."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/reported-library-components-14178",
+      "state": "active",
+      "targets": [
+        "batch",
+        "content-mapper"
+      ],
+      "inputs": [
+        {
+          "path": "reported-library-components-14178/src/GenericList.ts.txt",
+          "sha256": "65baac4a93706d088738b82469e674dad631131df79e5adc40defe394ae83056",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "reported-library-components-14178/src/UseGenericList.vue.txt",
+          "sha256": "7df1a358186e1365ff0eb5c222ccc4fd61d85336856328bb946daf549d296eec",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "reported-library-components-14178/tsconfig.json.txt",
+          "sha256": "18ed3dffeac68746747332b6cf441a89f34d01c6554eb84857cef70f630b045e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "reported-library-components-14178/tsconfig.vize.json.txt",
+          "sha256": "e5bda905ff64dd0749939cd494d12137b06d08758139dc114c28a64534992668",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "augmented_listeners_and_installed_generic_slots_keep_their_contracts; exact reported projects, invalid listener/slot controls, and repair phases through a source-built Content Mapper host."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/reported-model-props-11359",
       "state": "active",
       "targets": [

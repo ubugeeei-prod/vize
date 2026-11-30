@@ -61,6 +61,7 @@ mod replayed_pattern_duplicates;
 mod reported_dynamic_targets;
 mod reported_expression_duplicates_11374;
 mod reported_generic_components;
+mod reported_library_components;
 mod reported_model_events_11390_11391;
 mod reported_model_props_11359;
 mod runtime_null_prop;
