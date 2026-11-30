@@ -3,7 +3,6 @@
 #![expect(
     clippy::disallowed_macros,
     clippy::disallowed_types,
-    clippy::disallowed_methods,
     reason = "LSP test packets use standard String values"
 )]
 
