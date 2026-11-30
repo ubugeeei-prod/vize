@@ -72811,6 +72811,86 @@
       }
     },
     {
+      "id": "typechecker/solution-hidden-manifest/referenced-nuxt-config",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_solution_hidden_manifest_cli::a_solution_run_loads_what_the_hidden_nuxt_manifest_references",
+      "inputs": [
+        {
+          "path": "solution-hidden-manifest/tsconfig.json.txt",
+          "role": "solution-config",
+          "sha256": "08d13d665dc53e5aa3516c0c93ad1435e151be510eaa4db7299c2fbd811e1056"
+        },
+        {
+          "path": "solution-hidden-manifest/tsconfig.app.json.txt",
+          "role": "referenced-project-config",
+          "sha256": "daa0de0c53a7a5a7f31d5bd44b2675ab651de9d93322795afb831c6d20ee3add"
+        },
+        {
+          "path": "solution-hidden-manifest/nuxt.d.ts.txt",
+          "role": "hidden-reference-manifest",
+          "sha256": "9cb5c8e929dbd1ef7ae8e5215a34e215d563fd93a6d4a8129ca9579aafc65ced"
+        },
+        {
+          "path": "solution-hidden-manifest/app.d.ts.txt",
+          "role": "referenced-declaration",
+          "sha256": "4a91b525adbb6cf105d142f7ab9380675fb2e5c01b099507a94d714c2b43183a"
+        },
+        {
+          "path": "solution-hidden-manifest/server-kit-package.json.txt",
+          "role": "augmenting-package-manifest",
+          "sha256": "9d86d1278138d244d3a39f6f68929fd0acdd0a6e372bdd7cfd4ae6f0c833dff4"
+        },
+        {
+          "path": "solution-hidden-manifest/server-kit-augments.d.mts.txt",
+          "role": "installed-augmentation",
+          "sha256": "b46efabb68a17a1571821e6865fc7de61500ab6379b166c94a8cca3408e3fe2a"
+        },
+        {
+          "path": "solution-hidden-manifest/runtime-kit-package.json.txt",
+          "role": "host-package-manifest",
+          "sha256": "b361279572dd1e8a2e5998aac381489ccf0551056b9488e1f1328a051170dff8"
+        },
+        {
+          "path": "solution-hidden-manifest/runtime-kit-index.d.ts.txt",
+          "role": "host-package-declaration",
+          "sha256": "a2f9f1dc0c65ea098a20c8b5b49d177a823c0a01c024ae5633c574d78b7fa9a5"
+        },
+        {
+          "path": "solution-hidden-manifest/App.vue.txt",
+          "role": "checked-sfc",
+          "sha256": "e131c854984c4a518d61ad91ff18c51b4c137aecbaf4357233ede35a62c0bde9"
+        },
+        {
+          "path": "solution-hidden-manifest/nuxt.config.ts.txt",
+          "role": "nuxt-project-marker",
+          "sha256": "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+        },
+        {
+          "path": "solution-hidden-manifest/imports.d.ts.txt",
+          "role": "generated-import-manifest",
+          "sha256": "5a2ad712d9d9cd39d1f1cf14f5d72a745dede72533cee5a374a322ccba5e0c92"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_solution_hidden_manifest_cli; pinned authored sources of a solution whose referenced config lives in a hidden directory. Input-only registration; no native parity credit."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/standalone-constructor-correlation-11023/actual-instance-public-props",
       "state": "active",
       "targets": [
