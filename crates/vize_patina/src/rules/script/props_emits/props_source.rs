@@ -27,7 +27,7 @@ use oxc_span::{GetSpan, Span};
 
 use vize_l0::{FxHashMap, FxHashSet};
 
-use super::super::component_options::component_definitions;
+use super::super::component_options::for_each_component_definition;
 
 /// A single object-form prop entry: its name, the key node (for span
 /// reporting), and its value (a type shorthand or a descriptor object).
@@ -106,39 +106,50 @@ pub(crate) fn collect_runtime_props<'a>(program: &'a Program<'a>) -> Vec<PropsSo
     sources
 }
 
-/// Collect runtime props from every statically recognized component object,
-/// including local `defineComponent({...})` values, plus setup macros.
-pub(super) fn collect_all_runtime_props<'a>(program: &'a Program<'a>) -> Vec<PropsSource<'a>> {
-    let mut sources = collect_component_props(program);
-    let mut seen = sources
-        .iter()
-        .map(props_source_start)
-        .collect::<FxHashSet<_>>();
+/// Hand `each` the runtime props of every statically recognized component
+/// object, including local `defineComponent({...})` values, then those of the
+/// setup macros, each declaration once.
+pub(super) fn for_each_runtime_props<'a>(
+    program: &'a Program<'a>,
+    mut each: impl FnMut(PropsSource<'_>),
+) {
+    let mut seen = walk_component_props(program, &mut each);
     let mut setup = Vec::new();
     collect_define_props_sources(program, &mut setup);
     for source in setup {
         if seen.insert(props_source_start(&source)) {
-            sources.push(source);
+            each(source);
         }
     }
-    sources
 }
 
-/// Collect props from every statically recognized Options API component,
-/// excluding setup macros so typed-default rules can correlate those once.
-pub(super) fn collect_component_props<'a>(program: &'a Program<'a>) -> Vec<PropsSource<'a>> {
+/// Hand `each` the props of every statically recognized Options API
+/// component, excluding setup macros so typed-default rules can correlate
+/// those once.
+pub(super) fn for_each_component_props<'a>(
+    program: &'a Program<'a>,
+    each: impl FnMut(PropsSource<'_>),
+) {
+    walk_component_props(program, each);
+}
+
+/// The component walk behind both entry points; returns the start of each
+/// declaration it handed over.
+fn walk_component_props<'a>(
+    program: &'a Program<'a>,
+    mut each: impl FnMut(PropsSource<'_>),
+) -> FxHashSet<u32> {
     let bindings = collect_object_bindings(program);
-    let mut sources = Vec::new();
     let mut seen = FxHashSet::default();
-    for options in component_definitions(program) {
+    for_each_component_definition(program, |options| {
         let Some(source) = option_props_source(options, &bindings) else {
-            continue;
+            return;
         };
         if seen.insert(props_source_start(&source)) {
-            sources.push(source);
+            each(source);
         }
-    }
-    sources
+    });
+    seen
 }
 
 fn props_source_start(source: &PropsSource<'_>) -> u32 {

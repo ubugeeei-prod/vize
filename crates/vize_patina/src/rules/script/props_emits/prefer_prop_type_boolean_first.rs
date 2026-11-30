@@ -10,7 +10,7 @@ use oxc_ast::ast::{ArrayExpression, Expression, ObjectExpression, ObjectProperty
 use oxc_span::Span;
 
 use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
-use super::props_source::{collect_all_runtime_props, property_key_name};
+use super::props_source::{for_each_runtime_props, property_key_name};
 use crate::diagnostic::{LintDiagnostic, Severity};
 
 const RULE: &str = "vue/prefer-prop-type-boolean-first";
@@ -41,13 +41,13 @@ impl ScriptRule for PreferPropTypeBooleanFirst {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        for source in collect_all_runtime_props(program) {
+        for_each_runtime_props(program, |source| {
             for prop in source.object_props() {
                 if let Some(array) = type_array(prop.value) {
                     report_boolean_not_first(array, offset, result);
                 }
             }
-        }
+        });
     }
 }
 
