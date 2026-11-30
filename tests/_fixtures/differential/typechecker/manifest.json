@@ -82636,6 +82636,35 @@
           }
         ]
       }
+    },
+    {
+      "id": "typechecker/regression/native-element-type-parameter-14147",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "native-element-type-parameter-14147/Element.vue.txt",
+          "sha256": "85dbaa4284cda6fe4f459a1e83e4c512546bf0c16011d905c8f086f35e758bf4",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "authored_element_bindings_keep_the_inline_helper_parseable; parse the complete generated TSX for type/value/import bindings named Element. Input registration does not claim native diagnostic parity."
+          }
+        ]
+      }
     }
   ],
   "protocolCases": [

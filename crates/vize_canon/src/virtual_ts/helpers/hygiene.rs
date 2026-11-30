@@ -73,6 +73,21 @@ pub(in crate::virtual_ts) fn emit_helper_text(
     summary: &Croquis,
     helpers: &str,
 ) {
+    // `Element` in this alias is a local type parameter, not the DOM global.
+    // Rename that binding and its references before global-name qualification.
+    // Keep the ordinary unshadowed helper stream unchanged.
+    let native_helpers;
+    let helpers = if crate::virtual_ts::generated_names::lib("Element") != "Element"
+        && helpers.contains("type $NativeElementProp<Element,")
+    {
+        native_helpers = helpers.replace(
+            "type $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element ? Element[Prop] : unknown;",
+            "type $NativeElementProp<__Element, Prop extends PropertyKey> = Prop extends keyof __Element ? __Element[Prop] : unknown;",
+        );
+        native_helpers.as_str()
+    } else {
+        helpers
+    };
     // Native checks fall back to their inline type when this name is authored.
     // The otherwise unused helper declaration must avoid that binding too.
     let rewritten;
