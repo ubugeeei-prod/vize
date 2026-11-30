@@ -64072,6 +64072,11 @@
           "file": "src/Setup.broken.vue",
           "path": "content-mapper-vue27-dialect/Setup.broken.vue.txt",
           "sha256": "8ae7d38db3d2c534e5f40bec97a68b1fbd98c72e863357faaff5261d5741ece9"
+        },
+        {
+          "file": "node_modules/vue/provenance.json",
+          "path": "content-mapper-vue27-dialect/vue/provenance.json",
+          "sha256": "9b01f15ccec26966737edc74fc565ce1a5e21b58a270d5461155165ba6e7ed4b"
         }
       ],
       "dialectCoverage": {

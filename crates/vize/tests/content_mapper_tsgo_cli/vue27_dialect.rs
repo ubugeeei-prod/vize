@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
+use sha2::Digest as _;
 use vize_l0::String as CompactString;
 
 use super::{TSGO_ENV, check_project, install_mapper_manifest, output_text, workspace_root};
@@ -47,18 +48,42 @@ fn project(suffix: &str, newline: &str) -> tempfile::TempDir {
         .unwrap();
     }
     install_mapper_manifest(project.path());
-    let vue = workspace_root()
-        .join("tests/node_modules/vue-runtime-2-7")
-        .canonicalize()
-        .expect("install workspace dependencies for the Vue 2.7 runtime");
-    let manifest: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(vue.join("package.json")).unwrap()).unwrap();
-    assert_eq!(manifest["version"], "2.7.16");
-    #[cfg(unix)]
-    std::os::unix::fs::symlink(&vue, project.path().join("node_modules/vue")).unwrap();
-    #[cfg(windows)]
-    std::os::windows::fs::symlink_dir(&vue, project.path().join("node_modules/vue")).unwrap();
+    install_vue27(&project.path().join("node_modules"));
     project
+}
+
+/// `vue@2.7.16` as published: its manifest and every `types/*.d.ts`, each
+/// checked against the recorded digest, beside the workspace's `csstype`.
+fn install_vue27(modules: &Path) {
+    let provenance: serde_json::Value =
+        serde_json::from_str(&fixture("vue/provenance.json")).unwrap();
+    assert_eq!(provenance["version"], "2.7.16");
+    let files = provenance["files"].as_object().unwrap();
+    assert_eq!(files.len(), 20);
+    for (path, file) in files {
+        let bytes = std::fs::read(
+            workspace_root()
+                .join(FIXTURE)
+                .join(file["fixture"].as_str().unwrap()),
+        )
+        .unwrap();
+        let digest = sha2::Sha256::digest(&bytes)
+            .iter()
+            .fold(CompactString::default(), |mut hex, byte| {
+                hex.push_str(&vize_l0::cstr!("{byte:02x}"));
+                hex
+            });
+        assert_eq!(digest, file["sha256"].as_str().unwrap(), "{path}");
+        let target = modules.join("vue").join(path);
+        std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+        std::fs::write(target, bytes).unwrap();
+    }
+    let store = workspace_root().join("node_modules/.pnpm/csstype@3.2.3/node_modules/csstype");
+    assert!(store.join("package.json").is_file(), "install workspace dependencies");
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&store, modules.join("csstype")).unwrap();
+    #[cfg(windows)]
+    std::os::windows::fs::symlink_dir(&store, modules.join("csstype")).unwrap();
 }
 
 fn lines(tsgo: &Path, project: &Path) -> Vec<CompactString> {
