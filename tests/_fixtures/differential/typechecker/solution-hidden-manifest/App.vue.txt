@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import { useRuntimeConfig } from "runtime-kit";
+
+const config = useRuntimeConfig();
+const prefix: string = config.server.prefix;
+const wrong: number = config.server.prefix;
+const missing = config.client;
+const name: string = appName;
+</script>
+
+<template>
+  <p>{{ prefix }}{{ wrong }}{{ missing }}{{ name }}</p>
+</template>

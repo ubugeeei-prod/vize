@@ -1,0 +1,6 @@
+import UnionProps from './UnionProps.vue'
+
+export const one = <UnionProps a={1} />
+export const both = <UnionProps a={1} b={2} />
+export const missing = <UnionProps />
+export const wrong = <UnionProps a={1} b="wrong" />

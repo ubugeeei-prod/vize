@@ -35,6 +35,7 @@ fn restore(mut current: String, file: &Value) -> String {
 }
 
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::island_raw_props::source_before(path, current);
     let record = record();
     match record["files"]
         .as_array()
@@ -50,6 +51,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 }
 
 pub(super) fn preamble_before(current: &str) -> String {
+    let current = &super::island_raw_props::preamble_before(current);
     if !current.contains("$UsageInstanceProps<") {
         return current.to_owned();
     }
@@ -67,7 +69,10 @@ mod tests {
     fn recorded_sources_restore_frozen_bytes_and_refuse_unrelated_mutations() {
         for file in record()["files"].as_array().unwrap() {
             let path = file["path"].as_str().unwrap();
-            let current = fs::read_to_string(support::repository().join(path)).unwrap();
+            let current = super::super::island_raw_props::source_before(
+                path,
+                fs::read_to_string(support::repository().join(path)).unwrap(),
+            );
             let previous = restore(current.clone(), file);
             let frozen = if path == "npm/cli/package.json" {
                 support::repository()
@@ -96,6 +101,7 @@ mod tests {
         .enumerate()
         {
             let (index, current) = current;
+            let current = &super::super::island_raw_props::preamble_before(current);
             let previous = preamble_before(current);
             assert_eq!(current.len() - previous.len(), addition.len());
             let expected = &record["preamblePredecessors"][index];

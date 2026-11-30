@@ -126,3 +126,58 @@ fn a_typechecked_session_leaves_only_the_empty_session_sweep_lock() {
         ]
     );
 }
+
+/// A session's own removal can still be running on a worker thread when the
+/// process exits. Each exit waits for it, so repeated sessions never leave a
+/// directory cut short.
+#[test]
+fn repeated_typechecked_sessions_never_leave_a_removal_cut_short() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let Some(corsa) = corsa_requirement::required_or_skip(corsa_path::resolve(&root)) else {
+        return;
+    };
+    let corsa = PathBuf::from(corsa).canonicalize().unwrap();
+    // The same project as the exit-temp-storage case, pinned for this contract.
+    for (pinned, file) in [
+        (
+            include_str!(
+                "../../../../tests/_fixtures/differential/lsp/exit-editor-session-removal/App.vue.txt"
+            ),
+            "src/App.vue",
+        ),
+        (
+            include_str!(
+                "../../../../tests/_fixtures/differential/lsp/exit-editor-session-removal/tsconfig.json.txt"
+            ),
+            "tsconfig.json",
+        ),
+        (
+            include_str!(
+                "../../../../tests/_fixtures/differential/lsp/exit-editor-session-removal/vite.config.mjs.txt"
+            ),
+            "vite.config.mjs",
+        ),
+    ] {
+        assert_eq!(
+            FILES.iter().find(|(name, _)| *name == file).unwrap().1,
+            pinned
+        );
+    }
+    let case: Value = serde_json::from_str(include_str!(
+        "../../../../tests/_fixtures/differential/lsp/exit-editor-session-removal/case.json"
+    ))
+    .unwrap();
+    for _ in 0..8 {
+        let (diagnostics, left) = session(corsa.to_str(), true);
+        assert_eq!(diagnostics, case["initialDiagnostics"]);
+        assert_eq!(
+            left,
+            [
+                "vize-canon",
+                "vize-canon/editor",
+                "vize-canon/editor/sessions",
+                "vize-canon/editor/sessions/.gc.lock",
+            ]
+        );
+    }
+}

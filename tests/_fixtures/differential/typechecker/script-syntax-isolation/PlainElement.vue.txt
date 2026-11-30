@@ -1,0 +1,4 @@
+<script setup lang="jsx">
+const icon = "💥"; const view = <a href="x">;
+</script>
+<template><p>{{ 1 }}</p></template>

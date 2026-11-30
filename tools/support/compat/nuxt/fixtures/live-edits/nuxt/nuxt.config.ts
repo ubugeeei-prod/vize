@@ -1,3 +1,4 @@
+import { hostPlugins } from "./host-plugins.mjs";
 import { noteBlock } from "./note-block.mjs";
 
 export default defineNuxtConfig({
@@ -6,6 +7,6 @@ export default defineNuxtConfig({
   modules: process.env.VIZE_LIVE_STOCK ? [] : ["@vizejs/nuxt"],
   runtimeConfig: { public: { release: "release-one" } },
   vue: { compilerOptions: { whitespace: "condense" } },
-  vite: { plugins: [noteBlock()] },
+  vite: { plugins: [noteBlock(), ...hostPlugins()] },
   ...(process.env.VIZE_LIVE_STOCK ? {} : { vize: { lint: false, musea: false } }),
 });
