@@ -80,9 +80,8 @@ fn sample_jsx() -> String {
     module
 }
 
-/// JSX lint over the **zero-cost rule IR**: `a11y/img-alt` is markup-capable, so
-/// `lint_jsx` parses the OXC program once and runs the rule straight over the
-/// borrow-based [`MarkupDocument::from_jsx`] facade — no template reconstruction.
+/// JSX lint over the production L2 projection: `a11y/img-alt` is markup-capable,
+/// so `lint_jsx` runs the rule through the same facade as other lint products.
 fn lint_jsx_via_ir(linter: &Linter, source: &str) -> usize {
     linter
         .lint_jsx(source, "bench.jsx", JsxLang::Jsx)
@@ -104,7 +103,7 @@ fn bench_jsx_ir_vs_lowering(c: &mut Criterion) {
 
     let module = sample_jsx();
 
-    // IR arm: a markup-capable rule (runs over the OXC projection).
+    // IR arm: a markup-capable rule (runs over the L2 projection).
     let mut ir_registry = RuleRegistry::new();
     ir_registry.register(Box::new(ImgAlt));
     let ir_linter = Linter::with_registry(ir_registry);

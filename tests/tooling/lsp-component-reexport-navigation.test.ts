@@ -172,7 +172,7 @@ async function assertComponentPropHover(
       position: offsetToPosition(appSource, offset),
     },
     120_000,
-  )) as Parameters<typeof hoverToText>[0];
+  )) as { contents?: unknown; range?: unknown } | null;
   assert.deepEqual(hover?.range, expectedRange, `${label} hover range`);
   const text = hoverToText(hover);
   for (const expected of expectedText) {

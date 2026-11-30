@@ -96,7 +96,7 @@ fn batch_path_binding_names_produce_the_same_shadow() {
         "",
         r#"<div>{{ currentUser.account }}</div>"#,
         &VirtualTsOptions {
-            auto_import_bindings: vec!["currentUser".into()],
+            auto_import_bindings: vec!["currentUser".into()].into(),
             ..Default::default()
         },
     );

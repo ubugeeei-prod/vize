@@ -1,0 +1,3 @@
+import type { DefineComponent } from 'vue'
+declare const NuxtLink: DefineComponent<{ to: string; prefetch?: boolean }>
+export default NuxtLink

@@ -86,11 +86,11 @@ test("template scoped aliases hover and jump to authored anchors", async (t) => 
     session.notify("textDocument/didOpen", {
       textDocument: { uri, languageId: "vue", version: 1, text: source },
     });
-    const publish = await session.waitForNotification(
+    const publish = (await session.waitForNotification(
       "textDocument/publishDiagnostics",
       (params) => isDiagnosticsForUri(params, uri),
       120_000,
-    );
+    )) as { diagnostics: unknown[] };
     assert.deepEqual(publish.diagnostics, []);
 
     await assertHoverAndDefinition(

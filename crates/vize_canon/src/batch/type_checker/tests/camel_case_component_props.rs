@@ -228,7 +228,7 @@ function updateDate(newDate: string) {
             auto_import_stubs: vec![
                 "declare const VDatePicker: { new (): { $props: { mini?: boolean } } };".into(),
             ],
-            external_template_bindings: vec!["VDatePicker".into()],
+            external_template_bindings: vec!["VDatePicker".into()].into(),
             ..Default::default()
         },
         ..Default::default()

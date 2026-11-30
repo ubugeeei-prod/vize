@@ -28,8 +28,8 @@ fn expected(paths: &[&Path]) -> VirtualTsOptions {
         }],
         css_modules: Vec::new(),
         auto_import_stubs: Vec::new(),
-        auto_import_bindings: Vec::new(),
-        external_template_bindings: Vec::new(),
+        auto_import_bindings: Default::default(),
+        external_template_bindings: Default::default(),
         reference_paths: paths
             .iter()
             .map(|path| {

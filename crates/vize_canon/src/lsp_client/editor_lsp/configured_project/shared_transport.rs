@@ -53,11 +53,13 @@ fn spawn_shared_editor_project(
     storage: &crate::lsp_client::session_storage::SessionStorage,
     preferred: Option<&str>,
 ) -> Result<SharedProject, String> {
-    let mut editor =
-        EditorLspSession::spawn_with_startup_configuration(executable, cwd, root, config)
-            .inspect_err(|_| {
-                storage.retain_after_failed_shutdown();
-            })?;
+    let mut editor = EditorLspSession::spawn_with_startup_configuration(
+        executable, cwd, root, config,
+    )
+    .map_err(|failure| {
+        storage.observe_retirement(&failure.retired);
+        failure.into_error()
+    })?;
     let result = (|| {
         let api = editor
             .configured_api

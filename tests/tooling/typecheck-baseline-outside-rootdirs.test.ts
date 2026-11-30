@@ -67,8 +67,8 @@ test("rootDirs reached only through relative extends are still retargeted", () =
     const sourcePath = path.join(fixtureRoot, "tsconfig.check.json");
     fs.writeFileSync(sourcePath, `{ "extends": "./tsconfig.app.json" }\n`);
     const overlay = writeIsolatedTsconfigOverlay(fixtureRoot, sourcePath);
-    assert.equal(overlay.path, path.join(fixtureRoot, ".vize-isolated-tsconfig.check.json"));
-    assert.deepEqual(JSON.parse(fs.readFileSync(overlay.path, "utf8")), {
+    assert.equal(overlay!.path, path.join(fixtureRoot, ".vize-isolated-tsconfig.check.json"));
+    assert.deepEqual(JSON.parse(fs.readFileSync(overlay!.path, "utf8")), {
       extends: "./tsconfig.check.json",
       compilerOptions: { rootDirs: ["./node_modules/vue"] },
     });

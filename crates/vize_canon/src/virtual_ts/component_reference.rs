@@ -201,11 +201,7 @@ fn resolved_component_binding_reference_with_bindings(
         ));
     }
     for candidate in [pascal_name.as_str(), camel_name.as_str(), template_name] {
-        if options
-            .external_template_bindings
-            .iter()
-            .any(|name| name.as_str() == candidate)
-        {
+        if options.external_template_bindings.contains_name(candidate) {
             return Some((String::from(candidate), true));
         }
     }
@@ -299,8 +295,7 @@ pub(crate) fn resolved_exact_component_binding_reference(
         }
         options
             .external_template_bindings
-            .iter()
-            .any(|binding| binding.as_str() == name)
+            .contains_name(name)
             .then(|| String::from(name))
     })
 }
@@ -437,8 +432,7 @@ fn options_api_reserved_binding_local_with_bindings(
             .any(|global| global.name == local)
         || options
             .external_template_bindings
-            .iter()
-            .any(|binding| binding.as_str() == local.as_str())
+            .contains_name(local.as_str())
     {
         local.push('_');
     }

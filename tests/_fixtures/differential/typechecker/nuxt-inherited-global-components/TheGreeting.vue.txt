@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineProps<{ name: string; excited?: boolean }>();
+</script>
+
+<template>
+  <p>{{ name }}</p>
+</template>

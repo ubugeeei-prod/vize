@@ -10,7 +10,7 @@ import { ensureHostedLiteralSource } from "../performance/support/warm-type-back
 const missing = "f".repeat(40);
 const digest = (body: Buffer) => createHash("sha256").update(body).digest("hex");
 function environment() {
-  const env = { ...process.env, GIT_ALLOW_PROTOCOL: "", GIT_NO_LAZY_FETCH: "1" };
+  const env: NodeJS.ProcessEnv = { ...process.env, GIT_ALLOW_PROTOCOL: "", GIT_NO_LAZY_FETCH: "1" };
   for (const key of Object.keys(env))
     if (key.startsWith("GIT_") && !["GIT_ALLOW_PROTOCOL", "GIT_NO_LAZY_FETCH"].includes(key))
       delete env[key];

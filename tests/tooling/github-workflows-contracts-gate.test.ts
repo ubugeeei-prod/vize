@@ -123,7 +123,7 @@ test("failed, skipped and absent nested qualification results poison the existin
   for (const result of ["failure", "cancelled", "skipped"]) {
     const inner = aggregateCheckNeedsResults(needs(result), "merge_group");
     assert.equal(inner.exitCode, 1);
-    assert.equal(outer(inner.exitCode === 0 ? "success" : "failure").exitCode, 1);
+    assert.equal(outer(Number(inner.exitCode) === 0 ? "success" : "failure").exitCode, 1);
   }
   for (const rows of [{}, { ...needs(), "nuxt-module-qualification": {} }]) {
     assert.throws(() => aggregateCheckNeedsResults(rows, "merge_group"));
@@ -136,7 +136,7 @@ test("failed, skipped and absent nested qualification results poison the existin
   ]) {
     const inner = aggregateCheckNeedsResults(needs(wit), event);
     assert.equal(inner.exitCode, 0);
-    assert.equal(outer(inner.exitCode === 0 ? "success" : "failure").exitCode, 0);
+    assert.equal(outer(Number(inner.exitCode) === 0 ? "success" : "failure").exitCode, 0);
   }
 });
 

@@ -2,12 +2,9 @@
 
 use super::{ReliefOnly, linter};
 use crate::diagnostic::LintDiagnostic;
-use crate::ir::TemplateSyntax;
 use crate::linter::LintResult;
-use crate::markup::{MarkupContext, MarkupDocument};
 use crate::rules::vue::NoUnsafeUrl;
 use vize_atelier_jsx::JsxLang;
-use vize_l0::Allocator;
 
 const TEMPLATES: &[&str] = &[
     r#"<a href="javascript:alert(1)" :href="url" HREF="vbscript:run()" v-bind:HREF="url">日本語😀</a>"#,
@@ -83,23 +80,19 @@ fn the_only_migrated_rule_keeps_lowering_only_parser_diagnostics() {
 }
 
 #[test]
-fn direct_oxc_markup_preserves_namespaces_sanitizers_and_attribute_subtree_boundaries() {
+fn projected_markup_preserves_namespaces_sanitizers_and_attribute_subtree_boundaries() {
     let source = r#"const A = () => <Component render={<a href="javascript:alert(1)"/>}><a href={url}/><a href={safeUrl(url)}/><a other:href={url}/><a xlink:href={url}/></Component>;"#;
-    let allocator = Allocator::new();
-    let parsed = vize_atelier_jsx::parse_module(allocator.as_oxc(), source, JsxLang::Jsx);
-    let document = MarkupDocument::from_jsx(&parsed.program, TemplateSyntax::Vue, 0);
-    let mut lint = crate::LintContext::new(&allocator, source, "Url.jsx");
-    document.visit_with(&NoUnsafeUrl, &mut MarkupContext::new(&mut lint, &document));
+    let actual = linter(Box::new(NoUnsafeUrl)).lint_jsx(source, "Url.jsx", JsxLang::Jsx);
     let legacy = linter(Box::new(ReliefOnly(Box::new(NoUnsafeUrl)))).lint_jsx(
         source,
         "Url.jsx",
         JsxLang::Jsx,
     );
     assert_eq!(
-        format!("{:?}", lint.diagnostics()),
+        format!("{:?}", actual.diagnostics),
         format!("{:?}", legacy.diagnostics)
     );
-    assert_eq!((lint.error_count(), lint.warning_count()), (0, 2));
+    assert_eq!((actual.error_count, actual.warning_count), (0, 2));
 }
 
 #[test]

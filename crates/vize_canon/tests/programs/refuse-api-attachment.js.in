@@ -1,0 +1,22 @@
+#!/usr/bin/env node
+// An editor process that starts and stops cleanly but has no API to attach.
+let pending = Buffer.alloc(0);
+for await (const bytes of process.stdin) {
+  pending = Buffer.concat([pending, bytes]);
+  for (;;) {
+    const boundary = pending.indexOf("\r\n\r\n");
+    if (boundary < 0) break;
+    const length = Number(/content-length: *(\d+)/i.exec(pending.subarray(0, boundary).toString())[1]);
+    if (pending.length < boundary + 4 + length) break;
+    const message = JSON.parse(pending.subarray(boundary + 4, boundary + 4 + length).toString());
+    pending = pending.subarray(boundary + 4 + length);
+    if (message.method === "exit") process.exit(0);
+    if (message.id === undefined) continue;
+    const answer = {
+      initialize: { result: { capabilities: {} } },
+      shutdown: { result: null },
+    }[message.method] ?? { error: { code: -32601, message: "no API session" } };
+    const payload = Buffer.from(JSON.stringify({ jsonrpc: "2.0", id: message.id, ...answer }));
+    process.stdout.write(Buffer.concat([Buffer.from(`Content-Length: ${payload.length}\r\n\r\n`), payload]));
+  }
+}

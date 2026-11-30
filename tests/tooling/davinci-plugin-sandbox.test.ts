@@ -68,7 +68,12 @@ test("sandbox rejects malformed manifests and never evaluates callback sources o
   );
   assert.throws(
     () =>
-      createSandboxRunner({ name: "x", version: "1", family: "provider", callback: "() => ({})" }),
+      createSandboxRunner({
+        name: "x",
+        version: "1",
+        family: "provider",
+        callback: "() => ({})",
+      } as never),
     /provides/,
   );
   assert.throws(() => rule("() => {}", { secret: () => 1 }), /JSON data/);

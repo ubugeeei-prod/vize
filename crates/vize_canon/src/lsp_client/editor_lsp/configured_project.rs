@@ -6,6 +6,20 @@ use std::path::Path;
 use vize_l0::{String, cstr};
 
 mod shared_transport;
+
+/// Why a configured editor did not start, and whether the process it started
+/// is gone. An owner keeps the storage of a process it could not retire.
+pub(super) struct StartupFailure {
+    error: String,
+    retired: Result<(), String>,
+}
+
+impl StartupFailure {
+    fn into_error(self) -> String {
+        self.error
+    }
+}
+
 pub(in crate::lsp_client) use shared_transport::try_shared_editor_project;
 
 impl EditorLspSession {
@@ -16,6 +30,7 @@ impl EditorLspSession {
         config: Option<&Path>,
     ) -> Result<Self, String> {
         Self::spawn_configured(executable, cwd, project_root, config, false)
+            .map_err(StartupFailure::into_error)
     }
 
     pub(super) fn spawn_with_startup_configuration(
@@ -23,7 +38,7 @@ impl EditorLspSession {
         cwd: &Path,
         project_root: &Path,
         config: &Path,
-    ) -> Result<Self, String> {
+    ) -> Result<Self, StartupFailure> {
         Self::spawn_configured(executable, cwd, project_root, Some(config), true)
     }
 
@@ -33,17 +48,25 @@ impl EditorLspSession {
         project_root: &Path,
         config: Option<&Path>,
         apply_startup_configuration: bool,
-    ) -> Result<Self, String> {
+    ) -> Result<Self, StartupFailure> {
         if let Some(config) = config {
-            validate_config_path(config)?;
+            validate_config_path(config).map_err(|error| StartupFailure {
+                error,
+                retired: Ok(()),
+            })?;
         }
-        let mut session = Self::spawn(executable, cwd, project_root)?;
+        // A failed spawn can leave a process it did not report.
+        let mut session =
+            Self::spawn(executable, cwd, project_root).map_err(|error| StartupFailure {
+                retired: Err(error.clone()),
+                error,
+            })?;
         if let Some(config) = config
             && let Err(error) = session.open_explicit_project(config, apply_startup_configuration)
         {
             // Startup errors use the same owner-before-attachment cleanup.
-            let _ = session.shutdown();
-            return Err(error);
+            let retired = session.shutdown();
+            return Err(StartupFailure { error, retired });
         }
         Ok(session)
     }

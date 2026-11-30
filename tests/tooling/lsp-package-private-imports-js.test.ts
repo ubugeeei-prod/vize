@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import type { JsonRpcMessage } from "../differential/lsp-types.ts";
 import { LspWire } from "../differential/lsp-wire.ts";
 import { resolveVizeLaunchCommand } from "./support/lsp/launch.ts";
 import { root } from "./support/lsp/paths.ts";
@@ -109,7 +110,7 @@ test(
               );
             await wire.finish();
             for (const file of ["src/App.vue", "src/main.js"]) {
-              const publications = wire.messages.filter(
+              const publications: JsonRpcMessage[] = wire.messages.filter(
                 (message) =>
                   message.method === "textDocument/publishDiagnostics" &&
                   message.params?.uri === uri(path.join(directory, file)),

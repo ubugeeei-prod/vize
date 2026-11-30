@@ -358,7 +358,7 @@ test("the source pin, single live caller and raw Git input custody remain explic
   assert.equal(action.split(helper).length - 1, 1);
   assert.equal(action.includes(oldHelper), false);
   const existingTest = fs.readFileSync(
-    path.join(root, "tests/tooling/formatter-css-browser-plan.test.mjs"),
+    path.join(root, "tests/tooling/formatter-css-browser-plan.test.ts"),
     "utf8",
   );
   assert.equal(existingTest.split(helper).length - 1, 1);

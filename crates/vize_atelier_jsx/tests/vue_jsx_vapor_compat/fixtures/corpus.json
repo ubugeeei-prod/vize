@@ -17676,6 +17676,37 @@
       ]
     },
     {
+      "id": "children/embedded-element",
+      "source": "const App = () => <>{<p data-kind=\"text\">{state.label}</p>}</>;",
+      "initial": { "label": "alpha" },
+      "steps": [
+        { "patch": { "label": "beta" } },
+        { "patch": { "label": "" } },
+        { "patch": { "label": "gamma" } }
+      ],
+      "expectedText": ["alpha", "beta", "", "gamma"],
+      "expectedElementIdentities": [[0], [0], [0], [0]],
+      "babelCorpusId": "elements/fragment"
+    },
+    {
+      "id": "children/embedded-fragment",
+      "babelCorpusId": "elements/fragment",
+      "source": "const App = () => <>{<><span data-kind=\"left\">{state.left}</span><span data-kind=\"right\">{state.right}</span></>}</>;",
+      "initial": { "left": "I", "right": "F" },
+      "steps": [
+        { "patch": { "left": "J" } },
+        { "patch": { "right": "G" } },
+        { "patch": { "left": "K", "right": "H" } }
+      ],
+      "expectedText": ["IF", "JF", "JG", "KH"],
+      "expectedElementIdentities": [
+        [0, 1],
+        [0, 1],
+        [0, 1],
+        [0, 1]
+      ]
+    },
+    {
       "id": "babel-blocks/elements-fragment-updates",
       "babelCorpusId": "elements/fragment",
       "source": "const App = () => <><span data-kind=\"left\">{state.left}</span><span data-kind=\"right\">{state.right}</span></>;",

@@ -5,6 +5,7 @@ import { test } from "vitest";
 import { useFocus } from "../composables/useFocus.js";
 import { dispatchKey, findNodes, mountFresco } from "../testing/index.js";
 import Modal from "./FrescoModal.vue";
+import Popover from "./FrescoPopover.vue";
 
 function focusTarget(id: string, autoFocus = false) {
   return defineComponent({
@@ -84,3 +85,34 @@ test("Modal can retain visibility when the host disables Escape closing", async 
   assert.equal(mounted.focusManager.activeTrapId.value, "persistent-dialog");
   mounted.unmount();
 });
+
+for (const [name, boundary] of [
+  ["Modal", (key: string) => h(Modal, { key, visible: true })],
+  ["Popover", (key: string) => h(Popover, { key, open: true })],
+] as const) {
+  test(`closing a ${name} keeps the focus trap of another one without a focusId`, async () => {
+    const secondOpen = ref(true);
+    const mounted = mountFresco(() =>
+      h("box", [boundary("first"), secondOpen.value ? boundary("second") : null]),
+    );
+    const boundaryIds = () =>
+      findNodes(mounted.root, (node) => typeof node.props.focusId === "string").map(
+        (node) => node.props.focusId,
+      );
+    try {
+      await nextTick();
+      const [first, second] = boundaryIds();
+      assert.notEqual(first, second);
+      assert.deepEqual(mounted.focusManager.focusableIds.value, [first, second]);
+      assert.equal(mounted.focusManager.activeTrapId.value, first);
+
+      secondOpen.value = false;
+      await nextTick();
+      assert.deepEqual(boundaryIds(), [first]);
+      assert.deepEqual(mounted.focusManager.focusableIds.value, [first]);
+      assert.equal(mounted.focusManager.activeTrapId.value, first);
+    } finally {
+      mounted.unmount();
+    }
+  });
+}

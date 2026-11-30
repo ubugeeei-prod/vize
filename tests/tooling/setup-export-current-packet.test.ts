@@ -3,7 +3,8 @@ import fs from "node:fs";
 import { test } from "node:test";
 import { asRecord } from "../../tools/support/json-value.ts";
 import { currentRuleDocumentationPacket } from "./support/current-rule-documentation.ts";
-import { withoutHelp } from "./support/lint-help-policy.mjs";
+import type { LintResult } from "./support/lint-help-policy.ts";
+import { withoutHelp } from "./support/lint-help-policy.ts";
 import { setupExportCurrentPacket } from "./support/setup-export-current-packet.ts";
 
 const controls = JSON.parse(
@@ -15,7 +16,11 @@ const controls = JSON.parse(
     "utf8",
   ),
 ) as {
-  cases: { id: string; sourceSha256: string; routes: { id: string; afterCliPacket: unknown }[] }[];
+  cases: {
+    id: string;
+    sourceSha256: string;
+    routes: { id: string; afterCliPacket: LintResult[] }[];
+  }[];
 };
 
 test("the full setup-export successor excludes follow-on component warnings", () => {

@@ -604,6 +604,14 @@
       "verdict": "equivalent",
       "basis": "Vize and vue-jsx-vapor agree across the falsy, array and nested-VNode phases"
     },
+    "children/embedded-element": {
+      "verdict": "equivalent",
+      "basis": "direct expression-contained JSX retains original DOM and element identity across live value updates"
+    },
+    "children/embedded-fragment": {
+      "verdict": "equivalent",
+      "basis": "direct expression-contained JSX retains original DOM and element identity across live value updates"
+    },
     "babel-blocks/elements-fragment-updates": {
       "verdict": "equivalent",
       "basis": "Mounted explicit Babel compatibility mode: both fragment children update in place under each runtime"

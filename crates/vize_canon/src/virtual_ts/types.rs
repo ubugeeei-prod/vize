@@ -1,9 +1,15 @@
 //! Type definitions for virtual TypeScript generation.
 
 mod checks;
+#[expect(
+    clippy::disallowed_types,
+    reason = "the options of every file share one name list, across threads"
+)]
+mod shared_names;
 #[cfg(feature = "native")]
 pub(crate) use checks::ResolveStyleClassNames;
 pub(crate) use checks::VirtualTsCheckOptions;
+pub use shared_names::SharedNames;
 
 use vize_carton::{FxHashSet, String, config::VueVersion, cstr};
 
@@ -78,14 +84,14 @@ pub struct VirtualTsOptions {
     /// scope still has to unwrap those bindings' refs — an auto-import is a
     /// `<script setup>` import once the framework transform runs — so the names
     /// are carried here instead (#4146).
-    pub auto_import_bindings: Vec<String>,
+    pub auto_import_bindings: SharedNames,
     /// Template identifiers declared outside the SFC virtual module.
     ///
     /// Nuxt auto-imported components are declared in a generated ambient file.
     /// Keeping their names here prevents the virtual TS generator from
     /// shadowing them with local `any` fallbacks, so their real props remain
     /// type-checkable.
-    pub external_template_bindings: Vec<String>,
+    pub external_template_bindings: SharedNames,
     /// Ambient declaration files that editor virtual documents must load.
     /// Paths are emitted as triple-slash references before generated code.
     pub reference_paths: Vec<String>,
@@ -105,8 +111,8 @@ impl Default for VirtualTsOptions {
             template_globals: default_plugin_globals(),
             css_modules: Vec::new(),
             auto_import_stubs: Vec::new(),
-            auto_import_bindings: Vec::new(),
-            external_template_bindings: Vec::new(),
+            auto_import_bindings: SharedNames::default(),
+            external_template_bindings: SharedNames::default(),
             reference_paths: Vec::new(),
             strict_instance_globals: false,
         }
@@ -121,7 +127,10 @@ impl VirtualTsOptions {
     /// virtual project moves them into one ambient file and leaves the names in
     /// [`Self::auto_import_bindings`]. Both spellings resolve here so template
     /// scope behaves identically in either path (#4146).
-    pub(crate) fn auto_import_binding_names(&self) -> Vec<String> {
+    pub(crate) fn auto_import_binding_names(&self) -> SharedNames {
+        if self.auto_import_stubs.is_empty() {
+            return self.auto_import_bindings.clone();
+        }
         let mut names: Vec<String> = self
             .auto_import_stubs
             .iter()
@@ -131,13 +140,11 @@ impl VirtualTsOptions {
         names.extend(self.auto_import_bindings.iter().cloned());
         names.sort_unstable();
         names.dedup();
-        names
+        names.into()
     }
 
     pub(crate) fn has_auto_import_binding_name(&self, name: &str) -> bool {
-        self.auto_import_bindings
-            .iter()
-            .any(|binding| binding.as_str() == name)
+        self.auto_import_bindings.contains_name(name)
             || self
                 .auto_import_stubs
                 .iter()

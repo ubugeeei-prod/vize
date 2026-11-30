@@ -118,11 +118,6 @@ impl<'a> GlobalComponentPlan<'a> {
             return;
         }
 
-        let external_template_bindings = options
-            .external_template_bindings
-            .iter()
-            .map(|name| name.as_str())
-            .collect::<FxHashSet<_>>();
         let auto_import_stub_names = options
             .auto_import_stubs
             .iter()
@@ -172,7 +167,7 @@ impl<'a> GlobalComponentPlan<'a> {
                     && !contains_compact_name(syntactic_type_only_imported_names, candidate))
                     || (imported_names.contains(candidate)
                         && !contains_compact_name(syntactic_type_only_imported_names, candidate))
-                    || (external_template_bindings.contains(candidate)
+                    || (options.external_template_bindings.contains_name(candidate)
                         && !contains_compact_name(syntactic_type_only_imported_names, candidate))
                     || auto_import_stub_names.contains(candidate)
             }) || (registered

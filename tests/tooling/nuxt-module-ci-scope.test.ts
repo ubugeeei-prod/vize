@@ -105,12 +105,13 @@ test("merge, main and manual runs retain every extended campaign and source rece
       "javascript-workspace-build.ts",
       "nuxt5-runtime-build.ts",
       "nuxt5-dev-runtime-build.ts",
+      "live-edits-build.ts",
     ]);
     for (const step of steps.filter((item) => item.run?.includes("compat/nuxt/"))) {
       assert.notEqual(step["continue-on-error"], true);
       if (
         step.run?.match(
-          /(?:lint-config|compiler-defaults|relative-glob|javascript-workspace)-build/,
+          /(?:lint-config|compiler-defaults|relative-glob|javascript-workspace|live-edits)-build/,
         )
       ) {
         assert.ok(
@@ -183,6 +184,7 @@ test("closed Nuxt campaign inventory rejects missing original or new runtime lan
             "javascript-workspace-build.ts",
             "nuxt5-runtime-build.ts",
             "nuxt5-dev-runtime-build.ts",
+            "live-edits-build.ts",
           ];
     assert.deepEqual(campaigns(event), expected);
     for (const missing of expected) {
