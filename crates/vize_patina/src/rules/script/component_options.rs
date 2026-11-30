@@ -7,25 +7,50 @@
 //! definitions. Objects that appear only in a `mixins` array are not
 //! definitions.
 
-use crate::lent_walk::{self, LentNodes};
 use oxc_ast::ast::{
     BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression, ObjectExpression,
     ObjectPropertyKind, Program, Statement,
 };
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::Span;
 use vize_l0::FxHashMap;
 
-pub(super) fn component_definitions<'a>(program: &'a Program<'a>) -> Vec<&'a ObjectExpression<'a>> {
+/// Hand each component definition in `program` to `each`, once: the default
+/// export's options first, then every defining or registering call in walk
+/// order.
+///
+/// oxc's walk lends each call for its callback only, so a definition found
+/// by the walk is handed over while the walk is still inside that call.
+pub(super) fn for_each_component_definition<'a>(
+    program: &'a Program<'a>,
+    mut each: impl FnMut(&ObjectExpression<'_>),
+) {
+    walk_definitions(program, &mut each);
+}
+
+/// The span of each component definition in `program`, in the order
+/// [`for_each_component_definition`] hands them over.
+pub(super) fn component_definition_spans(program: &Program<'_>) -> Vec<Span> {
+    walk_definitions(program, &mut |_| {})
+}
+
+/// The one walk behind both entry points. The rule's callback is a trait
+/// object so every rule shares a single instance of oxc's program walk.
+fn walk_definitions<'a>(
+    program: &'a Program<'a>,
+    each: &mut dyn FnMut(&ObjectExpression<'_>),
+) -> Vec<Span> {
     let bindings = option_bindings(program);
-    let mut objects = Vec::new();
-    if let Some(object) = export_options(program, &bindings) {
-        push_unique(&mut objects, object);
-    }
     let mut collector = Collector {
         bindings: &bindings,
-        objects,
+        spans: Vec::new(),
+        each,
     };
-    lent_walk::walk_program(&mut collector, program);
-    collector.objects
+    if let Some(object) = export_options(program, &bindings) {
+        collector.found(object);
+    }
+    walk::walk_program(&mut collector, program);
+    collector.spans
 }
 
 fn option_bindings<'a>(program: &'a Program<'a>) -> FxHashMap<&'a str, &'a ObjectExpression<'a>> {
@@ -163,27 +188,37 @@ pub(super) fn property_key_name<'a>(key: &'a oxc_ast::ast::PropertyKey<'a>) -> O
     }
 }
 
-fn push_unique<'a>(objects: &mut Vec<&'a ObjectExpression<'a>>, object: &'a ObjectExpression<'a>) {
-    if objects
-        .iter()
-        .any(|existing| existing.span.start == object.span.start)
-    {
-        return;
-    }
-    objects.push(object);
-}
-
 struct Collector<'ast, 'map> {
     bindings: &'map FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
-    objects: Vec<&'ast ObjectExpression<'ast>>,
+    spans: Vec<Span>,
+    each: &'map mut dyn FnMut(&ObjectExpression<'_>),
 }
 
-impl<'ast> LentNodes<'ast> for Collector<'ast, '_> {
-    fn call_expression(&mut self, call: &'ast CallExpression<'ast>) {
+impl Collector<'_, '_> {
+    fn found(&mut self, object: &ObjectExpression<'_>) {
+        if self
+            .spans
+            .iter()
+            .any(|existing| existing.start == object.span.start)
+        {
+            return;
+        }
+        self.spans.push(object.span);
+        (self.each)(object);
+    }
+}
+
+impl<'ast> Visit<'ast> for Collector<'ast, '_> {
+    #[inline]
+    fn visit_call_expression(&mut self, call: &CallExpression<'ast>) {
         if let Some(object) = object_from_call(call, self.bindings)
             .or_else(|| registered_component(call, self.bindings))
         {
-            push_unique(&mut self.objects, object);
+            self.found(object);
         }
+        walk::walk_call_expression(self, call);
     }
 }
+
+#[cfg(test)]
+mod tests;
