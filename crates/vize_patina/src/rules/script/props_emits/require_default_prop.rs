@@ -55,7 +55,7 @@ use oxc_span::Span;
 use vize_l0::CompactString;
 
 use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
-use super::props_source::{PropDescriptor, PropsSource, collect_component_props};
+use super::props_source::{PropDescriptor, PropsSource, for_each_component_props};
 use super::typed_prop_defaults::collect_setup_props_with_types;
 use crate::diagnostic::{LintDiagnostic, Severity};
 
@@ -96,11 +96,11 @@ impl ScriptRule for RequireDefaultProp {
         sfc: SfcScriptContext<'_>,
         result: &mut ScriptLintResult,
     ) {
-        for source in collect_component_props(program) {
+        for_each_component_props(program, |source| {
             for prop in source.object_props() {
                 check_prop(prop, false, offset, result);
             }
-        }
+        });
 
         let sibling = sfc.sibling_program.zip(sfc.sibling_offset);
         for declaration in collect_setup_props_with_types(
