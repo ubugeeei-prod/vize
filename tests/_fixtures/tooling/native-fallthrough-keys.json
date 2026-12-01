@@ -1,0 +1,80 @@
+{
+  "schema": "vize.nativeFallthroughKeysSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 12252,
+        "sha256": "f8e03a3c5e57d2cc7471ef79aa9555fedeb2f4474a8422ec6290b73d0d3cdc3f"
+      },
+      "after": {
+        "bytes": 12402,
+        "sha256": "e709c26433cd5689b4033fcc291b4c17ddc12f9a9717f16977ecd495a6fef188"
+      },
+      "hunks": [
+        {
+          "before": "// Without a string index the name filter keeps every key, and `Exclude` over\n// the plain key union is cached per root element across components.\nexport type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n",
+          "after": "// Without a string index the name filter keeps every key, and `Exclude` over\n// the plain key union is cached per root element across components. A surface\n// whose keys are all native attributes (every native root) has none to walk.\nexport type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? [keyof F] extends [keyof $ComponentGlobalHtmlAttrs] ? never : string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-globals.d.ts",
+      "before": {
+        "bytes": 21705,
+        "sha256": "4e80caecbd67ffa05a4fc6ed1f0e1aac80eacaecd449dbc58f41abe9c28b5661"
+      },
+      "after": {
+        "bytes": 21875,
+        "sha256": "af6a97660f0b30af5f94a8309b0394e54c81300356e84a6a798d7ec9654af4d8"
+      },
+      "hunks": [
+        {
+          "before": "  // Declared fallthrough keys of a component no native HTML attribute covers;\n  // one instantiation per fallthrough surface serves every usage.\n  type $ExtraFallthroughKeysOf<F> = string extends keyof F\n    ? Exclude<\n        keyof { [K in keyof F as string extends K ? never : K]: unknown },\n        keyof $ComponentGlobalHtmlAttrs\n      >\n    : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs>;\n  function __vForList<const T>(\n",
+          "after": "  // Declared fallthrough keys of a component no native HTML attribute covers;\n  // one instantiation per fallthrough surface serves every usage. A surface\n  // whose keys are all native attributes (every native root) has none to walk.\n  type $ExtraFallthroughKeysOf<F> = [keyof F] extends [keyof $ComponentGlobalHtmlAttrs]\n    ? never\n    : string extends keyof F\n      ? Exclude<\n          keyof { [K in keyof F as string extends K ? never : K]: unknown },\n          keyof $ComponentGlobalHtmlAttrs\n        >\n      : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs>;\n  function __vForList<const T>(\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 61620,
+        "sha256": "7ac6bd8ab1825192832de45c72a838f627cfa9b9e17dd26f368b821631052b8a"
+      },
+      "after": {
+        "bytes": 61770,
+        "sha256": "607b3d47e82e8ba2c2bba6b6455140474ed7f24753e1ecd0283888339300a55e"
+      },
+      "hunks": [
+        {
+          "before": "// Without a string index the name filter keeps every key, and `Exclude` over\n// the plain key union is cached per root element across components.\nexport type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n",
+          "after": "// Without a string index the name filter keeps every key, and `Exclude` over\n// the plain key union is cached per root element across components. A surface\n// whose keys are all native attributes (every native root) has none to walk.\nexport type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? [keyof F] extends [keyof $ComponentGlobalHtmlAttrs] ? never : string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 61411,
+        "sha256": "b6b5c90b2f23cff255c7d4b861d14db613e7e17746bf301971e8fbe06acb38e0"
+      },
+      "after": {
+        "bytes": 61561,
+        "sha256": "09ca0d796829a82a7e386b6408951ea67f188ea65093a08e5840b7dd4fc28978"
+      },
+      "hunks": [
+        {
+          "before": "// Without a string index the name filter keeps every key, and `Exclude` over\n// the plain key union is cached per root element across components.\nexport type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n",
+          "after": "// Without a string index the name filter keeps every key, and `Exclude` over\n// the plain key union is cached per root element across components. A surface\n// whose keys are all native attributes (every native root) has none to walk.\nexport type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? [keyof F] extends [keyof $ComponentGlobalHtmlAttrs] ? never : string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n"
+        }
+      ]
+    }
+  ]
+}
