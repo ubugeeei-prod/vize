@@ -9,6 +9,7 @@ export function generatorFixture(root: string) {
   const slotFile = "npm/cli/virtual-ts-slots.d.ts";
   const files = [
     "npm/cli/scripts/generate-content-mapper-types.ts",
+    "npm/cli/scripts/component-raw-prop-exports.ts",
     "npm/cli/scripts/slot-family-exports.ts",
     "npm/cli/scripts/slot-payload-exports.ts",
     "npm/cli/scripts/emit-inference-exports.ts",

@@ -10,7 +10,7 @@ on:
       targeted-test:
         description: "Run the full suite, generic body-error cohort, or reported library component regressions"
         type: choice
-        options: [ full, generic-body-error, reported-library-components ]
+        options: [full, generic-body-error, reported-library-components]
         default: full
       expected-source-sha:
         description: "Exact reviewed source for the targeted mode"
