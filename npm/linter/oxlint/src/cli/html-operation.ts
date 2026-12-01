@@ -32,7 +32,6 @@ const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest(
 
 class HtmlSkip extends Error {}
 
-
 /**
  * Capture original root/provider/piped-child context without executing a provider
  * query. Each literal target holding standalone HTML gets its own native operation,

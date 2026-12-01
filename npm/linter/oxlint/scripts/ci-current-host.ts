@@ -58,7 +58,14 @@ export function qualifyCurrentHost({
   const host = createNestedHostDirectory(temporary, `host-${version}`);
   run(
     "npm",
-    ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--legacy-peer-deps", `oxlint@${version}`],
+    [
+      "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--legacy-peer-deps",
+      `oxlint@${version}`,
+    ],
     { cwd: host },
     "current-host-install",
   );
