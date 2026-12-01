@@ -89,6 +89,19 @@ void test("all eight controlled native artifacts retain one exact provider inven
       for (const file of receipt.files)
         assert.equal(digest(fs.readFileSync(path.join(stage, file.path))), file.sha256);
     }
+    // The actual Windows x64 release producer also emits this MSVC sidecar.
+    fs.writeFileSync(
+      path.join(artifacts, "launcher", "vize-content-mapper.pdb"),
+      "controlled linker symbols",
+    );
+    for (const target of Object.keys(targets)) {
+      const stage = path.join(temporary, `${target}-with-symbols`);
+      const receipt = stageProvider(root, artifacts, stage, source, target);
+      assert.deepEqual(receipt, baseline.get(target));
+      assert.deepEqual(fs.readdirSync(stage), fs.readdirSync(path.join(temporary, target)));
+      for (const file of receipt.files)
+        assert.equal(digest(fs.readFileSync(path.join(stage, file.path))), file.sha256);
+    }
     const target = "x86_64-unknown-linux-gnu";
     const { receipt } = artifact(target);
     fs.writeFileSync(
@@ -110,6 +123,9 @@ void test("release executable companions reject foreign names, directories and l
     ["launcher", "file", /physical directory/],
     ["cli/foreign", "file", /Unexpected native companion artifact/],
     ["launcher/foreign.exe", "file", /Unexpected native companion artifact/],
+    ["launcher/foreign.pdb", "file", /Unexpected native companion artifact/],
+    ["launcher/vize-content-mapper.pdb", "directory", /physical regular file/],
+    ["launcher/vize-content-mapper.pdb", "link", /physical regular file/],
     ["cli/vize-linux-x64-gnu", "directory", /physical regular file/],
     ["cli", "link", /physical directory/],
   ] as const) {
