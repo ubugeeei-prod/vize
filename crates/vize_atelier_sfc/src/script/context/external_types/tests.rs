@@ -7,6 +7,7 @@ mod differential;
 mod reference;
 mod referenced;
 mod sharing;
+mod stamps;
 mod summaries;
 mod targets;
 

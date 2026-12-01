@@ -4580,6 +4580,7 @@ dependencies = [
  "vize_lightningcss",
  "vize_oxc_parser",
  "vize_parcel_sourcemap",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
