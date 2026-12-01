@@ -13,16 +13,20 @@ fn native_spread_values_use_the_element_type_and_keep_authored_mappings() {
     let allocator = vize_carton::Allocator::new();
     let (root, summary) = analyze(&allocator, script, template, false);
     let output = generate_virtual_ts(&summary, Some(script), Some(&root), 0);
-    assert!(
-        output.code.contains(
-            r#": ($NativeElement<"input"> & Record<string, unknown>) | null | undefined = { ...(attrs) };"#
-        ),
-        "{}",
-        output.code
+    let checks: Vec<_> = output
+        .code
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("const "))
+        .filter(|line| line.starts_with("__vize_native_prop_check_"))
+        .collect();
+    assert_eq!(
+        checks,
+        [
+            r#"__vize_native_prop_check_15: ($NativeElement<"input"> & Record<string, unknown>) | null | undefined = { ...(attrs) };"#,
+            r#"__vize_native_prop_check_39: (Omit<$NativeElement<"input">, "disabled"> & Record<string, unknown>) | null | undefined = { ...(attrs) };"#,
+            r#"__vize_native_prop_check_57: $NativeElementProp<$NativeElement<"input">, "disabled"> = (true);"#,
+        ]
     );
-    assert!(output.code.contains(
-            r#": (Omit<$NativeElement<"input">, "disabled"> & Record<string, unknown>) | null | undefined = { ...(attrs) };"#
-    ), "{}", output.code);
     let value_start = template.find("attrs").unwrap();
     let check = output
         .mapping

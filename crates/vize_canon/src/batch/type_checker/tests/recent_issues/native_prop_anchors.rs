@@ -28,11 +28,7 @@ fn native_spread_checks_declared_values_and_respects_later_attributes() {
     let diagnostics = snapshot_project_diagnostics(&root).expect("check native spread contract");
     let _ = std::fs::remove_dir_all(root);
     assert_eq!(diagnostics.len(), 4, "{diagnostics:#?}");
-    for ((file, _, message), line) in diagnostics.iter().zip([8, 9, 12, 13]) {
-        assert_eq!(file.as_str(), "src/App.vue");
-        assert!(message.starts_with(&format!("{line}:")), "{message}");
-        assert!(message.contains("not assignable"), "{message}");
-    }
+    insta::assert_debug_snapshot!("native_spread_value_contract", diagnostics);
 }
 
 #[test]
