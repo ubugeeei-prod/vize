@@ -360,7 +360,7 @@ fn emit_event_name_checks(
     // Keep it open when a project augments unrelated ComponentCustomProps;
     // typed emits and inherited listeners still enforce their known keys.
     ts.push_str(
-        ") extends infer __Events ? keyof __Events extends never ? unknown : __Events & { [K in keyof import('vue').ComponentCustomProps]?: unknown } : never = {\n",
+        ") extends infer __Events ? keyof __Events extends never ? unknown : keyof import('vue').ComponentCustomProps extends never ? __Events : __Events & { [K in keyof import('vue').ComponentCustomProps]?: unknown } : never = {\n",
     );
     let mut emitted_names = FxHashSet::default();
     for event in usage.events.iter().filter(declared_event) {

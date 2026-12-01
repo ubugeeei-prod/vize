@@ -31,7 +31,7 @@
       "test": "vapor_parity_matrix_snapshot",
       "previous": "crates/vize_atelier_jsx/tests/snapshots/parity_vapor__vapor_parity_matrix_snapshot.snap",
       "previousSha256": "2a1de1521e730979268ed5d99ae1fa18c420914e6191a1a79f92d13445d150c4",
-      "successor": "crates/vize_atelier_jsx/tests/snapshots/parity_vapor__vapor_parity_matrix_snapshot_child_values_6890.snap",
+      "successor": "tests/_fixtures/differential/jsx/child-values-6890-extended/parity-vapor.snap.txt",
       "successorSha256": "6011a028a89670ab017c41451e6b07e88e9c2bcad4a23a0e9512f342e09927f5",
       "changedIndices": [
         9,

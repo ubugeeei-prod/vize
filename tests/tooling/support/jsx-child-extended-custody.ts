@@ -21,7 +21,7 @@ type Snapshot = {
 };
 const extended = pinned<{ schema: number; qualification: unknown; records: Snapshot[] }>(
   "tests/_fixtures/differential/jsx/child-values-6890-extended-goldens.json",
-  "e73f8126a0977646a04c52cad25533db8902dd85c17f41c6d11dbf4e31d1ebe7",
+  "6bb49a7f241899b60e0bffff437b1f2b3370d7b19b86a08430802ed1f708dd3e",
 );
 const rspack = pinned<{
   schema: number;

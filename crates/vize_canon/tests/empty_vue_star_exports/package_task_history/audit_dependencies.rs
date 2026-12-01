@@ -11,7 +11,7 @@ fn record() -> Value {
     .unwrap();
     assert_eq!(
         support::hash(&bytes),
-        "70705f23462ddad0733a6e6dfb1d9fe1a6fba83ae8adfe332bfbf9253f903747"
+        "4647c11fe62d2917cafdbb51fc68aa9b1b54a81eb2ba069ca5c21d5a0a4eba75"
     );
     let value: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(value["schema"], "vize.auditDependencyTransition.v1");
@@ -33,7 +33,7 @@ pub(crate) fn before_audit_dependencies(path: &str, body: &[u8]) -> Option<Vec<u
     let previous = std::fs::read(
         support::repository()
             .join("tests/_fixtures/byte-custody")
-            .join(path),
+            .join(format!("{path}.txt")),
     )
     .ok()?;
     (entry["before"]["bytes"].as_u64()? == previous.len() as u64
