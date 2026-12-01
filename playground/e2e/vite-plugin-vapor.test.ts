@@ -55,6 +55,7 @@ describe("vite-plugin vapor options", () => {
       includeHashes: true,
       includeMacroArtifacts: true,
       includeStyles: true,
+      shareDependencyArrays: true,
     });
   });
 

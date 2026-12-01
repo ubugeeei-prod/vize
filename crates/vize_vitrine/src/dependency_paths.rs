@@ -180,6 +180,30 @@ mod tests {
         );
     }
 
+    /// A result whose list equals the preceding one's may get the preceding
+    /// array itself, so equality has to mean the same names in the same order.
+    #[test]
+    fn equal_lengths_with_other_names_or_order_are_not_the_same_names() {
+        let original = paths(&[&["/a.ts", "/b.ts"]], &["/tsconfig.json"]);
+        for other in [
+            paths(&[&["/a.ts", "/x.ts"]], &["/tsconfig.json"]),
+            paths(&[&["/a.ts", "/b.ts"]], &["/other.json"]),
+            paths(&[&["/a.ts"]], &["/b.ts", "/tsconfig.json", "/z.ts"]),
+            paths(&[&["/a.ts", "/b.ts", "/tsconfig.json"]], &[]),
+        ] {
+            let different = other.iter().ne(original.iter());
+            assert_eq!(original.same_names(&other), !different);
+            assert_eq!(other.same_names(&original), !different);
+        }
+        // Names split differently across chunks still list in one order.
+        let regrouped = paths(&[&["/b.ts"], &["/a.ts"]], &["/tsconfig.json"]);
+        assert!(original.same_names(&regrouped));
+        assert_eq!(
+            regrouped.iter().collect::<Vec<_>>(),
+            ["/a.ts", "/b.ts", "/tsconfig.json"]
+        );
+    }
+
     #[test]
     fn normalization_and_regular_paths_match_the_existing_owned_boundary() {
         let shared = vize_atelier_sfc::SharedDependencyPaths::default();

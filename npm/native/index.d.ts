@@ -174,6 +174,15 @@ export interface BatchCompileOptionsNapi {
    * file (#3399).
    */
   includeSourceMap?: boolean;
+  /**
+   * Give consecutive results with equal `dependencies` one frozen array
+   * instead of a fresh mutable array each. Default OFF.
+   *
+   * Components typed through one barrel list the same hundreds of paths,
+   * and filling a JavaScript array element by element is most of what
+   * returning them costs. A host that only reads the lists opts in.
+   */
+  shareDependencyArrays?: boolean;
 }
 
 export interface BatchCompileResultNapi {

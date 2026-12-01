@@ -90,6 +90,11 @@ export interface BatchCompileOptionsNapi extends ExperimentalCompileFlags {
    * with source maps on has to be able to ask for them here (#3399).
    */
   includeSourceMap?: boolean;
+  /**
+   * Give consecutive results with equal `dependencies` one frozen array
+   * instead of a fresh mutable array each. Default OFF.
+   */
+  shareDependencyArrays?: boolean;
 }
 
 export interface BatchCompileResultWithFiles {

@@ -6,6 +6,10 @@
 //! need no hash index or growing lookup. Handles live only for this call on
 //! its JavaScript thread; no environment-bound value enters a worker or a
 //! process-wide cache.
+//!
+//! A host that only reads the lists may ask for shared arrays instead
+//! (`shareDependencyArrays`): a result whose list equals the preceding one's
+//! then gets that same array, frozen, and no element is set again.
 
 use napi::{
     Env, JsString, Property,
@@ -13,22 +17,57 @@ use napi::{
 };
 
 use super::batch_targets::BatchCompileTargetsResultNapi;
-use super::types::{BatchCompileResultWithFilesNapi, BatchFileResultNapi};
+use super::types::{BatchCompileOptionsNapi, BatchCompileResultWithFilesNapi, BatchFileResultNapi};
 
 mod shared_products;
+
+/// Whether the call asked for one frozen array per run of equal lists.
+pub(super) fn shares_dependency_arrays(options: Option<&BatchCompileOptionsNapi>) -> bool {
+    options
+        .and_then(|options| options.share_dependency_arrays)
+        .unwrap_or(false)
+}
 
 pub(super) fn with_shared_results<'env>(
     env: &'env Env,
     packet: super::batch_products::SharedBatch,
+    share: bool,
 ) -> Result<Object<'env>> {
-    shared_products::with_results(env, packet)
+    shared_products::with_results(env, packet, share)
 }
 
 pub(super) fn with_shared_targets<'env>(
     env: &'env Env,
     packet: super::batch_target_products::SharedTargetsBatch,
+    share: bool,
 ) -> Result<Object<'env>> {
-    shared_products::for_targets(env, packet)
+    shared_products::for_targets(env, packet, share)
+}
+
+/// The array the preceding result got, for the next result with the same list.
+#[derive(Clone, Copy)]
+struct LastArray<'env> {
+    array: Array<'env>,
+    frozen: bool,
+}
+
+impl<'env> LastArray<'env> {
+    fn new(array: Array<'env>) -> Self {
+        Self {
+            array,
+            frozen: false,
+        }
+    }
+
+    /// The same array again, frozen before it is handed out a second time:
+    /// a host that wrote into one result's list would change the others'.
+    fn shared(&mut self) -> Result<Array<'env>> {
+        if !self.frozen {
+            self.array.freeze()?;
+            self.frozen = true;
+        }
+        Ok(self.array)
+    }
 }
 
 fn required<T>(value: Option<T>, message: &'static str) -> Result<T> {
@@ -83,13 +122,15 @@ fn fields<'env>(env: &'env Env, values: &[Property]) -> Result<Object<'env>> {
 
 struct DependencyStrings<'env> {
     env: &'env Env,
-    previous: Option<(Vec<String>, Vec<JsString<'env>>)>,
+    share: bool,
+    previous: Option<(Vec<String>, Vec<JsString<'env>>, LastArray<'env>)>,
 }
 
 impl<'env> DependencyStrings<'env> {
-    fn new(env: &'env Env) -> Self {
+    fn new(env: &'env Env, share: bool) -> Self {
         Self {
             env,
+            share,
             previous: None,
         }
     }
@@ -98,8 +139,14 @@ impl<'env> DependencyStrings<'env> {
         let length = u32::try_from(paths.len())
             .map_err(|_| Error::new(Status::InvalidArg, "too many dependency paths"))?;
         let env = self.env;
+        if self.share
+            && let Some((previous, _, last)) = &mut self.previous
+            && previous == &paths
+        {
+            return last.shared();
+        }
         let mut array = env.create_array(length)?;
-        if let Some((previous, values)) = &self.previous
+        if let Some((previous, values, _)) = &self.previous
             && previous == &paths
         {
             for (index, value) in values.iter().enumerate() {
@@ -116,7 +163,7 @@ impl<'env> DependencyStrings<'env> {
         let mut cursor = 0;
         let mut values = Vec::with_capacity(paths.len());
         for (index, path) in paths.iter().enumerate() {
-            let reused = previous.as_ref().and_then(|(previous, values)| {
+            let reused = previous.as_ref().and_then(|(previous, values, _)| {
                 while previous.get(cursor).is_some_and(|old| old < path) {
                     cursor += 1;
                 }
@@ -133,7 +180,7 @@ impl<'env> DependencyStrings<'env> {
             array.set(index as u32, &value)?;
             values.push(value);
         }
-        self.previous = Some((paths, values));
+        self.previous = Some((paths, values, LastArray::new(array)));
         Ok(array)
     }
 
@@ -186,16 +233,18 @@ impl<'env> DependencyStrings<'env> {
 pub(super) fn with_results<'env>(
     env: &'env Env,
     packet: BatchCompileResultWithFilesNapi,
+    share: bool,
 ) -> Result<Object<'env>> {
     if packet.results.iter().all(|row| row.dependencies.is_none()) {
         return object(env, packet);
     }
-    DependencyStrings::new(env).packet(&mut RowConversion::new(env)?, packet)
+    DependencyStrings::new(env, share).packet(&mut RowConversion::new(env)?, packet)
 }
 
 pub(super) fn for_targets<'env>(
     env: &'env Env,
     packet: BatchCompileTargetsResultNapi,
+    share: bool,
 ) -> Result<Object<'env>> {
     if packet
         .targets
@@ -214,7 +263,7 @@ pub(super) fn for_targets<'env>(
         .map_err(|_| Error::new(Status::InvalidArg, "too many compiled batch targets"))?;
     let mut array = env.create_array(length)?;
     let mut conversion = RowConversion::new(env)?;
-    let mut strings = DependencyStrings::new(env);
+    let mut strings = DependencyStrings::new(env, share);
     for (index, target) in targets.into_iter().enumerate() {
         let target = strings.packet(&mut conversion, target)?;
         array.set(index as u32, target)?;
