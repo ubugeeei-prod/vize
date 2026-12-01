@@ -37,7 +37,11 @@ Module._extensions[".node"] = function (module, filename) {
   original(module, binary);
   record({ kind: "load", requested: actual });
   const descriptors = Object.getOwnPropertyDescriptors(module.exports);
-  for (const entrypoint of ["compileSfc", "compileSfcBatchWithResults"]) {
+  for (const entrypoint of [
+    "compileSfc",
+    "compileSfcBatchWithResults",
+    "compileSfcBatchForTargets",
+  ]) {
     const fn = descriptors[entrypoint]?.value;
     assert.equal(typeof fn, "function", `missing source compiler ${entrypoint}`);
     descriptors[entrypoint].value = function (...args) {
