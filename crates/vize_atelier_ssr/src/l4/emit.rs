@@ -78,14 +78,23 @@ pub(super) fn emit_plan<'r, 'a>(
         branch_key: None,
     };
     let root = emitter.scan_region(0)?;
-    let fragment = root.legacy_children > 1 && root.non_text;
+    let multi_root = root.legacy_children > 1 && root.non_text;
+    // In Vapor mode a multi-root template is one range the Vapor runtime
+    // hydrates, not a fragment (`@vue/compiler-ssr` 3.6.0-rc.17).
+    let vapor_range = multi_root && emitter.ctx.options.vapor;
+    if vapor_range {
+        emitter.ctx.push_string_part_static("<!--[$-->");
+    }
     emitter.children(Flags {
-        as_fragment: fragment,
+        as_fragment: multi_root && !vapor_range,
         disable_nested_fragments: false,
         disable_comments: false,
-        inherit_attrs: true,
+        inherit_attrs: !multi_root,
         css_vars: emitter.ctx.options.ssr_css_vars.is_some(),
     })?;
+    if vapor_range {
+        emitter.ctx.push_string_part_static("<!--]-->");
+    }
     if emitter.pos != emitter.segments.len() {
         return Err(AdmissionFailure::Invalid(
             "string plan has unbalanced segments",

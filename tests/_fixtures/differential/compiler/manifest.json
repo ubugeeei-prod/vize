@@ -5764,6 +5764,48 @@
       }
     },
     {
+      "id": "compiler/sfc/vapor-ssr-root-range",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "vapor-ssr-root-range",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "fe5be47ca32d9b2c4c279d9ee409c85265d3c0aa22c0324f67495c0a3c3cb92a",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "vapor-ssr-root-range/module.expected.txt",
+        "sha256": "8cdb1f397b1bd690eaa2882d41f0f26f2a552c37c5b41ae575718a050cf7d05a",
+        "source": "crates/vize_atelier_sfc/tests/vapor_ssr_root_range.rs:ssr_module_matches_the_pinned_differential_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this source-built SSR observation pins the server render of a multi-root <script setup vapor> component: one <!--[$-->...<!--]--> range with no fragment inside it, as @vue/compiler-ssr 3.6.0-rc.17 writes it in Vapor mode, without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/vue2-preserve-boundaries-9886",
       "state": "active",
       "targets": ["ssr"],
@@ -6564,7 +6606,7 @@
       },
       "reference": {
         "path": "jsx-babel-block-child-values/modules.expected.json",
-        "sha256": "6522b4827aeaf2ee8110dcbe20798c9472c79b975477ddfee549110d1ac731ba",
+        "sha256": "a7ce9a7b1c49bd2d1e6f35c464412821866337170c4f91011a0550eea6fa045d",
         "source": "Complete compile_jsx packets for the original Babel-compatible fragment reproduction. Raw child roots use full runtime normalization and patching. Mounted explicit Babel cases and original ten-value block/map/getter/disposal controls reject the real parent and pass on head. Complete Vapor and both SSR packets stay identical, including the existing Vapor-compat and expression-bodied VDOM SSR diagnostics. This scheduling flag does not grant native L2 child facts."
       }
     }
