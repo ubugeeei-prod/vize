@@ -52,6 +52,15 @@ That replaces `vue-tsc --noEmit`. After TypeScript 7.1 is stable, install
 `typescript` at 7.1 or newer and keep the same command. Mapper options, template
 directives, and editor setup are in the [Content Mapper guide](./content-mapper.md).
 
+> [!WARNING]
+> On Node.js 22.15–22.21.0 and 24.0–24.9, the 7.1 beta's `tsc` starts the native
+> compiler without your environment variables
+> ([nodejs/node#60029](https://github.com/nodejs/node/pull/60029)). Without `PATH`, the
+> mapper process cannot start. TypeScript then reports `TS18070` and, on some `.vue` files,
+> `TS18069` "The content mapper process failed while handling the project request". Use
+> Node.js 22.21.1, 24.10 or newer, or install `typescript@next`. TypeScript 7.1 development
+> builds from `7.1.0-dev.20261106.1` on pass the environment explicitly.
+
 If `tsconfig.json` is a solution-style root with `"files": []` and `references`, as in
 `create-vue` projects, the command above checks nothing and still exits successfully. Declare
 `contentMappers` in each referenced project that includes `.vue` files, such as

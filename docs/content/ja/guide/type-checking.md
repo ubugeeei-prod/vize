@@ -54,6 +54,15 @@ tsc --runExternalCode --noEmit -p tsconfig.json
 テンプレートのディレクティブ、エディターの設定は
 [Content Mapper のガイド](./content-mapper.md)を参照してください。
 
+> [!WARNING]
+> Node.js 22.15–22.21.0 と 24.0–24.9 では、7.1 beta の `tsc` が環境変数を引き継がずに
+> ネイティブのコンパイラーを起動します
+> （[nodejs/node#60029](https://github.com/nodejs/node/pull/60029)）。`PATH` がないので
+> マッパーのプロセスを起動できず、TypeScript は `TS18070` と、一部の `.vue` ファイルに
+> `TS18069`「The content mapper process failed while handling the project request」を報告します。
+> Node.js 22.21.1、24.10 以降を使うか、`typescript@next` を入れてください。TypeScript 7.1 の
+> 開発ビルドは `7.1.0-dev.20261106.1` 以降で環境変数を明示的に渡します。
+
 `create-vue` のプロジェクトのように、`tsconfig.json` が `"files": []` と `references` だけを持つ
 ソリューション形式のルートの場合、上のコマンドは何も検査せずに正常終了します。`.vue` ファイルを
 含む参照先のプロジェクト（`tsconfig.app.json` など）ごとに `contentMappers` を指定し、
