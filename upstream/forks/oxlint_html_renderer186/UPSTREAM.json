@@ -17,5 +17,43 @@
     "handlers/graphical/label.rs": "f070a7c9a56ba5c949b17edba9e03c8bec3042e2649f255c152533a499b94729",
     "handlers/graphical/gutter.rs": "9d3e7cf35fef3d24fa542c443d500c5f308ad80f625fe563d2984b9730950c8e"
   },
-  "adaptation": "Existing 0.142 Span facade; source scanner/underline helpers split at existing item boundaries; unused upstream lint expectation omitted; upstream production kernel only; original upstream tests are excluded."
+  "adaptation": "Existing 0.142 Span facade; source scanner/underline helpers split at existing item boundaries; unused upstream lint expectation omitted; upstream production kernel only; original upstream tests are excluded.",
+  "oxlint196": {
+    "commit": "0601085d91bc88dc2427cac98de5947d074a9ca7",
+    "tag": "oxlint_v1.96.0",
+    "unchangedFiles": [
+      "protocol.rs",
+      "handlers/theme.rs",
+      "handlers/json.rs",
+      "handlers/mod.rs",
+      "handlers/graphical/line.rs",
+      "handlers/graphical/handler.rs",
+      "handlers/graphical/span.rs",
+      "handlers/graphical/mod.rs",
+      "handlers/graphical/label.rs",
+      "handlers/graphical/gutter.rs"
+    ],
+    "changedFiles": {
+      "handlers/graphical/snippet.rs": {
+        "sha256": "1c56449cb059c9e5b6639127a884a99c5d96669fc93f940be8fb0b635f17f73c",
+        "adopted": "long unlabeled line runs collapse; enabled only by with_collapsed_long_spans"
+      },
+      "handlers/graphical/report.rs": {
+        "sha256": "2de9f0b986f3c55d679ee4fef2678af7b4a721a41599d54c28aa15c4df2e36c6",
+        "adopted": "none; the change is test-only"
+      },
+      "source_impls.rs": {
+        "sha256": "518fdebcebf0c0d71fa9e77bf9908a31b27520194aa3012e27049057d0aafba1",
+        "adopted": "none; the zero-context prefix scan is output-identical and SourceCode for &T is unused"
+      },
+      "named_source.rs": {
+        "sha256": "0ab381d94dfd8a7473768370777bb354f1e70e30fc140596a59b19f40aaef176",
+        "adopted": "none; generic name storage only"
+      }
+    },
+    "unchangedWalkers": {
+      "apps/oxlint/src/walk.rs": "28fc892d33488c80c328d2cdef3cf1d2bb513b29578304cd3ad3234659474d39",
+      "crates/oxc_config/src/walk.rs": "91174219a81b0b1f6c37d431a8e7cee615a5887eadb631918dd0f2563ee04cf3"
+    }
+  }
 }

@@ -2006,7 +2006,7 @@ export interface OxlintHtmlOptions {
   rootJson: string;
   /** Exact original caller snapshot, including every whitespace byte. */
   rootBytes: Array<number>;
-  /** Exact supported host version: 1.78.0, 1.81.0, or 1.86.0. */
+  /** Exact supported host version: 1.78.0, 1.81.0, 1.86.0, or 1.96.0. */
   hostProfile: string;
   noIgnore: boolean;
   cliIgnorePatterns: Array<string>;

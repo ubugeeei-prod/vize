@@ -96,12 +96,12 @@ fn request<'a>(
 }
 
 fn assert_operation(case: &Case, host: profile::HostProfile, root: &Path, actual: &Operation) {
-    let expected = if host == profile::HostProfile::Oxlint186 {
+    let expected = if host.walks_like_186() {
         case.selected_186.as_ref().unwrap_or(&case.selected)
     } else {
         &case.selected
     };
-    let root_decision = if host == profile::HostProfile::Oxlint186 {
+    let root_decision = if host.walks_like_186() {
         case.root_decision_186
             .as_ref()
             .or(case.root_decision.as_ref())
@@ -185,6 +185,7 @@ fn original_html_operation_matches_authored_native_corpus() {
         for host in [
             profile::HostProfile::Oxlint178,
             profile::HostProfile::Oxlint186,
+            profile::HostProfile::Oxlint196,
         ] {
             let mut owned = custody::Owned::setup(&case, host);
             let before = custody::snapshot(owned.temporary.path());

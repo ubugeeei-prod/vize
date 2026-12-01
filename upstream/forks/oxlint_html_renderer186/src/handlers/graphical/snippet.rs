@@ -15,6 +15,7 @@ use smallvec::SmallVec;
 use super::{
     handler::GraphicalReportHandler,
     label::write_repeated_char,
+    line::Line,
     span::{FancySpan, LabelRenderMode},
 };
 use crate::{
@@ -22,6 +23,11 @@ use crate::{
     handlers::theme::DiagnosticColorize,
     source_impls::{SpanContents, SpanScanner},
 };
+
+const MIN_COLLAPSED_LINES: usize = 3;
+
+#[cfg(test)]
+mod tests;
 
 impl GraphicalReportHandler {
     pub(super) fn render_snippets(
@@ -185,7 +191,23 @@ impl GraphicalReportHandler {
             }
         }
 
-        for line in &lines {
+        let visible = self.visible_lines(&lines, &labels);
+        let mut skipped = false;
+        for (line, visible) in lines.iter().zip(visible) {
+            if !visible {
+                if !skipped {
+                    write_repeated_char(f, ' ', (linum_width + 1).saturating_sub(3))?;
+                    write!(f, "{}", "...".style(self.theme.styles.linum))?;
+                    f.write_char(' ')?;
+                    f.write_char(self.theme.characters.vbar_break)?;
+                    f.write_char(' ')?;
+                    self.render_line_gutter(f, max_gutter, line, &labels)?;
+                    f.write_char('\n')?;
+                }
+                skipped = true;
+                continue;
+            }
+            skipped = false;
             self.write_linum(f, linum_width, line.number)?;
             self.render_line_gutter(f, max_gutter, line, &labels)?;
             Self::render_line_text(f, line.text)?;
@@ -223,6 +245,33 @@ impl GraphicalReportHandler {
         write_repeated_char(f, self.theme.characters.hbar, 4)?;
         f.write_char('\n')?;
         Ok(())
+    }
+
+    /// OXC 0601085 keeps four lines around the first, last and every labeled
+    /// line, and only elides unlabeled runs of at least three lines.
+    fn visible_lines(&self, lines: &[Line<'_>], labels: &[FancySpan<'_>]) -> Vec<bool> {
+        if !self.collapse_long_spans {
+            return vec![true; lines.len()];
+        }
+        let mut visible = vec![false; lines.len()];
+        for (index, line) in lines.iter().enumerate() {
+            if index == 0
+                || index + 1 == lines.len()
+                || labels
+                    .iter()
+                    .any(|label| line.span_applies(label) && !line.span_flyby(label))
+            {
+                let start = index.saturating_sub(4);
+                let end = (index + 5).min(lines.len());
+                visible[start..end].fill(true);
+            }
+        }
+        for run in visible.chunk_by_mut(|left, right| left == right) {
+            if !run[0] && run.len() < MIN_COLLAPSED_LINES {
+                run.fill(true);
+            }
+        }
+        visible
     }
 
     fn write_location(

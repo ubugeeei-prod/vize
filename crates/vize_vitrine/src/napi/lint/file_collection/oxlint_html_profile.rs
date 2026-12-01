@@ -2,8 +2,10 @@
 //!
 //! Ordering/defaults follow OXC's MIT-licensed `apps/oxlint/src/{lint,walk}.rs`
 //! and `crates/oxc_config/src/walk.rs` at c42d6397eab5b2d5bb2bd6746c57bc2a9cad21bd
-//! (1.78.0), 0b4e2e67f4193e7ebfcc64982275eb583ae82c83 (1.81.0), and
-//! 2ae2939bb2fd98796393658b21556b2a2467e047 (1.86.0).
+//! (1.78.0), 0b4e2e67f4193e7ebfcc64982275eb583ae82c83 (1.81.0),
+//! 2ae2939bb2fd98796393658b21556b2a2467e047 (1.86.0), and
+//! 0601085d91bc88dc2427cac98de5947d074a9ca7 (1.96.0), whose walkers are
+//! byte-identical to 1.86.0.
 //! Upstream copyright and permission notice: `oxlint_html_profile/OXC_LICENSE`.
 //! Matching is performed by the same locked ignore 0.4.33, not copied glob logic.
 //! Sorted paths are this internal contract, not Oxlint's parallel report order.
@@ -23,6 +25,24 @@ pub(crate) enum HostProfile {
     Oxlint178,
     Oxlint181,
     Oxlint186,
+    Oxlint196,
+}
+
+impl HostProfile {
+    /// 1.96.0 keeps the 1.86.0 walker, ignore matcher and root-config walk.
+    pub(crate) fn walks_like_186(self) -> bool {
+        matches!(self, Self::Oxlint186 | Self::Oxlint196)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn source_commit(self) -> &'static str {
+        match self {
+            Self::Oxlint178 => "c42d6397eab5b2d5bb2bd6746c57bc2a9cad21bd",
+            Self::Oxlint181 => "0b4e2e67f4193e7ebfcc64982275eb583ae82c83",
+            Self::Oxlint186 => "2ae2939bb2fd98796393658b21556b2a2467e047",
+            Self::Oxlint196 => "0601085d91bc88dc2427cac98de5947d074a9ca7",
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -86,7 +106,7 @@ pub(crate) struct SourceCustody {
 pub(crate) struct Selection {
     pub host: HostProfile,
     /// The exact 1.81 walker also admits targets outside a VCS boundary.
-    /// Keep the original 1.78/1.86 complete serialized packets unchanged.
+    /// Keep the original 1.78/1.86/1.96 complete serialized packets unchanged.
     #[cfg_attr(test, serde(skip))]
     pub has_vcs_boundary: bool,
     pub cwd: PathBuf,
@@ -157,7 +177,7 @@ impl Refusal {
     }
 }
 
-/// One existing literal target and explicit regular JSON in cwd. The 1.78/1.86
+/// One existing literal target and explicit regular JSON in cwd. The 1.78/1.86/1.96
 /// profiles require a regular Git marker; 1.81 also owns the no-VCS parent chain.
 /// No config discovery, inherited/override configs, symlinks, JJ/nested
 /// repositories, outside-cwd roots, non-POSIX/non-UTF8 paths, or wildcard targets.

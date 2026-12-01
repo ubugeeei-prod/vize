@@ -182,6 +182,20 @@ vp exec oxlint-vize -c .oxlintrc.json -f stylish src
 `oxlint-vize` is a thin wrapper around `oxlint` that smooths over scriptless `.vue` edge cases
 while upstream JS plugin coverage continues improving.
 
+## Qualified Oxlint Versions
+
+`oxlint-vize` lints standalone `.html`/`.htm` files and `.tsrx` modules only on Oxlint versions
+whose installed packages pass the complete HTML and TSRX test suites in Vize's regular CI. On any
+other version it skips standalone HTML with a `Skipped standalone HTML lint` note on stderr, and
+TSRX targets fail with an error. Vue and script files are linted on every version.
+
+| `oxlint-plugin-vize`  | Oxlint versions for standalone HTML and TSRX |
+| --------------------- | -------------------------------------------- |
+| later than 0.821.0    | 1.78.0, 1.81.0, 1.86.0, 1.96.0               |
+| 0.821.0 and earlier   | 1.78.0, 1.81.0, 1.86.0                       |
+
+If you pin Oxlint, upgrade it together with a Vize release that lists the new version.
+
 ## Settings
 
 Settings are passed through `settings.vize`:

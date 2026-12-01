@@ -58,7 +58,8 @@ fn render_inner(operation: &Operation, options: &OxlintHtmlOptions) -> Result<Re
     };
     let handler = GraphicalReportHandler::new_themed(theme)
         .with_width(options.presentation.width as usize)
-        .with_links(false);
+        .with_links(false)
+        .with_collapsed_long_spans(operation.selection.host == HostProfile::Oxlint196);
     let mut output = String::new();
     let mut fragments = Vec::new();
     let mut errors = 0;
@@ -79,10 +80,7 @@ fn render_inner(operation: &Operation, options: &OxlintHtmlOptions) -> Result<Re
                 &operation.projection.settings.help_level,
             )?;
             let mut json = String::new();
-            if matches!(
-                operation.selection.host,
-                HostProfile::Oxlint181 | HostProfile::Oxlint186
-            ) {
+            if operation.selection.host != HostProfile::Oxlint178 {
                 JSONReportHandler::new()
                     .render_report(&mut json, &diagnostic)
                     .map_err(|_| String::from("HTML JSON rendering failed"))?;
@@ -91,10 +89,7 @@ fn render_inner(operation: &Operation, options: &OxlintHtmlOptions) -> Result<Re
             }
             fragments.push(json);
             if options.format == "default" {
-                if matches!(
-                    operation.selection.host,
-                    HostProfile::Oxlint181 | HostProfile::Oxlint186
-                ) {
+                if operation.selection.host != HostProfile::Oxlint178 {
                     handler
                         .render_report(&mut output, &diagnostic)
                         .map_err(|_| String::from("HTML default rendering failed"))?;

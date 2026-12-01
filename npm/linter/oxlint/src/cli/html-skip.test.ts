@@ -18,7 +18,7 @@ void test("unsupported standalone HTML hosts are skipped", () => {
   assert.equal(contexts[0].failure, undefined);
   assert.equal(
     contexts[0].skipReason,
-    "Oxlint 1.94.0 is not a qualified standalone HTML host (1.78.0, 1.81.0, 1.86.0); .html/.htm files were not linted",
+    "Oxlint 1.94.0 is not a qualified standalone HTML host (1.78.0, 1.81.0, 1.86.0, 1.96.0); .html/.htm files were not linted",
   );
 });
 
