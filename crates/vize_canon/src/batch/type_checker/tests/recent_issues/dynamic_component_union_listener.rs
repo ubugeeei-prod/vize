@@ -63,8 +63,8 @@ fn unrelated_custom_props_keep_dynamic_component_listeners_open() {
         "augmented-dynamic-component-14188",
         &[
             ("tsconfig.json", fixture!("tsconfig.json.txt")),
-            ("src/App.vue", fixture!("App.vue.txt")),
-            ("src/augment.d.ts", fixture!("augment.d.ts.txt")),
+            ("App.vue", fixture!("App.vue.txt")),
+            ("augment.d.ts", fixture!("augment.d.ts.txt")),
         ],
     );
     let diagnostics = snapshot_project_diagnostics(&project_root);

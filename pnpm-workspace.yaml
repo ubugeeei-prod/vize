@@ -70,7 +70,9 @@ overrides:
   dompurify: "3.4.17"
   esbuild: "0.28.1"
   fast-uri: "3.1.9"
-  "glob@>=9.0.0 <=14.0.1": "14.0.2"
+  glob@>=9.0.0 <14.0.6: 14.0.6
+  cross-spawn@>=7.0.0 <7.1.0: 7.1.0
+  vite-plus@1.5.0: 1.5.1
   "glob>minimatch": "11.0.1"
   h3: "1.15.11"
   "happy-dom@>=17.0.0 <=21.0.3": "21.0.4"
@@ -163,7 +165,7 @@ catalogs:
     "@iarna/toml": "2.2.5"
     "@pkl-community/pkl": "0.30.2"
     ajv: "8.20.0"
-    glob: "14.0.2"
+    glob: "14.0.6"
     json-schema-to-typescript: 16.0.0
     pkg-pr-new: 0.0.93
     prettier: 3.9.10

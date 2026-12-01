@@ -59,7 +59,7 @@ fn installed_wrapper_props_and_augmented_dynamic_events() {
         ),
         (
             "augmented-dynamic-component-14188",
-            "src/App.vue",
+            "App.vue",
             "emit('click', $event)",
             "emit('click', 123)",
             "TS2345",
@@ -67,7 +67,7 @@ fn installed_wrapper_props_and_augmented_dynamic_events() {
         ),
         (
             "augmented-dynamic-component-14188",
-            "src/App.vue",
+            "App.vue",
             "emit('click', $event)",
             "emit('click', 123)",
             "TS2345",

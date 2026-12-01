@@ -1,0 +1,28 @@
+{
+  "schema": "vize.auditDependencyTransition.v1",
+  "nativeAcceptanceCredit": false,
+  "files": [
+    {
+      "path": "pnpm-lock.yaml",
+      "before": {
+        "bytes": 1106642,
+        "sha256": "d0e5fcd90b618bbb289f2ab8eb9d461dda893fce81a4b9647773332861a6a998"
+      },
+      "after": {
+        "bytes": 1114515,
+        "sha256": "9742cc34ec2bd3786dc5c523b07718014831987bb2d7d0f3c2cabacc6f1a3dfc"
+      }
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "before": {
+        "bytes": 9815,
+        "sha256": "2919acbce3e8946d4f51862ffbf992a4c0a04b89ad7a52998651851ffd54e455"
+      },
+      "after": {
+        "bytes": 9871,
+        "sha256": "41c3380afefeae943db9101f78e03de76323a154ef17761ffcf1ad5098aacc0a"
+      }
+    }
+  ]
+}

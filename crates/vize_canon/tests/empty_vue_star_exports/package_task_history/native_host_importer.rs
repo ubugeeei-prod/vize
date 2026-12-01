@@ -57,7 +57,7 @@ pub(crate) fn native_host_qualification_successor(
 
 #[cfg(test)]
 pub(crate) fn current_lock_before_native_host_importer() -> Vec<u8> {
-    let current = std::fs::read(support::repository().join(LOCK)).unwrap();
+    let current = super::historical_lock_before_audit_dependencies();
     before_native_host_importer(LOCK, &current).unwrap_or(current)
 }
 
@@ -66,7 +66,7 @@ mod tests {
     use super::*;
 
     fn current_lock() -> String {
-        std::fs::read_to_string(support::repository().join(LOCK)).unwrap()
+        String::from_utf8(super::super::historical_lock_before_audit_dependencies()).unwrap()
     }
 
     fn importer(current: &str) -> &str {

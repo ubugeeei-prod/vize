@@ -85,7 +85,7 @@ async function main(): Promise<number> {
         ["installed-wrapper-props-14187", "App.vue", "hydrate-on-idle", "not-a-prop-xyz", "TS2353"],
         [
           "augmented-dynamic-component-14188",
-          "src/App.vue",
+          "App.vue",
           "emit('click', $event)",
           "emit('click', 123)",
           "TS2345",

@@ -3,7 +3,11 @@ use crate::support;
 use serde::Deserialize;
 use std::{collections::BTreeMap, fs, io, sync::OnceLock};
 
+mod audit_dependencies;
 mod docs_source_contracts;
+pub(crate) use audit_dependencies::{
+    before_audit_dependencies, historical_lock_before_audit_dependencies,
+};
 mod native_host_importer;
 mod parser_free_builders;
 mod vite_resolver_importer;
@@ -52,6 +56,9 @@ fn revisions() -> &'static BTreeMap<String, Vec<PackageRevision>> {
 }
 
 pub(crate) fn restore(path: &str, current: String) -> String {
+    let current = before_audit_dependencies(path, current.as_bytes())
+        .map(|body| String::from_utf8(body).expect("UTF-8 dependency audit predecessor"))
+        .unwrap_or(current);
     let current = before_native_host_importer(path, current.as_bytes())
         .map(|body| String::from_utf8(body).expect("UTF-8 native fixture importer predecessor"))
         .unwrap_or(current);
@@ -71,6 +78,8 @@ pub(crate) fn restore(path: &str, current: String) -> String {
 
 /// Only the current, byte-exact dependency graph has the translation-worker predecessor.
 pub(crate) fn before_translation_worker(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    let audit = before_audit_dependencies(path, body);
+    let body = audit.as_deref().unwrap_or(body);
     let native_host = before_native_host_importer(path, body);
     let body = native_host.as_deref().unwrap_or(body);
     let docs = docs_source_contracts::before_docs_source_contracts(path, body);

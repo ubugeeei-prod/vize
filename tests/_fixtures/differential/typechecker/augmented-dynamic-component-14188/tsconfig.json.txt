@@ -7,7 +7,7 @@
     "jsx": "preserve",
     "lib": ["ESNext", "DOM"]
   },
-  "include": ["src/**/*"],
+  "include": ["./*.vue", "./*.ts"],
   "vueCompilerOptions": {
     "checkUnknownProps": true,
     "strictTemplates": true,
