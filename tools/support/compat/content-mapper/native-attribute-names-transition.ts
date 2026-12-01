@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import {
+  beforeNativeFallthroughKeys,
+  beforeNativeFallthroughKeysIn,
+} from "./native-fallthrough-keys-transition.ts";
+
 type Identity = { bytes: number; sha256: string };
 type Entry = {
   path: string;
@@ -40,10 +45,12 @@ function restore(current: string, entry: Entry): string {
   return current;
 }
 export function beforeNativeAttributeNames(path: string, current: string): string {
+  current = beforeNativeFallthroughKeys(path, current);
   const entry = record.files.find((row) => row.path === path);
   return entry ? restore(current, entry) : current;
 }
 export function beforeNativeAttributeNamesIn(current: string): string {
+  current = beforeNativeFallthroughKeysIn(current);
   return record.compiledPreambles.reduce((value, entry) => restore(value, entry), current);
 }
 /** A repository file as this layer's predecessors certified it. */

@@ -226,8 +226,9 @@ export type $FallthroughProps<C> = $HasFallthroughProps<C> extends true ? C exte
 // check is the identity, but it gives the key walk a root TypeScript caches
 // per component, so a template reuses it instead of re-deriving the list.
 // Without a string index the name filter keeps every key, and `Exclude` over
-// the plain key union is cached per root element across components.
-export type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;
+// the plain key union is cached per root element across components. A surface
+// whose keys are all native attributes (every native root) has none to walk.
+export type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? [keyof F] extends [keyof $ComponentGlobalHtmlAttrs] ? never : string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;
 export type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };
 type $ComponentCheckProps<P, T> = { readonly [K in keyof P]: P[K] } & T;
 type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};

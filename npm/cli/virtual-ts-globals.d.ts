@@ -341,13 +341,16 @@ declare global {
         };
   function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;
   // Declared fallthrough keys of a component no native HTML attribute covers;
-  // one instantiation per fallthrough surface serves every usage.
-  type $ExtraFallthroughKeysOf<F> = string extends keyof F
-    ? Exclude<
-        keyof { [K in keyof F as string extends K ? never : K]: unknown },
-        keyof $ComponentGlobalHtmlAttrs
-      >
-    : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs>;
+  // one instantiation per fallthrough surface serves every usage. A surface
+  // whose keys are all native attributes (every native root) has none to walk.
+  type $ExtraFallthroughKeysOf<F> = [keyof F] extends [keyof $ComponentGlobalHtmlAttrs]
+    ? never
+    : string extends keyof F
+      ? Exclude<
+          keyof { [K in keyof F as string extends K ? never : K]: unknown },
+          keyof $ComponentGlobalHtmlAttrs
+        >
+      : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs>;
   function __vForList<const T>(
     source: T,
   ): T extends number
