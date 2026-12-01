@@ -1,0 +1,23 @@
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  hooks: {
+    'pages:extend': (pages) => {
+      pages.push({ path: '/extra', file: '~/app.vue' })
+    },
+  },
+  vite: {
+    build: {
+      rollupOptions: {
+        onwarn: (warning, warn) => warn(warning),
+      },
+    },
+    server: {
+      proxy: {
+        '^/api/': {
+          target: 'http://localhost:3000',
+          rewrite: (path) => path.replace(/^\/api/, ''),
+        },
+      },
+    },
+  },
+})

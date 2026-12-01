@@ -38,6 +38,11 @@ steps = new Listing {
     run = "cargo test --locked --profile ci -p vize --test integration check_cli::check_nuxt_generated_computed_map_values_preserve_record_types -- --exact --nocapture"
   }
   new Dynamic {
+    name = "Check prepared Nuxt configuration and fetch declarations"
+    env { VIZE_TEST_REQUIRE_TSGO = "1" }
+    run = "cargo test --locked --profile ci -p vize --test integration check_nuxt_generated_declarations_cli:: -- --nocapture --test-threads=1"
+  }
+  new Dynamic {
     name = "Require every executed native and stock control"
     env { PACKETS = "${{ runner.temp }}/nuxt-membership-packets" }
     run = ci.workflowScript("nuxt-membership-require-every-executed-native-stock-and-graph-control.sh")

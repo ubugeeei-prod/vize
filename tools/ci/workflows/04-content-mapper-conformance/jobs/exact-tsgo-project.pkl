@@ -151,6 +151,8 @@ steps = new Listing {
   }
   new Dynamic {
     name = "Stress every editor case against its exact native provider"
+    // Debug editor futures need the same stack budget as the Rust feature lanes.
+    env { RUST_MIN_STACK = "16777216" }
     `if` = "inputs.targeted-test != 'generic-body-error' && inputs.targeted-test != 'reported-library-components'"
     run = #". "${{ env.VIZE_CI_FILES }}/stress-every-editor-case-against-its-exact-native-provider.sh""#
   }
