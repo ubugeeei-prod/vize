@@ -1,0 +1,7 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+const comboAttrs = computed(() => ({ 'aria-haspopup': 'listbox' as const, role: 'combobox' }));
+</script>
+<template>
+  <input v-bind="comboAttrs" />
+</template>

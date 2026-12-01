@@ -22484,6 +22484,38 @@
       }
     },
     {
+      "id": "linter/native-spread-operand-types",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "native-spread-operand-types",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "role": "regression-reproduction",
+            "sha256": "875105837114b5cab9b6cd3c1beebb909e5e9ebca7697f71ab68f6b687ff47d1"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "native_spread_check_owns_its_complete_operand: type-aware lint reads a native v-bind spread operand through the { ...(value) } check wrapper; linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/native-valid-v-on-6848",
       "state": "active",
       "targets": [
