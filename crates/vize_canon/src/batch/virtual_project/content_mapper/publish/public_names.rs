@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn prefix_growth_matches_sequential_edits_at_every_endpoint() {
-        use super::super::super::shift_generated_range;
+        use super::super::shift_generated_range;
         use super::Replacements;
         use std::ops::Range;
 
