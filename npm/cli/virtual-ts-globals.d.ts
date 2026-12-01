@@ -340,6 +340,9 @@ declare global {
           [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown;
         };
   function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;
+  // The key witness of a generic export's fallthrough surface, computed once
+  // per surface; the tuple element carries no alias name for diagnostics.
+  type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];
   // Declared fallthrough keys of a component no native HTML attribute covers;
   // one instantiation per fallthrough surface serves every usage. A surface
   // whose keys are all native attributes (every native root) has none to walk.

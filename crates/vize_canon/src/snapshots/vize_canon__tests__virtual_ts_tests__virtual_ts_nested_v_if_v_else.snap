@@ -91,6 +91,10 @@ type $ComponentNativeElementNames = Extract<keyof $NativeElements, string>;
 type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];
 type $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };
 declare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;
+// The key witness of a generic export's fallthrough surface. Shared, it is
+// computed once per surface instead of once per generic instantiation; the
+// tuple element carries no alias name, so diagnostics still print its keys.
+type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];
 declare function __vForList<const T>(source: T): T extends number ? [item: number, key: number][] : T extends string ? [item: string, key: number][] : T extends readonly any[] ? (T extends readonly (infer U)[] ? [item: U, key: number] : never)[] : T extends Iterable<any> ? (T extends Iterable<infer U> ? [item: U, key: number] : never)[] : [item: T[keyof T], key: keyof T extends string ? keyof T : `${keyof T & (string | number)}`, index: number][];type $DirectiveHook<D, H = Extract<D[keyof D & ('created' | 'beforeMount' | 'mounted' | 'beforeUpdate' | 'updated' | 'beforeUnmount' | 'unmounted')], (...args: any[]) => any>> = D extends (...args: any[]) => any ? D : [H] extends [never] ? (el: unknown, binding: { value?: unknown; arg?: unknown; modifiers?: unknown }, ...args: any[]) => void : H;
 type $DirectiveCall<H> = H extends (...args: any[]) => any ? Parameters<H>['length'] extends 0 | 1 ? (el: unknown, binding: { value?: unknown; arg?: unknown; modifiers?: unknown }) => void : H : never;
 declare function __vizeDirective<D>(directive: D): $DirectiveCall<$DirectiveHook<D>>;
@@ -135,7 +139,7 @@ const status = ref<'loading' | 'error' | 'success'>('loading')
 const message = ref('')
 const data = ref<string[]>([])
 
-  // @vize-map: 16542:16663 -> 0:146
+  // @vize-map: 16868:16989 -> 0:146
 
   // ========== Template Scope (inherits from setup) ==========
   // Ref type captures (before template scope shadows them)

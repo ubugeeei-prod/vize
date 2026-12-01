@@ -567,7 +567,7 @@ import Child from "./Child.vue";
         let text = result.text.as_str();
         assert_eq!(
             text.matches(
-                "import type { VizeComponentAttrCamel as $ComponentAttrCamel, VizeComponentGlobalHtmlAttrs as $ComponentGlobalHtmlAttrs } from \"vize/content-mapper-helpers\";"
+                "import type { VizeComponentAttrCamel as $ComponentAttrCamel, VizeComponentGlobalHtmlAttrs as $ComponentGlobalHtmlAttrs, VizeFallthroughKeyWitness as $FallthroughKeyWitness } from \"vize/content-mapper-helpers\";"
             )
             .count(),
             1,
