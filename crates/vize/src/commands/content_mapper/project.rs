@@ -100,7 +100,7 @@ impl ProjectRegistry {
 pub(super) struct OpenProjectParams {
     /// The absolute project configuration file name, or empty when none exists.
     #[serde(default)]
-    config_file_name: CompactString,
+    pub config_file_name: CompactString,
     pub project_handle: CompactString,
     /// The mapper entry's options from the project's `contentMappers` configuration.
     #[serde(default)]
@@ -108,6 +108,17 @@ pub(super) struct OpenProjectParams {
     /// The project's effective compiler options.
     #[serde(default)]
     compiler_options: Value,
+}
+
+impl OpenProjectParams {
+    /// The projection [`resolve_open_project`] settles on.
+    pub(super) fn projection_mode(&self, explicit: Option<ProjectionMode>) -> ProjectionMode {
+        ProjectionMode::resolve(
+            explicit,
+            self.config_file_name.as_str(),
+            &self.compiler_options,
+        )
+    }
 }
 
 /// The `closeProject` request parameters.
