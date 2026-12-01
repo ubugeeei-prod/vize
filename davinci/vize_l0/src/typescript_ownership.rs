@@ -15,8 +15,10 @@ use serde_json::Value;
 
 use crate::typescript_project::normalize_path_lexically;
 
+mod directory_spellings;
 mod graph;
 mod wildcard;
+pub use directory_spellings::DirectorySpellings;
 pub use graph::ProjectReferenceGraph;
 pub use wildcard::{TsconfigWildcard, TsconfigWildcardUsage};
 
@@ -312,21 +314,12 @@ pub fn normalize_path(path: &Path) -> PathBuf {
 /// canonical one, which `files` entries use. Windows also resolves 8.3
 /// aliases so a short source path matches a long config directory.
 pub fn source_spellings(source: &Path) -> Vec<PathBuf> {
-    // A relative source is spelled from the working directory, as
-    // canonicalization would resolve it.
-    let lexical = normalize_path_lexically(&if source.is_absolute() {
-        source.to_path_buf()
-    } else {
-        std::env::current_dir().map_or_else(|_| source.to_path_buf(), |cwd| cwd.join(source))
-    });
+    let lexical = lexical_source(source);
     let mut spellings = vec![lexical.clone()];
     let mut prefix = PathBuf::new();
     for component in lexical.components() {
         prefix.push(component);
-        crate::micro_count!("fs.symlink_metadata.calls", 1);
-        let is_symlink = std::fs::symlink_metadata(&prefix)
-            .is_ok_and(|metadata| metadata.file_type().is_symlink());
-        if !is_symlink {
+        if !is_link(&prefix) {
             continue;
         }
         let resolved = normalize_path(&prefix);
@@ -348,6 +341,21 @@ pub fn source_spellings(source: &Path) -> Vec<PathBuf> {
         }
     }
     spellings
+}
+
+/// `source` made absolute from the working directory, as canonicalization
+/// would resolve a relative one, and lexically normalized.
+fn lexical_source(source: &Path) -> PathBuf {
+    normalize_path_lexically(&if source.is_absolute() {
+        source.to_path_buf()
+    } else {
+        std::env::current_dir().map_or_else(|_| source.to_path_buf(), |cwd| cwd.join(source))
+    })
+}
+
+fn is_link(path: &Path) -> bool {
+    crate::micro_count!("fs.symlink_metadata.calls", 1);
+    std::fs::symlink_metadata(path).is_ok_and(|metadata| metadata.file_type().is_symlink())
 }
 
 /// Match TypeScript's host policy: Windows is insensitive; other hosts probe

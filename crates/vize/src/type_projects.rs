@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use vize_atelier_sfc::{SfcCompileResult, SfcDescriptor, SfcError, script::SfcTypeProject};
 use vize_canon::TsconfigSourceKind;
 use vize_l0::hash::hash_str;
+use vize_l0::typescript_ownership::DirectorySpellings;
 use vize_l0::{FxHashMap, String};
 
 mod captured;
@@ -47,6 +48,8 @@ pub struct ImportedTypeProjects {
     fallback: Option<PathBuf>,
     selected: Mutex<FxHashMap<PathBuf, SessionCell>>,
     source_facts: SourceFacts,
+    /// Source directories walked for project ownership in this session.
+    directories: DirectorySpellings,
     session: u64,
 }
 
@@ -56,6 +59,7 @@ impl Default for ImportedTypeProjects {
             fallback: None,
             selected: Mutex::default(),
             source_facts: SourceFacts::default(),
+            directories: DirectorySpellings::default(),
             session: NEXT_SESSION.fetch_add(1, Ordering::Relaxed),
         }
     }
@@ -170,7 +174,7 @@ impl ImportedTypeProjects {
             });
         };
         let snapshot = self.snapshot(&root)?;
-        let selected = snapshot.select(filename, TsconfigSourceKind::Typed);
+        let selected = snapshot.select_in(filename, TsconfigSourceKind::Typed, &self.directories);
         Ok(SelectedTypeProject {
             project: Some(snapshot.project(&selected)?),
             importer_sensitive: true,

@@ -7,6 +7,7 @@ use std::sync::{Arc, LazyLock, Mutex, OnceLock, Weak};
 use vize_atelier_sfc::script::SfcTypeProject;
 use vize_canon::{TsconfigOwnershipSnapshot, TsconfigSourceKind};
 use vize_l0::path::sort_dedup_paths;
+use vize_l0::typescript_ownership::DirectorySpellings;
 use vize_l0::{FxHashMap, String, cstr};
 
 type ProjectCell = Arc<OnceLock<Result<Arc<SfcTypeProject>, String>>>;
@@ -75,8 +76,20 @@ impl CapturedProject {
         Ok(capture)
     }
 
+    #[cfg(test)]
     pub(super) fn select(&self, source: &Path, kind: TsconfigSourceKind) -> PathBuf {
         self.snapshot.select(source, kind)
+    }
+
+    /// The project owning `source`, its spellings walked through the session's
+    /// directories.
+    pub(super) fn select_in(
+        &self,
+        source: &Path,
+        kind: TsconfigSourceKind,
+        directories: &DirectorySpellings,
+    ) -> PathBuf {
+        self.snapshot.select_with(|| directories.of(source), kind)
     }
 
     pub(super) fn project(&self, selected: &Path) -> Result<Arc<SfcTypeProject>, String> {
