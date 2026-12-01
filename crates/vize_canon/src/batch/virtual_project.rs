@@ -235,6 +235,9 @@ pub type ModuleAugmentationCheck = dyn Fn(&std::path::Path, &str) -> bool + Send
 pub struct VirtualProject {
     /// Project root directory.
     project_root: PathBuf,
+    /// Package that owns the program when the root widened past it; Canon's
+    /// runtime `vue`/`vite` links resolve from here. `None`: the project root.
+    runtime_root: Option<PathBuf>,
 
     /// Project-keyed materialized root. Batch projects use the user cache,
     /// outside the checked tree and `node_modules`; editor projects are

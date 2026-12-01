@@ -304,6 +304,21 @@ impl VirtualProject {
         &self.project_root
     }
 
+    /// Resolve Canon's runtime packages from the package owning the program.
+    ///
+    /// The project root widens to cover a sibling source the program imports,
+    /// and that common ancestor can install no `vue`. Every in-package source
+    /// still resolves the package's own `vue`, so the mirror's runtime link
+    /// must name the same realpath or `Ref` gains a second declaration.
+    pub fn set_runtime_root(&mut self, runtime_root: &Path) {
+        self.runtime_root = Some(vize_carton::path::canonicalize_non_verbatim(runtime_root));
+    }
+
+    /// Where Canon's runtime `vue`/`vite` resolution starts.
+    pub(crate) fn runtime_package_root(&self) -> &Path {
+        self.runtime_root.as_deref().unwrap_or(&self.project_root)
+    }
+
     /// Get the virtual root.
     pub fn virtual_root(&self) -> &Path {
         &self.virtual_root
@@ -312,3 +327,5 @@ impl VirtualProject {
 
 #[cfg(test)]
 mod reference_helpers;
+#[cfg(test)]
+mod runtime_root_tests;

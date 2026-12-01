@@ -1,0 +1,7 @@
+<script setup lang="ts">
+const { count, phase } = useCounter()
+</script>
+
+<template>
+  <div v-if="count > 0 && phase === 'idle'">{{ count.toFixed(0) }}</div>
+</template>
