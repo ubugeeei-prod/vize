@@ -464,7 +464,7 @@ fn scanned_files_sharing_a_stem_are_named_by_their_own_paths() {
 /// stands in only when no generated manifest exists.
 #[test]
 fn define_nuxt_config_stub_yields_to_generated_types() {
-    let stub = "declare function defineNuxtConfig<";
+    let stub = "declare function defineNuxtConfig<T extends Record<string, any>>(config: T): T;";
     for generated in [true, false] {
         let project_root = unique_case_dir(if generated {
             "define-config-generated"
@@ -483,8 +483,14 @@ fn define_nuxt_config_stub_yields_to_generated_types() {
         }
         let mut options = VirtualTsOptions::default();
         let _ = detect_nuxt_auto_imports(&mut options, &project_root);
-        let stubs = options.auto_import_stubs.join("\n");
-        assert_eq!(stubs.contains(stub), !generated, "stubs:\n{stubs}");
+        let declared = options
+            .auto_import_stubs
+            .iter()
+            .filter(|stub| super::stubs::declared_name(stub) == Some("defineNuxtConfig"))
+            .map(|stub| stub.as_str())
+            .collect::<Vec<_>>();
+        let expected: &[&str] = if generated { &[] } else { &[stub] };
+        assert_eq!(declared, expected);
         let _ = std::fs::remove_dir_all(&project_root);
     }
 }
