@@ -1,0 +1,3 @@
+/// <reference path="__PROJECT_ROOT__/node_modules/server-kit/index.d.ts" />
+declare const $fetch: typeof import('__PROJECT_ROOT__/src/client').$fetch;
+declare const useGreeting: typeof import('__PROJECT_ROOT__/src/client').useGreeting;

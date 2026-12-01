@@ -1,0 +1,7 @@
+export interface ClientFetch {
+  <T = unknown>(request: string, options?: { method?: 'get' }): Promise<T>;
+  readonly side: 'client';
+}
+
+export declare const $fetch: ClientFetch;
+export declare function useGreeting(): string;

@@ -271,6 +271,8 @@ pub struct VirtualProject {
 
     /// Global virtual TS options applied to every Vue file.
     virtual_ts_options: project_options::ProjectVirtualTsOptions,
+    /// Auto-import stub names the framework declares in `declare global`.
+    global_augmentation_names: FxHashSet<CompactString>,
 
     /// Authored program files diagnosed in place instead of materialized.
     diagnostic_paths: FxHashSet<PathBuf>,

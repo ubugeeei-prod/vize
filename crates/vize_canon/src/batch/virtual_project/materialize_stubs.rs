@@ -32,10 +32,7 @@ impl VirtualProject {
         let mut content = CompactString::with_capacity(capacity);
         content.push_str("// @ts-nocheck\n");
         content.push_str("// Framework-provided globals for the virtual project.\n");
-        for stub in &self.virtual_ts_options.auto_import_stubs {
-            if is_module_augmentation_stub(stub) {
-                continue;
-            }
+        for stub in self.script_global_stubs() {
             self.push_mirrored_stub(&mut content, stub);
             content.push('\n');
         }
@@ -71,6 +68,11 @@ impl VirtualProject {
                 stub.trim_start_matches(MODULE_AUGMENTATION_STUB_PREFIX),
             );
             content.push('\n');
+        }
+        for declaration in self.global_augmentation_declarations() {
+            content.push_str("declare global {\n  ");
+            self.push_mirrored_stub(&mut content, declaration);
+            content.push_str("\n}\n");
         }
 
         write_if_changed(
@@ -129,10 +131,7 @@ impl VirtualProject {
     }
 
     pub(super) fn has_global_auto_import_stubs(&self) -> bool {
-        self.virtual_ts_options
-            .auto_import_stubs
-            .iter()
-            .any(|stub| !is_module_augmentation_stub(stub))
+        self.script_global_stubs().next().is_some()
     }
 
     pub(super) fn has_module_augmentation_stubs(&self) -> bool {
@@ -140,6 +139,42 @@ impl VirtualProject {
             .auto_import_stubs
             .iter()
             .any(|stub| is_module_augmentation_stub(stub))
+            || self.global_augmentation_declarations().next().is_some()
+    }
+
+    /// The stubs the script-global auto-import file declares.
+    fn script_global_stubs(&self) -> impl Iterator<Item = &str> {
+        self.virtual_ts_options
+            .auto_import_stubs
+            .iter()
+            .map(|stub| stub.as_str())
+            .filter(|stub| {
+                !is_module_augmentation_stub(stub) && self.global_augmentation(stub).is_none()
+            })
+    }
+
+    /// The `const name: T;` body of each stub written as a global augmentation.
+    fn global_augmentation_declarations(&self) -> impl Iterator<Item = &str> {
+        self.virtual_ts_options
+            .auto_import_stubs
+            .iter()
+            .filter_map(|stub| self.global_augmentation(stub))
+    }
+
+    /// `const name: T;` for a `declare const name: T;` stub whose framework
+    /// declaration is a `declare global` augmentation. A script global merges
+    /// ahead of every augmentation whatever the program order; written as an
+    /// augmentation, the stub yields to one the program loads earlier, as the
+    /// framework's own declaration does under tsc.
+    fn global_augmentation<'stub>(&self, stub: &'stub str) -> Option<&'stub str> {
+        if self.global_augmentation_names.is_empty() {
+            return None;
+        }
+        let declaration = stub.strip_prefix("declare ")?;
+        let (name, _) = declaration.strip_prefix("const ")?.split_once(':')?;
+        self.global_augmentation_names
+            .contains(name.trim())
+            .then_some(declaration)
     }
 
     pub(super) fn push_stub_include_paths(&self, includes: &mut Vec<CompactString>) {

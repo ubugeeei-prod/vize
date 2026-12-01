@@ -133,6 +133,19 @@ impl VirtualProject {
         self.virtual_ts_options = ProjectVirtualTsOptions::new(options);
     }
 
+    /// Name the `declare const` auto-import stubs whose framework declaration
+    /// is a `declare global` augmentation of a module.
+    ///
+    /// TypeScript merges every script global ahead of any global augmentation,
+    /// so these stubs are written as augmentations: one that the program loads
+    /// earlier keeps the name, as it does under tsc.
+    pub fn set_global_augmentation_names(
+        &mut self,
+        names: impl IntoIterator<Item = vize_carton::String>,
+    ) {
+        self.global_augmentation_names = names.into_iter().collect();
+    }
+
     pub(crate) fn set_virtual_ts_check_options(&mut self, options: VirtualTsCheckOptions) {
         // Execution switches must not reset options resolved from tsconfig.
         self.virtual_ts_check_options.check_props = options.check_props;

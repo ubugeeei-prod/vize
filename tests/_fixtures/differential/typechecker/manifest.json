@@ -69044,6 +69044,58 @@
       }
     },
     {
+      "id": "typechecker/regression/global-augmentation-stub-precedence",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "global-augmentation-stub-precedence/client.ts.txt",
+          "sha256": "c7e79fd965b69e046203cdc66e1cf75d7654ec8710ed4d8b811a83ff5030c28f",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "global-augmentation-stub-precedence/server-kit-index.d.ts.txt",
+          "sha256": "f54bfd1c97c0c5f3f527c3c99e3b88c93ef1b60445ff43440fad5f333263b8f3",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "global-augmentation-stub-precedence/server-kit-package.json.txt",
+          "sha256": "b708d3bd118833516ed6bd7461663b80357df905f3cb193b6349b39b4df3bcf5",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "global-augmentation-stub-precedence/stubs.txt",
+          "sha256": "754dd36bbac405d793757fe3abab4842d66a92f6b31e8a8968810d93b750aaa7",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "global-augmentation-stub-precedence/tsconfig.json.txt",
+          "sha256": "1673a7a85a1c8f2752978cb1a3def558161b0f71519cb29b5d6a2e8fa3991d24",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "global-augmentation-stub-precedence/use.ts.txt",
+          "sha256": "98c17c0deced791bdcac6abb3b6ec0246bfc143f57402b9decbe19749d0c91e8",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "global_augmentation_stub_yields_to_an_earlier_augmentation; a declare-const stub named in global_augmentation_names is written as a declare global augmentation, so an installed declare global var loaded earlier keeps the name as under tsc: the generic call accepts every method, side is the server type, and the probe names ServerFetch."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/guarded-listener-packet-12089",
       "state": "active",
       "targets": [

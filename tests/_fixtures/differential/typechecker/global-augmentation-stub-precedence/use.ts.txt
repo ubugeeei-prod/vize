@@ -1,0 +1,9 @@
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
+
+export async function request<T>(path: string, method?: Method): Promise<T> {
+  return await $fetch<T>(`/api${path}`, { method: method ?? 'GET' });
+}
+
+export const side: 'server' = $fetch.side;
+export const greeting: string = useGreeting();
+export const probe: number = $fetch;
