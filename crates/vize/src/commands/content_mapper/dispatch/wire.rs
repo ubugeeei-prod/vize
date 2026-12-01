@@ -276,6 +276,39 @@ pub(super) fn encode_error(id: &Value, code: i32, message: &str) -> io::Result<V
     }))
 }
 
+/// An [`encode_transform`] frame made for `id: null`, readdressed to `id`.
+/// The id is the only part of that frame a request's id changes. Any other
+/// frame, such as an error reply, gives `None`.
+pub(super) fn readdress(frame: &[u8], id: &Value) -> Option<Vec<u8>> {
+    let rest = null_id_result(frame)?;
+    let id = serde_json::to_vec(id).ok()?;
+    let length = OPEN.len() + id.len() + RESULT.len() + rest.len();
+    let mut out = Vec::with_capacity(length + HEADER_ROOM);
+    write!(&mut out, "Content-Length: {length}\r\n\r\n").ok()?;
+    for part in [OPEN, &id, RESULT, rest] {
+        out.extend_from_slice(part);
+    }
+    Some(out)
+}
+
+/// Whether [`readdress`] accepts `frame`.
+pub(super) fn readdressable(frame: &[u8]) -> bool {
+    null_id_result(frame).is_some()
+}
+
+const OPEN: &[u8] = br#"{"id":"#;
+const RESULT: &[u8] = br#","jsonrpc":"2.0","result":"#;
+
+/// The body after `{"id":null,"jsonrpc":"2.0","result":`.
+fn null_id_result(frame: &[u8]) -> Option<&[u8]> {
+    let header = frame.windows(4).position(|end| end == b"\r\n\r\n")?;
+    frame
+        .get(header + 4..)?
+        .strip_prefix(OPEN)?
+        .strip_prefix(b"null".as_slice())?
+        .strip_prefix(RESULT)
+}
+
 /// Serialize the body once, behind reserved header room, instead of copying
 /// it into a second frame buffer.
 pub(super) fn encode_frame(value: &impl Serialize) -> io::Result<Vec<u8>> {

@@ -90,6 +90,28 @@ pub(crate) fn collect_default_check_files(
     collect_default_check_files_inner(project_root, tsconfig_path, false, include_jsx, cache)
 }
 
+/// The inputs one tsconfig program selects itself through `files`,
+/// `include` and `exclude`, as `tsc -p` would, without its references.
+pub(crate) fn collect_program_inputs(tsconfig_path: &Path) -> Vec<PathBuf> {
+    let mut cache = TsconfigInputCache::default();
+    let project_root = tsconfig_path.parent().unwrap_or(Path::new("."));
+    let root = cache.project_root_path(tsconfig_path);
+    let mut files = Vec::new();
+    collect_default_check_files_for_tsconfig(
+        project_root,
+        &root,
+        ProgramInputOptions {
+            include_hidden_tsconfig_roots: false,
+            include_jsx: false,
+            selection: InputSelection::All,
+        },
+        &mut cache,
+        &mut files,
+        &mut FxHashSet::default(),
+    );
+    files
+}
+
 pub(crate) fn tsconfig_allows_js(tsconfig_path: &Path, cache: &mut TsconfigInputCache) -> bool {
     cache.project_allows_js(tsconfig_path)
 }

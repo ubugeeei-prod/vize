@@ -1,4 +1,5 @@
-//! Transform jobs waiting for a worker.
+//! Transform jobs waiting for a worker. Host requests always go first;
+//! background work runs only on a worker no request needs.
 
 use std::collections::VecDeque;
 use std::sync::{Condvar, Mutex, PoisonError};
@@ -15,6 +16,7 @@ pub(super) struct Jobs<T> {
 
 struct Queue<T> {
     jobs: VecDeque<T>,
+    background: VecDeque<T>,
     closed: bool,
 }
 
@@ -23,6 +25,7 @@ impl<T> Jobs<T> {
         Self {
             state: Mutex::new(Queue {
                 jobs: VecDeque::new(),
+                background: VecDeque::new(),
                 closed: false,
             }),
             ready: Condvar::new(),
@@ -38,7 +41,22 @@ impl<T> Jobs<T> {
         self.ready.notify_one();
     }
 
-    /// The next job, or `None` once the queue is closed and drained.
+    /// Queue work behind every request, in order.
+    pub(super) fn push_background(&self, jobs: impl IntoIterator<Item = T>) {
+        let mut queue = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let before = queue.background.len();
+        queue.background.extend(jobs);
+        let added = queue.background.len() - before;
+        drop(queue);
+        match added {
+            0 => {}
+            1 => self.ready.notify_one(),
+            _ => self.ready.notify_all(),
+        }
+    }
+
+    /// The next job, or `None` once the queue is closed and its requests are
+    /// drained. Background work nobody can use any more is dropped then.
     pub(super) fn pop(&self) -> Option<T> {
         let mut queue = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         loop {
@@ -46,7 +64,11 @@ impl<T> Jobs<T> {
                 return Some(job);
             }
             if queue.closed {
+                queue.background.clear();
                 return None;
+            }
+            if let Some(job) = queue.background.pop_front() {
+                return Some(job);
             }
             queue = self
                 .ready
@@ -110,5 +132,16 @@ mod tests {
             (jobs.pop(), jobs.pop(), jobs.pop()),
             (Some(1), Some(2), None)
         );
+    }
+
+    #[test]
+    fn requests_overtake_background_work_which_close_drops() {
+        let jobs = Jobs::new();
+        jobs.push_background([10, 11]);
+        jobs.push(1);
+        assert_eq!((jobs.pop(), jobs.pop()), (Some(1), Some(10)));
+        jobs.push(2);
+        jobs.close();
+        assert_eq!((jobs.pop(), jobs.pop()), (Some(2), None));
     }
 }
