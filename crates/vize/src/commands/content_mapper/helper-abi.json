@@ -14,6 +14,7 @@
     "$EmitListeners",
     "$EmitOwnedKeys",
     "$EmitPropsFactory",
+    "$ExtraFallthroughKeys",
     "$FallthroughSpreadChecker",
     "$IsLibraryGenericExport",
     "$ListenerArgs",
@@ -112,7 +113,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "ad98d2b70c6cda3bc0d5f0ae9459f86b103a5ff7d8305a15e03a6c3930b4afae"
+          "sha256": "11da7c0c84dad4c686aa61e1043fbc40f57a3099614e5e394b73cd3bbf785060"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",
@@ -140,15 +141,15 @@
         },
         {
           "path": "virtual-ts.d.cts",
-          "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+          "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
         },
         {
           "path": "virtual-ts.d.mts",
-          "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+          "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+          "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
         }
       ]
     },
@@ -180,7 +181,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "ad98d2b70c6cda3bc0d5f0ae9459f86b103a5ff7d8305a15e03a6c3930b4afae"
+          "sha256": "11da7c0c84dad4c686aa61e1043fbc40f57a3099614e5e394b73cd3bbf785060"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",
@@ -208,7 +209,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+          "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
         }
       ]
     },
@@ -236,7 +237,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "ad98d2b70c6cda3bc0d5f0ae9459f86b103a5ff7d8305a15e03a6c3930b4afae"
+          "sha256": "11da7c0c84dad4c686aa61e1043fbc40f57a3099614e5e394b73cd3bbf785060"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",
@@ -264,7 +265,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+          "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
         }
       ]
     }

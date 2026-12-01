@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeInstalledWrapperProps } from "./installed-wrapper-props-transition.ts";
+import { beforeExtraFallthroughKeysIn } from "./extra-fallthrough-keys-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
@@ -46,5 +47,6 @@ export function beforeLibraryGenericSlots(path: string, current: string): string
   return entry ? restore(current, entry) : current;
 }
 export function beforeLibraryGenericSlotsIn(current: string): string {
+  current = beforeExtraFallthroughKeysIn(current);
   return record.compiledPreambles.reduce((value, entry) => restore(value, entry), current);
 }

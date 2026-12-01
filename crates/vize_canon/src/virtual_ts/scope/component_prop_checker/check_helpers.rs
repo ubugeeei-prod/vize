@@ -24,11 +24,21 @@ fn append_hoisted_component_check_policy(
                 "  type $ComponentCheckTail<C> = import(\"vize:virtual-ts\").$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs;\n",
             );
         } else {
-            ts.push_str(if check_unknown_fallthrough_props {
-                "  type $AllowedFallthroughAttrs<C, __K = Exclude<keyof { [K in keyof import(\"vize:virtual-ts\").$FallthroughProps<C> as string extends K ? never : K]: unknown }, keyof $PublicComponentAttrs | keyof import(\"vize:virtual-ts\").ComponentGlobalHtmlAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };\n"
+            // The shared key walk is cached once per child component for the
+            // whole program; only the module-relative Vue public attrs are
+            // removed here, from an already short list.
+            if check_unknown_fallthrough_props {
+                let extra_keys =
+                    crate::virtual_ts::helpers::shared_types::EXTRA_FALLTHROUGH_KEYS.select(true);
+                vize_l0::emit_ts!(
+                    ts,
+                    "  type $AllowedFallthroughAttrs<C, __K = Exclude<{extra_keys}<C>, keyof $PublicComponentAttrs>> = [__K] extends [never] ? {{}} : {{ [K in __K & PropertyKey]?: unknown }};\n"
+                );
             } else {
-                "  type $AllowedFallthroughAttrs<C> = import(\"vize:virtual-ts\").$HasFallthroughProps<C> extends true ? Record<string, unknown> : {};\n"
-            });
+                ts.push_str(
+                    "  type $AllowedFallthroughAttrs<C> = import(\"vize:virtual-ts\").$HasFallthroughProps<C> extends true ? Record<string, unknown> : {};\n",
+                );
+            }
             ts.push_str(
                 "  type $ComponentCheckTail<C> = import(\"vize:virtual-ts\").$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & import(\"vize:virtual-ts\").ComponentGlobalHtmlAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs & import(\"vize:virtual-ts\").ComponentGlobalHtmlAttrs;\n",
             );

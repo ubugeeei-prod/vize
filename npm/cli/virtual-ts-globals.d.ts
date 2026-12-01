@@ -340,6 +340,14 @@ declare global {
           [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown;
         };
   function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;
+  // Declared fallthrough keys of a component no native HTML attribute covers;
+  // one instantiation per fallthrough surface serves every usage.
+  type $ExtraFallthroughKeysOf<F> = string extends keyof F
+    ? Exclude<
+        keyof { [K in keyof F as string extends K ? never : K]: unknown },
+        keyof $ComponentGlobalHtmlAttrs
+      >
+    : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs>;
   function __vForList<const T>(
     source: T,
   ): T extends number

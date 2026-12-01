@@ -170,6 +170,7 @@ export type $FallthroughProps<C> =
         : NonNullable<__F>
       : {}
     : {};
+export type $ExtraFallthroughKeys<C> = $ExtraFallthroughKeysOf<$FallthroughProps<C>>;
 export type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [
   __K,
 ] extends [never]

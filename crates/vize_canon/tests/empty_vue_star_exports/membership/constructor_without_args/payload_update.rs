@@ -24,6 +24,7 @@ mod emit_overloads;
 mod emit_props_block_scope;
 mod emit_props_twins;
 mod entry_package_exports;
+mod extra_fallthrough_keys;
 mod extra_keys_policy;
 mod forwarded_slot_exports;
 mod generic_constructor_bound_instance;

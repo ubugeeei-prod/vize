@@ -58,14 +58,13 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 
 /// A compiled shared preamble with this layer removed.
 pub(super) fn preamble_before(current: &str) -> String {
+    let current = super::extra_fallthrough_keys::preamble_before(current);
     let record = record();
     record["compiledPreambles"]
         .as_array()
         .unwrap()
         .iter()
-        .fold(current.to_owned(), |current, file| {
-            restore_if_current(current, file)
-        })
+        .fold(current, |current, file| restore_if_current(current, file))
 }
 
 #[cfg(test)]
@@ -101,11 +100,15 @@ mod tests {
         );
         images.push((
             &preambles[0],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS.into(),
+            super::super::extra_fallthrough_keys::preamble_before(
+                vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            ),
         ));
         images.push((
             &preambles[1],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS.into(),
+            super::super::extra_fallthrough_keys::preamble_before(
+                vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+            ),
         ));
         for (file, current) in images {
             assert_eq!(support::hash(current.as_bytes()), file["after"]["sha256"]);
