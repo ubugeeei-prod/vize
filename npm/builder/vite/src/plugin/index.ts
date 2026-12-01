@@ -18,7 +18,12 @@ import { processFilesystemEpoch } from "./filesystem-epoch.ts";
 import { compileAll, PrecompileDiagnosticsError } from "./precompile-run.ts";
 import { precompileInputOwners } from "./precompile-owner.ts";
 import { resolveIdHook } from "./resolve.ts";
-import { withResolveFilter } from "./resolve-filter.ts";
+import {
+  leavingVueImportsToHost,
+  withResolveFilter,
+  type ResolveHandler as ResolveIdHandler,
+} from "./resolve-filter.ts";
+import { hostResolvedVueImporters } from "./host-vue-runtime.ts";
 import { LOAD_ID_FILTER, TRANSFORM_ID_FILTER, loadHook, transformHook } from "./load.ts";
 import { buildWatchScope, resetBuildWatches } from "./dependency-watches.ts";
 import { getSfcModuleRequest, requestResolvedSfc, transformSfcModule } from "./sfc-module.ts";
@@ -132,6 +137,18 @@ export function vize(
         });
       },
     },
+  };
+
+  const resolveId: ResolveIdHandler = function (id, importer, options) {
+    const ssr = resolveHookSsr(this, options);
+    const hookOptions: { ssr: boolean; scan?: boolean } = { ...options, ssr };
+    const resolving = resolveIdHook(this, state, id, importer, hookOptions);
+    // A dependency scan reads SFCs; it does not ask this environment to compile them.
+    if (hookOptions.scan || !id.includes(".vue")) return resolving;
+    return resolving.then((resolved) => {
+      requestResolvedSfc(state, resolved, ssr);
+      return resolved;
+    });
   };
 
   const mainPlugin: Plugin = {
@@ -348,17 +365,16 @@ export function vize(
       state.logger.log("Cache keys:", [...state.cache.keys()].slice(0, 3));
     },
 
-    resolveId: withResolveFilter(function (id, importer, options) {
-      const ssr = resolveHookSsr(this, options);
-      const hookOptions: { ssr: boolean; scan?: boolean } = { ...options, ssr };
-      const resolving = resolveIdHook(this, state, id, importer, hookOptions);
-      // A dependency scan reads SFCs; it does not ask this environment to compile them.
-      if (hookOptions.scan || !id.includes(".vue")) return resolving;
-      return resolving.then((resolved) => {
-        requestResolvedSfc(state, resolved, ssr);
-        return resolved;
-      });
-    }),
+    resolveId: withResolveFilter(resolveId),
+
+    // A build environment whose resolver answers the SFCs' `vue` imports with
+    // the file this plugin would pin gets them left to it.
+    applyToEnvironment(environment) {
+      const importers = hostResolvedVueImporters(state.root, environment);
+      if (!importers) return true;
+      const hostResolveId = leavingVueImportsToHost(resolveId, importers);
+      return { ...mainPlugin, resolveId: hostResolveId, applyToEnvironment: undefined };
+    },
 
     load: {
       filter: { id: LOAD_ID_FILTER },
