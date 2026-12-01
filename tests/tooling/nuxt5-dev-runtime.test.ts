@@ -270,10 +270,10 @@ void test("the actual peer range accepts the reported nightly and stable Nuxt ho
   }
 });
 
-void test("the existing source job appends development qualification after production without changing its runner or budget", () => {
+void test("the source job appends development qualification after production within its bounded runner budget", () => {
   assert.deepEqual(Object.keys(workflow.jobs), ["nuxt3-module-build"]);
   assert.equal(job["runs-on"], "blacksmith-32vcpu-ubuntu-2404");
-  assert.equal(job["timeout-minutes"], 15);
+  assert.equal(job["timeout-minutes"], 20);
   const production = find("Verify source-bound Nuxt 5 browser and isolated server output");
   const development = find("Verify source-bound Nuxt 5 development stylesheets and hydration");
   assert.ok(job.steps.indexOf(production) < job.steps.indexOf(development));

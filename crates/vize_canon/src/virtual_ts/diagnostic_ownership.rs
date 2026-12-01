@@ -267,6 +267,7 @@ impl DiagnosticOwnership {
     /// A generated replacement grew `[start, start + old_len)` to `new_len`.
     /// Rows that merely follow the edit keep their proof. An edit inside a
     /// row removes its proof, never its diagnostic.
+    #[cfg(test)]
     pub(crate) fn note_generated_replacement(
         &mut self,
         start: usize,

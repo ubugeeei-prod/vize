@@ -9,6 +9,9 @@ use crate::virtual_ts::{VizeMapping, VizeSemanticLink};
 
 use super::super::vue_codegen::generic_attribute::GenericCopies;
 
+mod public_names;
+use public_names::publicize_generated_diagnostic_helpers;
+
 const PRIVATE_MODULE: &str = "vize:virtual-ts";
 const PUBLISHED_MODULE: &str = "vize/virtual-ts";
 pub(super) const TYPESCRIPT_NOCHECK_DIRECTIVE: &str = "// @ts-nocheck\n";
@@ -105,7 +108,8 @@ pub(super) fn prepend_typescript_nocheck(
 /// are copied into the generated prefix without mappings. Treat those complete
 /// lines as authored ranges as well, so a package that happens to use an
 /// internal helper name is never rewritten.
-fn publicize_generated_diagnostic_helpers(
+#[cfg(test)]
+fn reference_publicize_generated_diagnostic_helpers(
     code: &mut CompactString,
     mappings: &mut [VizeMapping],
     semantic_links: &mut [VizeSemanticLink],
@@ -167,6 +171,7 @@ fn publicize_generated_diagnostic_helpers(
     }
 }
 
+#[cfg(test)]
 #[expect(
     clippy::too_many_arguments,
     reason = "all generated coordinate families must shift in one atomic operation"
@@ -207,6 +212,7 @@ fn note_public_name_growth(
     }
 }
 
+#[cfg(test)]
 fn shift_generated_range(range: &mut Range<usize>, start: usize, old_end: usize, extra: usize) {
     if range.start >= old_end {
         range.start += extra;
@@ -238,6 +244,8 @@ fn reference_type_directive_ranges(code: &str) -> Vec<Range<usize>> {
 
 #[cfg(test)]
 mod tests {
+    mod batching;
+
     use std::ops::Range;
 
     use super::{
