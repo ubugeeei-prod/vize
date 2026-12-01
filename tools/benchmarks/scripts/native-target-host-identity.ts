@@ -143,10 +143,11 @@ function metadata(directory: string, proof: OptimizerProof): unknown {
     proof.nonce,
     "pinned live Vue entry authenticates the served nonce",
   );
-  assert.equal(binding.file, path.join(proof.root, "node_modules/.vite/deps/vue.js"));
+  // Vite's config root and optimizer entries are slash-normalized on every host.
+  assert.equal(binding.file, path.posix.join(proof.root, "node_modules/.vite/deps/vue.js"));
   assert.equal(
     binding.src,
-    path.join(proof.root, "node_modules/vue/dist/vue.runtime.esm-bundler.js"),
+    path.posix.join(proof.root, "node_modules/vue/dist/vue.runtime.esm-bundler.js"),
   );
   const diskVue = value.optimized.vue as unknown as { fileHash: string; needsInterop: boolean };
   assert.equal(binding.fileHash, diskVue.fileHash);
