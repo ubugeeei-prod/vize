@@ -45,13 +45,22 @@ fn main() {
             }
         }
     }
-    let mut node = Command::new("node");
+    // The Node launcher: $NODE (npm sets it for scripts), then node on PATH.
+    let program = ["NODE", "npm_node_execpath"]
+        .into_iter()
+        .filter_map(env::var_os)
+        .find(|path| Path::new(path).is_file())
+        .unwrap_or_else(|| OsString::from("node"));
+    let mut node = Command::new(program);
     node.arg(bin_dir.join("vize"))
         .arg("content-mapper")
         .args(&args);
     let code = run(node).unwrap_or_else(|| {
-        eprintln!("vize-content-mapper: cannot start node");
-        1
+        eprintln!(
+            "vize-content-mapper: no native vize executable matches this install, \
+             and no node was found to run the Node launcher (set NODE or PATH)"
+        );
+        127
     });
     exit(code);
 }
@@ -84,9 +93,7 @@ fn native_executables(bin_dir: &Path) -> Vec<PathBuf> {
     else {
         return Vec::new();
     };
-    if package_version(&native).as_deref() != Some(version.as_str())
-        || has_local_binding(&native)
-    {
+    if package_version(&native).as_deref() != Some(version.as_str()) || has_local_binding(&native) {
         return Vec::new();
     }
     platforms()
@@ -213,12 +220,9 @@ fn is_musl() -> bool {
     match fs::read("/usr/bin/ldd") {
         Ok(ldd) => ldd.windows(4).any(|window| window == b"musl"),
         Err(_) => fs::read_dir("/lib").is_ok_and(|entries| {
-            entries.filter_map(Result::ok).any(|entry| {
-                entry
-                    .file_name()
-                    .to_string_lossy()
-                    .starts_with("ld-musl-")
-            })
+            entries
+                .filter_map(Result::ok)
+                .any(|entry| entry.file_name().to_string_lossy().starts_with("ld-musl-"))
         }),
     }
 }

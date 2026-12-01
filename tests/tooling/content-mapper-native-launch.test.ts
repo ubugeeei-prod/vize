@@ -51,7 +51,8 @@ const launcher = ((): string | null => {
 })();
 
 // Stand-ins: each prints how it was started, its working directory and stdin.
-const reporter = (via: string) => `#!/bin/sh\nprintf '%s|' ${via} "$@"\npwd -P\ncat\n`;
+// Absolute /bin/cat: some cases run without PATH.
+const reporter = (via: string) => `#!/bin/sh\nprintf '%s|' ${via} "$@"\npwd -P\n/bin/cat\n`;
 
 function writeExecutable(file: string, text: string): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -158,41 +159,74 @@ function unavailable(entry: Entry): string | false {
   return false;
 }
 
-function start(layout: Layout, entry: Entry, env: NodeJS.ProcessEnv = {}) {
-  // Hosts start `./bin/<entry>` from the package directory, with that cwd.
+const fakeNode = path.join(scratch, "fake-node", "node");
+
+/**
+ * Starts an entry as a host does: `./bin/<entry>` from the package directory,
+ * with that cwd. `env` is merged over this process's environment with the
+ * stand-in `node` first on PATH; `exactEnv` is passed as the whole
+ * environment instead.
+ */
+function spawnEntry(
+  layout: Layout,
+  entry: Entry,
+  env: NodeJS.ProcessEnv = {},
+  exactEnv?: NodeJS.ProcessEnv,
+) {
   const program = entry === "launcher" ? "./bin/launcher" : "./bin/vize-content-mapper";
   const shell = entry === "bash" || entry === "dash" ? shells[entry] : undefined;
-  const fakeNode = path.join(scratch, "fake-node");
-  writeExecutable(path.join(fakeNode, "node"), '#!/bin/sh\nexec "$@"\n');
-  const environment: NodeJS.ProcessEnv = { ...process.env, ...env };
-  delete environment.NAPI_RS_NATIVE_LIBRARY_PATH;
-  Object.assign(environment, env);
-  environment.PATH = `${fakeNode}${path.delimiter}${process.env.PATH ?? ""}`;
+  writeExecutable(fakeNode, '#!/bin/sh\nexec "$@"\n');
+  let environment = exactEnv;
+  if (environment === undefined) {
+    environment = { ...process.env, ...env };
+    delete environment.NAPI_RS_NATIVE_LIBRARY_PATH;
+    Object.assign(environment, env);
+    environment.PATH = `${path.dirname(fakeNode)}${path.delimiter}${process.env.PATH ?? ""}`;
+  }
   const [command, args] = shell
     ? [shell, [program, "extra"]]
     : [path.join(layout.cli, program), ["extra"]];
-  const result = spawnSync(command, args, {
+  return spawnSync(command, args, {
     cwd: layout.cli,
     encoding: "utf8",
     env: environment,
     input: "frames",
   });
+}
+
+function start(
+  layout: Layout,
+  entry: Entry,
+  env: NodeJS.ProcessEnv = {},
+  exactEnv?: NodeJS.ProcessEnv,
+) {
+  const result = spawnEntry(layout, entry, env, exactEnv);
   assert.equal(result.status, 0, result.stderr);
   const [line, stdin] = result.stdout.split("\n");
   const [via, ...rest] = line!.split("|");
   return { via, args: rest.slice(0, -1), cwd: rest.at(-1), stdin };
 }
 
-function assertNative(layout: Layout, entry: Entry, env?: NodeJS.ProcessEnv): void {
-  const run = start(layout, entry, env);
+function assertNative(
+  layout: Layout,
+  entry: Entry,
+  env?: NodeJS.ProcessEnv,
+  exactEnv?: NodeJS.ProcessEnv,
+): void {
+  const run = start(layout, entry, env, exactEnv);
   assert.equal(run.via, "native", `${entry} fell back to node`);
   assert.deepEqual(run.args, ["content-mapper", "--reply-when-ready", "extra"]);
   assert.equal(run.cwd, fs.realpathSync(layout.cli), "the host's working directory is kept");
   assert.equal(run.stdin, "frames", "stdin reaches the native server unread");
 }
 
-function assertNode(layout: Layout, entry: Entry, env?: NodeJS.ProcessEnv): void {
-  const run = start(layout, entry, env);
+function assertNode(
+  layout: Layout,
+  entry: Entry,
+  env?: NodeJS.ProcessEnv,
+  exactEnv?: NodeJS.ProcessEnv,
+): void {
+  const run = start(layout, entry, env, exactEnv);
   assert.equal(run.via, "node", `${entry} started the native executable`);
   assert.deepEqual(run.args, ["content-mapper", "extra"]);
   assert.equal(run.cwd, fs.realpathSync(layout.cli));
@@ -250,6 +284,25 @@ for (const entry of entries) {
     assertNode(local, entry);
     assertNode(hoisted(), entry, { NAPI_RS_NATIVE_LIBRARY_PATH: "/custom/binding.node" });
     assertNative(hoisted(), entry, { NAPI_RS_NATIVE_LIBRARY_PATH: "" });
+  });
+
+  // Node's process.execve without `env` starts the host, and so the mapper,
+  // with an empty environment on some Node releases: no PATH, no HOME.
+  test(`${entry}: an empty environment still starts the native executable`, options, () => {
+    for (const layout of [hoisted(), pnpm()]) assertNative(layout, entry, undefined, {});
+  });
+
+  test(`${entry}: without a native executable, an empty environment needs NODE`, options, () => {
+    const layout = hoisted();
+    fs.rmSync(layout.platformPackage, { recursive: true });
+    const noNode = path.join(scratch, "no-node");
+    fs.mkdirSync(noNode, { recursive: true });
+    const refused = spawnEntry(layout, entry, undefined, { PATH: noNode });
+    assert.equal(refused.status, 127, refused.stdout);
+    assert.match(refused.stderr, /no node was found to run the Node launcher \(set NODE or PATH\)/);
+    if (entry !== "launcher")
+      assert.match(refused.stderr, new RegExp(`@vizejs/native-${platform} is not installed`));
+    assertNode(layout, entry, undefined, { NODE: fakeNode });
   });
 
   test(`${entry}: another platform's package is never started`, options, () => {

@@ -92,7 +92,7 @@ test("vize package exposes an executable TypeScript content mapper", () => {
   assert.match(fs.readFileSync(hostEntry, "utf-8"), /^#!\/bin\/sh\n/);
   assert.match(
     fs.readFileSync(hostEntry, "utf-8"),
-    /exec node "\$dir\/vize" content-mapper "\$@"\n$/,
+    /exec "\$node" "\$dir\/vize" content-mapper "\$@"\n$/,
     "the host entry must end in the Node launcher fallback",
   );
 });

@@ -63,27 +63,14 @@ export function replyFrames(stdout: Buffer): Map<string, Buffer> {
 }
 
 /**
- * An environment whose PATH reaches no `node`: only what the POSIX shim
- * itself runs (`uname`) on Unix, and only System32 on Windows.
+ * An environment that reaches no `node`. On Unix it is empty, as a host
+ * that starts the mapper through Node's `process.execve` without `env`
+ * leaves it: no PATH, no HOME. Windows keeps System32 and `SystemRoot`.
  */
-export function nodeFreeEnvironment(scratch: string): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...process.env };
-  for (const key of Object.keys(env)) if (key.toUpperCase() === "PATH") delete env[key];
-  if (process.platform === "win32") {
-    env.PATH = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32");
-    return env;
-  }
-  const bin = path.join(scratch, "node-free-bin");
-  fs.mkdirSync(bin, { recursive: true });
-  const uname = (process.env.PATH ?? "")
-    .split(path.delimiter)
-    .map((dir) => path.join(dir, "uname"))
-    .find((file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile());
-  if (!uname) throw new Error("cannot locate uname for the node-free PATH");
-  const link = path.join(bin, "uname");
-  if (!fs.existsSync(link)) fs.symlinkSync(uname, link);
-  env.PATH = bin;
-  return env;
+export function nodeFreeEnvironment(): NodeJS.ProcessEnv {
+  if (process.platform !== "win32") return {};
+  const systemRoot = process.env.SystemRoot ?? "C:\\Windows";
+  return { SystemRoot: systemRoot, PATH: path.join(systemRoot, "System32") };
 }
 
 /** The mapper program a TypeScript host starts from the installed package. */
@@ -108,8 +95,8 @@ function serve(command: string, args: readonly string[], cwd: string, input: Buf
 
 /**
  * Replays the pinned session through the installed package twice: as hosts
- * start it, with no `node` on PATH, and through `node bin/vize
- * content-mapper`. Every request must get one reply, identical in both.
+ * start it, in an environment with no `node` (empty on Unix), and through
+ * `node bin/vize content-mapper`. Every request must get one reply, identical in both.
  */
 export function assertNativeContentMapperLaunch(installDir: string, scratch: string): void {
   const packageRoot = path.join(installDir, "node_modules", "vize");
@@ -119,7 +106,7 @@ export function assertNativeContentMapperLaunch(installDir: string, scratch: str
   const requests = replyFrames(input).size;
   const program = installedMapperProgram(packageRoot);
   const started = performance.now();
-  const native = replyFrames(serve(program, [], packageRoot, input, nodeFreeEnvironment(scratch)));
+  const native = replyFrames(serve(program, [], packageRoot, input, nodeFreeEnvironment()));
   const nativeMs = performance.now() - started;
   const viaNode = replyFrames(
     serve(
@@ -144,15 +131,15 @@ export function assertNativeContentMapperLaunch(installDir: string, scratch: str
     `content mapper: ${program} served ${requests} replies natively in ${nativeMs.toFixed(0)} ms, byte-identical to the Node launcher`,
   );
   const tsgo = process.env.VIZE_TEST_CONTENT_MAPPER_TSGO ?? "";
-  if (tsgo !== "") assertHostDiagnosticsWithoutNode(tsgo, installDir, scratch);
+  if (tsgo !== "") assertHostDiagnosticsWithoutNode(tsgo, installDir);
 }
 
 /**
  * A native TypeScript host checks the fixture's error project through the
- * installed package with and without `node` on PATH: the diagnostics match,
+ * installed package with and without `node` reachable: the diagnostics match,
  * so the host's mapper started natively.
  */
-function assertHostDiagnosticsWithoutNode(tsgo: string, installDir: string, scratch: string) {
+function assertHostDiagnosticsWithoutNode(tsgo: string, installDir: string) {
   const projectDir = path.join(installDir, "content mapper host project");
   copyDir(path.join(repoRoot(), FIXTURE_PROJECT), projectDir);
   const args = ["--runExternalCode", "--pretty", "false", "--noEmit", "-p", "tsconfig.error.json"];
@@ -164,18 +151,15 @@ function assertHostDiagnosticsWithoutNode(tsgo: string, installDir: string, scra
   if (withNode.error) throw new Error(`cannot start ${tsgo}: ${withNode.error.message}`);
   if (withNode.status === 0 || !withNode.stdout.includes("TS2322"))
     throw new Error(`the error project did not report its diagnostics:\n${withNode.stdout}`);
-  assertNodeFreeHostRun(
-    tsgo,
-    args,
-    projectDir,
-    { status: withNode.status ?? 1, stdout: withNode.stdout },
-    scratch,
-  );
+  assertNodeFreeHostRun(tsgo, args, projectDir, {
+    status: withNode.status ?? 1,
+    stdout: withNode.stdout,
+  });
   console.log("content mapper: the native host reports identical diagnostics without node");
 }
 
 /**
- * Reruns one host command with no `node` on PATH and requires the same
+ * Reruns one host command where no `node` is reachable and requires the same
  * status and output: the host's mapper process started natively.
  */
 export function assertNodeFreeHostRun(
@@ -183,17 +167,16 @@ export function assertNodeFreeHostRun(
   args: readonly string[],
   cwd: string,
   expected: { readonly status: number; readonly stdout: string },
-  scratch: string,
 ): void {
   const result = spawnSync(command, args, {
     cwd,
     encoding: "utf8",
-    env: nodeFreeEnvironment(scratch),
+    env: nodeFreeEnvironment(),
     maxBuffer: Infinity,
   });
   if (result.error) throw new Error(`cannot start ${command}: ${result.error.message}`);
   if (result.status !== expected.status || result.stdout !== expected.stdout)
     throw new Error(
-      `${command} ${args.join(" ")} changed without node on PATH (exit ${result.status}, expected ${expected.status})\n${result.stdout}\n${result.stderr}`,
+      `${command} ${args.join(" ")} changed without node (exit ${result.status}, expected ${expected.status})\n${result.stdout}\n${result.stderr}`,
     );
 }
