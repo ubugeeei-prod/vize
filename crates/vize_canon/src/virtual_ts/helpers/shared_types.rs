@@ -42,6 +42,7 @@ shared_type_refs! {
     USAGE_PROPS => ("$UsageProps", "$UsageProps"),
     USAGE_INSTANCE_PROPS => ("$UsageInstanceProps", "$UsageInstanceProps"),
     USAGE_REQUIRED_FALLTHROUGH => ("$UsageRequiredFallthrough", "$UsageRequiredFallthrough"),
+    EXTRA_FALLTHROUGH_KEYS => ("$ExtraFallthroughKeys", "$ExtraFallthroughKeys"),
     USAGE_LIBRARY => ("$UsageLibrary", "$UsageLibrary"),
     USAGE_PROPS_BOX => ("$UsagePropsBox", "$UsagePropsBox"),
     USAGE_EMIT_PROPS_BOX => ("$UsageEmitPropsBox", "$UsageEmitPropsBox"),

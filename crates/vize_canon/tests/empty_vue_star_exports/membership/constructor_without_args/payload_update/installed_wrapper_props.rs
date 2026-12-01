@@ -37,6 +37,7 @@ fn restore(mut current: String, file: &Value) -> String {
 }
 
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::extra_fallthrough_keys::source_before(path, current);
     let record = record();
     match record["files"]
         .as_array()
@@ -59,7 +60,10 @@ mod tests {
     fn exact_sdk_successors_restore_and_foreign_bytes_are_refused() {
         for file in record()["files"].as_array().unwrap() {
             let path = file["path"].as_str().unwrap();
-            let current = fs::read_to_string(support::repository().join(path)).unwrap();
+            let current = super::super::extra_fallthrough_keys::source_before(
+                path,
+                fs::read_to_string(support::repository().join(path)).unwrap(),
+            );
             let before = restore(current.clone(), file);
             assert_eq!(source_before(path, current.clone()), before);
             assert_eq!(source_before(path, before.clone()), before);

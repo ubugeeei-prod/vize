@@ -1,0 +1,148 @@
+{
+  "schema": "vize.extraFallthroughKeysSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 11572,
+        "sha256": "c6dd821f5966451d92ba0f43d1d13af0db1aa80ab2beec2caa2fb81b59b00bf0"
+      },
+      "after": {
+        "bytes": 12252,
+        "sha256": "f8e03a3c5e57d2cc7471ef79aa9555fedeb2f4474a8422ec6290b73d0d3cdc3f"
+      },
+      "hunks": [
+        {
+          "before": "export type $FallthroughProps<C> = $HasFallthroughProps<C> extends true ? C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {} : {};\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n",
+          "after": "export type $FallthroughProps<C> = $HasFallthroughProps<C> extends true ? C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {} : {};\n// Declared fallthrough keys that no native HTML attribute covers. The tuple\n// check is the identity, but it gives the key walk a root TypeScript caches\n// per component, so a template reuses it instead of re-deriving the list.\n// Without a string index the name filter keeps every key, and `Exclude` over\n// the plain key union is cached per root element across components.\nexport type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/shared_types.rs",
+      "before": {
+        "bytes": 5029,
+        "sha256": "a5c5a4f0c6368eb929eda1f7728b726e14c55f548c4e3e5c4f4193e5418a3376"
+      },
+      "after": {
+        "bytes": 5111,
+        "sha256": "5e1ed22dbdb2c8b92c0f368fcb76594c5c1b00ba40ea42318dbe9df027b7a797"
+      },
+      "hunks": [
+        {
+          "before": "    USAGE_REQUIRED_FALLTHROUGH => (\"$UsageRequiredFallthrough\", \"$UsageRequiredFallthrough\"),\n    USAGE_LIBRARY => (\"$UsageLibrary\", \"$UsageLibrary\"),\n",
+          "after": "    USAGE_REQUIRED_FALLTHROUGH => (\"$UsageRequiredFallthrough\", \"$UsageRequiredFallthrough\"),\n    EXTRA_FALLTHROUGH_KEYS => (\"$ExtraFallthroughKeys\", \"$ExtraFallthroughKeys\"),\n    USAGE_LIBRARY => (\"$UsageLibrary\", \"$UsageLibrary\"),\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-globals.d.ts",
+      "before": {
+        "bytes": 21313,
+        "sha256": "ad98d2b70c6cda3bc0d5f0ae9459f86b103a5ff7d8305a15e03a6c3930b4afae"
+      },
+      "after": {
+        "bytes": 21713,
+        "sha256": "11da7c0c84dad4c686aa61e1043fbc40f57a3099614e5e394b73cd3bbf785060"
+      },
+      "hunks": [
+        {
+          "before": "  function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;\n  function __vForList<const T>(\n",
+          "after": "  function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;\n  // Declared fallthrough keys of a component no native HTML attribute covers;\n  // one instantiation per fallthrough surface serves every usage.\n  type $ExtraFallthroughKeysOf<F> = string extends keyof F\n    ? Exclude<\n        keyof { [K in keyof F as string extends K ? never : K]: unknown },\n        keyof $ComponentGlobalHtmlAttrs\n      >\n    : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs>;\n  function __vForList<const T>(\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "before": {
+        "bytes": 18365,
+        "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+      },
+      "after": {
+        "bytes": 18451,
+        "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
+      },
+      "hunks": [
+        {
+          "before": "    : {};\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [\n",
+          "after": "    : {};\nexport type $ExtraFallthroughKeys<C> = $ExtraFallthroughKeysOf<$FallthroughProps<C>>;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "before": {
+        "bytes": 18365,
+        "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+      },
+      "after": {
+        "bytes": 18451,
+        "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
+      },
+      "hunks": [
+        {
+          "before": "    : {};\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [\n",
+          "after": "    : {};\nexport type $ExtraFallthroughKeys<C> = $ExtraFallthroughKeysOf<$FallthroughProps<C>>;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "before": {
+        "bytes": 18365,
+        "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+      },
+      "after": {
+        "bytes": 18451,
+        "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
+      },
+      "hunks": [
+        {
+          "before": "    : {};\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [\n",
+          "after": "    : {};\nexport type $ExtraFallthroughKeys<C> = $ExtraFallthroughKeysOf<$FallthroughProps<C>>;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 60948,
+        "sha256": "46dfd5ec2ff9c66634e03dfdc3839d3fb2d7862c5c2648c47097836bec90df9e"
+      },
+      "after": {
+        "bytes": 61628,
+        "sha256": "582ac1723cf1aed2d82c3e9a5b90765ed535d0484f6c4794565ab4dc5ed0da98"
+      },
+      "hunks": [
+        {
+          "before": "export type $FallthroughProps<C> = $HasFallthroughProps<C> extends true ? C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {} : {};\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n",
+          "after": "export type $FallthroughProps<C> = $HasFallthroughProps<C> extends true ? C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {} : {};\n// Declared fallthrough keys that no native HTML attribute covers. The tuple\n// check is the identity, but it gives the key walk a root TypeScript caches\n// per component, so a template reuses it instead of re-deriving the list.\n// Without a string index the name filter keeps every key, and `Exclude` over\n// the plain key union is cached per root element across components.\nexport type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 60739,
+        "sha256": "f5bc79746a6c6cbbfc1e17fccca72b9763b192fff4cacc1a1458b9b119722d1b"
+      },
+      "after": {
+        "bytes": 61419,
+        "sha256": "bc18526e1f6608bb4afa4513320a592f5328d5e1797472e4c6469524c4def003"
+      },
+      "hunks": [
+        {
+          "before": "export type $FallthroughProps<C> = $HasFallthroughProps<C> extends true ? C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {} : {};\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n",
+          "after": "export type $FallthroughProps<C> = $HasFallthroughProps<C> extends true ? C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {} : {};\n// Declared fallthrough keys that no native HTML attribute covers. The tuple\n// check is the identity, but it gives the key walk a root TypeScript caches\n// per component, so a template reuses it instead of re-deriving the list.\n// Without a string index the name filter keeps every key, and `Exclude` over\n// the plain key union is cached per root element across components.\nexport type $ExtraFallthroughKeys<C> = [C] extends [unknown] ? $FallthroughProps<C> extends infer F ? string extends keyof F ? Exclude<keyof { [K in keyof F as string extends K ? never : K]: unknown }, keyof $ComponentGlobalHtmlAttrs> : Exclude<keyof F, keyof $ComponentGlobalHtmlAttrs> : never : never;\nexport type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };\n"
+        }
+      ]
+    }
+  ]
+}

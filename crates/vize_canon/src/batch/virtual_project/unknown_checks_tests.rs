@@ -187,7 +187,7 @@ fn unknown_props_reuse_the_program_wide_native_attribute_union() {
     assert_eq!(
         type_declaration(&content, "$AllowedFallthroughAttrs"),
         Some(
-            "  type $AllowedFallthroughAttrs<C, __K = Exclude<keyof { [K in keyof import(\"vize:virtual-ts\").$FallthroughProps<C> as string extends K ? never : K]: unknown }, keyof $PublicComponentAttrs | keyof import(\"vize:virtual-ts\").ComponentGlobalHtmlAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };"
+            "  type $AllowedFallthroughAttrs<C, __K = Exclude<import(\"vize:virtual-ts\").$ExtraFallthroughKeys<C>, keyof $PublicComponentAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };"
         )
     );
     assert_eq!(type_declaration(&content, "$ComponentAttrCamel"), None);
@@ -255,7 +255,7 @@ mod originals {
                 .lines()
                 .find(|line| line.starts_with("  type $AllowedFallthroughAttrs")),
             Some(
-                "  type $AllowedFallthroughAttrs<C, __K = Exclude<keyof { [K in keyof import(\"vize:virtual-ts\").$FallthroughProps<C> as string extends K ? never : K]: unknown }, keyof $PublicComponentAttrs | keyof import(\"vize:virtual-ts\").ComponentGlobalHtmlAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };"
+                "  type $AllowedFallthroughAttrs<C, __K = Exclude<import(\"vize:virtual-ts\").$ExtraFallthroughKeys<C>, keyof $PublicComponentAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };"
             )
         );
         let mut off: Value = serde_json::from_str(CONFIG).unwrap();
@@ -290,7 +290,7 @@ mod originals {
                 .lines()
                 .find(|line| line.starts_with("  type $AllowedFallthroughAttrs")),
             Some(
-                "  type $AllowedFallthroughAttrs<C, __K = Exclude<keyof { [K in keyof import(\"vize:virtual-ts\").$FallthroughProps<C> as string extends K ? never : K]: unknown }, keyof $PublicComponentAttrs | keyof import(\"vize:virtual-ts\").ComponentGlobalHtmlAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };"
+                "  type $AllowedFallthroughAttrs<C, __K = Exclude<import(\"vize:virtual-ts\").$ExtraFallthroughKeys<C>, keyof $PublicComponentAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };"
             )
         );
     }
@@ -305,7 +305,7 @@ mod originals {
                 .lines()
                 .find(|line| line.starts_with("  type $AllowedFallthroughAttrs")),
             Some(
-                "  type $AllowedFallthroughAttrs<C, __K = Exclude<keyof { [K in keyof import(\"vize:virtual-ts\").$FallthroughProps<C> as string extends K ? never : K]: unknown }, keyof $PublicComponentAttrs | keyof import(\"vize:virtual-ts\").ComponentGlobalHtmlAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };"
+                "  type $AllowedFallthroughAttrs<C, __K = Exclude<import(\"vize:virtual-ts\").$ExtraFallthroughKeys<C>, keyof $PublicComponentAttrs>> = [__K] extends [never] ? {} : { [K in __K & PropertyKey]?: unknown };"
             ),
         );
     }
