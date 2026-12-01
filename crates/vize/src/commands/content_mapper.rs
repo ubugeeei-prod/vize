@@ -308,3 +308,6 @@ mod typed_router_tests;
 
 #[cfg(test)]
 mod open_project_cost_tests;
+
+#[cfg(test)]
+mod open_project_read_scope_tests;

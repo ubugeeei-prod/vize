@@ -23,7 +23,7 @@ pub(super) fn compiler_option_dir_exclude(
 }
 
 pub(in crate::commands::check) fn normalize_input_path(path: &Path) -> PathBuf {
-    vize_carton::path::canonicalize_non_verbatim(path)
+    crate::commands::read_scope::normalized(path, vize_carton::path::canonicalize_non_verbatim)
 }
 
 pub(super) fn normalize_walked_path(root: &Path, normalized_root: &Path, path: &Path) -> PathBuf {

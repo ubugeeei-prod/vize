@@ -68,6 +68,11 @@ fn collect_with_serial_budget(
         builder
             .standard_filters(options.respect_ignore_files)
             .hidden(!options.include_hidden);
+        // The working directory only anchors global gitignores. Without
+        // ignore files nothing reads it, so skip the getcwd every build does.
+        if !options.respect_ignore_files {
+            builder.current_dir(first);
+        }
         builder
     };
 

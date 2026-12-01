@@ -1,9 +1,6 @@
 //! Loading, parsing, and `extends`/`references` resolution for `tsconfig.json`.
 
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 use vize_canon::batch::{TsconfigOwnershipCache, TsconfigSourceKind};
@@ -302,7 +299,10 @@ fn push_package_json_tsconfig_candidates(candidates: &mut Vec<PathBuf>, package_
 }
 
 pub(super) fn tracked_read_to_string(path: &Path) -> Result<std::string::String, std::io::Error> {
-    match profile!("cli.check.tsconfig.read", fs::read_to_string(path)) {
+    match profile!(
+        "cli.check.tsconfig.read",
+        crate::commands::read_scope::read_to_string(path)
+    ) {
         Ok(content) => {
             global_profiler().record_fs_read_to_string(content.len());
             Ok(content)
