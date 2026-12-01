@@ -11,7 +11,7 @@ type VizeNativeElements = import("vue").NativeElements;
 type VizeNativeElementNames = Extract<keyof VizeNativeElements, string>;
 
 type VizeComponentNativeAttrNames = {
-  [K in VizeNativeElementNames]: Extract<keyof VizeNativeElements[K], string>;
+  [K in VizeNativeElementNames]: keyof VizeNativeElements[K] & string;
 }[VizeNativeElementNames];
 
 export type VizeComponentGlobalHtmlAttrs =

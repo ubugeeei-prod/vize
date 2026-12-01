@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { beforeNativeAttributeNames } from "../../tools/support/compat/content-mapper/native-attribute-names-transition.ts";
 import { assertDynamicEventArgumentReference } from "../../tools/support/compat/content-mapper/callback-owner-reference.ts";
 import {
   assertCallbackNativeAttributeSource,
@@ -23,7 +24,10 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 test("native callback aliases retain the complete source asset and exact UTF-8 geometry", () => {
-  const current = fs.readFileSync(path.join(root, nativeAttributesPath), "utf8");
+  const current = beforeNativeAttributeNames(
+    nativeAttributesPath,
+    fs.readFileSync(path.join(root, nativeAttributesPath), "utf8"),
+  );
   const previous = current.replace(currentNativeAttributeAliases, previousNativeAttributeAliases);
   assertCallbackNativeAttributeSource(Buffer.from(current));
   for (const changed of [

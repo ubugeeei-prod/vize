@@ -1,0 +1,131 @@
+{
+  "schema": "vize.nativeAttributeNamesSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-global-attributes.d.ts.txt",
+      "before": {
+        "bytes": 675,
+        "sha256": "d6d9a045d67eb75182f5009c6f587b2a0b4b36c3ab050927c1fd9b0d863d4b55"
+      },
+      "after": {
+        "bytes": 667,
+        "sha256": "64bb0805fd8f7bee3a3dc0e4df7a6bff39840975e68b4e93a6f9991d2739cfe2"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: Extract<keyof $NativeElements[K], string> }[$ComponentNativeElementNames];",
+          "after": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-globals.d.ts",
+      "before": {
+        "bytes": 21713,
+        "sha256": "11da7c0c84dad4c686aa61e1043fbc40f57a3099614e5e394b73cd3bbf785060"
+      },
+      "after": {
+        "bytes": 21705,
+        "sha256": "4e80caecbd67ffa05a4fc6ed1f0e1aac80eacaecd449dbc58f41abe9c28b5661"
+      },
+      "hunks": [
+        {
+          "before": "    [K in $ComponentNativeElementNames]: Extract<keyof $NativeElements[K], string>;",
+          "after": "    [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string;"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/content-mapper-helpers.d.ts",
+      "before": {
+        "bytes": 1109,
+        "sha256": "561fd0ad08013b3d2e80eb8255e7a55bfea529ec3f9e4c460b8fd5cbbcec24b0"
+      },
+      "after": {
+        "bytes": 1101,
+        "sha256": "3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86"
+      },
+      "hunks": [
+        {
+          "before": "  [K in VizeNativeElementNames]: Extract<keyof VizeNativeElements[K], string>;",
+          "after": "  [K in VizeNativeElementNames]: keyof VizeNativeElements[K] & string;"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/content-mapper-helpers.d.mts",
+      "before": {
+        "bytes": 1109,
+        "sha256": "561fd0ad08013b3d2e80eb8255e7a55bfea529ec3f9e4c460b8fd5cbbcec24b0"
+      },
+      "after": {
+        "bytes": 1101,
+        "sha256": "3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86"
+      },
+      "hunks": [
+        {
+          "before": "  [K in VizeNativeElementNames]: Extract<keyof VizeNativeElements[K], string>;",
+          "after": "  [K in VizeNativeElementNames]: keyof VizeNativeElements[K] & string;"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/content-mapper-helpers.d.cts",
+      "before": {
+        "bytes": 1109,
+        "sha256": "561fd0ad08013b3d2e80eb8255e7a55bfea529ec3f9e4c460b8fd5cbbcec24b0"
+      },
+      "after": {
+        "bytes": 1101,
+        "sha256": "3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86"
+      },
+      "hunks": [
+        {
+          "before": "  [K in VizeNativeElementNames]: Extract<keyof VizeNativeElements[K], string>;",
+          "after": "  [K in VizeNativeElementNames]: keyof VizeNativeElements[K] & string;"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 61628,
+        "sha256": "582ac1723cf1aed2d82c3e9a5b90765ed535d0484f6c4794565ab4dc5ed0da98"
+      },
+      "after": {
+        "bytes": 61620,
+        "sha256": "7ac6bd8ab1825192832de45c72a838f627cfa9b9e17dd26f368b821631052b8a"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: Extract<keyof $NativeElements[K], string> }[$ComponentNativeElementNames];",
+          "after": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 61419,
+        "sha256": "bc18526e1f6608bb4afa4513320a592f5328d5e1797472e4c6469524c4def003"
+      },
+      "after": {
+        "bytes": 61411,
+        "sha256": "b6b5c90b2f23cff255c7d4b861d14db613e7e17746bf301971e8fbe06acb38e0"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: Extract<keyof $NativeElements[K], string> }[$ComponentNativeElementNames];",
+          "after": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];"
+        }
+      ]
+    }
+  ]
+}

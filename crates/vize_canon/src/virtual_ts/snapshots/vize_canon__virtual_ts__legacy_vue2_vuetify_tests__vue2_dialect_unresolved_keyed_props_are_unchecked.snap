@@ -89,7 +89,7 @@ type $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [
 declare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey, __Map = never>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>, __dom?: $DomElementProp<__Map, __Tag, __Prop>): void;
 type $ComponentAttrCamel<S extends string> = S extends `${infer __H}-${infer __T}` ? `${__H}${Capitalize<$ComponentAttrCamel<__T>>}` : S;
 type $ComponentNativeElementNames = Extract<keyof $NativeElements, string>;
-type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: Extract<keyof $NativeElements[K], string> }[$ComponentNativeElementNames];
+type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];
 type $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };
 declare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;
 declare function __vForList<const T>(source: T): T extends number ? [item: number, key: number][] : T extends string ? [item: string, key: number][] : T extends readonly any[] ? (T extends readonly (infer U)[] ? [item: U, key: number] : never)[] : T extends Iterable<any> ? (T extends Iterable<infer U> ? [item: U, key: number] : never)[] : [item: T[keyof T], key: keyof T extends string ? keyof T : `${keyof T & (string | number)}`, index: number][];type $DirectiveHook<D, H = Extract<D[keyof D & ('created' | 'beforeMount' | 'mounted' | 'beforeUpdate' | 'updated' | 'beforeUnmount' | 'unmounted')], (...args: any[]) => any>> = D extends (...args: any[]) => any ? D : [H] extends [never] ? (el: unknown, binding: { value?: unknown; arg?: unknown; modifiers?: unknown }, ...args: any[]) => void : H;
@@ -132,7 +132,7 @@ function __setup() {
 
 defineProps<Props>()
 
-  // @vize-map: 16554:16577 -> 0:76
+  // @vize-map: 16546:16569 -> 0:76
 
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {
@@ -174,13 +174,13 @@ defineProps<Props>()
 
   // Undefined references from template:
   void (__vize_keyed_template_context.isMini);
-  // @vize-map: 18545:18551 -> 8:14
+  // @vize-map: 18537:18543 -> 8:14
   void (__vize_keyed_template_context.hideDetails);
-  // @vize-map: 18628:18639 -> 21:32
+  // @vize-map: 18620:18631 -> 21:32
   void (__vize_keyed_template_context.chips);
-  // @vize-map: 18717:18722 -> 39:44
+  // @vize-map: 18709:18714 -> 39:44
   void (__vize_keyed_template_context.width);
-  // @vize-map: 18800:18805 -> 51:56
+  // @vize-map: 18792:18797 -> 51:56
 
   // Reference setup bindings (used in template/CSS v-bind)
   void mini;

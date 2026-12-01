@@ -331,7 +331,7 @@ declare global {
     : S;
   type $ComponentNativeElementNames = Extract<keyof $NativeElements, string>;
   type $ComponentNativeAttrNames = {
-    [K in $ComponentNativeElementNames]: Extract<keyof $NativeElements[K], string>;
+    [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string;
   }[$ComponentNativeElementNames];
   type $ComponentGlobalHtmlAttrs =
     $IsAny<$NativeElements> extends true
