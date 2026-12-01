@@ -11,6 +11,7 @@
 //! for one still running waits for it instead of transforming the file again.
 //! Everything else, such as an unsaved buffer, takes the ordinary path.
 
+use std::collections::VecDeque;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -40,6 +41,18 @@ struct Cache<S> {
     projects: FxHashMap<CompactString, Project<S>>,
     next_token: u64,
     ready_bytes: usize,
+    /// Every stored reply in the order it was stored, oldest first. A reply
+    /// a request took or a project change dropped stays listed until it
+    /// would have aged out, and is then skipped.
+    stored: VecDeque<Stored>,
+}
+
+/// Where one stored reply lives, and when its file was read.
+struct Stored {
+    read_at: Instant,
+    handle: CompactString,
+    token: u64,
+    file_name: CompactString,
 }
 
 struct Project<S> {
@@ -107,6 +120,7 @@ impl<S: Clone> Speculation<S> {
                 projects: FxHashMap::default(),
                 next_token: 0,
                 ready_bytes: 0,
+                stored: VecDeque::new(),
             }),
             max_age,
             max_ready_bytes,
@@ -121,31 +135,36 @@ impl<S: Clone> Speculation<S> {
 
     /// Start prefetching for a project being opened, replacing whatever an
     /// earlier open of the same handle left. `None` when nothing may be
-    /// prefetched.
+    /// prefetched. Other projects' entries are left alone, so an open costs
+    /// the same however many projects came before it; replies age out as
+    /// new ones are stored.
     pub(super) fn open(&self, handle: &str, code_selectors: bool) -> Option<u64> {
         let mut cache = self.lock();
-        cache.forget(handle);
-        cache.sweep(self.max_age);
-        if self.max_project_files == 0 {
-            return None;
-        }
-        cache.next_token += 1;
-        let token = cache.next_token;
-        cache.projects.insert(
-            handle.into(),
-            Project {
-                token,
-                code_selectors,
-                settings: None,
-                unconfigured: Vec::new(),
-                files: FxHashMap::default(),
-            },
-        );
-        Some(token)
+        let replaced = cache.forget(handle);
+        let token = (self.max_project_files != 0).then(|| {
+            cache.next_token += 1;
+            let token = cache.next_token;
+            cache.projects.insert(
+                handle.into(),
+                Project {
+                    token,
+                    code_selectors,
+                    settings: None,
+                    unconfigured: Vec::new(),
+                    files: FxHashMap::default(),
+                },
+            );
+            token
+        });
+        // The replaced entries, and their replies, are freed after unlocking.
+        drop(cache);
+        drop(replaced);
+        token
     }
 
     pub(super) fn close(&self, handle: &str) {
-        self.lock().forget(handle);
+        let closed = self.lock().forget(handle);
+        drop(closed);
     }
 
     /// Queue the listed `files` of the project opened as `token`. They are
@@ -251,22 +270,35 @@ impl<S: Clone> Speculation<S> {
         let Some(frame) = frame else {
             return (Vec::new(), None);
         };
-        if cache.ready_bytes + frame.len() > self.max_ready_bytes {
-            cache.sweep(self.max_age);
+        let length = frame.len();
+        let stale = cache.sweep(self.max_age);
+        let rejected = if cache.ready_bytes + length <= self.max_ready_bytes
+            && let Some(project) = cache.project_mut(&ticket.handle, ticket.token)
+        {
+            project.files.insert(
+                ticket.file_name.clone(),
+                Entry::Ready {
+                    content,
+                    read_at,
+                    frame,
+                },
+            );
+            None
+        } else {
+            Some(frame)
+        };
+        if rejected.is_none() {
+            cache.ready_bytes += length;
+            cache.stored.push_back(Stored {
+                read_at,
+                handle: ticket.handle.clone(),
+                token: ticket.token,
+                file_name: ticket.file_name.clone(),
+            });
         }
-        if cache.ready_bytes + frame.len() <= self.max_ready_bytes {
-            cache.ready_bytes += frame.len();
-            if let Some(project) = cache.project_mut(&ticket.handle, ticket.token) {
-                project.files.insert(
-                    ticket.file_name.clone(),
-                    Entry::Ready {
-                        content,
-                        read_at,
-                        frame,
-                    },
-                );
-            }
-        }
+        // Stale and rejected replies are freed after unlocking.
+        drop(cache);
+        drop((stale, rejected));
         (Vec::new(), None)
     }
 
@@ -365,28 +397,54 @@ impl<S> Cache<S> {
             .get_mut(&ticket.file_name)
     }
 
-    fn forget(&mut self, handle: &str) {
-        if let Some(project) = self.projects.remove(handle) {
-            for entry in project.files.values() {
-                if let Entry::Ready { frame, .. } = entry {
-                    self.ready_bytes -= frame.len();
-                }
+    /// Take `handle`'s project out of the cache. The caller frees it, after
+    /// releasing the lock.
+    #[must_use]
+    fn forget(&mut self, handle: &str) -> Option<Project<S>> {
+        let project = self.projects.remove(handle)?;
+        for entry in project.files.values() {
+            if let Entry::Ready { frame, .. } = entry {
+                self.ready_bytes -= frame.len();
             }
         }
+        Some(project)
     }
 
-    /// Drop replies too old to serve any request.
-    fn sweep(&mut self, max_age: Duration) {
-        let mut freed = 0;
-        for project in self.projects.values_mut() {
-            project.files.retain(|_, entry| match entry {
-                Entry::Ready { read_at, frame, .. } if read_at.elapsed() >= max_age => {
-                    freed += frame.len();
-                    false
-                }
-                _ => true,
-            });
+    /// Take out the replies too old to serve any request, oldest first, until
+    /// the oldest one left is still fresh. The caller frees them, after
+    /// releasing the lock. One clock read, and nothing to do while no reply
+    /// is held.
+    #[must_use]
+    fn sweep(&mut self, max_age: Duration) -> Vec<Vec<u8>> {
+        let mut stale = Vec::new();
+        if self.stored.is_empty() {
+            return stale;
         }
-        self.ready_bytes -= freed;
+        let now = Instant::now();
+        while let Some(oldest) = self.stored.front()
+            && now.saturating_duration_since(oldest.read_at) >= max_age
+        {
+            let Some(Stored {
+                read_at,
+                handle,
+                token,
+                file_name,
+            }) = self.stored.pop_front()
+            else {
+                break;
+            };
+            let Some(project) = self.project_mut(&handle, token) else {
+                continue;
+            };
+            if matches!(
+                project.files.get(&file_name),
+                Some(Entry::Ready { read_at: stored, .. }) if *stored == read_at
+            ) && let Some(Entry::Ready { frame, .. }) = project.files.remove(&file_name)
+            {
+                self.ready_bytes -= frame.len();
+                stale.push(frame);
+            }
+        }
+        stale
     }
 }
