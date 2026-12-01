@@ -270,7 +270,7 @@ void test("the entire original action refuses all four 5xx before extraction", (
     });
   }
 });
-for (const http of ["500", "502", "503", "504"]) {
+for (const http of ["500", "502", "503", "504", "618"]) {
   void test("only curl22 HTTP" + http + " uses one same-byte API route", () => {
     withRun({ primaryHttp: http }, (observed) => {
       accepted(observed, 2);
