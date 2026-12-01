@@ -5,6 +5,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { artifactName, LAUNCHER_NAME, platformOf } from "../../tools/support/github/native-cli.ts";
 import {
   assertPackageOutput,
   checkBuildReceipt,
@@ -54,10 +55,20 @@ void test("all eight controlled native artifacts retain one exact provider inven
         JSON.stringify(receipt),
       );
     }
+    // Release bindings now share their archive with the npm CLI and launcher.
+    fs.mkdirSync(path.join(artifacts, "cli"));
+    fs.mkdirSync(path.join(artifacts, "launcher"));
+    for (const target of Object.keys(targets))
+      fs.writeFileSync(path.join(artifacts, "cli", artifactName(platformOf(target))), "CLI");
+    fs.writeFileSync(path.join(artifacts, "launcher", LAUNCHER_NAME), "launcher");
     for (const target of Object.keys(targets)) {
       const stage = path.join(temporary, target);
       const receipt = stageProvider(root, artifacts, stage, source, target);
       assert.equal(receipt.targetPlatform, targets[target].platform);
+      assert.deepEqual(
+        fs.readdirSync(stage).sort(),
+        [...providerFiles, targets[target].node, "build.json", "provider.json"].sort(),
+      );
       assert.deepEqual(
         fs.readdirSync(stage).filter((name) => name.endsWith(".node")),
         [targets[target].node],
@@ -69,6 +80,43 @@ void test("all eight controlled native artifacts retain one exact provider inven
           fs.readFileSync(path.join(stage, name)),
           fs.readFileSync(path.join(root, "npm/native", name)),
         );
+    }
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true });
+  }
+});
+void test("companion artifacts reject foreign files, nested directories and symlinks", () => {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vize-provider-companions-"));
+  try {
+    const target = "x86_64-unknown-linux-gnu";
+    const { image, receipt } = artifact(target);
+    const artifacts = path.join(temporary, "artifacts");
+    fs.mkdirSync(artifacts);
+    fs.writeFileSync(path.join(artifacts, receipt.nodeFile), image);
+    fs.writeFileSync(path.join(artifacts, `build-receipt.${target}.json`), JSON.stringify(receipt));
+    const invalid = ["foreign", "cli/foreign", "launcher/foreign", "cli/nested"];
+    for (const name of invalid) {
+      const file = path.join(artifacts, name);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      if (name.endsWith("nested")) fs.mkdirSync(file);
+      else fs.writeFileSync(file, "foreign");
+      assert.throws(
+        () => stageProvider(root, artifacts, path.join(temporary, "stage"), source, target),
+        /Unexpected native artifact/,
+      );
+      fs.rmSync(file, { recursive: true });
+    }
+    if (process.platform !== "win32") {
+      for (const name of ["cli", `launcher/${LAUNCHER_NAME}`]) {
+        const file = path.join(artifacts, name);
+        fs.rmSync(file, { recursive: true, force: true });
+        fs.symlinkSync(artifacts, file);
+        assert.throws(
+          () => stageProvider(root, artifacts, path.join(temporary, "stage"), source, target),
+          /Expected artifact directory|Unexpected native artifact/,
+        );
+        fs.unlinkSync(file);
+      }
     }
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { artifactName, LAUNCHER_NAME, platformOf } from "../../github/native-cli.ts";
 
 export const targets: Record<string, { platform: string; node: string }> = {
   "x86_64-apple-darwin": { platform: "darwin-x64", node: "vize-vitrine.darwin-x64.node" },
@@ -130,8 +131,24 @@ export function stageProvider(
   const knownArtifacts = new Set(
     Object.entries(targets).flatMap(([rust, spec]) => [spec.node, `build-receipt.${rust}.json`]),
   );
-  for (const entry of fs.readdirSync(artifactDir))
-    assert(knownArtifacts.has(entry), `Unexpected native artifact: ${entry}`);
+  // The release archive also carries npm executables. Validate their bounded
+  // inventory without adding them to the extension's native provider closure.
+  const companions: Record<string, Set<string>> = {
+    cli: new Set(Object.keys(targets).map((rust) => artifactName(platformOf(rust)))),
+    launcher: new Set([LAUNCHER_NAME]),
+  };
+  for (const entry of fs.readdirSync(artifactDir)) {
+    if (knownArtifacts.has(entry)) continue;
+    assert(Object.hasOwn(companions, entry), `Unexpected native artifact: ${entry}`);
+    const directory = path.join(artifactDir, entry);
+    const stat = fs.lstatSync(directory);
+    assert(stat.isDirectory() && !stat.isSymbolicLink(), `Expected artifact directory: ${entry}`);
+    for (const file of fs.readdirSync(directory, { withFileTypes: true }))
+      assert(
+        file.isFile() && companions[entry].has(file.name),
+        `Unexpected native artifact: ${entry}/${file.name}`,
+      );
+  }
   const version = readJson(path.join(root, "npm/typescript-plugin/package.json")).version;
   const nativeVersion = readJson(path.join(root, "npm/native/package.json")).version;
   assert.equal(version, nativeVersion, "Adapter and native package versions differ");
