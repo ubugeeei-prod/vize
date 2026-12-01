@@ -1,0 +1,48 @@
+{
+  "schema": "vize.declaration-fallthrough-key-witness-successor.v1",
+  "qualificationCredit": false,
+  "outputs": [
+    {
+      "path": "crates/vize/tests/snapshots/integration__check_cli__check_can_emit_declarations_slot_reexport.snap",
+      "before": {
+        "sha256": "54c94256134d5788ed0af1a4020f586a9dd3d71f332d7a343cfa7f08bcd202b3",
+        "bytes": 17673
+      },
+      "after": {
+        "sha256": "93e4a60feeee2c10530f4a582558a5c997109a440643b6e865011f7fde70b24a",
+        "bytes": 17795
+      },
+      "edits": [
+        {
+          "before": "unknown };\\n\\nexport type {",
+          "after": "unknown };\\ntype $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\\n\\nexport type {"
+        },
+        {
+          "before": "$ComponentGlobalHtmlAttrs };",
+          "after": "$ComponentGlobalHtmlAttrs, $FallthroughKeyWitness };"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js_slot_reexport.snap",
+      "before": {
+        "sha256": "e3d3895cb143a916cd959143a92cccdc2ef15d23e4375f69d2a61de93b7c8964",
+        "bytes": 17922
+      },
+      "after": {
+        "sha256": "83e6515dcb70de30b604881b2e72d7165468a194eb4bba6b010e973910872d13",
+        "bytes": 18044
+      },
+      "edits": [
+        {
+          "before": "unknown };\\n\\nexport type {",
+          "after": "unknown };\\ntype $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\\n\\nexport type {"
+        },
+        {
+          "before": "$ComponentGlobalHtmlAttrs };",
+          "after": "$ComponentGlobalHtmlAttrs, $FallthroughKeyWitness };"
+        }
+      ]
+    }
+  ]
+}

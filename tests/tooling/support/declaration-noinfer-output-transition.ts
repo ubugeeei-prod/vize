@@ -18,6 +18,7 @@ import {
 } from "../../../tools/support/compat/content-mapper/jsx-union-spread-transition.ts";
 
 import { runtimeSpecifierOutputTransition } from "./declaration-runtime-specifier-output-transition.ts";
+import { fallthroughKeyWitnessOutputTransition } from "./declaration-fallthrough-key-witness-output-transition.ts";
 
 type Identity = { sha256: string; bytes: number };
 type Output = {
@@ -66,16 +67,28 @@ export function noinferOutputTransition(current: Buffer, direction: "forward" | 
     return noinferOnly(
       withDefaultsUndefined(
         jsxUnionSpread(
-          jsxRequiredKeys(runtimeSpecifierOutputTransition(current, "inverse"), "inverse"),
+          jsxRequiredKeys(
+            runtimeSpecifierOutputTransition(
+              fallthroughKeyWitnessOutputTransition(current, "inverse"),
+              "inverse",
+            ),
+            "inverse",
+          ),
           "inverse",
         ),
         "inverse",
       ),
       direction,
     );
-  return runtimeSpecifierOutputTransition(
-    jsxRequiredKeys(
-      jsxUnionSpread(withDefaultsUndefined(noinferOnly(current, direction), "forward"), "forward"),
+  return fallthroughKeyWitnessOutputTransition(
+    runtimeSpecifierOutputTransition(
+      jsxRequiredKeys(
+        jsxUnionSpread(
+          withDefaultsUndefined(noinferOnly(current, direction), "forward"),
+          "forward",
+        ),
+        "forward",
+      ),
       "forward",
     ),
     "forward",
