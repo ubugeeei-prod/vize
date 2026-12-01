@@ -58,7 +58,7 @@ download_rust_script() (
         }
         break
         ;;
-      22:500|22:502|22:503|22:504)
+      22:500|22:502|22:503|22:504|22:618)
         download_via_api || {
           download_api_status=$?
           printf 'rust-script API download failed: curl=%s URL=%s; deferring to source install\n' \
