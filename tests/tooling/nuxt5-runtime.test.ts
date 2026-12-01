@@ -140,7 +140,7 @@ void test("Nuxt runtime ownership and frozen consumer inputs trigger the existin
 void test("the additional Node 26 consumer follows the unchanged source pack and original Nuxt checks", () => {
   assert.deepEqual(Object.keys(workflow.jobs), ["nuxt3-module-build"]);
   assert.equal(job["runs-on"], "blacksmith-32vcpu-ubuntu-2404");
-  assert.equal(job["timeout-minutes"], 15);
+  assert.equal(job["timeout-minutes"], 20);
   const reportedNode = step("Use the reported Node version for the additional Nuxt 5 consumer");
   assert.equal(reportedNode.uses, "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38");
   assert.equal(reportedNode.with?.["node-version"], "26.13.0");
