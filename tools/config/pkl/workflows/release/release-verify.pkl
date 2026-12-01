@@ -141,7 +141,10 @@ jobs {
     uses = "./.github/workflows/published-fresh-project.yml"
     with {
       version = "${{ inputs.version }}"
-      source_ref = "${{ inputs.tag }}"
+      // A tag can predate a verifier newly added to this workflow. Keep
+      // verifier code and fixtures on the exact workflow revision; the
+      // package under test still comes only from inputs.version on public npm.
+      source_ref = "${{ github.workflow_sha }}"
     }
     permissions { contents = "read" }
   }

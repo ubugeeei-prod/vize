@@ -207,7 +207,8 @@ test("release verification calls the public host matrix after npm propagation", 
   assert.equal(job.uses, "./.github/workflows/published-fresh-project.yml");
   assert.deepEqual(job.with, {
     version: "${{ inputs.version }}",
-    source_ref: "${{ inputs.tag }}",
+    // A newly added verifier need not exist in the release tag.
+    source_ref: "${{ github.workflow_sha }}",
   });
   const windows = releaseVerify.jobs["verify-windows-js-config"]!;
   assert.equal(windows.needs, "verify-npm");

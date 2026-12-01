@@ -127,7 +127,7 @@ jobs:
     uses: ./.github/workflows/published-fresh-project.yml
     with:
       version: ${{ inputs.version }}
-      source_ref: ${{ inputs.tag }}
+      source_ref: ${{ github.workflow_sha }}
     permissions: { contents: read }
 
   # Gates nothing: fresh, migrated and monorepo projects configured only by
