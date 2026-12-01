@@ -295,10 +295,49 @@ fn included_sources_follow_file_symlinks_and_skip_dangling_ones() {
     std::os::unix::fs::symlink(base.join("src/real.ts"), base.join("src/linked.ts")).unwrap();
     std::os::unix::fs::symlink(base.join("src/missing.ts"), base.join("src/dangling.ts")).unwrap();
 
-    let sources = super::included_sources(&base.join("tsconfig.json"), &base);
+    let sources = super::included_sources(&base.join("tsconfig.json"), &base, None);
     // A file symlink canonicalizes to its target, so it collapses into it.
     assert_eq!(
         sources,
         [base.join("src/App.vue"), base.join("src/real.ts")]
+    );
+}
+
+/// Programs of one check share a walk of their root; each still matches only
+/// its own `include`, exactly as a walk of its own would.
+#[cfg(unix)]
+#[test]
+fn shared_source_walks_match_each_config_like_a_private_walk() {
+    let root = tempfile::tempdir().unwrap();
+    let base = normalized(root.path());
+    for package in ["web", "kit"] {
+        std::fs::create_dir_all(base.join(package).join("src/nested")).unwrap();
+        write(
+            &base.join(package),
+            "tsconfig.json",
+            r#"{"include":["src/**/*.ts","src/**/*.vue"]}"#,
+        );
+        write(&base.join(package).join("src"), "main.ts", "export {};\n");
+        write(
+            &base.join(package).join("src/nested"),
+            "Card.vue",
+            "<template />\n",
+        );
+    }
+    std::os::unix::fs::symlink(base.join("kit/src/main.ts"), base.join("web/src/kit.ts")).unwrap();
+    let walks = super::IncludedSourceWalks::default();
+    for package in ["web", "kit", "web"] {
+        let config = base.join(package).join("tsconfig.json");
+        let shared = super::included_sources(&config, &base, Some(&walks));
+        assert_eq!(shared, super::included_sources(&config, &base, None));
+        assert!(!shared.is_empty());
+    }
+    // The linked file matches as its target, which `web` does not include.
+    assert_eq!(
+        super::included_sources(&base.join("web/tsconfig.json"), &base, Some(&walks)),
+        [
+            base.join("web/src/main.ts"),
+            base.join("web/src/nested/Card.vue"),
+        ]
     );
 }

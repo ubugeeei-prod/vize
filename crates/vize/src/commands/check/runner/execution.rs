@@ -37,6 +37,8 @@ pub(super) struct CheckerSettings {
     pub(super) check_template_bindings: bool,
     pub(super) check_emits: bool,
     pub(super) quiet: bool,
+    /// One walk of each project root serves every program of the run.
+    pub(super) included_source_walks: vize_canon::IncludedSourceWalks,
 }
 
 pub(super) struct ProgramExecution {
@@ -284,6 +286,7 @@ pub(super) fn prepare_program(
         settings.check_emits,
     );
     checker.set_package_route_resolver(input.package_route_resolver);
+    checker.set_included_source_walks(settings.included_source_walks.clone());
     checker.set_package_routes(input.package_routes);
     checker.set_foreign_declarations(input.foreign_declarations);
     checker.set_ambient_vue_template_ref(

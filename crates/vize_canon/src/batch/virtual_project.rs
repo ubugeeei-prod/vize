@@ -133,10 +133,10 @@ mod included_sources;
 mod tsconfig_gen;
 pub use tsconfig_gen::{
     CompilerConfigurationAttempt, CompilerConfigurationSnapshot, CompilerOptionsSnapshot,
-    ConfigurationObservations, TsconfigOwnershipCache, TsconfigOwnershipOptions,
-    TsconfigOwnershipSnapshot, TsconfigSourceKind, TsconfigWildcard, TsconfigWildcardUsage,
-    UnresolvedExtends, snapshot_tsconfig_compiler_options, snapshot_tsconfig_vue_compiler_options,
-    snapshot_tsconfig_vue_target,
+    ConfigurationObservations, IncludedSourceWalks, TsconfigOwnershipCache,
+    TsconfigOwnershipOptions, TsconfigOwnershipSnapshot, TsconfigSourceKind, TsconfigWildcard,
+    TsconfigWildcardUsage, UnresolvedExtends, snapshot_tsconfig_compiler_options,
+    snapshot_tsconfig_vue_compiler_options, snapshot_tsconfig_vue_target,
 };
 mod tsconfig_paths;
 // The Corsa session key (P5-8) digests the same `extends` chain.
@@ -281,6 +281,8 @@ pub struct VirtualProject {
     foreign_sources: FxHashSet<PathBuf>,
     /// Mirror paths of those declarations; program members like any input.
     foreign_declaration_files: FxHashSet<PathBuf>,
+    /// Source walks shared with the other programs of one check.
+    included_source_walks: Option<IncludedSourceWalks>,
 
     /// Caller-selected source roots eligible for declaration output. Inferred
     /// package dependencies participate in checking but must not be published

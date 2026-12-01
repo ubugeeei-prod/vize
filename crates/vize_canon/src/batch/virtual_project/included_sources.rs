@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use rayon::prelude::*;
 use vize_carton::FxHashSet;
 
-use super::VirtualProject;
+use super::{IncludedSourceWalks, VirtualProject};
 use crate::batch::error::CorsaResult;
 
 impl VirtualProject {
@@ -14,9 +14,20 @@ impl VirtualProject {
         let Some(tsconfig) = self.resolved_tsconfig_path() else {
             return Ok(());
         };
-        let included =
-            super::tsconfig_gen::references::included_sources(&tsconfig, &self.project_root);
+        let included = vize_carton::profile!(
+            "canon.project.included_sources",
+            super::tsconfig_gen::references::included_sources(
+                &tsconfig,
+                &self.project_root,
+                self.included_source_walks.as_ref(),
+            )
+        );
         self.register_unregistered_sources(included)
+    }
+
+    /// Share `include` source walks with the other programs of one check.
+    pub fn set_included_source_walks(&mut self, walks: IncludedSourceWalks) {
+        self.included_source_walks = Some(walks);
     }
 
     pub(crate) fn adopt_diagnostic_sources(

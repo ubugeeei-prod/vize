@@ -51,6 +51,7 @@ impl VirtualProject {
             diagnostic_paths: FxHashSet::default(),
             foreign_sources: FxHashSet::default(),
             foreign_declaration_files: FxHashSet::default(),
+            included_source_walks: None,
             declaration_roots: None,
             virtual_ts_check_options: VirtualTsCheckOptions::default(),
             typed_router: Default::default(),

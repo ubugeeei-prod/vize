@@ -319,6 +319,12 @@ impl BatchTypeChecker {
         self.project.ensure_included_sources()
     }
 
+    /// Share `include` source walks with the other programs of one check, so
+    /// each project root is walked once per run.
+    pub fn set_included_source_walks(&mut self, walks: crate::batch::IncludedSourceWalks) {
+        self.project.set_included_source_walks(walks);
+    }
+
     /// Register diagnosed paths that exist as project sources and were never
     /// mirrored. `node_modules` paths stay out; TypeScript loads those itself.
     pub fn adopt_diagnostic_sources(

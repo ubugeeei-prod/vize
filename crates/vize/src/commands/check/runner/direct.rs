@@ -151,6 +151,7 @@ pub(crate) fn run_direct(args: &CheckArgs) {
             && !args.no_check_template_bindings,
         check_emits: config.type_checker.check_emits && !args.no_check_emits,
         quiet: args.quiet,
+        included_source_walks: vize_canon::IncludedSourceWalks::default(),
     };
     let validate_inputs = !args.patterns.is_empty() && invocation_tsconfig_path.is_some();
     let mut only_excluded_explicit_inputs = !candidates.is_empty();
