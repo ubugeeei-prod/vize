@@ -59,11 +59,7 @@ const tabs: { id: number }[] = []
     let snapshot = snapshot.expect("type-check the component key project");
 
     assert_eq!(snapshot.len(), 2, "{snapshot:#?}");
-    for ((file, _, message), line) in snapshot.iter().zip([8, 9]) {
-        assert_eq!(file.as_str(), "src/Component.vue");
-        assert!(message.starts_with(&format!("{line}:")), "{message}");
-        assert!(message.contains("not assignable"), "{message}");
-    }
+    insta::assert_debug_snapshot!("component_key_value_contract", snapshot);
 }
 
 /// The Vue 2 dialect never resolves a prop through Vue 3's element table, so the

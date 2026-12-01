@@ -154,6 +154,7 @@ fn component_keys_preserve_the_exact_optional_vnode_contract() {
     if resolve_test_tsgo_binary().is_none() {
         return;
     }
+    let mut by_option = Vec::new();
     for exact in [true, false] {
         let root = create_project_case(
             &format!("component-key-exact-optional-{exact}-14226"),
@@ -178,12 +179,9 @@ fn component_keys_preserve_the_exact_optional_vnode_contract() {
             if exact { 2 } else { 0 },
             "{diagnostics:#?}"
         );
-        for ((file, _, message), line) in diagnostics.iter().zip([6, 7]) {
-            assert_eq!(file.as_str(), "src/List.vue");
-            assert!(message.starts_with(&format!("{line}:")), "{message}");
-            assert!(message.contains("exactOptionalPropertyTypes"), "{message}");
-        }
+        by_option.push((exact, diagnostics));
     }
+    insta::assert_debug_snapshot!("component_key_exact_optional", by_option);
 }
 
 /// The shapes that must stay silent under the option. Each one would be a false

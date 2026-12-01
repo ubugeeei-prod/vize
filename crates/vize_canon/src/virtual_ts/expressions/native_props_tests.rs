@@ -13,12 +13,17 @@ fn component_key_check_preserves_optional_property_instead_of_indexing_it() {
     let allocator = vize_carton::Allocator::new();
     let (root, summary) = analyze(&allocator, script, template, false);
     let output = generate_virtual_ts(&summary, Some(script), Some(&root), 0);
-    assert!(
-        output
-            .code
-            .contains(r#": Pick<$PublicComponentInputProps, "key"> = { key: (maybe) };"#),
-        "{}",
-        output.code
+    let checks: Vec<_> = output
+        .code
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("const "))
+        .filter(|line| line.starts_with("__vize_native_prop_check_"))
+        .collect();
+    assert_eq!(
+        checks,
+        [
+            r#"__vize_native_prop_check_12: Pick<$PublicComponentInputProps, "key"> = { key: (maybe) };"#
+        ]
     );
 }
 
