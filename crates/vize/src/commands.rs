@@ -27,8 +27,8 @@ pub mod plugin;
 pub mod profile_export;
 mod project_nuxt;
 mod project_ssr;
-#[cfg(feature = "glyph")]
 pub(crate) mod read_scope;
+#[cfg(feature = "glyph")]
 pub mod ready;
 pub mod reduce;
 pub mod repro;
