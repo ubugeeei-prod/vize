@@ -18,6 +18,7 @@ import { prepareMapperPackages, type MapperHosts } from "./typecheck-mapper-host
 import { linkPackage } from "./install-package-files.ts";
 import { snapshotInputs, writeJson } from "./typecheck-owned-pair-evidence.ts";
 import { generateNativeLiteralProject } from "./typecheck-owned-native-literals.ts";
+import { generateComponentInputProject } from "./typecheck-owned-component-inputs.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 export type Workload = {
@@ -59,6 +60,10 @@ export const OWNED_WORKLOADS = [
   { id: "nuxt-10000", sfcs: 10000 },
 ] as const;
 export const FOCUSED_OWNED_WORKLOADS = [
+  { id: "component-inputs-128", sfcs: 2, kind: "giant", componentInputs: 128 },
+  { id: "component-inputs-512", sfcs: 2, kind: "giant", componentInputs: 512 },
+  { id: "component-inputs-2048", sfcs: 2, kind: "giant", componentInputs: 2048 },
+  { id: "component-inputs-8192", sfcs: 2, kind: "giant", componentInputs: 8192 },
   { id: "native-literals-512", sfcs: 1, kind: "giant", nativeLiterals: 512 },
   { id: "native-literals-2048", sfcs: 1, kind: "giant", nativeLiterals: 2048 },
   { id: "native-literals-8192", sfcs: 1, kind: "giant", nativeLiterals: 8192 },
@@ -220,21 +225,23 @@ export function prepareOwnedWorkload(
     writeJson(join(directory, "tsconfig.json"), real.tsconfig);
   } else {
     generated =
-      "nativeLiterals" in specification
-        ? generateNativeLiteralProject(specification.nativeLiterals)
-        : "flatInterpolations" in specification
-          ? generateFlatInterpolationProject(specification.flatInterpolations)
-          : "dynamicUnionPairs" in specification
-            ? generateDynamicUnionListenerProject(specification.dynamicUnionPairs)
-            : generateScaleProject({
-                kind,
-                sfcs: specification.sfcs,
-                seed: 0,
-                plants: true,
-                ...(kind === "giant" && "giantBlocks" in specification
-                  ? { giantBlocks: specification.giantBlocks }
-                  : {}),
-              });
+      "componentInputs" in specification
+        ? generateComponentInputProject(specification.componentInputs)
+        : "nativeLiterals" in specification
+          ? generateNativeLiteralProject(specification.nativeLiterals)
+          : "flatInterpolations" in specification
+            ? generateFlatInterpolationProject(specification.flatInterpolations)
+            : "dynamicUnionPairs" in specification
+              ? generateDynamicUnionListenerProject(specification.dynamicUnionPairs)
+              : generateScaleProject({
+                  kind,
+                  sfcs: specification.sfcs,
+                  seed: 0,
+                  plants: true,
+                  ...(kind === "giant" && "giantBlocks" in specification
+                    ? { giantBlocks: specification.giantBlocks }
+                    : {}),
+                });
     assert.equal(generated.sfcs, specification.sfcs);
     for (const [file, contents] of generated.files) {
       mkdirSync(dirname(join(directory, file)), { recursive: true });
