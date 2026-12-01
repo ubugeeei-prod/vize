@@ -974,6 +974,37 @@
       }
     },
     {
+      "id": "linter/computed-memoization-14228",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "computed-memoization-14228",
+        "files": [
+          {
+            "path": "MemoizedRange.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "69216a9f80d83379204de7f09422a01e6e9c05df6d9e81f84882140d2d6e1c36"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/computed-switch-declared-type",
       "state": "active",
       "targets": [

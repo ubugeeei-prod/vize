@@ -230,9 +230,10 @@ pub(super) fn simple_target_is_external(
     getter: Span,
 ) -> bool {
     match target {
-        SimpleAssignmentTarget::AssignmentTargetIdentifier(id) => {
-            identifier_is_external(id, scoping, getter)
-        }
+        // Rebinding a lexical variable (including a memoization cache) does
+        // not mutate the object it held. Only writes through a member are
+        // side effects under the Vue rule's contract.
+        SimpleAssignmentTarget::AssignmentTargetIdentifier(_) => false,
         SimpleAssignmentTarget::StaticMemberExpression(member) => {
             root_is_external(&member.object, scoping, getter)
         }

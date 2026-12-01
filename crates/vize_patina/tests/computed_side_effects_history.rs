@@ -125,3 +125,32 @@ fn imported_computed_identity_and_external_write_controls() {
         assert_eq!(actual.diagnostics.len(), errors, "{source}: {actual:#?}");
     }
 }
+
+#[test]
+fn reported_plain_binding_memoization_is_clean() {
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/linter/computed-memoization-14228/MemoizedRange.vue.txt"
+    );
+    let actual = linter().lint_sfc(source, "MemoizedRange.vue");
+    assert!(actual.diagnostics.is_empty(), "{actual:#?}");
+}
+
+#[test]
+fn lexical_updates_are_clean_while_member_mutations_still_report() {
+    for (body, errors) in [
+        ("return last++", 0),
+        ("return ++last", 0),
+        ("return last += 1", 0),
+        ("return state.value = 2", 1),
+        ("return state.value++", 1),
+        ("return items.value.reverse()", 1),
+        ("return items.value[0] = 2", 1),
+    ] {
+        let source = format!(
+            "<script setup>import {{computed,ref}} from 'vue';let last=0;\
+             const state=ref(0);const items=ref([1]);computed(()=>{{{body}}})</script>"
+        );
+        let actual = linter().lint_sfc(&source, "MemoizationControl.vue");
+        assert_eq!(actual.diagnostics.len(), errors, "{body}: {actual:#?}");
+    }
+}
