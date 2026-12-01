@@ -3,3 +3,7 @@ type $ComponentNativeElementNames = Extract<keyof $NativeElements, string>;
 type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];
 type $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };
 declare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;
+// The key witness of a generic export's fallthrough surface. Shared, it is
+// computed once per surface instead of once per generic instantiation; the
+// tuple element carries no alias name, so diagnostics still print its keys.
+type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];

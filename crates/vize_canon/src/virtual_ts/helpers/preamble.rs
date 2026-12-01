@@ -75,7 +75,7 @@ macro_rules! vue_type_helpers_text {
 
 macro_rules! content_mapper_type_helpers_text {
     ($types:expr, $module:expr) => {
-        concat!($types, include_str!("declarations/native-elements.d.ts.txt"), "import type { VizeComponentAttrCamel as $ComponentAttrCamel, VizeComponentGlobalHtmlAttrs as $ComponentGlobalHtmlAttrs } from \"", $module, "\";\n", v_for_list_decls_text!(), directive_helpers_text!())
+        concat!($types, include_str!("declarations/native-elements.d.ts.txt"), "import type { VizeComponentAttrCamel as $ComponentAttrCamel, VizeComponentGlobalHtmlAttrs as $ComponentGlobalHtmlAttrs, VizeFallthroughKeyWitness as $FallthroughKeyWitness } from \"", $module, "\";\n", v_for_list_decls_text!(), directive_helpers_text!())
     };
 }
 
@@ -139,4 +139,5 @@ pub const DECLARATION_HELPERS_DTS: &str = concat!(
     // Generic component signatures name this; emitted declarations keep it
     // open instead of depending on Vue's `NativeElements` (native_props.rs).
     "type $ComponentGlobalHtmlAttrs = { [key: string]: unknown };\n",
+    "type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n",
 );

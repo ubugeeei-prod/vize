@@ -9,12 +9,12 @@
   "successor": {
     "path": "successor-wrapper-props/projection-record.txt",
     "bytes": 2234,
-    "sha256": "1b28322c5a4cebd8a2a9ec87aef060d4763fb58cef35d44902d512e37e364f73"
+    "sha256": "551d91a06464dbb86382dd8a6dca843b88ba7edb9844ba0c48986da138c62b3c"
   },
   "delta": {
-    "canonGeneratedTextBytes": -8,
-    "contentMapperGeneratedTextBytes": 30,
-    "maestroGeneratedTextBytes": -8,
+    "canonGeneratedTextBytes": 318,
+    "contentMapperGeneratedTextBytes": 356,
+    "maestroGeneratedTextBytes": 318,
     "contentMapperMappings": 0,
     "contentMapperAuthoredHits": 0
   },

@@ -1,0 +1,152 @@
+{
+  "schema": "vize.fallthroughKeyWitnessSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-global-attributes.d.ts.txt",
+      "before": {
+        "bytes": 667,
+        "sha256": "64bb0805fd8f7bee3a3dc0e4df7a6bff39840975e68b4e93a6f9991d2739cfe2"
+      },
+      "after": {
+        "bytes": 993,
+        "sha256": "c43243394ca53229601c3fa18cbf93485aa3a1fabe0537b884a59457363128e6"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "// The key witness of a generic export's fallthrough surface. Shared, it is\n// computed once per surface instead of once per generic instantiation; the\n// tuple element carries no alias name, so diagnostics still print its keys.\ntype $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/preamble.rs",
+      "before": {
+        "bytes": 6130,
+        "sha256": "6594462c0c1e163fde882056a484c0d5edc9e65d45d5f65494c2319975e2e62d"
+      },
+      "after": {
+        "bytes": 6289,
+        "sha256": "868ae482e7e0cc587025c02b3b7c7c690ecc69022924db86fc2ffe6bf35e2575"
+      },
+      "hunks": [
+        {
+          "before": "        concat!($types, include_str!(\"declarations/native-elements.d.ts.txt\"), \"import type { VizeComponentAttrCamel as $ComponentAttrCamel, VizeComponentGlobalHtmlAttrs as $ComponentGlobalHtmlAttrs } from \\\"\", $module, \"\\\";\\n\", v_for_list_decls_text!(), directive_helpers_text!())\n",
+          "after": "        concat!($types, include_str!(\"declarations/native-elements.d.ts.txt\"), \"import type { VizeComponentAttrCamel as $ComponentAttrCamel, VizeComponentGlobalHtmlAttrs as $ComponentGlobalHtmlAttrs, VizeFallthroughKeyWitness as $FallthroughKeyWitness } from \\\"\", $module, \"\\\";\\n\", v_for_list_decls_text!(), directive_helpers_text!())\n"
+        },
+        {
+          "before": "",
+          "after": "    \"type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\\n\",\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-globals.d.ts",
+      "before": {
+        "bytes": 21875,
+        "sha256": "af6a97660f0b30af5f94a8309b0394e54c81300356e84a6a798d7ec9654af4d8"
+      },
+      "after": {
+        "bytes": 22127,
+        "sha256": "67693eb686bcbdfa850eb46e80d66d404c3f97271d157b780ab1769fefe7365c"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "  // The key witness of a generic export's fallthrough surface, computed once\n  // per surface; the tuple element carries no alias name for diagnostics.\n  type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/content-mapper-helpers.d.ts",
+      "before": {
+        "bytes": 1101,
+        "sha256": "3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86"
+      },
+      "after": {
+        "bytes": 1363,
+        "sha256": "9b03dc3eb7914eef206c6d452c48df25732e2e433711668b7ea06dabe5eaf11d"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "// The key witness of a generic export's fallthrough surface, computed once per\n// surface; the tuple element carries no alias name for diagnostics.\nexport type VizeFallthroughKeyWitness<F> = [\n  { [K in keyof F as string extends K ? never : K]?: unknown },\n];\n\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/content-mapper-helpers.d.mts",
+      "before": {
+        "bytes": 1101,
+        "sha256": "3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86"
+      },
+      "after": {
+        "bytes": 1363,
+        "sha256": "9b03dc3eb7914eef206c6d452c48df25732e2e433711668b7ea06dabe5eaf11d"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "// The key witness of a generic export's fallthrough surface, computed once per\n// surface; the tuple element carries no alias name for diagnostics.\nexport type VizeFallthroughKeyWitness<F> = [\n  { [K in keyof F as string extends K ? never : K]?: unknown },\n];\n\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/content-mapper-helpers.d.cts",
+      "before": {
+        "bytes": 1101,
+        "sha256": "3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86"
+      },
+      "after": {
+        "bytes": 1363,
+        "sha256": "9b03dc3eb7914eef206c6d452c48df25732e2e433711668b7ea06dabe5eaf11d"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "// The key witness of a generic export's fallthrough surface, computed once per\n// surface; the tuple element carries no alias name for diagnostics.\nexport type VizeFallthroughKeyWitness<F> = [\n  { [K in keyof F as string extends K ? never : K]?: unknown },\n];\n\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 61770,
+        "sha256": "607b3d47e82e8ba2c2bba6b6455140474ed7f24753e1ecd0283888339300a55e"
+      },
+      "after": {
+        "bytes": 62096,
+        "sha256": "74078efa63d90cd5d00649184891811e313b258d9e465ff6f51581967c1bb96b"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "// The key witness of a generic export's fallthrough surface. Shared, it is\n// computed once per surface instead of once per generic instantiation; the\n// tuple element carries no alias name, so diagnostics still print its keys.\ntype $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 61561,
+        "sha256": "09ca0d796829a82a7e386b6408951ea67f188ea65093a08e5840b7dd4fc28978"
+      },
+      "after": {
+        "bytes": 61887,
+        "sha256": "b722199ce9400ba060ce05fe3c052d9e5fdbb359be5c77fb43161e5a03631075"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "// The key witness of a generic export's fallthrough surface. Shared, it is\n// computed once per surface instead of once per generic instantiation; the\n// tuple element carries no alias name, so diagnostics still print its keys.\ntype $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n"
+        }
+      ]
+    }
+  ]
+}

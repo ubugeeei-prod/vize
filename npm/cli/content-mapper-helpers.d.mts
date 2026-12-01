@@ -23,5 +23,11 @@ export type VizeComponentGlobalHtmlAttrs =
         [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown;
       };
 
+// The key witness of a generic export's fallthrough surface, computed once per
+// surface; the tuple element carries no alias name for diagnostics.
+export type VizeFallthroughKeyWitness<F> = [
+  { [K in keyof F as string extends K ? never : K]?: unknown },
+];
+
 // Share canonical helper identities across virtual modules.
 export type * from "./generated/content-mapper-types.js" with { "resolution-mode": "import" };

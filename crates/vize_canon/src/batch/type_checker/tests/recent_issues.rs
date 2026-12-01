@@ -47,6 +47,7 @@ mod generic_component_parity;
 mod generic_constructor_callback_props;
 mod generic_constructor_model_payload;
 mod generic_constructor_slots;
+mod generic_fallthrough_key_witness;
 mod generic_inherit_attrs_open_tail;
 mod generic_local_indexing;
 mod generic_slot_props;

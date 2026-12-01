@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { beforeJsxSharedHelpersSource } from "../../tools/support/compat/content-mapper/jsx-shared-helpers-transition.ts";
+import { beforeFallthroughKeyWitness } from "../../tools/support/compat/content-mapper/fallthrough-key-witness-transition.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const globalsPath = path.join(root, "npm/cli/virtual-ts-globals.d.ts");
@@ -49,7 +50,11 @@ test("the published ambient set declares every JSX shared helper once", () => {
 
 test("older source custody sees the exact pre-publication sources", () => {
   const relative = "crates/vize_canon/src/virtual_ts/helpers/preamble.rs";
-  const current = fs.readFileSync(path.join(root, relative), "utf8");
+  // Later layers are peeled first; the witness layer is the newest to edit this source.
+  const current = beforeFallthroughKeyWitness(
+    relative,
+    fs.readFileSync(path.join(root, relative), "utf8"),
+  );
   const previous = beforeJsxSharedHelpersSource(relative, current);
   assert.equal(previous, current);
   assert.ok(!current.includes("declarations/jsx-context.d.ts.txt"));

@@ -70,9 +70,10 @@ pub(super) fn generic_check_props_param(
     }
     if let Some(fallthrough) = fallthrough_props_ref {
         if check_unknown_fallthrough_props || strict_component_attrs {
-            param.push_str(
-                cstr!(" & {{ [K in keyof ({fallthrough}) as string extends K ? never : K]?: unknown }}").as_str(),
-            );
+            // The shared alias computes the witness once per surface instead of
+            // once per instantiation of this generic signature.
+            let witness = names::helper("$FallthroughKeyWitness", &[""]);
+            append!(param, " & {witness}<{fallthrough}>[0]");
         } else {
             append!(param, " & {record}<string, unknown>");
         }
@@ -96,7 +97,7 @@ mod tests {
                 false
             ),
             vize_l0::cstr!(
-                "{closed} & {{ [K in keyof (Partial<$NativeElement<\"span\">>) as string extends K ? never : K]?: unknown }}"
+                "{closed} & $FallthroughKeyWitness<Partial<$NativeElement<\"span\">>>[0]"
             )
         );
         assert_eq!(
@@ -146,7 +147,7 @@ mod tests {
                 true
             ),
             vize_l0::cstr!(
-                "{declared} & {{ [K in keyof (Partial<$NativeElement<\"div\">>) as string extends K ? never : K]?: unknown }}"
+                "{declared} & $FallthroughKeyWitness<Partial<$NativeElement<\"div\">>>[0]"
             )
         );
     }
