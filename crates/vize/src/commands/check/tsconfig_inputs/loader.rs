@@ -301,7 +301,7 @@ fn push_package_json_tsconfig_candidates(candidates: &mut Vec<PathBuf>, package_
 pub(super) fn tracked_read_to_string(path: &Path) -> Result<std::string::String, std::io::Error> {
     match profile!(
         "cli.check.tsconfig.read",
-        vize_l0::path::read_to_string(path)
+        crate::commands::read_scope::read_to_string(path)
     ) {
         Ok(content) => {
             global_profiler().record_fs_read_to_string(content.len());

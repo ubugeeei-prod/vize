@@ -204,13 +204,13 @@ fn load_aliases(
     tsconfig_path: &Path,
     seen: &mut FxHashSet<PathBuf>,
 ) -> std::io::Result<PathAliasResolver> {
-    let tsconfig_path =
-        vize_l0::path::canonicalize(tsconfig_path).unwrap_or_else(|_| tsconfig_path.to_path_buf());
+    let tsconfig_path = crate::commands::read_scope::canonicalize(tsconfig_path)
+        .unwrap_or_else(|_| tsconfig_path.to_path_buf());
     if !seen.insert(tsconfig_path.clone()) {
         return Ok(PathAliasResolver::default());
     }
 
-    let content = vize_l0::path::read_to_string(&tsconfig_path)?;
+    let content = crate::commands::read_scope::read_to_string(&tsconfig_path)?;
     let value = parse_jsonc_value(&content).unwrap_or(Value::Null);
     let dir = tsconfig_path.parent().unwrap_or(Path::new("."));
 

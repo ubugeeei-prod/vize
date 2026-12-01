@@ -96,7 +96,7 @@ fn merge_extended_vue_compiler_options(
     load: &mut ChainLoad<'_>,
 ) -> CorsaResult<Map<std::string::String, Value>> {
     let config = if load.dependencies.is_some() {
-        let content = vize_l0::path::read_to_string(normalized)?;
+        let content = std::fs::read_to_string(normalized)?;
         parse_jsonc_value(&content).map_err(|error| {
             CorsaError::Io(std::io::Error::new(
                 std::io::ErrorKind::InvalidData,

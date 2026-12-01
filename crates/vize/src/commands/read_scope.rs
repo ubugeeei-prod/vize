@@ -2,10 +2,10 @@
 //!
 //! Several independent readers often resolve the same tsconfig chain and the
 //! same package directories within one request. Inside [`read_scope`], the
-//! first [`canonicalize`] or [`read_to_string`] of a path on this thread is
-//! remembered and later calls in the same scope get that answer. Nothing
+//! first [`canonicalize`], [`normalized`] or [`read_to_string`] of a path on
+//! this thread is remembered and later calls in the same scope get that answer. Nothing
 //! outlives the scope, so no answer is reused across requests; outside a scope
-//! both functions are the plain `std::fs` calls.
+//! every call goes straight to the filesystem.
 
 #![expect(
     clippy::disallowed_types,
@@ -16,11 +16,12 @@ use std::cell::RefCell;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use crate::FxHashMap;
+use vize_l0::FxHashMap;
 
 #[derive(Default)]
 struct Memo {
     canonical: FxHashMap<PathBuf, Result<PathBuf, io::ErrorKind>>,
+    normalized: FxHashMap<PathBuf, PathBuf>,
     /// Only successful reads: a failed read is retried and keeps its error.
     text: FxHashMap<PathBuf, std::string::String>,
 }
@@ -31,7 +32,7 @@ thread_local! {
 
 /// Run `body` with one filesystem view on this thread. A nested scope joins
 /// the enclosing one.
-pub fn read_scope<R>(body: impl FnOnce() -> R) -> R {
+pub(crate) fn read_scope<R>(body: impl FnOnce() -> R) -> R {
     struct Close(bool);
     impl Drop for Close {
         fn drop(&mut self) {
@@ -54,7 +55,7 @@ pub fn read_scope<R>(body: impl FnOnce() -> R) -> R {
 
 /// `std::fs::canonicalize`, answered once per path inside a [`read_scope`].
 /// A remembered failure keeps its [`io::ErrorKind`].
-pub fn canonicalize(path: &Path) -> io::Result<PathBuf> {
+pub(crate) fn canonicalize(path: &Path) -> io::Result<PathBuf> {
     let remembered = SCOPE.with(|scope| {
         scope
             .borrow()
@@ -77,8 +78,33 @@ pub fn canonicalize(path: &Path) -> io::Result<PathBuf> {
     }
 }
 
+/// `normalize(path)`, computed once per path inside a [`read_scope`]. For a
+/// path normalizer such as `canonicalize_non_verbatim`, which never fails.
+pub(crate) fn normalized(path: &Path, normalize: impl FnOnce(&Path) -> PathBuf) -> PathBuf {
+    let remembered = SCOPE.with(|scope| {
+        scope
+            .borrow()
+            .as_ref()
+            .map(|memo| memo.normalized.get(path).cloned())
+    });
+    match remembered {
+        Some(Some(normalized)) => normalized,
+        Some(None) => {
+            let normalized = normalize(path);
+            SCOPE.with(|scope| {
+                if let Some(memo) = scope.borrow_mut().as_mut() {
+                    memo.normalized
+                        .insert(path.to_path_buf(), normalized.clone());
+                }
+            });
+            normalized
+        }
+        None => normalize(path),
+    }
+}
+
 /// `std::fs::read_to_string`, read once per path inside a [`read_scope`].
-pub fn read_to_string(path: &Path) -> io::Result<std::string::String> {
+pub(crate) fn read_to_string(path: &Path) -> io::Result<std::string::String> {
     let remembered = SCOPE.with(|scope| {
         scope
             .borrow()
@@ -100,9 +126,11 @@ pub fn read_to_string(path: &Path) -> io::Result<std::string::String> {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(test)]
 mod tests {
-    use super::{canonicalize, read_scope, read_to_string};
+    use std::path::{Path, PathBuf};
+
+    use super::{canonicalize, normalized, read_scope, read_to_string};
 
     #[test]
     fn a_scope_answers_each_path_once_and_forgets_on_exit() {
@@ -131,6 +159,22 @@ mod tests {
             std::fs::write(&missing, "{}").unwrap();
             assert_eq!(read_to_string(&missing).unwrap(), "{}");
         });
+    }
+
+    #[test]
+    fn a_normalizer_runs_once_per_path_in_a_scope() {
+        let calls = std::cell::Cell::new(0);
+        let normalize = |path: &Path| {
+            calls.set(calls.get() + 1);
+            path.join("n")
+        };
+        let inside = read_scope(|| {
+            let first = normalized(Path::new("/a"), normalize);
+            (first, normalized(Path::new("/a"), normalize))
+        });
+        assert_eq!(inside, (PathBuf::from("/a/n"), PathBuf::from("/a/n")));
+        normalized(Path::new("/a"), normalize);
+        assert_eq!(calls.get(), 2);
     }
 
     #[test]

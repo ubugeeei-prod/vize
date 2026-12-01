@@ -445,14 +445,14 @@ fn locate_node_package(
         // ancestor; stat and realpath fail for the same unresolvable paths.
         let Some(manifest) = std::fs::metadata(&candidate)
             .ok()
-            .and_then(|_| vize_l0::path::canonicalize(&candidate).ok())
+            .and_then(|_| crate::commands::read_scope::canonicalize(&candidate).ok())
         else {
             fingerprint.update(b"missing\0");
             return None;
         };
         // The package directory owns relative type/dependency resolution. A
         // package.json file may itself be a symlink to unrelated metadata.
-        let identity = vize_l0::path::canonicalize(candidate.parent()?).ok()?;
+        let identity = crate::commands::read_scope::canonicalize(candidate.parent()?).ok()?;
         watched_files.push(CompactString::from(manifest.to_string_lossy().as_ref()));
         fingerprint.update(manifest.to_string_lossy().as_bytes());
         fingerprint.update(b"\0");

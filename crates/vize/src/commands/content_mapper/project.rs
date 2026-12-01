@@ -160,7 +160,7 @@ pub(super) fn resolve_open_project(
     params: &OpenProjectParams,
     explicit_mode: Option<ProjectionMode>,
 ) -> Result<(ProjectSettings, OpenProjectResult), CorsaError> {
-    vize_l0::path::read_scope(|| resolve_in_scope(params, explicit_mode))
+    crate::commands::read_scope::read_scope(|| resolve_in_scope(params, explicit_mode))
 }
 
 fn resolve_in_scope(
