@@ -67594,6 +67594,11 @@
           "path": "component-key-exact-optional-14226/List.vue.txt",
           "sha256": "59d00d85370825b4710d6ebc6b53ce53d22fe1c2b84c034f1960d835e9bf26e8",
           "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "template-key-expression-typing-4240/reserved-component-keys-current.json",
+          "sha256": "7f13dcbf3ad2bc8002e2a3af3d61a8fccf969304e83a8910b0868140b2993618",
+          "role": "current-diagnostic-reference"
         }
       ],
       "dialectCoverage": {

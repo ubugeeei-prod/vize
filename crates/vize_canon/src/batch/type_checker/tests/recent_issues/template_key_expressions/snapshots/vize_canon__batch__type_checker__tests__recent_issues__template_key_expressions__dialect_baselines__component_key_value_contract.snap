@@ -1,0 +1,20 @@
+---
+source: crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions/dialect_baselines.rs
+expression: snapshot
+---
+[
+    (
+        "src/Component.vue",
+        Some(
+            2322,
+        ),
+        "8:40:error Type 'string | null' is not assignable to type 'PropertyKey | undefined'.\nType 'null' is not assignable to type 'PropertyKey | undefined'.",
+    ),
+    (
+        "src/Component.vue",
+        Some(
+            2322,
+        ),
+        "9:37:error Type '{ id: number; }' is not assignable to type 'PropertyKey | undefined'.",
+    ),
+]

@@ -25,6 +25,15 @@ fn component_key_check_preserves_optional_property_instead_of_indexing_it() {
             r#"__vize_native_prop_check_12 = (undefined as unknown as (props: Pick<$PublicComponentInputProps, "key">) => void)({ key: (maybe) });"#
         ]
     );
+    let argument_anchors: Vec<_> = output
+        .mapping
+        .spans()
+        .iter()
+        .flat_map(|mapping| &mapping.sub_spans)
+        .filter(|span| &output.code[span.gen_range.clone()] == "{")
+        .map(|span| span.src_range.clone())
+        .collect();
+    assert_eq!(argument_anchors, [7..10]);
 }
 
 #[test]

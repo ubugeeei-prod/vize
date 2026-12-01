@@ -164,8 +164,8 @@ const todos = ref([{ id: 1, text: 'Hello' }])
   const __vize_v_for_source_8 = __vForList(todos);
   for (const [todo] of __vize_v_for_source_8) {
     void todo;
-    void (todo.id); // VBind
-    // @vize-map: expr -> 46:53
+    const __vize_native_prop_check_46 = (undefined as unknown as (props: Pick<$PublicComponentInputProps, "key">) => void)({ key: (todo.id) });
+    void __vize_native_prop_check_46; // VBind
     void (todo); // VBind
     // @vize-map: expr -> 62:66
   }

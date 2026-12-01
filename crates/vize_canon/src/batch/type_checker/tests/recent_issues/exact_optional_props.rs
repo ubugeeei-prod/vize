@@ -161,7 +161,9 @@ fn component_keys_preserve_the_exact_optional_vnode_contract() {
             &[
                 (
                     "src/Card.vue",
-                    "<script setup lang=\"ts\">\ndefineProps<{ name: string }>();\n</script>\n<template><span /></template>",
+                    include_str!(
+                        "../../../../../../../tests/_fixtures/differential/typechecker/component-key-exact-optional-14226/Card.vue.txt"
+                    ),
                 ),
                 (
                     "src/List.vue",

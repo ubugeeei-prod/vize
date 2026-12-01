@@ -348,6 +348,7 @@ pub(super) fn generate_native_prop_statement(
     let check_name_start = ts.len();
     append!(*ts, "__vize_native_prop_check_{check_id}");
     let check_name_end = ts.len();
+    let mut argument_anchor = None;
     if reused {
         ts.push_str(" = ");
     } else {
@@ -372,7 +373,11 @@ pub(super) fn generate_native_prop_statement(
                 // undefined even under exactOptionalPropertyTypes (#14226).
                 ts.push_str(" = (undefined as unknown as (props: ");
                 ts.push_str(crate::virtual_ts::generated_names::lib("Pick").as_str());
-                ts.push_str("<$PublicComponentInputProps, \"key\">) => void)({ key: ");
+                ts.push_str("<$PublicComponentInputProps, \"key\">) => void)(");
+                let start = ts.len();
+                ts.push('{');
+                argument_anchor = Some(start..ts.len());
+                ts.push_str(" key: ");
             }
         }
     }
@@ -421,6 +426,12 @@ pub(super) fn generate_native_prop_statement(
             src_range: name_src_start..name_src_end,
         },
     ];
+    if let Some(gen_range) = argument_anchor {
+        sub_spans.push(VizeSubSpan {
+            gen_range,
+            src_range: name_src_start..name_src_end,
+        });
+    }
     if map_recovery_terminator {
         sub_spans.push(VizeSubSpan {
             // TypeScript can recover an authored malformed expression at

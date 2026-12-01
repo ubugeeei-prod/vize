@@ -18,6 +18,7 @@ pub(crate) fn native_fixture_runtime_disabled() -> bool {
 
 mod art_native_display;
 mod capture;
+mod component_reserved_keys;
 mod package_routes;
 mod required_listener_events;
 pub(crate) use capture::WorkspaceCapturePolicy;
@@ -448,6 +449,13 @@ pub(crate) fn check_pack_with_capture_policy(
             (
                 actual.clone(),
                 required_listener_events::expected(&fixtures, &fixture_pack, &case),
+            )
+        } else if name == "template-key-expression-typing-4240"
+            && case.id == "component-keys-outside-props-and-events"
+        {
+            (
+                actual.clone(),
+                component_reserved_keys::expected(&fixtures, &fixture_pack, &case),
             )
         } else {
             (actual.clone(), case.diagnostics.clone())
