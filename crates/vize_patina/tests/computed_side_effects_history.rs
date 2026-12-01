@@ -128,19 +128,9 @@ fn imported_computed_identity_and_external_write_controls() {
 
 #[test]
 fn reported_plain_binding_memoization_is_clean() {
-    let source = r#"<script setup lang="ts">
-import { computed, ref } from "vue";
-const source = ref(0);
-const moving = ref(false);
-let last = 0;
-const frozen = computed(() => (moving.value && last ? last : (last = source.value)));
-let cached: { first: number; last: number } | undefined;
-const range = computed(() => {
-  const first = source.value;
-  cached = { first, last: first + 1 };
-  return cached;
-});
-</script>"#;
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/linter/computed-memoization-14228/MemoizedRange.vue.txt"
+    );
     let actual = linter().lint_sfc(source, "MemoizedRange.vue");
     assert!(actual.diagnostics.is_empty(), "{actual:#?}");
 }
