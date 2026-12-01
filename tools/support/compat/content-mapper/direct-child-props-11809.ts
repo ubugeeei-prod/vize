@@ -237,11 +237,9 @@ export function main(args = process.argv.slice(2)) {
     const manifest = JSON.parse(
       fs.readFileSync(path.join(install, "node_modules/vize/package.json"), "utf8"),
     ) as { typescript: { contentMapper: { exec: string[] } } };
-    assert.deepEqual(manifest.typescript.contentMapper.exec, [
-      "node",
-      "./bin/vize",
-      "content-mapper",
-    ]);
+    // The host entry falls back to `node ./bin/vize content-mapper`: this
+    // source platform package ships a binding but no vize executable.
+    assert.deepEqual(manifest.typescript.contentMapper.exec, ["./bin/vize-content-mapper"]);
     const cli = fs.realpathSync(path.join(install, "node_modules/vize/bin/vize"));
     const installedImage = require.resolve("@vizejs/native-linux-x64-gnu");
     assert.equal(identity(installedImage).sha256, producer.binary.sha256);

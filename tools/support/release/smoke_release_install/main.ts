@@ -13,6 +13,7 @@ import {
 } from "./manifest.ts";
 import { isFile, runCommand, writeJsonPretty } from "./process.ts";
 import { preparePublishManifest } from "./prepare.ts";
+import { assertNativeContentMapperLaunch } from "./content-mapper-launch.ts";
 import {
   RUNTIME_PEER_DEPENDENCIES,
   bunRuntimePeerDependencies,
@@ -23,6 +24,7 @@ import {
 interface Options {
   bunRuntimeChecks: boolean;
   contentMapperChecks: boolean;
+  contentMapperLaunchChecks: boolean;
   keepTemp: boolean;
   packageDirs: string[];
   prepareManifests: boolean;
@@ -32,6 +34,7 @@ function parseArgs(argv: readonly string[]): Options {
   const options: Options = {
     bunRuntimeChecks: false,
     contentMapperChecks: false,
+    contentMapperLaunchChecks: false,
     keepTemp: false,
     packageDirs: [],
     prepareManifests: false,
@@ -44,6 +47,9 @@ function parseArgs(argv: readonly string[]): Options {
         break;
       case "--content-mapper-checks":
         options.contentMapperChecks = true;
+        break;
+      case "--content-mapper-launch-checks":
+        options.contentMapperLaunchChecks = true;
         break;
       case "--keep-temp":
         options.keepTemp = true;
@@ -65,7 +71,7 @@ function parseArgs(argv: readonly string[]): Options {
   }
   if (!options.packageDirs.length)
     throw new Error(
-      "Usage: node tools/commands/release/npm/smoke-release-install.ts [--prepare-manifests] [--runtime-checks] [--bun-runtime-checks] [--content-mapper-checks] [--keep-temp] <package-dir>...",
+      "Usage: node tools/commands/release/npm/smoke-release-install.ts [--prepare-manifests] [--runtime-checks] [--bun-runtime-checks] [--content-mapper-checks] [--content-mapper-launch-checks] [--keep-temp] <package-dir>...",
     );
   if (options.bunRuntimeChecks && !options.runtimeChecks)
     throw new Error("--bun-runtime-checks requires --runtime-checks for Node/Bun parity");
@@ -199,6 +205,7 @@ export function smokeReleaseInstall(argv: readonly string[]): number {
       console.log("runtime: Bun and Node diagnostics/generated output are identical");
     }
     if (options.contentMapperChecks) runInstalledContentMapperChecks(install);
+    if (options.contentMapperLaunchChecks) assertNativeContentMapperLaunch(install, temporary);
     console.log(`smoked ${installable.length}/${packages.length} package tarballs`);
     return 0;
   } finally {

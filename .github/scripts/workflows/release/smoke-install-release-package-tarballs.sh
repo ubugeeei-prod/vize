@@ -3,4 +3,5 @@
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 read -ra js <<< "$RELEASE_JS_PACKAGES"
 node tools/commands/release/npm/smoke-release-install.ts --prepare-manifests --runtime-checks --bun-runtime-checks \
+  --content-mapper-launch-checks \
   npm/native npm/native/npm/* npm/fresco-native "${js[@]}"

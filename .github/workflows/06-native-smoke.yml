@@ -202,6 +202,10 @@ jobs:
       - name: Prepare native platform packages
         shell: bash
         run: node tools/support/github/stage-built-native-packages.ts npm/native
+      - name: Stage the native vize executable
+        if: ${{ matrix.node-version == '22' }}
+        shell: bash
+        run: . "${{ env.VIZE_CI_FILES }}/stage-the-native-vize-executable.sh"
       - name: Build npm runtime packages
         if: ${{ matrix.platform.target != 'linux-x64-gnu' || matrix.node-version != '24' }}
         shell: bash
@@ -213,6 +217,7 @@ jobs:
         if: ${{ matrix.platform.target != 'linux-x64-gnu' || matrix.node-version != '24' }}
         env:
           VIZE_SMOKE_TIMING_FILE: ${{ runner.temp }}/packed-smoke-timing.jsonl
+          MAPPER_LAUNCH_CHECKS: ${{ matrix.node-version == '22' && '--content-mapper-launch-checks' || '' }}
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/fresh-install-and-runtime-smoke-published-tarballs.sh"
       - name: Fresh packed Nuxt init, check, and LSP smoke

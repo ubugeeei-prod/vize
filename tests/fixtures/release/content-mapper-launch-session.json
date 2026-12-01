@@ -1,0 +1,422 @@
+{
+  "description": "A content-mapper session over crates/vize/tests/fixtures/content_mapper_project, shaped like a TypeScript host's. `${project}` stands for the project directory and {\"file\": path} for that file's text. tools/support/release/smoke_release_install/content-mapper-launch.ts replays it through the native and the Node launch paths, whose replies must match byte for byte.",
+  "requests": [
+    {
+      "id": "before-initialize",
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/App.vue",
+        "content": {
+          "file": "src/App.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": "unknown-method",
+      "method": "shutdown"
+    },
+    {
+      "id": "utf16-only",
+      "method": "initialize",
+      "params": {
+        "positionEncodings": ["utf-16"]
+      }
+    },
+    {
+      "id": "no-params",
+      "method": "initialize"
+    },
+    {
+      "id": "no-encodings",
+      "method": "initialize",
+      "params": {}
+    },
+    {
+      "id": "numeric-locale",
+      "method": "initialize",
+      "params": {
+        "positionEncodings": ["utf-8"],
+        "locale": 1
+      }
+    },
+    {
+      "id": "mixed-encodings",
+      "method": "initialize",
+      "params": {
+        "positionEncodings": ["utf-8", 8]
+      }
+    },
+    {
+      "id": "null-capabilities",
+      "method": "initialize",
+      "params": {
+        "positionEncodings": ["utf-8"],
+        "capabilities": null
+      }
+    },
+    {
+      "id": "numeric-selectors",
+      "method": "initialize",
+      "params": {
+        "positionEncodings": ["utf-8"],
+        "capabilities": {
+          "diagnosticDirectiveCodeSelectors": 2353
+        }
+      }
+    },
+    {
+      "id": "initialize",
+      "method": "initialize",
+      "params": {
+        "positionEncodings": ["utf-8", "utf-16"],
+        "capabilities": {
+          "diagnosticDirectiveCodeSelectors": true
+        }
+      }
+    },
+    {
+      "id": "open",
+      "method": "openProject",
+      "params": {
+        "configFileName": "${project}/tsconfig.json",
+        "projectHandle": "h1",
+        "compilerOptions": {
+          "allowJs": true,
+          "checkJs": true,
+          "configFilePath": "${project}/tsconfig.json",
+          "jsx": 1,
+          "jsxImportSource": "vue",
+          "module": 99,
+          "moduleResolution": 100,
+          "noEmit": true,
+          "strict": true,
+          "target": 9
+        }
+      }
+    },
+    {
+      "id": "open-error-config",
+      "method": "openProject",
+      "params": {
+        "configFileName": "${project}/tsconfig.error.json",
+        "projectHandle": "h2",
+        "options": {},
+        "compilerOptions": {
+          "allowJs": true,
+          "checkJs": true,
+          "configFilePath": "${project}/tsconfig.error.json",
+          "jsx": 1,
+          "jsxImportSource": "vue",
+          "module": 99,
+          "moduleResolution": 100,
+          "noEmit": true,
+          "strict": true,
+          "target": 9,
+          "noUnusedLocals": true
+        }
+      }
+    },
+    {
+      "id": 1,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/App.vue",
+        "content": {
+          "file": "src/App.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 2,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/CallSignatureChild.vue",
+        "content": {
+          "file": "src/CallSignatureChild.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 3,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/Child.vue",
+        "content": {
+          "file": "src/Child.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 4,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/ConditionalGenericChild.vue",
+        "content": {
+          "file": "src/ConditionalGenericChild.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 5,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/DefaultModelChild.vue",
+        "content": {
+          "file": "src/DefaultModelChild.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 6,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/DynamicGenericChild.vue",
+        "content": {
+          "file": "src/DynamicGenericChild.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 7,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/GenericChild.vue",
+        "content": {
+          "file": "src/GenericChild.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 8,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/ModelChild.vue",
+        "content": {
+          "file": "src/ModelChild.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 9,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/NestedGenericChild.vue",
+        "content": {
+          "file": "src/NestedGenericChild.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 10,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/Options.vue",
+        "content": {
+          "file": "src/Options.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 11,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/Public.vue",
+        "content": {
+          "file": "src/Public.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 12,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/RuntimeChild.vue",
+        "content": {
+          "file": "src/RuntimeChild.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 13,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/SlotGenericChild.vue",
+        "content": {
+          "file": "src/SlotGenericChild.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 14,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/SlotProvider.vue",
+        "content": {
+          "file": "src/SlotProvider.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 15,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/TsxScript.vue",
+        "content": {
+          "file": "src/TsxScript.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 16,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/Unused.vue",
+        "content": {
+          "file": "src/Unused.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 17,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/error.vue",
+        "content": {
+          "file": "src/error.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 18,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/map.vue",
+        "content": {
+          "file": "src/map.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 19,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/errors/Broken.vue",
+        "content": {
+          "file": "errors/Broken.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 20,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/directives/ParentIgnore.vue",
+        "content": {
+          "file": "directives/ParentIgnore.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 21,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/directives/ParentSkip.vue",
+        "content": {
+          "file": "directives/ParentSkip.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 22,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/directives/Suppressed.vue",
+        "content": {
+          "file": "directives/Suppressed.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": 23,
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/directives/UnusedExpect.vue",
+        "content": {
+          "file": "directives/UnusedExpect.vue"
+        },
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": "error-config",
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/errors/Broken.vue",
+        "content": {
+          "file": "errors/Broken.vue"
+        },
+        "projectHandle": "h2"
+      }
+    },
+    {
+      "id": "unknown-project",
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/App.vue",
+        "content": {
+          "file": "src/App.vue"
+        },
+        "projectHandle": "missing"
+      }
+    },
+    {
+      "id": "reinitialize-rejected",
+      "method": "initialize",
+      "params": {
+        "positionEncodings": ["utf-8"],
+        "locale": 2
+      }
+    },
+    {
+      "id": "close",
+      "method": "closeProject",
+      "params": {
+        "projectHandle": "h1"
+      }
+    },
+    {
+      "id": "after-close",
+      "method": "transform",
+      "params": {
+        "fileName": "${project}/src/App.vue",
+        "content": {
+          "file": "src/App.vue"
+        },
+        "projectHandle": "h1"
+      }
+    }
+  ]
+}

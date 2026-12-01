@@ -1,0 +1,11 @@
+amends "../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  #"""
+  args=(build "$RELEASE_TARGET")
+  if [[ "$RELEASE_CROSS_COMPILE" == true ]]; then args+=(--cross-compile); fi
+  node tools/support/github/native-cli.ts "${args[@]}"
+  """#
+}

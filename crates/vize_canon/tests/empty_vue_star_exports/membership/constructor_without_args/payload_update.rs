@@ -53,6 +53,7 @@ mod listener_relations;
 mod loose_emit_sdk;
 mod named_component;
 mod native_attribute_names;
+mod native_content_mapper_launch;
 mod native_fallthrough_keys;
 mod private_emit_sdk;
 mod projection_text_buffer;

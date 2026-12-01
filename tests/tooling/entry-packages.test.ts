@@ -225,7 +225,7 @@ test("the content-mapper entry declares the same mapper as vize", () => {
   const { exec, ...declared } = pkg.typescript?.contentMapper ?? {};
   const { exec: cliExec, ...expected } = cli.typescript?.contentMapper ?? {};
   assert.deepEqual(declared, expected);
-  assert.deepEqual(cliExec, ["node", "./bin/vize", "content-mapper"]);
+  assert.deepEqual(cliExec, ["./bin/vize-content-mapper"]);
   assert.deepEqual(exec, ["node", "./bin/vize-content-mapper"]);
 });
 

@@ -273,6 +273,15 @@ jobs {
         shell = "bash"
         run = "node tools/support/github/stage-built-native-packages.ts npm/native"
       }
+      // Node 22 rows also ship the vize executable in the packed platform
+      // package (and the Windows content-mapper entry in vize), then prove
+      // the packed mapper starts without Node and replies as Node does.
+      new Dynamic {
+        name = "Stage the native vize executable"
+        `if` = "${{ matrix.node-version == '22' }}"
+        shell = "bash"
+        run = ci.workflowScript("stage-the-native-vize-executable.sh")
+      }
       new Dynamic {
         name = "Build npm runtime packages"
         `if` = "${{ matrix.platform.target != 'linux-x64-gnu' || matrix.node-version != '24' }}"
@@ -287,7 +296,10 @@ jobs {
       new Dynamic {
         name = "Fresh install and runtime smoke published tarballs"
         `if` = "${{ matrix.platform.target != 'linux-x64-gnu' || matrix.node-version != '24' }}"
-        env { VIZE_SMOKE_TIMING_FILE = "${{ runner.temp }}/packed-smoke-timing.jsonl" }
+        env {
+          VIZE_SMOKE_TIMING_FILE = "${{ runner.temp }}/packed-smoke-timing.jsonl"
+          MAPPER_LAUNCH_CHECKS = "${{ matrix.node-version == '22' && '--content-mapper-launch-checks' || '' }}"
+        }
         shell = "bash"
         run = ci.workflowScript("fresh-install-and-runtime-smoke-published-tarballs.sh")
       }

@@ -119,7 +119,7 @@ export function assertInstalledMapperContract(installDir: string): void {
     manifest.typescript?.contentMapper,
     {
       dynamicConfig: true,
-      exec: ["node", "./bin/vize", "content-mapper"],
+      exec: ["./bin/vize-content-mapper"],
       compilerOptions: [
         "checkJs",
         "noUnusedLocals",
@@ -137,12 +137,16 @@ export function assertInstalledMapperContract(installDir: string): void {
     },
     `${path.join(packageRoot, "package.json")} must expose the production typescript.contentMapper contract`,
   );
-  const mapperPath = path.join(packageRoot, "bin", "vize");
-  assert.ok(fs.existsSync(mapperPath), `${mapperPath} must exist`);
-  const mapperBin = fs.statSync(mapperPath);
-  assert.ok(mapperBin.isFile());
-  if (process.platform !== "win32") {
-    assert.notEqual(mapperBin.mode & 0o111, 0, `${mapperPath} must be executable`);
+  // Hosts start the shim (the .exe beside it on Windows); it falls back to bin/vize.
+  const shim = process.platform === "win32" ? "vize-content-mapper.exe" : "vize-content-mapper";
+  for (const program of ["vize", shim]) {
+    const mapperPath = path.join(packageRoot, "bin", program);
+    assert.ok(fs.existsSync(mapperPath), `${mapperPath} must exist`);
+    const mapperBin = fs.statSync(mapperPath);
+    assert.ok(mapperBin.isFile());
+    if (process.platform !== "win32") {
+      assert.notEqual(mapperBin.mode & 0o111, 0, `${mapperPath} must be executable`);
+    }
   }
 }
 

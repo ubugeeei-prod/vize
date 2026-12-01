@@ -12,11 +12,12 @@ import {
   runRuntimeChecks,
   writeRuntimeSmokeProject,
 } from "../../../tools/support/release/smoke_release_install/runtime.ts";
+import { installedMapperProgram } from "../../../tools/support/release/smoke_release_install/content-mapper-launch.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const contract = {
   dynamicConfig: true,
-  exec: ["node", "./bin/vize", "content-mapper"],
+  exec: ["./bin/vize-content-mapper"],
   compilerOptions: [
     "checkJs",
     "noUnusedLocals",
@@ -92,6 +93,9 @@ function setup() {
   };
   manifest();
   fs.writeFileSync(bin, "#!/usr/bin/env node\n", { mode: 0o755 });
+  const shim =
+    process.platform === "win32" ? "bin/vize-content-mapper.exe" : "bin/vize-content-mapper";
+  fs.writeFileSync(path.join(pkg, shim), "#!/bin/sh\n", { mode: 0o755 });
   // These executable protocol peers record every real subprocess invocation.
   // They exercise the installed oracle, not public native release acceptance.
   const tsgoSource = path.join(temporary, "tsgo.cjs");
@@ -161,6 +165,14 @@ test("installed mapper rejects a missing executable", () =>
   fixture((f) => {
     fs.rmSync(f.bin);
     assert.throws(() => assertInstalledMapperContract(f.install), /bin[/\\]vize must exist/);
+  }));
+test("installed mapper rejects a missing host entry", () =>
+  fixture((f) => {
+    fs.rmSync(installedMapperProgram(f.pkg));
+    assert.throws(
+      () => assertInstalledMapperContract(f.install),
+      /bin[/\\]vize-content-mapper(?:\.exe)? must exist/,
+    );
   }));
 test("installed mapper retains the platform executable policy", () =>
   fixture((f) => {

@@ -215,6 +215,12 @@ negotiation. It selects UTF-8 position encoding, maintains a per-project
 `openProject`/`closeProject` lifecycle, and emits `.tsx` virtual output so both TypeScript and
 embedded JSX parse correctly.
 
+The host starts `bin/vize-content-mapper` from the `vize` package (`bin/vize-content-mapper.exe`
+on Windows). It runs the `vize` executable from the installed `@vizejs/native-<platform>`
+package, so the mapper answers without starting Node.js. If that package is missing, comes from
+another release, or cannot be found on disk (Yarn Plug'n'Play, for example), the mapper starts
+through `node bin/vize content-mapper` instead. Both paths send the same replies.
+
 The conformance workflow builds the native compiler from `microsoft/TypeScript` at exact revision
 `d6c4afddb2c55f4a9dea7b59293a99a8fdea1799`, the merged
 [Content Mappers round 2 change](https://github.com/microsoft/TypeScript/pull/63936).
