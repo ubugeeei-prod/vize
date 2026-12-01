@@ -5,6 +5,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { artifactName, LAUNCHER_NAME, platformOf } from "../../tools/support/github/native-cli.ts";
 import {
   assertPackageOutput,
   checkBuildReceipt,
@@ -54,9 +55,11 @@ void test("all eight controlled native artifacts retain one exact provider inven
         JSON.stringify(receipt),
       );
     }
+    const baseline = new Map();
     for (const target of Object.keys(targets)) {
       const stage = path.join(temporary, target);
       const receipt = stageProvider(root, artifacts, stage, source, target);
+      baseline.set(target, receipt);
       assert.equal(receipt.targetPlatform, targets[target].platform);
       assert.deepEqual(
         fs.readdirSync(stage).filter((name) => name.endsWith(".node")),
@@ -70,8 +73,73 @@ void test("all eight controlled native artifacts retain one exact provider inven
           fs.readFileSync(path.join(root, "npm/native", name)),
         );
     }
+    fs.mkdirSync(path.join(artifacts, "cli"));
+    fs.mkdirSync(path.join(artifacts, "launcher"));
+    for (const target of Object.keys(targets))
+      fs.writeFileSync(
+        path.join(artifacts, "cli", artifactName(platformOf(target))),
+        "controlled executable",
+      );
+    fs.writeFileSync(path.join(artifacts, "launcher", LAUNCHER_NAME), "controlled launcher");
+    for (const target of Object.keys(targets)) {
+      const stage = path.join(temporary, `${target}-current`);
+      const receipt = stageProvider(root, artifacts, stage, source, target);
+      assert.deepEqual(receipt, baseline.get(target));
+      assert.deepEqual(fs.readdirSync(stage), fs.readdirSync(path.join(temporary, target)));
+      for (const file of receipt.files)
+        assert.equal(digest(fs.readFileSync(path.join(stage, file.path))), file.sha256);
+    }
+    const target = "x86_64-unknown-linux-gnu";
+    const { receipt } = artifact(target);
+    fs.writeFileSync(
+      path.join(artifacts, `build-receipt.${target}.json`),
+      JSON.stringify({ ...receipt, sha256: "d".repeat(64) }),
+    );
+    assert.throws(
+      () => stageProvider(root, artifacts, path.join(temporary, "tampered"), source, target),
+      /Native image SHA256 changed/,
+    );
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
+  }
+});
+void test("release executable companions reject foreign names, directories and links", () => {
+  for (const [entry, kind, expected] of [
+    ["foreign.node", "file", /Unexpected native artifact/],
+    ["cli", "file", /physical directory/],
+    ["launcher", "file", /physical directory/],
+    ["cli/foreign", "file", /Unexpected native companion artifact/],
+    ["launcher/foreign.exe", "file", /Unexpected native companion artifact/],
+    ["cli/vize-linux-x64-gnu", "directory", /physical regular file/],
+    ["cli", "link", /physical directory/],
+  ] as const) {
+    const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vize-provider-companions-"));
+    try {
+      const artifacts = path.join(temporary, "artifacts"),
+        target = "x86_64-unknown-linux-gnu";
+      fs.mkdirSync(artifacts);
+      const { image, receipt } = artifact(target);
+      fs.writeFileSync(path.join(artifacts, receipt.nodeFile), image);
+      fs.writeFileSync(
+        path.join(artifacts, `build-receipt.${target}.json`),
+        JSON.stringify(receipt),
+      );
+      const file = path.join(artifacts, entry);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      if (kind === "directory") fs.mkdirSync(file);
+      else if (kind === "link") {
+        const outside = path.join(temporary, "outside");
+        fs.mkdirSync(outside);
+        fs.symlinkSync(outside, file, "junction");
+      } else fs.writeFileSync(file, "foreign artifact");
+      assert.throws(
+        () => stageProvider(root, artifacts, path.join(temporary, "stage"), source, target),
+        expected,
+        `${entry}: ${kind}`,
+      );
+    } finally {
+      fs.rmSync(temporary, { recursive: true, force: true });
+    }
   }
 });
 void test("source, release, target, physical image and same-build token mismatches fail closed", () => {

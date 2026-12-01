@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { artifactName, LAUNCHER_NAME, platformOf } from "../../github/native-cli.ts";
 
 export const targets: Record<string, { platform: string; node: string }> = {
   "x86_64-apple-darwin": { platform: "darwin-x64", node: "vize-vitrine.darwin-x64.node" },
@@ -118,6 +119,22 @@ export function checkBuildReceipt(
     "Native image does not contain its producer token",
   );
 }
+
+/** Release bindings also carry executables used by npm, outside the VSIX provider. */
+function checkCompanionArtifacts(directory: string, names: ReadonlySet<string>): void {
+  const stat = fs.lstatSync(directory);
+  assert(
+    stat.isDirectory() && !stat.isSymbolicLink(),
+    `Expected a physical directory: ${directory}`,
+  );
+  for (const name of fs.readdirSync(directory)) {
+    assert(names.has(name), `Unexpected native companion artifact: ${name}`);
+    const file = path.join(directory, name);
+    const item = fs.lstatSync(file);
+    assert(item.isFile() && !item.isSymbolicLink(), `Expected a physical regular file: ${file}`);
+  }
+}
+
 export function stageProvider(
   root: string,
   artifactDir: string,
@@ -130,8 +147,15 @@ export function stageProvider(
   const knownArtifacts = new Set(
     Object.entries(targets).flatMap(([rust, spec]) => [spec.node, `build-receipt.${rust}.json`]),
   );
-  for (const entry of fs.readdirSync(artifactDir))
-    assert(knownArtifacts.has(entry), `Unexpected native artifact: ${entry}`);
+  const companions = new Map([
+    ["cli", new Set(Object.keys(targets).map((rust) => artifactName(platformOf(rust))))],
+    ["launcher", new Set([LAUNCHER_NAME])],
+  ]);
+  for (const entry of fs.readdirSync(artifactDir)) {
+    const names = companions.get(entry);
+    if (names) checkCompanionArtifacts(path.join(artifactDir, entry), names);
+    else assert(knownArtifacts.has(entry), `Unexpected native artifact: ${entry}`);
+  }
   const version = readJson(path.join(root, "npm/typescript-plugin/package.json")).version;
   const nativeVersion = readJson(path.join(root, "npm/native/package.json")).version;
   assert.equal(version, nativeVersion, "Adapter and native package versions differ");
