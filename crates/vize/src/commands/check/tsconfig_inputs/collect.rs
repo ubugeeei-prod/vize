@@ -21,6 +21,22 @@ pub(super) fn collect_supported_files_with_options(
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
 ) -> Vec<PathBuf> {
+    collect_with_serial_budget(
+        root,
+        includes,
+        excludes,
+        options,
+        SERIAL_WALK_DIRECTORY_BUDGET,
+    )
+}
+
+fn collect_with_serial_budget(
+    root: &Path,
+    includes: &[GlobSpec],
+    excludes: &[GlobSpec],
+    options: FileCollectionOptions,
+    serial_budget: usize,
+) -> Vec<PathBuf> {
     // Canonicalize only the root. The matched files are sorted after collection,
     // so the parallel walk can avoid
     // expensive per-entry canonicalization without making CLI output unstable.
@@ -30,62 +46,129 @@ pub(super) fn collect_supported_files_with_options(
         return Vec::new();
     }
     let directory_includes = includes.to_vec();
-    let walker = WalkBuilder::new(root)
-        .standard_filters(options.respect_ignore_files)
-        .hidden(!options.include_hidden)
-        .filter_entry(move |entry| {
-            let directory = entry.file_type().is_some_and(|kind| kind.is_dir());
-            // A declaration-only walk decides by the entry's name, so an
-            // ordinary input costs its directory entry and nothing more.
-            if options.selection == InputSelection::Declarations
-                && !directory
-                && !is_declaration_name(entry.file_name())
-            {
-                return false;
-            }
-            let path = entry.path();
-            !vize_carton::path::is_git_metadata_path(path)
-                && (!directory
-                    || ((!skip_generated || !is_generated_path(path))
-                        && (options.respect_ignore_files
-                            || !skip_implicit_package_directory(path, &directory_includes))))
-        })
-        .build_parallel();
+    let keep_entry = move |entry: &ignore::DirEntry| {
+        let directory = entry.file_type().is_some_and(|kind| kind.is_dir());
+        // A declaration-only walk decides by the entry's name, so an
+        // ordinary input costs its directory entry and nothing more.
+        if options.selection == InputSelection::Declarations
+            && !directory
+            && !is_declaration_name(entry.file_name())
+        {
+            return false;
+        }
+        let path = entry.path();
+        !vize_carton::path::is_git_metadata_path(path)
+            && (!directory
+                || ((!skip_generated || !is_generated_path(path))
+                    && (options.respect_ignore_files
+                        || !skip_implicit_package_directory(path, &directory_includes))))
+    };
+    let walker_for = |first: &Path| {
+        let mut builder = WalkBuilder::new(first);
+        builder
+            .standard_filters(options.respect_ignore_files)
+            .hidden(!options.include_hidden);
+        builder
+    };
 
     let collected = std::sync::Mutex::new(Vec::<PathBuf>::new());
-    walker.run(|| {
-        let collected = &collected;
-        let normalized_root = normalized_root.clone();
-        Box::new(move |entry| {
-            if let Ok(entry) = entry {
-                let path = entry.path();
-                #[cfg(test)]
-                if !entry.file_type().is_some_and(|kind| kind.is_dir()) {
-                    walk_probe::record(path);
-                }
-                if is_supported_check_file_with_options(
-                    path,
-                    SupportedFileOptions {
-                        include_js: options.include_js,
-                        include_jsx: options.include_jsx,
-                    },
-                ) && is_walked_file(&entry)
-                    && (!skip_generated || !is_generated_path(path))
-                    && !is_nuxt_import_manifest_path(path)
-                    && !is_generated_codegen_declaration_path(path)
-                    && matches_tsconfig_patterns(path, includes, excludes)
-                    && let Ok(mut collected) = collected.lock()
-                {
-                    collected.push(normalize_walked_path(root, &normalized_root, path));
-                    if options.selection == InputSelection::Any {
-                        return ignore::WalkState::Quit;
-                    }
-                }
-            }
-            ignore::WalkState::Continue
-        })
-    });
+    // Returns whether the walk should stop: an `Any` selection found an input.
+    let visit = |entry: &ignore::DirEntry| -> bool {
+        let path = entry.path();
+        #[cfg(test)]
+        if !entry.file_type().is_some_and(|kind| kind.is_dir()) {
+            walk_probe::record(path);
+        }
+        if is_supported_check_file_with_options(
+            path,
+            SupportedFileOptions {
+                include_js: options.include_js,
+                include_jsx: options.include_jsx,
+            },
+        ) && is_walked_file(entry)
+            && (!skip_generated || !is_generated_path(path))
+            && !is_nuxt_import_manifest_path(path)
+            && !is_generated_codegen_declaration_path(path)
+            && matches_tsconfig_patterns(path, includes, excludes)
+            && let Ok(mut collected) = collected.lock()
+        {
+            collected.push(normalize_walked_path(root, &normalized_root, path));
+            return options.selection == InputSelection::Any;
+        }
+        false
+    };
 
+    // Most program roots are small trees, where spawning and joining the
+    // parallel walker's threads costs more than reading the directories. Walk
+    // serially until a directory budget is spent; directories admitted after
+    // that are deferred, unentered, to one parallel walk. The parallel walk
+    // reads the same ignore files for them (their ancestors' and their own)
+    // and applies the same entry filter below them, so the visited set is the
+    // one a single walk from `root` visits.
+    let deferral = std::sync::Arc::new(std::sync::Mutex::new(Deferral::default()));
+    let serial = {
+        let deferral = std::sync::Arc::clone(&deferral);
+        let keep_entry = keep_entry.clone();
+        walker_for(root)
+            .filter_entry(move |entry| {
+                if !keep_entry(entry) {
+                    return false;
+                }
+                if !entry.file_type().is_some_and(|kind| kind.is_dir()) {
+                    return true;
+                }
+                let mut deferral = deferral
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                if deferral.entered < serial_budget {
+                    deferral.entered += 1;
+                    true
+                } else {
+                    deferral.deferred.push(entry.path().to_path_buf());
+                    false
+                }
+            })
+            .build()
+    };
+    for entry in serial.flatten() {
+        if visit(&entry) {
+            return finish_collected(collected);
+        }
+    }
+    let deferred = std::mem::take(
+        &mut deferral
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .deferred,
+    );
+    if let Some((first, rest)) = deferred.split_first() {
+        let mut builder = walker_for(first);
+        for directory in rest {
+            builder.add(directory);
+        }
+        let walker = builder.filter_entry(keep_entry).build_parallel();
+        walker.run(|| {
+            let visit = &visit;
+            Box::new(move |entry| match entry {
+                Ok(entry) if visit(&entry) => ignore::WalkState::Quit,
+                _ => ignore::WalkState::Continue,
+            })
+        });
+    }
+    finish_collected(collected)
+}
+
+/// Directories a program walk enters serially before it hands the rest of the
+/// tree to the parallel walker.
+const SERIAL_WALK_DIRECTORY_BUDGET: usize = 64;
+
+#[derive(Default)]
+struct Deferral {
+    entered: usize,
+    deferred: Vec<PathBuf>,
+}
+
+fn finish_collected(collected: std::sync::Mutex<Vec<PathBuf>>) -> Vec<PathBuf> {
     let Ok(mut collected) = collected.into_inner() else {
         return Vec::new();
     };
@@ -280,3 +363,6 @@ fn hidden_pattern_root(include: &GlobSpec) -> Option<&Path> {
 /// Test-only record of the files a walk examined past their directory entry.
 #[cfg(test)]
 pub(crate) mod walk_probe;
+
+#[cfg(test)]
+mod serial_budget_tests;
