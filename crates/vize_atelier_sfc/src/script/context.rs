@@ -3,6 +3,7 @@
 
 mod batch_epoch;
 mod external_types;
+mod file_stamp;
 mod helpers;
 mod parse;
 mod props;
