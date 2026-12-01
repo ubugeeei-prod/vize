@@ -84,6 +84,7 @@ enum NativePropTarget {
         name: CompactString,
     },
     Spread,
+    ComponentKey,
 }
 
 /// Whether a `v-bind` sets a DOM property: the `.prop` modifier, which the
@@ -185,6 +186,28 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
                     continue;
                 }
                 bindings.insert(range, binding);
+            }
+        }
+    } else {
+        for prop in &element.props {
+            let PropNode::Directive(directive) = prop else {
+                continue;
+            };
+            if directive.name == "bind"
+                && let Some(ExpressionNode::Simple(argument)) = &directive.arg
+                && argument.is_static
+                && argument.content == "key"
+                && let Some(expression) = &directive.exp
+            {
+                let location = expression.loc();
+                bindings.insert(
+                    (location.span.start, location.span.end),
+                    NativePropBinding {
+                        target: NativePropTarget::ComponentKey,
+                        name_start: argument.loc.span.start,
+                        name_end: argument.loc.span.end,
+                    },
+                );
             }
         }
     }
@@ -344,6 +367,13 @@ pub(super) fn generate_native_prop_statement(
                 dom_types::generate(ts, tag.as_str(), *namespace, name.as_str(), share_dom_type);
             }
             NativePropTarget::Spread => ts.push_str(": object | null | undefined = "),
+            NativePropTarget::ComponentKey => {
+                // Preserve optionality instead of indexing `key`, which adds
+                // undefined even under exactOptionalPropertyTypes (#14226).
+                ts.push_str(": ");
+                ts.push_str(crate::virtual_ts::generated_names::lib("Pick").as_str());
+                ts.push_str("<$PublicComponentInputProps, \"key\"> = { key: ");
+            }
         }
     }
     let check_anchor_start = ts.len();
@@ -353,7 +383,11 @@ pub(super) fn generate_native_prop_statement(
     ts.push_str(generated_expression);
     let value_full_end = ts.len();
     let value_gen_end = value_gen_start + mapped_start + mapped_len;
-    ts.push_str(");\n");
+    if matches!(native_prop.target, NativePropTarget::ComponentKey) {
+        ts.push_str(") };\n");
+    } else {
+        ts.push_str(");\n");
+    }
     let terminator_start = value_full_end;
     let terminator_end = terminator_start + 2;
     let gen_stmt_end = if value_gen_end < value_full_end {

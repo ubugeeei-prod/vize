@@ -149,6 +149,52 @@ const maybe: string | undefined = undefined
     );
 }
 
+#[test]
+fn component_keys_preserve_the_exact_optional_vnode_contract() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    for exact in [true, false] {
+        let root = create_project_case(
+            &format!("component-key-exact-optional-{exact}-14226"),
+            &[
+                (
+                    "src/Card.vue",
+                    "<script setup lang=\"ts\">\ndefineProps<{ name: string }>();\n</script>\n<template><span /></template>",
+                ),
+                (
+                    "src/List.vue",
+                    r#"<script setup lang="ts">
+import Card from './Card.vue';
+defineProps<{ list: { id?: string | number; name?: string }[] }>();
+</script>
+<template>
+  <Card v-for="file in list" :key="file.id ?? file.name" name="x" />
+  <Card :key="undefined" name="x" />
+  <Card :key="'ok'" name="x" />
+  <Card :key="42" name="x" />
+  <Card name="x" />
+  <input :key="undefined" />
+</template>"#,
+                ),
+            ],
+        );
+        write_tsconfig(&root, exact);
+        let diagnostics = snapshot_project_diagnostics(&root).expect("check component keys");
+        let _ = std::fs::remove_dir_all(root);
+        assert_eq!(
+            diagnostics.len(),
+            if exact { 2 } else { 0 },
+            "{diagnostics:#?}"
+        );
+        for ((file, _, message), line) in diagnostics.iter().zip([6, 7]) {
+            assert_eq!(file.as_str(), "src/List.vue");
+            assert!(message.starts_with(&format!("{line}:")), "{message}");
+            assert!(message.contains("exactOptionalPropertyTypes"), "{message}");
+        }
+    }
+}
+
 /// The shapes that must stay silent under the option. Each one would be a false
 /// positive on correct code:
 ///

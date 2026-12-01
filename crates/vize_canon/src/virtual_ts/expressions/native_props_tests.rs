@@ -7,6 +7,22 @@ use crate::virtual_ts::{
 };
 
 #[test]
+fn component_key_check_preserves_optional_property_instead_of_indexing_it() {
+    let script = "import Card from './Card.vue'; const maybe: string | undefined = undefined";
+    let template = r#"<Card :key="maybe" />"#;
+    let allocator = vize_carton::Allocator::new();
+    let (root, summary) = analyze(&allocator, script, template, false);
+    let output = generate_virtual_ts(&summary, Some(script), Some(&root), 0);
+    assert!(
+        output
+            .code
+            .contains(r#": Pick<$PublicComponentInputProps, "key"> = { key: (maybe) };"#),
+        "{}",
+        output.code
+    );
+}
+
+#[test]
 fn native_prop_check_uses_vue_jsx_type_and_authored_subspans() {
     let script = r#"const disabledFlag: string = "yes""#;
     let template = r#"<button type="button" :disabled="disabledFlag">go</button>"#;
