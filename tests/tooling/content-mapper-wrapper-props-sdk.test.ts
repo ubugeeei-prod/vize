@@ -27,7 +27,7 @@ for (const [extension, declaration] of [
       fs.mkdirSync(path.join(directory, "node_modules"));
       fs.writeFileSync(path.join(directory, "package.json"), '{"type":"module"}\n');
       for (const [name, target] of [
-        ["vue", path.join(root, "node_modules/vue")],
+        ["vue", path.join(root, "npm/cli/node_modules/vue")],
         ["vize", path.join(root, "npm/cli")],
       ]) {
         fs.symlinkSync(

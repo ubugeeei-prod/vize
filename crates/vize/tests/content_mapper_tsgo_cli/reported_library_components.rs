@@ -7,6 +7,8 @@ use super::{
 };
 use std::path::{Path, PathBuf};
 
+mod installed_sdk_augmentation;
+
 fn install_inputs(source: &Path, destination: &Path) {
     std::fs::create_dir_all(destination).unwrap();
     for entry in std::fs::read_dir(source).unwrap() {

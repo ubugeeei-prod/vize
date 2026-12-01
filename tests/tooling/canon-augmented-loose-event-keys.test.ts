@@ -36,7 +36,7 @@ function declaration(component: string, fallthrough: boolean) {
 for (const fallthrough of [false, true]) {
   test(`unrelated augmentation keeps loose events open (fallthrough=${fallthrough}, #14188)`, () => {
     const content = `import type { Component } from "vue";
-import type { $ComponentEvents, $FallthroughProps } from "../../npm/cli/virtual-ts.js";
+import type { $ComponentEvents, $FallthroughProps } from "./virtual-ts.js";
 declare module "vue" { interface ComponentCustomProps { hydrateOnIdle?: number | true; onGlobalSave?: () => void } }
 type $ComponentAttrCamel<S extends string> = S;
 declare const Loose: Component;
@@ -52,7 +52,9 @@ ${declaration("Root", true).replaceAll("keys_Root", "keys_invalid_root")} "onBog
     : ""
 }
 `;
-    const file = fileURLToPath(import.meta.url);
+    // Resolve the SDK and its Vue peer from the same installation. The tooling
+    // workspace deliberately tests a different Vue version than the CLI.
+    const file = path.join(root, "npm/cli/__augmented_event_keys_test__.ts");
     const options: ts.CompilerOptions = {
       strict: true,
       noEmit: true,

@@ -10,6 +10,7 @@ on {
       ".github/workflows/release-verify.yml"
       ".github/scripts/workflows/release-verify/**"
       "tools/support/release/verify_published/fresh_project.ts"
+      "tools/support/release/verify_published/component_augmentation.ts"
       "tools/support/compat/npm/smoke-loaded-native-package.cjs"
       "tools/support/release/verify_published/fresh_project_fixture.ts"
       "tools/support/release/verify_published/lsp_client.ts"
@@ -139,6 +140,14 @@ jobs {
         name = "Initialize and exercise the public npm release"
         env { VIZE_PUBLISHED_FRESH_EVIDENCE = "${{ runner.temp }}/published-fresh-project/receipt.json" }
         run = #"node tools/support/release/verify_published/fresh_project.ts "${{ needs.resolve.outputs.version }}""#
+      }
+      new Dynamic {
+        name = "Verify reported component augmentations from public npm"
+        // PRs exercise the preceding public release; these regressions are
+        // accepted against the newly published version after merge.
+        `if` = "github.event_name != 'pull_request' && contains(fromJSON('[\"linux-x64-gnu\",\"darwin-arm64\",\"win32-x64-msvc\"]'), matrix.platform)"
+        env { VIZE_PUBLISHED_AUGMENTATION_EVIDENCE = "${{ runner.temp }}/published-fresh-project/component-augmentation.json" }
+        run = #"node tools/support/release/verify_published/component_augmentation.ts "${{ needs.resolve.outputs.version }}""#
       }
       new Dynamic {
         name = "Retain the public fresh-project receipt"
