@@ -1,0 +1,3 @@
+import type { AppType } from '../../../api/src/app'
+
+export const useApi = (): AppType => ({ ok: true })

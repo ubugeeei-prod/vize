@@ -53,6 +53,9 @@ impl BatchTypeChecker {
         let mut project = project;
         project.set_tsconfig_path(options.tsconfig_path);
         project.set_virtual_ts_options(options.virtual_ts_options);
+        if let Some(runtime_root) = runtime_root {
+            project.set_runtime_root(runtime_root);
+        }
         let runtime_root = runtime_root.unwrap_or_else(|| project.project_root());
         let executor = CorsaExecutor::with_corsa_path(runtime_root, corsa_path)?;
 

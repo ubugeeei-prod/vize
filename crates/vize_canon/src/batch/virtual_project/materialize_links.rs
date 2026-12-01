@@ -62,6 +62,7 @@ impl VirtualProject {
         passthrough.extend(self.installed_file_mirrors());
         package_node_modules_links_with_passthrough(
             &self.project_root,
+            self.runtime_package_root(),
             &self.virtual_root,
             expected_files.iter().map(PathBuf::as_path),
             &passthrough,

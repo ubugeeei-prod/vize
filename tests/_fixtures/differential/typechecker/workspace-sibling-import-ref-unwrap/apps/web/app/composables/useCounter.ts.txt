@@ -1,0 +1,7 @@
+import { readonly, ref } from 'vue'
+
+export const useCounter = () => {
+  const count = ref(0)
+  const phase = ref<'idle' | 'busy'>('idle')
+  return { count: readonly(count), phase }
+}

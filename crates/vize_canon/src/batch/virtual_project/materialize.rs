@@ -243,7 +243,7 @@ impl VirtualProject {
         profile!(
             "canon.project.runtime_deps",
             materialize_runtime_dependencies(
-                &self.project_root,
+                self.runtime_package_root(),
                 &self.virtual_root,
                 &runtime_preserved,
             )

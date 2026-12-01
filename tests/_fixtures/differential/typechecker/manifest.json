@@ -72549,6 +72549,75 @@
       }
     },
     {
+      "id": "typechecker/regression/workspace-sibling-import-ref-unwrap",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "workspace-sibling-import-ref-unwrap/apps/api/src/app.ts.txt",
+          "sha256": "a4702a329ac8bef9f9ed0798cd02d62428fd01c32ab7e94874f21ea111a67f20",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "workspace-sibling-import-ref-unwrap/apps/web/app/app.vue.txt",
+          "sha256": "60c30faf002b9df799f056cbcad094015943a19013f86ae5623f8e0dd38c0a57",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "workspace-sibling-import-ref-unwrap/apps/web/app/components/CounterView.vue.txt",
+          "sha256": "d6a9af7eead840ba251c971389c19e108c764aa62159885ca430fb03153ef083",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "workspace-sibling-import-ref-unwrap/apps/web/app/composables/useApi.ts.txt",
+          "sha256": "d3b15b788213da369c1bfdc6d331d82876a956636cf7ab9a5aa4dacef9db8524",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "workspace-sibling-import-ref-unwrap/apps/web/app/composables/useCounter.ts.txt",
+          "sha256": "146a1d81ac5254a867272687409d2a3c719ae6ae678ed3e40650bc499c801c42",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "workspace-sibling-import-ref-unwrap/apps/web/nuxt.config.ts.txt",
+          "sha256": "ec5e5be85ac2ac1f6674002a402e8a500038e704a2e1d87440a837560faa7c64",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "workspace-sibling-import-ref-unwrap/apps/web/package.json.txt",
+          "sha256": "dd6861e96a4215e2473a3ebdb021c7852d4a78bff7552706fddaa01f3f200009",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "workspace-sibling-import-ref-unwrap/apps/web/tsconfig.json.txt",
+          "sha256": "665bfd2725ef0790a0173aacdd820037c4420f3df365ae3873953f8c953b9b08",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "workspace-sibling-import-ref-unwrap/pnpm-workspace.yaml.txt",
+          "sha256": "fecee2885322f27456798dcae9f757b4fd25d9d340957a5f7530f9c005c98bbb",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "virtual_project::project::config::runtime_root_tests::a_sibling_import_widening_the_root_keeps_the_package_vue_identity; a pnpm workspace whose app alone links vue, with a relative type import from a sibling package widening the program root: the mirror's runtime vue and @vue packages resolve to the app's installed realpath instead of a stub, so template ref unwrapping sees one Ref declaration"
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/removed-node-modules-package-13088",
       "state": "active",
       "targets": [
