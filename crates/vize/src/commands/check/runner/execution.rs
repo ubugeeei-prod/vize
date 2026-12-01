@@ -86,19 +86,19 @@ pub(super) struct PendingProgram {
 }
 
 pub(super) struct ProgramPreparation {
-    pub(super) execution: Option<PendingProgram>,
+    pub(super) execution: Option<ProgramPlan>,
     /// Existing explicit inputs rejected by their owning program's file options.
     pub(super) excluded_explicit_inputs: bool,
 }
 
-pub(super) struct ProgramExecutionInput<'a> {
-    pub(super) files: &'a [PathBuf],
+pub(super) struct ProgramExecutionInput {
+    pub(super) files: Vec<PathBuf>,
     pub(super) reported_files: FxHashSet<PathBuf>,
     pub(super) package_routes: Vec<vize_canon::PackageRouteBinding>,
-    pub(super) project_root: &'a std::path::Path,
+    pub(super) project_root: PathBuf,
     pub(super) program_root: PathBuf,
     pub(super) tsconfig_path: Option<PathBuf>,
-    pub(super) nuxt_project_root: &'a std::path::Path,
+    pub(super) nuxt_project_root: PathBuf,
     pub(super) package_route_resolver: vize_canon::PackageRouteResolver,
     pub(super) discover_global_component_declarations: bool,
     /// Full checks (`vize check` with no path arguments) also mirror every
@@ -167,33 +167,69 @@ fn with_selected_import_manifests<'a>(
     (std::borrow::Cow::Owned(files), selected)
 }
 
-pub(super) fn prepare_program(
-    input: ProgramExecutionInput<'_>,
+/// A prepared program that still has to build its virtual project; the build
+/// needs none of the run's shared caches, so it runs on the program's thread.
+pub(super) struct ProgramPlan {
+    input: ProgramExecutionInput,
+    settings: CheckerSettings,
+    import_time: Duration,
+}
+
+impl ProgramPlan {
+    pub(super) fn new(
+        input: ProgramExecutionInput,
+        settings: CheckerSettings,
+        import_time: Duration,
+    ) -> Self {
+        Self {
+            input,
+            settings,
+            import_time,
+        }
+    }
+
+    pub(super) fn tsconfig_path(&self) -> Option<&std::path::Path> {
+        self.input.tsconfig_path.as_deref()
+    }
+
+    /// Build the virtual project. Progress and warnings land in `stderr`, for
+    /// the caller to print in program order.
+    pub(super) fn build(self, stderr: &mut Vec<String>) -> Result<PendingProgram, String> {
+        let mut program = prepare_program(self.input, &self.settings, stderr)?;
+        program.import_time = self.import_time;
+        Ok(program)
+    }
+}
+
+fn prepare_program(
+    input: ProgramExecutionInput,
     settings: &CheckerSettings,
+    stderr: &mut Vec<String>,
 ) -> Result<PendingProgram, String> {
     let (program_files, selected_manifests) = with_selected_import_manifests(
-        input.files,
-        input.project_root,
+        &input.files,
+        &input.project_root,
         input.tsconfig_path.as_deref(),
-        input.nuxt_project_root,
+        &input.nuxt_project_root,
     );
     let dialect = resolve_program_dialect(
         settings.dialect,
-        input.project_root,
+        &input.project_root,
         input.tsconfig_path.as_deref(),
     )?;
     let legacy_vue2 = settings.legacy_vue2 || matches!(dialect, VueVersion::V2 | VueVersion::V2_7);
     if settings.dialect.is_none() {
-        super::warn_for_disabled_legacy(legacy_vue2);
+        stderr.extend(super::disabled_legacy_warning(legacy_vue2));
     }
     let mut virtual_ts_options = settings.virtual_ts_options.clone();
     let nuxt_path_aliases = nuxt::detect(
         &mut virtual_ts_options,
-        input.nuxt_project_root,
+        &input.nuxt_project_root,
         input.tsconfig_path.as_deref(),
-        input.tsconfig_path.as_ref().map(|_| input.files),
+        input.tsconfig_path.as_ref().map(|_| input.files.as_slice()),
         legacy_vue2,
         dialect,
+        stderr,
     );
     // Nuxt detection supplies the generated auto-imports as its own stubs, so
     // a manifest reached only through `nuxt.d.ts` references (Nuxt's default
@@ -205,8 +241,8 @@ pub(super) fn prepare_program(
         .any(|stub| vize_canon::batch::declares_vue_template_ref_global(stub));
     collect_project_global_component_stubs(
         &mut virtual_ts_options,
-        input.files,
-        input.project_root,
+        &input.files,
+        &input.project_root,
         input.tsconfig_path.as_deref(),
         GlobalComponentStubOptions {
             discover_workspace_declarations: input.discover_global_component_declarations,
@@ -214,8 +250,8 @@ pub(super) fn prepare_program(
     );
     let checker_tsconfig = resolve_checker_tsconfig_path(
         input.tsconfig_path.as_deref(),
-        input.project_root,
-        input.nuxt_project_root,
+        &input.project_root,
+        &input.nuxt_project_root,
         &nuxt_path_aliases,
     )
     .map_err(|error| cstr!("Failed to prepare type checker tsconfig: {}", error))?;
@@ -226,11 +262,11 @@ pub(super) fn prepare_program(
         )
     })?;
     if !settings.quiet {
-        eprintln!(
+        stderr.push(cstr!(
             "Building Corsa virtual project for {} files under {}...",
             input.files.len(),
             input.program_root.display()
-        );
+        ));
     }
 
     let gen_start = Instant::now();
@@ -242,7 +278,7 @@ pub(super) fn prepare_program(
         .and_then(std::path::Path::parent)
         .filter(|root| !root.as_os_str().is_empty());
     let mut checker = BatchTypeChecker::with_runtime_root(
-        input.project_root,
+        &input.project_root,
         runtime_root,
         BatchTypeCheckerOptions {
             tsconfig_path: checker_tsconfig.path().map(PathBuf::from),
@@ -317,10 +353,10 @@ pub(super) fn prepare_program(
     let gen_time = gen_start.elapsed();
 
     if !settings.quiet {
-        eprintln!(
+        stderr.push(cstr!(
             "Running Corsa diagnostics for {} files...",
             checker.virtual_files().len()
-        );
+        ));
     }
     Ok(PendingProgram {
         checker,

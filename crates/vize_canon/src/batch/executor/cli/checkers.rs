@@ -35,8 +35,10 @@ pub(in crate::batch::executor) fn unsharded_checker_count(
 }
 
 /// Cap the number of default-width programs that run at once so their checker
-/// pools fit inside one machine budget. An explicit width is an opt-in to the
-/// caller's own sizing and keeps every program eligible to run.
+/// pools fit inside one machine budget. Programs that check together each get
+/// a share of it (see [`unsharded_checker_count`]), down to
+/// [`SHARED_CHECKER_WIDTH`]. An explicit width is an opt-in to the caller's
+/// own sizing and keeps every program eligible to run.
 pub(in crate::batch::executor) fn program_concurrency_limit(
     programs: usize,
     explicit: Option<usize>,
@@ -54,8 +56,16 @@ pub(in crate::batch::executor) fn program_concurrency_limit(
 fn resolve_program_concurrency_limit(programs: usize, threads: usize) -> usize {
     programs
         .max(1)
-        .min((threads.max(1) / UNSHARDED_CHECKER_WIDTH).max(1))
+        .min((threads.max(1) / SHARED_CHECKER_WIDTH).max(1))
 }
+
+/// The narrowest default width a program gets while it shares the machine
+/// with other programs of the same check. A solution of 62 small projects
+/// (about 25 SFCs each) costs 82 CPU seconds checked one program at a time at
+/// width 8, and 50 at width 2, which still halves each check's latency
+/// against width 1 for 1.5 more CPU seconds; the diagnostics were identical
+/// at every width.
+const SHARED_CHECKER_WIDTH: usize = 2;
 
 /// Pure half of [`unsharded_checker_count`].
 fn resolve_unsharded_checker_count(
@@ -107,8 +117,8 @@ pub(super) fn rejects_checkers_flag(diagnostics: &[Diagnostic]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        explicit_checker_count, parse_checker_count, resolve_program_concurrency_limit,
-        resolve_unsharded_checker_count,
+        SHARED_CHECKER_WIDTH, explicit_checker_count, parse_checker_count,
+        resolve_program_concurrency_limit, resolve_unsharded_checker_count,
     };
 
     /// The default is pinned, not machine-derived — the whole point of #3905.
@@ -145,10 +155,20 @@ mod tests {
 
     #[test]
     fn default_width_programs_fit_inside_one_machine_budget() {
-        assert_eq!(resolve_program_concurrency_limit(8, 32), 4);
+        assert_eq!(resolve_program_concurrency_limit(8, 32), 8);
+        assert_eq!(resolve_program_concurrency_limit(62, 32), 16);
         assert_eq!(resolve_program_concurrency_limit(2, 32), 2);
-        assert_eq!(resolve_program_concurrency_limit(8, 4), 1);
+        assert_eq!(resolve_program_concurrency_limit(8, 4), 2);
+        assert_eq!(resolve_program_concurrency_limit(8, 3), 1);
         assert_eq!(resolve_program_concurrency_limit(0, 0), 1);
+        // Each admitted program still gets at least the shared width.
+        for (programs, threads) in [(8, 32), (62, 15), (2, 32), (8, 4)] {
+            let concurrent = resolve_program_concurrency_limit(programs, threads);
+            assert!(
+                resolve_unsharded_checker_count(None, None, threads, concurrent)
+                    >= SHARED_CHECKER_WIDTH
+            );
+        }
     }
 
     #[test]

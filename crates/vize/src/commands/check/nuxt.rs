@@ -65,7 +65,15 @@ pub(in crate::commands::check) fn detect_nuxt_auto_imports(
     options: &mut VirtualTsOptions,
     cwd: &Path,
 ) -> Vec<NuxtPathAlias> {
-    detect(options, cwd, None, None, false, VueVersion::V3)
+    detect(
+        options,
+        cwd,
+        None,
+        None,
+        false,
+        VueVersion::V3,
+        &mut Vec::new(),
+    )
 }
 
 #[cfg(test)]
@@ -73,9 +81,19 @@ pub(in crate::commands::check) fn detect_legacy_nuxt_auto_imports(
     options: &mut VirtualTsOptions,
     cwd: &Path,
 ) -> Vec<NuxtPathAlias> {
-    detect(options, cwd, None, None, true, VueVersion::V2_7)
+    detect(
+        options,
+        cwd,
+        None,
+        None,
+        true,
+        VueVersion::V2_7,
+        &mut Vec::new(),
+    )
 }
 
+/// Nuxt auto-import stubs and path aliases for `cwd`. A warning for the
+/// checker's stderr lands in `warnings`.
 pub(in crate::commands::check) fn detect(
     options: &mut VirtualTsOptions,
     cwd: &Path,
@@ -83,6 +101,7 @@ pub(in crate::commands::check) fn detect(
     configured_files: Option<&[std::path::PathBuf]>,
     legacy_vue2: bool,
     dialect: VueVersion,
+    warnings: &mut Vec<vize_l0::String>,
 ) -> Vec<NuxtPathAlias> {
     if !is_nuxt_project_root(cwd) {
         return Vec::new();
@@ -149,7 +168,7 @@ pub(in crate::commands::check) fn detect(
     if let Some(message) =
         missing_generated_types_warning(has_generated_imports, &generated_dir, vue2_dialect)
     {
-        eprintln!("{message}");
+        warnings.push(message.as_str().into());
     }
     collect_plugin_injection_stubs(cwd, &mut collected, &mut seen_names);
     let fallback_aliases_at = collected.len();

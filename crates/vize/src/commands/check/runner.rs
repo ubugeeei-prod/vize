@@ -52,7 +52,7 @@ use default_imports::{
 use diagnostics::is_suppressed_false_positive;
 pub(crate) use direct::run_direct;
 use execution::{
-    CheckerSettings, ProgramExecution, ProgramExecutionInput, ProgramPreparation, prepare_program,
+    CheckerSettings, ProgramExecution, ProgramExecutionInput, ProgramPlan, ProgramPreparation,
 };
 use global_components::{
     GlobalComponentStubOptions, build_virtual_ts_options, collect_project_global_component_stubs,
@@ -149,7 +149,7 @@ fn prepare_candidate(
     package_route_resolver: &mut vize_canon::PackageRouteResolver,
     import_session: &mut LocalImportSession,
     (shared, referenced): (
-        &shared_declarations::SharedDeclarations,
+        &mut shared_declarations::SharedDeclarations,
         &vize_l0::FxHashSet<std::path::PathBuf>,
     ),
 ) -> Result<ProgramPreparation, vize_l0::String> {
@@ -272,7 +272,9 @@ fn prepare_candidate(
     let mut declared = vize_l0::FxHashSet::default();
     for source in foreign_sources {
         let canonical = canonical_paths.canonicalize(&source.path);
-        if let Some(declaration) = shared.declaration_for(&source.owner, &canonical) {
+        if let Some(declaration) =
+            shared.declaration_for(&source.owner, &canonical, canonical_paths)?
+        {
             foreign_declarations.push((source.path, declaration.to_path_buf()));
             declared.insert(canonical);
         }
@@ -353,42 +355,50 @@ fn prepare_candidate(
         || program_tsconfig_path
             .as_deref()
             .is_some_and(|config| referenced.contains(config));
-    let mut execution = prepare_program(
+    let plan = ProgramPlan::new(
         ProgramExecutionInput {
-            files: &candidate.files,
+            files: candidate.files,
             reported_files: candidate.reported,
             package_routes,
-            project_root: &project_root,
+            project_root,
             program_root: logical_program_root,
             tsconfig_path: program_tsconfig_path,
-            nuxt_project_root: &nuxt_project_root,
+            nuxt_project_root,
             package_route_resolver: package_route_resolver.clone(),
             discover_global_component_declarations,
             ensure_included_sources: args.patterns.is_empty(),
             foreign_declarations,
             emits_declarations,
         },
-        settings,
-    )?;
-    execution.import_time = import_time;
+        settings.clone(),
+        import_time,
+    );
     Ok(ProgramPreparation {
-        execution: Some(execution),
+        execution: Some(plan),
         excluded_explicit_inputs: false,
     })
 }
 
-#[cfg(not(feature = "legacy"))]
 fn warn_for_disabled_legacy(requested: bool) {
-    if requested {
+    if let Some(warning) = disabled_legacy_warning(requested) {
+        eprintln!("{warning}");
+    }
+}
+
+#[cfg(not(feature = "legacy"))]
+fn disabled_legacy_warning(requested: bool) -> Option<vize_l0::String> {
+    requested.then(|| {
         let style = TextStyle::stderr();
-        eprintln!(
+        vize_l0::cstr!(
             "{} a Vue 2 dialect is configured (`typeChecker.legacyVue2` \
              or `vue.version` 2/2.7) but this `vize` build has no legacy Vue support; rebuild \
              with `--features legacy` to enable Vue 2 Options API type checking.",
             style.yellow("warning:")
-        );
-    }
+        )
+    })
 }
 
 #[cfg(feature = "legacy")]
-fn warn_for_disabled_legacy(_requested: bool) {}
+fn disabled_legacy_warning(_requested: bool) -> Option<vize_l0::String> {
+    None
+}

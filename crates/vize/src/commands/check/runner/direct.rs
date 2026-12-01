@@ -170,9 +170,13 @@ pub(crate) fn run_direct(args: &CheckArgs) {
         settings.checkers,
     );
     // Preparation shares the path and package caches, so it stays serial. Each
-    // native check owns its checker and overlaps the next preparation, up to
-    // one machine checker budget. Programs sharing a mirror take turns, since
-    // its materialize lock wait times out.
+    // program then builds its virtual project on its own thread, beside the
+    // next preparations, and a referenced program emits its declarations
+    // there before its check, so a preparation that needs them waits for that
+    // emit alone. Native checks share one machine checker budget. Programs
+    // sharing a mirror take turns, since its materialize lock wait times out.
+    // Build progress still prints in program order.
+    let stderr = super::overlap::OrderedStderr::default();
     let (checked, preparation_error) = super::overlap::prepare_and_check_overlapped(
         candidates,
         program_concurrency,
@@ -193,25 +197,38 @@ pub(crate) fn run_direct(args: &CheckArgs) {
                 &mut canonical_paths,
                 &mut package_route_resolver,
                 &mut import_session,
-                (&shared, &referenced),
+                (&mut shared, &referenced),
             )?;
             only_excluded_explicit_inputs &= prepared.excluded_explicit_inputs;
-            let Some(pending) = prepared.execution else {
+            let Some(plan) = prepared.execution else {
                 return Ok(None);
             };
-            if let Some(config) = pending
+            let emit = plan
                 .tsconfig_path()
                 .filter(|config| referenced.contains(*config))
-                .map(std::path::Path::to_path_buf)
-            {
-                let out_dir = shared.next_out_dir()?;
-                let declarations = pending.share_declarations(&out_dir)?;
-                shared.record(config, declarations, &mut canonical_paths);
-            }
-            Ok(Some(pending))
+                .map(|config| shared.begin_emit(config.to_path_buf()))
+                .transpose()?;
+            Ok(Some((plan, emit)))
         },
-        |pending| pending.virtual_root().to_path_buf(),
-        super::execution::PendingProgram::check,
+        super::overlap::ProgramStages {
+            build: |(plan, emit): (super::execution::ProgramPlan, _), index| {
+                let mut lines = Vec::new();
+                let built = plan.build(&mut lines);
+                stderr.write_in_order(index, lines);
+                Ok((built.map_err(Err)?, emit))
+            },
+            key: |(pending, _): &(super::execution::PendingProgram, _)| {
+                pending.virtual_root().to_path_buf()
+            },
+            publish: |(pending, emit): &(
+                _,
+                Option<super::shared_declarations::DeclarationEmit>,
+            )| {
+                let emit = emit.as_ref()?;
+                emit.publish(pending).err().map(Err)
+            },
+            check: |(pending, _): (super::execution::PendingProgram, _)| pending.check(),
+        },
     );
     // Report in program order: an earlier failure ends the run as it did
     // serially. Later executions drop first so their storage is removed.

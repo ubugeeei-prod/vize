@@ -121,6 +121,7 @@ fn configured_generated_stubs_follow_references_and_literal_includes() {
             Some(&files),
             false,
             VueVersion::V3,
+            &mut Vec::new(),
         );
         let mut expected = vec![
             "declare const useConfigured: () => string;",
@@ -188,6 +189,7 @@ fn configured_generated_stubs_follow_custom_build_dir_outside_the_app() {
         Some(&files),
         false,
         VueVersion::V3,
+        &mut Vec::new(),
     );
     assert_complete_stubs(
         &options,
@@ -238,6 +240,7 @@ fn configured_pure_manifest_retains_imports_after_ambient_root_filtering() {
         Some(&files),
         false,
         VueVersion::V3,
+        &mut Vec::new(),
     );
     assert_complete_stubs(&options, vec!["declare const useConfigured: () => string;"]);
     assert_complete_template_globals(&options, vec![]);
