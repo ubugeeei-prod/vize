@@ -152,7 +152,18 @@ pub(super) struct OpenProjectResult {
 ///
 /// Invalid options degrade to their defaults so the project stays usable while
 /// TypeScript reports the diagnostics against the tsconfig entry.
+///
+/// The configuration, input, ambient-declaration, alias and helper readers
+/// each walk the same tsconfig chain and package directories. One read scope
+/// lets them share every file read and realpath of this request.
 pub(super) fn resolve_open_project(
+    params: &OpenProjectParams,
+    explicit_mode: Option<ProjectionMode>,
+) -> Result<(ProjectSettings, OpenProjectResult), CorsaError> {
+    vize_l0::path::read_scope(|| resolve_in_scope(params, explicit_mode))
+}
+
+fn resolve_in_scope(
     params: &OpenProjectParams,
     explicit_mode: Option<ProjectionMode>,
 ) -> Result<(ProjectSettings, OpenProjectResult), CorsaError> {

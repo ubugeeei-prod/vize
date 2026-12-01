@@ -2,6 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
+mod read_scope;
+pub use read_scope::{canonicalize, read_scope, read_to_string};
+
 /// Git metadata is never a product source tree, even for an explicit glob.
 /// Match whole components so `.github`, `.gitignore` and `foo.git` remain
 /// ordinary paths. This lexical check is safe on every walker entry.
@@ -21,7 +24,7 @@ pub fn is_git_metadata_path(path: &Path) -> bool {
 /// ordinary DOS/UNC spelling before handing paths to TypeScript-facing code.
 pub fn canonicalize_non_verbatim(path: &Path) -> PathBuf {
     crate::micro_count!("fs.canonicalize.calls", 1);
-    let canonical = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let canonical = canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     normalize_windows_verbatim_path(canonical)
 }
 
@@ -31,7 +34,7 @@ pub fn canonicalize_non_verbatim(path: &Path) -> PathBuf {
 pub fn physical_path(path: &Path) -> PathBuf {
     for ancestor in path.ancestors() {
         crate::micro_count!("fs.canonicalize.calls", 1);
-        if let Ok(physical) = ancestor.canonicalize()
+        if let Ok(physical) = canonicalize(ancestor)
             && let Ok(relative) = path.strip_prefix(ancestor)
         {
             return normalize_windows_verbatim_path(if relative.as_os_str().is_empty() {

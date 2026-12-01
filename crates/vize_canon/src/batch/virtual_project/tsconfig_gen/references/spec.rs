@@ -57,7 +57,7 @@ impl SpecCache {
         let config = if let Some(inputs) = inputs {
             inputs.read_jsonc(config_path).ok()?
         } else {
-            let content = std::fs::read_to_string(config_path).ok()?;
+            let content = vize_l0::path::read_to_string(config_path).ok()?;
             parse_jsonc_value(&content).ok()?
         };
         let parents = extends_entries(&config)

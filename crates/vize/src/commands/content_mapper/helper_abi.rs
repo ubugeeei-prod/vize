@@ -441,13 +441,18 @@ fn locate_node_package(
         watched_files.push(CompactString::from(candidate.to_string_lossy().as_ref()));
         fingerprint.update(candidate.to_string_lossy().as_bytes());
         fingerprint.update(b"\0");
-        let Ok(manifest) = std::fs::canonicalize(&candidate) else {
+        // A missing candidate costs one stat, not a realpath of every
+        // ancestor; stat and realpath fail for the same unresolvable paths.
+        let Some(manifest) = std::fs::metadata(&candidate)
+            .ok()
+            .and_then(|_| vize_l0::path::canonicalize(&candidate).ok())
+        else {
             fingerprint.update(b"missing\0");
             return None;
         };
         // The package directory owns relative type/dependency resolution. A
         // package.json file may itself be a symlink to unrelated metadata.
-        let identity = std::fs::canonicalize(candidate.parent()?).ok()?;
+        let identity = vize_l0::path::canonicalize(candidate.parent()?).ok()?;
         watched_files.push(CompactString::from(manifest.to_string_lossy().as_ref()));
         fingerprint.update(manifest.to_string_lossy().as_bytes());
         fingerprint.update(b"\0");

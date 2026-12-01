@@ -1,9 +1,6 @@
 //! `/// <reference types="..." />` package declaration resolution.
 
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 use vize_l0::{FxHashMap, FxHashSet};
@@ -209,7 +206,7 @@ fn package_declaration_entry_candidates(
 ) -> Vec<PathBuf> {
     let mut candidates = Vec::new();
     let package_json_path = package_root.join("package.json");
-    if let Ok(content) = fs::read_to_string(&package_json_path)
+    if let Ok(content) = vize_l0::path::read_to_string(&package_json_path)
         && let Ok(package_json) = parse_jsonc_value(&content)
     {
         if let Some(subpath) = subpath {
@@ -322,7 +319,7 @@ fn collect_package_declaration_graph(
         }
         files.push(path.clone());
 
-        let Ok(content) = fs::read_to_string(&path) else {
+        let Ok(content) = vize_l0::path::read_to_string(&path) else {
             continue;
         };
         let Some(base_dir) = path.parent() else {
