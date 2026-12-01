@@ -102,6 +102,16 @@ export function stageNativeExecutable(platformDir: string, source: string): stri
   return target;
 }
 
+/**
+ * Hosts execute `bin/vize-content-mapper` directly, and npm packs it with the
+ * mode it has on disk. Workflow artifacts drop modes, so restore it here.
+ */
+export function restoreShimMode(cliDir: string): string {
+  const shim = path.join(cliDir, "bin", "vize-content-mapper");
+  fs.chmodSync(shim, 0o755);
+  return shim;
+}
+
 /** Places the Windows content-mapper entry beside `bin/vize-content-mapper`. */
 export function stageLauncher(cliDir: string, source: string): string {
   const target = path.join(cliDir, "bin", LAUNCHER_NAME);
@@ -148,6 +158,7 @@ export function stage(
   const launcher = findOne(artifactsDir, LAUNCHER_NAME);
   if (launcher === undefined) missing.push(LAUNCHER_NAME);
   else printLine(`Staged ${stageLauncher(cliDir, launcher)}`);
+  printLine(`Made ${restoreShimMode(cliDir)} executable`);
   if (requireAll && missing.length > 0)
     throw new Error(`Missing native CLI artifacts: ${missing.join(", ")}`);
   return missing;
@@ -168,6 +179,7 @@ export function stageHost(nativeDir: string, executable: string, cliDir: string)
     staged += 1;
   }
   if (staged === 0) throw new Error(`No built platform package under ${platformsDir}`);
+  restoreShimMode(cliDir);
   if (process.platform !== "win32") return 0;
   return buildLauncher(path.join(cliDir, "bin", LAUNCHER_NAME));
 }

@@ -25,6 +25,8 @@ function layout() {
   const artifacts = path.join(native, "artifacts");
   const cli = path.join(dir, "cli");
   fs.mkdirSync(path.join(cli, "bin"), { recursive: true });
+  // A downloaded workflow artifact keeps no file modes.
+  fs.writeFileSync(path.join(cli, "bin", "vize-content-mapper"), "#!/bin/sh\n", { mode: 0o644 });
   for (const target of nativeManifest.napi.targets) {
     const platform = platformOf(target);
     const platformDir = path.join(native, "npm", platform);
@@ -69,6 +71,8 @@ test("release staging ships one executable per platform package and the Windows 
       assert.deepEqual(manifest.files, [`vize-vitrine.${platform}.node`, name]);
     }
     assert.equal(fs.readFileSync(path.join(cli, "bin", LAUNCHER_NAME), "utf8"), "launcher");
+    if (process.platform !== "win32")
+      assert.equal(fs.statSync(path.join(cli, "bin", "vize-content-mapper")).mode & 0o777, 0o755);
     // Staging twice lists each executable once.
     stage(native, artifacts, cli, true);
     const manifest = JSON.parse(
