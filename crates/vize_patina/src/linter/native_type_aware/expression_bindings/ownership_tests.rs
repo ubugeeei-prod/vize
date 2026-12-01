@@ -114,6 +114,19 @@ fn full_multiline_wrappers_preserve_commas_and_mapping_after_later_edits() {
 }
 
 #[test]
+fn native_spread_check_owns_its_complete_operand() {
+    let spread = "const __vize_native_prop_check_9: (Record<string, unknown>) | null | undefined = { ...(attrs) };\n";
+    let mut document = mapped_document(spread, &[("attrs", 40)]);
+    bind_template_expressions(&mut document);
+    assert_owner(&document, 40..45, "__expr_0");
+    // Another member in the literal means the operand is not the whole value.
+    let partial = spread.replace("...(attrs) }", "...(attrs), extra }");
+    let mut partial = mapped_document(&partial, &[("attrs", 40)]);
+    bind_template_expressions(&mut partial);
+    assert_eq!(inferred_binding_offset(&partial, &(40..45)), None);
+}
+
+#[test]
 fn checked_multiline_initializer_owns_only_the_complete_value() {
     let expression = "\n  `safe ${name}`\n";
     let original = format!("const __vize_prop_check_0: unknown = ({expression});\n");
