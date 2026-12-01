@@ -392,13 +392,16 @@ pub(super) fn generate_native_prop_statement(
             }
         }
     }
-    let check_anchor_start = ts.len();
     let is_spread = matches!(native_prop.target, NativePropTarget::Spread { .. });
     // Reproduce Vue's object spread: an `object`-typed or nullable bag has no
     // known fields to reject, while named fields retain their value types.
     // Assigning the operand directly would require an index signature even
     // from an otherwise valid opaque `object` bag.
-    ts.push_str(if is_spread { "{ ...(" } else { "(" });
+    if is_spread {
+        ts.push_str("{ ...");
+    }
+    let check_anchor_start = ts.len();
+    ts.push('(');
     let check_anchor_end = ts.len();
     let value_gen_start = ts.len();
     ts.push_str(generated_expression);
