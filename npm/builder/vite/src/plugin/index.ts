@@ -18,7 +18,12 @@ import { processFilesystemEpoch } from "./filesystem-epoch.ts";
 import { compileAll, PrecompileDiagnosticsError } from "./precompile-run.ts";
 import { precompileInputOwners } from "./precompile-owner.ts";
 import { resolveIdHook } from "./resolve.ts";
-import { withResolveFilter } from "./resolve-filter.ts";
+import {
+  leavingVueImportsToHost,
+  withResolveFilter,
+  type ResolveHandler as ResolveIdHandler,
+} from "./resolve-filter.ts";
+import { hostResolvedVueImporters } from "./host-vue-runtime.ts";
 import { LOAD_ID_FILTER, TRANSFORM_ID_FILTER, loadHook, transformHook } from "./load.ts";
 import { buildWatchScope, resetBuildWatches } from "./dependency-watches.ts";
 import { getSfcModuleRequest, requestResolvedSfc, transformSfcModule } from "./sfc-module.ts";
@@ -62,6 +67,15 @@ import {
 } from "./index-helpers.ts";
 
 export type { VizePluginState } from "./state.ts";
+
+/** Hooks Vite calls on the configured plugin only, never on an environment's copy. */
+const TOP_LEVEL_ONLY_HOOKS = [
+  "config",
+  "configEnvironment",
+  "configResolved",
+  "configureServer",
+  "applyToEnvironment",
+] as const;
 
 /** Framework-derived defaults yield to project, entry, and explicit plugin options. */
 export function vize(
@@ -132,6 +146,18 @@ export function vize(
         });
       },
     },
+  };
+
+  const resolveId: ResolveIdHandler = function (id, importer, options) {
+    const ssr = resolveHookSsr(this, options);
+    const hookOptions: { ssr: boolean; scan?: boolean } = { ...options, ssr };
+    const resolving = resolveIdHook(this, state, id, importer, hookOptions);
+    // A dependency scan reads SFCs; it does not ask this environment to compile them.
+    if (hookOptions.scan || !id.includes(".vue")) return resolving;
+    return resolving.then((resolved) => {
+      requestResolvedSfc(state, resolved, ssr);
+      return resolved;
+    });
   };
 
   const mainPlugin: Plugin = {
@@ -348,17 +374,24 @@ export function vize(
       state.logger.log("Cache keys:", [...state.cache.keys()].slice(0, 3));
     },
 
-    resolveId: withResolveFilter(function (id, importer, options) {
-      const ssr = resolveHookSsr(this, options);
-      const hookOptions: { ssr: boolean; scan?: boolean } = { ...options, ssr };
-      const resolving = resolveIdHook(this, state, id, importer, hookOptions);
-      // A dependency scan reads SFCs; it does not ask this environment to compile them.
-      if (hookOptions.scan || !id.includes(".vue")) return resolving;
-      return resolving.then((resolved) => {
-        requestResolvedSfc(state, resolved, ssr);
-        return resolved;
-      });
-    }),
+    resolveId: withResolveFilter(resolveId),
+
+    // A build environment whose resolver answers the SFCs' `vue` imports with
+    // the file this plugin would pin gets them left to it. The copy starts from
+    // the plugin object Vite holds, so hooks a host or tool wrapped stay
+    // wrapped, and keeps only the environment hooks: Vite runs the config
+    // hooks on that object itself.
+    applyToEnvironment(this: Plugin | undefined, environment) {
+      const importers = hostResolvedVueImporters(state.root, environment);
+      if (!importers) return true;
+      const configured = this ?? mainPlugin;
+      const environmentPlugin: Plugin = {
+        ...configured,
+        resolveId: leavingVueImportsToHost(configured.resolveId ?? resolveId, importers),
+      };
+      for (const hook of TOP_LEVEL_ONLY_HOOKS) delete environmentPlugin[hook];
+      return environmentPlugin;
+    },
 
     load: {
       filter: { id: LOAD_ID_FILTER },
