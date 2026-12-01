@@ -164,18 +164,9 @@ fn component_keys_preserve_the_exact_optional_vnode_contract() {
                 ),
                 (
                     "src/List.vue",
-                    r#"<script setup lang="ts">
-import Card from './Card.vue';
-defineProps<{ list: { id?: string | number; name?: string }[] }>();
-</script>
-<template>
-  <Card v-for="file in list" :key="file.id ?? file.name" name="x" />
-  <Card :key="undefined" name="x" />
-  <Card :key="'ok'" name="x" />
-  <Card :key="42" name="x" />
-  <Card name="x" />
-  <input :key="undefined" />
-</template>"#,
+                    include_str!(
+                        "../../../../../../../tests/_fixtures/differential/typechecker/component-key-exact-optional-14226/List.vue.txt"
+                    ),
                 ),
             ],
         );
