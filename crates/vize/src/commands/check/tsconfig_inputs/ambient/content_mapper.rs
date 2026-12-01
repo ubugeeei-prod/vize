@@ -57,13 +57,28 @@ pub(crate) fn collect_content_mapper_ambient_declarations(
         seen: &mut seen,
         manifests: &mut manifests,
     };
-    owned.collect(&root, cache);
+    // Only a root that lists references can expand into them. Its declaration
+    // walk also notes whether it passes an ordinary input, which settles the
+    // solution-style question without walking again; any other root keeps
+    // rejecting ordinary inputs by name.
+    let selection = if cache
+        .load(&root)
+        .is_some_and(|spec| spec.declares_references)
+    {
+        InputSelection::DeclarationsNotingAny
+    } else {
+        InputSelection::Declarations
+    };
+    let root_selects_input = owned.collect(&root, selection, cache);
     // The root keeps `tsc -p` semantics when it selects any input of its
     // own; only a root without declarations needs to look for one, and only
     // a solution-style root resolves its references at all.
-    if owned.roots.is_empty() && !tsconfig_selects_any_input(&project_root, &root, true, cache) {
+    if owned.roots.is_empty()
+        && !root_selects_input
+        && !tsconfig_selects_any_input(&project_root, &root, true, cache)
+    {
         for project in cache.project_paths(tsconfig_path).iter().skip(1) {
-            owned.collect(project, cache);
+            owned.collect(project, InputSelection::Declarations, cache);
         }
     }
     // Each declaration is read once: the type packages' graph walks keep what
@@ -103,14 +118,21 @@ struct OwnedDeclarations<'a> {
 }
 
 impl OwnedDeclarations<'_> {
-    fn collect(&mut self, project: &Path, cache: &mut TsconfigInputCache) {
-        collect_default_check_files_for_tsconfig(
+    /// Collect `project`'s declarations and manifests. Returns whether a
+    /// [`InputSelection::DeclarationsNotingAny`] walk passed an input.
+    fn collect(
+        &mut self,
+        project: &Path,
+        selection: InputSelection,
+        cache: &mut TsconfigInputCache,
+    ) -> bool {
+        let selects_input = collect_default_check_files_for_tsconfig(
             self.project_root,
             project,
             ProgramInputOptions {
                 include_hidden_tsconfig_roots: true,
                 include_jsx: false,
-                selection: InputSelection::Declarations,
+                selection,
             },
             cache,
             self.roots,
@@ -122,6 +144,7 @@ impl OwnedDeclarations<'_> {
                 project,
                 cache,
             ));
+        selects_input
     }
 }
 
