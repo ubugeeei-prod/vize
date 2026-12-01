@@ -188,7 +188,7 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
                     continue;
                 }
                 if let NativePropTarget::Spread { overridden, .. } = &mut binding.target {
-                    for later in &element.props[index + 1..] {
+                    for later in element.props.iter().skip(index + 1) {
                         match later {
                             PropNode::Attribute(attribute) => {
                                 overridden.push(attribute.name.into())
@@ -393,13 +393,18 @@ pub(super) fn generate_native_prop_statement(
         }
     }
     let check_anchor_start = ts.len();
-    ts.push('(');
+    let is_spread = matches!(native_prop.target, NativePropTarget::Spread { .. });
+    // Reproduce Vue's object spread: an `object`-typed or nullable bag has no
+    // known fields to reject, while named fields retain their value types.
+    // Assigning the operand directly would require an index signature even
+    // from an otherwise valid opaque `object` bag.
+    ts.push_str(if is_spread { "{ ...(" } else { "(" });
     let check_anchor_end = ts.len();
     let value_gen_start = ts.len();
     ts.push_str(generated_expression);
     let value_full_end = ts.len();
     let value_gen_end = value_gen_start + mapped_start + mapped_len;
-    ts.push_str(");\n");
+    ts.push_str(if is_spread { ") };\n" } else { ");\n" });
     let terminator_start = value_full_end;
     let terminator_end = terminator_start + 2;
     let gen_stmt_end = if value_gen_end < value_full_end {

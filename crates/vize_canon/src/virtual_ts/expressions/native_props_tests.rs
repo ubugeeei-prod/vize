@@ -15,13 +15,13 @@ fn native_spread_values_use_the_element_type_and_keep_authored_mappings() {
     let output = generate_virtual_ts(&summary, Some(script), Some(&root), 0);
     assert!(
         output.code.contains(
-            r#": ($NativeElement<"input"> & Record<string, unknown>) | null | undefined = (attrs);"#
+            r#": ($NativeElement<"input"> & Record<string, unknown>) | null | undefined = { ...(attrs) };"#
         ),
         "{}",
         output.code
     );
     assert!(output.code.contains(
-        r#": (Omit<$NativeElement<"input">, "disabled"> & Record<string, unknown>) | null | undefined = (attrs);"#
+            r#": (Omit<$NativeElement<"input">, "disabled"> & Record<string, unknown>) | null | undefined = { ...(attrs) };"#
     ), "{}", output.code);
     let value_start = template.find("attrs").unwrap();
     let check = output

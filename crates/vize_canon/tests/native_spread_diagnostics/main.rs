@@ -14,7 +14,7 @@ const invalid = 1;
 </template>"#;
     assert_eq!(
         project::check(&[("src/App.vue", source)]),
-        ["src/App.vue(9,16): error TS2322: Type 'number' is not assignable to type 'object'."]
+        ["src/App.vue(9,16): error TS2698: Spread types may only be created from object types."]
     );
 }
 
