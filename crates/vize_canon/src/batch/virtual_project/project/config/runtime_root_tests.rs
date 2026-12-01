@@ -15,7 +15,10 @@ fn package(dir: &Path, name: &str) {
         &dir.join("package.json"),
         &serde_json::json!({ "name": name, "types": "index.d.ts" }).to_string(),
     );
-    write(&dir.join("index.d.ts"), "export interface Ref<T> { value: T }\n");
+    write(
+        &dir.join("index.d.ts"),
+        "export interface Ref<T> { value: T }\n",
+    );
 }
 
 fn link(source: &Path, target: &Path) {
