@@ -14,12 +14,12 @@
       },
       "after": {
         "bytes": 4545,
-        "sha256": "1c0f7c01b8778e3b9095a4c8053b87c86ad3d437fc16c78170bb0074d7cb7010"
+        "sha256": "afc972ce8be821dc263524b2b2c22a2cc3df113fd6bbc9dd80b3517420d5747f"
       },
       "hunks": [
         {
           "before": "    \"vz\": \"bin/vize\"\n  },\n",
-          "after": "    \"vz\": \"bin/vize\",\n    \"vize-content-mapper\": \"bin/vize-content-mapper\"\n  },\n"
+          "after": "    \"vize-content-mapper\": \"bin/vize-content-mapper\",\n    \"vz\": \"bin/vize\"\n  },\n"
         },
         {
           "before": "      \"exec\": [\n        \"node\",\n        \"./bin/vize\",\n        \"content-mapper\"\n      ]\n",
