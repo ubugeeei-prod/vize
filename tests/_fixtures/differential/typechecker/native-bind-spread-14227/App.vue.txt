@@ -1,0 +1,15 @@
+<script setup lang="ts">
+const attrs = { disabled: 'yes' };
+const good = { disabled: true, custom: 42 };
+const aria = { 'aria-haspopup': 'listbox' };
+const rows = [attrs];
+</script>
+<template>
+  <input v-bind="attrs" />
+  <input v-bind="{ disabled: 'yes' }" />
+  <input v-bind="good" />
+  <input v-bind="attrs" :disabled="true" />
+  <input v-for="row in rows" v-bind="row" />
+  <div v-bind="aria" />
+  <div v-bind="{ 'aria-haspopup': 'listbox' as const }" />
+</template>

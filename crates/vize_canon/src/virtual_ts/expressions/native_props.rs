@@ -83,8 +83,11 @@ enum NativePropTarget {
         namespace: Namespace,
         name: CompactString,
     },
-    Spread,
     ComponentKey,
+    Spread {
+        tag: CompactString,
+        overridden: Vec<CompactString>,
+    },
 }
 
 /// Whether a `v-bind` sets a DOM property: the `.prop` modifier, which the
@@ -176,7 +179,7 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
             let PropNode::Directive(directive) = prop else {
                 continue;
             };
-            if let Some((range, binding)) = native_prop_binding(element, directive) {
+            if let Some((range, mut binding)) = native_prop_binding(element, directive) {
                 if renders_as_fragment
                     && !matches!(&binding.target, NativePropTarget::Property { name, .. } if name == "key")
                 {
@@ -184,6 +187,24 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
                 }
                 if overridden_by_later_attribute(&binding.target, element.props.get(index + 1..)) {
                     continue;
+                }
+                if let NativePropTarget::Spread { overridden, .. } = &mut binding.target {
+                    for later in element.props.iter().skip(index + 1) {
+                        match later {
+                            PropNode::Attribute(attribute) => {
+                                overridden.push(attribute.name.into())
+                            }
+                            PropNode::Directive(directive) if directive.name == "bind" => {
+                                if let Some(ExpressionNode::Simple(argument)) = &directive.arg
+                                    && argument.is_static
+                                    && !binds_dom_property(directive)
+                                {
+                                    overridden.push(argument.content.into());
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
                 }
                 bindings.insert(range, binding);
             }
@@ -278,7 +299,10 @@ fn native_prop_binding(
         return Some((
             (expression_location.span.start, expression_location.span.end),
             NativePropBinding {
-                target: NativePropTarget::Spread,
+                target: NativePropTarget::Spread {
+                    tag: element.tag.into(),
+                    overridden: Vec::new(),
+                },
                 name_start: expression_location.span.start,
                 name_end: expression_location.span.end,
             },
@@ -367,7 +391,6 @@ pub(super) fn generate_native_prop_statement(
             } => {
                 dom_types::generate(ts, tag.as_str(), *namespace, name.as_str(), share_dom_type);
             }
-            NativePropTarget::Spread => ts.push_str(": object | null | undefined = "),
             NativePropTarget::ComponentKey => {
                 // Preserve optionality instead of indexing `key`, which adds
                 // undefined even under exactOptionalPropertyTypes (#14226).
@@ -379,7 +402,38 @@ pub(super) fn generate_native_prop_statement(
                 argument_anchor = Some(start..ts.len());
                 ts.push_str(" key: ");
             }
+            NativePropTarget::Spread { tag, overridden } => {
+                ts.push_str(": (");
+                if !overridden.is_empty() {
+                    ts.push_str(crate::virtual_ts::generated_names::lib("Omit").as_str());
+                    ts.push('<');
+                }
+                ts.push_str("$NativeElement<");
+                push_ts_string_literal(ts, tag.as_str());
+                ts.push('>');
+                if !overridden.is_empty() {
+                    ts.push_str(", ");
+                    for (index, name) in overridden.iter().enumerate() {
+                        if index != 0 {
+                            ts.push_str(" | ");
+                        }
+                        push_ts_string_literal(ts, name.as_str());
+                    }
+                    ts.push('>');
+                }
+                ts.push_str(" & ");
+                ts.push_str(crate::virtual_ts::generated_names::lib("Record").as_str());
+                ts.push_str("<string, unknown>) | null | undefined = ");
+            }
         }
+    }
+    let is_spread = matches!(native_prop.target, NativePropTarget::Spread { .. });
+    // Reproduce Vue's object spread: an `object`-typed or nullable bag has no
+    // known fields to reject, while named fields retain their value types.
+    // Assigning the operand directly would require an index signature even
+    // from an otherwise valid opaque `object` bag.
+    if is_spread {
+        ts.push_str("{ ...");
     }
     let check_anchor_start = ts.len();
     ts.push('(');
@@ -390,6 +444,8 @@ pub(super) fn generate_native_prop_statement(
     let value_gen_end = value_gen_start + mapped_start + mapped_len;
     if matches!(native_prop.target, NativePropTarget::ComponentKey) {
         ts.push_str(") });\n");
+    } else if is_spread {
+        ts.push_str(") };\n");
     } else {
         ts.push_str(");\n");
     }
