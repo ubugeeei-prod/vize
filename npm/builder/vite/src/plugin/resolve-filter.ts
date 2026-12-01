@@ -24,22 +24,27 @@ export function withResolveFilter(handler: ResolveHandler): { handler: ResolveHa
 }
 
 /**
- * The resolve hook of an environment whose host resolver answers a bare `vue`
- * import from the SFCs `importers` matches (see `host-vue-runtime.ts`). The
- * host does not call the hook for those imports, and a host that ignores the
- * filter reaches a handler that leaves them to it as well.
+ * `hook` for an environment whose host resolver answers a bare `vue` import
+ * from the SFCs `importers` matches (see `host-vue-runtime.ts`). The host does
+ * not call the hook for those imports, and a host that ignores the filter
+ * reaches a handler that leaves them to it as well. Whatever wraps `hook`
+ * (a profiler, an inspector) stays in place for every other request.
  */
 export function leavingVueImportsToHost(
-  handler: ResolveHandler,
+  hook: NonNullable<Plugin["resolveId"]>,
   importers: RegExp,
 ): { handler: ResolveHandler } {
-  return Object.assign(
-    {
-      handler: function (source, importer, options) {
-        if (source === "vue" && importer !== undefined && importers.test(importer)) return null;
-        return handler.call(this, source, importer, options);
-      } satisfies ResolveHandler,
-    },
-    { filter: [exclude(and(id(/^vue$/u), importerId(importers))), ...RESOLVE_ID_FILTER] },
-  );
+  const { handler, ...rest } = typeof hook === "function" ? { handler: hook } : hook;
+  const filter: unknown = "filter" in rest ? rest.filter : undefined;
+  const excluded = exclude(and(id(/^vue$/u), importerId(importers)));
+  return Object.assign({}, rest, {
+    handler: function (source, importer, options) {
+      if (source === "vue" && importer !== undefined && importers.test(importer)) return null;
+      return handler.call(this, source, importer, options);
+    } satisfies ResolveHandler,
+    // A composable filter takes the exclusion first; an object filter cannot
+    // be combined with one, and the handler declines those imports instead.
+    filter:
+      filter === undefined ? [excluded] : Array.isArray(filter) ? [excluded, ...filter] : filter,
+  });
 }

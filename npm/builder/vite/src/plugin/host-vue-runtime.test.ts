@@ -147,6 +147,7 @@ const count = ref(${index});
 
   const run = async (leaveToHost: boolean, filters: boolean) => {
     const vueFromSfc = new Map<string, number>();
+    const loads = new Map<string, number>();
     const count = (hook: Plugin["resolveId"]) => {
       assert(hook && typeof hook === "object" && "handler" in hook);
       const { handler } = hook;
@@ -166,14 +167,24 @@ const count = ref(${index});
     };
     const plugins = vize({}).map((plugin) => {
       if (plugin.name !== "vite-plugin-vize") return plugin;
-      const { applyToEnvironment } = plugin;
-      assert(applyToEnvironment);
+      const { applyToEnvironment, load } = plugin;
+      assert(applyToEnvironment && load && typeof load === "object");
+      // A tool that wraps the plugin's hooks, as a profiler or Nuxt's probes do.
+      const wrappedLoad = {
+        ...load,
+        handler: function (this: { environment?: { name: string } }, ...args: unknown[]) {
+          const name = this.environment?.name ?? "?";
+          loads.set(name, (loads.get(name) ?? 0) + 1);
+          return (load.handler as (...a: unknown[]) => unknown).apply(this, args);
+        },
+      };
       return {
         ...plugin,
+        load: wrappedLoad as Plugin["load"],
         resolveId: count(plugin.resolveId),
         async applyToEnvironment(environment: Parameters<typeof applyToEnvironment>[0]) {
           if (!leaveToHost) return true;
-          const applied = await applyToEnvironment(environment);
+          const applied = await applyToEnvironment.call(this, environment);
           if (applied === true || !applied || Array.isArray(applied)) return applied;
           const own = applied as Plugin;
           // Vite warns about, and ignores, config hooks on an environment's copy.
@@ -218,6 +229,7 @@ const count = ref(${index});
       );
     return {
       vueFromSfc,
+      loads,
       client: files(path.join(outDir, "client")),
       ssr: files(path.join(outDir, "ssr")),
     };
@@ -233,6 +245,9 @@ const count = ref(${index});
     assert.equal(unfiltered.vueFromSfc.get("client"), count);
     // The server environment keeps its own `vue` resolution.
     assert.equal(host.vueFromSfc.get("ssr"), count);
+    // The environment's copy keeps the hooks a tool wrapped on the plugin.
+    assert.equal(host.loads.get("client"), plugin.loads.get("client"));
+    assert((host.loads.get("client") ?? 0) > 0, "the wrapped load hook runs in the client");
     for (const result of [host, unfiltered]) {
       assert.deepEqual(result.client, plugin.client);
       assert.deepEqual(result.ssr, plugin.ssr);

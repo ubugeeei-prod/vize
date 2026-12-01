@@ -377,14 +377,17 @@ export function vize(
     resolveId: withResolveFilter(resolveId),
 
     // A build environment whose resolver answers the SFCs' `vue` imports with
-    // the file this plugin would pin gets them left to it. Its copy keeps the
-    // environment hooks; Vite runs the config hooks on this plugin itself.
-    applyToEnvironment(environment) {
+    // the file this plugin would pin gets them left to it. The copy starts from
+    // the plugin object Vite holds, so hooks a host or tool wrapped stay
+    // wrapped, and keeps only the environment hooks: Vite runs the config
+    // hooks on that object itself.
+    applyToEnvironment(this: Plugin | undefined, environment) {
       const importers = hostResolvedVueImporters(state.root, environment);
       if (!importers) return true;
+      const configured = this ?? mainPlugin;
       const environmentPlugin: Plugin = {
-        ...mainPlugin,
-        resolveId: leavingVueImportsToHost(resolveId, importers),
+        ...configured,
+        resolveId: leavingVueImportsToHost(configured.resolveId ?? resolveId, importers),
       };
       for (const hook of TOP_LEVEL_ONLY_HOOKS) delete environmentPlugin[hook];
       return environmentPlugin;
