@@ -114,7 +114,7 @@ for (const fixture of [...fixtures, ...targetFixtures])
       ...(fixture.deny ? ["--deny-warnings"] : []),
       ...(fixture.targets ?? [fixture.target ?? "."]),
     ];
-    const before = snapshot(workspace);
+    const before = snapshot(workspace, temporary);
     const run = (entrypoint) => {
       const index = events().length;
       const result = spawnSync(process.execPath, [entrypoint, ...args], {
@@ -150,7 +150,7 @@ for (const fixture of [...fixtures, ...targetFixtures])
         events: observed,
       });
       save();
-      const after = snapshot(workspace);
+      const after = snapshot(workspace, temporary);
       capture.observations.push({ kind: "custody", fixture: fixture.name, format, after });
       save();
       assert.equal(result.signal, null);
