@@ -272,6 +272,13 @@ pub struct BatchCompileOptionsNapi {
     /// the bundle's maps point at the virtual module instead of the `.vue`
     /// file (#3399).
     pub include_source_map: Option<bool>,
+    /// Give consecutive results with equal `dependencies` one frozen array
+    /// instead of a fresh mutable array each. Default OFF.
+    ///
+    /// Components typed through one barrel list the same hundreds of paths,
+    /// and filling a JavaScript array element by element is most of what
+    /// returning them costs. A host that only reads the lists opts in.
+    pub share_dependency_arrays: Option<bool>,
 }
 
 #[napi(object)]

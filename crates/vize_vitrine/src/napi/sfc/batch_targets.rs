@@ -72,10 +72,11 @@ pub fn compile_sfc_batch_for_targets_napi<'env>(
     options: Option<BatchCompileOptionsNapi>,
     targets: Vec<BatchCompileTargetNapi>,
 ) -> Result<Object<'env>> {
+    let share = super::batch_boundary::shares_dependency_arrays(options.as_ref());
     let packet = vize_atelier_sfc::with_batch_dependency_names(files.len(), |names| {
         compile_sfc_batch_for_target_products(files, options, targets, SharedProducts(names))
     })?;
-    super::batch_boundary::with_shared_targets(env, packet)
+    super::batch_boundary::with_shared_targets(env, packet, share)
 }
 
 /// Compile each file for every target into owned Rust products before JavaScript conversion.

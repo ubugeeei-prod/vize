@@ -141,6 +141,9 @@ export function buildCompileBatchOptions(options: CompileBatchOptions): BatchCom
     includeCustomBlocks: true,
     includeMacroArtifacts: true,
     includeHashes: true,
+    // The plugin only reads `dependencies` (it copies them into each module),
+    // so components with one list share one frozen array across the boundary.
+    shareDependencyArrays: true,
     // Also part of the pre-compile cache key, so a run that wants maps cannot
     // be served entries compiled without them (#3399).
     includeSourceMap: options.sourceMap,

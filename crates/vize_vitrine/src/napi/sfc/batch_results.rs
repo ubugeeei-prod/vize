@@ -33,10 +33,11 @@ pub fn compile_sfc_batch_with_results_napi<'env>(
     files: Vec<BatchFileInputNapi>,
     options: Option<BatchCompileOptionsNapi>,
 ) -> Result<Object<'env>> {
+    let share = super::batch_boundary::shares_dependency_arrays(options.as_ref());
     let packet = vize_atelier_sfc::with_batch_dependency_names(files.len(), |names| {
         compile_sfc_batch_with_products(files, options, SharedProducts(names))
     })?;
-    super::batch_boundary::with_shared_results(env, packet)
+    super::batch_boundary::with_shared_results(env, packet, share)
 }
 
 /// Compile the ordered batch into owned Rust products before JavaScript conversion.

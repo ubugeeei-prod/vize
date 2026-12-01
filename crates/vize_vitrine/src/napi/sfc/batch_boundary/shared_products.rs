@@ -6,13 +6,14 @@ use napi::{
 };
 use vize_atelier_sfc::SharedDependencyPaths;
 
-use super::{RowConversion, field, fields};
+use super::{LastArray, RowConversion, field, fields};
 use crate::dependency_paths::Paths;
 use crate::napi::sfc::batch_products::{SharedBatch, SharedRow};
 
 struct Strings<'env> {
     env: &'env Env,
-    previous: Option<(Paths, Vec<JsString<'env>>)>,
+    share: bool,
+    previous: Option<(Paths, Vec<JsString<'env>>, LastArray<'env>)>,
 }
 
 impl<'env> Strings<'env> {
@@ -24,9 +25,15 @@ impl<'env> Strings<'env> {
         let paths = Paths::new(
             paths,
             regular,
-            self.previous.as_ref().map(|(paths, _)| paths),
+            self.previous.as_ref().map(|(paths, _, _)| paths),
         );
-        if let Some((previous, values)) = &self.previous
+        if self.share
+            && let Some((previous, _, last)) = &mut self.previous
+            && paths.same_names(previous)
+        {
+            return last.shared();
+        }
+        if let Some((previous, values, _)) = &self.previous
             && paths.same_names(previous)
         {
             let mut array = self.env.create_array(length(values.len())?)?;
@@ -39,7 +46,7 @@ impl<'env> Strings<'env> {
         let previous = self.previous.take();
         let mut old = previous
             .as_ref()
-            .map(|(paths, _)| paths.iter().enumerate().peekable());
+            .map(|(paths, _, _)| paths.iter().enumerate().peekable());
         let mut values = Vec::with_capacity(array.len() as usize);
         for (index, path) in paths.iter().enumerate() {
             let reused = old.as_mut().and_then(|old| {
@@ -58,7 +65,7 @@ impl<'env> Strings<'env> {
             array.set(index as u32, &value)?;
             values.push(value);
         }
-        self.previous = Some((paths, values));
+        self.previous = Some((paths, values, LastArray::new(array)));
         Ok(array)
     }
 
@@ -101,7 +108,11 @@ fn length(length: usize) -> Result<u32> {
         .map_err(|_| Error::new(Status::InvalidArg, "too many dependency paths or rows"))
 }
 
-pub(super) fn with_results<'env>(env: &'env Env, packet: SharedBatch) -> Result<Object<'env>> {
+pub(super) fn with_results<'env>(
+    env: &'env Env,
+    packet: SharedBatch,
+    share: bool,
+) -> Result<Object<'env>> {
     if packet.results.iter().all(|row| row.paths.is_none()) {
         return super::with_results(
             env,
@@ -111,10 +122,12 @@ pub(super) fn with_results<'env>(env: &'env Env, packet: SharedBatch) -> Result<
                 failed_count: packet.failed_count,
                 time_ms: packet.time_ms,
             },
+            share,
         );
     }
     Strings {
         env,
+        share,
         previous: None,
     }
     .packet(&mut RowConversion::new(env)?, packet)
@@ -124,6 +137,7 @@ pub(super) fn with_results<'env>(env: &'env Env, packet: SharedBatch) -> Result<
 pub(super) fn for_targets<'env>(
     env: &'env Env,
     packet: super::super::batch_target_products::SharedTargetsBatch,
+    share: bool,
 ) -> Result<Object<'env>> {
     let super::super::batch_target_products::SharedTargetsBatch {
         targets,
@@ -150,12 +164,14 @@ pub(super) fn for_targets<'env>(
                 dependencies_shared,
                 time_ms,
             },
+            share,
         );
     }
     let mut array = env.create_array(length(targets.len())?)?;
     let mut conversion = RowConversion::new(env)?;
     let mut strings = Strings {
         env,
+        share,
         previous: None,
     };
     for (index, target) in targets.into_iter().enumerate() {
