@@ -9,7 +9,7 @@ use vize_l0::FxHashMap;
 /// A file's SHA-256 digest. Every project of a workspace qualifies the same
 /// installed SDK, so a digest is reused while the file's identity, size and
 /// modification and change times stay the same; any write changes the change
-/// time. A digest read while the file changed, or of a file written within
+/// time. A digest read while the file changed, or of a file changed within
 /// the last [`SETTLE`], is returned but not kept.
 pub(super) fn file_digest(path: &Path) -> Option<[u8; 32]> {
     static DIGESTS: OnceLock<Mutex<Digests>> = OnceLock::new();
@@ -39,36 +39,45 @@ type Digests = FxHashMap<PathBuf, (FileStamp, [u8; 32])>;
 struct FileStamp {
     len: u64,
     modified: Option<std::time::SystemTime>,
+    /// The change time where the platform has one, else the modification
+    /// time. Unlike the modification time it cannot be set back.
+    changed: Option<std::time::SystemTime>,
     #[cfg(unix)]
-    identity: (u64, u64, i64, i64),
+    identity: (u64, u64),
 }
 
-/// A file written this recently may be rewritten within its timestamps'
-/// granularity without changing them, so its digest is not kept.
+/// A file changed this recently may change again within its timestamps'
+/// granularity (a kernel tick on Linux) without changing them, so its digest
+/// is not kept.
 const SETTLE: std::time::Duration = std::time::Duration::from_secs(2);
 
 impl FileStamp {
     fn settled(&self) -> bool {
-        self.modified
-            .and_then(|modified| modified.elapsed().ok())
+        self.changed
+            .and_then(|changed| changed.elapsed().ok())
             .is_some_and(|age| age >= SETTLE)
     }
 
     fn of(path: &Path) -> Option<Self> {
         let metadata = std::fs::metadata(path).ok()?;
+        let modified = metadata.modified().ok();
         #[cfg(unix)]
-        let identity = {
+        let (changed, identity) = {
             use std::os::unix::fs::MetadataExt;
-            (
-                metadata.dev(),
-                metadata.ino(),
-                metadata.ctime(),
-                metadata.ctime_nsec(),
-            )
+            let changed = u64::try_from(metadata.ctime())
+                .ok()
+                .zip(u32::try_from(metadata.ctime_nsec()).ok())
+                .map(|(seconds, nanos)| {
+                    std::time::UNIX_EPOCH + std::time::Duration::new(seconds, nanos)
+                });
+            (changed, (metadata.dev(), metadata.ino()))
         };
+        #[cfg(not(unix))]
+        let changed = modified;
         Some(Self {
             len: metadata.len(),
-            modified: metadata.modified().ok(),
+            modified,
+            changed,
             #[cfg(unix)]
             identity,
         })
