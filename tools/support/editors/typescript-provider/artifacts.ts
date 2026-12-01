@@ -149,7 +149,8 @@ export function stageProvider(
   );
   const companions = new Map([
     ["cli", new Set(Object.keys(targets).map((rust) => artifactName(platformOf(rust))))],
-    ["launcher", new Set([LAUNCHER_NAME])],
+    // MSVC may emit the launcher's PDB beside its executable. Neither enters the VSIX.
+    ["launcher", new Set([LAUNCHER_NAME, `${path.parse(LAUNCHER_NAME).name}.pdb`])],
   ]);
   for (const entry of fs.readdirSync(artifactDir)) {
     const names = companions.get(entry);
