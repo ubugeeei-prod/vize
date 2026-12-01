@@ -162,6 +162,41 @@ interface CompilerInput {
   source: unknown;
 }
 
+/** The native compiler entrypoints the custody preload records. */
+const compilerEntrypoints = new Set([
+  "compileSfc",
+  "compileSfcBatchWithResults",
+  "compileSfcBatchForTargets",
+]);
+
+/**
+ * Each target one recorded call compiled: its options, and its results in
+ * input order. A multi-target batch compiles every input once per target; a
+ * target's own fields override the call's options.
+ */
+function compilerTargets(
+  entrypoint: unknown,
+  args: unknown[],
+  result: JsonRecord,
+): { options: JsonRecord; outputs: unknown[] }[] {
+  const options = args[1] == null ? {} : asRecord(args[1], "compiler options");
+  if (entrypoint === "compileSfc") return [{ options, outputs: [result] }];
+  if (entrypoint === "compileSfcBatchWithResults")
+    return [{ options, outputs: asArray(result.results, "batch results") }];
+  const targets = asArray(args[2], "compile targets");
+  const results = asArray(result.targets, "target results");
+  assert.equal(results.length, targets.length, "one result per compile target");
+  return targets.map((target, index) => ({
+    options: {
+      ...options,
+      ...Object.fromEntries(
+        Object.entries(asRecord(target, "compile target")).filter(([, value]) => value != null),
+      ),
+    },
+    outputs: asArray(at(results[index], "results"), "target batch results"),
+  }));
+}
+
 function compilerInputs(entrypoint: unknown, args: unknown[]): CompilerInput[] {
   if (entrypoint === "compileSfc") return [{ filename: at(args, 1, "filename"), source: args[0] }];
   return asArray(args[0], "batch inputs").map((input) => ({
@@ -182,29 +217,27 @@ export function normalizeNuxtCompilerCall(value: unknown): NormalizedNuxtCompile
   const event = asRecord(value, "native event");
   assert.equal(event.kind, "call");
   assert.equal(event.outcome, "return");
-  assert.ok(event.entrypoint === "compileSfc" || event.entrypoint === "compileSfcBatchWithResults");
+  assert.ok(compilerEntrypoints.has(String(event.entrypoint)));
   const args = asArray(event.args, "event.args");
   const inputs = compilerInputs(event.entrypoint, args);
-  const options = args[1] == null ? {} : asRecord(args[1], "compiler options");
   const result = asRecord(event.result, "compiler result");
-  const outputs =
-    event.entrypoint === "compileSfc"
-      ? [result]
-      : asArray(result.results, "batch results").map((output) => asRecord(output, "batch result"));
-  return inputs.map((input) => {
-    const filename = asString(input.filename, "compiler filename");
-    const source = asString(input.source, "compiler source");
-    const matches =
-      event.entrypoint === "compileSfc"
-        ? outputs
-        : outputs.filter((output) => output.path === filename);
-    assert.equal(matches.length, 1, `retain one native result for ${filename}`);
-    const comparable = { ...matches[0] };
-    if (event.entrypoint === "compileSfcBatchWithResults") {
-      delete comparable.path;
-      delete comparable.scopeId;
-    }
-    return { filename, source, options, result: comparable };
+  return compilerTargets(event.entrypoint, args, result).flatMap(({ options, outputs }) => {
+    const records = outputs.map((output) => asRecord(output, "batch result"));
+    return inputs.map((input) => {
+      const filename = asString(input.filename, "compiler filename");
+      const source = asString(input.source, "compiler source");
+      const matches =
+        event.entrypoint === "compileSfc"
+          ? records
+          : records.filter((output) => output.path === filename);
+      assert.equal(matches.length, 1, `retain one native result for ${filename}`);
+      const comparable = { ...matches[0] };
+      if (event.entrypoint !== "compileSfc") {
+        delete comparable.path;
+        delete comparable.scopeId;
+      }
+      return { filename, source, options, result: comparable };
+    });
   });
 }
 
@@ -238,48 +271,44 @@ export function verifyNuxtSourceBindingEvents(
     else {
       assert.equal(event.kind, "call");
       assert.ok(loaded.has(pid), "compiler call has no original process load");
-      assert.ok(
-        event.entrypoint === "compileSfc" || event.entrypoint === "compileSfcBatchWithResults",
-      );
+      assert.ok(compilerEntrypoints.has(String(event.entrypoint)));
       assert.equal(event.outcome, "return", "source compiler threw during the fixture build");
       const args = asArray(event.args, "event.args");
-      const result = event.result;
-      assert.ok(result && typeof result === "object");
-      if (event.entrypoint === "compileSfcBatchWithResults") assert.ok(Array.isArray(args[0]));
+      const result = asRecord(event.result, "compiler result");
+      if (event.entrypoint !== "compileSfc") assert.ok(Array.isArray(args[0]));
       const inputs = compilerInputs(event.entrypoint, args);
-      const backend = at(args, 1, "ssr") === true ? "ssr" : "client";
-      for (const input of inputs) {
-        const original = custody.fixtures.find((fixture) => fixture.filename === input.filename);
-        if (original) {
-          if (input.source !== original.source) {
-            const expected = transformedFixtures.find(
-              (fixture) => fixture.filename === original.filename,
+      for (const { options, outputs } of compilerTargets(event.entrypoint, args, result)) {
+        const backend = options.ssr === true ? "ssr" : "client";
+        for (const input of inputs) {
+          const original = custody.fixtures.find((fixture) => fixture.filename === input.filename);
+          if (original) {
+            if (input.source !== original.source) {
+              const expected = transformedFixtures.find(
+                (fixture) => fixture.filename === original.filename,
+              );
+              assert.ok(expected, "compiler input differs from original fixture bytes");
+              assert.equal(input.source, expected.source, "unexpected host transform output");
+              transformed.add(original.filename);
+            }
+            const results: unknown[] =
+              event.entrypoint === "compileSfc"
+                ? outputs
+                : outputs.filter((entry: unknown) => at(entry, "path") === original.filename);
+            assert.ok(
+              Array.isArray(results) && results.length === 1,
+              "missing original native result",
             );
-            assert.ok(expected, "compiler input differs from original fixture bytes");
-            assert.equal(input.source, expected.source, "unexpected host transform output");
-            transformed.add(original.filename);
+            const native: unknown = results[0];
+            assert.deepEqual(
+              at(native, "errors"),
+              [],
+              "original fixture returned native compiler errors",
+            );
+            const code = at(native, "code");
+            assert.ok(typeof code === "string", "native generated code must be a string");
+            assert.ok(code.trim(), "original fixture returned no native generated code");
+            compiled.add(`${backend}:${original.filename}`);
           }
-          const batch = at(result, "results");
-          const results: unknown[] | undefined =
-            event.entrypoint === "compileSfc"
-              ? [result]
-              : Array.isArray(batch)
-                ? batch.filter((entry: unknown) => at(entry, "path") === original.filename)
-                : undefined;
-          assert.ok(
-            Array.isArray(results) && results.length === 1,
-            "missing original native result",
-          );
-          const native: unknown = results[0];
-          assert.deepEqual(
-            at(native, "errors"),
-            [],
-            "original fixture returned native compiler errors",
-          );
-          const code = at(native, "code");
-          assert.ok(typeof code === "string", "native generated code must be a string");
-          assert.ok(code.trim(), "original fixture returned no native generated code");
-          compiled.add(`${backend}:${original.filename}`);
         }
       }
       calls++;

@@ -112,6 +112,37 @@ await test("native fixture custody requires original inputs, actual load, and bo
     assert.throws(() => verifyNuxtSourceBindingEvents(custody, events));
 });
 
+await test("one multi-target call compiles the fixture for each target's backend", () => {
+  const targets = (results) =>
+    event("call", {
+      entrypoint: "compileSfcBatchForTargets",
+      args: [inputs, { whitespace: "condense" }, [{ ssr: false }, { ssr: true }]],
+      outcome: "return",
+      result: {
+        targets: results.map((result) => ({ results: [{ path: inputs[0].path, ...result }] })),
+        dependenciesShared: [false],
+        timeMs: 0,
+      },
+    });
+  const both = [calls[0], targets([returned, returned])];
+  assert.deepEqual(verifyNuxtSourceBindingEvents(custody, both).fixtureTargets.length, 2);
+  assert.deepEqual(
+    normalizeNuxtCompilerCall(both[1]).map(({ options }) => options),
+    [
+      { whitespace: "condense", ssr: false },
+      { whitespace: "condense", ssr: true },
+    ],
+  );
+  // A failed SSR target still fails the fixture's SSR backend.
+  assert.throws(() =>
+    verifyNuxtSourceBindingEvents(custody, [
+      calls[0],
+      targets([returned, { ...returned, errors: ["ssr failed"] }]),
+    ]),
+  );
+  assert.throws(() => verifyNuxtSourceBindingEvents(custody, [calls[0], targets([returned])]));
+});
+
 await test("explicit SPA custody qualifies only client execution and rejects invalid backend scopes", () => {
   const client = { ...custody, backends: ["client"] };
   assert.deepEqual(verifyNuxtSourceBindingEvents(client, calls.slice(0, 2)).backends, ["client"]);
@@ -139,6 +170,8 @@ await test("actual preload scopes source selection and preserves other addons an
     fs.writeFileSync(configuration, JSON.stringify(proof));
     const failure = new Error("original compiler exception");
     let received;
+    let targetsReceived;
+    const targetsReturned = { targets: [], dependenciesShared: [], timeMs: 0 };
     const native = Object.defineProperties(
       {},
       {
@@ -151,6 +184,12 @@ await test("actual preload scopes source selection and preserves other addons an
         compileSfcBatchWithResults: {
           value() {
             throw failure;
+          },
+        },
+        compileSfcBatchForTargets: {
+          value(...args) {
+            targetsReceived = args;
+            return targetsReturned;
           },
         },
       },
@@ -191,6 +230,13 @@ await test("actual preload scopes source selection and preserves other addons an
       () => loaded.exports.compileSfcBatchWithResults(inputs),
       (error) => error === failure,
     );
+    // A hot update compiles an edited SFC for client and SSR in one call.
+    const targets = [{ ssr: false }, { ssr: true }];
+    assert.equal(
+      loaded.exports.compileSfcBatchForTargets(inputs, options, targets),
+      targetsReturned,
+    );
+    assert.deepEqual(targetsReceived, [inputs, options, targets]);
     const rows = fs
       .readFileSync(proof.calls, "utf8")
       .trim()
@@ -202,8 +248,10 @@ await test("actual preload scopes source selection and preserves other addons an
         ["load", undefined],
         ["call", "return"],
         ["call", "throw"],
+        ["call", "return"],
       ],
     );
+    assert.equal(rows[3].entrypoint, "compileSfcBatchForTargets");
     assert.deepEqual(
       rows[1].result,
       returned,

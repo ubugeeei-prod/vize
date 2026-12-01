@@ -19,16 +19,30 @@
  * Every hook gets its own file's result. A compiler error, or a failure to
  * inline the file's `src` blocks, is raised to that file's hook alone. The
  * other files of its batch still compile, and their warnings are printed.
+ *
+ * A file the SSR environment has compiled before is compiled for SSR in the
+ * same native call, as a build compiles for its sibling environment
+ * (`sibling-compiles.ts`): the two targets share the parse and the imported
+ * type graph, and the SSR request that follows the update finds its result
+ * instead of compiling the file alone again. Only a file whose SSR compile
+ * would read the same input with the same options outside the target gets
+ * one, and the SSR request still reuses it only for the text it was compiled
+ * from and the current type project.
  */
 
 import { compileFile, VizeSfcCompileError } from "../compiler.ts";
 import type { CompiledModule } from "../types.ts";
 import { DEFAULT_PRECOMPILE_BATCH_MAX_BYTES, DEFAULT_PRECOMPILE_BATCH_SIZE } from "./precompile.ts";
+import { keepBatchedWarnings } from "./demand-compile.ts";
+import { FilesystemEpoch } from "./filesystem-epoch.ts";
 import { compileScopedBatch } from "./precompile-scopes.ts";
+import { siblingOptionsKey, takeSiblingResult, type SiblingTarget } from "./sibling-compiles.ts";
 import { getCompileOptionsForRequest, type VizePluginState } from "./state.ts";
 
 interface QueuedFile {
   source: string;
+  /** Whether the SSR environment holds an output of the file to replace. */
+  ssr: boolean;
   waiters: { resolve: (compiled: HotUpdateCompile) => void; reject: (error: unknown) => void }[];
 }
 
@@ -39,6 +53,8 @@ export interface HotUpdateCompile {
    * after the other, that hook's compile would have been this one's baseline.
    */
   repeated: boolean;
+  /** The SSR output compiled in the same native call, when the file got one. */
+  ssr?: CompiledModule;
 }
 
 // Keyed by the client cache the waves fill. State copies share the cache.
@@ -67,12 +83,14 @@ export function compileHotUpdatedSfc(
     });
   }
   const queued = wave.get(file);
+  const ssr = state.ssrCache.has(file);
   return new Promise((resolve, reject) => {
     if (queued) {
       queued.source = source;
+      queued.ssr ||= ssr;
       queued.waiters.push({ resolve, reject });
     } else {
-      wave.set(file, { source, waiters: [{ resolve, reject }] });
+      wave.set(file, { source, ssr, waiters: [{ resolve, reject }] });
     }
   });
 }
@@ -98,7 +116,11 @@ function compileWave(state: VizePluginState, wave: Map<string, QueuedFile>): voi
   if (batch.length > 0) compileBatchOf(state, batch);
 }
 
-function settle(queued: QueuedFile, run: () => CompiledModule): void {
+function settle(
+  queued: QueuedFile,
+  run: () => CompiledModule,
+  ssr?: () => CompiledModule | undefined,
+): void {
   let compiled: CompiledModule;
   try {
     compiled = run();
@@ -106,19 +128,52 @@ function settle(queued: QueuedFile, run: () => CompiledModule): void {
     for (const waiter of queued.waiters) waiter.reject(error);
     return;
   }
-  queued.waiters.forEach((waiter, index) => waiter.resolve({ compiled, repeated: index > 0 }));
+  const ssrCompiled = ssr?.();
+  queued.waiters.forEach((waiter, index) =>
+    waiter.resolve({
+      compiled,
+      repeated: index > 0,
+      ...(ssrCompiled ? { ssr: ssrCompiled } : {}),
+    }),
+  );
 }
 
 function compileAlone(state: VizePluginState, file: string, source: string): CompiledModule {
   return compileFile(file, state.cache, getCompileOptionsForRequest(state, false, file), source);
 }
 
+/**
+ * The SSR outputs a batch kept for `target`, taken as the SSR request would
+ * take them: by the options that request compiles with.
+ */
+function takeSsrResult(
+  state: VizePluginState,
+  target: SiblingTarget | undefined,
+  file: string,
+  queued: QueuedFile,
+): CompiledModule | undefined {
+  if (!target) return undefined;
+  const taken = takeSiblingResult(
+    target.epoch,
+    file,
+    siblingOptionsKey(getCompileOptionsForRequest(state, true, file)),
+  );
+  if (!queued.ssr || !taken || taken.compiled.source !== queued.source) return undefined;
+  keepBatchedWarnings(state.ssrCache, file, queued.source, taken.warnings);
+  return taken.compiled;
+}
+
 function compileBatchOf(state: VizePluginState, batch: [string, QueuedFile][]): void {
-  if (batch.length === 1) {
+  const withSsr = batch.some(([, queued]) => queued.ssr);
+  if (batch.length === 1 && !withSsr) {
     const [file, queued] = batch[0];
     settle(queued, () => compileAlone(state, file, queued.source));
     return;
   }
+  // A store of its own: what is taken below is what this call compiled.
+  const ssrTarget: SiblingTarget | undefined = withSsr
+    ? { ssr: true, build: state.ssrCache, epoch: new FilesystemEpoch() }
+    : undefined;
 
   const failures = new Map<string, unknown>();
   let results: ReturnType<typeof compileScopedBatch>["results"];
@@ -133,6 +188,7 @@ function compileBatchOf(state: VizePluginState, batch: [string, QueuedFile][]): 
           failures.set(path, error);
         },
       },
+      ssrTarget,
     ));
   } catch (error) {
     // A failure of the batch as a whole says nothing about any one file.
@@ -147,16 +203,22 @@ function compileBatchOf(state: VizePluginState, batch: [string, QueuedFile][]): 
 
   const byPath = new Map(results.map((result) => [result.path, result]));
   for (const [file, queued] of batch) {
-    settle(queued, () => {
-      if (failures.has(file)) throw failures.get(file);
-      const result = byPath.get(file);
-      if (!result) return compileAlone(state, file, queued.source);
-      if (result.errors.length > 0) throw new VizeSfcCompileError(file, result.errors);
-      for (const warning of result.warnings) console.warn(`[vize] Warning in ${file}: ${warning}`);
-      const compiled = state.cache.get(file);
-      return compiled?.source === queued.source
-        ? compiled
-        : compileAlone(state, file, queued.source);
-    });
+    settle(
+      queued,
+      () => {
+        if (failures.has(file)) throw failures.get(file);
+        const result = byPath.get(file);
+        if (!result) return compileAlone(state, file, queued.source);
+        if (result.errors.length > 0) throw new VizeSfcCompileError(file, result.errors);
+        for (const warning of result.warnings) {
+          console.warn(`[vize] Warning in ${file}: ${warning}`);
+        }
+        const compiled = state.cache.get(file);
+        return compiled?.source === queued.source
+          ? compiled
+          : compileAlone(state, file, queued.source);
+      },
+      () => takeSsrResult(state, ssrTarget, file, queued),
+    );
   }
 }
