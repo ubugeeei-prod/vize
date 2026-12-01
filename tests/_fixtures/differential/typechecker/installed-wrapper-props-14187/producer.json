@@ -1,0 +1,12 @@
+{
+  "package": "@vizejs/native",
+  "version": "0.818.0",
+  "binarySha256": "fe7bd4c906aa9822184cb80312328423b392ff6e4f8408cc97aab36416b04ad2",
+  "api": "generateVueLanguageCode",
+  "options": {
+    "filename": "Foo.vue"
+  },
+  "sourceSha256": "acc43dd168ab619a55bc1ef7fc708c685a2e2eed9474d6bf4e27261fafbb1c75",
+  "projectionSha256": "c943b6372792d8365ba7fe8314af08223cde77ef43c7954a639f5887196614fd",
+  "scope": "Frozen published SFC output tests SDK consumption; this is not current-source native execution."
+}

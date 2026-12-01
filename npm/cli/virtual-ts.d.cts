@@ -198,7 +198,7 @@ type $StaticRawProps<C> = C extends { readonly __vizeRawProps?: infer __P }
 type $HasInstanceRawProps<C> =
   $IsGeneratedComponent<C> extends true
     ? C extends { new (): { readonly __vizeRawProps?: infer __P } }
-      ? $IsAny<__P> extends true
+      ? unknown extends __P
         ? false
         : true
       : false
@@ -211,14 +211,11 @@ type $HasStaticRawProps<C> =
         : true
       : false
     : false;
-export type $ComponentRawProps<
-  C,
-  __P = $HasInstanceRawProps<C> extends true
-    ? $InstanceRawProps<C>
-    : $HasStaticRawProps<C> extends true
-      ? $StaticRawProps<C>
-      : $PublicProps<C>,
-> = unknown extends __P ? Record<string, unknown> : __P;
+import type * as __raw from "./virtual-ts-raw-props.js" with { "resolution-mode": "import" };
+export type $ComponentRawProps<C, __P = __raw.$ComponentRawProps<C>> = unknown extends __P
+  ? Record<string, unknown>
+  : __P;
+
 type $HasRawProps<C> = $HasInstanceRawProps<C> extends true ? true : $HasStaticRawProps<C>;
 export type $FallthroughValue<C, K extends PropertyKey> =
   $HasFallthroughProps<C> extends true
