@@ -50,35 +50,21 @@ pub(crate) fn collect_content_mapper_ambient_declarations(
     // One pass over the same program projects `collect_default_check_files_inner`
     // walks: a solution-style root expands into its references, and each
     // project contributes the Nuxt manifests its own `files`/`include` select.
-    let projects = cache.project_paths(tsconfig_path);
-    for (index, project) in projects.iter().enumerate() {
-        // The root keeps `tsc -p` semantics when it selects any input of its
-        // own; only a root without declarations needs to look for one.
-        if index == 1
-            && (!roots.is_empty()
-                || projects.first().is_some_and(|root| {
-                    tsconfig_selects_any_input(&project_root, root, true, cache)
-                }))
-        {
-            break;
+    let root = cache.project_root_path(tsconfig_path);
+    let mut owned = OwnedDeclarations {
+        project_root: &project_root,
+        roots: &mut roots,
+        seen: &mut seen,
+        manifests: &mut manifests,
+    };
+    owned.collect(&root, cache);
+    // The root keeps `tsc -p` semantics when it selects any input of its
+    // own; only a root without declarations needs to look for one, and only
+    // a solution-style root resolves its references at all.
+    if owned.roots.is_empty() && !tsconfig_selects_any_input(&project_root, &root, true, cache) {
+        for project in cache.project_paths(tsconfig_path).iter().skip(1) {
+            owned.collect(project, cache);
         }
-        collect_default_check_files_for_tsconfig(
-            &project_root,
-            project,
-            ProgramInputOptions {
-                include_hidden_tsconfig_roots: true,
-                include_jsx: false,
-                selection: InputSelection::Declarations,
-            },
-            cache,
-            &mut roots,
-            &mut seen,
-        );
-        manifests.extend(collect_selected_nuxt_import_manifests(
-            &project_root,
-            project,
-            cache,
-        ));
     }
     // Each declaration is read once: the type packages' graph walks keep what
     // they read for the walk that follows references, and that walk also
@@ -105,6 +91,37 @@ pub(crate) fn collect_content_mapper_ambient_declarations(
     ContentMapperAmbientDeclarations {
         files,
         declares_vue_template_ref,
+    }
+}
+
+/// The declarations and Nuxt manifests each walked project contributes.
+struct OwnedDeclarations<'a> {
+    project_root: &'a Path,
+    roots: &'a mut Vec<PathBuf>,
+    seen: &'a mut FxHashSet<PathBuf>,
+    manifests: &'a mut Vec<PathBuf>,
+}
+
+impl OwnedDeclarations<'_> {
+    fn collect(&mut self, project: &Path, cache: &mut TsconfigInputCache) {
+        collect_default_check_files_for_tsconfig(
+            self.project_root,
+            project,
+            ProgramInputOptions {
+                include_hidden_tsconfig_roots: true,
+                include_jsx: false,
+                selection: InputSelection::Declarations,
+            },
+            cache,
+            self.roots,
+            self.seen,
+        );
+        self.manifests
+            .extend(collect_selected_nuxt_import_manifests(
+                self.project_root,
+                project,
+                cache,
+            ));
     }
 }
 

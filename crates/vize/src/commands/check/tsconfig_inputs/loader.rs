@@ -38,6 +38,12 @@ impl TsconfigInputCache {
         self.ownership.project_paths(tsconfig_path)
     }
 
+    /// The first entry of [`Self::project_paths`], without resolving the
+    /// root's references: a root with inputs of its own never needs them.
+    pub(super) fn project_root_path(&mut self, tsconfig_path: &Path) -> PathBuf {
+        self.ownership.project_root_path(tsconfig_path)
+    }
+
     /// `normalize_input_path`, memoized for this run.
     pub(super) fn normalize(&mut self, path: &Path) -> PathBuf {
         self.normalized

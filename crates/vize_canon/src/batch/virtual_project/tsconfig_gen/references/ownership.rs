@@ -62,6 +62,20 @@ impl TsconfigOwnershipCache {
             .clone()
     }
 
+    /// The first entry of [`Self::project_paths`], without resolving the
+    /// root's references.
+    pub fn project_root_path(&mut self, tsconfig_path: &Path) -> PathBuf {
+        let resolved = self.specs.normalize(tsconfig_path);
+        match self
+            .project_paths
+            .get(&resolved)
+            .and_then(|paths| paths.first())
+        {
+            Some(root) => root.clone(),
+            None => graph::normalize_path(&resolved),
+        }
+    }
+
     /// Whether a single effective project includes `source_path`.
     pub fn project_owns_source(
         &mut self,
