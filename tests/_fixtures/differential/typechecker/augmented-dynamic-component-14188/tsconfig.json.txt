@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "jsx": "preserve",
+    "lib": ["ESNext", "DOM"]
+  },
+  "include": ["./*.vue", "./*.ts"],
+  "vueCompilerOptions": {
+    "checkUnknownProps": true,
+    "strictTemplates": true,
+    "strictComponentAttrs": true,
+    "fallthroughAttributes": true
+  }
+}

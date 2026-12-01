@@ -127,6 +127,10 @@
           "sha256": "e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545"
         },
         {
+          "path": "virtual-ts-raw-props.d.ts",
+          "sha256": "311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659"
+        },
+        {
           "path": "virtual-ts-refs.d.ts",
           "sha256": "34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356"
         },
@@ -136,15 +140,15 @@
         },
         {
           "path": "virtual-ts.d.cts",
-          "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+          "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
         },
         {
           "path": "virtual-ts.d.mts",
-          "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+          "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+          "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
         }
       ]
     },
@@ -191,6 +195,10 @@
           "sha256": "e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545"
         },
         {
+          "path": "virtual-ts-raw-props.d.ts",
+          "sha256": "311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659"
+        },
+        {
           "path": "virtual-ts-refs.d.ts",
           "sha256": "34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356"
         },
@@ -200,7 +208,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+          "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
         }
       ]
     },
@@ -243,6 +251,10 @@
           "sha256": "e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545"
         },
         {
+          "path": "virtual-ts-raw-props.d.ts",
+          "sha256": "311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659"
+        },
+        {
           "path": "virtual-ts-refs.d.ts",
           "sha256": "34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356"
         },
@@ -252,7 +264,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+          "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
         }
       ]
     }

@@ -1,0 +1,7 @@
+<script setup lang="ts">
+import { LazyFoo } from "./lazy";
+</script>
+
+<template>
+  <LazyFoo hydrate-on-idle />
+</template>

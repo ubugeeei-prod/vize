@@ -1,6 +1,6 @@
 //! Source-only graph successors; every provider and native membership gate remains live.
 use super::{Checked, Value, final_graph, fs, json, support};
-
+mod audit_dependencies;
 mod dependency_ownership;
 use dependency_ownership::{
     OWNER_MANIFESTS, OwnershipQualificationGraph, update as dependency_ownership_update,
@@ -263,6 +263,9 @@ fn verify_parcel_update(
 }
 
 pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checked<Option<Value>> {
+    if let Some(update) = audit_dependencies::authorize(previous, lock, package)? {
+        return Ok(Some(update));
+    }
     if let Some(previous_lock) =
         crate::package_task_history::before_native_host_importer("pnpm-lock.yaml", lock)
     {
@@ -315,7 +318,7 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
     if let Ok(previous_lock) = entry_packages::reconstruct_lock_predecessor(lock) {
         let previous_update = authorize(previous, &previous_lock, package)?
             .ok_or("entry packages require a qualification predecessor")?;
-        let workspace = fs::read(support::repository().join(WORKSPACE))
+        let workspace = audit_dependencies::historical_workspace()
             .map_err(|_| "complete workspace manifest")?;
         return entry_packages::authorize_successor(
             &previous_update,
@@ -339,8 +342,8 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
     let predecessor_bytes = fs::read(support::corpus().join(ORACLE_UPDATE))
         .map_err(|_| "complete qualification predecessor")?;
     let predecessor = lockfile_update();
-    let current_workspace = fs::read(support::repository().join(WORKSPACE))
-        .map_err(|_| "complete workspace manifest")?;
+    let current_workspace =
+        audit_dependencies::historical_workspace().map_err(|_| "complete workspace manifest")?;
     let current_workspace = entry_packages::reconstruct_workspace_predecessor(&current_workspace)
         .unwrap_or(current_workspace);
     let picomatch_predecessor =

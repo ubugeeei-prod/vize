@@ -70,6 +70,9 @@ pub(super) fn reconstruct_lock_predecessor(lock: &[u8]) -> Checked<Vec<u8>> {
 }
 
 pub(super) fn reconstruct_workspace_predecessor(workspace: &[u8]) -> Checked<Vec<u8>> {
+    let audit =
+        crate::package_task_history::before_audit_dependencies("pnpm-workspace.yaml", workspace);
+    let workspace = audit.as_deref().unwrap_or(workspace);
     let offset = unique_offset(workspace, WORKSPACE_ENTRY)?;
     let end = offset
         .checked_add(WORKSPACE_ENTRY.len())

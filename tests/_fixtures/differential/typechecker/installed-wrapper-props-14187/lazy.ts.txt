@@ -1,0 +1,4 @@
+import type { DefineComponent } from "vue";
+import Foo from "./Foo.vue";
+
+export declare const LazyFoo: DefineComponent<{ hydrateOnIdle?: number | true }> & typeof Foo;

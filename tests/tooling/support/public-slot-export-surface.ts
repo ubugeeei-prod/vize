@@ -61,7 +61,8 @@ export type ExportSurface = ReturnType<typeof publicSlotExportSurface>;
  * entry names the export and parameter, both texts, and the oracle test that
  * evaluates the old and new defaults over its shape set (both
  * exactOptionalPropertyTypes modes and deferred generics) and requires
- * identical results. Any other textual change still fails the law.
+ * identical results. A bug fix instead needs an oracle for its corrected
+ * inputs and preserved explicit overrides. Other textual changes still fail.
  */
 export type ProvenDefaultChange = {
   exportName: string;
@@ -71,7 +72,16 @@ export type ProvenDefaultChange = {
   oracle: string;
 };
 
-export const PROVEN_DEFAULT_CHANGES: readonly ProvenDefaultChange[] = [];
+export const PROVEN_DEFAULT_CHANGES: readonly ProvenDefaultChange[] = [
+  {
+    exportName: "$ComponentRawProps",
+    parameter: "__P",
+    before:
+      "$HasInstanceRawProps<C> extends true\n    ? $InstanceRawProps<C>\n    : $HasStaticRawProps<C> extends true\n      ? $StaticRawProps<C>\n      : $PublicProps<C>",
+    after: "__raw.$ComponentRawProps<C>",
+    oracle: "tests/tooling/content-mapper-wrapper-props-sdk.test.ts",
+  },
+];
 
 const repositoryRoot = new URL("../../../", import.meta.url);
 

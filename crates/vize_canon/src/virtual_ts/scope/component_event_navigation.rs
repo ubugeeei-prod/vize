@@ -341,7 +341,7 @@ fn emit_event_name_checks(
     // raw emits, listener props and kebab aliases all share the same names.
     vize_l0::emit_ts!(
         ts,
-        "{indent}const __vize_event_keys_{idx}: {{ [K in keyof {component_events}<typeof {component_ref}> & string as `on${{{capitalize}<$ComponentAttrCamel<K>>}}`]?: unknown }} & (keyof import('vue').ComponentCustomProps extends never ? unknown : {{ [K in keyof import('vue').ComponentCustomProps]?: unknown }})"
+        "{indent}const __vize_event_keys_{idx}: ({{ [K in keyof {component_events}<typeof {component_ref}> & string as `on${{{capitalize}<$ComponentAttrCamel<K>>}}`]?: unknown }}"
     );
     if ctx.fallthrough_listener_events {
         // The listeners of the root the component passes its attributes to
@@ -356,7 +356,12 @@ fn emit_event_name_checks(
             " & {{ [K in keyof {fallthrough_props}<typeof {component_ref}> & string as K extends `on${{string}}` ? $ComponentAttrCamel<K> : never]?: unknown }}"
         );
     }
-    ts.push_str(" = {\n");
+    // An empty event surface has no known names to reject a listener against.
+    // Keep it open when a project augments unrelated ComponentCustomProps;
+    // typed emits and inherited listeners still enforce their known keys.
+    ts.push_str(
+        ") extends infer __Events ? keyof __Events extends never ? unknown : keyof import('vue').ComponentCustomProps extends never ? __Events : __Events & { [K in keyof import('vue').ComponentCustomProps]?: unknown } : never = {\n",
+    );
     let mut emitted_names = FxHashSet::default();
     for event in usage.events.iter().filter(declared_event) {
         let Some(source_range) = event_navigation_source_range(ctx, event) else {

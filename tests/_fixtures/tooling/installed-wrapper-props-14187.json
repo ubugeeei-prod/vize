@@ -1,0 +1,112 @@
+{
+  "schema": "vize.installedWrapperPropsSource.v1",
+  "issue": 14187,
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "npm/cli/package.json",
+      "before": {
+        "bytes": 4456,
+        "sha256": "bc053c0c2073b97ee5f1db8108a48cfdfa6fbc860c095d86c7d38e72622c216a"
+      },
+      "after": {
+        "bytes": 4489,
+        "sha256": "cf3fad432c0ff8c39d9cb0a9ef2d3d59a7456ef086f2fb7ab15d4e779f7c6c7a"
+      },
+      "hunks": [
+        {
+          "before": "    \"virtual-ts-emit-overloads.d.ts\",\n    \"virtual-ts-globals.d.ts\",\n    \"virtual-ts-instance-props.d.ts\",\n    \"virtual-ts-listeners.d.ts\",\n    \"virtual-ts-patterns.d.ts\",\n    \"virtual-ts-slots.d.ts\",\n",
+          "after": "    \"virtual-ts-emit-overloads.d.ts\",\n    \"virtual-ts-globals.d.ts\",\n    \"virtual-ts-instance-props.d.ts\",\n    \"virtual-ts-raw-props.d.ts\",\n    \"virtual-ts-listeners.d.ts\",\n    \"virtual-ts-patterns.d.ts\",\n    \"virtual-ts-slots.d.ts\",\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/scripts/generate-content-mapper-types.ts",
+      "before": {
+        "bytes": 19845,
+        "sha256": "76526a94396edc96cb2226e79ae1806255f081e6f33c9dd35c79849ead8668e8"
+      },
+      "after": {
+        "bytes": 20028,
+        "sha256": "6897c48333f816fe8e58b613c39b13a84d168a08a95a8c7fd9f4854e02d0f3f0"
+      },
+      "hunks": [
+        {
+          "before": "  outputs.set(file, contents);\nfor (const [file, contents] of await instancePropExports(root, outputs))\n  outputs.set(file, contents);\n// Refuse every malformed or unknown input before replacing any SDK copy.\nfor (const [relativePath, contents] of outputs) {\n  const filePath = path.join(root, relativePath);\n",
+          "after": "  outputs.set(file, contents);\nfor (const [file, contents] of await instancePropExports(root, outputs))\n  outputs.set(file, contents);\nfor (const [file, contents] of await componentRawPropExports(root, outputs))\n  outputs.set(file, contents);\n// Refuse every malformed or unknown input before replacing any SDK copy.\nfor (const [relativePath, contents] of outputs) {\n  const filePath = path.join(root, relativePath);\n"
+        },
+        {
+          "before": "import { emitInferenceExports } from \"./emit-inference-exports.ts\";\nimport { listenerArgumentExports } from \"./listener-argument-exports.ts\";\nimport { instancePropExports } from \"./instance-prop-exports.ts\";\nimport {\n  assertForwardedSlotExports,\n  deriveForwardedSlotAliases,\n",
+          "after": "import { emitInferenceExports } from \"./emit-inference-exports.ts\";\nimport { listenerArgumentExports } from \"./listener-argument-exports.ts\";\nimport { instancePropExports } from \"./instance-prop-exports.ts\";\nimport { componentRawPropExports } from \"./component-raw-prop-exports.ts\";\nimport {\n  assertForwardedSlotExports,\n  deriveForwardedSlotAliases,\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "before": {
+        "bytes": 18406,
+        "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+      },
+      "after": {
+        "bytes": 18365,
+        "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+      },
+      "hunks": [
+        {
+          "before": "        : true\n      : false\n    : false;\nexport type $ComponentRawProps<\n  C,\n  __P = $HasInstanceRawProps<C> extends true\n    ? $InstanceRawProps<C>\n    : $HasStaticRawProps<C> extends true\n      ? $StaticRawProps<C>\n      : $PublicProps<C>,\n> = unknown extends __P ? Record<string, unknown> : __P;\ntype $HasRawProps<C> = $HasInstanceRawProps<C> extends true ? true : $HasStaticRawProps<C>;\nexport type $FallthroughValue<C, K extends PropertyKey> =\n  $HasFallthroughProps<C> extends true\n",
+          "after": "        : true\n      : false\n    : false;\nimport type * as __raw from \"./virtual-ts-raw-props.js\" with { \"resolution-mode\": \"import\" };\nexport type $ComponentRawProps<C, __P = __raw.$ComponentRawProps<C>> = unknown extends __P\n  ? Record<string, unknown>\n  : __P;\n\ntype $HasRawProps<C> = $HasInstanceRawProps<C> extends true ? true : $HasStaticRawProps<C>;\nexport type $FallthroughValue<C, K extends PropertyKey> =\n  $HasFallthroughProps<C> extends true\n"
+        },
+        {
+          "before": "type $HasInstanceRawProps<C> =\n  $IsGeneratedComponent<C> extends true\n    ? C extends { new (): { readonly __vizeRawProps?: infer __P } }\n      ? $IsAny<__P> extends true\n        ? false\n        : true\n      : false\n",
+          "after": "type $HasInstanceRawProps<C> =\n  $IsGeneratedComponent<C> extends true\n    ? C extends { new (): { readonly __vizeRawProps?: infer __P } }\n      ? unknown extends __P\n        ? false\n        : true\n      : false\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "before": {
+        "bytes": 18406,
+        "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+      },
+      "after": {
+        "bytes": 18365,
+        "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+      },
+      "hunks": [
+        {
+          "before": "        : true\n      : false\n    : false;\nexport type $ComponentRawProps<\n  C,\n  __P = $HasInstanceRawProps<C> extends true\n    ? $InstanceRawProps<C>\n    : $HasStaticRawProps<C> extends true\n      ? $StaticRawProps<C>\n      : $PublicProps<C>,\n> = unknown extends __P ? Record<string, unknown> : __P;\ntype $HasRawProps<C> = $HasInstanceRawProps<C> extends true ? true : $HasStaticRawProps<C>;\nexport type $FallthroughValue<C, K extends PropertyKey> =\n  $HasFallthroughProps<C> extends true\n",
+          "after": "        : true\n      : false\n    : false;\nimport type * as __raw from \"./virtual-ts-raw-props.js\" with { \"resolution-mode\": \"import\" };\nexport type $ComponentRawProps<C, __P = __raw.$ComponentRawProps<C>> = unknown extends __P\n  ? Record<string, unknown>\n  : __P;\n\ntype $HasRawProps<C> = $HasInstanceRawProps<C> extends true ? true : $HasStaticRawProps<C>;\nexport type $FallthroughValue<C, K extends PropertyKey> =\n  $HasFallthroughProps<C> extends true\n"
+        },
+        {
+          "before": "type $HasInstanceRawProps<C> =\n  $IsGeneratedComponent<C> extends true\n    ? C extends { new (): { readonly __vizeRawProps?: infer __P } }\n      ? $IsAny<__P> extends true\n        ? false\n        : true\n      : false\n",
+          "after": "type $HasInstanceRawProps<C> =\n  $IsGeneratedComponent<C> extends true\n    ? C extends { new (): { readonly __vizeRawProps?: infer __P } }\n      ? unknown extends __P\n        ? false\n        : true\n      : false\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "before": {
+        "bytes": 18406,
+        "sha256": "02ec6920294b57aeb7b5ab2bae2c25c718b03be5b86340ea421a545d2c9c8173"
+      },
+      "after": {
+        "bytes": 18365,
+        "sha256": "4cfad9a4126ed74027e9e74f929e12d5b764bb1ce062168998f8ff96d58d8a4d"
+      },
+      "hunks": [
+        {
+          "before": "        : true\n      : false\n    : false;\nexport type $ComponentRawProps<\n  C,\n  __P = $HasInstanceRawProps<C> extends true\n    ? $InstanceRawProps<C>\n    : $HasStaticRawProps<C> extends true\n      ? $StaticRawProps<C>\n      : $PublicProps<C>,\n> = unknown extends __P ? Record<string, unknown> : __P;\ntype $HasRawProps<C> = $HasInstanceRawProps<C> extends true ? true : $HasStaticRawProps<C>;\nexport type $FallthroughValue<C, K extends PropertyKey> =\n  $HasFallthroughProps<C> extends true\n",
+          "after": "        : true\n      : false\n    : false;\nimport type * as __raw from \"./virtual-ts-raw-props.js\" with { \"resolution-mode\": \"import\" };\nexport type $ComponentRawProps<C, __P = __raw.$ComponentRawProps<C>> = unknown extends __P\n  ? Record<string, unknown>\n  : __P;\n\ntype $HasRawProps<C> = $HasInstanceRawProps<C> extends true ? true : $HasStaticRawProps<C>;\nexport type $FallthroughValue<C, K extends PropertyKey> =\n  $HasFallthroughProps<C> extends true\n"
+        },
+        {
+          "before": "type $HasInstanceRawProps<C> =\n  $IsGeneratedComponent<C> extends true\n    ? C extends { new (): { readonly __vizeRawProps?: infer __P } }\n      ? $IsAny<__P> extends true\n        ? false\n        : true\n      : false\n",
+          "after": "type $HasInstanceRawProps<C> =\n  $IsGeneratedComponent<C> extends true\n    ? C extends { new (): { readonly __vizeRawProps?: infer __P } }\n      ? unknown extends __P\n        ? false\n        : true\n      : false\n"
+        }
+      ]
+    }
+  ]
+}

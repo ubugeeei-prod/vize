@@ -67127,6 +67127,45 @@
       }
     },
     {
+      "id": "typechecker/regression/augmented-dynamic-component-14188",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "augmented-dynamic-component-14188/App.vue.txt",
+          "sha256": "97f72279689949e5a42053ca0e52ad1924deea9e01f0ec793cc29d56eed73898",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "augmented-dynamic-component-14188/augment.d.ts.txt",
+          "sha256": "739fb951657560493f25adc5aa1f1018b4cab1f7d5626c4ba097642df94f973a",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "augmented-dynamic-component-14188/tsconfig.json.txt",
+          "sha256": "38c587d75904e24f4e63f06b3891495e811fa2cc1b7b2e1eaec8605814daf5ab",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "unrelated_custom_props_keep_dynamic_component_listeners_open; installed_wrapper_props_and_augmented_dynamic_events; loose listeners stay open while typed emit arguments remain checked."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/authored-vue-ts-declaration-11539",
       "state": "active",
       "targets": [
@@ -69227,6 +69266,55 @@
               "ts"
             ],
             "selector": "vize_canon batch::virtual_project::materialize_links::installed_file_mirror_tests::a_mirrored_installed_file_keeps_its_package_siblings_linked; controlled install whose one declaration the program names by path (Nuxt's generated ../node_modules/<pkg>/... references) keeps its package.json and sibling declarations linked, so a bare import of the same package resolves instead of reporting TS2307; no private project source"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/installed-wrapper-props-14187",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "installed-wrapper-props-14187/App.vue.txt",
+          "sha256": "e0b3a2d0f62080b4e7dbb8c25d6743f0f439fee90f1f5e105b071e9b67e67df9",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "installed-wrapper-props-14187/Foo.tsx.txt",
+          "sha256": "c943b6372792d8365ba7fe8314af08223cde77ef43c7954a639f5887196614fd",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "installed-wrapper-props-14187/Foo.vue.txt",
+          "sha256": "acc43dd168ab619a55bc1ef7fc708c685a2e2eed9474d6bf4e27261fafbb1c75",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "installed-wrapper-props-14187/lazy.ts.txt",
+          "sha256": "ed8e0a82053a0f3322b2effc9cae7bde1d7566af37821971d10cba433b2bc159",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "installed-wrapper-props-14187/tsconfig.json.txt",
+          "sha256": "0a7a3066a6ee3c836fdd4fa3b0c3e303e881818e3b41629a0783a36768ad5241",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "installed_wrapper_props_and_augmented_dynamic_events; installed module-entry tests preserve wrapper prop types and explicit SDK overrides."
           }
         ]
       }

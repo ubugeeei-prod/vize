@@ -43,6 +43,7 @@ fn restore_if_current(current: String, file: &Value) -> String {
 /// The pre-rewrite bytes of a recorded helper's current image. Older images
 /// pass through; the layers below authenticate them.
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = super::installed_wrapper_props::source_before(path, current);
     let record = record();
     match record["files"]
         .as_array()
@@ -80,7 +81,10 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = super::super::installed_wrapper_props::source_before(
+                    path,
+                    fs::read_to_string(support::repository().join(path)).unwrap(),
+                );
                 (file, current)
             })
             .collect();

@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn native_fixture_importer_requires_the_complete_authenticated_predecessor() {
-    let lock = fs::read(support::repository().join("pnpm-lock.yaml")).unwrap();
+    let lock = crate::package_task_history::historical_lock_before_audit_dependencies();
     let package = fs::read(support::repository().join("package.json")).unwrap();
     let previous_lock =
         crate::package_task_history::before_native_host_importer("pnpm-lock.yaml", &lock).unwrap();
