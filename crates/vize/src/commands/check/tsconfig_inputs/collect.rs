@@ -30,6 +30,23 @@ pub(super) fn collect_supported_files_with_options(
     )
 }
 
+/// [`collect_supported_files_with_options`], and whether the walk passed an
+/// input an [`InputSelection::Any`] walk of the same tree would return.
+pub(super) fn collect_noting_any_input(
+    root: &Path,
+    includes: &[GlobSpec],
+    excludes: &[GlobSpec],
+    options: FileCollectionOptions,
+) -> (Vec<PathBuf>, bool) {
+    walk(
+        root,
+        includes,
+        excludes,
+        options,
+        SERIAL_WALK_DIRECTORY_BUDGET,
+    )
+}
+
 fn collect_with_serial_budget(
     root: &Path,
     includes: &[GlobSpec],
@@ -37,27 +54,60 @@ fn collect_with_serial_budget(
     options: FileCollectionOptions,
     serial_budget: usize,
 ) -> Vec<PathBuf> {
+    walk(root, includes, excludes, options, serial_budget).0
+}
+
+/// One walk: the selected files, and for
+/// [`InputSelection::DeclarationsNotingAny`] whether it passed any input.
+fn walk(
+    root: &Path,
+    includes: &[GlobSpec],
+    excludes: &[GlobSpec],
+    options: FileCollectionOptions,
+    serial_budget: usize,
+) -> (Vec<PathBuf>, bool) {
     // Canonicalize only the root. The matched files are sorted after collection,
     // so the parallel walk can avoid
     // expensive per-entry canonicalization without making CLI output unstable.
     let skip_generated = should_skip_generated_for_root(root);
     let normalized_root = normalize_input_path(root);
     if vize_carton::path::is_git_metadata_path(&normalized_root) {
-        return Vec::new();
+        return (Vec::new(), false);
     }
     let directory_includes = includes.to_vec();
+    let noted = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let noting = (options.selection == InputSelection::DeclarationsNotingAny).then(|| {
+        (
+            includes.to_vec(),
+            excludes.to_vec(),
+            std::sync::Arc::clone(&noted),
+        )
+    });
     let keep_entry = move |entry: &ignore::DirEntry| {
         let directory = entry.file_type().is_some_and(|kind| kind.is_dir());
+        let path = entry.path();
+        let in_git_metadata = || vize_carton::path::is_git_metadata_path(path);
         // A declaration-only walk decides by the entry's name, so an
-        // ordinary input costs its directory entry and nothing more.
-        if options.selection == InputSelection::Declarations
+        // ordinary input costs its directory entry and nothing more. Noting
+        // whether any input exists looks at ordinary entries only until the
+        // first one is found.
+        if options.selection.declarations_only()
             && !directory
             && !is_declaration_name(entry.file_name())
         {
+            if let Some((includes, excludes, noted)) = &noting
+                && !noted.load(std::sync::atomic::Ordering::Relaxed)
+                && !in_git_metadata()
+            {
+                #[cfg(test)]
+                walk_probe::record(path);
+                if selects_input(entry, options, skip_generated, includes, excludes) {
+                    noted.store(true, std::sync::atomic::Ordering::Relaxed);
+                }
+            }
             return false;
         }
-        let path = entry.path();
-        !vize_carton::path::is_git_metadata_path(path)
+        !in_git_metadata()
             && (!directory
                 || ((!skip_generated || !is_generated_path(path))
                     && (options.respect_ignore_files
@@ -84,20 +134,11 @@ fn collect_with_serial_budget(
         if !entry.file_type().is_some_and(|kind| kind.is_dir()) {
             walk_probe::record(path);
         }
-        if is_supported_check_file_with_options(
-            path,
-            SupportedFileOptions {
-                include_js: options.include_js,
-                include_jsx: options.include_jsx,
-            },
-        ) && is_walked_file(entry)
-            && (!skip_generated || !is_generated_path(path))
-            && !is_nuxt_import_manifest_path(path)
-            && !is_generated_codegen_declaration_path(path)
-            && matches_tsconfig_patterns(path, includes, excludes)
+        if selects_input(entry, options, skip_generated, includes, excludes)
             && let Ok(mut collected) = collected.lock()
         {
             collected.push(normalize_walked_path(root, &normalized_root, path));
+            noted.store(true, std::sync::atomic::Ordering::Relaxed);
             return options.selection == InputSelection::Any;
         }
         false
@@ -137,7 +178,7 @@ fn collect_with_serial_budget(
     };
     for entry in serial.flatten() {
         if visit(&entry) {
-            return finish_collected(collected);
+            return (finish_collected(collected), true);
         }
     }
     let deferred = std::mem::take(
@@ -160,7 +201,30 @@ fn collect_with_serial_budget(
             })
         });
     }
-    finish_collected(collected)
+    let noted = noted.load(std::sync::atomic::Ordering::Relaxed);
+    (finish_collected(collected), noted)
+}
+
+/// Whether a walked entry is an input of the walked program.
+fn selects_input(
+    entry: &ignore::DirEntry,
+    options: FileCollectionOptions,
+    skip_generated: bool,
+    includes: &[GlobSpec],
+    excludes: &[GlobSpec],
+) -> bool {
+    let path = entry.path();
+    is_supported_check_file_with_options(
+        path,
+        SupportedFileOptions {
+            include_js: options.include_js,
+            include_jsx: options.include_jsx,
+        },
+    ) && is_walked_file(entry)
+        && (!skip_generated || !is_generated_path(path))
+        && !is_nuxt_import_manifest_path(path)
+        && !is_generated_codegen_declaration_path(path)
+        && matches_tsconfig_patterns(path, includes, excludes)
 }
 
 /// Directories a program walk enters serially before it hands the rest of the
@@ -210,7 +274,7 @@ pub(super) fn collect_supported_files_for_include_roots(
     includes: &[GlobSpec],
     excludes: &[GlobSpec],
     options: FileCollectionOptions,
-) -> Vec<PathBuf> {
+) -> (Vec<PathBuf>, bool) {
     let normalized_project_root = normalize_input_path(project_root);
     let mut roots = vec![normalized_project_root.clone()];
     let mut seen_roots = FxHashSet::default();
@@ -231,8 +295,11 @@ pub(super) fn collect_supported_files_for_include_roots(
 
     let mut files = Vec::new();
     let mut seen_files = FxHashSet::default();
+    let mut noted = false;
     for root in roots {
-        for path in collect_supported_files_with_options(&root, includes, excludes, options) {
+        let (walked, passed_input) = collect_noting_any_input(&root, includes, excludes, options);
+        noted |= passed_input;
+        for path in walked {
             if seen_files.insert(path.clone()) {
                 files.push(path);
             }
@@ -242,7 +309,7 @@ pub(super) fn collect_supported_files_for_include_roots(
         }
     }
     files.sort();
-    files
+    (files, noted)
 }
 
 pub(super) fn explicit_hidden_include_roots(
@@ -371,3 +438,6 @@ pub(crate) mod walk_probe;
 
 #[cfg(test)]
 mod serial_budget_tests;
+
+#[cfg(test)]
+mod noting_tests;

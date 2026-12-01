@@ -143,6 +143,10 @@ fn load_tsconfig_inputs_inner(
             merged.allow_js = Some(allow_js);
         }
 
+        merged.declares_references = value
+            .get("references")
+            .and_then(Value::as_array)
+            .is_some_and(|references| !references.is_empty());
         if let Some(out_dir) = compiler_option_dir_exclude(&value, dir, "outDir") {
             merged.out_dir_exclude = Some(out_dir);
         }

@@ -65,8 +65,9 @@ pub(crate) use type_references::{
 #[cfg(test)]
 pub(crate) use collect::walk_probe;
 use collect::{
-    collect_supported_files_for_include_roots, collect_supported_files_with_options,
-    explicit_hidden_include_roots, explicit_hidden_pattern_roots,
+    collect_noting_any_input, collect_supported_files_for_include_roots,
+    collect_supported_files_with_options, explicit_hidden_include_roots,
+    explicit_hidden_pattern_roots,
 };
 pub(super) use glob::normalize_input_path;
 use matching::{
@@ -239,6 +240,8 @@ fn tsconfig_selects_any_input(
     !files.is_empty()
 }
 
+/// Collect one tsconfig program's inputs. Returns whether a
+/// [`InputSelection::DeclarationsNotingAny`] walk passed an input.
 fn collect_default_check_files_for_tsconfig(
     project_root: &Path,
     tsconfig_path: &Path,
@@ -246,7 +249,7 @@ fn collect_default_check_files_for_tsconfig(
     cache: &mut TsconfigInputCache,
     files: &mut Vec<PathBuf>,
     seen: &mut FxHashSet<PathBuf>,
-) {
+) -> bool {
     let ProgramInputOptions {
         include_hidden_tsconfig_roots,
         include_jsx,
@@ -257,21 +260,22 @@ fn collect_default_check_files_for_tsconfig(
     let include_js = spec.allow_js.unwrap_or(false);
     let selected_enough =
         |files: &Vec<PathBuf>| selection == InputSelection::Any && !files.is_empty();
+    let mut noted = false;
 
     for file in &spec.files {
         if selected_enough(files) {
-            return;
+            return noted;
         }
         let named = file.resolve();
         // `tsc` reads a root by the name the tsconfig spells, so the name
         // alone rules out an ordinary input before any filesystem access. The
         // canonical path must still name a declaration as well.
-        if selection == InputSelection::Declarations && !is_declaration_path(&named) {
+        if selection.declarations_only() && !is_declaration_path(&named) {
             continue;
         }
         let resolved = normalize_input_path(&named);
         if vize_carton::path::is_git_metadata_path(&resolved)
-            || (selection == InputSelection::Declarations && !is_declaration_path(&resolved))
+            || (selection.declarations_only() && !is_declaration_path(&resolved))
         {
             continue;
         }
@@ -312,7 +316,7 @@ fn collect_default_check_files_for_tsconfig(
     let excludes: &[GlobSpec] = &excludes;
 
     if !includes.is_empty() {
-        let collected = collect_supported_files_for_include_roots(
+        let (collected, passed_input) = collect_supported_files_for_include_roots(
             project_root,
             includes,
             excludes,
@@ -324,13 +328,14 @@ fn collect_default_check_files_for_tsconfig(
                 selection,
             },
         );
+        noted |= passed_input;
         for path in collected {
             if !is_generated_codegen_declaration_path(&path) && seen.insert(path.clone()) {
                 files.push(path);
             }
         }
         if selected_enough(files) {
-            return;
+            return noted;
         }
         // A tsconfig that names a dot-directory literally — VitePress
         // `.vitepress`, Storybook `.storybook` — puts those files in the
@@ -343,9 +348,9 @@ fn collect_default_check_files_for_tsconfig(
         };
         for root in hidden_roots {
             if selected_enough(files) {
-                return;
+                return noted;
             }
-            for path in collect_supported_files_with_options(
+            let (walked, passed_input) = collect_noting_any_input(
                 &root,
                 includes,
                 excludes,
@@ -356,7 +361,9 @@ fn collect_default_check_files_for_tsconfig(
                     include_jsx,
                     selection,
                 },
-            ) {
+            );
+            noted |= passed_input;
+            for path in walked {
                 // Declaration files under a hidden root are ambient program
                 // inputs, not check sources: `collect_hidden_ambient_declaration_files`
                 // already loads them, and reporting a generated
@@ -371,4 +378,5 @@ fn collect_default_check_files_for_tsconfig(
             }
         }
     }
+    noted
 }

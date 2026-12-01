@@ -18,6 +18,9 @@ pub(super) struct TsconfigInputSpec {
     pub(super) out_dir_exclude: Option<GlobSpec>,
     /// `compilerOptions.declarationDir`, likewise.
     pub(super) declaration_dir_exclude: Option<GlobSpec>,
+    /// The config itself lists project `references`. Never inherited
+    /// through `extends`; it only steers how much work a walk does.
+    pub(super) declares_references: bool,
 }
 
 impl TsconfigInputSpec {
@@ -196,9 +199,20 @@ pub(super) enum InputSelection {
     /// directory-entry name, before it is matched, normalized, or stat'd, so
     /// the cost does not grow with the program's ordinary inputs.
     Declarations,
+    /// [`Self::Declarations`], while the same walk also notes whether it
+    /// passes an input [`Self::Any`] would return. Only a found input is
+    /// noted; a walk that notes none decides nothing.
+    DeclarationsNotingAny,
     /// At most one input: whether the program selects any input at all. The
     /// walk stops at the first match.
     Any,
+}
+
+impl InputSelection {
+    /// Whether only declaration files are returned.
+    pub(super) const fn declarations_only(self) -> bool {
+        matches!(self, Self::Declarations | Self::DeclarationsNotingAny)
+    }
 }
 
 /// How one tsconfig program's inputs are collected.
