@@ -1,4 +1,4 @@
-//! Publish helper names with one text copy and one visit per coordinate.
+//! Publish helper names with bounded text copies and one visit per coordinate.
 
 use std::ops::Range;
 
@@ -17,6 +17,9 @@ struct Edit {
 }
 
 struct Replacements(Vec<Edit>);
+
+/// Bound scratch storage even when helper names span a giant module.
+const MAX_REWRITE_BYTES: usize = 64 * 1024;
 
 impl Replacements {
     fn find(code: &str, mappings: &[VizeMapping]) -> Self {
@@ -63,6 +66,25 @@ impl Replacements {
         Self(edits)
     }
 
+    /// Disjoint batches, back to front, measured in their rewritten bytes.
+    /// Later replacements never move the original coordinates of an earlier
+    /// batch. Sparse names stay on the allocation-free single-edit path.
+    fn batches(&self) -> impl Iterator<Item = &[Edit]> {
+        let mut remaining = self.0.as_slice();
+        std::iter::from_fn(move || {
+            let last = remaining.last()?;
+            let first = remaining
+                .partition_point(|edit| {
+                    let preceding = edit.growth - (edit.display.len() - edit.range.len());
+                    last.range.end - edit.range.start + last.growth - preceding > MAX_REWRITE_BYTES
+                })
+                .min(remaining.len() - 1);
+            let (before, batch) = remaining.split_at(first);
+            remaining = before;
+            Some(batch)
+        })
+    }
+
     fn growth_at(&self, at: usize) -> usize {
         let count = self.0.partition_point(|edit| edit.range.end <= at);
         count
@@ -81,27 +103,28 @@ impl Replacements {
     }
 
     fn rewrite(&self, code: &mut CompactString) {
-        // A lone replacement already copies the tail at most once. Keep
-        // its existing allocation rather than allocate a second whole module.
-        if let [edit] = self.0.as_slice() {
-            code.replace_range(edit.range.clone(), edit.display);
-            return;
+        for batch in self.batches() {
+            if let [edit] = batch {
+                code.replace_range(edit.range.clone(), edit.display);
+                continue;
+            }
+            let (Some(first), Some(last)) = (batch.first(), batch.last()) else {
+                continue;
+            };
+            // Retain the module's allocation, and move the tail once per
+            // bounded interval rather than duplicate the entire module.
+            let interval = first.range.start..last.range.end;
+            let preceding = first.growth - (first.display.len() - first.range.len());
+            let growth = last.growth - preceding;
+            let mut rewritten = CompactString::with_capacity(interval.len() + growth);
+            let mut copied = interval.start;
+            for edit in batch {
+                rewritten.push_str(code.get(copied..edit.range.start).unwrap_or_default());
+                rewritten.push_str(edit.display);
+                copied = edit.range.end;
+            }
+            code.replace_range(interval, &rewritten);
         }
-        let (Some(first), Some(last)) = (self.0.first(), self.0.last()) else {
-            return;
-        };
-        // Names usually occupy only the imports or helper declarations near
-        // the start. Copy that interval and move the untouched tail once,
-        // keeping the module's allocation rather than duplicating its body.
-        let interval = first.range.start..last.range.end;
-        let mut rewritten = CompactString::with_capacity(interval.len() + last.growth);
-        let mut copied = interval.start;
-        for edit in &self.0 {
-            rewritten.push_str(code.get(copied..edit.range.start).unwrap_or_default());
-            rewritten.push_str(edit.display);
-            copied = edit.range.end;
-        }
-        code.replace_range(interval, &rewritten);
     }
 }
 
@@ -172,5 +195,34 @@ mod tests {
                 assert_eq!(replacements.remap(&(start..end)), (expected, exact));
             }
         }
+    }
+
+    #[test]
+    fn giant_rewrites_bound_each_scratch_allocation() {
+        use super::{CompactString, MAX_REWRITE_BYTES, PUBLIC_DIAGNOSTIC_HELPERS, Replacements};
+
+        let mut code = CompactString::default();
+        for _ in 0..256 {
+            code.push_str("$ComponentCheckProps");
+            code.push_str(&"日本 🧭".repeat(256));
+            code.push_str("$PublicComponentAttrs\n");
+        }
+        let replacements = Replacements::find(&code, &[]);
+        assert!(replacements.batches().count() > 1);
+        for batch in replacements.batches() {
+            let first = batch.first().expect("nonempty batch");
+            let last = batch.last().expect("nonempty batch");
+            let growth: usize = batch
+                .iter()
+                .map(|edit| edit.display.len() - edit.range.len())
+                .sum();
+            assert!(last.range.end - first.range.start + growth <= MAX_REWRITE_BYTES);
+        }
+        let mut expected = code.clone();
+        for (internal, display) in PUBLIC_DIAGNOSTIC_HELPERS {
+            expected = expected.replace(internal, display).into();
+        }
+        replacements.rewrite(&mut code);
+        assert_eq!(code, expected);
     }
 }

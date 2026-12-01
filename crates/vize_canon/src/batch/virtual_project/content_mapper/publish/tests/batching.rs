@@ -7,7 +7,7 @@ use super::{
     state,
 };
 
-fn run(reference: bool, seed: usize) -> State {
+fn run(reference: bool, seed: usize, wide: bool) -> State {
     let raw = "T extends Missing";
     let mut code =
         CompactString::from("/// <reference types=\"$PublicComponentAttrs 日本 🧭\" />\r\n");
@@ -21,6 +21,9 @@ fn run(reference: bool, seed: usize) -> State {
     let mut links = Vec::new();
     let mut ownership = DiagnosticOwnership::default();
     for index in 0..32 {
+        if wide {
+            code.push_str(&"/* 日本 🧭 */\n".repeat(2048));
+        }
         let start = code.len();
         code.push_str("type $ComponentCheckProps<T> = $PublicComponentAttrs<T>;\r\n");
         let end = code.len();
@@ -83,6 +86,17 @@ fn run(reference: bool, seed: usize) -> State {
 #[test]
 fn batched_public_names_match_sequential_bytes_and_all_coordinate_families() {
     for seed in 0..64 {
-        assert_eq!(run(false, seed), run(true, seed), "seed {seed}");
+        assert_eq!(
+            run(false, seed, false),
+            run(true, seed, false),
+            "seed {seed}"
+        );
+    }
+}
+
+#[test]
+fn bounded_batches_match_all_sequential_coordinates_across_wide_unicode_gaps() {
+    for seed in [0, 3] {
+        assert_eq!(run(false, seed, true), run(true, seed, true), "seed {seed}");
     }
 }
