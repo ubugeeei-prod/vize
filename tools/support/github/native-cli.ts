@@ -219,7 +219,12 @@ function build(target: string, crossCompile: boolean): number {
 function buildLauncher(output: string, target?: string): number {
   fs.mkdirSync(path.dirname(output), { recursive: true });
   const status = runCommand("rustc", launcherArguments(output, target));
-  if (status === 0) printLine(`Built ${output}`);
+  if (status !== 0) return status;
+  // The MSVC linker writes a debug database next to the executable even with
+  // stripped symbols. Nothing ships it, and the release artifact set must hold
+  // only the launcher.
+  fs.rmSync(output.replace(/\.exe$/, ".pdb"), { force: true });
+  printLine(`Built ${output}`);
   return status;
 }
 
