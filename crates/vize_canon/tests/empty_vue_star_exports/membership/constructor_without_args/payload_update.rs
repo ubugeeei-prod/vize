@@ -69,6 +69,7 @@ mod strict_extra_keys;
 mod template_ref_targets;
 mod template_ref_unwrap;
 mod union_host_slot_payload;
+mod unowned_attrs_key_union;
 mod unowned_owned_keys;
 mod usage_helpers;
 mod with_defaults_undefined;

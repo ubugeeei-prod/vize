@@ -182,8 +182,14 @@ declare global {
         : F extends unknown
           ? F extends null | undefined
             ? F
-            : { [K in keyof F as K extends __O ? never : K]: F[K] }
+            : [Extract<string | number | symbol, keyof F>] extends [never]
+              ? $UnownedAttrKept<F, Exclude<keyof F, __O>>[0]
+              : { [K in keyof F as K extends __O ? never : K]: F[K] }
           : never;
+  // Without an index signature, the kept keys stay a plain union: `keyof` of
+  // the result is that union, not a re-walk of a key-remapping clause. The
+  // tuple element keeps printed types free of this alias's name.
+  type $UnownedAttrKept<F, K extends keyof F> = [{ [P in K]: F[P] }];
   type $Prettify<T> = (T extends any
     ? { [K in keyof T]: T[K] }
     : { [K in keyof T as K]: T[K] }) & {};

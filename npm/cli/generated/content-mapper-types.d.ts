@@ -145,8 +145,11 @@ type $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> =
       : F extends unknown
         ? F extends null | undefined
           ? F
-          : { [K in keyof F as K extends __O ? never : K]: F[K] }
+          : [Extract<string | number | symbol, keyof F>] extends [never]
+            ? $UnownedAttrKept<F, Exclude<keyof F, __O>>[0]
+            : { [K in keyof F as K extends __O ? never : K]: F[K] }
         : never;
+type $UnownedAttrKept<F, K extends keyof F> = [{ [P in K]: F[P] }];
 type $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};
 type $ComponentFallthroughSurface<C> = (C extends { new (...args: any[]): { $props: infer __P } }
   ? __P
@@ -378,6 +381,7 @@ export type {
   $ComponentMetadataKeys,
   $ComponentOwnKeys,
   $UnownedComponentAttrs,
+  $UnownedAttrKept,
   $Prettify,
   $ComponentFallthroughSurface,
   $ComponentFallthroughProps,

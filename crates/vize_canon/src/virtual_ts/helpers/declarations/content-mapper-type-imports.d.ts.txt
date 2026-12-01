@@ -31,6 +31,7 @@ import type {
   $ComponentMetadataKeys,
   $ComponentOwnKeys,
   $UnownedComponentAttrs,
+  $UnownedAttrKept,
   $Prettify,
   $ComponentFallthroughSurface,
   $ComponentFallthroughProps,

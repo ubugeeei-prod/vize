@@ -83,7 +83,7 @@
         },
         {
           "path": "generated/content-mapper-types.d.ts",
-          "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
+          "sha256": "315630acb3fafc60fdc61df7fdc867d2174924f84589f40bc4c52546bde3c884"
         }
       ]
     },
@@ -101,7 +101,7 @@
       "files": [
         {
           "path": "generated/content-mapper-types.d.ts",
-          "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
+          "sha256": "315630acb3fafc60fdc61df7fdc867d2174924f84589f40bc4c52546bde3c884"
         },
         {
           "path": "virtual-ts-emit-overloads.d.ts",
@@ -113,7 +113,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "af6a97660f0b30af5f94a8309b0394e54c81300356e84a6a798d7ec9654af4d8"
+          "sha256": "f62c39a36a3d5bbbb9c0b8346eea5071995fe98df1ec46f80a2b7acda5f6949e"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",
@@ -161,7 +161,7 @@
       "files": [
         {
           "path": "generated/content-mapper-types.d.ts",
-          "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
+          "sha256": "315630acb3fafc60fdc61df7fdc867d2174924f84589f40bc4c52546bde3c884"
         },
         {
           "path": "virtual-ts-checker-strict.d.ts",
@@ -181,7 +181,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "af6a97660f0b30af5f94a8309b0394e54c81300356e84a6a798d7ec9654af4d8"
+          "sha256": "f62c39a36a3d5bbbb9c0b8346eea5071995fe98df1ec46f80a2b7acda5f6949e"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",
@@ -221,7 +221,7 @@
       "files": [
         {
           "path": "generated/content-mapper-types.d.ts",
-          "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
+          "sha256": "315630acb3fafc60fdc61df7fdc867d2174924f84589f40bc4c52546bde3c884"
         },
         {
           "path": "virtual-ts-checker-strict.d.ts",
@@ -237,7 +237,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "af6a97660f0b30af5f94a8309b0394e54c81300356e84a6a798d7ec9654af4d8"
+          "sha256": "f62c39a36a3d5bbbb9c0b8346eea5071995fe98df1ec46f80a2b7acda5f6949e"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",

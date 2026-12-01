@@ -17,6 +17,7 @@ import { beforeInstanceInputKeys } from "../../tools/support/compat/content-mapp
 import { beforeJsxRequiredKeys } from "../../tools/support/compat/content-mapper/jsx-required-keys-transition.ts";
 import { beforeJsxUnionSpread } from "../../tools/support/compat/content-mapper/jsx-union-spread-transition.ts";
 import { beforeUnownedOwnedKeys } from "../../tools/support/compat/content-mapper/unowned-owned-keys-transition.ts";
+import { beforeUnownedAttrsKeyUnion } from "../../tools/support/compat/content-mapper/unowned-attrs-key-union-transition.ts";
 
 type Edit = { start: number; end: number; replacement: Buffer };
 const VT = 'import("vize/virtual-ts").';
@@ -73,17 +74,22 @@ test("a gated line never overlaps another certified edit", () => {
 test("each landed helper predecessor is certified once, before the current image", () => {
   const path = "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt";
   const current = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-  const inputKeys = beforeInstanceInputKeys(path, current);
-  const ownedKeys = beforeUnownedOwnedKeys(path, current);
-  const unionSpread = beforeJsxUnionSpread(path, current);
-  const requiredKeys = beforeJsxRequiredKeys(path, current);
-  assert.equal(new Set([inputKeys, ownedKeys, unionSpread, requiredKeys, current]).size, 5);
+  const keyUnion = beforeUnownedAttrsKeyUnion(path, current);
+  const inputKeys = beforeInstanceInputKeys(path, keyUnion);
+  const ownedKeys = beforeUnownedOwnedKeys(path, keyUnion);
+  const unionSpread = beforeJsxUnionSpread(path, keyUnion);
+  const requiredKeys = beforeJsxRequiredKeys(path, keyUnion);
+  assert.equal(
+    new Set([inputKeys, ownedKeys, unionSpread, requiredKeys, keyUnion, current]).size,
+    6,
+  );
   assert.deepEqual(certifiedHelperImages(path, current, ["older"]), [
     "older",
     inputKeys,
     ownedKeys,
     unionSpread,
     requiredKeys,
+    keyUnion,
     current,
   ]);
   assert.deepEqual(certifiedHelperImages(path, current, [inputKeys]), [
@@ -91,6 +97,7 @@ test("each landed helper predecessor is certified once, before the current image
     ownedKeys,
     unionSpread,
     requiredKeys,
+    keyUnion,
     current,
   ]);
 });

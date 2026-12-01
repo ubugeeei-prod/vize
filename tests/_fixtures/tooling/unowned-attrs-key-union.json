@@ -1,0 +1,126 @@
+{
+  "schema": "vize.unownedAttrsKeyUnionSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt",
+      "before": {
+        "bytes": 6467,
+        "sha256": "35b6d4e445b9ca8ec573cfc3497e2d861b7ad038826e8c50ab00e2538a121ffd"
+      },
+      "after": {
+        "bytes": 6646,
+        "sha256": "9e6159ae8d4b00b2df437d8d74c90754955120256ce790bc4bcdc033ac49ab47"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentOwnKeys<P = {}, E = {}> = keyof $PublicComponentInputProps | $ComponentMetadataKeys<P> | $ComponentMetadataKeys<E>;\ntype $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = $IsAny<F> extends true ? F : unknown extends F ? F : F extends unknown ? F extends null | undefined ? F : { [K in keyof F as K extends __O ? never : K]: F[K] } : never;\ntype $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};\n",
+          "after": "type $ComponentOwnKeys<P = {}, E = {}> = keyof $PublicComponentInputProps | $ComponentMetadataKeys<P> | $ComponentMetadataKeys<E>;\ntype $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = $IsAny<F> extends true ? F : unknown extends F ? F : F extends unknown ? F extends null | undefined ? F : [Extract<string | number | symbol, keyof F>] extends [never] ? $UnownedAttrKept<F, Exclude<keyof F, __O>>[0] : { [K in keyof F as K extends __O ? never : K]: F[K] } : never;\ntype $UnownedAttrKept<F, K extends keyof F> = [{ [P in K]: F[P] }];\ntype $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt",
+      "before": {
+        "bytes": 1250,
+        "sha256": "1739b1365c406d862bc26593e6ed9d4af1e4726c9b30ce67dda357379bfca4e2"
+      },
+      "after": {
+        "bytes": 1270,
+        "sha256": "64fe13c46c2e7f0e45ce6861dec30600a3d2689e37e9e046df4a74120647f4a7"
+      },
+      "hunks": [
+        {
+          "before": "  $UnownedComponentAttrs,\n  $Prettify,\n",
+          "after": "  $UnownedComponentAttrs,\n  $UnownedAttrKept,\n  $Prettify,\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/generated/content-mapper-types.d.ts",
+      "before": {
+        "bytes": 13580,
+        "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
+      },
+      "after": {
+        "bytes": 13803,
+        "sha256": "315630acb3fafc60fdc61df7fdc867d2174924f84589f40bc4c52546bde3c884"
+      },
+      "hunks": [
+        {
+          "before": "          ? F\n          : { [K in keyof F as K extends __O ? never : K]: F[K] }\n        : never;\n",
+          "after": "          ? F\n          : [Extract<string | number | symbol, keyof F>] extends [never]\n            ? $UnownedAttrKept<F, Exclude<keyof F, __O>>[0]\n            : { [K in keyof F as K extends __O ? never : K]: F[K] }\n        : never;\n"
+        },
+        {
+          "before": "        : never;\ntype $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};\n",
+          "after": "        : never;\ntype $UnownedAttrKept<F, K extends keyof F> = [{ [P in K]: F[P] }];\ntype $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};\n"
+        },
+        {
+          "before": "  $UnownedComponentAttrs,\n  $Prettify,\n",
+          "after": "  $UnownedComponentAttrs,\n  $UnownedAttrKept,\n  $Prettify,\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-globals.d.ts",
+      "before": {
+        "bytes": 21875,
+        "sha256": "af6a97660f0b30af5f94a8309b0394e54c81300356e84a6a798d7ec9654af4d8"
+      },
+      "after": {
+        "bytes": 22304,
+        "sha256": "f62c39a36a3d5bbbb9c0b8346eea5071995fe98df1ec46f80a2b7acda5f6949e"
+      },
+      "hunks": [
+        {
+          "before": "            ? F\n            : { [K in keyof F as K extends __O ? never : K]: F[K] }\n          : never;\n",
+          "after": "            ? F\n            : [Extract<string | number | symbol, keyof F>] extends [never]\n              ? $UnownedAttrKept<F, Exclude<keyof F, __O>>[0]\n              : { [K in keyof F as K extends __O ? never : K]: F[K] }\n          : never;\n"
+        },
+        {
+          "before": "          : never;\n  type $Prettify<T> = (T extends any\n",
+          "after": "          : never;\n  // Without an index signature, the kept keys stay a plain union: `keyof` of\n  // the result is that union, not a re-walk of a key-remapping clause. The\n  // tuple element keeps printed types free of this alias's name.\n  type $UnownedAttrKept<F, K extends keyof F> = [{ [P in K]: F[P] }];\n  type $Prettify<T> = (T extends any\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 61770,
+        "sha256": "607b3d47e82e8ba2c2bba6b6455140474ed7f24753e1ecd0283888339300a55e"
+      },
+      "after": {
+        "bytes": 61949,
+        "sha256": "b205938b15a9b75d4e11dca7c29412d2165c034a5b81df50ebfa682c06ee2fdc"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentOwnKeys<P = {}, E = {}> = keyof $PublicComponentInputProps | $ComponentMetadataKeys<P> | $ComponentMetadataKeys<E>;\ntype $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = $IsAny<F> extends true ? F : unknown extends F ? F : F extends unknown ? F extends null | undefined ? F : { [K in keyof F as K extends __O ? never : K]: F[K] } : never;\ntype $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};\n",
+          "after": "type $ComponentOwnKeys<P = {}, E = {}> = keyof $PublicComponentInputProps | $ComponentMetadataKeys<P> | $ComponentMetadataKeys<E>;\ntype $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = $IsAny<F> extends true ? F : unknown extends F ? F : F extends unknown ? F extends null | undefined ? F : [Extract<string | number | symbol, keyof F>] extends [never] ? $UnownedAttrKept<F, Exclude<keyof F, __O>>[0] : { [K in keyof F as K extends __O ? never : K]: F[K] } : never;\ntype $UnownedAttrKept<F, K extends keyof F> = [{ [P in K]: F[P] }];\ntype $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 61561,
+        "sha256": "09ca0d796829a82a7e386b6408951ea67f188ea65093a08e5840b7dd4fc28978"
+      },
+      "after": {
+        "bytes": 61740,
+        "sha256": "9443d1eb295f867adacd7b08a72c029b5fd71c6b38463e830d4d407f0ecd3e83"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentOwnKeys<P = {}, E = {}> = keyof $PublicComponentInputProps | $ComponentMetadataKeys<P> | $ComponentMetadataKeys<E>;\ntype $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = $IsAny<F> extends true ? F : unknown extends F ? F : F extends unknown ? F extends null | undefined ? F : { [K in keyof F as K extends __O ? never : K]: F[K] } : never;\ntype $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};\n",
+          "after": "type $ComponentOwnKeys<P = {}, E = {}> = keyof $PublicComponentInputProps | $ComponentMetadataKeys<P> | $ComponentMetadataKeys<E>;\ntype $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = $IsAny<F> extends true ? F : unknown extends F ? F : F extends unknown ? F extends null | undefined ? F : [Extract<string | number | symbol, keyof F>] extends [never] ? $UnownedAttrKept<F, Exclude<keyof F, __O>>[0] : { [K in keyof F as K extends __O ? never : K]: F[K] } : never;\ntype $UnownedAttrKept<F, K extends keyof F> = [{ [P in K]: F[P] }];\ntype $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};\n"
+        }
+      ]
+    }
+  ]
+}

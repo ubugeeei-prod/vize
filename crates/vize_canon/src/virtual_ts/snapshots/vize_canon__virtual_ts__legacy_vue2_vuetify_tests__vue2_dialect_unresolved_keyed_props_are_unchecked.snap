@@ -54,7 +54,8 @@ type $FallthroughAttrs<Owned = {}> = { class?: unknown; style?: unknown } & { [K
 type $PublicComponentInputProps = import('vue').VNodeProps & import('vue').AllowedComponentProps & import('vue').ComponentCustomProps;
 type $ComponentMetadataKeys<T> = $IsAny<T> extends true ? never : T extends unknown ? keyof NonNullable<T> : never;
 type $ComponentOwnKeys<P = {}, E = {}> = keyof $PublicComponentInputProps | $ComponentMetadataKeys<P> | $ComponentMetadataKeys<E>;
-type $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = $IsAny<F> extends true ? F : unknown extends F ? F : F extends unknown ? F extends null | undefined ? F : { [K in keyof F as K extends __O ? never : K]: F[K] } : never;
+type $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = $IsAny<F> extends true ? F : unknown extends F ? F : F extends unknown ? F extends null | undefined ? F : [Extract<string | number | symbol, keyof F>] extends [never] ? $UnownedAttrKept<F, Exclude<keyof F, __O>>[0] : { [K in keyof F as K extends __O ? never : K]: F[K] } : never;
+type $UnownedAttrKept<F, K extends keyof F> = [{ [P in K]: F[P] }];
 type $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};
 type $ComponentFallthroughSurface<C> = (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : Record<string, unknown>) & (C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {});
 type $ComponentFallthroughProps<C> = { [K in keyof $ComponentFallthroughSurface<C>]: $ComponentFallthroughSurface<C>[K] };
@@ -132,7 +133,7 @@ function __setup() {
 
 defineProps<Props>()
 
-  // @vize-map: 16546:16569 -> 0:76
+  // @vize-map: 16725:16748 -> 0:76
 
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {
@@ -174,13 +175,13 @@ defineProps<Props>()
 
   // Undefined references from template:
   void (__vize_keyed_template_context.isMini);
-  // @vize-map: 18537:18543 -> 8:14
+  // @vize-map: 18716:18722 -> 8:14
   void (__vize_keyed_template_context.hideDetails);
-  // @vize-map: 18620:18631 -> 21:32
+  // @vize-map: 18799:18810 -> 21:32
   void (__vize_keyed_template_context.chips);
-  // @vize-map: 18709:18714 -> 39:44
+  // @vize-map: 18888:18893 -> 39:44
   void (__vize_keyed_template_context.width);
-  // @vize-map: 18792:18797 -> 51:56
+  // @vize-map: 18971:18976 -> 51:56
 
   // Reference setup bindings (used in template/CSS v-bind)
   void mini;
