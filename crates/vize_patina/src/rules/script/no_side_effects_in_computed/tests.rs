@@ -377,3 +377,51 @@ const mutated = computed(() => list.value.reverse())
         .map(|start| start as u32);
     assert_eq!(result.diagnostics.first().map(|d| d.start), start);
 }
+
+#[test]
+fn rebinding_a_plain_outer_cache_is_not_a_side_effect() {
+    let source = r#"
+import { computed, ref } from 'vue'
+const source = ref(0)
+const moving = ref(false)
+let last = 0
+const frozen = computed(() => (moving.value && last ? last : (last = source.value)))
+let cached: { first: number; last: number } | undefined
+const range = computed(() => {
+  const first = source.value
+  cached = { first, last: first + 1 }
+  return cached
+})
+let hits = 0, seen = new Map(), label = `${hits}` || null
+const counted = computed(() => {
+  hits++
+  seen = undefined
+  label += 'x'
+  return hits
+})
+"#;
+    let result = create_linter().lint(source, 0);
+    assert_eq!(result.error_count, 0, "{:#?}", result.diagnostics);
+}
+
+#[test]
+fn rebinding_or_mutating_possibly_reactive_outer_state_is_reported() {
+    for source in [
+        "import { computed, ref } from 'vue'; const s = ref(0); computed(() => { s.value = 2; return 1 })",
+        "import { computed, reactive } from 'vue'; const s = reactive({ a: 1 }); computed(() => { s.a = 2; return 1 })",
+        "import { computed, reactive } from 'vue'; const s = reactive([1]); computed(() => s.push(2))",
+        "import { computed, ref } from 'vue'; const s = ref([1]); computed(() => s.value.sort())",
+        "import { computed } from 'vue'; const props = defineProps<{ a: { b: number } }>(); computed(() => { props.a.b = 2; return 1 })",
+        "import { computed, ref } from 'vue'; let s = ref(0); computed(() => { s = ref(1); return 1 })",
+        "import { computed } from 'vue'; import { useThing } from './thing'; let s = useThing(); computed(() => { s = null; return 1 })",
+        "import { computed, inject } from 'vue'; let s = inject('key'); computed(() => { s++; return 1 })",
+        "import { computed, ref } from 'vue'; var s = 0; var s = ref(0); computed(() => { s = 1; return 1 })",
+        "import { computed } from 'vue'; let source = 0; let s = source; computed(() => { s = 1; return 1 })",
+        "import { computed } from 'vue'; const Map = class {}; let s = new Map(); computed(() => { s = 1; return 1 })",
+        "import { computed } from 'vue'; export default { setup(props) { computed(() => { props = {}; return 1 }) } }",
+        "import { computed } from 'vue'; let cached = {}; computed(() => { cached.first = 1; return 1 })",
+    ] {
+        let result = create_linter().lint(source, 0);
+        assert_eq!(result.error_count, 1, "{source}: {:#?}", result.diagnostics);
+    }
+}

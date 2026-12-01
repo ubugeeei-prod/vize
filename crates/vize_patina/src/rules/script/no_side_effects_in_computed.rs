@@ -216,8 +216,7 @@ fn check_getter(getter: GetterBody<'_>, offset: usize, result: &mut ScriptLintRe
     let mut visitor = SideEffectVisitor {
         offset,
         result,
-        scoping: None,
-        getter_span: Span::default(),
+        external: None,
     };
     match getter {
         GetterBody::Function(function) => {
@@ -242,8 +241,7 @@ fn check_getter(getter: GetterBody<'_>, offset: usize, result: &mut ScriptLintRe
 struct SideEffectVisitor<'rule> {
     offset: usize,
     result: &'rule mut ScriptLintResult,
-    scoping: Option<&'rule oxc_semantic::Scoping>,
-    getter_span: Span,
+    external: Option<composition::External<'rule>>,
 }
 
 impl<'a> Visit<'a> for SideEffectVisitor<'_> {
@@ -254,7 +252,7 @@ impl<'a> Visit<'a> for SideEffectVisitor<'_> {
 
     fn visit_assignment_expression(&mut self, it: &oxc_ast::ast::AssignmentExpression<'a>) {
         if assignment_target_is_this_member(&it.left)
-            || composition::assignment_is_external(&it.left, self.scoping, self.getter_span)
+            || composition::assignment_is_external(&it.left, self.external)
         {
             self.report(
                 it.span,
@@ -270,7 +268,7 @@ impl<'a> Visit<'a> for SideEffectVisitor<'_> {
 
     fn visit_update_expression(&mut self, it: &oxc_ast::ast::UpdateExpression<'a>) {
         if simple_target_is_this_member(&it.argument)
-            || composition::simple_target_is_external(&it.argument, self.scoping, self.getter_span)
+            || composition::simple_target_is_external(&it.argument, self.external)
         {
             self.report(
                 it.span,
@@ -301,7 +299,7 @@ impl<'a> Visit<'a> for SideEffectVisitor<'_> {
                     member.object.without_parentheses(),
                     Expression::StaticMemberExpression(_) | Expression::ComputedMemberExpression(_)
                 ))
-                || composition::root_is_external(&member.object, self.scoping, self.getter_span))
+                || composition::root_is_external(&member.object, self.external))
         {
             self.report(
                 it.span,
@@ -318,7 +316,7 @@ impl<'a> Visit<'a> for SideEffectVisitor<'_> {
             && let Some(target) = it.arguments.first().and_then(Argument::as_expression)
             && target.as_member_expression().is_some()
             && (expression_root_is_this(target)
-                || composition::root_is_external(target, self.scoping, self.getter_span))
+                || composition::root_is_external(target, self.external))
         {
             self.report(it.span, "an Object.assign call on external state");
         }
@@ -329,7 +327,7 @@ impl<'a> Visit<'a> for SideEffectVisitor<'_> {
         if it.operator == UnaryOperator::Delete
             && it.argument.as_member_expression().is_some()
             && (expression_root_is_this(&it.argument)
-                || composition::root_is_external(&it.argument, self.scoping, self.getter_span))
+                || composition::root_is_external(&it.argument, self.external))
         {
             self.report(it.span, "a deletion from external state");
         }

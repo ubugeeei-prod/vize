@@ -1,0 +1,3 @@
+{
+  "script/no-side-effects-in-computed-properties": "error"
+}

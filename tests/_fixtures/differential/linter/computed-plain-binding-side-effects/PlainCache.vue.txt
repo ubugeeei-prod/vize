@@ -1,0 +1,17 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+const source = ref(0);
+const moving = ref(false);
+let last = 0;
+const frozen = computed(() => (moving.value && last ? last : (last = source.value)));
+let cached: { first: number; last: number } | undefined;
+const range = computed(() => {
+  const first = source.value;
+  cached = { first, last: first + 1 };
+  return cached;
+});
+</script>
+
+<template>
+  <p>{{ frozen }} {{ range.first }}</p>
+</template>

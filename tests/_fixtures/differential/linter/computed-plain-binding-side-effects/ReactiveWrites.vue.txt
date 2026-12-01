@@ -1,0 +1,30 @@
+<script setup lang="ts">
+import { computed, reactive, ref } from "vue";
+import { useCounter } from "./counter";
+const props = defineProps<{ options: { size: number } }>();
+const count = ref(0);
+const state = reactive({ items: [3, 1, 2], label: "" });
+let counter = useCounter();
+let handle = ref(0);
+let plain = { first: 0 };
+const writes = computed(() => {
+  count.value = 2;
+  state.label = "x";
+  props.options.size = 1;
+  return count.value;
+});
+const sorted = computed(() => state.items.sort());
+const rebinds = computed(() => {
+  counter = null;
+  handle = ref(1);
+  return 1;
+});
+const member = computed(() => {
+  plain.first = 1;
+  return plain.first;
+});
+</script>
+
+<template>
+  <p>{{ writes }} {{ sorted }} {{ rebinds }} {{ member }}</p>
+</template>
