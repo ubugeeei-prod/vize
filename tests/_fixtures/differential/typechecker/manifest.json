@@ -67579,6 +67579,45 @@
       }
     },
     {
+      "id": "typechecker/regression/component-key-exact-optional",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "component-key-exact-optional/Card.vue.txt",
+          "sha256": "d4a157adf3eab5ba598fd859e900a6c140968713032fa35c68aea99f0aa15952",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-key-exact-optional/List.vue.txt",
+          "sha256": "5f06099666c2798c24b64041956afccd667017a90e49775debc27c712b68c166",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-key-exact-optional/tsconfig.json.txt",
+          "sha256": "d71ee75f2ee89fb866d1138f8bd14515d0463ad192f0168ca29b5134ec986a7d",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "template_key_expressions::component_exact_optional::component_keys_reject_undefined_under_exact_optional_property_types and component_keys_accept_undefined_without_exact_optional_property_types; consume these inputs. Under exactOptionalPropertyTypes a component key that may be undefined is TS2322 against PropertyKey on the tag (vue-tsc 3.3.14: TS2379 at the same line and column); string, number and symbol keys, a native div key and a template v-for key stay silent, and the option off reports only the key member TS2339."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-listener-branch-narrowing-11730",
       "state": "active",
       "targets": [

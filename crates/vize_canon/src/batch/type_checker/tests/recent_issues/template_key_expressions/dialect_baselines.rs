@@ -24,6 +24,9 @@ use vize_l0::{String, cstr};
 /// corpus rows by project, file and span, and no matrix run has produced this
 /// one. Whoever adds the contract should delete this test, not adjust it.
 ///
+/// The contract exists only under `exactOptionalPropertyTypes`, which this
+/// project does not enable; `component_exact_optional` covers that option.
+///
 /// ```text
 /// src/Component.vue(8,37): error TS2322: Type 'string | null' is not assignable to type 'PropertyKey | undefined'.
 ///   Type 'null' is not assignable to type 'PropertyKey | undefined'.

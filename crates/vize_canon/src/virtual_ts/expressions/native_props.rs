@@ -48,6 +48,7 @@ use vize_relief::{
     DirectiveNode, ElementNode, ExpressionNode, Namespace, PropNode, RootNode, TemplateChildNode,
 };
 
+mod component_key;
 mod dom_types;
 
 pub(crate) type NativePropBindings = FxHashMap<(u32, u32), NativePropBinding>;
@@ -84,6 +85,9 @@ enum NativePropTarget {
         name: CompactString,
     },
     Spread,
+    /// A component's `:key`, checked against `VNodeProps` only under
+    /// `exactOptionalPropertyTypes`.
+    ComponentKey,
 }
 
 /// Whether a `v-bind` sets a DOM property: the `.prop` modifier, which the
@@ -184,6 +188,14 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
                 if overridden_by_later_attribute(&binding.target, element.props.get(index + 1..)) {
                     continue;
                 }
+                bindings.insert(range, binding);
+            }
+        }
+    } else {
+        for prop in &element.props {
+            if let PropNode::Directive(directive) = prop
+                && let Some((range, binding)) = component_key::binding(element, directive)
+            {
                 bindings.insert(range, binding);
             }
         }
@@ -344,6 +356,7 @@ pub(super) fn generate_native_prop_statement(
                 dom_types::generate(ts, tag.as_str(), *namespace, name.as_str(), share_dom_type);
             }
             NativePropTarget::Spread => ts.push_str(": object | null | undefined = "),
+            NativePropTarget::ComponentKey => component_key::generate(ts),
         }
     }
     let check_anchor_start = ts.len();

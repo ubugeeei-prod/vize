@@ -1,0 +1,20 @@
+<script setup lang="ts">
+import Card from './Card.vue'
+defineProps<{ list: { id?: string | number; name?: string }[] }>()
+const strings: string[] = []
+const numbers: number[] = []
+const symbols: symbol[] = []
+</script>
+
+<template>
+  <Card v-for="file in list" :key="file.id ?? file.name" name="x" />
+  <Card :key="undefined" name="y" />
+  <Card v-for="s in strings" :key="s" name="s" />
+  <Card v-for="n in numbers" :key="n" name="n" />
+  <Card v-for="sy in symbols" :key="sy" name="sy" />
+  <Card v-for="file in list" :key="file.missing" name="z" />
+  <div v-for="file in list" :key="file.id">{{ file.name }}</div>
+  <template v-for="file in list" :key="file.id">
+    <span>{{ file.name }}</span>
+  </template>
+</template>

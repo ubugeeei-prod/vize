@@ -314,6 +314,31 @@ fn legacy_vue2_template_fragments_carry_no_element_prop_check() {
     );
 }
 
+/// A component's `:key` meets `PropertyKey` only when the program enables
+/// `exactOptionalPropertyTypes`; the target decides that itself, so the same
+/// text serves both configurations, and the key leaves the unchecked set.
+#[test]
+fn component_key_checks_property_key_only_under_exact_optional() {
+    let script = "import Child from './Child.vue'\nconst id: string | undefined = undefined";
+    let template = r#"<Child :key="id" /><div :key="id" />"#;
+    let allocator = vize_carton::Allocator::new();
+    let (root, summary) = analyze(&allocator, script, template, false);
+    let output = generate_virtual_ts(&summary, Some(script), Some(&root), 0);
+
+    let key_target = ": ({ k?: undefined } extends { k?: never } ? unknown : PropertyKey) = (id);";
+    assert_eq!(
+        output.code.matches(key_target).count(),
+        1,
+        "{}",
+        output.code
+    );
+    assert_eq!(native_prop_checks(&output.code), vec![("div", "key")]);
+    assert_eq!(
+        unchecked_v_bind_expressions(&output.code),
+        Vec::<&str>::new()
+    );
+}
+
 /// Every emitted element prop check, as `(tag, prop)` pairs in generated order.
 /// The ambient `__vizeNativeElementProp` declaration names the same aliases with
 /// type parameters instead of string literals, so the quote anchors exclude it.

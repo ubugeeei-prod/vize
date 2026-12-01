@@ -22,6 +22,7 @@ use crate::batch::runtime_deps::VUE_RUNTIME_DOM_STUB_TYPES;
 use std::path::PathBuf;
 use vize_l0::String;
 
+mod component_exact_optional;
 mod dialect_baselines;
 
 /// `@vue/runtime-dom`'s own element table, reduced to the tags these fixtures
