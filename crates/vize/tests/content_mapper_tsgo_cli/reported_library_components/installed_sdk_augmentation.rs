@@ -54,7 +54,7 @@ fn installed_wrapper_props_and_augmented_dynamic_events() {
             "App.vue",
             "hydrate-on-idle",
             "not-a-prop-xyz",
-            "TS2353",
+            2353,
             true,
         ),
         (
@@ -62,7 +62,7 @@ fn installed_wrapper_props_and_augmented_dynamic_events() {
             "App.vue",
             "emit('click', $event)",
             "emit('click', 123)",
-            "TS2345",
+            2345,
             true,
         ),
         (
@@ -70,7 +70,7 @@ fn installed_wrapper_props_and_augmented_dynamic_events() {
             "App.vue",
             "emit('click', $event)",
             "emit('click', 123)",
-            "TS2345",
+            2345,
             false,
         ),
     ] {
@@ -106,11 +106,15 @@ fn installed_wrapper_props_and_augmented_dynamic_events() {
         std::fs::write(&target, original.replace(from, to)).unwrap();
         let wrong = check_project(&tsgo, project.path(), "tsconfig.json");
         let text = output_text(&wrong);
-        assert!(!wrong.status.success() && text.contains(code), "{text}");
-        assert!(
-            !text.contains("TS18070"),
-            "mapper must remain healthy: {text}"
-        );
+        assert_eq!(wrong.status.code(), Some(2), "{text}");
+        assert_eq!(wrong.stderr, b"", "{text}");
+        let diagnostics = std::str::from_utf8(&wrong.stdout)
+            .unwrap()
+            .lines()
+            .filter_map(|line| line.split_once("error TS"))
+            .map(|(_, message)| message.split_once(':').unwrap().0.parse::<u32>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(diagnostics, vec![code], "{text}");
         std::fs::write(target, original).unwrap();
         assert_success(&check_project(&tsgo, project.path(), "tsconfig.json"));
     }
