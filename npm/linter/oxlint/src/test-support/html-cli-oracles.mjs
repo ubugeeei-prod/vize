@@ -2,6 +2,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { formatPatinaMessage } from "../format.ts";
+import { isEmptyOwnedScratchRoot } from "./owned-scratch-root.ts";
 
 export function readEvents(file) {
   return fs.existsSync(file)
@@ -38,9 +39,10 @@ export function plainHostEnvironment(original) {
   return environment;
 }
 
-export const snapshot = (root) => {
+export const snapshot = (root, temporary) => {
   const result = [];
   const visit = (file) => {
+    if (isEmptyOwnedScratchRoot(temporary, file)) return;
     const stat = fs.lstatSync(file),
       relative = path.relative(root, file);
     if (stat.isSymbolicLink()) result.push([relative, "symlink", fs.readlinkSync(file)]);

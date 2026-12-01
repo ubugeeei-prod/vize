@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { isEmptyOwnedScratchRoot } from "./test-support/owned-scratch-root.ts";
 
 const packageDir = fileURLToPath(new URL("..", import.meta.url));
 const repository = path.resolve(packageDir, "../../..");
@@ -37,6 +38,7 @@ void test("literal original ignore reproduction preserves VCS, config and CLI ex
       .flatMap((entry) => {
         const file = path.join(directory, entry.name);
         const relative = path.relative(workspace, file);
+        if (isEmptyOwnedScratchRoot(temporary, file)) return [];
         if (entry.isSymbolicLink()) return [`link:${relative}:${fs.readlinkSync(file)}`];
         return entry.isDirectory()
           ? [`directory:${relative}`, ...tree(file)]
