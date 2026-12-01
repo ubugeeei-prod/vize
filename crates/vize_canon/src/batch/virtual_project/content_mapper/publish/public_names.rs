@@ -80,7 +80,13 @@ impl Replacements {
         (range.start + start..range.end + end, start == end)
     }
 
-    fn rewrite(&self, code: &str) -> CompactString {
+    fn rewrite(&self, code: &mut CompactString) {
+        // A lone replacement already copies the tail at most once. Keep
+        // its existing allocation rather than allocate a second whole module.
+        if let [edit] = self.0.as_slice() {
+            code.replace_range(edit.range.clone(), edit.display);
+            return;
+        }
         let growth = self.0.last().map_or(0, |edit| edit.growth);
         let mut rewritten = CompactString::with_capacity(code.len() + growth);
         let mut copied = 0;
@@ -90,7 +96,7 @@ impl Replacements {
             copied = edit.range.end;
         }
         rewritten.push_str(code.get(copied..).unwrap_or_default());
-        rewritten
+        *code = rewritten;
     }
 }
 
@@ -112,7 +118,7 @@ pub(super) fn publicize_generated_diagnostic_helpers(
     if replacements.0.is_empty() {
         return;
     }
-    *code = replacements.rewrite(code);
+    replacements.rewrite(code);
     for mapping in mappings {
         mapping.gen_range = replacements.remap(&mapping.gen_range).0;
         for sub_span in &mut mapping.sub_spans {
