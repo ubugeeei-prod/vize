@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeExtraFallthroughKeys } from "./extra-fallthrough-keys-transition.ts";
+import { beforeNativeContentMapperLaunch } from "./native-content-mapper-launch-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
@@ -36,6 +37,7 @@ const identity = (text: string): Identity => ({
 });
 
 export function beforeInstalledWrapperProps(path: string, current: string): string {
+  current = beforeNativeContentMapperLaunch(path, current);
   current = beforeExtraFallthroughKeys(path, current);
   const entry = record.files.find((entry) => entry.path === path);
   if (!entry || identity(current).sha256 !== entry.after.sha256) return current;

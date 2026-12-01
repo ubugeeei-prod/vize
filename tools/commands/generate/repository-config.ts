@@ -112,14 +112,9 @@ const vendoredDirectories = [
   "tests/_fixtures/reka-tsconfig-provider/",
 ];
 
-// Frozen byte-custody copies keep the reviewed bytes of sources that moved on;
-// a frozen package.json is not a live package.
-const frozenCustodyCopies = "tests/_fixtures/byte-custody/";
-
 function ownedTarget(file: string): boolean {
   return (
     path.posix.basename(file) !== "pnpm-lock.yaml" &&
-    !file.startsWith(frozenCustodyCopies) &&
     !archivedFixtureInputs.has(file) &&
     !vendoredDirectories.some((directory) => file.startsWith(directory))
   );

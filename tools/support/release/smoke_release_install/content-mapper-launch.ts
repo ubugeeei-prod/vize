@@ -75,7 +75,10 @@ export function nodeFreeEnvironment(scratch: string): NodeJS.ProcessEnv {
   }
   const bin = path.join(scratch, "node-free-bin");
   fs.mkdirSync(bin, { recursive: true });
-  const uname = spawnSync("sh", ["-c", "command -v uname"], { encoding: "utf8" }).stdout.trim();
+  const uname = (process.env.PATH ?? "")
+    .split(path.delimiter)
+    .map((dir) => path.join(dir, "uname"))
+    .find((file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile());
   if (!uname) throw new Error("cannot locate uname for the node-free PATH");
   const link = path.join(bin, "uname");
   if (!fs.existsSync(link)) fs.symlinkSync(uname, link);
