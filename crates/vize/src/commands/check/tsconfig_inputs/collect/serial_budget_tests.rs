@@ -49,26 +49,38 @@ fn collect(root: &Path, selection: InputSelection, respect: bool, budget: usize)
     collect_with_serial_budget(root, &includes, &[], options, budget)
 }
 
+/// The files one walk selects, spelled out: hidden and package directories
+/// never, ignored directories only when ignore files are not respected.
+fn expected(root: &Path, selection: InputSelection, respect: bool) -> Vec<PathBuf> {
+    let mut files = Vec::new();
+    for group in 0..3 {
+        for leaf in 0..30 {
+            // `src/g*/.ignore` ignores `d1*/`: d1 and d10..d19.
+            if respect && (leaf == 1 || (10..20).contains(&leaf)) {
+                continue;
+            }
+            let dir = root.join(cstr!("src/g{group}/d{leaf}").as_str());
+            files.push(dir.join("b.d.ts"));
+            if selection == InputSelection::All {
+                files.push(dir.join("a.ts"));
+                files.push(dir.join("c.vue"));
+                if !respect {
+                    files.push(dir.join(cstr!("generated-{leaf}/x.ts").as_str()));
+                }
+            }
+        }
+    }
+    files.sort();
+    files
+}
+
 #[test]
 fn every_budget_selects_the_files_of_one_uninterrupted_walk() {
     let root = tree();
     for respect in [true, false] {
         for selection in [InputSelection::All, InputSelection::Declarations] {
             let whole = collect(&root, selection, respect, usize::MAX);
-            assert!(!whole.is_empty());
-            assert!(
-                whole
-                    .iter()
-                    .all(|path| !path.to_string_lossy().contains(".hidden"))
-            );
-            if respect {
-                assert!(
-                    whole
-                        .iter()
-                        .all(|path| !path.to_string_lossy().contains("generated-")
-                            && !path.to_string_lossy().contains("/d1"))
-                );
-            }
+            assert_eq!(whole, expected(&root, selection, respect));
             for budget in [0, 1, 3, 31, 64] {
                 assert_eq!(
                     collect(&root, selection, respect, budget),
