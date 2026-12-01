@@ -29,6 +29,9 @@ pub(super) struct GeneratedImports {
     pub(super) found_manifest: bool,
     /// The auto-imported types of the manifests this program reads.
     pub(super) types: TypeAutoImports,
+    /// The value stubs read off `declare global` blocks, which the program
+    /// merges as global augmentations rather than script globals.
+    pub(super) global_values: Vec<String>,
 }
 
 pub(super) fn collect_generated_stubs(
@@ -43,6 +46,7 @@ pub(super) fn collect_generated_stubs(
     let nuxt_types_dir = generated_dir.types_dir();
     let mut found_manifest = false;
     let mut types = TypeAutoImports::default();
+    let mut global_values = Vec::new();
 
     for path in generated_files
         .iter()
@@ -58,8 +62,14 @@ pub(super) fn collect_generated_stubs(
             continue;
         }
 
-        let reexports =
-            collect_declared_global_stubs(cwd, path, stubs, seen_names, external_template_bindings);
+        let reexports = collect_declared_global_stubs(
+            cwd,
+            path,
+            stubs,
+            seen_names,
+            external_template_bindings,
+            &mut global_values,
+        );
         collect_manifest_type_reexports(path, reexports, &mut types);
         collect_global_component_stubs(
             cwd,
@@ -78,8 +88,14 @@ pub(super) fn collect_generated_stubs(
         if !is_configured_declaration(path, declaration_graph) {
             continue;
         }
-        let reexports =
-            collect_declared_global_stubs(cwd, path, stubs, seen_names, external_template_bindings);
+        let reexports = collect_declared_global_stubs(
+            cwd,
+            path,
+            stubs,
+            seen_names,
+            external_template_bindings,
+            &mut global_values,
+        );
         collect_manifest_type_reexports(path, reexports, &mut types);
     }
     collect_root_generated_component_stubs(
@@ -105,6 +121,7 @@ pub(super) fn collect_generated_stubs(
     GeneratedImports {
         found_manifest,
         types,
+        global_values,
     }
 }
 
@@ -143,12 +160,13 @@ fn collect_declared_global_stubs(
     stubs: &mut Vec<String>,
     seen_names: &mut FxHashSet<String>,
     external_template_bindings: &mut FxHashSet<String>,
+    global_values: &mut Vec<String>,
 ) -> Vec<GlobalTypeReexport> {
     let Ok(globals) = parse_declared_globals(path) else {
         return Vec::new();
     };
     for (name, type_annotation) in globals.values {
-        push_generated_declared_global_const(
+        if push_generated_declared_global_const(
             cwd,
             path,
             stubs,
@@ -156,7 +174,9 @@ fn collect_declared_global_stubs(
             external_template_bindings,
             &name,
             &type_annotation,
-        );
+        ) {
+            global_values.push(name);
+        }
     }
     globals.type_reexports
 }

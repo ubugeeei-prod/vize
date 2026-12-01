@@ -185,7 +185,7 @@ pub(super) fn prepare_program(
         super::warn_for_disabled_legacy(legacy_vue2);
     }
     let mut virtual_ts_options = settings.virtual_ts_options.clone();
-    let nuxt_path_aliases = nuxt::detect(
+    let nuxt_detection = nuxt::detect(
         &mut virtual_ts_options,
         input.nuxt_project_root,
         input.tsconfig_path.as_deref(),
@@ -214,7 +214,7 @@ pub(super) fn prepare_program(
         input.tsconfig_path.as_deref(),
         input.project_root,
         input.nuxt_project_root,
-        &nuxt_path_aliases,
+        &nuxt_detection.path_aliases,
     )
     .map_err(|error| cstr!("Failed to prepare type checker tsconfig: {}", error))?;
     wait_for_prepared_config_test_barrier(&checker_tsconfig).map_err(|error| {
@@ -252,6 +252,7 @@ pub(super) fn prepare_program(
     checker
         .set_persistent_storage_owner(&input.program_root, input.tsconfig_path.as_deref())
         .map_err(|error| cstr!("{}", error))?;
+    checker.set_global_augmentation_names(nuxt_detection.global_augmentation_names);
     checker.set_server_count(settings.servers);
     checker.set_checker_count(settings.checkers);
     checker.set_program_concurrency(settings.program_concurrency);

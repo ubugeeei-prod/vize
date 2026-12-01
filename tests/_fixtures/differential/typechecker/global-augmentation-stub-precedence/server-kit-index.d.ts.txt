@@ -1,0 +1,8 @@
+export interface ServerFetch {
+  <T = unknown>(request: string, options?: { method?: string }): Promise<T>;
+  readonly side: 'server';
+}
+
+declare global {
+  var $fetch: ServerFetch;
+}

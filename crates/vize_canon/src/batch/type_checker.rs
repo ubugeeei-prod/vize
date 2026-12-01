@@ -120,6 +120,14 @@ impl BatchTypeChecker {
         self.server_count = servers;
     }
 
+    /// See [`VirtualProject::set_global_augmentation_names`].
+    pub fn set_global_augmentation_names(
+        &mut self,
+        names: impl IntoIterator<Item = vize_carton::String>,
+    ) {
+        self.project.set_global_augmentation_names(names);
+    }
+
     /// Set the checker workers within each CLI process. Defaults to the deterministic width.
     pub fn set_checker_count(&mut self, count: Option<usize>) {
         self.executor.set_checker_count(count);

@@ -60,12 +60,31 @@ pub(in crate::commands::check) struct NuxtPathAlias {
     pub(in crate::commands::check) targets: Vec<String>,
 }
 
+/// What Nuxt detection supplies beside the stubs it adds to the options.
+#[derive(Debug, Default)]
+pub(in crate::commands::check) struct NuxtDetection {
+    pub(in crate::commands::check) path_aliases: Vec<NuxtPathAlias>,
+    /// Stub names Nuxt declares in `declare global` of its generated
+    /// modules. They keep the precedence of a global augmentation, so an
+    /// augmentation the program loads first (Nitro's `$fetch`) wins, as under
+    /// tsc.
+    pub(in crate::commands::check) global_augmentation_names: Vec<String>,
+}
+
 #[cfg(test)]
 pub(in crate::commands::check) fn detect_nuxt_auto_imports(
     options: &mut VirtualTsOptions,
     cwd: &Path,
 ) -> Vec<NuxtPathAlias> {
-    detect(options, cwd, None, None, false, VueVersion::V3)
+    detect(options, cwd, None, None, false, VueVersion::V3).path_aliases
+}
+
+#[cfg(test)]
+pub(in crate::commands::check) fn detect_nuxt_global_augmentation_names(
+    options: &mut VirtualTsOptions,
+    cwd: &Path,
+) -> Vec<String> {
+    detect(options, cwd, None, None, false, VueVersion::V3).global_augmentation_names
 }
 
 #[cfg(test)]
@@ -73,7 +92,7 @@ pub(in crate::commands::check) fn detect_legacy_nuxt_auto_imports(
     options: &mut VirtualTsOptions,
     cwd: &Path,
 ) -> Vec<NuxtPathAlias> {
-    detect(options, cwd, None, None, true, VueVersion::V2_7)
+    detect(options, cwd, None, None, true, VueVersion::V2_7).path_aliases
 }
 
 pub(in crate::commands::check) fn detect(
@@ -83,9 +102,9 @@ pub(in crate::commands::check) fn detect(
     configured_files: Option<&[std::path::PathBuf]>,
     legacy_vue2: bool,
     dialect: VueVersion,
-) -> Vec<NuxtPathAlias> {
+) -> NuxtDetection {
     if !is_nuxt_project_root(cwd) {
-        return Vec::new();
+        return NuxtDetection::default();
     }
 
     let mut seen_names = FxHashSet::default();
@@ -133,6 +152,7 @@ pub(in crate::commands::check) fn detect(
     let GeneratedImports {
         found_manifest: has_generated_imports,
         types: mut type_auto_imports,
+        global_values: global_augmentation_names,
     } = collect_generated_stubs(
         cwd,
         &generated_dir,
@@ -216,7 +236,10 @@ pub(in crate::commands::check) fn detect(
     let mut external_template_bindings = external_template_bindings.into_iter().collect::<Vec<_>>();
     external_template_bindings.sort();
     options.external_template_bindings = external_template_bindings.into();
-    path_aliases
+    NuxtDetection {
+        path_aliases,
+        global_augmentation_names,
+    }
 }
 
 /// Whether Nuxt detection for `cwd` supplies `declaration` itself.

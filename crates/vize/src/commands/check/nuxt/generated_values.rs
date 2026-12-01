@@ -15,13 +15,14 @@ pub(super) fn push_generated_declared_global_const(
     external_template_bindings: &mut FxHashSet<String>,
     name: &str,
     type_annotation: &str,
-) {
+) -> bool {
     if name.starts_with('$') {
         external_template_bindings.insert(name.to_compact_string());
     }
-    push_generated_declared_const(cwd, type_origin, stubs, seen_names, name, type_annotation);
+    push_generated_declared_const(cwd, type_origin, stubs, seen_names, name, type_annotation)
 }
 
+/// Whether the stub was added: an earlier stub may already declare `name`.
 pub(super) fn push_generated_declared_const(
     cwd: &Path,
     type_origin: &Path,
@@ -29,9 +30,9 @@ pub(super) fn push_generated_declared_const(
     seen_names: &mut FxHashSet<String>,
     name: &str,
     type_annotation: &str,
-) {
+) -> bool {
     let type_annotation = generated_type_annotation_or_any(type_annotation, type_origin, cwd);
-    push_declared_const(stubs, seen_names, name, type_annotation.as_str());
+    push_declared_const(stubs, seen_names, name, type_annotation.as_str())
 }
 
 fn generated_type_annotation_or_any(

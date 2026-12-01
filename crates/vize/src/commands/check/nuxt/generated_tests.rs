@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use vize_canon::virtual_ts::VirtualTsOptions;
 
-use super::detect_nuxt_auto_imports;
+use super::{detect_nuxt_auto_imports, detect_nuxt_global_augmentation_names};
 
 fn unique_case_dir(name: &str) -> PathBuf {
     static NEXT_CASE_ID: AtomicUsize = AtomicUsize::new(0);
@@ -65,7 +65,8 @@ export {}
     .unwrap();
 
     let mut options = VirtualTsOptions::default();
-    let _ = detect_nuxt_auto_imports(&mut options, &project_root);
+    let global_augmentation_names =
+        detect_nuxt_global_augmentation_names(&mut options, &project_root);
     let stubs = options.auto_import_stubs.join("\n");
 
     assert!(
@@ -80,6 +81,9 @@ export {}
         !stubs.contains("shouldNotAppear"),
         "nitro-imports.d.mts should stay skipped, got:\n{stubs}"
     );
+    // Only the `declare global` value is an augmentation; the component stub
+    // reads an interface member.
+    assert_eq!(global_augmentation_names, ["useModernImport"]);
     assert!(
         !stubs.contains("declare function useRouter(): any;"),
         "imports.d.mts should count as generated imports and suppress fallback stubs:\n{stubs}"
