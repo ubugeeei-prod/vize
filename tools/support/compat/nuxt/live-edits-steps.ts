@@ -249,7 +249,27 @@ export async function runEdits(
     100_000,
   ).finally(() => clearTimeout(rewrite));
   // The reloaded document answers clicks only once Vue has attached its listener.
-  await page.waitForFunction(HYDRATED as never);
+  await page.waitForFunction(HYDRATED as never).catch(async (error) => {
+    fs.writeFileSync(path.join(artifacts, "failed-page.html"), await page.content());
+    const hydration = await page.evaluate(
+      `(() => {
+      const counter = document.getElementById("counter");
+      return {
+        url: location.href,
+        readyState: document.readyState,
+        counter: counter?.outerHTML ?? null,
+        symbols: counter ? Object.getOwnPropertySymbols(counter).map(key => key.description) : [],
+        properties: counter ? Object.getOwnPropertyNames(counter) : [],
+        nuxtHydrating: window.__nuxt__?.isHydrating,
+      };
+    })()` as never,
+    );
+    fs.writeFileSync(
+      path.join(artifacts, "observations.json"),
+      JSON.stringify({ observations, errors, hydration }, null, 2),
+    );
+    throw error;
+  });
   await mark();
   errors.length = 0;
   await step("state after the reload", home, next({ counter: "1" }), () => click("counter"));
