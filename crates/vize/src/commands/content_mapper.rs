@@ -16,6 +16,7 @@ use vize_l0::String as CompactString;
 use vize_l0::cstr;
 
 mod dispatch;
+mod file_digest;
 mod helper_abi;
 mod mode;
 mod project;

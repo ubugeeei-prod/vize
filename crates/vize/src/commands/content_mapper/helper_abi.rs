@@ -15,6 +15,8 @@ use sha2::{Digest, Sha256};
 use vize_canon::virtual_ts::SHARED_VIRTUAL_TYPE_EXPORTS;
 use vize_l0::{FxHashMap, String as CompactString, append};
 
+use super::file_digest::file_digest;
+
 #[derive(Default)]
 pub(super) struct HelperCapability {
     pub core_types: bool,
@@ -399,13 +401,12 @@ fn verify_declarations<'a>(
                     fingerprint.update(declaration.path.as_bytes());
                     let path = package.join(declaration.path.as_str());
                     watched_files.push(CompactString::from(path.to_string_lossy().as_ref()));
-                    match std::fs::read(path) {
-                        Ok(contents) => {
-                            let digest = Sha256::digest(contents);
+                    match file_digest(&path) {
+                        Some(digest) => {
                             fingerprint.update(digest);
                             digest_hex(&digest) == declaration.sha256
                         }
-                        Err(_) => {
+                        None => {
                             fingerprint.update(b"missing");
                             false
                         }
@@ -452,8 +453,8 @@ fn locate_node_package(
         fingerprint.update(b"\0");
         fingerprint.update(identity.to_string_lossy().as_bytes());
         fingerprint.update(b"\0");
-        if let Ok(contents) = std::fs::read(&manifest) {
-            fingerprint.update(Sha256::digest(contents));
+        if let Some(digest) = file_digest(&manifest) {
+            fingerprint.update(digest);
         }
         Some((candidate, identity))
     })
