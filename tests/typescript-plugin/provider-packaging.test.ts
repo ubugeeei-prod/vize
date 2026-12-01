@@ -81,6 +81,10 @@ void test("all eight controlled native artifacts retain one exact provider inven
         "controlled executable",
       );
     fs.writeFileSync(path.join(artifacts, "launcher", LAUNCHER_NAME), "controlled launcher");
+    fs.writeFileSync(
+      path.join(artifacts, "launcher", "vize-content-mapper.pdb"),
+      "launcher symbols",
+    );
     for (const target of Object.keys(targets)) {
       const stage = path.join(temporary, `${target}-current`);
       const receipt = stageProvider(root, artifacts, stage, source, target);
@@ -110,6 +114,9 @@ void test("release executable companions reject foreign names, directories and l
     ["launcher", "file", /physical directory/],
     ["cli/foreign", "file", /Unexpected native companion artifact/],
     ["launcher/foreign.exe", "file", /Unexpected native companion artifact/],
+    ["launcher/foreign.pdb", "file", /Unexpected native companion artifact/],
+    ["launcher/vize-content-mapper.pdb", "directory", /physical regular file/],
+    ["launcher/vize-content-mapper.pdb", "link", /physical regular file/],
     ["cli/vize-linux-x64-gnu", "directory", /physical regular file/],
     ["cli", "link", /physical directory/],
   ] as const) {

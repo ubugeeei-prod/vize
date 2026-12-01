@@ -149,7 +149,8 @@ export function stageProvider(
   );
   const companions = new Map([
     ["cli", new Set(Object.keys(targets).map((rust) => artifactName(platformOf(rust))))],
-    ["launcher", new Set([LAUNCHER_NAME])],
+    // MSVC writes a PDB beside the launcher; it stays outside the provider.
+    ["launcher", new Set([LAUNCHER_NAME, LAUNCHER_NAME.replace(/\.exe$/u, ".pdb")])],
   ]);
   for (const entry of fs.readdirSync(artifactDir)) {
     const names = companions.get(entry);
