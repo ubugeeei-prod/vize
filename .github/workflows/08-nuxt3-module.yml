@@ -78,7 +78,7 @@ jobs:
   nuxt3-module-build:
     name: Nuxt 3 build and SSR
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/08-nuxt3-module/scripts"
     steps:
