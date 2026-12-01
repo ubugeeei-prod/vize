@@ -11,21 +11,9 @@ fn native_spread_checks_declared_values_and_respects_later_attributes() {
     if resolve_test_tsgo_binary().is_none() {
         return;
     }
-    let source = r#"<script setup lang="ts">
-const attrs = { disabled: 'yes' };
-const good = { disabled: true, custom: 42 };
-const aria = { 'aria-haspopup': 'listbox' };
-const rows = [attrs];
-</script>
-<template>
-  <input v-bind="attrs" />
-  <input v-bind="{ disabled: 'yes' }" />
-  <input v-bind="good" />
-  <input v-bind="attrs" :disabled="true" />
-  <input v-for="row in rows" v-bind="row" />
-  <div v-bind="aria" />
-  <div v-bind="{ 'aria-haspopup': 'listbox' as const }" />
-</template>"#;
+    let source = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/native-bind-spread-14227/App.vue.txt"
+    );
     let root = create_project_case_without_node_modules(
         "native-spread-value-contract-14227",
         &[("src/App.vue", source)],
