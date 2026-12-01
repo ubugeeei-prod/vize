@@ -370,9 +370,9 @@ pub(super) fn generate_native_prop_statement(
             NativePropTarget::ComponentKey => {
                 // Preserve optionality instead of indexing `key`, which adds
                 // undefined even under exactOptionalPropertyTypes (#14226).
-                ts.push_str(": ");
+                ts.push_str(" = (undefined as unknown as (props: ");
                 ts.push_str(crate::virtual_ts::generated_names::lib("Pick").as_str());
-                ts.push_str("<$PublicComponentInputProps, \"key\"> = { key: ");
+                ts.push_str("<$PublicComponentInputProps, \"key\">) => void)({ key: ");
             }
         }
     }
@@ -384,7 +384,7 @@ pub(super) fn generate_native_prop_statement(
     let value_full_end = ts.len();
     let value_gen_end = value_gen_start + mapped_start + mapped_len;
     if matches!(native_prop.target, NativePropTarget::ComponentKey) {
-        ts.push_str(") };\n");
+        ts.push_str(") });\n");
     } else {
         ts.push_str(");\n");
     }

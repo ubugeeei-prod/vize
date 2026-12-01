@@ -22,7 +22,7 @@ fn component_key_check_preserves_optional_property_instead_of_indexing_it() {
     assert_eq!(
         checks,
         [
-            r#"__vize_native_prop_check_12: Pick<$PublicComponentInputProps, "key"> = { key: (maybe) };"#
+            r#"__vize_native_prop_check_12 = (undefined as unknown as (props: Pick<$PublicComponentInputProps, "key">) => void)({ key: (maybe) });"#
         ]
     );
 }
