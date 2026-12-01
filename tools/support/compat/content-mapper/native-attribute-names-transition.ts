@@ -46,3 +46,7 @@ export function beforeNativeAttributeNames(path: string, current: string): strin
 export function beforeNativeAttributeNamesIn(current: string): string {
   return record.compiledPreambles.reduce((value, entry) => restore(value, entry), current);
 }
+/** A repository file as this layer's predecessors certified it. */
+export function readBeforeNativeAttributeNames(root: string, path: string): string {
+  return beforeNativeAttributeNames(path, readFileSync(`${root}/${path}`, "utf8"));
+}
