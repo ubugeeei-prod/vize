@@ -35,7 +35,7 @@ test("vize package exposes an executable TypeScript content mapper", () => {
 
   assert.deepEqual(packageJson.typescript?.contentMapper, {
     dynamicConfig: true,
-    exec: ["node", "./bin/vize", "content-mapper"],
+    exec: ["./bin/vize-content-mapper"],
     compilerOptions: [
       "checkJs",
       "noUnusedLocals",
@@ -87,6 +87,14 @@ test("vize package exposes an executable TypeScript content mapper", () => {
     "content mapper entrypoint must be executable",
   );
   assert.match(fs.readFileSync(binPath, "utf-8"), /^#!\/usr\/bin\/env node\n/);
+  const hostEntry = path.join(root, "npm/cli/bin/vize-content-mapper");
+  assert.notEqual(fs.statSync(hostEntry).mode & 0o111, 0, "host entry must be executable");
+  assert.match(fs.readFileSync(hostEntry, "utf-8"), /^#!\/bin\/sh\n/);
+  assert.match(
+    fs.readFileSync(hostEntry, "utf-8"),
+    /exec node "\$dir\/vize" content-mapper "\$@"\n$/,
+    "the host entry must end in the Node launcher fallback",
+  );
 });
 
 test("content mapper helpers resolve for Node16 ESM and CommonJS consumers", () => {

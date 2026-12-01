@@ -1,0 +1,123 @@
+#!/bin/sh
+# TypeScript hosts start the Vize content mapper with this file
+# (package.json `typescript.contentMapper.exec`). It runs the `vize`
+# executable shipped in the installed @vizejs/native-<platform> package, so
+# the mapper answers `initialize` without starting Node first. Any layout it
+# cannot prove, it hands to the Node launcher, which serves the same protocol.
+# bin/vize-content-mapper.exe does the same on Windows
+# (npm/cli/launcher/vize_content_mapper.rs).
+#
+# Packages are found the way Node's require() finds them: from the real path
+# of the requiring package, through each ancestor's node_modules. That covers
+# hoisted, nested and pnpm virtual-store layouts alike. Every package must be
+# the same release as this one, as the Node launcher requires.
+
+here=$PWD
+case $0 in
+*/*) dir=${0%/*} ;;
+*) dir=. ;;
+esac
+
+# Sets `found` to the first <ancestor>/node_modules/$2 of directory $1.
+find_package() {
+  d=$1
+  while :; do
+    case $d in
+    */node_modules) ;;
+    *)
+      if [ -f "$d/node_modules/$2/package.json" ]; then
+        found=$d/node_modules/$2
+        return 0
+      fi
+      ;;
+    esac
+    case $d in
+    / | '' | .) return 1 ;;
+    */*) d=${d%/*} ;;
+    *) return 1 ;;
+    esac
+    [ -n "$d" ] || d=/
+  done
+}
+
+# Sets `version` to the first "version" string in package.json file $1.
+read_version() {
+  version=
+  while IFS= read -r line || [ -n "$line" ]; do
+    case $line in
+    *'"version"'*:*'"'*)
+      version=${line#*'"version"'*:}
+      version=${version#*'"'}
+      version=${version%%'"'*}
+      return 0
+      ;;
+    esac
+  done <"$1"
+  return 1
+}
+
+resolve_native() {
+  # An explicit binding override is the Node loader's to honor.
+  [ -z "${NAPI_RS_NATIVE_LIBRARY_PATH:-}" ] || return 1
+  if [ -n "${BASH_VERSION:-}" ]; then
+    # Bash (macOS /bin/sh) names the machine it runs on: no uname process.
+    system="${OSTYPE:-} ${HOSTTYPE:-}"
+  else
+    system=$(uname -sm 2>/dev/null)
+  fi
+  case $system in
+  "Darwin arm64" | darwin*" arm64") platform=darwin-arm64 ;;
+  "Darwin x86_64" | darwin*" x86_64") platform=darwin-x64 ;;
+  "Linux x86_64" | linux*" x86_64") platform=linux-x64 ;;
+  "Linux aarch64" | "Linux arm64" | linux*" aarch64" | linux*" arm64") platform=linux-arm64 ;;
+  *) return 1 ;;
+  esac
+  case $platform in
+  linux-*)
+    # Node's loader reads /usr/bin/ldd for the C library.
+    libc=gnu
+    if [ -r /usr/bin/ldd ]; then
+      while IFS= read -r line || [ -n "$line" ]; do
+        case $line in *musl*)
+          libc=musl
+          break
+          ;;
+        esac
+      done </usr/bin/ldd
+    else
+      for loader in /lib/ld-musl-*.so.1; do
+        [ -e "$loader" ] && libc=musl
+      done
+    fi
+    platform=$platform-$libc
+    ;;
+  esac
+
+  cd -P -- "$dir/.." 2>/dev/null || return 1
+  package=$PWD
+  read_version "$package/package.json" || return 1
+  cli_version=$version
+  [ -n "$cli_version" ] || return 1
+
+  find_package "$package" @vizejs/native || return 1
+  cd -P -- "$found" 2>/dev/null || return 1
+  native=$PWD
+  # A locally built binding wins in Node's loader; leave it to that loader.
+  for binding in "$native"/vize-vitrine.*.node; do
+    [ -e "$binding" ] && return 1
+  done
+  read_version "$native/package.json" && [ "$version" = "$cli_version" ] || return 1
+
+  find_package "$native" "@vizejs/native-$platform" || return 1
+  cd -P -- "$found" 2>/dev/null || return 1
+  read_version "$PWD/package.json" && [ "$version" = "$cli_version" ] || return 1
+  executable=$PWD/vize
+  [ -f "$executable" ] && [ -x "$executable" ]
+}
+
+if resolve_native; then
+  cd -- "$here" 2>/dev/null || true
+  exec "$executable" content-mapper --reply-when-ready "$@"
+fi
+cd -- "$here" 2>/dev/null || true
+exec node "$dir/vize" content-mapper "$@"

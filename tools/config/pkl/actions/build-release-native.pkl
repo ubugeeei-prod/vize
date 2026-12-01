@@ -129,6 +129,19 @@ runs {
       shell = "bash"
       run = "node tools/support/github/collect-native-artifacts.ts npm/native .artifacts/vize-native vize-native"
     }
+    // The platform package also ships the `vize` executable, so TypeScript
+    // hosts start the content mapper without Node. Same target, glibc floor
+    // and Vize features as the addon above (tools/support/github/native-cli.ts).
+    new Dynamic {
+      name = "Build the platform package's vize executable"
+      shell = "bash"
+      env {
+        RELEASE_TARGET = "${{ inputs.target }}"
+        RELEASE_CROSS_COMPILE = "${{ inputs.cross-compile }}"
+        VIZE_RELEASE_VERSION = "${{ inputs.release-version }}"
+      }
+      run = ci.actionScript("build-native-cli.sh")
+    }
     new Dynamic {
       name = "Upload vize-native artifact"
       `if` = "inputs.upload-artifacts == 'true'"
@@ -138,6 +151,8 @@ runs {
         path = """
         .artifacts/vize-native/*.node
         .artifacts/vize-native/build-receipt.*.json
+        .artifacts/vize-native/cli/*
+        .artifacts/vize-native/launcher/*
 
         """
         `if-no-files-found` = "error"

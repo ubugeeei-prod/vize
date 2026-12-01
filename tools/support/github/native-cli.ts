@@ -1,0 +1,231 @@
+/**
+ * Ships the native `vize` executable in each `@vizejs/native-<platform>`
+ * package and the Windows content-mapper entry in the `vize` package, so
+ * TypeScript hosts start the content mapper without Node
+ * (npm/cli/bin/vize-content-mapper).
+ *
+ * Usage:
+ *   node tools/support/github/native-cli.ts build <target> [--cross-compile]
+ *   node tools/support/github/native-cli.ts build-launcher <output> [<target>]
+ *   node tools/support/github/native-cli.ts stage <native-dir> <artifacts-dir> <cli-dir> [--require-all]
+ *   node tools/support/github/native-cli.ts stage-host <native-dir> <executable> <cli-dir>
+ *
+ * `build` runs in the release native job beside the N-API build, for the same
+ * target, glibc floor and Vize features as the addon (`legacy` included), so
+ * the executable serves the mapper exactly as the addon's `runCli` does. It
+ * writes `.artifacts/vize-native/cli/vize-<platform>[.exe]`, and on x64
+ * Windows also `.artifacts/vize-native/launcher/vize-content-mapper.exe`.
+ * `stage` copies those downloaded artifacts into the laid-out packages.
+ */
+import fs from "node:fs";
+import path from "node:path";
+
+import {
+  commandArguments,
+  isEntrypoint,
+  printLine,
+  runCommand,
+  runEntrypoint,
+} from "../command-runtime.ts";
+import { glibcFloorTarget, isLinuxGnuTarget } from "./glibc-floor.ts";
+
+const usage = [
+  "Usage: node tools/support/github/native-cli.ts build <target> [--cross-compile]",
+  "       node tools/support/github/native-cli.ts build-launcher <output> [<target>]",
+  "       node tools/support/github/native-cli.ts stage <native-dir> <artifacts-dir> <cli-dir> [--require-all]",
+  "       node tools/support/github/native-cli.ts stage-host <native-dir> <executable> <cli-dir>",
+].join("\n");
+
+/** The Vize features the release addon builds with (napiFeatures without `napi`). */
+export const NATIVE_CLI_FEATURES = "legacy";
+export const LAUNCHER_SOURCE = "npm/cli/launcher/vize_content_mapper.rs";
+export const LAUNCHER_NAME = "vize-content-mapper.exe";
+/** The Windows architecture whose launcher ships; Arm64 Windows runs it emulated. */
+export const LAUNCHER_TARGET = "x86_64-pc-windows-msvc";
+
+const platforms: Record<string, string> = {
+  "x86_64-apple-darwin": "darwin-x64",
+  "aarch64-apple-darwin": "darwin-arm64",
+  "x86_64-pc-windows-msvc": "win32-x64-msvc",
+  "aarch64-pc-windows-msvc": "win32-arm64-msvc",
+  "x86_64-unknown-linux-gnu": "linux-x64-gnu",
+  "x86_64-unknown-linux-musl": "linux-x64-musl",
+  "aarch64-unknown-linux-gnu": "linux-arm64-gnu",
+  "aarch64-unknown-linux-musl": "linux-arm64-musl",
+};
+
+/** The napi platform name of a release target. */
+export function platformOf(target: string): string {
+  const platform = platforms[target];
+  if (platform === undefined) throw new Error(`No native platform for ${target}`);
+  return platform;
+}
+
+/** The executable's file name inside a platform package. */
+export function executableName(platform: string): string {
+  return platform.startsWith("win32-") ? "vize.exe" : "vize";
+}
+
+/** The artifact name that carries one platform's executable. */
+export function artifactName(platform: string): string {
+  return platform.startsWith("win32-") ? `vize-${platform}.exe` : `vize-${platform}`;
+}
+
+/** rustc arguments for the std-only Windows content-mapper entry. */
+export function launcherArguments(output: string, target?: string): string[] {
+  const args = ["--edition", "2024", "-C", "opt-level=s", "-C", "panic=abort"];
+  args.push("-C", "codegen-units=1", "-C", "strip=symbols");
+  if (target === undefined ? process.platform === "win32" : target.endsWith("-windows-msvc")) {
+    // No VC runtime DLL, and the toolchain's linker instead of PATH's link.exe.
+    args.push("-C", "target-feature=+crt-static", "-C", "linker=rust-lld");
+  }
+  if (target !== undefined) args.push("--target", target);
+  args.push("-o", output, LAUNCHER_SOURCE);
+  return args;
+}
+
+/**
+ * Copies `source` into a platform package as its executable and lists it in
+ * the package's `files`, so `npm pack` ships it with its executable bit.
+ */
+export function stageNativeExecutable(platformDir: string, source: string): string {
+  const platform = path.basename(platformDir);
+  const target = path.join(platformDir, executableName(platform));
+  fs.copyFileSync(source, target);
+  fs.chmodSync(target, 0o755);
+  const manifestPath = path.join(platformDir, "package.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as { files?: unknown };
+  const files = Array.isArray(manifest.files) ? (manifest.files as unknown[]) : [];
+  if (!files.includes(executableName(platform))) files.push(executableName(platform));
+  manifest.files = files;
+  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  return target;
+}
+
+/** Places the Windows content-mapper entry beside `bin/vize-content-mapper`. */
+export function stageLauncher(cliDir: string, source: string): string {
+  const target = path.join(cliDir, "bin", LAUNCHER_NAME);
+  fs.copyFileSync(source, target);
+  fs.chmodSync(target, 0o755);
+  return target;
+}
+
+function findFiles(directory: string, name: string): string[] {
+  const found: string[] = [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) found.push(...findFiles(entryPath, name));
+    else if (entry.name === name) found.push(entryPath);
+  }
+  return found;
+}
+
+function findOne(directory: string, name: string): string | undefined {
+  const found = findFiles(directory, name);
+  if (found.length > 1) throw new Error(`${name} appears ${found.length} times in ${directory}`);
+  return found[0];
+}
+
+/** Stages every downloaded executable; with `requireAll`, every package needs one. */
+export function stage(
+  nativeDir: string,
+  artifactsDir: string,
+  cliDir: string,
+  requireAll: boolean,
+): string[] {
+  const missing: string[] = [];
+  const platformsDir = path.join(nativeDir, "npm");
+  for (const platform of fs.readdirSync(platformsDir).sort()) {
+    const platformDir = path.join(platformsDir, platform);
+    if (!fs.statSync(platformDir).isDirectory()) continue;
+    const source = findOne(artifactsDir, artifactName(platform));
+    if (source === undefined) {
+      missing.push(artifactName(platform));
+      continue;
+    }
+    printLine(`Staged ${stageNativeExecutable(platformDir, source)}`);
+  }
+  const launcher = findOne(artifactsDir, LAUNCHER_NAME);
+  if (launcher === undefined) missing.push(LAUNCHER_NAME);
+  else printLine(`Staged ${stageLauncher(cliDir, launcher)}`);
+  if (requireAll && missing.length > 0)
+    throw new Error(`Missing native CLI artifacts: ${missing.join(", ")}`);
+  return missing;
+}
+
+/**
+ * CI lanes that build only their host binding: ship `executable` in each
+ * platform package that holds a built binding and, on Windows, build the
+ * content-mapper entry for this host into the `vize` package.
+ */
+export function stageHost(nativeDir: string, executable: string, cliDir: string): number {
+  const platformsDir = path.join(nativeDir, "npm");
+  let staged = 0;
+  for (const platform of fs.readdirSync(platformsDir).sort()) {
+    const platformDir = path.join(platformsDir, platform);
+    if (!fs.existsSync(path.join(platformDir, `vize-vitrine.${platform}.node`))) continue;
+    printLine(`Staged ${stageNativeExecutable(platformDir, executable)}`);
+    staged += 1;
+  }
+  if (staged === 0) throw new Error(`No built platform package under ${platformsDir}`);
+  if (process.platform !== "win32") return 0;
+  return buildLauncher(path.join(cliDir, "bin", LAUNCHER_NAME));
+}
+
+function build(target: string, crossCompile: boolean): number {
+  const platform = platformOf(target);
+  const cargoTarget = crossCompile ? glibcFloorTarget(target) : target;
+  // Cross builds link through cargo-zigbuild, as the addon's napi build does.
+  const status = runCommand("cargo", [
+    crossCompile ? "zigbuild" : "build",
+    "--locked",
+    "--release",
+    "-p",
+    "vize",
+    "--features",
+    NATIVE_CLI_FEATURES,
+    "--target",
+    cargoTarget,
+  ]);
+  if (status !== 0) return status;
+  const built = path.join("target", target, "release", executableName(platform));
+  const output = path.join(".artifacts", "vize-native", "cli", artifactName(platform));
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.copyFileSync(built, output);
+  if (isLinuxGnuTarget(target)) {
+    const verified = runCommand("node", [
+      "tools/ci/commands/github/verify-glibc-symbols.ts",
+      built,
+    ]);
+    if (verified !== 0) return verified;
+  }
+  printLine(`Built ${output}`);
+  if (target !== LAUNCHER_TARGET) return 0;
+  return buildLauncher(path.join(".artifacts", "vize-native", "launcher", LAUNCHER_NAME), target);
+}
+
+function buildLauncher(output: string, target?: string): number {
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  const status = runCommand("rustc", launcherArguments(output, target));
+  if (status === 0) printLine(`Built ${output}`);
+  return status;
+}
+
+export function main(args: readonly string[]): number {
+  const [command, ...rest] = args;
+  const flag = (index: number, name: string) =>
+    rest.length === index || (rest.length === index + 1 && rest[index] === name);
+  if (command === "build" && flag(1, "--cross-compile"))
+    return build(rest[0]!, rest[1] === "--cross-compile");
+  if (command === "build-launcher" && (rest.length === 1 || rest.length === 2))
+    return buildLauncher(rest[0]!, rest[1]);
+  if (command === "stage-host" && rest.length === 3) return stageHost(rest[0]!, rest[1]!, rest[2]!);
+  if (command === "stage" && flag(3, "--require-all")) {
+    stage(rest[0]!, rest[1]!, rest[2]!, rest[3] === "--require-all");
+    return 0;
+  }
+  printLine(usage);
+  return 1;
+}
+
+if (isEntrypoint(import.meta.url)) runEntrypoint(() => main(commandArguments()));

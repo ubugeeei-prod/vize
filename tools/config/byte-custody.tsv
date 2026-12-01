@@ -543,7 +543,6 @@ npm/cli/content-mapper-helpers.d.cts	sha256:3f60883d9137dba2b2c4cea2b5aee1f1dc0d
 npm/cli/content-mapper-helpers.d.mts	sha256:3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86	enforced	crates/vize/src/commands/content_mapper/helper-abi.json tests/_fixtures/tooling/native-attribute-names.json
 npm/cli/content-mapper-helpers.d.ts	sha256:3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86	enforced	crates/vize/src/commands/content_mapper/helper-abi.json tests/_fixtures/tooling/native-attribute-names.json
 npm/cli/generated/content-mapper-types.d.ts	sha256:d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03	enforced	crates/vize/src/commands/content_mapper/helper-abi.json tests/_fixtures/tooling/jsx-required-keys.json
-npm/cli/package.json	sha256:cf3fad432c0ff8c39d9cb0a9ef2d3d59a7456ef086f2fb7ab15d4e779f7c6c7a	enforced	tests/_fixtures/tooling/installed-wrapper-props-14187.json
 npm/cli/pkl/GlobalTypesConfig.pkl	sha256:697ce9a7d48291b9ce2298c00eb704cfa7b93df0ee614a0f952a3eafa1b4f83c	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/pkl/LibConfig.pkl	sha256:019d595bfe42ee7159143caa51aaae1f888bc71215e2469442fc3306f08d8913	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/pkl/LspConfig.pkl	sha256:4e450e4c5ed26e78120c2b7cd335710e7b62b64bac1cde61e8418821df8650c6	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json

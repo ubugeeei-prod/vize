@@ -26,7 +26,7 @@ function withInstalledMapper(run: (installDir: string, packageRoot: string) => v
         typescript: {
           contentMapper: {
             dynamicConfig: true,
-            exec: ["node", "./bin/vize", "content-mapper"],
+            exec: ["./bin/vize-content-mapper"],
             compilerOptions: [
               "checkJs",
               "noUnusedLocals",
@@ -47,6 +47,12 @@ function withInstalledMapper(run: (installDir: string, packageRoot: string) => v
     );
     fs.writeFileSync(mapperPath, "#!/usr/bin/env node\n");
     fs.chmodSync(mapperPath, 0o755);
+    const shimPath = path.join(
+      path.dirname(mapperPath),
+      process.platform === "win32" ? "vize-content-mapper.exe" : "vize-content-mapper",
+    );
+    fs.writeFileSync(shimPath, "#!/bin/sh\n");
+    fs.chmodSync(shimPath, 0o755);
     run(installDir, packageRoot);
   } finally {
     fs.rmSync(installDir, { force: true, recursive: true });

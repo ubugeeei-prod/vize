@@ -27,7 +27,7 @@
   },
   "06-native-smoke": {
     "before": "dfcea2b5fd581d6e18d08cbefdbdbda26a46dd63df02dc672a7ae13cfcc7f9c0",
-    "workflow": "7426f02f7cba1c051cd1e425b03b1a49656b0ca7168d8fd6279fdfc4c09d19a4",
+    "workflow": "70cace1d093d9d14f951a56aaadbd448acdb8b3a6e2592c5286da408cde73b3d",
     "programs": [
       "tools/ci/workflows/06-native-smoke/scripts/build-npm-runtime-packages.sh",
       "tools/ci/workflows/06-native-smoke/scripts/fresh-install-and-runtime-smoke-in-alpine.sh",
@@ -39,9 +39,10 @@
       "tools/ci/workflows/06-native-smoke/scripts/read-the-package-version.sh",
       "tools/ci/workflows/06-native-smoke/scripts/smoke-cli.sh",
       "tools/ci/workflows/06-native-smoke/scripts/smoke-in-alpine-container.sh",
-      "tools/ci/workflows/06-native-smoke/scripts/smoke-vizejs-native.cjs"
+      "tools/ci/workflows/06-native-smoke/scripts/smoke-vizejs-native.cjs",
+      "tools/ci/workflows/06-native-smoke/scripts/stage-the-native-vize-executable.sh"
     ],
-    "closure": "7ebdd00a168e67bbe0aa955e9429d00e3f071febedc1cf04389d0d41d1429172"
+    "closure": "e6851981df1e78df53e35a56db0ac622b72e3a1448f46be6acceb87d2ee159fe"
   },
   "05-native-diagnostic-dto": {
     "before": "5ffa8d324be8757ee3293ec178ca097b1f20e1f50845f83cd370f50f185a8310",

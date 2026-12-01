@@ -157,9 +157,7 @@
       ],
       "dynamicConfig": true,
       "exec": [
-        "node",
-        "./bin/vize",
-        "content-mapper"
+        "./bin/vize-content-mapper"
       ]
     }
   },

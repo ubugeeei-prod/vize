@@ -111,6 +111,9 @@ jobs:
       - name: Prepare native platform packages
         if: inputs.targeted-test != 'generic-body-error' && inputs.targeted-test != 'reported-library-components'
         run: node tools/support/github/stage-built-native-packages.ts npm/native
+      - name: Stage the native vize executable
+        if: inputs.targeted-test != 'generic-body-error' && inputs.targeted-test != 'reported-library-components'
+        run: node tools/support/github/native-cli.ts stage-host npm/native target/debug/vize npm/cli
       - name: Run standard tsgo through fresh-installed package tarballs
         if: inputs.targeted-test != 'generic-body-error' && inputs.targeted-test != 'reported-library-components'
         env:

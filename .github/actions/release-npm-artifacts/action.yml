@@ -1,7 +1,7 @@
 # DO NOT EDIT. Generated from tools/config/pkl/actions/release-npm-artifacts.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Restore release npm packages
-description: Download the built npm packages and native bindings into npm/ and lay out the native platform packages
+description: Download the built npm packages, native bindings and executables into npm/ and lay out the native platform packages
 inputs:
   run-id:
     description: Prior Release run whose artifacts should be restored
@@ -66,6 +66,9 @@ runs:
       shell: bash
       working-directory: npm/native
       run: . "$GITHUB_ACTION_PATH/scripts/lay-out-native-platform-packages.sh"
+    - name: Stage the native vize executables
+      shell: bash
+      run: node tools/support/github/native-cli.ts stage npm/native npm/native/artifacts npm/cli --require-all
     - name: Stage Fresco native binaries
       shell: bash
       run: . "$GITHUB_ACTION_PATH/scripts/stage-fresco-native-binaries.sh"

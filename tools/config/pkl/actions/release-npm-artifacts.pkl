@@ -1,7 +1,7 @@
 import "../../../ci/lib/Actions.pkl" as ci
 
 name = "Restore release npm packages"
-description = "Download the built npm packages and native bindings into npm/ and lay out the native platform packages"
+description = "Download the built npm packages, native bindings and executables into npm/ and lay out the native platform packages"
 inputs {
   `run-id` {
     description = "Prior Release run whose artifacts should be restored"
@@ -96,6 +96,13 @@ runs {
       shell = "bash"
       `working-directory` = "npm/native"
       run = ci.actionScript("lay-out-native-platform-packages.sh")
+    }
+    // Every platform package ships its `vize` executable and `vize` ships the
+    // Windows content-mapper entry: hosts start the mapper without Node.
+    new Dynamic {
+      name = "Stage the native vize executables"
+      shell = "bash"
+      run = "node tools/support/github/native-cli.ts stage npm/native npm/native/artifacts npm/cli --require-all"
     }
     new Dynamic {
       name = "Stage Fresco native binaries"
