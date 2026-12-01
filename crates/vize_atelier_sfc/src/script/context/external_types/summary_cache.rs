@@ -26,6 +26,7 @@ pub(super) struct FileTypeSource {
 }
 
 impl FileTypeSource {
+    #[cfg(test)]
     pub(super) fn read(path: &Path) -> Option<Self> {
         Self::read_settled(path, SETTLED)
     }
