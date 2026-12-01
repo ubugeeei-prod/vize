@@ -158,25 +158,34 @@ fn collect_default_check_files_inner(
 
     let mut files = Vec::new();
     let mut seen = FxHashSet::default();
-    for (index, tsconfig_path) in cache.project_paths(tsconfig_path).iter().enumerate() {
-        // `tsc -p` expands `references` into checkable programs only for a
-        // solution-style root — one that contributes no inputs of its own
-        // (create-vue's `"files": []` shell, Nuxt's generated root). A root
-        // that names its own program keeps `-p` semantics: its `include`,
-        // `files`, and `exclude` alone decide the file set, and a referenced
-        // workspace — possibly deliberately `exclude`d — is a separate
-        // project, not part of this check (#4965).
-        if index == 1 && !files.is_empty() {
-            break;
+    // `tsc -p` expands `references` into checkable programs only for a
+    // solution-style root — one that contributes no inputs of its own
+    // (create-vue's `"files": []` shell, Nuxt's generated root). A root
+    // that names its own program keeps `-p` semantics: its `include`,
+    // `files`, and `exclude` alone decide the file set, and a referenced
+    // workspace — possibly deliberately `exclude`d — is a separate
+    // project, not part of this check. Such a root's references are
+    // therefore never resolved.
+    let root = cache.project_root_path(tsconfig_path);
+    collect_default_check_files_for_tsconfig(
+        project_root,
+        &root,
+        options,
+        cache,
+        &mut files,
+        &mut seen,
+    );
+    if files.is_empty() {
+        for tsconfig_path in cache.project_paths(tsconfig_path).iter().skip(1) {
+            collect_default_check_files_for_tsconfig(
+                project_root,
+                tsconfig_path,
+                options,
+                cache,
+                &mut files,
+                &mut seen,
+            );
         }
-        collect_default_check_files_for_tsconfig(
-            project_root,
-            tsconfig_path,
-            options,
-            cache,
-            &mut files,
-            &mut seen,
-        );
     }
 
     files.sort();
