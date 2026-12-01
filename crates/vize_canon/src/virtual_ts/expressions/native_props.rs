@@ -397,9 +397,14 @@ pub(super) fn generate_native_prop_statement(
     // known fields to reject, while named fields retain their value types.
     // Assigning the operand directly would require an index signature even
     // from an otherwise valid opaque `object` bag.
-    if is_spread {
-        ts.push_str("{ ...");
-    }
+    let spread_anchor = if is_spread {
+        ts.push_str("{ ");
+        let start = ts.len();
+        ts.push_str("...");
+        Some(start..ts.len())
+    } else {
+        None
+    };
     let check_anchor_start = ts.len();
     ts.push('(');
     let check_anchor_end = ts.len();
@@ -441,6 +446,13 @@ pub(super) fn generate_native_prop_statement(
             src_range: name_src_start..name_src_end,
         },
     ];
+    if let Some(gen_range) = spread_anchor {
+        // TS2698 starts on the synthetic spread operator, not its operand.
+        sub_spans.push(VizeSubSpan {
+            gen_range,
+            src_range: value_src_start..value_src_end,
+        });
+    }
     if map_recovery_terminator {
         sub_spans.push(VizeSubSpan {
             // TypeScript can recover an authored malformed expression at
