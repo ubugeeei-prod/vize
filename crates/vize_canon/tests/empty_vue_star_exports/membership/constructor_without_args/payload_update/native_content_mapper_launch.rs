@@ -11,7 +11,7 @@ fn record() -> Value {
     .unwrap();
     assert_eq!(
         support::hash(&bytes),
-        "7e065fe82e27b2ba786d048e3053cf18d369d63749edb6712b46dd770e489a95"
+        "f43eb46dea94add47d3ad58a151d45ff1bea6ef4d13ffd75c2c3b6178587677b"
     );
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.nativeContentMapperLaunchSource.v1");

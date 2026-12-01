@@ -13,10 +13,14 @@
         "sha256": "cf3fad432c0ff8c39d9cb0a9ef2d3d59a7456ef086f2fb7ab15d4e779f7c6c7a"
       },
       "after": {
-        "bytes": 4491,
-        "sha256": "b258d5f0092f94ecc62f05c75b9101cd6c0b4a986d1980f67a10342245e5ac54"
+        "bytes": 4545,
+        "sha256": "afc972ce8be821dc263524b2b2c22a2cc3df113fd6bbc9dd80b3517420d5747f"
       },
       "hunks": [
+        {
+          "before": "    \"vz\": \"bin/vize\"\n  },\n",
+          "after": "    \"vize-content-mapper\": \"bin/vize-content-mapper\",\n    \"vz\": \"bin/vize\"\n  },\n"
+        },
         {
           "before": "      \"exec\": [\n        \"node\",\n        \"./bin/vize\",\n        \"content-mapper\"\n      ]\n",
           "after": "      \"exec\": [\n        \"./bin/vize-content-mapper\"\n      ]\n"

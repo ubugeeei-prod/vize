@@ -23,6 +23,7 @@
   },
   "bin": {
     "vize": "bin/vize",
+    "vize-content-mapper": "bin/vize-content-mapper",
     "vz": "bin/vize"
   },
   "files": [
