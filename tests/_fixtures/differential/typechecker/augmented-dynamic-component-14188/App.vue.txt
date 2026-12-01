@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import type { Component } from "vue";
+
+const { icon } = defineProps<{ icon: Component }>();
+const emit = defineEmits<{ click: [event: MouseEvent] }>();
+</script>
+
+<template>
+  <component :is="icon" @click="emit('click', $event)" />
+</template>

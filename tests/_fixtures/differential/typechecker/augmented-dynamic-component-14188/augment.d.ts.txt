@@ -1,0 +1,6 @@
+declare module "vue" {
+  interface ComponentCustomProps {
+    hydrateOnIdle?: number | true;
+  }
+}
+export {};
