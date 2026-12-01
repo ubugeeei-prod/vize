@@ -140,6 +140,7 @@ fn linked_worktree_captures_common_exclude_and_keeps_ignore_precedence() {
             HostProfile::Oxlint178,
             HostProfile::Oxlint181,
             HostProfile::Oxlint186,
+            HostProfile::Oxlint196,
         ] {
             let actual = selected(&root, "src", host, &["src/Cli.html".into()]);
             let after = custody::snapshot(&base);
@@ -273,6 +274,7 @@ fn submodule_style_relative_gitfile_without_commondir_uses_its_gitdir() {
         HostProfile::Oxlint178,
         HostProfile::Oxlint181,
         HostProfile::Oxlint186,
+        HostProfile::Oxlint196,
     ] {
         let actual = selected(&root, "src", host, &[]);
         assert_eq!(before, custody::snapshot(&base));

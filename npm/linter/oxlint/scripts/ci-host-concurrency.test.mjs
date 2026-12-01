@@ -11,8 +11,11 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { createTsrx181HostDirectory, verifyProjectHostCalls } from "./ci-host-worker.mjs";
+import { currentHost } from "./ci-current-host.ts";
+import { qualifiedOxlintHosts } from "../src/cli/qualified-hosts.ts";
 import {
   aggregateNativeEvidence,
+  hostVersions,
   parseHostOptions,
   requireSuccessfulHosts,
   runHostProcesses,
@@ -76,6 +79,12 @@ void test("nested TSRX provider installs into its own npm project without replac
   );
   assert.deepEqual(fs.readFileSync(path.join(parent, "package.json")), parentManifest);
   assert.deepEqual(fs.readFileSync(installedParent), parentProvider);
+});
+
+void test("the newest qualified Oxlint host runs inside a regular host worker", () => {
+  assert.ok(hostVersions.some(({ version }) => version === currentHost.parent));
+  assert.ok(!hostVersions.some(({ version }) => version === currentHost.version));
+  assert.equal(qualifiedOxlintHosts.at(-1), currentHost.version);
 });
 
 function subprocesses(t, failures = []) {

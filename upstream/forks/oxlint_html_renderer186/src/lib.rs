@@ -1,7 +1,8 @@
 // This immutable third-party kernel retains its upstream implementation policy.
 #![allow(clippy::all, clippy::wildcard_imports)]
 
-//! Private renderer assets from OXC 2ae2939; see LICENSE and UPSTREAM.json.
+//! Private renderer assets from OXC 2ae2939 (Oxlint 1.86.0), with the opt-in
+//! 0601085 (Oxlint 1.96.0) long-span collapse; see LICENSE and UPSTREAM.json.
 //! No parser, linter, reporter service or second OXC span family is included.
 
 mod handlers;

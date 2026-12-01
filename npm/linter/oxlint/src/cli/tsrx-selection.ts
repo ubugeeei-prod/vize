@@ -6,6 +6,7 @@ import { getLintTargets, withoutLintTargets } from "./args.ts";
 import { collectVueLikeFilesFromTargets } from "./files.ts";
 import { captureHtmlCustody } from "./html-custody.ts";
 import { implicitDefault, presentationContext } from "./presentation-context.ts";
+import { qualifiedOxlintHosts } from "./qualified-hosts.ts";
 import type { ScopedConfig } from "./scoped-config.ts";
 import { isTsrxFile } from "../file-kinds.ts";
 import { loadBinding } from "../native.ts";
@@ -24,8 +25,10 @@ export function prepareTsrxSelection(
   candidates: ReadonlySet<string>,
   host?: TsrxHost,
 ) {
-  if (!host || !["1.78.0", "1.81.0", "1.86.0"].includes(host.version))
-    throw new Error(`TSRX transport requires a qualified Oxlint host (1.78.0, 1.81.0, 1.86.0).`);
+  if (!host || !qualifiedOxlintHosts.includes(host.version))
+    throw new Error(
+      `TSRX transport requires a qualified Oxlint host (${qualifiedOxlintHosts.join(", ")}).`,
+    );
   if (config.module || path.dirname(config.file) !== cwd)
     throw new Error(
       "TSRX transport requires one regular JSON config directly in the original cwd.",

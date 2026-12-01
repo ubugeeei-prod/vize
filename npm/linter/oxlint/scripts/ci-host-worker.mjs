@@ -7,6 +7,12 @@ import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { replayN8nHost } from "./n8n-replay-qualification.mjs";
 import { waitForReplayReady } from "./n8n-preparation-overlap.mjs";
+import {
+  createNestedHostDirectory,
+  currentHost,
+  currentHostCaptures,
+  qualifyCurrentHost,
+} from "./ci-current-host.ts";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -56,6 +62,7 @@ export function createHostCommandRunner({ temporary, output, version }) {
         "linked-worktree-html-tests",
         "tsrx-181-install",
         "tsrx-181-tests",
+        ...currentHostCaptures,
       ].includes(captureName),
     );
     const result = spawnSync(command, args, {
@@ -78,14 +85,7 @@ export function createHostCommandRunner({ temporary, output, version }) {
 }
 
 export function createTsrx181HostDirectory(temporary) {
-  const directory = path.join(temporary, "tsrx-181");
-  fs.mkdirSync(directory);
-  // npm otherwise selects the existing parent host project as its install prefix.
-  fs.writeFileSync(
-    path.join(directory, "package.json"),
-    JSON.stringify({ name: "vize-oxlint-tsrx-181-qualification", private: true }) + "\n",
-  );
-  return directory;
+  return createNestedHostDirectory(temporary, "tsrx-181");
 }
 
 async function runProjectHost({ packageDir, artifacts, binary, version, types, temporary }) {
@@ -275,6 +275,10 @@ async function runProjectHost({ packageDir, artifacts, binary, version, types, t
         qualification.tsrx181 = true;
       });
     }
+    if (version === currentHost.parent)
+      qualification.currentHost = timed("currentHost", () =>
+        qualifyCurrentHost({ run, temporary, output, packageDir, custody }),
+      );
     const waiting = performance.now();
     let replay;
     try {

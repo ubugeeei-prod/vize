@@ -15,6 +15,8 @@ pub struct GraphicalReportHandler {
     pub(super) termwidth: usize,
     /// How to style reports.
     pub(super) theme: GraphicalTheme,
+    /// Oxlint 1.96 elides long runs of unlabeled lines inside a context.
+    pub(super) collapse_long_spans: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,6 +39,7 @@ impl GraphicalReportHandler {
             },
             termwidth: 400,
             theme: GraphicalTheme::new(is_terminal),
+            collapse_long_spans: false,
         }
     }
 
@@ -47,6 +50,7 @@ impl GraphicalReportHandler {
             links: LinkStyle::Link,
             termwidth: 200,
             theme,
+            collapse_long_spans: false,
         }
     }
 
@@ -65,6 +69,14 @@ impl GraphicalReportHandler {
     #[must_use]
     pub fn with_theme(mut self, theme: GraphicalTheme) -> Self {
         self.theme = theme;
+        self
+    }
+
+    /// Collapse long unlabeled line runs as the OXC 0601085 (Oxlint 1.96.0)
+    /// snippet renderer does; the 2ae2939 (1.86.0) kernel never collapses.
+    #[must_use]
+    pub fn with_collapsed_long_spans(mut self, collapse: bool) -> Self {
+        self.collapse_long_spans = collapse;
         self
     }
 

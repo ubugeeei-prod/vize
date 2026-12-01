@@ -13,6 +13,7 @@ import {
   requireSuccessfulHosts,
   runHostProcesses,
 } from "./ci-host-concurrency.mjs";
+import { currentHost } from "./ci-current-host.ts";
 import { stageProjectNative } from "./project-native-staging.ts";
 import { qualifyMixedDirectory8507 } from "./mixed-directory-8507-qualification.mjs";
 import { runQualificationBranches } from "./project-qualification-branches.mjs";
@@ -164,6 +165,9 @@ try {
       n8nReplay.hostCustodies.push({ version: n8nHost.version, custody: n8nCustody });
       return qualification;
     });
+    // The newest host's complete HTML/TSRX suites are part of every regular run.
+    const parent = qualifications.find(({ version }) => version === currentHost.parent);
+    assert.equal(parent?.currentHost?.version, currentHost.version);
     validateNativeHistoryBuild(nativeDir, receipt);
     assert.equal(hash(fs.readFileSync(binary)), receipt.frozen.sha256);
     finishN8nReplay(n8nReplay);

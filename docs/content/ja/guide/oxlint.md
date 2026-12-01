@@ -186,6 +186,22 @@ vp exec oxlint-vize -c .oxlintrc.json -f stylish src
 `oxlint-vize` は、スクリプトを持たない `.vue` ファイルの扱いを補う `oxlint` の薄いラッパーです。
 Oxlint 本体の JavaScript プラグインの対応範囲も引き続き改善されています。
 
+## 対応する Oxlint のバージョン
+
+`oxlint-vize` がスタンドアロンの `.html`/`.htm` ファイルと `.tsrx` モジュールを lint するのは、
+インストールされたパッケージが Vize の通常の CI で HTML と TSRX のテストスイートをすべて通過した
+Oxlint のバージョンだけです。それ以外のバージョンでは、スタンドアロンの HTML をスキップして
+stderr に `Skipped standalone HTML lint` を出力し、TSRX の対象はエラーになります。Vue と
+スクリプトのファイルはどのバージョンでも lint されます。
+
+| `oxlint-plugin-vize`  | スタンドアロン HTML と TSRX に対応する Oxlint |
+| --------------------- | --------------------------------------------- |
+| 0.821.0 より後        | 1.78.0, 1.81.0, 1.86.0, 1.96.0                |
+| 0.821.0 以前          | 1.78.0, 1.81.0, 1.86.0                        |
+
+Oxlint のバージョンを固定している場合は、新しいバージョンが記載された Vize のリリースと
+あわせて更新してください。
+
 ## 設定
 
 設定は `settings.vize` を通じて渡します。

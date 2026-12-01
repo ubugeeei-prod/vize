@@ -40,6 +40,7 @@ const expectedHtml = ["app.html", "keep.html", "nested/override.html"];
 const commonExclude = "common-only.html\nnested/override.html\n";
 let native: { lintOxlintHtml(options: OxlintHtmlOptions): OxlintHtmlOutcome };
 let provider: string;
+let hostVersion: string;
 interface NativeCustody {
   schema: string;
   version: number;
@@ -121,13 +122,13 @@ before(() => {
     name: string;
     version: string;
   };
-  assert.deepEqual(
-    { name: metadata.name, version: metadata.version },
-    { name: "oxlint", version: "1.86.0" },
-  );
+  assert.equal(metadata.name, "oxlint");
+  // Linked worktrees are qualified on the hosts sharing the 1.86.0 walker.
+  assert.ok(["1.86.0", "1.96.0"].includes(metadata.version), metadata.version);
+  hostVersion = metadata.version;
   const handshake = spawnSync(process.execPath, [provider, "--version"], { encoding: "utf8" });
   assert.equal(handshake.status, 0, handshake.stderr);
-  assert.equal(handshake.stdout.trim(), "Version: 1.86.0");
+  assert.equal(handshake.stdout.trim(), `Version: ${hostVersion}`);
 });
 
 function gitEnvironment(): NodeJS.ProcessEnv {
@@ -239,7 +240,7 @@ function execute(temporary: string, cwd: string, label: string) {
     literalTarget: ".",
     rootJson,
     rootBytes: [...fs.readFileSync(rootJson)],
-    hostProfile: "1.86.0",
+    hostProfile: hostVersion,
     noIgnore: false,
     cliIgnorePatterns: [],
     customIgnoreFilename: ".eslintignore",

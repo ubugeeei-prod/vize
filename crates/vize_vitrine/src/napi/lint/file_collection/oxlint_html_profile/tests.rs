@@ -84,12 +84,12 @@ fn assert_selection(
     config: &Path,
     actual: &Selection,
 ) {
-    let expected_paths = if profile == HostProfile::Oxlint186 {
+    let expected_paths = if profile.walks_like_186() {
         case.selected_186.as_ref().unwrap_or(&case.selected)
     } else {
         &case.selected
     };
-    let expected_decision = if profile == HostProfile::Oxlint186 {
+    let expected_decision = if profile.walks_like_186() {
         case.root_decision_186
             .as_ref()
             .or(case.root_decision.as_ref())
@@ -213,7 +213,11 @@ fn original_html_profiles_match_independently_authored_corpus() {
         "2ae2939bb2fd98796393658b21556b2a2467e047"
     );
     for case in corpus.cases {
-        for profile in [HostProfile::Oxlint178, HostProfile::Oxlint186] {
+        for profile in [
+            HostProfile::Oxlint178,
+            HostProfile::Oxlint186,
+            HostProfile::Oxlint196,
+        ] {
             let temporary = tempfile::tempdir().unwrap();
             let root = temporary.path().join("repo");
             let mut journal = Vec::new();

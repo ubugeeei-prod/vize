@@ -15,6 +15,7 @@ fn retained_html_and_root_plan_are_used_once_after_owned_disk_mutation() {
     for host in [
         profile::HostProfile::Oxlint178,
         profile::HostProfile::Oxlint186,
+        profile::HostProfile::Oxlint196,
     ] {
         let mut owned = custody::Owned::setup(&case, host);
         let before = custody::snapshot(owned.temporary.path());

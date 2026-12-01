@@ -40,8 +40,18 @@ void test("the actual host worker runs all original preparation commands before 
       ),
     ),
   );
-  for (const file of ["script-safe-transport.test.ts", "original-ignore.test.ts"])
+  for (const file of [
+    "script-safe-transport.test.ts",
+    "original-ignore.test.ts",
+    "tsrx-transport.test.ts",
+  ])
     fs.writeFileSync(path.join(packageDir, "src", file), "// Controlled command membership.\n");
+  fs.writeFileSync(
+    path.join(packageDir, "src/git-worktree-html.test.ts"),
+    readToolingProgram(
+      new URL("./test-programs/n8n-preparation-worker/linked-worktree-capture.js", import.meta.url),
+    ),
+  );
   const marker = path.join(f.artifacts, "html-preparation.done");
   fs.writeFileSync(
     path.join(packageDir, "src/html-cli.test.mjs"),
@@ -93,7 +103,8 @@ void test("the actual host worker runs all original preparation commands before 
   void terminal.then((results) => {
     completed = results;
   });
-  await until(() => fs.existsSync(marker) || completed);
+  const lastPreparation = path.join(output, "current-host-linked-worktree-html-tests.json");
+  await until(() => (fs.existsSync(marker) && fs.existsSync(lastPreparation)) || completed);
   assert.ok(
     fs.existsSync(marker),
     `host ended before baseline wait: ${JSON.stringify(completed)}\n${fs.readFileSync(path.join(output, "worker.stderr.log"), "utf8")}`,
@@ -112,6 +123,11 @@ void test("the actual host worker runs all original preparation commands before 
     "original-project.json",
     "original-html-cli.json",
     "package-lock.json",
+    // The newest host runs its suites before the baseline wait, too.
+    "current-host-install.json",
+    "current-host-tsrx-tests.json",
+    "current-host-html-tests.json",
+    "current-host-linked-worktree-html-tests.json",
   ])
     assert.ok(fs.existsSync(path.join(output, file)), file);
   publishReplayFailure(f);
@@ -119,7 +135,7 @@ void test("the actual host worker runs all original preparation commands before 
   assert.equal(results[0].status, 1);
   const phases = read(path.join(output, "phase-walltime.json"));
   assert.equal(phases.status, "failed");
-  for (const phase of ["install", "transport", "htmlTransport", "baselineWait"])
+  for (const phase of ["install", "transport", "htmlTransport", "currentHost", "baselineWait"])
     assert.ok(phases.phaseWalltimeMs[phase] >= 0);
   assert.equal(phases.phaseWalltimeMs.n8nReplay, undefined);
   assert.ok(!fs.existsSync(temporary), "actual worker owns cleanup after refusal");

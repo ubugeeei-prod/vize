@@ -18,6 +18,7 @@ pub fn lint_oxlint_html(options: OxlintHtmlOptions) -> Result<OxlintHtmlOutcome>
         "1.78.0" => profile::HostProfile::Oxlint178,
         "1.81.0" => profile::HostProfile::Oxlint181,
         "1.86.0" => profile::HostProfile::Oxlint186,
+        "1.96.0" => profile::HostProfile::Oxlint196,
         _ => {
             return Err(Error::new(
                 Status::InvalidArg,

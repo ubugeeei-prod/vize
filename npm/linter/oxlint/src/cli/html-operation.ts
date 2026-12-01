@@ -9,6 +9,7 @@ import { readScopedConfig } from "./scoped-config.ts";
 import { loadBinding } from "../native.ts";
 import { captureHtmlCustody, assertHtmlCustody, type HtmlCustody } from "./html-custody.ts";
 import { presentationContext, implicitDefault } from "./presentation-context.ts";
+import { qualifiedOxlintHosts } from "./qualified-hosts.ts";
 
 export interface HtmlContext {
   options?: OxlintHtmlOptions;
@@ -30,8 +31,6 @@ export interface HtmlContext {
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 class HtmlSkip extends Error {}
-
-const qualifiedHosts = ["1.78.0", "1.81.0", "1.86.0"];
 
 /**
  * Capture original root/provider/piped-child context without executing a provider
@@ -69,9 +68,9 @@ function prepareHtmlContext(
     environment: presentationContext(),
   };
   try {
-    if (!qualifiedHosts.includes(version))
+    if (!qualifiedOxlintHosts.includes(version))
       throw new HtmlSkip(
-        `Oxlint ${version} is not a qualified standalone HTML host (${qualifiedHosts.join(", ")}); .html/.htm files were not linted`,
+        `Oxlint ${version} is not a qualified standalone HTML host (${qualifiedOxlintHosts.join(", ")}); .html/.htm files were not linted`,
       );
     const config = readScopedConfig(cwd, args);
     if (!config || config.module || path.dirname(config.file) !== cwd)

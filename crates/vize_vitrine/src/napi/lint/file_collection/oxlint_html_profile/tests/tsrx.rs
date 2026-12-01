@@ -28,6 +28,7 @@ fn tsrx_uses_original_ignore_domains_and_retains_every_authority() {
         HostProfile::Oxlint178,
         HostProfile::Oxlint181,
         HostProfile::Oxlint186,
+        HostProfile::Oxlint196,
     ] {
         let selected = select_tsrx(
             Request {
