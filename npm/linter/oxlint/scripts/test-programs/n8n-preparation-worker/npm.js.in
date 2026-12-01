@@ -2,19 +2,27 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-assert.deepEqual(process.argv.slice(2), [
+const args = process.argv.slice(2);
+assert.deepEqual(args.slice(0, 5), [
   "install",
   "--ignore-scripts",
   "--no-audit",
   "--no-fund",
   "--legacy-peer-deps",
-  "oxlint@1.78.0",
-  "oxlint-tsgolint@7.0.2001",
 ]);
-for (const [name, version] of [
-  ["oxlint", "1.78.0"],
-  ["oxlint-tsgolint", "7.0.2001"],
-]) {
+// The worker's own host, or the newest host installed into its private project.
+const packages = args.slice(5);
+assert.ok(
+  [
+    ["oxlint@1.78.0", "oxlint-tsgolint@7.0.2001"],
+    ["oxlint@1.96.0"],
+  ].some((expected) => JSON.stringify(expected) === JSON.stringify(packages)),
+  JSON.stringify(packages),
+);
+for (const specifier of packages) {
+  const separator = specifier.lastIndexOf("@");
+  const name = specifier.slice(0, separator);
+  const version = specifier.slice(separator + 1);
   fs.mkdirSync(path.join("node_modules", name, "bin"), { recursive: true });
   fs.writeFileSync(path.join("node_modules", name, "package.json"), JSON.stringify({ version }));
 }
