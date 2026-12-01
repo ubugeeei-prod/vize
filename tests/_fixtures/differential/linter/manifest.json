@@ -997,10 +997,9 @@
             "kind": "source-inspection",
             "dialects": [
               "vue3-sfc",
-              "html-template",
               "ts"
             ],
-            "selector": "reported_plain_binding_memoization_is_clean: original report with scalar and object lexical caches; member mutation controls remain in computed_side_effects_history."
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }
