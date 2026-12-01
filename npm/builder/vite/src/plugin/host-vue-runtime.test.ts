@@ -176,6 +176,10 @@ const count = ref(${index});
           const applied = await applyToEnvironment(environment);
           if (applied === true || !applied || Array.isArray(applied)) return applied;
           const own = applied as Plugin;
+          // Vite warns about, and ignores, config hooks on an environment's copy.
+          for (const hook of ["config", "configEnvironment", "configResolved", "configureServer"]) {
+            assert.equal(hook in own, false, hook);
+          }
           return { ...own, resolveId: count(own.resolveId), applyToEnvironment: undefined };
         },
       } satisfies Plugin;

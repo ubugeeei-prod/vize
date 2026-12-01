@@ -68,6 +68,15 @@ import {
 
 export type { VizePluginState } from "./state.ts";
 
+/** Hooks Vite calls on the configured plugin only, never on an environment's copy. */
+const TOP_LEVEL_ONLY_HOOKS = [
+  "config",
+  "configEnvironment",
+  "configResolved",
+  "configureServer",
+  "applyToEnvironment",
+] as const;
+
 /** Framework-derived defaults yield to project, entry, and explicit plugin options. */
 export function vize(
   options: VizeOptions = {},
@@ -368,12 +377,17 @@ export function vize(
     resolveId: withResolveFilter(resolveId),
 
     // A build environment whose resolver answers the SFCs' `vue` imports with
-    // the file this plugin would pin gets them left to it.
+    // the file this plugin would pin gets them left to it. Its copy keeps the
+    // environment hooks; Vite runs the config hooks on this plugin itself.
     applyToEnvironment(environment) {
       const importers = hostResolvedVueImporters(state.root, environment);
       if (!importers) return true;
-      const hostResolveId = leavingVueImportsToHost(resolveId, importers);
-      return { ...mainPlugin, resolveId: hostResolveId, applyToEnvironment: undefined };
+      const environmentPlugin: Plugin = {
+        ...mainPlugin,
+        resolveId: leavingVueImportsToHost(resolveId, importers),
+      };
+      for (const hook of TOP_LEVEL_ONLY_HOOKS) delete environmentPlugin[hook];
+      return environmentPlugin;
     },
 
     load: {
