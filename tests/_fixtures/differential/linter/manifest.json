@@ -22510,7 +22510,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "native_spread_check_owns_its_complete_operand: type-aware lint reads a native v-bind spread operand through the { ...(value) } check wrapper; linter manifest pinned authored sources"
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }
