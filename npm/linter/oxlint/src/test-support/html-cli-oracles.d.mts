@@ -7,7 +7,8 @@ import type {
 } from "../../../../../tests/tooling/support/oxlint-installed-html-types.ts";
 export function readEvents(file: string): unknown[];
 export function plainHostEnvironment(original: NodeJS.ProcessEnv): NodeJS.ProcessEnv;
-export function snapshot(root: string): unknown[][];
+/** `temporary` is the child TMPDIR whose empty owned scratch root is accepted. */
+export function snapshot(root: string, temporary?: string): unknown[][];
 export const fixtures: HtmlFixture[];
 export function completeCase(
   capture: HtmlCapture,
