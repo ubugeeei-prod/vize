@@ -89,7 +89,10 @@ function dependencyOwnershipPredecessor(file: string, bytes: Uint8Array): Uint8A
 }
 
 function supportingSourceForReference(file: string, bytes: Uint8Array): Uint8Array {
-  bytes = dependencyOwnershipPredecessor(file, templateSourceMapPredecessor(file, bytes));
+  bytes = dependencyOwnershipPredecessor(
+    file,
+    templateSourceMapPredecessor(file, shareDependencyArraysPredecessor(file, bytes)),
+  );
   if (
     file === "crates/vize/src/type_projects.rs" &&
     blob(bytes) === "0adbbb012dba0be8ee90c36c234f0cb12ebba1f2"
@@ -269,6 +272,28 @@ function setupOwnerPredecessor(file: string, bytes: Uint8Array): Uint8Array {
   assert.equal(text.split(edit).length, 2, "unique reviewed setup-owner rename");
   const predecessor = Buffer.from(text.replace(edit, "setup_facts::SetupAnalysis::new"));
   assert.equal(blob(predecessor), "b80c1e46486d2aaec325c748aae5b8791826daff");
+  return predecessor;
+}
+
+/** The reviewed opt-in shared dependency arrays option, removed from the batch options. */
+function shareDependencyArraysPredecessor(file: string, bytes: Uint8Array): Uint8Array {
+  if (
+    file !== "crates/vize_vitrine/src/napi/sfc/types.rs" ||
+    blob(bytes) !== "5dc6aca724f719f63025fb3d698798b934db160a"
+  )
+    return bytes;
+  const edit =
+    "    /// Give consecutive results with equal `dependencies` one frozen array\n" +
+    "    /// instead of a fresh mutable array each. Default OFF.\n" +
+    "    ///\n" +
+    "    /// Components typed through one barrel list the same hundreds of paths,\n" +
+    "    /// and filling a JavaScript array element by element is most of what\n" +
+    "    /// returning them costs. A host that only reads the lists opts in.\n" +
+    "    pub share_dependency_arrays: Option<bool>,\n";
+  const text = Buffer.from(bytes).toString("utf8");
+  assert.equal(text.split(edit).length, 2, "the reviewed option on the batch options only");
+  const predecessor = Buffer.from(text.replace(edit, ""));
+  assert.equal(blob(predecessor), "89a3fbd8e23146c02bbb62e751f830e2fef6f5e1");
   return predecessor;
 }
 
