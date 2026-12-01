@@ -41,6 +41,15 @@ fn native_spread_values_use_the_element_type_and_keep_authored_mappings() {
         output.code[span.gen_range.clone()] == *"attrs"
             && span.src_range == (value_start..value_start + "attrs".len())
     }));
+    let spread_anchors: Vec<_> = output
+        .mapping
+        .spans()
+        .iter()
+        .flat_map(|mapping| &mapping.sub_spans)
+        .filter(|span| &output.code[span.gen_range.clone()] == "...")
+        .map(|span| span.src_range.clone())
+        .collect();
+    assert_eq!(spread_anchors, [15..20, 39..44]);
 }
 
 #[test]

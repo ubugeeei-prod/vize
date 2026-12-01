@@ -79,7 +79,9 @@ jobs {
   `nuxt3-module-build` {
     name = "Nuxt 3 build and SSR"
     `runs-on` = ci.linux
-    `timeout-minutes` = 15
+    // The exact-source native build and all merge-queue consumers completed
+    // near 15 minutes; retain time for proof upload and sticky-disk cleanup.
+    `timeout-minutes` = 20
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-nuxt3-module/scripts"
     }
