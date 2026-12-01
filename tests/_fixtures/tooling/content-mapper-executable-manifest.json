@@ -1,0 +1,27 @@
+{
+  "schema": "vize.contentMapperExecutableSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "npm/cli/package.json",
+      "before": {
+        "bytes": 4491,
+        "sha256": "b258d5f0092f94ecc62f05c75b9101cd6c0b4a986d1980f67a10342245e5ac54"
+      },
+      "after": {
+        "bytes": 4557,
+        "sha256": "b26df113e3197845282358f4d4850d00df16a70533a4344314288ae857bccb8d"
+      },
+      "hunks": [
+        {
+          "before": "  \"publishConfig\": {\n    \"access\": \"public\"\n  },",
+          "after": "  \"publishConfig\": {\n    \"access\": \"public\",\n    \"executableFiles\": [\n      \"./bin/vize-content-mapper\"\n    ]\n  },"
+        }
+      ]
+    }
+  ]
+}

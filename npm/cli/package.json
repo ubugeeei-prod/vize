@@ -101,7 +101,10 @@
     "./pkl/vize.pkl": "./pkl/vize.pkl"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "executableFiles": [
+      "./bin/vize-content-mapper"
+    ]
   },
   "scripts": {
     "build": "node ./scripts/package-tasks.cjs build",
