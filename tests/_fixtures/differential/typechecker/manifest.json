@@ -70258,6 +70258,35 @@
       }
     },
     {
+      "id": "typechecker/regression/native-element-vbind-spread-overrides",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "native-element-vbind-spread-overrides/App.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "1cb0e517429683099961c68929b9d949e306b2802690ac7197efe1bb9f8e0711"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "later_dom_property_and_dynamic_keys_override_a_native_spread: a later .prop binding and a later dynamic :[name] binding override the spread's keys, so vue-tsc 3.3.14 reports nothing; the same file without them reports both spreads."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/native-overlay-input-custody-11145",
       "state": "active",
       "targets": [

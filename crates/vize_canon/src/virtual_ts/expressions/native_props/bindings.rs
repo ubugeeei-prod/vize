@@ -62,18 +62,34 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
                 if overridden_by_later_attribute(&binding.target, element.props.get(index + 1..)) {
                     continue;
                 }
-                if let NativePropTarget::Spread { overridden, .. } = &mut binding.target {
+                if let NativePropTarget::Spread {
+                    overridden,
+                    any_key_overridden,
+                    ..
+                } = &mut binding.target
+                {
                     for later in element.props.iter().skip(index + 1) {
                         match later {
                             PropNode::Attribute(attribute) => {
                                 overridden.push(attribute.name.into())
                             }
+                            // `vue-tsc` writes a `.prop` binding into the same
+                            // literal, so it overrides the spread's key too.
                             PropNode::Directive(directive) if directive.name == "bind" => {
-                                if let Some(ExpressionNode::Simple(argument)) = &directive.arg
-                                    && argument.is_static
-                                    && !binds_dom_property(directive)
-                                {
-                                    overridden.push(argument.content.into());
+                                match &directive.arg {
+                                    Some(ExpressionNode::Simple(argument))
+                                        if argument.is_static =>
+                                    {
+                                        overridden.push(argument.content.into());
+                                        if binds_dom_property(directive) {
+                                            overridden.push(dom_property_key(
+                                                directive,
+                                                argument.content,
+                                            ));
+                                        }
+                                    }
+                                    Some(_) => *any_key_overridden = true,
+                                    None => {}
                                 }
                             }
                             _ => {}
@@ -176,6 +192,7 @@ fn native_prop_binding(
                 target: NativePropTarget::Spread {
                     tag: element.tag.into(),
                     overridden: Vec::new(),
+                    any_key_overridden: false,
                 },
                 name_start: expression_location.span.start,
                 name_end: expression_location.span.end,
