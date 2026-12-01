@@ -7,6 +7,47 @@ use super::super::{
 use crate::batch::runtime_deps::VUE_RUNTIME_DOM_STUB_TYPES;
 
 #[test]
+fn native_spread_checks_declared_values_and_respects_later_attributes() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let source = r#"<script setup lang="ts">
+const attrs = { disabled: 'yes' };
+const good = { disabled: true, custom: 42 };
+const aria = { 'aria-haspopup': 'listbox' };
+const rows = [attrs];
+</script>
+<template>
+  <input v-bind="attrs" />
+  <input v-bind="{ disabled: 'yes' }" />
+  <input v-bind="good" />
+  <input v-bind="attrs" :disabled="true" />
+  <input v-for="row in rows" v-bind="row" />
+  <div v-bind="aria" />
+  <div v-bind="{ 'aria-haspopup': 'listbox' as const }" />
+</template>"#;
+    let root = create_project_case_without_node_modules(
+        "native-spread-value-contract-14227",
+        &[("src/App.vue", source)],
+    );
+    let node_modules = root.join("node_modules");
+    write_test_vue_stub(&node_modules).expect("write isolated Vue stub");
+    let types = VUE_RUNTIME_DOM_STUB_TYPES.replace(
+        "export type NativeElements = Record<string, Record<string, unknown>>;",
+        "export interface NativeElements { input: { disabled?: boolean | 'true' | 'false' }; div: { 'aria-haspopup'?: boolean | 'listbox' | 'dialog' }; }",
+    );
+    std::fs::write(node_modules.join("@vue/runtime-dom/index.d.ts"), types).unwrap();
+    let diagnostics = snapshot_project_diagnostics(&root).expect("check native spread contract");
+    let _ = std::fs::remove_dir_all(root);
+    assert_eq!(diagnostics.len(), 4, "{diagnostics:#?}");
+    for ((file, _, message), line) in diagnostics.iter().zip([8, 9, 12, 13]) {
+        assert_eq!(file.as_str(), "src/App.vue");
+        assert!(message.starts_with(&format!("{line}:")), "{message}");
+        assert!(message.contains("not assignable"), "{message}");
+    }
+}
+
+#[test]
 fn multiline_native_v_bind_anchors_at_the_attribute_name() {
     if resolve_test_tsgo_binary().is_none() {
         return;

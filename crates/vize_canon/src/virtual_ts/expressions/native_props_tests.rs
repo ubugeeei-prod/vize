@@ -7,6 +7,39 @@ use crate::virtual_ts::{
 };
 
 #[test]
+fn native_spread_values_use_the_element_type_and_keep_authored_mappings() {
+    let script = "const attrs = { disabled: 'yes' }";
+    let template = r#"<input v-bind="attrs" /><input v-bind="attrs" :disabled="true" />"#;
+    let allocator = vize_carton::Allocator::new();
+    let (root, summary) = analyze(&allocator, script, template, false);
+    let output = generate_virtual_ts(&summary, Some(script), Some(&root), 0);
+    assert!(
+        output.code.contains(
+            r#": ($NativeElement<"input"> & Record<string, unknown>) | null | undefined = (attrs);"#
+        ),
+        "{}",
+        output.code
+    );
+    assert!(output.code.contains(
+        r#": (Omit<$NativeElement<"input">, "disabled"> & Record<string, unknown>) | null | undefined = (attrs);"#
+    ), "{}", output.code);
+    let value_start = template.find("attrs").unwrap();
+    let check = output
+        .mapping
+        .spans()
+        .iter()
+        .find(|mapping| {
+            mapping.src_range == (value_start..value_start + "attrs".len())
+                && output.code[mapping.gen_range.clone()].contains("__vize_native_prop_check_")
+        })
+        .expect("spread check must map to its own expression");
+    assert!(check.sub_spans.iter().any(|span| {
+        output.code[span.gen_range.clone()] == *"attrs"
+            && span.src_range == (value_start..value_start + "attrs".len())
+    }));
+}
+
+#[test]
 fn native_prop_check_uses_vue_jsx_type_and_authored_subspans() {
     let script = r#"const disabledFlag: string = "yes""#;
     let template = r#"<button type="button" :disabled="disabledFlag">go</button>"#;
