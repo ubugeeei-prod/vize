@@ -23,6 +23,7 @@ import {
 import { withInertCallbackRows, type InertCallbackBinding } from "./callback-owner-inert-packet.ts";
 import { withoutReplayAliasRows } from "./callback-owner-replay-aliases.ts";
 import { withJoinedVerbatimRuns } from "./callback-owner-verbatim-runs.ts";
+import { beforeNativeAttributeNames } from "./native-attribute-names-transition.ts";
 
 type Edit = { start: number; end: number; replacement: Buffer };
 const nativeRoot =
@@ -44,8 +45,11 @@ export function assertCallbackNativeAttributeSource(asset: Buffer) {
     "3f1176407725275b766b28d28045ed9cf0344e7203ccf60059b70a1c31934e28",
   );
 }
-const nativeAttributeSource = readFileSync(
-  new URL(`../../../../${nativeAttributesPath}`, import.meta.url),
+const nativeAttributeSource = Buffer.from(
+  beforeNativeAttributeNames(
+    nativeAttributesPath,
+    readFileSync(new URL(`../../../../${nativeAttributesPath}`, import.meta.url), "utf8"),
+  ),
 );
 assertCallbackNativeAttributeSource(nativeAttributeSource);
 const currentNativeAttributeSource = nativeAttributeSource.toString();

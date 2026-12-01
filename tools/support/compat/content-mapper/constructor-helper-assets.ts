@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { certifyCanonicalAssets } from "./canonical-helper-transition.ts";
+import { beforeNativeAttributeNames } from "./native-attribute-names-transition.ts";
 import { certifyEmitOverloadAssets, type SourcePair } from "./owned-emit-overload-transition.ts";
 
 export const canonicalPaths = [
@@ -27,8 +28,16 @@ export function readAssets(baseRoot: string, headRoot: string, sources?: SourceP
   const baseBytes = canonicalPaths.map((file) => readFileSync(path.join(baseRoot, file)));
   const headBytes = canonicalPaths.map((file) => readFileSync(path.join(headRoot, file)));
   certifyCanonicalAssets(canonicalPaths, baseBytes, headBytes);
-  const baseNativeAttributes = readFileSync(path.join(baseRoot, nativeAttributesPath));
-  const headNativeAttributes = readFileSync(path.join(headRoot, nativeAttributesPath));
+  // Later layers are peeled first; this transition certifies its own bytes.
+  const nativeAttributes = (root: string) =>
+    Buffer.from(
+      beforeNativeAttributeNames(
+        nativeAttributesPath,
+        readFileSync(path.join(root, nativeAttributesPath), "utf8"),
+      ),
+    );
+  const baseNativeAttributes = nativeAttributes(baseRoot);
+  const headNativeAttributes = nativeAttributes(headRoot);
   if (!baseNativeAttributes.equals(headNativeAttributes)) {
     const before = baseNativeAttributes.toString();
     assert.equal(

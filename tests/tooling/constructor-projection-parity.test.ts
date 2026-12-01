@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { beforeNativeAttributeNames } from "../../tools/support/compat/content-mapper/native-attribute-names-transition.ts";
 import {
   canonicalPaths,
   comparePackets,
@@ -457,7 +458,11 @@ test("canonical bodies, alias order and native alias migration are independently
       "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt",
     ]) {
       mkdirSync(path.dirname(path.join(destination, file)), { recursive: true });
-      writeFileSync(path.join(destination, file), readFileSync(path.join(root, file)));
+      const contents = readFileSync(path.join(root, file), "utf8");
+      writeFileSync(
+        path.join(destination, file),
+        file === nativeAttributesPath ? beforeNativeAttributeNames(file, contents) : contents,
+      );
     }
   const baseNativeAttributes = path.join(base, nativeAttributesPath);
   writeFileSync(

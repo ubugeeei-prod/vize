@@ -71,15 +71,15 @@
       "files": [
         {
           "path": "content-mapper-helpers.d.cts",
-          "sha256": "561fd0ad08013b3d2e80eb8255e7a55bfea529ec3f9e4c460b8fd5cbbcec24b0"
+          "sha256": "3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86"
         },
         {
           "path": "content-mapper-helpers.d.mts",
-          "sha256": "561fd0ad08013b3d2e80eb8255e7a55bfea529ec3f9e4c460b8fd5cbbcec24b0"
+          "sha256": "3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86"
         },
         {
           "path": "content-mapper-helpers.d.ts",
-          "sha256": "561fd0ad08013b3d2e80eb8255e7a55bfea529ec3f9e4c460b8fd5cbbcec24b0"
+          "sha256": "3f60883d9137dba2b2c4cea2b5aee1f1dc0dc9ac42c45491be55f3bc40caea86"
         },
         {
           "path": "generated/content-mapper-types.d.ts",
@@ -113,7 +113,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "11da7c0c84dad4c686aa61e1043fbc40f57a3099614e5e394b73cd3bbf785060"
+          "sha256": "4e80caecbd67ffa05a4fc6ed1f0e1aac80eacaecd449dbc58f41abe9c28b5661"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",
@@ -181,7 +181,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "11da7c0c84dad4c686aa61e1043fbc40f57a3099614e5e394b73cd3bbf785060"
+          "sha256": "4e80caecbd67ffa05a4fc6ed1f0e1aac80eacaecd449dbc58f41abe9c28b5661"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",
@@ -237,7 +237,7 @@
         },
         {
           "path": "virtual-ts-globals.d.ts",
-          "sha256": "11da7c0c84dad4c686aa61e1043fbc40f57a3099614e5e394b73cd3bbf785060"
+          "sha256": "4e80caecbd67ffa05a4fc6ed1f0e1aac80eacaecd449dbc58f41abe9c28b5661"
         },
         {
           "path": "virtual-ts-instance-props.d.ts",

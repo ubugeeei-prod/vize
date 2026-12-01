@@ -2,6 +2,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import {
+  beforeNativeAttributeNames,
+  beforeNativeAttributeNamesIn,
+} from "./native-attribute-names-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
@@ -40,9 +44,11 @@ function restore(current: string, entry: Entry): string {
   return current;
 }
 export function beforeExtraFallthroughKeys(path: string, current: string): string {
+  current = beforeNativeAttributeNames(path, current);
   const entry = record.files.find((row) => row.path === path);
   return entry ? restore(current, entry) : current;
 }
 export function beforeExtraFallthroughKeysIn(current: string): string {
+  current = beforeNativeAttributeNamesIn(current);
   return record.compiledPreambles.reduce((value, entry) => restore(value, entry), current);
 }

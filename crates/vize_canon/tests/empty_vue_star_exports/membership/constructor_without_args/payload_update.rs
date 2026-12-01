@@ -52,6 +52,7 @@ mod listener_contract;
 mod listener_relations;
 mod loose_emit_sdk;
 mod named_component;
+mod native_attribute_names;
 mod private_emit_sdk;
 mod projection_text_buffer;
 mod prop_value_or;

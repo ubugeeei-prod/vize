@@ -9,7 +9,7 @@ pub(super) fn slots(predecessor: &'static str) -> &'static str {
         include_str!(
             "../fixtures/public-instance-options-api-slots/successor-wrapper-props/receipt.json"
         ),
-        "2345867b18cdc1749a2c025d3661a6e72fe5d94d9455ecb62a75be622cd123f3",
+        "0274d6ac46922d316b955ca9def2cf4546589cfe19c963b7488e305ee624e4d1",
         14168,
         predecessor,
         successor,
@@ -23,7 +23,7 @@ pub(super) fn mixed_vue2(predecessor: &'static str) -> &'static str {
     );
     authenticate_successor_receipt(
         include_str!("../fixtures/public-instance-mixed-vue2/successor-wrapper-props/receipt.json"),
-        "d3ad21cf47f573ba01f42e10d6edac6fcd7bb6656afdd992c9457018d67d6ec2",
+        "714033fb5522c8ca3b1760ba1f4be0a64cebcaf2af3933045d3666596081c58c",
         14168,
         predecessor,
         successor,
