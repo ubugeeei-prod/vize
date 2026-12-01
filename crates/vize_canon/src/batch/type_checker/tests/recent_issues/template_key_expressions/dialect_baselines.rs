@@ -1,5 +1,4 @@
-//! The key shapes #4149 covers that are not the fragment fix itself: the
-//! component key the baseline checks and vize does not, and the Vue 2 dialect,
+//! Reserved component keys and the Vue 2 dialect,
 //! which resolves no prop through Vue 3's element table at all.
 
 use std::path::Path;
@@ -11,18 +10,8 @@ use super::create_key_project;
 use crate::batch::TypeChecker;
 use vize_l0::{String, cstr};
 
-/// A component's `:key` is a reserved prop, kept out of the child's own props
-/// and out of its event inference, and vize checks it against nothing.
-///
-/// This is a *baseline-only* divergence that predates #4149 and is untouched by
-/// it: `vue-tsc 3.3.4` checks a component key against `ReservedProps` and
-/// reports both rows below, so vize is silent where the baseline speaks. It is
-/// pinned here rather than fixed, because reporting it needs a reserved-prop
-/// contract the component prop path does not have yet — a new diagnostic, not
-/// the removal of a false one. It carries no
-/// `compat-documented-differences.json` entry: that ledger cancels observed
-/// corpus rows by project, file and span, and no matrix run has produced this
-/// one. Whoever adds the contract should delete this test, not adjust it.
+/// Component keys now have their own VNodeProps check (#14226), independently
+/// of the child's own props and event inference.
 ///
 /// ```text
 /// src/Component.vue(8,37): error TS2322: Type 'string | null' is not assignable to type 'PropertyKey | undefined'.
@@ -30,7 +19,7 @@ use vize_l0::{String, cstr};
 /// src/Component.vue(9,34): error TS2322: Type '{ id: number; }' is not assignable to type 'PropertyKey | undefined'.
 /// ```
 #[test]
-fn component_keys_stay_outside_props_and_events() {
+fn component_keys_reject_nullable_and_object_values() {
     if resolve_test_tsgo_binary().is_none() {
         return;
     }
@@ -69,7 +58,8 @@ const tabs: { id: number }[] = []
     let _ = std::fs::remove_dir_all(&project_root);
     let snapshot = snapshot.expect("type-check the component key project");
 
-    assert_eq!(snapshot, vec![]);
+    assert_eq!(snapshot.len(), 2, "{snapshot:#?}");
+    insta::assert_debug_snapshot!("component_key_value_contract", snapshot);
 }
 
 /// The Vue 2 dialect never resolves a prop through Vue 3's element table, so the

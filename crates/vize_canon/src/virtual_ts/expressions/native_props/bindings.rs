@@ -1,0 +1,211 @@
+//! Discover authored native prop bindings and reserved component keys.
+
+use super::{
+    NativePropBinding, NativePropBindings, NativePropTarget, binds_dom_property, dom_property_key,
+};
+use vize_carton::is_native_tag;
+use vize_relief::{
+    DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode,
+};
+
+pub(crate) fn collect_native_prop_bindings(
+    root: Option<&RootNode<'_>>,
+    enabled: bool,
+) -> NativePropBindings {
+    let mut bindings = NativePropBindings::default();
+    let Some(root) = root.filter(|_| enabled) else {
+        return bindings;
+    };
+    for child in &root.children {
+        collect_child_bindings(child, &mut bindings);
+    }
+    bindings
+}
+
+fn collect_child_bindings(child: &TemplateChildNode<'_>, bindings: &mut NativePropBindings) {
+    match child {
+        TemplateChildNode::Element(element) => collect_element_bindings(element, bindings),
+        TemplateChildNode::If(node) => {
+            for branch in &node.branches {
+                for child in &branch.children {
+                    collect_child_bindings(child, bindings);
+                }
+            }
+        }
+        TemplateChildNode::IfBranch(branch) => {
+            for child in &branch.children {
+                collect_child_bindings(child, bindings);
+            }
+        }
+        TemplateChildNode::For(node) => {
+            for child in &node.children {
+                collect_child_bindings(child, bindings);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativePropBindings) {
+    if is_native_tag(element.tag) {
+        let renders_as_fragment = renders_as_fragment(element);
+        for (index, prop) in element.props.iter().enumerate() {
+            let PropNode::Directive(directive) = prop else {
+                continue;
+            };
+            if let Some((range, mut binding)) = native_prop_binding(element, directive) {
+                if renders_as_fragment
+                    && !matches!(&binding.target, NativePropTarget::Property { name, .. } if name == "key")
+                {
+                    continue;
+                }
+                if overridden_by_later_attribute(&binding.target, element.props.get(index + 1..)) {
+                    continue;
+                }
+                if let NativePropTarget::Spread { overridden, .. } = &mut binding.target {
+                    for later in element.props.iter().skip(index + 1) {
+                        match later {
+                            PropNode::Attribute(attribute) => {
+                                overridden.push(attribute.name.into())
+                            }
+                            PropNode::Directive(directive) if directive.name == "bind" => {
+                                if let Some(ExpressionNode::Simple(argument)) = &directive.arg
+                                    && argument.is_static
+                                    && !binds_dom_property(directive)
+                                {
+                                    overridden.push(argument.content.into());
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                bindings.insert(range, binding);
+            }
+        }
+    } else {
+        for prop in &element.props {
+            let PropNode::Directive(directive) = prop else {
+                continue;
+            };
+            if directive.name == "bind"
+                && let Some(ExpressionNode::Simple(argument)) = &directive.arg
+                && argument.is_static
+                && argument.content == "key"
+                && let Some(expression) = &directive.exp
+            {
+                let location = expression.loc();
+                bindings.insert(
+                    (location.span.start, location.span.end),
+                    NativePropBinding {
+                        target: NativePropTarget::ComponentKey,
+                        name_start: argument.loc.span.start,
+                        name_end: argument.loc.span.end,
+                    },
+                );
+            }
+        }
+    }
+    for child in &element.children {
+        collect_child_bindings(child, bindings);
+    }
+}
+
+/// `vue-tsc` writes element props into one object literal in authored order,
+/// so a plain `class` / `style` after `:class` / `:style` is the value
+/// it checks (`<div :class="flag" class="row">` is clean). Other names
+/// cannot repeat on an element.
+fn overridden_by_later_attribute(
+    target: &NativePropTarget,
+    later: Option<&[PropNode<'_>]>,
+) -> bool {
+    let NativePropTarget::Property { name, .. } = target else {
+        return false;
+    };
+    matches!(name.as_str(), "class" | "style")
+        && later.unwrap_or_default().iter().any(
+            |prop| matches!(prop, PropNode::Attribute(attribute) if attribute.name == name.as_str()),
+        )
+}
+
+/// Whether this `<template>` stands for a fragment or a slot body rather than
+/// for the DOM element of the same name.
+///
+/// A fragment-hosting `<template>` does not apply the HTML `<template>`
+/// element's attributes, so bindings such as `:id` stay ordinary unchecked
+/// expressions there. Vue's reserved `key` prop is different: recent
+/// `vue-tsc` still checks it against `PropertyKey | undefined`, including the
+/// nullable key shape Voicevox's `ToolBar.vue` exposes.
+///
+/// A bare `<template :id="1">` still renders the element and keeps its normal
+/// element-prop check.
+fn renders_as_fragment(element: &ElementNode<'_>) -> bool {
+    element.tag == "template"
+        && element.props.iter().any(|prop| match prop {
+            PropNode::Directive(directive) => {
+                matches!(directive.name, "for" | "if" | "else-if" | "else" | "slot")
+            }
+            PropNode::Attribute(_) => false,
+        })
+}
+
+/// Every statically named `v-bind` on a native element is a checkable binding.
+///
+/// `vue-tsc` checks each one against the element's own prop type — `<a
+/// :href="1">` is `TS2322` exactly like `<button :disabled="'yes'">` — so the
+/// name is not filtered. An attribute the element type does not declare
+/// (`:data-id`, `:aria-label`, a custom attribute) resolves through
+/// `$NativeElementProp` to `unknown`, which accepts any value, so the
+/// unchecked attributes stay unchecked without a name list to maintain.
+///
+/// A dynamic name (`:[key]="x"`) has no statically known prop to check against
+/// and is skipped. Argument-less bindings check the spread operand instead.
+fn native_prop_binding(
+    element: &ElementNode<'_>,
+    directive: &DirectiveNode<'_>,
+) -> Option<((u32, u32), NativePropBinding)> {
+    if directive.name != "bind" {
+        return None;
+    }
+    let expression = directive.exp.as_ref()?;
+    let expression_location = expression.loc();
+    if directive.arg.is_none() {
+        return Some((
+            (expression_location.span.start, expression_location.span.end),
+            NativePropBinding {
+                target: NativePropTarget::Spread {
+                    tag: element.tag.into(),
+                    overridden: Vec::new(),
+                },
+                name_start: expression_location.span.start,
+                name_end: expression_location.span.end,
+            },
+        ));
+    }
+    let ExpressionNode::Simple(argument) = directive.arg.as_ref()? else {
+        return None;
+    };
+    if !argument.is_static {
+        return None;
+    }
+    let target = if binds_dom_property(directive) {
+        NativePropTarget::DomProperty {
+            tag: element.tag.into(),
+            namespace: element.ns,
+            name: dom_property_key(directive, argument.content),
+        }
+    } else {
+        NativePropTarget::Property {
+            tag: element.tag.into(),
+            name: argument.content.into(),
+        }
+    };
+    Some((
+        (expression_location.span.start, expression_location.span.end),
+        NativePropBinding {
+            target,
+            name_start: argument.loc.span.start,
+            name_end: argument.loc.span.end,
+        },
+    ))
+}

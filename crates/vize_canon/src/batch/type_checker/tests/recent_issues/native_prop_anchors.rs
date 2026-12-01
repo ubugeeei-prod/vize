@@ -7,6 +7,31 @@ use super::super::{
 use crate::batch::runtime_deps::VUE_RUNTIME_DOM_STUB_TYPES;
 
 #[test]
+fn native_spread_checks_declared_values_and_respects_later_attributes() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let source = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/native-bind-spread-14227/App.vue.txt"
+    );
+    let root = create_project_case_without_node_modules(
+        "native-spread-value-contract-14227",
+        &[("src/App.vue", source)],
+    );
+    let node_modules = root.join("node_modules");
+    write_test_vue_stub(&node_modules).expect("write isolated Vue stub");
+    let types = VUE_RUNTIME_DOM_STUB_TYPES.replace(
+        "export type NativeElements = Record<string, Record<string, unknown>>;",
+        "export interface NativeElements { input: { disabled?: boolean | 'true' | 'false' }; div: { 'aria-haspopup'?: boolean | 'listbox' | 'dialog' }; }",
+    );
+    std::fs::write(node_modules.join("@vue/runtime-dom/index.d.ts"), types).unwrap();
+    let diagnostics = snapshot_project_diagnostics(&root).expect("check native spread contract");
+    let _ = std::fs::remove_dir_all(root);
+    assert_eq!(diagnostics.len(), 4, "{diagnostics:#?}");
+    insta::assert_debug_snapshot!("native_spread_value_contract", diagnostics);
+}
+
+#[test]
 fn multiline_native_v_bind_anchors_at_the_attribute_name() {
     if resolve_test_tsgo_binary().is_none() {
         return;

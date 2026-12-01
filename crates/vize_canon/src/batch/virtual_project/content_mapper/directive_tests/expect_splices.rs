@@ -57,7 +57,7 @@ fn slot_loop_component_replay_follows_its_bindings() {
     let template = "  <Frame><template #menu>\n    <!-- @vue-expect-error --><Item v-for=\"item in items\" :key=\"item.key\" name=\"a\" />\n    <Item :name=\"memo\" />\n  </template></Frame>\n  <p :title=\"memo\" />";
     let needles = [
         "items);\n    for (const [item] of",
-        "void (item.key)",
+        "({ key: (item.key) })",
         "\"name\": \"a\"",
         "\"name\": memo,",
         "as unknown as __Frame_Check_2)(",
@@ -115,7 +115,7 @@ fn owner_covered(header: &str, template: &str, needles: &[&str]) -> Vec<bool> {
 fn closure_component_listener_and_replay_follow_its_bindings() {
     let template = "  <Frame><template #menu>\n    <!-- @vue-expect-error --><Item v-for=\"item in items\" :key=\"item.key\" name=\"a\" @pick=\"onPick\" />\n    <p :title=\"memo\" />\n  </template></Frame>";
     let needles = [
-        "void (item.key)",
+        "({ key: (item.key) })",
         "= (onPick);",
         "const __vize_prop_check_0_name",
         "$NativeElement<\"p\">, \"title\"> = (",

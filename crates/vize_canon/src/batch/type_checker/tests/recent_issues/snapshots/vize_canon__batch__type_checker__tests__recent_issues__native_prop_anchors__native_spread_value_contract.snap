@@ -1,0 +1,34 @@
+---
+source: crates/vize_canon/src/batch/type_checker/tests/recent_issues/native_prop_anchors.rs
+expression: diagnostics
+---
+[
+    (
+        "src/App.vue",
+        Some(
+            2322,
+        ),
+        "12:38:error Type '{ disabled: string; }' is not assignable to type '{ disabled?: \"false\" | \"true\" | boolean | undefined; } & Record<string, unknown>'.\nType '{ disabled: string; }' is not assignable to type '{ disabled?: \"false\" | \"true\" | boolean | undefined; }'.\nTypes of property 'disabled' are incompatible.\nType 'string' is not assignable to type '\"false\" | \"true\" | boolean | undefined'.",
+    ),
+    (
+        "src/App.vue",
+        Some(
+            2322,
+        ),
+        "13:16:error Type '{ 'aria-haspopup': string; }' is not assignable to type '{ 'aria-haspopup'?: \"dialog\" | \"listbox\" | boolean | undefined; } & Record<string, unknown>'.\nType '{ 'aria-haspopup': string; }' is not assignable to type '{ 'aria-haspopup'?: \"dialog\" | \"listbox\" | boolean | undefined; }'.\nTypes of property ''aria-haspopup'' are incompatible.\nType 'string' is not assignable to type '\"dialog\" | \"listbox\" | boolean | undefined'.",
+    ),
+    (
+        "src/App.vue",
+        Some(
+            2322,
+        ),
+        "8:18:error Type '{ disabled: string; }' is not assignable to type '{ disabled?: \"false\" | \"true\" | boolean | undefined; } & Record<string, unknown>'.\nType '{ disabled: string; }' is not assignable to type '{ disabled?: \"false\" | \"true\" | boolean | undefined; }'.\nTypes of property 'disabled' are incompatible.\nType 'string' is not assignable to type '\"false\" | \"true\" | boolean | undefined'.",
+    ),
+    (
+        "src/App.vue",
+        Some(
+            2322,
+        ),
+        "9:18:error Type '{ disabled: \"yes\"; }' is not assignable to type '{ disabled?: \"false\" | \"true\" | boolean | undefined; } & Record<string, unknown>'.\nType '{ disabled: \"yes\"; }' is not assignable to type '{ disabled?: \"false\" | \"true\" | boolean | undefined; }'.\nTypes of property 'disabled' are incompatible.\nType '\"yes\"' is not assignable to type '\"false\" | \"true\" | boolean | undefined'.",
+    ),
+]

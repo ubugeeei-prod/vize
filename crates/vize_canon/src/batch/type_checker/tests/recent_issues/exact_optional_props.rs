@@ -149,6 +149,43 @@ const maybe: string | undefined = undefined
     );
 }
 
+#[test]
+fn component_keys_preserve_the_exact_optional_vnode_contract() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let mut by_option = Vec::new();
+    for exact in [true, false] {
+        let root = create_project_case(
+            &format!("component-key-exact-optional-{exact}-14226"),
+            &[
+                (
+                    "src/Card.vue",
+                    include_str!(
+                        "../../../../../../../tests/_fixtures/differential/typechecker/component-key-exact-optional-14226/Card.vue.txt"
+                    ),
+                ),
+                (
+                    "src/List.vue",
+                    include_str!(
+                        "../../../../../../../tests/_fixtures/differential/typechecker/component-key-exact-optional-14226/List.vue.txt"
+                    ),
+                ),
+            ],
+        );
+        write_tsconfig(&root, exact);
+        let diagnostics = snapshot_project_diagnostics(&root).expect("check component keys");
+        let _ = std::fs::remove_dir_all(root);
+        assert_eq!(
+            diagnostics.len(),
+            if exact { 2 } else { 0 },
+            "{diagnostics:#?}"
+        );
+        by_option.push((exact, diagnostics));
+    }
+    insta::assert_debug_snapshot!("component_key_exact_optional", by_option);
+}
+
 /// The shapes that must stay silent under the option. Each one would be a false
 /// positive on correct code:
 ///

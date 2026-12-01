@@ -67579,6 +67579,45 @@
       }
     },
     {
+      "id": "typechecker/regression/component-key-exact-optional-14226",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "component-key-exact-optional-14226/Card.vue.txt",
+          "sha256": "2977d9bcd50a177941a655d68a9fedcd022b5474c307d640ff2521aee5fdf41b",
+          "role": "component-dependency"
+        },
+        {
+          "path": "component-key-exact-optional-14226/List.vue.txt",
+          "sha256": "59d00d85370825b4710d6ebc6b53ce53d22fe1c2b84c034f1960d835e9bf26e8",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "template-key-expression-typing-4240/reserved-component-keys-current.json",
+          "sha256": "7f13dcbf3ad2bc8002e2a3af3d61a8fccf969304e83a8910b0868140b2993618",
+          "role": "current-diagnostic-reference"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "component_keys_preserve_the_exact_optional_vnode_contract: reported v-for and explicit undefined keys, exact option on/off, valid and native controls."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-listener-branch-narrowing-11730",
       "state": "active",
       "targets": [
@@ -70156,6 +70195,35 @@
               "ts"
             ],
             "selector": "check_mixed_vue_package_imports_cli::check_json_mixed_vue_and_private_imports_keep_every_authored_diagnostic; compile-included original five files and package imports scope; input registration only, no diagnostic pack or native admission"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/native-bind-spread-14227",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "native-bind-spread-14227/App.vue.txt",
+          "role": "issue-authored-reproduction",
+          "sha256": "9354d7cb9fb4c602784e95c0477b00677b20447d586319e79e2d5912ccf5f4ce"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "native_spread_checks_declared_values_and_respects_later_attributes: reported disabled and ARIA bags, inline/loop values, valid extra attrs and later overrides."
           }
         ]
       }
