@@ -56,6 +56,21 @@ read_version() {
   return 1
 }
 
+# Sets `platform` from a machine name: `uname -sm` ("Darwin arm64",
+# "Linux x86_64") or bash's "$OSTYPE $HOSTTYPE" ("darwin25.6.0 aarch64",
+# "linux-gnu x86_64").
+# platform_of:begin
+platform_of() {
+  case $1 in
+  "Darwin arm64" | "Darwin aarch64" | darwin*" arm64" | darwin*" aarch64") platform=darwin-arm64 ;;
+  "Darwin x86_64" | darwin*" x86_64") platform=darwin-x64 ;;
+  "Linux x86_64" | linux*" x86_64") platform=linux-x64 ;;
+  "Linux aarch64" | "Linux arm64" | linux*" aarch64" | linux*" arm64") platform=linux-arm64 ;;
+  *) return 1 ;;
+  esac
+}
+# platform_of:end
+
 # Each step names what it checks in `reason`, which the fallback reports.
 resolve_native() {
   # An explicit binding override is the Node loader's to honor.
@@ -63,24 +78,21 @@ resolve_native() {
   [ -z "${NAPI_RS_NATIVE_LIBRARY_PATH:-}" ] || return 1
   # Some hosts start the mapper with an empty environment (Node's
   # process.execve without env), so nothing here may depend on PATH.
-  if [ -n "${BASH_VERSION:-}" ]; then
-    # Bash (macOS /bin/sh) names the machine it runs on: no uname process.
-    system="${OSTYPE:-} ${HOSTTYPE:-}"
-  elif [ -x /usr/bin/uname ]; then
-    system=$(/usr/bin/uname -sm 2>/dev/null)
-  elif [ -x /bin/uname ]; then
-    system=$(/bin/uname -sm 2>/dev/null)
-  else
-    system=$(uname -sm 2>/dev/null)
+  # Bash (macOS /bin/sh) names the machine itself, with no uname process.
+  # Its names differ from uname's (macOS bash may say aarch64 for arm64), and
+  # anything they leave unmapped is asked of uname, by absolute path first.
+  system="${BASH_VERSION:+${OSTYPE:-} ${HOSTTYPE:-}}"
+  if ! platform_of "$system"; then
+    if [ -x /usr/bin/uname ]; then
+      system=$(/usr/bin/uname -sm 2>/dev/null)
+    elif [ -x /bin/uname ]; then
+      system=$(/bin/uname -sm 2>/dev/null)
+    else
+      system=$(uname -sm 2>/dev/null)
+    fi
+    reason="no native vize executable is published for '$system'"
+    platform_of "$system" || return 1
   fi
-  reason="no native vize executable is published for '$system'"
-  case $system in
-  "Darwin arm64" | darwin*" arm64") platform=darwin-arm64 ;;
-  "Darwin x86_64" | darwin*" x86_64") platform=darwin-x64 ;;
-  "Linux x86_64" | linux*" x86_64") platform=linux-x64 ;;
-  "Linux aarch64" | "Linux arm64" | linux*" aarch64" | linux*" arm64") platform=linux-arm64 ;;
-  *) return 1 ;;
-  esac
   case $platform in
   linux-*)
     # Node's loader reads /usr/bin/ldd for the C library.

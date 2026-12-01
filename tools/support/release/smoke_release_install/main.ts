@@ -13,7 +13,10 @@ import {
 } from "./manifest.ts";
 import { isFile, runCommand, writeJsonPretty } from "./process.ts";
 import { preparePublishManifest } from "./prepare.ts";
-import { assertNativeContentMapperLaunch } from "./content-mapper-launch.ts";
+import {
+  assertNativeContentMapperLaunch,
+  assertPackedMapperExecutable,
+} from "./content-mapper-launch.ts";
 import {
   RUNTIME_PEER_DEPENDENCIES,
   bunRuntimePeerDependencies,
@@ -161,6 +164,8 @@ export function smokeReleaseInstall(argv: readonly string[]): number {
       const compatible = isCompatibleWithCurrentRunner(manifest);
       if (!isPlatformSpecific(manifest)) assertPublishEntrypointsExist(directory, manifest);
       const tarball = packPackage(directory, packs);
+      if (manifest.name === "vize" && isFile(path.join(directory, "bin/vize-content-mapper")))
+        assertPackedMapperExecutable(tarball);
       packages.push({ compatible, name: manifest.name, version: manifest.version, tarball });
       console.log(`${compatible ? "install" : "pack-only"}: ${manifest.name}@${manifest.version}`);
     }

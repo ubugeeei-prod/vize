@@ -6,6 +6,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { gunzipSync } from "node:zlib";
 
 import { copyDir, repoRoot } from "./process.ts";
 
@@ -71,6 +72,42 @@ export function nodeFreeEnvironment(): NodeJS.ProcessEnv {
   if (process.platform !== "win32") return {};
   const systemRoot = process.env.SystemRoot ?? "C:\\Windows";
   return { SystemRoot: systemRoot, PATH: path.join(systemRoot, "System32") };
+}
+
+/** Each regular file's mode in a packed `.tgz`, by its archive path. */
+export function tarballModes(tarball: string): Map<string, number> {
+  const tar = gunzipSync(fs.readFileSync(tarball));
+  const modes = new Map<string, number>();
+  const field = (offset: number, length: number) =>
+    tar
+      .subarray(offset, offset + length)
+      .toString("latin1")
+      .replace(/\0.*$/su, "")
+      .trim();
+  for (let offset = 0; offset + 512 <= tar.length;) {
+    const name = field(offset, 100);
+    if (name === "") break;
+    const prefix = field(offset + 345, 155);
+    const size = Number.parseInt(field(offset + 124, 12) || "0", 8);
+    const type = field(offset + 156, 1);
+    if (type === "" || type === "0")
+      modes.set(prefix ? `${prefix}/${name}` : name, Number.parseInt(field(offset + 100, 8), 8));
+    offset += 512 + Math.ceil(size / 512) * 512;
+  }
+  return modes;
+}
+
+/**
+ * Hosts execute `bin/vize-content-mapper` directly, so the packed `vize`
+ * tarball must carry it with its executable bits.
+ */
+export function assertPackedMapperExecutable(tarball: string): void {
+  const mode = tarballModes(tarball).get("package/bin/vize-content-mapper");
+  if (mode === undefined) throw new Error(`${tarball} has no package/bin/vize-content-mapper`);
+  if ((mode & 0o111) !== 0o111)
+    throw new Error(
+      `${tarball} packs bin/vize-content-mapper as ${mode.toString(8)}; hosts cannot execute it`,
+    );
 }
 
 /** The mapper program a TypeScript host starts from the installed package. */
