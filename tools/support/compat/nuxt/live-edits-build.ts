@@ -117,6 +117,19 @@ try {
   );
   const failures = results.filter((result) => "error" in result);
   for (const failure of failures) console.error(failure);
+  if (!stock)
+    for (const { name } of failures) {
+      if (!["nuxt4", "nuxt-vapor"].includes(name)) continue;
+      try {
+        execFileSync(
+          process.execPath,
+          [fileURLToPath(import.meta.url), path.join(output, `stock-${name}`), "--stock", name],
+          { stdio: "inherit", timeout: 180_000 },
+        );
+      } catch (error) {
+        console.error("Stock comparison", name, String(error));
+      }
+    }
   assert.equal(failures.length, 0, "every live-edit cohort must pass");
   console.log(`Live edits passed in ${tasks.map(({ name }) => name).join(", ")}`);
 } finally {
