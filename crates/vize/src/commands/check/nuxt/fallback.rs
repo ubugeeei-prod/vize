@@ -46,14 +46,18 @@ pub(super) fn collect_fallback_stubs(
     has_generated_imports: bool,
 ) {
     let mut fallback_names = FxHashSet::default();
-    push_stub(
-        stubs,
-        seen_names,
-        "declare function defineNuxtConfig<T extends Record<string, any>>(config: T): T;".into(),
-    );
     // The hardcoded `any` ladder silently weakens checking, so only inject it
     // when the project has no generated Nuxt import manifest to rely on.
     if !has_generated_imports {
+        // Generated manifests reference `nuxt` types, whose global
+        // `defineNuxtConfig` types the config. This identity stub would win
+        // over it and drop every contextual type inside `nuxt.config`.
+        push_stub(
+            stubs,
+            seen_names,
+            "declare function defineNuxtConfig<T extends Record<string, any>>(config: T): T;"
+                .into(),
+        );
         push_fallback_stub_group(
             fallback_value_stubs(),
             stubs,
