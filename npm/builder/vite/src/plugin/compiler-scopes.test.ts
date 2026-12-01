@@ -173,7 +173,11 @@ void test("scoped compiler output survives batches, cold caches, client/SSR load
     } as unknown as HmrContext;
     await handleHotUpdateHook(onDemand, ctx);
     assert.equal(onDemand.cache.get(scoped)?.code, expectedCode(scoped, "condense", false, edited));
-    assert.equal(onDemand.ssrCache.size, 0);
+    // The SSR output compiled in the same call keeps the file's scope.
+    assert.equal(
+      onDemand.ssrCache.get(scoped)?.code,
+      expectedCode(scoped, "condense", true, edited),
+    );
     assert.equal(getCompileOptionsForRequest(onDemand, true, scoped).whitespace, "condense");
   }
 });

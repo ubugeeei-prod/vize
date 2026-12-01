@@ -218,10 +218,16 @@ async function handleVueFileHotUpdate(
 
   if (options.resolve) await prepareSfcSrcRequests(state, options.resolve, file, source);
   // The other SFCs this wave of hot updates changed compile in the same batch.
-  const { compiled: newCompiled, repeated } = await compileHotUpdatedSfc(state, file, source);
+  const {
+    compiled: newCompiled,
+    repeated,
+    ssr: ssrCompiled,
+  } = await compileHotUpdatedSfc(state, file, source);
   // A file reported twice in one wave: the first report carries the update.
   if (repeated) prevCompiled = newCompiled;
+  // The SSR output compiled with it, or none: the SSR request compiles again.
   state.ssrCache.delete(file);
+  if (ssrCompiled) state.ssrCache.set(file, ssrCompiled);
 
   try {
     const stat = fs.statSync(file);

@@ -212,6 +212,23 @@ export function adoptSiblingCompile(state: VizePluginState, file: string, ssr: b
   }
 }
 
+/**
+ * Keep the warnings of `file`, compiled from `source` into `cache` for a
+ * request that has not come yet. That request prints them when it reuses the
+ * result.
+ */
+export function keepBatchedWarnings(
+  cache: Map<string, CompiledModule>,
+  file: string,
+  source: string,
+  warnings: readonly string[],
+): void {
+  const batched = queueOf(cache).warnings;
+  const key = normalizeCachePath(file);
+  if (warnings.length > 0) batched.set(key, { source, warnings });
+  else batched.delete(key);
+}
+
 /** Print the warnings a batch collected for `file`, once its request reuses the result. */
 export function reportBatchedWarnings(
   cache: Map<string, CompiledModule>,

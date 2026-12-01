@@ -315,18 +315,31 @@ void test("a hot update recompiles the edited file once, and its dependents in o
       { api: "batch", ssr: true, files: names(3) },
     ]);
 
-    // An edited component: the client hook compiles it, the SSR request compiles it.
+    // An edited component: the client hook compiles it for both targets in one
+    // call, and the SSR request serves that output.
     project.write("Item2.vue", labelledComponent("Item2 edited"));
     await hotUpdate(project.file("Item2.vue"));
     assert.deepEqual(takeNativeCompileCalls(project.root), [
-      { api: "single", ssr: false, files: ["Item2.vue"] },
+      { api: "targets", ssr: false, alsoSsr: true, files: ["Item2.vue"] },
     ]);
     for (const ssr of [false, true]) {
       for (const name of names(3)) await loadSfcModule(state, project.file(name), { ssr });
     }
+    assert.deepEqual(takeNativeCompileCalls(project.root), []);
+    for (const ssr of [false, true]) {
+      const compiled = getEnvironmentCache(state, ssr).get(project.file("Item2.vue"));
+      assert.equal(compiled?.code.includes("Item2 edited"), true, `ssr=${ssr} serves the edit`);
+    }
+
+    // Text the SSR request delivers differently is compiled by that request.
+    project.write("Item2.vue", labelledComponent("Item2 edited again"));
+    await loadSfcModule(state, project.file("Item2.vue"), { ssr: true });
     assert.deepEqual(takeNativeCompileCalls(project.root), [
       { api: "single", ssr: true, files: ["Item2.vue"] },
     ]);
+    project.write("Item2.vue", labelledComponent("Item2 edited"));
+    await hotUpdate(project.file("Item2.vue"));
+    takeNativeCompileCalls(project.root);
 
     // An edited dependency: its owners are evicted, and requested again.
     project.write("shared.html", "<p>{{ name }} edited</p>\n");
