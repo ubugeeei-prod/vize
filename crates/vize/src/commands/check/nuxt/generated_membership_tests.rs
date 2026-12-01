@@ -16,7 +16,6 @@ fn assert_complete_stubs(options: &VirtualTsOptions, mut expected: Vec<&str>) {
         "type MaybeRef<T = any> = import('vue').MaybeRef<T>;",
         "type MaybeRefOrGetter<T = any> = import('vue').MaybeRefOrGetter<T>;",
         "type Component = import('vue').Component;",
-        "declare function defineNuxtConfig<T extends Record<string, any>>(config: T): T;",
         "declare const NuxtLink: any;",
         "declare const NuxtPage: any;",
         "declare const NuxtLayout: any;",

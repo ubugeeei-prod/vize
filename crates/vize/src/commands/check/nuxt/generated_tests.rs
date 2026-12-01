@@ -458,3 +458,33 @@ fn scanned_files_sharing_a_stem_are_named_by_their_own_paths() {
 
     let _ = std::fs::remove_dir_all(&project_root);
 }
+
+/// Generated manifests reference Nuxt's own `defineNuxtConfig`, whose type
+/// gives callbacks in `nuxt.config` their contextual types. The identity stub
+/// stands in only when no generated manifest exists.
+#[test]
+fn define_nuxt_config_stub_yields_to_generated_types() {
+    let stub = "declare function defineNuxtConfig<";
+    for generated in [true, false] {
+        let project_root = unique_case_dir(if generated {
+            "define-config-generated"
+        } else {
+            "define-config-fallback"
+        });
+        let _ = std::fs::remove_dir_all(&project_root);
+        std::fs::create_dir_all(project_root.join(".nuxt/types")).unwrap();
+        std::fs::write(project_root.join("nuxt.config.ts"), "export default {}").unwrap();
+        if generated {
+            std::fs::write(
+                project_root.join(".nuxt/types/imports.d.ts"),
+                "declare global { const useGenerated: () => string }\nexport {}\n",
+            )
+            .unwrap();
+        }
+        let mut options = VirtualTsOptions::default();
+        let _ = detect_nuxt_auto_imports(&mut options, &project_root);
+        let stubs = options.auto_import_stubs.join("\n");
+        assert_eq!(stubs.contains(stub), !generated, "stubs:\n{stubs}");
+        let _ = std::fs::remove_dir_all(&project_root);
+    }
+}
