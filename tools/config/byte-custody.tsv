@@ -19,7 +19,6 @@ crates/vize/src/commands/content_mapper/mode.rs	sha256:b3eccef49da6e5e1ae8915f76
 crates/vize/src/commands/doctor/discovery.rs	sha256:545b06b2938319547c3dd57e107ab148a41f41dc013961b429546af3f7577ec7	enforced	tests/performance/support/warm-type-backed-path-host-manifest.json
 crates/vize/src/commands/inspector/input_files.rs	sha256:7c66da30011ad42c110ea07feff1fd9cd171c7582fdb802e13df4b2c50d39428	enforced	tests/performance/support/warm-type-backed-path-host-manifest.json
 crates/vize/src/commands/lint/cross_file/effect_summary_tests.rs	blob:05542719d2c8654246a2cfdfe7b49535f8cc3fe4	enforced	editors/vscode/test/css-hover-source-custody.json
-crates/vize/src/type_projects.rs	blob:0adbbb012dba0be8ee90c36c234f0cb12ebba1f2	enforced	tests/native/sfc-empty-project-context-source.ts
 crates/vize/tests/build_profile_cli.rs	blob:cf6e1072fa184c7342917a050dba442846acde5f	enforced	editors/vscode/test/css-hover-source-custody.json
 crates/vize/tests/check_default_run_project_root_cli/default_run_root.rs	sha256:ab74c902376683df97d1c45220353bb9978c12478e0c1d6e195d9aa1d670cbf4	record-only	tests/performance/support/warm-type-backed-path-host-manifest.json
 crates/vize/tests/check_message_profile_cli/capture.rs	blob:f49c57d61b1b7f45cb784cfd7c7548a9ac5200c9	enforced	editors/vscode/test/css-hover-source-custody.json

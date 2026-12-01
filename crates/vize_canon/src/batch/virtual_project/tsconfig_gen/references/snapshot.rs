@@ -102,7 +102,24 @@ impl TsconfigOwnershipSnapshot {
     /// Only a unique owner wins. Unowned or ambiguous sources retain the root.
     /// Selection reads no configuration and does not validate capture freshness.
     pub fn select(&self, source: &Path, kind: TsconfigSourceKind) -> PathBuf {
-        let spellings = vize_l0::typescript_ownership::source_spellings(source);
+        self.select_with(
+            || vize_l0::typescript_ownership::source_spellings(source),
+            kind,
+        )
+    }
+
+    /// [`Self::select`] with the source's spellings derived by the host. A graph
+    /// without references selects its root for every source, so the spellings
+    /// are derived only when there is a project to choose.
+    pub fn select_with(
+        &self,
+        spellings: impl FnOnce() -> Vec<PathBuf>,
+        kind: TsconfigSourceKind,
+    ) -> PathBuf {
+        if self.project_paths.len() < 2 {
+            return self.root.clone();
+        }
+        let spellings = spellings();
         unique_owner(&self.root, &self.project_paths, |path| {
             self.specs.get(path).is_some_and(|spec| {
                 spec.includes_any(&spellings, self.options.case_sensitive(), kind)
