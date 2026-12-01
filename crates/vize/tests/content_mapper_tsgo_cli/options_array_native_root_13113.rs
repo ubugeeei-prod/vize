@@ -93,6 +93,14 @@ pub(super) fn install_published_sdk(project: &Path) {
             include_str!("../../../../npm/cli/virtual-ts-globals.d.ts"),
         ),
         (
+            "virtual-ts-instance-props.d.ts",
+            include_str!("../../../../npm/cli/virtual-ts-instance-props.d.ts"),
+        ),
+        (
+            "virtual-ts-raw-props.d.ts",
+            include_str!("../../../../npm/cli/virtual-ts-raw-props.d.ts"),
+        ),
+        (
             "virtual-ts-listeners.d.ts",
             include_str!("../../../../npm/cli/virtual-ts-listeners.d.ts"),
         ),

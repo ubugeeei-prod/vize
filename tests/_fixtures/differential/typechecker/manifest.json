@@ -70638,6 +70638,55 @@
       }
     },
     {
+      "id": "typechecker/regression/prepared-nuxt-declarations-14192-14194",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "prepared-nuxt-declarations-14192-14194/app/app.vue.txt",
+          "sha256": "17de4e848c511acd417bf54147d4e1dabb1122af0ecd8661978ff2c2efccaa78",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "prepared-nuxt-declarations-14192-14194/app/composables/useRequest.ts.txt",
+          "sha256": "e3408f304270055df565a1c6ebc7fd1a393a50be6fc25e412e08e30b0061d83a",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "prepared-nuxt-declarations-14192-14194/nuxt.config.ts.txt",
+          "sha256": "6b5b817680fbccd8f6417cd2f127562ac0c0c37053315c464a59568344be2f97",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "prepared-nuxt-declarations-14192-14194/package.json.txt",
+          "sha256": "c4f00f88e1cf49dfc72ad90b87845cca540fbd5ffb35a42334fb12a3a0dbba46",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "prepared-nuxt-declarations-14192-14194/tsconfig.json.txt",
+          "sha256": "3271158b508e1c6bc54ac694aec3b40c9715125c058606b107802036604c5f1f",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "prepared_nuxt_config_and_fetch_keep_native_declaration_contracts; actual nuxt prepare, config callback and generic fetch positives, invalid callback/response controls, and repairs."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/prepared-type-only-import-facts",
       "state": "active",
       "targets": [

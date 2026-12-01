@@ -217,3 +217,36 @@ test("release verification calls the public host matrix after npm propagation", 
   );
   assert.equal(command?.env?.VIZE_PUBLIC_VERSION, "${{ inputs.version }}");
 });
+
+test("reported regressions qualify the exact release after publication and retain receipts", () => {
+  const steps = published.jobs["public-hosts"]!.steps!;
+  const receipt = steps.findIndex(
+    (step) => step.name === "Retain the public fresh-project receipt",
+  );
+  assert.ok(receipt > 0);
+  assert.equal(steps[receipt]!.if, "always()");
+  assert.equal(steps[receipt]!.with?.path, "${{ runner.temp }}/published-fresh-project");
+  for (const [script, guard, evidence, filename] of [
+    [
+      "component_augmentation",
+      `github.event_name != 'pull_request' && contains(fromJSON('["linux-x64-gnu","darwin-arm64","win32-x64-msvc"]'), matrix.platform)`,
+      "VIZE_PUBLISHED_AUGMENTATION_EVIDENCE",
+      "component-augmentation",
+    ],
+    [
+      "nuxt_declarations",
+      "github.event_name != 'pull_request' && matrix.platform == 'linux-x64-gnu'",
+      "VIZE_PUBLISHED_NUXT_DECLARATIONS_EVIDENCE",
+      "nuxt-declarations",
+    ],
+  ]) {
+    const run = `node tools/support/release/verify_published/${script}.ts "\${{ needs.resolve.outputs.version }}"`;
+    const matches = steps.filter((step) => step.run === run);
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0]!.if, guard);
+    assert.deepEqual(matches[0]!.env, {
+      [evidence!]: `\${{ runner.temp }}/published-fresh-project/${filename}.json`,
+    });
+    assert.ok(steps.indexOf(matches[0]!) < receipt);
+  }
+});

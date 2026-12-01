@@ -1,0 +1,7 @@
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
+export async function requestGeneric<T>(path: string, method?: Method): Promise<T> {
+  return await $fetch<T>(`/api${path}`, { method: method ?? 'GET' })
+}
+export async function requestConcrete(path: string, method?: Method): Promise<{ id: string }> {
+  return await $fetch<{ id: string }>(`/api${path}`, { method: method ?? 'GET' })
+}
