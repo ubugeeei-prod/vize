@@ -87,16 +87,21 @@ impl Replacements {
             code.replace_range(edit.range.clone(), edit.display);
             return;
         }
-        let growth = self.0.last().map_or(0, |edit| edit.growth);
-        let mut rewritten = CompactString::with_capacity(code.len() + growth);
-        let mut copied = 0;
+        let (Some(first), Some(last)) = (self.0.first(), self.0.last()) else {
+            return;
+        };
+        // Names usually occupy only the imports or helper declarations near
+        // the start. Copy that interval and move the untouched tail once,
+        // keeping the module's allocation rather than duplicating its body.
+        let interval = first.range.start..last.range.end;
+        let mut rewritten = CompactString::with_capacity(interval.len() + last.growth);
+        let mut copied = interval.start;
         for edit in &self.0 {
             rewritten.push_str(code.get(copied..edit.range.start).unwrap_or_default());
             rewritten.push_str(edit.display);
             copied = edit.range.end;
         }
-        rewritten.push_str(code.get(copied..).unwrap_or_default());
-        *code = rewritten;
+        code.replace_range(interval, &rewritten);
     }
 }
 
