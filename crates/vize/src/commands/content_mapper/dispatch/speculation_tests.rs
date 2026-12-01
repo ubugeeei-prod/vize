@@ -177,8 +177,10 @@ fn serve(requests: Vec<Request>, order: ReplyOrder, speculation: &Speculation) -
     bodies
 }
 
+/// Replies stay fresh for the whole test, however slowly a loaded machine
+/// reaches a gate; freshness itself is tested with a zero window.
 fn speculating() -> Speculation {
-    Speculation::new(TYPE_SOURCE_MAX_AGE, MAX_READY_BYTES, MAX_PROJECT_FILES)
+    Speculation::new(Duration::from_secs(600), MAX_READY_BYTES, MAX_PROJECT_FILES)
 }
 
 /// The ordinary path for the same requests, with every gate dropped.
@@ -264,6 +266,13 @@ fn an_edited_buffer_takes_the_ordinary_path() {
 #[test]
 fn a_stale_prefetch_is_never_served() {
     let fixture = Fixture::new();
+    // One prefetched input: a second stored reply would age this one out
+    // before the request, and the gate would never open.
+    std::fs::write(
+        fixture.root.join("tsconfig.json"),
+        r#"{"files":["src/Child.vue"]}"#,
+    )
+    .unwrap();
     let mut requests = fixture.open(check());
     requests.push(Request::after(
         fixture.transform(3, "src/Child.vue", CHILD),

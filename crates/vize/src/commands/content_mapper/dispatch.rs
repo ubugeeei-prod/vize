@@ -479,3 +479,6 @@ mod compact_tests;
 
 #[cfg(test)]
 mod speculation_tests;
+
+#[cfg(test)]
+mod speculation_budget_tests;
