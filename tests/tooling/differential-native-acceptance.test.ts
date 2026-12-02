@@ -5,6 +5,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { summarizeNativeAcceptance } from "../differential/acceptance-rates.mjs";
 import { copyBundle, readBundles, writeBundleEntry } from "../differential/bundle.ts";
+import {
+  jsonArray,
+  jsonRecord,
+  readUnknownJson,
+} from "../differential/deletion-evidence-schema.ts";
 import { loadProductManifest } from "../differential/harness.mjs";
 import {
   buildCensus,
@@ -297,8 +302,14 @@ void test("duplicate pack keys require identical manifest, result and acceptance
     }
     const manifestFile = path.join(directory, "manifest.json"),
       manifestBytes = fs.readFileSync(manifestFile);
-    const manifest = JSON.parse(manifestBytes.toString());
-    manifest.cases[0].dialectCoverage.evidence[0].dialects = ["pug-template"];
+    const manifest = jsonRecord(readUnknownJson(manifestFile), "fixture manifest");
+    const first = jsonRecord(jsonArray(manifest.cases, "fixture cases")[0], "fixture case");
+    const coverage = jsonRecord(first.dialectCoverage, "fixture coverage");
+    const evidence = jsonRecord(
+      jsonArray(coverage.evidence, "fixture coverage evidence")[0],
+      "fixture evidence",
+    );
+    evidence.dialects = ["pug-template"];
     fs.writeFileSync(manifestFile, JSON.stringify(manifest));
     assert.throws(
       () => readBundles([bundle, duplicate]),
@@ -306,8 +317,9 @@ void test("duplicate pack keys require identical manifest, result and acceptance
     );
     fs.writeFileSync(manifestFile, manifestBytes);
     const acceptanceFile = path.join(directory, "acceptance.json");
-    const acceptance = JSON.parse(fs.readFileSync(acceptanceFile, "utf8"));
-    acceptance.targets.dom.nativeEquivalent = 0;
+    const acceptance = jsonRecord(readUnknownJson(acceptanceFile), "fixture acceptance");
+    const targets = jsonRecord(acceptance.targets, "fixture targets");
+    jsonRecord(targets.dom, "fixture target").nativeEquivalent = 0;
     fs.writeFileSync(acceptanceFile, JSON.stringify(acceptance));
     assert.throws(
       () => readBundles([bundle, duplicate]),
@@ -349,17 +361,20 @@ void test("bundle plans retain the legacy manifest's nonempty target requirement
       ...pack(root, mixedRows),
     });
     const manifestFile = path.join(dir, "manifest.json");
-    const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
-    manifest.cases.push({
-      ...manifest.cases[0],
+    const manifest = jsonRecord(readUnknownJson(manifestFile), "fixture manifest");
+    const cases = jsonArray(manifest.cases, "fixture cases");
+    cases.push({
+      ...jsonRecord(cases[0], "fixture case"),
       id: "compiler/unexecuted",
       targets: [],
       projectId: "unexecuted-project",
     });
     fs.writeFileSync(manifestFile, JSON.stringify(manifest));
     const resultFile = path.join(dir, "result.json");
-    const result = JSON.parse(fs.readFileSync(resultFile, "utf8"));
-    result.summary.plannedCases += 1;
+    const result = jsonRecord(readUnknownJson(resultFile), "fixture result");
+    const summary = jsonRecord(result.summary, "fixture summary");
+    assert(typeof summary.plannedCases === "number");
+    summary.plannedCases += 1;
     fs.writeFileSync(resultFile, JSON.stringify(result));
     assert.throws(() => loadProductManifest(manifestFile, "compiler"));
     assert.throws(() => readBundles([bundle]));
