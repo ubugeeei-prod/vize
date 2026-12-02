@@ -18,16 +18,17 @@ jobs:
       CARGO_BUILD_JOBS: "2"
       CARGO_INCREMENTAL: "0"
       CARGO_TERM_COLOR: never
-      VIZE_UNCACHED_ARTIFACT_ROOT: ${{ runner.temp }}/uncached-occurrence-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Reserve thirty minutes from this first step and five for evidence
         timeout-minutes: 1
         shell: bash
         run: |
           task_work_started=$(date +%s)
-          mkdir "$VIZE_UNCACHED_ARTIFACT_ROOT"
+          task_artifact_root="$RUNNER_TEMP/uncached-occurrence-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          printf 'VIZE_UNCACHED_ARTIFACT_ROOT=%s\n' "$task_artifact_root" >> "$GITHUB_ENV"
           printf 'VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS=%s\n' "$((task_work_started + 1800))" >> "$GITHUB_ENV"
-          printf '{"startedEpochSeconds":%s,"workDeadlineEpochSeconds":%s,"workSeconds":1800,"archiveSeconds":300,"jobMinutes":35}\n' "$task_work_started" "$((task_work_started + 1800))" > "$VIZE_UNCACHED_ARTIFACT_ROOT/first-step.json"
+          mkdir "$task_artifact_root"
+          printf '{"startedEpochSeconds":%s,"workDeadlineEpochSeconds":%s,"workSeconds":1800,"archiveSeconds":300,"jobMinutes":35}\n' "$task_work_started" "$((task_work_started + 1800))" > "$task_artifact_root/first-step.json"
       - name: Check out the exact workflow and TypeScript driver
         timeout-minutes: 2
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
