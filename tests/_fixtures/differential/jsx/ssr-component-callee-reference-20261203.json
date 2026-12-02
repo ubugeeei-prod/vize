@@ -1,0 +1,129 @@
+{
+  "versions": {
+    "babel": "7.29.0",
+    "jsx": "2.0.1",
+    "vue": "3.6.0-rc.10",
+    "ssr": "3.6.0-rc.10"
+  },
+  "runtime": "development CJS; Babel direct values and Vue public framework-selection API",
+  "entries": {
+    "vue/dist/vue.cjs.js": "bebdda55c69bf2872f9c417da47de4c1bebc144edbb042453c7aaeb3ff59dae5",
+    "@vue/server-renderer/dist/server-renderer.cjs.js": "d2512deb3edbd331df7b7f1f5404331c8191e47474433780eab47f3f153a844e"
+  },
+  "cases": [
+    {
+      "id": "direct-function",
+      "kind": "function",
+      "markup": "<registry.Current is={read(\"is\")} id={read(\"id\")}/>",
+      "source": "const App = () => <registry.Current is={read(\"is\")} id={read(\"id\")}/>;",
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(registry.Current, {\n  \"is\": read(\"is\"),\n  \"id\": read(\"id\")\n}, null);",
+      "expected": {
+        "html": "<b id=\"id:value\">is:value</b>",
+        "events": [
+          [
+            "tag",
+            true
+          ],
+          [
+            "prop",
+            "is"
+          ],
+          [
+            "prop",
+            "id"
+          ],
+          [
+            "function",
+            "is:value",
+            "id:value"
+          ]
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "direct-registered-string",
+      "kind": "string",
+      "markup": "<registry.Current is={read(\"is\")} id={read(\"id\")}/>",
+      "source": "const App = () => <registry.Current is={read(\"is\")} id={read(\"id\")}/>;",
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(registry.Current, {\n  \"is\": read(\"is\"),\n  \"id\": read(\"id\")\n}, null);",
+      "expected": {
+        "html": "<Widget is=\"is:value\" id=\"id:value\"></Widget>",
+        "events": [
+          [
+            "tag",
+            true
+          ],
+          [
+            "prop",
+            "is"
+          ],
+          [
+            "prop",
+            "id"
+          ]
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "framework-second-binding",
+      "kind": "framework",
+      "markup": "<component is={read(\"is\")} is={choose()} id={read(\"id\")}/>",
+      "source": "const App = () => Vue.createVNode(Vue.resolveDynamicComponent(choose()), {is: read(\"is\"), id: read(\"id\")});",
+      "reference": "const App = () => Vue.createVNode(Vue.resolveDynamicComponent(choose()), {\n  is: read(\"is\"),\n  id: read(\"id\")\n});",
+      "expected": {
+        "html": "<i id=\"id:value\">is:value</i>",
+        "events": [
+          [
+            "selector"
+          ],
+          [
+            "prop",
+            "is"
+          ],
+          [
+            "prop",
+            "id"
+          ],
+          [
+            "registered",
+            "is:value",
+            "id:value"
+          ]
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "direct-in-vnode-slot-fallback",
+      "kind": "function",
+      "markup": "<Outer><registry.Current is={read(\"is\")} id={read(\"id\")}/></Outer>",
+      "source": "const App = () => <Outer><registry.Current is={read(\"is\")} id={read(\"id\")}/></Outer>;",
+      "reference": "import { createVNode as _createVNode, resolveComponent as _resolveComponent } from \"vue\";\nconst App = () => _createVNode(_resolveComponent(\"Outer\"), null, {\n  default: () => [_createVNode(registry.Current, {\n    \"is\": read(\"is\"),\n    \"id\": read(\"id\")\n  }, null)]\n});",
+      "expected": {
+        "html": "<article><b id=\"id:value\">is:value</b></article>",
+        "events": [
+          [
+            "tag",
+            true
+          ],
+          [
+            "prop",
+            "is"
+          ],
+          [
+            "prop",
+            "id"
+          ],
+          [
+            "function",
+            "is:value",
+            "id:value"
+          ]
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}
