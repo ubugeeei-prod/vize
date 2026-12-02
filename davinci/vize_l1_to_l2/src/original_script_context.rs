@@ -11,6 +11,9 @@ use vize_l1::embed::authored_program::AuthoredProgram;
 use vize_l2::analysis::script_context::{ScriptContextBinding, ScriptContextSource};
 use vize_l2::query::script::{DeclarationSyntaxError, ScriptDeclarationKind, ScriptDeclarations};
 
+mod admitted;
+pub use admitted::{AdmittedJavaScriptContext, NativeScriptContextError};
+
 /// Why an original script cannot provide the requested JavaScript context.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScriptContextError {
