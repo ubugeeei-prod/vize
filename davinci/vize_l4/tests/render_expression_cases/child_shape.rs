@@ -112,7 +112,7 @@ fn returned_element_children_match_pinned_babel_before_renderer_normalization() 
         let mut node = Command::new("node")
             .arg(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../tests/tooling/support/jsx-render-expression-child-shape.mjs"
+                "/../../tests/tooling/support/jsx-render-expression-child-shape.ts"
             ))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
