@@ -434,7 +434,13 @@
         "E0308"
       ],
       "message": "mismatched types",
-      "operation": "builder.region().element"
+      "operation": "builder.region().element",
+      "anchors": [
+        {
+          "context": "builder.region().element(\"x\", Namespace::Html, raw, Span::new(0, 0), |_, _| {});",
+          "token": "raw"
+        }
+      ]
     },
     {
       "id": "ordinary-cannot-restore-view",
@@ -447,7 +453,13 @@
         "E0599"
       ],
       "message": "no method named",
-      "operation": "ordinary.view"
+      "operation": "ordinary.view",
+      "anchors": [
+        {
+          "context": "ordinary.view();",
+          "token": "view"
+        }
+      ]
     },
     {
       "id": "complete-borrow-is-immutable",
@@ -460,7 +472,13 @@
         "E0596"
       ],
       "message": "cannot borrow",
-      "operation": "complete.template().root().ops.clear"
+      "operation": "complete.template().root().ops.clear",
+      "anchors": [
+        {
+          "context": "complete.template().root().ops.clear();",
+          "token": "ops"
+        }
+      ]
     },
     {
       "id": "retained-slot-cannot-outlive-conversion",
@@ -473,7 +491,13 @@
         "E0505"
       ],
       "message": "cannot move out",
-      "operation": "complete.into_parts"
+      "operation": "complete.into_parts",
+      "anchors": [
+        {
+          "context": "let parts = complete.into_parts();",
+          "token": "complete"
+        }
+      ]
     },
     {
       "id": "retained-slot-cannot-survive-replacement",
@@ -486,7 +510,13 @@
         "E0506"
       ],
       "message": "cannot assign",
-      "operation": "complete = SemanticBuilder"
+      "operation": "complete = SemanticBuilder",
+      "anchors": [
+        {
+          "context": "complete = SemanticBuilder::new(&arena, \"\").unwrap().finish().unwrap();",
+          "token": "complete"
+        }
+      ]
     },
     {
       "id": "finish-refuses-arbitrary-parts",
@@ -499,7 +529,13 @@
         "E0061"
       ],
       "message": "takes 0 arguments",
-      "operation": "finish(parts)"
+      "operation": "finish(parts)",
+      "anchors": [
+        {
+          "context": "SemanticBuilder::new(&arena, \"\").unwrap().finish(parts);",
+          "token": "finish"
+        }
+      ]
     },
     {
       "id": "closed-header-cannot-be-forged",
@@ -512,7 +548,13 @@
         "E0451"
       ],
       "message": "private",
-      "operation": "ClosedTextHeader {"
+      "operation": "ClosedTextHeader {",
+      "anchors": [
+        {
+          "context": "let observation = ClosedTextHeader { actual: todo!() };",
+          "token": "actual"
+        }
+      ]
     },
     {
       "id": "observed-owner-is-immutable",
@@ -525,7 +567,13 @@
         "E0596"
       ],
       "message": "cannot borrow",
-      "operation": "closed.element().unwrap().attributes.clear"
+      "operation": "closed.element().unwrap().attributes.clear",
+      "anchors": [
+        {
+          "context": "        closed.element().unwrap().attributes.clear();",
+          "token": "attributes"
+        }
+      ]
     },
     {
       "id": "observed-borrow-cannot-escape",
@@ -538,7 +586,13 @@
         "E0521"
       ],
       "message": "borrowed data escapes",
-      "operation": "retained = closed.element"
+      "operation": "retained = closed.element",
+      "anchors": [
+        {
+          "context": "        retained = closed.element();",
+          "token": "closed"
+        }
+      ]
     },
     {
       "id": "rooted-slot-cannot-be-forged",
@@ -551,7 +605,17 @@
         "E0451"
       ],
       "message": "private",
-      "operation": "TextSlot {"
+      "operation": "TextSlot {",
+      "anchors": [
+        {
+          "context": "let slot = TextSlot { root: complete.view(), actual: &foreign };",
+          "token": "root"
+        },
+        {
+          "context": "let slot = TextSlot { root: complete.view(), actual: &foreign };",
+          "token": "actual"
+        }
+      ]
     }
   ],
   "positive": "use vize_l0::{Allocator, Span, js_string::JsStringValue};\nuse vize_l2::{artifact::L2Template, attribute_text::{SemanticBuilder, AttributeTextValue}, op::Namespace};\nfn main() {\n    let arena = Allocator::new();\n    let mut builder = SemanticBuilder::new(&arena, \"\").unwrap();\n    let mut attrs = builder.attributes();\n    attrs.text(\"x\", \"&amp;\", JsStringValue::Utf8(\"&\"), Span::new(0, 0));\n    let observed = core::cell::Cell::new(0);\n    builder.region().element_observed(\"x\", Namespace::Html, attrs, Span::new(0, 0),\n        |region, _| {\n            let attrs = region.attributes();\n            region.component_observed(\"Child\", attrs, Span::new(0, 0), |_, _| {}, |closed| {\n                assert!(closed.component().is_some());\n                assert!(closed.element().is_none());\n                observed.set(observed.get() + 1);\n            }).unwrap();\n        }, |closed| {\n            assert!(closed.element().is_some());\n            assert!(closed.component().is_none());\n            observed.set(observed.get() + 1);\n        }).unwrap();\n    let complete = builder.finish().unwrap();\n    assert_eq!(observed.get(), 2);\n    {\n        let slot = complete.view().region().ops().next().unwrap().header().unwrap().attributes().next().unwrap();\n        assert_eq!(slot.value(), AttributeTextValue::Text(JsStringValue::Utf8(\"&\")));\n        assert_eq!(slot.attribute().value, Some(\"&amp;\"));\n    }\n    let ordinary = L2Template::try_new(complete.into_parts()).unwrap();\n    assert_eq!(ordinary.node_count(), 2);\n    let mut replacement = SemanticBuilder::new(&arena, \"\").unwrap().finish().unwrap();\n    { assert_eq!(replacement.view().region().ops().count(), 0); }\n    replacement = SemanticBuilder::new(&arena, \"\").unwrap().finish().unwrap();\n    assert_eq!(replacement.view().region().ops().count(), 0);\n}\n",

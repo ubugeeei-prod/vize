@@ -12,6 +12,7 @@ const BASE_TREE = "f3acb5eab85933160eafb049f044261ac3e4e519";
 const HEAD = "0ac919354085e686c71c6c08a63b145704e8ad24";
 const HEAD_TREE = "00bfcef394ee2311ec503e40483968ca3f5c57d2";
 const CLOSED_PARENT = "6d794f6c5f7e9810e0b967341c04a9e968db8dae";
+const ORIGINAL_CONTRACT_IDENTITY = "2e4e47011e2b073743419403757b7691b6fbee584a1d14f7ba4206c991fa295e";
 const ALLOWED = [
   "davinci/vize_l0/src/js_string.rs", "davinci/vize_l0/src/js_string/tests.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx.rs", "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted.rs",
@@ -22,17 +23,26 @@ const ALLOWED = [
   "davinci/vize_l2/src/attribute_text.rs", "davinci/vize_l2/src/lib.rs", "docs/davinci/plan/storage-inventory.tsv",
 ];
 interface UnitPlan { source: string; prefix: string; sourceSha256: string; tests: { name: string; attributes: string[]; ignored: boolean }[] }
-interface Negative { id: string; source: string; sourceLine: number; sourceSha256: string; snippet: string; snippetSha256: string; codes: string[]; message: string; operation: string }
+interface SourceAnchor { context: string; token: string }
+interface Negative { id: string; source: string; sourceLine: number; sourceSha256: string; snippet: string; snippetSha256: string; codes: string[]; message: string; operation: string; anchors: SourceAnchor[] }
 interface Plan { units: UnitPlan[]; negative: Negative[]; positive: string; positiveSha256: string }
-interface Diagnostic { level: string; message: string; code: string | null; spans: { file: string; primary: boolean; text: string[] }[] }
+interface DiagnosticSpan {
+  file: string; primary: boolean; byteStart: number; byteEnd: number;
+  lineStart: number; lineEnd: number; columnStart: number; columnEnd: number;
+  text: { text: string; highlightStart: number; highlightEnd: number }[];
+}
+interface Diagnostic { level: string; message: string; code: string | null; spans: DiagnosticSpan[] }
 function parsePlan(raw: JsonValue): Plan {
   const p = object(raw); assert.equal(p.head, HEAD);
+  const originalIdentity = { ...p, negative: array(p.negative).map((raw) => { const row = { ...object(raw) }; delete row.anchors; return row; }) };
+  assert.equal(sha256(JSON.stringify(originalIdentity)), ORIGINAL_CONTRACT_IDENTITY, "original52 names/10 snippets/codes/positive contract changed");
   const units = array(p.units).map((raw) => { const r = object(raw); return {
     source: string(r.source), prefix: string(r.prefix), sourceSha256: string(r.sourceSha256),
     tests: array(r.tests).map((raw) => { const t = object(raw); assert(typeof t.ignored === "boolean"); return { name: string(t.name), attributes: array(t.attributes).map(string), ignored: t.ignored }; }),
   }; });
   const negative = array(p.negative).map((raw) => { const r = object(raw); return {
     id: string(r.id), source: string(r.source), sourceLine: number(r.sourceLine), sourceSha256: string(r.sourceSha256), snippet: string(r.snippet), snippetSha256: string(r.snippetSha256), codes: array(r.codes).map(string), message: string(r.message), operation: string(r.operation),
+    anchors: array(r.anchors).map((raw) => { const a = object(raw); return { context: string(a.context), token: string(a.token) }; }),
   }; });
   const plan = { units, negative, positive: string(p.positive), positiveSha256: string(p.positiveSha256) };
   assert.equal(units.length, 8); assert.equal(units.flatMap((r) => r.tests).length, 52);
@@ -48,11 +58,50 @@ function diagnostics(stderr: string): Diagnostic[] {
     const r = object(JSON.parse(line));
     const code = r.code === null ? null : string(object(r.code).code);
     return { level: string(r.level), message: string(r.message), code,
-      spans: array(r.spans).map((raw) => { const s = object(raw); assert(typeof s.is_primary === "boolean"); return { file: string(s.file_name), primary: s.is_primary, text: array(s.text).map((raw) => string(object(raw).text)) }; }),
+      spans: array(r.spans).map((raw) => {
+        const s = object(raw); assert(typeof s.is_primary === "boolean");
+        return { file: string(s.file_name), primary: s.is_primary, byteStart: number(s.byte_start), byteEnd: number(s.byte_end),
+          lineStart: number(s.line_start), lineEnd: number(s.line_end), columnStart: number(s.column_start), columnEnd: number(s.column_end),
+          text: array(s.text).map((raw) => { const t = object(raw); return { text: string(t.text), highlightStart: number(t.highlight_start), highlightEnd: number(t.highlight_end) }; }),
+        };
+      }),
     };
   });
 }
-export function validateNegative(rows: Diagnostic[], source: string, intention: Pick<Negative, "codes" | "message" | "operation">): void {
+function sourcePosition(bytes: Buffer, offset: number): { line: number; column: number } {
+  assert(Number.isSafeInteger(offset) && offset >= 0 && offset <= bytes.length, "Rust byte coordinate is outside the generated source");
+  const prefix = new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, offset));
+  const lines = prefix.split("\n"), last = lines.at(-1); assert(last !== undefined);
+  return { line: lines.length, column: [...last].length + 1 };
+}
+function sourceAnchors(sourceText: string, definitions: SourceAnchor[]): { token: string; byteStart: number; byteEnd: number }[] {
+  assert(definitions.length > 0, "the contract has no explicit forbidden-token anchor");
+  return definitions.map((anchor) => {
+    assert(anchor.context.length > 0 && anchor.token.length > 0);
+    const contextAt = sourceText.indexOf(anchor.context); assert(contextAt >= 0);
+    assert.equal(sourceText.indexOf(anchor.context, contextAt + 1), -1, "anchor context is ambiguous");
+    const tokenAt = anchor.context.indexOf(anchor.token); assert(tokenAt >= 0);
+    assert.equal(anchor.context.indexOf(anchor.token, tokenAt + 1), -1, "anchor token is ambiguous");
+    const byteStart = Buffer.byteLength(sourceText.slice(0, contextAt + tokenAt));
+    return { token: anchor.token, byteStart, byteEnd: byteStart + Buffer.byteLength(anchor.token) };
+  });
+}
+function validateSpan(span: DiagnosticSpan, source: string, sourceText: string): void {
+  assert.equal(resolve(span.file), resolve(source), "primary error is not in the exact generated contract");
+  const bytes = Buffer.from(sourceText), start = sourcePosition(bytes, span.byteStart), end = sourcePosition(bytes, span.byteEnd);
+  assert(span.byteEnd > span.byteStart, "empty primary span cannot prove a forbidden token");
+  assert.equal(span.lineStart, start.line); assert.equal(span.columnStart, start.column);
+  assert.equal(span.lineEnd, end.line); assert.equal(span.columnEnd, end.column);
+  assert.equal(span.text.length, span.lineEnd - span.lineStart + 1, "Rust source-line inventory disagrees with its byte range");
+  const lines = sourceText.split("\n");
+  for (const [index, highlight] of span.text.entries()) {
+    const line = lines[span.lineStart - 1 + index]; assert(line !== undefined);
+    assert.equal(highlight.text, line, "Rust highlighted line is not the actual generated source");
+    assert.equal(highlight.highlightStart, index === 0 ? span.columnStart : 1);
+    assert.equal(highlight.highlightEnd, index === span.text.length - 1 ? span.columnEnd : [...line].length + 1);
+  }
+}
+export function validateNegative(rows: Diagnostic[], source: string, sourceText: string, intention: Pick<Negative, "codes" | "message" | "anchors">): void {
   const errors = rows.filter((r) => r.level === "error" && r.code !== null);
   assert(errors.length > 0, "no coded Rust error");
   const uncoded = rows.filter((r) => r.level === "error" && r.code === null);
@@ -60,33 +109,47 @@ export function validateNegative(rows: Diagnostic[], source: string, intention: 
   for (const row of uncoded) {
     const summary = /^aborting due to ([1-9][0-9]*) previous errors?(?:; [1-9][0-9]* warnings? emitted)?$/.exec(row.message);
     assert(summary && row.spans.length === 0, "unrelated uncoded Rust error");
-    assert.equal(Number(summary[1]), errors.length, "terminal error count disagrees with the coded diagnostics");
+    assert.equal(Number(summary[1]), errors.length, "terminal error count disagrees with coded diagnostics");
   }
   assert.deepEqual([...new Set(errors.map((r) => r.code))].sort(), [...intention.codes].sort(), "unrelated or missing Rust error code");
+  const anchors = sourceAnchors(sourceText, intention.anchors);
   for (const error of errors) {
     assert(error.message.includes(intention.message), "wrong Rust diagnostic meaning");
-    const primary = error.spans.filter((s) => s.primary);
-    assert(primary.length > 0 && primary.every((s) => resolve(s.file) === resolve(source)), "error is not rooted at the generated contract");
-    assert(primary.some((s) => s.text.some((line) => line.includes(intention.operation))), "intended forbidden operation did not cause the error");
+    const primary = error.spans.filter((s) => s.primary); assert(primary.length > 0);
+    for (const span of primary) {
+      validateSpan(span, source, sourceText);
+      assert(anchors.some((a) => span.byteStart <= a.byteStart && span.byteEnd >= a.byteEnd), "primary range highlights a different token on the forbidden-operation line");
+    }
+    for (const anchor of anchors) assert(primary.some((span) => span.byteStart <= anchor.byteStart && span.byteEnd >= anchor.byteEnd), "the actual forbidden token is outside every primary diagnostic range");
   }
 }
 function protocolControls(): void {
-  const source = "/tmp/exact-contract.rs", intention = { codes: ["E0505"], message: "cannot move out", operation: "complete.into_parts" };
-  const valid: Diagnostic[] = [{ level: "error", code: "E0505", message: "cannot move out of complete because it is borrowed", spans: [{ file: source, primary: true, text: ["let parts = complete.into_parts();"] }] }];
-  const first = valid[0]; assert(first);
-  validateNegative(valid, source, intention);
-  validateNegative([...valid, { level: "error", code: null, message: "aborting due to 1 previous error; 2 warnings emitted", spans: [] }], source, intention);
-  assert.throws(() => validateNegative([], source, intention));
-  assert.throws(() => validateNegative([{ ...first, code: "E0432" }], source, intention));
-  assert.throws(() => validateNegative([{ ...first, message: "other failure" }], source, intention));
-  assert.throws(() => validateNegative([{ ...first, spans: [{ file: "/tmp/foreign.rs", primary: true, text: ["complete.into_parts"] }] }], source, intention));
-  assert.throws(() => validateNegative([{ ...first, spans: [{ file: source, primary: true, text: ["unrelated()"] }] }], source, intention));
-  assert.throws(() => validateNegative([...valid, { ...first, code: "E0432" }], source, intention));
-  assert.throws(() => validateNegative([...valid, { level: "error", code: null, message: "unrelated uncoded error", spans: [] }], source, intention));
-  assert.throws(() => validateNegative([...valid, { level: "error", code: null, message: "aborting due to 2 previous errors", spans: [] }], source, intention));
+  const source = "/tmp/exact-contract.rs", sourceText = "fn main() { let parts = complete.into_parts(); }\n";
+  const intention = { codes: ["E0505"], message: "cannot move out", anchors: [{ context: "let parts = complete.into_parts();", token: "complete" }] };
+  const tokenStart = sourceText.indexOf("complete"), tokenEnd = tokenStart + "complete".length;
+  const span: DiagnosticSpan = { file: source, primary: true, byteStart: tokenStart, byteEnd: tokenEnd, lineStart: 1, lineEnd: 1, columnStart: tokenStart + 1, columnEnd: tokenEnd + 1,
+    text: [{ text: sourceText.trimEnd(), highlightStart: tokenStart + 1, highlightEnd: tokenEnd + 1 }] };
+  const first: Diagnostic = { level: "error", code: "E0505", message: "cannot move out of complete because it is borrowed", spans: [span] };
+  const valid = [first];
+  validateNegative(valid, source, sourceText, intention);
+  validateNegative([...valid, { level: "error", code: null, message: "aborting due to 1 previous error; 2 warnings emitted", spans: [] }], source, sourceText, intention);
+  const reject = (rows: Diagnostic[]): void => { assert.throws(() => validateNegative(rows, source, sourceText, intention)); };
+  reject([]); reject([{ ...first, code: "E0432" }]); reject([{ ...first, message: "other failure" }]);
+  reject([{ ...first, spans: [{ ...span, file: "/tmp/foreign.rs" }] }]);
+  reject([...valid, { ...first, code: "E0432" }]);
+  reject([...valid, { level: "error", code: null, message: "unrelated uncoded error", spans: [] }]);
+  reject([...valid, { level: "error", code: null, message: "aborting due to 2 previous errors", spans: [] }]);
+  const wrongStart = sourceText.indexOf("parts"), wrongEnd = wrongStart + "parts".length;
+  // Same code, message, file and exact full source line, but the highlighted
+  // token is 'parts'. The old whole-line containment check accepted this.
+  reject([{ ...first, spans: [{ ...span, byteStart: wrongStart, byteEnd: wrongEnd, columnStart: wrongStart + 1, columnEnd: wrongEnd + 1,
+    text: [{ text: sourceText.trimEnd(), highlightStart: wrongStart + 1, highlightEnd: wrongEnd + 1 }] }] }]);
+  reject([{ ...first, spans: [{ ...span, text: [{ text: sourceText.trimEnd(), highlightStart: wrongStart + 1, highlightEnd: wrongEnd + 1 }] }] }]);
+  reject([{ ...first, spans: [{ ...span, byteStart: tokenStart + 1 }] }]);
+  reject([{ ...first, spans: [{ ...span, text: [{ text: "unrelated line", highlightStart: tokenStart + 1, highlightEnd: tokenEnd + 1 }] }] }]);
 }
 async function main(): Promise<void> {
-  if (process.argv.includes("--protocol-controls")) { protocolControls(); console.log("diagnostic validator:2positive/8negative controls passed"); return; }
+  if (process.argv.includes("--protocol-controls")) { protocolControls(); console.log("diagnostic validator:2positive/11negative controls passed"); return; }
   const root = resolve(required("GITHUB_WORKSPACE")), source = join(root, "head"), out = join(root, "l2-text-custody");
   const jobStartedSeconds = Number(required("VIZE_QUALIFICATION_STARTED_SECONDS"));
   assert(Number.isSafeInteger(jobStartedSeconds) && jobStartedSeconds > 0);
@@ -132,6 +195,7 @@ async function main(): Promise<void> {
       const lines = actual.split("\n"); assert.match(lines[negative.sourceLine - 2] ?? "", /\/\/\/ ```compile_fail/);
       const snippet = lines.slice(negative.sourceLine - 1).slice(0, negative.snippet.trimEnd().split("\n").length).map((line) => line.replace(/^\s*\/\/\/ ?/, "")).join("\n") + "\n";
       assert.equal(snippet, negative.snippet); assert.equal(sha256(snippet), negative.snippetSha256); assert(snippet.includes(negative.operation));
+      sourceAnchors(`fn main() {\n${snippet}}\n`, negative.anchors);
     }
     const semanticDocs = git("semantic-doc-count", ["show", `${HEAD}:davinci/vize_l2/src/artifact/builder/semantic.rs`]);
     const textDocs = git("text-doc-count", ["show", `${HEAD}:davinci/vize_l2/src/attribute_text.rs`]);
@@ -191,8 +255,8 @@ async function main(): Promise<void> {
       const path = join(controls, `${negative.id}.rs`); writeFileSync(path, `fn main() {\n${negative.snippet}}\n`);
       const result = command(`negative-${negative.id}`, ["rustc", ...rustcBase, "--crate-name", negative.id.replaceAll("-", "_"), path, "-o", join(controls, negative.id)], env);
       assert.equal(result.status, 1, "negative contract must fail compilation with a retained Rust error");
-      const rows = diagnostics(result.stderr); validateNegative(rows, path, negative); assert(!existsSync(join(controls, negative.id)), "negative contract produced an executable");
-      negatives.push({ id: negative.id, source: path, sourceSha256: sha256(readFileSync(path)), expectedCodes: negative.codes, diagnostics: rows }); save();
+      const rows = diagnostics(result.stderr); validateNegative(rows, path, readFileSync(path, "utf8"), negative); assert(!existsSync(join(controls, negative.id)), "negative contract produced an executable");
+      negatives.push({ id: negative.id, source: path, sourceSha256: sha256(readFileSync(path)), expectedCodes: negative.codes, expectedAnchors: sourceAnchors(readFileSync(path, "utf8"), negative.anchors), diagnostics: rows }); save();
     });
     assert.equal(negatives.length, 10, "not every exact diagnostic contract passed");
     assert.equal(failures.length, 0, JSON.stringify(failures)); receipt.outcome = "passed";
