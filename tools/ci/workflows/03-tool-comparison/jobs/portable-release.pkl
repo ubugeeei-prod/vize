@@ -1,0 +1,48 @@
+import "../../../lib/Actions.pkl" as ci
+
+name = "Public npm portable lanes (${{ matrix.os }})"
+`if` = "${{ github.event_name == 'workflow_dispatch' && inputs.public_version != '' }}"
+`runs-on` = "${{ matrix.runner }}"
+`timeout-minutes` = 35
+permissions { contents = "read" }
+strategy {
+  `fail-fast` = false
+  matrix {
+    include = new Listing {
+      new Dynamic { os = "macos"; runner = ci.macos }
+      new Dynamic { os = "windows"; runner = ci.windows }
+    }
+  }
+}
+steps = new Listing {
+  new Dynamic {
+    name = "Checkout benchmark harness"
+    uses = ci.checkout
+    with { ref = "${{ github.workflow_sha }}" }
+  }
+  new Dynamic {
+    uses = ci.setupNode
+    with {
+      `node-version-file` = "package.json"
+      `package-manager-cache` = false
+    }
+  }
+  new Dynamic {
+    name = "Measure the exact public release without source builds"
+    env {
+      VIZE_PUBLIC_VERSION = "${{ inputs.public_version }}"
+      VIZE_PORTABLE_RUNNER = "${{ matrix.runner }}"
+    }
+    run = "node tools/benchmarks/scripts/portable-release-ci.mjs"
+  }
+  new Dynamic {
+    name = "Upload portable measurements and npm lock"
+    uses = ci.uploadArtifact
+    with {
+      name = "portable-public-${{ matrix.os }}"
+      path = "portable-public-results.json*"
+      `if-no-files-found` = "error"
+      `retention-days` = 30
+    }
+  }
+}

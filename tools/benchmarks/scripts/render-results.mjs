@@ -46,7 +46,11 @@ export function rerenderData(data) {
     // The fairness notes explain what the published ratios mean, so they are a
     // rendering decision too: leaving the recorded copy in place would let the
     // artifact describe a comparison the re-derived surfaces no longer make.
-    fairness: buildFairnessNotes(data.input.fileCount),
+    fairness: buildFairnessNotes(data.input.fileCount).filter(
+      (note) =>
+        data.surfaces.some((surface) => surface.id === "vite-dev-start") ||
+        !note.startsWith("Vite dev rows"),
+    ),
     surfaces: data.surfaces.map((surface) => {
       const engineClasses = ENGINE_CLASSES_BY_SURFACE[surface.id] ?? surface.engineClasses;
       // Drop the fields createSurface derives so a stale value from an older

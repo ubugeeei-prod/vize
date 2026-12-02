@@ -28,7 +28,10 @@ function median(runs) {
 }
 
 /** Validate recorded work and provenance without manufacturing replacement measurements. */
-export function validatePublishedSnapshot(input) {
+export function validatePublishedSnapshot(
+  input,
+  { requireDev = input?.surfaces?.some((s) => s.id.startsWith("vite-dev-")) } = {},
+) {
   requireValue(
     input?.schemaVersion === 1 && input.kind === "tool-comparison",
     "unsupported artifact",
@@ -75,20 +78,23 @@ export function validatePublishedSnapshot(input) {
     new Set(input.surfaces.map((s) => s.id)).size === input.surfaces.length,
     "duplicate surface",
   );
-  for (const id of REQUIRED_SURFACES)
+  if (requireDev)
+    requireValue(
+      input.surfaces.some((s) => s.id === "musea"),
+      "missing musea surface",
+    );
+  for (const id of REQUIRED_SURFACES.filter((id) => requireDev || !id.startsWith("vite-dev-")))
     requireValue(
       input.surfaces.some((s) => s.id === id),
       `missing ${id} surface`,
     );
   const outputs = input.surfaces.find((s) => s.id === "vite-dev-type-edit")?.outputsCarryingEdit;
-  for (const id of ["vite-plugin-vue", "vize-vite-plugin"]) {
+  for (const id of requireDev ? ["vite-plugin-vue", "vize-vite-plugin"] : []) {
     const counts = outputs?.[id];
     requireValue(
       Number.isInteger(counts?.outputs) &&
         counts.outputs > 0 &&
-        [counts.client, counts.ssr].every(
-          (n) => Number.isInteger(n) && n >= 0 && n <= counts.outputs,
-        ),
+        [counts.client, counts.ssr].every((n) => n === counts.outputs),
       `missing vite-dev-type-edit/${id} outputs carrying the edit`,
     );
   }
@@ -106,7 +112,7 @@ export function validatePublishedSnapshot(input) {
       surface.variants.some((v) => v.id === surface.vizeMaxId),
       `missing ${surface.id} Vize lane`,
     );
-    if (REQUIRED_SURFACES.includes(surface.id)) {
+    if (REQUIRED_SURFACES.includes(surface.id) && !surface.id.endsWith("-hook")) {
       requireValue(
         surface.primarySpeedup > 0 && Number.isFinite(surface.primarySpeedup),
         `missing ${surface.id} measured baseline`,
@@ -116,7 +122,9 @@ export function validatePublishedSnapshot(input) {
       requireValue(
         Array.isArray(variant.runs) &&
           variant.runs.length === data.settings.runs &&
-          variant.runs.every((ms) => Number.isFinite(ms) && ms > 0),
+          variant.runs.every(
+            (ms) => Number.isFinite(ms) && (ms > 0 || (ms === 0 && surface.id.endsWith("-hook"))),
+          ),
         `invalid ${surface.id}/${variant.id} samples`,
       );
       requireValue(

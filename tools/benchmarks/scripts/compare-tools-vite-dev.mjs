@@ -68,8 +68,7 @@ function median(values) {
 /**
  * A run that did not see its edits, or whose one-component edit is not served,
  * measured nothing worth publishing; fail the lane instead of ranking it.
- * Outputs that miss the shared type edit are a published result, not a
- * failure: they are reported beside the timings.
+ * Every requested client and SSR output must carry the shared type edit.
  */
 export function assertViteDevRun(run, label) {
   for (const [name, step] of [
@@ -83,9 +82,18 @@ export function assertViteDevRun(run, label) {
   if (run.componentEdit.clientCarrying !== 1 || run.componentEdit.ssrCarrying !== 1) {
     throw new Error(`vite-dev: ${label} served a stale component after its edit`);
   }
+  if (
+    run.typeEdit.outputs <= 0 ||
+    run.typeEdit.clientCarrying !== run.typeEdit.outputs ||
+    run.typeEdit.ssrCarrying !== run.typeEdit.outputs
+  ) {
+    throw new Error(
+      `vite-dev: ${label} served a stale shared type after its edit: ${JSON.stringify(run.typeEdit)}`,
+    );
+  }
   for (const step of VITE_DEV_STEPS) {
     const value = step.pick(run);
-    if (!Number.isFinite(value) || value < 0) {
+    if (!Number.isFinite(value) || value < 0 || (value === 0 && !step.id.endsWith("-hook"))) {
       throw new Error(`vite-dev: ${label} ${step.id} is not a duration: ${value}`);
     }
   }
@@ -101,14 +109,14 @@ export function buildViteDevSurfaces(runsByVariant, components = VITE_DEV_COMPON
       files: components,
       bytes: 0,
       variants: variants.map((variant) => {
-        // A hook that finishes in under a microsecond still ran; keep it positive.
-        const runs = runsByVariant[variant.id].map((run) => Math.max(step.pick(run), 0.001));
+        const runs = runsByVariant[variant.id].map((run) => step.pick(run));
         return {
           id: variant.id,
           label: variant.label,
           medianMs: median(runs),
           runs,
           throughput: "n/a",
+          ...(step.id === "vite-dev-start" ? { devRuns: runsByVariant[variant.id] } : {}),
         };
       }),
       baselineId: BASELINE.id,
@@ -152,7 +160,7 @@ function runServer(benchDir, projectDir, env, components) {
     {
       cwd: projectDir,
       encoding: "utf8",
-      env: { ...process.env, ...env },
+      env: { ...process.env, NODE_ENV: "development", ...env },
       maxBuffer: 16 * 1024 * 1024,
       timeout: 10 * 60 * 1000,
     },
@@ -199,6 +207,9 @@ export function measureViteDevSurfaces(rootDir, options) {
     const run = runServer(benchDir, projectDir, env, components);
     rmSync(projectDir, { recursive: true, force: true });
     assertViteDevRun(run, variant.label);
+    if (variant.compiler === "vize" && !run.firstLoad.componentUrl.includes("?vue&vize")) {
+      throw new Error("vite-dev: Vize must request the transformed ?vue&vize SFC URL");
+    }
     return run;
   };
   for (let i = 0; i < options.warmups; i++) {

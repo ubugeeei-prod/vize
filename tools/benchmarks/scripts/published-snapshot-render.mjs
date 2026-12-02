@@ -99,6 +99,7 @@ function versusBaseline(ratio) {
 /** Every dev-server step with both sides, including the steps where Vize is slower. */
 export function viteDevTable(data) {
   const surfaces = VITE_DEV_IDS.map((id) => data.surfaces.find((surface) => surface.id === id));
+  if (surfaces.every((s) => !s)) return "";
   const rows = surfaces.map((s) => [
     s.label.replace(/^Vite dev: (.)/u, (_, first) => first.toUpperCase()),
     formatMs(getVariant(s, s.baselineId).medianMs),
@@ -143,7 +144,7 @@ export function readmeSection(data) {
     "## Benchmarks",
     provenance(data, "en"),
     table(["Surface", "Files", "Existing tool", "Existing", "Vize", "Speedup"], rows),
-    viteDevTable(data),
+    ...(data.surfaces.some((s) => s.id === "vite-dev-start") ? [viteDevTable(data)] : []),
     typecheckTable(data.surfaces.find((surface) => surface.id === "check")),
     SNAPSHOT_LOCALES.en.note,
     `Nuxt measures the entire build pipeline, not isolated SFC compilation. Most build work is shared by both variants. Its ratio is ${formatSpeedup(nuxt.primarySpeedup)}; a ratio below 1 means Vize was slower in this run.`,
@@ -261,15 +262,17 @@ export function viteSection(data, locale) {
           `**${s.primarySpeedup.toFixed(1)}x**`,
         ],
         // Dev-server steps, each ranked the same way; below 1 means Vize was slower.
-        ...VITE_DEV_IDS.map((id) => {
-          const dev = data.surfaces.find((surface) => surface.id === id);
-          return [
-            surfaceLabel(dev, locale),
-            formatMs(getVariant(dev, dev.baselineId).medianMs),
-            formatMs(getVariant(dev, dev.vizeMaxId).medianMs),
-            formatSpeedup(dev.primarySpeedup),
-          ];
-        }),
+        ...VITE_DEV_IDS.filter((id) => data.surfaces.some((surface) => surface.id === id)).map(
+          (id) => {
+            const dev = data.surfaces.find((surface) => surface.id === id);
+            return [
+              surfaceLabel(dev, locale),
+              formatMs(getVariant(dev, dev.baselineId).medianMs),
+              formatMs(getVariant(dev, dev.vizeMaxId).medianMs),
+              formatSpeedup(dev.primarySpeedup),
+            ];
+          },
+        ),
       ],
     ),
     `[${t.full}](./performance-blacksmith.md)`,

@@ -36,9 +36,11 @@ if (!Number.isInteger(count) || count <= 0) {
 }
 const viteEntry = process.env.VITE_DEV_BENCH_VITE;
 if (!viteEntry) throw new Error("vite-dev-bench: VITE_DEV_BENCH_VITE is not set");
+// Vite build mutates the parent environment; these are development servers.
+process.env.NODE_ENV = "development";
 const { createServer } = await import(viteEntry);
 
-const elapsed = (start) => Number((performance.now() - start).toFixed(3));
+const elapsed = (start) => performance.now() - start;
 const hotCalls = (globalThis.__viteDevBenchHotCalls ??= []);
 
 const startedAt = performance.now();
@@ -54,13 +56,16 @@ const { client, ssr } = server.environments;
 const requestAll = async (environment, urls) => {
   const at = performance.now();
   const results = await Promise.all(urls.map((url) => environment.transformRequest(url)));
+  if (results.some((result) => !result?.code)) {
+    throw new Error(`vite-dev-bench: ${environment.name} served an empty module`);
+  }
   return { ms: elapsed(at), results };
 };
 
 /** The component URLs the transformed `app.ts` imports, indexed by component. */
 const importedComponentUrls = async (environment) => {
   const app = await environment.moduleGraph.getModuleByUrl("/src/app.ts");
-  const urls = new Array(count);
+  const urls = Array.from({ length: count });
   for (const imported of app?.importedModules ?? []) {
     const index = /\/src\/components\/Item(\d+)\.vue(?:\?|$)/u.exec(imported.url)?.[1];
     if (index != null) urls[Number(index)] = imported.url;
@@ -93,7 +98,7 @@ const firstLoad = {
 const nextChange = () =>
   Promise.race([
     new Promise((resolve) => server.watcher.prependOnceListener("change", () => resolve(true))),
-    sleep(WATCH_TIMEOUT_MS).then(() => false),
+    sleep(WATCH_TIMEOUT_MS, undefined, { ref: false }).then(() => false),
   ]);
 
 const edit = async (file, change, pick, marker) => {
@@ -113,10 +118,10 @@ const edit = async (file, change, pick, marker) => {
   const result = {
     sawChange,
     hookCalls: hooks.length,
-    hookMs: Number(hooks.reduce((sum, call) => sum + call.ms, 0).toFixed(3)),
+    hookMs: hooks.reduce((sum, call) => sum + call.ms, 0),
     clientMs: clientRequests.ms,
     ssrMs: ssrRequests.ms,
-    servedMs: Number((clientRequests.ms + ssrRequests.ms).toFixed(3)),
+    servedMs: clientRequests.ms + ssrRequests.ms,
     outputs: clientUrls.length,
     clientCarrying: carrying(clientRequests.results),
     ssrCarrying: carrying(ssrRequests.results),
@@ -125,6 +130,15 @@ const edit = async (file, change, pick, marker) => {
   writeFileSync(file, original);
   result.sawRestore = await restored;
   await sleep(SETTLE_MS);
+  for (const [environment, urls] of [
+    [client, clientUrls],
+    [ssr, ssrUrls],
+  ]) {
+    const restoredOutputs = await requestAll(environment, urls);
+    if (carrying(restoredOutputs.results) !== 0) {
+      throw new Error(`vite-dev-bench: ${environment.name} served a stale restored edit`);
+    }
+  }
   return result;
 };
 

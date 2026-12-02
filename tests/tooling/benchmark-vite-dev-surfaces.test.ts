@@ -19,7 +19,7 @@ function run(overrides: { start: number; edit: number; typeClient?: number }) {
     componentEdit: {
       sawChange: true,
       sawRestore: true,
-      hookMs: 0,
+      hookMs: 0.0004,
       servedMs: overrides.edit,
       outputs: 1,
       clientCarrying: 1,
@@ -61,9 +61,9 @@ test("every dev-server step is published with both sides, slower steps included"
     ],
   );
   assert.equal(start.primarySpeedup, 110 / 210);
-  // A hook that rounds to nothing still ran: the sample stays positive.
+  // Preserve sub-microsecond samples instead of inventing a minimum duration.
   const hook = surfaces.find((surface) => surface.id === "vite-dev-edit-hook");
-  assert.ok(hook.variants.every((variant) => variant.runs.every((ms: number) => ms > 0)));
+  assert.ok(hook.variants.every((variant) => variant.runs.every((ms: number) => ms === 0.0004)));
   const typeEdit = surfaces.at(-1);
   assert.deepEqual(typeEdit.outputsCarryingEdit["vite-plugin-vue"], {
     client: 3,
@@ -86,14 +86,19 @@ test("every dev-server step is published with both sides, slower steps included"
 
 test("a run that misses an edit or serves a stale component fails the lane", () => {
   assert.doesNotThrow(() => assertViteDevRun(run({ start: 1, edit: 1 }), "vize"));
+  const zeroHook = run({ start: 1, edit: 1 });
+  zeroHook.componentEdit.hookMs = 0;
+  assert.doesNotThrow(() => assertViteDevRun(zeroHook, "vize"));
   const unseen = run({ start: 1, edit: 1 });
   unseen.typeEdit.sawChange = false;
   assert.throws(() => assertViteDevRun(unseen, "vize"), /did not report the edit/u);
   const stale = run({ start: 1, edit: 1 });
   stale.componentEdit.ssrCarrying = 0;
   assert.throws(() => assertViteDevRun(stale, "vize"), /stale component/u);
-  // Type-edit outputs that miss the edit are published, not rejected.
-  assert.doesNotThrow(() => assertViteDevRun(run({ start: 1, edit: 1, typeClient: 0 }), "vue"));
+  assert.throws(
+    () => assertViteDevRun(run({ start: 1, edit: 1, typeClient: 0 }), "vue"),
+    /stale shared type/u,
+  );
 });
 
 test("both compilers get the same project apart from the plugin", () => {
