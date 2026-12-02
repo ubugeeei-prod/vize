@@ -110,6 +110,19 @@ impl VdomOutput {
     }
 }
 
+/// An error in this producer-owned raw-child root cannot fall back to executable
+/// text containing unlowered JSX. Babel roots keep their existing unmarked role.
+pub(crate) fn has_child_admission_error(
+    root: &LoweredRoot<'_>,
+    diagnostics: &[JsxDiagnostic],
+) -> bool {
+    let span = root.root.loc.span;
+    root.vdom_value_children
+        && diagnostics.iter().any(|diagnostic| {
+            diagnostic.is_error() && span.start <= diagnostic.start && diagnostic.end <= span.end
+        })
+}
+
 /// Compile a JSX/TSX module into Vue VDOM render functions.
 pub fn compile_to_vdom(
     allocator: &Allocator,
@@ -170,6 +183,7 @@ pub(crate) fn compile_root_to_vdom<'a>(
     diagnostics: &mut Vec<JsxDiagnostic>,
     source: &'a str,
 ) -> VdomComponent {
+    let child_admission_error = has_child_admission_error(&lowered, diagnostics);
     let LoweredRoot {
         mut root,
         l2,
@@ -188,6 +202,18 @@ pub(crate) fn compile_root_to_vdom<'a>(
     // the codegen via `CodegenOptions.scope_id` below.
     let scoped_style =
         scoped_css.map(|css| build_scoped_style(component_name.as_deref(), css.as_str()));
+
+    if child_admission_error {
+        return VdomComponent {
+            component_name,
+            component_setup,
+            mode: mode.unwrap_or(JsxOutputMode::Vdom),
+            code: String::default(),
+            preamble: String::default(),
+            map: None,
+            scoped_style,
+        };
+    }
 
     let emit = match l2 {
         Ok(root) if root.native && root.features.has_render_exprs() => {

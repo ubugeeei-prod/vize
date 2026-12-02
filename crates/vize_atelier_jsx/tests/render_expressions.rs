@@ -118,4 +118,50 @@ fn unrepresented_render_expression_options_and_scopes_refuse_explicitly() {
         assert_eq!(output.components.len(), 1);
         assert_eq!(output.components[0].code(), "");
     }
+
+    // Already accepted scalar/structural roots retain both client dialects.
+    for compat in [
+        vize_atelier_jsx::JsxCompatMode::Native,
+        vize_atelier_jsx::JsxCompatMode::Babel,
+    ] {
+        for source in [
+            "const App = () => <p>{value}</p>;",
+            "const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;",
+        ] {
+            let allocator = Allocator::new();
+            let config = JsxCompileConfig {
+                compat,
+                ..Default::default()
+            };
+            let output = compile_jsx(&allocator, source, JsxLang::Jsx, &config);
+            assert!(!output.has_errors(), "{source}: {:?}", output.diagnostics);
+            assert!(!output.module_code().is_empty());
+            assert!(
+                output
+                    .components
+                    .iter()
+                    .all(|component| !component.code().is_empty())
+            );
+        }
+    }
+
+    // A disjoint valid root keeps its per-component packet. The invalid root
+    // still prevents publishing an executable module containing residual JSX.
+    let allocator = Allocator::new();
+    let source = "const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;";
+    let output = compile_jsx(
+        &allocator,
+        source,
+        JsxLang::Jsx,
+        &JsxCompileConfig::default(),
+    );
+    assert!(output.has_errors());
+    assert_eq!(output.module_code(), "");
+    assert!(!output.components[0].code().is_empty());
+    assert!(
+        output
+            .components
+            .iter()
+            .any(|component| component.code().is_empty())
+    );
 }
