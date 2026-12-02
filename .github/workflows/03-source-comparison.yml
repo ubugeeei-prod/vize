@@ -94,4 +94,4 @@ jobs:
       - name: Retain complete source-qualified observations
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with: { name: lsp-configuration-records-${{ github.run_id }}, path: record-profile, if-no-files-found: error, retention-days: 30 }
+        with: { name: "lsp-configuration-records-${{ github.run_id }}", path: record-profile, if-no-files-found: error, retention-days: 30 }
