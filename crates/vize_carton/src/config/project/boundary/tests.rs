@@ -89,6 +89,25 @@ fn every_four_directory_marker_state_preserves_root_and_observation_order() {
     }
 }
 
+#[test]
+fn a_source_without_a_parent_still_observes_the_workspace_once() {
+    let workspace = Path::new("/workspace");
+    for source in [Path::new(""), Path::new("/")] {
+        for typescript in [false, true] {
+            let mut observed = Vec::new();
+            let selected = ProjectModel::source_root_from_markers(source, workspace, |directory| {
+                observed.push(directory.to_path_buf());
+                ProjectRootMarkers {
+                    typescript,
+                    ..Default::default()
+                }
+            });
+            assert_eq!(selected, workspace);
+            assert_eq!(observed, vec![workspace.to_path_buf()]);
+        }
+    }
+}
+
 fn configuration_before(
     mut current: Option<&Path>,
     boundary: Option<&Path>,
