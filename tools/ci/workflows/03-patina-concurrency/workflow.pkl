@@ -1,29 +1,23 @@
 import "../../lib/Actions.pkl" as ci
 
 name = "Patina native concurrency"
-on {
-  pull_request {
-    types = List("opened", "synchronize", "reopened")
-    paths = List("npm/ui/scripts/source-quality/lint-sfc*", ".github/workflows/03-patina-concurrency.yml", "tools/ci/workflows/03-patina-concurrency/**")
-  }
-  workflow_dispatch {}
-}
+on { workflow_dispatch {} }
 permissions { contents = "read" }
 concurrency {
-  group = "patina-concurrency-${{ github.event.pull_request.number || github.run_id }}"
+  group = "patina-central-envelope-${{ github.run_id }}"
   `cancel-in-progress` = false
 }
 env {
-  SOURCE_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+  SOURCE_SHA = "${{ github.sha }}"
   CARGO_BUILD_JOBS = "12"
   CARGO_INCREMENTAL = "0"
   RUSTUP_TOOLCHAIN = "1.100.0"
+  NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
 }
 jobs {
   `native-concurrency` {
-    name = "Whole UI and exact native diagnostics"
-    `if` = "github.event_name == 'workflow_dispatch' || github.head_ref == 'perf/patina-native-concurrency'"
+    name = "One central envelope and two fixed native UI cohorts"
     `runs-on` = ci.linuxValidation
     `timeout-minutes` = 60
     steps = new Listing {
@@ -34,7 +28,6 @@ jobs {
           `persist-credentials` = false
         }
       }
-      ci.command("Fetch the exact original UI helper revision", "git fetch --no-tags --depth=1 origin c773ec34518e1eb325a48efa28cb49c8394ec1e9")
       new Dynamic { uses = "./.github/actions/cache-vp-bootstrap" }
       new Dynamic {
         uses = ci.setupVp121
@@ -46,6 +39,15 @@ jobs {
           `run-install` = false
         }
       }
+      ci.command("Stage reviewed measurement tools outside the source checkout", "node tools/ci/workflows/03-patina-concurrency/stage.ts \"$RUNNER_TEMP/patina-central-tools\"")
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          ref = "3ba0f8749cae0ef3894110ed8dcf9c90362549a4"
+          `persist-credentials` = false
+        }
+      }
+      ci.command("Fetch the qualified safe parent", "git fetch --no-tags --depth=1 origin 609a688ae09c01a52a3c2ffa22c2acef742691d1")
       ci.rust("1.100.0")
       new Dynamic {
         uses = "./.github/actions/setup-wild-http-recovery"
@@ -59,17 +61,15 @@ jobs {
         }
       }
       ci.command("Install the original UI conformance dependencies", "node tools/support/compat/github/install-js-checks.ts ui-conformance")
-      ci.command("Retain clean source and original native wrappers", "node tools/ci/workflows/03-patina-concurrency/observe.ts --prepare")
-      ci.command("Build the ordinary native library", "vp run --filter ./npm/native build:ci")
-      ci.command("Check worker environment policy", "node --test npm/ui/scripts/source-quality/lint-sfc.test.ts tools/ci/workflows/03-patina-concurrency/worker-policy.test.ts")
-      ci.command("Check native build custody", "node --test tools/ci/workflows/03-patina-concurrency/custody.test.ts")
-      ci.command("Compare original whole UI and complete native results", "node tools/ci/workflows/03-patina-concurrency/observe.ts")
+      ci.command("Run all original policy, custody and measurement negative controls", "node --test \"$RUNNER_TEMP/patina-central-tools/npm/ui/scripts/source-quality/lint-sfc.test.ts\" \"$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/worker-policy.test.ts\" \"$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/custody.test.ts\" \"$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/analysis.test.ts\" \"$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/observer-meter.test.ts\" \"$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/validation.test.ts\"")
+      ci.command("Strictly check the staged measurement tooling", "node_modules/@typescript/typescript-linux-x64/lib/tsc --ignoreConfig --noEmit --strict --skipLibCheck --allowJs --target esnext --module nodenext --allowImportingTsExtensions --types node --typeRoots \"$GITHUB_WORKSPACE/node_modules/@types\" \"$RUNNER_TEMP\"/patina-central-tools/tools/ci/workflows/03-patina-concurrency/*.ts")
+      ci.command("Execute the single reviewed central envelope and both fixed cohorts", "node \"$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/central-controller.ts\" --run-reviewed-protocol \"$RUNNER_TEMP/patina-central-${{ github.run_id }}-${{ github.run_attempt }}\"")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "always()"
         with {
-          name = "patina-concurrency-${{ github.run_id }}-${{ github.run_attempt }}"
-          path = "${{ runner.temp }}/patina-concurrency-${{ github.run_id }}-${{ github.run_attempt }}/"
+          name = "patina-central-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/patina-central-${{ github.run_id }}-${{ github.run_attempt }}/\n${{ runner.temp }}/patina-central-tools/"
           `retention-days` = 30
           `if-no-files-found` = "warn"
         }

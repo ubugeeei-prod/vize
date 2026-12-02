@@ -1,0 +1,119 @@
+{
+  "schema": "vize.patina-central-envelope.v1",
+  "status": "One central exception reviewed and authorized by root after17negative-control/policy/custody tests, strict TypeScript, actionlint and exact source/observer/safe-receipt checks; no automatic promotion",
+  "reviewedForDispatch": true,
+  "source": {
+    "provisionalBase": "23763f5d416a6355e3e27705f62647d785151bca",
+    "provisionalCandidate": "9795f06343d33f8e12632be110a96b397c020221",
+    "finalBase": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "finalCandidate": "3ba0f8749cae0ef3894110ed8dcf9c90362549a4",
+    "expectedRootCargoLockSha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+    "onlyVariantPath": "npm/ui/scripts/source-quality/lint-sfc.ts",
+    "candidateSha256": "fc6ce1241609efa11760e35a435bcdbe8aff9b2c458eca5186497b3c57d3e838",
+    "originalSha256": "473cda9f5d511e8d26b7a02dbeae27dc52c503a4cb11f0f241f24694d090ba7a",
+    "rule": "Actual clean derived commit from the reviewed safe base; no dirty131fe pretending to be a clean source.",
+    "variantTree": "beed384e8315fb1d1f037e9401bef6c6632aa998"
+  },
+  "historicalBaseline": {
+    "source": "131fe07e676455a547193101db2abb6a6e2d5d1c",
+    "run": 46928871905,
+    "job": 143631893188,
+    "artifact": 15634651274,
+    "artifactSha256": "205854214603f235a1729853f63c3a611ae568b32533b7d03f0413d19a853e06",
+    "nativeImageSha256": "61222736b8599349dd113eebacd39972e267c0cca65e2901bac63052fe01df52",
+    "result": "Native build0; UI check1 at menu-sub.vue updateSnapshot30000ms. Historical failure remains failed; it is not retried or relabeled."
+  },
+  "canonicalObserver": {
+    "native-fault-evidence.ts": "a20d1993a1a9880a555b9c2e1974e2a54c4f257eabecb8fd533aa6c6efdfd701",
+    "native-fault-core.ts": "30b1b7cebd88e01d9dce31f3b060bca4e44e723abcb893c9f41ab25e6e927712",
+    "native-fault-support.ts": "27d9a90f3a0ce3827fb84f591e3d4b32dec69f6452feb7df5341dcc657aeb473",
+    "native-fault-retention.ts": "b9f40f7dfd9d85bc89e4e9e4a072f2a60a5b769f9f8f5f8d5716c1050997f927",
+    "native-fault-resources.ts": "c75e13d0f0dfd3f28ee2860724384aba4cb3ea24cfc052ad94da88c6d2bd497b"
+  },
+  "environment": {
+    "NODE_OPTIONS": "--disable-warning=DEP0040 --disable-warning=DEP0169",
+    "CARGO_BUILD_JOBS": "12",
+    "CARGO_INCREMENTAL": "0",
+    "RUSTUP_TOOLCHAIN": "1.100.0",
+    "GOMAXPROCS": null,
+    "CARGO_TARGET_DIR": null,
+    "RUSTFLAGS": null,
+    "CARGO_ENCODED_RUSTFLAGS": null,
+    "VIZE_TEST_REQUIRE_TSGO": null,
+    "VIZE_TEST_DISABLE_TSGO": null,
+    "VIZE_NUXT_CONFIG_ITERATIONS": null,
+    "VIZE_VUE_RUNTIME_PRODUCTION": null,
+    "VIZE_VUE_RUNTIME_DEVTOOLS": null
+  },
+  "stages": [
+    {
+      "name": "candidate-central-envelope",
+      "command": [
+        "node",
+        ".github/actions/test-js-packages-with-history/native-fault-evidence.ts",
+        "--ui-conformance"
+      ],
+      "rule": "Canonical script/argv/env and both native-build/UI commands unchanged. Fresh normal build token is mandatory. External observer-only CPU/IO/cadence meter; no hook, filter, capture or timeout change. Preserve status/signal and all canonical artifacts. On failure stop with failure, do not rerun."
+    },
+    {
+      "name": "same-image-light-raw-ui-phase",
+      "command": [
+        "node",
+        "<staged-outside-source>/corpus.ts",
+        "--corpus",
+        "<A1|A2|B>",
+        "<packet-output>"
+      ],
+      "rule": "After the unchanged full envelope succeeds, run the original light raw measurement envelope on its frozen actual image, with the six fixed blocks from protocol.json and complete stdout/stderr/status. This cohort independently evaluates the earlier direct/raw +1.10% finding. No canonical observer runs in this light cohort; the same 50ms process-tree sampler is retained."
+    },
+    {
+      "name": "same-image-controlled-raw-ui-phase",
+      "command": [
+        "node",
+        ".github/actions/test-js-packages-with-history/native-fault-evidence.ts",
+        "--",
+        "node",
+        "<staged-outside-source>/corpus.ts",
+        "--corpus",
+        "<A1|A2|B>",
+        "<packet-output>"
+      ],
+      "rule": "After the full envelope succeeds, freeze its actual selected normal NAPI image/token/generated wrappers and TS runtime. Canonical generic-command mode reuses full capture logic/cadence for the raw569-SFC lint phase. This stage is explicitly not another full --ui-conformance/native build. A1/A2 execute the exact original helper; B the exact candidate, each in8 derived shards. No builder rerun or image/token replacement."
+    }
+  ],
+  "blockProtocol": "protocol.json",
+  "fixedPasses": 36,
+  "observation": {
+    "meter": "observer-meter.ts outside source checkout; records only canonical observer PID own CPU ticks and /proc/io, separate waited-child ticks, and capture attempt timestamps/write cadence",
+    "sameHost": "One16-CPU VM/boot ID for the full envelope and all controls",
+    "retention": "All canonical capture remains intact. Move completed per-condition evidence/core directories into distinct retained trial folders; do not delete or overwrite them.",
+    "timeBudget": "No timeout/request deadline changes; two fixed cohorts of6 balanced blocks/18passes each, no adaptive extension or success rerun"
+  },
+  "runtime": {
+    "typescriptVersion": "7.0.2",
+    "typescriptSha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+  },
+  "claimsBoundary": [
+    "Historical image612227... is distinct from the new fresh normal image; never claim byte identity between envelopes.",
+    "Fixed-image identity applies to the controlled raw UI-phase comparisons only.",
+    "Passing controls do not prove dependency or observer causality for the historical timeout.",
+    "The original six conformance known-failure fixtures remain explicit; no assertion or filter change.",
+    "Canonical-observed controls cannot clear a direct/raw hold; both frozen-image light/raw and observed cohorts retain separate nulls and approximate intervals. Historical raw hold remains explicit."
+  ],
+  "safeBaseQualification": {
+    "run": 46934025055,
+    "job": 143650564199,
+    "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "qualificationSha256": "4ccd778a005a1c282c84565a0a647c42e1fcf92d93acf00ec367e38cd07f83e4",
+    "contexts": 4,
+    "metadataExit": 0,
+    "fatalAuditExit": 0
+  },
+  "semanticControls": {
+    "cases": 14,
+    "conditions": ["A1", "B"],
+    "source": "Original retained fourteen mutation/config/runtime source cases; unchanged assertions and fixtures, copied into adversarial.ts",
+    "scope": "Actual frozen normal NAPI image; one semantic worker at the real UI shard budget. Not a latency sample; no missing-config/runtime errors omitted."
+  },
+  "expectedNativePackets": 20484
+}

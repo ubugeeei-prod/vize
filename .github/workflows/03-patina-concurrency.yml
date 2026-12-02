@@ -2,31 +2,22 @@
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Patina native concurrency
 on:
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-    paths:
-      - npm/ui/scripts/source-quality/lint-sfc*
-      - .github/workflows/03-patina-concurrency.yml
-      - tools/ci/workflows/03-patina-concurrency/**
   workflow_dispatch: {}
 permissions:
   contents: read
 concurrency:
-  group: patina-concurrency-${{ github.event.pull_request.number || github.run_id }}
+  group: patina-central-envelope-${{ github.run_id }}
   cancel-in-progress: false
 env:
-  SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  SOURCE_SHA: ${{ github.sha }}
   CARGO_BUILD_JOBS: "12"
   CARGO_INCREMENTAL: "0"
   RUSTUP_TOOLCHAIN: 1.100.0
+  NODE_OPTIONS: --disable-warning=DEP0040 --disable-warning=DEP0169
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
   native-concurrency:
-    name: Whole UI and exact native diagnostics
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'perf/patina-native-concurrency'
+    name: One central envelope and two fixed native UI cohorts
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 60
     steps:
@@ -34,8 +25,6 @@ jobs:
         with:
           ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
-      - name: Fetch the exact original UI helper revision
-        run: git fetch --no-tags --depth=1 origin c773ec34518e1eb325a48efa28cb49c8394ec1e9
       - uses: ./.github/actions/cache-vp-bootstrap
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with:
@@ -44,6 +33,14 @@ jobs:
           cache: true
           cache-save: false
           run-install: false
+      - name: Stage reviewed measurement tools outside the source checkout
+        run: node tools/ci/workflows/03-patina-concurrency/stage.ts "$RUNNER_TEMP/patina-central-tools"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 3ba0f8749cae0ef3894110ed8dcf9c90362549a4
+          persist-credentials: false
+      - name: Fetch the qualified safe parent
+        run: git fetch --no-tags --depth=1 origin 609a688ae09c01a52a3c2ffa22c2acef742691d1
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: 1.100.0
@@ -56,20 +53,18 @@ jobs:
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - name: Install the original UI conformance dependencies
         run: node tools/support/compat/github/install-js-checks.ts ui-conformance
-      - name: Retain clean source and original native wrappers
-        run: node tools/ci/workflows/03-patina-concurrency/observe.ts --prepare
-      - name: Build the ordinary native library
-        run: vp run --filter ./npm/native build:ci
-      - name: Check worker environment policy
-        run: node --test npm/ui/scripts/source-quality/lint-sfc.test.ts tools/ci/workflows/03-patina-concurrency/worker-policy.test.ts
-      - name: Check native build custody
-        run: node --test tools/ci/workflows/03-patina-concurrency/custody.test.ts
-      - name: Compare original whole UI and complete native results
-        run: node tools/ci/workflows/03-patina-concurrency/observe.ts
+      - name: Run all original policy, custody and measurement negative controls
+        run: node --test "$RUNNER_TEMP/patina-central-tools/npm/ui/scripts/source-quality/lint-sfc.test.ts" "$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/worker-policy.test.ts" "$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/custody.test.ts" "$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/analysis.test.ts" "$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/observer-meter.test.ts" "$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/validation.test.ts"
+      - name: Strictly check the staged measurement tooling
+        run: node_modules/@typescript/typescript-linux-x64/lib/tsc --ignoreConfig --noEmit --strict --skipLibCheck --allowJs --target esnext --module nodenext --allowImportingTsExtensions --types node --typeRoots "$GITHUB_WORKSPACE/node_modules/@types" "$RUNNER_TEMP"/patina-central-tools/tools/ci/workflows/03-patina-concurrency/*.ts
+      - name: Execute the single reviewed central envelope and both fixed cohorts
+        run: node "$RUNNER_TEMP/patina-central-tools/tools/ci/workflows/03-patina-concurrency/central-controller.ts" --run-reviewed-protocol "$RUNNER_TEMP/patina-central-${{ github.run_id }}-${{ github.run_attempt }}"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: patina-concurrency-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/patina-concurrency-${{ github.run_id }}-${{ github.run_attempt }}/
+          name: patina-central-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |-
+            ${{ runner.temp }}/patina-central-${{ github.run_id }}-${{ github.run_attempt }}/
+            ${{ runner.temp }}/patina-central-tools/
           retention-days: 30
           if-no-files-found: warn

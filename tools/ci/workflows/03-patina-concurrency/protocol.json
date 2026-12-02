@@ -1,0 +1,111 @@
+{
+  "schema": "vize.patina-ui-aa-b.v1",
+  "cohort": "patina-ui-aa-b-six-blocks-20261203",
+  "purpose": "Resolve the latency/RSS hold after the retained two-sample comparison; this is a new fixed protocol, not a retry-to-green procedure.",
+  "status": "Fixed two-cohort protocol; dispatch authorized after reviewed guard and source checks",
+  "designBasis": {
+    "run": 46926802684,
+    "source": "1fe6d486bba22c4dacc05c92b08411da94d94502",
+    "artifact": 15632812217,
+    "finding": "Complete packets matched and thread observations fell, but raw wall-time mean was +1.10% and peak RSS increased. This did not clear the hold."
+  },
+  "host": {
+    "platform": "linux",
+    "availableCpus": 16,
+    "maximumNodeShards": 8
+  },
+  "corpus": {
+    "sourceRoots": "npm/ui/src",
+    "sfcFiles": 569,
+    "perPass": "Every discovered SFC, without replacement or file retries"
+  },
+  "conditions": {
+    "A1": "Exact original helper bytes; inherited GOMAXPROCS absent",
+    "A2": "Byte-identical to A1; independently executed null control",
+    "B": "Exact candidate helper; GOMAXPROCS derived by that helper from actual available CPUs and launched shards"
+  },
+  "helperSha256": {
+    "original": "473cda9f5d511e8d26b7a02dbeae27dc52c503a4cb11f0f241f24694d090ba7a",
+    "candidate": "fc6ce1241609efa11760e35a435bcdbe8aff9b2c458eca5186497b3c57d3e838"
+  },
+  "testMove": {
+    "policyBodiesSha256": "3196b8d0c9b605f3bf320a461ac9ac3f668ed449db4a8185905f52f7da6eb3b2",
+    "originalUiTestSha256": "7c330c1152bfae0ad5b3906ded1363bc3454d93dbcbc968dd4676bf719c943f0"
+  },
+  "blocks": [
+    ["A1", "A2", "B"],
+    ["A2", "B", "A1"],
+    ["B", "A1", "A2"],
+    ["A1", "B", "A2"],
+    ["A2", "A1", "B"],
+    ["B", "A2", "A1"]
+  ],
+  "fixedPasses": 18,
+  "expectedNativePackets": 10242,
+  "timedWorkloadEstimateSeconds": 1620,
+  "controls": [
+    "One host, one boot ID and one fixed ordinary build:ci image; preserve original/generated wrapper bytes and full build diff",
+    "Freeze HEAD/tree/locks, native and TS executable hashes, environment and selected helper bytes around every pass",
+    "Every A1 and A2 executes the exact same untuned helper; only B calls the candidate CPU-budget factory",
+    "Retain full stdout/stderr/status, complete packets and 50ms process-tree RSS/thread observations for every scheduled pass",
+    "No timeout, retry, shard-count, assertion or known-failure changes; no adaptive extension, early success, sample exclusion or rerun",
+    "Run light cohort then canonical cohort on the same frozen image, with six fixed blocks in each; evaluate both independently and preserve the earlier raw +1.10% hold finding"
+  ],
+  "analysis": {
+    "unit": "One three-pass block; six predeclared units",
+    "primary": [
+      "complete raw-corpus wall milliseconds, analyzed separately in each cohort",
+      "sampled peak process-tree RSS KiB"
+    ],
+    "pairedEffect": "log(B / arithmetic_mean(A1,A2)) per block; report exp(mean(effect))-1",
+    "nullEffect": "log(A2/A1) per block; retain and report every null pair",
+    "interval": "Approximate empirical paired-block bootstrap: exhaustively enumerate all 6^6 ordered empirical block resamples; report 2.5th/97.5th percentile bounds. Enumeration is exhaustive; confidence coverage is not exact.",
+    "holdRule": "Retain the quantitative hold if either primary approximate 97.5th percentile bound is positive in either cohort. These approximate intervals never authorize automatic promotion; all correctness/source/runtime gates and final root review remain required.",
+    "secondary": [
+      "sampled native/process-tree thread peaks",
+      "sampled native RSS",
+      "per-file latency including first call of each shard"
+    ],
+    "limitations": [
+      "Six independent block units are limited evidence; empirical bootstrap intervals do not prove a universal zero regression.",
+      "RSS sums shared resident pages; 50ms sampling can miss peaks and short-lived actors.",
+      "GOMAXPROCS bounds Go execution parallelism, not operating-system thread count."
+    ]
+  },
+  "wholeUi": {
+    "command": ["vp", "run", "--filter", "./npm/ui", "check"],
+    "bothStatuses": 0,
+    "knownFailureFixtures": [
+      "alert-dialog",
+      "date-range-picker-calendar",
+      "toc",
+      "toc-item",
+      "toc-link",
+      "toc-list"
+    ],
+    "expectedConformance": {
+      "fixtures": 557,
+      "ssrPassed": 557,
+      "mountPassed": 551,
+      "hydratePassed": 551,
+      "newFailures": 0
+    },
+    "observationEnvelope": "Direct unchanged command with the light process-tree sampler; distinct from the central native-fault-evidence wrapper."
+  },
+  "cohorts": [
+    {
+      "name": "light",
+      "passes": 18,
+      "packets": 10242,
+      "envelope": "Direct raw corpus command with original light 50ms process-tree sampling and separate complete stdout/stderr files"
+    },
+    {
+      "name": "canonical",
+      "passes": 18,
+      "packets": 10242,
+      "envelope": "Same raw corpus command inside unchanged native-fault-evidence generic mode, canonical capture and external observer CPU/IO/cadence meter"
+    }
+  ],
+  "totalPasses": 36,
+  "totalExpectedNativePackets": 20484
+}

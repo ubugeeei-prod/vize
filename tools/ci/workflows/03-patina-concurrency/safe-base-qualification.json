@@ -1,0 +1,103 @@
+{
+  "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "creusotSource": "65349025c67e69fcd7479f1f420fa5904f69bc27",
+  "creusotWrapperSha256": "b4bdf19b4c3abbdeb51a3b22bdce58d2e517bdc78f01349fcb2497d5c0bdb2e6",
+  "auditConfigSha256": "93b733d6bfbcd1d7a01f6d3bacd204b6a3ba9fc7803082ac851ecafa73dd9ac5",
+  "contexts": [
+    {
+      "lock": "Cargo.lock",
+      "lockSha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "metadataCommand": [
+        "cargo",
+        "metadata",
+        "--locked",
+        "--manifest-path",
+        "Cargo.toml",
+        "--format-version",
+        "1"
+      ],
+      "metadataExit": 0,
+      "auditExit": 0,
+      "selectedVersions": [
+        "0.2.19"
+      ],
+      "lockUnchanged": true,
+      "freshCargoHome": true,
+      "freshAdvisoryDb": true,
+      "qualified": true,
+      "advisoryDb": "9f3c50ad6a9b0dd1c74c5a15e16df52c7e29604c"
+    },
+    {
+      "lock": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "lockSha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+      "metadataCommand": [
+        "cargo",
+        "metadata",
+        "--locked",
+        "--manifest-path",
+        "crates/vize_incremental/providers/graph/Cargo.toml",
+        "--format-version",
+        "1"
+      ],
+      "metadataExit": 0,
+      "auditExit": 0,
+      "selectedVersions": [
+        "0.2.19"
+      ],
+      "lockUnchanged": true,
+      "freshCargoHome": true,
+      "freshAdvisoryDb": true,
+      "qualified": true,
+      "advisoryDb": "9f3c50ad6a9b0dd1c74c5a15e16df52c7e29604c"
+    },
+    {
+      "lock": "editors/zed/Cargo.lock",
+      "lockSha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "metadataCommand": [
+        "cargo",
+        "metadata",
+        "--locked",
+        "--manifest-path",
+        "editors/zed/Cargo.toml",
+        "--format-version",
+        "1"
+      ],
+      "metadataExit": 0,
+      "auditExit": 0,
+      "selectedVersions": [
+        "0.2.19"
+      ],
+      "lockUnchanged": true,
+      "freshCargoHome": true,
+      "freshAdvisoryDb": true,
+      "qualified": true,
+      "advisoryDb": "9f3c50ad6a9b0dd1c74c5a15e16df52c7e29604c"
+    },
+    {
+      "lock": "tests/formal/creusot/Cargo.lock",
+      "lockSha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "metadataCommand": [
+        "cargo",
+        "--config",
+        "patch.crates-io.creusot-std.path=\"/home/runner/work/vize/vize/.proof-creusot/creusot-std\"",
+        "metadata",
+        "--locked",
+        "--manifest-path",
+        "tests/formal/creusot/Cargo.toml",
+        "--format-version",
+        "1"
+      ],
+      "metadataExit": 0,
+      "auditExit": 0,
+      "selectedVersions": [
+        "0.2.19"
+      ],
+      "lockUnchanged": true,
+      "freshCargoHome": true,
+      "freshAdvisoryDb": true,
+      "qualified": true,
+      "advisoryDb": "9f3c50ad6a9b0dd1c74c5a15e16df52c7e29604c"
+    }
+  ],
+  "trackedTreeUnchanged": true
+}

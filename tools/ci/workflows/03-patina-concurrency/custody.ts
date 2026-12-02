@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
+import { assertPrebuild, assertSourceIdentity, json } from "./validation.ts";
 import { ciSourceIdentity } from "../../../../npm/native/scripts/formatter-history-ci-build.mjs";
 
 const generated = ["npm/native/index.js", "npm/native/index.d.ts"] as const;
@@ -30,6 +31,12 @@ export function prepareBuild(root: string, output: string) {
   const diff = git(root, "diff", "--binary", "HEAD");
   fs.writeFileSync(path.join(output, "prebuild-source.diff"), diff, { flag: "wx" });
   const source = ciSourceIdentity(path.join(root, "npm/native"));
+  assertSourceIdentity(source);
+  assert.equal(
+    git(root, "ls-files", "--others", "--exclude-standard").length,
+    0,
+    "no untracked authored inputs before the build",
+  );
   write(path.join(output, "prebuild-source.json"), {
     source,
     generated: wrappers(root, output, "original"),
@@ -44,15 +51,15 @@ export function prepareBuild(root: string, output: string) {
 
 /** Admit only the ordinary builder's two existing generated output paths. */
 export function freezeBuild(root: string, output: string, helper: string) {
-  const before = JSON.parse(fs.readFileSync(path.join(output, "prebuild-source.json"), "utf8")) as {
-    source: ReturnType<typeof ciSourceIdentity>;
-  };
+  const before = json(path.join(output, "prebuild-source.json"));
+  assertPrebuild(before);
   const diff = git(root, "diff", "--binary", "HEAD");
   fs.writeFileSync(path.join(output, "generated-source.diff"), diff, { flag: "wx" });
   const afterGenerated = wrappers(root, output, "generated");
   // This owning validator refuses every authored-source change, with exactly
   // index.js/index.d.ts as its established generated-output boundary.
   const source = ciSourceIdentity(path.join(root, "npm/native"));
+  assertSourceIdentity(source);
   assert.deepEqual({ ...source, workingDiff: before.source.workingDiff }, before.source);
   const binaries = fs
     .readdirSync(path.join(root, "npm/native"))
@@ -64,6 +71,7 @@ export function freezeBuild(root: string, output: string, helper: string) {
   const nonHelperDiff = () =>
     git(root, "diff", "--binary", "HEAD", "--", ".", `:(exclude)${helper}`);
   const frozenDiff = hash(nonHelperDiff());
+  const frozenUntracked = git(root, "ls-files", "--others", "--exclude-standard");
   const head = git(root, "rev-parse", "HEAD").toString().trim();
   write(path.join(output, "postbuild-source.json"), {
     source,
@@ -76,6 +84,11 @@ export function freezeBuild(root: string, output: string, helper: string) {
     binary,
     assertFrozen(expectedHelper: Uint8Array) {
       assert.equal(git(root, "rev-parse", "HEAD").toString().trim(), head);
+      assert.deepEqual(
+        git(root, "ls-files", "--others", "--exclude-standard"),
+        frozenUntracked,
+        "no new untracked source inputs during measurement",
+      );
       assert.equal(
         hash(nonHelperDiff()),
         frozenDiff,

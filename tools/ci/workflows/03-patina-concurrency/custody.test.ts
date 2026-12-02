@@ -41,7 +41,9 @@ function fixture(t: TestContext) {
     ],
     { cwd: root },
   );
-  const output = path.join(root, "evidence");
+  const evidenceRoot = fs.mkdtempSync(path.join(tmpdir(), "patina-custody-evidence-"));
+  t.after(() => fs.rmSync(evidenceRoot, { recursive: true, force: true }));
+  const output = path.join(evidenceRoot, "evidence");
   prepareBuild(root, output);
   fs.writeFileSync(path.join(root, "npm/native/index.js"), "generated JS\n");
   fs.writeFileSync(path.join(root, "npm/native/index.d.ts"), "generated declarations\n");
