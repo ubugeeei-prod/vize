@@ -87,6 +87,7 @@
 //! not, for exactly this reason.
 
 pub mod catalog;
+mod fix;
 pub mod severity;
 pub mod tier;
 pub mod verdict;
@@ -97,6 +98,7 @@ use alloc::vec::Vec;
 
 pub use crate::stage::Stage;
 pub use catalog::MessageLookup;
+pub use fix::{Fix, TextEdit};
 pub use severity::{Advisory, Severity};
 pub use tier::{Domain, RuleContract, Tier};
 pub use verdict::Verdict;

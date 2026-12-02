@@ -13,6 +13,7 @@ use vize_l0::ToCompactString;
 use vize_l0::cstr;
 
 use super::formatting::{HelpRenderTarget, render_help};
+pub use vize_l0::diag::{Fix, TextEdit};
 
 /// Lint diagnostic severity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -48,96 +49,6 @@ impl HelpLevel {
             HelpLevel::Short => Some(super::compact_help::compact_help_text(help)),
             HelpLevel::Full => Some(help.to_compact_string()),
         }
-    }
-}
-
-/// A text edit for auto-fixing a diagnostic.
-///
-/// Represents a single text replacement in the source code.
-#[derive(Debug, Clone, Serialize)]
-pub struct TextEdit {
-    /// Start byte offset.
-    pub start: u32,
-    /// End byte offset.
-    pub end: u32,
-    /// Replacement text.
-    pub new_text: String,
-}
-
-impl TextEdit {
-    /// Create a new text edit.
-    #[inline]
-    pub fn new(start: u32, end: u32, new_text: impl Into<String>) -> Self {
-        Self {
-            start,
-            end,
-            new_text: new_text.into(),
-        }
-    }
-
-    /// Create an insertion edit.
-    #[inline]
-    pub fn insert(offset: u32, text: impl Into<String>) -> Self {
-        Self::new(offset, offset, text)
-    }
-
-    /// Create a deletion edit.
-    #[inline]
-    pub fn delete(start: u32, end: u32) -> Self {
-        Self::new(start, end, "")
-    }
-
-    /// Create a replacement edit.
-    #[inline]
-    pub fn replace(start: u32, end: u32, text: impl Into<String>) -> Self {
-        Self::new(start, end, text)
-    }
-}
-
-/// A fix for a diagnostic, containing one or more text edits.
-#[derive(Debug, Clone, Serialize)]
-pub struct Fix {
-    /// Description of the fix.
-    pub message: String,
-    /// Text edits to apply.
-    pub edits: Vec<TextEdit>,
-}
-
-impl Fix {
-    /// Create a new fix with a single edit.
-    #[inline]
-    pub fn new(message: impl Into<String>, edit: TextEdit) -> Self {
-        Self {
-            message: message.into(),
-            edits: vec![edit],
-        }
-    }
-
-    /// Create a new fix with multiple edits.
-    #[inline]
-    pub fn with_edits(message: impl Into<String>, edits: Vec<TextEdit>) -> Self {
-        Self {
-            message: message.into(),
-            edits,
-        }
-    }
-
-    /// Apply the fix to a source string.
-    #[inline]
-    pub fn apply(&self, source: &str) -> String {
-        let mut result = source.to_compact_string();
-        // Apply edits in reverse order to preserve offsets
-        let mut edits = self.edits.clone();
-        edits.sort_by_key(|edit| std::cmp::Reverse(edit.start));
-
-        for edit in edits {
-            let start = edit.start as usize;
-            let end = edit.end as usize;
-            if start <= result.len() && end <= result.len() {
-                result.replace_range(start..end, &edit.new_text);
-            }
-        }
-        result
     }
 }
 

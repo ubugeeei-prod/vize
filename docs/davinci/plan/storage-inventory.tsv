@@ -18,6 +18,7 @@ l2	analysis	davinci/vize_l2/src/framework/vue/setup/props.rs	1	6	0	0	0	0	0	0
 l2	-	davinci/vize_l2/src/file/region/native/pair.rs	0	0	0	0	1	2	0	0
 l2	analysis	davinci/vize_l2/src/lang/js/conditional/tests.rs	1	0	0	0	0	0	0	0
 infra	analysis	davinci/vize_l0/src/diag.rs	1	2	1	7	0	0	0	0
+infra	contract	davinci/vize_l0/src/diag/fix.rs	1	2	1	8	0	0	0	0
 infra	analysis	davinci/vize_l0/src/diag/witness.rs	1	2	0	0	0	0	0	0
 infra	-	davinci/vize_l0/src/diag/witness/key.rs	0	0	1	2	0	0	0	0
 infra	-	davinci/vize_l0/src/analysis/alpha.rs	0	0	1	2	0	0	0	0
