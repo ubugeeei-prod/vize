@@ -53,6 +53,20 @@ fn direct_l2_refusal_fixtures_are_classified() {
 }
 
 #[test]
+fn direct_fixture_accounting_includes_the_attached_model_binding() {
+    let allocator = Allocator::new();
+    let (lowered, _) = model_expression_not_js(&allocator);
+    let mut walk = vize_l2::walk::PageWalk::new();
+    vize_l2::walk::visit_nodes(&mut walk, &lowered.artifact.root.ops, &mut |_, _| {})
+        .expect("one element and its model binding fit the page-id space");
+    assert_eq!(walk.visits(), 1);
+    assert_eq!(walk.minted(), 2);
+    assert_eq!(lowered.op_count, walk.minted());
+    let prepared = PreparedDom::for_fault_injection(&lowered, L2Analyses::default());
+    assert!(core::ptr::eq(prepared.lowered(), &lowered));
+}
+
+#[test]
 #[should_panic(expected = "prepared DOM page accounting mismatch")]
 fn fault_preparation_refuses_inconsistent_page_accounting() {
     let allocator = Allocator::new();
@@ -258,7 +272,7 @@ fn lowered<'a>(a: &'a Allocator, root: Region<'a>) -> Lowered<'a> {
     Lowered {
         allocator: a,
         artifact: L2TemplateParts::new("", root),
-        op_count: walk.visits(),
+        op_count: walk.minted(),
         diagnostics: StdVec::new(),
         consumed_expressions: StdVec::new(),
         caps: LegacyCaps::VUE3,
