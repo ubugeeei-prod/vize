@@ -18,13 +18,15 @@ export const RESOLVE_ID_FILTER = [
 
 export type ResolveHandler = Exclude<NonNullable<Plugin["resolveId"]>, { handler: unknown }>;
 
+const VUE_RUNTIME_IMPORT = /^vue(?:\/dist\/[^?]+\.js)?$/u;
+
 /** Vite's public types still expose only id filters; Rolldown builds read this metadata. */
 export function withResolveFilter(handler: ResolveHandler): { handler: ResolveHandler } {
   return Object.assign({ handler }, { filter: RESOLVE_ID_FILTER });
 }
 
 /**
- * `hook` for an environment whose host resolver answers a bare `vue` import
+ * `hook` for an environment whose host resolver answers a Vue runtime import
  * from the SFCs `importers` matches (see `host-vue-runtime.ts`). The host does
  * not call the hook for those imports, and a host that ignores the filter
  * reaches a handler that leaves them to it as well. Whatever wraps `hook`
@@ -36,10 +38,13 @@ export function leavingVueImportsToHost(
 ): { handler: ResolveHandler } {
   const { handler, ...rest } = typeof hook === "function" ? { handler: hook } : hook;
   const filter: unknown = "filter" in rest ? rest.filter : undefined;
-  const excluded = exclude(and(id(/^vue$/u), importerId(importers)));
+  // An alias may already have rewritten `vue` to its dist entry. Let the host
+  // finish that same resolution instead of applying aliases again (#14327).
+  const excluded = exclude(and(id(VUE_RUNTIME_IMPORT), importerId(importers)));
   return Object.assign({}, rest, {
     handler: function (source, importer, options) {
-      if (source === "vue" && importer !== undefined && importers.test(importer)) return null;
+      if (VUE_RUNTIME_IMPORT.test(source) && importer !== undefined && importers.test(importer))
+        return null;
       return handler.call(this, source, importer, options);
     } satisfies ResolveHandler,
     // A composable filter takes the exclusion first; an object filter cannot
