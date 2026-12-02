@@ -76,6 +76,14 @@
     {
       "id": "bound-component-and-slot",
       "source": "const Item = (props, { slots }) => <li>{props.name}:{slots.default?.()}</li>; const inspect = node => { const values = node.children.default(); state.record('slot:' + Array.isArray(values) + ':' + values.length + ':' + values.map(child => typeof child).join(',')); return node; }; const App = () => <ul>{state.items.map(item => { state.record('item:' + item.id); return inspect(<Item key={item.id} name={item.name}>{item.name}</Item>); })}</ul>;"
+    },
+    {
+      "id": "returned-vnode-prop-mutation",
+      "source": "const App = () => <ul>{state.items.map(item => { const node = <li key={item.id} title={item.name}>{item.name}</li>; node.props.class = item.hidden ? 'hidden' : 'shown'; state.record('class:' + node.props.class); return node; })}</ul>;"
+    },
+    {
+      "id": "intrinsic-ref-is-not-a-template-loop",
+      "source": "const inspect = node => { state.record('ref-for:' + Boolean(node.ref.f)); return node; }; const App = () => <ul>{state.items.map(item => { const label = item.name; return inspect(<li key={item.id} ref=\"entry\">{label}</li>); })}</ul>;"
     }
   ]
 }
