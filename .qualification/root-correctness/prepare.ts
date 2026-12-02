@@ -139,6 +139,19 @@ assert.equal(
 );
 await captured("rustc", ["-Vv"], ROOT, "rustc-identity");
 await captured("cargo", ["--version"], ROOT, "cargo-identity");
+// The root driver checkout is shallow. Import the already verified source
+// objects locally so the policy tests can compare BASE instead of skipping it.
+await captured(
+  "git",
+  ["fetch", "--no-tags", "./base/.git", BASE],
+  ROOT,
+  "retirement-baseline-import",
+  process.env,
+  { capMs: 30_000 },
+);
+assert.equal(git(ROOT, "rev-parse", BASE), BASE);
+clean(path.join(ROOT, "base"), BASE);
+clean(path.join(ROOT, "head"), HEAD);
 await captured(
   process.execPath,
   ["--test", "--test-reporter=tap", "tests/tooling/retired-tooling-languages.test.ts"],

@@ -71,7 +71,7 @@ export async function captured(
   cwd: string,
   label: string,
   env = process.env,
-  options: { owner?: Lifetime; graceMs?: number } = {},
+  options: { owner?: Lifetime; graceMs?: number; capMs?: number } = {},
 ): Promise<void> {
   const directory = path.join(EVIDENCE, "commands", label);
   fs.mkdirSync(directory, { recursive: true });
@@ -93,7 +93,7 @@ export async function captured(
   try {
     owner = options.owner ?? lifetime();
     owner.assertOpen();
-    capMs = owner.budget.childMs(90 * 60_000);
+    capMs = owner.budget.childMs(options.capMs ?? 90 * 60_000);
     save(path.join(directory, "started.json"), {
       ...started,
       phase: "launching",

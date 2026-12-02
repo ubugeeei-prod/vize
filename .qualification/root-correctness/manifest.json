@@ -40,8 +40,8 @@
     },
     {
       "path": ".qualification/root-correctness/common.ts",
-      "bytes": 8161,
-      "sha256": "da6044978d936ede947ffe0997cbcc4b127219c76f1be8384ca9668b7af5b265"
+      "bytes": 8194,
+      "sha256": "ff1f5f6efc2f8b7d03b6e3cd7e65035417ab241405cb66c165051935e9dc46cc"
     },
     {
       "path": ".qualification/root-correctness/deadline.ts",
@@ -95,8 +95,8 @@
     },
     {
       "path": ".qualification/root-correctness/prepare.ts",
-      "bytes": 5913,
-      "sha256": "0020717e4d2a094736097bf49ee7ff0bef8c95c2e3c01887229fc68178427807"
+      "bytes": 6345,
+      "sha256": "f2a2368e7d59d76dee35d4a52a1ed437f17f7db8fb434cf96a502e1dad3b91a3"
     },
     {
       "path": ".qualification/root-correctness/protocol.md",
@@ -129,7 +129,7 @@
       "sha256": "c5408774e4609cf2498decc7c72a1c8fd309b5fcde376cdf954a7c002f2d2b08"
     }
   ],
-  "priorObserver": "6bd4409b8930f59b61fe5e07c3020ab94877a7c4",
+  "priorObserver": "8a47796f27ff8415ae5c2fe1979e624ba778d9dc",
   "observerControls": {
     "negativeCases": 55,
     "fixtureStates": 35,
