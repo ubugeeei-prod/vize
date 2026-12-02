@@ -65,11 +65,11 @@ fn semantic_utf16_keeps_lone_units_pairs_and_replacement_characters_distinct() {
 
 #[test]
 fn semantic_literals_publish_exact_code_units_for_runtime_oracle() {
-    let all_units: std::vec::Vec<u16> = (0..=u16::MAX).collect();
+    let all_units = helpers::all_code_units();
     let adversarial = [
         0xd800, 0xd800, 0xdc00, 0xdc00, 0xfffd, 0x0044, 0x0038, 0x0030, 0x0030,
     ];
-    let mut rows = std::vec::Vec::new();
+    let mut rows = helpers::literal_rows();
     for (id, units) in [
         ("all-code-units", all_units.as_slice()),
         ("adjacent-surrogates", adversarial.as_slice()),
@@ -81,5 +81,16 @@ fn semantic_literals_publish_exact_code_units_for_runtime_oracle() {
     assert_eq!(rows.len(), 2);
     if let Some(destination) = std::env::var_os("VIZE_JS_STRING_OUTPUT") {
         std::fs::write(destination, serde_json::to_vec(&rows).unwrap()).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod helpers {
+    pub fn all_code_units() -> std::vec::Vec<u16> {
+        (0..=u16::MAX).collect()
+    }
+
+    pub fn literal_rows() -> std::vec::Vec<serde_json::Value> {
+        std::vec::Vec::new()
     }
 }
