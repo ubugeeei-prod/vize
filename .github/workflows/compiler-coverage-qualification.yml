@@ -1,0 +1,73 @@
+name: Compiler coverage authority qualification
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Exact source commit to qualify
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 30
+    env:
+      SOURCE_SHA: ${{ inputs.source }}
+      CARGO_TERM_COLOR: always
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - name: Bind qualification to the exact source
+        run: |
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git rev-parse HEAD | tee source-sha.txt
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: "1.100.0"
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: coverage
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Install the original fixture reader
+        run: npm install --global @pkl-community/pkl@0.27.2
+      - name: Run original full fixture coverage
+        run: |
+          set -o pipefail
+          cargo run --locked --profile ci -p vize_test_runner --bin coverage -- -vv 2>&1 | tee fixture-coverage.log
+      - name: Check exact authority matching
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci -p vize_test_runner --lib expectation_successors::tests -- --nocapture 2>&1 | tee authority-controls.log
+      - name: Install the pinned independent compiler graphs
+        run: |
+          npm install --prefix "$RUNNER_TEMP/coverage-oracles" --no-audit --ignore-scripts --no-fund \
+            @vue/compiler-sfc@3.6.0-rc.17 @vue/compiler-vapor@3.6.0-rc.17 \
+            vue@3.5.35 vue-vapor-runtime@npm:vue@3.6.0-rc.9 \
+            vue-vapor-runtime-supported@npm:vue@3.6.0-rc.17
+          ln -s "$RUNNER_TEMP/coverage-oracles/node_modules" npm/ui/node_modules
+      - name: Compare current authorities to live upstream compilers
+        run: |
+          set -o pipefail
+          node --test tests/tooling/compiler-coverage-authorities.test.ts 2>&1 | tee upstream-authorities.log
+      - name: Confirm compiler and historical fixture source remains unchanged
+        run: git diff --exit-code -- crates davinci tests/expected tests/fixtures
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: compiler-coverage-${{ inputs.source }}-${{ github.run_attempt }}
+          path: |
+            source-sha.txt
+            fixture-coverage.log
+            authority-controls.log
+            upstream-authorities.log
+          if-no-files-found: error
+          retention-days: 14
