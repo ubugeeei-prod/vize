@@ -263,7 +263,18 @@ export type $IsLibraryGenericExport<C> = C extends
       ? false
       : "__ctx" extends keyof __R
         ? true
-        : false
+        : C extends abstract new (...args: any[]) => any
+          ? false
+          : __R extends {
+                type: unknown;
+                props: unknown;
+                key: unknown;
+                children: unknown;
+                component: unknown;
+                el: unknown;
+              }
+            ? true
+            : false
     : false;
 // Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.
 export type $UsageProps<C> =

@@ -14,6 +14,9 @@ const names = [
   "$ComponentRawProps",
 ];
 const leaf = "./virtual-ts-raw-props.js";
+const genericFunctionAlias = "$IsLibraryGenericExport";
+const previousGenericFunction =
+  "type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;";
 
 /** Keep installed component props identical to the batch helper's policy. */
 export async function componentRawPropExports(root: string, pending: ReadonlyMap<string, string>) {
@@ -31,6 +34,27 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
     ts.forEachChild(node, visit);
   }
   visit(parsed);
+  const genericFunction = declarations.get(genericFunctionAlias);
+  assert.ok(genericFunction, "the canonical functional-component classifier exists");
+  const previousClassifier = ts.createSourceFile(
+    "previous.d.ts",
+    previousGenericFunction,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const previousAlias = previousClassifier.statements[0];
+  assert.ok(previousAlias && ts.isTypeAliasDeclaration(previousAlias));
+  const classifierBody = async (node: ts.TypeAliasDeclaration, source: ts.SourceFile) => {
+    const formatted = await format(
+      "classifier.d.ts",
+      `type Classifier<C> = ${node.type.getText(source)};`,
+      { printWidth: 100 },
+    );
+    assert.deepEqual(formatted.errors, [], "the classifier must parse");
+    return formatted.code;
+  };
+  const previousBody = await classifierBody(previousAlias, previousClassifier);
+  const canonicalBody = await classifierBody(genericFunction, parsed);
   const body = [
     "// Generated from canonical component raw-prop helpers. Do not edit.",
     'import type { $IsAny } from "./generated/content-mapper-types.js" with { "resolution-mode": "import" };',
@@ -47,6 +71,22 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
   for (const extension of ["ts", "mts", "cts"]) {
     const file = `npm/cli/virtual-ts.d.${extension}`;
     let original = read(file);
+    const publicSource = ts.createSourceFile(file, original, ts.ScriptTarget.Latest, true);
+    const publicClassifiers = publicSource.statements.filter(
+      (node): node is ts.TypeAliasDeclaration =>
+        ts.isTypeAliasDeclaration(node) && node.name.text === genericFunctionAlias,
+    );
+    assert.equal(publicClassifiers.length, 1, "one published functional-component classifier");
+    const publicClassifier = publicClassifiers[0]!;
+    const currentBody = await classifierBody(publicClassifier, publicSource);
+    assert.ok(
+      currentBody === previousBody || currentBody === canonicalBody,
+      `${file} has an unknown classifier; refuse to overwrite drift`,
+    );
+    original =
+      original.slice(0, publicClassifier.getStart(publicSource)) +
+      genericFunction.getText(parsed) +
+      original.slice(publicClassifier.end);
     // Preserve the entry point's existing implicit SDK exports.
     for (const name of ["$HasInstanceRawProps", "$HasStaticRawProps"]) {
       const source = ts.createSourceFile(file, original, ts.ScriptTarget.Latest, true);

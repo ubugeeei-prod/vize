@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { componentRawPropExports } from "../../npm/cli/scripts/component-raw-prop-exports.ts";
 
 const repository = fileURLToPath(new URL("../../", import.meta.url));
 const fixtures = path.join(
@@ -85,6 +86,24 @@ await test("the actual shared helper preserves strict, loose and constructor-fir
   assert.equal(diagnostics[2].message, "Property 'noSuchMember' does not exist on type 'number'.");
   assert.equal(diagnostics[3].message, diagnostics[2].message);
   assert.equal(diagnostics[6].message, "Type 'number' is not assignable to type 'string'.");
+  for (const extension of ["ts", "mts", "cts"]) {
+    const file = path.join(repository, `npm/cli/virtual-ts.d.${extension}`);
+    const sdkProbe = path.join(directory, `sdk-${extension}.ts`);
+    fs.writeFileSync(
+      sdkProbe,
+      fs.readFileSync(probe, "utf8").replace('"vize:virtual-ts"', JSON.stringify(file)),
+    );
+    const sdk = ts.createProgram([sdkProbe], program.getCompilerOptions());
+    assert.deepEqual(
+      ts.getPreEmitDiagnostics(sdk).map((d) => ({
+        line: d.file!.getLineAndCharacterOfPosition(d.start!).line + 1,
+        code: d.code,
+        message: ts.flattenDiagnosticMessageText(d.messageText, "\n"),
+      })),
+      diagnostics.map(({ line, code, message }) => ({ line, code, message })),
+      `the shipped ${extension} helper retains the complete semantic packet`,
+    );
+  }
 });
 
 await test("pinned vue-tsc gives the constructor priority over a generic VNode call signature", (t) => {
@@ -119,5 +138,25 @@ await test("pinned vue-tsc gives the constructor priority over a generic VNode c
   assert.equal(
     result.stdout,
     fs.readFileSync(path.join(fixtures, "constructor-priority/vue-tsc-3.3.14.txt"), "utf8"),
+  );
+});
+
+await test("SDK generation refuses an unrecognized functional classifier", async () => {
+  const file = "npm/cli/virtual-ts.d.ts";
+  const original = fs.readFileSync(path.join(repository, file), "utf8");
+  const source = ts.createSourceFile(file, original, ts.ScriptTarget.Latest, true);
+  const aliases = source.statements.filter(
+    (node): node is import("typescript").TypeAliasDeclaration =>
+      ts.isTypeAliasDeclaration(node) && node.name.text === "$IsLibraryGenericExport",
+  );
+  assert.equal(aliases.length, 1);
+  const alias = aliases[0]!;
+  const foreign =
+    original.slice(0, alias.getStart(source)) +
+    "export type $IsLibraryGenericExport<C> = true;" +
+    original.slice(alias.end);
+  await assert.rejects(
+    componentRawPropExports(repository, new Map([[file, foreign]])),
+    /unknown classifier; refuse to overwrite drift/,
   );
 });
