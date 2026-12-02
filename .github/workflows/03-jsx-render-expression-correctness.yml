@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 90
     env:
       CORRECTNESS_SOURCE_CHECKOUT: ${{ github.workspace }}/correctness-source
-      CORRECTNESS_PLAN_SHA256: 0816191bd2a70694e1f8da92fe8a0c507f53c44283485c04d95777bd0979b8d2
+      CORRECTNESS_PLAN_SHA256: 9c808a5b36a5ba7bcd20923a36392b8fc795753081cb8f1089584b87e75d6960
     steps:
     - name: Initialize retained failure evidence before tool setup
       run: |-
@@ -62,6 +62,7 @@ jobs:
     - name: Run one correctness campaign and aggregate all preserved failures
       run: node tools/ci/workflows/03-jsx-render-expression-correctness/scripts/driver.ts
     - name: Preserve raw packets, logs, source custody and actual native image on every outcome
+      timeout-minutes: 10
       if: always()
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
       with:
@@ -69,6 +70,6 @@ jobs:
         path: ${{ runner.temp }}/jsx-render-expression-correctness/
         include-hidden-files: true
         if-no-files-found: error
-        compression-level: 0
+        compression-level: 6
         retention-days: 30
         overwrite: false

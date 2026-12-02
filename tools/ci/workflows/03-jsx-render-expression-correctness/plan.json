@@ -636,5 +636,16 @@
       "sourceSha256": "d5041f3c2095c92400956287ffe8118b2b02ebfed5f383ba0c56e37344df5a5b",
       "reason": "paired time over an already lowered original artifact, ci-opt"
     }
+  },
+  "archive": {
+    "compressionLevel": 6,
+    "previousLevel": 0,
+    "afterAllPayloadWork": true,
+    "alwaysPreserveOutcome": true,
+    "stepTimeoutMinutes": 10,
+    "existingJobTimeoutMinutes": 90,
+    "extendBudget": false,
+    "rawPacketProtocolAndNativeImageBytesUnchanged": true,
+    "originApproval": "archive compression only after work and within the existing ten-minute archive reserve"
   }
 }
