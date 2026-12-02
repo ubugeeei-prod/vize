@@ -47,7 +47,7 @@ mod tests {
             artifact: L2TemplateParts::new(
                 "",
                 Region {
-                    ops: Vec::new_in(&allocator),
+                    ops: Vec::new_in(&&allocator),
                 },
             ),
             op_count: 0,
