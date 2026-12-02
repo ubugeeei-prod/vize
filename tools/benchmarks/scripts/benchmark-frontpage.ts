@@ -1,5 +1,6 @@
 import type { BenchmarkSnapshot } from "./benchmark-types.ts";
 import type { ShowcaseLocale } from "./benchmark-showcase-locales.ts";
+import { publishedRatio } from "./benchmark-comparability.ts";
 import { comparison } from "./benchmark-showcase.ts";
 import { SHOWCASE_LOCALES } from "./benchmark-showcase-locales.ts";
 import { surfaceLabel } from "./published-snapshot-locales.mjs";
@@ -15,9 +16,10 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
         `${surfaceLabel(surface, "en")} (${surface.files.toLocaleString("en-US")} files): **${comparison(surface.primarySpeedup, "en")}**`,
     )
     .join("; ");
-  const slower = data.surfaces.filter(
-    (surface) => surface.primarySpeedup != null && surface.primarySpeedup < 1,
-  );
+  const slower = data.surfaces.filter((surface) => {
+    const ratio = publishedRatio(surface);
+    return ratio != null && ratio < 1;
+  });
   return [
     "## Benchmarks",
     "",

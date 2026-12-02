@@ -33,7 +33,9 @@ test("every home refresh preserves existing content and links a scoped recorded 
     assert.equal(refreshed.split("\nfeatures:\n")[1], source.split("\nfeatures:\n")[1]);
   }
   const changed = structuredClone(data);
-  changed.surfaces.find((row) => row.id === "check")!.primarySpeedup = 999999;
-  assert.equal(heroBenchmarkSummary(changed, "en"), heroBenchmarkSummary(data, "en"));
-  assert.equal(shortReadmeBenchmark(changed), shortReadmeBenchmark(data));
+  for (const ratio of [999999, 0.000001]) {
+    changed.surfaces.find((row) => row.id === "check")!.primarySpeedup = ratio;
+    assert.equal(heroBenchmarkSummary(changed, "en"), heroBenchmarkSummary(data, "en"));
+    assert.equal(shortReadmeBenchmark(changed), shortReadmeBenchmark(data));
+  }
 });
