@@ -93,6 +93,39 @@ fn two_open_projects_keep_complete_transform_packets_isolated() {
     }
 }
 
+/// A host entered through a linked working directory names the config and
+/// every page under the link, while the router root defaults to the config's
+/// canonical directory. Both spellings must name the same page.
+#[cfg(unix)]
+#[test]
+fn linked_project_directory_keeps_typed_page_identity() {
+    let directory = tempfile::tempdir().unwrap();
+    let base = vize_l0::path::canonicalize_non_verbatim(directory.path());
+    let real = base.join("real");
+    let link = base.join("link");
+    std::fs::create_dir_all(real.join("src/pages/users")).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    std::fs::write(
+        real.join("tsconfig.json"),
+        r#"{"vueCompilerOptions":{"plugins":[{"name":"vue-router/volar/sfc-typed-router","options":{"rootDir":"."}}]}}"#,
+    )
+    .unwrap();
+    let source = "<script setup lang=\"ts\">\nimport { useRoute } from 'vue-router'\nconst route = useRoute()\nconst id: string = route.params.id\n</script>\n<template><div>{{ id }}</div></template>\n";
+    let packet = |project: &Path| {
+        let config = project.join("tsconfig.json");
+        let file = project.join("src/pages/users/[id].vue");
+        let responses = exchange(&frames(&[
+            initialize_request(),
+            json!({"jsonrpc":"2.0","id":2,"method":"openProject","params":{
+                "projectHandle":"pages","configFileName":config,"compilerOptions":{}
+            }}),
+            transform(3, "pages", &file, source),
+        ]));
+        responses[2]["result"].clone()
+    };
+    assert_eq!(packet(&link), packet(&real));
+}
+
 struct EditAfterResponse<'a> {
     output: Vec<u8>,
     responses: usize,

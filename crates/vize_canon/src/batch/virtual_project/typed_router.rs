@@ -267,10 +267,42 @@ fn configured_root_with(
     }))
 }
 
+/// The page's name relative to the router root, as the generated declaration
+/// spells it. The root and the host's file name may reach the same directory
+/// through different symlinks (a project opened through a linked working
+/// directory, while the root was canonicalized); a lexical name that escapes
+/// the root is then retried on both physical spellings, so path identity
+/// does not depend on which spelling the host used.
 pub(super) fn file_literal(root: &Path, path: &Path) -> Option<String> {
     if !root.is_absolute() || !path.is_absolute() {
         return None;
     }
+    let name = match relative_file_name(root, path) {
+        Some(RelativeName { name, inside: true }) => name,
+        lexical => {
+            physical_file_name(path)
+                .and_then(|file| relative_file_name(&vize_l0::path::physical_path(root), &file))
+                .filter(|physical| physical.inside)
+                .or(lexical)?
+                .name
+        }
+    };
+    string_literal(&name)
+}
+
+/// A file name relative to a root, and whether it stays under that root.
+struct RelativeName {
+    name: String,
+    inside: bool,
+}
+
+/// The physical directory followed by the authored file name. A page that is
+/// itself a link keeps its name, as the router's page scan reports it.
+fn physical_file_name(path: &Path) -> Option<PathBuf> {
+    Some(vize_l0::path::physical_path(path.parent()?).join(path.file_name()?))
+}
+
+fn relative_file_name(root: &Path, path: &Path) -> Option<RelativeName> {
     let root = normalize_path_lexically(root);
     let path = normalize_path_lexically(path);
     let root_parts = root.components().collect::<Vec<_>>();
@@ -290,8 +322,10 @@ pub(super) fn file_literal(root: &Path, path: &Path) -> Option<String> {
     for component in file_parts.iter().skip(shared) {
         relative.push(component.as_os_str());
     }
-    let filename = relative.to_str()?.replace('\\', "/");
-    string_literal(&filename)
+    Some(RelativeName {
+        name: relative.to_str()?.replace('\\', "/").to_compact_string(),
+        inside: shared == root_parts.len(),
+    })
 }
 
 fn string_literal(value: &str) -> Option<String> {

@@ -72582,6 +72582,40 @@
       }
     },
     {
+      "id": "typechecker/regression/typed-router-linked-project-directory",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "typed-router-linked-project-directory/users-id.vue.txt",
+          "sha256": "5c2ddca806a0e8d411019616d19a6064f1cfd146d979b2f60e4f3a1af8ac9f0b",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "typed-router-linked-project-directory/tsconfig.json.txt",
+          "sha256": "a84d340e1b246e0437236f3d69997e71af749641c83cf033ee3f1bc6100adba1",
+          "role": "project-configuration"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linked_project_directory_keeps_typed_page_identity and file_identity_is_symlink_insensitive: the reported page and tsconfig opened through a symlinked project directory name the page as the real path does; input-only registration, no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/undeclared-listener-11913",
       "state": "active",
       "targets": [

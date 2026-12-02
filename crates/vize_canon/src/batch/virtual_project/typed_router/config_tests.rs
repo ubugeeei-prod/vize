@@ -180,6 +180,39 @@ fn file_identity_is_relative_and_literal_safe_without_route_name_guessing() {
     assert!(file_literal(Path::new("relative"), &path).is_none());
 }
 
+/// A root and a page that reach one directory through different symlinks
+/// name the page as the physical tree does, in either direction. A file that
+/// is physically outside the root keeps its lexical name.
+#[cfg(unix)]
+#[test]
+fn file_identity_is_symlink_insensitive() {
+    let directory = TempDir::new().unwrap();
+    let base = vize_l0::path::canonicalize_non_verbatim(directory.path());
+    let real = base.join("real");
+    let link = base.join("link");
+    fs::create_dir_all(real.join("src/pages/users")).unwrap();
+    fs::create_dir_all(base.join("outside")).unwrap();
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    let page = "src/pages/users/[id].vue";
+    for (root, path) in [
+        (&real, link.join(page)),
+        (&link, real.join(page)),
+        (&link, link.join(page)),
+    ] {
+        assert_eq!(
+            file_literal(root, &path).unwrap(),
+            "\"src/pages/users/[id].vue\"",
+            "{} {}",
+            root.display(),
+            path.display()
+        );
+    }
+    assert_eq!(
+        file_literal(&link, &base.join("outside/Outside.vue")).unwrap(),
+        "\"../outside/Outside.vue\""
+    );
+}
+
 #[test]
 fn registered_import_need_is_exact_and_removed_on_replacement_or_delete() {
     let (_root, mut project) = fixture_project(
