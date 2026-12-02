@@ -1,3 +1,4 @@
+import { requireSourceJobResult } from "./support/composed-report-contract.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -92,7 +93,7 @@ test("merge, main and manual runs retain every extended campaign and source rece
       event === "merge_group",
       event,
     );
-  assert.ok(source.jobs["source-report"].needs.includes("nuxt-module-qualification"));
+  requireSourceJobResult(source, "nuxt-module-qualification");
   assert.ok(check.jobs["test-report"].needs.includes("pr-source-checks"));
   for (const event of ["merge_group", "push", "workflow_dispatch"]) {
     if (event !== "merge_group") assert.ok(Object.hasOwn(workflow.on, event));

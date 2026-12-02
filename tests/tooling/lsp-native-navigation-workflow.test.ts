@@ -1,3 +1,4 @@
+import { requireResultOutputs } from "./support/composed-report-contract.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -53,16 +54,7 @@ test("affected Maestro source builds require real native feature tests before re
   assert.equal(callers[0].if, "${{ matrix.lane == 'navigation' }}");
   assert.notEqual(callers[0]["continue-on-error"], true);
   assert.notEqual(build["continue-on-error"], true);
-  const report = workflow.jobs["rust-source-report"];
-  assert.ok(report.needs.includes("pr-rust-build"));
-  assert.equal(report.if, "${{ always() && !contains(needs.*.result, 'cancelled') }}");
-  const aggregate = report.steps.find(
-    (step: { run?: string }) =>
-      step.run === "node tools/support/compat/github/require-rust-tier.ts --source",
-  );
-  assert.ok(aggregate);
-  assert.equal(aggregate.env.NEEDS_JSON, "${{ toJSON(needs) }}");
-  assert.notEqual(aggregate["continue-on-error"], true);
+  requireResultOutputs(workflow, "rust-source");
 });
 
 test("affected merge candidates require the same native navigation recipe in the differential lane", () => {
@@ -74,7 +66,7 @@ test("affected merge candidates require the same native navigation recipe in the
   const merge = workflow.jobs["merge-rust-differential"];
   assert.equal(merge.if, "${{ github.event_name == 'merge_group' && inputs.run-rust }}");
   assert.equal(merge.with["rust-plan"], "${{ inputs.rust-plan }}");
-  assert.ok(workflow.jobs["rust-source-report"].needs.includes("merge-rust-differential"));
+  requireResultOutputs(workflow, "rust-source");
   const differential = parse(
     readAutomationPrograms(".github", "workflows", "pr-rust-differential.yml"),
   );

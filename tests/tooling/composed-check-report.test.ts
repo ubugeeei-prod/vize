@@ -221,6 +221,36 @@ test("failure attribution names nested Rust groups even when all parent results 
   }
 });
 
+test("thrown refusals retain their gate scope, cause and outer cancellation", () => {
+  const disabled = fixture("pull_request", false, true);
+  disabled["pr-source-checks"].outputs!["rust-products-run"] = "false";
+  assert.throws(
+    () => composeCheckReport(disabled, "pull_request"),
+    (error: unknown) => {
+      assert.ok(error instanceof Error);
+      assert.match(error.message, /^Rust products:.*must run for every/);
+      assert.ok(error.cause instanceof Error);
+      assert.match(error.cause.message, /^Rust source checks must run/);
+      return true;
+    },
+  );
+  const cancelled = fixture("pull_request", false, false);
+  cancelled["pr-source-checks"] = { result: "cancelled" };
+  assert.throws(
+    () => composeCheckReport(cancelled, "pull_request"),
+    (error: unknown) => {
+      assert.ok(error instanceof Error);
+      assert.match(
+        error.message,
+        /^Source workflow outputs: Missing source workflow result outputs/,
+      );
+      assert.match(error.message, /pr-source-checks: cancelled/);
+      assert.ok(error.cause instanceof Error);
+      return true;
+    },
+  );
+});
+
 test("the actual Node entrypoint preserves refusal exits and successful advisory gate output", () => {
   const valid = fixture("pull_request", false, false);
   const failed = structuredClone(valid);

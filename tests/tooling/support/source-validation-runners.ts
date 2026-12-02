@@ -167,8 +167,9 @@ export function sourceRunnersBefore(file: string, source: string): string {
       `reviewed runner class: ${file}/${row.job}`,
     );
     const header = `  ${row.job}:\n`;
-    assert.equal(source.split(header).length, 2, `one recorded job: ${file}/${row.job}`);
-    const start = source.indexOf(header) + header.length;
+    const headers = [...source.matchAll(new RegExp(`^  ${row.job}:\\n`, "gm"))];
+    assert.equal(headers.length, 1, `one recorded job: ${file}/${row.job}`);
+    const start = headers[0]!.index + header.length;
     assert.ok(start > source.indexOf("jobs:\n"));
     const following = /^  [^ \t#][^\n]*:\n/m.exec(source.slice(start));
     const end = following ? start + following.index : source.length;
@@ -203,8 +204,9 @@ export const plannedSourceRunnerChanges = [
 function plannedRunnersBefore(file: string, source: string): string {
   for (const row of plannedSourceRunnerChanges.filter((row) => row.workflow === file)) {
     const header = `  ${row.job}:\n`;
-    assert.equal(source.split(header).length, 2, `one recorded job: ${file}/${row.job}`);
-    const start = source.indexOf(header) + header.length;
+    const headers = [...source.matchAll(new RegExp(`^  ${row.job}:\\n`, "gm"))];
+    assert.equal(headers.length, 1, `one recorded job: ${file}/${row.job}`);
+    const start = headers[0]!.index + header.length;
     const following = /^  [^ \t#][^\n]*:\n/m.exec(source.slice(start));
     const end = following ? start + following.index : source.length;
     const job = source.slice(start, end);

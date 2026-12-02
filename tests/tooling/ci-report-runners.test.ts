@@ -1,3 +1,4 @@
+import { archivedReport, requireResultOutputs } from "./support/composed-report-contract.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -14,6 +15,7 @@ const reports = [
   {
     file: ".github/workflows/pr-rust-products.yml",
     id: "rust-product-report",
+    retired: "rust-products" as const,
     needs: ["pr-rust-shard", "rust-feature-tests"],
     permissions: {
       contents: "read",
@@ -36,6 +38,7 @@ const reports = [
   {
     file: ".github/workflows/pr-rust-checks.yml",
     id: "rust-source-report",
+    retired: "rust-source" as const,
     needs: ["merge-rust-differential", "pr-rust-build"],
     permissions: {
       contents: "read",
@@ -55,6 +58,7 @@ const reports = [
   {
     file: ".github/workflows/pr-source-checks.yml",
     id: "source-report",
+    retired: "source" as const,
     needs: [
       "pr-source-plan",
       "pr-rust-source",
@@ -111,7 +115,7 @@ const reports = [
       env: {
         NEEDS_JSON: "${{ toJSON(needs) }}",
       },
-      run: "node tools/support/compat/github/require-needs-success.ts --check-report",
+      run: "node tools/support/compat/github/composed-check-report.ts",
     },
     // Run after the gate and never decide the check.
     after: ["Download test case reports", "Report test results"],
@@ -119,11 +123,14 @@ const reports = [
   },
 ];
 for (const expected of reports) {
-  void test(expected.id + " keeps its complete failure contract on the hosted report pool", () => {
+  void test(expected.id + " keeps its live or explicitly archived failure contract", () => {
     const workflow = parse(readFileSync(path.join(root, expected.file), "utf8")) as {
       jobs: Record<string, Job>;
     };
-    const job = workflow.jobs[expected.id];
+    if (expected.retired) requireResultOutputs(workflow, expected.retired);
+    const job = expected.retired
+      ? archivedReport<Job>(expected.retired)
+      : workflow.jobs[expected.id];
     assert.equal(job["runs-on"], hostedReportRunner);
     assert.deepEqual(job.needs, expected.needs);
     assert.deepEqual(job.permissions, expected.permissions);

@@ -7,34 +7,52 @@ import { requireRustTier } from "./require-rust-tier.ts";
 
 type JobResult = { result: string; outputs?: Record<string, string> };
 
+function inScope<T>(label: string, run: () => T, outer?: GateReport): T {
+  try {
+    return run();
+  } catch (cause) {
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    const parent = outer?.exitCode === 1 ? `\n${outer.message}` : "";
+    throw new Error(`${label}: ${detail}${parent}`, { cause });
+  }
+}
+
 /** Execute the existing Rust, source and outer authorities in one report job. */
 export function composeCheckReport(needs: unknown, event: unknown): GateReport {
-  const outer = aggregateCheckReportResults(needs, event);
+  const outer = inScope("Check", () => aggregateCheckReportResults(needs, event));
   if (event !== "pull_request" && event !== "merge_group")
     throw new Error("Composed source report requires a pull request or merge group");
   const all = needs as Record<string, unknown>;
   const source = all["pr-source-checks"];
   if (!source || typeof source !== "object" || Array.isArray(source))
     throw new Error("Missing source workflow job: pr-source-checks");
-  const packet = sourceOutputPacket((source as { outputs?: unknown }).outputs);
-  const rustSource = requireRustTier(
-    event,
-    packet["rust-source-run"],
-    {
-      "merge-rust-differential": { result: packet["rust-source-differential"] },
-      "pr-rust-build": { result: packet["rust-source-build"] },
-    },
-    "source",
+  const packet = inScope(
+    "Source workflow outputs",
+    () => sourceOutputPacket((source as { outputs?: unknown }).outputs),
+    outer,
   );
-  const rustProducts = requireRustTier(
-    event,
-    packet["rust-products-run"],
-    {
-      "pr-rust-shard": { result: packet["rust-products-cohort"] },
-      "rust-feature-tests": { result: packet["rust-products-features"] },
-    },
-    "products",
-    packet["rust-products-features-required"],
+  const rustSource = inScope("Rust source", () =>
+    requireRustTier(
+      event,
+      packet["rust-source-run"],
+      {
+        "merge-rust-differential": { result: packet["rust-source-differential"] },
+        "pr-rust-build": { result: packet["rust-source-build"] },
+      },
+      "source",
+    ),
+  );
+  const rustProducts = inScope("Rust products", () =>
+    requireRustTier(
+      event,
+      packet["rust-products-run"],
+      {
+        "pr-rust-shard": { result: packet["rust-products-cohort"] },
+        "rust-feature-tests": { result: packet["rust-products-features"] },
+      },
+      "products",
+      packet["rust-products-features-required"],
+    ),
   );
   const sourceNeeds = Object.fromEntries(
     sourceReportJobs.map((job) => [job, { result: packet[`${job}-result`] }]),
@@ -42,7 +60,7 @@ export function composeCheckReport(needs: unknown, event: unknown): GateReport {
   sourceNeeds["pr-source-plan"].outputs = {
     "canonical-corpus": packet["canonical-corpus-required"],
   };
-  const products = canonicalSourceReport(sourceNeeds, event);
+  const products = inScope("Source products", () => canonicalSourceReport(sourceNeeds, event));
   const reports = [
     ["Rust source", rustSource],
     ["Rust products", rustProducts],

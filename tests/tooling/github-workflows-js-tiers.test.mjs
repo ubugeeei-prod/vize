@@ -1,3 +1,4 @@
+import { requireSourceJobResult } from "./support/composed-report-contract.ts";
 import { configuredNodeLauncher } from "../../tools/support/process-launcher.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -218,7 +219,7 @@ void test("PR and merge queue preserve package tests, native declaration, type a
     "fresco",
     "ui",
   ]);
-  assert.ok(workflow.jobs["source-report"].needs.includes("pr-js-packages"));
+  requireSourceJobResult(workflow, "pr-js-packages");
   for (const result of ["failure", "cancelled", "skipped"]) {
     assert.equal(aggregateNeedsResults({ "pr-js-packages": { result } }).exitCode, 1);
   }

@@ -1,3 +1,4 @@
+import { requireSourceJobResult } from "./support/composed-report-contract.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -160,7 +161,7 @@ void test("the native runtime matrix requires SSR for affected sources and broad
   assert.equal(hooks.length, 1);
   assert.equal(hooks[0].if, "${{ matrix.lane == 'ssr' }}");
   assert.notEqual(hooks[0]["continue-on-error"], true);
-  assert.ok(workflow.jobs["source-report"].needs.includes("pr-native-runtime"));
+  requireSourceJobResult(workflow, "pr-native-runtime");
   assert.ok(planNativeRuntime([]).matrix.lane.includes("ssr"));
   assert.ok(
     planNativeRuntime(["crates/vize_atelier_sfc/src/native_ssr.rs"]).matrix.lane.includes("ssr"),

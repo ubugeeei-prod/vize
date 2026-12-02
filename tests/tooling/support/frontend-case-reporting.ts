@@ -1,3 +1,4 @@
+import { requireComposedGate } from "./composed-report-contract.ts";
 import { restoreCiLibraryPaths } from "./ci-library-paths.ts";
 import { readToolingProgram } from "./program-path.ts";
 import assert from "node:assert/strict";
@@ -231,6 +232,11 @@ export function restoreTestReportComment(
   original: { jobs: Record<string, Job> },
 ) {
   const before = original.jobs["test-report"];
+  requireComposedGate(workflow);
+  const composed = workflow.jobs["test-report"].steps?.find((step) => step.id === "gate");
+  assert(composed);
+  // Only the authenticated composed entrypoint is reversed for this historical witness.
+  composed.run = "node tools/support/compat/github/require-needs-success.ts --check-report";
   restoreMaximumRunner(workflow.jobs["test-report"], before);
   const steps = before.steps ?? [];
   const gate = steps.at(-1);

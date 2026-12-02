@@ -1,3 +1,8 @@
+import {
+  requireSourceJobResult,
+  requireComposedGate,
+  sourceResultJobs,
+} from "./support/composed-report-contract.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -62,14 +67,9 @@ test("a failed source plan blocks every source build and cannot pass the source 
     undefined,
     "native producer retains implicit success()",
   );
-  const report = source.jobs["source-report"];
-  const dependencies = typeof report.needs === "string" ? [report.needs] : (report.needs ?? []);
-  assert.equal(report.if, "${{ always() && !contains(needs.*.result, 'cancelled') }}");
-  assert.ok(dependencies.includes("pr-source-plan"));
-  assert.equal(
-    report.steps?.at(-1)?.run,
-    "node tools/support/compat/github/canonical-corpus-selection.mjs --check",
-  );
+  requireSourceJobResult(source, "pr-source-plan");
+  requireComposedGate(parse(readRepoFile(".github", "workflows", "check.yml")));
+  const dependencies = [...sourceResultJobs];
   const failed = Object.fromEntries(
     dependencies.map((lane) => [
       lane,

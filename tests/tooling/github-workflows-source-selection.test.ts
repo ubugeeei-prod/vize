@@ -1,3 +1,9 @@
+import {
+  requireSourceJobResult,
+  requireResultOutputs,
+  requireComposedGate,
+  archivedReport,
+} from "./support/composed-report-contract.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -35,6 +41,7 @@ const rust = parse(readAutomationPrograms(".github", "workflows", "pr-rust-check
   jobs: Record<string, Job>;
   on: {
     workflow_call: {
+      outputs?: Record<string, { value: string }>;
       inputs: Record<string, { type: string; required: boolean; default?: boolean }>;
     };
   };
@@ -43,6 +50,7 @@ const products = parse(readAutomationPrograms(".github", "workflows", "pr-rust-p
   jobs: Record<string, Job>;
   on: {
     workflow_call: {
+      outputs?: Record<string, { value: string }>;
       inputs: Record<string, { type: string; required: boolean; default?: boolean }>;
     };
   };
@@ -90,7 +98,7 @@ test("source planning uses Node and offline metadata before selecting affected p
   assert.ok(steps.every((step) => step.name !== "Test CI selection when its inputs change"));
   const selectionJob = source.jobs["ci-selection-tests"];
   assert.equal(selectionJob.needs, "pr-source-plan");
-  assert.ok(source.jobs["source-report"].needs?.includes("ci-selection-tests"));
+  requireSourceJobResult(source, "ci-selection-tests");
   const ciSelection = selectionJob.steps?.find(
     (step) => step.name === "Test CI selection when its inputs change",
   );
@@ -145,7 +153,8 @@ test("the existing required Rust source job runs the original three contracts wi
     if (mutation === "step-advisory") step["continue-on-error"] = true;
     if (mutation === "job-skip") job.if = "${{ false }}";
     if (mutation === "job-advisory") job["continue-on-error"] = true;
-    if (mutation === "report-detach") changed.jobs["rust-source-report"].needs = ["pr-rust-shard"];
+    if (mutation === "report-detach")
+      changed.on.workflow_call.outputs!["pr-rust-build"].value = "${{ jobs.pr-rust-shard.result }}";
     if (mutation === "wrong-command") step.run = "echo contracts passed";
     assert.throws(
       () => requireDailySourceContracts(source, changed),
@@ -188,13 +197,8 @@ test("affected native runtime proofs execute independently of the scheduled tool
   assert.match(install?.run ?? "", /vp-install\.ts.*npm\/native.*tests/);
   const skip = steps.find((step) => step.name === "Explain unrelated skip");
   assert.equal(skip?.if, "${{ matrix.lane == 'none' }}");
-  const report = source.jobs["source-report"];
-  assert.equal(report.if, "${{ always() && !contains(needs.*.result, 'cancelled') }}");
-  assert.ok(report.needs?.includes("pr-native-runtime"));
-  assert.equal(
-    report.steps?.at(-1)?.run,
-    "node tools/support/compat/github/canonical-corpus-selection.mjs --check",
-  );
+  requireSourceJobResult(source, "pr-native-runtime");
+  requireComposedGate(parse(readAutomationPrograms(".github", "workflows", "check.yml")));
 });
 
 test("opted-in PR and merge browser qualification retain tests and enforce merge VRT outcomes", () => {
@@ -236,19 +240,17 @@ test("the Rust report waits for the builder and every named test cohort", () => 
   assert.ok(run >= 0);
   assert.match(steps[run].run ?? "", /-E "\$NEXTEST_FILTER"/);
   assert.doesNotMatch(steps[run].run ?? "", /--partition/);
-  assert.deepEqual(rust.jobs["rust-source-report"].needs, [
-    "merge-rust-differential",
-    "pr-rust-build",
-  ]);
-  assert.deepEqual(products.jobs["rust-product-report"].needs, [
-    "pr-rust-shard",
-    "rust-feature-tests",
-  ]);
+  requireResultOutputs(rust, "rust-source");
+  requireResultOutputs(products, "rust-products");
+  const originalSourceReport = archivedReport<Job>("rust-source");
+  const originalProductReport = archivedReport<Job>("rust-products");
+  assert.deepEqual(originalSourceReport.needs, ["merge-rust-differential", "pr-rust-build"]);
+  assert.deepEqual(originalProductReport.needs, ["pr-rust-shard", "rust-feature-tests"]);
   assert.equal(
-    products.jobs["rust-product-report"].if,
+    originalProductReport.if,
     "${{ always() && !contains(needs.*.result, 'cancelled') }}",
   );
-  const reportSteps = products.jobs["rust-product-report"].steps ?? [];
+  const reportSteps = originalProductReport.steps ?? [];
   const gate = reportSteps.findIndex((step) => step.name === "Require the complete Rust tier");
   const gateRuntime = reportSteps.findIndex((step) => step.uses?.startsWith("actions/setup-node@"));
   assert.ok(gateRuntime >= 0 && gateRuntime < gate);
@@ -269,7 +271,8 @@ test("the Rust report waits for the builder and every named test cohort", () => 
     checks: "read",
     "pull-requests": "read",
   });
-  for (const job of [source.jobs["pr-rust-source"], rust.jobs["rust-source-report"]])
+  requireComposedGate(check);
+  for (const job of [source.jobs["pr-rust-source"], originalSourceReport])
     assert.deepEqual(job.permissions, { contents: "read", actions: "read" });
   assert.equal(reportSteps[gate].if, undefined);
   assert.equal(
@@ -413,7 +416,7 @@ test("existing source CLI producer qualifies every formatter semantic case with 
     assert.equal(upload["continue-on-error"], undefined);
     assert.equal(job["continue-on-error"], undefined);
     assert.equal(job.needs, "pr-source-plan");
-    assert.ok(flow.jobs["source-report"].needs?.includes("pr-native-runtime"));
+    requireSourceJobResult(flow, "pr-native-runtime");
     assert.equal(outer.jobs["pr-source-checks"].uses, "./.github/workflows/pr-source-checks.yml");
     assert.ok(outer.jobs["test-report"].needs?.includes("pr-source-checks"));
   };

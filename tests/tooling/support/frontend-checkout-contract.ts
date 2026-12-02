@@ -22,21 +22,16 @@ const contracts = {
     files: [
       "package.json",
       "tools/support/compat/github/require-needs-success.ts",
+      "tools/support/compat/github/composed-check-report.ts",
+      "tools/support/compat/github/composed-check-packet.ts",
+      "tools/support/compat/github/require-rust-tier.ts",
+      "tools/support/compat/github/canonical-corpus-selection.mjs",
+      "tools/support/compat/github/plan-source-checks.ts",
       "tools/support/compat/github/comment-test-report.ts",
       "tools/support/compat/github/test-cases.ts",
       "tools/support/compat/github/test-report-markdown.ts",
       "tools/support/compat/github/test-areas.ts",
       "tools/support/json-value.ts",
-    ],
-  },
-  // The source gate's script closure (report-checkout-closure.test.ts).
-  "source-report": {
-    depth: 1,
-    files: [
-      "package.json",
-      "tools/support/compat/github/canonical-corpus-selection.mjs",
-      "tools/support/compat/github/plan-source-checks.ts",
-      "tools/support/compat/github/require-needs-success.ts",
     ],
   },
 } as const;
