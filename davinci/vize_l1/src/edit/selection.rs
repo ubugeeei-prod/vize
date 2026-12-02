@@ -24,7 +24,7 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
         candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
     ) -> Result<Option<SelectedEdits<'source, 'replacement, K>>, EditError> {
         let mut valid = candidates.into_iter().filter_map(|(span, replacement)| {
-            self.root.contains_span(span).then_some(SpanEdit {
+            self.root.contains_span(span).then(|| SpanEdit {
                 snapshot: self,
                 span,
                 replacement,
@@ -38,6 +38,7 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
 }
 
 impl<'source, 'replacement, K: Copy + Eq> SelectedEdits<'source, 'replacement, K> {
+    #[inline]
     fn from_first(
         snapshot: VersionedSource<'source, K>,
         first: SpanEdit<'source, 'replacement, K>,

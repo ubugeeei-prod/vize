@@ -28,6 +28,7 @@ pub struct SourceRoot<'a> {
 
 impl<'a> SourceRoot<'a> {
     /// Validate a complete authored source.
+    #[inline]
     pub fn new(source: &'a str) -> Result<Self, SourceFrameError> {
         if source.len() > u32::MAX as usize {
             return Err(SourceFrameError::SourceTooLarge);
@@ -75,6 +76,7 @@ impl<'a> SourceRoot<'a> {
 
     /// Whether `span` is ordered, inside this root, and on UTF-8 boundaries.
     #[must_use]
+    #[inline]
     pub fn contains_span(self, span: Span) -> bool {
         contains_span(self.source, span)
     }
@@ -169,6 +171,7 @@ impl<'a> SourceBlock<'a> {
     }
 }
 
+#[inline]
 fn contains_span(source: &str, span: Span) -> bool {
     if span.start > span.end {
         return false;

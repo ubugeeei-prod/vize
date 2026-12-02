@@ -237,6 +237,28 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
     pub fn apply(self, current: VersionedSource<'_, K>) -> Result<String, EditError> {
         self.check_current(current)?;
         let source = self.snapshot.root.source();
+        let inline_capacity = String::const_new("").capacity();
+        // A tiny inline source needs no output reservation or fragment builder.
+        // With at most two edits, only the last edit's intermediate length and
+        // the already checked final length can exceed inline capacity. Keeping
+        // both inline also preserves fallible allocation on the general path.
+        if self.edits.len() <= 2
+            && source.len() <= inline_capacity
+            && self.output_len <= inline_capacity
+            && self.edits.last().is_none_or(|edit| {
+                let retained = source.len() - (edit.span.end - edit.span.start) as usize;
+                edit.replacement.len() <= inline_capacity - retained
+            })
+        {
+            let mut output = String::new(source);
+            for edit in self.edits.iter().rev() {
+                output.replace_range(
+                    edit.span.start as usize..edit.span.end as usize,
+                    edit.replacement,
+                );
+            }
+            return Ok(output);
+        }
         let mut output =
             String::try_with_capacity(self.output_len).map_err(|_| EditError::AllocationFailed)?;
         let mut cursor = 0usize;

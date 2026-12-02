@@ -138,3 +138,20 @@ fn authentic_rule_batches_keep_fixed_bytes() {
         );
     }
 }
+
+#[test]
+fn compact_capacity_boundaries_preserve_intermediate_growth_and_insert_order() {
+    let source = "abcdefghijklmnopqrstuvwx";
+    for edits in [
+        vec![TextEdit::delete(0, 12), TextEdit::insert(24, "abcdef")],
+        vec![TextEdit::insert(0, "first"), TextEdit::delete(8, 24)],
+        vec![TextEdit::insert(0, ""), TextEdit::replace(1, 2, "z")],
+        vec![
+            TextEdit::insert(24, "first"),
+            TextEdit::insert(24, "second"),
+        ],
+    ] {
+        let result = result(&edits);
+        assert_eq!(result.apply_fixes(source), splice_oracle(source, &result));
+    }
+}
