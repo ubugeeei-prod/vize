@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@vue/server-renderer": "3.6.0-rc.11",
+    "@vue/server-renderer": "3.6.0-rc.17",
     "playwright": "1.62.1",
-    "vue": "3.6.0-rc.11"
+    "vue": "3.6.0-rc.17"
   }
 }

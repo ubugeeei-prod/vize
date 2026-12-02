@@ -8,7 +8,7 @@ pnpm add -D @babel/core @vizejs/babel-plugin
 
 The native Vize compiler is a normal package dependency. Babel is the host peer;
 the application supplies its Vue runtime. The current Vapor preview targets
-Vue 3.6.0-rc.11 and its build containing the Vapor runtime APIs. Select that
+Vue 3.6.0-rc.17 and its build containing the Vapor runtime APIs. Select that
 build through the application's normal module resolution configuration and
 use `createVaporApp` or `createVaporSSRApp` for the client entry.
 

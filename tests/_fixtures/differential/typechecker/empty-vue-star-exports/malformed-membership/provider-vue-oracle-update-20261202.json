@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "kind": "exact-provider-roster-vue-oracle-successor",
+  "previousProviderDependencyRecord": {
+    "path": "tests/_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/provider-dependency-audit-update-20261202.json",
+    "bytes": 6134,
+    "sha256": "5817b56b530a8195c7b56c56cfcce800a7204a8b622c116a90b268986181fd55"
+  },
+  "wholeBeforeRosterSha256": "eee37dda22c6b44172363be8dea94fb1b58267bfff41171d447c4e7c6f6d5bb8",
+  "changes": [
+    {
+      "entry": 76,
+      "before": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@tsdown+css@0.22.14_@types+node@25.9.2_esbuild@0.28_af4fb1042324888f7c78876caf4c59e5/node_modules/@voidzero-dev/vite-plus-core/dist/vite/types/hmrPayload.d.ts",
+        1398,
+        "3b89216a7e38a454985ad17bb2ff85792837dc812f2a89fa5f60ad0a2e216fa7"
+      ],
+      "after": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@types+node@25.9.2_esbuild@0.28.1_jiti@2.7.0_sass@1_c4e46a438b21a94fd3248b891dea416f/node_modules/@voidzero-dev/vite-plus-core/dist/vite/types/hmrPayload.d.ts",
+        1398,
+        "3b89216a7e38a454985ad17bb2ff85792837dc812f2a89fa5f60ad0a2e216fa7"
+      ]
+    },
+    {
+      "entry": 77,
+      "before": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@tsdown+css@0.22.14_@types+node@25.9.2_esbuild@0.28_af4fb1042324888f7c78876caf4c59e5/node_modules/@voidzero-dev/vite-plus-core/dist/vite/types/customEvent.d.ts",
+        1970,
+        "de4a612aa8f1704af486f701e21993c786ba7d8cfed55fffa6684026aea2346e"
+      ],
+      "after": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@types+node@25.9.2_esbuild@0.28.1_jiti@2.7.0_sass@1_c4e46a438b21a94fd3248b891dea416f/node_modules/@voidzero-dev/vite-plus-core/dist/vite/types/customEvent.d.ts",
+        1970,
+        "de4a612aa8f1704af486f701e21993c786ba7d8cfed55fffa6684026aea2346e"
+      ]
+    },
+    {
+      "entry": 78,
+      "before": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@tsdown+css@0.22.14_@types+node@25.9.2_esbuild@0.28_af4fb1042324888f7c78876caf4c59e5/node_modules/@voidzero-dev/vite-plus-core/dist/vite/types/hot.d.ts",
+        1063,
+        "4e003c868b0d8f8ad200b96cbc653e18e513fa23e1c19c4fe3cc25d4394efc47"
+      ],
+      "after": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@types+node@25.9.2_esbuild@0.28.1_jiti@2.7.0_sass@1_c4e46a438b21a94fd3248b891dea416f/node_modules/@voidzero-dev/vite-plus-core/dist/vite/types/hot.d.ts",
+        1063,
+        "4e003c868b0d8f8ad200b96cbc653e18e513fa23e1c19c4fe3cc25d4394efc47"
+      ]
+    },
+    {
+      "entry": 79,
+      "before": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@tsdown+css@0.22.14_@types+node@25.9.2_esbuild@0.28_af4fb1042324888f7c78876caf4c59e5/node_modules/@voidzero-dev/vite-plus-core/dist/vite/types/importGlob.d.ts",
+        2291,
+        "59f8dc89b9e724a6a667f52cdf4b90b6816ae6c9842ce176d38fcc973669009e"
+      ],
+      "after": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@types+node@25.9.2_esbuild@0.28.1_jiti@2.7.0_sass@1_c4e46a438b21a94fd3248b891dea416f/node_modules/@voidzero-dev/vite-plus-core/dist/vite/types/importGlob.d.ts",
+        2291,
+        "59f8dc89b9e724a6a667f52cdf4b90b6816ae6c9842ce176d38fcc973669009e"
+      ]
+    },
+    {
+      "entry": 80,
+      "before": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@tsdown+css@0.22.14_@types+node@25.9.2_esbuild@0.28_af4fb1042324888f7c78876caf4c59e5/node_modules/@voidzero-dev/vite-plus-core/dist/vite/types/importMeta.d.ts",
+        884,
+        "72429cda84a47f092a3bf777bbc4ece9dda492fe0f02324aa7f197f3800089c6"
+      ],
+      "after": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@types+node@25.9.2_esbuild@0.28.1_jiti@2.7.0_sass@1_c4e46a438b21a94fd3248b891dea416f/node_modules/@voidzero-dev/vite-plus-core/dist/vite/types/importMeta.d.ts",
+        884,
+        "72429cda84a47f092a3bf777bbc4ece9dda492fe0f02324aa7f197f3800089c6"
+      ]
+    },
+    {
+      "entry": 81,
+      "before": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@tsdown+css@0.22.14_@types+node@25.9.2_esbuild@0.28_af4fb1042324888f7c78876caf4c59e5/node_modules/@voidzero-dev/vite-plus-core/dist/vite/client.d.ts",
+        5177,
+        "c8da07c75bdc3ff36752f3f33f2beb000a78a02aced96ce70ca6e807072eb913"
+      ],
+      "after": [
+        "providers/@voidzero-dev+vite-plus-core@0.1.24_@types+node@25.9.2_esbuild@0.28.1_jiti@2.7.0_sass@1_c4e46a438b21a94fd3248b891dea416f/node_modules/@voidzero-dev/vite-plus-core/dist/vite/client.d.ts",
+        5177,
+        "c8da07c75bdc3ff36752f3f33f2beb000a78a02aced96ce70ca6e807072eb913"
+      ]
+    }
+  ],
+  "wholeAfterRosterSha256": "aa56f6942721709fd9f65b93c5fefd50b72b0b2d0ee190ee7032ef11b7694635",
+  "wholeBeforeProviderRolesSha256": "ee5b06daceb2077652ce1d598e5ff9506c6abc6eee6f8173a31155ae9c7ee617",
+  "providerRoleChanges": [
+    {
+      "entry": 0,
+      "beforeManifestRelativePath": "@voidzero-dev+vite-plus-core@0.1.24_@tsdown+css@0.22.14_@types+node@25.9.2_esbuild@0.28_af4fb1042324888f7c78876caf4c59e5/node_modules/@voidzero-dev/vite-plus-core/package.json",
+      "afterManifestRelativePath": "@voidzero-dev+vite-plus-core@0.1.24_@types+node@25.9.2_esbuild@0.28.1_jiti@2.7.0_sass@1_c4e46a438b21a94fd3248b891dea416f/node_modules/@voidzero-dev/vite-plus-core/package.json"
+    },
+    {
+      "entry": 1,
+      "beforeManifestRelativePath": "@voidzero-dev+vite-plus-core@0.1.24_@tsdown+css@0.22.14_@types+node@25.9.2_esbuild@0.28_af4fb1042324888f7c78876caf4c59e5/node_modules/@voidzero-dev/vite-plus-core/package.json",
+      "afterManifestRelativePath": "@voidzero-dev+vite-plus-core@0.1.24_@types+node@25.9.2_esbuild@0.28.1_jiti@2.7.0_sass@1_c4e46a438b21a94fd3248b891dea416f/node_modules/@voidzero-dev/vite-plus-core/package.json"
+    }
+  ],
+  "wholeAfterProviderRolesSha256": "59e01415631f20993942cfa254d8e3c59725444e037f75b139ef61e4d8521178",
+  "nativeAcceptanceCredit": false,
+  "scope": "Advance only the six authenticated Vite Plus provider paths after the supported Vue 3.6 runtime moves to rc.17: the provider resolves to the Vite Plus store directory without the @tsdown/css peer; all 86 bodies and their order stay."
+}
