@@ -277,7 +277,15 @@ fn ordinary_and_setup_contracts_keep_their_actual_selected_blocks_and_query_owne
     use vize_l1::container::vue::{DescriptorOptions, ScriptRole, Vue};
     let source = "<!--帧🧪-->\r\n<script lang='ts'>type Shared = { ordinary: string }</script><script setup lang='ts'>type Shared = { setup: number }</script>";
     let arena = Allocator::new();
-    let descriptor = Vue.observe_descriptor(&arena, source, DescriptorOptions::default());
+    let descriptor = Vue.observe_descriptor(
+        &arena,
+        source,
+        DescriptorOptions {
+            version: vize_l0::config::VueVersion::V3,
+            dialect: vize_l0::config::VueDialect::Vue,
+            template: vize_l1::markup::htmlish::parse::SurfaceParseOptions::default(),
+        },
+    );
     let selected = descriptor.admitted().unwrap();
     let ordinary = selected.ordinary().unwrap();
     let setup = selected.setup().unwrap();
