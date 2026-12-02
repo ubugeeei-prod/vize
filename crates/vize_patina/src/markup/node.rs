@@ -2,6 +2,7 @@
 
 use super::element::MarkupElement;
 use super::loc_to_range;
+use super::l2::L2Markup;
 use crate::ir::ByteRange;
 use std::marker::PhantomData;
 use vize_relief::{TemplateChildNode, TextNode};
@@ -10,6 +11,11 @@ use vize_relief::{TemplateChildNode, TextNode};
 enum MarkupTextInner<'a> {
     Relief(&'a TextNode<'a>),
     Static { content: &'a str, range: ByteRange },
+    Encoded {
+        content: &'a str,
+        document: &'a L2Markup<'a>,
+        range: ByteRange,
+    },
 }
 
 /// Text node view.
@@ -35,11 +41,21 @@ impl<'a> MarkupText<'a> {
         Self::from_inner(MarkupTextInner::Static { content, range })
     }
 
+    /// A retained L2 text slice, decoded only when a rule reads its content.
+    pub(super) const fn from_l2(
+        content: &'a str,
+        document: &'a L2Markup<'a>,
+        range: ByteRange,
+    ) -> Self {
+        Self::from_inner(MarkupTextInner::Encoded { content, document, range })
+    }
+
     /// Raw text content.
     pub fn content(&self) -> &'a str {
         match self.inner {
             MarkupTextInner::Relief(node) => node.content,
             MarkupTextInner::Static { content, .. } => content,
+            MarkupTextInner::Encoded { content, document, .. } => document.static_part_text(content),
         }
     }
 
@@ -47,12 +63,21 @@ impl<'a> MarkupText<'a> {
     pub fn range(&self) -> ByteRange {
         match self.inner {
             MarkupTextInner::Relief(node) => loc_to_range(&node.loc),
-            MarkupTextInner::Static { range, .. } => range,
+            MarkupTextInner::Static { range, .. } | MarkupTextInner::Encoded { range, .. } => range,
         }
     }
 
     /// Whether the text contains any non-whitespace content.
     pub fn is_significant(&self) -> bool {
+        if let MarkupTextInner::Encoded { content, .. } = self.inner {
+            // A literal non-whitespace scalar cannot disappear during entity
+            // decoding. Only an initial reference may decode to whitespace.
+            match content.trim_start().chars().next() {
+                None => return false,
+                Some('&') => {}
+                Some(_) => return true,
+            }
+        }
         !self.content().trim().is_empty()
     }
 }

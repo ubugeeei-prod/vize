@@ -171,8 +171,9 @@ pub(super) fn walk_children<'a>(
             SurfaceChild::Element(element) => {
                 MarkupNode::Element(wrap(element, doc, frozen, child_ns).0)
             }
-            SurfaceChild::Text(token) => MarkupNode::Text(MarkupText::from_static(
-                doc.static_part_text(token.text),
+            SurfaceChild::Text(token) => MarkupNode::Text(MarkupText::from_l2(
+                token.text,
+                doc,
                 token_range(doc.source, token),
             )),
             SurfaceChild::Interpolation(node) => {

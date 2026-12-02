@@ -193,8 +193,9 @@ pub(in crate::markup) fn walk_interpolation<'a>(
         if part.dynamic {
             visitor(MarkupNode::Interpolation(range));
         } else {
-            visitor(MarkupNode::Text(MarkupText::from_static(
-                doc.static_part_text(part.text.as_str()),
+            visitor(MarkupNode::Text(MarkupText::from_l2(
+                part.text.as_str(),
+                doc,
                 range,
             )));
         }
@@ -213,5 +214,5 @@ pub(in crate::markup) fn text_node<'a>(
     doc: &'a L2Markup<'a>,
     op: &'a TextOp<'a>,
 ) -> MarkupText<'a> {
-    MarkupText::from_static(doc.static_part_text(op.content), l2_range(op.span))
+    MarkupText::from_l2(op.content, doc, l2_range(op.span))
 }

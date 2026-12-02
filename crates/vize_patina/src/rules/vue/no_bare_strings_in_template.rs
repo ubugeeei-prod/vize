@@ -144,7 +144,7 @@ impl NoBareStringsInTemplate {
         let content = raw
             .then(|| ctx.source.get(range.start as usize..range.end as usize))
             .flatten()
-            .unwrap_or(text.content());
+            .unwrap_or_else(|| text.content());
         if self.has_bare_string(content) {
             ctx.warn_at_with_help(
                 ctx.t("vue/no-bare-strings-in-template.message"),
