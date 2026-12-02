@@ -131,3 +131,5 @@ fn restored_directory_mtime_cannot_hide_new_marker_membership() {
 
     assert_eq!(cached_document_root(&document, root, &cache), src);
 }
+
+mod arbitration;

@@ -107,5 +107,7 @@ are focused decision-kernel checks, not whole Carton/Maestro qualification.
 
 The prototype still needs actual package tests, mutation/invalidation suites and
 controlled normal-build performance evidence after the central dependency
-repair. Workspace-folder selection and the full configuration lifecycle remain
+repair. The safe609-derived source-only composition and the causal correctness
+proposal are recorded in `2026-12-03-shared-project-root-correctness.md`.
+Workspace-folder selection and the full configuration lifecycle remain
 separate work, so #6874 stays open.
