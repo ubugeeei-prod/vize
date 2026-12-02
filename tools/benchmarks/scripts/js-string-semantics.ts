@@ -8,9 +8,14 @@ import { fileURLToPath } from "node:url";
 import { cargoArtifacts, copyExecutable, executableArtifact, sha256 } from "./patina-profile-support.ts";
 
 const BASE = "609a688ae09c01a52a3c2ffa22c2acef742691d1";
-const HEAD = "0a5f66d46751049532876ecf48665702285ce9ac";
-const HEAD_TREE = "f578fd9f70da88c4350a606b31cb8499c6cdfe6b";
+const HEAD = "63ffc4d77ab7ca994a9262e30048e1838a8091f4";
+const HEAD_TREE = "6119b891afea84bfbbe068be1e17135242059159";
+const POLICY_HEAD = "0a5f66d46751049532876ecf48665702285ce9ac";
 const POLICY_PARENT = "7301c447d38f26f23e6f5d7c78c8d3c59114fa26";
+const FINAL_POLICY_FILES = [
+  "davinci/vize_l1_to_l2/src/lang/expression.rs",
+  "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
+] as const;
 const MECHANICAL_PARENT = "e8715badeda9000c2f8fa423927e0b1e960e72a6";
 const MECHANICAL_IMPORT_FILES = [
   "davinci/vize_l0/tests/fact_demand/main.rs",
@@ -36,6 +41,7 @@ const ALLOWED = [
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted/tests.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/string_literal.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/string_literal/tests.rs",
+  "davinci/vize_l1_to_l2/src/lang/expression.rs",
   "davinci/vize_l1_to_l2/src/native_file/selected/tests.rs",
   "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
   "davinci/vize_l1_to_l2/src/native_file/selected_setup/tests/refusal.rs",
@@ -652,6 +658,22 @@ const AFFECTED: AffectedSource[] = [
         "ignored": false
       }
     ]
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/src/lang/expression.rs",
+    "package": "vize_l1_to_l2",
+    "binary": "vize_l1_to_l2",
+    "prefix": "lower::expr::trim_tests::",
+    "tests": [
+      {
+        "name": "lower::expr::trim_tests::trailing_line_comments_keep_exactly_their_authored_terminator",
+        "ignored": false
+      },
+      {
+        "name": "lower::expr::trim_tests::line_comments_before_the_last_token_keep_plain_trimming",
+        "ignored": false
+      }
+    ]
   }
 ];
 interface PolicyFile { source: string; tests: number; literals: number; literalSha256: string; productionSha256: string | null }
@@ -941,6 +963,23 @@ function testDeclarations(tests: SourceTest[]): { name: string; attributes: stri
   return tests.map(({ name, attributes, ignored }) => ({ name, attributes, ignored }));
 }
 
+function trimModule(source: string): { module: string; production: string; end: number } {
+  const masked = rustLex(source).masked;
+  const declarations = [...masked.matchAll(/^#\[cfg\(test\)\]\nmod trim_tests \{/gm)];
+  assert.equal(declarations.length, 1, "expected one actual trim_tests module");
+  const declaration = declarations[0]; assert(declaration);
+  const start = declaration.index;
+  const open = masked.indexOf("{", start); assert(open >= 0);
+  let depth = 1, end = open + 1;
+  while (end < masked.length && depth > 0) {
+    if (masked[end] === "{") depth++;
+    if (masked[end] === "}") depth--;
+    end++;
+  }
+  assert.equal(depth, 0, "unclosed trim_tests module");
+  return { module: source.slice(start, end), production: source.slice(0, start) + source.slice(end), end };
+}
+
 function libraryModuleRoute(source: string, affected: AffectedSource, paths: ReadonlySet<string>): string[] {
   assert.equal(affected.binary, affected.package);
   assert(affected.package === "vize_l0" || affected.package === "vize_l1_to_l2");
@@ -1043,8 +1082,36 @@ async function main(): Promise<void> {
     writeJson(join(out, "unchanged-locks.json"), locksAfter);
     writeJson(join(out, "unchanged-cargo-manifests.json"), manifestsAfter);
     const changed = git("changed-paths", ["diff", "--no-renames", "--name-only", "-z", BASE, HEAD]).split("\0").filter(Boolean).sort();
-    assert.deepEqual(changed, [...ALLOWED].sort(), "product diff escaped the 34 reviewed paths");
-    assert.equal(git("policy-parent", ["rev-parse", `${HEAD}^`]).trim(), POLICY_PARENT);
+    assert.deepEqual(changed, [...ALLOWED].sort(), "product diff escaped the 35 reviewed paths");
+    assert.equal(git("final-policy-parent", ["rev-parse", `${HEAD}^`]).trim(), POLICY_HEAD);
+    assert.equal(git("policy-parent", ["rev-parse", `${POLICY_HEAD}^`]).trim(), POLICY_PARENT);
+    const finalPolicyPaths = git("final-policy-paths", ["diff", "--name-only", "-z", POLICY_HEAD, HEAD]).split("\0").filter(Boolean).sort();
+    assert.deepEqual(finalPolicyPaths, [...FINAL_POLICY_FILES].sort(), "final test-policy repair escaped its two files");
+    const oldExpression = git("final-policy-expression-parent", ["show", `${POLICY_HEAD}:${FINAL_POLICY_FILES[0]}`]);
+    const newExpression = readText(join(source, FINAL_POLICY_FILES[0]));
+    const oldTrim = trimModule(oldExpression), newTrim = trimModule(newExpression);
+    assert.equal(newTrim.module, oldTrim.module, "trim_tests module changed instead of moving intact");
+    assert.equal(sha256(newTrim.module), "077e405cd00995d6a2188a141675bca3e6703deadeb5113b67752c8e6b6a536a");
+    assert.equal(newExpression.slice(newTrim.end).trim(), "", "trim_tests is not the final item");
+    assert.deepEqual(rustTests(newExpression), rustTests(oldExpression), "moved test declarations or bodies changed");
+    const oldProduction = rustLex(oldTrim.production), newProduction = rustLex(newTrim.production);
+    const productionTokens = (masked: string): string => masked.replace(/\s+/g, "");
+    assert.equal(productionTokens(newProduction.masked), productionTokens(oldProduction.masked), "production tokens changed during module relocation");
+    assert.deepEqual(newProduction.literals, oldProduction.literals, "production literals changed during module relocation");
+    const productionTokensSha256 = sha256(productionTokens(newProduction.masked));
+    assert.equal(productionTokensSha256, "c8f541cfff82226cea8c1d14cb73770bc7bdf3227897fd1a3f29fe09882bc7ac");
+    const productionLiteralTokensSha256 = sha256(JSON.stringify(newProduction.literals));
+    assert.equal(productionLiteralTokensSha256, "889351f526bec02a023d33c7c2e2b459b79bd72a643c93e26530887f35359a49");
+    const oldScoped = git("final-policy-scoped-parent", ["show", `${POLICY_HEAD}:${FINAL_POLICY_FILES[1]}`]);
+    const newScoped = readText(join(source, FINAL_POLICY_FILES[1]));
+    const oldLoop = `    for attr in ["style='color:red'"] {`;
+    const newBlock = `    {\n        let attr = "style='color:red'";`;
+    assert.equal(oldScoped.split(oldLoop).length, 2); assert.equal(newScoped.split(newBlock).length, 2);
+    assert.equal(newScoped.replace(newBlock, oldLoop), oldScoped, "single-element-loop inverse did not recover the exact parent bytes");
+    assert.deepEqual(rustLex(newScoped).literals, rustLex(oldScoped).literals, "single-element-loop repair changed comparison data");
+    assert.equal(rustLex(newExpression).literals.length, 23); assert.equal(rustLex(newScoped).literals.length, 39);
+    receipt.finalTestPolicyRepair = { parent: POLICY_HEAD, head: HEAD, paths: finalPolicyPaths, unchangedModuleSha256: sha256(newTrim.module), productionTokensSha256, productionLiteralTokensSha256, tests: testDeclarations(rustTests(newTrim.module)), singleLoopBodyInverseExact: true, sourceSha256: FINAL_POLICY_FILES.map((path) => ({ path, sha256: sha256(readFileSync(join(source, path))) })) };
+    writeJson(join(out, `${phase}-final-test-policy-repair.json`), receipt.finalTestPolicyRepair);
     git("mechanical-parent-ancestor", ["merge-base", "--is-ancestor", MECHANICAL_PARENT, POLICY_PARENT]);
     const mechanicalChanges = git("mechanical-import-paths", ["diff", "--name-only", "-z", MECHANICAL_PARENT, POLICY_PARENT]).split("\0").filter(Boolean).sort();
     assert.deepEqual(mechanicalChanges, [...MECHANICAL_IMPORT_FILES].sort());
@@ -1082,7 +1149,7 @@ async function main(): Promise<void> {
       return { path, baseBlob: baseBlobs.get(path)?.blob ?? null, headBlob: entry.blob, sha256: sha256(readFileSync(join(source, path))) };
     });
     receipt.preflight = { baseTree, headTree, changed, lockCount: 48, cargoManifestCount: 77, sourceFiles };
-    const policyPaths = git("policy-paths", ["diff", "--name-only", "-z", POLICY_PARENT, HEAD]).split("\0").filter(Boolean).sort();
+    const policyPaths = git("policy-paths", ["diff", "--name-only", "-z", POLICY_PARENT, POLICY_HEAD]).split("\0").filter(Boolean).sort();
     assert.deepEqual(policyPaths, POLICY_FILES.map((file) => file.source).sort(), "bounded test-policy repair escaped its 14 files");
     let policyTests = 0, policyLiterals = 0;
     const policyRows = POLICY_FILES.map((file, index) => {
@@ -1106,7 +1173,7 @@ async function main(): Promise<void> {
       return { ...file, tests: testDeclarations(newTests), sourceSha256: sha256(actual) };
     });
     assert.equal(policyRows.length, 14); assert.equal(policyTests, 70); assert.equal(policyLiterals, 591);
-    receipt.testPolicyRepair = { parent: POLICY_PARENT, paths: policyPaths, tests: policyTests, ignored: 0, literalTokens: policyLiterals, files: policyRows };
+    receipt.testPolicyRepair = { parent: POLICY_PARENT, head: POLICY_HEAD, observedHead: HEAD, paths: policyPaths, tests: policyTests, ignored: 0, literalTokens: policyLiterals, files: policyRows };
     writeJson(join(out, `${phase}-test-policy-repair.json`), receipt.testPolicyRepair);
     const testsPrefix = "davinci/vize_l1_to_l2/tests/";
     const oldTestEntries = before.filter((entry) => entry.path.startsWith(testsPrefix));
@@ -1179,9 +1246,9 @@ async function main(): Promise<void> {
       affectedRows.push({ ...affected, sourceTests: declared, libraryRoute });
     }
     const affectedTests = AFFECTED.flatMap((affected) => affected.tests);
-    assert.equal(affectedTests.length, 100); assert.equal(affectedTests.filter((test) => !test.ignored).length, 99);
+    assert.equal(affectedTests.length, 102); assert.equal(affectedTests.filter((test) => !test.ignored).length, 101);
     assert.equal(AFFECTED.filter((row) => row.binary === "integration").flatMap((row) => row.tests).length, 37);
-    assert.equal(AFFECTED.filter((row) => row.binary === row.package).flatMap((row) => row.tests).length, 55);
+    assert.equal(AFFECTED.filter((row) => row.binary === row.package).flatMap((row) => row.tests).length, 57);
     receipt.affectedSourceTests = affectedRows;
     writeJson(join(out, `${phase}-affected-source-tests.json`), affectedRows);
     const names = new Map<string, string[]>();
@@ -1216,9 +1283,14 @@ async function main(): Promise<void> {
     assert.equal(FOCUSED.reduce((count, focus) => count + focus.count, 0), 23);
     assert.equal(originalExecutions.size, 59); assert.equal(policyExecutions.size, 70);
     assert.equal([...policyExecutions].filter((test) => originalExecutions.has(test)).length, 11);
-    assert.equal(expectedExecutions.size, 118);
-    assert.deepEqual([...expectedExecutions].sort(), [...new Set([...originalExecutions, ...policyExecutions])].sort());
-    receipt.testScope = { leaf: 19, originalAffected: 40, policyAffected: 70, overlappingPolicyTests: 11, originalUniqueExecutions: 59, affected: 99, overlappingExpressionGuardTests: 4, additionalExactCases: 95, totalUniqueExecutions: 118, buildBinaries: 6, expectedExecutions: [...expectedExecutions].sort() };
+    const previousExecutions = new Set([...originalExecutions, ...policyExecutions]);
+    assert.equal(previousExecutions.size, 118);
+    const movedTests = AFFECTED.find((row) => row.source === FINAL_POLICY_FILES[0]); assert(movedTests);
+    const finalPolicyExecutions = movedTests.tests.map((test) => { assert(!test.ignored); return `${movedTests.binary}::${test.name}`; });
+    assert.equal(finalPolicyExecutions.length, 2); assert(finalPolicyExecutions.every((test) => !previousExecutions.has(test)));
+    assert.equal(expectedExecutions.size, 120);
+    assert.deepEqual([...expectedExecutions].sort(), [...new Set([...previousExecutions, ...finalPolicyExecutions])].sort());
+    receipt.testScope = { leaf: 19, originalAffected: 40, policyAffected: 70, overlappingPolicyTests: 11, originalUniqueExecutions: 59, previousUniqueExecutions: 118, finalPolicyAffected: 2, affected: 101, overlappingExpressionGuardTests: 4, additionalExactCases: 97, totalUniqueExecutions: 120, buildBinaries: 6, expectedExecutions: [...expectedExecutions].sort() };
     const controls = protocolControls(join(out, `${phase}-raw-protocol-control`));
     receipt.protocolControls = controls;
     writeJson(join(out, "protocol-controls.json"), controls);
@@ -1305,9 +1377,9 @@ async function main(): Promise<void> {
         additionalResults.push({ source: affected.source, binary: affected.binary, argv, executed }); save();
       }
     }
-    assert.equal(additionalResults.length, 95);
+    assert.equal(additionalResults.length, 97);
     assert.deepEqual([...executedTests].sort(), [...expectedExecutions].sort());
-    assert.equal(executedTests.size, 118);
+    assert.equal(executedTests.size, 120);
     receipt.executedTests = [...executedTests].sort(); save();
     const runtime = validateRuntimeVectors(parse(readText(vectorsPath)));
     receipt.rustGeneratedRuntime = { ...runtime, packetSha256: sha256(readFileSync(vectorsPath)) };
