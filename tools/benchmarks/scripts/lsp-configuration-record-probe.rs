@@ -8,6 +8,8 @@ use std::{hint::black_box, time::Instant};
 fn profile_configuration_record_copies() {
     let output = std::env::var_os("VIZE_CONFIGURATION_COPY_PROFILE")
         .expect("explicit observation output path");
+    // Measure owner creation before allocation-heavy copy loops can warm the allocator.
+    let admission = profile_stable_admission();
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path().canonicalize().unwrap();
     let loaded = crate::server::state::config::host::load_lsp_config_snapshot(Some(&root));
@@ -71,7 +73,6 @@ fn profile_configuration_record_copies() {
             "changed_paths": changed_paths.iter().map(|path| path.strip_prefix(&root).unwrap()).collect::<Vec<_>>(),
         }));
     }
-    let admission = profile_stable_admission();
     std::fs::write(
         output,
         serde_json::to_vec_pretty(&serde_json::json!({
