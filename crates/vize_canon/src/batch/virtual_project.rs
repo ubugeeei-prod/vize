@@ -109,11 +109,11 @@ mod package_route_discovery;
 pub use package_route_discovery::is_vue_runtime_support_specifier;
 mod package_route_reachability;
 mod package_route_reverse;
-pub(crate) use package_route_reachability::package_route_reaches_vue;
 pub use package_route_reachability::{
     PACKAGE_REACHABILITY_BUDGET_REVISION, PackageRouteReachability, ReachabilityOutcome,
     ReachabilitySources, ReachabilityWork, scan_package_route_reachability,
 };
+pub(crate) use package_route_reachability::{ReachabilityParses, package_route_reaches_vue};
 mod package_shadow;
 mod package_shadow_owners;
 mod package_shadow_rooted;

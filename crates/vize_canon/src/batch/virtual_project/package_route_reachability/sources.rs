@@ -22,6 +22,9 @@ use vize_carton::{FxHashMap, FxHashSet, String as CompactString};
 
 use super::{PackageRouteReachability, ReachabilityBudget};
 
+mod parses;
+pub(crate) use parses::ReachabilityParses;
+
 pub(super) type Occurrences = Arc<[(CompactString, crate::PackageResolutionMode)]>;
 
 /// A readable source's length and unique module specifiers, in first-seen order.
@@ -97,6 +100,7 @@ struct FinishedScan {
 
 #[derive(Default)]
 pub struct ReachabilitySources {
+    parses: Option<ReachabilityParses>,
     files: FxHashMap<PathBuf, Facts>,
     /// Finished scans by manifest. A scan reads only its route, the budget,
     /// the facts above and its alias answers, so an equal route repeats the
@@ -112,6 +116,14 @@ pub struct ReachabilitySources {
 }
 
 impl ReachabilitySources {
+    /// Share only path-neutral syntax facts; every source/edge stays fresh.
+    pub(crate) fn with_parses(parses: ReachabilityParses) -> Self {
+        Self {
+            parses: Some(parses),
+            ..Self::default()
+        }
+    }
+
     /// Sources whose scans report no invalidation inputs, for a one-shot
     /// check that never refreshes: collecting and sorting every scan's inputs
     /// was a quarter of its import walk (#9727). Outcomes and work are the
@@ -223,7 +235,7 @@ impl ReachabilitySources {
             Facts::Sized {
                 text: Some(text), ..
             } => text.clone(),
-            Facts::Sized { text, .. } => text.insert(read(path)).clone(),
+            Facts::Sized { text, .. } => text.insert(read(path, self.parses.as_ref())).clone(),
         }
     }
 
@@ -247,7 +259,12 @@ impl ReachabilitySources {
             .collect::<Vec<_>>();
         let loaded = pending
             .into_par_iter()
-            .map(|path| (path.clone(), load(path, max_file_bytes)))
+            .map(|path| {
+                (
+                    path.clone(),
+                    load(path, max_file_bytes, self.parses.as_ref()),
+                )
+            })
             .collect::<Vec<_>>();
         self.files.extend(loaded);
     }
@@ -263,31 +280,29 @@ fn stat(path: &Path) -> Facts {
     }
 }
 
-fn load(path: &Path, max_file_bytes: usize) -> Facts {
+fn load(path: &Path, max_file_bytes: usize, parses: Option<&ReachabilityParses>) -> Facts {
     match stat(path) {
         Facts::Sized { len, .. } if u64::try_from(max_file_bytes).is_ok_and(|max| len <= max) => {
             Facts::Sized {
                 len,
-                text: Some(read(path)),
+                text: Some(read(path, parses)),
             }
         }
         facts => facts,
     }
 }
 
-fn read(path: &Path) -> Option<SourceText> {
+fn read(path: &Path, parses: Option<&ReachabilityParses>) -> Option<SourceText> {
     let content = std::fs::read_to_string(path).ok()?;
     let source_type = if path.extension().is_some_and(|extension| extension == "tsx") {
         SourceType::tsx()
     } else {
         SourceType::ts()
     };
-    let mut seen = FxHashSet::default();
-    let occurrences: Occurrences = crate::batch::ImportRewriter::new()
-        .collect_all_specifier_occurrences(&content, source_type)
-        .into_iter()
-        .filter(|occurrence| seen.insert(occurrence.clone()))
-        .collect();
+    let occurrences = match parses {
+        Some(parses) => parses.collect(&content, source_type),
+        None => parses::parse(&content, source_type),
+    };
     let edges = std::iter::repeat_with(ResolvedEdge::default)
         .take(occurrences.len())
         .collect();

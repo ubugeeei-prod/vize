@@ -94,6 +94,7 @@ struct ReachabilityBudget {
 
 mod route_graph;
 mod sources;
+pub(crate) use sources::ReachabilityParses;
 pub use sources::ReachabilitySources;
 
 #[expect(clippy::disallowed_types, reason = "serde_json keys are std String")] // Compiler-option aliases originate in serde_json maps.

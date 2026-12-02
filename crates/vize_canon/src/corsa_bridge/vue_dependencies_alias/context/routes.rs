@@ -22,6 +22,7 @@ type ReachabilityCacheKey = (
 
 // Compiler-option aliases originate in serde_json maps.
 pub(super) struct RouteDiscovery<'a> {
+    parses: Option<crate::batch::virtual_project::ReachabilityParses>,
     settings: &'a PackageResolutionSettings,
     resolver: &'a mut crate::PackageRouteResolver,
     routes: &'a mut FxHashMap<(PathBuf, CompactString), crate::PackageRoute>,
@@ -51,6 +52,7 @@ impl<'a> RouteDiscovery<'a> {
             hasher.finish()
         };
         Self {
+            parses: None,
             settings,
             resolver,
             routes,
@@ -125,14 +127,18 @@ impl<'a> RouteDiscovery<'a> {
                         if let Some(cached) = self.resolver.cached_reachability(&shared) {
                             return cached;
                         }
+                        let parses = self.parses.get_or_insert_with(Default::default).clone();
+                        let mut sources =
+                            crate::batch::virtual_project::ReachabilitySources::with_parses(parses);
                         let scanned = crate::batch::virtual_project::package_route_reaches_vue(
                             route,
                             self.aliases,
                             self.settings,
                             self.resolver,
                             crate::PackageSourceOptions::new(true, true),
-                            &mut Default::default(),
+                            &mut sources,
                         );
+                        drop(sources);
                         scanned.record_work(self.resolver);
                         self.resolver.store_reachability(shared, &scanned);
                         scanned
@@ -215,6 +221,9 @@ pub(super) fn logical_absolute(path: &Path) -> PathBuf {
 }
 
 #[cfg(test)]
+mod reuse_tests;
+
+#[cfg(test)]
 mod budget_tests;
 
 #[cfg(test)]
@@ -267,6 +276,7 @@ export const DecoratorBase = Vue;
                 crate::PackageResolutionMode::Import,
             ));
         }
+        drop(discovery);
         assert!(routes.is_empty());
         assert!(reachability.is_empty());
         assert!(bindings.is_empty());
@@ -395,6 +405,7 @@ export const DecoratorBase = Vue;
                 "vue-property-decorator",
                 crate::PackageResolutionMode::Import,
             );
+            drop(discovery);
             resolver.metrics().reachability_checks
         };
 
