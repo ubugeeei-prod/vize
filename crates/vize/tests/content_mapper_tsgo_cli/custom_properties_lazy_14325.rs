@@ -26,7 +26,7 @@ fn write(root: &Path, name: &str, text: &str) {
 }
 
 fn one_error(host: &Path, root: &Path, code: &str, line: usize) {
-    let output = check_project(host, root);
+    let output = check_project(host, root, "tsconfig.json");
     let text = output_text(&output);
     assert!(!output.status.success(), "{text}");
     let errors = text
@@ -57,7 +57,7 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
         write(root, "tsconfig.json", reported!("tsconfig.json"));
         install_mapper_manifest(root);
         install_vue_package(root);
-        assert_success(&check_project(&host, root));
+        assert_success(&check_project(&host, root, "tsconfig.json"));
 
         let globals = GLOBALS.replace(
             "readonly editorTheme:",
@@ -71,7 +71,7 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
                 "{MAIN}\ndeclare const instance: Instance\ninstance.simple.toUpperCase()\n"
             ),
         );
-        assert_success(&check_project(&host, root));
+        assert_success(&check_project(&host, root, "tsconfig.json"));
         write(
             root,
             "src/main.ts",
@@ -97,7 +97,7 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
             "src/main.ts",
             "import App from './App.vue'\nnew App({ label: 'ok' })\ndeclare const instance: InstanceType<typeof App>\ninstance.$emit('select', 1)\n",
         );
-        assert_success(&check_project(&host, root));
+        assert_success(&check_project(&host, root, "tsconfig.json"));
         write(
             root,
             "src/main.ts",
