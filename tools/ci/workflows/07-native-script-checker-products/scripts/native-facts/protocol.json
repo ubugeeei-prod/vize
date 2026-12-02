@@ -9,8 +9,8 @@
       "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
     },
     "candidate": {
-      "head": "2f6599c2f25ada3336138f7e577cf0cdd475ed61",
-      "tree": "1503d4ebf977e6619857ea8d8f4977fee1c27026"
+      "head": "dcdcfceffdcf09d8314830c7328b7ad804eda235",
+      "tree": "56785e418bed45a3f701e8b7f6bc68f1ea1dc71d"
     }
   },
   "diffArgv": [
@@ -31,9 +31,9 @@
     "--src-prefix=a/",
     "--dst-prefix=b/",
     "609a688ae09c01a52a3c2ffa22c2acef742691d1",
-    "2f6599c2f25ada3336138f7e577cf0cdd475ed61"
+    "dcdcfceffdcf09d8314830c7328b7ad804eda235"
   ],
-  "patchSha256": "29e0329a642c83e4d256910e4c442e866540477eb358acd69397d4cf9d8b206c",
+  "patchSha256": "ae853800cd87978e3e656cc82eb95302ff35ad7320fa27c7eb3167139f23cdab",
   "locks": {
     "baseline": {
       "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",

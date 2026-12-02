@@ -7,11 +7,11 @@ export const source = {
     tree: "f3acb5eab85933160eafb049f044261ac3e4e519",
   },
   candidate: {
-    head: "2f6599c2f25ada3336138f7e577cf0cdd475ed61",
-    tree: "1503d4ebf977e6619857ea8d8f4977fee1c27026",
+    head: "dcdcfceffdcf09d8314830c7328b7ad804eda235",
+    tree: "56785e418bed45a3f701e8b7f6bc68f1ea1dc71d",
   },
 } as const;
-export const patchSha256 = "29e0329a642c83e4d256910e4c442e866540477eb358acd69397d4cf9d8b206c";
+export const patchSha256 = "ae853800cd87978e3e656cc82eb95302ff35ad7320fa27c7eb3167139f23cdab";
 export const diffArgv = [
   "-c",
   "core.quotePath=true",
