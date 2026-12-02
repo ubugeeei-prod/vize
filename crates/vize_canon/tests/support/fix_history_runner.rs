@@ -19,6 +19,7 @@ pub(crate) fn native_fixture_runtime_disabled() -> bool {
 mod art_native_display;
 mod capture;
 mod component_reserved_keys;
+mod generic_function_props;
 mod package_routes;
 mod required_listener_events;
 pub(crate) use capture::WorkspaceCapturePolicy;
@@ -456,6 +457,11 @@ pub(crate) fn check_pack_with_capture_policy(
             (
                 actual.clone(),
                 component_reserved_keys::expected(&fixtures, &fixture_pack, &case),
+            )
+        } else if name == "library-generic-props-fallback-13021" && case.id == "reported-strict" {
+            (
+                actual.clone(),
+                generic_function_props::expected(&fixtures, &fixture_pack, &case),
             )
         } else {
             (actual.clone(), case.diagnostics.clone())

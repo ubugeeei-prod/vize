@@ -14,6 +14,10 @@ const names = [
   "$ComponentRawProps",
 ];
 const leaf = "./virtual-ts-raw-props.js";
+const propCheckerAlias = "$PropChecker";
+const literalKeys = "keyof { [K in keyof T as string extends K ? never : K]: 0 }";
+const previousPropChecker =
+  "type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;";
 
 /** Keep installed component props identical to the batch helper's policy. */
 export async function componentRawPropExports(root: string, pending: ReadonlyMap<string, string>) {
@@ -31,6 +35,38 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
     ts.forEachChild(node, visit);
   }
   visit(parsed);
+  const propChecker = declarations.get(propCheckerAlias);
+  assert.ok(propChecker, "the canonical functional-component prop checker exists");
+  assert.equal(propChecker.getText(parsed).split(literalKeys).length, 2);
+  const previousChecker = ts.createSourceFile(
+    "previous.d.ts",
+    previousPropChecker,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const previousAlias = previousChecker.statements[0];
+  assert.ok(previousAlias && ts.isTypeAliasDeclaration(previousAlias));
+  const propCheckerBody = async (node: ts.TypeAliasDeclaration, source: ts.SourceFile) => {
+    const formatted = await format(
+      "prop checker.d.ts",
+      `type Checker<C, P, T> = ${node.type.getText(source).replace(literalKeys, "$LiteralKeys<T>")};`,
+      { printWidth: 100 },
+    );
+    assert.deepEqual(formatted.errors, [], "the prop checker must parse");
+    return formatted.code;
+  };
+  const previousBody = await propCheckerBody(previousAlias, previousChecker);
+  const canonicalBody = await propCheckerBody(propChecker, parsed);
+  const forwardedChecker = "export type $PropChecker<C, P, T> = __raw.$PropChecker<C, P, T>;";
+  const forwardedSource = ts.createSourceFile(
+    "forwarded.d.ts",
+    forwardedChecker,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const forwardedAlias = forwardedSource.statements[0];
+  assert.ok(forwardedAlias && ts.isTypeAliasDeclaration(forwardedAlias));
+  const forwardedBody = await propCheckerBody(forwardedAlias, forwardedSource);
   const body = [
     "// Generated from canonical component raw-prop helpers. Do not edit.",
     'import type { $IsAny } from "./generated/content-mapper-types.js" with { "resolution-mode": "import" };',
@@ -39,6 +75,12 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
       assert.ok(node, `canonical ${name}`);
       return node.getText(parsed).replace(/^export\s+/u, "");
     }),
+    ...["$ComponentCheckProps", "$IsLibraryGenericExport"].map((name) => {
+      const node = declarations.get(name);
+      assert.ok(node, `canonical ${name}`);
+      return node.getText(parsed).replace(/^export\s+/u, "");
+    }),
+    propChecker.getText(parsed),
     "export type { $ComponentRawProps };",
   ].join("\n");
   const generated = await format("virtual-ts-raw-props.d.ts", body, { printWidth: 100 });
@@ -47,6 +89,24 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
   for (const extension of ["ts", "mts", "cts"]) {
     const file = `npm/cli/virtual-ts.d.${extension}`;
     let original = read(file);
+    const publicSource = ts.createSourceFile(file, original, ts.ScriptTarget.Latest, true);
+    const publicCheckers = publicSource.statements.filter(
+      (node): node is ts.TypeAliasDeclaration =>
+        ts.isTypeAliasDeclaration(node) && node.name.text === propCheckerAlias,
+    );
+    assert.equal(publicCheckers.length, 1, "one published functional-component prop checker");
+    const publicChecker = publicCheckers[0]!;
+    const currentBody = await propCheckerBody(publicChecker, publicSource);
+    assert.ok(
+      currentBody === previousBody ||
+        currentBody === canonicalBody ||
+        currentBody === forwardedBody,
+      `${file} has an unknown prop checker; refuse to overwrite drift`,
+    );
+    original =
+      original.slice(0, publicChecker.getStart(publicSource)) +
+      forwardedChecker +
+      original.slice(publicChecker.end);
     // Preserve the entry point's existing implicit SDK exports.
     for (const name of ["$HasInstanceRawProps", "$HasStaticRawProps"]) {
       const source = ts.createSourceFile(file, original, ts.ScriptTarget.Latest, true);

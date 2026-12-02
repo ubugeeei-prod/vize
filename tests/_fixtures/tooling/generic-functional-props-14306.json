@@ -1,0 +1,360 @@
+{
+  "schema": "vize.genericFunctionalPropsSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "source": {
+    "before": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+    "after": "9d4c24ab2ec8491497ca9dfb966deff4240e0c22"
+  },
+  "files": [
+    {
+      "path": "crates/vize/src/commands/content_mapper/helper-abi.json",
+      "before": {
+        "bytes": 8870,
+        "sha256": "29a922b8f3dbe61b4ab0f5e68f5b593d6da72c2d24c87df099446e85fae694ae"
+      },
+      "after": {
+        "bytes": 8870,
+        "sha256": "93e03ddb7f47fce2391994ae21c3dac89ae2e76ef80b96b735bf8e6a3d893765"
+      },
+      "hunks": [
+        {
+          "before": "          \"sha256\": \"311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659\"\n        },\n        {\n          \"path\": \"virtual-ts-refs.d.ts\",\n          \"sha256\": \"34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356\"\n        },\n        {\n          \"path\": \"virtual-ts-slots.d.ts\",\n          \"sha256\": \"55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6\"\n        },\n        {\n          \"path\": \"virtual-ts.d.cts\",\n          \"sha256\": \"bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c\"\n        },\n        {\n          \"path\": \"virtual-ts.d.mts\",\n          \"sha256\": \"bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c\"\n        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c\"\n        }\n      ]\n    },\n    {\n      \"subpath\": \"./virtual-ts-checker\",\n      \"exports\": {\n        \"types\": \"./virtual-ts-checker.d.ts\"\n      },\n      \"files\": [\n        {\n          \"path\": \"generated/content-mapper-types.d.ts\",\n          \"sha256\": \"d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03\"\n        },\n        {\n          \"path\": \"virtual-ts-checker-strict.d.ts\",\n          \"sha256\": \"1536860cbc2e431cb0e5712e39a505bb73f52c780f9daa27b220b42cd3b9ac46\"\n        },\n        {\n          \"path\": \"virtual-ts-checker.d.ts\",\n          \"sha256\": \"f9ad350fdf8db8a98ec92cc93e2986114adc92ddbb2603979f6a1bc4c716c2c7\"\n        },\n        {\n          \"path\": \"virtual-ts-emit-overloads.d.ts\",\n          \"sha256\": \"0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268\"\n        },\n        {\n          \"path\": \"virtual-ts-emits.d.ts\",\n          \"sha256\": \"870774cb9f53d39bc7f0165695c9c4016cc01d608964a46703a520d5e9d6d5aa\"\n        },\n        {\n          \"path\": \"virtual-ts-globals.d.ts\",\n          \"sha256\": \"49158169aa3cff39187c05bbcc7c0bd956fbfde04635f68ae21543d5781a9bd7\"\n        },\n        {\n          \"path\": \"virtual-ts-instance-props.d.ts\",\n          \"sha256\": \"19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e\"\n        },\n        {\n          \"path\": \"virtual-ts-listeners.d.ts\",\n          \"sha256\": \"3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e\"\n        },\n        {\n          \"path\": \"virtual-ts-patterns.d.ts\",\n          \"sha256\": \"e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545\"\n        },\n        {\n          \"path\": \"virtual-ts-raw-props.d.ts\",\n          \"sha256\": \"311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659\"\n        },\n        {\n          \"path\": \"virtual-ts-refs.d.ts\",\n          \"sha256\": \"34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356\"\n        },\n        {\n          \"path\": \"virtual-ts-slots.d.ts\",\n          \"sha256\": \"55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6\"\n        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c\"\n        }\n      ]\n    },\n    {\n      \"subpath\": \"./virtual-ts-checker-strict\",\n      \"exports\": {\n        \"types\": \"./virtual-ts-checker-strict.d.ts\"\n      },\n      \"files\": [\n        {\n          \"path\": \"generated/content-mapper-types.d.ts\",\n          \"sha256\": \"d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03\"\n        },\n        {\n          \"path\": \"virtual-ts-checker-strict.d.ts\",\n          \"sha256\": \"1536860cbc2e431cb0e5712e39a505bb73f52c780f9daa27b220b42cd3b9ac46\"\n        },\n        {\n          \"path\": \"virtual-ts-emit-overloads.d.ts\",\n          \"sha256\": \"0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268\"\n        },\n        {\n          \"path\": \"virtual-ts-emits.d.ts\",\n          \"sha256\": \"870774cb9f53d39bc7f0165695c9c4016cc01d608964a46703a520d5e9d6d5aa\"\n        },\n        {\n          \"path\": \"virtual-ts-globals.d.ts\",\n          \"sha256\": \"49158169aa3cff39187c05bbcc7c0bd956fbfde04635f68ae21543d5781a9bd7\"\n        },\n        {\n          \"path\": \"virtual-ts-instance-props.d.ts\",\n          \"sha256\": \"19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e\"\n        },\n        {\n          \"path\": \"virtual-ts-listeners.d.ts\",\n          \"sha256\": \"3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e\"\n        },\n        {\n          \"path\": \"virtual-ts-patterns.d.ts\",\n          \"sha256\": \"e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545\"\n        },\n        {\n          \"path\": \"virtual-ts-raw-props.d.ts\",\n          \"sha256\": \"311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659\"\n        },\n        {\n          \"path\": \"virtual-ts-refs.d.ts\",\n          \"sha256\": \"34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356\"\n        },\n        {\n          \"path\": \"virtual-ts-slots.d.ts\",\n          \"sha256\": \"55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6\"\n        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c\"\n",
+          "after": "          \"sha256\": \"94af7567af6e28efcbca8511f7f694bbfae6de60a30097bbc0ffe5556d527842\"\n        },\n        {\n          \"path\": \"virtual-ts-refs.d.ts\",\n          \"sha256\": \"34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356\"\n        },\n        {\n          \"path\": \"virtual-ts-slots.d.ts\",\n          \"sha256\": \"55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6\"\n        },\n        {\n          \"path\": \"virtual-ts.d.cts\",\n          \"sha256\": \"d6d705d02499958d3f320afdd0997161170fe1a86b444eaac15cfbcf10f74ddc\"\n        },\n        {\n          \"path\": \"virtual-ts.d.mts\",\n          \"sha256\": \"d6d705d02499958d3f320afdd0997161170fe1a86b444eaac15cfbcf10f74ddc\"\n        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"d6d705d02499958d3f320afdd0997161170fe1a86b444eaac15cfbcf10f74ddc\"\n        }\n      ]\n    },\n    {\n      \"subpath\": \"./virtual-ts-checker\",\n      \"exports\": {\n        \"types\": \"./virtual-ts-checker.d.ts\"\n      },\n      \"files\": [\n        {\n          \"path\": \"generated/content-mapper-types.d.ts\",\n          \"sha256\": \"d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03\"\n        },\n        {\n          \"path\": \"virtual-ts-checker-strict.d.ts\",\n          \"sha256\": \"1536860cbc2e431cb0e5712e39a505bb73f52c780f9daa27b220b42cd3b9ac46\"\n        },\n        {\n          \"path\": \"virtual-ts-checker.d.ts\",\n          \"sha256\": \"f9ad350fdf8db8a98ec92cc93e2986114adc92ddbb2603979f6a1bc4c716c2c7\"\n        },\n        {\n          \"path\": \"virtual-ts-emit-overloads.d.ts\",\n          \"sha256\": \"0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268\"\n        },\n        {\n          \"path\": \"virtual-ts-emits.d.ts\",\n          \"sha256\": \"870774cb9f53d39bc7f0165695c9c4016cc01d608964a46703a520d5e9d6d5aa\"\n        },\n        {\n          \"path\": \"virtual-ts-globals.d.ts\",\n          \"sha256\": \"49158169aa3cff39187c05bbcc7c0bd956fbfde04635f68ae21543d5781a9bd7\"\n        },\n        {\n          \"path\": \"virtual-ts-instance-props.d.ts\",\n          \"sha256\": \"19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e\"\n        },\n        {\n          \"path\": \"virtual-ts-listeners.d.ts\",\n          \"sha256\": \"3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e\"\n        },\n        {\n          \"path\": \"virtual-ts-patterns.d.ts\",\n          \"sha256\": \"e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545\"\n        },\n        {\n          \"path\": \"virtual-ts-raw-props.d.ts\",\n          \"sha256\": \"94af7567af6e28efcbca8511f7f694bbfae6de60a30097bbc0ffe5556d527842\"\n        },\n        {\n          \"path\": \"virtual-ts-refs.d.ts\",\n          \"sha256\": \"34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356\"\n        },\n        {\n          \"path\": \"virtual-ts-slots.d.ts\",\n          \"sha256\": \"55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6\"\n        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"d6d705d02499958d3f320afdd0997161170fe1a86b444eaac15cfbcf10f74ddc\"\n        }\n      ]\n    },\n    {\n      \"subpath\": \"./virtual-ts-checker-strict\",\n      \"exports\": {\n        \"types\": \"./virtual-ts-checker-strict.d.ts\"\n      },\n      \"files\": [\n        {\n          \"path\": \"generated/content-mapper-types.d.ts\",\n          \"sha256\": \"d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03\"\n        },\n        {\n          \"path\": \"virtual-ts-checker-strict.d.ts\",\n          \"sha256\": \"1536860cbc2e431cb0e5712e39a505bb73f52c780f9daa27b220b42cd3b9ac46\"\n        },\n        {\n          \"path\": \"virtual-ts-emit-overloads.d.ts\",\n          \"sha256\": \"0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268\"\n        },\n        {\n          \"path\": \"virtual-ts-emits.d.ts\",\n          \"sha256\": \"870774cb9f53d39bc7f0165695c9c4016cc01d608964a46703a520d5e9d6d5aa\"\n        },\n        {\n          \"path\": \"virtual-ts-globals.d.ts\",\n          \"sha256\": \"49158169aa3cff39187c05bbcc7c0bd956fbfde04635f68ae21543d5781a9bd7\"\n        },\n        {\n          \"path\": \"virtual-ts-instance-props.d.ts\",\n          \"sha256\": \"19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e\"\n        },\n        {\n          \"path\": \"virtual-ts-listeners.d.ts\",\n          \"sha256\": \"3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e\"\n        },\n        {\n          \"path\": \"virtual-ts-patterns.d.ts\",\n          \"sha256\": \"e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545\"\n        },\n        {\n          \"path\": \"virtual-ts-raw-props.d.ts\",\n          \"sha256\": \"94af7567af6e28efcbca8511f7f694bbfae6de60a30097bbc0ffe5556d527842\"\n        },\n        {\n          \"path\": \"virtual-ts-refs.d.ts\",\n          \"sha256\": \"34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356\"\n        },\n        {\n          \"path\": \"virtual-ts-slots.d.ts\",\n          \"sha256\": \"55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6\"\n        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"d6d705d02499958d3f320afdd0997161170fe1a86b444eaac15cfbcf10f74ddc\"\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 12576,
+        "sha256": "639ebfda2bfb1ca4446a56776e98577df90da555f66aad395e78eb86f739d7eb"
+      },
+      "after": {
+        "bytes": 12925,
+        "sha256": "3cdac6dd39ba8d3de4d415e95cac89d72d090dc1d2cb0e6e9e8999963b4840dc"
+      },
+      "hunks": [
+        {
+          "before": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : ($IsLibraryGenericExport<C> extends true ? true : C extends { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown } ? true : false : false) extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker/check_helpers.rs",
+      "before": {
+        "bytes": 26456,
+        "sha256": "447241d5e7a23eb9fb0703b87068aa23b75217944476859a0ee80f7c6b181dfa"
+      },
+      "after": {
+        "bytes": 27112,
+        "sha256": "6aaa773dc5a45db026250f63fdfe9dd54c214664e76d9ced4ee54940ea5dfc25"
+      },
+      "hunks": [
+        {
+          "before": "    // function returning `VNode & { __ctx?: ... }`. Extracting its props\n    // instantiates the generics with their constraints, so it is called\n    // directly instead, as vue-tsc does, and TypeScript infers them.\n    //\n    // vue-tsc >= 3.1.5 (@vue/language-core) ends such a declaration's props\n    // with the `__VLS_PROPS_FALLBACK` term, which is an open record while\n    // `checkUnknownProps` is off. Older emitters omit it, so their props stay\n    // closed (#13021). Loose mode is the bare open tail `T`, a record without\n    // a single named attribute (strict tails always name Vue's public attrs).\n    // There, calling `C | ((props: T) => void)` supplies the term: TypeScript\n    // keeps C's generic signature, so inference and per-prop value errors are\n    // unchanged, and intersects the parameters into `Props<X> & T`, the type a\n    // declaration with the term already has. Strict files call `C` itself.\n    ts.push_str(\n        \"  type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\\n\",\n    );\n    ts.push_str(\n        \"  type $PropChecker<C, P, T = $ComponentCheckTail<C>> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\\n\",\n",
+          "after": "    // function returning `VNode & { __ctx?: ... }`. Extracting props\n    // instantiates the generics with their constraints, so it is called\n    // directly instead, as vue-tsc does, and TypeScript infers them.\n    //\n    // vue-tsc >= 3.1.5 (@vue/language-core) ends such a declaration's props\n    // with the `__VLS_PROPS_FALLBACK` term, which is an open record while\n    // `checkUnknownProps` is off. Older emitters omit it, so their props stay\n    // closed (#13021). Loose mode is the bare open tail `T`, a record without\n    // a single named attribute (strict tails always name Vue's public attrs).\n    // There, calling `C | ((props: T) => void)` supplies the term: TypeScript\n    // keeps C's generic signature, so inference and per-prop value errors are\n    // unchanged, and intersects the parameters into `Props<X> & T`, the type a\n    // declaration with the term already has. Strict files call `C` itself.\n    ts.push_str(\n        \"  type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\\n\",\n    );\n    // A plain VNode function also keeps its generic call for this whole-props\n    // check. It has no context carrier: do not classify its VNode return as\n    // resolved props in the independent callback/value helpers. Constructors\n    // retain their constructor/$props contract before the plain-VNode path.\n    ts.push_str(\n        \"  type $PropChecker<C, P, T = $ComponentCheckTail<C>> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : ($IsLibraryGenericExport<C> extends true ? true : C extends { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown } ? true : false : false) extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\\n\",\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/scripts/component-raw-prop-exports.ts",
+      "before": {
+        "bytes": 4269,
+        "sha256": "36482a5dde4c3d9f58401770284ea9c9580df7a7753855688bed5b98780caf7d"
+      },
+      "after": {
+        "bytes": 7616,
+        "sha256": "ad0fedd9ef39340db0f1e5161617175aea9bf4488234cfcb705165c0436682d2"
+      },
+      "hunks": [
+        {
+          "before": "\n/** Keep installed component props identical to the batch helper's policy. */\n",
+          "after": "const propCheckerAlias = \"$PropChecker\";\nconst literalKeys = \"keyof { [K in keyof T as string extends K ? never : K]: 0 }\";\nconst previousPropChecker =\n  \"type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\";\n\n/** Keep installed component props identical to the batch helper's policy. */\n"
+        },
+        {
+          "before": "  const body = [\n",
+          "after": "  const propChecker = declarations.get(propCheckerAlias);\n  assert.ok(propChecker, \"the canonical functional-component prop checker exists\");\n  assert.equal(propChecker.getText(parsed).split(literalKeys).length, 2);\n  const previousChecker = ts.createSourceFile(\n    \"previous.d.ts\",\n    previousPropChecker,\n    ts.ScriptTarget.Latest,\n    true,\n  );\n  const previousAlias = previousChecker.statements[0];\n  assert.ok(previousAlias && ts.isTypeAliasDeclaration(previousAlias));\n  const propCheckerBody = async (node: ts.TypeAliasDeclaration, source: ts.SourceFile) => {\n    const formatted = await format(\n      \"prop checker.d.ts\",\n      `type Checker<C, P, T> = ${node.type.getText(source).replace(literalKeys, \"$LiteralKeys<T>\")};`,\n      { printWidth: 100 },\n    );\n    assert.deepEqual(formatted.errors, [], \"the prop checker must parse\");\n    return formatted.code;\n  };\n  const previousBody = await propCheckerBody(previousAlias, previousChecker);\n  const canonicalBody = await propCheckerBody(propChecker, parsed);\n  const forwardedChecker = \"export type $PropChecker<C, P, T> = __raw.$PropChecker<C, P, T>;\";\n  const forwardedSource = ts.createSourceFile(\n    \"forwarded.d.ts\",\n    forwardedChecker,\n    ts.ScriptTarget.Latest,\n    true,\n  );\n  const forwardedAlias = forwardedSource.statements[0];\n  assert.ok(forwardedAlias && ts.isTypeAliasDeclaration(forwardedAlias));\n  const forwardedBody = await propCheckerBody(forwardedAlias, forwardedSource);\n  const body = [\n"
+        },
+        {
+          "before": "    \"export type { $ComponentRawProps };\",\n",
+          "after": "    ...[\"$ComponentCheckProps\", \"$IsLibraryGenericExport\"].map((name) => {\n      const node = declarations.get(name);\n      assert.ok(node, `canonical ${name}`);\n      return node.getText(parsed).replace(/^export\\s+/u, \"\");\n    }),\n    propChecker.getText(parsed),\n    \"export type { $ComponentRawProps };\",\n"
+        },
+        {
+          "before": "    // Preserve the entry point's existing implicit SDK exports.\n",
+          "after": "    const publicSource = ts.createSourceFile(file, original, ts.ScriptTarget.Latest, true);\n    const publicCheckers = publicSource.statements.filter(\n      (node): node is ts.TypeAliasDeclaration =>\n        ts.isTypeAliasDeclaration(node) && node.name.text === propCheckerAlias,\n    );\n    assert.equal(publicCheckers.length, 1, \"one published functional-component prop checker\");\n    const publicChecker = publicCheckers[0]!;\n    const currentBody = await propCheckerBody(publicChecker, publicSource);\n    assert.ok(\n      currentBody === previousBody ||\n        currentBody === canonicalBody ||\n        currentBody === forwardedBody,\n      `${file} has an unknown prop checker; refuse to overwrite drift`,\n    );\n    original =\n      original.slice(0, publicChecker.getStart(publicSource)) +\n      forwardedChecker +\n      original.slice(publicChecker.end);\n    // Preserve the entry point's existing implicit SDK exports.\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-raw-props.d.ts",
+      "before": {
+        "bytes": 2686,
+        "sha256": "311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659"
+      },
+      "after": {
+        "bytes": 4563,
+        "sha256": "94af7567af6e28efcbca8511f7f694bbfae6de60a30097bbc0ffe5556d527842"
+      },
+      "hunks": [
+        {
+          "before": "export type { $ComponentRawProps };\n",
+          "after": "type $ComponentCheckProps<P, T> = { readonly [K in keyof P]: P[K] } & T;\ntype $IsLibraryGenericExport<C> = C extends\n  | { __vizeCheck: any }\n  | { readonly __vizeComponentMarker: true }\n  ? false\n  : C extends (...args: any[]) => infer __R\n    ? 0 extends 1 & __R\n      ? false\n      : \"__ctx\" extends keyof __R\n        ? true\n        : false\n    : false;\nexport type $PropChecker<C, P, T> =\n  $IsAny<C> extends true\n    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void\n    : C extends { __vizeCheck: infer __F }\n      ? $IsAny<__F> extends true\n        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n          ? (props: $ComponentCheckProps<P, T>) => void\n          : __F extends (...args: any[]) => any\n            ? __F\n            : (props: $ComponentCheckProps<P, T>) => void\n      : (\n            $IsLibraryGenericExport<C> extends true\n              ? true\n              : C extends { readonly __vizeComponentMarker: true }\n                ? false\n                : C extends abstract new (...args: any[]) => any\n                  ? false\n                  : C extends (...args: any[]) => infer __R\n                    ? 0 extends 1 & __R\n                      ? false\n                      : __R extends {\n                            type: unknown;\n                            props: unknown;\n                            key: unknown;\n                            children: unknown;\n                            component: unknown;\n                            el: unknown;\n                          }\n                        ? true\n                        : false\n                    : false\n          ) extends true\n        ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never]\n          ? C | ((props: T) => void)\n          : C\n        : (props: $ComponentCheckProps<P, T>) => void;\nexport type { $ComponentRawProps };\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "before": {
+        "bytes": 18538,
+        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+      },
+      "after": {
+        "bytes": 17921,
+        "sha256": "d6d705d02499958d3f320afdd0997161170fe1a86b444eaac15cfbcf10f74ddc"
+      },
+      "hunks": [
+        {
+          "before": "export type $PropChecker<C, P, T> =\n  $IsAny<C> extends true\n    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void\n    : C extends { __vizeCheck: infer __F }\n      ? $IsAny<__F> extends true\n        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n          ? (props: $ComponentCheckProps<P, T>) => void\n          : __F extends (...args: any[]) => any\n            ? __F\n            : (props: $ComponentCheckProps<P, T>) => void\n      : $IsLibraryGenericExport<C> extends true\n        ? [$LiteralKeys<T>] extends [never]\n          ? C | ((props: T) => void)\n          : C\n        : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "export type $PropChecker<C, P, T> = __raw.$PropChecker<C, P, T>;\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "before": {
+        "bytes": 18538,
+        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+      },
+      "after": {
+        "bytes": 17921,
+        "sha256": "d6d705d02499958d3f320afdd0997161170fe1a86b444eaac15cfbcf10f74ddc"
+      },
+      "hunks": [
+        {
+          "before": "export type $PropChecker<C, P, T> =\n  $IsAny<C> extends true\n    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void\n    : C extends { __vizeCheck: infer __F }\n      ? $IsAny<__F> extends true\n        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n          ? (props: $ComponentCheckProps<P, T>) => void\n          : __F extends (...args: any[]) => any\n            ? __F\n            : (props: $ComponentCheckProps<P, T>) => void\n      : $IsLibraryGenericExport<C> extends true\n        ? [$LiteralKeys<T>] extends [never]\n          ? C | ((props: T) => void)\n          : C\n        : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "export type $PropChecker<C, P, T> = __raw.$PropChecker<C, P, T>;\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "before": {
+        "bytes": 18538,
+        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+      },
+      "after": {
+        "bytes": 17921,
+        "sha256": "d6d705d02499958d3f320afdd0997161170fe1a86b444eaac15cfbcf10f74ddc"
+      },
+      "hunks": [
+        {
+          "before": "export type $PropChecker<C, P, T> =\n  $IsAny<C> extends true\n    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void\n    : C extends { __vizeCheck: infer __F }\n      ? $IsAny<__F> extends true\n        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n          ? (props: $ComponentCheckProps<P, T>) => void\n          : __F extends (...args: any[]) => any\n            ? __F\n            : (props: $ComponentCheckProps<P, T>) => void\n      : $IsLibraryGenericExport<C> extends true\n        ? [$LiteralKeys<T>] extends [never]\n          ? C | ((props: T) => void)\n          : C\n        : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "export type $PropChecker<C, P, T> = __raw.$PropChecker<C, P, T>;\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 62294,
+        "sha256": "2c0ae45a685c603319b324b5057b278ee216d12e5a5f366ff92c72b6e95409ca"
+      },
+      "after": {
+        "bytes": 62643,
+        "sha256": "f3f67d18682469fc81f070415d93558f431a54a946ddac5722e7766f7d11159f"
+      },
+      "afterImage": "tests/_fixtures/tooling/generic-functional-props-14306/SHARED_PREAMBLE_DTS.d.ts.txt",
+      "hunks": [
+        {
+          "before": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : ($IsLibraryGenericExport<C> extends true ? true : C extends { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown } ? true : false : false) extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n"
+        }
+      ],
+      "capturedAt": {
+        "source": "5907c9bd575c8a73b1c1c29c4b46379de3410d51",
+        "runId": 46924847118,
+        "sourceUri": "https://github.com/ubugeeei-prod/vize/actions/runs/46924847118"
+      }
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 62085,
+        "sha256": "6c804c7138b215ce94d69140e71df06deef233b81ac080aaa9fc92a333dce5d0"
+      },
+      "after": {
+        "bytes": 62434,
+        "sha256": "3a9c6094fcd7dd9e6ff07da7c3b08ad069c3e32ef5a36b54edb98ff0c705073b"
+      },
+      "afterImage": "tests/_fixtures/tooling/generic-functional-props-14306/SHARED_PREAMBLE_STRICT_DTS.d.ts.txt",
+      "hunks": [
+        {
+          "before": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n",
+          "after": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : ($IsLibraryGenericExport<C> extends true ? true : C extends { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown } ? true : false : false) extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n"
+        }
+      ],
+      "capturedAt": {
+        "source": "5907c9bd575c8a73b1c1c29c4b46379de3410d51",
+        "runId": 46924847118,
+        "sourceUri": "https://github.com/ubugeeei-prod/vize/actions/runs/46924847118"
+      }
+    }
+  ],
+  "observation": {
+    "kind": "compiled-image-transport-only",
+    "capturedAt": {
+      "source": "5907c9bd575c8a73b1c1c29c4b46379de3410d51",
+      "runId": 46924847118,
+      "sourceUri": "https://github.com/ubugeeei-prod/vize/actions/runs/46924847118"
+    },
+    "unchangedConstantClosure": {
+      "kind": "exact-owner-and-literal-include-closure",
+      "owner": "crates/vize_canon/src/virtual_ts/helpers/preamble.rs",
+      "sourceBefore": "5907c9bd575c8a73b1c1c29c4b46379de3410d51",
+      "sourceAfter": "9d4c24ab2ec8491497ca9dfb966deff4240e0c22",
+      "inventory": "complete owner plus every literal include_str path and literal prop-key macro argument in that owner; conservative superset for both shared constants",
+      "files": [
+        {
+          "path": "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt",
+          "bytes": 6467,
+          "sha256": "35b6d4e445b9ca8ec573cfc3497e2d861b7ad038826e8c50ab00e2538a121ffd"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+          "bytes": 12925,
+          "sha256": "3cdac6dd39ba8d3de4d415e95cac89d72d090dc1d2cb0e6e9e8999963b4840dc"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-global-attributes.d.ts.txt",
+          "bytes": 1017,
+          "sha256": "30203319f7c1344bcac0700e2b1fa1bc7eaa6d54130729931616de5ff27578e9"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt",
+          "bytes": 1250,
+          "sha256": "1739b1365c406d862bc26593e6ed9d4af1e4726c9b30ce67dda357379bfca4e2"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/core-types.d.ts.txt",
+          "bytes": 2004,
+          "sha256": "3767bffe638c34126238eb7122ed70be0c5d1cbc8a79349aa10bdbc08f0820b5"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/directives.d.ts.txt",
+          "bytes": 1917,
+          "sha256": "e8ae9834b9cba1ac9f6aafbee1c6aabc4b3cc9216d025f01f7e1ce332b4ea79d"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt",
+          "bytes": 3488,
+          "sha256": "e49c7a2b6603230adcfa42ae7a27cd81265c25b5b62b678f374e5c3642e0bbc4"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-props.d.ts.txt",
+          "bytes": 45,
+          "sha256": "e54377ca91f2ba56f96d735c2116744e39b7c8c1559a387065e54272c40a8b22"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/for-list.d.ts.txt",
+          "bytes": 451,
+          "sha256": "cf703f371cf755bbda3898eefe233bf90e28eac828de34492aceabdc6236f8ea"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/native-elements.d.ts.txt",
+          "bytes": 868,
+          "sha256": "be84a75a3b2fd3f2cad7754568dab87f13dc33f8d40ca32d7c770a5c2e4d096a"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/prop-keys.d.ts.txt",
+          "bytes": 304,
+          "sha256": "644cb5b26c9cf9f2174989904a547ea24df2a839469340ad0cf1f57a3aed2f63"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/props-fallback.d.ts.txt",
+          "bytes": 209,
+          "sha256": "5a1e0712fffb1fe675251ebfa31cc29d99e0d095def23f6c3f4bf7cd8fb02a06"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-emit-inference.d.ts.txt",
+          "bytes": 3431,
+          "sha256": "c301cc804cb973e5d2ed5c606ea2138fde0d34d8dee335a4006376340763411f"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-emit-props.d.ts.txt",
+          "bytes": 91,
+          "sha256": "c83105a95b0388668a8dfc7cddf628732a2ca610105b6862c0fc6d6667fd6c33"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-header.d.ts.txt",
+          "bytes": 700,
+          "sha256": "f08b5f2e153ff1de311598a9549b9b8a2b541067148a97f0b2f3211cf65413cf"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-helpers-banner.d.ts.txt",
+          "bytes": 58,
+          "sha256": "49d714b77c3e4c1565513f3fc0d5f3b1f465f564e7cf23fbd5e3be4fae08c01e"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-listener-args.d.ts.txt",
+          "bytes": 6449,
+          "sha256": "0f2810ab12c4476e7ca6b77d329a15009e221961ab3eaee4b8785bbb46dee7ae"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-macros.d.ts.txt",
+          "bytes": 1266,
+          "sha256": "1171318f948e0d14c77a0524abbad9eeab77c905cbdf58fb97c48afefb1cefcd"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-prop-keys.d.ts.txt",
+          "bytes": 344,
+          "sha256": "0e4ab409049bc91bc91910979195a323be30736e920cb3600926e6e791c3f3cd"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-slot-payload.d.ts.txt",
+          "bytes": 998,
+          "sha256": "fbe47e35690fe4091301543ffe046f7ce70acc43ea90291e207f43ca8da5aaa0"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-slot-resolver.d.ts.txt",
+          "bytes": 3941,
+          "sha256": "006e5e87753459fd60490c8ab7d15f21822d450aef12da24ca55d9a0c70e98cf"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-template-refs.d.ts.txt",
+          "bytes": 2764,
+          "sha256": "0661bb42d29c073776b740335f9f99d7d41c9362880b2da9da47017d0077bdc0"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/vue3-types.d.ts.txt",
+          "bytes": 1358,
+          "sha256": "431557bf79c0234f72decc6c284ff98ee15592547bc37a50da13ca7745b4c149"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/pattern_matching.d.ts",
+          "bytes": 11896,
+          "sha256": "1113c30d009520b7bd8e5528c1e3a2627f7d0e64c10287808290950a72e71cd1"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/helpers/preamble.rs",
+          "bytes": 6289,
+          "sha256": "868ae482e7e0cc587025c02b3b7c7c690ecc69022924db86fc2ffe6bf35e2575"
+        }
+      ]
+    },
+    "earlierCapture": {
+      "kind": "compiled-image-transport-only",
+      "source": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+      "runId": 46919329454,
+      "sourceUri": "https://github.com/ubugeeei-prod/vize/actions/runs/46919329454",
+      "qualification": false
+    },
+    "qualification": false
+  }
+}

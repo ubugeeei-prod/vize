@@ -2,6 +2,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import {
+  beforeGenericFunctionalProps,
+  beforeGenericFunctionalPropsIn,
+} from "./generic-functional-props-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
@@ -40,9 +44,11 @@ function restore(current: string, entry: Entry): string {
   return current;
 }
 export function beforeComponentListenerKeys(path: string, current: string): string {
+  current = beforeGenericFunctionalProps(path, current);
   const entry = record.files.find((row) => row.path === path);
   return entry ? restore(current, entry) : current;
 }
 export function beforeComponentListenerKeysIn(current: string): string {
+  current = beforeGenericFunctionalPropsIn(current);
   return record.compiledPreambles.reduce((value, entry) => restore(value, entry), current);
 }
