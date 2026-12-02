@@ -5,7 +5,6 @@
 
 use alloc::{vec, vec::Vec};
 use vize_l0::{Span, String, cstr};
-use vize_l1::markup::tsrx::TsrxModule;
 use vize_l2::lang::tsrx::TsrxL2Templates;
 use vize_l3::decision::{ssr::build_prepared_ssr, vapor::build_prepared_vapor};
 
@@ -29,13 +28,16 @@ struct RegionCode<'a> {
 }
 
 pub(super) fn module<'a>(
-    module: &'a TsrxModule<'a>,
     artifacts: TsrxL2Templates<'a>,
     target: Backend,
 ) -> Result<String, Failure> {
+    let module = artifacts.module();
     let source = module.program().source_text;
     let components = component::collect(module, artifacts.regions())
         .map_err(|(issue, span)| failure(target, issue, span, "component admission"))?;
+    if components.is_empty() {
+        return Ok(String::from(source));
+    }
     let runtime = match target {
         Backend::Ssr => Runtime::VueServerRenderer,
         Backend::Vapor => Runtime::VueVapor,
@@ -153,7 +155,12 @@ pub(super) fn module<'a>(
         .iter()
         .copied()
         .chain(regions.iter().flat_map(|region| region.names.free()))
-        .chain(module.runtime_bindings().into_iter().map(|(name, _)| name))
+        .chain(
+            module
+                .binding_identifiers()
+                .into_iter()
+                .map(|(name, _)| name),
+        )
         .any(generated)
     {
         return Err(failure(

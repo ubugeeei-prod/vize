@@ -114,7 +114,7 @@ fn vapor_multiple_root_lifecycle_remains_a_whole_component_refusal() {
 }
 
 #[test]
-fn unused_runtime_bindings_cannot_shadow_target_assembly() {
+fn source_bindings_cannot_shadow_target_assembly() {
     for (target, source) in [
         (Target::Vapor, "export function App(render) @{ <div /> }"),
         (
@@ -137,6 +137,14 @@ fn unused_runtime_bindings_cannot_shadow_target_assembly() {
             Target::Ssr,
             "export function App(_withSsrRender) @{ <div /> }",
         ),
+        (
+            Target::Vapor,
+            "import type { Thing as _template } from 'pkg'; export function App() @{ <div /> }",
+        ),
+        (
+            Target::Ssr,
+            "import type { Thing as _ssrRenderAttrs } from 'pkg'; export function App() @{ <div /> }",
+        ),
     ] {
         let failure = compile(
             source,
@@ -155,5 +163,24 @@ fn unused_runtime_bindings_cannot_shadow_target_assembly() {
             (diagnostic.code.clone(), diagnostic.start, diagnostic.end),
             (Code::Emit(EmitIssue::GeneratedName), 0, 0)
         );
+    }
+}
+
+#[test]
+fn a_host_only_module_has_no_generated_target_bindings() {
+    let source = "import type { Thing as _defineVaporComponent } from 'pkg';\nexport type Only = { x: string };\n";
+    for target in [Target::Ssr, Target::Vapor] {
+        let result = compile(
+            source,
+            &CompileOptions {
+                filename: "Only.tsrx",
+                target,
+                source_map: false,
+                erase_types: false,
+            },
+        )
+        .unwrap();
+        assert_eq!(result.code.as_str(), source);
+        assert_eq!(result.map, None);
     }
 }

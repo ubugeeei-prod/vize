@@ -21,9 +21,11 @@ factories inside each component closure and returns real blocks from setup.
 Its fresh component receives explicit `__multiRoot = false` only after the
 existing multiple-root lifecycle refusal. No SFC descriptor or File is invented.
 
-Unused parameters and declarations can also shadow generated names. A new L1
-query reads runtime-position bindings from the original host and retained
-region ASTs. It explicitly excludes erased grammar and keeps exact UTF-8 spans.
+Unused parameters and declarations can also shadow generated names. Two L1 queries share the original host and retained-region grammar walker.
+The runtime query still excludes erased grammar. The new target guard uses all
+actual syntactic binding identifiers, including type-only import aliases: those
+can collide with generated imports in the emitted TypeScript before erasure.
+Both queries retain exact UTF-8 spans.
 This is an auxiliary AST traversal for the new targets, not a claim of an
 observed zero-walk counter. The old DOM path does not call it. Existing DOM
 helper bodies change only in visibility, and its required byte oracles remain.
@@ -33,11 +35,11 @@ helper bodies change only in visibility, and its required byte oracles remain.
 | SSR | Vue/compiler/server-renderer 3.5.35 | Existing static HTML effects; dynamic children, bindings, components and control effects still refuse |
 | Vapor | Vue/compiler 3.6.0-rc.9 | Existing static safe elements; multiple component roots and dynamic families still refuse |
 
-The authored correctness controls are eight L1 name/span tests, nine L2/L3
-ownership/effect tests, nine ownership compile-fail examples, and four public
+The authored correctness controls are thirteen L1 name/span tests, nine L2/L3
+ownership/effect tests, nine ownership compile-fail examples, and five public
 L4 integration tests. The latter include seventeen complete real compiler
 packets (nine SSR/eight Vapor), dynamic-range refusals, the lifecycle boundary,
-and six unused-binding collisions. The ordinary eighteen DOM packets remain
+eight value/type-binding collisions and exact host-only module identity. The ordinary eighteen DOM packets remain
 mandatory and unchanged. Borrow diagnostic examples need actual owning-crate
 qualification, not merely source presence.
 

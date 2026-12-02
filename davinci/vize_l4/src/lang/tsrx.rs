@@ -206,8 +206,8 @@ pub fn compile(source: &str, options: &CompileOptions<'_>) -> Result<Compiled, F
     }
     let code = match options.target {
         Target::Dom => dom::module(&allocator, &module, artifacts)?,
-        Target::Ssr => targets::module(&module, artifacts, targets::Backend::Ssr)?,
-        Target::Vapor => targets::module(&module, artifacts, targets::Backend::Vapor)?,
+        Target::Ssr => targets::module(artifacts, targets::Backend::Ssr)?,
+        Target::Vapor => targets::module(artifacts, targets::Backend::Vapor)?,
     };
     #[cfg(feature = "typescript")]
     let code = if options.erase_types {
@@ -297,8 +297,8 @@ pub fn compile_prepared(
     }
     let code = match options.target {
         Target::Dom => dom::module(arena, module, artifacts)?,
-        Target::Ssr => targets::module(module, artifacts, targets::Backend::Ssr)?,
-        Target::Vapor => targets::module(module, artifacts, targets::Backend::Vapor)?,
+        Target::Ssr => targets::module(artifacts, targets::Backend::Ssr)?,
+        Target::Vapor => targets::module(artifacts, targets::Backend::Vapor)?,
     };
     #[cfg(feature = "typescript")]
     let code = if options.erase_types {
