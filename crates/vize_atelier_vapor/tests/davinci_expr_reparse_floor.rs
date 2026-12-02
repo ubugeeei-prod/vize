@@ -60,6 +60,7 @@ fn vapor_legacy_reparse_floor_holds() {
     // the same single-test binary so process-global probes cannot race.
     for source in [
         r#"<slot :name="name"></slot>"#,
+        r#"<ul><li v-for="item in items" :key="item.id" :title="item.title">{{ item.label }}</li></ul>"#,
         r#"<ul><li v-for="row of rows" :key="row.id" :class="selected === row.id ? 'active' : ''" /></ul>"#,
         r#"<ul><li v-for="row of rows" :key="row.id" :class="{ active: row.id === selected }" /></ul>"#,
         r#"<ul><li v-for="row of rows" :key="row.id" :class="selected === row.id ? 'active' : ''" :title="active === row.id ? 'yes' : 'no'" /></ul>"#,

@@ -53,7 +53,12 @@ pub(super) fn collect<'b, 'a>(node: &'b ForIRNode<'a>) -> std::vec::Vec<Selector
             let [expression] = prop.prop.values.as_slice() else {
                 continue;
             };
-            if expression.is_static || !prop.prop.key.is_static || prop.prop_modifier {
+            if expression.is_static
+                || !prop.prop.key.is_static
+                || prop.prop_modifier
+                || super::expression::is_simple_path_expression(expression.content.trim())
+                || super::expression::is_literal_expression(expression.content.trim())
+            {
                 continue;
             }
             let Some(source) = with_ast(expression, |ast| {
