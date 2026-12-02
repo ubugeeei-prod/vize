@@ -1,0 +1,94 @@
+name: Real docs report and typed output qualification
+on:
+  push:
+    branches: [ci/qualify-docs-report-output-20261202]
+permissions:
+  contents: read
+jobs:
+  typed-true:
+    uses: ./.github/workflows/typed-report-output-proof.yml
+    with:
+      run-rust: true
+      rust-plan: '{"featureTests":true}'
+  disabled-source:
+    uses: ubugeeei-prod/vize/.github/workflows/pr-rust-checks.yml@1186440435be636300d7fc1c87272cd8afffade0
+    with:
+      run-rust: false
+      rust-plan: '{"packages":[],"featureTests":false,"testMatrix":{"include":[{"cohort":"compiler","name":"Compiler","filter":"package(=vize_relief)"}]},"featureMatrix":{"include":[{"rows":"profile-allocations","runner":"ubuntu-24.04"}]}}'
+  disabled-products:
+    uses: ubugeeei-prod/vize/.github/workflows/pr-rust-products.yml@1186440435be636300d7fc1c87272cd8afffade0
+    with:
+      run-rust: false
+      rust-plan: '{"packages":[],"featureTests":false,"testMatrix":{"include":[{"cohort":"compiler","name":"Compiler","filter":"package(=vize_relief)"}]},"featureMatrix":{"include":[{"rows":"profile-allocations","runner":"ubuntu-24.04"}]}}'
+  observe:
+    if: ${{ always() }}
+    needs: [typed-true, disabled-source, disabled-products]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 1186440435be636300d7fc1c87272cd8afffade0
+          path: source
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /tests/tooling/composed-check-docs-only.test.ts
+            /tests/tooling/fixtures/composed-reports/docs-only-46887775172.json
+            /tools/support/compat/github/
+            /tools/support/ci/
+            /tools/config/
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: source/package.json
+          package-manager-cache: false
+      - name: Require actual typed outputs and skipped mandatory groups to remain literal
+        env:
+          BOOLEAN_RESULT_OUTPUTS: ${{ toJSON(needs) }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { writeFileSync } from 'node:fs';
+          const rows = JSON.parse(process.env.BOOLEAN_RESULT_OUTPUTS);
+          assert.deepEqual(Object.keys(rows).sort(), ['disabled-products','disabled-source','typed-true']);
+          assert.equal(rows['typed-true'].outputs['run-rust'], 'true');
+          assert.equal(rows['typed-true'].outputs['features-required'], 'true');
+          for (const key of ['disabled-source','disabled-products']) {
+            assert.equal(rows[key].result, 'skipped');
+            assert.equal(rows[key].outputs['run-rust'], 'false');
+          }
+          assert.equal(rows['disabled-source'].outputs['pr-rust-build'], 'skipped');
+          assert.equal(rows['disabled-source'].outputs['merge-rust-differential'], 'skipped');
+          assert.equal(rows['disabled-products'].outputs['pr-rust-shard'], 'skipped');
+          assert.equal(rows['disabled-products'].outputs['rust-feature-tests'], 'skipped');
+          assert.equal(rows['disabled-products'].outputs['features-required'], 'false');
+          writeFileSync('boolean-output-observation.json', JSON.stringify(rows,null,2)+'\n');
+          JS
+      - name: Replay real docs-only gate packets and enforce the mandatory compiler floor
+        working-directory: source
+        run: node --test tests/tooling/composed-check-docs-only.test.ts
+      - name: Retain source identity and exact proof inputs
+        working-directory: source
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { createHash } from 'node:crypto';
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const source = execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+          assert.equal(source,'1186440435be636300d7fc1c87272cd8afffade0');
+          assert.equal(process.version,'v24.14.0');
+          const fixture = 'tests/tooling/fixtures/composed-reports/docs-only-46887775172.json';
+          const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
+          const programs = ['require-rust-tier.ts','require-needs-success.ts','canonical-corpus-selection.mjs','composed-check-report.ts','composed-check-packet.ts'];
+          const record = {source,node:process.version,realDocsRun:46887775172,fixtureSha256:hash(fixture),providerSha256:Object.fromEntries(programs.map(name=>[name,hash('tools/support/compat/github/'+name)])),tests:2,skipped:0};
+          writeFileSync('../docs-only-proof.json',JSON.stringify(record,null,2)+'\n');
+          JS
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: real-docs-and-typed-output-proof
+          path: |
+            boolean-output-observation.json
+            docs-only-proof.json
+          if-no-files-found: error

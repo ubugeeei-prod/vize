@@ -1,0 +1,23 @@
+name: Typed report output serialization probe
+on:
+  workflow_call:
+    inputs:
+      run-rust:
+        type: boolean
+        required: true
+      rust-plan:
+        type: string
+        required: true
+    outputs:
+      run-rust:
+        value: ${{ inputs.run-rust }}
+      features-required:
+        value: ${{ fromJSON(inputs.rust-plan).featureTests }}
+permissions:
+  contents: read
+jobs:
+  no-execution:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: exit 1
