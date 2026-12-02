@@ -95,7 +95,7 @@ pub fn with_transformed<R>(
     f: impl FnOnce(
         &Lowered<'_>,
         &L2Page,
-        &vize_l2::analysis::pass_facts::L2Analyses,
+        &vize_l4::targets::dom::artifact::PreparedDom<'_, '_, Vec<ProvenanceRecord>>,
         &vize_l0::pass::BudgetObserver,
     ) -> R,
 ) -> R {
@@ -104,8 +104,8 @@ pub fn with_transformed<R>(
 
 /// The assembled DOM render module for `source` after the L2 transform.
 pub fn assembled_dom(source: &str) -> String {
-    with_transformed(source, |lowered, _folio, facts, _budget| {
-        match vize_l4::targets::dom::artifact::emit_dom(lowered, facts) {
+    with_transformed(source, |_lowered, _folio, facts, _budget| {
+        match vize_l4::targets::dom::artifact::emit_dom(facts) {
             Ok(emitted) => emitted.assembled(),
             Err(error) => panic!("emit refused {source:?}: {error:?}"),
         }
@@ -119,7 +119,7 @@ pub fn with_transformed_caps<R>(
     f: impl FnOnce(
         &Lowered<'_>,
         &L2Page,
-        &vize_l2::analysis::pass_facts::L2Analyses,
+        &vize_l4::targets::dom::artifact::PreparedDom<'_, '_, Vec<ProvenanceRecord>>,
         &vize_l0::pass::BudgetObserver,
     ) -> R,
 ) -> R {
@@ -127,9 +127,9 @@ pub fn with_transformed_caps<R>(
     let (tree, errors) = parse(&allocator, source);
     let mut lowered = lower_with_caps(&allocator, &tree, &errors, caps);
     let mut budget = vize_l0::pass::BudgetObserver::new();
-    let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut budget);
-    let folio = L2Page::of(&lowered.artifact.root.ops);
-    f(&lowered, &folio, &facts, &budget)
+    let facts = vize_l4::targets::dom::analysis::run_transform(&mut lowered, &mut budget);
+    let folio = L2Page::of(&facts.lowered().artifact.root.ops);
+    f(facts.lowered(), &folio, &facts, &budget)
 }
 
 /// The soundness oracle of [`assert_sound`], applied **after** the L2
@@ -170,7 +170,7 @@ pub fn assert_transformed_sound_caps(source: &str, caps: LegacyCaps, context: &s
             "a for-facts key dangles: {context}"
         );
         assert_eq!(
-            verify_table(folio, &facts.slot_facts),
+            verify_table(folio, &facts.facts().slot_facts),
             Vec::<Violation>::new(),
             "a slot-facts key dangles: {context}"
         );
@@ -180,12 +180,12 @@ pub fn assert_transformed_sound_caps(source: &str, caps: LegacyCaps, context: &s
             "a recorded text-run key dangles: {context}"
         );
         assert_eq!(
-            verify_table(folio, &facts.model_faults),
+            verify_table(folio, &facts.facts().model_faults),
             Vec::<Violation>::new(),
             "a model-fault key dangles: {context}"
         );
         assert_eq!(
-            verify_table(folio, &facts.static_facts),
+            verify_table(folio, facts.static_owners()),
             Vec::<Violation>::new(),
             "a static-facts key dangles: {context}"
         );

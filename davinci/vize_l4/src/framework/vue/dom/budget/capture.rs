@@ -15,7 +15,8 @@ use vize_l1::markup::{SurfaceParseOptions, parse_with_options_and_caps};
 use vize_l2::dump::{Page as L2Page, ProvenancePage};
 
 use vize_l1_to_l2::lower::{LegacyCaps, LowerPolicy, Lowered, lower_with_caps_and_comment_policy};
-use vize_l1_to_l2::pass::{TransformProfile, run_transform_with_pass_hook};
+
+use crate::targets::dom::analysis::{TransformProfile, run_transform_with_pass_hook};
 
 use super::super::EmitError;
 use super::super::run::{DomEmitObservation, emit_dom_observed};
@@ -253,17 +254,11 @@ pub(super) fn emit_dom_source_captured<'a, O: PassObserver, C: CaptureSink>(
         };
         let capture = capture_cell.into_inner();
         capture.page(Level::L2, "provenance", || {
-            ProvenancePage::of(&lowered.artifact.provenance).print_to_string(DumpMode::Full)
+            ProvenancePage::of(&facts.lowered().artifact.provenance).print_to_string(DumpMode::Full)
         });
         capture.page(Level::L2, "facts", || vize_l0::cstr!("{facts:#?}"));
-        let emitted = emit_dom_observed(
-            &lowered,
-            &facts,
-            options,
-            strict_slot_params,
-            no_slotted,
-            development,
-        )?;
+        let emitted =
+            emit_dom_observed(&facts, options, strict_slot_params, no_slotted, development)?;
         capture.page(Level::L4, "emit", || emitted.emit.assembled());
         Ok(emitted)
     })

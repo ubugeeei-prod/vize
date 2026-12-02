@@ -1,11 +1,10 @@
+use davinci_test_support::static_facts_reference as static_facts;
 use std::{hint::black_box, time::Instant};
 use vize_l0::{Allocator, SourceRoot, pass::NoRemarks};
 use vize_l1::markup::parse;
 use vize_l1_to_l2::lower_source_block;
-use vize_l2::{
-    analysis::{static_facts, template, template_complexity},
-    provenance::NoProvenance,
-};
+use vize_l2::{analysis::template_complexity, provenance::NoProvenance};
+use vize_l3::decision::template_queries as template;
 
 fn samples(label: &str, ops: u32, reps: u32, original: impl Fn(), shared: impl Fn()) {
     let time = |call: &dyn Fn()| {
@@ -69,6 +68,13 @@ fn paired_template_observations() {
             black_box((template::run(black_box(region),count,&mut trace,&mut rows),trace,rows));
         };
         samples(&format!("{label}-observed"),count,reps,observed,jointly_observed);
+        samples(&format!("{label}-compact-migration"),count,reps,|| {
+            black_box(static_facts::composed::run(black_box(region),count,&mut NoProvenance,&mut NoRemarks));
+        },jointly);
+        samples(&format!("{label}-compact-migration-observed"),count,reps,|| {
+            let (mut trace,mut rows)=(Vec::new(),super::Rows::default());
+            black_box((static_facts::composed::run(black_box(region),count,&mut trace,&mut rows),trace,rows));
+        },jointly_observed);
     }
 }
 
@@ -93,13 +99,26 @@ fn paired_owner_queries() {
         let region = &lowered.artifact.root;
         let count = lowered.op_count;
         let old = static_facts::run(region, count, &mut NoProvenance);
-        let new = template::run(region, count, &mut NoProvenance, &mut NoRemarks).static_facts;
+        let prior_compact =
+            static_facts::composed::run(region, count, &mut NoProvenance, &mut NoRemarks)
+                .static_facts;
+        let new = template::run(region, count, &mut NoProvenance, &mut NoRemarks).static_owners;
         let ids: Vec<_> = (0..count)
             .filter_map(vize_l0::id::NodeId::from_index)
             .collect();
-        assert_eq!(old.sorted_entries(), new.sorted_entries());
+        assert_eq!(
+            old.sorted_entries()
+                .into_iter()
+                .map(|(id, row)| (id, super::mapped(row)))
+                .collect::<Vec<_>>(),
+            new.sorted_entries()
+                .into_iter()
+                .map(|(id, row)| (id, *row))
+                .collect::<Vec<_>>()
+        );
         for id in &ids {
-            assert_eq!(old.get(*id), new.get(*id));
+            assert_eq!(old.get(*id).map(super::mapped), new.get(*id).copied());
+            assert_eq!(prior_compact.get(*id), old.get(*id));
         }
         let query = |get: &dyn Fn(vize_l0::id::NodeId) -> bool| {
             let found = ids.iter().filter(|id| get(**id)).count();
@@ -112,6 +131,24 @@ fn paired_owner_queries() {
             || {
                 query(&|id| {
                     old.get(black_box(id))
+                        .is_some_and(|fact| fact.native_descendants)
+                });
+            },
+            || {
+                query(&|id| {
+                    new.get(black_box(id))
+                        .is_some_and(|fact| fact.native_descendants)
+                });
+            },
+        );
+        samples(
+            &format!("{label}-compact-migration"),
+            count,
+            repeats,
+            || {
+                query(&|id| {
+                    prior_compact
+                        .get(black_box(id))
                         .is_some_and(|fact| fact.native_descendants)
                 });
             },

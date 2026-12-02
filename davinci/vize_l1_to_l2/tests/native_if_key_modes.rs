@@ -135,7 +135,7 @@ fn native_branch_keys_match_the_stock_default_and_prefix_verdicts() {
                     hoist_static: false,
                     ..DomEmitOptions::DEFAULT
                 };
-                let emitted = emit_dom_with_options(lowered, facts, &options);
+                let emitted = emit_dom_with_options(facts, &options);
                 let stock_accepts = mode["error_codes"].as_array().expect("errors").is_empty();
                 assert_eq!(
                     emitted.is_ok(),
@@ -174,13 +174,13 @@ fn conditional_slot_key_fallback_preserves_strict_native_refusal() {
         ),
     ];
     for (source, accepts_prefix) in cases {
-        support::with_transformed(source, |lowered, _, facts, _| {
+        support::with_transformed(source, |_lowered, _, facts, _| {
             for prefix_identifiers in [false, true] {
                 let options = DomEmitOptions {
                     prefix_identifiers,
                     ..DomEmitOptions::DEFAULT
                 };
-                let emitted = emit_dom_with_options(lowered, facts, &options);
+                let emitted = emit_dom_with_options(facts, &options);
                 assert_eq!(
                     emitted.is_ok(),
                     prefix_identifiers && accepts_prefix,

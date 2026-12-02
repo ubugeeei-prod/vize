@@ -12,9 +12,9 @@ use crate::support;
 
 use std::path::{Path, PathBuf};
 
+use crate::hoist_pass::{StaticLevel, rows};
 use vize_l0::assert_dump_snapshot;
 use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l1_to_l2::pass::{StaticAnalysis, StaticLevel};
 
 use support::{assert_transformed_sound, with_transformed};
 
@@ -26,14 +26,6 @@ fn fixture(name: &str) -> vize_l0::String {
         .join(name);
     let text = std::fs::read_to_string(path).expect("committed fixture reads");
     vize_l0::String::from(text.as_str())
-}
-
-fn rows(facts: &vize_l0::side_table::SideTable<StaticAnalysis>) -> Vec<(u32, StaticAnalysis)> {
-    facts
-        .sorted_entries()
-        .into_iter()
-        .map(|(id, fact)| (id.index(), *fact))
-        .collect()
 }
 
 #[test]
@@ -62,7 +54,7 @@ fn the_levels_fixture_snapshots_the_post_pass_folio() {
         // const rule (`Math.PI` refuses) while `.value`/`:pad` alone
         // would have hoisted.
         use StaticLevel::{FullyStatic, HasDynamicText, NotStatic};
-        let levels: Vec<(u32, StaticLevel, bool)> = rows(&facts.static_facts)
+        let levels: Vec<(u32, StaticLevel, bool)> = rows(facts.static_owners())
             .into_iter()
             .map(|(id, fact)| (id, fact.level, fact.props_hoistable))
             .collect();
@@ -96,7 +88,7 @@ fn the_positions_fixture_snapshots_the_post_pass_folio() {
         // iterated li and its u, Card and its carrier template with the
         // s inside — every element/component op carries exactly one
         // fact, outlets and text-family ops none.
-        let rows = rows(&facts.static_facts);
+        let rows = rows(facts.static_owners());
         assert_eq!(rows.len(), 9, "nine owners carry facts: {rows:?}");
         // The structural carriers lowered out of element position
         // (template v-if / v-for wrappers) leave no owner behind — the

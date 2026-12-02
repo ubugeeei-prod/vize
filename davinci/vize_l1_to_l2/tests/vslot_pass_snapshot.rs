@@ -53,7 +53,7 @@ fn the_groups_fixture_snapshots_the_post_pass_folio() {
         // params slot, modifier-folded slot, implicit default), Panel
         // (the bare v-slot's synthesized default name), List (the
         // dynamic group alone — filler never synthesizes a default).
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         assert_eq!(entries.len(), 3);
         let card = &entries[0].1.groups;
         assert_eq!(
@@ -126,7 +126,7 @@ fn the_invalid_fixture_snapshots_the_post_pass_folio() {
         // usage (the same rule the differential projection applies to
         // both lanes), Grid drops the duplicate silently and keeps its
         // authored default.
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         assert_eq!(entries.len(), 2);
         assert_eq!(entries[0].1.groups.len(), 2, "Modal: own + late");
         assert_eq!(

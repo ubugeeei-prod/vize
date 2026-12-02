@@ -7,8 +7,11 @@ use vize_l0::dump::{Dump, Mode as DumpMode};
 use vize_l0::pass::BudgetObserver;
 use vize_l0::{Allocator, String};
 use vize_l1_to_l2::lower;
-use vize_l1_to_l2::pass::{TransformProfile, run_transform, run_transform_with_pass_hook};
+
 use vize_l2::dump::Page as L2Page;
+use vize_l4::targets::dom::analysis::{
+    TransformProfile, run_transform, run_transform_with_pass_hook,
+};
 
 const SOURCE: &str = r#"<Comp v-model="x"><template #a>hi</template></Comp><p>{{ y }}</p>"#;
 
@@ -73,9 +76,10 @@ fn the_hook_only_observes() {
         &mut hooked_budget,
         TransformProfile::DEFAULT,
         |_, _| {},
-    );
+    )
+    .into_facts();
     let mut plain_budget = BudgetObserver::new();
-    let plain_facts = run_transform(&mut plain, &mut plain_budget);
+    let plain_facts = run_transform(&mut plain, &mut plain_budget).into_facts();
 
     assert_eq!(hooked_budget, plain_budget);
     assert_eq!(hooked.diagnostics, plain.diagnostics);
@@ -84,9 +88,9 @@ fn the_hook_only_observes() {
         L2Page::of(&hooked.artifact.root.ops).print_to_string(DumpMode::Full),
         L2Page::of(&plain.artifact.root.ops).print_to_string(DumpMode::Full)
     );
-    assert_eq!(hooked_facts.slot_facts, plain_facts.slot_facts);
-    assert_eq!(hooked_facts.model_faults, plain_facts.model_faults);
-    assert_eq!(hooked_facts.static_facts, plain_facts.static_facts);
+    assert_eq!(hooked_facts.0.slot_facts, plain_facts.0.slot_facts);
+    assert_eq!(hooked_facts.0.model_faults, plain_facts.0.model_faults);
+    assert_eq!(hooked_facts.1, plain_facts.1);
     assert_eq!(hooked.artifact.if_facts, plain.artifact.if_facts);
     assert_eq!(hooked.artifact.for_facts, plain.artifact.for_facts);
     assert_eq!(hooked.artifact.texts, plain.artifact.texts);

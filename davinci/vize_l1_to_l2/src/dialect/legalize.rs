@@ -5,13 +5,12 @@
 //! the pipeline already understands: `vue.sync` → `ui.bind` + `ui.on`,
 //! `vue.slot-scope` → `ui.slot-content` (1:1, same introduction site),
 //! `.native`/numeric keyCodes on `ui.on`, and `vue.filter` →
-//! `_filter_*(...)`. Vue 3 never enters ([`pipeline_for`]): the 3-pass
-//! table is unchanged, a single `needs_sugar()` read.
+//! `_filter_*(...)`. The upper product plan selects this mandatory rewrite only when
+//! the original lowering reports that sugar is present.
 
-use vize_l0::pass::{Fusability, PassDesc, PassKind, Pipeline, Preserved};
+use vize_l0::pass::{Fusability, PassDesc, PassKind, Preserved};
 use vize_l2::analysis::pass_facts::FilterAssets;
 
-use super::LegacyCaps;
 use crate::lower::Lowered;
 use vize_l2::provenance::ProvenanceSink;
 
@@ -38,28 +37,6 @@ pub const DESC: PassDesc = PassDesc::new(
     Preserved::NONE,
 );
 
-/// Vue 2's pipeline: this pass, then the Vue 3 table.
-pub const LEGACY_PASSES: &[PassDesc] = &[
-    DESC,
-    crate::pass::vslot::DESC,
-    crate::pass::vmodel::DESC,
-    crate::pass::hoist::DESC,
-    crate::pass::cfg::DESC,
-];
-
-/// The planned pipeline over [`LEGACY_PASSES`].
-pub const LEGACY: Pipeline = Pipeline::new(crate::pass::L2_STAGE, LEGACY_PASSES);
-
-// Five passes, four walks: the two optional analyses share the last one.
-const _: () = assert!(LEGACY.group_count() == 4);
-const _: () = assert!(!LEGACY.is_fully_serialized());
-
-/// Vue 3 is the 4-pass table; every legacy dialect prepends this pass.
-#[must_use]
-pub const fn pipeline_for(caps: LegacyCaps) -> Pipeline {
-    crate::registry::legalization_pipeline(caps)
-}
-
 /// Legalize Vue 2 sugar in place, then recount and rekey.
 pub fn run(lowered: &mut Lowered<'_, impl ProvenanceSink>) -> FilterAssets {
     let mut facts = FilterAssets::default();
@@ -85,32 +62,4 @@ pub fn run(lowered: &mut Lowered<'_, impl ProvenanceSink>) -> FilterAssets {
     }
     ids::recount(lowered);
     facts
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{DESC, LEGACY, LEGACY_PASSES, pipeline_for};
-    use crate::lower::LegacyCaps;
-    use crate::pass::{TRANSFORM, TRANSFORM_PASSES};
-    use vize_l0::config::VueVersion;
-    use vize_l0::pass::{Fusability, PassKind, Preserved};
-
-    #[test]
-    fn vue3_keeps_the_four_pass_table() {
-        assert_eq!(pipeline_for(LegacyCaps::VUE3), TRANSFORM);
-        assert_eq!(TRANSFORM_PASSES.len(), 4);
-    }
-
-    #[test]
-    fn vue2_prepends_the_legalizing_pass() {
-        let caps = LegacyCaps::for_version(VueVersion::V2);
-        assert_eq!(pipeline_for(caps), LEGACY);
-        assert_eq!(LEGACY_PASSES.len(), 5);
-        assert_eq!(LEGACY_PASSES[0], DESC);
-        assert_eq!(DESC.name, "legacy-sugar");
-        assert_eq!(DESC.kind, PassKind::MandatoryLowering);
-        assert_eq!(DESC.fusability, Fusability::Barrier);
-        assert_eq!(DESC.preserved, Preserved::NONE);
-        assert_eq!(LEGACY.group_count(), 4);
-    }
 }

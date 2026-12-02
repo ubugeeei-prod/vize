@@ -32,7 +32,7 @@ fn main() {
         .map(|source| {
             let (surface, errors) = vize_l1::markup::parse(&arena, source);
             let mut lower = vize_l1_to_l2::lower(&arena, &surface, &errors);
-            let _ = vize_l1_to_l2::pass::run_transform(&mut lower, &mut vize_l0::pass::NoObserver);
+            let _ = vize_l4::targets::dom::analysis::run_transform(&mut lower, &mut vize_l0::pass::NoObserver);
             L2Template::try_new(lower.artifact).expect("canonical profile artifact")
         })
         .collect();
@@ -60,7 +60,7 @@ fn analyze(artifact: &L2Template<'_>) -> usize {
     #[cfg(feature = "static-hoist-decisions")]
     let owners = analysis.tables().static_owners.len();
     #[cfg(not(feature = "static-hoist-decisions"))]
-    let owners = vize_l2::analysis::static_facts::run(
+    let owners = davinci_test_support::static_facts_reference::run(
         artifact.root(),
         artifact.node_count(),
         &mut vize_l2::provenance::NoProvenance,

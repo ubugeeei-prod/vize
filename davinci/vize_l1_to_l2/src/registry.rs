@@ -3,7 +3,7 @@
 //! Conversion owners ask this module for the versioned pattern set they may
 //! apply. Concrete variants stay out of the neutral orchestration modules.
 
-use vize_l0::{FileDialect, pass::Pipeline};
+use vize_l0::FileDialect;
 
 use crate::dialect::LegacyCaps;
 
@@ -34,16 +34,6 @@ pub(crate) const fn legalization_patterns(caps: LegacyCaps) -> LegalizationPatte
     LegalizationPatterns {
         filters: caps.supports_filters,
         vue2_events: caps.v2_event_sugar,
-    }
-}
-
-/// Select the existing conversion pipeline from the registered patterns.
-#[must_use]
-pub const fn legalization_pipeline(caps: LegacyCaps) -> Pipeline {
-    if caps.needs_sugar() {
-        crate::dialect::legalize::LEGACY
-    } else {
-        crate::pass::TRANSFORM
     }
 }
 

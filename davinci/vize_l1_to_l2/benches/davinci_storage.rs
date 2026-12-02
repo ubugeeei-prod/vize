@@ -77,9 +77,10 @@ fn davinci_storage(criterion: &mut Criterion) {
             let allocator = Allocator::new();
             let (tree, errors) = parse(&allocator, VON_TWO_PER_BUCKET);
             let mut lowered = lower(&allocator, &tree, &errors);
-            let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut NoObserver);
+            let facts =
+                vize_l4::targets::dom::analysis::run_transform(&mut lowered, &mut NoObserver);
             window.measure(|| {
-                let emitted = emit_dom(&lowered, &facts).expect("fixture must emit");
+                let emitted = emit_dom(&facts).expect("fixture must emit");
                 (emitted.preamble.len(), emitted.code.len())
             })
         },
@@ -94,9 +95,10 @@ fn davinci_storage(criterion: &mut Criterion) {
             let allocator = Allocator::new();
             let (tree, errors) = parse(&allocator, P2_11_DOM_SURFACE);
             let mut lowered = lower(&allocator, &tree, &errors);
-            let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut NoObserver);
+            let facts =
+                vize_l4::targets::dom::analysis::run_transform(&mut lowered, &mut NoObserver);
             window.measure(|| {
-                let emitted = emit_dom(&lowered, &facts).expect("fixture must emit");
+                let emitted = emit_dom(&facts).expect("fixture must emit");
                 (emitted.preamble.len(), emitted.code.len())
             })
         },
@@ -110,9 +112,8 @@ fn davinci_storage(criterion: &mut Criterion) {
         &helper_rich_errors,
     );
     let helper_rich_facts =
-        vize_l1_to_l2::pass::run_transform(&mut helper_rich_lowered, &mut NoObserver);
-    let helper_rich_probe =
-        emit_dom(&helper_rich_lowered, &helper_rich_facts).expect("fixture must emit");
+        vize_l4::targets::dom::analysis::run_transform(&mut helper_rich_lowered, &mut NoObserver);
+    let helper_rich_probe = emit_dom(&helper_rich_facts).expect("fixture must emit");
     assert!(
         helper_rich_probe.preamble.matches(": _").count() > 8,
         "fixture must exercise the shared helper scan"
@@ -128,8 +129,7 @@ fn davinci_storage(criterion: &mut Criterion) {
         "fixture:davinci/vize_l1_to_l2/benches/fixtures/helper-rich-large.vue",
         |window| {
             window.measure(|| {
-                let emitted =
-                    emit_dom(&helper_rich_lowered, &helper_rich_facts).expect("fixture must emit");
+                let emitted = emit_dom(&helper_rich_facts).expect("fixture must emit");
                 (emitted.preamble.len(), emitted.code.len())
             })
         },

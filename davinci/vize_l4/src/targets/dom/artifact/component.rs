@@ -139,8 +139,8 @@ pub(super) fn emit_call<L: DomLinks>(
             hoistable_static_props.as_ref(),
         )?;
     let foreign_static_props = id
-        .and_then(|id| cx.facts.static_facts.get(id))
-        .is_some_and(|fact| fact.foreign && fact.props_hoistable);
+        .and_then(|id| cx.statics.get(id))
+        .is_some_and(|fact| fact.foreign && fact.hoist.props());
     let inline_root_hoist = props_static::inline_root_hoist(cx, id, position);
     // `can_hoist_static_props` holds only for a hoistable props object.
     let hoistable = hoistable_static_props

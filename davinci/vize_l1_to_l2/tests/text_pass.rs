@@ -356,7 +356,7 @@ fn nbsp_only_implicit_component_children_are_slot_fillers() {
     let source = "<Text>&nbsp;</Text><Text>&#160;</Text>";
     with_transformed(source, |_, _, facts, _| {
         assert!(
-            facts.slot_facts.is_empty(),
+            facts.facts().slot_facts.is_empty(),
             "NBSP-only implicit component children should not synthesize default slot facts"
         );
     });

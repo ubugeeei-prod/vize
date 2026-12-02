@@ -60,7 +60,7 @@ fn template_remarks(path: &str, template: &str) -> Vec<StageRemark> {
     let mut lowered =
         vize_l1_to_l2::lower_with_caps(&allocator, &tree, &errors, vize_l1_to_l2::LegacyCaps::VUE3);
     let mut collector = RemarkCollector::new();
-    let _facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut collector);
+    let _facts = vize_l4::targets::dom::analysis::run_transform(&mut lowered, &mut collector);
     collector
         .finish()
         .into_iter()

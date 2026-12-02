@@ -74,7 +74,8 @@ fn l2_run(source: &str) -> Option<L2Run> {
     let mut lowered =
         vize_l1_to_l2::lower_with_caps(&allocator, &tree, &errors, vize_l1_to_l2::LegacyCaps::VUE3);
     let mut observers = Pair(BudgetObserver::new(), RemarkCollector::new());
-    let _facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut observers);
+    let _facts =
+        vize_l4::targets::dom::analysis::run_transform(&mut lowered, &mut observers).into_facts();
     let Pair(budget, remarks) = observers;
     Some(L2Run {
         folio: vize_l2::dump::Page::of(&lowered.artifact.root.ops).print_to_string(DumpMode::Full),

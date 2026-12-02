@@ -4477,6 +4477,8 @@ dependencies = [
  "vize_l1",
  "vize_l1_to_l2",
  "vize_l2",
+ "vize_l3",
+ "vize_l4",
  "vize_oxc_parser",
  "vize_relief",
 ]
@@ -4808,6 +4810,7 @@ dependencies = [
  "vize_l0",
  "vize_l1",
  "vize_l1_to_l2",
+ "vize_l4",
  "vize_oxc_parser",
 ]
 
@@ -4891,6 +4894,8 @@ dependencies = [
  "vize_l1",
  "vize_l1_to_l2",
  "vize_l2",
+ "vize_l3",
+ "vize_l4",
 ]
 
 [[package]]
@@ -4980,6 +4985,7 @@ dependencies = [
  "vize_l0",
  "vize_l1",
  "vize_l2",
+ "vize_l3",
  "vize_l4",
  "vize_oxc_parser",
 ]
@@ -5033,6 +5039,7 @@ dependencies = [
  "vize_l1",
  "vize_l1_to_l2",
  "vize_l2",
+ "vize_l4",
  "vize_oxc_parser",
 ]
 
@@ -5138,6 +5145,8 @@ dependencies = [
  "vize_l1",
  "vize_l1_to_l2",
  "vize_l2",
+ "vize_l3",
+ "vize_l4",
  "vize_musea",
  "vize_oxc_parser",
  "vize_patina",

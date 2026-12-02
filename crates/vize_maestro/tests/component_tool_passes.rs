@@ -20,7 +20,8 @@ use vize_l1::{
     },
     markup::render,
 };
-use vize_l1_to_l2::pass::template::OriginalTemplate;
+use vize_l1_to_l2::pass::template::ParsedTemplate;
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 use vize_maestro::{
     document::DocumentStore,
     runtime::block_on,
@@ -137,12 +138,13 @@ struct Template {
 
 fn template<'a>(arena: &'a Allocator, l1ir: &L1Ir<'a>) -> Template {
     let selected = l1ir.admitted_template().unwrap().unwrap();
-    let pass = OriginalTemplate::analyze(arena, selected, &mut NoObserver).unwrap();
+    let pass =
+        TemplateQuery::analyze(ParsedTemplate::parse(arena, selected), &mut NoObserver).unwrap();
     let mut body = vize_l0::String::default();
-    render(pass.l1ir(), &mut |part| body.push_str(part));
+    render(pass.owner().l1ir(), &mut |part| body.push_str(part));
     Template {
         body,
-        owner_count: pass.analysis().static_facts.len(),
+        owner_count: pass.analysis().static_owners.len(),
         warning: MaxTemplateComplexity::original_diagnostic(&pass),
     }
 }

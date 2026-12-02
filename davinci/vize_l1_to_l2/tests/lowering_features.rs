@@ -27,11 +27,11 @@ use vize_l0::diag::Diagnostic;
 use vize_l0::dump::{Dump, Mode as DumpMode};
 use vize_l0::pass::BudgetObserver;
 use vize_l1::markup::parse;
-use vize_l1_to_l2::pass::run_transform;
 use vize_l1_to_l2::{LegacyCaps, lower, lower_with_caps};
-use vize_l2::analysis::pass_facts::L2Analyses;
 use vize_l2::artifact::{L2TemplateParts, LoweringFeatures, OpFamily};
 use vize_l2::dump::Page as L2Page;
+use vize_l2::provenance::ProvenanceRecord;
+use vize_l4::targets::dom::analysis::run_transform;
 
 /// Controls whose absent families the planner is supposed to save walks on.
 ///
@@ -204,7 +204,7 @@ fn products(
     diagnostics: &[Diagnostic],
     provenance: usize,
     artifact: &L2TemplateParts<'_>,
-    facts: &L2Analyses,
+    facts: &vize_l4::targets::dom::artifact::PreparedDom<'_, '_, Vec<ProvenanceRecord>>,
 ) -> Products {
     Products {
         folio: folio.print_to_string(DumpMode::Full).as_str().to_owned(),
@@ -215,11 +215,11 @@ fn products(
         provenance,
         if_facts: artifact.if_facts.len(),
         for_facts: artifact.for_facts.len(),
-        slot_facts: facts.slot_facts.len(),
+        slot_facts: facts.facts().slot_facts.len(),
         text_facts: artifact.texts.len(),
-        model_faults: facts.model_faults.len(),
-        static_facts: facts.static_facts.len(),
-        complexity: facts.complexity.clone(),
+        model_faults: facts.facts().model_faults.len(),
+        static_facts: facts.static_owners().len(),
+        complexity: facts.facts().complexity.clone(),
     }
 }
 
@@ -242,6 +242,7 @@ fn run(source: &str, force_every_pass: bool) -> (Products, u32) {
     }
     let mut budget = BudgetObserver::new();
     let facts = run_transform(&mut lowered, &mut budget);
+    let lowered = facts.lowered();
     let folio = L2Page::of(&lowered.artifact.root.ops);
     let provenance = lowered.artifact.provenance.len();
     (

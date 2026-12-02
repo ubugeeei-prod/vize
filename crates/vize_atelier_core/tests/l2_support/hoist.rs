@@ -1,7 +1,7 @@
 //! The hoist-decision projection (P2-9 series 6): the shipped
 //! `hoist_static` decisions — whole-vnode hoists and props hoists,
 //! read from a hoist-armed legacy run's actual mutations — against the
-//! predictions of the L2 analysis facts (`StaticAnalysis`) driven through
+//! predictions of the L2 analysis facts (`StaticOwner`) driven through
 //! the shipped decision procedure's position rules. Decisions, never
 //! realization bytes: what hoists is compared, what the hoisted
 //! `VNodeCall` looks like is P2-11's parity bar.
@@ -50,8 +50,8 @@
 use vize_atelier_core::TemplateChildNode;
 use vize_l0::id::NodeId;
 use vize_l0::side_table::SideTable;
-use vize_l1_to_l2::pass::{StaticAnalysis, StaticLevel};
 use vize_l2::dump::Op as DumpOp;
+use vize_l3::decision::{StaticLevel, StaticOwner};
 
 use super::hoist_old::Decision;
 use super::hoist_walk::{structural, walk_level};
@@ -145,7 +145,7 @@ pub fn walk_for_body(
     mode: Mode,
     suppressed: bool,
     next: &mut u32,
-    facts: &SideTable<StaticAnalysis>,
+    facts: &SideTable<StaticOwner>,
     counters: &mut HoistCounters,
 ) {
     match structural(old1).as_slice() {
@@ -214,7 +214,7 @@ pub fn check(
     old1: &[TemplateChildNode<'_>],
     old2: &[TemplateChildNode<'_>],
     s2: &[DumpOp],
-    facts: &SideTable<StaticAnalysis>,
+    facts: &SideTable<StaticOwner>,
     counters: &mut HoistCounters,
 ) {
     let mut next = 0u32;
@@ -295,8 +295,8 @@ pub fn shape_of_l2(ops: &[DumpOp], out: &mut vize_l0::String) {
 }
 
 /// `hoist_for_children` on a single item: static props hoist, VNode stays inline.
-pub fn predict_for_item(fact: &StaticAnalysis) -> Decision {
-    if fact.props_hoistable {
+pub fn predict_for_item(fact: &StaticOwner) -> Decision {
+    if fact.hoist.props() {
         Decision::Props
     } else {
         Decision::None
@@ -310,11 +310,11 @@ pub fn predict_for_item(fact: &StaticAnalysis) -> Decision {
 /// hoisted payload, never the decision). The `ns != Html` arm reads
 /// the fact's own `foreign` bit — the analysis carries the namespace
 /// context precisely because `ui.component` has none of its own.
-pub fn predict(fact: &StaticAnalysis, is_root: bool, vnodes: bool) -> Decision {
+pub fn predict(fact: &StaticOwner, is_root: bool, vnodes: bool) -> Decision {
     let foreign = fact.foreign;
-    match fact.level {
-        StaticLevel::FullyStatic => {
-            if is_root && fact.props_hoistable {
+    match fact.static_level {
+        StaticLevel::Static => {
+            if is_root && fact.hoist.props() {
                 Decision::Props
             } else if vnodes {
                 Decision::Whole
@@ -322,15 +322,15 @@ pub fn predict(fact: &StaticAnalysis, is_root: bool, vnodes: bool) -> Decision {
                 Decision::None
             }
         }
-        StaticLevel::HasDynamicText => {
-            if is_root && fact.props_hoistable {
+        StaticLevel::DynamicText => {
+            if is_root && fact.hoist.props() {
                 Decision::Props
             } else {
                 Decision::None
             }
         }
-        StaticLevel::NotStatic => {
-            if fact.props_hoistable && (foreign || fact.nested_static) {
+        StaticLevel::Dynamic => {
+            if fact.hoist.props() && (foreign || fact.nested_static) {
                 Decision::Props
             } else {
                 Decision::None
@@ -341,11 +341,11 @@ pub fn predict(fact: &StaticAnalysis, is_root: bool, vnodes: bool) -> Decision {
 
 /// The dense-facts lookup: every element/component owner carries one.
 pub fn fact_of<'t>(
-    facts: &'t SideTable<StaticAnalysis>,
+    facts: &'t SideTable<StaticOwner>,
     owner: u32,
     name: &str,
     source: &str,
-) -> &'t StaticAnalysis {
+) -> &'t StaticOwner {
     NodeId::from_index(owner)
         .and_then(|id| facts.get(id))
         .unwrap_or_else(|| panic!("owner {owner} has no static fact in {name}\n{source}"))

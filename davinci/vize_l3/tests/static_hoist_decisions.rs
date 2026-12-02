@@ -2,27 +2,31 @@
 //!
 //! These comparisons grant no production-route or native-output acceptance.
 
-#![cfg(feature = "static-hoist-decisions")]
 #![expect(
     clippy::expect_used,
     clippy::panic,
     reason = "equivalence tests require complete canonical owner records"
 )]
 
+use davinci_test_support::static_facts_reference::{self as static_facts, StaticLevel as OldLevel};
 use vize_l0::Allocator;
 use vize_l1::markup::parse;
 use vize_l1_to_l2::{LegacyCaps, lower_with_caps};
-use vize_l2::{
-    analysis::static_facts::{self, StaticLevel as OldLevel},
-    artifact::L2Template,
-    provenance::NoProvenance,
-};
-use vize_l3::decision::{StaticLevel, build_decisions, policy::TargetPolicy};
+use vize_l2::{artifact::L2Template, provenance::NoProvenance};
+use vize_l3::decision::StaticLevel;
+#[cfg(feature = "static-hoist-decisions")]
+use vize_l3::decision::{build_decisions, policy::TargetPolicy};
 
-#[cfg(feature = "client-server-decisions")]
 mod static_hoist_decisions {
     use super::*;
-
+    mod depth;
+    mod host_empty_analysis;
+    pub(super) mod observed;
+    mod original_for;
+    #[cfg(all(
+        feature = "static-hoist-decisions",
+        feature = "client-server-decisions"
+    ))]
     mod paired;
 }
 
@@ -30,47 +34,45 @@ fn compare(source: &str, caps: LegacyCaps) -> usize {
     let arena = Allocator::default();
     let (surface, errors) = parse(&arena, source);
     let mut lowered = lower_with_caps(&arena, &surface, &errors, caps);
-    let _ = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut vize_l0::pass::NoObserver);
+    let _ = vize_l4::targets::dom::analysis::run_transform(
+        &mut lowered,
+        &mut vize_l0::pass::NoObserver,
+    );
     let artifact = L2Template::try_new(lowered.artifact)
         .unwrap_or_else(|error| panic!("canonical test artifact {source:?}: {:?}", error.error));
     let old = static_facts::run(artifact.root(), artifact.node_count(), &mut NoProvenance);
+    let static_only = vize_l3::decision::build_static_owner_decisions(artifact.root())
+        .expect("complete static-only walk");
+    assert!(core::ptr::eq(static_only.root(), artifact.root()));
+    assert_eq!(static_only.node_count(), artifact.node_count());
+    let actual = static_only.owners();
+    assert_eq!(actual.len(), old.len(), "all owners {source:?}");
+    for (id, expected) in old.sorted_entries() {
+        let row = actual.get(id).expect("same owning NodeId");
+        let level = match expected.level {
+            OldLevel::NotStatic => StaticLevel::Dynamic,
+            OldLevel::HasDynamicText => StaticLevel::DynamicText,
+            OldLevel::FullyStatic => StaticLevel::Static,
+        };
+        assert_eq!(row.static_level, level, "level {id:?} {source:?}");
+        assert_eq!(row.hoist.subtree(), level == StaticLevel::Static);
+        assert_eq!(row.hoist.props(), expected.props_hoistable);
+        assert_eq!(row.nested_static, expected.nested_static);
+        assert_eq!(row.native_descendants, expected.native_descendants);
+        assert_eq!(row.foreign, expected.foreign);
+    }
+    static_hoist_decisions::observed::compare(&artifact, actual);
+    #[cfg(feature = "static-hoist-decisions")]
     for policy in [TargetPolicy::Dom, TargetPolicy::Ssr, TargetPolicy::Vapor] {
         let analysis = build_decisions(&artifact, policy).expect("complete decision walk");
         assert!(core::ptr::eq(analysis.artifact(), &artifact));
-        let actual = &analysis.tables().static_owners;
-        assert_eq!(actual.len(), old.len(), "all static owners {source:?}");
-        for (id, expected) in old.sorted_entries() {
-            let row = actual.get(id).expect("same owning L2 NodeId");
-            let level = match expected.level {
-                OldLevel::NotStatic => StaticLevel::Dynamic,
-                OldLevel::HasDynamicText => StaticLevel::DynamicText,
-                OldLevel::FullyStatic => StaticLevel::Static,
-            };
-            assert_eq!(
-                row.static_level, level,
-                "level {id:?} {policy:?} {source:?}"
-            );
-            assert_eq!(
-                row.hoist.subtree(),
-                level == StaticLevel::Static,
-                "subtree {source:?}"
-            );
-            assert_eq!(
-                row.hoist.props(),
-                expected.props_hoistable,
-                "props {id:?} {source:?}"
-            );
-            assert_eq!(
-                row.nested_static, expected.nested_static,
-                "nested {id:?} {source:?}"
-            );
-            assert_eq!(
-                row.native_descendants, expected.native_descendants,
-                "native {id:?} {source:?}"
-            );
-            assert_eq!(row.foreign, expected.foreign, "namespace {id:?} {source:?}");
-        }
+        assert_eq!(
+            &analysis.tables().static_owners,
+            actual,
+            "combined {policy:?} {source:?}"
+        );
     }
+
     old.len()
 }
 

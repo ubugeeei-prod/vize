@@ -9,14 +9,54 @@
 use crate::support;
 
 use support::{assert_transformed_sound, with_transformed};
-use vize_l2::analysis::static_facts::{StaticAnalysis, StaticLevel};
+use vize_l3::decision::{StaticLevel as OwnerLevel, StaticOwner};
+
+/// Preserve the original expected schema while reading every value from L3.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum StaticLevel {
+    NotStatic,
+    HasDynamicText,
+    FullyStatic,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct StaticAnalysis {
+    pub(super) level: StaticLevel,
+    pub(super) props_hoistable: bool,
+    pub(super) nested_static: bool,
+    pub(super) native_descendants: bool,
+    pub(super) foreign: bool,
+}
+
+impl From<&StaticOwner> for StaticAnalysis {
+    fn from(owner: &StaticOwner) -> Self {
+        assert_eq!(
+            owner.hoist.subtree(),
+            owner.static_level == OwnerLevel::Static,
+            "L3 subtree eligibility must match its static level"
+        );
+        Self {
+            level: match owner.static_level {
+                OwnerLevel::Dynamic => StaticLevel::NotStatic,
+                OwnerLevel::DynamicText => StaticLevel::HasDynamicText,
+                OwnerLevel::Static => StaticLevel::FullyStatic,
+            },
+            props_hoistable: owner.hoist.props(),
+            nested_static: owner.nested_static,
+            native_descendants: owner.native_descendants,
+            foreign: owner.foreign,
+        }
+    }
+}
 
 /// The facts as `(op index, level, props, nested, native)` rows.
-fn rows(facts: &vize_l0::side_table::SideTable<StaticAnalysis>) -> Vec<(u32, StaticAnalysis)> {
+pub(super) fn rows(
+    facts: &vize_l0::side_table::SideTable<StaticOwner>,
+) -> Vec<(u32, StaticAnalysis)> {
     facts
         .sorted_entries()
         .into_iter()
-        .map(|(id, fact)| (id.index(), *fact))
+        .map(|(id, fact)| (id.index(), StaticAnalysis::from(fact)))
         .collect()
 }
 
@@ -54,7 +94,7 @@ fn a_static_tree_is_fully_static_with_hoistable_props() {
         r#"<div id="a" class="x"><b>t</b></div>"#,
         |_, _, facts, _| {
             assert_eq!(
-                rows(&facts.static_facts),
+                rows(facts.static_owners()),
                 vec![
                     (0, fact(StaticLevel::FullyStatic, true, true, true)),
                     (1, fact(StaticLevel::FullyStatic, false, true, true)),
@@ -72,7 +112,7 @@ fn interpolation_children_make_dynamic_text_not_dynamic() {
         // root, never whole-hoistable; the interpolation counts as a
         // static nested child (the shipped nested rule, mirrored).
         assert_eq!(
-            rows(&facts.static_facts),
+            rows(facts.static_owners()),
             vec![(0, fact(StaticLevel::HasDynamicText, true, true, true))]
         );
     });
@@ -85,7 +125,7 @@ fn structural_children_force_not_static() {
         // both broken. The span(2) inside the branch is itself fully
         // static (its v-if left the surface at lowering).
         assert_eq!(
-            rows(&facts.static_facts),
+            rows(facts.static_owners()),
             vec![
                 (0, fact(StaticLevel::NotStatic, false, false, false)),
                 (2, fact(StaticLevel::FullyStatic, false, true, true)),
@@ -105,7 +145,7 @@ fn the_svg_directive_block_is_mirrored() {
             // the foreign-namespace props-hoist arm can fire on it; both
             // owners carry the foreign bit (the `ns != Html` arm's input).
             assert_eq!(
-                rows(&facts.static_facts),
+                rows(facts.static_owners()),
                 vec![
                     (0, foreign_fact(StaticLevel::NotStatic, true, true, true)),
                     (
@@ -122,7 +162,7 @@ fn the_svg_directive_block_is_mirrored() {
 fn a_ref_attribute_blocks_staticness() {
     with_transformed(r#"<div ref="el">x</div>"#, |_, _, facts, _| {
         assert_eq!(
-            rows(&facts.static_facts),
+            rows(facts.static_owners()),
             vec![(0, fact(StaticLevel::NotStatic, false, true, true))]
         );
     });
@@ -134,14 +174,20 @@ fn the_prefixed_key_escapes_the_ref_class_block() {
     // prefixed key `.ref` deliberately passes — the shipped
     // `hoistable_static_bind_parts` quirk, mirrored byte-for-byte.
     with_transformed(r#"<i :ref="1">t</i>"#, |_, _, facts, _| {
-        assert_eq!(rows(&facts.static_facts)[0].1.level, StaticLevel::NotStatic);
+        assert_eq!(
+            rows(facts.static_owners())[0].1.level,
+            StaticLevel::NotStatic
+        );
     });
     with_transformed(r#"<i :class="'x'">t</i>"#, |_, _, facts, _| {
-        assert_eq!(rows(&facts.static_facts)[0].1.level, StaticLevel::NotStatic);
+        assert_eq!(
+            rows(facts.static_owners())[0].1.level,
+            StaticLevel::NotStatic
+        );
     });
     with_transformed(r#"<i .ref="1">t</i>"#, |_, _, facts, _| {
         assert_eq!(
-            rows(&facts.static_facts),
+            rows(facts.static_owners()),
             vec![(0, fact(StaticLevel::FullyStatic, true, true, true))]
         );
     });
@@ -153,7 +199,7 @@ fn a_constant_bind_value_keeps_the_element_static() {
         r#"<i :tabindex="12 + 3" data-a="b">t</i>"#,
         |_, _, facts, _| {
             assert_eq!(
-                rows(&facts.static_facts),
+                rows(facts.static_owners()),
                 vec![(0, fact(StaticLevel::FullyStatic, true, true, true))]
             );
         },
@@ -168,7 +214,7 @@ fn a_self_bound_parameter_is_constant_for_hoist() {
     // diverged and the emitter refused the template.
     with_transformed(r#"<i :n="(v) => v.toFixed(2)">m</i>"#, |_, _, facts, _| {
         assert_eq!(
-            rows(&facts.static_facts),
+            rows(facts.static_owners()),
             vec![(0, fact(StaticLevel::FullyStatic, true, true, true))]
         );
     });
@@ -188,7 +234,7 @@ fn the_weaker_const_rule_refuses_every_recorded_narrowing() {
         ("context substring", r#"<i :n="'_ctx.'">m</i>"#),
     ] {
         with_transformed(source, |_, _, facts, _| {
-            let rows = rows(&facts.static_facts);
+            let rows = rows(facts.static_owners());
             assert_eq!(
                 (rows[0].1.level, rows[0].1.props_hoistable),
                 (StaticLevel::NotStatic, false),
@@ -205,7 +251,7 @@ fn an_opaque_bind_value_is_never_constant() {
     // be justified by it — `OpaqueExpr::is_constant` is the answer, not
     // a re-derivation.
     with_transformed(r#"<i :n="a b">t</i>"#, |_, _, facts, _| {
-        let rows = rows(&facts.static_facts);
+        let rows = rows(facts.static_owners());
         assert_eq!(
             (rows[0].1.level, rows[0].1.props_hoistable),
             (StaticLevel::NotStatic, false)
@@ -218,7 +264,7 @@ fn a_slot_carrier_template_is_neither_nested_static_nor_native() {
     with_transformed(
         r#"<Card><template #head><b>x</b></template></Card>"#,
         |_, _, facts, _| {
-            let rows = rows(&facts.static_facts);
+            let rows = rows(facts.static_owners());
             // Card(0): component — level fixed NotStatic, its only
             // child a carrier template: not a static nested child, not
             // a native descendant (the shipped `ElementType::Template`
@@ -248,7 +294,7 @@ fn a_static_props_outlet_counts_as_a_static_nested_child() {
         // child — the `has_only_static_nested_children` props-hoist
         // gate can still fire on div.
         assert_eq!(
-            rows(&facts.static_facts),
+            rows(facts.static_owners()),
             vec![(0, fact(StaticLevel::NotStatic, false, true, false))]
         );
     });
@@ -261,7 +307,7 @@ fn a_dynamic_name_outlet_breaks_the_nested_gate() {
         // surface for the nested rule (the legacy `:name` bind), and an
         // identifier name is not constant.
         assert_eq!(
-            rows(&facts.static_facts),
+            rows(facts.static_owners()),
             vec![(0, fact(StaticLevel::NotStatic, false, false, false))]
         );
     });
@@ -272,11 +318,14 @@ fn the_camel_modifier_key_is_mirrored() {
     // `:foo-bar.camel="1"` hoists under its camelized key (the shipped
     // precedence chain: camel over prop over attr).
     with_transformed(r#"<i :foo-bar.camel="1">t</i>"#, |_, _, facts, _| {
-        assert!(rows(&facts.static_facts)[0].1.props_hoistable);
+        assert!(rows(facts.static_owners())[0].1.props_hoistable);
     });
     // An unknown modifier refuses the whole binding.
     with_transformed(r#"<i :foo.sync="1">t</i>"#, |_, _, facts, _| {
-        assert_eq!(rows(&facts.static_facts)[0].1.level, StaticLevel::NotStatic);
+        assert_eq!(
+            rows(facts.static_owners())[0].1.level,
+            StaticLevel::NotStatic
+        );
     });
 }
 
@@ -289,7 +338,7 @@ fn a_component_inherits_the_foreign_namespace_context() {
     with_transformed(
         r#"<svg><Anim name="fade"><b>t</b></Anim></svg>"#,
         |_, _, facts, _| {
-            let rows = rows(&facts.static_facts);
+            let rows = rows(facts.static_owners());
             // svg(0): foreign, dynamic (component child).
             assert!(rows[0].1.foreign);
             // Anim(1): foreign by context, NotStatic by kind, props
@@ -312,7 +361,7 @@ fn an_integration_point_returns_the_context_to_html() {
     with_transformed(
         r#"<svg><foreignObject><Card x="1">t</Card></foreignObject></svg>"#,
         |_, _, facts, _| {
-            let rows = rows(&facts.static_facts);
+            let rows = rows(facts.static_owners());
             // foreignObject(1) is itself SVG; its children re-enter
             // HTML (the lowering's integration-point rule, mirrored),
             // so Card(2) is not foreign.
@@ -329,7 +378,7 @@ fn every_owner_gets_exactly_one_fact() {
     with_transformed(
         r#"<div><Card><template #a>x</template></Card><slot></slot><p>t {{ x }}</p></div>"#,
         |lowered, _, facts, _| {
-            let owners = rows(&facts.static_facts).len();
+            let owners = rows(facts.static_owners()).len();
             assert_eq!(owners, 4, "div, Card, template, p");
             let recorded = lowered
                 .artifact

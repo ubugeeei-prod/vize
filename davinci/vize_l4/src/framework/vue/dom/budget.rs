@@ -6,7 +6,8 @@ use vize_l1::markup::{SurfaceParseOptions, parse_with_options_and_caps};
 use vize_l2::provenance::NoProvenance;
 
 use vize_l1_to_l2::lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy};
-use vize_l1_to_l2::pass::{TransformProfile, run_dom_transform_with_profile};
+
+use crate::targets::dom::analysis::{TransformProfile, run_dom_transform_with_profile};
 
 use super::run::{DomEmitObservation, EmitBody, emit_dom_observed_into};
 use super::{DomEmit, DomEmitOptions, EmitError};
@@ -318,7 +319,6 @@ fn emit_dom_source_with_options_and_observer_into<'a, O: PassObserver, L: EmitBo
         }
         let facts = run_dom_transform_with_profile(&mut lowered, observer, profile);
         emit_dom_observed_into(
-            &lowered,
             &facts,
             options,
             strict_slot_params,

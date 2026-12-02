@@ -6,14 +6,13 @@
 )]
 
 use davinci_harness::alloc::{CountingAllocator, mark_installed, measure};
+use davinci_test_support::static_facts_reference as static_facts;
 use std::{alloc::System, hint::black_box};
 use vize_l0::{Allocator, SourceRoot, pass::NoRemarks};
 use vize_l1::markup::parse;
 use vize_l1_to_l2::lower_source_block;
-use vize_l2::{
-    analysis::{static_facts, template, template_complexity},
-    provenance::NoProvenance,
-};
+use vize_l2::{analysis::template_complexity, provenance::NoProvenance};
+use vize_l3::decision::template_queries as template;
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();
@@ -63,6 +62,15 @@ fn main() {
             ));
         })
         .expect("installed counting allocator");
+        let prior_shared = measure(|| {
+            black_box(static_facts::composed::run(
+                root,
+                count,
+                &mut NoProvenance,
+                &mut NoRemarks,
+            ));
+        })
+        .expect("installed counting allocator");
         eprintln!(
             "composed_storage input={name} calls={}/{} peak={}/{}",
             original.calls,
@@ -77,6 +85,21 @@ fn main() {
         assert!(
             shared.peak_bytes_over_start <= original.peak_bytes_over_start,
             "{name}: {original:?} / {shared:?}"
+        );
+        eprintln!(
+            "composed_owner_migration input={name} calls={}/{} peak={}/{}",
+            prior_shared.calls,
+            shared.calls,
+            prior_shared.peak_bytes_over_start,
+            shared.peak_bytes_over_start
+        );
+        assert!(
+            shared.calls <= prior_shared.calls,
+            "{name} prior composed: {prior_shared:?} / {shared:?}"
+        );
+        assert!(
+            shared.peak_bytes_over_start <= prior_shared.peak_bytes_over_start,
+            "{name} prior composed: {prior_shared:?} / {shared:?}"
         );
     }
 }

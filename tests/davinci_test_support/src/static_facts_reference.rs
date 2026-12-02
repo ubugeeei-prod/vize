@@ -1,4 +1,4 @@
-//! Static-subtree analysis over canonical L2 owners.
+//! Independent pre-migration static-subtree oracle, retained only by test support.
 //!
 //! The analysis publishes the existing per-owner lattice and ordered
 //! provenance without mutating its region. It consumes retained expressions
@@ -9,16 +9,17 @@
 use vize_l0::pass::{Fusability, NoRemarks, PassDesc, PassKind, Preserved, RemarkSink};
 use vize_l0::side_table::SideTable;
 
-use crate::op::{Namespace, Region};
-use crate::provenance::ProvenanceSink;
-use crate::walk::{PageWalk, assert_accounting};
+use vize_l2::op::{Namespace, Region};
+use vize_l2::provenance::ProvenanceSink;
+use vize_l2::walk::{PageWalk, assert_accounting};
 
 mod consts;
 mod lattice;
 mod remarks;
 
-pub use super::constant_expression::is_self_bound_constant as constant_for_hoist;
+pub use lattice::composed;
 pub use remarks::{STATIC_PROPS, STATIC_SUBTREE};
+pub use vize_l2::analysis::constant_expression::is_self_bound_constant as constant_for_hoist;
 
 /// The pass name in pipeline strings and folio pages.
 pub const NAME: &str = "hoist-static";
@@ -113,6 +114,3 @@ pub fn run_remarked<R: RemarkSink>(
 
 #[cfg(test)]
 mod tests;
-
-#[cfg(any(test, feature = "composed-template-analysis"))]
-pub(super) use lattice::composed;

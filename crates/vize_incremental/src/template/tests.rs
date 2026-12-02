@@ -10,7 +10,8 @@ use vize_l0::{
     pass::{NoObserver, PassEvent, PassObserver},
 };
 use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1_to_l2::pass::template::OriginalTemplate;
+use vize_l1_to_l2::pass::template::ParsedTemplate;
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 type Counts = (usize, usize, usize);
 
 #[derive(Default)]
@@ -40,14 +41,16 @@ fn compare(
     let actual = document.read(snapshot, observer).map(|view| {
         view.map(|read| {
             let selected = expected.as_ref().unwrap().unwrap();
-            let expected = OriginalTemplate::analyze(&arena, selected, &mut NoObserver).unwrap();
-            assert_eq!(read.block().span(), expected.block().span());
+            let expected =
+                TemplateQuery::analyze(ParsedTemplate::parse(&arena, selected), &mut NoObserver)
+                    .unwrap();
+            assert_eq!(read.block().span(), expected.owner().block().span());
             assert_eq!(read.block().root_source(), source);
-            assert_eq!(read.block().source(), expected.block().source());
-            assert_eq!(read.opening(), expected.open_tag());
+            assert_eq!(read.block().source(), expected.owner().block().source());
+            assert_eq!(read.opening(), expected.owner().open_tag());
             assert_eq!(
-                read.relative().static_facts.sorted_entries(),
-                expected.analysis().static_facts.sorted_entries()
+                read.relative().static_owners.sorted_entries(),
+                expected.analysis().static_owners.sorted_entries()
             );
             assert_eq!(read.relative().op_visits, expected.analysis().op_visits);
             let rows = read
@@ -56,14 +59,14 @@ fn compare(
                 .unwrap();
             assert_eq!(rows, expected.analysis().complexity.contributions);
             let report = read.report().unwrap();
-            assert_eq!(report.opening, expected.open_tag());
-            assert_eq!(report.content, expected.block().span());
+            assert_eq!(report.opening, expected.owner().open_tag());
+            assert_eq!(report.content, expected.owner().block().span());
             assert_eq!(report.complexity, expected.analysis().complexity);
             assert_eq!(report.diagnostics, expected.l2ir().diagnostics);
             (
                 rows.len(),
                 expected.l2ir().diagnostics.len(),
-                expected.analysis().static_facts.len(),
+                expected.analysis().static_owners.len(),
             )
         })
     });

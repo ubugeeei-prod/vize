@@ -30,7 +30,7 @@ fn a_model_on_a_v_for_alias_is_flagged_with_reliefs_wording() {
         // The fault fact is the legacy removal's preserving twin: one
         // sparse entry, keyed by the model binding op's page-order id
         // (%0 ui.for, %1 li, %2 input, %3 the model binding).
-        let entries = facts.model_faults.sorted_entries();
+        let entries = facts.facts().model_faults.sorted_entries();
         assert_eq!(entries.len(), 1);
         assert_eq!(entries[0].0.index(), 3);
         assert_eq!(
@@ -64,7 +64,7 @@ fn a_model_on_a_slot_prop_is_flagged() {
             lowered.diagnostics[0].message.as_str(),
             vmodel::ON_SCOPE_MESSAGE
         );
-        assert_eq!(facts.model_faults.len(), 1);
+        assert_eq!(facts.facts().model_faults.len(), 1);
     });
     assert_transformed_sound(source, "slot-prop");
 }
@@ -77,7 +77,7 @@ fn the_carriers_own_model_is_outside_its_slot_scope() {
     let source = r#"<Card v-slot="x" v-model="x">y</Card>"#;
     with_transformed(source, |lowered, _, facts, _| {
         assert_eq!(lowered.diagnostics, vec![]);
-        assert!(facts.model_faults.is_empty());
+        assert!(facts.facts().model_faults.is_empty());
     });
 }
 
@@ -132,6 +132,7 @@ fn a_pattern_params_scope_declares_every_bound_name() {
                 .collect::<Vec<_>>();
             assert_eq!(messages, [vmodel::ON_SCOPE_MESSAGE], "{name}");
             let faults = facts
+                .facts()
                 .model_faults
                 .sorted_entries()
                 .into_iter()
@@ -156,7 +157,7 @@ fn a_pattern_scope_leaves_other_reads_valid() {
     ] {
         with_transformed(source, |lowered, _, facts, _| {
             assert_eq!(lowered.diagnostics, vec![], "{source}");
-            assert!(facts.model_faults.is_empty(), "{source}");
+            assert!(facts.facts().model_faults.is_empty(), "{source}");
         });
     }
 }
@@ -170,7 +171,7 @@ fn an_argument_on_a_plain_element_is_flagged() {
             lowered.diagnostics[0].message.as_str(),
             vmodel::ARG_ON_ELEMENT_MESSAGE
         );
-        let entries = facts.model_faults.sorted_entries();
+        let entries = facts.facts().model_faults.sorted_entries();
         assert_eq!(
             entries[0].1,
             &ModelAnalysis {
@@ -186,7 +187,7 @@ fn a_component_argument_is_fine() {
     let source = r#"<Field v-model:title="doc.title"></Field>"#;
     with_transformed(source, |lowered, _, facts, _| {
         assert_eq!(lowered.diagnostics, vec![]);
-        assert!(facts.model_faults.is_empty());
+        assert!(facts.facts().model_faults.is_empty());
     });
 }
 
@@ -200,7 +201,7 @@ fn the_on_scope_check_wins_over_the_argument_check() {
             lowered.diagnostics[0].message.as_str(),
             vmodel::ON_SCOPE_MESSAGE
         );
-        let entries = facts.model_faults.sorted_entries();
+        let entries = facts.facts().model_faults.sorted_entries();
         assert_eq!(
             entries[0].1,
             &ModelAnalysis {
@@ -217,7 +218,7 @@ fn a_valid_model_leaves_no_fact_entry() {
     let source = r#"<input v-model.trim="draft.note">"#;
     with_transformed(source, |lowered, _, facts, _| {
         assert_eq!(lowered.diagnostics, vec![]);
-        assert!(facts.model_faults.is_empty());
+        assert!(facts.facts().model_faults.is_empty());
     });
 }
 
@@ -281,6 +282,7 @@ fn a_pattern_for_alias_declares_every_bound_name() {
                 .collect::<Vec<_>>();
             assert_eq!(messages, [vmodel::ON_SCOPE_MESSAGE], "{name}");
             let faults = facts
+                .facts()
                 .model_faults
                 .sorted_entries()
                 .into_iter()
@@ -302,7 +304,7 @@ fn a_pattern_for_alias_leaves_other_reads_valid() {
     ] {
         with_transformed(source, |lowered, _, facts, _| {
             assert_eq!(lowered.diagnostics, vec![], "{source}");
-            assert!(facts.model_faults.is_empty(), "{source}");
+            assert!(facts.facts().model_faults.is_empty(), "{source}");
         });
     }
 }

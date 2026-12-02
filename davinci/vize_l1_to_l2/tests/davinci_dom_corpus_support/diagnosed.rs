@@ -114,12 +114,12 @@ fn compare_authenticated(
     let allocator = Allocator::new();
     let (tree, errors) = vize_l1::markup::parse(&allocator, template);
     let mut lowered = lower_with_caps(&allocator, &tree, &errors, LegacyCaps::VUE3);
-    let facts = vize_l1_to_l2::pass::run_dom_transform_with_profile(
+    let facts = vize_l4::targets::dom::analysis::run_dom_transform_with_profile(
         &mut lowered,
         &mut BudgetObserver::new(),
-        vize_l1_to_l2::pass::TransformProfile::DEFAULT,
+        vize_l4::targets::dom::analysis::TransformProfile::DEFAULT,
     );
-    let native = lowered.diagnostics.iter().map(|e| json!({
+    let native = facts.lowered().diagnostics.iter().map(|e| json!({
         "code": if e.message == vize_l1_to_l2::lower::SAME_KEY_MESSAGE {"VIfSameKey"} else {"unexpected"},
         "message":e.message,"span":{"start":e.span.start,"end":e.span.end}
     })).collect::<Vec<_>>();
@@ -136,21 +136,25 @@ fn compare_authenticated(
             ))
         })
         .collect::<Result<Vec<_>, String>>()?;
-    if native != canonical || lowered.diagnostics != expected_native {
+    if native != canonical || facts.lowered().diagnostics != expected_native {
         return Err(format!(
             "complete ordered native diagnostics differ: expected={expected_native:#?} actual={:#?}",
-            lowered.diagnostics
+            facts.lowered().diagnostics
         ));
     }
-    if emit_dom_with_options(&lowered, &facts, &DomEmitOptions::DEFAULT).is_ok() {
+    if emit_dom_with_options(&facts, &DomEmitOptions::DEFAULT).is_ok() {
         return Err("ordinary diagnosed product input must still reject".into());
     }
     // Retain the diagnosed artifact's real code in test space. The complete
     // diagnostic vector has already been independently qualified above.
+    let (mandatory, _static_owners) = facts.into_facts();
     let retained = std::mem::take(&mut lowered.diagnostics);
-    let native = emit_dom_with_options(&lowered, &facts, &DomEmitOptions::DEFAULT)
+    let injected =
+        vize_l4::targets::dom::artifact::PreparedDom::for_fault_injection(&lowered, mandatory);
+    let native = emit_dom_with_options(&injected, &DomEmitOptions::DEFAULT)
         .map_err(|e| format!("complete diagnosed emission refused: {e:?}"))?
         .assembled();
+    drop(injected);
     lowered.diagnostics = retained;
     if native != legacy_module {
         return Err(format!(

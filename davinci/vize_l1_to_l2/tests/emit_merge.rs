@@ -16,8 +16,8 @@ use vize_l0::Allocator;
 use vize_l4::targets::dom::artifact::emit_dom;
 
 fn assembled(source: &str) -> String {
-    with_transformed(source, |lowered, _folio, facts, _budget| {
-        emit_dom(lowered, facts)
+    with_transformed(source, |_lowered, _folio, facts, _budget| {
+        emit_dom(facts)
             .unwrap_or_else(|error| panic!("emit refused {source:?}: {error:?}"))
             .assembled()
             .to_string()

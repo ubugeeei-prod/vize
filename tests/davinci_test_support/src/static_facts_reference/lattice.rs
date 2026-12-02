@@ -3,15 +3,17 @@
 //! `analysis/static_facts.rs` under the source budget. The rules live
 //! beside the L2 fact schema; this file is their single implementation.
 
-use crate::op::{BindingOp, ComponentOp, ElementOp, Namespace, Op};
-use crate::provenance::{ProvenanceRecord, ProvenanceSink};
 use vize_l0::pass::RemarkSink;
 use vize_l0::side_table::SideTable;
 use vize_l0::{cstr, ensure_sufficient_stack};
+use vize_l2::op::{BindingOp, ComponentOp, ElementOp, Namespace, Op};
+use vize_l2::provenance::{ProvenanceRecord, ProvenanceSink};
 
 use super::consts::{props_all_hoistable, slot_props_static};
 use super::{StaticAnalysis, StaticLevel};
-use crate::walk::PageWalk;
+use vize_l2::walk::PageWalk;
+
+pub mod composed;
 
 /// What one child op contributes to its parent's three predicates.
 pub(super) struct Contribution {
@@ -354,6 +356,3 @@ fn publish(
     });
     facts.insert(id, fact);
 }
-
-#[cfg(any(test, feature = "composed-template-analysis"))]
-pub(crate) mod composed;

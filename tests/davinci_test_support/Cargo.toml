@@ -19,6 +19,7 @@ ssr = ["dep:vize_atelier_core", "dep:vize_atelier_ssr"]
 panic-boundary = []
 # Independent L3 reference and graph checker (no `vize_l3` dependency).
 l3-reference = []
+static-facts-reference = ["dep:vize_l2"]
 
 [dependencies]
 vize_canon = { workspace = true, features = ["native"], optional = true }

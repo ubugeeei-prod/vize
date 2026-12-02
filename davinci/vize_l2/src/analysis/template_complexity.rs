@@ -227,9 +227,7 @@ pub fn run(root: &Region<'_>, node_count: u32) -> ComplexityAnalysis {
     facts
 }
 
-#[cfg(any(test, feature = "composed-template-analysis"))]
-pub(in crate::analysis) use expr::score;
-#[cfg(any(test, feature = "composed-template-analysis"))]
-pub(in crate::analysis) use regions::{
-    observed_bindings as owner_bindings, score_branch, score_structure,
-};
+#[doc(hidden)]
+pub use expr::score;
+#[doc(hidden)]
+pub use regions::{observed_bindings as owner_bindings, score_branch, score_structure};

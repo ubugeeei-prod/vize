@@ -55,8 +55,8 @@ fn template_products(file: &InspectorSourceFile) -> Option<TemplateProducts> {
             && vize_l1::container::lang::is_html_template(template.lang.as_deref())
         {
             let mut lowered = vize_l1_to_l2::lower(&arena, &tree, &errors);
-            let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut observer);
-            facts.complexity.and_then(|complexity| {
+            let facts = vize_l4::targets::dom::analysis::run_transform(&mut lowered, &mut observer);
+            facts.into_facts().0.complexity.and_then(|complexity| {
                 u32::try_from(template.loc.end).ok()?;
                 Some(complexity.shifted(u32::try_from(template.loc.start).ok()?))
             })

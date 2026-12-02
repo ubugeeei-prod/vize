@@ -10,17 +10,30 @@ import {
   rustFeatureRow,
 } from "../../support/ci/rust-feature-tests.ts";
 import { rustFeatureJobRows } from "../../support/ci/rust-feature-batches.ts";
+import { assertRustFeatureTestEvidence } from "../../support/ci/rust-feature-evidence.ts";
 import { runEntrypoint } from "../../support/command-runtime.ts";
 
-function run(command: string, args: readonly string[], env: NodeJS.ProcessEnv): void {
+function run(
+  command: string,
+  args: readonly string[],
+  env: NodeJS.ProcessEnv,
+  requiredTests?: readonly string[],
+): void {
   console.log(`::group::${[command, ...args].join(" ")}`);
-  const result = spawnSync(command, args, { stdio: "inherit", env });
+  const result = spawnSync(command, args, {
+    stdio: requiredTests ? ["inherit", "pipe", "inherit"] : "inherit",
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    env,
+  });
+  if (requiredTests) process.stdout.write(result.stdout ?? "");
   console.log("::endgroup::");
   if (result.error) throw result.error;
   if (result.status !== 0)
     throw new Error(
       `${[command, ...args].join(" ")} exited with ${result.status ?? result.signal}`,
     );
+  if (requiredTests) assertRustFeatureTestEvidence(result.stdout ?? "", requiredTests);
 }
 
 function runRow(id: string): void {
@@ -35,7 +48,8 @@ function runRow(id: string): void {
       GITHUB_SHA: head,
     });
   }
-  for (const args of rustFeatureCommands(row)) run("cargo", args, env);
+  for (const [index, args] of rustFeatureCommands(row).entries())
+    run("cargo", args, env, row.requiredTests?.[row.commands[index]!]);
 }
 
 // A job runs its rows in order. A failing row does not stop the later ones, so

@@ -13,7 +13,6 @@ use vize_l0::pass::NoObserver;
 use vize_l0::{Allocator, ensure_sufficient_stack};
 use vize_l1::markup::parse;
 use vize_l1_to_l2::lower::{Lowered, lower};
-use vize_l1_to_l2::pass::{TransformProfile, run_dom_transform_with_profile};
 use vize_l2::analysis::pass_facts::L2Analyses;
 use vize_l2::op::{AndOp, Op, Region};
 use vize_l2::walk::PageWalk;
@@ -21,6 +20,7 @@ use vize_l2::walk::PageWalk;
 use super::super::buf::Buf;
 use super::super::{component, directive};
 use super::{PreferCx, prefer_helpers};
+use crate::targets::dom::analysis::{TransformProfile, run_dom_transform_with_profile};
 
 /// The component walk the emitter ran before the fusion: post-order, and
 /// blind to `Op::And` regions.
@@ -129,8 +129,8 @@ fn both<'a>(allocator: &'a Allocator, source: &'a str) -> (Names<'a>, Names<'a>)
     let mut lowered = lower(allocator, &tree, &errors);
     let facts =
         run_dom_transform_with_profile(&mut lowered, &mut NoObserver, TransformProfile::DEFAULT);
-    let fused = fused_names(&lowered, &facts);
-    let oracle = oracle_names(&lowered.artifact.root, source);
+    let fused = fused_names(facts.lowered(), facts.facts());
+    let oracle = oracle_names(&facts.lowered().artifact.root, source);
     (fused, oracle)
 }
 
@@ -215,6 +215,7 @@ fn fused_assets_skip_components_only_inside_and_regions() {
     let mut lowered = lower(&allocator, &tree, &errors);
     let facts =
         run_dom_transform_with_profile(&mut lowered, &mut NoObserver, TransformProfile::DEFAULT);
+    let (facts, _) = facts.into_facts();
 
     // Before the rewrite, both components resolve.
     let plain = fused_names(&lowered, &facts);

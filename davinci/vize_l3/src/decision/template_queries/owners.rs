@@ -2,8 +2,8 @@
 //! Nearby page ids index a single byte. Isolated owners retain their full id
 //! in a sparse map, independently of the total size of the artifact.
 
-use super::StaticAnalysis;
-use crate::analysis::static_facts::StaticLevel;
+use super::StaticOwner;
+use crate::decision::{HoistEligibility, StaticLevel};
 use alloc::vec::Vec;
 use vize_l0::{FxHashMap, SmallVec, id::NodeId};
 
@@ -19,15 +19,15 @@ struct Code(u8);
 const _: () = assert!(core::mem::size_of::<(Key, Code)>() == 5);
 
 impl Code {
-    fn of(fact: StaticAnalysis) -> Self {
-        let level = match fact.level {
-            StaticLevel::NotStatic => 0,
-            StaticLevel::HasDynamicText => 1,
-            StaticLevel::FullyStatic => 2,
+    fn of(fact: StaticOwner) -> Self {
+        let level = match fact.static_level {
+            StaticLevel::Dynamic => 0,
+            StaticLevel::DynamicText => 1,
+            StaticLevel::Static => 2,
         };
         Self(
             level * 16
-                + u8::from(fact.props_hoistable)
+                + u8::from(fact.hoist.props())
                 + (u8::from(fact.nested_static) << 1)
                 + (u8::from(fact.native_descendants) << 2)
                 + (u8::from(fact.foreign) << 3),
@@ -39,20 +39,20 @@ impl Code {
         reason = "the private constructor produces exactly the 48 lattice indices"
     )]
     #[inline]
-    fn fact(self) -> &'static StaticAnalysis {
+    fn fact(self) -> &'static StaticOwner {
         &LATTICE[usize::from(self.0)]
     }
 }
 
-const fn decode(index: usize) -> StaticAnalysis {
+const fn decode(index: usize) -> StaticOwner {
     let level = match index / 16 {
-        0 => StaticLevel::NotStatic,
-        1 => StaticLevel::HasDynamicText,
-        _ => StaticLevel::FullyStatic,
+        0 => StaticLevel::Dynamic,
+        1 => StaticLevel::DynamicText,
+        _ => StaticLevel::Static,
     };
-    StaticAnalysis {
-        level,
-        props_hoistable: index & 1 != 0,
+    StaticOwner {
+        static_level: level,
+        hoist: HoistEligibility::from_flags(level, index & 1 != 0),
         nested_static: index & 2 != 0,
         native_descendants: index & 4 != 0,
         foreign: index & 8 != 0,
@@ -62,7 +62,7 @@ const fn decode(index: usize) -> StaticAnalysis {
     clippy::indexing_slicing,
     reason = "the loop bound is the length of the same compile-time array"
 )]
-const LATTICE: [StaticAnalysis; 48] = {
+const LATTICE: [StaticOwner; 48] = {
     let mut facts = [decode(0); 48];
     let mut index = 1;
     while index < facts.len() {
@@ -85,7 +85,7 @@ pub struct OwnerAnalysis {
 }
 
 impl OwnerAnalysis {
-    pub(super) fn insert(&mut self, id: NodeId, fact: StaticAnalysis) {
+    pub(super) fn insert(&mut self, id: NodeId, fact: StaticOwner) {
         let index = id.index_usize();
         let code = Code::of(fact);
         if let Some(slot) = self.dense.get_mut(index) {
@@ -111,7 +111,7 @@ impl OwnerAnalysis {
     /// The static lattice value for this owner. Non-owners have no entry.
     #[must_use]
     #[inline]
-    pub fn get(&self, id: NodeId) -> Option<&StaticAnalysis> {
+    pub fn get(&self, id: NodeId) -> Option<&StaticOwner> {
         match self.dense.as_slice().get(id.index_usize()) {
             Some(&code) => LATTICE.get(usize::from(code)),
             None => self.sparse.get(&Key(id)).map(|code| code.fact()),
@@ -133,7 +133,7 @@ impl OwnerAnalysis {
     }
 
     /// Facts in unspecified order, for folds over the complete result.
-    pub fn iter(&self) -> impl Iterator<Item = (NodeId, &StaticAnalysis)> {
+    pub fn iter(&self) -> impl Iterator<Item = (NodeId, &StaticOwner)> {
         let dense = self.dense.iter().enumerate().filter_map(|(index, &code)| {
             Some((
                 NodeId::from_index(index as u32)?,
@@ -145,7 +145,7 @@ impl OwnerAnalysis {
 
     /// Materialize the same ascending page order as the standalone side table.
     #[must_use]
-    pub fn sorted_entries(&self) -> Vec<(NodeId, &StaticAnalysis)> {
+    pub fn sorted_entries(&self) -> Vec<(NodeId, &StaticOwner)> {
         let mut entries: Vec<_> = self.iter().collect();
         if !self.sparse.is_empty() {
             entries.sort_unstable_by_key(|(id, _)| *id);

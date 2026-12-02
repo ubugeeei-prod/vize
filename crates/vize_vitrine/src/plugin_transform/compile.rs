@@ -140,14 +140,16 @@ pub(crate) fn compile(
     // No analysis product exists before the hooks. Every pass observes the
     // edited native arena; stale hoist/slot/model products cannot survive.
     let profile = if options.hoist_static {
-        vize_l1_to_l2::pass::TransformProfile::DEFAULT
+        vize_l4::targets::dom::analysis::TransformProfile::DEFAULT
     } else {
-        vize_l1_to_l2::pass::TransformProfile::DEFAULT.without_static_analysis()
+        vize_l4::targets::dom::analysis::TransformProfile::DEFAULT.without_static_analysis()
     };
-    let facts =
-        vize_l1_to_l2::pass::run_dom_transform_with_profile(&mut lowered, &mut NoObserver, profile);
+    let facts = vize_l4::targets::dom::analysis::run_dom_transform_with_profile(
+        &mut lowered,
+        &mut NoObserver,
+        profile,
+    );
     let emitted = vize_l4::targets::dom::artifact::emit_dom_with_options(
-        &lowered,
         &facts,
         &DomEmitOptions {
             mode: DomEmitMode::Module,

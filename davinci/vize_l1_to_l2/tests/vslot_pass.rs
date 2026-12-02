@@ -30,7 +30,7 @@ fn a_bare_v_slot_synthesizes_the_default_name_never_authored() {
     let source = r#"<Panel v-slot="props"><em>{{ props.x }}</em></Panel>"#;
     with_transformed(source, |lowered, _, facts, _| {
         assert_eq!(lowered.diagnostics, vec![]);
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         assert_eq!(
             entries,
             vec![(
@@ -63,7 +63,7 @@ fn an_authored_default_name_is_authored_never_synthesized() {
     // author's origin — identical text, different recorded fact.
     let source = r#"<Panel v-slot:default="props">x</Panel>"#;
     with_transformed(source, |_, _, facts, _| {
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         assert_eq!(entries.len(), 1);
         let group = &entries[0].1.groups[0];
         let SlotName::Static { text, origin } = &group.name else {
@@ -84,7 +84,7 @@ fn the_canonical_name_folds_modifiers_exactly_as_the_legacy_lane() {
     // synthesized base; a dynamic argument ignores modifiers.
     let source = r#"<Panel v-slot.raw="p">x</Panel>"#;
     with_transformed(source, |_, _, facts, _| {
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         let SlotName::Static { text, origin } = &entries[0].1.groups[0].name else {
             panic!("static name expected");
         };
@@ -93,7 +93,7 @@ fn the_canonical_name_folds_modifiers_exactly_as_the_legacy_lane() {
     });
     let source = r#"<Card><template v-slot:body.raw="row">y</template><i>z</i></Card>"#;
     with_transformed(source, |_, _, facts, _| {
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         let groups = &entries[0].1.groups;
         let SlotName::Static { text, origin } = &groups[0].name else {
             panic!("static name expected");
@@ -113,7 +113,7 @@ fn the_implicit_default_group_is_synthesized_from_non_slot_content() {
         "<Card>\n  <template #head=\"h\"><b>{{ h }}</b></template>\n  <p>body</p>\n</Card>";
     with_transformed(source, |lowered, _, facts, _| {
         assert_eq!(lowered.diagnostics, vec![]);
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         assert_eq!(entries.len(), 1);
         let groups = &entries[0].1.groups;
         assert_eq!(groups.len(), 2);
@@ -139,7 +139,7 @@ fn the_implicit_default_group_is_synthesized_from_non_slot_content() {
     // Whitespace-only siblings: no implicit default.
     let padded = "<Card>\n  <template #head=\"h\">x</template>\n</Card>";
     with_transformed(padded, |_, _, facts, _| {
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         assert_eq!(entries[0].1.groups.len(), 1, "filler is not content");
     });
 }
@@ -152,7 +152,7 @@ fn a_slot_bearing_component_child_still_synthesizes_the_parent_default() {
     let source = r#"<Card><Child v-slot="row"><span>{{ row }}</span></Child></Card>"#;
     with_transformed(source, |lowered, _, facts, _| {
         assert_eq!(lowered.diagnostics, vec![]);
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         assert_eq!(entries.len(), 2);
         assert_eq!(entries[0].0, id(0));
         assert_eq!(
@@ -184,7 +184,7 @@ fn a_slot_prop_never_captures_an_outer_authored_binding() {
     with_transformed(source, |lowered, _, facts, _| {
         assert_eq!(lowered.diagnostics, vec![]);
         let for_entries = lowered.artifact.for_facts.sorted_entries();
-        let slot_entries = facts.slot_facts.sorted_entries();
+        let slot_entries = facts.facts().slot_facts.sorted_entries();
         assert_eq!(for_entries.len(), 1);
         assert_eq!(slot_entries.len(), 1);
         let for_tag = for_entries[0].1.tag;
@@ -210,7 +210,7 @@ fn two_spellings_on_one_carrier_are_two_introduction_sites() {
     // represent: each spelling's scope keys its own binding op now.
     let source = r#"<Card><template #a="x" #b="y">z</template></Card>"#;
     with_transformed(source, |lowered, _, facts, _| {
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         let groups = &entries[0].1.groups;
         assert_eq!(groups.len(), 2);
         let tags: Vec<u32> = groups
@@ -232,7 +232,7 @@ fn a_destructuring_params_position_is_pending_with_its_scope_standing() {
     // enumerated anywhere, the position pessimizes, the tag stands.
     let source = r#"<Card v-slot="{ a, b }">x</Card>"#;
     with_transformed(source, |lowered, _, facts, _| {
-        let entries = facts.slot_facts.sorted_entries();
+        let entries = facts.facts().slot_facts.sorted_entries();
         let SlotParams::Scoped { text, name, .. } = &entries[0].1.groups[0].params else {
             panic!("scoped params expected");
         };
@@ -265,7 +265,10 @@ fn the_four_diagnostics_carry_reliefs_exact_wording() {
         |lowered, _, facts, _| {
             assert_eq!(lowered.diagnostics.len(), 1);
             assert_eq!(lowered.diagnostics[0].message.as_str(), DUPLICATE_MESSAGE);
-            assert_eq!(facts.slot_facts.sorted_entries()[0].1.groups.len(), 1);
+            assert_eq!(
+                facts.facts().slot_facts.sorted_entries()[0].1.groups.len(),
+                1
+            );
         },
     );
     // Extraneous: an authored default slot plus stray implicit content.
@@ -286,7 +289,7 @@ fn a_template_carrier_outside_a_component_neither_groups_nor_errors() {
     let source = r#"<div><template #a="p">x</template></div>"#;
     with_transformed(source, |lowered, _, facts, _| {
         assert_eq!(lowered.diagnostics, vec![]);
-        assert!(facts.slot_facts.is_empty());
+        assert!(facts.facts().slot_facts.is_empty());
         assert_eq!(lowered.artifact.scopes.len(), 1);
         let scope_records: Vec<&str> = lowered
             .artifact
@@ -325,7 +328,7 @@ fn a_v_slot_on_an_outlet_is_misplaced_with_reliefs_wording() {
     with_transformed(source, |lowered, _, facts, _| {
         assert_eq!(lowered.diagnostics.len(), 1);
         assert_eq!(lowered.diagnostics[0].message.as_str(), MISPLACED_MESSAGE);
-        assert!(facts.slot_facts.is_empty(), "no grouping exists");
+        assert!(facts.facts().slot_facts.is_empty(), "no grouping exists");
     });
     assert_transformed_sound(source, "misplaced-on-outlet");
 }

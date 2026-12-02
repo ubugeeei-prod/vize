@@ -4,6 +4,7 @@ use davinci_harness::{
     paired::assert_paired_time,
 };
 use std::hint::black_box;
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 
 #[test]
 #[ignore = "isolated complete source request, lossless output, diagnostics and both analyses"]
@@ -33,10 +34,14 @@ fn complete_source_request() {
             let descriptor = Vue.observe_descriptor(&arena, black_box(&source), options());
             let selected = descriptor.admitted_template().unwrap().unwrap();
             if candidate {
-                let session = OriginalTemplate::analyze(&arena, selected, &mut NoObserver).unwrap();
+                let session = TemplateQuery::analyze(
+                    ParsedTemplate::parse(&arena, selected),
+                    &mut NoObserver,
+                )
+                .unwrap();
                 let output = (
-                    render_source(session.l1ir()),
-                    session.analysis().static_facts.len(),
+                    render_source(session.owner().l1ir()),
+                    session.analysis().static_owners.len(),
                     session.analysis().complexity.contributions.len(),
                     session.l2ir().diagnostics.len(),
                 );
@@ -49,7 +54,11 @@ fn complete_source_request() {
                 let (tree, errors) =
                     parse_with_options(&arena, block.source(), selected.surface_options());
                 let mut owner = lower_source_block(&arena, &tree, &errors, block);
-                let statics = hoist::run(&mut owner);
+                let statics = static_facts_reference::run(
+                    &owner.artifact.root,
+                    owner.op_count,
+                    &mut owner.artifact.provenance,
+                );
                 let complexity = cfg::run(&owner);
                 let output = (
                     render_source(&tree),

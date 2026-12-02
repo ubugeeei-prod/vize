@@ -12,8 +12,8 @@ use vize_l0::config::VueVersion;
 use vize_l0::diag::Severity;
 use vize_l0::pass::NoObserver;
 use vize_l1_to_l2::LegacyCaps;
-use vize_l1_to_l2::pass::run_transform;
 use vize_l2::dump::Page as L2Page;
+use vize_l4::targets::dom::analysis::run_transform;
 
 use super::{
     Counters, checks, hoist, hoist_old, l2_lane, old_lane, slots, slots_old, surface_check,
@@ -140,14 +140,15 @@ pub fn compare_with(name: &str, source: &str, counters: &mut Counters, dialect: 
         return;
     }
     let facts = run_transform(&mut lowered, &mut NoObserver);
+    let lowered = facts.lowered();
     let folio = L2Page::of(&lowered.artifact.root.ops);
     let s2 = l2_lane::collect(
         &folio,
         &l2_lane::Tables {
             if_facts: &lowered.artifact.if_facts,
-            slot_facts: &facts.slot_facts,
+            slot_facts: &facts.facts().slot_facts,
             text_facts: &lowered.artifact.texts,
-            model_faults: &facts.model_faults,
+            model_faults: &facts.facts().model_faults,
         },
     );
 
@@ -248,7 +249,7 @@ pub fn compare_with(name: &str, source: &str, counters: &mut Counters, dialect: 
                 &root.children,
                 &hoisted_root.children,
                 &folio.ops,
-                &facts.static_facts,
+                facts.static_owners(),
                 &mut counters.hoist,
             );
         }

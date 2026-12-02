@@ -9,7 +9,7 @@ use vize_l0::String;
 use vize_l0::id::NodeId;
 use vize_l2::op::{Attribute, BindingOp};
 
-use vize_l2::analysis::static_facts::{StaticAnalysis, StaticLevel};
+use vize_l3::decision::{StaticLevel, StaticOwner};
 
 use super::EmitCx;
 use super::EmitError;
@@ -70,21 +70,21 @@ pub(super) fn should_hoist<L: DomLinks>(
     if !cx.hoist_static {
         return false;
     }
-    let Some(fact) = id.and_then(|id| cx.facts.static_facts.get(id)) else {
+    let Some(fact) = id.and_then(|id| cx.statics.get(id)) else {
         return false;
     };
-    if !fact.props_hoistable {
+    if !fact.hoist.props() {
         return false;
     }
     match position {
-        PropHoistPosition::Root => match fact.level {
-            StaticLevel::FullyStatic | StaticLevel::HasDynamicText => true,
-            StaticLevel::NotStatic => {
+        PropHoistPosition::Root => match fact.static_level {
+            StaticLevel::Static | StaticLevel::DynamicText => true,
+            StaticLevel::Dynamic => {
                 fact.foreign || fact.nested_static || inline_root_arm(cx, fact)
             }
         },
         PropHoistPosition::Nested => {
-            fact.level == StaticLevel::NotStatic && (fact.foreign || fact.nested_static)
+            fact.static_level == StaticLevel::Dynamic && (fact.foreign || fact.nested_static)
         }
         PropHoistPosition::ForItem => true,
     }
@@ -96,7 +96,7 @@ pub(super) fn should_hoist<L: DomLinks>(
 /// is the pass's, and the option is the emit's — so a template whose
 /// root has static props and no component/structural descendant hoists
 /// them where a non-inlined render function would keep them inline.
-fn inline_root_arm<L: DomLinks>(cx: &EmitCx<'_, L>, fact: &StaticAnalysis) -> bool {
+fn inline_root_arm<L: DomLinks>(cx: &EmitCx<'_, L>, fact: &StaticOwner) -> bool {
     cx.scope.inline() && fact.native_descendants
 }
 
@@ -115,16 +115,16 @@ pub(super) fn inline_root_hoist<L: DomLinks>(
     cx.hoist_static
         && matches!(position, PropHoistPosition::Root)
         && id
-            .and_then(|id| cx.facts.static_facts.get(id))
-            .is_some_and(|fact| fact.props_hoistable && inline_root_arm(cx, fact))
+            .and_then(|id| cx.statics.get(id))
+            .is_some_and(|fact| fact.hoist.props() && inline_root_arm(cx, fact))
 }
 
 pub(super) fn props_hoistable<L: DomLinks>(cx: &EmitCx<'_, L>, id: Option<NodeId>) -> bool {
     if !cx.hoist_static {
         return false;
     }
-    id.and_then(|id| cx.facts.static_facts.get(id))
-        .is_some_and(|fact| fact.props_hoistable)
+    id.and_then(|id| cx.statics.get(id))
+        .is_some_and(|fact| fact.hoist.props())
 }
 
 pub(super) fn has_legacy_global_for_item_key(bindings: &[BindingOp<'_>]) -> bool {

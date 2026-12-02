@@ -2,6 +2,8 @@
 
 use davinci_harness::alloc::{CountingAllocator, mark_installed, measure};
 use davinci_harness::paired::assert_paired_time;
+use davinci_test_support::static_facts_reference;
+use davinci_test_support::static_facts_reference::StaticAnalysis;
 use std::{alloc::System, hint::black_box};
 use vize_l0::line_index::{LineIndex, Position};
 use vize_l0::{
@@ -14,14 +16,12 @@ use vize_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SurfaceParseOptions, parse},
 };
-use vize_l1_to_l2::{
-    Lowered, lower_source_block,
-    pass::{cfg, hoist, template},
-};
+use vize_l1_to_l2::{Lowered, lower_source_block, pass::cfg};
 use vize_l2::{
-    analysis::{static_facts::StaticAnalysis, template_complexity::ComplexityAnalysis},
+    analysis::template_complexity::ComplexityAnalysis,
     walk::{NodeRef, PageWalk, visit_nodes},
 };
+use vize_l4::targets::dom::analysis::{hoist, template};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();
@@ -34,7 +34,12 @@ fn independent<O: PassObserver>(
     let mut complexity = None;
     run_pipeline_remarked(&template::PLAN, observer, |event, remarks| {
         if event.desc() == hoist::DESC {
-            statics = Some(hoist::run_remarked(lowered, remarks));
+            statics = Some(static_facts_reference::run_remarked(
+                &lowered.artifact.root,
+                lowered.op_count,
+                &mut lowered.artifact.provenance,
+                remarks,
+            ));
         } else {
             assert_eq!(event.desc(), cfg::DESC);
             complexity = Some(cfg::run(lowered));
@@ -64,8 +69,17 @@ fn check(block: SourceBlock<'_>, inspect: impl FnOnce(&template::TemplateAnalysi
     let (statics, complexity) = independent(&mut before, &mut old_observer);
     let joint = template::analyze(&mut after, &mut new_observer).unwrap();
     assert_eq!(
-        joint.static_facts.sorted_entries(),
-        statics.sorted_entries()
+        joint
+            .static_owners
+            .sorted_entries()
+            .into_iter()
+            .map(|(id, row)| (id, *row))
+            .collect::<Vec<_>>(),
+        statics
+            .sorted_entries()
+            .into_iter()
+            .map(|(id, row)| (id, mapped(row)))
+            .collect::<Vec<_>>()
     );
     assert_eq!(joint.complexity, complexity);
     assert_eq!(before.artifact.provenance, after.artifact.provenance);
@@ -247,5 +261,26 @@ fn original_pass_results_have_one_walk_and_measured_resource_cost() {
             old.calls, new.calls, old.peak_bytes_over_start, new.peak_bytes_over_start
         );
         assert_paired_time(&label, 64, run);
+    }
+}
+
+fn mapped(old: &StaticAnalysis) -> vize_l3::decision::StaticOwner {
+    use vize_l3::decision::{HoistEligibility, StaticLevel, StaticOwner};
+    let static_level = match old.level {
+        static_facts_reference::StaticLevel::NotStatic => StaticLevel::Dynamic,
+        static_facts_reference::StaticLevel::HasDynamicText => StaticLevel::DynamicText,
+        static_facts_reference::StaticLevel::FullyStatic => StaticLevel::Static,
+    };
+    StaticOwner {
+        static_level,
+        hoist: match (static_level == StaticLevel::Static, old.props_hoistable) {
+            (false, false) => HoistEligibility::None,
+            (false, true) => HoistEligibility::Props,
+            (true, false) => HoistEligibility::Subtree,
+            (true, true) => HoistEligibility::SubtreeAndProps,
+        },
+        nested_static: old.nested_static,
+        native_descendants: old.native_descendants,
+        foreign: old.foreign,
     }
 }

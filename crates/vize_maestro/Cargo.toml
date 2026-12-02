@@ -173,6 +173,8 @@ libc.workspace = true
 rustix = { workspace = true, features = ["fs"] }
 
 [dev-dependencies]
+vize_l3 = { workspace = true }
+vize_l4 = { workspace = true, features = ["original-template-queries"] }
 davinci_harness.workspace = true
 davinci_test_support = { workspace = true, features = ["vue-fixtures"] }
 insta.workspace = true

@@ -251,9 +251,8 @@ fn scoped_slot(
 
 mod control;
 
-#[cfg(any(test, feature = "composed-template-analysis"))]
 #[inline(always)]
-pub(in crate::analysis) fn observed_bindings(
+pub fn observed_bindings(
     walk: &mut PageWalk,
     bindings: &[BindingOp<'_>],
     depth: u32,
@@ -262,5 +261,4 @@ pub(in crate::analysis) fn observed_bindings(
     owner_bindings(walk, bindings, depth, facts)
 }
 
-#[cfg(any(test, feature = "composed-template-analysis"))]
-pub(in crate::analysis) use control::{score_branch, score_structure};
+pub use control::{score_branch, score_structure};

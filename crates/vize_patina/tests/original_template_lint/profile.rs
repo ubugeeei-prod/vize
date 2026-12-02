@@ -4,6 +4,7 @@ use davinci_harness::{
     paired::assert_paired_time,
 };
 use std::hint::black_box;
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 
 #[test]
 #[ignore = "isolated complete shared compiler and linter requests"]
@@ -17,7 +18,9 @@ fn combined_compiler_and_rich_diagnostics() {
             let arena = Allocator::default();
             let owner = Vue.observe_descriptor(&arena, black_box(&text), options());
             let block = owner.admitted_template().unwrap().unwrap();
-            let template = OriginalTemplate::analyze(&arena, block, &mut NoObserver).unwrap();
+            let template =
+                TemplateQuery::analyze(ParsedTemplate::parse(&arena, block), &mut NoObserver)
+                    .unwrap();
             let warnings = published(
                 &arena,
                 &stock,
@@ -25,7 +28,7 @@ fn combined_compiler_and_rich_diagnostics() {
                 if shared { Some(&template) } else { None },
             );
             black_box(&template);
-            (template.analysis().static_facts.len(), warnings)
+            (template.analysis().static_owners.len(), warnings)
         };
         let (prior, old) = measure_returning(|| run(false));
         let (current, new) = measure_returning(|| run(true));

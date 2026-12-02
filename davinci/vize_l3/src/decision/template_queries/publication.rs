@@ -1,8 +1,10 @@
 //! Publish the same owned provenance with a static spelling for each lattice value.
-use super::StaticAnalysis;
-use crate::analysis::static_facts::StaticLevel;
-use crate::provenance::{ProvenanceRecord, ProvenanceSink};
+use super::StaticOwner;
+#[cfg(test)]
+use crate::decision::HoistEligibility;
+use crate::decision::StaticLevel;
 use vize_l0::{Span, String, id::NodeId};
+use vize_l2::provenance::{ProvenanceRecord, ProvenanceSink};
 
 // The flags are indexed in the order they appear in the provenance record.
 // A long CompactString constructed from a static literal borrows its bytes
@@ -22,13 +24,13 @@ macro_rules! descriptions {
     };
 }
 
-fn description(fact: StaticAnalysis) -> String {
-    let spellings = match fact.level {
-        StaticLevel::NotStatic => &descriptions!("not-static"),
-        StaticLevel::HasDynamicText => &descriptions!("dynamic-text"),
-        StaticLevel::FullyStatic => &descriptions!("fully-static"),
+fn description(fact: StaticOwner) -> String {
+    let spellings = match fact.static_level {
+        StaticLevel::Dynamic => &descriptions!("not-static"),
+        StaticLevel::DynamicText => &descriptions!("dynamic-text"),
+        StaticLevel::Static => &descriptions!("fully-static"),
     };
-    let flags = (usize::from(fact.props_hoistable) << 2)
+    let flags = (usize::from(fact.hoist.props()) << 2)
         | (usize::from(fact.nested_static) << 1)
         | usize::from(fact.native_descendants);
     #[expect(
@@ -43,7 +45,7 @@ pub(super) fn record(
     id: NodeId,
     owner: &str,
     span: Span,
-    fact: StaticAnalysis,
+    fact: StaticOwner,
 ) {
     provenance.record(|| ProvenanceRecord {
         rule: vize_l0::String::from("pass.hoist-static.fact"),
@@ -61,21 +63,21 @@ mod tests {
     #[test]
     fn every_description_preserves_the_original_bytes_and_uses_static_storage() {
         for (level, name) in [
-            (StaticLevel::NotStatic, "not-static"),
-            (StaticLevel::HasDynamicText, "dynamic-text"),
-            (StaticLevel::FullyStatic, "fully-static"),
+            (StaticLevel::Dynamic, "not-static"),
+            (StaticLevel::DynamicText, "dynamic-text"),
+            (StaticLevel::Static, "fully-static"),
         ] {
             for flags in 0..16 {
-                let fact = StaticAnalysis {
-                    level,
-                    props_hoistable: flags & 4 != 0,
+                let fact = StaticOwner {
+                    static_level: level,
+                    hoist: HoistEligibility::from_flags(level, flags & 4 != 0),
                     nested_static: flags & 2 != 0,
                     native_descendants: flags & 1 != 0,
                     foreign: flags & 8 != 0,
                 };
                 let expected = vize_l0::cstr!(
                     "level={name} props={} nested={} native={}",
-                    fact.props_hoistable,
+                    fact.hoist.props(),
                     fact.nested_static,
                     fact.native_descendants
                 );

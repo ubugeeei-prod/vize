@@ -21,13 +21,14 @@
 //! facts do (`consts::props_blocker`, the region summary), so a remark
 //! cannot explain a decision the analysis did not make.
 
-use crate::op::{Attribute, BindingOp, ComponentOp, ElementOp};
 use vize_l0::Span;
 use vize_l0::pass::{Remark, RemarkArg, RemarkSink};
+use vize_l2::op::{Attribute, BindingOp, ComponentOp, ElementOp};
 
-use super::consts::{PropsBlocker, props_blocker};
-use super::lattice::RegionSummary;
-use super::{StaticAnalysis, StaticLevel};
+use super::Blockers;
+use super::StaticOwner;
+use super::props::{PropsBlocker, props_blocker};
+use crate::decision::StaticLevel;
 
 /// Whole-subtree hoist eligibility.
 pub const STATIC_SUBTREE: &str = "static-subtree";
@@ -79,15 +80,15 @@ impl<'a> Args<'a> {
 }
 
 /// An element's remarks, emitted after its fact is published.
-pub(super) fn element<R: RemarkSink>(
+pub(in crate::decision) fn element<R: RemarkSink>(
     remarks: &mut R,
     element: &ElementOp<'_>,
-    fact: StaticAnalysis,
-    children: &RegionSummary,
+    fact: StaticOwner,
+    children: &Blockers,
 ) {
     let owner = RemarkArg::str("tag", element.tag);
     let mut args = Args::new(owner);
-    if fact.level == StaticLevel::FullyStatic {
+    if fact.static_level == StaticLevel::Static {
         remarks.emit(&Remark::applied(
             STATIC_SUBTREE,
             element.span,
@@ -121,10 +122,10 @@ pub(super) fn element<R: RemarkSink>(
 
 /// A component's remark: components are never whole-hoisted (the
 /// shipped `tag_type != Element` gate), so only the props surface speaks.
-pub(super) fn component<R: RemarkSink>(
+pub(in crate::decision) fn component<R: RemarkSink>(
     remarks: &mut R,
     component: &ComponentOp<'_>,
-    fact: StaticAnalysis,
+    fact: StaticOwner,
 ) {
     props(
         remarks,
@@ -141,14 +142,14 @@ fn props<R: RemarkSink>(
     owner: RemarkArg<'_>,
     span: Span,
     (attributes, bindings): (&[Attribute<'_>], &[BindingOp<'_>]),
-    fact: StaticAnalysis,
+    fact: StaticOwner,
 ) {
     if attributes.is_empty() && bindings.is_empty() {
         return;
     }
     let mut args = Args::new(owner);
     let blocker = props_blocker(attributes, bindings);
-    debug_assert_eq!(blocker.is_none(), fact.props_hoistable);
+    debug_assert_eq!(blocker.is_none(), fact.hoist.props());
     match blocker {
         None => remarks.emit(&Remark::applied(STATIC_PROPS, span, args.as_slice())),
         Some(blocker) => {

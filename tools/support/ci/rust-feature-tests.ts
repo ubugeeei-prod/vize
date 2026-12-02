@@ -16,6 +16,8 @@ export interface RustFeatureRow {
   /** Workspace crates whose changes select the row. */
   readonly packages: readonly string[];
   readonly commands: readonly string[];
+  /** Named harness successes required when a moved test surface is selected. */
+  readonly requiredTests?: Readonly<Record<string, readonly string[]>>;
   readonly env?: Readonly<Record<string, string>>;
   /** Runs on Windows instead of Linux. */
   readonly windows?: boolean;
@@ -36,6 +38,8 @@ const propFeatures =
   "authored-bind-shorthand,component-prop-queries,template-operand-queries,vize_l2/expression-queries,vize_l2/position-index";
 const arrowFeatures = "lexical-arrow-initializers,template-operand-queries,vize_l2/position-index";
 const importFeatures = "template-operand-queries,setup-component-imports,vize_l2/position-index";
+const composedQueryTests = "test -p vize_l3 --lib decision::template_queries::";
+const staticOwnerTests = "test -p vize_l3 --test static_hoist_decisions -- --test-threads=1";
 
 export const rustFeatureRows: readonly RustFeatureRow[] = [
   {
@@ -436,21 +440,52 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
   },
   {
     id: "template-passes",
-    packages: ["vize_l0", "vize_l1", "vize_l1_to_l2", "vize_l2", "vize_l3", "vize_patina"],
+    packages: [
+      "vize_l0",
+      "vize_l1",
+      "vize_l1_to_l2",
+      "vize_l2",
+      "vize_l3",
+      "vize_l4",
+      "vize_patina",
+    ],
     env: largeStack,
+    requiredTests: {
+      [composedQueryTests]: [
+        "decision::template_queries::tests::jsx_and_and_child_value_keep_their_original_decisions_and_ids",
+        "decision::template_queries::owners::tests::sparse_descendants_and_earlier_parents_keep_full_ids_and_replace_in_place",
+        "decision::template_queries::owners::tests::every_level_and_flag_combination_round_trips_at_full_width_ids",
+        "decision::template_queries::publication::tests::every_description_preserves_the_original_bytes_and_uses_static_storage",
+      ],
+      [staticOwnerTests]: [
+        "all_static_columns_match_across_bindings_children_and_namespaces",
+        "empty_and_text_only_artifacts_do_not_invent_static_owners",
+        "static_hoist_decisions::depth::static_only_and_original_analyses_keep_deep_external_trees_on_small_stacks",
+        "static_hoist_decisions::host_empty_analysis::host_empty_analysis_consumes_every_page_id_at_the_enclosing_depth",
+        "static_hoist_decisions::observed::original_hoist_remark_fixtures_preserve_every_observer_record",
+        "static_hoist_decisions::original_for::composed_template_facts_use_the_original_file_loop_id",
+      ],
+    },
     commands: [
       "clippy -p vize_l0 --features streamed-pass-groups --lib --no-deps",
       "test -p vize_l0 --features streamed-pass-groups --lib pass::",
       "test -p vize_l0 --features streamed-pass-groups --test grouped_passes -- --test-threads=1",
       "test -p vize_l3 --features streamed-pass-groups --test placement",
       "test -p vize_l1 --features independent-template-block --doc CheckedTemplateBlock",
-      "test -p vize_l2 --features composed-template-analysis --lib lattice::composed::",
+      composedQueryTests,
+      staticOwnerTests,
       "clippy -p vize_l1_to_l2 --features original-template-queries --lib --no-deps",
+      "test -p vize_l1_to_l2 --features original-template-queries --doc ParsedTemplate",
+      "test -p vize_l1_to_l2 --features original-template-queries --doc FrozenTemplate",
+      "test -p vize_l1_to_l2 --doc MandatoryObligations",
+      "test -p vize_l4 --features original-template-queries --doc TemplateQuery",
+      "test -p vize_l4 --doc PreparedDom",
       "test -p vize_l1_to_l2 --features original-template-queries --test original_template_queries -- --test-threads=1",
       "clippy -p vize_l1_to_l2 --features observed-template-passes --lib --no-deps",
       "test -p vize_l1_to_l2 --features observed-template-passes --test observed_template_passes -- --test-threads=1",
       "test -p vize_l1_to_l2 --features observed-template-passes --test cfg_complexity_oracle composed:: -- --test-threads=1",
       "clippy -p vize_patina --features original-template-lint --lib --no-deps",
+      "test -p vize_patina --features original-template-lint --doc original_diagnostic",
       "test -p vize_patina --features original-template-lint --lib max_template_complexity::",
       "test -p vize_patina --features original-template-lint --test original_template_lint -- --test-threads=1",
     ],
@@ -500,6 +535,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
 /** Files whose change can alter what any row runs. */
 export const rustFeatureLaneInputs: readonly string[] = [
   "tools/support/ci/rust-feature-tests.ts",
+  "tools/support/ci/rust-feature-evidence.ts",
   "tools/support/ci/rust-feature-legacy.ts",
   "tools/support/ci/rust-feature-batches.ts",
   "tools/support/ci/job-packing.ts",

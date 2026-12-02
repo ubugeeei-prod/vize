@@ -22,7 +22,9 @@ use vize_l2::op::{
     IfBranch, IfOp, InterpolationOp, ModelOp, Namespace, Op, Region, TextOp,
 };
 use vize_l2::scope::ScopeOrigin;
-use vize_l4::targets::dom::artifact::{EmitError, UnsupportedReason as Reason, emit_dom};
+use vize_l4::targets::dom::artifact::{
+    EmitError, PreparedDom, UnsupportedReason as Reason, emit_dom,
+};
 
 type Factory = for<'a> fn(&'a Allocator) -> (Lowered<'a>, L2Analyses);
 
@@ -44,9 +46,20 @@ fn direct_l2_refusal_fixtures_are_classified() {
     for (expected, factory) in DIRECT {
         let allocator = Allocator::new();
         let (lowered, facts) = factory(&allocator);
-        let error = emit_dom(&lowered, &facts).expect_err(expected.code());
+        let prepared = PreparedDom::for_fault_injection(&lowered, facts);
+        let error = emit_dom(&prepared).expect_err(expected.code());
         assert_eq!(reason(error), *expected, "{}", expected.code());
     }
+}
+
+#[test]
+#[should_panic(expected = "prepared DOM page accounting mismatch")]
+fn fault_preparation_refuses_inconsistent_page_accounting() {
+    let allocator = Allocator::new();
+    let mut lowered = lowered(&allocator, empty_region(&allocator));
+    assert_eq!(lowered.op_count, 0);
+    lowered.op_count = 1;
+    let _ = PreparedDom::for_fault_injection(&lowered, L2Analyses::default());
 }
 
 fn reason(error: EmitError) -> Reason {
@@ -237,10 +250,15 @@ fn for_op<'a>(a: &'a Allocator, value: ExprRef<'a>, body: Region<'a>) -> Op<'a> 
 }
 
 fn lowered<'a>(a: &'a Allocator, root: Region<'a>) -> Lowered<'a> {
+    // The old direct emitter ignored this count. The bound preparation now
+    // requires genuine page accounting while preserving each malformed op.
+    let mut walk = vize_l2::walk::PageWalk::new();
+    vize_l2::walk::visit_nodes(&mut walk, &root.ops, &mut |_, _| {})
+        .expect("direct refusal fixture fits the page-id space");
     Lowered {
         allocator: a,
         artifact: L2TemplateParts::new("", root),
-        op_count: 0,
+        op_count: walk.visits(),
         diagnostics: StdVec::new(),
         consumed_expressions: StdVec::new(),
         caps: LegacyCaps::VUE3,
@@ -361,10 +379,9 @@ fn sp() -> Span {
 #[test]
 fn composed_analysis_visits_the_host_empty_arm_at_its_enclosing_depth() {
     use vize_l0::pass::NoRemarks;
-    use vize_l2::analysis::{
-        static_facts::StaticLevel, template, template_complexity::DecisionKind,
-    };
+    use vize_l2::analysis::template_complexity::DecisionKind;
     use vize_l2::provenance::NoProvenance;
+    use vize_l3::decision::{StaticLevel, template_queries as template};
 
     let arena = Allocator::new();
     let (mut lowered, _) = host_for_loop(&arena);
@@ -391,8 +408,8 @@ fn composed_analysis_visits_the_host_empty_arm_at_its_enclosing_depth() {
             (DecisionKind::For, NodeId::from_index(2), 0),
         ]
     );
-    let owners = result.static_facts.sorted_entries();
+    let owners = result.static_owners.sorted_entries();
     assert_eq!(owners.len(), 1);
     assert_eq!(owners[0].0.index(), 3);
-    assert_eq!(owners[0].1.level, StaticLevel::FullyStatic);
+    assert_eq!(owners[0].1.static_level, StaticLevel::Static);
 }

@@ -13,7 +13,8 @@ use alloc::vec::Vec;
 use vize_l0::pass::NoObserver;
 use vize_l0::{Allocator, Span, String};
 use vize_l1::markup::tsrx::TsrxModule;
-use vize_l1_to_l2::pass::{TransformProfile, run_transform_with_profile};
+
+use crate::targets::dom::analysis::{run_transform_with_profile, TransformProfile};
 use vize_l1_to_l2::{LegacyCaps, Lowered};
 use vize_l2::lang::tsrx::TsrxL2Templates;
 
@@ -64,7 +65,6 @@ pub(super) fn module<'a>(
                 .without_complexity_analysis(),
         );
         let emit = emit_dom_with_options(
-            &lowered,
             &facts,
             &DomEmitOptions {
                 mode: DomEmitMode::Module,

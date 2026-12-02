@@ -6,22 +6,44 @@ use vize_l2::{
 };
 
 pub(super) fn all(attributes: &[Attribute<'_>], bindings: &[BindingOp<'_>]) -> bool {
-    !attributes.iter().any(|attribute| attribute.name == "ref") && bindings.iter().all(binding)
+    props_blocker(attributes, bindings).is_none()
 }
 
-fn binding(binding: &BindingOp<'_>) -> bool {
+pub(super) enum PropsBlocker {
+    RefAttribute,
+    Binding {
+        op: &'static str,
+        rule: Option<&'static str>,
+    },
+}
+
+pub(super) fn props_blocker(
+    attributes: &[Attribute<'_>],
+    bindings: &[BindingOp<'_>],
+) -> Option<PropsBlocker> {
+    if attributes.iter().any(|attribute| attribute.name == "ref") {
+        return Some(PropsBlocker::RefAttribute);
+    }
+    bindings
+        .iter()
+        .find_map(binding_blocker)
+        .map(|(op, rule)| PropsBlocker::Binding { op, rule })
+}
+
+fn binding_blocker(binding: &BindingOp<'_>) -> Option<(&'static str, Option<&'static str>)> {
+    let bind_rule = |rule| Some(("ui.bind", Some(rule)));
     let BindingOp::Bind(bind) = binding else {
-        return false;
+        return Some((binding.mnemonic(), None));
     };
     let Some(DynamicName::Static(name)) = &bind.name else {
-        return false;
+        return bind_rule("dynamic-name");
     };
     if bind
         .modifiers
         .iter()
         .any(|modifier| !matches!(*modifier, "camel" | "prop" | "attr"))
     {
-        return false;
+        return bind_rule("modifier");
     }
     // Keep the existing precedence: camel, then prop, then attr. The ref/class
     // check observes the resulting key, so .ref and ^class remain eligible.
@@ -32,7 +54,17 @@ fn binding(binding: &BindingOp<'_>) -> bool {
     } else {
         !prefixed && matches!(*name, "ref" | "class")
     };
-    !reserved && bind.value.as_ref().is_some_and(is_self_bound_constant)
+    if reserved {
+        return bind_rule("reserved-key");
+    }
+    let Some(value) = &bind.value else {
+        return bind_rule("no-value");
+    };
+    if is_self_bound_constant(value) {
+        None
+    } else {
+        bind_rule("non-constant")
+    }
 }
 
 pub(super) fn slot(slot: &SlotOp<'_>) -> bool {

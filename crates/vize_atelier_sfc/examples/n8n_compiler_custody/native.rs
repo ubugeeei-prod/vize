@@ -52,21 +52,22 @@ pub(super) fn capture(source: &str, options: &DomEmitOptions<'_>) -> Value {
     let allocator = Allocator::new();
     let (tree, errors) = vize_l1::markup::parse(&allocator, source);
     let mut lowered = lower_with_caps(&allocator, &tree, &errors, LegacyCaps::VUE3);
-    let mut profile = vize_l1_to_l2::pass::TransformProfile::DEFAULT;
+    let mut profile = vize_l4::targets::dom::analysis::TransformProfile::DEFAULT;
     if !options.hoist_static {
         profile = profile.without_static_analysis();
     }
-    let facts = vize_l1_to_l2::pass::run_dom_transform_with_profile(
+    let facts = vize_l4::targets::dom::analysis::run_dom_transform_with_profile(
         &mut lowered,
         &mut BudgetObserver::new(),
         profile,
     );
-    let diagnostics = lowered
+    let diagnostics = facts
+        .lowered()
         .diagnostics
         .iter()
         .map(diagnostic)
         .collect::<Vec<_>>();
-    let production = emit_dom_with_options(&lowered, &facts, options);
+    let production = emit_dom_with_options(&facts, options);
     let production = match production {
         Ok(value) => json!({"status": "returned", "assembled": value.assembled()}),
         Err(error) => json!({"status": "refused", "error": format!("{error:#?}")}),
@@ -74,6 +75,7 @@ pub(super) fn capture(source: &str, options: &DomEmitOptions<'_>) -> Value {
     // The exact original still rejects in the ordinary no-prefix product path.
     // This feature-required example retains its full output for diagnostic parity;
     // it never grants successful-module or runtime credit to this packet.
+    let (mandatory, _static_owners) = facts.into_facts();
     let diagnosed_emission = if !lowered.diagnostics.is_empty()
         && lowered
             .diagnostics
@@ -81,7 +83,10 @@ pub(super) fn capture(source: &str, options: &DomEmitOptions<'_>) -> Value {
             .all(|value| value.message == vize_l1_to_l2::lower::SAME_KEY_MESSAGE)
     {
         let retained = std::mem::take(&mut lowered.diagnostics);
-        let result = emit_dom_with_options(&lowered, &facts, options);
+        let injected =
+            vize_l4::targets::dom::artifact::PreparedDom::for_fault_injection(&lowered, mandatory);
+        let result = emit_dom_with_options(&injected, options);
+        drop(injected);
         lowered.diagnostics = retained;
         match result {
             Ok(value) => json!({"status": "diagnosed-output", "assembled": value.assembled()}),

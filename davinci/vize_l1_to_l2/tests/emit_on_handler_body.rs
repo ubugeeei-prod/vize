@@ -25,9 +25,8 @@ fn assembled_with_options(source: &str, is_ts: bool) -> String {
 }
 
 fn assembled_prefixed(source: &str, prefix_identifiers: bool, is_ts: bool) -> String {
-    with_transformed(source, |lowered, _folio, facts, _budget| {
+    with_transformed(source, |_lowered, _folio, facts, _budget| {
         emit_dom_with_options(
-            lowered,
             facts,
             &DomEmitOptions {
                 prefix_identifiers,

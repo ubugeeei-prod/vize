@@ -42,8 +42,8 @@ fn style_carrier_emit(source: &str) -> String {
     let mut lowered = lower_source_block(&allocator, &tree, &errors, template_block);
     lowered.push_style_block_in(&allocator, css_block);
     let mut budget = BudgetObserver::new();
-    let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut budget);
-    emit_dom(&lowered, &facts)
+    let facts = vize_l4::targets::dom::analysis::run_transform(&mut lowered, &mut budget);
+    emit_dom(&facts)
         .expect("style carrier is skipped by DOM emit")
         .assembled()
         .to_string()
@@ -77,11 +77,9 @@ fn style_v_bind_carrier_does_not_make_multi_root_fragments_wider() {
 
 #[test]
 fn real_template_style_elements_still_emit() {
-    with_transformed("<style></style>", |lowered, _, facts, _| {
+    with_transformed("<style></style>", |_lowered, _, facts, _| {
         assert_eq!(
-            emit_dom(lowered, facts)
-                .expect("template style emits")
-                .assembled(),
+            emit_dom(facts).expect("template style emits").assembled(),
             "\
 const { openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue
 

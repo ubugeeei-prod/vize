@@ -3,10 +3,8 @@
 //! content invalidates the grouped L2 pass, including when it contains recoverable errors.
 use vize_l0::{SourceBlock, SourceFrameError, Span, diag::Diagnostic, pass::PassFailure};
 use vize_l1::container::{ContainerError, vue::DescriptorIssue};
-use vize_l1_to_l2::pass::{
-    cfg::{ComplexityAnalysis, Contribution},
-    template::TemplateAnalysis,
-};
+use vize_l1_to_l2::pass::cfg::{ComplexityAnalysis, Contribution};
+use vize_l3::decision::template_queries::TemplateAnalysis;
 
 /// Full descriptor evidence from an unselectable template.
 #[derive(Debug, PartialEq, Eq)]

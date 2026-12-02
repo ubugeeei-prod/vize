@@ -12,7 +12,8 @@ use vize_l1::{
     container::vue::{DescriptorOptions, L1Ir},
     markup::{SurfaceParseOptions, render},
 };
-use vize_l1_to_l2::pass::{cfg::DecisionKind, template::OriginalTemplate};
+use vize_l1_to_l2::pass::{cfg::DecisionKind, template::ParsedTemplate};
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 use vize_maestro::{
     document::DocumentStore,
     runtime::block_on,
@@ -59,9 +60,10 @@ fn template_response<'a>(
 ) -> Response {
     let source = snapshot.source();
     let selected = l1ir.admitted_template().unwrap().unwrap();
-    let template = OriginalTemplate::analyze(arena, selected, &mut NoObserver).unwrap();
+    let template =
+        TemplateQuery::analyze(ParsedTemplate::parse(arena, selected), &mut NoObserver).unwrap();
     let mut text = vize_l0::String::default();
-    render(template.l1ir(), &mut |s| text.push_str(s));
+    render(template.owner().l1ir(), &mut |s| text.push_str(s));
     let condition = template
         .analysis()
         .complexity

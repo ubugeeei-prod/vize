@@ -4,13 +4,14 @@ use super::{
     ChildLevel, Contribution, RegionSummary, StaticAnalysis, children_ns, component_facts,
     element_contribution, element_facts, slot_props_static,
 };
-use crate::analysis::{static_facts::remarks, template_complexity as complexity};
-use crate::op::{DynamicName, Namespace, Op, Region};
-use crate::provenance::ProvenanceSink;
-use crate::walk::{PageWalk, assert_accounting};
+use crate::static_facts_reference::remarks;
 use vize_l0::ensure_sufficient_stack;
 use vize_l0::pass::RemarkSink;
 use vize_l0::{Span, id::NodeId};
+use vize_l2::analysis::template_complexity as complexity;
+use vize_l2::op::{DynamicName, Namespace, Op, Region};
+use vize_l2::provenance::ProvenanceSink;
+use vize_l2::walk::{PageWalk, assert_accounting};
 mod owners;
 pub use owners::OwnerAnalysis;
 
@@ -233,52 +234,6 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                 }
             }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::{
-        analysis::{static_facts, template, template_complexity},
-        artifact::Builder,
-        expr::{ExprRef, JsExpr},
-        provenance::NoProvenance,
-    };
-    use vize_l0::{Allocator, Span, pass::NoRemarks};
-
-    #[test]
-    fn jsx_and_and_child_value_keep_their_original_decisions_and_ids() {
-        let arena = Allocator::default();
-        let source = "a && (b ? c : d)";
-        let left = ExprRef::Js(JsExpr::parse_in(&arena, "a", Span::new(0, 1)).unwrap());
-        let value = ExprRef::Js(JsExpr::parse_in(&arena, "b ? c : d", Span::new(6, 15)).unwrap());
-        let mut builder = Builder::new(&arena, source).unwrap();
-        builder
-            .region()
-            .and(left, Span::new(0, 16), |region, _| {
-                region.child_value(value, Span::new(6, 15)).unwrap();
-            })
-            .unwrap();
-        let artifact = builder.finish().unwrap();
-        let joint = template::run(
-            artifact.root(),
-            artifact.node_count(),
-            &mut NoProvenance,
-            &mut NoRemarks,
-        );
-        assert_eq!(joint.op_visits, 2);
-        assert_eq!(
-            joint.complexity,
-            template_complexity::run(artifact.root(), artifact.node_count())
-        );
-        let original = static_facts::run(artifact.root(), artifact.node_count(), &mut NoProvenance);
-        assert_eq!(
-            joint.static_facts.sorted_entries(),
-            original.sorted_entries()
-        );
-        let rows = &joint.complexity.contributions;
-        assert_eq!((rows[0].op.unwrap().index(), rows[0].nesting), (0, 0));
-        assert_eq!((rows[1].op.unwrap().index(), rows[1].nesting), (1, 1));
     }
 }
 

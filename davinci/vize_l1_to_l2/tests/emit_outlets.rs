@@ -15,8 +15,8 @@ use vize_l0::Allocator;
 use vize_l4::targets::dom::artifact::emit_dom;
 
 fn assembled(source: &str) -> String {
-    with_transformed(source, |lowered, _folio, facts, _budget| {
-        emit_dom(lowered, facts)
+    with_transformed(source, |_lowered, _folio, facts, _budget| {
+        emit_dom(facts)
             .unwrap_or_else(|error| panic!("emit refused {source:?}: {error:?}"))
             .assembled()
             .to_string()
@@ -30,8 +30,8 @@ fn assembled_pug(source: &str) -> (String, String) {
     assert!(!pug.template.has_errors(), "{source:?}: pug surface errors");
     assert!(pug.lowered.diagnostics.is_empty(), "{source:?}: L2 errors");
     let mut budget = vize_l0::pass::BudgetObserver::new();
-    let facts = vize_l1_to_l2::pass::run_transform(&mut pug.lowered, &mut budget);
-    let emitted = emit_dom(&pug.lowered, &facts)
+    let facts = vize_l4::targets::dom::analysis::run_transform(&mut pug.lowered, &mut budget);
+    let emitted = emit_dom(&facts)
         .unwrap_or_else(|error| panic!("emit refused {source:?}: {error:?}"))
         .assembled()
         .to_string();

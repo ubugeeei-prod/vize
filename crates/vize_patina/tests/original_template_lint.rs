@@ -10,7 +10,8 @@ use vize_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::SurfaceParseOptions,
 };
-use vize_l1_to_l2::pass::template::OriginalTemplate;
+use vize_l1_to_l2::pass::template::ParsedTemplate;
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 use vize_patina::{
     LintContext, LintDiagnostic, Linter, Rule, RuleRegistry, rules::facts::MaxTemplateComplexity,
 };
@@ -31,7 +32,7 @@ fn published<'a>(
     arena: &'a Allocator,
     stock: &'a SfcDescriptor<'a>,
     source: &'a str,
-    shared: Option<&OriginalTemplate<'a>>,
+    shared: Option<&TemplateQuery<'a>>,
 ) -> Vec<LintDiagnostic> {
     let mut context = LintContext::new(arena, source, "Original.vue");
     context.set_sfc_descriptor(stock);
@@ -82,8 +83,13 @@ fn the_shared_warning_matches_the_registered_rule_and_points_into_the_original()
         let owner = Vue.observe_descriptor(&arena, &source, options());
         assert!(owner.admitted().is_err());
         let selected = owner.admitted_template().unwrap().unwrap();
-        let template = OriginalTemplate::analyze(&arena, selected, &mut NoObserver).unwrap();
-        assert_eq!(template.open_tag().slice(&source), "<template lang='html'>");
+        let template =
+            TemplateQuery::analyze(ParsedTemplate::parse(&arena, selected), &mut NoObserver)
+                .unwrap();
+        assert_eq!(
+            template.owner().open_tag().slice(&source),
+            "<template lang='html'>"
+        );
         let stock = parse_sfc(&source, SfcParseOptions::default()).unwrap();
         let result = published(&arena, &stock, &source, Some(&template));
         assert_eq!(result.len(), expected);
@@ -97,7 +103,7 @@ fn the_shared_warning_matches_the_registered_rule_and_points_into_the_original()
             .into_iter()
             .partition(|d| d.rule_name == "vue/max-template-complexity");
         assert_eq!(wire(&result), wire(&warnings));
-        assert_eq!(parse.len(), template.syntax_errors().len());
+        assert_eq!(parse.len(), template.owner().syntax_errors().len());
         if source.contains(":x=>") {
             let [error] = parse.as_slice() else {
                 panic!("one independent parser diagnostic");
@@ -141,7 +147,8 @@ fn complete_rule_differential() {
         let Ok(Some(block)) = owner.admitted_template() else {
             continue;
         };
-        let template = OriginalTemplate::analyze(&arena, block, &mut NoObserver).unwrap();
+        let template =
+            TemplateQuery::analyze(ParsedTemplate::parse(&arena, block), &mut NoObserver).unwrap();
         let stock = match parse_sfc(&text, SfcParseOptions::default()) {
             Ok(stock) => stock,
             Err(error) => {
@@ -155,7 +162,7 @@ fn complete_rule_differential() {
                 assert_eq!(error.code.as_deref(), Some("MALFORMED_BLOCK"));
                 let location = error.loc.unwrap();
                 assert_eq!((location.start, location.end), (69, 183));
-                assert_eq!(template.block().span(), vize_l0::Span::new(79, 171));
+                assert_eq!(template.owner().block().span(), vize_l0::Span::new(79, 171));
                 assert!(MaxTemplateComplexity::original_diagnostic(&template).is_none());
                 refused_by_stock += 1;
                 continue;

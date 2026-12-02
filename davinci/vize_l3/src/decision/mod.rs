@@ -18,13 +18,16 @@ pub use attribute_value::OriginalAttributeAnalysis;
 mod build;
 pub mod dom;
 mod model;
-#[cfg(feature = "static-hoist-decisions")]
 mod static_owner;
-#[cfg(feature = "static-hoist-decisions")]
-pub use static_owner::{HoistEligibility, StaticOwner};
+pub use static_owner::{
+    HoistEligibility, STATIC_OWNER_DESC, STATIC_OWNER_NAME, STATIC_PROPS, STATIC_SUBTREE,
+    StaticOwner, StaticOwnerAnalysis, build_static_owner_decisions,
+    build_static_owner_decisions_observed,
+};
 pub mod policy;
 pub mod ssr;
 pub mod template;
+pub mod template_queries;
 pub mod vapor;
 
 pub use build::{DecisionBuildError, build_decisions, build_dom_decisions};

@@ -92,6 +92,7 @@ mod outlet;
 mod outlet_props;
 mod patch;
 mod prefix;
+mod prepared;
 pub use for_bindings::{exceptional_for_binding_names, rewrite_for_alias_expressions};
 mod props;
 mod props_bind;
@@ -133,6 +134,7 @@ use vize_l2::analysis::if_facts::IfAnalysis;
 use vize_l2::analysis::pass_facts::L2Analyses;
 use vize_l2::analysis::text_facts::TextParts;
 use vize_l2::walk::PageWalk;
+use vize_l3::decision::StaticOwner;
 
 pub use self::budget::{
     DomEmitBudget, ObservedDomEmit, RecordedDomEmit, emit_dom_source_observed,
@@ -165,6 +167,7 @@ pub use self::helper::RuntimeHelpers;
 pub use self::js::parse_rejected_expression_is_raw_js;
 pub use self::options::ReactiveRead;
 pub use self::options::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
+pub use self::prepared::PreparedDom;
 pub use self::run::{emit_dom, emit_dom_with_options};
 pub use self::transform_expr::{
     TransformContent, TransformExpressions, TransformRefusal, TransformScopeMark, TransformedExpr,
@@ -177,6 +180,7 @@ struct EmitCx<'facts, L = NoLinks> {
     buf: buf::LinkedBuf<L>,
     source: &'facts str,
     facts: &'facts L2Analyses,
+    statics: &'facts SideTable<StaticOwner>,
     texts: &'facts SideTable<TextParts>,
     if_facts: &'facts SideTable<IfAnalysis>,
     scopes: &'facts SideTable<ScopeAnalysis>,

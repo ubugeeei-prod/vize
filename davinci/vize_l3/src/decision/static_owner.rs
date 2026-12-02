@@ -1,14 +1,29 @@
 //! Synthesized static-owner facts in the existing canonical decision walk.
 //!
-//! The optional L3-2 producer preserves the current L2 lattice, including
-//! namespace and slot-carrier rules. It neither invokes that producer nor
-//! reparses expressions; the common retained-expression classifier stays L2.
+//! The shared producer retains the original static lattice, including
+//! namespace and slot-carrier rules. It does not reparse expressions; the
+//! common retained-expression classifier stays L2.
 
+use vize_l0::pass::{Fusability, PassDesc, PassKind, Preserved};
 use vize_l2::op::{BindingOp, Namespace, Op};
 
 use super::StaticLevel;
 
+pub const STATIC_OWNER_NAME: &str = "hoist-static";
+pub const STATIC_OWNER_DESC: PassDesc = PassDesc::new(
+    STATIC_OWNER_NAME,
+    PassKind::Optional,
+    Fusability::Fusable,
+    Preserved::ALL,
+);
+pub use remarks::{STATIC_PROPS, STATIC_SUBTREE};
+
 mod props;
+pub(super) mod remarks;
+mod standalone;
+pub use standalone::{
+    StaticOwnerAnalysis, build_static_owner_decisions, build_static_owner_decisions_observed,
+};
 
 /// Position-independent candidates; L4 still assigns names and cache slots.
 ///
@@ -23,6 +38,15 @@ pub enum HoistEligibility {
 }
 
 impl HoistEligibility {
+    pub(crate) const fn from_flags(level: StaticLevel, props: bool) -> Self {
+        match (level, props) {
+            (StaticLevel::Static, false) => Self::Subtree,
+            (StaticLevel::Static, true) => Self::SubtreeAndProps,
+            (_, false) => Self::None,
+            (_, true) => Self::Props,
+        }
+    }
+
     #[must_use]
     pub const fn subtree(self) -> bool {
         matches!(self, Self::Subtree | Self::SubtreeAndProps)
@@ -76,12 +100,12 @@ pub(super) struct State {
 }
 
 pub(super) struct Contribution {
-    level: StaticLevel,
-    nested: bool,
-    native: bool,
+    pub(super) level: StaticLevel,
+    pub(super) nested: bool,
+    pub(super) native: bool,
 }
 
-struct Summary {
+pub(super) struct Summary {
     level: StaticLevel,
     nested: bool,
     native: bool,
@@ -134,26 +158,16 @@ impl State {
             kind,
             namespace,
             children_namespace,
-            children: Summary {
-                level: StaticLevel::Static,
-                nested: true,
-                native: true,
-                nonempty: false,
-            },
+            children: Summary::empty(),
         }
     }
 
     pub(super) fn absorb(&mut self, child: Contribution) {
-        self.children.level = match (self.children.level, child.level) {
-            (StaticLevel::Dynamic, _) | (_, StaticLevel::Dynamic) => StaticLevel::Dynamic,
-            (StaticLevel::DynamicText, _) | (_, StaticLevel::DynamicText) => {
-                StaticLevel::DynamicText
-            }
-            (StaticLevel::Static, StaticLevel::Static) => StaticLevel::Static,
-        };
-        self.children.nested &= child.nested;
-        self.children.native &= child.native;
-        self.children.nonempty = true;
+        self.children.absorb(child);
+    }
+
+    pub(super) fn children(&mut self, children: Summary) {
+        self.children = children;
     }
 
     pub(super) fn finish(self) -> (Option<StaticOwner>, Contribution) {
@@ -215,6 +229,53 @@ impl State {
                 contribution(StaticLevel::Dynamic, props_static, false),
             ),
             Kind::Dynamic => (None, contribution(StaticLevel::Dynamic, false, false)),
+        }
+    }
+}
+
+impl Summary {
+    pub(super) const fn empty() -> Self {
+        Self {
+            level: StaticLevel::Static,
+            nested: true,
+            native: true,
+            nonempty: false,
+        }
+    }
+    pub(super) fn absorb(&mut self, child: Contribution) {
+        self.level = match (self.level, child.level) {
+            (StaticLevel::Dynamic, _) | (_, StaticLevel::Dynamic) => StaticLevel::Dynamic,
+            (StaticLevel::DynamicText, _) | (_, StaticLevel::DynamicText) => {
+                StaticLevel::DynamicText
+            }
+            (StaticLevel::Static, StaticLevel::Static) => StaticLevel::Static,
+        };
+        self.nested &= child.nested;
+        self.native &= child.native;
+        self.nonempty = true;
+    }
+}
+
+pub(super) struct Blockers {
+    pub(super) first_dynamic: Option<&'static str>,
+    pub(super) first_dynamic_text: Option<&'static str>,
+}
+impl Blockers {
+    pub(super) const fn empty() -> Self {
+        Self {
+            first_dynamic: None,
+            first_dynamic_text: None,
+        }
+    }
+    pub(super) fn note(&mut self, child: &Contribution, mnemonic: &'static str) {
+        match child.level {
+            StaticLevel::Static => {}
+            StaticLevel::DynamicText => {
+                self.first_dynamic_text.get_or_insert(mnemonic);
+            }
+            StaticLevel::Dynamic => {
+                self.first_dynamic.get_or_insert(mnemonic);
+            }
         }
     }
 }

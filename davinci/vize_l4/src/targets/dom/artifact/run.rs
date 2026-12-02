@@ -8,16 +8,14 @@ use alloc::vec::Vec as StdVec;
 use vize_l0::diag::{Severity, Stage};
 use vize_l2::op::Namespace;
 
-use vize_l1_to_l2::lower::Lowered;
-use vize_l2::analysis::pass_facts::L2Analyses;
 use vize_l2::walk::PageWalk;
 
 use super::buf::{Buf, DomLinks, DomRecorded, LinkedBuf};
 use super::fragment::emit_root;
 use super::helper::Helper;
 use super::{
-    DomEmit, DomEmitOptions, DomEmitSections, EmitCx, EmitError, UnsupportedReason, cache_slots,
-    component, directive, filter, fragment, helper_preference, prefix, static_cache,
+    DomEmit, DomEmitOptions, DomEmitSections, EmitCx, EmitError, PreparedDom, UnsupportedReason,
+    cache_slots, component, directive, filter, fragment, helper_preference, prefix, static_cache,
 };
 use crate::write::NoLinks;
 use vize_l2::op::Region;
@@ -29,42 +27,36 @@ pub(super) struct DomEmitObservation {
     pub(super) patch_fact_entries: usize,
 }
 
-/// Emit a DOM render function from an already-lowered (and typically
-/// transformed) L2 artifact under the shipped default options. `facts`
-/// is the transform product compounds compile from.
-pub fn emit_dom<P>(lowered: &Lowered<'_, P>, facts: &L2Analyses) -> Result<DomEmit, EmitError> {
-    emit_dom_with_options(lowered, facts, &DomEmitOptions::DEFAULT)
+/// Emit a DOM render function from an input frozen by the preparation driver.
+pub fn emit_dom<P>(prepared: &PreparedDom<'_, '_, P>) -> Result<DomEmit, EmitError> {
+    emit_dom_with_options(prepared, &DomEmitOptions::DEFAULT)
 }
 
 /// [`emit_dom`] under explicit [`DomEmitOptions`].
 pub fn emit_dom_with_options<'f, P>(
-    lowered: &'f Lowered<'_, P>,
-    facts: &'f L2Analyses,
+    prepared: &'f PreparedDom<'_, '_, P>,
     options: &DomEmitOptions<'f>,
 ) -> Result<DomEmit, EmitError> {
-    emit_dom_with_emit_budget(lowered, facts, options).map(|(emit, _)| emit)
+    emit_dom_with_emit_budget(prepared, options).map(|(emit, _)| emit)
 }
 
 pub(super) fn emit_dom_with_emit_budget<'f, P>(
-    lowered: &'f Lowered<'_, P>,
-    facts: &'f L2Analyses,
+    prepared: &'f PreparedDom<'_, '_, P>,
     options: &DomEmitOptions<'f>,
 ) -> Result<(DomEmit, u32), EmitError> {
-    emit_dom_observed(lowered, facts, options, false, false, true)
+    emit_dom_observed(prepared, options, false, false, true)
         .map(|observed| (observed.emit, observed.emit_visits))
 }
 
 pub(super) fn emit_dom_observed<'f, P>(
-    lowered: &'f Lowered<'_, P>,
-    facts: &'f L2Analyses,
+    prepared: &'f PreparedDom<'_, '_, P>,
     options: &DomEmitOptions<'f>,
     strict_slot_params: bool,
     no_slotted: bool,
     development: bool,
 ) -> Result<DomEmitObservation, EmitError> {
     emit_dom_observed_into(
-        lowered,
-        facts,
+        prepared,
         options,
         strict_slot_params,
         no_slotted,
@@ -161,14 +153,16 @@ impl EmitBody for DomRecorded {
 /// compiled to.
 #[inline(always)]
 pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
-    lowered: &'f Lowered<'_, P>,
-    facts: &'f L2Analyses,
+    prepared: &'f PreparedDom<'_, '_, P>,
     options: &DomEmitOptions<'f>,
     strict_slot_params: bool,
     no_slotted: bool,
     development: bool,
     recorded: &mut L,
 ) -> Result<DomEmitObservation, EmitError> {
+    let lowered = prepared.lowered();
+    let facts = prepared.facts();
+    let statics = prepared.static_owners();
     if options.is_ts && !cfg!(feature = "typescript") {
         return Err(EmitError::unsupported(
             UnsupportedReason::TypeScriptLaneUnavailable,
@@ -193,7 +187,7 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
         || (options.hoist_static
             && static_cache::enabled(
                 &lowered.artifact.root,
-                facts,
+                statics,
                 &lowered.artifact.branch_fragments,
                 options.hoisted_scope_id.is_none(),
             ));
@@ -201,6 +195,7 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
         buf: LinkedBuf::<L>::new(Buf::new(options.inline)),
         source: lowered.artifact.source,
         facts,
+        statics,
         texts: &lowered.artifact.texts,
         if_facts: &lowered.artifact.if_facts,
         scopes: &lowered.artifact.scopes,

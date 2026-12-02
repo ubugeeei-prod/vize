@@ -49,7 +49,7 @@ fn the_bindings_fixture_snapshots_the_post_pass_folio() {
         );
         // Both models are valid: the fault table is empty, and the only
         // diagnostics are none at all.
-        assert!(facts.model_faults.is_empty());
+        assert!(facts.facts().model_faults.is_empty());
         assert_eq!(lowered.diagnostics, vec![]);
     });
     assert_transformed_sound(&source, "bindings.vue");
@@ -82,6 +82,7 @@ fn the_invalid_fixture_snapshots_the_post_pass_folio() {
             ]
         );
         let faults: Vec<ModelFault> = facts
+            .facts()
             .model_faults
             .sorted_entries()
             .into_iter()

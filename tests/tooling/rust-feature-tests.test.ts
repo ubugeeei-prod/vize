@@ -45,6 +45,23 @@ test("row crates are workspace members", () => {
       assert.ok(workspaceMembers.includes(name), `${row.id}: ${name}`);
 });
 
+test("moved feature guards name a real test command and nonempty distinct cases", () => {
+  for (const row of rustFeatureRows) {
+    for (const [command, names] of Object.entries(row.requiredTests ?? {})) {
+      assert.ok(row.commands.includes(command), `${row.id}: guarded command is executed`);
+      assert.match(command, /^test /u);
+      assert.doesNotMatch(command, /--list|--no-run/u);
+      assert.ok(names.length > 0, `${row.id}: moved test names`);
+      assert.equal(new Set(names).size, names.length, `${row.id}: distinct moved tests`);
+    }
+  }
+  const row = rustFeatureRow("template-passes");
+  assert.equal(Object.keys(row.requiredTests ?? {}).length, 2);
+  assert.equal(Object.values(row.requiredTests ?? {}).flat().length, 10);
+  assert.ok(row.packages.includes("vize_l4"));
+  assert.ok(row.commands.every((command) => !command.includes("lattice::composed::")));
+});
+
 test("commands are locked, use the CI profile unless they name one, and deny Clippy warnings", () => {
   assert.deepEqual(
     rustFeatureCommands({

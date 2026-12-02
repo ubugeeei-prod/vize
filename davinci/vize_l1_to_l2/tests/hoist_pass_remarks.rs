@@ -17,15 +17,16 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::hoist_pass::{StaticAnalysis, StaticLevel, rows};
 use vize_l0::assert_dump_snapshot;
 use vize_l0::dump::remarks::RemarkLog;
 use vize_l0::pass::{NoObserver, RemarkCollector, RemarkKind};
 use vize_l0::{Allocator, Span, String};
 use vize_l1::markup::parse;
-use vize_l1_to_l2::pass::hoist::{STATIC_PROPS, STATIC_SUBTREE};
-use vize_l1_to_l2::pass::{StaticAnalysis, StaticLevel, run_transform};
 use vize_l1_to_l2::{LegacyCaps, lower_with_caps};
 use vize_l2::dump::{Op as DumpOp, Page as L2Page};
+use vize_l4::targets::dom::analysis::hoist::{STATIC_PROPS, STATIC_SUBTREE};
+use vize_l4::targets::dom::analysis::run_transform;
 
 fn fixture(name: &str) -> String {
     let path: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -52,12 +53,10 @@ fn run(source: &str) -> Run {
     let mut collector = RemarkCollector::new();
     let facts = run_transform(&mut lowered, &mut collector);
     Run {
-        folio: L2Page::of(&lowered.artifact.root.ops),
-        facts: facts
-            .static_facts
-            .sorted_entries()
+        folio: L2Page::of(&facts.lowered().artifact.root.ops),
+        facts: rows(facts.static_owners())
             .into_iter()
-            .map(|(_, fact)| *fact)
+            .map(|(_, fact)| fact)
             .collect(),
         remarks: RemarkLog::new(collector.finish()),
     }
@@ -68,11 +67,9 @@ fn detached_facts(source: &str) -> Vec<StaticAnalysis> {
     let (tree, errors) = parse(&allocator, source);
     let mut lowered = lower_with_caps(&allocator, &tree, &errors, LegacyCaps::VUE3);
     let facts = run_transform(&mut lowered, &mut NoObserver);
-    facts
-        .static_facts
-        .sorted_entries()
+    rows(facts.static_owners())
         .into_iter()
-        .map(|(_, fact)| *fact)
+        .map(|(_, fact)| fact)
         .collect()
 }
 

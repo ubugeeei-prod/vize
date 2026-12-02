@@ -5,11 +5,13 @@ mod profile;
 
 use std::path::{Path, PathBuf};
 
+use davinci_test_support::static_facts_reference as static_facts;
 use vize_l0::Span;
 use vize_l0::pass::{Remark, RemarkKind, RemarkSink, observer::RemarkArgValue};
 use vize_l1_to_l2::Lowered;
-use vize_l2::analysis::{static_facts, template, template_complexity::ComplexityAnalysis};
+use vize_l2::analysis::template_complexity::ComplexityAnalysis;
 use vize_l2::walk::{NodeRef, PageWalk, visit_nodes};
+use vize_l3::decision::template_queries as template;
 
 type Row = (
     RemarkKind,
@@ -44,8 +46,17 @@ pub(super) fn check(lowered: &Lowered<'_>, complexity: &ComplexityAnalysis) {
         static_facts::run_remarked(root, total, &mut original_trace, &mut original_remarks);
     let joint = template::run(root, total, &mut shared_trace, &mut shared_remarks);
     assert_eq!(
-        expected.sorted_entries(),
-        joint.static_facts.sorted_entries()
+        expected
+            .sorted_entries()
+            .into_iter()
+            .map(|(id, fact)| (id, mapped(fact)))
+            .collect::<Vec<_>>(),
+        joint
+            .static_owners
+            .sorted_entries()
+            .into_iter()
+            .map(|(id, fact)| (id, *fact))
+            .collect::<Vec<_>>()
     );
     assert_eq!(complexity, &joint.complexity);
     assert_eq!(original_trace, shared_trace);
@@ -94,4 +105,25 @@ fn original_templates() {
     // The composed and independent Davinci results are asserted for every admitted template.
     // The archived naive CFG oracle is also run, with its own aggregate verdict.
     report.verdict("paired").expect("naive oracle");
+}
+
+fn mapped(old: &static_facts::StaticAnalysis) -> vize_l3::decision::StaticOwner {
+    use vize_l3::decision::{HoistEligibility, StaticLevel, StaticOwner};
+    let static_level = match old.level {
+        static_facts::StaticLevel::NotStatic => StaticLevel::Dynamic,
+        static_facts::StaticLevel::HasDynamicText => StaticLevel::DynamicText,
+        static_facts::StaticLevel::FullyStatic => StaticLevel::Static,
+    };
+    StaticOwner {
+        static_level,
+        hoist: match (static_level == StaticLevel::Static, old.props_hoistable) {
+            (false, false) => HoistEligibility::None,
+            (false, true) => HoistEligibility::Props,
+            (true, false) => HoistEligibility::Subtree,
+            (true, true) => HoistEligibility::SubtreeAndProps,
+        },
+        nested_static: old.nested_static,
+        native_descendants: old.native_descendants,
+        foreign: old.foreign,
+    }
 }

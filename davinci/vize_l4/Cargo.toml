@@ -25,6 +25,8 @@ scoped-scss = ["scss-rules", "scoped-expanded-css"]
 indexed-source-maps = []
 scss-rules = ["expanded-css", "vize_l2/scss-rules"]
 original-style-bindings = ["vize_l1_to_l2/original-style-bindings"]
+# Consume an original parsed owner into a closed shared analysis query.
+original-template-queries = ["vize_l1_to_l2/original-template-queries"]
 # Explicit consumers of the same parsed TSRX module and sealed regions.
 retained-tsrx = ["vize_l1_to_l2/retained-tsrx"]
 # Emit the server render fragment from a paired L3 client/server query.

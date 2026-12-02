@@ -45,6 +45,7 @@ fn snapshot(stem: &str, budget_text: &str) -> (u32, u32) {
             folio.print_to_string(DumpMode::Full).as_str()
         );
         let complexity = facts
+            .facts()
             .complexity
             .as_ref()
             .expect("the full plan runs the optional analysis");

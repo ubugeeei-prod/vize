@@ -1,8 +1,8 @@
 use super::{StaticAnalysis, StaticLevel, run};
-use crate::artifact::Builder;
-use crate::op::Namespace;
-use crate::provenance::ProvenanceRecord;
 use vize_l0::{Allocator, Span, String, Vec, id::NodeId};
+use vize_l2::artifact::Builder;
+use vize_l2::op::Namespace;
+use vize_l2::provenance::ProvenanceRecord;
 
 #[test]
 fn native_artifact_publishes_exact_static_facts_and_postorder_provenance() {
@@ -42,9 +42,9 @@ fn native_artifact_publishes_exact_static_facts_and_postorder_provenance() {
         after: String::from("ui.element"),
         span: Span::new(0, 19),
     };
-    let mut provenance = alloc::vec![prefix.clone()];
+    let mut provenance = std::vec![prefix.clone()];
     let facts = run(artifact.root(), artifact.node_count(), &mut provenance);
-    let rows: alloc::vec::Vec<_> = facts
+    let rows: std::vec::Vec<_> = facts
         .sorted_entries()
         .into_iter()
         .map(|(id, fact)| (id.index(), *fact))

@@ -4,20 +4,30 @@ use super::{
     MaxTemplateComplexity, label,
 };
 use crate::LintDiagnostic;
-use vize_l1_to_l2::pass::template::OriginalTemplate;
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 mod window;
 
 impl MaxTemplateComplexity {
     /// Compute this rule's diagnostic from a shared template analysis.
     /// All ranges address the original SFC. The caller owns suppression
     /// and severity policy when publishing the diagnostic.
+    ///
+    /// An arbitrary owner/payload pair is not canonical query evidence:
+    /// ```compile_fail
+    /// use vize_l1_to_l2::pass::template::FrozenTemplate;
+    /// use vize_l4::targets::dom::analysis::template::TemplateAnalysis;
+    /// use vize_patina::rules::facts::MaxTemplateComplexity;
+    /// fn foreign(owner: FrozenTemplate<'_>, facts: TemplateAnalysis) {
+    ///     let _ = MaxTemplateComplexity::original_diagnostic(&(owner, facts));
+    /// }
+    /// ```
     #[must_use]
-    pub fn original_diagnostic(template: &OriginalTemplate<'_>) -> Option<LintDiagnostic> {
+    pub fn original_diagnostic(template: &TemplateQuery<'_>) -> Option<LintDiagnostic> {
         let complexity = &template.analysis().complexity;
         if !complexity.exceeds_default_thresholds() {
             return None;
         }
-        let opening = template.open_tag();
+        let opening = template.owner().open_tag();
         let mut diagnostic = LintDiagnostic::warn(
             META.name,
             vize_l0::cstr!(

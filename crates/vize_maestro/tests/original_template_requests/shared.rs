@@ -5,6 +5,7 @@ use vize_atelier_sfc::{
 use vize_l0::String;
 use vize_l1::container::vue::L1Ir;
 use vize_l1_to_l2::pass::cfg::Contribution;
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 use vize_maestro::source_project::SourceSnapshot;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -16,13 +17,14 @@ struct Template {
 
 fn template<'a>(arena: &'a Allocator, l1ir: &L1Ir<'a>) -> Template {
     let selected = l1ir.admitted_template().unwrap().unwrap();
-    let session = OriginalTemplate::analyze(arena, selected, &mut NoObserver).unwrap();
+    let session =
+        TemplateQuery::analyze(ParsedTemplate::parse(arena, selected), &mut NoObserver).unwrap();
     let mut text = String::default();
-    render(session.l1ir(), &mut |part| text.push_str(part));
+    render(session.owner().l1ir(), &mut |part| text.push_str(part));
     Template {
         text,
         decisions: session.analysis().complexity.contributions.clone(),
-        syntax_errors: session.syntax_errors().len(),
+        syntax_errors: session.owner().syntax_errors().len(),
     }
 }
 

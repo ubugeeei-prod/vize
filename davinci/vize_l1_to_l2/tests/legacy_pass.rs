@@ -101,6 +101,7 @@ fn vue2_rewrites_a_pipe_filter_to_the_asset_call() {
         );
         assert_eq!(
             facts
+                .facts()
                 .filters
                 .names
                 .iter()
@@ -127,6 +128,7 @@ fn vue2_rewrites_a_filter_with_args() {
         );
         assert_eq!(
             facts
+                .facts()
                 .filters
                 .names
                 .iter()
@@ -154,7 +156,7 @@ fn vue2_converts_slot_scope_into_slot_content() {
              \x20   ui.text \"x\" @35:36\n\
              \n"
         );
-        assert_eq!(facts.slot_facts.len(), 1);
+        assert_eq!(facts.facts().slot_facts.len(), 1);
     });
     assert_transformed_sound_caps(source, vue2(), "vue2-slot-scope-pass");
 }

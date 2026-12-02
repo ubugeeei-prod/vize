@@ -3,7 +3,7 @@
 //! The shipped codegen enables `_cache[n]` static vnode reuse when the
 //! transform produced any root hoist. L2 realizes hoists directly during emit,
 //! so this pre-walk reconstructs the old `!root.hoists.is_empty()` gate from
-//! page-order ids plus `StaticAnalysis`.
+//! page-order ids plus `StaticOwner`.
 
 mod foreign_props;
 
@@ -12,13 +12,12 @@ use vize_l0::side_table::SideTable;
 use vize_l2::op::{ComponentOp, ElementOp, Op, Region};
 
 use vize_l2::analysis::fragment_facts::BranchFragments;
-use vize_l2::analysis::pass_facts::L2Analyses;
-use vize_l2::analysis::static_facts::{StaticAnalysis, StaticLevel};
 use vize_l2::walk::PageWalk;
+use vize_l3::decision::{StaticLevel, StaticOwner};
 
 pub(super) fn enabled(
     root: &Region<'_>,
-    facts: &L2Analyses,
+    facts: &SideTable<StaticOwner>,
     wrappers: &SideTable<BranchFragments>,
     allow_component_props_hoist: bool,
 ) -> bool {
@@ -40,7 +39,7 @@ pub(super) fn enabled(
 fn region_has_legacy_hoist(
     walk: &mut PageWalk,
     ops: &[Op<'_>],
-    facts: &L2Analyses,
+    facts: &SideTable<StaticOwner>,
     wrappers: &SideTable<BranchFragments>,
     is_root: bool,
     hoist_static_vnodes: bool,
@@ -65,7 +64,7 @@ fn region_has_legacy_hoist(
 fn op_has_legacy_hoist(
     walk: &mut PageWalk,
     op: &Op<'_>,
-    facts: &L2Analyses,
+    facts: &SideTable<StaticOwner>,
     wrappers: &SideTable<BranchFragments>,
     is_root: bool,
     hoist_static_vnodes: bool,
@@ -75,7 +74,7 @@ fn op_has_legacy_hoist(
     match op {
         Op::Element(element) => {
             walk.skip(element.bindings.len());
-            let Some(fact) = id.and_then(|id| facts.static_facts.get(id)).copied() else {
+            let Some(fact) = id.and_then(|id| facts.get(id)).copied() else {
                 skip_region(walk, &element.children.ops);
                 return false;
             };
@@ -94,7 +93,7 @@ fn op_has_legacy_hoist(
         }
         Op::Component(component) => {
             walk.skip(component.bindings.len());
-            let fact = id.and_then(|id| facts.static_facts.get(id)).copied();
+            let fact = id.and_then(|id| facts.get(id)).copied();
             component_has_legacy_hoist(
                 walk,
                 component,
@@ -162,14 +161,14 @@ struct ElementHoistContext {
 fn element_has_legacy_hoist(
     walk: &mut PageWalk,
     element: &ElementOp<'_>,
-    fact: StaticAnalysis,
-    facts: &L2Analyses,
+    fact: StaticOwner,
+    facts: &SideTable<StaticOwner>,
     wrappers: &SideTable<BranchFragments>,
     context: ElementHoistContext,
 ) -> bool {
-    match fact.level {
-        StaticLevel::FullyStatic => {
-            if context.is_root && fact.props_hoistable {
+    match fact.static_level {
+        StaticLevel::Static => {
+            if context.is_root && fact.hoist.props() {
                 return true;
             }
             if context.hoist_static_vnodes {
@@ -178,15 +177,15 @@ fn element_has_legacy_hoist(
             skip_region(walk, &element.children.ops);
             false
         }
-        StaticLevel::HasDynamicText => {
-            if context.is_root && fact.props_hoistable {
+        StaticLevel::DynamicText => {
+            if context.is_root && fact.hoist.props() {
                 return true;
             }
             skip_region(walk, &element.children.ops);
             false
         }
-        StaticLevel::NotStatic => {
-            if fact.props_hoistable && (fact.foreign || fact.nested_static) {
+        StaticLevel::Dynamic => {
+            if fact.hoist.props() && (fact.foreign || fact.nested_static) {
                 return true;
             }
             let child_hoist_static_vnodes =
@@ -209,13 +208,13 @@ fn element_has_legacy_hoist(
 fn component_has_legacy_hoist(
     walk: &mut PageWalk,
     component: &ComponentOp<'_>,
-    fact: Option<StaticAnalysis>,
-    facts: &L2Analyses,
+    fact: Option<StaticOwner>,
+    facts: &SideTable<StaticOwner>,
     wrappers: &SideTable<BranchFragments>,
     allow_component_props_hoist: bool,
 ) -> bool {
     if allow_component_props_hoist
-        && fact.is_some_and(|fact| fact.props_hoistable && (fact.foreign || fact.nested_static))
+        && fact.is_some_and(|fact| fact.hoist.props() && (fact.foreign || fact.nested_static))
     {
         return true;
     }
@@ -235,7 +234,7 @@ fn component_has_legacy_hoist(
 fn branch_roots_have_legacy_hoist(
     walk: &mut PageWalk,
     ops: &[Op<'_>],
-    facts: &L2Analyses,
+    facts: &SideTable<StaticOwner>,
     wrappers: &SideTable<BranchFragments>,
     allow_component_props_hoist: bool,
 ) -> bool {
@@ -268,8 +267,8 @@ fn branch_roots_have_legacy_hoist(
                 }
                 if fragment_branch
                     && id
-                        .and_then(|id| facts.static_facts.get(id))
-                        .is_some_and(|fact| fact.level == StaticLevel::FullyStatic)
+                        .and_then(|id| facts.get(id))
+                        .is_some_and(|fact| fact.static_level == StaticLevel::Static)
                 {
                     skip_region(walk, &element.children.ops);
                     return true;
@@ -324,7 +323,7 @@ fn slot_template_lone_branch_root(ops: &[Op<'_>]) -> bool {
 fn slot_branch_root_descendants_have_legacy_hoist(
     walk: &mut PageWalk,
     ops: &[Op<'_>],
-    facts: &L2Analyses,
+    facts: &SideTable<StaticOwner>,
     wrappers: &SideTable<BranchFragments>,
     allow_component_props_hoist: bool,
 ) -> bool {
@@ -372,7 +371,7 @@ fn slot_branch_root_descendants_have_legacy_hoist(
 fn for_children_have_legacy_hoist(
     walk: &mut PageWalk,
     ops: &[Op<'_>],
-    facts: &L2Analyses,
+    facts: &SideTable<StaticOwner>,
     wrappers: &SideTable<BranchFragments>,
     allow_component_props_hoist: bool,
 ) -> bool {
@@ -381,8 +380,8 @@ fn for_children_have_legacy_hoist(
             let id = walk.mint();
             walk.skip(element.bindings.len());
             if id
-                .and_then(|id| facts.static_facts.get(id))
-                .is_some_and(|fact| fact.props_hoistable)
+                .and_then(|id| facts.get(id))
+                .is_some_and(|fact| fact.hoist.props())
             {
                 return true;
             }
@@ -403,8 +402,8 @@ fn for_children_have_legacy_hoist(
             walk.skip(component.bindings.len());
             if allow_component_props_hoist
                 && id
-                    .and_then(|id| facts.static_facts.get(id))
-                    .is_some_and(|fact| fact.props_hoistable)
+                    .and_then(|id| facts.get(id))
+                    .is_some_and(|fact| fact.hoist.props())
             {
                 return true;
             }

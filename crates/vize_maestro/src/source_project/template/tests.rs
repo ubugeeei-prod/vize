@@ -7,7 +7,8 @@ use vize_l0::{
     pass::NoObserver,
 };
 use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1_to_l2::pass::template::OriginalTemplate;
+use vize_l1_to_l2::pass::template::ParsedTemplate;
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 
 #[cfg(feature = "micro-profiling")]
 mod profile;
@@ -24,10 +25,11 @@ fn whole_file_report(source: &str) -> Option<TemplateReport> {
         },
     );
     let selected = descriptor.admitted_template().unwrap()?;
-    let original = OriginalTemplate::analyze(&arena, selected, &mut NoObserver).unwrap();
+    let original =
+        TemplateQuery::analyze(ParsedTemplate::parse(&arena, selected), &mut NoObserver).unwrap();
     Some(TemplateReport {
-        opening: original.open_tag(),
-        content: original.block().span(),
+        opening: original.owner().open_tag(),
+        content: original.owner().block().span(),
         complexity: original.analysis().complexity.clone(),
         diagnostics: original.l2ir().diagnostics.clone(),
     })

@@ -238,7 +238,7 @@ fn source_refusal(case: &Case) -> UnsupportedRefusal {
     with_transformed_caps(
         case.source,
         case.caps,
-        |lowered, _, facts, _| match emit_dom(lowered, facts).expect_err(case.name) {
+        |_lowered, _, facts, _| match emit_dom(facts).expect_err(case.name) {
             EmitError::Diagnostics => panic!("{} produced diagnostics", case.name),
             EmitError::Unsupported(refusal) => refusal,
         },

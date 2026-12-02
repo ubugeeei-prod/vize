@@ -8,6 +8,7 @@ mod original_template_queries {
 static ALLOCATOR: davinci_harness::alloc::CountingAllocator<std::alloc::System> =
     davinci_harness::alloc::CountingAllocator::system();
 
+use davinci_test_support::static_facts_reference;
 use vize_l0::{
     Allocator, Span,
     config::{VueDialect, VueVersion},
@@ -22,8 +23,9 @@ use vize_l1::{
 };
 use vize_l1_to_l2::{
     lower_source_block,
-    pass::{cfg, hoist, template::OriginalTemplate},
+    pass::{cfg, template::ParsedTemplate},
 };
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {
@@ -54,18 +56,30 @@ fn errors(rows: &[SurfaceError], text: &str) -> Vec<(String, Span, String)> {
 fn compare(arena: &Allocator, selected: CheckedTemplateBlock<'_, '_>) -> (usize, usize) {
     let block = selected.block();
     let mut observer = RemarkCollector::default();
-    let session = OriginalTemplate::analyze(arena, selected, &mut observer).unwrap();
+    let session =
+        TemplateQuery::analyze(ParsedTemplate::parse(arena, selected), &mut observer).unwrap();
     let (original, parse_errors) =
         parse_with_options(arena, block.source(), selected.surface_options());
     let mut reference = lower_source_block(arena, &original, &parse_errors, block);
     let mut reference_observer = RemarkCollector::default();
     let (mut statics, mut complexity) = (None, None);
+    let reference_plan = vize_l0::pass::Pipeline::new(
+        vize_l1_to_l2::pass::L2_STAGE,
+        &[static_facts_reference::DESC, cfg::DESC],
+    );
     vize_l0::pass::run_pipeline_remarked(
-        &vize_l1_to_l2::pass::template::PLAN,
+        &reference_plan,
         &mut reference_observer,
         |event, remarks| {
             match event.desc().name {
-                hoist::NAME => statics = Some(hoist::run_remarked(&mut reference, remarks)),
+                static_facts_reference::NAME => {
+                    statics = Some(static_facts_reference::run_remarked(
+                        &reference.artifact.root,
+                        reference.op_count,
+                        &mut reference.artifact.provenance,
+                        remarks,
+                    ));
+                }
                 cfg::NAME => complexity = Some(cfg::run(&reference)),
                 _ => panic!("unexpected analysis"),
             }
@@ -73,15 +87,15 @@ fn compare(arena: &Allocator, selected: CheckedTemplateBlock<'_, '_>) -> (usize,
         },
     )
     .unwrap();
-    assert_eq!(render_source(session.l1ir()), block.source());
+    assert_eq!(render_source(session.owner().l1ir()), block.source());
     assert_eq!(render_source(&original), block.source());
     assert!(std::ptr::eq(
-        session.block().root_source(),
+        session.owner().block().root_source(),
         block.root_source()
     ));
-    assert_eq!(session.block().span(), block.span());
+    assert_eq!(session.owner().block().span(), block.span());
     assert_eq!(
-        errors(session.syntax_errors(), block.source()),
+        errors(session.owner().syntax_errors(), block.source()),
         errors(&parse_errors, block.source())
     );
     assert_eq!(session.l2ir().diagnostics, reference.diagnostics);
@@ -91,14 +105,46 @@ fn compare(arena: &Allocator, selected: CheckedTemplateBlock<'_, '_>) -> (usize,
     );
     assert_eq!(session.analysis().complexity, complexity.unwrap());
     assert_eq!(
-        session.analysis().static_facts.sorted_entries(),
-        statics.unwrap().sorted_entries()
+        session
+            .analysis()
+            .static_owners
+            .sorted_entries()
+            .into_iter()
+            .map(|(id, row)| (id, *row))
+            .collect::<Vec<_>>(),
+        statics
+            .unwrap()
+            .sorted_entries()
+            .into_iter()
+            .map(|(id, row)| (id, mapped(row)))
+            .collect::<Vec<_>>()
     );
     assert_eq!(observer.finish(), reference_observer.finish());
     (
         parse_errors.len(),
         session.analysis().complexity.contributions.len(),
     )
+}
+
+fn mapped(old: &static_facts_reference::StaticAnalysis) -> vize_l3::decision::StaticOwner {
+    use vize_l3::decision::{HoistEligibility, StaticLevel, StaticOwner};
+    let static_level = match old.level {
+        static_facts_reference::StaticLevel::NotStatic => StaticLevel::Dynamic,
+        static_facts_reference::StaticLevel::HasDynamicText => StaticLevel::DynamicText,
+        static_facts_reference::StaticLevel::FullyStatic => StaticLevel::Static,
+    };
+    StaticOwner {
+        static_level,
+        hoist: match (static_level == StaticLevel::Static, old.props_hoistable) {
+            (false, false) => HoistEligibility::None,
+            (false, true) => HoistEligibility::Props,
+            (true, false) => HoistEligibility::Subtree,
+            (true, true) => HoistEligibility::SubtreeAndProps,
+        },
+        nested_static: old.nested_static,
+        native_descendants: old.native_descendants,
+        foreign: old.foreign,
+    }
 }
 
 #[test]
@@ -119,7 +165,8 @@ fn sibling_language_failures_keep_the_original_tree_and_absolute_condition() {
         assert_eq!(view.block().source(), text);
         assert_eq!(view.tag_names().unwrap().0.slice(&source), "template");
         assert_eq!(compare(&arena, view), (0, 2));
-        let session = OriginalTemplate::analyze(&arena, view, &mut NoObserver).unwrap();
+        let session =
+            TemplateQuery::analyze(ParsedTemplate::parse(&arena, view), &mut NoObserver).unwrap();
         let [condition, logical] = session.analysis().complexity.contributions.as_slice() else {
             panic!("both operators")
         };
@@ -158,8 +205,9 @@ fn absence_refusal_and_recovered_content_have_separate_results() {
         errors > 0,
         "missing value must retain the original diagnostic"
     );
-    let session = OriginalTemplate::analyze(&arena, selected, &mut NoObserver).unwrap();
-    assert_eq!(session.block().source(), "<p :x=>雪</p>");
+    let session =
+        TemplateQuery::analyze(ParsedTemplate::parse(&arena, selected), &mut NoObserver).unwrap();
+    assert_eq!(session.owner().block().source(), "<p :x=>雪</p>");
     assert!(!session.l2ir().diagnostics.is_empty());
 }
 

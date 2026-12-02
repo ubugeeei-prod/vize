@@ -6,7 +6,7 @@ use vize_l0::id::NodeId;
 use vize_l2::op::{ElementOp, Namespace, Op};
 
 use super::EmitCx;
-use vize_l2::analysis::static_facts::StaticLevel;
+use vize_l3::decision::StaticLevel;
 
 pub(super) fn should_hoist_static_children<L: DomLinks>(
     cx: &EmitCx<'_, L>,
@@ -30,8 +30,8 @@ pub(super) fn should_hoist_static_children<L: DomLinks>(
     if branch_root || for_item {
         return true;
     }
-    id.and_then(|id| cx.facts.static_facts.get(id))
-        .is_some_and(|fact| fact.level == StaticLevel::NotStatic)
+    id.and_then(|id| cx.statics.get(id))
+        .is_some_and(|fact| fact.static_level == StaticLevel::Dynamic)
 }
 
 pub(super) fn can_whole_hoist_static_element(element: &ElementOp<'_>, is_ts: bool) -> bool {

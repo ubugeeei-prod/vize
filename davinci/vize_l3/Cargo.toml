@@ -21,13 +21,14 @@ streamed-pass-groups = ["vize_l0/streamed-pass-groups"]
 
 [dependencies]
 oxc_ast = { workspace = true }
-vize_l0 = { workspace = true }
+vize_l0 = { workspace = true, features = ["streamed-pass-groups"] }
 vize_l2 = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+vize_l4 = { workspace = true }
 davinci_harness.workspace = true
-davinci_test_support = { workspace = true, features = ["l3-reference"] }
+davinci_test_support = { workspace = true, features = ["l3-reference", "static-facts-reference"] }
 toml = { workspace = true }
 vize_l1_to_l2 = { workspace = true }
 vize_l1 = { workspace = true }

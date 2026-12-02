@@ -11,7 +11,6 @@ use vize_l0::side_table::SideTable;
 
 use super::model_facts::ModelAnalysis;
 use super::slot_facts::SlotAnalysis;
-use super::static_facts::StaticAnalysis;
 use super::template_complexity::ComplexityAnalysis;
 
 /// Runtime-resolved filter assets a legalization introduced.
@@ -39,11 +38,6 @@ pub struct L2Analyses {
     /// Per-`ui.model` validation faults, keyed by the binding op's
     /// page-order id; sparse — entries only for faulted models.
     pub model_faults: SideTable<ModelAnalysis>,
-    /// Per-owner static-analysis facts, keyed by the `ui.element` /
-    /// `ui.component` op's page-order id; dense over the owner family. The
-    /// pipeline's first `Optional` product: skipping the pass loses these
-    /// and nothing else.
-    pub static_facts: SideTable<StaticAnalysis>,
     /// The component's own template complexity; `None` when the plan
     /// declined the `Optional` analysis.
     pub complexity: Option<ComplexityAnalysis>,

@@ -11,7 +11,8 @@ use vize_l0::{
     pass::NoObserver,
 };
 use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1_to_l2::pass::template::OriginalTemplate;
+use vize_l1_to_l2::pass::template::ParsedTemplate;
+use vize_l4::targets::dom::analysis::template::TemplateQuery;
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<std::alloc::System> = CountingAllocator::system();
@@ -28,10 +29,11 @@ fn direct(source: &str) -> TemplateReport {
         },
     );
     let selected = descriptor.admitted_template().unwrap().unwrap();
-    let template = OriginalTemplate::analyze(&arena, selected, &mut NoObserver).unwrap();
+    let template =
+        TemplateQuery::analyze(ParsedTemplate::parse(&arena, selected), &mut NoObserver).unwrap();
     TemplateReport {
-        opening: template.open_tag(),
-        content: template.block().span(),
+        opening: template.owner().open_tag(),
+        content: template.owner().block().span(),
         complexity: template.analysis().complexity.clone(),
         diagnostics: template.l2ir().diagnostics.clone(),
     }

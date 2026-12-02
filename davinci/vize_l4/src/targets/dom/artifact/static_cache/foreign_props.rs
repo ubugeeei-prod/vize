@@ -1,14 +1,13 @@
-use vize_l0::ensure_sufficient_stack;
+use vize_l0::{ensure_sufficient_stack, side_table::SideTable};
 use vize_l2::op::Op;
 
-use vize_l2::analysis::pass_facts::L2Analyses;
-use vize_l2::analysis::static_facts::StaticLevel;
 use vize_l2::walk::PageWalk;
+use vize_l3::decision::{StaticLevel, StaticOwner};
 
 pub(super) fn region_has_non_branch_foreign_props_hoist(
     walk: &mut PageWalk,
     ops: &[Op<'_>],
-    facts: &L2Analyses,
+    facts: &SideTable<StaticOwner>,
     branch_root: bool,
 ) -> bool {
     for op in ops {
@@ -18,11 +17,11 @@ pub(super) fn region_has_non_branch_foreign_props_hoist(
                 walk.skip(element.bindings.len());
                 if !branch_root
                     && id
-                        .and_then(|id| facts.static_facts.get(id))
+                        .and_then(|id| facts.get(id))
                         .is_some_and(|fact| {
-                            fact.props_hoistable
+                            fact.hoist.props()
                                 && fact.foreign
-                                && fact.level == StaticLevel::NotStatic
+                                && fact.static_level == StaticLevel::Dynamic
                         })
                 {
                     super::skip_region(walk, &element.children.ops);

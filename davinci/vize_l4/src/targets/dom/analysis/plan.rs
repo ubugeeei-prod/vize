@@ -1,18 +1,16 @@
-// Artifact-scoped L2 transform plans selected by Vue legalization policy.
-// Module documentation remains on the compatibility owner.
+//! Combine conversion-selected obligations with requested optional analysis.
 
 use vize_l0::pass::{PassDesc, Pipeline};
 
-use crate::lower::LegacyCaps;
-use vize_l2::artifact::LoweringFeatures;
+use vize_l1_to_l2::pass::MandatoryObligations;
 
 use super::{L2_STAGE, cfg, hoist, legacy, vmodel, vslot};
 
-/// Product-facing selection for optional L2 transform work.
+/// Product-facing selection for optional analysis work.
 ///
 /// The transform catalogue stays the full review surface. One-shot DOM
 /// emission can still decline facts it cannot consume: with
-/// `hoist_static: false`, `hoist-static` would only spend an L2 walk to
+/// `hoist_static: false`, `hoist-static` would only spend a tree walk to
 /// produce facts that the emitter is required to ignore, and no emitter
 /// reads `template-complexity`'s facts at all.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -98,8 +96,17 @@ impl Plan {
         len: 0,
     };
 
+    #[expect(
+        clippy::expect_used,
+        reason = "the private const plan length is bounded by its fixed catalogue"
+    )]
     fn pipeline(&'static self) -> Pipeline {
-        Pipeline::new(L2_STAGE, self.passes.get(..self.len).unwrap_or(&[]))
+        Pipeline::new(
+            L2_STAGE,
+            self.passes
+                .get(..self.len)
+                .expect("cached plan length fits its catalogue"),
+        )
     }
 }
 
@@ -145,17 +152,15 @@ const _: () = assert!(plan_for_mask(0).len == 0);
 const _: () = assert!(plan_for_mask(STATIC_ANALYSIS).len == 1);
 const _: () = assert!(plan_for_mask(STATIC_ANALYSIS | COMPLEXITY_ANALYSIS).len == 2);
 
-fn mask_for(caps: LegacyCaps, features: LoweringFeatures, profile: TransformProfile) -> u8 {
+fn mask_for(obligations: MandatoryObligations, profile: TransformProfile) -> u8 {
     let mut mask = 0;
-    if caps.needs_sugar() {
+    if obligations.normalization() {
         mask |= LEGACY_SUGAR;
     }
-    let _if_facts_are_lowering_published = features.has_if_ops();
-    let _for_facts_are_lowering_published = features.has_for_ops();
-    if features.has_slot_carriers() {
+    if obligations.slot_classification() {
         mask |= SLOT_CARRIERS;
     }
-    if features.has_model_bindings() {
+    if obligations.model_diagnostics() {
         mask |= MODEL_BINDINGS;
     }
     if profile.includes_static_analysis() {
@@ -167,17 +172,18 @@ fn mask_for(caps: LegacyCaps, features: LoweringFeatures, profile: TransformProf
     mask
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "closed obligations and optional selections use only the five cached plan bits"
+)]
 pub(super) fn pipeline_for_profile(
-    caps: LegacyCaps,
-    features: LoweringFeatures,
+    obligations: MandatoryObligations,
     profile: TransformProfile,
 ) -> Pipeline {
-    match PLANS.get(usize::from(mask_for(caps, features, profile))) {
-        Some(plan) => plan.pipeline(),
-        // Every mask is built from the five selectable bits, so it names a
-        // plan; an out-of-table mask would select no optional pass.
-        None => Pipeline::new(L2_STAGE, &[]),
-    }
+    PLANS
+        .get(usize::from(mask_for(obligations, profile)))
+        .expect("selected obligations fit the cached plan catalogue")
+        .pipeline()
 }
 
 #[cfg(test)]
@@ -185,19 +191,28 @@ mod tests {
     //! The plan rule's suite: the static table against the rule, every
     //! plan against the landed pipeline's order, and one case per decline.
 
+    use super::super::{TRANSFORM, TRANSFORM_PASSES, TransformProfile, cfg, hoist, legacy, vmodel};
     use super::{
         COMPLEXITY_ANALYSIS, LEGACY_SUGAR, MODEL_BINDINGS, PLAN_COUNT, PLANS, SELECTABLE,
-        SLOT_CARRIERS, STATIC_ANALYSIS, mask_for, pipeline_for_profile, plan_for_mask,
+        SLOT_CARRIERS, STATIC_ANALYSIS, mask_for as selected_mask,
+        pipeline_for_profile as selected_profile, plan_for_mask,
     };
-    use crate::lower::LegacyCaps;
-    use crate::pass::{TRANSFORM, TRANSFORM_PASSES, TransformProfile, cfg, hoist, legacy, vmodel};
-    use vize_l2::artifact::{LoweringFeatures, OpFamily};
+    use vize_l0::{Allocator, Vec};
+    use vize_l1_to_l2::{
+        Lowered,
+        lower::LegacyCaps,
+        pass::{MandatoryObligations, mandatory_obligations},
+    };
+    use vize_l2::{
+        artifact::{L2TemplateParts, LoweringFeatures, OpFamily},
+        op::Region,
+    };
 
     /// The profile every emitter runs under: neither optional analysis.
     const EMIT: TransformProfile = TransformProfile::DEFAULT
         .without_static_analysis()
         .without_complexity_analysis();
-    use vize_l0::config::VueVersion;
+    use vize_l0::{config::VueVersion, pass::Pipeline};
 
     const EVERY: [OpFamily; 5] = [
         OpFamily::If,
@@ -217,6 +232,39 @@ mod tests {
         LoweringFeatures::EMPTY.observing(family)
     }
 
+    // Raw policy and feature fixtures remain test inputs to the real lower
+    // boundary. The upper planner receives only its closed obligations.
+    fn obligations(caps: LegacyCaps, features: LoweringFeatures) -> MandatoryObligations {
+        let allocator = Allocator::new();
+        let mut lowered: Lowered<'_> = Lowered {
+            allocator: &allocator,
+            artifact: L2TemplateParts::new(
+                "",
+                Region {
+                    ops: Vec::new_in(&allocator),
+                },
+            ),
+            op_count: 0,
+            diagnostics: Default::default(),
+            consumed_expressions: Default::default(),
+            caps,
+        };
+        lowered.artifact.features = features;
+        mandatory_obligations(&lowered)
+    }
+
+    fn mask_for(caps: LegacyCaps, features: LoweringFeatures, profile: TransformProfile) -> u8 {
+        selected_mask(obligations(caps, features), profile)
+    }
+
+    fn pipeline_for_profile(
+        caps: LegacyCaps,
+        features: LoweringFeatures,
+        profile: TransformProfile,
+    ) -> Pipeline {
+        selected_profile(obligations(caps, features), profile)
+    }
+
     fn default_pipeline_for(
         caps: LegacyCaps,
         features: LoweringFeatures,
@@ -225,7 +273,7 @@ mod tests {
     }
 
     /// Assert a pipeline's pass names, in order. Spelled as a zip rather
-    /// than a collected `Vec` so this suite owns no storage — the file is a
+    /// than a collected `Vec` so comparisons add no table — the file is a
     /// separate module, so `davinci-storage-policy`'s `cfg(test)` masking
     /// does not reach it.
     #[track_caller]

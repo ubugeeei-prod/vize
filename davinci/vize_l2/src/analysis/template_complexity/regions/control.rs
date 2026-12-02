@@ -54,12 +54,10 @@ macro_rules! branch {
 }
 pub(super) use branch;
 
-#[cfg(any(test, feature = "composed-template-analysis"))]
 use super::{ComplexityAnalysis, DecisionKind, NodeId, score};
 
-#[cfg(any(test, feature = "composed-template-analysis"))]
 #[inline(always)]
-pub(in crate::analysis) fn score_structure(
+pub fn score_structure(
     span: vize_l0::Span,
     kind: DecisionKind,
     id: Option<NodeId>,
@@ -69,9 +67,8 @@ pub(in crate::analysis) fn score_structure(
     structure!(span, kind, id, depth, facts);
 }
 
-#[cfg(any(test, feature = "composed-template-analysis"))]
 #[inline(always)]
-pub(in crate::analysis) fn score_branch(
+pub fn score_branch(
     branch: &crate::op::IfBranch<'_>,
     index: usize,
     id: Option<NodeId>,

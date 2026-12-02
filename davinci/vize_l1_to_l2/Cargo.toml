@@ -36,10 +36,10 @@ component-listener-queries = [
 ]
 # Native L1/L2 views for explicit layered graph consumers.
 ir-views = ["vize_l1/ir-views", "vize_l2/ir-views"]
-# Retain the original L1 syntax alongside both observed L2 analyses.
+# Retain original L1/L2 ownership for consumed upper analysis requests.
 original-template-queries = ["observed-template-passes", "vize_l1/independent-template-block"]
-# Share compiler and lint template analyses on an explicitly selected L2 owner.
-observed-template-passes = ["vize_l0/streamed-pass-groups", "vize_l2/composed-template-analysis"]
+# Preserve grouped observer hooks for explicitly requested source-aware queries.
+observed-template-passes = ["vize_l0/streamed-pass-groups"]
 # Admit Vue 3.4+ same-name binds with an authored identifier operand.
 authored-bind-shorthand = []
 # Read authored props in source order from each resolved component operation.
@@ -76,12 +76,13 @@ vize_l1 = { workspace = true }
 vize_l2 = { workspace = true }
 
 [dev-dependencies]
-vize_l2 = { workspace = true, features = ["composed-template-analysis"] }
+vize_l3 = { workspace = true }
+vize_l2 = { workspace = true }
 serde_json = { workspace = true }
 vize_carton.workspace = true
 criterion = { workspace = true }
 davinci_harness = { workspace = true }
-davinci_test_support.workspace = true
+davinci_test_support = { workspace = true, features = ["static-facts-reference"] }
 insta = { workspace = true }
 sha2 = { workspace = true }
 toml = { workspace = true }
@@ -89,7 +90,7 @@ vize_atelier_core = { workspace = true }
 vize_atelier_sfc = { workspace = true }
 vize_atelier_dom = { workspace = true, features = ["legacy-differential"] }
 vize_croquis = { workspace = true }
-vize_l4 = { workspace = true, features = ["legacy-differential"] }
+vize_l4 = { workspace = true, features = ["legacy-differential", "original-template-queries"] }
 
 [[bench]]
 name = "davinci_storage"

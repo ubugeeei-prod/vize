@@ -42,8 +42,8 @@ use vize_l0::dump::{Dump, Mode as DumpMode};
 use vize_l0::pass::{RemarkCollector, RemarkKind};
 use vize_l0::{Allocator, Span, String, cstr};
 use vize_l1::markup::parse;
-use vize_l1_to_l2::pass::run_transform;
 use vize_l1_to_l2::{LegacyCaps, lower_with_caps};
+use vize_l4::targets::dom::analysis::run_transform;
 
 const CORPUS_REL: &str = "tests/_fixtures";
 const BASELINE_REL: &str = "tests/_fixtures/davinci-remarks-baseline.folio";
