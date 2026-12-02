@@ -211,24 +211,21 @@ jobs {
         uses = ci.checkout
         with {
           `fetch-depth` = 1
-          // The report gate needs only its script closure and the bootstrap action.
+          // The report gate needs only its dependency-free script closure.
           `sparse-checkout-cone-mode` = false
           `sparse-checkout` = """
           /package.json
-          /.github/actions/cache-vp-bootstrap/
           /tools/support/compat/github/require-rust-tier.ts
           /tools/support/compat/github/require-needs-success.ts
 
           """
         }
       }
-      ci.use("./.github/actions/cache-vp-bootstrap")
       new Dynamic {
-        uses = ci.setupVp
+        uses = ci.setupNode
         with {
-          version = ci.vpVersion
           `node-version-file` = "package.json"
-          `run-install` = false
+          `package-manager-cache` = false
         }
       }
       new Dynamic {
