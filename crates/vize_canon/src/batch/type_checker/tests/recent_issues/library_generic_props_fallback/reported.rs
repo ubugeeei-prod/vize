@@ -2,9 +2,8 @@
 //! production batch checker. The pack's `reported-*` cases are executed here,
 //! so their pinned inputs and complete diagnostic packets stay authenticated.
 
-use super::super::super::{
-    create_project_case, resolve_test_tsgo_binary, snapshot_project_diagnostics,
-};
+use super::super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
+use super::super::real_vue::create_project_case;
 use super::Diagnostics;
 use std::path::{Path, PathBuf};
 use vize_carton::{String, cstr};

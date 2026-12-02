@@ -1,6 +1,7 @@
 //! #13021: old vue-tsc library declarations lack `__VLS_PROPS_FALLBACK`.
 
-use super::super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diagnostics};
+use super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
+use super::real_vue::create_project_case;
 
 mod reported;
 use std::path::Path;
