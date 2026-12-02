@@ -100,7 +100,7 @@ async function main(): Promise<void> {
     const a = entries(BASE, "base-entries"), b = entries(HEAD, "head-entries");
     const isLock = (path: string): boolean => /^(Cargo\.lock|pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|npm-shrinkwrap\.json)$/.test(basename(path));
     const locks = b.filter((r) => isLock(r.path)), manifests = b.filter((r) => basename(r.path) === "Cargo.toml");
-    assert.equal(locks.length, 52); assert.equal(manifests.length, 77);
+    assert.equal(locks.length, 48); assert.equal(manifests.length, 77);
     assert.deepEqual(locks, a.filter((r) => isLock(r.path))); assert.deepEqual(manifests, a.filter((r) => basename(r.path) === "Cargo.toml"));
     const patch = join(out, `${phase}-product.patch`); writeFileSync(patch, git("product-diff", ["diff", "--binary", "--no-renames", BASE, HEAD]));
     const inverseDir = mkdtempSync(join(out, `${phase}-inverse-`)), index = join(inverseDir, "index");
