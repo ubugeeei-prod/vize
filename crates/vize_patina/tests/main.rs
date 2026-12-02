@@ -83,6 +83,7 @@ mod no_dupe_keys_447;
 mod no_dupe_keys_eslint_suppression;
 mod operational_diagnostic_docs;
 mod overwritten_child_content;
+mod owned_fix_api;
 mod plain_script_ownership_7934;
 mod prop_declaration_parity;
 mod props_deep_destructure_8090;
