@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cargoArtifacts, copyExecutable, executableArtifact, sha256 } from "./patina-profile-support.ts";
 
 const BASE = "609a688ae09c01a52a3c2ffa22c2acef742691d1";
-const HEAD = "7301c447d38f26f23e6f5d7c78c8d3c59114fa26";
-const HEAD_TREE = "3557e545e461f02ffb0ff83ff2cfe3e4f30d8b53";
+const HEAD = "0a5f66d46751049532876ecf48665702285ce9ac";
+const HEAD_TREE = "f578fd9f70da88c4350a606b31cb8499c6cdfe6b";
+const POLICY_PARENT = "7301c447d38f26f23e6f5d7c78c8d3c59114fa26";
 const MECHANICAL_PARENT = "e8715badeda9000c2f8fa423927e0b1e960e72a6";
 const MECHANICAL_IMPORT_FILES = [
   "davinci/vize_l0/tests/fact_demand/main.rs",
@@ -17,26 +18,37 @@ const MECHANICAL_IMPORT_FILES = [
   "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
 ] as const;
 const ALLOWED = [
+  "davinci/vize_l0/src/config/document/tests.rs",
+  "davinci/vize_l0/src/config/model/linter_rule_options/define_macros_order/tests.rs",
+  "davinci/vize_l0/src/config/model/linter_rule_options/esquery/tests.rs",
+  "davinci/vize_l0/src/config/model/linter_rule_options/v_bind_style.rs",
   "davinci/vize_l0/src/js_string.rs",
   "davinci/vize_l0/src/js_string/tests.rs",
+  "davinci/vize_l0/src/ts_emit.rs",
   "davinci/vize_l0/tests/expression_guard_right_associative.rs",
   "davinci/vize_l0/tests/fact_demand/main.rs",
   "davinci/vize_l0/tests/hash_domains.rs",
   "davinci/vize_l0/tests/profile_allocation_thread_law.rs",
+  "davinci/vize_l1_to_l2/src/dialect/vue/lower/frozen.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted/entities.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted/tests.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/string_literal.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/string_literal/tests.rs",
+  "davinci/vize_l1_to_l2/src/native_file/selected/tests.rs",
+  "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
+  "davinci/vize_l1_to_l2/src/native_file/selected_setup/tests/refusal.rs",
   "davinci/vize_l1_to_l2/tests/attribute_name_roundtrip.rs",
   "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs",
   "davinci/vize_l1_to_l2/tests/cfg_fact_group.rs",
   "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
   "davinci/vize_l1_to_l2/tests/emit_comments.rs",
   "davinci/vize_l1_to_l2/tests/emit_prop_line_comments.rs",
+  "davinci/vize_l1_to_l2/tests/if_facts_aliases.rs",
   "davinci/vize_l1_to_l2/tests/native_if_key_modes.rs",
   "davinci/vize_l1_to_l2/tests/pug_lowering.rs",
+  "davinci/vize_l1_to_l2/tests/pug_lowering/include_cycles.rs",
   "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs",
   "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs",
   "docs/davinci/plan/storage-inventory.tsv"
@@ -316,6 +328,431 @@ const AFFECTED: AffectedSource[] = [
         "ignored": false
       }
     ]
+  },
+  {
+    "source": "davinci/vize_l0/src/config/document/tests.rs",
+    "package": "vize_l0",
+    "binary": "vize_l0",
+    "prefix": "config::document::tests::",
+    "tests": [
+      {
+        "name": "config::document::tests::formatter_entry_ignores_exclude_override_filters_from_discovery",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::entry_override_presence_preserves_invalid_null_rejection",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::formatter_exclusions_are_ordered_and_do_not_change_global_ignores",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::document_retains_only_host_observed_dependency_paths",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::document_projects_only_documented_compiler_whitespace_modes",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::document_projects_compiler_ssr",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::document_ignores_non_string_whitespace_without_losing_other_compiler_fields",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::document_projects_aliases_and_editor_flags_without_host_state",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::document_retains_declaration_order_and_entry_base_paths",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::document_projects_compiler_entries_in_declaration_order",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::formatter_preset_assigns_options_that_the_config_does_not_write",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::formatter_profile_falls_back_to_the_legacy_alias_and_refuses_unknown_presets",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::compact_formatter_preset_is_typed_and_authored_options_win",
+        "ignored": false
+      },
+      {
+        "name": "config::document::tests::documentation_formatter_preset_is_typed_and_authored_options_win",
+        "ignored": false
+      }
+    ]
+  },
+  {
+    "source": "davinci/vize_l0/src/config/model/linter_rule_options/define_macros_order/tests.rs",
+    "package": "vize_l0",
+    "binary": "vize_l0",
+    "prefix": "config::model::linter_rule_options::define_macros_order::tests::",
+    "tests": [
+      {
+        "name": "config::model::linter_rule_options::define_macros_order::tests::expose_last_defaults_and_old_serialization_are_preserved",
+        "ignored": false
+      },
+      {
+        "name": "config::model::linter_rule_options::define_macros_order::tests::supported_boolean_does_not_admit_unknown_keys_bad_types_or_conflicting_order",
+        "ignored": false
+      },
+      {
+        "name": "config::model::linter_rule_options::define_macros_order::tests::define_macros_order_options_validate_and_merge",
+        "ignored": false
+      }
+    ]
+  },
+  {
+    "source": "davinci/vize_l0/src/config/model/linter_rule_options/esquery/tests.rs",
+    "package": "vize_l0",
+    "binary": "vize_l0",
+    "prefix": "config::model::linter_rule_options::esquery::tests::",
+    "tests": [
+      {
+        "name": "config::model::linter_rule_options::esquery::tests::parses_the_supported_subset",
+        "ignored": false
+      },
+      {
+        "name": "config::model::linter_rule_options::esquery::tests::builds_relations_left_to_right",
+        "ignored": false
+      },
+      {
+        "name": "config::model::linter_rule_options::esquery::tests::anchors_relative_has_arguments_at_the_subject",
+        "ignored": false
+      }
+    ]
+  },
+  {
+    "source": "davinci/vize_l0/src/config/model/linter_rule_options/v_bind_style.rs",
+    "package": "vize_l0",
+    "binary": "vize_l0",
+    "prefix": "config::model::linter_rule_options::v_bind_style::tests::",
+    "tests": [
+      {
+        "name": "config::model::linter_rule_options::v_bind_style::tests::the_style_and_the_upstream_tuple_are_read",
+        "ignored": false
+      },
+      {
+        "name": "config::model::linter_rule_options::v_bind_style::tests::a_tagged_style_object_requires_exactly_one_key",
+        "ignored": false
+      },
+      {
+        "name": "config::model::linter_rule_options::v_bind_style::tests::invalid_style_strings_keep_the_original_enum_error_position",
+        "ignored": false
+      },
+      {
+        "name": "config::model::linter_rule_options::v_bind_style::tests::every_accepted_shape_serializes_back_to_itself",
+        "ignored": false
+      },
+      {
+        "name": "config::model::linter_rule_options::v_bind_style::tests::a_refused_style_is_located_at_its_authored_value",
+        "ignored": false
+      },
+      {
+        "name": "config::model::linter_rule_options::v_bind_style::tests::a_later_layer_replaces_the_whole_option",
+        "ignored": false
+      },
+      {
+        "name": "config::model::linter_rule_options::v_bind_style::tests::shapes_outside_the_string_and_the_tuple_are_refused",
+        "ignored": false
+      }
+    ]
+  },
+  {
+    "source": "davinci/vize_l0/src/ts_emit.rs",
+    "package": "vize_l0",
+    "binary": "vize_l0",
+    "prefix": "ts_emit::tests::",
+    "tests": [
+      {
+        "name": "ts_emit::tests::static_text_braces_and_dollars_stay_literal",
+        "ignored": false
+      },
+      {
+        "name": "ts_emit::tests::integers_skip_the_formatter",
+        "ignored": false
+      },
+      {
+        "name": "ts_emit::tests::ts_tokens_print_a_slot_alias",
+        "ignored": false
+      },
+      {
+        "name": "ts_emit::tests::display_hole_is_the_slow_path",
+        "ignored": false
+      },
+      {
+        "name": "ts_emit::tests::hole_lengths_match_the_written_bytes",
+        "ignored": false
+      }
+    ]
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/src/dialect/vue/lower/frozen.rs",
+    "package": "vize_l1_to_l2",
+    "binary": "vize_l1_to_l2",
+    "prefix": "lower::frozen::tests::",
+    "tests": [
+      {
+        "name": "lower::frozen::tests::absent_and_explicit_empty_custody_have_distinct_contracts",
+        "ignored": false
+      },
+      {
+        "name": "lower::frozen::tests::complete_opening_membership_changes_only_the_explicit_owner",
+        "ignored": false
+      },
+      {
+        "name": "lower::frozen::tests::foreign_whole_block_and_nonzero_blocks_refuse_without_tree_mutation",
+        "ignored": false
+      },
+      {
+        "name": "lower::frozen::tests::duplicate_overlapping_out_of_bounds_and_non_frozen_spans_refuse",
+        "ignored": false
+      },
+      {
+        "name": "lower::frozen::tests::non_pre_opening_custody_is_not_an_arbitrary_literal_permission",
+        "ignored": false
+      },
+      {
+        "name": "lower::frozen::tests::explicit_utf8_boundary_and_extra_nonopening_ranges_refuse",
+        "ignored": false
+      }
+    ]
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/src/native_file/selected/tests.rs",
+    "package": "vize_l1_to_l2",
+    "binary": "vize_l1_to_l2",
+    "prefix": "native_file::selected::tests::",
+    "tests": [
+      {
+        "name": "native_file::selected::tests::whole_original_descriptor_and_handler_file_survive_movement_with_full_source",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected::tests::equal_text_foreign_descriptor_or_file_cannot_join_after_internal_mispairing",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected::tests::every_script_role_and_style_sibling_is_refused_before_template_admission",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected::tests::unsupported_profiles_external_custom_and_malformed_envelopes_keep_descriptor_evidence",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected::tests::original_refused_handler_syntax_and_late_header_inputs_remain_owned",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected::tests::root_text_and_interpolation_use_original_visits_and_retained_input",
+        "ignored": false
+      }
+    ]
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
+    "package": "vize_l1_to_l2",
+    "binary": "vize_l1_to_l2",
+    "prefix": "native_file::selected_scoped::tests::",
+    "tests": [
+      {
+        "name": "native_file::selected_scoped::tests::whole_original_style_parser_and_completed_file_survive_movement",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected_scoped::tests::public_join_checks_physical_buffer_and_block_not_descriptor_allocation_identity",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected_scoped::tests::unsupported_css_retains_real_tokens_or_parser_error_without_partial_template",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected_scoped::tests::unsupported_envelope_profiles_keep_descriptor_without_fabricating_css",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected_scoped::tests::nondefault_public_profile_and_uncompleted_file_cannot_grant_scoped_authority",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected_scoped::tests::old_scriptless_setup_and_authored_style_gates_remain_intact",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected_scoped::tests::former_scoped_class_refusal_keeps_original_style_and_completed_class_custody",
+        "ignored": false
+      }
+    ]
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/src/native_file/selected_setup/tests/refusal.rs",
+    "package": "vize_l1_to_l2",
+    "binary": "vize_l1_to_l2",
+    "prefix": "native_file::selected_setup::tests::refusal::",
+    "tests": [
+      {
+        "name": "native_file::selected_setup::tests::refusal::setup_eligibility_refuses_before_any_original_template_node_and_keeps_stock_owner",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected_setup::tests::refusal::omitted_sibling_external_and_profile_refusals_preserve_descriptor_before_program_parse",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected_setup::tests::refusal::late_template_refusal_keeps_original_descriptor_program_and_actual_completed_unit",
+        "ignored": false
+      },
+      {
+        "name": "native_file::selected_setup::tests::refusal::old_scriptless_entry_stays_closed_for_every_setup_spelling",
+        "ignored": false
+      }
+    ]
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/tests/if_facts_aliases.rs",
+    "package": "vize_l1_to_l2",
+    "binary": "integration",
+    "prefix": "if_facts_aliases::",
+    "tests": [
+      {
+        "name": "if_facts_aliases::real_lowering_and_pass_aliases_borrow_the_canonical_fact_type",
+        "ignored": false
+      }
+    ]
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/tests/pug_lowering/include_cycles.rs",
+    "package": "vize_l1_to_l2",
+    "binary": "integration",
+    "prefix": "pug_lowering::include_cycles::",
+    "tests": [
+      {
+        "name": "pug_lowering::include_cycles::direct_branching_cycle_stops_after_two_reads",
+        "ignored": false
+      },
+      {
+        "name": "pug_lowering::include_cycles::indirect_branching_cycle_stops_after_four_reads",
+        "ignored": false
+      },
+      {
+        "name": "pug_lowering::include_cycles::repeated_siblings_are_not_cycles",
+        "ignored": false
+      }
+    ]
+  }
+];
+interface PolicyFile { source: string; tests: number; literals: number; literalSha256: string; productionSha256: string | null }
+const POLICY_FILES: PolicyFile[] = [
+  {
+    "source": "davinci/vize_l0/src/config/document/tests.rs",
+    "tests": 14,
+    "literals": 122,
+    "literalSha256": "fe0482dcc8a5a5ef131517998cbfe3c36f2ed2f0624ffb0cc30200efbc9e1482",
+    "productionSha256": null
+  },
+  {
+    "source": "davinci/vize_l0/src/config/model/linter_rule_options/define_macros_order/tests.rs",
+    "tests": 3,
+    "literals": 49,
+    "literalSha256": "bb618ad67ff397446c52d4811e0829150a142634a0762e423a1e7742e6be0c5f",
+    "productionSha256": null
+  },
+  {
+    "source": "davinci/vize_l0/src/config/model/linter_rule_options/esquery/tests.rs",
+    "tests": 3,
+    "literals": 34,
+    "literalSha256": "605ae529c2cafe16d3925d1304ccc61aa1ccd7105e8c51822df9880e295fbe4a",
+    "productionSha256": null
+  },
+  {
+    "source": "davinci/vize_l0/src/config/model/linter_rule_options/v_bind_style.rs",
+    "tests": 7,
+    "literals": 60,
+    "literalSha256": "efd44a3fb33c5a1bb074eefd2efa421d5eab2257d601d0ea783b3c65ab6378da",
+    "productionSha256": "3593d21c3a5806612b33e1287e43661964e36866b0698b98aab208c1920cf201"
+  },
+  {
+    "source": "davinci/vize_l0/src/ts_emit.rs",
+    "tests": 5,
+    "literals": 75,
+    "literalSha256": "2c348713c4e3f7ee4701e739bd6a18b3e57c99a4eaac22de32add7a4074458f1",
+    "productionSha256": "83518c9350f9c923995231ceb815a93c5a6115fea6ff8c60aa994db8f778229d"
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/src/dialect/vue/lower/frozen.rs",
+    "tests": 6,
+    "literals": 21,
+    "literalSha256": "a56af7999434882daf83de525c59cc927b877cd0eee3bb5f6d0d7093e7d807f2",
+    "productionSha256": "8e46cc31a5f35575a7d3ac1789a11e9cc55d5b9755cb2158dded7fab51afc420"
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/src/native_file/selected/tests.rs",
+    "tests": 6,
+    "literals": 32,
+    "literalSha256": "21cee694e8dd572e1ece8dde10da23b38ae5855c1f126229b275e0a27d6550af",
+    "productionSha256": null
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
+    "tests": 7,
+    "literals": 39,
+    "literalSha256": "bf838f6447647f837a35c18efeeebc046004fd3e39fc0429dad61c09889bb580",
+    "productionSha256": null
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/src/native_file/selected_setup/tests/refusal.rs",
+    "tests": 4,
+    "literals": 32,
+    "literalSha256": "5a6d1c0fdf6480bccc5c559dfa43a19082414df87652176597d54168773a6b2a",
+    "productionSha256": null
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+    "tests": 2,
+    "literals": 15,
+    "literalSha256": "9f320e6e9e32bdf9c1b39959180c2b9254983df31f6ec7be0cc07d45c763c832",
+    "productionSha256": null
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/tests/if_facts_aliases.rs",
+    "tests": 1,
+    "literals": 18,
+    "literalSha256": "36728589bfa896d924d35f1a894be77e4d2c97def1750b0ad8a893cedd0a2d7f",
+    "productionSha256": null
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/tests/pug_lowering/include_cycles.rs",
+    "tests": 3,
+    "literals": 21,
+    "literalSha256": "7bf640e0e5b93afe4e787294bad04a80decc129a69dfdd8ad9425d7da447289b",
+    "productionSha256": null
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs",
+    "tests": 5,
+    "literals": 36,
+    "literalSha256": "18a5c74d2a5fddf94b477e3c747e4f80a62cf132301f50ede0c4b41926e80593",
+    "productionSha256": null
+  },
+  {
+    "source": "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs",
+    "tests": 4,
+    "literals": 37,
+    "literalSha256": "a21b8312c2a34ea83ba0ffeafae37d16927df01350412543e2d2d4c88a5908ae",
+    "productionSha256": null
   }
 ];
 function object(value: unknown): Record<string, unknown> { assert(value !== null && typeof value === "object" && !Array.isArray(value)); return value as Record<string, unknown>; }
@@ -504,6 +941,47 @@ function testDeclarations(tests: SourceTest[]): { name: string; attributes: stri
   return tests.map(({ name, attributes, ignored }) => ({ name, attributes, ignored }));
 }
 
+function libraryModuleRoute(source: string, affected: AffectedSource, paths: ReadonlySet<string>): string[] {
+  assert.equal(affected.binary, affected.package);
+  assert(affected.package === "vize_l0" || affected.package === "vize_l1_to_l2");
+  assert(affected.prefix.endsWith("::"));
+  const segments = affected.prefix.slice(0, -2).split("::");
+  let directory = `davinci/${affected.package}/src`;
+  let owner = directory + "/lib.rs";
+  const route: string[] = [];
+  for (const [index, segment] of segments.entries()) {
+    assert(/^[a-z_]+$/.test(segment));
+    let declarations: RegExpMatchArray[] = [];
+    const seen = new Set<string>();
+    while (declarations.length === 0) {
+      assert(!seen.has(owner), "cyclic module include while proving a test prefix"); seen.add(owner);
+      const raw = readText(join(source, owner));
+      declarations = [...rustLex(raw).masked.matchAll(new RegExp(`^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?mod ${segment}\\s*([;{])`, "gm"))];
+      if (declarations.length !== 0) break;
+      const includes = [...raw.matchAll(/^include!\("([^"\n]+)"\);$/gm)];
+      assert.equal(includes.length, 1, `missing actual library module ${owner}::${segment}`);
+      const relative = includes[0]?.[1]; assert(relative);
+      const included = join(dirname(owner), relative);
+      assert(paths.has(included), "module include escaped the pinned source tree");
+      route.push(`${owner} -> include ${included}`);
+      owner = included;
+    }
+    assert.equal(declarations.length, 1, `ambiguous library module ${owner}::${segment}`);
+    const kind = declarations[0]?.[1]; assert(kind);
+    route.push(`${owner} -> mod ${segment}`);
+    if (kind === "{") {
+      assert.equal(index, segments.length - 1, "only the final test module may be inline");
+      assert.equal(owner, affected.source, "inline test prefix escaped its actual source");
+      return route;
+    }
+    directory += "/" + segment;
+    owner = paths.has(directory + ".rs") ? directory + ".rs" : directory + "/mod.rs";
+    assert(paths.has(owner), "test module has no pinned source file");
+  }
+  assert.equal(owner, affected.source, "library test prefix escaped its actual source");
+  return route;
+}
+
 async function main(): Promise<void> {
   if (process.argv.includes("--protocol-controls")) { console.log(JSON.stringify(protocolControls(), null, 2)); return; }
   const preflightOnly = process.argv.includes("--preflight-only");
@@ -565,18 +1043,19 @@ async function main(): Promise<void> {
     writeJson(join(out, "unchanged-locks.json"), locksAfter);
     writeJson(join(out, "unchanged-cargo-manifests.json"), manifestsAfter);
     const changed = git("changed-paths", ["diff", "--no-renames", "--name-only", "-z", BASE, HEAD]).split("\0").filter(Boolean).sort();
-    assert.deepEqual(changed, [...ALLOWED].sort(), "product diff escaped the 23 reviewed paths");
-    git("mechanical-parent-ancestor", ["merge-base", "--is-ancestor", MECHANICAL_PARENT, HEAD]);
-    const mechanicalChanges = git("mechanical-import-paths", ["diff", "--name-only", "-z", MECHANICAL_PARENT, HEAD]).split("\0").filter(Boolean).sort();
+    assert.deepEqual(changed, [...ALLOWED].sort(), "product diff escaped the 34 reviewed paths");
+    assert.equal(git("policy-parent", ["rev-parse", `${HEAD}^`]).trim(), POLICY_PARENT);
+    git("mechanical-parent-ancestor", ["merge-base", "--is-ancestor", MECHANICAL_PARENT, POLICY_PARENT]);
+    const mechanicalChanges = git("mechanical-import-paths", ["diff", "--name-only", "-z", MECHANICAL_PARENT, POLICY_PARENT]).split("\0").filter(Boolean).sort();
     assert.deepEqual(mechanicalChanges, [...MECHANICAL_IMPORT_FILES].sort());
     receipt.mechanicalImportRepair = MECHANICAL_IMPORT_FILES.map((path, index) => {
       const original = git(`mechanical-import-source-${index}`, ["show", `${MECHANICAL_PARENT}:${path}`]);
-      const actual = readText(join(source, path));
+      const actual = git(`mechanical-import-head-${index}`, ["show", `${POLICY_PARENT}:${path}`]);
       const originalTests = rustTests(original), actualTests = rustTests(actual);
       assert.deepEqual(actualTests, originalTests, `mechanical import repair changed a test body/attribute: ${path}`);
       const literals = rustLex(original).literals;
       assert.deepEqual(rustLex(actual).literals, literals, `mechanical import repair changed literal tokens: ${path}`);
-      return { path, parent: MECHANICAL_PARENT, tests: testDeclarations(actualTests), testBodySha256: sha256(JSON.stringify(actualTests)), literalTokensSha256: sha256(JSON.stringify(literals)) };
+      return { path, parent: MECHANICAL_PARENT, head: POLICY_PARENT, tests: testDeclarations(actualTests), testBodySha256: sha256(JSON.stringify(actualTests)), literalTokensSha256: sha256(JSON.stringify(literals)) };
     });
     writeFileSync(join(out, "product.patch"), git("product-diff", ["diff", "--binary", "--no-renames", BASE, HEAD, "--", ...ALLOWED]));
     const indexDirectory = mkdtempSync(join(out, `${phase}-inverse-index-`));
@@ -603,6 +1082,32 @@ async function main(): Promise<void> {
       return { path, baseBlob: baseBlobs.get(path)?.blob ?? null, headBlob: entry.blob, sha256: sha256(readFileSync(join(source, path))) };
     });
     receipt.preflight = { baseTree, headTree, changed, lockCount: 48, cargoManifestCount: 77, sourceFiles };
+    const policyPaths = git("policy-paths", ["diff", "--name-only", "-z", POLICY_PARENT, HEAD]).split("\0").filter(Boolean).sort();
+    assert.deepEqual(policyPaths, POLICY_FILES.map((file) => file.source).sort(), "bounded test-policy repair escaped its 14 files");
+    let policyTests = 0, policyLiterals = 0;
+    const policyRows = POLICY_FILES.map((file, index) => {
+      const original = git(`policy-source-${index}`, ["show", `${POLICY_PARENT}:${file.source}`]);
+      const actual = readText(join(source, file.source));
+      const oldLex = rustLex(original), newLex = rustLex(actual);
+      const oldTests = rustTests(original, oldLex), newTests = rustTests(actual, newLex);
+      assert.deepEqual(testDeclarations(newTests), testDeclarations(oldTests), `policy repair changed test names/attributes: ${file.source}`);
+      assert.equal(oldTests.length, file.tests); assert(oldTests.every((test) => !test.ignored));
+      assert.deepEqual(newLex.literals, oldLex.literals, `policy repair changed literal tokens: ${file.source}`);
+      assert.equal(oldLex.literals.length, file.literals);
+      assert.equal(sha256(JSON.stringify(newLex.literals)), file.literalSha256, "reviewed literal receipt changed");
+      if (file.productionSha256 !== null) {
+        const oldBoundary = original.indexOf("#[cfg(test)]"), newBoundary = actual.indexOf("#[cfg(test)]");
+        assert(oldBoundary >= 0 && newBoundary >= 0);
+        const oldProduction = original.slice(0, oldBoundary), newProduction = actual.slice(0, newBoundary);
+        assert.equal(newProduction, oldProduction, `production prefix changed: ${file.source}`);
+        assert.equal(sha256(newProduction), file.productionSha256, "reviewed production prefix changed");
+      }
+      policyTests += oldTests.length; policyLiterals += oldLex.literals.length;
+      return { ...file, tests: testDeclarations(newTests), sourceSha256: sha256(actual) };
+    });
+    assert.equal(policyRows.length, 14); assert.equal(policyTests, 70); assert.equal(policyLiterals, 591);
+    receipt.testPolicyRepair = { parent: POLICY_PARENT, paths: policyPaths, tests: policyTests, ignored: 0, literalTokens: policyLiterals, files: policyRows };
+    writeJson(join(out, `${phase}-test-policy-repair.json`), receipt.testPolicyRepair);
     const testsPrefix = "davinci/vize_l1_to_l2/tests/";
     const oldTestEntries = before.filter((entry) => entry.path.startsWith(testsPrefix));
     const newTestEntries = after.filter((entry) => entry.path.startsWith(testsPrefix));
@@ -640,6 +1145,7 @@ async function main(): Promise<void> {
     receipt.testSourceInvariance = { totalSourceTests, ignoredSourceTests, literalTokens, fixtureFiles: fixtureRows.length, files: testSourceRows, fixtures: fixtureRows };
     writeJson(join(out, `${phase}-test-source-invariance.json`), receipt.testSourceInvariance);
     const affectedRows: unknown[] = [];
+    const pinnedPaths = new Set(after.map((entry) => entry.path));
     for (const affected of AFFECTED) {
       const actual = sourceTests.get(affected.source) ?? rustTests(readText(join(source, affected.source)));
       const baseline = oldSourceTests.get(affected.source) ?? rustTests(git(`baseline-affected-${affectedRows.length}`, ["show", `${BASE}:${affected.source}`]));
@@ -659,6 +1165,9 @@ async function main(): Promise<void> {
         }
         assert.equal(parent, affected.source, "test module projection escaped its actual source");
       }
+      const libraryRoute = affected.binary === affected.package
+        ? libraryModuleRoute(source, affected, pinnedPaths)
+        : null;
       if (affected.binary === "hash_domains") {
         const capture = actual.find((test) => test.name === "observe_pending_hash_domain_vectors");
         const originalCapture = baseline.find((test) => test.name === "observe_pending_hash_domain_vectors");
@@ -667,11 +1176,12 @@ async function main(): Promise<void> {
         receipt.ignoredHashCapture = { name: capture.name, ignored: true, executed: false, sourceSha256: sha256(capture.source) };
         writeFileSync(join(out, "unchanged-ignored-hash-capture.rs.txt"), capture.source);
       }
-      affectedRows.push({ ...affected, sourceTests: declared });
+      affectedRows.push({ ...affected, sourceTests: declared, libraryRoute });
     }
     const affectedTests = AFFECTED.flatMap((affected) => affected.tests);
-    assert.equal(affectedTests.length, 41); assert.equal(affectedTests.filter((test) => !test.ignored).length, 40);
-    assert.equal(AFFECTED.filter((row) => row.binary === "integration").flatMap((row) => row.tests).length, 33);
+    assert.equal(affectedTests.length, 100); assert.equal(affectedTests.filter((test) => !test.ignored).length, 99);
+    assert.equal(AFFECTED.filter((row) => row.binary === "integration").flatMap((row) => row.tests).length, 37);
+    assert.equal(AFFECTED.filter((row) => row.binary === row.package).flatMap((row) => row.tests).length, 55);
     receipt.affectedSourceTests = affectedRows;
     writeJson(join(out, `${phase}-affected-source-tests.json`), affectedRows);
     const names = new Map<string, string[]>();
@@ -685,16 +1195,30 @@ async function main(): Promise<void> {
     }
     receipt.focusedSourceTests = Object.fromEntries(names);
     const expectedExecutions = new Set<string>();
+    const originalExecutions = new Set<string>();
     for (const focus of FOCUSED) {
       const selected = names.get(focus.label); assert(selected);
-      for (const name of selected) expectedExecutions.add(`${focus.binary}::${name}`);
+      for (const name of selected) {
+        expectedExecutions.add(`${focus.binary}::${name}`);
+        originalExecutions.add(`${focus.binary}::${name}`);
+      }
     }
-    for (const affected of AFFECTED) for (const test of affected.tests) {
-      if (!test.ignored) expectedExecutions.add(`${affected.binary}::${test.name}`);
+    for (const [index, affected] of AFFECTED.entries()) for (const test of affected.tests) {
+      if (test.ignored) continue;
+      expectedExecutions.add(`${affected.binary}::${test.name}`);
+      if (index < 12) originalExecutions.add(`${affected.binary}::${test.name}`);
+    }
+    const policyExecutions = new Set<string>();
+    for (const file of POLICY_FILES) {
+      const affected = AFFECTED.find((row) => row.source === file.source); assert(affected);
+      for (const test of affected.tests) { assert(!test.ignored); policyExecutions.add(`${affected.binary}::${test.name}`); }
     }
     assert.equal(FOCUSED.reduce((count, focus) => count + focus.count, 0), 23);
-    assert.equal(expectedExecutions.size, 59);
-    receipt.testScope = { leaf: 19, affected: 40, overlappingExpressionGuardTests: 4, additionalExactCases: 36, totalUniqueExecutions: 59, buildBinaries: 6, expectedExecutions: [...expectedExecutions].sort() };
+    assert.equal(originalExecutions.size, 59); assert.equal(policyExecutions.size, 70);
+    assert.equal([...policyExecutions].filter((test) => originalExecutions.has(test)).length, 11);
+    assert.equal(expectedExecutions.size, 118);
+    assert.deepEqual([...expectedExecutions].sort(), [...new Set([...originalExecutions, ...policyExecutions])].sort());
+    receipt.testScope = { leaf: 19, originalAffected: 40, policyAffected: 70, overlappingPolicyTests: 11, originalUniqueExecutions: 59, affected: 99, overlappingExpressionGuardTests: 4, additionalExactCases: 95, totalUniqueExecutions: 118, buildBinaries: 6, expectedExecutions: [...expectedExecutions].sort() };
     const controls = protocolControls(join(out, `${phase}-raw-protocol-control`));
     receipt.protocolControls = controls;
     writeJson(join(out, "protocol-controls.json"), controls);
@@ -763,7 +1287,7 @@ async function main(): Promise<void> {
         assert.equal(new Set(listed).size, listed.length, "duplicate binary test names");
         additionalLists.set(affected.binary, listed);
       }
-      const directModule = affected.binary === "integration"
+      const directModule = affected.prefix !== ""
         ? listed.filter((name) => name.startsWith(affected.prefix) && !name.slice(affected.prefix.length).includes("::"))
         : listed;
       assert.deepEqual(directModule, affected.tests.map((test) => test.name).sort(), `affected binary/source test scope drift: ${affected.source}`);
@@ -781,9 +1305,9 @@ async function main(): Promise<void> {
         additionalResults.push({ source: affected.source, binary: affected.binary, argv, executed }); save();
       }
     }
-    assert.equal(additionalResults.length, 36);
+    assert.equal(additionalResults.length, 95);
     assert.deepEqual([...executedTests].sort(), [...expectedExecutions].sort());
-    assert.equal(executedTests.size, 59);
+    assert.equal(executedTests.size, 118);
     receipt.executedTests = [...executedTests].sort(); save();
     const runtime = validateRuntimeVectors(parse(readText(vectorsPath)));
     receipt.rustGeneratedRuntime = { ...runtime, packetSha256: sha256(readFileSync(vectorsPath)) };
