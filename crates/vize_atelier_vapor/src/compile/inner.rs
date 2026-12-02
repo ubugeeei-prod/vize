@@ -366,7 +366,7 @@ fn compile_vapor_inner_with_stack<'a, C: CaptureSink>(
     result.error_messages.extend(
         side_effect_diagnostics
             .into_iter()
-            .map(|error| error.message.into()),
+            .map(|error| error.message),
     );
     result.warning_messages = transform_warnings;
     capture.finish(|| {

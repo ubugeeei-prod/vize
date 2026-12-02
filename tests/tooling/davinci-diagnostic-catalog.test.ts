@@ -264,7 +264,28 @@ export function renderCaseNames(): string[] {
 
 /** `=== <code>` headers of one locale's explain snapshot, in order. */
 function explainCodes(locale: string): string[] {
-  return read("crates", "vize", "src", "commands", "explain", "snapshots", `${locale}.txt`)
+  const historical = read(
+    "crates",
+    "vize",
+    "src",
+    "commands",
+    "explain",
+    "snapshots",
+    `${locale}.txt`,
+  );
+  const added = read(
+    "tests",
+    "_fixtures",
+    "differential",
+    "compiler",
+    "vapor-side-effect-tags",
+    `explain-${locale}.txt`,
+  );
+  return historical
+    .replace(
+      "=== compiler/incorrectly-closed-comment\n",
+      `${added}=== compiler/incorrectly-closed-comment\n`,
+    )
     .split("\n")
     .filter((line) => line.startsWith("=== "))
     .map((line) => line.slice(4));

@@ -3,8 +3,6 @@
 #![expect(
     clippy::disallowed_macros,
     clippy::disallowed_types,
-    clippy::expect_used,
-    clippy::indexing_slicing,
     reason = "regression compares complete compiler results and source diagnostics"
 )]
 
