@@ -42,7 +42,6 @@ pub(super) enum MarkupElementInner<'a> {
         element: &'a vize_l1::markup::Element<'a>,
         doc: &'a L2Markup<'a>,
         region: &'a [vize_l2::op::Op<'a>],
-        span: vize_l0::Span,
     },
 }
 
@@ -109,13 +108,11 @@ impl<'a> MarkupElement<'a> {
         element: &'a vize_l1::markup::Element<'a>,
         doc: &'a L2Markup<'a>,
         region: &'a [vize_l2::op::Op<'a>],
-        span: vize_l0::Span,
     ) -> Self {
         Self::from_inner(MarkupElementInner::L2Carrier {
             element,
             doc,
             region,
-            span,
         })
     }
 

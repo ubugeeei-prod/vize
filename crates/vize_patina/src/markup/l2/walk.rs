@@ -26,10 +26,9 @@ pub(in crate::markup) fn scope_region<'a>(
     region: &'a [Op<'a>],
 ) -> L2Step<'a> {
     match doc.unwrapped_carrier(span, region) {
-        Some(carrier) => L2Step::Element(
-            MarkupElement::from_l2_carrier(carrier, doc, region, span),
-            region,
-        ),
+        Some(carrier) => {
+            L2Step::Element(MarkupElement::from_l2_carrier(carrier, doc, region), region)
+        }
         None => L2Step::Region(region),
     }
 }
