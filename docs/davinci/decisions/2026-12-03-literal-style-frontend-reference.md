@@ -1,5 +1,23 @@
 # Literal style frontend producer and focused reference protocol
 
+The next consolidated observer requires the selected detached POSIX process
+group to drain before accepting direct-child exit zero. It waits at most one
+second within the work deadline; a remaining group triggers a cleanup request
+and refusal, never promoted success or a universal descendant-termination
+claim. The new delayed-writer control retains direct status zero while the
+owner refuses that process. Outer watchdog fallback still leaves failed or
+incomplete evidence and may have unknown child terminal outcome.
+
+Final source evidence now runs in `finally`, including a full tracked and
+untracked Git status, original commit/tree, canonical full-index Myers diff,
+and the complete raw bytes/hashes or explicit read failures for every one of
+the four locks. It preserves the original work error. A successful result is
+written only after all final source checks pass. The read-only finalization
+budget is two minutes within the existing packaging allocation; it does not
+resume work or increase the 60-minute job deadline. Source preflight inverses
+also use explicit full-index Myers output, retaining the prior host's actual
+abbreviated inverse as historical evidence.
+
 The corrected [run 46981152664](https://github.com/ubugeeei-prod/vize/actions/runs/46981152664)
 retained thirteen ordinary passing tests and the named compile-fail passing
 test. It nevertheless failed because the consumer expected one Rustdoc
@@ -252,11 +270,12 @@ Only that metadata context receives its owning
 `creusot-std@0.14.0` path package at that checkout; an unlocked registry or
 foreign path substitute fails. No Nix or Creusot compiler build is needed.
 
-Seven Node driver tests pass locally under the actual Node 24.14 owner: a complete
+Nine Node driver tests pass locally under the actual Node 24.14 owner: a complete
 frozen packet, malformed/altered contracts, and raw invalid-UTF-8 failure
 custody, partial capture preservation with the real nonzero status, partial
 timeout output/capture with actual status and absolute bounds, exact Rustdoc
-groups/named-test and negative controls, and exact
+groups/named-test and negative controls, delayed-writer descendant refusal,
+finally-retained clean/dirty/missing source-lock controls, and exact
 metadata counts/pin19/Creusot path checks. Strict TypeScript checks, Rustfmt, the generated workflow's
 actionlint 1.7.12 validation and a fresh independent reference replay pass.
 

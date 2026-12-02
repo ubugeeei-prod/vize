@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { fixtures, orderedRules } from "./literal-style-inputs.ts";
 import { expectedCapture } from "./literal-style-expectations.ts";
 import { metadataCounts, validateMetadata, verifyCreusot } from "./literal-style-creusot.ts";
+import { withFinalSource } from "./literal-style-final-source.ts";
 import {
   array,
   boolean,
@@ -104,7 +105,7 @@ function sourceGuard(source: string, artifacts: string): Json {
       throw new Error(`Owning production source changed: ${name}`);
   const inverse = run(
     "git",
-    ["diff", "--binary", "HEAD", productionSource],
+    ["diff", "--binary", "--full-index", "--diff-algorithm=myers", "HEAD", productionSource],
     source,
     artifacts,
     "full-inverse",
@@ -332,6 +333,24 @@ async function main(): Promise<void> {
     hardJobMinutes: 60,
     minimumPackagingMinutes: 9,
   });
+  const work = () => execute(mode, source, artifacts);
+  const result =
+    mode === "correctness"
+      ? await withFinalSource(work, source, artifacts, {
+          sourceSha: process.env.VIZE_LITERAL_SOURCE_SHA ?? "",
+          sourceTree: process.env.VIZE_LITERAL_SOURCE_TREE ?? "",
+        })
+      : await work();
+  writeJson(
+    join(artifacts, mode === "correctness" ? "result.json" : "reference-result.json"),
+    result,
+  );
+}
+async function execute(
+  mode: "references" | "correctness",
+  source: string,
+  artifacts: string,
+): Promise<Json> {
   const sourceState = mode === "correctness" ? sourceGuard(source, artifacts) : null;
   const frozen = join(source, frozenPath);
   const bundleBytes = readFileSync(join(frozen, "bundle.json"));
@@ -406,21 +425,20 @@ async function main(): Promise<void> {
   );
   const guardText = decode(guardBytes);
   if (
-    !/^# tests 7$/m.test(guardText) ||
-    !/^# pass 7$/m.test(guardText) ||
+    !/^# tests 9$/m.test(guardText) ||
+    !/^# pass 9$/m.test(guardText) ||
     !/^# fail 0$/m.test(guardText) ||
     !/^# skipped 0$/m.test(guardText)
   )
     throw new Error("Exact driver guard test counts required");
   if (mode === "references") {
-    writeJson(join(artifacts, "reference-result.json"), {
+    return json({
       schema: "vize-literal-style-reference-replay-v1",
       bundleSha256: sha(bundleBytes),
       providerRows: 9,
       nativeExpectedRows: 46,
       nativeExecuted: false,
     });
-    return;
   }
   const capturePath = join(artifacts, "native-capture.raw.json");
   const environment = {
@@ -551,21 +569,7 @@ async function main(): Promise<void> {
   }
   assert.equal(positive, 9);
   assert.equal(capturedRows.length - positive, 37);
-  verifyLocks(source);
-  assert.equal(
-    decode(
-      run(
-        "git",
-        ["status", "--porcelain", "--untracked-files=no"],
-        source,
-        artifacts,
-        "final-source-status",
-      ),
-    ),
-    "",
-    "final owning source status",
-  );
-  writeJson(join(artifacts, "result.json"), {
+  return json({
     schema: "vize-literal-style-correctness-v1",
     source: sourceState,
     bundleSha256: sha(bundleBytes),
@@ -584,7 +588,8 @@ async function main(): Promise<void> {
     ordinaryTestPasses: 13,
     compileFailPasses: 1,
     existingIgnored: 3,
-    driverGuardPasses: 7,
+    driverGuardPasses: 9,
+    finalSourceStateFile: "final-source-state.json",
     fallbackCount: 0,
     performanceQualified: false,
     defaultChanged: false,

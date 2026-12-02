@@ -195,7 +195,7 @@ export function run(
     );
   const terminal = keys(
     readJson(childStatusPath),
-    ["status", "signal", "spawnError", "timedOut"],
+    ["status", "signal", "spawnError", "timedOut", "groupDrained", "forcedCleanup", "groupError"],
     "child terminal status",
   );
   const status = terminal.status === null ? null : integer(terminal.status, "child exit status");
@@ -203,12 +203,19 @@ export function run(
   const spawnError =
     terminal.spawnError === null ? null : string(terminal.spawnError, "child spawn error");
   const timedOut = boolean(terminal.timedOut, "child timed out");
+  const groupDrained = boolean(terminal.groupDrained, "owned process group drained");
+  const forcedCleanup = boolean(terminal.forcedCleanup, "group required forced cleanup");
+  const groupError =
+    terminal.groupError === null ? null : string(terminal.groupError, "group drain error");
   writeJson(join(custody, `${name}.status.json`), {
     ...ownerStatus,
     status,
     signal,
     spawnError,
     timedOut,
+    groupDrained,
+    forcedCleanup,
+    groupError,
   });
   if (
     result.error ||
@@ -217,7 +224,10 @@ export function run(
     spawnError !== null ||
     status !== 0 ||
     signal !== null ||
-    timedOut
+    timedOut ||
+    !groupDrained ||
+    forcedCleanup ||
+    groupError !== null
   )
     throw new Error(`${name}: process failed; inspect retained raw bytes/status`);
   return stdout;

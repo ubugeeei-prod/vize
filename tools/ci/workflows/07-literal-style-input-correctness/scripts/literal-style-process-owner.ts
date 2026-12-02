@@ -15,8 +15,50 @@ const cwd = string(request.cwd, "working directory");
 const deadline = integer(request.deadline, "absolute child deadline");
 const statusPath = string(request.childStatusPath, "terminal status path");
 const startedPath = string(request.childStartedPath, "started path");
+async function drainGroup(pid: number | undefined): Promise<{
+  groupDrained: boolean;
+  forcedCleanup: boolean;
+  groupError: string | null;
+}> {
+  if (pid === undefined) return { groupDrained: true, forcedCleanup: false, groupError: null };
+  const until = Math.min(deadline, Date.now() + 1000);
+  while (true) {
+    try {
+      process.kill(-pid, 0);
+    } catch (error: unknown) {
+      if (error instanceof Error && "code" in error && error.code === "ESRCH")
+        return { groupDrained: true, forcedCleanup: false, groupError: null };
+      return {
+        groupDrained: false,
+        forcedCleanup: false,
+        groupError: error instanceof Error ? error.message : String(error),
+      };
+    }
+    if (Date.now() >= until) {
+      let groupError: string | null = null;
+      try {
+        process.kill(-pid, "SIGKILL");
+      } catch (error: unknown) {
+        if (!(error instanceof Error) || !("code" in error) || error.code !== "ESRCH")
+          groupError = error instanceof Error ? error.message : String(error);
+      }
+      // A forced cleanup is refusal even if its direct parent had exit zero.
+      // No claim that every descendant was observed terminating follows.
+      return { groupDrained: false, forcedCleanup: true, groupError };
+    }
+    await new Promise<void>((resolve) => setTimeout(resolve, 10));
+  }
+}
 if (Date.now() >= deadline) {
-  writeJson(statusPath, { status: null, signal: null, spawnError: null, timedOut: true });
+  writeJson(statusPath, {
+    status: null,
+    signal: null,
+    spawnError: null,
+    timedOut: true,
+    groupDrained: true,
+    forcedCleanup: false,
+    groupError: null,
+  });
   process.exitCode = 124;
 } else {
   const child = spawn(command, args, { cwd, detached: true, stdio: ["ignore", 1, 2] });
@@ -44,9 +86,14 @@ if (Date.now() >= deadline) {
   child.once("error", (error) => {
     spawnError = error.message;
   });
-  child.once("close", (status, signal) => {
+  child.once("close", async (status, signal) => {
     clearTimeout(timer);
-    writeJson(statusPath, { status, signal, spawnError, timedOut });
-    process.exitCode = timedOut ? 124 : (status ?? 1);
+    const group = await drainGroup(child.pid);
+    writeJson(statusPath, { status, signal, spawnError, timedOut, ...group });
+    process.exitCode = timedOut
+      ? 124
+      : !group.groupDrained || group.forcedCleanup || group.groupError !== null
+        ? 1
+        : (status ?? 1);
   });
 }
