@@ -249,6 +249,7 @@ fn unsupported_type_bindings_and_global_augmentations_expose_the_legacy_false_co
         "namespace Partial { export type Nested = string }",
         "import Partial = require('./not-a-real-native-type-module');",
         "export {}; declare global { type Partial<T> = T }",
+        "declare module 'host' { global { interface Partial<T> { custom: T } } }",
     ] {
         let body = format!("{prefix} type Root = Partial<{{ value: string }}>;");
         let owner = observe(&body);
@@ -281,6 +282,32 @@ fn unsupported_type_bindings_and_global_augmentations_expose_the_legacy_false_co
             "whole known legacy contrast for {prefix}"
         );
     }
+}
+
+#[test]
+fn unsupported_ambient_module_ranges_refuse_utility_authority_without_a_nested_walk() {
+    let ambient = "declare module 'host' { global { interface Partial<T> { custom: T } } }";
+    let body = format!(
+        "{ambient} type Root = Partial<{{ value: string }}>; interface Known {{ own: number }}"
+    );
+    let owner = observe(&body);
+    assert_eq!(owner.scope_issues().len(), 1);
+    assert_eq!(owner.text(owner.scope_issues()[0]), Some(ambient));
+    assert_eq!(
+        owner
+            .scope_bindings()
+            .iter()
+            .map(|row| row.name.as_str())
+            .collect::<alloc::vec::Vec<_>>(),
+        ["Root", "Known"]
+    );
+    let query = owner.query(index(&owner, "Root")).unwrap();
+    assert!(!owner.local_properties(&query, "root").unwrap().complete);
+    let known = owner
+        .local_properties(&owner.query(index(&owner, "Known")).unwrap(), "root")
+        .unwrap();
+    assert!(known.complete);
+    assert_eq!(known.properties[0].name, "own");
 }
 
 #[test]

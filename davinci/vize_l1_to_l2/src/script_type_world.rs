@@ -14,7 +14,7 @@ mod tests;
 use alloc::vec::Vec;
 use oxc_ast::ast::{
     Declaration, ExportDefaultDeclarationKind, Statement, TSInterfaceDeclaration,
-    TSTypeAliasDeclaration, TSTypeParameterDeclaration,
+    TSModuleDeclarationName, TSTypeAliasDeclaration, TSTypeParameterDeclaration,
 };
 use oxc_span::SourceType;
 use vize_l0::{CompactString, Span};
@@ -100,6 +100,16 @@ impl OriginalTypeDeclarations {
                     Some(Declaration::TSTypeAliasDeclaration(decl)) => {
                         observed.alias(decl, TypeDeclarationExport::Named, start);
                     }
+                    Some(Declaration::TSModuleDeclaration(module))
+                        if matches!(module.id, TSModuleDeclarationName::StringLiteral(_)) =>
+                    {
+                        observed
+                            .scope_issues
+                            .push(expression::span(module.span, start));
+                    }
+                    Some(Declaration::TSGlobalDeclaration(global)) => observed
+                        .scope_issues
+                        .push(expression::span(global.span, start)),
                     _ => {}
                 },
                 Statement::ExportDefaultDeclaration(export) => {
@@ -112,6 +122,13 @@ impl OriginalTypeDeclarations {
                 Statement::TSGlobalDeclaration(global) => observed
                     .scope_issues
                     .push(expression::span(global.span, start)),
+                Statement::TSModuleDeclaration(module)
+                    if matches!(module.id, TSModuleDeclarationName::StringLiteral(_)) =>
+                {
+                    observed
+                        .scope_issues
+                        .push(expression::span(module.span, start))
+                }
                 _ => {}
             },
         );
@@ -125,8 +142,8 @@ impl OriginalTypeDeclarations {
     pub fn scope_bindings(&self) -> &[TypeScopeBinding] {
         &self.scope_bindings
     }
-    /// Original ranges whose global augmentation prevents an unbound name
-    /// from proving that a built-in utility is unshadowed.
+    /// Original global/ambient module ranges whose unsupported scope prevents
+    /// an unbound name from proving that a built-in utility is unshadowed.
     pub fn scope_issues(&self) -> &[Span] {
         &self.scope_issues
     }
