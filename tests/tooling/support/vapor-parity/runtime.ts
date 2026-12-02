@@ -1,5 +1,5 @@
 // The Vue release the parity ratchet compares against (`vue-vapor-runtime-supported`,
-// 3.6.0-rc.17), its compilers, and one happy-dom document shared by every case.
+// 3.6.0-rc.11), its compilers, and one happy-dom document shared by every case.
 import { createRequire } from "node:module";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

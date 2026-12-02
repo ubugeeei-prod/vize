@@ -1,6 +1,6 @@
 # Real renderer contracts
 
-This strict matrix runs one authored CRLF/Unicode `Counter`/`App` TSX program through the actual packed ESM and CJS plugin exports under Babel 7.29.7 and 8.0.9. The supported runtime targets are Vue/server-renderer 3.5.44 for VDOM and 3.6.0-rc.17 for experimental Vapor, with real Playwright 1.62.1 Chromium. Four historical 3.6.0-rc.9 rows retain the unsupported ABI frontier; their actual failures and independent positive reference packets remain distinct from functional acceptance.
+This strict matrix runs one authored CRLF/Unicode `Counter`/`App` TSX program through the actual packed ESM and CJS plugin exports under Babel 7.29.7 and 8.0.9. The supported runtime targets are Vue/server-renderer 3.5.44 for VDOM and 3.6.0-rc.11 for experimental Vapor, with real Playwright 1.62.1 Chromium. Four historical 3.6.0-rc.9 rows retain the unsupported ABI frontier; their actual failures and independent positive reference packets remain distinct from functional acceptance.
 
 Install the existing `../hosts/fixtures/babel7` and `babel8` locks, then each of `fixtures/vdom`, `fixtures/vapor-rc9`, and `fixtures/vapor-rc11` with `npm ci --ignore-scripts`. The source Actions owner installs Chromium explicitly; this suite never downloads a browser implicitly. `infrastructure.mjs` checks only actual runtime exports, exact compiler graphs, independent reference SSR and real Babel TypeScript parsing. It loads no packed plugin/native addon or browser and grants no runtime producer credit.
 

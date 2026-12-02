@@ -70,7 +70,7 @@ export const cohorts: readonly Cohort[] = [
   {
     id: "nuxt-vapor",
     install: "live-edits",
-    versions: { nuxt: "4.6.4", vue: "3.6.0-rc.17", ...published },
+    versions: { nuxt: "4.6.4", vue: "3.6.0-rc.11", ...published },
     layers: [project, vapor],
     command: nuxtDev,
     source: "app",
@@ -80,7 +80,7 @@ export const cohorts: readonly Cohort[] = [
   {
     id: "vite-plus",
     install: "live-edits",
-    versions: { "vite-plus": "1.5.0", vue: "3.6.0-rc.17", ...published },
+    versions: { "vite-plus": "1.5.0", vue: "3.6.0-rc.11", ...published },
     layers: [
       ["nuxt/app/components", "src/components"],
       ["nuxt/app/shared.ts", "src/shared.ts"],

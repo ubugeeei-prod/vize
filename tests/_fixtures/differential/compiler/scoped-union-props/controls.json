@@ -51,7 +51,7 @@
     },
     {
       "name": "UnknownFirst",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "ssr",
       "error": {
         "name": "Error",
@@ -60,7 +60,7 @@
     },
     {
       "name": "UnknownFirst",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "dom",
       "error": {
         "name": "Error",
@@ -69,7 +69,7 @@
     },
     {
       "name": "UnknownFirst",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "vapor",
       "error": {
         "name": "Error",
@@ -96,7 +96,7 @@
     },
     {
       "name": "UnknownLast",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "ssr",
       "error": {
         "name": "Error",
@@ -105,7 +105,7 @@
     },
     {
       "name": "UnknownLast",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "dom",
       "error": {
         "name": "Error",
@@ -114,7 +114,7 @@
     },
     {
       "name": "UnknownLast",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "vapor",
       "error": {
         "name": "Error",
@@ -141,7 +141,7 @@
     },
     {
       "name": "Cycle",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "ssr",
       "error": {
         "name": "RangeError",
@@ -150,7 +150,7 @@
     },
     {
       "name": "Cycle",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "dom",
       "error": {
         "name": "RangeError",
@@ -159,7 +159,7 @@
     },
     {
       "name": "Cycle",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "vapor",
       "error": {
         "name": "RangeError",
@@ -186,7 +186,7 @@
     },
     {
       "name": "Nested",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "ssr",
       "error": {
         "name": "Error",
@@ -195,7 +195,7 @@
     },
     {
       "name": "Nested",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "dom",
       "error": {
         "name": "Error",
@@ -204,7 +204,7 @@
     },
     {
       "name": "Nested",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "vapor",
       "error": {
         "name": "Error",
@@ -225,19 +225,19 @@
     },
     {
       "name": "Foreign",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "ssr",
       "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport type { Props } from \"./Foreign\"; type Helper = boolean; \nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Foreign',\n  __ssrInlineRender: true,\n  props: {\n    known: { type: String, required: false },\n    enabled: { type: Boolean, required: false }\n  },\n  setup(__props: any) {\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(__props.known)\n  }</div>`)\n}\n}\n\n})"
     },
     {
       "name": "Foreign",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "dom",
       "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport type { Props } from \"./Foreign\"; type Helper = boolean; \nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Foreign',\n  props: {\n    known: { type: String, required: false },\n    enabled: { type: Boolean, required: false }\n  },\n  setup(__props: any) {\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(__props.known), 1 /* TEXT */))\n}\n}\n\n})"
     },
     {
       "name": "Foreign",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "vapor",
       "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nimport type { Props } from \"./Foreign\"; type Helper = boolean; \nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'Foreign',\n  props: {\n    known: { type: String, required: false },\n    enabled: { type: Boolean, required: false }\n  },\n  setup(__props: any) {\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(__props.known)))\n  return n0\n\n}\n\n})"
     },
@@ -255,19 +255,19 @@
     },
     {
       "name": "Homonym",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "ssr",
       "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport type { A } from \"./A\"; import type { B } from \"./B\"; type Helper = number; \nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Homonym',\n  __ssrInlineRender: true,\n  props: {\n    known: { type: [String, Boolean], required: false }\n  },\n  setup(__props: any) {\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(__props.known)\n  }</div>`)\n}\n}\n\n})"
     },
     {
       "name": "Homonym",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "dom",
       "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport type { A } from \"./A\"; import type { B } from \"./B\"; type Helper = number; \nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Homonym',\n  props: {\n    known: { type: [String, Boolean], required: false }\n  },\n  setup(__props: any) {\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(__props.known), 1 /* TEXT */))\n}\n}\n\n})"
     },
     {
       "name": "Homonym",
-      "provider": "3.6.0-rc.17",
+      "provider": "3.6.0-rc.11",
       "lane": "vapor",
       "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nimport type { A } from \"./A\"; import type { B } from \"./B\"; type Helper = number; \nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'Homonym',\n  props: {\n    known: { type: [String, Boolean], required: false }\n  },\n  setup(__props: any) {\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(__props.known)))\n  return n0\n\n}\n\n})"
     }

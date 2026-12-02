@@ -33,6 +33,18 @@ minimumReleaseAgeExclude = new Listing {
   "hono@4.13.16"
   // First-party native binaries are published by our own release; any version.
   "@vizejs/native-*"
+  "@vue/compiler-core@3.6.0-rc.11"
+  "@vue/compiler-dom@3.6.0-rc.11"
+  "@vue/compiler-sfc@3.6.0-rc.11"
+  "@vue/compiler-ssr@3.6.0-rc.11"
+  "@vue/compiler-vapor@3.6.0-rc.11"
+  "@vue/reactivity@3.6.0-rc.11"
+  "@vue/runtime-core@3.6.0-rc.11"
+  "@vue/runtime-dom@3.6.0-rc.11"
+  "@vue/runtime-vapor@3.6.0-rc.11"
+  "@vue/server-renderer@3.6.0-rc.11"
+  "@vue/shared@3.6.0-rc.11"
+  "vue@3.6.0-rc.11"
 }
 
 patchedDependencies {

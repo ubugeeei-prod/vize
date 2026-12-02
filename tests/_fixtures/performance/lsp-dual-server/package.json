@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "vue": "3.6.0-rc.17"
+    "vue": "3.6.0-rc.11"
   }
 }

@@ -8,7 +8,7 @@ import { Window } from "happy-dom";
 // the historical vue-vapor-runtime alias intentionally still resolves rc.9.
 const fromUi = createRequire(new URL("../../../../../npm/ui/package.json", import.meta.url));
 const version = fromUi("vue-vapor-runtime-supported/package.json").version;
-assert.equal(version, "3.6.0-rc.17");
+assert.equal(version, "3.6.0-rc.11");
 const chunks = [];
 for await (const chunk of process.stdin) chunks.push(chunk);
 const input = JSON.parse(Buffer.concat(chunks).toString("utf8"));

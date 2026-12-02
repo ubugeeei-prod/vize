@@ -2,7 +2,7 @@
   "issue": 4906,
   "upstreamFix": "f76516717f8e2be454cb277666bc152edf0d47f4",
   "originalVue": "3.6.0-rc.9",
-  "supportedVue": "3.6.0-rc.17",
+  "supportedVue": "3.6.0-rc.11",
   "inputs": [
     {
       "path": "static.vue.txt",

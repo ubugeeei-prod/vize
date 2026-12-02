@@ -12,7 +12,7 @@ import type { Cohort } from "./live-edits-hosts.ts";
 import { HOME, SERVER_FIELDS, settle, settleServer, VAPOR_ROUTE } from "./live-edits-page.ts";
 import type { Fields } from "./live-edits-page.ts";
 
-const VUE = "3.6.0-rc.17";
+const VUE = "3.6.0-rc.11";
 const copy = (name: string, version: string) => [name, { [`node_modules/${name}`]: version }];
 
 /** The stateful runtime packages of a client bundle, each from one directory. */

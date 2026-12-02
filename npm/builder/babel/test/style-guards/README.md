@@ -3,7 +3,7 @@
 This CSR-only witness is separate from the unchanged eight supported SSR,
 mount, and hydration rows. It runs the packed plugin through Babel 7 and 8,
 each through its ESM and CommonJS entrypoint, with an explicit active source
-native preparation and the real rc.17 browser runtime.
+native preparation and the real rc.11 browser runtime.
 
 The eight CSSOM vectors retain the exact source inputs from the shared style
 compiler fixture. Four additional `STYLE`/`Style` attribute-order cases preserve

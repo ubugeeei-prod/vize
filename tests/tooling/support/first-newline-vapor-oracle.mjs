@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
 const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
-const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime-supported/package.json"));
+const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
 const officialCompiler = fromVue("vue/compiler-sfc");
 const pluginFactory = (await import(pathToFileURL(fromUi.resolve("@vitejs/plugin-vue")).href))
   .default;
@@ -12,7 +12,7 @@ const { transformSync } = fromUi("@babel/core");
 const { createSSRApp } = fromVue("vue");
 const { renderToString } = fromVue("vue/server-renderer");
 assert.equal(fromUi("@vitejs/plugin-vue/package.json").version, "6.0.10");
-assert.equal(officialCompiler.version, "3.6.0-rc.17");
+assert.equal(officialCompiler.version, "3.6.0-rc.9");
 assert.equal(fromVue("./package.json").version, officialCompiler.version);
 assert.equal(fromVue("@vue/server-renderer/package.json").version, officialCompiler.version);
 
