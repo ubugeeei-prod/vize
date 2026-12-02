@@ -81,10 +81,14 @@ jobs:
           VIZE_GOLDEN_CAPTURE: ${{ github.workspace }}/qualification-evidence/raw-golden
         run: |
           set -euo pipefail
-          cargo test --locked --profile ci -p vize_canon --lib virtual_ts:: 2>&1 | tee qualification-evidence/snapshots.log
-          cargo test --locked --profile ci -p vize_canon --lib tests::virtual_ts_tests:: 2>&1 | tee qualification-evidence/public-snapshots.log
-          cargo test --locked --profile ci -p vize_canon --lib batch::virtual_project::tests::materialize_prunes_stale_virtual_project_entries -- --exact 2>&1 | tee qualification-evidence/materialize-snapshot.log
-          git diff --exit-code
+          snapshot_failure=0
+          cargo test --locked --profile ci -p vize_canon --lib virtual_ts:: 2>&1 | tee qualification-evidence/snapshots.log || snapshot_failure=1
+          cargo test --locked --profile ci -p vize_canon --lib tests::virtual_ts_tests:: 2>&1 | tee qualification-evidence/public-snapshots.log || snapshot_failure=1
+          cargo test --locked --profile ci -p vize_canon --lib batch::virtual_project::tests::materialize_prunes_stale_virtual_project_entries -- --exact 2>&1 | tee qualification-evidence/materialize-snapshot.log || snapshot_failure=1
+          cargo test --locked --profile ci -p vize_canon --test authored_pick_inline_helpers 2>&1 | tee qualification-evidence/authored-pick-snapshots.log || snapshot_failure=1
+          cargo test --locked --profile ci -p vize_canon --test patterned_typechecking root_pattern_generates_typed_scopes_and_authored_mappings -- --exact 2>&1 | tee qualification-evidence/patterned-snapshot.log || snapshot_failure=1
+          git diff --exit-code || snapshot_failure=1
+          exit "$snapshot_failure"
       - name: Observe complete Maestro projection packets
         if: always()
         env:
