@@ -25,21 +25,24 @@ pub(crate) fn emit_vnode_import(ts: &mut TextBuf, summary: &Croquis) {
     );
 }
 
+pub(crate) type DynamicKeyTarget<'a> = (&'a str, &'a str);
+
 pub(super) struct KeyAnchors {
     argument: Range<usize>,
     name: Range<usize>,
 }
 
-pub(super) fn open(ts: &mut TextBuf, dynamic_target: Option<(&str, &str)>) -> KeyAnchors {
+pub(super) fn open(ts: &mut TextBuf, dynamic_target: Option<DynamicKeyTarget<'_>>) -> KeyAnchors {
     // A property lookup would admit undefined even when the optional property
     // rejects it under exactOptionalPropertyTypes (#14226).
     ts.push_str(" = (undefined as unknown as (props: ");
     if let Some((target, vnode)) = dynamic_target {
         // Published Vue types omit the internal VNode marker. Preserve the
-        // old constructor check when the optional public import is unavailable.
+        // old component check for definite call/construct signatures and when
+        // the optional public import is unavailable.
         append!(
             *ts,
-            "[{}<typeof {target}, unknown extends {vnode} ? never : {vnode}>] extends [never] ? ",
+            "[typeof {target} extends ((...args: any[]) => any) | (abstract new (...args: any[]) => any) ? never : {}<typeof {target}, unknown extends {vnode} ? never : {vnode}>] extends [never] ? ",
             crate::virtual_ts::generated_names::lib("Extract")
         );
     }

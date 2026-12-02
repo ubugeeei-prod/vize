@@ -26,7 +26,7 @@ fn component_key_property_name_maps_to_the_authored_key() {
         .unwrap();
     assert_eq!(output.code.get(anchor.gen_range.clone()), Some("key:"));
     assert_eq!(anchor.src_range.len(), 3);
-    assert!(!output.code.contains("optional VNode discrimination"));
+    insta::assert_snapshot!("component_key_diagnostic_anchor", output.code.as_str());
     assert_eq!(
         map_generated_offset_to_source(mapping, generated),
         authored,
@@ -43,14 +43,5 @@ fn dynamic_key_vnode_import_avoids_an_authored_type_name() {
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
     let output = generate_virtual_ts(&analyzer.finish(), Some(script), Some(&root), 0);
-    assert!(
-        output
-            .code
-            .contains("import type { VNode as __vize$KeyVNode_1 } from 'vue';")
-    );
-    assert!(
-        output
-            .code
-            .contains("unknown extends __vize$KeyVNode_1 ? never : __vize$KeyVNode_1")
-    );
+    insta::assert_snapshot!("dynamic_key_import_hygiene", output.code.as_str());
 }
