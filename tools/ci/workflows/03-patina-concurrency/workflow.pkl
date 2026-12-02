@@ -1,0 +1,76 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Patina native concurrency"
+on {
+  pull_request {
+    types = List("opened", "synchronize", "reopened")
+    paths = List("npm/ui/scripts/source-quality/lint-sfc*", ".github/workflows/03-patina-concurrency.yml", "tools/ci/workflows/03-patina-concurrency/**")
+  }
+  workflow_dispatch {}
+}
+permissions { contents = "read" }
+concurrency {
+  group = "patina-concurrency-${{ github.event.pull_request.number || github.run_id }}"
+  `cancel-in-progress` = false
+}
+env {
+  SOURCE_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+  CARGO_BUILD_JOBS = "12"
+  CARGO_INCREMENTAL = "0"
+  RUSTUP_TOOLCHAIN = "1.100.0"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
+}
+jobs {
+  `native-concurrency` {
+    name = "Whole UI and exact native diagnostics"
+    `if` = "github.event_name == 'workflow_dispatch' || github.head_ref == 'perf/patina-native-concurrency'"
+    `runs-on` = ci.linuxValidation
+    `timeout-minutes` = 60
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          ref = "${{ env.SOURCE_SHA }}"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic { uses = "./.github/actions/cache-vp-bootstrap" }
+      new Dynamic {
+        uses = ci.setupVp121
+        with {
+          version = ci.vpVersion
+          `node-version-file` = "package.json"
+          cache = true
+          `cache-save` = false
+          `run-install` = false
+        }
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = "./.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with {
+          key = "build-js-packages"
+          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+        }
+      }
+      ci.command("Install the original UI conformance dependencies", "node tools/support/compat/github/install-js-checks.ts ui-conformance")
+      ci.command("Build the ordinary native library", "vp run --filter ./npm/native build:ci")
+      ci.command("Check worker environment policy", "node --test npm/ui/scripts/source-quality/lint-sfc.test.ts")
+      ci.command("Compare original whole UI and complete native results", "node tools/ci/workflows/03-patina-concurrency/observe.ts")
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always()"
+        with {
+          name = "patina-concurrency-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/patina-concurrency-${{ github.run_id }}-${{ github.run_attempt }}/"
+          `retention-days` = 30
+          `if-no-files-found` = "warn"
+        }
+      }
+    }
+  }
+}
