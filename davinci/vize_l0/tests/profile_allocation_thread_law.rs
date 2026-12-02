@@ -1,5 +1,4 @@
 //! Exact overlapping-thread allocation attribution; no backend or filesystem.
-#![expect(clippy::expect_used, reason = "test failures panic")]
 #![expect(
     clippy::disallowed_types,
     reason = "the concurrency law shares atomic handshakes"
