@@ -12,6 +12,15 @@ impl MaxTemplateComplexity {
     /// All ranges address the original SFC. The caller owns suppression
     /// and severity policy when publishing the diagnostic.
     ///
+    /// A genuine query is accepted through the same public rule entry:
+    /// ```no_run
+    /// use vize_l4::targets::dom::analysis::template::TemplateQuery;
+    /// use vize_patina::rules::facts::MaxTemplateComplexity;
+    /// fn canonical(template: &TemplateQuery<'_>) {
+    ///     let _ = MaxTemplateComplexity::original_diagnostic(template);
+    /// }
+    /// ```
+    ///
     /// An arbitrary owner/payload pair is not canonical query evidence:
     /// ```compile_fail
     /// use vize_l1_to_l2::pass::template::FrozenTemplate;

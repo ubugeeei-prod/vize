@@ -88,5 +88,11 @@ base are excluded from acceptance evidence. Before publication:
   is present on the integration base, including descendant facts and remarks.
 
 The earlier analysis-only prototype timing is not a product performance claim.
+`vize_l1_to_l2/examples/static_owner_dom_profile.rs` is an unchanged public-API
+driver for both source revisions. Its separate observe/time/instruction modes
+cover six whole DOM requests with static analysis enabled and disabled, bind
+every sample to complete output fingerprints, and declare result destruction
+inside timing but outside allocation/instruction windows. Preparing that driver
+does not establish a measurement result.
 No completion gate, floor, native authority or default backend route changes
 as part of this ownership slice.
