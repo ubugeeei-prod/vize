@@ -34,9 +34,10 @@ jobs:
         with: { node-version-file: package.json, package-manager-cache: false }
       - name: Pin source and CPU identities
         run: |
+          set -o pipefail
           mkdir -p evidence
-          git -C base rev-parse c93c53349f11f4204eab00cbf1f288f5ed8358f8 | tee evidence/base-source.txt
-          git -C head rev-parse c93c53349f11f4204eab00cbf1f288f5ed8358f8 | tee evidence/head-source.txt
+          git -C base rev-parse HEAD | tee evidence/base-source.txt
+          git -C head rev-parse HEAD | tee evidence/head-source.txt
           rustc --version --verbose | tee evidence/rustc.txt
           lscpu | tee evidence/cpu.txt
           sha256sum .qualification/cli-fix-driver.py | tee evidence/driver.sha256
