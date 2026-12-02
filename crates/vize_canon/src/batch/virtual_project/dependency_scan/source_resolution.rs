@@ -18,7 +18,10 @@ impl VirtualProject {
             .any(|artifacts| !artifacts.authored_vue_ts_specifiers.is_empty())
     }
 
-    pub(super) fn source_has_authored_vue_ts_specifiers(&self, source: &Path) -> bool {
+    pub(in crate::batch::virtual_project) fn source_has_authored_vue_ts_specifiers(
+        &self,
+        source: &Path,
+    ) -> bool {
         self.source_artifacts
             .get(source)
             .is_some_and(|artifacts| !artifacts.authored_vue_ts_specifiers.is_empty())

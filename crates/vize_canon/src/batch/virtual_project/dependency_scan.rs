@@ -463,3 +463,6 @@ mod tests;
 
 #[cfg(test)]
 mod shared_type_sources_tests;
+
+#[cfg(test)]
+mod sibling_registration_tests;

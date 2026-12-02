@@ -532,7 +532,7 @@ fn assert_prop(project: &VirtualProject, child: &Path, prop: &str, expected: boo
     );
 }
 
-fn assert_whole_project(actual: &VirtualProject, expected: &VirtualProject) {
+pub(super) fn assert_whole_project(actual: &VirtualProject, expected: &VirtualProject) {
     let mut actual_files = actual.virtual_files_sorted();
     let mut expected_files = expected.virtual_files_sorted();
     actual_files.sort_by(|left, right| left.virtual_path.cmp(&right.virtual_path));
