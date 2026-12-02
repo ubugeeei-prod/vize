@@ -13,6 +13,11 @@ evidence.mkdir()
 base_sha = os.environ["BASE_SHA"]
 head_sha = os.environ["HEAD_SHA"]
 driver = root / "tools/benchmarks/scripts/tsrx-empty-profile.rs"
+profile = os.environ["BENCH_PROFILE"]
+profile_description = {
+    "ci-opt": "ci-opt (opt-level=3, thin LTO, 16 codegen units)",
+    "release": "shipped release (opt-level=3, fat LTO, one codegen unit)",
+}[profile]
 
 
 def run(args, **kwargs):
@@ -38,7 +43,7 @@ for label, source_sha in [("base", base_sha), ("head", head_sha)]:
     with (evidence / f"build-{label}.jsonl").open("w") as stdout:
         with (evidence / f"build-{label}.stderr").open("w") as stderr:
             subprocess.run(
-                ["cargo", "build", "--locked", "-p", "vize_l4", "--profile", "release",
+                ["cargo", "build", "--locked", "-p", "vize_l4", "--profile", profile,
                  "--features", "typescript", "--example", "tsrx_empty_profile", "--message-format=json"],
                 cwd=source, env=env, check=True, stdout=stdout, stderr=stderr,
             )
@@ -51,6 +56,9 @@ for label, source_sha in [("base", base_sha), ("head", head_sha)]:
     shutil.copy2(executable[0], binary)
     binaries[label] = binary
 
+# Flush both observer images before memory sampling: copied executable pages
+# must not be transiently accounted as private dirty file-backed memory.
+os.sync()
 corpus = root / "base/tests/_fixtures/tsrx/mount"
 inputs = [{"name": file.name, "sha256": sha256(file), "bytes": file.stat().st_size}
           for file in sorted(corpus.glob("*.tsrx"))]
@@ -110,7 +118,7 @@ for lane, iterations in [("all", 500), ("empty", 5000), ("all-aa", 500), ("empty
 
 report = {"base_sha": base_sha, "head_sha": head_sha,
           "driver_sha": os.environ["DRIVER_SHA"], "driver_rs_sha256": sha256(driver),
-          "profile": "shipped release (opt-level=3, fat LTO, one codegen unit)",
+          "profile": profile_description,
           "platform": platform.platform(), "rustc": run(["rustc", "--version"]).strip(),
           "binaries": {label: sha256(binary) for label, binary in binaries.items()},
           "same_existing_output_packets": True, "corpus_module_count": len(inputs), "lanes": lanes,
@@ -118,7 +126,7 @@ report = {"base_sha": base_sha, "head_sha": head_sha,
           "measurement_cpu": min(os.sched_getaffinity(0))}
 write_json("report.json", report)
 summary = [f"Base: `{base_sha}`; head: `{head_sha}`; driver: `{report['driver_sha']}`.",
-           "", "Existing outputs: 18/18 complete packets byte-identical.", "",
+           "", report["profile"], "", "Existing outputs: 18/18 complete packets byte-identical.", "",
            "| Workload | Base median (ms) | Head median (ms) | Median paired H/B |",
            "| --- | ---: | ---: | ---: |"]
 for lane, observed in lanes.items():

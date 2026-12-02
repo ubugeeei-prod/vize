@@ -41,11 +41,15 @@ jobs:
       - name: Install whole-process instruction counter
         run: sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y valgrind
       - name: Build optimized exact-source probes and compare existing packets and timings
-        run: python3 tools/benchmarks/scripts/tsrx-empty-profile.py
+        run: |
+          BENCH_PROFILE=ci-opt python3 tools/benchmarks/scripts/tsrx-empty-profile.py
+          mv tsrx-empty-evidence tsrx-empty-evidence-ci-opt
+          BENCH_PROFILE=release python3 tools/benchmarks/scripts/tsrx-empty-profile.py
+          mv tsrx-empty-evidence tsrx-empty-evidence-release
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
           name: tsrx-empty-evidence
-          path: tsrx-empty-evidence
+          path: tsrx-empty-evidence*
           if-no-files-found: error
           retention-days: 14
