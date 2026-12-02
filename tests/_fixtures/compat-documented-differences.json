@@ -216,20 +216,6 @@
       "reason": "vue-tsc applies the Histoire Story layout prop surface differently for this story file; the exact baseline-only row is tracked for follow-up under issue 5722."
     },
     {
-      "project": "reka-ui",
-      "file": "packages/core/src/TagsInput/story/TagsInputCombobox.story.vue",
-      "severity": "error",
-      "line": 41,
-      "column": 16,
-      "vize": null,
-      "baseline": {
-        "code": 2322,
-        "message": "Type 'AcceptableInputValue' is not assignable to type 'PropertyKey | undefined'."
-      },
-      "issue": 5722,
-      "reason": "vue-tsc reports this baseline-only real-project diagnostic while Vize accepts the same source; the exact row is tracked for follow-up under issue 5722."
-    },
-    {
       "project": "vue-vben-admin",
       "file": "playground/src/views/examples/count-to/index.vue",
       "severity": "error",
@@ -499,7 +485,7 @@
         "message": "'carouselItemRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -513,7 +499,7 @@
         "message": "'root' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -527,7 +513,7 @@
         "message": "'wrapperRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -541,7 +527,7 @@
         "message": "'cursorRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -555,7 +541,7 @@
         "message": "'tbodyRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -569,7 +555,7 @@
         "message": "'leftCurrentViewRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -583,7 +569,7 @@
         "message": "'rightCurrentViewRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -597,7 +583,7 @@
         "message": "'inputRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -611,7 +597,7 @@
         "message": "'tagTooltipRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -625,7 +611,7 @@
         "message": "'calculatorRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -639,7 +625,7 @@
         "message": "'dropIndicatorRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -653,7 +639,7 @@
         "message": "'collapseItemRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -667,7 +653,7 @@
         "message": "'innerRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -681,7 +667,7 @@
         "message": "'radioRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -695,7 +681,7 @@
         "message": "'radioRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -709,7 +695,7 @@
         "message": "'button' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -723,7 +709,7 @@
         "message": "'tooltip' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -737,7 +723,7 @@
         "message": "'slider' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -751,7 +737,7 @@
         "message": "'firstButton' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -765,7 +751,7 @@
         "message": "'secondButton' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -779,7 +765,7 @@
         "message": "'containerEl' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -793,7 +779,7 @@
         "message": "'wrapperRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
@@ -807,7 +793,7 @@
         "message": "'listRef' is declared but its value is never read."
       },
       "issue": 11386,
-      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue’s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
+      "reason": "vue-tsc reports TS6133 for a setup binding named by a static template ref, but Vue\u2019s inline renderer reads that binding through its ref_key and ref fields. Vize counts that real template read (#11386), so the exact baseline-only row remains a reviewed provider difference."
     },
     {
       "project": "element-plus",
