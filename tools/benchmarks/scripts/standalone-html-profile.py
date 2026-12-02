@@ -1,4 +1,4 @@
-import hashlib, json, os, pathlib, statistics, subprocess, shutil
+import hashlib, json, os, pathlib, statistics, subprocess, shutil, re
 
 root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
 out = root/'standalone-html-performance'
@@ -69,6 +69,8 @@ for role in ['base','head']:
         (out/(role+'-'+label+'.stdout.txt')).write_text(child.stdout)
         (out/(role+'-'+label+'.stderr.txt')).write_text(child.stderr)
         assert child.returncode == 0, child.stdout[-8000:]+child.stderr[-8000:]
+        if label != 'text-reads' or role == 'head':
+            assert re.search(r'test result: ok\. [1-9][0-9]* passed', child.stdout), (role,label,'empty focused control',child.stdout)
     shutil.rmtree(pathlib.Path(os.environ['RUNNER_TEMP'])/'standalone-html-target')
 
 summary=[]
