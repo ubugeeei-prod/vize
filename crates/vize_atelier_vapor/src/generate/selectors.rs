@@ -31,7 +31,6 @@ pub(super) fn collect<'b, 'a>(node: &'b ForIRNode<'a>) -> std::vec::Vec<Selector
     };
     // Complex binding patterns retain the ordinary row effects. Their defaults
     // and computed reads may depend on more than the key comparison.
-    let allocator = vize_atelier_core::expr_parse_probe::parse_arena();
     if !vize_atelier_core::steps::expression::is_simple_identifier(value.content) {
         return selectors;
     }
@@ -40,9 +39,7 @@ pub(super) fn collect<'b, 'a>(node: &'b ForIRNode<'a>) -> std::vec::Vec<Selector
         node.key.as_ref().map(|n| n.content),
         node.index.as_ref().map(|n| n.content),
     ];
-    if aliases.iter().flatten().any(|alias| alias.contains('\\'))
-        || !with_ast(&allocator, key, |ast| path_root(ast).is_some()).unwrap_or(false)
-    {
+    if aliases.iter().flatten().any(|alias| alias.contains('\\')) {
         return selectors;
     }
     for effect in &node.render.effect {
@@ -59,7 +56,7 @@ pub(super) fn collect<'b, 'a>(node: &'b ForIRNode<'a>) -> std::vec::Vec<Selector
             if expression.is_static || !prop.prop.key.is_static || prop.prop_modifier {
                 continue;
             }
-            let Some(source) = with_ast(&allocator, expression, |ast| {
+            let Some(source) = with_ast(expression, |ast| {
                 analyze(
                     ast,
                     expression.content,
@@ -72,6 +69,11 @@ pub(super) fn collect<'b, 'a>(node: &'b ForIRNode<'a>) -> std::vec::Vec<Selector
             .flatten() else {
                 continue;
             };
+            if !super::expression::is_simple_path_expression(key.content.trim())
+                && !with_ast(key, |ast| path_root(ast).is_some()).unwrap_or(false)
+            {
+                continue;
+            }
             selectors.push(Selector {
                 operation,
                 name: cstr!("_selector{}_{}", node.id, selectors.len()),
@@ -84,15 +86,15 @@ pub(super) fn collect<'b, 'a>(node: &'b ForIRNode<'a>) -> std::vec::Vec<Selector
 }
 
 pub(super) fn with_ast<T>(
-    allocator: &oxc_allocator::Allocator,
     node: &SimpleExpressionNode<'_>,
     inspect: impl FnOnce(&Expression<'_>) -> T,
 ) -> Option<T> {
     if let Some(retained) = retained_whole_expression(node) {
         return Some(inspect(retained.ast));
     }
+    let allocator = vize_atelier_core::expr_parse_probe::parse_arena();
     let ast = oxc_parser::Parser::new(
-        allocator,
+        &allocator,
         node.content,
         oxc_span::SourceType::ts().with_module(true),
     )

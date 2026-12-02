@@ -1,6 +1,7 @@
 //! Static HTML class fragments in loop rows, independent of selector matching.
 
 use oxc_ast::ast::{Expression, ObjectPropertyKind};
+use oxc_ast_visit::Visit;
 use oxc_span::GetSpan;
 use vize_atelier_core::{SimpleExpressionNode, codegen::document::EmitDocument};
 use vize_carton::{String, ToCompactString, cstr};
@@ -12,12 +13,24 @@ pub(super) fn call(
     element: usize,
     expression: &SimpleExpressionNode<'_>,
 ) -> Option<EmitDocument> {
-    let allocator = vize_atelier_core::expr_parse_probe::parse_arena();
-    let (condition, class) = super::selectors::with_ast(&allocator, expression, |ast| {
-        fragment(ast, expression.content)
+    let (condition, class) = super::selectors::with_ast(expression, |ast| {
+        let (condition, class) = fragment(ast)?;
+        let span = condition.span();
+        let source = expression
+            .content
+            .get(span.start as usize..span.end as usize)?;
+        let resolved = if vize_atelier_core::retained::retained_whole_expression(expression)
+            .is_some_and(|js| vize_atelier_core::retained::js_module_compatible(&js))
+        {
+            let mut collector = super::expression::ExpressionRewriteCollector::new(ctx);
+            collector.visit_expression(condition);
+            super::expression::apply_rewrites(source, collector.rewrites, span.start as usize)
+        } else {
+            ctx.resolve_expression(source)
+        };
+        Some((resolved, class))
     })??;
     ctx.use_helper("setClassName");
-    let condition = ctx.resolve_expression(&condition);
     let class = super::escape_js_string_literal(&class);
     let mut call = EmitDocument::plain(&cstr!("_setClassName(n{element}, (("));
     call.push_spanned(&ctx.spanned_at(&condition, ctx.unit_of(expression)));
@@ -25,9 +38,9 @@ pub(super) fn call(
     Some(call)
 }
 
-fn fragment(expression: &Expression<'_>, source: &str) -> Option<(String, String)> {
+fn fragment<'e, 'a>(expression: &'e Expression<'a>) -> Option<(&'e Expression<'a>, String)> {
     let (condition, class) = match expression {
-        Expression::ParenthesizedExpression(paren) => return fragment(&paren.expression, source),
+        Expression::ParenthesizedExpression(paren) => return fragment(&paren.expression),
         Expression::ConditionalExpression(conditional) => {
             let (Expression::StringLiteral(yes), Expression::StringLiteral(no)) =
                 (&conditional.consequent, &conditional.alternate)
@@ -54,11 +67,5 @@ fn fragment(expression: &Expression<'_>, source: &str) -> Option<(String, String
         }
         _ => return None,
     };
-    let span = condition.span();
-    Some((
-        source
-            .get(span.start as usize..span.end as usize)?
-            .to_compact_string(),
-        class,
-    ))
+    Some((condition, class))
 }
