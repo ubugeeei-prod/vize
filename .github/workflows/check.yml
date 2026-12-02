@@ -33,6 +33,9 @@ jobs:
           tests/performance/support/real-project-observation-requests.ts
           tests/performance/support/observation-linux-actor.ts
           tests/performance/support/route-discovery-controls.ts
+          tests/performance/support/route-discovery-custody.ts
+          tests/performance/support/control-process.ts
+          tests/performance/support/verify-control-suites.ts
           tests/performance/real-project-observation.test.ts
           tests/performance/real-project-observation-linux.test.ts
       - name: Strict tests project type checking, no new exemptions
@@ -40,7 +43,8 @@ jobs:
       - name: Eleven observer semantics and three real Linux process controls
         env:
           VIZE_OBSERVER_LINUX_SAMPLER: ${{ github.workspace }}/sampler-driver/tests/performance/support/current-baseline/sample-rss.ts
-        run: node --test --test-concurrency=1 tests/performance/real-project-observation.test.ts tests/performance/real-project-observation-linux.test.ts
+          VIZE_OBSERVER_CONTROL_RESULTS: /tmp/vize-observer-linux-summary-${{ github.run_id }}
+        run: node tests/performance/support/verify-control-suites.ts observer
       - name: Retain raw real sampler integration output
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -52,13 +56,13 @@ jobs:
 
   route-controls:
     needs: observer
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 120
     env:
       VIZE_ROUTE_SOURCE: ${{ github.workspace }}/measurement-source
       VIZE_ROUTE_FROZEN: ${{ runner.temp }}/route-frozen
       VIZE_ROUTE_RESULTS: ${{ runner.temp }}/route-results
-      VIZE_ROUTE_BUILD_MESSAGES: ${{ runner.temp }}/route-build.jsonl
+      VIZE_ROUTE_TARGET_ROOT: ${{ runner.temp }}/route-targets
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { persist-credentials: false, ref: "${{ github.sha }}" }
@@ -75,11 +79,6 @@ jobs:
       - uses: ./.github/actions/setup-rust-script
       - uses: ./.github/actions/setup-wild-http-recovery
         with: { wild-version: "0.9.0" }
-      - uses: ./.github/actions/setup-rust-sticky-cache
-        with:
-          key: lsp-parser-controls
-          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
-          target-path: measurement-source/target
       - name: Record actual toolchain and runner identity
         run: |
           mkdir -p "$RUNNER_TEMP/route-builds"
@@ -88,30 +87,35 @@ jobs:
           node -p 'JSON.stringify({node:process.version,v8:process.versions.v8,platform:process.platform,arch:process.arch})' > "$RUNNER_TEMP/route-builds/node.json"
           cat /proc/cpuinfo > "$RUNNER_TEMP/route-builds/cpuinfo.txt"
       - name: Build and freeze exact baseline owner probe
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/route-targets/base
+          VIZE_ROUTE_BUILD_MESSAGES: ${{ runner.temp }}/route-builds/base.jsonl
         run: |
+          node tests/performance/support/route-discovery-controls.ts init-target base
           cd "$VIZE_ROUTE_SOURCE"
           cargo test --locked --profile ci -p vize_canon --lib --no-run --message-format=json > "$VIZE_ROUTE_BUILD_MESSAGES" 2> "$RUNNER_TEMP/route-builds/base.stderr"
           cd "$GITHUB_WORKSPACE"
           node tests/performance/support/route-discovery-controls.ts freeze base
-          cp "$VIZE_ROUTE_BUILD_MESSAGES" "$RUNNER_TEMP/route-builds/base.jsonl"
       - name: Select only the frozen candidate source at the same build path
         run: git -C "$VIZE_ROUTE_SOURCE" checkout --detach 3c89522932170ce76223586d4e1b6065e91c3581
       - name: Build and freeze exact candidate owner probe
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/route-targets/candidate
+          VIZE_ROUTE_BUILD_MESSAGES: ${{ runner.temp }}/route-builds/candidate.jsonl
         run: |
+          node tests/performance/support/route-discovery-controls.ts init-target candidate
           cd "$VIZE_ROUTE_SOURCE"
           cargo test --locked --profile ci -p vize_canon --lib --no-run --message-format=json > "$VIZE_ROUTE_BUILD_MESSAGES" 2> "$RUNNER_TEMP/route-builds/candidate.stderr"
           cd "$GITHUB_WORKSPACE"
           node tests/performance/support/route-discovery-controls.ts freeze candidate
-          cp "$VIZE_ROUTE_BUILD_MESSAGES" "$RUNNER_TEMP/route-builds/candidate.jsonl"
       - name: Verify eleven new exact-content and actual-discovery correctness controls
         run: node tests/performance/support/route-discovery-controls.ts verify
       - name: Run the surrounding reachability and route suites
-        working-directory: measurement-source
-        run: |
-          cargo test --locked --profile ci -p vize_canon --lib package_route_reachability -- --nocapture --test-threads=1
-          cargo test --locked --profile ci -p vize_canon --lib corsa_bridge::vue_dependencies_alias::context::routes -- --nocapture --test-threads=1
+        run: node tests/performance/support/verify-control-suites.ts surrounding
       - name: Check candidate Rust formatting and production library lint
         working-directory: measurement-source
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/route-targets/candidate
         run: |
           cargo fmt --all -- --check
           cargo clippy --locked --profile ci -p vize_canon --lib -- -D warnings
@@ -124,7 +128,6 @@ jobs:
           name: lsp-parser-controls-${{ github.sha }}-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/route-builds
-            ${{ runner.temp }}/route-build.jsonl
             ${{ runner.temp }}/route-frozen
             ${{ runner.temp }}/route-results
           if-no-files-found: error

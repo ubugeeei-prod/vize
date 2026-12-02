@@ -1,23 +1,14 @@
 // Source-bound owner admission controls. Raw process packets are never discarded.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import {
-  assertCleanRepository,
-  revision,
-  sha256,
-  writeJson,
-} from "./real-project-observation-rss.ts";
+import { sha256, writeJson } from "./real-project-observation-rss.ts";
+import { decode, runProcess } from "./control-process.ts";
+import { freeze, frozen, initializeTarget, object, required } from "./route-discovery-custody.ts";
 
-const variants = {
-  base: "bdc545dd554a861e347f774ca4967e997b625c8f",
-  candidate: "3c89522932170ce76223586d4e1b6065e91c3581",
-} as const;
-const probe = "crates/vize_canon/src/corsa_bridge/vue_dependencies_alias/context/routes/profile.rs";
-const probeSha256 = "41e48c0877472164cf28da73f98c90b3ebada16924670e4e96640ba26daddb0e";
 const profileTest =
   "corsa_bridge::vue_dependencies_alias::context::routes::profile::profile_route_discovery";
 const workloads = ["runtime", "seed", "oversized", "unique", "repeat", "cap_miss"] as const;
@@ -38,7 +29,6 @@ const discoveryTests = [
   "newly_created_transitive_vue_is_visible_inside_one_discovery",
   "changed_transitive_source_cannot_reuse_an_earlier_positive_scan",
 ].map((name) => "corsa_bridge::vue_dependencies_alias::context::routes::reuse_tests::" + name);
-type Variant = keyof typeof variants;
 type Slot = "A1" | "A2" | "B";
 const orders: readonly (readonly Slot[])[] = [
   ["A1", "A2", "B"],
@@ -48,13 +38,6 @@ const orders: readonly (readonly Slot[])[] = [
   ["A2", "A1", "B"],
   ["A1", "B", "A2"],
 ];
-interface Frozen {
-  variant: Variant;
-  source: string;
-  binary: string;
-  sha256: string;
-  probeSha256: string;
-}
 interface Packet {
   schema: "vize.route-discovery-profile.v1";
   workload: string;
@@ -63,17 +46,8 @@ interface Packet {
   packet: string;
   scope: string;
 }
-function required(name: string): string {
-  const value = process.env[name];
-  assert.ok(value, name);
-  return path.resolve(value);
-}
-function object(value: unknown): Record<string, unknown> {
-  assert.ok(value !== null && typeof value === "object" && !Array.isArray(value));
-  return value as Record<string, unknown>;
-}
 function packet(file: string, workload: string): Packet {
-  const row = object(JSON.parse(fs.readFileSync(file, "utf8")) as unknown);
+  const row = object(JSON.parse(decode(fs.readFileSync(file))) as unknown);
   assert.equal(row.schema, "vize.route-discovery-profile.v1");
   assert.equal(row.workload, workload);
   assert.ok(typeof row.elapsedNs === "string" && /^[1-9]\d*$/u.test(row.elapsedNs));
@@ -86,53 +60,6 @@ function packet(file: string, workload: string): Packet {
   assert.ok(typeof row.scope === "string" && row.scope.length > 0);
   return row as unknown as Packet;
 }
-function frozen(file: string, variant: Variant): Frozen {
-  const row = object(JSON.parse(fs.readFileSync(file, "utf8")) as unknown);
-  assert.equal(row.variant, variant);
-  assert.equal(row.source, variants[variant]);
-  assert.equal(row.probeSha256, probeSha256);
-  assert.ok(typeof row.binary === "string" && path.isAbsolute(row.binary));
-  assert.equal(row.sha256, sha256(row.binary));
-  return row as unknown as Frozen;
-}
-function freeze(variant: Variant): void {
-  const repository = required("VIZE_ROUTE_SOURCE");
-  assertCleanRepository(repository);
-  assert.equal(revision(repository), variants[variant]);
-  assert.equal(sha256(path.join(repository, probe)), probeSha256);
-  const messages = fs
-    .readFileSync(required("VIZE_ROUTE_BUILD_MESSAGES"), "utf8")
-    .trim()
-    .split("\n");
-  const executables: string[] = [];
-  for (const line of messages) {
-    const value = object(JSON.parse(line) as unknown);
-    if (value.reason !== "compiler-artifact" || typeof value.executable !== "string") continue;
-    const target = object(value.target);
-    const profile = object(value.profile);
-    if (target.name === "vize_canon" && profile.test === true) executables.push(value.executable);
-  }
-  assert.equal(executables.length, 1, "one actual vize_canon libtest artifact required");
-  const original = executables[0];
-  assert.ok(original !== undefined && path.isAbsolute(original));
-  const destination = path.join(required("VIZE_ROUTE_FROZEN"), variant);
-  fs.mkdirSync(destination, { recursive: true });
-  const binary = path.join(destination, "route-profile");
-  fs.copyFileSync(original, binary, fs.constants.COPYFILE_EXCL);
-  fs.chmodSync(binary, 0o755);
-  assert.equal(sha256(original), sha256(binary));
-  writeJson(path.join(destination, "receipt.json"), {
-    variant,
-    source: variants[variant],
-    binary,
-    sha256: sha256(binary),
-    probeSha256,
-    original,
-    mode: "0755",
-    compilation:
-      "cargo test --locked --profile ci -p vize_canon --lib --no-run --message-format=json",
-  });
-}
 function invoke(
   binary: string,
   fixture: string,
@@ -140,9 +67,10 @@ function invoke(
   workload: string,
   prepareOnly = false,
 ): void {
-  const result = spawnSync(
+  runProcess(
     binary,
     [profileTest, "--exact", "--ignored", "--nocapture", "--test-threads=1"],
+    output,
     {
       env: {
         ...process.env,
@@ -151,21 +79,8 @@ function invoke(
         VIZE_ROUTE_PROFILE_WORKLOAD: workload,
         VIZE_ROUTE_PROFILE_PREPARE_ONLY: prepareOnly ? "1" : "0",
       },
-      encoding: "utf8",
-      timeout: 60_000,
-      maxBuffer: 4 * 1024 * 1024,
     },
   );
-  fs.writeFileSync(output + ".stdout", result.stdout ?? "", { flag: "wx" });
-  fs.writeFileSync(output + ".stderr", result.stderr ?? "", { flag: "wx" });
-  writeJson(output + ".process.json", {
-    status: result.status,
-    signal: result.signal,
-    error: result.error?.message ?? null,
-  });
-  assert.equal(result.error, undefined);
-  assert.equal(result.signal, null);
-  assert.equal(result.status, 0, result.stderr);
 }
 function verifyCorrectness(): void {
   const image = frozen(
@@ -178,28 +93,13 @@ function verifyCorrectness(): void {
   assert.equal(names.length, 11);
   const results: unknown[] = [];
   for (const [index, name] of names.entries()) {
-    const result = spawnSync(image.binary, [name, "--exact", "--nocapture", "--test-threads=1"], {
-      encoding: "utf8",
-      timeout: 60_000,
-      maxBuffer: 4 * 1024 * 1024,
-    });
-    fs.writeFileSync(path.join(output, String(index) + ".stdout"), result.stdout ?? "", {
-      flag: "wx",
-    });
-    fs.writeFileSync(path.join(output, String(index) + ".stderr"), result.stderr ?? "", {
-      flag: "wx",
-    });
-    const row = {
-      name,
-      status: result.status,
-      signal: result.signal,
-      error: result.error?.message ?? null,
-    };
-    results.push(row);
-    writeJson(path.join(output, String(index) + ".json"), row);
-    assert.equal(result.error, undefined);
-    assert.equal(result.signal, null);
-    assert.equal(result.status, 0, result.stderr);
+    const destination = path.join(output, String(index));
+    const result = runProcess(
+      image.binary,
+      [name, "--exact", "--nocapture", "--test-threads=1"],
+      destination,
+    );
+    results.push({ name, destination });
     assert.match(
       result.stdout,
       /test result: ok\. 1 passed; 0 failed; 0 ignored;/u,
@@ -246,6 +146,7 @@ async function run(): Promise<void> {
       "candidate",
     ),
   };
+  assert.notEqual(images.base.target, images.candidate.target, "independent target roots required");
   const fixture = path.join(output, "fixture");
   invoke(images.base.binary, fixture, path.join(output, "prepare"), "runtime", true);
   await sleep(2_500);
@@ -256,6 +157,20 @@ async function run(): Promise<void> {
     totalTimedProcesses: 1458,
     orders,
     workloads,
+    runnerScope:
+      "prospectively pinned 16-vCPU owner controls; future full real-project 32-vCPU qualification remains required",
+    actualCpu: {
+      availableParallelism: os.availableParallelism(),
+      reportedLogicalCpus: os.cpus().length,
+      cpuModels: [...new Set(os.cpus().map((cpu) => cpu.model))],
+      affinity: fs
+        .readFileSync("/proc/self/status", "utf8")
+        .split("\n")
+        .filter((line) => line.startsWith("Cpus_allowed") || line.startsWith("Mems_allowed")),
+      cgroupCpuMax: fs.existsSync("/sys/fs/cgroup/cpu.max")
+        ? fs.readFileSync("/sys/fs/cgroup/cpu.max", "utf8")
+        : null,
+    },
     fixture,
     timestampPolicy: "prepare once; wait 2500ms; verify every byte; no repair",
     bootstrap: {
@@ -326,9 +241,12 @@ async function run(): Promise<void> {
     protocol,
     summaries,
     detectedRegression,
-    realProjectEligible: !detectedRegression,
+    noConfirmedRegression: !detectedRegression,
+    performanceQualified: false,
+    rootReviewRequired: true,
+    realProjectStageAuthorized: false,
     acceptanceLimit:
-      "No detected calibrated increase is a control-stage eligibility result, not proof of universal non-regression; real project wire/oracles/RSS/deadlines remain required. Any incomplete run is ineligible. No sample retries or selected reruns.",
+      "No confirmed calibrated increase is only a diagnostic result and cannot clear any prior hold, qualify performance, enable auto-merge or authorize a real-project stage; real project wire/oracles/RSS/deadlines remain required. Any incomplete run is ineligible. No sample retries or selected reruns.",
   });
   assert.equal(
     detectedRegression,
@@ -342,6 +260,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (mode === "freeze") {
     assert.ok(variant === "base" || variant === "candidate");
     freeze(variant);
+  } else if (mode === "init-target") {
+    assert.ok(variant === "base" || variant === "candidate");
+    initializeTarget(variant);
   } else if (mode === "verify") {
     verifyCorrectness();
   } else {
