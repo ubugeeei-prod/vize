@@ -14,8 +14,12 @@ export function compilerVariables(environment: NodeJS.ProcessEnv): Record<string
   );
 }
 export function assertNormalCompilerEnvironment(environment: NodeJS.ProcessEnv): void {
-  for (const [key, value] of Object.entries(compilerVariables(environment)))
+  for (const [key, value] of Object.entries(compilerVariables(environment))) {
+    // The pinned dtolnay action sets exactly this value; release source profiles
+    // independently require incremental=false. Every other value remains refused.
+    if (key === "CARGO_INCREMENTAL" && value === "0") continue;
     assert.ok(!value, `uncontrolled compiler/linker environment: ${key}`);
+  }
 }
 export interface ConfigIdentity {
   path: string;
@@ -79,6 +83,7 @@ export function prepareBuildEnvironment(
     "RUSTUP_HOME",
     "RUSTUP_TOOLCHAIN",
     "CARGO_BUILD_JOBS",
+    "CARGO_INCREMENTAL",
     "CARGO_NET_GIT_FETCH_WITH_CLI",
     "CARGO_NET_OFFLINE",
     "CARGO_HTTP_MULTIPLEXING",
@@ -90,6 +95,12 @@ export function prepareBuildEnvironment(
   assert.equal(environment.HOME, env("HOME"));
   const receipt = {
     compilerAndLinkerEnvironment: variables,
+    incrementalPolicy: {
+      acceptedNonemptyValue: "0",
+      action: "dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0",
+      actionBlob: "744b29c21b56922b6a180c476be09dc511fbe716",
+      sourceProfileLaw: "build.ts authenticates profile.release incremental = false on both sides",
+    },
     inheritedAllowlistedEnvironment: environment,
     effectiveCargoConfigs: configs,
     configurationPolicySha256: process.env.BUILD_CONFIG_POLICY_SHA256 ?? null,

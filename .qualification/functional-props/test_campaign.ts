@@ -1,5 +1,6 @@
 /** Unit controls only: never invoke a product CLI or build Cargo artifacts. */
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -233,6 +234,44 @@ test("build controls refuse compiler/linker target injections and observe Cargo 
     assert.notDeepEqual(effectiveCargoConfigs([source], home), before);
   } finally {
     fs.rmSync(root, { recursive: true });
+  }
+});
+test("pinned toolchain incremental zero is preserved and receipted while other controls are refused", async () => {
+  const { assertNormalCompilerEnvironment } = await import("./build-environment.ts");
+  assertNormalCompilerEnvironment({ CARGO_INCREMENTAL: "0" });
+  for (const value of ["1", "true", "00", "0 ", "0\n"])
+    assert.throws(() => assertNormalCompilerEnvironment({ CARGO_INCREMENTAL: value }));
+  for (const key of ["RUSTFLAGS", "RUSTC_WRAPPER", "CARGO_PROFILE_RELEASE_LTO"])
+    assert.throws(() => assertNormalCompilerEnvironment({ CARGO_INCREMENTAL: "0", [key]: "0" }));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "functional-incremental-unit-"));
+  try {
+    const moduleUrl = new URL("./build-environment.ts", import.meta.url).href;
+    const script = `import { prepareBuildEnvironment } from ${JSON.stringify(moduleUrl)};
+      process.stdout.write(JSON.stringify(prepareBuildEnvironment(${JSON.stringify(root)}, ${JSON.stringify(path.join(root, "proof"))}, true)));`;
+    const result = object(
+      parseJson(
+        execFileSync(process.execPath, ["--input-type=module", "-e", script], {
+          env: {
+            HOME: root,
+            PATH: process.env.PATH,
+            CARGO_HOME: path.join(root, "cargo"),
+            CARGO_INCREMENTAL: "0",
+          },
+          encoding: "utf8",
+        }),
+      ),
+    );
+    assert.equal(object(result.environment).CARGO_INCREMENTAL, "0");
+    const receipt = object(result.receipt);
+    assert.equal(object(receipt.compilerAndLinkerEnvironment).CARGO_INCREMENTAL, "0");
+    assert.equal(object(receipt.inheritedAllowlistedEnvironment).CARGO_INCREMENTAL, "0");
+    const policy = object(receipt.incrementalPolicy);
+    assert.equal(policy.acceptedNonemptyValue, "0");
+    assert.equal(policy.action, "dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0");
+    assert.equal(policy.actionBlob, "744b29c21b56922b6a180c476be09dc511fbe716");
+    assert.deepEqual(readJson(path.join(root, "proof/build-environment.json")), receipt);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
 test("provider receipt identifies actual lock-authenticated Linux x64 bytes", async () => {

@@ -1,6 +1,7 @@
 /** One complete normal-CLI invocation and its cache/packet witnesses. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT, fatalUtf8, object, packet, save, sha, stable, verifyInputs } from "./protocol.ts";
@@ -12,6 +13,31 @@ import { observeSdkDependencies, observeNoSdkDependencies } from "./sdk-dependen
 import { inspectSdkIsolation } from "./sdk-isolation.ts";
 import { verifySdkDiagnosticLaw } from "./sdk-oracle.ts";
 import { retainNativeCache, validateNativeCache } from "./cache-evidence.ts";
+type ProcessResult = Pick<
+  SpawnSyncReturns<Buffer>,
+  "status" | "signal" | "error" | "stdout" | "stderr"
+>;
+export function retainInvocationResult(
+  raw: string,
+  root: string,
+  context: Record<string, unknown>,
+  result: ProcessResult,
+): { stdout: Buffer; stderr: Buffer; cache: ReturnType<typeof retainNativeCache> } {
+  const stdout = result.stdout ?? Buffer.alloc(0),
+    stderr = result.stderr ?? Buffer.alloc(0);
+  fs.writeFileSync(path.join(raw, "stdout.json"), stdout);
+  fs.writeFileSync(path.join(raw, "stderr.txt"), stderr);
+  // Persist the process outcome before native collection or validation can fail.
+  save(path.join(raw, "invocation-process.json"), {
+    ...context,
+    exitCode: result.status,
+    signal: result.signal,
+    spawnError: result.error?.message ?? null,
+    stdoutSha256: sha(stdout),
+    stderrSha256: sha(stderr),
+  });
+  return { stdout, stderr, cache: retainNativeCache(root, path.join(raw, "cache-after")) };
+}
 function prepareContext(
   state: Campaign,
   lane: Lane,
@@ -161,14 +187,31 @@ export function measureInvocation(
     maxBuffer: 1 << 26,
   });
   const elapsedNs = Number(process.hrtime.bigint() - started);
-  const stdout = result.stdout ?? Buffer.alloc(0),
-    stderr = result.stderr ?? Buffer.alloc(0);
-  fs.writeFileSync(path.join(raw, "stdout.json"), stdout);
-  fs.writeFileSync(path.join(raw, "stderr.txt"), stderr);
-  // Preserve every native/receipt byte even if stdout or the first cache member
-  // is corrupt. Cleanup is permitted only after this complete retention pass.
-  const afterRetained = retainNativeCache(root, path.join(raw, "cache-after"));
-  const after = validateNativeCache(afterRetained).witness;
+  const retained = retainInvocationResult(
+    raw,
+    root,
+    {
+      campaignMode: state.options.mode,
+      profile: state.options.profile,
+      lane,
+      cacheMode: mode,
+      comparison,
+      case: id,
+      label,
+      role,
+      phase,
+      index,
+      elapsedNs,
+      command: args,
+      supervisor,
+      environment: childEnv,
+      project,
+      cacheRoot: root,
+    },
+    result,
+  );
+  const { stdout, stderr } = retained;
+  const after = validateNativeCache(retained.cache).witness;
   const row: Row & Record<string, unknown> = {
     campaignMode: state.options.mode,
     profile: state.options.profile,

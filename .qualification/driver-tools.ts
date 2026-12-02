@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { readSourceBindings } from "./functional-props/source-bindings.ts";
 import { effectiveCargoConfigs } from "./functional-props/build-environment.ts";
+import { object, parseJson, string } from "./functional-props/protocol.ts";
 const base = "609a688ae09c01a52a3c2ffa22c2acef742691d1";
 const env = (key: string): string => {
   const value = process.env[key];
@@ -95,8 +96,8 @@ if (mode === "bindings") {
   const nodeTypes = createRequire(path.join(root, "package.json")).resolve(
     "@types/node/package.json",
   );
-  const pkg = JSON.parse(fs.readFileSync(compiler, "utf8")) as { version: string };
-  assert.equal(pkg.version, "6.0.3");
+  const pkg = object(parseJson(fs.readFileSync(compiler, "utf8")));
+  assert.equal(string(pkg.version), "6.0.3");
   const modules = path.join(root, ".qualification/functional-props/node_modules");
   fs.mkdirSync(path.join(modules, "@types"), { recursive: true });
   for (const [name, target] of [

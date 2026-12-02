@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { fatalUtf8, object, packet, readJson, sha } from "./protocol.ts";
 import { nativeBuildInfo, retainNativeCache, validateNativeCache } from "./cache-evidence.ts";
 import { observeNoSdkDependencies, observeSdkDependencies } from "./sdk-dependencies.ts";
+import { retainInvocationResult } from "./invocation.ts";
 import { context, inspections } from "./test-support-sdk.ts";
 const native = (): Record<string, unknown> => ({
   version: "7.0.2",
@@ -79,6 +80,58 @@ test("corrupt first native JSON retains every later native and receipt before re
     assert.equal(retained.files.length, 4);
     for (const [name, bytes] of Object.entries(files))
       assert.deepEqual(fs.readFileSync(path.join(ctx.evidence, "raw-build-info", name)), bytes);
+  } finally {
+    ctx.cleanup();
+  }
+});
+test("malformed native cache preserves command, status, signal and spawn error before refusal", () => {
+  const files = {
+    "a-first.tsbuildinfo": Buffer.from('{"version":'),
+    "a-first.receipt.tsbuildinfo": Buffer.from('{"key":"first-key"}'),
+    "z-last.tsbuildinfo": Buffer.from(JSON.stringify(native())),
+    "z-last.receipt.tsbuildinfo": Buffer.from('{"key":"last-key"}'),
+  };
+  const ctx = cache(files);
+  try {
+    for (const [index, outcome] of [
+      { status: 7, signal: null },
+      { status: null, signal: "SIGTERM" as const, error: new Error("unit timeout") },
+    ].entries()) {
+      const raw = path.join(ctx.evidence, String(index));
+      fs.mkdirSync(raw, { recursive: true });
+      const command = ["/unit/fake-vize", "check", "."],
+        supervisor = ["/unit/timeout", ...command],
+        stdout = Buffer.from([0xc3, 0x28]),
+        stderr = Buffer.from("unit raw stderr");
+      const retained = retainInvocationResult(
+        raw,
+        ctx.root,
+        { command, supervisor },
+        {
+          ...outcome,
+          stdout,
+          stderr,
+        },
+      );
+      assert.throws(() => validateNativeCache(retained.cache));
+      const saved = object(readJson(path.join(raw, "invocation-process.json")));
+      assert.deepEqual(saved, {
+        command,
+        supervisor,
+        exitCode: outcome.status,
+        signal: outcome.signal,
+        spawnError: "error" in outcome ? outcome.error.message : null,
+        stdoutSha256: sha(stdout),
+        stderrSha256: sha(stderr),
+      });
+      assert.deepEqual(fs.readFileSync(path.join(raw, "stdout.json")), stdout);
+      assert.deepEqual(fs.readFileSync(path.join(raw, "stderr.txt")), stderr);
+      for (const [name, bytes] of Object.entries(files))
+        assert.deepEqual(
+          fs.readFileSync(path.join(raw, "cache-after/raw-build-info", name)),
+          bytes,
+        );
+    }
   } finally {
     ctx.cleanup();
   }
