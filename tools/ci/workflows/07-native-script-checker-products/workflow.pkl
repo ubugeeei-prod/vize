@@ -33,7 +33,7 @@ jobs {
       }
       new Dynamic {
         uses = "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38"
-        with { `node-version` = "26.14.0"; `package-manager-cache` = false }
+        with { `node-version` = "24.14.0"; `package-manager-cache` = false }
       }
       new Dynamic {
         uses = ci.setupRust
@@ -62,8 +62,8 @@ jobs {
     `runs-on` = "blacksmith-16vcpu-ubuntu-2404"
     `timeout-minutes` = 5
     env {
-      NATIVE_SCRIPT_BASELINE = "${{ runner.temp }}/native-script-artifacts/native-script-facts-baseline-${{ github.run_id }}-${{ github.run_attempt }}"
-      NATIVE_SCRIPT_CANDIDATE = "${{ runner.temp }}/native-script-artifacts/native-script-facts-candidate-${{ github.run_id }}-${{ github.run_attempt }}"
+      NATIVE_SCRIPT_BASELINE = "${{ github.workspace }}/.native-script-artifacts/native-script-facts-baseline-${{ github.run_id }}-${{ github.run_attempt }}"
+      NATIVE_SCRIPT_CANDIDATE = "${{ github.workspace }}/.native-script-artifacts/native-script-facts-candidate-${{ github.run_id }}-${{ github.run_attempt }}"
     }
     steps = new Listing {
       new Dynamic {
@@ -72,13 +72,13 @@ jobs {
       }
       new Dynamic {
         uses = "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38"
-        with { `node-version` = "26.14.0"; `package-manager-cache` = false }
+        with { `node-version` = "24.14.0"; `package-manager-cache` = false }
       }
       new Dynamic {
         uses = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
         with {
           pattern = "native-script-facts-*-${{ github.run_id }}-${{ github.run_attempt }}"
-          path = "${{ runner.temp }}/native-script-artifacts"
+          path = "${{ github.workspace }}/.native-script-artifacts"
           `merge-multiple` = false
         }
       }

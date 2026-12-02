@@ -3,6 +3,13 @@
   "scope": "bounded correctness only",
   "closureEvidence": false,
   "performanceEvidence": false,
+  "runtime": {
+    "node": "24.14.0",
+    "rust": "1.100.0",
+    "profile": "ci",
+    "host": "linux-x64",
+    "independentFreshTargets": true
+  },
   "source": {
     "baseline": {
       "head": "609a688ae09c01a52a3c2ffa22c2acef742691d1",

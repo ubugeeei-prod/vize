@@ -185,6 +185,17 @@ export function verifyPlan(): Record<string, unknown> {
   equal(protocol.diffArgv, diffArgv, "canonical full diff command changed");
   equal(protocol.locks, locks, "four owning lock pins changed");
   equal(
+    protocol.runtime,
+    {
+      node: "24.14.0",
+      rust: "1.100.0",
+      profile: "ci",
+      host: "linux-x64",
+      independentFreshTargets: true,
+    },
+    "frozen qualification runtime changed",
+  );
+  equal(
     protocol.compileOptions,
     {
       filenamePattern: "/native-script-facts/{fixture-name}.vue",
@@ -303,7 +314,7 @@ export function execute(lane: Lane, artifactRoot: string): void {
       "native execution is allowed only on the qualification Linux x64 runner",
     );
     invariant(
-      process.versions.node === "26.14.0",
+      process.versions.node === "24.14.0",
       "qualification Node runtime must match the frozen control runtime",
     );
     invariant(
