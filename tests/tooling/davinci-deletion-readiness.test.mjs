@@ -8,6 +8,7 @@ import {
   deletionDialects,
   deletionProducts,
 } from "../differential/deletion-readiness.mjs";
+import { observedSourcePacks } from "../differential/deletion-source-scope.ts";
 
 const candidateSha = "c".repeat(40);
 const policySha = "a".repeat(64);
@@ -105,7 +106,7 @@ function checkpoint(day, sourceRevision, tiers) {
 }
 
 function completeEvidence() {
-  return {
+  return withCanonicalScopes({
     policy: {
       minimumStableDays: 7,
       maximumGapDays: 7,
@@ -126,7 +127,27 @@ function completeEvidence() {
     registrySha256: registrySha,
     adapters,
     verifyRun: (runId) => Number.isSafeInteger(runId) && runId > 0,
-  };
+  });
+}
+
+function withCanonicalScopes(evidence) {
+  const catalogs = new Map();
+  for (const snapshot of [evidence.candidate, ...evidence.history]) {
+    for (const tier of Object.keys(snapshot.tiers)) {
+      catalogs.set(`${snapshot.sourceRevision}/${tier}`, {
+        schema: "vize.deletion-source-scope",
+        version: 1,
+        sourceRevision: snapshot.sourceRevision,
+        tier,
+        runId: snapshot.runs[tier],
+        runAttempt: snapshot.runAttempts?.[tier],
+        packs: observedSourcePacks(snapshot, tier),
+      });
+    }
+  }
+  evidence.verifySourceScope = (snapshot, tier) =>
+    structuredClone(catalogs.get(`${snapshot.sourceRevision}/${tier}`));
+  return evidence;
 }
 
 const codes = (evidence) =>
@@ -196,7 +217,7 @@ function splitEvidencePacks(evidence) {
       }
     }
   }
-  return evidence;
+  return withCanonicalScopes(evidence);
 }
 
 void test("all packs are verified independently while tier coverage spans their union", () => {
@@ -263,6 +284,54 @@ void test("only stability observations require scheduled source executions", () 
       [1, "T2", true],
       [1, "T2", true],
     ],
+  );
+});
+
+void test("canonical scope is required independently of native product verifiers", () => {
+  const complete = completeEvidence();
+  complete.policy.minimumStableDays = 30;
+  complete.history = [
+    "2026-08-17",
+    "2026-08-24",
+    "2026-08-31",
+    "2026-09-07",
+    "2026-09-14",
+    "2026-09-21",
+  ].map((day, index) => checkpoint(day, String(index + 1).repeat(40), ["T2"]));
+  withCanonicalScopes(complete);
+  assert.equal(assessDeletionReadiness(complete).ready, true);
+  complete.candidate.claimedCanonicalScope = complete.verifySourceScope(complete.candidate, "T1");
+  delete complete.verifySourceScope;
+  const result = assessDeletionReadiness(complete);
+  assert.equal(result.ready, false);
+  assert.deepEqual(
+    result.blockers.map((blocker) => blocker.code),
+    ["source-scope"],
+  );
+});
+
+void test("a wholly missing canonical pack blocks even when every tier label remains covered", () => {
+  const evidence = completeEvidence();
+  const original = evidence.candidate.tiers.T1.compiler;
+  evidence.candidate.tiers.T1.compiler = {
+    packs: { first: original, second: structuredClone(original) },
+  };
+  withCanonicalScopes(evidence);
+  assert.equal(assessDeletionReadiness(evidence).ready, true);
+  delete evidence.candidate.tiers.T1.compiler.packs.second;
+  const result = assessDeletionReadiness(evidence);
+  assert.equal(result.ready, false);
+  assert(
+    result.blockers.some(
+      (blocker) =>
+        blocker.code === "source-scope" &&
+        blocker.detail.includes("missing canonical pack compiler/second"),
+    ),
+  );
+  assert(
+    !result.blockers.some((blocker) =>
+      ["missing-target", "missing-dialect", "missing-project"].includes(blocker.code),
+    ),
   );
 });
 
@@ -362,7 +431,8 @@ void test("current repository state is explicitly blocked without native product
       assert.doesNotMatch(output, /target-policy/);
       assert.doesNotMatch(output, /span at least null days/);
       assert.match(output, /observations must span at least 30 days/);
-      assert.match(output, /deletion readiness failed: 9 blocker\(s\)/);
+      assert.match(output, /Trusted canonical full-source pack catalog verifier/);
+      assert.match(output, /deletion readiness failed: 10 blocker\(s\)/);
       return true;
     },
   );
