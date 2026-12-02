@@ -159,6 +159,14 @@ pub(crate) trait RootProjection<'a> {
     ) -> (Result<JsxL2Root<'a>, L2Refusal>, Self::Facts);
 
     fn seal(root: LoweredRoot<'a>, source: &'a str, facts: Self::Facts) -> Self::Root;
+
+    /// Current producer/mode metadata for naming requests, never source proof.
+    fn uses_canonical_vdom(root: &Self::Root, default_mode: crate::JsxOutputMode) -> bool;
+}
+
+fn canonical_vdom(root: &LoweredRoot<'_>, default_mode: crate::JsxOutputMode) -> bool {
+    root.mode.unwrap_or(default_mode) == crate::JsxOutputMode::Vdom
+        && root.l2.as_ref().is_ok_and(|root| root.native)
 }
 
 pub(crate) struct PlainRoots;
@@ -186,6 +194,10 @@ impl<'a> RootProjection<'a> for PlainRoots {
 
     fn seal(root: LoweredRoot<'a>, _source: &'a str, _facts: ()) -> LoweredRoot<'a> {
         root
+    }
+
+    fn uses_canonical_vdom(root: &Self::Root, default_mode: crate::JsxOutputMode) -> bool {
+        canonical_vdom(root, default_mode)
     }
 }
 
@@ -255,6 +267,10 @@ impl<'a> RootProjection<'a> for SyntaxRoots {
             source,
             syntax: facts,
         }
+    }
+
+    fn uses_canonical_vdom(root: &Self::Root, default_mode: crate::JsxOutputMode) -> bool {
+        canonical_vdom(&root.lowered, default_mode)
     }
 }
 
