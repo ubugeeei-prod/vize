@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "lsp/regression/versioned-script-suppression-6876",
+  "provenance": {
+    "fixCommit": "b0297cfd429125d8946681a71ed6de20dce62ebe",
+    "issue": 6876,
+    "inputOrigin": "Original #9909 configured script actions replayed with CRLF and versioned workspace-edit capability; no new reporter input claim."
+  },
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": true,
+    "codeActions": true,
+    "typecheck": false
+  },
+  "files": [
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "App.vue",
+      "sha256": "adff34ac3729281d81aea0d2138a1302952a598959cb32c446aaec8464756599"
+    },
+    {
+      "source": "vite.config.mjs.txt",
+      "runtimePath": "vite.config.mjs",
+      "sha256": "55162119963a60558044eb0c2850bc80444983c750b2ed69157f7955172f6b4e"
+    }
+  ],
+  "entry": "App.vue",
+  "expected": {
+    "source": "responses.expected.json",
+    "sha256": "489bc6ba7655c319dbe1146acdad77f199c020d99f834123c50233ca652ab5ca"
+  },
+  "method": "textDocument/codeAction",
+  "scope": "Same configured script diagnostics and authored suppression bytes, with CRLF and the captured document version",
+  "workspaceEditDocumentChanges": true
+}

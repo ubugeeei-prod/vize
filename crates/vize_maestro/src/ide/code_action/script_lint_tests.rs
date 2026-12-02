@@ -1,4 +1,4 @@
-use super::script_lint::script_suppression_edit;
+use super::script_lint::{lsp_suppression_edit, script_suppression_edit};
 use super::*;
 use crate::{
     ide::{DiagnosticService, position_to_offset},
@@ -142,13 +142,14 @@ fn script_suppression_edits_preserve_crlf_indentation_and_merge_rules() {
     let relative_start = block_content.find("const value").unwrap();
 
     let edit = script_suppression_edit(
-        source,
         block_content,
         block_start,
         relative_start,
         "script/first-rule",
         "\r\n",
-    );
+    )
+    .unwrap();
+    let edit = lsp_suppression_edit(source, edit);
     assert_eq!(
         edit.range,
         Range::new(Position::new(2, 0), Position::new(2, 0))
@@ -168,13 +169,14 @@ fn script_suppression_edits_preserve_crlf_indentation_and_merge_rules() {
     let block_content = with_directive.get(block_start..block_end).unwrap();
     let relative_start = block_content.find("const value").unwrap();
     let edit = script_suppression_edit(
-        &with_directive,
         block_content,
         block_start,
         relative_start,
         "script/second-rule",
         "\r\n",
-    );
+    )
+    .unwrap();
+    let edit = lsp_suppression_edit(&with_directive, edit);
     assert_eq!(
         edit.range,
         Range::new(Position::new(2, 0), Position::new(2, 47))
@@ -183,4 +185,57 @@ fn script_suppression_edits_preserve_crlf_indentation_and_merge_rules() {
         edit.new_text,
         "  // eslint-disable-next-line script/first-rule, script/second-rule"
     );
+}
+
+#[cfg(feature = "native")]
+#[test]
+fn real_script_rule_actions_keep_the_requested_document_version() {
+    let (_directory, state, uri) = project();
+    let diagnostics = DiagnosticService::collect(&state, &uri);
+    let diagnostic = diagnostics
+        .iter()
+        .find(|diagnostic| {
+            diagnostic.code == Some(NumberOrString::String("script/define-macros-order".into()))
+        })
+        .unwrap();
+    let offset = position_to_offset(
+        SOURCE,
+        diagnostic.range.start.line,
+        diagnostic.range.start.character,
+    )
+    .unwrap();
+    let ctx = IdeContext::new(&state, &uri, offset).unwrap();
+    let document = state.documents.get(&uri).unwrap();
+    let revision = document.revision();
+    let version = document.version;
+    drop(document);
+    let actions = CodeActionService::code_actions_for_snapshot(
+        &ctx,
+        diagnostic.range,
+        std::slice::from_ref(diagnostic),
+        revision,
+        version,
+    );
+    let action = actions
+        .iter()
+        .find_map(|action| match action {
+            CodeActionOrCommand::CodeAction(action)
+                if action.title
+                    == "Suppress with eslint-disable-next-line (script/define-macros-order)" =>
+            {
+                Some(action)
+            }
+            _ => None,
+        })
+        .unwrap();
+    let edit = serde_json::to_value(action.edit.as_ref().unwrap()).unwrap();
+    assert_eq!(
+        edit["documentChanges"][0]["textDocument"]["uri"],
+        uri.as_str()
+    );
+    assert_eq!(
+        edit["documentChanges"][0]["textDocument"]["version"],
+        version
+    );
+    assert!(edit.get("changes").is_none());
 }
