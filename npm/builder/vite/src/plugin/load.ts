@@ -337,7 +337,7 @@ export async function transformHook(
   code: string,
   id: string,
   options?: { ssr?: boolean },
-): Promise<TransformResult | null> {
+): Promise<TransformResult | NonNullable<ReturnType<typeof transformTsrxRequest>> | null> {
   const admitted = TRANSFORM_ID_FILTER.find((pattern) => pattern.test(id));
   // Every `.jsx`/`.tsx` module passes the filter; a story is a plain Vite input.
   if (!admitted || (admitted === JSX_MODULE && !isJsxComponentPath(id))) return null;
