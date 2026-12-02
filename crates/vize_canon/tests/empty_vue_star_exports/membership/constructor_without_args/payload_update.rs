@@ -10,6 +10,7 @@ mod checker_augmentations;
 mod closed_emit_factory;
 mod component_export_memmem;
 mod component_hover_gaps;
+mod component_listener_keys;
 mod constructor_emit_export;
 mod constructor_export;
 mod constructor_noinfer_return;

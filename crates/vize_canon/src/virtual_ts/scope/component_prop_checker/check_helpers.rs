@@ -287,6 +287,9 @@ fn append_prop_check_helpers_text(
         ts.push_str(
             "  type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\n",
         );
+        ts.push_str(
+            "  type $ComponentListenerKeys<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? { [K in keyof NonNullable<__E> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : { [K in keyof NonNullable<__R> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as K extends `on${infer __N}` ? `on${Capitalize<$ComponentAttrCamel<Uncapitalize<__N>>>}` : never]?: unknown };\n",
+        );
     }
     // A generic SFC compiled by vue-tsc (a library such as reka-ui) is a
     // function returning `VNode & { __ctx?: ... }`. Extracting its props

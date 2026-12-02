@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "../../../npm/cli/node_modules/typescript/lib/typescript.js";
+import { withProvenComponentListenerKeysAdditionRemoved } from "./component-listener-keys-export-surface.ts";
 import { withProvenExtraFallthroughKeysAdditionRemoved } from "./extra-fallthrough-keys-export-surface.ts";
 import { withProvenInstancePropsAdditionRemoved } from "./instance-props-export-surface.ts";
 
@@ -456,7 +457,10 @@ export function assertPublicSlotExportSurface(
                       withProvenListenerContractRemoved(
                         withProvenSlotCallbackAdditionRemoved(
                           withProvenInstancePropsAdditionRemoved(
-                            withProvenExtraFallthroughKeysAdditionRemoved(actual, expected),
+                            withProvenExtraFallthroughKeysAdditionRemoved(
+                              withProvenComponentListenerKeysAdditionRemoved(actual, expected),
+                              expected,
+                            ),
                             expected,
                           ),
                           expected,
