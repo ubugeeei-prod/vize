@@ -7,7 +7,7 @@ concurrency:
   cancel-in-progress: false
 env:
   BASE_SHA: c773ec34518e1eb325a48efa28cb49c8394ec1e9
-  CANDIDATE_SHA: 97413f9e2f72e5db31a6379c38664dd4ac93ab17
+  CANDIDATE_SHA: 13b78c8376b159becfabf6ba10a32080273fcee1
   CARGO_TERM_COLOR: always
   CARGO_BUILD_JOBS: "8"
   CARGO_INCREMENTAL: "0"
@@ -39,7 +39,7 @@ jobs:
           root=pathlib.Path.cwd(); out=root/'record-profile'; source=root/'measurement-source'; binaries=pathlib.Path(os.environ['RUNNER_TEMP'])/'configuration-profile-binaries'; binaries.mkdir()
           fixture_path='crates/vize_maestro/src/server/state/project_contexts/freshness/profile.rs'
           module_path='crates/vize_maestro/src/server/state/project_contexts/freshness.rs'
-          fixture=(root/fixture_path).read_bytes(); fixture_hash=hashlib.sha256(fixture).hexdigest()
+          fixture=(root/'tools/benchmarks/scripts/lsp-configuration-record-probe.rs').read_bytes(); fixture_hash=hashlib.sha256(fixture).hexdigest()
           def run(argv,**kw): return subprocess.run(argv,check=True,**kw)
           run(['git','fetch','--no-tags','--depth=1','origin',os.environ['BASE_SHA'],os.environ['CANDIDATE_SHA']])
           run(['git','worktree','add','--detach',str(source),os.environ['BASE_SHA']])
@@ -75,14 +75,16 @@ jobs:
               normalized=[]
               for packet in [a,b]:
                   value=json.loads(json.dumps(packet))
-                  for row in value['rows']: row.pop('elapsed_ns')
+                  for row in value['rows']: row.pop('elapsed_ns'); row.pop('constructor_elapsed_ns')
                   value['admission'].pop('elapsed_ns'); value['admission'].pop('cold_owner_ns')
                   normalized.append(value)
               assert normalized[0]==normalized[1],('complete-packet-mismatch',pair)
-              observations.append({'pair':pair,'order':order,'copies':[{'paths':x['inputs'],'base_ns':statistics.median(x['elapsed_ns'])/x['copies_per_sample'],'candidate_ns':statistics.median(y['elapsed_ns'])/y['copies_per_sample']} for x,y in zip(a['rows'],b['rows'])],'admission':{'base_ns':statistics.median(a['admission']['elapsed_ns'])/a['admission']['operations_per_sample'],'candidate_ns':statistics.median(b['admission']['elapsed_ns'])/b['admission']['operations_per_sample']},'cold_owner':{'base_ns':a['admission']['cold_owner_ns'],'candidate_ns':b['admission']['cold_owner_ns']}})
+              observations.append({'pair':pair,'order':order,'copies':[{'paths':x['inputs'],'base_ns':statistics.median(x['elapsed_ns'])/x['copies_per_sample'],'candidate_ns':statistics.median(y['elapsed_ns'])/y['copies_per_sample']} for x,y in zip(a['rows'],b['rows'])],'constructors':[{'paths':x['inputs'],'base_ns':statistics.median(x['constructor_elapsed_ns'])/x['constructor_operations_per_sample'],'candidate_ns':statistics.median(y['constructor_elapsed_ns'])/y['constructor_operations_per_sample']} for x,y in zip(a['rows'],b['rows'])],'admission':{'base_ns':statistics.median(a['admission']['elapsed_ns'])/a['admission']['operations_per_sample'],'candidate_ns':statistics.median(b['admission']['elapsed_ns'])/b['admission']['operations_per_sample']},'cold_owner':{'base_ns':a['admission']['cold_owner_ns'],'candidate_ns':b['admission']['cold_owner_ns']}})
           rows=[]
           for index in range(len(observations[0]['copies'])):
               values=[p['copies'][index] for p in observations]; a=statistics.median(v['base_ns'] for v in values); b=statistics.median(v['candidate_ns'] for v in values); rows.append({'metric':'record copy','paths':values[0]['paths'],'base_ns':a,'candidate_ns':b,'ratio':b/a})
+          for index in range(len(observations[0]['constructors'])):
+              values=[p['constructors'][index] for p in observations]; a=statistics.median(v['base_ns'] for v in values); b=statistics.median(v['candidate_ns'] for v in values); rows.append({'metric':'record construction and drop','paths':values[0]['paths'],'base_ns':a,'candidate_ns':b,'ratio':b/a})
           for key in ['admission','cold_owner']:
               a=statistics.median(p[key]['base_ns'] for p in observations); b=statistics.median(p[key]['candidate_ns'] for p in observations); rows.append({'metric':key,'base_ns':a,'candidate_ns':b,'ratio':b/a})
           report={'schema':'vize.configuration-record-paired.v1','metadata':metadata,'pairs':observations,'summary':rows,'packet_mismatches':0,'scope':'record copies and two-package configuration admission only; no native project or complete LSP session claim'}
