@@ -148,7 +148,7 @@ void test("one original CLI/oracle build supplies each digest-strict consumer wi
   assert.equal(restoreAction.inputs.producer.required, true);
   assert.equal(download.with?.["digest-mismatch"], "error");
   assert.equal(download.with?.["run-id"], undefined);
-  assert.equal(toolchain.run, "rustup toolchain install");
+  assert.equal(toolchain.run, "rustup toolchain install --no-self-update");
   assert.equal(toolchain.if, undefined);
   assert.equal(toolchain.shell, "bash");
   assert.deepEqual(install.env, {

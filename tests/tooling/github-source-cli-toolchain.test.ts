@@ -22,7 +22,7 @@ const restore = parse(
 
 test("source CLI toolchain provisioning precedes bounded identity and cannot ignore failure", () => {
   const steps = restore.runs.steps;
-  const setup = steps.findIndex((step) => step.run === "rustup toolchain install");
+  const setup = steps.findIndex((step) => step.run === "rustup toolchain install --no-self-update");
   const identity = steps.findIndex((step) => step.run?.includes("source-cli-artifact.ts restore"));
   assert.ok(setup >= 0 && setup < identity);
   assert.equal(steps[setup].if, undefined);
@@ -53,7 +53,7 @@ test("source CLI toolchain provisioning precedes bounded identity and cannot ign
     assert.equal(result.error, undefined);
     assert.equal(result.status, 37);
     assert.equal(result.stderr, "installation refused\n");
-    assert.equal(fs.readFileSync(invoked, "utf8"), "toolchain\ninstall\n");
+    assert.equal(fs.readFileSync(invoked, "utf8"), "toolchain\ninstall\n--no-self-update\n");
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
