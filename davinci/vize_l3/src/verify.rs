@@ -29,10 +29,11 @@ pub fn verify(l3ir: &L3Ir<'_>) -> Vec<Violation> {
     check_duplicates(program, &mut out);
     check_root(program, &mut out);
     check_regions(program, &mut out);
-    check_ops(program, &mut out);
+    let mut callees = None;
+    check_ops(program, &mut callees, &mut out);
     check_effects(program, &mut out);
     check_edges(program, &mut out);
-    operands::check(program, &mut out);
+    operands::check(program, &mut callees, &mut out);
     placement::check(program, &mut out);
     out
 }
@@ -169,8 +170,11 @@ fn check_regions(program: &Tables<'_, '_>, out: &mut Vec<Violation>) {
     }
 }
 
-fn check_ops(program: &Tables<'_, '_>, out: &mut Vec<Violation>) {
-    let mut callee_counts = None;
+fn check_ops(
+    program: &Tables<'_, '_>,
+    callee_counts: &mut Option<operands::CalleeCounts>,
+    out: &mut Vec<Violation>,
+) {
     for item in &program.ops {
         if item.kind == crate::op::OpKind::EvaluateCallee {
             let counts = callee_counts.get_or_insert_with(|| operands::callee_counts(program));

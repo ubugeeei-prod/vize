@@ -1,23 +1,62 @@
 use alloc::{collections::BTreeMap, vec::Vec};
-use vize_l0::cstr;
+use vize_l0::{Span, String, cstr};
 
 use crate::op::{OpId, OpKind};
 use crate::operand::{Operand, OperandRole};
 
-use super::lookup::{Tables, contains, op, region};
+use super::lookup::{Tables, contains, op, op_index, region};
 use super::{Violation, ViolationCode};
 
-/// Materialized lazily only when the existing operation walk sees a callee.
+/// Materialized only when an existing walk sees a direct callee or new policy.
 /// Ordinary programs retain their existing walks and allocate no new index.
 pub(super) struct CalleeCounts {
     pub(super) by_op: BTreeMap<OpId, (usize, Option<OpId>)>,
     pub(super) by_target: BTreeMap<OpId, usize>,
+    // Keyed by actual operation position, not operand order or sparse ids.
+    headers: BTreeMap<usize, Header>,
+}
+
+#[derive(Clone, Copy)]
+enum Resolution {
+    Asset,
+    Fragment,
+}
+struct Header {
+    id: OpId,
+    span: Span,
+    tags: usize,
+    children: usize,
+    resolutions: usize,
+    resolution: Option<Resolution>,
+    selectors: usize,
+    active: bool,
+}
+
+impl CalleeCounts {
+    fn header(&mut self, program: &Tables<'_, '_>, id: OpId) -> Option<&mut Header> {
+        let index = op_index(program, id)?;
+        let owner = program.ops.get(index)?;
+        if owner.kind != OpKind::CreateComponent {
+            return None;
+        }
+        Some(self.headers.entry(index).or_insert(Header {
+            id,
+            span: owner.span,
+            tags: 0,
+            children: 0,
+            resolutions: 0,
+            resolution: None,
+            selectors: 0,
+            active: false,
+        }))
+    }
 }
 
 pub(super) fn callee_counts(program: &Tables<'_, '_>) -> CalleeCounts {
     let mut counts = CalleeCounts {
         by_op: BTreeMap::new(),
         by_target: BTreeMap::new(),
+        headers: BTreeMap::new(),
     };
     for operand in &program.operands {
         if op(program, operand.op).is_some_and(|owner| owner.kind == OpKind::EvaluateCallee) {
@@ -28,14 +67,57 @@ pub(super) fn callee_counts(program: &Tables<'_, '_>) -> CalleeCounts {
             entry.0 += 1;
             if let Some(target) = operand.target {
                 *counts.by_target.entry(target).or_default() += 1;
+                if let Some(header) = counts.header(program, target) {
+                    header.active = true;
+                }
+            }
+        }
+        if matches!(
+            operand.role,
+            OperandRole::Tag
+                | OperandRole::ComponentResolution
+                | OperandRole::ComponentChildren
+                | OperandRole::ComponentAttributeSelector
+                | OperandRole::ComponentBindingSelector
+        ) && let Some(header) = counts.header(program, operand.op)
+        {
+            match operand.role {
+                OperandRole::Tag => header.tags += 1,
+                OperandRole::ComponentChildren => {
+                    header.children += 1;
+                    header.active = true;
+                }
+                OperandRole::ComponentResolution => {
+                    header.resolutions += 1;
+                    header.active = true;
+                    header.resolution = match operand.value.text {
+                        "resolved-asset" => Some(Resolution::Asset),
+                        "runtime-fragment" => Some(Resolution::Fragment),
+                        _ => None,
+                    };
+                }
+                OperandRole::ComponentAttributeSelector | OperandRole::ComponentBindingSelector => {
+                    header.selectors += 1
+                }
+                _ => {}
             }
         }
     }
     counts
 }
 
-pub(super) fn check(program: &Tables<'_, '_>, out: &mut Vec<Violation>) {
+pub(super) fn check(
+    program: &Tables<'_, '_>,
+    counts: &mut Option<CalleeCounts>,
+    out: &mut Vec<Violation>,
+) {
     for operand in &program.operands {
+        if matches!(
+            operand.role,
+            OperandRole::ComponentResolution | OperandRole::ComponentChildren
+        ) {
+            let _ = counts.get_or_insert_with(|| callee_counts(program));
+        }
         if let Some(message) = invalid(program, operand) {
             out.push(Violation {
                 code: ViolationCode::Operand,
@@ -47,6 +129,64 @@ pub(super) fn check(program: &Tables<'_, '_>, out: &mut Vec<Violation>) {
                 ),
             });
         }
+    }
+    if let Some(counts) = counts {
+        for header in counts.headers.values().filter(|header| header.active) {
+            let direct = counts.by_target.get(&header.id).copied().unwrap_or(0);
+            if let Some(message) = invalid_header(header, direct) {
+                out.push(Violation {
+                    code: ViolationCode::Operand,
+                    span: header.span,
+                    message,
+                });
+            }
+        }
+    }
+}
+
+fn invalid_header(header: &Header, direct: usize) -> Option<String> {
+    let id = header.id;
+    if header.children != 1 {
+        return Some(cstr!(
+            "component header {id} requires exactly one component-children operand (found {})",
+            header.children
+        ));
+    }
+    if header.resolutions > 1 {
+        return Some(cstr!(
+            "component header {id} requires exactly one component-resolution operand (found {})",
+            header.resolutions
+        ));
+    }
+    if direct > 0 && header.resolutions != 0 {
+        return Some(cstr!(
+            "direct callee header {id} must not have component-resolution operands"
+        ));
+    }
+    if direct == 0 && header.resolutions == 0 {
+        return Some(cstr!(
+            "component header {id} has children policy without direct callee or explicit resolution"
+        ));
+    }
+    if header.selectors != 0 {
+        return Some(cstr!(
+            "explicit callee header {id} must not have framework-selector operands"
+        ));
+    }
+    if direct > 0 && header.tags != 0 {
+        return Some(cstr!(
+            "direct callee header {id} must not have tag operands"
+        ));
+    }
+    match header.resolution {
+        Some(Resolution::Asset) if header.tags != 1 => Some(cstr!(
+            "resolved-asset header {id} requires exactly one tag operand (found {})",
+            header.tags
+        )),
+        Some(Resolution::Fragment) if header.tags != 0 => Some(cstr!(
+            "runtime-fragment header {id} must not have tag operands"
+        )),
+        _ => None,
     }
 }
 
