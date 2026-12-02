@@ -63,8 +63,12 @@ jobs:
           run-install: false
       - name: Install one source-pinned physical runtime provider
         run: vp install --frozen-lockfile --prefer-offline
+      - name: Verify retired-language ratchet against the frozen base
+        run: |
+          git fetch --no-tags ./base/.git "$BASE_SHA"
+          node --test tests/tooling/retired-tooling-languages.test.ts
       - name: Build fresh normal CLI binaries from immutable sources
-        run: python3 tools/benchmarks/scripts/tsrx-cli-build.py
+        run: node tools/benchmarks/scripts/tsrx-cli-build.ts
       - name: Verify complete output packets and measure alternating CLI processes with identical-binary controls
         run: node tools/benchmarks/scripts/tsrx-cli-profile.ts
       - name: Package evidence without dependency trees or Cargo targets
