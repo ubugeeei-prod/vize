@@ -1,5 +1,33 @@
 # Literal style frontend producer and focused reference protocol
 
+The second hosted campaign [46969988432](https://github.com/ubugeeei-prod/vize/actions/runs/46969988432)
+compiled the product and ran five contract functions: four passed, and the
+positive function failed on the intentionally conservative preexisting
+braced-Stylus class observation. Its full artifact SHA256 is
+`5605cbc9ee365f2dd10f1b9cfb03005046a69e3d06d7f947a40768e23fee1374`.
+The remaining targets and full native capture did not run. The same provider,
+Node and four locked-context controls passed before that failure.
+
+The next causal core is `c70c27b31cc98435750f875c9be98ac6cad27ad7`, tree
+`430771a028b66ff774938a57ad662f64f0a4607a`, directly on `8e69`.
+Its new whole-program literal class proof is constructed only from a genuine
+original `StyleView`, retains root/block identity and container order, and
+uses the existing checked L1 selector-name machinery on every admitted
+resolved selector, including empty rules. The old original-language
+observation, its private constructors and its conservative braced-Stylus
+contract remain unchanged. Detached source-block lowering cannot mint this
+proof, and every refusal preserves the original observation without it.
+The old lowering API remains a facade. Only the new unmerged opt-in
+`PreprocessorProducts.classes()` return type changes to a borrowed view with
+the same `names()` and `is_complete()` readers. The authentic success path
+adds a selector traversal, intermediate L1 name sets and a union class set
+beside the original observation; those allocation and traversal costs are
+unmeasured. The frozen nine-provider oracle, all 46 original inputs and all
+37 original refusals remain unchanged. Three additional boundary test
+functions bring the planned gate to thirteen ordinary passes, one compile
+failure and the same three existing ignored functions. This child has no
+native execution result yet.
+
 The first hosted campaign [46967747888](https://github.com/ubugeeei-prod/vize/actions/runs/46967747888)
 failed with Rust E0599 before any native contract ran: the explicit product
 feature omitted the existing `vize_l1/independent-style-blocks` capability
@@ -149,8 +177,12 @@ corpus/grammar/performance functions remain reported as ignored. This focused
 protocol does not count those three as executed qualification. The existing
 ordinary refusal test retains all fifteen original unsupported suffix rows.
 
-The new `preprocessor_products` target has five ordinary test functions.
-Their positive totals are nine rows, 36 rule runs, 36 properties, 108 original
+The new `preprocessor_products` target has eight ordinary test functions.
+The five original functions remain byte-identical. The three new functions
+check empty nested rules, root/order/foreign ownership, detached lowering,
+escape/global/partial-failure refusal retention and the existing checked
+selector machinery's local/global, attribute and escape behavior.
+The unchanged frozen positive totals are nine rows, 36 rule runs, 36 properties, 108 original
 links, nine full-file source maps, nine scoped outputs and nine trimmed scoped
 outputs. Their negative totals are four exact value refusals, twenty
 evaluation/order/comment refusals, four exact indentation refusals, four
@@ -161,7 +193,7 @@ The new neutral target has two ordinary test functions: five accepted
 finalized-selector rows, ten rejected selector rows and three rejected
 provenance rows. One new compile-fail documentation test verifies that the
 validated storage has no public mutation bypass. Totals for the commands
-above plus the new capture observer are ten ordinary passes, three existing
+above plus the new capture observer are thirteen ordinary passes, three existing
 ignored functions and one compile-fail pass. Each target must report its own
 positive counts. The capture records all 46 original inputs: nine complete
 outputs and 37 complete typed refusals. It adds complete mapped scoped and
@@ -194,9 +226,10 @@ custody, partial capture preservation with the real nonzero status, and exact
 metadata counts/pin19/Creusot path checks. Strict TypeScript checks, Rustfmt, the generated workflow's
 actionlint 1.7.12 validation and a fresh independent reference replay pass.
 
-No native Rust test has run or been reported as passed here. Source diff
-checks, old-SCSS/L4 byte preservation and exact inverse restoration were
-checked without a Rust build. The driver/source/tree/protocol/oracle package
+The prior campaign's four passing functions do not qualify the complete
+gate. The corrected child has not run native Rust tests. Source diff checks,
+old-SCSS/L4 byte preservation and exact inverse restoration were checked
+without a local Rust build. The driver/source/tree/protocol/oracle package
 requires review before one focused correctness push/dispatch. The all-product
 gates #11550, #11551, #11552 and
 #11553 remain open until complete integration, differential evidence and a

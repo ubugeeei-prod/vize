@@ -120,6 +120,139 @@ fn all_four_dialects_share_ordered_neutral_rules_and_original_source_links() {
 }
 
 #[test]
+fn literal_class_proof_includes_empty_rules_and_keeps_original_source_and_order() {
+    let body = ".empty {} .card { &__title {} .child { width: 2px; } }";
+    let source = format!(
+        "<!-- 雪😀 -->\r\n<style lang='styl'>{body}</style>\r\n<style lang='styl'>{body}</style>"
+    );
+    let foreign_source = source.clone();
+    let arena = Allocator::default();
+    let descriptor = Vue.observe_descriptor(
+        &arena,
+        &source,
+        NativeSfcCompileOptions::default().descriptor,
+    );
+    let mut styles = descriptor.admitted_styles().unwrap().styles();
+    let style = styles.next().unwrap();
+    let sibling = styles.next().unwrap();
+    assert!(styles.next().is_none());
+    let foreign_arena = Allocator::default();
+    let foreign_descriptor = Vue.observe_descriptor(
+        &foreign_arena,
+        &foreign_source,
+        NativeSfcCompileOptions::default().descriptor,
+    );
+    let foreign = foreign_descriptor
+        .admitted_styles()
+        .unwrap()
+        .styles()
+        .next()
+        .unwrap();
+    let products = PreprocessorProducts::from_style(style).unwrap();
+    assert_eq!(products.program().unwrap().runs().len(), 1);
+    let proof = products.literal_classes().unwrap();
+    assert!(proof.is_for_style(style));
+    assert!(!proof.is_for_style(sibling));
+    assert!(!proof.is_for_style(foreign));
+    assert_eq!(proof.block(), style.block());
+    assert_eq!(proof.container_index(), style.container_index());
+    assert_eq!(
+        proof
+            .names()
+            .iter()
+            .map(|name| name.as_str())
+            .collect::<Vec<_>>(),
+        ["card", "card__title", "child", "empty"]
+    );
+    assert!(products.classes().unwrap().is_complete());
+    let original = products.observation().authored_classes().unwrap();
+    assert!(!original.is_complete());
+    assert_eq!(proof.names(), original.names());
+    // Even an authentic block passed without its StyleView grants no proof.
+    let detached = PreprocessorProducts::read(StyleLanguage::Stylus, style.block()).unwrap();
+    assert_eq!(detached.css(), products.css());
+    assert!(detached.literal_classes().is_none());
+    assert!(!detached.classes().unwrap().is_complete());
+    let lowered = StyleLanguage::Stylus.with_original_structure(style.block(), |structure| {
+        vize_l1_to_l2::style::lower_literal_preprocessor_style(structure).unwrap()
+    });
+    assert_eq!(lowered.block(), products.program().unwrap().block());
+    assert_eq!(
+        vize_l4::targets::css_rules::emit(&lowered),
+        products.css().unwrap()
+    );
+}
+
+#[test]
+fn literal_class_proof_is_discarded_after_escapes_global_selectors_and_partial_failures() {
+    for (tail, selector_issue) in [
+        (".bad\\:name { width: 2px; }", true),
+        (":global(.outside) { width: 2px; }", true),
+        (".bad { width: PI; }", false),
+        ("emit()", false),
+    ] {
+        let source =
+            format!("<!-- 雪😀 -->\r\n<style lang='styl'>.before {{ width: 1px; }} {tail}</style>");
+        let arena = Allocator::default();
+        let descriptor = Vue.observe_descriptor(
+            &arena,
+            &source,
+            NativeSfcCompileOptions::default().descriptor,
+        );
+        let style = descriptor
+            .admitted_styles()
+            .unwrap()
+            .styles()
+            .next()
+            .unwrap();
+        let products = PreprocessorProducts::from_style(style).unwrap();
+        let issue = products.program().unwrap_err();
+        assert_eq!(
+            matches!(issue, LiteralStyleRefusal::Selector(_)),
+            selector_issue
+        );
+        assert!(products.literal_classes().is_none(), "{tail}");
+        let retained = products.observation().authored_classes().unwrap();
+        let standalone = StyleLanguage::Stylus.authored_classes(style.block().source());
+        assert_eq!(Some(retained), standalone.as_ref(), "{tail}");
+        let classes = products.classes().unwrap();
+        assert_eq!(classes.names(), retained.names(), "{tail}");
+        assert_eq!(classes.is_complete(), retained.is_complete(), "{tail}");
+        assert!(!classes.is_complete(), "{tail}");
+        assert!(classes.names().iter().any(|name| name == "before"));
+        assert_eq!(products.css().unwrap_err(), issue);
+    }
+}
+
+#[test]
+fn literal_class_names_reuse_the_existing_resolved_selector_scope_checks() {
+    for (selector, expected) in [
+        (
+            ".parent.parent__title .child",
+            vec!["child", "parent", "parent__title"],
+        ),
+        (
+            ":global(.outside) :local(.inside) .tail",
+            vec!["inside", "tail"],
+        ),
+        (".parent [data-x='.ignored'] .real", vec!["parent", "real"]),
+    ] {
+        assert_eq!(
+            vize_l1::css::local_selector_names(selector)
+                .unwrap()
+                .iter()
+                .map(|name| name.as_str())
+                .collect::<Vec<_>>(),
+            expected,
+            "{selector}"
+        );
+    }
+    for selector in [".escaped\\:name", ".雪", ".unbalanced["] {
+        assert!(vize_l1::css::local_selector_names(selector).is_none());
+    }
+}
+
+#[test]
 fn refusals_discard_prior_rules_and_retain_authored_structure_and_classes() {
     for (language, body, refused) in [
         (

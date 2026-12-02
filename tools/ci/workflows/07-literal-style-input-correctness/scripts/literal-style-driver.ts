@@ -437,7 +437,7 @@ async function main(): Promise<void> {
         "--test",
         "preprocessor_products",
       ],
-      5,
+      8,
       0,
     ],
     [
@@ -541,7 +541,7 @@ async function main(): Promise<void> {
     mappedOutputs: 27,
     scopedOutputs: 9,
     trimmedScopedOutputs: 9,
-    ordinaryTestPasses: 10,
+    ordinaryTestPasses: 13,
     compileFailPasses: 1,
     existingIgnored: 3,
     driverGuardPasses: 5,
