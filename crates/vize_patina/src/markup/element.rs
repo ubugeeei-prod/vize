@@ -169,29 +169,30 @@ impl<'a> MarkupElement<'a> {
         doc: &'a L2Markup<'a>,
         frozen: bool,
     ) -> MarkupElementKind {
+        let fallback = match op {
+            L2ElementOp::Slot(_) => return MarkupElementKind::Slot,
+            L2ElementOp::Component(_) => MarkupElementKind::Component,
+            L2ElementOp::Element(_) => MarkupElementKind::Element,
+        };
         let tag = match surface {
             Some(element) => element.tag(),
             None => op.tag(),
         };
-        match op {
-            L2ElementOp::Slot(_) => MarkupElementKind::Slot,
-            _ if tag == "template" && l2_template_is_special(op, surface, doc) => {
-                MarkupElementKind::Template
-            }
+        if tag == "template" && l2_template_is_special(op, surface, doc) {
+            MarkupElementKind::Template
+        } else if surface.is_some() {
             // A template classifies the way the lint-mode parse does: a
             // component is active Vue syntax or a capitalized tag. L2's
             // element/component split is DOM resolution (`is_platform_tag`),
             // which the lint lane's rules and snapshots are not written
             // against.
-            _ if surface.is_some() => {
-                if is_component_tag(tag, !frozen) {
-                    MarkupElementKind::Component
-                } else {
-                    MarkupElementKind::Element
-                }
+            if is_component_tag(tag, !frozen) {
+                MarkupElementKind::Component
+            } else {
+                MarkupElementKind::Element
             }
-            L2ElementOp::Component(_) => MarkupElementKind::Component,
-            L2ElementOp::Element(_) => MarkupElementKind::Element,
+        } else {
+            fallback
         }
     }
 
