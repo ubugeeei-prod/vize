@@ -28,7 +28,7 @@ Case {
 Sfc(
     Ok(
         SfcCompileResult {
-            code: "import { createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div>A</div>\", true)\nconst t1 = _template(\"<div>B</div>\", true)\nconst t2 = _template(\"<div>C</div>\", true)\n\nfunction render(_ctx, $props, $emit, $attrs, $slots) {\n  const n0 = _createIf(() => (_ctx.a), () => {\n    const n2 = t0()\n    return n2\n  }, () => _createIf(() => (_ctx.b), () => {\n    const n4 = t1()\n    return n4\n  }, () => {\n    const n7 = t2()\n    return n7\n  }, 5 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT */), 5 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT */)\n  return n0\n}\nconst _sfc_main = { __vapor: true }\n_sfc_main.render = render\nexport default _sfc_main",
+            code: "import { createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div>A</div>\", true)\nconst t1 = _template(\"<div>B</div>\", true)\nconst t2 = _template(\"<div>C</div>\", true)\n\nfunction render(_ctx, $props, $emit, $attrs, $slots) {\n  const n0 = _createIf(() => (_ctx.a), () => {\n    const n2 = t0()\n    return n2\n  }, () => _createIf(() => (_ctx.b), () => {\n    const n4 = t1()\n    return n4\n  }, () => {\n    const n7 = t2()\n    return n7\n  }, 5 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT */), 13 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF */)\n  return n0\n}\nconst _sfc_main = { __vapor: true }\n_sfc_main.render = render\nexport default _sfc_main",
             css: None,
             map: None,
             errors: [],
