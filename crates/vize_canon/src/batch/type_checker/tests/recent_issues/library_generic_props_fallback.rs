@@ -230,12 +230,22 @@ fn strict_mode_retains_the_complete_excess_property_packet() {
             (
                 "src/App.vue".into(),
                 Some(2353),
+                r#"12:27:error Object literal may only specify known properties, and '"dataIndex"' does not exist in type 'Props<number>'."#.into(),
+            ),
+            (
+                "src/App.vue".into(),
+                Some(2353),
                 r#"6:32:error Object literal may only specify known properties, and '"buffer"' does not exist in type 'Props<number>'."#.into(),
             ),
             (
                 "src/App.vue".into(),
                 Some(2353),
                 r#"7:34:error Object literal may only specify known properties, and '"buffer"' does not exist in type '{ items: number[]; itemSize?: ItemSizeValue<number> | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'."#.into(),
+            ),
+            (
+                "src/App.vue".into(),
+                Some(2353),
+                r#"8:27:error Object literal may only specify known properties, and '"buffer"' does not exist in type 'Props<number>'."#.into(),
             ),
         ],
         "strict mode must retain the complete authored TS2353 packet and exact spans",

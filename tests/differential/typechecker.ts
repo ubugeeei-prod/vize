@@ -19,6 +19,11 @@ import {
   type ListenerDiagnosticAuthority,
 } from "./typechecker-listener-events.ts";
 import {
+  genericFunctionPack,
+  selectGenericFunctionAuthority,
+  type GenericFunctionAuthority,
+} from "./typechecker-generic-function-props.ts";
+import {
   packOptions,
   packCases,
   TYPECHECKER_TESTS,
@@ -56,7 +61,10 @@ export type TypecheckerCase = {
   inputs: Array<Artifact & { file: string }>;
   dialectCoverage: DialectCoverage;
   diagnostics: Diagnostic[];
-  diagnosticAuthority?: ArtDiagnosticAuthority | ListenerDiagnosticAuthority;
+  diagnosticAuthority?:
+    | ArtDiagnosticAuthority
+    | ListenerDiagnosticAuthority
+    | GenericFunctionAuthority;
 };
 type Pack = {
   version: number;
@@ -242,7 +250,9 @@ export function loadTypecheckerManifest(manifestPath: string) {
         ? selectArtDiagnosticAuthority(root, fixture)
         : fixture.pack === listenerEventPack
           ? selectListenerEventAuthority(root, fixture)
-          : fixture,
+          : fixture.pack === genericFunctionPack
+            ? selectGenericFunctionAuthority(root, fixture)
+            : fixture,
     ),
   };
 }

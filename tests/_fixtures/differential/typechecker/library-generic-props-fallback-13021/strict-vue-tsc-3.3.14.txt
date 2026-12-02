@@ -1,0 +1,6 @@
+src/App.vue(6,32): error TS2353: Object literal may only specify known properties, and 'buffer' does not exist in type 'Props<number>'.
+src/App.vue(7,34): error TS2353: Object literal may only specify known properties, and 'buffer' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'.
+src/App.vue(8,27): error TS2353: Object literal may only specify known properties, and 'buffer' does not exist in type 'Props<number>'.
+src/App.vue(10,32): error TS2353: Object literal may only specify known properties, and 'dataIndex' does not exist in type 'Props<number>'.
+src/App.vue(11,34): error TS2353: Object literal may only specify known properties, and 'dataIndex' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'.
+src/App.vue(12,27): error TS2353: Object literal may only specify known properties, and 'dataIndex' does not exist in type 'Props<number>'.

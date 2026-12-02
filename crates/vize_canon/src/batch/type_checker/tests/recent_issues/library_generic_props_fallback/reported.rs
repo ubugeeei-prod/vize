@@ -28,6 +28,29 @@ fn pinned_case(id: &str) -> serde_json::Value {
 
 fn run_case(id: &str) -> (Diagnostics, Diagnostics) {
     let case = pinned_case(id);
+    let expected_case = if id == "reported-strict" {
+        // Keep the four-row history exact. The independent pinned vue-tsc
+        // successor also rejects both attributes on the plain VNode function.
+        let current: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(pack_root().join("strict-functional-props-current.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            current["sourceRevision"],
+            "e8283d82e53a2f038c8fc780035c83a572152012"
+        );
+        let selected = &current["cases"][0];
+        assert_eq!(selected["id"], case["id"]);
+        assert_eq!(selected["inputs"], case["inputs"]);
+        assert_eq!(case["diagnostics"].as_array().unwrap().len(), 4);
+        assert_eq!(selected["diagnostics"].as_array().unwrap().len(), 6);
+        for (old, next) in [0, 1, 3, 4].into_iter().enumerate() {
+            assert_eq!(case["diagnostics"][old], selected["diagnostics"][next]);
+        }
+        selected.clone()
+    } else {
+        case.clone()
+    };
     let inputs = case["inputs"]
         .as_array()
         .unwrap()
@@ -47,7 +70,7 @@ fn run_case(id: &str) -> (Diagnostics, Diagnostics) {
     let actual = snapshot_project_diagnostics(&root)
         .expect("the native checker should return a complete diagnostic packet");
     let _ = std::fs::remove_dir_all(root);
-    let mut expected = case["diagnostics"]
+    let mut expected = expected_case["diagnostics"]
         .as_array()
         .unwrap()
         .iter()
