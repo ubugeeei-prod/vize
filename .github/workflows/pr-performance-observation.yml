@@ -80,7 +80,7 @@ jobs:
           grep -F 'test result: ok. 6 passed; 0 failed; 0 ignored;' qualification-evidence/library.log
       - name: Verify generated helper snapshots without accepting updates
         env:
-          INSTA_UPDATE: no
+          INSTA_UPDATE: "no"
           INSTA_FORCE_PASS: "0"
           VIZE_GOLDEN_CAPTURE: ${{ github.workspace }}/qualification-evidence/raw-golden
         run: |
@@ -96,7 +96,7 @@ jobs:
       - name: Observe complete Maestro projection packets
         if: always()
         env:
-          INSTA_UPDATE: no
+          INSTA_UPDATE: "no"
           INSTA_FORCE_PASS: "0"
           VIZE_TEMPLATE_EMIT_TS40_CAPTURE: ${{ github.workspace }}/qualification-evidence/maestro-ts40
         run: |
