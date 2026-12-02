@@ -1,0 +1,16 @@
+{
+  "revision": "05bf4ddf55cb3042f34c3bc0ed3aff56a226978a",
+  "normalArchiveSha256": "fc84ae17de6a79ea253cb7df96afd8e4eae562a99b43379a4cf5d12efa701b92",
+  "apiArchiveSha256": "6927674eaa81ee6a477f51ae921c5a4db6f28436e05dcb8011ebe3d418d940e5",
+  "entryCount": 5382,
+  "identicalRelativePathsBytesModesTimesSymlinks": true,
+  "normalUrl": "https://gitlab.inria.fr/why3/why3/-/archive/05bf4ddf55cb3042f34c3bc0ed3aff56a226978a/why3-05bf4ddf55cb3042f34c3bc0ed3aff56a226978a.tar.gz",
+  "apiUrl": "https://gitlab.inria.fr/api/v4/projects/why3%2Fwhy3/repository/archive.tar.gz?sha=05bf4ddf55cb3042f34c3bc0ed3aff56a226978a",
+  "creusotRevision": "65349025c67e69fcd7479f1f420fa5904f69bc27",
+  "initialFailureRun": 46939849719,
+  "initialFailureJob": 143671130020,
+  "proofReplayStarted": false,
+  "relativeInventorySha256": "19cbee0fc66de7afc86bb8055c2e981af1844e26e2c76782467e9fee4c621d6c",
+  "inventoryCanonicalization": "UTF-8 JSON, sorted member paths and object keys, compact separators; each member records relative path/type/mode/mtime/link/content SHA256",
+  "hostedQualification": "pending"
+}
