@@ -196,7 +196,6 @@ impl<'a> Visit<'a> for Markup {
     }
 }
 
-#[cfg(feature = "module-ir")]
 pub use JsxModuleRefusal as ModuleProjectionError;
 #[cfg(feature = "module-ir")]
 mod prepared;
