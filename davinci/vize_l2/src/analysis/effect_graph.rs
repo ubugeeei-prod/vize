@@ -198,7 +198,14 @@ mod tests {
         g.add_edge("a", "b");
         g.add_edge("b", "a");
         let cycle = g.find_cycle().expect("expected cycle");
-        assert_eq!(cycle, alloc::vec!["a".into(), "b".into(), "a".into()]);
+        assert_eq!(
+            cycle,
+            alloc::vec![
+                vize_l0::CompactString::new("a"),
+                vize_l0::CompactString::new("b"),
+                vize_l0::CompactString::new("a"),
+            ]
+        );
 
         let summary = g.summary();
         assert_eq!(summary.node_count, 2);
