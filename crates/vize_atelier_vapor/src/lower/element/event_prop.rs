@@ -38,13 +38,14 @@ pub(super) fn lower_listener_prop<'a>(
         _ => return None,
     };
     key.is_handler_key = true;
-    let mut values = Vec::new_in(&ctx.allocator);
-    if let Some(ExpressionNode::Simple(value)) = dir.exp.as_ref() {
-        values.push(Box::new_in(
-            SimpleExpressionNode::from_node(value),
+    let values = if let Some(ExpressionNode::Simple(value)) = dir.exp.as_ref() {
+        Vec::from_value_in(
+            Box::new_in(SimpleExpressionNode::from_node(value), &ctx.allocator),
             &ctx.allocator,
-        ));
-    }
+        )
+    } else {
+        Vec::new_in(&ctx.allocator)
+    };
     let mut prop = IRProp::new(Box::new_in(key, &ctx.allocator), values, true);
     prop.handler_modifiers = modifiers;
     Some(prop)

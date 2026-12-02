@@ -124,13 +124,17 @@ fn get_slot_props<'a, 'b, const CLASSIFY: bool>(
                     SimpleExpressionNode::new(attr.name, true, SourceLocation::STUB),
                     &ctx.allocator,
                 );
-                let mut values = Vec::new_in(&ctx.allocator);
-                if let Some(ref value) = attr.value {
-                    values.push(Box::new_in(
-                        SimpleExpressionNode::new(value.content, true, SourceLocation::STUB),
+                let values = if let Some(ref value) = attr.value {
+                    Vec::from_value_in(
+                        Box::new_in(
+                            SimpleExpressionNode::new(value.content, true, SourceLocation::STUB),
+                            &ctx.allocator,
+                        ),
                         &ctx.allocator,
-                    ));
-                }
+                    )
+                } else {
+                    Vec::new_in(&ctx.allocator)
+                };
 
                 props.push(IRProp::new(key, values, false));
             }
@@ -165,11 +169,10 @@ fn get_slot_props<'a, 'b, const CLASSIFY: bool>(
                         }
 
                         let key = Box::new_in(SimpleExpressionNode::from_node(arg), &ctx.allocator);
-                        let mut values = Vec::new_in(&ctx.allocator);
-                        values.push(Box::new_in(
-                            SimpleExpressionNode::from_node(exp),
+                        let values = Vec::from_value_in(
+                            Box::new_in(SimpleExpressionNode::from_node(exp), &ctx.allocator),
                             &ctx.allocator,
-                        ));
+                        );
 
                         props.push(IRProp::new(key, values, false));
                     }
@@ -178,11 +181,10 @@ fn get_slot_props<'a, 'b, const CLASSIFY: bool>(
                             SimpleExpressionNode::new("$", true, SourceLocation::STUB),
                             &ctx.allocator,
                         );
-                        let mut values = Vec::new_in(&ctx.allocator);
-                        values.push(Box::new_in(
-                            SimpleExpressionNode::from_node(exp),
+                        let values = Vec::from_value_in(
+                            Box::new_in(SimpleExpressionNode::from_node(exp), &ctx.allocator),
                             &ctx.allocator,
-                        ));
+                        );
 
                         props.push(IRProp::new(key, values, false));
                     }
