@@ -156,7 +156,7 @@
   "scripts": {
     "commands.ts": "d9be7f8c05c6aa41f113cd38f557245327aea632e18af6c53d61ffb25e08b818",
     "contract.test.ts": "8a9de68209dc12f192790a148cc1a0d118ad767f65f52b15afec7805550d342f",
-    "contract.ts": "fa2231c16ec95b94e1c7d450791dfd3e9f50c270675c7ed629d15fe351578023",
+    "contract.ts": "a47193cc9f061b8b823d4c9a0508adcd26ad4d97502dea5a2248c994d951dddd",
     "driver.ts": "830589cabbb89401671dfba2bf0829d3ec509263683fb6426e01bb7f17948761",
     "napi-probe.ts": "c322c977bef06bd4b7b6ea9c42d59c3687ae60ac9cb9aba772597eb72c5adf74",
     "typecheck.ts": "0d293e2f0947fcec6bc317542c6c44f9b05db48edc10a6821df7a5296922f772"
@@ -169,10 +169,10 @@
     "changedPath": "davinci/vize_l4/src/targets/ts/render_expr.rs",
     "oldBlob": "f3f80d82a922a7d2c8fc70fa8ac6464f8a012a42",
     "newBlob": "c4d321953082ca2f158a4ad3addcd9d34d11f57d",
-    "forwardPatchSha256": "92eb991a51c130cd45dd6d9e05582fecd746b7a928fd6d095f572c8af3df5d17",
-    "inversePatchSha256": "076a1e1da360b207a6e8039bf1d54bd8ff00a4bc95d19509ef0c565dd6b06776",
-    "forwardPatch": "diff --git a/davinci/vize_l4/src/targets/ts/render_expr.rs b/davinci/vize_l4/src/targets/ts/render_expr.rs\nindex f3f80d82a92..c4d32195308 100644\n--- a/davinci/vize_l4/src/targets/ts/render_expr.rs\n+++ b/davinci/vize_l4/src/targets/ts/render_expr.rs\n@@ -1,5 +1,5 @@\n //! Lazy JSX checks remain inside their authored host's lexical scopes.\n-use super::module::{Cx, ModuleProjectionError};\n+use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};\n use super::ops::{self, Items};\n use super::output::LinkRole;\n use vize_l0::Span;\n",
-    "inversePatch": "diff --git a/davinci/vize_l4/src/targets/ts/render_expr.rs b/davinci/vize_l4/src/targets/ts/render_expr.rs\nindex c4d32195308..f3f80d82a92 100644\n--- a/davinci/vize_l4/src/targets/ts/render_expr.rs\n+++ b/davinci/vize_l4/src/targets/ts/render_expr.rs\n@@ -1,5 +1,5 @@\n //! Lazy JSX checks remain inside their authored host's lexical scopes.\n-use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};\n+use super::module::{Cx, ModuleProjectionError};\n use super::ops::{self, Items};\n use super::output::LinkRole;\n use vize_l0::Span;\n",
+    "forwardPatchSha256": "b419ba67bfbc704add49ba231dfaeee0d2d773927b8421f0e5d05842015e115d",
+    "inversePatchSha256": "1ddcf31a21d9f80a7a5d3a0a5ba191fb2bba96379b082053b2ca8d183b9f8837",
+    "forwardPatch": "diff --git a/davinci/vize_l4/src/targets/ts/render_expr.rs b/davinci/vize_l4/src/targets/ts/render_expr.rs\nindex f3f80d82a922a7d2c8fc70fa8ac6464f8a012a42..c4d321953082ca2f158a4ad3addcd9d34d11f57d 100644\n--- a/davinci/vize_l4/src/targets/ts/render_expr.rs\n+++ b/davinci/vize_l4/src/targets/ts/render_expr.rs\n@@ -1,5 +1,5 @@\n //! Lazy JSX checks remain inside their authored host's lexical scopes.\n-use super::module::{Cx, ModuleProjectionError};\n+use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};\n use super::ops::{self, Items};\n use super::output::LinkRole;\n use vize_l0::Span;\n",
+    "inversePatch": "diff --git a/davinci/vize_l4/src/targets/ts/render_expr.rs b/davinci/vize_l4/src/targets/ts/render_expr.rs\nindex c4d321953082ca2f158a4ad3addcd9d34d11f57d..f3f80d82a922a7d2c8fc70fa8ac6464f8a012a42 100644\n--- a/davinci/vize_l4/src/targets/ts/render_expr.rs\n+++ b/davinci/vize_l4/src/targets/ts/render_expr.rs\n@@ -1,5 +1,5 @@\n //! Lazy JSX checks remain inside their authored host's lexical scopes.\n-use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};\n+use super::module::{Cx, ModuleProjectionError};\n use super::ops::{self, Items};\n use super::output::LinkRole;\n use vize_l0::Span;\n",
     "appliedInverseTree": "9076b0dab43ddc132d3290bc8b4b68b769294b22",
     "locks": {
       "Cargo.lock": "9267ca6e86f728b225846ed624fedc00bbf7c212dbd1854431448c9cd4847a05",
@@ -182,6 +182,33 @@
     },
     "priorRun": 46960079936,
     "priorArtifact": 15648966116,
-    "scope": "one import alias; no feature/behavior/test/golden/count/timeout changes"
+    "scope": "one import alias; no feature/behavior/test/golden/count/timeout changes",
+    "patchIdentity": "canonical binary full-index diff; original abbreviated receipt retained in run46970685107",
+    "priorObserverFailure": {
+      "run": 46970685107,
+      "artifact": 15653349023,
+      "commandCount": 0,
+      "reason": "unfixed Git abbreviation length in observer patch serialization"
+    },
+    "patchArgs": [
+      "-c",
+      "diff.suppressBlankEmpty=false",
+      "-c",
+      "core.quotePath=true",
+      "diff",
+      "--binary",
+      "--full-index",
+      "--diff-algorithm=myers",
+      "--no-renames",
+      "--src-prefix=a/",
+      "--dst-prefix=b/",
+      "--no-textconv",
+      "--no-ext-diff",
+      "--no-color",
+      "--no-indent-heuristic",
+      "--unified=3",
+      "--inter-hunk-context=0",
+      "--no-relative"
+    ]
   }
 }

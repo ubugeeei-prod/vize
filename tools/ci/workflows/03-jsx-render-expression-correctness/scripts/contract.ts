@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 
 export const sourceRef = "356d3248d435ce762380322ec086e17c82c799aa";
 export const sourceTree = "979dcfebc092169f336c6f50882c8512cda07481";
@@ -112,6 +113,28 @@ export function array(value: unknown): asserts value is unknown[] {
   assert.ok(Array.isArray(value));
 }
 
+/** Canonical bytes are independent of repository config and object population. */
+export const repairDiffArgs = [
+  "-c",
+  "diff.suppressBlankEmpty=false",
+  "-c",
+  "core.quotePath=true",
+  "diff",
+  "--binary",
+  "--full-index",
+  "--diff-algorithm=myers",
+  "--no-renames",
+  "--src-prefix=a/",
+  "--dst-prefix=b/",
+  "--no-textconv",
+  "--no-ext-diff",
+  "--no-color",
+  "--no-indent-heuristic",
+  "--unified=3",
+  "--inter-hunk-context=0",
+  "--no-relative",
+] as const;
+
 /** Verify the one-line repair against its failed parent without changing source. */
 export function verifySourceRepair(value: unknown, source: string) {
   record(value);
@@ -137,14 +160,32 @@ export function verifySourceRepair(value: unknown, source: string) {
     ),
     before,
   );
-  const forward = git("diff", "--binary", baseline, sourceRef, "--", file);
-  const inverse = git("diff", "--binary", sourceRef, baseline, "--", file);
+  assert.deepEqual(value.patchArgs, repairDiffArgs);
+  const forward = git(...repairDiffArgs, baseline, sourceRef, "--", file);
+  const inverse = git(...repairDiffArgs, sourceRef, baseline, "--", file);
   assert.equal(hash(forward), value.forwardPatchSha256);
   assert.equal(hash(inverse), value.inversePatchSha256);
   assert.equal(forward.toString(), value.forwardPatch);
   assert.equal(inverse.toString(), value.inversePatch);
   execFileSync("git", ["apply", "--reverse", "--check"], { cwd: source, input: forward });
-  return { ...value, runtimeInverseChecked: true, sourceUnchanged: true };
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "jsx-import-inverse-"));
+  let appliedInverseTree: string;
+  try {
+    const environment = { ...process.env, GIT_INDEX_FILE: path.join(temporary, "index") };
+    const isolatedGit = (...args: string[]) =>
+      execFileSync("git", args, { cwd: source, env: environment });
+    isolatedGit("read-tree", sourceRef);
+    execFileSync("git", ["apply", "--cached", "--reverse"], {
+      cwd: source,
+      env: environment,
+      input: forward,
+    });
+    appliedInverseTree = isolatedGit("write-tree").toString().trim();
+    assert.equal(appliedInverseTree, value.baselineTree);
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true });
+  }
+  return { ...value, appliedInverseTree, runtimeInverseChecked: true, sourceUnchanged: true };
 }
 export function write(file: string, value: unknown) {
   fs.mkdirSync(path.dirname(file), { recursive: true });

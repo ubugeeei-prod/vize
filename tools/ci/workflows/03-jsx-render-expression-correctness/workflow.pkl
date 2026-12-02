@@ -27,7 +27,7 @@ jobs {
     `timeout-minutes` = 90
     env {
       CORRECTNESS_SOURCE_CHECKOUT = "${{ github.workspace }}/correctness-source"
-      CORRECTNESS_PLAN_SHA256 = "4c6d0401a22e9674d60dc870773d3c3f6cd219aa9846071b7dc12b3a66f7bc33"
+      CORRECTNESS_PLAN_SHA256 = "d01ce68d80b5f4b191d2c27c05908bcac4cf086f0ba36753827b590130d9f1d4"
     }
     steps = new Listing {
       ci.command("Initialize retained failure evidence before tool setup", #"""
