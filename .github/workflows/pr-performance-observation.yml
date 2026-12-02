@@ -126,7 +126,7 @@ jobs:
           set -euo pipefail
           cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports generic_function_props::tests:: -- --nocapture 2>&1 | tee qualification-evidence/functional-source-custody.log
           grep -F 'test result: ok. 2 passed; 0 failed; 0 ignored;' qualification-evidence/functional-source-custody.log
-          cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports recorded_helpers_and_compiled_preambles_restore_their_exact_predecessors -- --nocapture 2>&1 | tee qualification-evidence/listener-source-custody.log
+          cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports membership::constructor_without_args::payload_update::component_listener_keys::tests::recorded_helpers_and_compiled_preambles_restore_their_exact_predecessors -- --exact --nocapture 2>&1 | tee qualification-evidence/listener-source-custody.log
           grep -F 'test result: ok. 1 passed; 0 failed; 0 ignored;' qualification-evidence/listener-source-custody.log
       - name: Capture the actual compiled preambles before frozen custody assertions
         if: always()
@@ -134,7 +134,7 @@ jobs:
           VIZE_GOLDEN_CAPTURE: ${{ github.workspace }}/qualification-evidence/raw-golden
         run: |
           set -euo pipefail
-          cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports complete_current_package_and_compiled_preamble_reconstruct_frozen_inputs -- --nocapture 2>&1 | tee qualification-evidence/preamble-custody.log
+          cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports membership::constructor_without_args::payload_update::tests::complete_current_package_and_compiled_preamble_reconstruct_frozen_inputs -- --exact --nocapture 2>&1 | tee qualification-evidence/preamble-custody.log
       - name: Preserve unaccepted actual snapshot packets for review
         if: always()
         run: |
