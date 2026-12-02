@@ -79,6 +79,10 @@ const value = a;
 ";
 
 fn apply(source: &str, action: &CodeActionOrCommand) -> String {
+    apply_for_version(source, action, 1)
+}
+
+fn apply_for_version(source: &str, action: &CodeActionOrCommand, version: i32) -> String {
     let CodeActionOrCommand::CodeAction(action) = action else {
         panic!("source actions are code actions, not commands");
     };
@@ -90,7 +94,7 @@ fn apply(source: &str, action: &CodeActionOrCommand) -> String {
         panic!("expected versioned document edits");
     };
     assert_eq!(changes.len(), 1);
-    assert_eq!(changes[0].text_document.version, Some(1));
+    assert_eq!(changes[0].text_document.version, Some(version));
     let mut text = source.to_string();
     // Edits are ordered and disjoint; apply from the end.
     for edit in changes[0].edits.iter().rev() {

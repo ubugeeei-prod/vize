@@ -7,8 +7,9 @@
 //! configured runtime; this source derivation is not a runtime capture.
 
 use super::{
-    CodeActionKind, CodeActionService, IdeContext, Url, apply, resolve_test_tsgo_binary,
-    snapshot_stamp, state_for_fixture, write_corsa_config, write_vue_test_package,
+    CodeActionKind, CodeActionService, IdeContext, Url, apply_for_version,
+    resolve_test_tsgo_binary, snapshot_stamp, state_for_fixture, write_corsa_config,
+    write_vue_test_package,
 };
 use tower_lsp::lsp_types::TextDocumentContentChangeEvent;
 
@@ -133,7 +134,7 @@ fn real_tsgo_actions_keep_full_packets_for_lf_cr_crlf_unicode_changes_and_reopen
                     expected(&uri, blank_lines, version)
                 );
                 assert_eq!(
-                    apply(&authored, actual.first().unwrap()),
+                    apply_for_version(&authored, actual.first().unwrap(), version),
                     source(newline, blank_lines, true)
                 );
                 assert_eq!(state.documents.text(&uri).unwrap(), authored);
