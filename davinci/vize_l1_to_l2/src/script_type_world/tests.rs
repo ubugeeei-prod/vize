@@ -271,3 +271,54 @@ fn original_import_arguments_and_attributes_remain_observable_without_completene
         Some("{ with: { 'resolution-mode': 'import' } }")
     );
 }
+
+#[test]
+fn ordinary_and_setup_contracts_keep_their_actual_selected_blocks_and_query_owners() {
+    use vize_l1::container::vue::{DescriptorOptions, ScriptRole, Vue};
+    let source = "<!--帧🧪-->\r\n<script lang='ts'>type Shared = { ordinary: string }</script><script setup lang='ts'>type Shared = { setup: number }</script>";
+    let arena = Allocator::new();
+    let descriptor = Vue.observe_descriptor(&arena, source, DescriptorOptions::default());
+    let selected = descriptor.admitted().unwrap();
+    let ordinary = selected.ordinary().unwrap();
+    let setup = selected.setup().unwrap();
+    assert_eq!(ordinary.role(), ScriptRole::Ordinary);
+    assert_eq!(setup.role(), ScriptRole::Setup);
+    assert!(ordinary.block().end() < setup.block().start());
+    let profile = SourceType::from_path("script.ts").unwrap();
+    let ordinary_program = AuthoredProgram::parse(&arena, ordinary.block(), profile);
+    let setup_program = AuthoredProgram::parse(&arena, setup.block(), profile);
+    let ordinary_facts = OriginalTypeDeclarations::observe(&ordinary_program).unwrap();
+    let setup_facts = OriginalTypeDeclarations::observe(&setup_program).unwrap();
+    assert_eq!(ordinary_facts.block_span(), ordinary.block().span());
+    assert_eq!(setup_facts.block_span(), setup.block().span());
+    assert_eq!(ordinary_facts.declarations()[0].name, "Shared");
+    assert_eq!(setup_facts.declarations()[0].name, "Shared");
+    let ordinary_query = ordinary_facts.query(0).unwrap();
+    let setup_query = setup_facts.query(0).unwrap();
+    assert_eq!(
+        ordinary_facts.text(ordinary_facts.expression(&ordinary_query).unwrap().span),
+        Some("{ ordinary: string }")
+    );
+    assert_eq!(
+        setup_facts.text(setup_facts.expression(&setup_query).unwrap().span),
+        Some("{ setup: number }")
+    );
+    assert_eq!(
+        setup_facts.expression(&ordinary_query),
+        Err(OriginalTypeQueryError::ForeignOwner)
+    );
+    assert_eq!(
+        ordinary_facts.expression(&setup_query),
+        Err(OriginalTypeQueryError::ForeignOwner)
+    );
+    assert!(
+        ordinary_facts
+            .text(setup_facts.declarations()[0].span)
+            .is_none()
+    );
+    assert!(
+        setup_facts
+            .text(ordinary_facts.declarations()[0].span)
+            .is_none()
+    );
+}
