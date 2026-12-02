@@ -20,7 +20,7 @@ const initial = () => ({
 });
 
 async function observe(source: string, code: string, hydrate: boolean, rowUpdates: boolean) {
-  const state = vue.reactive(initial());
+  const state: ReturnType<typeof initial> = vue.reactive(initial());
   const client = await loadClient(code);
   const component = vue.defineVaporComponent({ setup: () => state, render: client.render });
   const app = hydrate ? vue.createVaporSSRApp(component) : vue.createVaporApp(component);
