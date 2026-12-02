@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { assertViteDevRun } from "../../tools/benchmarks/scripts/compare-tools-vite-dev.mjs";
-import { writeViteDevProject } from "../../tools/benchmarks/scripts/vite-dev-project.mjs";
+import { assertViteDevRun } from "../../tools/benchmarks/scripts/compare-tools-vite-dev.ts";
+import { writeViteDevProject } from "../../tools/benchmarks/scripts/vite-dev-project.ts";
 
 test(
   "dev measurements reject a production-mode leak by checking real type HMR",
@@ -25,7 +25,7 @@ test(
       );
       const child = spawnSync(
         process.execPath,
-        [fileURLToPath(new URL("vite-dev-bench.mjs", bench)), "8"],
+        [fileURLToPath(new URL("vite-dev-bench.ts", bench)), "8"],
         {
           cwd: root,
           encoding: "utf8",
@@ -43,7 +43,7 @@ test(
         },
       );
       assert.equal(child.status, 0, child.stderr);
-      const run = JSON.parse(child.stdout.trim().split("\n").at(-1));
+      const run = JSON.parse(child.stdout.trim().split("\n").at(-1) ?? "null");
       assertViteDevRun(run, "plugin-vue under a production parent");
       assert.equal(run.typeEdit.clientCarrying, 8);
       assert.equal(run.typeEdit.ssrCarrying, 8);

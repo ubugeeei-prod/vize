@@ -108,5 +108,11 @@ test("other comparisons remain ranked while Musea without a comparator has no ra
 // surfaces once left them describing a verter-tsc ratio the table no longer
 // published. `render-results.mjs` now rebuilds both together.
 test("the committed snapshot's fairness notes match the current generator", () => {
-  assert.deepEqual(data.fairness, buildFairnessNotes(data.input.fileCount));
+  assert.deepEqual(
+    data.fairness,
+    buildFairnessNotes(
+      data.input.fileCount,
+      data.surfaces.some((surface: { id: string }) => surface.id === "vite-dev-start"),
+    ),
+  );
 });

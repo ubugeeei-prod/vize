@@ -27,7 +27,7 @@ import { resolveVuePackageDir } from "./check-gate-env.mjs";
 import { createLargeSfcSource } from "./compare-tools-large-sfc.mjs";
 import { buildMetadata, selectedTasks } from "./compare-tools-metadata.mjs";
 import { DEFAULT_MUSEA_FILE_COUNT, measureMuseaSurface } from "./compare-tools-musea.mjs";
-import { measureViteDevSurfaces } from "./compare-tools-vite-dev.mjs";
+import { measureViteDevSurfaces } from "./compare-tools-vite-dev.ts";
 import {
   createSurface,
   renderEngineClassSections,

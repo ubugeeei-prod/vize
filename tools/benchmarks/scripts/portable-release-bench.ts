@@ -8,12 +8,14 @@ import os from "node:os";
 import { join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { assertViteDevRun, buildViteDevSurfaces } from "./compare-tools-vite-dev.mjs";
+import type { CompilerKind, DevRun, MeasuredSurface, PortableSnapshot } from "./benchmark-types.ts";
+import { assertViteDevRun, buildViteDevSurfaces } from "./compare-tools-vite-dev.ts";
 import { createSurface } from "./compare-tools-report.mjs";
-import { writeViteDevProject } from "./vite-dev-project.mjs";
+import { writeViteDevProject } from "./vite-dev-project.ts";
 
 const [version, directory, output] = process.argv.slice(2);
-assert.match(version ?? "", /^\d+\.\d+\.\d+$/, "pass an exact public release version");
+assert.ok(version, "pass an exact public release version");
+assert.match(version, /^\d+\.\d+\.\d+$/, "pass an exact public release version");
 assert.ok(directory && output, "pass an isolated install directory and output JSON");
 mkdirSync(resolve(directory), { recursive: true });
 const root = realpathSync(resolve(directory));
@@ -37,11 +39,13 @@ const install = spawnSync(
 if (install.status !== 0)
   throw new Error(`public npm install failed: ${install.stdout}\n${install.stderr}`);
 const require = createRequire(join(root, "package.json"));
-const manifest = (name) =>
+const manifest = (name: string): { version: string } =>
   JSON.parse(readFileSync(join(root, "node_modules", name, "package.json"), "utf8"));
 for (const name of ["@vizejs/native", "@vizejs/vite-plugin"])
   assert.equal(manifest(name).version, version);
-const native = require("@vizejs/native");
+const native = require("@vizejs/native") as {
+  compileSfc(source: string, options: { filename: string }): { code: string; errors?: string[] };
+};
 const compiler = await import(pathToFileURL(require.resolve("vue/compiler-sfc")).href);
 compiler.registerTS(() => require("typescript"));
 const viteEntry = pathToFileURL(require.resolve("vite")).href;
@@ -54,19 +58,19 @@ const runs = Number(process.env.VIZE_PORTABLE_RUNS ?? 3);
 const warmups = 1;
 assert.ok(Number.isInteger(components) && components > 0);
 assert.ok(Number.isInteger(runs) && runs >= 3);
-const median = (values) => {
+const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return Number((sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2).toFixed(3));
 };
-const samples = {
+const samples: Record<CompilerKind, { compile: number[]; build: number[]; dev: DevRun[] }> = {
   vue: { compile: [], build: [], dev: [] },
   vize: { compile: [], build: [], dev: [] },
 };
 const source =
   '<script setup lang="ts">defineProps<{ label: string }>();</script>\n<template><div>{{ label }}</div></template>';
 // Preflight both compiler outputs before timing their identical inputs.
-const compile = (kind, index) => {
+const compile = (kind: CompilerKind, index: number) => {
   const filename = `Item${index}.vue`;
   if (kind === "vize") {
     const result = native.compileSfc(source, { filename });
@@ -80,26 +84,30 @@ const compile = (kind, index) => {
   }
 };
 for (let iteration = -warmups; iteration < runs; iteration++) {
-  for (const kind of iteration % 2 === 0 ? ["vue", "vize"] : ["vize", "vue"]) {
+  for (const kind of iteration % 2 === 0
+    ? (["vue", "vize"] as const)
+    : (["vize", "vue"] as const)) {
     const dir = join(root, `${kind}-${iteration}`);
     writeViteDevProject(dir, { compiler: kind, vizePluginUrl: pluginUrl, components });
     let at = performance.now();
     for (let index = 0; index < components; index++) compile(kind, index);
     const compileMs = performance.now() - at;
     at = performance.now();
-    const built = await build({
+    const built = (await build({
       root: dir,
       configFile: false,
       plugins: [kind === "vue" ? vue() : vize()],
       logLevel: "silent",
       build: { minify: false, write: false, rollupOptions: { external: ["vue"] } },
-    });
+    })) as
+      | { output: Array<{ type: string; code?: string }> }
+      | Array<{ output: Array<{ type: string; code?: string }> }>;
     const buildMs = performance.now() - at;
     const chunks = (Array.isArray(built) ? built : [built]).flatMap((item) => item.output);
-    assert.ok(chunks.some((chunk) => chunk.type === "chunk" && chunk.code.includes("item")));
+    assert.ok(chunks.some((chunk) => chunk.type === "chunk" && chunk.code?.includes("item")));
     const child = spawnSync(
       process.execPath,
-      [fileURLToPath(new URL("./vite-dev-bench.mjs", import.meta.url)), String(components)],
+      [fileURLToPath(new URL("./vite-dev-bench.ts", import.meta.url)), String(components)],
       {
         cwd: dir,
         encoding: "utf8",
@@ -114,10 +122,10 @@ for (let iteration = -warmups; iteration < runs; iteration++) {
       },
     );
     if (child.status !== 0) throw new Error(`portable dev ${kind}: ${child.stderr}`);
-    const dev = JSON.parse(child.stdout.trim().split("\n").at(-1));
+    const dev = JSON.parse(child.stdout.trim().split("\n").at(-1) ?? "null") as DevRun;
     writeFileSync(join(root, `${kind}-${iteration}-dev.json`), JSON.stringify(dev, null, 2));
     assertViteDevRun(dev, `${kind}@${version}`);
-    if (kind === "vize") assert.match(dev.firstLoad.componentUrl, /\?vue&vize/);
+    if (kind === "vize") assert.match(dev.firstLoad.componentUrl ?? "", /\?vue&vize/);
     if (iteration >= 0) {
       samples[kind].compile.push(compileMs);
       samples[kind].build.push(buildMs);
@@ -125,7 +133,7 @@ for (let iteration = -warmups; iteration < runs; iteration++) {
     }
   }
 }
-const surface = (id, label) =>
+const surface = (id: "compile" | "build", label: string): MeasuredSurface =>
   createSurface({
     id,
     label,
@@ -134,7 +142,7 @@ const surface = (id, label) =>
     baselineId: "vite-plugin-vue",
     vizeSingleId: null,
     vizeMaxId: "vize-vite-plugin",
-    variants: ["vue", "vize"].map((kind) => ({
+    variants: (["vue", "vize"] as const).map((kind) => ({
       id: kind === "vue" ? "vite-plugin-vue" : "vize-vite-plugin",
       label:
         id === "compile"
@@ -150,7 +158,7 @@ const surface = (id, label) =>
     })),
   });
 const lock = readFileSync(join(root, "package-lock.json"));
-const data = {
+const data: PortableSnapshot = {
   schemaVersion: 1,
   kind: "portable-public-release",
   generatedAt: new Date().toISOString(),

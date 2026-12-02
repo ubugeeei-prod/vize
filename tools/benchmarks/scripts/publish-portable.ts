@@ -4,10 +4,14 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import type { PortableSnapshot } from "./benchmark-types.ts";
 import { createSurface } from "./compare-tools-report.mjs";
-import { assertViteDevRun, VITE_DEV_STEPS } from "./compare-tools-vite-dev.mjs";
+import { assertViteDevRun, VITE_DEV_STEPS } from "./compare-tools-vite-dev.ts";
 
-export function validatePortable(data, lockBytes) {
+export function validatePortable(
+  data: PortableSnapshot,
+  lockBytes: Uint8Array | string,
+): PortableSnapshot {
   assert.equal(data.schemaVersion, 1);
   assert.equal(data.kind, "portable-public-release");
   assert.match(data.release, /^\d+\.\d+\.\d+$/);
@@ -22,13 +26,15 @@ export function validatePortable(data, lockBytes) {
   assert.equal(data.settings.warmups, 1);
   assert.ok(Number.isInteger(data.settings.components) && data.settings.components > 0);
   assert.equal(createHash("sha256").update(lockBytes).digest("hex"), data.packageLockSha256);
-  const lock = JSON.parse(lockBytes);
+  const lock = JSON.parse(
+    typeof lockBytes === "string" ? lockBytes : Buffer.from(lockBytes).toString("utf8"),
+  ) as { packages: Record<string, { version?: string; dependencies?: Record<string, string> }> };
   for (const [name, version] of Object.entries(data.versions)) {
     assert.equal(lock.packages[`node_modules/${name}`].version, version);
   }
   for (const name of ["@vizejs/native", "@vizejs/vite-plugin"]) {
     assert.equal(data.versions[name], data.release);
-    assert.equal(lock.packages[""].dependencies[name], data.release);
+    assert.equal(lock.packages[""].dependencies?.[name], data.release);
   }
   const ids = ["compile", "build", ...VITE_DEV_STEPS.map((step) => step.id)];
   assert.deepEqual(
@@ -59,13 +65,13 @@ export function validatePortable(data, lockBytes) {
     for (const run of runs) {
       assertViteDevRun(run, id);
       assert.equal(run.typeEdit.outputs, data.settings.components);
-      if (id === "vize-vite-plugin") assert.match(run.firstLoad.componentUrl, /\?vue&vize/);
+      if (id === "vize-vite-plugin") assert.match(run.firstLoad.componentUrl ?? "", /\?vue&vize/);
     }
   }
   return { ...data, surfaces: data.surfaces.map(createSurface) };
 }
 
-export function publishPortable(input) {
+export function publishPortable(input: string): void {
   const lock = readFileSync(`${input}.package-lock.json`);
   const data = validatePortable(JSON.parse(readFileSync(input, "utf8")), lock);
   const base = fileURLToPath(

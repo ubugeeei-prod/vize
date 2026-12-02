@@ -130,6 +130,6 @@ test("portable public-release lanes run independently without building source pr
   assert.match(portable.if, /inputs.public_version != ''/);
   assert.match(workflow.jobs["tool-benchmark"].if, /inputs.portable_only != true/);
   assert.match(workflow.concurrency.group, /inputs.portable_only/);
-  assert.match(JSON.stringify(portable.steps), /portable-release-ci.mjs/);
+  assert.match(JSON.stringify(portable.steps), /portable-release-ci.ts/);
   assert.doesNotMatch(JSON.stringify(portable.steps), /cargo|build:native|build:vite-plugin/);
 });

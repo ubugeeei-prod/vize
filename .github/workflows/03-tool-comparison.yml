@@ -108,7 +108,7 @@ jobs:
         env:
           VIZE_PUBLIC_VERSION: ${{ inputs.public_version }}
           VIZE_PORTABLE_RUNNER: ${{ matrix.runner }}
-        run: node tools/benchmarks/scripts/portable-release-ci.mjs
+        run: node tools/benchmarks/scripts/portable-release-ci.ts
       - name: Upload portable measurements and npm lock
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

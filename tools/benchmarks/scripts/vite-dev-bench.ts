@@ -1,8 +1,8 @@
 /**
  * One measured Vite dev server, run in a fresh process from the project
- * directory `vite-dev-project.mjs` wrote:
+ * directory `vite-dev-project.ts` wrote:
  *
- *   VITE_DEV_BENCH_VITE=<vite entry URL> node vite-dev-bench.mjs <components>
+ *   VITE_DEV_BENCH_VITE=<vite entry URL> node vite-dev-bench.ts <components>
  *
  * Adapted from the dev-server reproduction (`dev-bench.mjs`) used to compare
  * `@vizejs/vite-plugin` with `@vitejs/plugin-vue`. It measures:
@@ -27,6 +27,23 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { setTimeout as sleep } from "node:timers/promises";
 
+import type { DevEdit } from "./benchmark-types.ts";
+type Transformed = { code: string } | null;
+interface Environment {
+  name: string;
+  transformRequest(url: string): Promise<Transformed>;
+  moduleGraph: {
+    getModuleByUrl(url: string): Promise<{ importedModules: Set<{ url: string }> } | undefined>;
+  };
+}
+interface Server {
+  listen(): Promise<void>;
+  close(): Promise<void>;
+  environments: { client: Environment; ssr: Environment };
+  watcher: { prependOnceListener(event: string, listener: () => void): unknown };
+}
+type HotCall = { ms: number };
+const globals = globalThis as typeof globalThis & { __viteDevBenchHotCalls?: HotCall[] };
 const SETTLE_MS = 1500;
 const WATCH_TIMEOUT_MS = 20_000;
 
@@ -40,20 +57,20 @@ if (!viteEntry) throw new Error("vite-dev-bench: VITE_DEV_BENCH_VITE is not set"
 process.env.NODE_ENV = "development";
 const { createServer } = await import(viteEntry);
 
-const elapsed = (start) => performance.now() - start;
-const hotCalls = (globalThis.__viteDevBenchHotCalls ??= []);
+const elapsed = (start: number) => performance.now() - start;
+const hotCalls = (globals.__viteDevBenchHotCalls ??= []);
 
 const startedAt = performance.now();
-const server = await createServer({
+const server = (await createServer({
   configFile: "vite.config.mjs",
   logLevel: "silent",
   server: { port: 0 },
-});
+})) as Server;
 await server.listen();
 const startMs = elapsed(startedAt);
 const { client, ssr } = server.environments;
 
-const requestAll = async (environment, urls) => {
+const requestAll = async (environment: Environment, urls: string[]) => {
   const at = performance.now();
   const results = await Promise.all(urls.map((url) => environment.transformRequest(url)));
   if (results.some((result) => !result?.code)) {
@@ -63,9 +80,9 @@ const requestAll = async (environment, urls) => {
 };
 
 /** The component URLs the transformed `app.ts` imports, indexed by component. */
-const importedComponentUrls = async (environment) => {
+const importedComponentUrls = async (environment: Environment) => {
   const app = await environment.moduleGraph.getModuleByUrl("/src/app.ts");
-  const urls = Array.from({ length: count });
+  const urls = Array.from({ length: count }, () => "");
   for (const imported of app?.importedModules ?? []) {
     const index = /\/src\/components\/Item(\d+)\.vue(?:\?|$)/u.exec(imported.url)?.[1];
     if (index != null) urls[Number(index)] = imported.url;
@@ -78,7 +95,7 @@ const importedComponentUrls = async (environment) => {
   return urls;
 };
 
-const firstLoadOf = async (environment, entry) => {
+const firstLoadOf = async (environment: Environment, entry: string) => {
   const at = performance.now();
   await environment.transformRequest(entry);
   await environment.transformRequest("/src/app.ts");
@@ -97,11 +114,18 @@ const firstLoad = {
 // The watcher's change event, seen by a listener that runs before Vite's own.
 const nextChange = () =>
   Promise.race([
-    new Promise((resolve) => server.watcher.prependOnceListener("change", () => resolve(true))),
+    new Promise<boolean>((resolve) =>
+      server.watcher.prependOnceListener("change", () => resolve(true)),
+    ),
     sleep(WATCH_TIMEOUT_MS, undefined, { ref: false }).then(() => false),
   ]);
 
-const edit = async (file, change, pick, marker) => {
+const edit = async (
+  file: string,
+  change: (source: string) => string,
+  pick: (urls: string[]) => string[],
+  marker: string,
+): Promise<DevEdit> => {
   const clientUrls = pick(firstClient.urls);
   const ssrUrls = pick(firstSsr.urls);
   const original = readFileSync(file, "utf8");
@@ -114,9 +138,11 @@ const edit = async (file, change, pick, marker) => {
   const hooks = hotCalls.slice(hotFrom);
   const clientRequests = await requestAll(client, clientUrls);
   const ssrRequests = await requestAll(ssr, ssrUrls);
-  const carrying = (results) => results.filter((result) => result?.code.includes(marker)).length;
-  const result = {
+  const carrying = (results: Transformed[]) =>
+    results.filter((result) => result?.code.includes(marker)).length;
+  const result: DevEdit = {
     sawChange,
+    sawRestore: false,
     hookCalls: hooks.length,
     hookMs: hooks.reduce((sum, call) => sum + call.ms, 0),
     clientMs: clientRequests.ms,
@@ -133,7 +159,7 @@ const edit = async (file, change, pick, marker) => {
   for (const [environment, urls] of [
     [client, clientUrls],
     [ssr, ssrUrls],
-  ]) {
+  ] as const) {
     const restoredOutputs = await requestAll(environment, urls);
     if (carrying(restoredOutputs.results) !== 0) {
       throw new Error(`vite-dev-bench: ${environment.name} served a stale restored edit`);

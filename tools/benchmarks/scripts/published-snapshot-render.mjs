@@ -4,7 +4,7 @@ import { SNAPSHOT_LOCALES, SURFACE_ORDER, surfaceLabel } from "./published-snaps
 import { diagnosticText } from "./published-snapshot-diagnostics.mjs";
 import { renderProvenanceLines } from "./benchmark-provenance.mjs";
 import { ENGINE_CLASS_LABELS } from "./typecheck-mapper-hosts.ts";
-import { VITE_DEV_STEPS } from "./compare-tools-vite-dev.mjs";
+import { VITE_DEV_STEPS } from "./compare-tools-vite-dev.ts";
 
 export const RESULT_PATH = "tools/benchmarks/results/tool-benchmark-latest.json";
 const REPOSITORY = "https://github.com/ubugeeei-prod/vize";

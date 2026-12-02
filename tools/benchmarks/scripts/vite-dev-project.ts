@@ -16,11 +16,19 @@
 
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { CompilerKind } from "./benchmark-types.ts";
+
+interface ProjectOptions {
+  compiler: CompilerKind;
+  vizePluginUrl?: string;
+  components?: number;
+  barrelModules?: number;
+}
 
 export const VITE_DEV_COMPONENTS = 1000;
 export const VITE_DEV_BARREL_MODULES = 200;
 
-function configSource(compiler, vizePluginUrl) {
+function configSource(compiler: CompilerKind, vizePluginUrl: string | undefined): string {
   const pluginImport =
     compiler === "vue"
       ? `import vue from "@vitejs/plugin-vue";
@@ -88,16 +96,16 @@ export default {
  * measured server starts with no `node_modules/.vite` or `.vize` cache.
  */
 export function writeViteDevProject(
-  dir,
+  dir: string,
   {
     compiler,
     vizePluginUrl,
     components = VITE_DEV_COMPONENTS,
     barrelModules = VITE_DEV_BARREL_MODULES,
-  },
+  }: ProjectOptions,
 ) {
   if (compiler !== "vue" && compiler !== "vize") {
-    throw new Error(`vite-dev-project: unknown compiler ${compiler}`);
+    throw new Error(`vite-dev-project: unknown compiler ${String(compiler)}`);
   }
   if (compiler === "vize" && !vizePluginUrl) {
     throw new Error("vite-dev-project: the vize compiler needs the plugin entry URL");
@@ -105,7 +113,7 @@ export function writeViteDevProject(
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(join(dir, "src", "components"), { recursive: true });
   mkdirSync(join(dir, "src", "models"), { recursive: true });
-  const write = (file, source) => writeFileSync(join(dir, file), source);
+  const write = (file: string, source: string) => writeFileSync(join(dir, file), source);
 
   write("package.json", `${JSON.stringify({ private: true, type: "module" }, null, 2)}\n`);
   write("vite.config.mjs", configSource(compiler, vizePluginUrl));

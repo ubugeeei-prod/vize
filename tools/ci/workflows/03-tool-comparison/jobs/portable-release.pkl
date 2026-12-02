@@ -33,7 +33,7 @@ steps = new Listing {
       VIZE_PUBLIC_VERSION = "${{ inputs.public_version }}"
       VIZE_PORTABLE_RUNNER = "${{ matrix.runner }}"
     }
-    run = "node tools/benchmarks/scripts/portable-release-ci.mjs"
+    run = "node tools/benchmarks/scripts/portable-release-ci.ts"
   }
   new Dynamic {
     name = "Upload portable measurements and npm lock"

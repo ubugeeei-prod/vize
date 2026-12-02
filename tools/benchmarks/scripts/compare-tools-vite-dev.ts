@@ -2,8 +2,8 @@
  * Vite dev-server rows for the tool comparison benchmark.
  *
  * Every measured run starts one fresh dev server per compiler, in a process of
- * its own and on a freshly written project (`vite-dev-project.mjs`), and
- * `vite-dev-bench.mjs` reports each step of that server. Each step becomes its
+ * its own and on a freshly written project (`vite-dev-project.ts`), and
+ * `vite-dev-bench.ts` reports each step of that server. Each step becomes its
  * own surface ranked against `@vitejs/plugin-vue`, so every step is published
  * with both sides, including the steps where Vize is slower.
  *
@@ -16,18 +16,23 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import type { CompilerKind, DevRun, MeasuredSurface } from "./benchmark-types.ts";
 import { createSurface } from "./compare-tools-report.mjs";
 import {
   VITE_DEV_BARREL_MODULES,
   VITE_DEV_COMPONENTS,
   writeViteDevProject,
-} from "./vite-dev-project.mjs";
+} from "./vite-dev-project.ts";
 
-const BASELINE = { id: "vite-plugin-vue", label: "@vitejs/plugin-vue", compiler: "vue" };
-const VIZE = { id: "vize-vite-plugin", label: "@vizejs/vite-plugin", compiler: "vize" };
+const BASELINE = { id: "vite-plugin-vue", label: "@vitejs/plugin-vue", compiler: "vue" } as const;
+const VIZE = { id: "vize-vite-plugin", label: "@vizejs/vite-plugin", compiler: "vize" } as const;
 
 /** Each published step, in the order the README lists them. */
-export const VITE_DEV_STEPS = [
+export const VITE_DEV_STEPS: ReadonlyArray<{
+  id: string;
+  label: string;
+  pick: (run: DevRun) => number;
+}> = [
   { id: "vite-dev-start", label: "Vite dev: server start", pick: (r) => r.startMs },
   {
     id: "vite-dev-load-client",
@@ -57,7 +62,7 @@ export const VITE_DEV_STEPS = [
   },
 ];
 
-function median(values) {
+function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   return Number(
@@ -70,11 +75,11 @@ function median(values) {
  * measured nothing worth publishing; fail the lane instead of ranking it.
  * Every requested client and SSR output must carry the shared type edit.
  */
-export function assertViteDevRun(run, label) {
+export function assertViteDevRun(run: DevRun, label: string): void {
   for (const [name, step] of [
     ["component edit", run.componentEdit],
     ["type edit", run.typeEdit],
-  ]) {
+  ] as const) {
     if (!step.sawChange || !step.sawRestore) {
       throw new Error(`vite-dev: ${label} ${name}: the watcher did not report the edit`);
     }
@@ -100,10 +105,13 @@ export function assertViteDevRun(run, label) {
 }
 
 /** Shape measured runs into surfaces, without measuring anything. */
-export function buildViteDevSurfaces(runsByVariant, components = VITE_DEV_COMPONENTS) {
+export function buildViteDevSurfaces(
+  runsByVariant: Record<string, DevRun[]>,
+  components = VITE_DEV_COMPONENTS,
+): MeasuredSurface[] {
   const variants = [BASELINE, VIZE];
   return VITE_DEV_STEPS.map((step) => {
-    const surface = {
+    const surface: MeasuredSurface = {
       id: step.id,
       label: step.label,
       files: components,
@@ -139,7 +147,7 @@ export function buildViteDevSurfaces(runsByVariant, components = VITE_DEV_COMPON
         }),
       );
     }
-    return createSurface(surface);
+    return createSurface(surface) as MeasuredSurface;
   });
 }
 
@@ -153,10 +161,15 @@ export function resolveBenchTypeScript() {
   return createRequire(require.resolve("vue-tsc/package.json")).resolve("typescript");
 }
 
-function runServer(benchDir, projectDir, env, components) {
+function runServer(
+  benchDir: string,
+  projectDir: string,
+  env: Record<string, string>,
+  components: number,
+): DevRun {
   const child = spawnSync(
     process.execPath,
-    [join(benchDir, "vite-dev-bench.mjs"), String(components)],
+    [join(benchDir, "vite-dev-bench.ts"), String(components)],
     {
       cwd: projectDir,
       encoding: "utf8",
@@ -171,14 +184,18 @@ function runServer(benchDir, projectDir, env, components) {
     );
   }
   const line = child.stdout.trim().split("\n").at(-1);
-  return JSON.parse(line);
+  if (!line) throw new Error("vite-dev: worker produced no result");
+  return JSON.parse(line) as DevRun;
 }
 
 /**
  * Measure every dev-server step for both compilers. Warmup runs are measured
  * and discarded; measured runs alternate which compiler goes first.
  */
-export function measureViteDevSurfaces(rootDir, options) {
+export function measureViteDevSurfaces(
+  rootDir: string,
+  options: { runs: number; warmups: number },
+): MeasuredSurface[] {
   const benchDir = join(rootDir, "tools", "benchmarks", "scripts");
   const vizePluginPath = join(rootDir, "npm", "builder", "vite", "dist", "index.mjs");
   if (!existsSync(vizePluginPath)) {
@@ -195,8 +212,12 @@ export function measureViteDevSurfaces(rootDir, options) {
   };
   const components = VITE_DEV_COMPONENTS;
   rmSync(workRoot, { recursive: true, force: true });
-  const runsByVariant = { [BASELINE.id]: [], [VIZE.id]: [] };
-  const measure = (variant, iteration, phase) => {
+  const runsByVariant: Record<string, DevRun[]> = { [BASELINE.id]: [], [VIZE.id]: [] };
+  const measure = (
+    variant: { compiler: CompilerKind; label: string },
+    iteration: number,
+    phase: string,
+  ) => {
     const projectDir = join(workRoot, `${variant.compiler}-${phase}-${iteration}`);
     writeViteDevProject(projectDir, {
       compiler: variant.compiler,
@@ -207,7 +228,7 @@ export function measureViteDevSurfaces(rootDir, options) {
     const run = runServer(benchDir, projectDir, env, components);
     rmSync(projectDir, { recursive: true, force: true });
     assertViteDevRun(run, variant.label);
-    if (variant.compiler === "vize" && !run.firstLoad.componentUrl.includes("?vue&vize")) {
+    if (variant.compiler === "vize" && !(run.firstLoad.componentUrl ?? "").includes("?vue&vize")) {
       throw new Error("vite-dev: Vize must request the transformed ?vue&vize SFC URL");
     }
     return run;

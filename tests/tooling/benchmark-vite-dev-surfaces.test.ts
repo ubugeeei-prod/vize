@@ -8,9 +8,9 @@ import {
   assertViteDevRun,
   buildViteDevSurfaces,
   VITE_DEV_STEPS,
-} from "../../tools/benchmarks/scripts/compare-tools-vite-dev.mjs";
+} from "../../tools/benchmarks/scripts/compare-tools-vite-dev.ts";
 import { viteDevTable } from "../../tools/benchmarks/scripts/published-snapshot-render.mjs";
-import { writeViteDevProject } from "../../tools/benchmarks/scripts/vite-dev-project.mjs";
+import { writeViteDevProject } from "../../tools/benchmarks/scripts/vite-dev-project.ts";
 
 function run(overrides: { start: number; edit: number; typeClient?: number }) {
   return {
@@ -52,7 +52,7 @@ test("every dev-server step is published with both sides, slower steps included"
     surfaces.map((surface) => surface.id),
     VITE_DEV_STEPS.map((step) => step.id),
   );
-  const start = surfaces[0];
+  const start = surfaces[0]!;
   assert.deepEqual(
     start.variants.map((variant) => [variant.id, variant.medianMs]),
     [
@@ -62,10 +62,10 @@ test("every dev-server step is published with both sides, slower steps included"
   );
   assert.equal(start.primarySpeedup, 110 / 210);
   // Preserve sub-microsecond samples instead of inventing a minimum duration.
-  const hook = surfaces.find((surface) => surface.id === "vite-dev-edit-hook");
+  const hook = surfaces.find((surface) => surface.id === "vite-dev-edit-hook")!;
   assert.ok(hook.variants.every((variant) => variant.runs.every((ms: number) => ms === 0.0004)));
-  const typeEdit = surfaces.at(-1);
-  assert.deepEqual(typeEdit.outputsCarryingEdit["vite-plugin-vue"], {
+  const typeEdit = surfaces.at(-1)!;
+  assert.deepEqual(typeEdit.outputsCarryingEdit!["vite-plugin-vue"], {
     client: 3,
     ssr: 4,
     outputs: 4,

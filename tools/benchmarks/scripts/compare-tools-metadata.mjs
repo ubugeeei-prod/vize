@@ -11,7 +11,7 @@ import os from "node:os";
 
 import { buildFairnessNotes } from "./benchmark-notes.ts";
 import { collectBinaryHashes, collectVersions } from "./benchmark-provenance.mjs";
-import { VITE_DEV_BARREL_MODULES, VITE_DEV_COMPONENTS } from "./vite-dev-project.mjs";
+import { VITE_DEV_BARREL_MODULES, VITE_DEV_COMPONENTS } from "./vite-dev-project.ts";
 
 export const BLACKSMITH_MAX_LABEL = "blacksmith-32vcpu-ubuntu-2404";
 export const BLACKSMITH_MAX_SPEC = "32 vCPU / 128 GB RAM / 1.5 TB storage";
@@ -130,6 +130,6 @@ export function buildMetadata({ args, inputDir, files, totalBytes, taskList, opt
       tasks: taskList,
     },
     commands: buildCommands(files.length, options),
-    fairness: buildFairnessNotes(files.length),
+    fairness: buildFairnessNotes(files.length, taskList.includes("vite-dev")),
   };
 }

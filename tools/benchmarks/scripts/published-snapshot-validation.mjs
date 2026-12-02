@@ -1,4 +1,4 @@
-import { VITE_DEV_STEPS } from "./compare-tools-vite-dev.mjs";
+import { VITE_DEV_STEPS } from "./compare-tools-vite-dev.ts";
 import { rerenderData } from "./render-results.mjs";
 
 const REQUIRED_SURFACES = [
