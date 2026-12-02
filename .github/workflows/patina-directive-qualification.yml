@@ -1,0 +1,41 @@
+name: Patina directive allocation qualification
+on:
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: Exact baseline source SHA
+        type: string
+        required: true
+      head_sha:
+        description: Exact candidate source SHA
+        type: string
+        required: true
+permissions: { contents: read }
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: '0'
+  CARGO_BUILD_JOBS: '8'
+  RUSTUP_TOOLCHAIN: '1.100.0'
+jobs:
+  compare:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { ref: '${{ inputs.base_sha }}', path: base }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { ref: '${{ inputs.head_sha }}', path: head, fetch-depth: 0 }
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: '1.100.0' }
+      - uses: ./head/.github/actions/setup-wild-http-recovery
+        with: { wild-version: '0.9.0' }
+      - name: Compare exact original markup allocation cases
+        run: python3 tools/benchmarks/scripts/patina-directive-profile.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: patina-directive-qualification-${{ github.run_id }}
+          path: patina-directive-performance/
+          retention-days: 30
+          if-no-files-found: error
