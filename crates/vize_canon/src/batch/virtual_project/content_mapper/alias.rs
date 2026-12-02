@@ -51,7 +51,7 @@ pub(super) fn is_alias_projection(generated: &str, original: &str) -> bool {
     }
     if original_name.contains('-') && !original_name.ends_with('-') {
         let camel = vue_template_camelize(original_name);
-        if generated_name == camel || generated_name == vize_carton::capitalize(&camel) {
+        if generated_name == camel || generated_name == vize_l0::capitalize(&camel) {
             return true;
         }
     }

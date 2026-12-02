@@ -33,7 +33,7 @@ pub(super) async fn assert_navigation(client: &LspClient, project: &Path) {
         .as_array()
         .expect("reference list")
         .iter()
-        .filter(|entry| entry["uri"] == uri)
+        .filter(|entry| entry["uri"].as_str() == Some(uri.as_str()))
         .map(|entry| entry["range"].clone())
         .collect::<Vec<_>>();
     let mut expected = vec![
