@@ -13,7 +13,6 @@ pub(super) struct Selector<'b, 'a> {
     pub(super) name: String,
     pub(super) key: String,
     source: String,
-    class: Option<(String, String)>,
 }
 
 pub(super) fn collect<'b, 'a>(node: &'b ForIRNode<'a>) -> std::vec::Vec<Selector<'b, 'a>> {
@@ -60,7 +59,7 @@ pub(super) fn collect<'b, 'a>(node: &'b ForIRNode<'a>) -> std::vec::Vec<Selector
             if expression.is_static || !prop.prop.key.is_static || prop.prop_modifier {
                 continue;
             }
-            let Some((source, class)) = with_ast(&allocator, expression, |ast| {
+            let Some(source) = with_ast(&allocator, expression, |ast| {
                 analyze(
                     ast,
                     expression.content,
@@ -78,14 +77,13 @@ pub(super) fn collect<'b, 'a>(node: &'b ForIRNode<'a>) -> std::vec::Vec<Selector
                 name: cstr!("_selector{}_{}", node.id, selectors.len()),
                 key: String::default(),
                 source,
-                class,
             });
         }
     }
     selectors
 }
 
-fn with_ast<T>(
+pub(super) fn with_ast<T>(
     allocator: &oxc_allocator::Allocator,
     node: &SimpleExpressionNode<'_>,
     inspect: impl FnOnce(&Expression<'_>) -> T,
@@ -159,7 +157,7 @@ fn analyze(
     key: &str,
     aliases: &[Option<&str>],
     class: bool,
-) -> Option<(String, Option<(String, String)>)> {
+) -> Option<String> {
     match expression {
         Expression::ParenthesizedExpression(paren) => {
             analyze(&paren.expression, source, key, aliases, class)
@@ -167,23 +165,7 @@ fn analyze(
         Expression::ConditionalExpression(conditional)
             if literal(&conditional.consequent) && literal(&conditional.alternate) =>
         {
-            let selector = comparison(&conditional.test, source, key, aliases)?;
-            let class = if class {
-                match (&conditional.consequent, &conditional.alternate) {
-                    (Expression::StringLiteral(yes), Expression::StringLiteral(no))
-                        if no.value.is_empty() =>
-                    {
-                        Some((
-                            text(source, &conditional.test)?.to_compact_string(),
-                            yes.value.to_compact_string(),
-                        ))
-                    }
-                    _ => None,
-                }
-            } else {
-                None
-            };
-            Some((selector, class))
+            comparison(&conditional.test, source, key, aliases)
         }
         Expression::ObjectExpression(object) if class => {
             let [ObjectPropertyKind::ObjectProperty(property)] = object.properties.as_slice()
@@ -193,17 +175,9 @@ fn analyze(
             if property.computed || property.method || property.shorthand {
                 return None;
             }
-            let selector = comparison(&property.value, source, key, aliases)?;
-            let name = property.key.static_name()?;
-            Some((
-                selector,
-                Some((
-                    text(source, &property.value)?.to_compact_string(),
-                    name.to_compact_string(),
-                )),
-            ))
+            comparison(&property.value, source, key, aliases)
         }
-        _ => comparison(expression, source, key, aliases).map(|selector| (selector, None)),
+        _ => comparison(expression, source, key, aliases),
     }
 }
 
@@ -224,20 +198,7 @@ impl Selector<'_, '_> {
     ) {
         ctx.push_line_fmt(format_args!("{}({}, () => {{", self.name, self.key));
         ctx.indent();
-        if let Some((condition, class)) = &self.class {
-            let OperationNode::SetProp(prop) = self.operation else {
-                unreachable!()
-            };
-            ctx.use_helper("setClassName");
-            let condition = ctx.resolve_expression(condition);
-            let class = super::escape_js_string_literal(class);
-            ctx.push_line_fmt(format_args!(
-                "_setClassName(n{}, (({}) ? 1 : 0), \"{}\")",
-                prop.element, condition, class
-            ));
-        } else {
-            super::operations::generate_operation(ctx, self.operation, templates);
-        }
+        super::operations::generate_operation(ctx, self.operation, templates);
         ctx.deindent();
         ctx.push_line("})");
     }

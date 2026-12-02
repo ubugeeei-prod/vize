@@ -1,6 +1,7 @@
 //! Vapor code generation.
 //!
 //! Generates JavaScript code from Vapor IR.
+mod class_name;
 mod component_assets;
 mod context;
 mod destructure;

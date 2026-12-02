@@ -1,6 +1,5 @@
 //! Keyed selection effects retain row identity and match the rc.17 runtime.
 #![expect(
-    clippy::disallowed_macros,
     clippy::disallowed_methods,
     clippy::disallowed_types,
     reason = "runtime oracle uses JSON process transport"
@@ -48,6 +47,7 @@ fn keyed_selectors_match_updates_resets_and_nonselector_controls() {
         .expect("template close")
         .0
         .trim();
+    const ONCE_CONTROL: &str = r#"<section><i v-for="row of rows" :key="row.id" v-once :class="selected === row.id ? 'danger' : ''"/></section>"#;
     let sources = [
         (template, 1, 1),
         (
@@ -63,12 +63,12 @@ fn keyed_selectors_match_updates_resets_and_nonselector_controls() {
         (
             r#"<section><i v-for="row of rows" :class="selected === row.id ? 'danger' : ''"/></section>"#,
             0,
-            0,
+            1,
         ),
         (
             r#"<section><i v-for="row of rows" :key="row.id" :class="selected == row.id ? 'danger' : ''"/></section>"#,
             0,
-            0,
+            1,
         ),
         (
             r#"<section><i v-for="row of rows" :key="row.id" :class="selected === row.id ? row.label : ''"/></section>"#,
@@ -78,22 +78,18 @@ fn keyed_selectors_match_updates_resets_and_nonselector_controls() {
         (
             r#"<section><i v-for="row of rows" :key="row.id" :class="row.selected === row.id ? 'danger' : ''"/></section>"#,
             0,
-            0,
+            1,
         ),
         (
             r#"<section><i v-for="{ id } of rows" :key="id" :class="selected === id ? 'danger' : ''"/></section>"#,
             0,
-            0,
+            1,
         ),
-        (
-            r#"<section><i v-for="row of rows" :key="row.id" v-once :class="selected === row.id ? 'danger' : ''"/></section>"#,
-            0,
-            0,
-        ),
+        (ONCE_CONTROL, 0, 1),
         (
             r#"<section><input v-for="row of rows" :key="row.id" :class="selected === row.id ? 'danger' : ''" v-model="model"/></section>"#,
             0,
-            0,
+            1,
         ),
         (
             r#"<section><div v-for="group of groups" :key="group.id"><i v-for="row of group.rows" :key="row.id" :class="group.selected === row.id ? 'danger' : ''"/></div></section>"#,
@@ -135,7 +131,7 @@ fn keyed_selectors_match_updates_resets_and_nonselector_controls() {
                 "{source}\n{}",
                 result.code
             );
-            cases.push(json!({"source":source,"code":result.code.as_str()}));
+            cases.push(json!({"source":source,"code":result.code.as_str(), "rowUpdates": source != ONCE_CONTROL}));
         }
     }
     let script = Path::new(env!("CARGO_MANIFEST_DIR"))

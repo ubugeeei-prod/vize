@@ -24,6 +24,18 @@ pub(crate) fn set_prop_call(
     let key = &forced_attr.unwrap_or(raw_key);
     let is_svg = set_prop.namespace == Namespace::Svg;
 
+    if *key == "class"
+        && set_prop.namespace == Namespace::Html
+        && forced_attr.is_none()
+        && !set_prop.prop_modifier
+        && !ctx.for_scopes.is_empty()
+        && let [expression] = set_prop.prop.values.as_slice()
+        && !expression.is_static
+        && let Some(call) = super::super::class_name::call(ctx, set_prop.element, expression)
+    {
+        return call;
+    }
+
     // Build value handling multiple values (static+dynamic merge)
     let value = if set_prop.prop.values.len() > 1 {
         let mut list = EmitDocument::plain("[");
