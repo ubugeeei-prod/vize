@@ -224,6 +224,8 @@ export async function main(): Promise<void> {
     [
       "test",
       "--locked",
+      "--profile",
+      manifest.profile,
       "-p",
       "vize_canon",
       "--lib",

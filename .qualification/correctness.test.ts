@@ -67,7 +67,7 @@ test("only the actual native default-feature library test ELF is admitted", () =
   const artifact = {
     reason: "compiler-artifact",
     target: { name: "vize_canon" },
-    profile: { test: true },
+    profile: { test: true, debug_assertions: true, debuginfo: 0 },
     features: ["default", "native"],
     executable: "/source/target/debug/deps/vize_canon-test",
   };
@@ -78,6 +78,8 @@ test("only the actual native default-feature library test ELF is admitted", () =
     { ...artifact, target: { name: "vize" } },
     { ...artifact, features: ["default"] },
     { ...artifact, features: ["default", "native", "profiling"] },
+    { ...artifact, profile: { ...artifact.profile, debug_assertions: false } },
+    { ...artifact, profile: { ...artifact.profile, debuginfo: 2 } },
   ])
     assert.throws(() => assertActualTestElf(wrong));
 });

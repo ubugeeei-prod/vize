@@ -25,6 +25,7 @@ export interface CorrectnessManifest {
   tree: string;
   parent: string;
   rust: string;
+  profile: "ci";
   cargoBuildJobs: 2;
   runner: "ubuntu-24.04";
   testCount: 16;
@@ -45,6 +46,7 @@ export function parseManifest(value: unknown): CorrectnessManifest {
   assert.equal(value.cargoBuildJobs, 2);
   assert.equal(value.runner, "ubuntu-24.04");
   assert.equal(value.testCount, 16);
+  assert.equal(value.profile, "ci");
   for (const field of ["id", "source", "tree", "parent", "rust", "scope"]) text(value[field]);
   for (const field of ["source", "tree", "parent"])
     assert(/^[a-f0-9]{40}$/u.test(String(value[field])));
@@ -101,6 +103,8 @@ export function assertActualTestElf(
   object(value.profile);
   assert.equal(value.target.name, "vize_canon");
   assert.equal(value.profile.test, true);
+  assert.equal(value.profile.debug_assertions, true);
+  assert.equal(value.profile.debuginfo, 0);
   assert(Array.isArray(value.features));
   assert.deepEqual([...value.features].sort(), ["default", "native"]);
   text(value.executable);

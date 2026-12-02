@@ -132,5 +132,6 @@
     "vueVersion": "3.6.0-beta.10",
     "vuePackageJsonSha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
   },
-  "scope": "focused actual-Rust/backend/whole-code mapping correctness only; not performance, full main CI or enforced reka-ui matrix qualification"
+  "scope": "focused actual-Rust/backend/whole-code mapping correctness only; not performance, full main CI or enforced reka-ui matrix qualification",
+  "profile": "ci"
 }
