@@ -10,10 +10,7 @@ fn vnode_dynamic_targets_do_not_add_component_key_errors() {
     }
     let project = create_project_case(
         "component-key-vnode-targets",
-        &[
-            ("src/Child.vue", CHILD),
-            ("src/App.vue", APP),
-        ],
+        &[("src/Child.vue", CHILD), ("src/App.vue", APP)],
     );
     let diagnostics = snapshot_project_diagnostics(&project).expect("check VNode key targets");
     let _ = std::fs::remove_dir_all(&project);
@@ -23,9 +20,18 @@ fn vnode_dynamic_targets_do_not_add_component_key_errors() {
         [Some(2322), Some(2322), Some(2339)],
         "ordinary component keys and VNode key expressions remain checked"
     );
-    assert!(diagnostics[0].2.starts_with("12:11:error "), "{diagnostics:#?}");
-    assert!(diagnostics[1].2.starts_with("13:28:error "), "{diagnostics:#?}");
-    assert!(diagnostics[2].2.contains("Property 'missing'"), "{diagnostics:#?}");
+    assert!(
+        diagnostics[0].2.starts_with("12:11:error "),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics[1].2.starts_with("13:27:error "),
+        "{diagnostics:#?}"
+    );
+    assert!(
+        diagnostics[2].2.contains("Property 'missing'"),
+        "{diagnostics:#?}"
+    );
 }
 
 const CHILD: &str = r#"<script setup lang="ts">

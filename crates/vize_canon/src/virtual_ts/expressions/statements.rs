@@ -333,6 +333,10 @@ fn emit_expression_statement(
     let mapped_bounds = isolated_expression.mapped_bounds();
 
     if let Some(native_prop) = native_prop {
+        let dynamic_target = native_prop.dynamic_key_target().map(|target| {
+            rewrite_reserved_template_binding(target, template_binding_access)
+                .map_or(Cow::Borrowed(target), Cow::Owned)
+        });
         generate_native_prop_statement(
             ts,
             mappings,
@@ -346,6 +350,7 @@ fn emit_expression_statement(
                 checks.compact_native_reads,
                 checks.share_dom_prop_types,
                 checks.native_literal_target,
+                dynamic_target.as_deref(),
             ),
             template_offset,
             indent,
