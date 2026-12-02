@@ -1,0 +1,105 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import statistics
+import subprocess
+
+root = Path.cwd()
+evidence = root / "tsrx-empty-evidence"
+evidence.mkdir()
+base_sha = os.environ["BASE_SHA"]
+head_sha = os.environ["HEAD_SHA"]
+driver = root / "tools/benchmarks/scripts/tsrx-empty-profile.rs"
+
+
+def run(args, **kwargs):
+    return subprocess.run(args, check=True, text=True, capture_output=True, **kwargs).stdout
+
+
+def sha256(file):
+    return hashlib.sha256(file.read_bytes()).hexdigest()
+
+
+def write_json(name, data):
+    (evidence / name).write_text(json.dumps(data, indent=2) + "\n")
+
+
+binaries = {}
+for label, source_sha in [("base", base_sha), ("head", head_sha)]:
+    source = root / label
+    assert run(["git", "rev-parse", "HEAD"], cwd=source).strip() == source_sha
+    example = source / "davinci/vize_l4/examples/tsrx_empty_profile.rs"
+    example.parent.mkdir(exist_ok=True)
+    shutil.copyfile(driver, example)
+    env = {**os.environ, "CARGO_TARGET_DIR": str(root / "targets" / label)}
+    with (evidence / f"build-{label}.jsonl").open("w") as stdout:
+        with (evidence / f"build-{label}.stderr").open("w") as stderr:
+            subprocess.run(
+                ["cargo", "build", "--locked", "-p", "vize_l4", "--profile", "ci-opt",
+                 "--features", "typescript", "--example", "tsrx_empty_profile", "--message-format=json"],
+                cwd=source, env=env, check=True, stdout=stdout, stderr=stderr,
+            )
+    records = [json.loads(line) for line in (evidence / f"build-{label}.jsonl").read_text().splitlines()]
+    executable = [record["executable"] for record in records
+                  if record.get("reason") == "compiler-artifact" and record.get("executable")
+                  and record["target"]["name"] == "tsrx_empty_profile"]
+    assert len(executable) == 1
+    binary = evidence / f"profile-{label}"
+    shutil.copyfile(executable[0], binary)
+    binaries[label] = binary
+
+corpus = root / "base/tests/_fixtures/tsrx/mount"
+inputs = [{"name": file.name, "sha256": sha256(file), "bytes": file.stat().st_size}
+          for file in sorted(corpus.glob("*.tsrx"))]
+assert len(inputs) == 18, len(inputs)
+write_json("inputs.json", inputs)
+packets = {}
+for label, binary in binaries.items():
+    packets[label] = json.loads(run([str(binary), "packet", str(corpus), "all"]))
+    write_json(f"packet-{label}.json", packets[label])
+assert packets["base"] == packets["head"], "existing complete output packets changed"
+
+lanes = {}
+for lane, iterations in [("all", 500), ("empty", 5000)]:
+    samples = []
+    for pair in range(9):
+        observed = {}
+        order = ["base", "head"] if pair % 2 == 0 else ["head", "base"]
+        for label in order:
+            rss_file = evidence / f"rss-{lane}-{pair}-{label}.txt"
+            result = json.loads(run([
+                "/usr/bin/time", "-f", "%M", "-o", str(rss_file),
+                str(binaries[label]), "measure", str(corpus), lane, str(iterations),
+            ]))
+            result["maxrss_kib"] = int(rss_file.read_text().strip())
+            observed[label] = result
+        assert observed["base"]["emitted_bytes"] == observed["head"]["emitted_bytes"]
+        samples.append({"order": order, **observed,
+                        "ratio": observed["head"]["elapsed_ns"] / observed["base"]["elapsed_ns"]})
+    ratios = [sample["ratio"] for sample in samples]
+    lanes[lane] = {"pairs": samples, "median_paired_ratio": statistics.median(ratios),
+                   "base_median_ns": statistics.median(sample["base"]["elapsed_ns"] for sample in samples),
+                   "head_median_ns": statistics.median(sample["head"]["elapsed_ns"] for sample in samples)}
+
+report = {"base_sha": base_sha, "head_sha": head_sha,
+          "driver_sha": os.environ["DRIVER_SHA"], "driver_rs_sha256": sha256(driver),
+          "profile": "ci-opt (release, opt-level=3, thin LTO, 16 codegen units)",
+          "platform": platform.platform(), "rustc": run(["rustc", "--version"]).strip(),
+          "binaries": {label: sha256(binary) for label, binary in binaries.items()},
+          "same_existing_output_packets": True, "corpus_module_count": len(inputs), "lanes": lanes}
+write_json("report.json", report)
+summary = [f"Base: `{base_sha}`; head: `{head_sha}`; driver: `{report['driver_sha']}`.",
+           "", "Existing outputs: 18/18 complete packets byte-identical.", "",
+           "| Workload | Base median (ms) | Head median (ms) | Median paired H/B |",
+           "| --- | ---: | ---: | ---: |"]
+for lane, observed in lanes.items():
+    summary.append(f"| {lane} | {observed['base_median_ns'] / 1e6:.3f} | "
+                   f"{observed['head_median_ns'] / 1e6:.3f} | {observed['median_paired_ratio']:.4f} |")
+summary.extend(["", "Nine alternating process pairs per workload; 100 warmup iterations per process.",
+                "The all lane repeats 18 existing TSRX modules 500 times; empty repeats the existing @empty module 5,000 times.",
+                "Newly admitted inputs have no successful baseline output and are qualified by exact mounted parity separately."])
+(evidence / "summary.md").write_text("\n".join(summary) + "\n")
+print("\n".join(summary))
