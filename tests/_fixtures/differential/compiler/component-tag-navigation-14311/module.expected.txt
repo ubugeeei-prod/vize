@@ -1,0 +1,45 @@
+import { ssrRenderComponent as _ssrRenderComponent } from "@vue/server-renderer"
+import { createTextVNode as _createTextVNode, withCtx as _withCtx } from "vue"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<!--[-->`)
+  _push(_ssrRenderComponent($setup.MyCard, null, {
+    default: _withCtx((_, _push, _parent, _scopeId) => {
+      if (_push) {
+        _push(`text`)
+      } else {
+        return [_createTextVNode("text")]
+      }
+    }),
+    _: 1
+  }, _parent))
+  _push(_ssrRenderComponent($setup.MyCard, null, {
+    default: _withCtx((_, _push, _parent, _scopeId) => {
+      if (_push) {
+        _push(`x`)
+      } else {
+        return [_createTextVNode("x")]
+      }
+    }),
+    _: 1
+  }, _parent))
+  _push(_ssrRenderComponent($setup.MyCard, null, null, _parent))
+  _push(`<!--]-->`)
+}
+import MyCard from './MyCard.vue'
+
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+
+const __returned__ = { MyCard }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}

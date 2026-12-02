@@ -166,7 +166,7 @@ pub(super) fn generate_vue_virtual_ts(
     //     attributes collapsed the file to the stub and silenced every script
     //     type diagnostic in it (#3323) — the same false-negative shape #3294
     //     fixed in the linter, keyed off the same shared classification.
-    let (template_ast, template_hard_error, incomplete_tag) = template_text
+    let (template_ast, template_hard_error, incomplete_tag, closing_tags) = template_text
         .map(|template_content| {
             template::parse(
                 &allocator,
@@ -178,7 +178,11 @@ pub(super) fn generate_vue_virtual_ts(
                 &mut diagnostics,
             )
         })
-        .unwrap_or((None, false, false));
+        .unwrap_or((None, false, false, Default::default()));
+    let _closing_tags = crate::virtual_ts::component_tag::bind_closing_tags(
+        template_text.unwrap_or_default(),
+        closing_tags,
+    );
 
     let has_script_projection = !template_hard_error
         || (codegen_options.preserve_script_on_template_error
