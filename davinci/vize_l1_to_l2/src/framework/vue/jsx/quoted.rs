@@ -79,7 +79,7 @@ pub fn cook_quoted<'a>(
     if units.iter().copied().eq(raw.encode_utf16()) {
         return Ok(JsStringValue::Utf8(raw));
     }
-    let mut utf8 = String::new();
+    let mut utf8 = String::default();
     for decoded in core::char::decode_utf16(units.iter().copied()) {
         match decoded {
             Ok(character) => utf8.push(character),
