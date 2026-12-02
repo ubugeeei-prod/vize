@@ -358,6 +358,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
     let mut has_root_el = false;
     let mut define_emits_runtime_args: Option<&String> = None;
     let mut authored_default = super::types::AuthoredDefaultKind::None;
+    let mut needs_key_vnode_import = false;
     ts! { &mut ts =>
         #("() ") {
             #("\n")
@@ -616,7 +617,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
             );
             template_binding_access.emit_instance_receiver_alias(&mut ts);
             if check_options.any_enabled() {
-                profile!(
+                needs_key_vnode_import = profile!(
                     "canon.virtual_ts.generate_scope_closures",
                     generate_scope_closures(
                         &mut ts,
@@ -678,6 +679,9 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
             }
         }
         #("\n\n")
+    }
+    if needs_key_vnode_import {
+        super::expressions::emit_vnode_import(&mut ts, summary);
     }
     ts.push_str("// Invoke setup to verify types\n");
     semantic_links.extend(script_module::emit_exports(

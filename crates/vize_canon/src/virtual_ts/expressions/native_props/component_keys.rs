@@ -2,25 +2,44 @@
 
 use crate::virtual_ts::{TextBuf, VizeSubSpan};
 use std::ops::Range;
-use vize_carton::append;
+use vize_carton::{String, append, cstr};
+use vize_croquis::Croquis;
+
+pub(super) fn vnode_type_name(summary: &Croquis) -> String {
+    let mut name = String::const_new("__vize$KeyVNode");
+    let mut suffix = 0;
+    while crate::virtual_ts::helpers::hygiene::authored_binding(summary, &name) {
+        suffix += 1;
+        name = cstr!("__vize$KeyVNode_{suffix}");
+    }
+    crate::virtual_ts::generated_names::declared_dynamic(&name)
+}
+
+pub(crate) fn emit_vnode_import(ts: &mut TextBuf, summary: &Croquis) {
+    let name = vnode_type_name(summary);
+    // Resolve an unavailable type before contextual checking. An ignored
+    // inline import type poisons the checked call even behind a guard.
+    append!(
+        *ts,
+        "// @ts-ignore TS2305/TS2307: optional VNode discrimination.\nimport type {{ VNode as {name} }} from 'vue';\n"
+    );
+}
 
 pub(super) struct KeyAnchors {
     argument: Range<usize>,
     name: Range<usize>,
 }
 
-pub(super) fn open(ts: &mut TextBuf, dynamic_target: Option<&str>) -> KeyAnchors {
+pub(super) fn open(ts: &mut TextBuf, dynamic_target: Option<(&str, &str)>) -> KeyAnchors {
     // A property lookup would admit undefined even when the optional property
     // rejects it under exactOptionalPropertyTypes (#14226).
     ts.push_str(" = (undefined as unknown as (props: ");
-    if let Some(target) = dynamic_target {
-        // Vue's VNode marker distinguishes an already constructed render node
-        // from a component constructor. vue-tsc also leaves a union containing
-        // a VNode unchecked, including nullable and constructor/VNode targets.
-        // The retained component usage supplies the target's actual scope alias.
+    if let Some((target, vnode)) = dynamic_target {
+        // Published Vue types omit the internal VNode marker. Preserve the
+        // old constructor check when the optional public import is unavailable.
         append!(
             *ts,
-            "[{}<typeof {target}, {{ readonly __v_isVNode: true }}>] extends [never] ? ",
+            "[{}<typeof {target}, unknown extends {vnode} ? never : {vnode}>] extends [never] ? ",
             crate::virtual_ts::generated_names::lib("Extract")
         );
     }
@@ -32,7 +51,9 @@ pub(super) fn open(ts: &mut TextBuf, dynamic_target: Option<&str>) -> KeyAnchors
     ts.push_str(") => void)(");
     let argument = ts.len()..ts.len() + 1;
     ts.push_str("{ ");
-    let name = ts.len()..ts.len() + 3;
+    // Include synthetic punctuation: this is a diagnostic anchor, never a
+    // byte-for-byte authored property copy authorizing an editor operation.
+    let name = ts.len()..ts.len() + 4;
     ts.push_str("key: ");
     KeyAnchors { argument, name }
 }

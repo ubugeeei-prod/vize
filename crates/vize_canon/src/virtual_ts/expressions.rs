@@ -26,7 +26,9 @@ mod incomplete;
 mod model_modifiers;
 pub(super) mod model_update;
 mod native_props;
-pub(crate) use native_props::{binds_dom_property, dom_property_key, push_dom_element_lookup};
+pub(crate) use native_props::{
+    binds_dom_property, dom_property_key, emit_vnode_import, push_dom_element_lookup,
+};
 #[cfg(test)]
 mod component_key_mapping_tests;
 #[cfg(test)]

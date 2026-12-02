@@ -13,13 +13,10 @@
 //! Naming the module per file, or per use site, reported `TS2307`/`TS2694` on
 //! correct code.
 //!
-//! The `// @ts-ignore` on the alias is load-bearing, not cosmetic. Without it
-//! the alias still degrades to `any`, but it *also* emits a real `TS2694`
-//! against the helpers file. The diagnostics path drops that, because the
-//! helpers text carries no mapping back to authored source, so the degrade
-//! looked complete — but declaration emit (`vize check --declaration`) shells
-//! out to Corsa and treats any non-zero exit as fatal, so the same unmapped
-//! diagnostic aborted the whole emit with `corsa error (exit code 1)`.
+//! The optional import must not emit TS2694: helpers lack an authored
+//! mapping, so diagnostics may drop it, but declaration emit treats any
+//! nonzero Corsa exit as fatal. Ignoring this alias keeps declaration emit
+//! working in packages without NativeElements.
 //!
 //! The neighbouring `type __Ref<T> = import('vue').Ref<T>;` needs no guard:
 //! `Ref` predates every Vue version vize supports.
@@ -51,6 +48,7 @@ mod component_keys;
 mod dom_types;
 
 pub(crate) use bindings::collect_native_prop_bindings;
+pub(crate) use component_keys::emit_vnode_import;
 
 pub(crate) type NativePropBindings = FxHashMap<(u32, u32), NativePropBinding>;
 
@@ -61,9 +59,11 @@ pub(crate) struct NativePropBinding {
 }
 
 impl NativePropBinding {
-    pub(super) fn dynamic_key_target(&self) -> Option<&str> {
+    pub(super) fn dynamic_key_target(&self) -> Option<(&str, &str)> {
         match &self.target {
-            NativePropTarget::ComponentKey { dynamic_target } => dynamic_target.as_deref(),
+            NativePropTarget::ComponentKey { dynamic_target } => dynamic_target
+                .as_ref()
+                .map(|(target, vnode)| (target.as_str(), vnode.as_str())),
             _ => None,
         }
     }
@@ -93,7 +93,7 @@ enum NativePropTarget {
         name: CompactString,
     },
     ComponentKey {
-        dynamic_target: Option<CompactString>,
+        dynamic_target: Option<(CompactString, CompactString)>,
     },
     Spread {
         tag: CompactString,
@@ -170,7 +170,7 @@ pub(super) fn generate_native_prop_statement(
         bool,
         bool,
         Option<u32>,
-        Option<&str>,
+        Option<(&str, &str)>,
     ),
     template_offset: u32,
     indent: &str,

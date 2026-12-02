@@ -32,7 +32,7 @@ pub(super) fn emit_scope_closures(
         bool,
         Option<&vize_croquis::script_parser::ScriptParses<'_>>,
     ),
-) {
+) -> bool {
     let (options, pack_root_owners, parses) = options;
     super::component_events::reset_emit_resolvers();
     super::component_slots::reset_slot_contracts();
@@ -474,4 +474,5 @@ pub(super) fn emit_scope_closures(
     slot_outlets.emit_root_result(ts, summary, &record);
     super::component_events::flush_emit_resolvers(ts);
     super::component_slots::flush_slot_contracts(ts);
+    check_tables.needs_key_vnode_import()
 }

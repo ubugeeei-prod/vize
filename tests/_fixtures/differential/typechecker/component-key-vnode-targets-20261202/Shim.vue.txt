@@ -1,0 +1,13 @@
+<script setup lang="ts">
+const Ctor = null as unknown as new () => { $props: { label: string } }
+const bigintKey: bigint = 1n
+const undefinedKey: undefined = undefined
+const holder = { id: 1 }
+</script>
+<template>
+  <Ctor :key="bigintKey" label="x" />
+  <component :is="Ctor" :key="bigintKey" label="x" />
+  <Ctor :key="undefinedKey" label="x" />
+  <component :is="Ctor" :key="undefinedKey" label="x" />
+  <component :is="Ctor" :key="holder.missing" label="x" />
+</template>
