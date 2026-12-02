@@ -15,6 +15,12 @@ import { build, type Rollup } from "vite";
 
 import { vize } from "./index.ts";
 import { assertOriginalTsrxPoint, mappedTsrxSource } from "../../shared/test/tsrx-map-oracle.ts";
+import {
+  assertTypeOnlyBundle,
+  assertTypeOnlyModuleMaps,
+  typeOnlyEntry,
+  typeOnlyTsrxSource,
+} from "../../shared/test/tsrx-type-only-oracle.ts";
 
 const require = createRequire(import.meta.url);
 const vueRuntime = require.resolve("vue");
@@ -24,7 +30,12 @@ const counter = fs.readFileSync(path.join(fixtures, "mount/counter.tsrx"), "utf8
 
 async function bundle(
   files: Record<string, string>,
-  options: { ssr?: boolean; exclude?: RegExp; sourceMap?: boolean } = {},
+  options: {
+    ssr?: boolean;
+    exclude?: RegExp;
+    sourceMap?: boolean;
+    beforeBuild?: (root: string) => Promise<void>;
+  } = {},
 ): Promise<{ root: string; code: string; map: unknown }> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-vite-tsrx-"));
   for (const [name, source] of Object.entries(files)) {
@@ -32,6 +43,7 @@ async function bundle(
   }
   const entry = path.join(root, "entry.js");
   try {
+    await options.beforeBuild?.(root);
     const result = (await build({
       root,
       configFile: false,
@@ -152,4 +164,23 @@ void test("vite: an excluded .tsrx module is left to Vite", async () => {
       return true;
     },
   );
+});
+
+void test("vite: requested maps accept a type-only module before final tree shaking", async () => {
+  const { root, code, map } = await bundle(
+    {
+      "OnlyTypes.tsrx": typeOnlyTsrxSource,
+      "entry.js": typeOnlyEntry,
+    },
+    {
+      sourceMap: true,
+      beforeBuild: (root) =>
+        assertTypeOnlyModuleMaps(compileTsrx, path.join(root, "OnlyTypes.tsrx"), "vite"),
+    },
+  );
+  try {
+    await assertTypeOnlyBundle(root, code, map, "vite", vueRuntime);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -67,7 +67,7 @@ with the installed native provider. Those failures remain qualification blockers
 no waiver or broad package pass is claimed.
 
 The source repair adds decoded-map boundary controls to the original nine adapter
-controls. All 38 finite Node controls pass with zero skips. Encoded VLQ characters, termination, representable integers, segment
+controls. The first strict repair passed 38 finite Node controls with zero skips. Encoded VLQ characters, termination, representable integers, segment
 arity and column order are checked before the pinned codec, which would otherwise
 silently normalize malformed input. Decoded segments then require finite safe
 integer coordinates, in-range source/name indices, and generated/original
@@ -75,6 +75,29 @@ UTF-16 line/column bounds against the actual code and complete source content.
 One-field unmapped segments remain supported. Strip-map composition authenticates
 the sole source identifier and exact intermediate bytes before composition.
 The final map is also validated against the actual stripped code.
+
+The subsequent source-only repair handles genuinely all-unmapped composition.
+All 63 finite Node controls pass with zero skips; the focused strict/noUnused
+TypeScript checks also pass.
+After both maps pass decoding, range and complete source/identifier checks, every
+outer source point is looked up in the inner map by the last segment at or before
+its column on the same line. Missing inner points and one-field segments supply
+no authored provenance. Only when no outer target reaches an authored inner
+anchor does composition retain the outer generated boundaries as one-field
+segments with complete original SourcesContent. This covers removed type-only
+host declarations, an empty outer map, wholly unmapped inner maps and retained
+scaffolding when other inner authored segments were erased. It adds no source
+or name anchors. Reachable authored provenance still uses the existing composer,
+and a null result there remains an error; there is no generic null fallback.
+
+Installed OXC type-only, empty, comment, interface and scaffold controls run
+against known synthetic native assembly. New public Rust and actual Vite,
+Rollup, esbuild and Rspack type-only cases are source-only and unexecuted. They
+require map-on/off native byte equality and exact original content before final
+bundle tree shaking, with no invented erased-type source anchors. The final
+bundle may legally remove the type-only module and its source completely; its
+separate runtime entry export must still execute. Raw native/module/final bundle
+artifacts use distinct exclusive evidence names for all four builders.
 
 `@jridgewell/sourcemap-codec` 1.6.0 is already locked. The repair declares it in
 builder-shared and each publishing builder (Vite, Rspack and unplugin) because
@@ -99,10 +122,10 @@ v3 consumer points for setup/props/templates/defaults and Unicode identifiers,
 CJK/combining/astral text and CRLF, complete SourcesContent, retained/public/NAPI
 agreement and actual Vite/unplugin/Rspack chains. No snapshots are updated.
 
-The concrete source adds five public compiler v3-consumer cases (the retained
+The concrete source adds six public compiler v3-consumer cases (the retained
 owner case is feature gated), one real prepared-owner recording case, two
 assembly layout/range cases plus an atomic invalid-section refusal, two UTF-8 remapping/range cases, one original-byte owner
-case and one NAPI case. All four real bundle map cases (Vite, Rollup, esbuild
+case and one NAPI case. The four coordinate bundle-map cases (Vite, Rollup, esbuild
 and Rspack) independently query the actual final output with Node's v3 consumer;
 they require the exact original CRLF text and original prop-read coordinates.
 These cases are unexecuted until a fresh native build qualifies this source.
@@ -116,7 +139,7 @@ collector are not no-regression or completion verdicts.
 
 The proposed functional source pair is exact `5452bc76` and its additive map
 child, with the full dependency chain retained. First run formatting, source and
-lock custody checks, Clippy, existing L1/L4 unit/integration suites, all five new
+lock custody checks, Clippy, existing L1/L4 unit/integration suites, all six new
 public map cases with `typescript,retained-tsrx`, and the no-typescript variant.
 The collector must require each named case, nonzero harness counts and zero
 skips. The retained case is explicitly absent from the no-feature recipe.

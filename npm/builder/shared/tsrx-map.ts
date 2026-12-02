@@ -51,7 +51,8 @@ function lineLengths(code: string): number[] {
   return code.split(/\r\n|[\n\r\u2028\u2029]/).map((line) => line.length);
 }
 
-function validateMappings(map: SourceMapV3, generatedCode?: string): void {
+/** Decode only after encoded preflight, returning the range-checked flat segments. */
+export function readTsrxMapMappings(map: SourceMapV3, generatedCode?: string): number[][][] {
   validateVlq(map.mappings);
   // Keep the synchronous native API and avoid evaluating the codec on the no-map path.
   const require = createRequire(typeof __filename === "string" ? __filename : import.meta.url);
@@ -64,8 +65,10 @@ function validateMappings(map: SourceMapV3, generatedCode?: string): void {
     content === null ? undefined : lineLengths(content),
   );
   if (generated && decoded.length > generated.length) invalid();
+  const checked: number[][][] = [];
   for (const [line, segments] of decoded.entries()) {
     if (!array(segments)) invalid();
+    const checkedLine: number[][] = [];
     let previous = -1;
     for (const segment of segments) {
       if (
@@ -79,6 +82,7 @@ function validateMappings(map: SourceMapV3, generatedCode?: string): void {
         (generated && segment[0] > generated[line])
       )
         invalid();
+      checkedLine.push(segment);
       previous = segment[0];
       if (segment.length === 1) continue; // Legitimate generated-only/unmapped segment.
       if (segment[1] >= map.sources.length) invalid();
@@ -87,7 +91,9 @@ function validateMappings(map: SourceMapV3, generatedCode?: string): void {
         invalid();
       if (segment.length === 5 && segment[4] >= map.names.length) invalid();
     }
+    checked.push(checkedLine);
   }
+  return checked;
 }
 
 /** Requested flat maps are operational output: malformed or absent data is an error. */
@@ -115,7 +121,7 @@ export function requireTsrxMap(value: unknown, generatedCode?: string): SourceMa
     ...(typeof map.file === "string" ? { file: map.file } : {}),
     ...(contents(map.sourcesContent) ? { sourcesContent: map.sourcesContent } : {}),
   };
-  validateMappings(result, generatedCode);
+  readTsrxMapMappings(result, generatedCode);
   return result;
 }
 

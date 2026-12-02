@@ -12,6 +12,12 @@ import { compileTsrx } from "@vizejs/native";
 import "./test/setup.ts";
 import { packageLoaderAliases, workspaceRoot } from "./test/helpers.ts";
 import { assertOriginalTsrxPoint, mappedTsrxSource } from "../../shared/test/tsrx-map-oracle.ts";
+import {
+  assertTypeOnlyBundle,
+  assertTypeOnlyModuleMaps,
+  typeOnlyEntry,
+  typeOnlyTsrxSource,
+} from "../../shared/test/tsrx-type-only-oracle.ts";
 
 const require = createRequire(import.meta.url);
 const vueRuntime = require.resolve("vue");
@@ -141,6 +147,20 @@ void test("rspack: a refused .tsrx module fails the build with every diagnostic"
       message,
       /- .*App\.tsrx:1:26 \[unsupported\] OutsideComponent is not emitted for the DOM target yet\n/,
     );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("rspack: requested maps accept a type-only module before final tree shaking", async (t) => {
+  const root = project({ "OnlyTypes.tsrx": typeOnlyTsrxSource, "entry.js": typeOnlyEntry });
+  try {
+    await assertTypeOnlyModuleMaps(compileTsrx, path.join(root, "OnlyTypes.tsrx"), "rspack");
+    const stats = await compile(root, true);
+    t.assert.equal(stats.hasErrors(), false, JSON.stringify(stats.toJson({ errors: true }).errors));
+    const code = fs.readFileSync(path.join(root, "dist/bundle.mjs"), "utf8");
+    const map = fs.readFileSync(path.join(root, "dist/bundle.mjs.map"), "utf8");
+    await assertTypeOnlyBundle(root, code, map, "rspack", vueRuntime);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

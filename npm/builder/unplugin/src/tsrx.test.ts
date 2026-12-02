@@ -9,10 +9,17 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { compileTsrx } from "@vizejs/native";
 import { rollup } from "rollup";
 import vizeEsbuild from "./esbuild.ts";
 import vizeRollup from "./rollup.ts";
 import { assertOriginalTsrxPoint, mappedTsrxSource } from "../../shared/test/tsrx-map-oracle.ts";
+import {
+  assertTypeOnlyBundle,
+  assertTypeOnlyModuleMaps,
+  typeOnlyEntry,
+  typeOnlyTsrxSource,
+} from "../../shared/test/tsrx-type-only-oracle.ts";
 
 const require = createRequire(import.meta.url);
 const vueRuntime = require.resolve("vue");
@@ -172,6 +179,51 @@ void test("rollup: an excluded .tsrx module is left to Rollup", async (t) => {
         return true;
       },
     );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("rollup: requested maps accept a type-only module before final tree shaking", async () => {
+  const root = project({ "OnlyTypes.tsrx": typeOnlyTsrxSource, "entry.js": typeOnlyEntry });
+  try {
+    await assertTypeOnlyModuleMaps(compileTsrx, path.join(root, "OnlyTypes.tsrx"), "rollup");
+    const bundle = await rollup({
+      input: path.join(root, "entry.js"),
+      external: [/^vue/],
+      plugins: [vizeRollup({ isProduction: true, sourceMap: true })],
+    });
+    try {
+      const output = await bundle.generate({ format: "esm", sourcemap: true });
+      const chunk = output.output.find((item) => item.type === "chunk");
+      assert.ok(chunk && chunk.type === "chunk");
+      await assertTypeOnlyBundle(root, chunk.code, chunk.map, "rollup", vueRuntime);
+    } finally {
+      await bundle.close();
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("esbuild: requested maps accept a type-only module before final tree shaking", async () => {
+  const root = project({ "OnlyTypes.tsrx": typeOnlyTsrxSource, "entry.js": typeOnlyEntry });
+  try {
+    await assertTypeOnlyModuleMaps(compileTsrx, path.join(root, "OnlyTypes.tsrx"), "esbuild");
+    const output = await build({
+      entryPoints: [path.join(root, "entry.js")],
+      bundle: true,
+      write: false,
+      sourcemap: "external",
+      format: "esm",
+      outdir: path.join(root, "out"),
+      external: ["vue"],
+      plugins: [vizeEsbuild({ isProduction: true, sourceMap: true })],
+    });
+    const code = output.outputFiles.find((file) => file.path.endsWith(".js"));
+    const map = output.outputFiles.find((file) => file.path.endsWith(".js.map"));
+    assert.ok(code && map);
+    await assertTypeOnlyBundle(root, code.text, map.text, "esbuild", vueRuntime);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

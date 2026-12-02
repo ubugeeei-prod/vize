@@ -229,3 +229,50 @@ fn retained_owner_and_public_entry_produce_identical_original_maps_and_code() {
         }
     }
 }
+
+#[test]
+fn type_only_host_module_preserves_code_and_original_content_without_invented_erased_anchors() {
+    let source = "type Only = { x: string };\r\n";
+    for &erase_types in erasure_modes() {
+        let options = CompileOptions {
+            filename: FILENAME,
+            target: Target::Dom,
+            source_map: false,
+            erase_types,
+        };
+        let plain = compile(source, &options).expect("zero-region type-only module compiles");
+        assert!(plain.map.is_none());
+        let mapped = compile(
+            source,
+            &CompileOptions {
+                source_map: true,
+                ..options
+            },
+        )
+        .expect("zero-region type-only module returns requested map");
+        assert_eq!(mapped.code, plain.code);
+        let raw = mapped.map.as_ref().expect("requested type-only map");
+        let fields: serde_json::Value = serde_json::from_str(raw.as_str()).unwrap();
+        assert_eq!(fields["version"], 3);
+        assert_eq!(fields["sources"], serde_json::json!([FILENAME]));
+        assert_eq!(fields["sourcesContent"], serde_json::json!([source]));
+        let map = SourceMap::from_json_string(raw.as_str()).expect("independent v3 consumer");
+        if erase_types {
+            assert_eq!(
+                map.get_tokens()
+                    .filter(|token| token.get_source_id().is_some())
+                    .count(),
+                0,
+                "erased types supply no authored anchor"
+            );
+        } else {
+            assert_point(
+                &map,
+                &mapped.code,
+                mapped.code.find("type Only").unwrap(),
+                source,
+                0,
+            );
+        }
+    }
+}
