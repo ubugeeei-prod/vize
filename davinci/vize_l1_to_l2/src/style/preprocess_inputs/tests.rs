@@ -179,7 +179,7 @@ fn opaque_external_and_duplicate_language_policies_remain_explicit() {
         let arena = Allocator::default();
         let owner = Vue.observe_descriptor(&arena, &source, DescriptorOptions::default());
         let refusal = owner.admitted().unwrap_err();
-        assert!(refusal.issues.iter().any(|found| found.code == issue));
+        assert!(refusal.issues().iter().any(|found| found.code == issue));
     }
 }
 

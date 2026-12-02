@@ -157,7 +157,7 @@ fn observer_records_opaque_and_external_policy_without_activating_a_replacement(
             owner
                 .admitted()
                 .unwrap_err()
-                .issues
+                .issues()
                 .iter()
                 .any(|found| found.code == issue)
         );
