@@ -11,8 +11,7 @@ export function render(_ctx) {
   const n3 = _next(_child(n1))
   const x3 = _txt(n3)
   _setInsertionState(n1, n2)
-  const n0 = _createDynamicComponent(() => (_ctx.view), { $: [
-    { title: () => ("static") },
+  const n0 = _createDynamicComponent(() => (_ctx.view), { title: () => ("static"), $: [
     () => ({ [(_ctx.name)]: _ctx.value }),
     () => ({ [(_toHandlerKey("update:" + (_ctx.name)))]: $event => ((_ctx.value) = $event) }),
     () => ({ [((_ctx.name) + "Modifiers")]: { "trim": true } })

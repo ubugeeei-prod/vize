@@ -12,71 +12,70 @@ Type-check ratios compare Vize with vue-tsc, the type checker Vue projects run t
 
 ## Latest Result
 
-Measured: 2026-11-03T16:43:39.549Z
-Commit: `3d9c82f75c2a` ([run](https://github.com/ubugeeei-prod/vize/actions/runs/41670901891))
+Measured: 2026-12-02T06:51:16.091Z
+Commit: `70da12bb7dab` ([run](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440))
 Runner: `blacksmith-32vcpu-ubuntu-2404` (32 logical CPU, AMD EPYC, 32 vCPU / 128 GB RAM / 1.5 TB storage)
-Input: 15,000 generated SFC files (58.7 MB). Median of 5 measured run(s) after 1 warmup run(s).
-Large SFC: 900 repeated template blocks (674.9 KB). Nuxt import set: 500 SFC files.
+Input: 15,000 generated SFC files (58.7 MB). Median of 3 measured run(s) after 1 warmup run(s).
+Large SFC: 900 repeated template blocks (673.1 KB). Nuxt import set: 500 SFC files.
 
-| Surface                                |  Files | Existing tool          | Existing median | Vize 1T | Vize max | Speedup |
-| -------------------------------------- | -----: | ---------------------- | --------------: | ------: | -------: | ------: |
-| SFC compile                            | 15,000 | @vue/compiler-sfc (1T) |          16.50s |   3.74s |  297.9ms |   55.4x |
-| Large SFC compile                      |      1 | @vue/compiler-sfc (1T) |         178.3ms |  44.2ms |   42.8ms |    4.2x |
-| Large SFC type check                   |      1 | vue-tsc                |           2.43s |   2.00s |    2.00s |    1.2x |
-| Lint                                   | 15,000 | eslint-plugin-vue (1T) |          99.32s |   6.16s |  499.8ms |  198.7x |
-| Format                                 | 15,000 | Prettier CLI           |         141.76s |   4.21s |  844.7ms |  167.8x |
-| Type check                             |    500 | vue-tsc                |           6.50s |   1.42s |  573.5ms |   11.3x |
-| Vite build (end-to-end)                |  1,000 | @vitejs/plugin-vue     |           1.48s |     n/a |  448.9ms |    3.3x |
-| Nuxt SPA build (end-to-end)            |    500 | Nuxt default compiler  |           3.66s |     n/a |    3.32s |    1.1x |
-| Musea plugin hooks (art gallery build) |    240 | n/a                    |             n/a |     n/a |   58.8ms |     n/a |
+| Surface                                         |  Files | Existing tool          | Existing median | Vize 1T | Vize max |                                                    Speedup |
+| ----------------------------------------------- | -----: | ---------------------- | --------------: | ------: | -------: | ---------------------------------------------------------: |
+| SFC compile                                     | 15,000 | @vue/compiler-sfc (1T) |          15.78s |   3.22s |  340.4ms |                                                      46.3x |
+| Large SFC compile                               |      1 | @vue/compiler-sfc (1T) |         173.8ms |  34.0ms |   31.4ms |                                                       5.5x |
+| Large SFC type check                            |      1 | vue-tsc                |           2.75s | 422.6ms |  429.1ms |                                                       6.4x |
+| Lint                                            | 15,000 | eslint-plugin-vue (1T) |          96.52s |   6.17s |  440.9ms |                                                     218.9x |
+| Format                                          | 15,000 | Prettier CLI           |         140.11s |   3.94s |    1.05s |                                                     133.7x |
+| Type check                                      |    500 | vue-tsc                |           7.20s | 626.6ms |  498.5ms | Diagnostic mismatch; not comparable (450 vs 0 diagnostics) |
+| Vite build (end-to-end)                         |  1,000 | @vitejs/plugin-vue     |           1.27s |     n/a |  473.3ms |                                                       2.7x |
+| Vite dev: server start                          |  1,000 | @vitejs/plugin-vue     |         115.4ms |     n/a |  101.6ms |                                                       1.1x |
+| Vite dev: first load, client                    |  1,000 | @vitejs/plugin-vue     |         879.4ms |     n/a |  438.2ms |                                                       2.0x |
+| Vite dev: first load, ssr                       |  1,000 | @vitejs/plugin-vue     |         619.1ms |     n/a |  317.4ms |                                                       2.0x |
+| Vite dev: component edit, hot-update hooks      |  1,000 | @vitejs/plugin-vue     |           6.5ms |     n/a |   33.3ms |                                                      0.20x |
+| Vite dev: component edit served, client + ssr   |  1,000 | @vitejs/plugin-vue     |           4.3ms |     n/a |    2.7ms |                                                       1.6x |
+| Vite dev: shared type edit, hot-update hooks    |  1,000 | @vitejs/plugin-vue     |           3.5ms |     n/a |   26.0ms |                                                      0.14x |
+| Vite dev: shared type edit served, client + ssr |  1,000 | @vitejs/plugin-vue     |         977.7ms |     n/a |  444.9ms |                                                       2.2x |
+| Nuxt SPA build (end-to-end)                     |    500 | Nuxt default compiler  |           3.54s |     n/a |    3.11s |                                                       1.1x |
+| Musea plugin hooks (art gallery build)          |    240 | n/a                    |             n/a |     n/a |  119.8ms |                                                        n/a |
 
 #### Large SFC type check — engine classes ranked separately
 
 | Engine class                    | Row                               |  Median | Relative to fastest in class |
 | ------------------------------- | --------------------------------- | ------: | ---------------------------: |
-| JS TypeScript engine (tsc)      | vue-tsc                           |   2.43s |                        1.00x |
-| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 32) |   1.91s |                        1.00x |
-| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 4)  |   1.92s |                        1.01x |
-| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 16) |   1.93s |                        1.01x |
-| native TypeScript engine (tsgo) | Vize check (--checkers 32)        |   1.96s |                        1.03x |
-| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 8)  |   1.96s |                        1.03x |
-| native TypeScript engine (tsgo) | Vize check (--checkers 16)        |   1.98s |                        1.04x |
-| native TypeScript engine (tsgo) | Vize check (--checkers 8)         |   2.00s |                        1.05x |
-| native TypeScript engine (tsgo) | Vize check (max)                  |   2.00s |                        1.05x |
-| native TypeScript engine (tsgo) | Vize check (1T)                   |   2.00s |                        1.05x |
-| native TypeScript engine (tsgo) | Vize check (--checkers 4)         |   2.01s |                        1.05x |
-| native TypeScript engine (tsgo) | tsc + Vize mapper                 |   2.02s |                        1.06x |
-| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 8)   |   9.37s |                        4.91x |
-| native TypeScript engine (tsgo) | tsc + Vue mapper                  |   9.38s |                        4.92x |
-| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 16)  |   9.44s |                        4.95x |
-| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 4)   |   9.49s |                        4.98x |
-| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 32)  |   9.72s |                        5.10x |
-| native TypeScript engine (tsgo) | verter-tsc                        |  12.12s |                        6.36x |
-| native TypeScript port (tsrs)   | tsrs + Vize mapper                | 685.1ms |                        1.00x |
-| native TypeScript port (tsrs)   | tsrs + Vize mapper (--fast)       | 693.4ms |                        1.01x |
-| native TypeScript port (tsrs)   | tsrs + Vue mapper (--fast)        |   7.91s |                       11.55x |
-| native TypeScript port (tsrs)   | tsrs + Vue mapper                 |   7.94s |                       11.59x |
+| JS TypeScript engine (tsc)      | vue-tsc                           |   2.75s |                        1.00x |
+| native TypeScript engine (tsgo) | Vize check (1T)                   | 422.6ms |                        1.00x |
+| native TypeScript engine (tsgo) | Vize check (--checkers 8)         | 424.8ms |                        1.00x |
+| native TypeScript engine (tsgo) | Vize check (--checkers 4)         | 428.3ms |                        1.01x |
+| native TypeScript engine (tsgo) | Vize check (--checkers 32)        | 428.3ms |                        1.01x |
+| native TypeScript engine (tsgo) | Vize check (max)                  | 429.1ms |                        1.02x |
+| native TypeScript engine (tsgo) | Vize check (--checkers 16)        | 437.5ms |                        1.03x |
+| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 4)  | 448.5ms |                        1.06x |
+| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 32) | 452.3ms |                        1.07x |
+| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 16) | 456.2ms |                        1.08x |
+| native TypeScript engine (tsgo) | tsc + Vize mapper                 | 456.8ms |                        1.08x |
+| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 8)  | 461.8ms |                        1.09x |
+| native TypeScript engine (tsgo) | Golar (lint+check)                |   1.36s |                        3.22x |
+| native TypeScript engine (tsgo) | Golar typecheck                   |   1.38s |                        3.26x |
+| native TypeScript engine (tsgo) | verter-tsc                        |   1.95s |                        4.61x |
+| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 16)  |   7.96s |                       18.83x |
+| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 32)  |   7.98s |                       18.88x |
+| native TypeScript engine (tsgo) | tsc + Vue mapper                  |   8.28s |                       19.59x |
+| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 4)   |   8.30s |                       19.63x |
+| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 8)   |   8.36s |                       19.79x |
+| native TypeScript port (tsrs)   | tsrs + Vize mapper (--fast)       | 263.6ms |                        1.00x |
+| native TypeScript port (tsrs)   | tsrs + Vize mapper                | 266.9ms |                        1.01x |
+| native TypeScript port (tsrs)   | tsrs + Vue mapper (--fast)        |   7.98s |                       30.26x |
+| native TypeScript port (tsrs)   | tsrs + Vue mapper                 |   8.09s |                       30.68x |
 
 The Large SFC type check ratio compares Vize with vue-tsc, the checker Vue projects run today. vue-tsc drives the JavaScript TypeScript compiler while Vize drives native tsgo, so that ratio is the whole toolchain and not the Vue layer alone; the per-engine-class rows above isolate the Vue layer by ranking each class against its own fastest row. Diagnostic coverage can differ between tools; no ratio here is an accuracy-parity claim.
-
-Golar typecheck: rejected during preflight; no timing or rank published.
-
-```diagnostic
-missed the corpus-scale plant or changed baseline diagnostics: {"plants":[["__CheckGatePlant.vue","error","2","7","TS2322","Type 'string' is not assignable to type 'number'."],["__CheckGatePlant.vue","error","7","26","TS2322","Type 'string' is not assignable to type 'Booleanish | undefined'."]],"added":[["LargeDashboard.vue","error","10081","89","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."],["LargeDashboard.vue","error","10242","90","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."],["LargeDashboard.vue","error","10311","89","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."]],"removed":[["LargeDashboard.vue","error","10081","90","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."],["LargeDashboard.vue","error","10242","89","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."],["LargeDashboard.vue","error","10311","88","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."]]}
-```
-
-Golar (lint+check): rejected during preflight; no timing or rank published.
-
-```diagnostic
-missed the corpus-scale plant or changed baseline diagnostics: {"plants":[["__CheckGatePlant.vue","error","2","7","TS2322","Type 'string' is not assignable to type 'number'."],["__CheckGatePlant.vue","error","7","26","TS2322","Type 'string' is not assignable to type 'Booleanish | undefined'."]],"added":[["LargeDashboard.vue","error","10012","90","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."],["LargeDashboard.vue","error","10035","89","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."],["LargeDashboard.vue","error","10081","90","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."]],"removed":[["LargeDashboard.vue","error","10012","89","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."],["LargeDashboard.vue","error","10035","90","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."],["LargeDashboard.vue","error","10081","89","TS2353","Object literal may only specify known properties, and ''data-index'' does not exist in type 'HTMLAttributes & ReservedProps'."]]}
-```
 
 Type-check work validation (strict templates; before warmup; diagnostics rechecked on every run):
 
 | Row                               | Minimal plants | Corpus plant | Diagnostics | Exit status | Diagnostic SHA-256                                                 |
 | --------------------------------- | -------------: | ------------ | ----------: | ----------: | ------------------------------------------------------------------ |
-| vue-tsc                           |              4 | passed       |         900 |           2 | `aac5d95e88190f44c2d2e4e7b04d55a2c43a10f49b44cfafa328b259c9440b86` |
+| vue-tsc                           |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | verter-tsc                        |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| Golar typecheck                   |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| Golar (lint+check)                |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | Vize check (1T)                   |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | Vize check (max)                  |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | Vize check (--checkers 4)         |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
@@ -88,63 +87,57 @@ Type-check work validation (strict templates; before warmup; diagnostics recheck
 | tsc + Vize mapper (--checkers 8)  |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | tsc + Vize mapper (--checkers 16) |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | tsc + Vize mapper (--checkers 32) |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| tsc + Vue mapper                  |              4 | passed       |         900 |           2 | `aac5d95e88190f44c2d2e4e7b04d55a2c43a10f49b44cfafa328b259c9440b86` |
-| tsc + Vue mapper (--checkers 4)   |              4 | passed       |         900 |           2 | `aac5d95e88190f44c2d2e4e7b04d55a2c43a10f49b44cfafa328b259c9440b86` |
-| tsc + Vue mapper (--checkers 8)   |              4 | passed       |         900 |           2 | `aac5d95e88190f44c2d2e4e7b04d55a2c43a10f49b44cfafa328b259c9440b86` |
-| tsc + Vue mapper (--checkers 16)  |              4 | passed       |         900 |           2 | `aac5d95e88190f44c2d2e4e7b04d55a2c43a10f49b44cfafa328b259c9440b86` |
-| tsc + Vue mapper (--checkers 32)  |              4 | passed       |         900 |           2 | `aac5d95e88190f44c2d2e4e7b04d55a2c43a10f49b44cfafa328b259c9440b86` |
+| tsc + Vue mapper                  |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsc + Vue mapper (--checkers 4)   |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsc + Vue mapper (--checkers 8)   |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsc + Vue mapper (--checkers 16)  |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsc + Vue mapper (--checkers 32)  |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | tsrs + Vize mapper                |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | tsrs + Vize mapper (--fast)       |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| tsrs + Vue mapper                 |              4 | passed       |         900 |           2 | `aac5d95e88190f44c2d2e4e7b04d55a2c43a10f49b44cfafa328b259c9440b86` |
-| tsrs + Vue mapper (--fast)        |              4 | passed       |         900 |           2 | `aac5d95e88190f44c2d2e4e7b04d55a2c43a10f49b44cfafa328b259c9440b86` |
+| tsrs + Vue mapper                 |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsrs + Vue mapper (--fast)        |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 
-#### Type check — engine classes ranked separately
+#### Type check — Diagnostic mismatch; not comparable
 
-| Engine class                    | Row                               |  Median | Relative to fastest in class |
-| ------------------------------- | --------------------------------- | ------: | ---------------------------: |
-| JS TypeScript engine (tsc)      | vue-tsc                           |   6.50s |                        1.00x |
-| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 16) | 258.5ms |                        1.00x |
-| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 8)  | 267.7ms |                        1.03x |
-| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 32) | 270.0ms |                        1.04x |
-| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 4)  | 274.0ms |                        1.06x |
-| native TypeScript engine (tsgo) | tsc + Vize mapper                 | 278.6ms |                        1.08x |
-| native TypeScript engine (tsgo) | Vize check (--checkers 4)         | 516.8ms |                        2.00x |
-| native TypeScript engine (tsgo) | Vize check (--checkers 8)         | 522.8ms |                        2.02x |
-| native TypeScript engine (tsgo) | Vize check (--checkers 16)        | 533.0ms |                        2.06x |
-| native TypeScript engine (tsgo) | Vize check (--checkers 32)        | 552.6ms |                        2.14x |
-| native TypeScript engine (tsgo) | Vize check (max)                  | 573.5ms |                        2.22x |
-| native TypeScript engine (tsgo) | Vize check (1T)                   |   1.42s |                        5.48x |
-| native TypeScript engine (tsgo) | verter-tsc                        |   2.13s |                        8.23x |
-| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 16)  |   2.79s |                       10.79x |
-| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 32)  |   2.81s |                       10.88x |
-| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 8)   |   2.85s |                       11.03x |
-| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 4)   |   2.97s |                       11.48x |
-| native TypeScript engine (tsgo) | tsc + Vue mapper                  |   2.98s |                       11.51x |
-| native TypeScript port (tsrs)   | tsrs + Vize mapper (--fast)       | 217.6ms |                        1.00x |
-| native TypeScript port (tsrs)   | tsrs + Vize mapper                | 227.8ms |                        1.05x |
-| native TypeScript port (tsrs)   | tsrs + Vue mapper (--fast)        |   2.70s |                       12.40x |
-| native TypeScript port (tsrs)   | tsrs + Vue mapper                 |   2.76s |                       12.70x |
+| Engine class                    | Row                               |  Median | Diagnostics / Exit status |
+| ------------------------------- | --------------------------------- | ------: | ------------------------: |
+| JS TypeScript engine (tsc)      | vue-tsc                           |   7.20s |                   450 / 2 |
+| native TypeScript engine (tsgo) | verter-tsc                        |   5.55s |                   200 / 1 |
+| native TypeScript engine (tsgo) | Golar typecheck                   |   2.21s |                   450 / 1 |
+| native TypeScript engine (tsgo) | Golar (lint+check)                |   2.18s |                   450 / 1 |
+| native TypeScript engine (tsgo) | Vize check (1T)                   | 626.6ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | Vize check (max)                  | 498.5ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | Vize check (--checkers 4)         | 442.7ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | Vize check (--checkers 8)         | 435.4ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | Vize check (--checkers 16)        | 447.1ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | Vize check (--checkers 32)        | 470.9ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | tsc + Vize mapper                 | 259.3ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 4)  | 257.5ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 8)  | 254.3ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 16) | 255.0ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | tsc + Vize mapper (--checkers 32) | 268.4ms |                     0 / 0 |
+| native TypeScript engine (tsgo) | tsc + Vue mapper                  |   2.83s |                   450 / 2 |
+| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 4)   |   2.86s |                   450 / 2 |
+| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 8)   |   2.75s |                   450 / 2 |
+| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 16)  |   2.69s |                   450 / 2 |
+| native TypeScript engine (tsgo) | tsc + Vue mapper (--checkers 32)  |   2.70s |                   450 / 2 |
+| native TypeScript port (tsrs)   | tsrs + Vize mapper                | 217.1ms |                     0 / 0 |
+| native TypeScript port (tsrs)   | tsrs + Vize mapper (--fast)       | 211.9ms |                     0 / 0 |
+| native TypeScript port (tsrs)   | tsrs + Vue mapper                 |   2.68s |                   450 / 2 |
+| native TypeScript port (tsrs)   | tsrs + Vue mapper (--fast)        |   2.55s |                   450 / 2 |
 
-The Type check ratio compares Vize with vue-tsc, the checker Vue projects run today. vue-tsc drives the JavaScript TypeScript compiler while Vize drives native tsgo, so that ratio is the whole toolchain and not the Vue layer alone; the per-engine-class rows above isolate the Vue layer by ranking each class against its own fastest row. Diagnostic coverage can differ between tools; no ratio here is an accuracy-parity claim.
+**Type check: Diagnostic mismatch; not comparable.** Counts below are diagnostics / exit status. Timings are retained as observations; no speedup or engine ranking is published because these rows checked different diagnostic results, including within the same engine. Passing planted-error tests does not establish equivalent checking.
 
-Golar typecheck: rejected during preflight; no timing or rank published.
-
-```diagnostic
-missed the corpus-scale plant or changed baseline diagnostics: {"plants":[["__CheckGatePlant.vue","error","2","7","TS2322","Type 'string' is not assignable to type 'number'."],["__CheckGatePlant.vue","error","7","26","TS2322","Type 'string' is not assignable to type 'Booleanish | undefined'."]],"added":[["Component0007.vue","error","8","72","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."],["Component0037.vue","error","8","73","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."],["Component0077.vue","error","8","73","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."]],"removed":[["Component0007.vue","error","8","73","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."],["Component0037.vue","error","8","72","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."],["Component0077.vue","error","8","72","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."]]}
-```
-
-Golar (lint+check): rejected during preflight; no timing or rank published.
-
-```diagnostic
-missed the corpus-scale plant or changed baseline diagnostics: {"plants":[["__CheckGatePlant.vue","error","2","7","TS2322","Type 'string' is not assignable to type 'number'."],["__CheckGatePlant.vue","error","7","26","TS2322","Type 'string' is not assignable to type 'Booleanish | undefined'."]],"added":[["Component0007.vue","error","8","72","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."],["Component0027.vue","error","8","73","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."],["Component0227.vue","error","8","73","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."]],"removed":[["Component0007.vue","error","8","73","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."],["Component0027.vue","error","8","72","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."],["Component0227.vue","error","8","72","TS2353","Object literal may only specify known properties, and ''data-kind'' does not exist in type 'HTMLAttributes & ReservedProps'."]]}
-```
+vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
 
 Type-check work validation (strict templates; before warmup; diagnostics rechecked on every run):
 
 | Row                               | Minimal plants | Corpus plant | Diagnostics | Exit status | Diagnostic SHA-256                                                 |
 | --------------------------------- | -------------: | ------------ | ----------: | ----------: | ------------------------------------------------------------------ |
 | vue-tsc                           |              4 | passed       |         450 |           2 | `ca130bc55a0235c3dada35ca3a7aca8558f63858d7d03ec3ec586f4828773dd5` |
-| verter-tsc                        |              4 | passed       |        4250 |           1 | `7f6641e728fa345abc3ac7eebb7f77a5e694c0cdaf81bf951c8829c0b2c32cfe` |
+| verter-tsc                        |              4 | passed       |         200 |           1 | `4b6026a0b212b7dee15860e81e33e52f7b6cc4421e125806f0bf0730062ad409` |
+| Golar typecheck                   |              4 | passed       |         450 |           1 | `a1e099e8b892d03273500d20402088245fb23e59133e621656e97d0b0815661a` |
+| Golar (lint+check)                |              4 | passed       |         450 |           1 | `a1e099e8b892d03273500d20402088245fb23e59133e621656e97d0b0815661a` |
 | Vize check (1T)                   |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | Vize check (max)                  |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | Vize check (--checkers 4)         |              4 | passed       |           0 |           0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
@@ -166,7 +159,7 @@ Type-check work validation (strict templates; before warmup; diagnostics recheck
 | tsrs + Vue mapper                 |              4 | passed       |         450 |           2 | `d151e8b1bf5bdaeb8064fc5e287ccdf138ec0ad2a6c46de016a5f3d98f874a37` |
 | tsrs + Vue mapper (--fast)        |              4 | passed       |         450 |           2 | `d151e8b1bf5bdaeb8064fc5e287ccdf138ec0ad2a6c46de016a5f3d98f874a37` |
 
-Fairness notes:
+Recorded fairness notes (measurement-time provenance; current diagnostic-mismatch labels take precedence over the recorded comparison policy):
 
 - All tools run on the same generated Vue SFC corpus from the same checkout and lockfile.
 - The 15,000-SFC rows are the many-file workload; the large-SFC rows isolate one large component.
@@ -174,6 +167,7 @@ Fairness notes:
 - Destructive formatter runs restore the same unformatted input before each invocation, in a work dir each formatter keeps for the whole surface. Lint and fmt therefore both run with a warm `vite.config` evaluation cache (`node_modules/.vize/config-cache`), which the first warmup run fills; neither row includes Vite config loading.
 - SFC compile Vize max uses `compileSfcBatchWithResults` wall time so the primary number includes generated output crossing the JS/native boundary; the stats-only native `timeMs` is shown only in variant details. Explicit sequence variants run 1→max and max→1 in one Node process and measure the second call's full JavaScript wall time, including scoped pool creation.
 - Vite build timings exclude fixture copy/setup; the Vize max lane sets `precompileBatchSize` to the benchmark file count so Blacksmith max runs one native precompile batch instead of the memory-safe default chunks.
+- Vite dev rows run one fresh dev server per compiler and run, each in its own Node process on a freshly written project with no `node_modules/.vite` or `.vize` cache, from the dev-server reproduction contributed for the @vitejs/plugin-vue comparison (tools/benchmarks/scripts/vite-dev-bench.mjs). The project has 1,000 components whose props type extends a type from a 200-module star barrel, and `client`, `ssr` and a component-free `worker` environment. Both sides use the benchmark package's pinned Vite, Vue and @vitejs/plugin-vue, and plugin-vue resolves the imported props type with the TypeScript that package's vue-tsc is peered with, as a user's project installs one. Every step is published with both sides, including the steps where Vize is slower; a run whose watcher misses an edit, or that serves a stale component or shared type after an edit, fails the lane; restored outputs are checked too, and the outputs carrying the shared type edit are published beside the timings.
 - Nuxt SPA build timings exclude synthetic app generation and compare `nuxt build` with Nuxt's default compiler against the same app with `@vizejs/nuxt` installed. Nuxt and Vue come from tools/benchmarks/nuxt-app/package-lock.json, resolved the way a user's app resolves them (no workspace overrides), and `@vizejs/nuxt` is this commit's build installed beside them as package files. Vue SFC compilation is roughly 2% of that build (measured on the 500-file corpus in #3426), so this row cannot be moved by making the Vue compiler faster — it is dominated by Nitro, Rollup and Nuxt's own module graph work. `tools/benchmarks/scripts/nuxt-bridge-transform.mjs` isolates the part of this surface Vize does own, the Nuxt module's per-module bridge transform.
 - Musea rows are the one surface that does not run on the shared SFC corpus: `@vizejs/vite-plugin-musea` only does work for `.art.vue` files, so the lane generates its own pinned art corpus from `tools/benchmarks/scripts/musea-corpus.mjs`. They publish no speedup because no incumbent tool performs this work, and they measure the plugin's own `buildStart`/`load`/`transform` hooks rather than an end-to-end build — by the same reasoning as the Nuxt row above, a whole-build number would sit under the noise floor and could not move when the plugin regresses. `tools/benchmarks/scripts/musea.mjs` runs the lane on its own.
 - Single-thread lanes are shown where useful, and the primary speedup compares the incumbent default/single-thread lane with Vize's max runner lane.
@@ -187,18 +181,18 @@ Fairness notes:
 
 | Tool                     | Version                                                                                       | Binary SHA-256                                                                |
 | ------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Vize                     | <code>vize 0.474.0-dev</code>                                                                 | <code>a3d8a0125ea04664754c8accb2c05b3e6e2e2d739147b7a722590688bf8dd6dd</code> |
+| Vize                     | <code>vize 0.474.0-dev</code>                                                                 | <code>49dfbcda9705f9ae9d07641465a7643b9de0c509e5984d1e1c72aa4aa30d9344</code> |
 | tsgo                     | <code>Version 7.0.2</code>                                                                    | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
-| vue-tsc                  | <code>Version 6.0.3</code>                                                                    | <code>811cc8124f36b6c770964d486da62af1b9db6949f62bc47205982d17e8e7dc8d</code> |
-| verter-tsc               | <code>verter-tsc 0.0.1-beta.3</code>                                                          | <code>81bec5c957487bd2caf15312bf4f180afadd074f11c1d34cb4bb2c66bd7ac224</code> |
-| Golar                    | <code>Golar version 0.1.10</code>                                                             | <code>a100c0e559b6cf85fc3e67a65f0b8eedcee0ccf624022fc4882bea2a3d6316da</code> |
+| vue-tsc                  | <code>Version 6.0.3</code>                                                                    | <code>7f45490a56e078689e0b4ff8879f109c26c41964fe4ec25850dc2e78acc84e3c</code> |
+| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                                          | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
+| Golar                    | <code>Golar version 0.1.11</code>                                                             | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
 | TypeScript (mapper host) | <code>Version 7.1.0-beta</code>                                                               | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
 | tsrs                     | <code>Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
 | @vue/content-mapper      | <code>4.0.0-alpha.3</code>                                                                    | n/a                                                                           |
 | TypeScript (vue-tsc)     | n/a                                                                                           | n/a                                                                           |
 | Vue                      | <code>3.6.0-beta.10</code>                                                                    | n/a                                                                           |
 | ESLint                   | <code>v10.4.1</code>                                                                          | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
-| Prettier                 | <code>3.8.3</code>                                                                            | <code>a7a78ad15344be4f14f24832a8c5fa5918bec4339b8d1d0903a5167c34ecb428</code> |
+| Prettier                 | <code>3.9.10</code>                                                                           | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
 | Node.js                  | <code>v24.14.0</code>                                                                         | n/a                                                                           |
 
 Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in tools/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
@@ -208,9 +202,9 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 Commands:
 
 ```sh
-gh workflow run 03-tool-comparison.yml --ref <branch> -f file_count=15000 -f check_file_count=500 -f vite_file_count=1000 -f nuxt_file_count=500 -f musea_file_count=240 -f large_blocks=900 -f runs=5 -f warmups=1 -f commit_results=true
+gh workflow run 03-tool-comparison.yml --ref <branch> -f file_count=15000 -f check_file_count=500 -f vite_file_count=1000 -f nuxt_file_count=500 -f musea_file_count=240 -f large_blocks=900 -f runs=3 -f warmups=1 -f commit_results=true
 node tools/benchmarks/scripts/generate.mjs 15000
-node tools/benchmarks/scripts/compare-tools.mjs --input tools/benchmarks/scripts/__in__ --vize-bin target/release/vize --runs 5 --warmups 1 --check-file-count 500 --vite-file-count 1000 --nuxt-file-count 500 --musea-file-count 240 --large-blocks 900 --runner-label "ubuntu-24.04" --out tool-benchmark-summary.md --json tool-benchmark-results.json --doc performance-blacksmith.md
+node tools/benchmarks/scripts/compare-tools.mjs --input tools/benchmarks/scripts/__in__ --vize-bin target/release/vize --runs 3 --warmups 1 --check-file-count 500 --vite-file-count 1000 --nuxt-file-count 500 --musea-file-count 240 --large-blocks 900 --runner-label "ubuntu-24.04" --out tool-benchmark-summary.md --json tool-benchmark-results.json --doc performance-blacksmith.md
 ```
 
 <details>
@@ -218,122 +212,175 @@ node tools/benchmarks/scripts/compare-tools.mjs --input tools/benchmarks/scripts
 
 ### SFC compile
 
-| Variant                                   |  Median |    Throughput | Raw measured runs                           |
-| ----------------------------------------- | ------: | ------------: | ------------------------------------------- |
-| @vue/compiler-sfc (1T)                    |  16.50s |   909 files/s | 16.43s, 16.66s, 16.50s, 16.54s, 16.45s      |
-| @vue/compiler-sfc (32 workers)            |   6.00s |  2.5k files/s | 5.89s, 5.70s, 6.00s, 6.00s, 6.07s           |
-| Vize native loop (1T)                     |   3.74s |  4.0k files/s | 3.74s, 3.74s, 3.78s, 3.78s, 3.73s           |
-| Vize native batch results (max)           | 297.9ms | 50.3k files/s | 301.3ms, 292.9ms, 293.7ms, 297.9ms, 306.8ms |
-| Vize native batch stats-only (core max)   | 172.4ms | 87.0k files/s | 171.6ms, 172.0ms, 172.9ms, 177.5ms, 172.4ms |
-| Vize batch sequence (1→32T, measures 32T) | 181.6ms | 82.6k files/s | 182.6ms, 176.5ms, 179.5ms, 183.0ms, 181.6ms |
-| Vize batch sequence (32T→1, measures 1T)  |   2.92s |  5.1k files/s | 2.93s, 2.92s, 2.92s, 2.92s, 2.92s           |
+| Variant                                   |  Median |     Throughput | Raw measured runs         |
+| ----------------------------------------- | ------: | -------------: | ------------------------- |
+| @vue/compiler-sfc (1T)                    |  15.78s |    951 files/s | 15.78s, 15.79s, 15.62s    |
+| @vue/compiler-sfc (32 workers)            |   6.00s |   2.5k files/s | 6.19s, 6.00s, 5.48s       |
+| Vize native loop (1T)                     |   3.22s |   4.7k files/s | 3.22s, 3.26s, 3.22s       |
+| Vize native batch results (max)           | 340.4ms |  44.1k files/s | 340.4ms, 321.9ms, 349.6ms |
+| Vize native batch stats-only (core max)   | 142.8ms | 105.0k files/s | 142.8ms, 145.2ms, 142.4ms |
+| Vize batch sequence (1→32T, measures 32T) | 154.2ms |  97.3k files/s | 154.2ms, 150.7ms, 154.5ms |
+| Vize batch sequence (32T→1, measures 1T)  |   2.36s |   6.4k files/s | 2.36s, 2.36s, 2.35s       |
 
 ### Large SFC compile
 
-| Variant                                   |  Median | Throughput | Raw measured runs                           |
-| ----------------------------------------- | ------: | ---------: | ------------------------------------------- |
-| @vue/compiler-sfc (1T)                    | 178.3ms |  6 files/s | 192.4ms, 178.3ms, 178.2ms, 176.0ms, 180.1ms |
-| @vue/compiler-sfc (1 workers)             | 428.8ms |  2 files/s | 440.2ms, 431.4ms, 418.4ms, 414.2ms, 428.8ms |
-| Vize native loop (1T)                     |  44.2ms | 23 files/s | 44.2ms, 41.5ms, 44.4ms, 41.6ms, 44.6ms      |
-| Vize native batch results (max)           |  42.8ms | 23 files/s | 41.8ms, 45.1ms, 42.8ms, 44.0ms, 41.8ms      |
-| Vize native batch stats-only (core max)   |  38.4ms | 26 files/s | 35.8ms, 40.5ms, 36.1ms, 39.3ms, 38.4ms      |
-| Vize batch sequence (1→32T, measures 32T) |  39.5ms | 25 files/s | 39.6ms, 37.9ms, 41.2ms, 36.4ms, 39.5ms      |
-| Vize batch sequence (32T→1, measures 1T)  |  39.4ms | 25 files/s | 42.8ms, 38.8ms, 39.9ms, 39.4ms, 36.7ms      |
+| Variant                                   |  Median | Throughput | Raw measured runs         |
+| ----------------------------------------- | ------: | ---------: | ------------------------- |
+| @vue/compiler-sfc (1T)                    | 173.8ms |  6 files/s | 178.6ms, 170.0ms, 173.8ms |
+| @vue/compiler-sfc (1 workers)             | 416.1ms |  2 files/s | 416.1ms, 404.9ms, 422.3ms |
+| Vize native loop (1T)                     |  34.0ms | 29 files/s | 34.4ms, 31.5ms, 34.0ms    |
+| Vize native batch results (max)           |  31.4ms | 32 files/s | 32.0ms, 31.3ms, 31.4ms    |
+| Vize native batch stats-only (core max)   |  26.2ms | 38 files/s | 26.2ms, 27.2ms, 25.9ms    |
+| Vize batch sequence (1→32T, measures 32T) |  28.9ms | 35 files/s | 28.7ms, 28.9ms, 30.1ms    |
+| Vize batch sequence (32T→1, measures 1T)  |  26.7ms | 37 files/s | 29.9ms, 26.7ms, 26.3ms    |
 
 ### Large SFC type check
 
-| Variant                           |  Median | CPU median | Peak RSS |    Cold | Throughput | Raw measured runs                           |
-| --------------------------------- | ------: | ---------: | -------: | ------: | ---------: | ------------------------------------------- |
-| vue-tsc                           |   2.43s |      4.14s |   652 MB |   2.41s |  0 files/s | 2.46s, 2.41s, 2.44s, 2.39s, 2.43s           |
-| verter-tsc                        |  12.12s |     11.89s |    96 MB |  12.27s |  0 files/s | 12.43s, 12.37s, 12.12s, 12.05s, 12.11s      |
-| Vize check (1T)                   |   2.00s |      2.28s |   132 MB |   2.02s |  0 files/s | 2.00s, 2.01s, 2.03s, 2.00s, 1.95s           |
-| Vize check (max)                  |   2.00s |      2.27s |   130 MB |   1.92s |  0 files/s | 2.04s, 2.02s, 2.00s, 1.97s, 1.98s           |
-| Vize check (--checkers 4)         |   2.01s |      2.26s |   134 MB |   1.98s |  0 files/s | 2.01s, 1.95s, 2.03s, 2.02s, 2.00s           |
-| Vize check (--checkers 8)         |   2.00s |      2.30s |   133 MB |   2.02s |  1 files/s | 2.05s, 1.96s, 2.00s, 2.04s, 1.93s           |
-| Vize check (--checkers 16)        |   1.98s |      2.27s |   137 MB |   1.95s |  1 files/s | 1.93s, 2.04s, 1.98s, 1.94s, 2.02s           |
-| Vize check (--checkers 32)        |   1.96s |      2.24s |   147 MB |   2.22s |  1 files/s | 1.96s, 2.06s, 1.95s, 2.00s, 1.95s           |
-| tsc + Vize mapper                 |   2.02s |      2.17s |   117 MB |   1.99s |  0 files/s | 2.04s, 1.95s, 2.02s, 1.90s, 2.10s           |
-| tsc + Vize mapper (--checkers 4)  |   1.92s |      2.10s |   116 MB |   1.91s |  1 files/s | 1.92s, 1.94s, 1.91s, 1.92s, 1.96s           |
-| tsc + Vize mapper (--checkers 8)  |   1.96s |      2.15s |   121 MB |   1.92s |  1 files/s | 1.96s, 1.84s, 1.99s, 1.93s, 2.00s           |
-| tsc + Vize mapper (--checkers 16) |   1.93s |      2.13s |   125 MB |   1.92s |  1 files/s | 1.93s, 1.92s, 1.93s, 1.93s, 1.97s           |
-| tsc + Vize mapper (--checkers 32) |   1.91s |      2.16s |   130 MB |   1.91s |  1 files/s | 1.95s, 1.90s, 1.95s, 1.91s, 1.86s           |
-| tsc + Vue mapper                  |   9.38s |     12.03s |   389 MB |   9.32s |  0 files/s | 9.33s, 9.38s, 9.93s, 9.38s, 9.33s           |
-| tsc + Vue mapper (--checkers 4)   |   9.49s |     12.16s |   390 MB |   9.33s |  0 files/s | 9.63s, 9.43s, 9.80s, 9.33s, 9.49s           |
-| tsc + Vue mapper (--checkers 8)   |   9.37s |     12.00s |   388 MB |   9.18s |  0 files/s | 9.23s, 9.37s, 9.77s, 9.60s, 9.33s           |
-| tsc + Vue mapper (--checkers 16)  |   9.44s |     12.13s |   389 MB |   9.51s |  0 files/s | 9.46s, 9.44s, 9.43s, 9.36s, 9.97s           |
-| tsc + Vue mapper (--checkers 32)  |   9.72s |     12.46s |   384 MB |   9.32s |  0 files/s | 9.79s, 9.31s, 9.76s, 9.72s, 9.66s           |
-| tsrs + Vize mapper                | 685.1ms |    710.0ms |   104 MB | 682.6ms |  1 files/s | 694.0ms, 677.3ms, 683.9ms, 685.1ms, 693.5ms |
-| tsrs + Vize mapper (--fast)       | 693.4ms |    740.0ms |   109 MB | 701.4ms |  1 files/s | 693.4ms, 699.2ms, 679.6ms, 698.0ms, 681.8ms |
-| tsrs + Vue mapper                 |   7.94s |      9.10s |   387 MB |   8.32s |  0 files/s | 7.90s, 8.00s, 7.94s, 7.99s, 7.92s           |
-| tsrs + Vue mapper (--fast)        |   7.91s |      9.07s |   389 MB |   8.24s |  0 files/s | 7.74s, 7.92s, 7.82s, 7.91s, 7.98s           |
+| Variant                           |  Median | CPU median | Peak RSS |    Cold | Throughput | Raw measured runs         |
+| --------------------------------- | ------: | ---------: | -------: | ------: | ---------: | ------------------------- |
+| vue-tsc                           |   2.75s |      4.59s |   669 MB |   2.81s |  0 files/s | 2.80s, 2.75s, 2.74s       |
+| verter-tsc                        |   1.95s |      1.20s |   155 MB |   2.00s |  1 files/s | 1.95s, 2.00s, 1.94s       |
+| Golar typecheck                   |   1.38s |      2.52s |   644 MB |   1.37s |  1 files/s | 1.37s, 1.38s, 1.38s       |
+| Golar (lint+check)                |   1.36s |      2.49s |   648 MB |   1.35s |  1 files/s | 1.36s, 1.36s, 1.38s       |
+| Vize check (1T)                   | 422.6ms |    610.0ms |   145 MB | 418.2ms |  2 files/s | 422.6ms, 431.9ms, 421.5ms |
+| Vize check (max)                  | 429.1ms |    620.0ms |   145 MB | 443.8ms |  2 files/s | 429.1ms, 420.4ms, 440.2ms |
+| Vize check (--checkers 4)         | 428.3ms |    630.0ms |   143 MB | 435.6ms |  2 files/s | 428.3ms, 431.6ms, 424.0ms |
+| Vize check (--checkers 8)         | 424.8ms |    630.0ms |   144 MB | 423.4ms |  2 files/s | 421.0ms, 429.7ms, 424.8ms |
+| Vize check (--checkers 16)        | 437.5ms |    630.0ms |   149 MB | 421.1ms |  2 files/s | 423.4ms, 442.0ms, 437.5ms |
+| Vize check (--checkers 32)        | 428.3ms |    660.0ms |   157 MB | 431.3ms |  2 files/s | 436.3ms, 428.3ms, 423.4ms |
+| tsc + Vize mapper                 | 456.8ms |    690.0ms |   120 MB | 452.3ms |  2 files/s | 449.7ms, 462.1ms, 456.8ms |
+| tsc + Vize mapper (--checkers 4)  | 448.5ms |    630.0ms |   122 MB | 447.7ms |  2 files/s | 445.1ms, 454.6ms, 448.5ms |
+| tsc + Vize mapper (--checkers 8)  | 461.8ms |    660.0ms |   121 MB | 455.0ms |  2 files/s | 461.8ms, 461.9ms, 456.5ms |
+| tsc + Vize mapper (--checkers 16) | 456.2ms |    630.0ms |   127 MB | 458.0ms |  2 files/s | 456.2ms, 444.1ms, 458.7ms |
+| tsc + Vize mapper (--checkers 32) | 452.3ms |    720.0ms |   131 MB | 450.9ms |  2 files/s | 445.9ms, 452.3ms, 457.6ms |
+| tsc + Vue mapper                  |   8.28s |      9.34s |   373 MB |   7.76s |  0 files/s | 7.81s, 8.34s, 8.28s       |
+| tsc + Vue mapper (--checkers 4)   |   8.30s |      9.31s |   378 MB |   8.05s |  0 files/s | 7.94s, 8.30s, 8.37s       |
+| tsc + Vue mapper (--checkers 8)   |   8.36s |      9.37s |   379 MB |   8.32s |  0 files/s | 8.36s, 8.35s, 8.40s       |
+| tsc + Vue mapper (--checkers 16)  |   7.96s |      8.92s |   383 MB |   8.32s |  0 files/s | 7.86s, 8.35s, 7.96s       |
+| tsc + Vue mapper (--checkers 32)  |   7.98s |      9.03s |   377 MB |   8.05s |  0 files/s | 8.34s, 7.90s, 7.98s       |
+| tsrs + Vize mapper                | 266.9ms |    290.0ms |   110 MB | 266.1ms |  4 files/s | 270.8ms, 266.9ms, 257.8ms |
+| tsrs + Vize mapper (--fast)       | 263.6ms |    300.0ms |   110 MB | 264.8ms |  4 files/s | 267.5ms, 260.5ms, 263.6ms |
+| tsrs + Vue mapper                 |   8.09s |      8.83s |   376 MB |   8.12s |  0 files/s | 8.09s, 8.09s, 7.61s       |
+| tsrs + Vue mapper (--fast)        |   7.98s |      8.83s |   376 MB |   8.16s |  0 files/s | 7.57s, 7.98s, 8.09s       |
 
 ### Lint
 
-| Variant                        |  Median | CPU median | Peak RSS |    Cold |    Throughput | Raw measured runs                           |
-| ------------------------------ | ------: | ---------: | -------: | ------: | ------------: | ------------------------------------------- |
-| eslint-plugin-vue (1T)         |  99.32s |        n/a |      n/a |     n/a |   151 files/s | 99.32s, 99.70s, 97.79s, 99.48s, 97.92s      |
-| eslint-plugin-vue (32 workers) |  25.03s |        n/a |      n/a |     n/a |   599 files/s | 26.26s, 24.53s, 24.57s, 25.70s, 25.03s      |
-| Vize lint (1T)                 |   6.16s |      6.10s |      n/a |   6.34s |  2.4k files/s | 6.16s, 6.10s, 6.16s, 6.09s, 6.16s           |
-| Vize lint (max)                | 499.8ms |     10.98s |      n/a | 612.3ms | 30.0k files/s | 497.8ms, 496.8ms, 512.8ms, 499.8ms, 512.1ms |
+| Variant                        |  Median | CPU median | Peak RSS |    Cold |    Throughput | Raw measured runs         |
+| ------------------------------ | ------: | ---------: | -------: | ------: | ------------: | ------------------------- |
+| eslint-plugin-vue (1T)         |  96.52s |        n/a |      n/a |     n/a |   155 files/s | 96.52s, 97.23s, 95.51s    |
+| eslint-plugin-vue (32 workers) |  25.14s |        n/a |      n/a |     n/a |   597 files/s | 24.65s, 25.14s, 25.28s    |
+| Vize lint (1T)                 |   6.17s |      6.13s |      n/a |   6.34s |  2.4k files/s | 6.17s, 6.16s, 6.21s       |
+| Vize lint (max)                | 440.9ms |      9.67s |      n/a | 571.3ms | 34.0k files/s | 430.4ms, 440.9ms, 451.3ms |
 
 ### Format
 
-| Variant        |  Median | CPU median | Peak RSS |    Cold |    Throughput | Raw measured runs                           |
-| -------------- | ------: | ---------: | -------: | ------: | ------------: | ------------------------------------------- |
-| Prettier CLI   | 141.76s |    177.32s |      n/a | 141.65s |   106 files/s | 141.76s, 141.70s, 142.23s, 141.74s, 141.83s |
-| Vize fmt (1T)  |   4.21s |      4.16s |      n/a |   4.36s |  3.6k files/s | 4.36s, 4.21s, 4.19s, 4.23s, 4.19s           |
-| Vize fmt (max) | 844.7ms |     12.38s |      n/a | 950.9ms | 17.8k files/s | 970.9ms, 838.3ms, 840.5ms, 844.7ms, 848.0ms |
+| Variant        |  Median | CPU median | Peak RSS |    Cold |    Throughput | Raw measured runs         |
+| -------------- | ------: | ---------: | -------: | ------: | ------------: | ------------------------- |
+| Prettier CLI   | 140.11s |    173.86s |      n/a | 142.06s |   107 files/s | 139.98s, 143.69s, 140.11s |
+| Vize fmt (1T)  |   3.94s |      3.89s |      n/a |   4.03s |  3.8k files/s | 4.04s, 3.94s, 3.90s       |
+| Vize fmt (max) |   1.05s |      5.12s |      n/a |   1.17s | 14.3k files/s | 1.19s, 1.05s, 1.04s       |
 
 ### Type check
 
-| Variant                           |  Median | CPU median | Peak RSS |    Cold |   Throughput | Raw measured runs                           |
-| --------------------------------- | ------: | ---------: | -------: | ------: | -----------: | ------------------------------------------- |
-| vue-tsc                           |   6.50s |     10.21s |  1254 MB |   6.49s |   77 files/s | 6.50s, 6.48s, 6.47s, 6.57s, 6.50s           |
-| verter-tsc                        |   2.13s |      1.47s |   254 MB |   2.15s |  235 files/s | 2.12s, 2.22s, 2.12s, 2.13s, 2.14s           |
-| Vize check (1T)                   |   1.42s |      3.11s |   463 MB |   1.41s |  353 files/s | 1.42s, 1.44s, 1.42s, 1.43s, 1.41s           |
-| Vize check (max)                  | 573.5ms |      5.93s |   417 MB | 580.0ms |  872 files/s | 579.8ms, 573.5ms, 583.4ms, 572.0ms, 555.7ms |
-| Vize check (--checkers 4)         | 516.8ms |      7.50s |   412 MB | 514.8ms |  967 files/s | 513.3ms, 528.6ms, 516.0ms, 521.2ms, 516.8ms |
-| Vize check (--checkers 8)         | 522.8ms |      7.62s |   419 MB | 515.6ms |  956 files/s | 514.5ms, 534.3ms, 522.0ms, 522.8ms, 524.1ms |
-| Vize check (--checkers 16)        | 533.0ms |      7.46s |   431 MB | 521.8ms |  938 files/s | 540.8ms, 530.2ms, 533.0ms, 543.4ms, 525.2ms |
-| Vize check (--checkers 32)        | 552.6ms |      7.82s |   775 MB | 548.4ms |  905 files/s | 553.1ms, 544.6ms, 552.6ms, 549.6ms, 564.0ms |
-| tsc + Vize mapper                 | 278.6ms |      1.99s |   246 MB | 278.3ms | 1.8k files/s | 285.0ms, 276.2ms, 275.3ms, 278.6ms, 283.6ms |
-| tsc + Vize mapper (--checkers 4)  | 274.0ms |      1.94s |   245 MB | 279.8ms | 1.8k files/s | 281.0ms, 272.6ms, 276.5ms, 273.9ms, 274.0ms |
-| tsc + Vize mapper (--checkers 8)  | 267.7ms |      1.98s |   257 MB | 263.3ms | 1.9k files/s | 267.1ms, 267.7ms, 276.0ms, 266.6ms, 273.0ms |
-| tsc + Vize mapper (--checkers 16) | 258.5ms |      2.12s |   279 MB | 262.6ms | 1.9k files/s | 257.5ms, 254.7ms, 263.9ms, 258.7ms, 258.5ms |
-| tsc + Vize mapper (--checkers 32) | 270.0ms |      2.64s |   322 MB | 271.6ms | 1.9k files/s | 270.0ms, 271.9ms, 277.7ms, 263.4ms, 267.6ms |
-| tsc + Vue mapper                  |   2.98s |      6.86s |   528 MB |   2.98s |  168 files/s | 2.91s, 3.01s, 2.96s, 2.99s, 2.98s           |
-| tsc + Vue mapper (--checkers 4)   |   2.97s |      7.08s |   532 MB |   2.94s |  169 files/s | 2.95s, 3.04s, 2.97s, 2.96s, 2.99s           |
-| tsc + Vue mapper (--checkers 8)   |   2.85s |      7.32s |   527 MB |   2.86s |  175 files/s | 2.88s, 2.83s, 2.83s, 2.86s, 2.85s           |
-| tsc + Vue mapper (--checkers 16)  |   2.79s |      7.78s |   547 MB |   2.80s |  179 files/s | 2.87s, 2.79s, 2.74s, 2.76s, 2.82s           |
-| tsc + Vue mapper (--checkers 32)  |   2.81s |      9.86s |   680 MB |   2.77s |  178 files/s | 2.79s, 2.81s, 2.77s, 2.82s, 2.82s           |
-| tsrs + Vize mapper                | 227.8ms |    700.0ms |   186 MB | 225.1ms | 2.2k files/s | 230.3ms, 226.3ms, 232.7ms, 227.8ms, 222.2ms |
-| tsrs + Vize mapper (--fast)       | 217.6ms |    790.0ms |   196 MB | 217.0ms | 2.3k files/s | 217.6ms, 217.9ms, 217.6ms, 218.8ms, 217.4ms |
-| tsrs + Vue mapper                 |   2.76s |      4.53s |   523 MB |   2.80s |  181 files/s | 2.79s, 2.76s, 2.75s, 2.76s, 2.79s           |
-| tsrs + Vue mapper (--fast)        |   2.70s |      4.88s |   532 MB |   2.65s |  185 files/s | 2.72s, 2.67s, 2.70s, 2.68s, 2.70s           |
+| Variant                           |  Median | CPU median | Peak RSS |    Cold |   Throughput | Raw measured runs         |
+| --------------------------------- | ------: | ---------: | -------: | ------: | -----------: | ------------------------- |
+| vue-tsc                           |   7.20s |     11.15s |  1245 MB |   7.25s |   69 files/s | 7.22s, 7.09s, 7.20s       |
+| verter-tsc                        |   5.55s |      3.90s |   603 MB |   5.56s |   90 files/s | 5.56s, 5.53s, 5.55s       |
+| Golar typecheck                   |   2.21s |      6.07s |   923 MB |   2.21s |  226 files/s | 2.21s, 2.24s, 2.20s       |
+| Golar (lint+check)                |   2.18s |      6.01s |   911 MB |   2.22s |  230 files/s | 2.18s, 2.17s, 2.23s       |
+| Vize check (1T)                   | 626.6ms |      3.01s |   540 MB | 618.9ms |  798 files/s | 626.6ms, 612.7ms, 637.3ms |
+| Vize check (max)                  | 498.5ms |      4.18s |   151 MB | 497.8ms | 1.0k files/s | 498.5ms, 499.2ms, 496.6ms |
+| Vize check (--checkers 4)         | 442.7ms |      5.46s |   175 MB | 441.6ms | 1.1k files/s | 442.7ms, 452.3ms, 440.4ms |
+| Vize check (--checkers 8)         | 435.4ms |      5.23s |   261 MB | 457.3ms | 1.1k files/s | 430.0ms, 451.3ms, 435.4ms |
+| Vize check (--checkers 16)        | 447.1ms |      5.09s |   444 MB | 442.1ms | 1.1k files/s | 444.9ms, 457.0ms, 447.1ms |
+| Vize check (--checkers 32)        | 470.9ms |      5.34s |   822 MB | 463.1ms | 1.1k files/s | 471.4ms, 467.4ms, 470.9ms |
+| tsc + Vize mapper                 | 259.3ms |      1.92s |   245 MB | 261.7ms | 1.9k files/s | 273.6ms, 255.3ms, 259.3ms |
+| tsc + Vize mapper (--checkers 4)  | 257.5ms |      1.95s |   243 MB | 262.6ms | 1.9k files/s | 257.5ms, 260.2ms, 257.1ms |
+| tsc + Vize mapper (--checkers 8)  | 254.3ms |      1.93s |   252 MB | 253.4ms | 2.0k files/s | 253.2ms, 259.1ms, 254.3ms |
+| tsc + Vize mapper (--checkers 16) | 255.0ms |      2.13s |   271 MB | 254.0ms | 2.0k files/s | 255.0ms, 250.1ms, 257.8ms |
+| tsc + Vize mapper (--checkers 32) | 268.4ms |      2.45s |   313 MB | 266.4ms | 1.9k files/s | 269.9ms, 268.4ms, 267.1ms |
+| tsc + Vue mapper                  |   2.83s |      6.53s |   533 MB |   2.83s |  176 files/s | 2.83s, 2.87s, 2.83s       |
+| tsc + Vue mapper (--checkers 4)   |   2.86s |      6.52s |   530 MB |   2.86s |  175 files/s | 2.86s, 2.86s, 2.85s       |
+| tsc + Vue mapper (--checkers 8)   |   2.75s |      7.15s |   527 MB |   2.78s |  182 files/s | 2.74s, 2.75s, 2.77s       |
+| tsc + Vue mapper (--checkers 16)  |   2.69s |      7.62s |   542 MB |   2.69s |  186 files/s | 2.72s, 2.68s, 2.69s       |
+| tsc + Vue mapper (--checkers 32)  |   2.70s |      9.75s |   694 MB |   2.71s |  185 files/s | 2.70s, 2.67s, 2.74s       |
+| tsrs + Vize mapper                | 217.1ms |    680.0ms |   191 MB | 214.3ms | 2.3k files/s | 217.1ms, 214.1ms, 226.1ms |
+| tsrs + Vize mapper (--fast)       | 211.9ms |    760.0ms |   201 MB | 209.9ms | 2.4k files/s | 211.9ms, 205.3ms, 220.9ms |
+| tsrs + Vue mapper                 |   2.68s |      4.40s |   523 MB |   2.61s |  186 files/s | 2.70s, 2.64s, 2.68s       |
+| tsrs + Vue mapper (--fast)        |   2.55s |      4.73s |   527 MB |   2.55s |  196 files/s | 2.53s, 2.60s, 2.55s       |
 
 ### Vite build (end-to-end)
 
-| Variant             |  Median |   Throughput | Raw measured runs                           |
-| ------------------- | ------: | -----------: | ------------------------------------------- |
-| @vitejs/plugin-vue  |   1.48s |  678 files/s | 1.50s, 1.60s, 1.46s, 1.48s, 1.44s           |
-| @vizejs/vite-plugin | 448.9ms | 2.2k files/s | 448.9ms, 458.3ms, 445.1ms, 432.7ms, 456.0ms |
+| Variant             |  Median |   Throughput | Raw measured runs         |
+| ------------------- | ------: | -----------: | ------------------------- |
+| @vitejs/plugin-vue  |   1.27s |  785 files/s | 1.28s, 1.27s, 1.25s       |
+| @vizejs/vite-plugin | 473.3ms | 2.1k files/s | 473.3ms, 520.6ms, 470.4ms |
+
+### Vite dev: server start
+
+| Variant             |  Median | Throughput | Raw measured runs         |
+| ------------------- | ------: | ---------: | ------------------------- |
+| @vitejs/plugin-vue  | 115.4ms |        n/a | 115.4ms, 104.9ms, 119.5ms |
+| @vizejs/vite-plugin | 101.6ms |        n/a | 96.9ms, 108.1ms, 101.6ms  |
+
+### Vite dev: first load, client
+
+| Variant             |  Median | Throughput | Raw measured runs         |
+| ------------------- | ------: | ---------: | ------------------------- |
+| @vitejs/plugin-vue  | 879.4ms |        n/a | 879.4ms, 856.9ms, 884.9ms |
+| @vizejs/vite-plugin | 438.2ms |        n/a | 464.3ms, 438.2ms, 436.9ms |
+
+### Vite dev: first load, ssr
+
+| Variant             |  Median | Throughput | Raw measured runs         |
+| ------------------- | ------: | ---------: | ------------------------- |
+| @vitejs/plugin-vue  | 619.1ms |        n/a | 604.3ms, 619.9ms, 619.1ms |
+| @vizejs/vite-plugin | 317.4ms |        n/a | 317.4ms, 309.8ms, 325.0ms |
+
+### Vite dev: component edit, hot-update hooks
+
+| Variant             | Median | Throughput | Raw measured runs      |
+| ------------------- | -----: | ---------: | ---------------------- |
+| @vitejs/plugin-vue  |  6.5ms |        n/a | 5.8ms, 9.5ms, 6.5ms    |
+| @vizejs/vite-plugin | 33.3ms |        n/a | 33.3ms, 30.1ms, 34.3ms |
+
+### Vite dev: component edit served, client + ssr
+
+| Variant             | Median | Throughput | Raw measured runs   |
+| ------------------- | -----: | ---------: | ------------------- |
+| @vitejs/plugin-vue  |  4.3ms |        n/a | 3.8ms, 4.3ms, 4.5ms |
+| @vizejs/vite-plugin |  2.7ms |        n/a | 2.6ms, 2.7ms, 3.9ms |
+
+### Vite dev: shared type edit, hot-update hooks
+
+| Variant             | Median | Throughput | Raw measured runs      |
+| ------------------- | -----: | ---------: | ---------------------- |
+| @vitejs/plugin-vue  |  3.5ms |        n/a | 3.6ms, 3.4ms, 3.5ms    |
+| @vizejs/vite-plugin | 26.0ms |        n/a | 26.0ms, 27.7ms, 25.4ms |
+
+### Vite dev: shared type edit served, client + ssr
+
+| Variant             |  Median | Throughput | Raw measured runs         |
+| ------------------- | ------: | ---------: | ------------------------- |
+| @vitejs/plugin-vue  | 977.7ms |        n/a | 978.7ms, 975.5ms, 977.7ms |
+| @vizejs/vite-plugin | 444.9ms |        n/a | 444.9ms, 436.1ms, 448.2ms |
 
 ### Nuxt SPA build (end-to-end)
 
-| Variant               | Median | CPU median | Peak RSS |  Cold |  Throughput | Raw measured runs                 |
-| --------------------- | -----: | ---------: | -------: | ----: | ----------: | --------------------------------- |
-| Nuxt default compiler |  3.66s |      6.82s |      n/a | 4.09s | 137 files/s | 3.65s, 3.67s, 3.66s, 3.67s, 3.65s |
-| @vizejs/nuxt          |  3.32s |      6.23s |      n/a | 3.34s | 151 files/s | 3.32s, 3.32s, 3.33s, 3.31s, 3.27s |
+| Variant               | Median | CPU median | Peak RSS |  Cold |  Throughput | Raw measured runs   |
+| --------------------- | -----: | ---------: | -------: | ----: | ----------: | ------------------- |
+| Nuxt default compiler |  3.54s |      6.65s |      n/a | 3.79s | 141 files/s | 3.46s, 3.54s, 3.56s |
+| @vizejs/nuxt          |  3.11s |      5.90s |      n/a | 3.11s | 161 files/s | 3.09s, 3.11s, 3.14s |
 
 ### Musea plugin hooks (art gallery build)
 
-| Variant                                                        | Median |           Throughput | Raw measured runs                      |
-| -------------------------------------------------------------- | -----: | -------------------: | -------------------------------------- |
-| options: preserve configured Rollup inputs                     |  0.0ms | 333.3k build hooks/s | 0.0ms, 0.0ms, 0.0ms, 0.0ms, 0.0ms      |
-| buildStart: scan + parse art files                             | 22.3ms |    10.8k art files/s | 24.1ms, 24.8ms, 22.2ms, 22.3ms, 21.9ms |
-| load: generate art modules                                     | 33.2ms |     7.2k art files/s | 33.6ms, 33.4ms, 31.6ms, 31.9ms, 33.2ms |
-| transform: TS to JS on generated modules                       |  3.7ms |    64.2k art files/s | 3.9ms, 3.6ms, 3.9ms, 3.7ms, 3.7ms      |
-| musea-nuxt: resolve Nuxt mock specifiers                       |  0.0ms |  45.0M resolutions/s | 0.1ms, 0.1ms, 0.0ms, 0.0ms, 0.0ms      |
-| whole plugin: config + options + buildStart + load + transform | 58.8ms |     4.1k art files/s | 62.4ms, 70.7ms, 58.8ms, 58.7ms, 58.3ms |
+| Variant                                                        |  Median |           Throughput | Raw measured runs         |
+| -------------------------------------------------------------- | ------: | -------------------: | ------------------------- |
+| options: preserve configured Rollup inputs                     |   0.0ms | 250.0k build hooks/s | 0.0ms, 0.0ms, 0.0ms       |
+| buildStart: scan + parse art files                             |  78.7ms |     3.0k art files/s | 80.9ms, 78.7ms, 77.8ms    |
+| load: generate art modules                                     |  30.3ms |     7.9k art files/s | 30.2ms, 30.3ms, 30.3ms    |
+| transform: TS to JS on generated modules                       |   3.7ms |    65.0k art files/s | 3.8ms, 3.7ms, 3.7ms       |
+| musea-nuxt: resolve Nuxt mock specifiers                       |   0.2ms |  12.3M resolutions/s | 0.4ms, 0.2ms, 0.1ms       |
+| whole plugin: config + options + buildStart + load + transform | 119.8ms |     2.0k art files/s | 119.8ms, 124.5ms, 109.0ms |
 
 </details>

@@ -1,0 +1,1 @@
+Probe.vue(4,31): error TS2339: Property 'missingVueKey' does not exist on type '{ target: HTMLButtonElement; }'.

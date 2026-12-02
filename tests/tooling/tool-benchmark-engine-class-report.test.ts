@@ -110,7 +110,7 @@ test("the type-check summary ranks engine classes beside the published ratio", (
     "",
     "The Type check ratio compares Vize with vue-tsc, the checker Vue projects run today. vue-tsc drives the JavaScript TypeScript compiler while Vize drives native tsgo, so that ratio is the whole toolchain and not the Vue layer alone; the per-engine-class rows above isolate the Vue layer by ranking each class against its own fastest row. Diagnostic coverage can differ between tools; no ratio here is an accuracy-parity claim.",
     "",
-    "Fairness notes:",
+    "Recorded fairness notes (measurement-time provenance; current diagnostic-mismatch labels take precedence over the recorded comparison policy):",
     "- only note",
     "",
     '<details class="benchmark-provenance">',

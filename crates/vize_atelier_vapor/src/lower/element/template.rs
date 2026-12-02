@@ -278,7 +278,8 @@ pub(in crate::lower) fn is_static<const SPLIT: bool>(el: &ElementNode<'_>) -> bo
 pub(in crate::lower) fn is_split_child(parent: &ElementNode<'_>, child: &ElementNode<'_>) -> bool {
     parent.tag_type == ElementType::Element
         && child.tag_type == ElementType::Element
-        && !crate::nesting::is_valid_html_nesting(parent.tag, child.tag)
+        && (super::uses_plain_element(child)
+            || !crate::nesting::is_valid_html_nesting(parent.tag, child.tag))
 }
 
 pub(super) fn is_template_backed_element(el: &ElementNode<'_>, non_reactive: bool) -> bool {

@@ -1,9 +1,16 @@
+import {
+  diagnosticMismatch,
+  diagnosticMismatchNote,
+  mismatchCell,
+  publishedRatio,
+} from "./benchmark-comparability.ts";
 import { formatMs, renderDocument } from "./compare-tools.mjs";
 import { formatSpeedup, getVariant, renderEngineClassSections } from "./compare-tools-report.mjs";
 import { SNAPSHOT_LOCALES, SURFACE_ORDER, surfaceLabel } from "./published-snapshot-locales.mjs";
 import { diagnosticText } from "./published-snapshot-diagnostics.mjs";
 import { renderProvenanceLines } from "./benchmark-provenance.mjs";
 import { ENGINE_CLASS_LABELS } from "./typecheck-mapper-hosts.ts";
+import { VITE_DEV_STEPS } from "./compare-tools-vite-dev.ts";
 
 export const RESULT_PATH = "tools/benchmarks/results/tool-benchmark-latest.json";
 const REPOSITORY = "https://github.com/ubugeeei-prod/vize";
@@ -36,27 +43,36 @@ export function provenance(data, locale) {
 export const provenanceDetails = (data, locale) => renderProvenanceLines(data, locale).join("\n");
 
 export function summaryTable(data, locale, ids = SURFACE_ORDER) {
-  return table(
-    SNAPSHOT_LOCALES[locale].columns,
-    ids.flatMap((id) => {
-      const s = data.surfaces.find((surface) => surface.id === id);
-      if (!s) return [];
-      const baseline = getVariant(s, s.speedupBaselineId ?? s.baselineId);
-      const single = getVariant(s, s.vizeSingleId);
-      const max = getVariant(s, s.vizeMaxId);
-      return [
-        [
-          surfaceLabel(s, locale),
-          s.files.toLocaleString("en-US"),
-          baseline?.label ?? "n/a",
-          formatMs(baseline?.medianMs),
-          single ? formatMs(single.medianMs) : "n/a",
-          formatMs(max.medianMs),
-          s.primarySpeedup == null ? "n/a" : `**${formatSpeedup(s.primarySpeedup)}**`,
-        ],
-      ];
-    }),
-  );
+  return [
+    table(
+      SNAPSHOT_LOCALES[locale].columns,
+      ids.flatMap((id) => {
+        const s = data.surfaces.find((surface) => surface.id === id);
+        if (!s) return [];
+        const baseline = getVariant(s, s.speedupBaselineId ?? s.baselineId);
+        const single = getVariant(s, s.vizeSingleId);
+        const max = getVariant(s, s.vizeMaxId);
+        return [
+          [
+            surfaceLabel(s, locale),
+            s.files.toLocaleString("en-US"),
+            baseline?.label ?? "n/a",
+            formatMs(baseline?.medianMs),
+            single ? formatMs(single.medianMs) : "n/a",
+            formatMs(max.medianMs),
+            diagnosticMismatch(s)
+              ? mismatchCell(s, locale)
+              : publishedRatio(s) == null
+                ? "n/a"
+                : `**${formatSpeedup(publishedRatio(s))}**`,
+          ],
+        ];
+      }),
+    ),
+    ...data.surfaces
+      .filter((s) => ids.includes(s.id) && diagnosticMismatch(s))
+      .map((s) => diagnosticMismatchNote(s, locale)),
+  ].join("\n\n");
 }
 
 const formatKb = (kb) =>
@@ -78,11 +94,60 @@ export function typecheckTable(surface) {
     formatMs(variant.medianMs),
     formatMs(variant.cpuMedianMs),
     formatKb(variant.rssMedianKb),
-    baseline ? formatSpeedup(baseline.medianMs / variant.medianMs).replace("x", "×") : "n/a",
+    diagnosticMismatch(surface)
+      ? `${variant.correctness.diagnosticCount} / ${variant.correctness.status}`
+      : baseline
+        ? formatSpeedup(baseline.medianMs / variant.medianMs).replace("x", "×")
+        : "n/a",
   ]);
   return [
     `Type-check rows on the ${surface.files.toLocaleString("en-US")}-SFC corpus: each tool at its fastest measured setting (the full checker-count matrix is in the snapshot). Each row reports every planted diagnostic before it is timed. Warm is the median of the measured runs, Cold is the row's first timed run, CPU is user+sys time of the whole process tree (mapper processes included), and Peak RSS is the largest single process.`,
-    table(["Checker", "Setting", "Engine", "Cold", "Warm", "CPU", "Peak RSS", "vs vue-tsc"], rows),
+    diagnosticMismatchNote(surface),
+    table(
+      [
+        "Checker",
+        "Setting",
+        "Engine",
+        "Cold",
+        "Warm",
+        "CPU",
+        "Peak RSS",
+        diagnosticMismatch(surface) ? "Diagnostics / exit status" : "vs vue-tsc",
+      ],
+      rows,
+    ),
+  ].join("\n\n");
+}
+
+const VITE_DEV_IDS = VITE_DEV_STEPS.map((step) => step.id);
+
+function versusBaseline(ratio) {
+  if (!Number.isFinite(ratio) || ratio <= 0) return "n/a";
+  const factor = (ratio >= 1 ? ratio : 1 / ratio).toFixed(1);
+  if (factor === "1.0") return "about even";
+  return ratio >= 1 ? `${factor}× faster` : `${factor}× slower`;
+}
+
+/** Every dev-server step with both sides, including the steps where Vize is slower. */
+export function viteDevTable(data) {
+  const surfaces = VITE_DEV_IDS.map((id) => data.surfaces.find((surface) => surface.id === id));
+  if (surfaces.every((s) => !s)) return "";
+  const rows = surfaces.map((s) => [
+    s.label.replace(/^Vite dev: (.)/u, (_, first) => first.toUpperCase()),
+    formatMs(getVariant(s, s.baselineId).medianMs),
+    formatMs(getVariant(s, s.vizeMaxId).medianMs),
+    versusBaseline(s.primarySpeedup),
+  ]);
+  const typeEdit = surfaces.at(-1);
+  const carrying = (id) => {
+    const counts = typeEdit.outputsCarryingEdit[id];
+    return `${getVariant(typeEdit, id).label} ${counts.client.toLocaleString("en-US")} / ${counts.ssr.toLocaleString("en-US")}`;
+  };
+  const outputs = typeEdit.outputsCarryingEdit[typeEdit.vizeMaxId].outputs.toLocaleString("en-US");
+  return [
+    `Vite dev server rows: ${data.input.viteDevComponentCount.toLocaleString("en-US")} components, each importing its props type from a module that extends a type re-exported by a ${data.input.viteDevBarrelModules.toLocaleString("en-US")}-module star barrel, with \`client\`, \`ssr\` and a component-free \`worker\` environment. Every run starts a fresh dev server per compiler in its own process with empty caches. First load requests every module in \`client\`, then in \`ssr\`. An edit's hot-update hooks are the compiler plugin's \`hotUpdate\`/\`handleHotUpdate\` time over all environments; "served" requests every affected module again in both environments.`,
+    table(["Step", "@vitejs/plugin-vue", "Vize", "Vize vs plugin-vue"], rows),
+    `Outputs carrying the shared type edit, \`client\` / \`ssr\` of ${outputs} (fewest over the measured runs): ${carrying(typeEdit.baselineId)}; ${carrying(typeEdit.vizeMaxId)}.`,
   ].join("\n\n");
 }
 
@@ -104,13 +169,16 @@ export function readmeSection(data) {
       tool,
       formatMs(getVariant(s, s.speedupBaselineId).medianMs),
       formatMs(getVariant(s, s.vizeMaxId).medianMs),
-      `**${formatSpeedup(s.primarySpeedup).replace("x", "×")}**`,
+      diagnosticMismatch(s)
+        ? mismatchCell(s)
+        : `**${formatSpeedup(publishedRatio(s)).replace("x", "×")}**`,
     ];
   });
   return [
     "## Benchmarks",
     provenance(data, "en"),
     table(["Surface", "Files", "Existing tool", "Existing", "Vize", "Speedup"], rows),
+    ...(data.surfaces.some((s) => s.id === "vite-dev-start") ? [viteDevTable(data)] : []),
     typecheckTable(data.surfaces.find((surface) => surface.id === "check")),
     SNAPSHOT_LOCALES.en.note,
     `Nuxt measures the entire build pipeline, not isolated SFC compilation. Most build work is shared by both variants. Its ratio is ${formatSpeedup(nuxt.primarySpeedup)}; a ratio below 1 means Vize was slower in this run.`,
@@ -227,6 +295,18 @@ export function viteSection(data, locale) {
           formatMs(getVariant(s, s.vizeMaxId).medianMs),
           `**${s.primarySpeedup.toFixed(1)}x**`,
         ],
+        // Dev-server steps, each ranked the same way; below 1 means Vize was slower.
+        ...VITE_DEV_IDS.filter((id) => data.surfaces.some((surface) => surface.id === id)).map(
+          (id) => {
+            const dev = data.surfaces.find((surface) => surface.id === id);
+            return [
+              surfaceLabel(dev, locale),
+              formatMs(getVariant(dev, dev.baselineId).medianMs),
+              formatMs(getVariant(dev, dev.vizeMaxId).medianMs),
+              formatSpeedup(dev.primarySpeedup),
+            ];
+          },
+        ),
       ],
     ),
     `[${t.full}](./performance-blacksmith.md)`,

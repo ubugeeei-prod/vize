@@ -3,7 +3,7 @@ use vize_atelier_core::codegen::document::EmitDocument;
 use vize_carton::{FxHashMap, String, ToCompactString, cstr};
 
 use super::{
-    super::{context::GenerateContext, destructure::needs_parsed_reads, generate_block},
+    super::{context::GenerateContext, destructure::needs_parsed_reads},
     block_shape::{fragment_rows, single_node_rows},
     insertion::emit_insertion_state,
 };
@@ -20,6 +20,11 @@ pub(super) fn generate_for(
     }
     ctx.use_helper("createFor");
     emit_insertion_state(ctx, for_node.parent, for_node.anchor);
+
+    let mut selectors = super::super::selectors::collect(for_node);
+    for selector in &selectors {
+        selector.declare(ctx);
+    }
 
     let depth = ctx.for_scopes.len();
     let mut source = EmitDocument::plain("(");
@@ -55,6 +60,13 @@ pub(super) fn generate_for(
         for_node.index.as_deref(),
     );
 
+    if let Some(key) = &for_node.key_prop {
+        let resolved = ctx.resolve_expression_node(key);
+        for selector in &mut selectors {
+            selector.key = resolved.clone();
+        }
+    }
+
     let slot_root = ctx.transition_slot
         && for_node.parent.is_none()
         && for_node.key_prop.is_some()
@@ -87,7 +99,12 @@ pub(super) fn generate_for(
         })
         .collect::<std::vec::Vec<_>>();
     let outer_row_ifs = core::mem::replace(&mut ctx.loop_row_ifs, row_ifs);
-    generate_block(ctx, &for_node.render, element_template_map);
+    super::super::generate_block_with_selectors(
+        ctx,
+        &for_node.render,
+        element_template_map,
+        &selectors,
+    );
     ctx.loop_row_ifs = outer_row_ifs;
     ctx.pop_component_scope();
     ctx.deindent();
@@ -146,6 +163,13 @@ pub(super) fn generate_for(
     }
     ctx.push(")\n");
 
+    for selector in &selectors {
+        ctx.push_line_fmt(format_args!(
+            "n{}.onReset({}.reset)",
+            for_node.id, selector.name
+        ));
+    }
+
     ctx.transition_slot = previous_transition;
     ctx.is_fragment = was_fragment;
     ctx.for_scopes.pop();
@@ -159,7 +183,10 @@ fn component_rows(render: &crate::ir::BlockIRNode<'_>) -> bool {
         return false;
     };
     render.operation.iter().any(|operation| match operation {
-        OperationNode::CreateComponent(component) => component.id == *id,
+        OperationNode::CreateComponent(component) => {
+            component.id == *id
+                && !matches!(component.kind, crate::ir::ComponentKind::PlainElement(_))
+        }
         OperationNode::If(node) => {
             node.id == *id && node.negative.is_none() && component_rows(&node.positive)
         }

@@ -118,6 +118,8 @@ pub(super) fn single_node_rows(
     templates: &FxHashMap<usize, usize>,
 ) -> bool {
     matches!(block.returns.as_slice(), [id] if templates.contains_key(id))
+        || matches!(sole_operation(block), Some(OperationNode::CreateComponent(node))
+            if matches!(node.kind, ComponentKind::PlainElement(_)))
 }
 
 /// Whether each loop row is a fragment the runtime moves as one unit.

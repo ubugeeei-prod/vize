@@ -195,7 +195,7 @@ fn condense_whitespace_in<'a>(
         // Recurse into elements
         if let Some(TemplateChildNode::Element(el)) = children.get_mut(i) {
             ignore_first_newline(el);
-            if is_pre_tag(el.tag) {
+            if el.ns == Namespace::Html && is_pre_tag(el.tag) {
                 ensure_sufficient_stack(|| normalize_pre_newlines(allocator, &mut el.children));
             } else if el.ns == Namespace::Html && el.tag == "textarea" {
                 // RCDATA keeps the remaining text, including a second newline.
@@ -241,7 +241,7 @@ pub(super) fn preserve_whitespace<'a>(
             }
             TemplateChildNode::Element(element) => {
                 ignore_first_newline(element);
-                if is_pre_tag(element.tag) {
+                if element.ns == Namespace::Html && is_pre_tag(element.tag) {
                     ensure_sufficient_stack(|| {
                         normalize_pre_newlines(allocator, &mut element.children)
                     });
@@ -272,7 +272,7 @@ fn preserve_whitespace_vue2<'a>(
         if !children.get(start).is_some_and(is_text_run_member) {
             if let Some(TemplateChildNode::Element(element)) = children.get_mut(start) {
                 ignore_first_newline(element);
-                if is_pre_tag(element.tag) {
+                if element.ns == Namespace::Html && is_pre_tag(element.tag) {
                     ensure_sufficient_stack(|| {
                         normalize_pre_newlines(allocator, &mut element.children)
                     });

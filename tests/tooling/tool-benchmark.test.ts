@@ -126,7 +126,7 @@ test("tool benchmark markdown is suitable for PR comments", () => {
   assert.match(markdown, /Measured: 2026-06-01T00:00:00\.000Z/);
   assert.match(markdown, /Large SFC: 900 repeated template blocks/);
   assert.match(markdown, /Commands:/);
-  assert.match(markdown, /Fairness notes:/);
+  assert.match(markdown, /Recorded fairness notes \(/);
   assert.match(markdown, /Variant details and raw run times/);
 });
 

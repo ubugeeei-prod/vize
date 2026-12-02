@@ -8,7 +8,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { DEFAULT_TASKS } from "../../tools/benchmarks/scripts/compare-tools.mjs";
+import { DEFAULT_TASKS } from "../../tools/benchmarks/scripts/compare-tools-metadata.mjs";
 import {
   DEFAULT_MUSEA_FILE_COUNT,
   buildMuseaSurface,
@@ -122,6 +122,7 @@ test("the tool comparison runs the Musea surface by default", () => {
     "fmt",
     "check",
     "vite",
+    "vite-dev",
     "nuxt",
     "musea",
   ]);

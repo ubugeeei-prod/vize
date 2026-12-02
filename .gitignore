@@ -60,6 +60,7 @@ zed-vize-extension.tar.gz
 tools/benchmarks/scripts/__in__/
 tools/benchmarks/scripts/__out__/
 tools/benchmarks/scripts/__scale__/
+tools/benchmarks/scripts/__vite_dev__/
 dialect-guard-out/
 
 # Logs

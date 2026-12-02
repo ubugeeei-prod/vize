@@ -91,6 +91,7 @@ impl<'a> Visit<'a> for Names<'_> {
                         | "_createFor"
                         | "_createComponent"
                         | "_createComponentWithFallback"
+                        | "_createPlainElement"
                         | "_createDynamicComponent"
                         | "_createSlot"
                 ))
