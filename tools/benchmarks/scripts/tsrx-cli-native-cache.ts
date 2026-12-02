@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import type { ObservationCache } from "./pr-performance-invocation-cache.ts";
-import { jsonValue, object, strings } from "./tsrx-cli-schema.ts";
+import { fatalUtf8, jsonValue, object, strings } from "./tsrx-cli-schema.ts";
 
 export function nativeCache(cache: ObservationCache, destination?: string) {
   const entries: { root: string; path: string; bytes: Buffer; name: string }[] = [];
@@ -45,7 +45,7 @@ export function nativeCache(cache: ObservationCache, destination?: string) {
   // Retain every raw cache member before validating any one member. A malformed
   // first file must not discard the other native evidence during owner cleanup.
   for (const { root, path, bytes, name } of entries) {
-    const value: unknown = JSON.parse(bytes.toString("utf8"));
+    const value: unknown = JSON.parse(fatalUtf8(bytes));
     object(value, "actual native cache must be JSON");
     let key: string | null = null;
     const native = !name.endsWith(".receipt.tsbuildinfo");

@@ -7,6 +7,7 @@ import { performance } from "node:perf_hooks";
 import { withObservationCache, type ObservationCache } from "./pr-performance-invocation-cache.ts";
 import { parseGnuTime, writeJson, type Invocation } from "./pr-performance-observation-evidence.ts";
 import { nativeCache, requireNativeCache } from "./tsrx-cli-native-cache.ts";
+import { fatalUtf8 } from "./tsrx-cli-schema.ts";
 
 export function runCliInvocation(options: Invocation, supplied?: ObservationCache) {
   const execute = (cache: ObservationCache) => {
@@ -83,8 +84,8 @@ export function runCliInvocation(options: Invocation, supplied?: ObservationCach
     if (options.args.includes("check")) requireNativeCache(after);
     return {
       receipt,
-      stdout: stdout.toString("utf8"),
-      stderr: stderr.toString("utf8"),
+      stdout: fatalUtf8(stdout),
+      stderr: fatalUtf8(stderr),
       cache: { before, after },
     };
   };

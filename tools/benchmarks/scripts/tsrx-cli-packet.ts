@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   exactKeys,
+  fatalUtf8,
   jsonValue,
   natural,
   object,
@@ -23,9 +24,7 @@ export interface Packet {
 
 /** Keep duplicate diagnostics, every program option, and every reported file. */
 export function packet(stdout: string | Uint8Array): Packet {
-  const value: unknown = JSON.parse(
-    typeof stdout === "string" ? stdout : Buffer.from(stdout).toString("utf8"),
-  );
+  const value: unknown = JSON.parse(typeof stdout === "string" ? stdout : fatalUtf8(stdout));
   object(value, "normal CLI packet must be an object");
   exactKeys(
     value,

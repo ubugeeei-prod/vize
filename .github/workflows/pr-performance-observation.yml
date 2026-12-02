@@ -56,6 +56,10 @@ jobs:
           run-install: false
       - name: Install one source-pinned physical runtime provider
         run: vp install --frozen-lockfile --prefer-offline
+      - name: Refuse malformed UTF-8 after preserving raw stream and native cache evidence
+        env:
+          TSRX_PROTOCOL_EVIDENCE: ${{ github.workspace }}/tsrx-protocol-evidence
+        run: node --test --test-reporter=tap tests/tooling/tsrx-cli-protocol.test.ts
       - name: Verify retired-language ratchet against the frozen base
         run: |
           git fetch --no-tags ./base/.git "$BASE_SHA"
@@ -75,6 +79,7 @@ jobs:
         with:
           name: tsrx-composed-library-evidence
           path: |
+            tsrx-protocol-evidence
             tsrx-functional-evidence
             tsrx-empty-evidence*
           if-no-files-found: error

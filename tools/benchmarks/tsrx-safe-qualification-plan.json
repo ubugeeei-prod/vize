@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "tsrx-safe-native-receipts-review-20261203",
-  "authorization": "source composition approved; execution requires explicit root review of this committed driver; no PR or auto-merge changes",
+  "authorization": "root explicitly authorized ONE FULL campaign after only fatal UTF-8-after-raw-retention guard; no PR or auto-merge changes",
   "source": {
     "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
     "baseTree": "f3acb5eab85933160eafb049f044261ac3e4e519",
@@ -339,18 +339,26 @@
     "tools/benchmarks/scripts/tsrx-cli-build.ts": "6798f14468ba783839e9205959c5080d5382302488cb56802b247af05c9f5fcb",
     "tools/benchmarks/scripts/tsrx-cli-profile.ts": "74a97080365e7463420313f16e8c19d314212ca371b1c4f256ded66224245baf",
     "tools/benchmarks/scripts/tsrx-cli-timing.ts": "4353ecb52c15a6b9ad6c4d74bb780ca68de0fcd20c3a0f51a49e977635ff3e02",
-    "tools/benchmarks/scripts/tsrx-cli-invocation.ts": "0018e24ff65fa69cb2dfb56d0233e15673c140b8a675957a4c279b295b7e5087",
-    "tools/benchmarks/scripts/tsrx-cli-native-cache.ts": "4d110b78b18850e2c46d1582b01485e0e50646f7dca599e646bf12d0a88e2472",
+    "tools/benchmarks/scripts/tsrx-cli-invocation.ts": "c4536e34dd87a014790bf8756c5cf1d20ee6c6a97ae8aaebd7bf548d4c3f4d8e",
+    "tools/benchmarks/scripts/tsrx-cli-native-cache.ts": "8eb1fbea8840ebab974752c701e864c13775b9052a4f1b02e4d8863de9e220d6",
     "tools/benchmarks/scripts/tsrx-cli-check-probe.ts": "29dff40cfea59219ccf486c3eba3b6fb580b5da85a8fe884ac925dd170c5ffe6",
-    "tools/benchmarks/scripts/tsrx-cli-schema.ts": "c72e4bbe415cf388b284291759449ff26f0990484092c551d20c8f4a0b308510",
-    "tools/benchmarks/scripts/tsrx-cli-packet.ts": "9c28822bb4505cb0e4f431c71fcb780ee8cdf8e76b589f77143fb1b2dbe011b4",
+    "tools/benchmarks/scripts/tsrx-cli-schema.ts": "902a83edbf52c4cdcb7d7b76448d301e671da25a533599b061407f8efa363735",
+    "tools/benchmarks/scripts/tsrx-cli-packet.ts": "7c310ebc425be3930853f4347c66855f6d866bf455ce11aa20346fa279286147",
     "tools/benchmarks/scripts/tsrx-empty-profile.ts": "98b6f921b283dcdaf4a39541b807c8b40bfc65db98e003f799c6df72167e3b6d",
     "tools/benchmarks/scripts/tsrx-empty-profile.rs": "933489512ccc60d016e561c94e04072c013705b37a83817eff21e1a88757c9e0",
     "tools/benchmarks/scripts/pr-performance-invocation-cache.ts": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9",
     "tools/benchmarks/scripts/pr-performance-observation-evidence.ts": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb",
-    ".github/workflows/pr-performance-observation.yml": "2d61d14f13ef8caf9acbee0e7ce78b73c039812e9702652fde4ae3088258633d",
+    ".github/workflows/pr-performance-observation.yml": "d5e94716cdade6452c37b5deaeef0bf5a219b65fa202a8564ad750e15a8c6f86",
     "tools/benchmarks/scripts/tsrx-qualified-correctness.ts": "a367809e5910473c3b72c44d6f60d598abdc29fd213a72fdcb419dd1bfaae3d1",
     "tools/benchmarks/scripts/tsrx-qualified-cli-parity.ts": "04ece5fa1746b5c0522bb86fc6fa0d8e260c14f9901639067b5e0065f5448f9f",
-    "tests/tooling/tsrx-qualified-cli.test.ts": "deb742a0553d3c499bdb0a9fd827b3ffec61e94fb62c5dce52080484ce2dd01b"
+    "tests/tooling/tsrx-qualified-cli.test.ts": "deb742a0553d3c499bdb0a9fd827b3ffec61e94fb62c5dce52080484ce2dd01b",
+    "tests/tooling/tsrx-cli-protocol.test.ts": "d85c44b785762b37c31fa96b1c52745517d35a86c95e27a4f759994a11c1449e"
+  },
+  "utf8FinalGuard": {
+    "immutableReviewedParent": "a5062a77d9f98437cfdd72b55bf8c57408373a9c",
+    "authorizedScope": "full",
+    "delta": "fatal UTF-8 decoding of CLI stdout/stderr and native JSON only after every raw byte is retained; invalid stdout, stderr and native-JSON controls retain evidence after refusal/cleanup; valid U+FFFD remains accepted",
+    "protocolControlCount": 3,
+    "productAndRecipesUnchanged": true
   }
 }
