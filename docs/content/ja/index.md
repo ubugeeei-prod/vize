@@ -19,6 +19,14 @@ hero:
     - theme: alt
       text: プレイグラウンド
       link: https://vizejs.dev/play
+    # benchmark:hero:start
+    - theme: alt
+      text: "ベンチマーク"
+      link: /ja/benchmarks.md
+    - theme: alt
+      text: "Linux・15,000 SFC・Vize 最大並列: 46.3× 高速（比較: @vue/compiler-sfc (1T)）"
+      link: /ja/benchmarks.md#sfc-compile
+    # benchmark:hero:end
 features:
   - title: Vite+ から始める
     details: 既存のアプリに Vue コンパイラと検査タスクを追加します。ツールの設定は vite.config.ts で共有し、TypeScript の設定には tsconfig.json を使います。
@@ -47,16 +55,16 @@ features:
 
 どのツールも Vue ファイルを一度だけ解析し、その結果を共有します。1 つずつ導入できます。
 
-| ツール                   | 置き換え・併用の対象         | コマンド                      | ガイド                                      |
-| ------------------------ | ---------------------------- | ----------------------------- | ------------------------------------------- |
-| コンパイラー             | `@vitejs/plugin-vue`         | `vp dev`、`vp build`          | [Vite プラグイン](./guide/vite-plugin.md)   |
-| リンター                 | `eslint-plugin-vue`          | `vize lint`                   | [ルール](./rules/index.md)                  |
-| フォーマッター           | `.vue` 向けの Prettier       | `vize fmt`                    | [フォーマット](./guide/formatter.md)        |
-| 型チェッカー             | `vue-tsc`                    | `tsc --runExternalCode`       | [Content Mapper](./guide/content-mapper.md) |
-| 言語サーバー             | Vue - Official               | `vize lsp`                    | [言語サーバー](./guide/language-server.md)  |
-| Vapor コンパイラー       | —                            | `vue.compiler.vapor`          | [Vapor モード](./guide/vapor.md)            |
-| コンポーネントギャラリー | Storybook                    | `vize musea`                  | [Musea](./guide/musea.md)                   |
-| アプリの健全性レポート   | —                            | `vize doctor`                 | [Doctor](./guide/doctor.md)                 |
+| ツール                   | 置き換え・併用の対象   | コマンド                | ガイド                                      |
+| ------------------------ | ---------------------- | ----------------------- | ------------------------------------------- |
+| コンパイラー             | `@vitejs/plugin-vue`   | `vp dev`、`vp build`    | [Vite プラグイン](./guide/vite-plugin.md)   |
+| リンター                 | `eslint-plugin-vue`    | `vize lint`             | [ルール](./rules/index.md)                  |
+| フォーマッター           | `.vue` 向けの Prettier | `vize fmt`              | [フォーマット](./guide/formatter.md)        |
+| 型チェッカー             | `vue-tsc`              | `tsc --runExternalCode` | [Content Mapper](./guide/content-mapper.md) |
+| 言語サーバー             | Vue - Official         | `vize lsp`              | [言語サーバー](./guide/language-server.md)  |
+| Vapor コンパイラー       | —                      | `vue.compiler.vapor`    | [Vapor モード](./guide/vapor.md)            |
+| コンポーネントギャラリー | Storybook              | `vize musea`            | [Musea](./guide/musea.md)                   |
+| アプリの健全性レポート   | —                      | `vize doctor`           | [Doctor](./guide/doctor.md)                 |
 
 ## アプリに Vize を追加する
 

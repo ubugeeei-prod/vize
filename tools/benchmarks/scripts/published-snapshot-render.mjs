@@ -1,3 +1,4 @@
+import { shortReadmeBenchmark } from "./benchmark-frontpage.ts";
 import {
   diagnosticMismatch,
   diagnosticMismatchNote,
@@ -151,41 +152,7 @@ export function viteDevTable(data) {
   ].join("\n\n");
 }
 
-export function readmeSection(data) {
-  const nuxt = data.surfaces.find((surface) => surface.id === "nuxt");
-  const tools = {
-    compile: "@vue/compiler-sfc",
-    lint: "eslint-plugin-vue",
-    fmt: "Prettier",
-    check: "vue-tsc",
-    vite: "@vitejs/plugin-vue",
-    nuxt: "Nuxt compiler",
-  };
-  const rows = Object.entries(tools).map(([id, tool]) => {
-    const s = data.surfaces.find((surface) => surface.id === id);
-    return [
-      surfaceLabel(s, "en"),
-      s.files.toLocaleString("en-US"),
-      tool,
-      formatMs(getVariant(s, s.speedupBaselineId).medianMs),
-      formatMs(getVariant(s, s.vizeMaxId).medianMs),
-      diagnosticMismatch(s)
-        ? mismatchCell(s)
-        : `**${formatSpeedup(publishedRatio(s)).replace("x", "×")}**`,
-    ];
-  });
-  return [
-    "## Benchmarks",
-    provenance(data, "en"),
-    table(["Surface", "Files", "Existing tool", "Existing", "Vize", "Speedup"], rows),
-    ...(data.surfaces.some((s) => s.id === "vite-dev-start") ? [viteDevTable(data)] : []),
-    typecheckTable(data.surfaces.find((surface) => surface.id === "check")),
-    SNAPSHOT_LOCALES.en.note,
-    `Nuxt measures the entire build pipeline, not isolated SFC compilation. Most build work is shared by both variants. Its ratio is ${formatSpeedup(nuxt.primarySpeedup)}; a ratio below 1 means Vize was slower in this run.`,
-    "See the [Blacksmith benchmark snapshot](https://vizejs.dev/architecture/performance-blacksmith) for per-variant timings, diagnostic counts, rejected measurements and methodology.",
-    provenanceDetails(data, "en"),
-  ].join("\n\n");
-}
+export const readmeSection = shortReadmeBenchmark;
 
 export function snapshotPage(data, locale) {
   const t = SNAPSHOT_LOCALES[locale];

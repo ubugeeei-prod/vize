@@ -42,9 +42,7 @@ test("all published summary tables retain the measured Nuxt ratio", () => {
     );
   }
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
-  assert.ok(
-    readme.split("\n").some((line) => line.startsWith("| Nuxt build") && cell("×").test(line)),
-  );
+  assert.ok(readme.includes("[Full benchmarks](https://vizejs.dev/benchmarks)"));
 });
 
 test("staging evidence accepts equivalent shell spellings and notices omitted files", () => {

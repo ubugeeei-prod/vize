@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import type { BenchmarkSnapshot } from "../../tools/benchmarks/scripts/benchmark-types.ts";
+import {
+  homeBenchmarkAction,
+  heroBenchmarkSummary,
+  shortReadmeBenchmark,
+} from "../../tools/benchmarks/scripts/benchmark-frontpage.ts";
+import {
+  SHOWCASE_LOCALES,
+  type ShowcaseLocale,
+} from "../../tools/benchmarks/scripts/benchmark-showcase-locales.ts";
+
+const data = JSON.parse(
+  readFileSync(
+    new URL("../../tools/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
+    "utf8",
+  ),
+) as BenchmarkSnapshot;
+
+test("every home refresh preserves existing content and links a scoped recorded workload", () => {
+  for (const locale of Object.keys(SHOWCASE_LOCALES) as ShowcaseLocale[]) {
+    const prefix = locale === "en" ? "" : locale + "/";
+    const source = readFileSync(
+      new URL(`../../docs/content/${prefix}index.md`, import.meta.url),
+      "utf8",
+    );
+    const refreshed = homeBenchmarkAction(source, locale, data);
+    assert.equal(homeBenchmarkAction(refreshed, locale, data), refreshed);
+    assert.ok(refreshed.includes(`link: /${prefix}benchmarks.md#sfc-compile`));
+    assert.ok(refreshed.includes(heroBenchmarkSummary(data, locale)));
+    assert.equal(refreshed.split("\nfeatures:\n")[1], source.split("\nfeatures:\n")[1]);
+  }
+  const changed = structuredClone(data);
+  changed.surfaces.find((row) => row.id === "check")!.primarySpeedup = 999999;
+  assert.equal(heroBenchmarkSummary(changed, "en"), heroBenchmarkSummary(data, "en"));
+  assert.equal(shortReadmeBenchmark(changed), shortReadmeBenchmark(data));
+});

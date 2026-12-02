@@ -19,6 +19,14 @@ hero:
     - theme: alt
       text: Aire de jeux
       link: https://vizejs.dev/play
+    # benchmark:hero:start
+    - theme: alt
+      text: "Benchmarks"
+      link: /fr/benchmarks.md
+    - theme: alt
+      text: "Linux · 15,000 SFC · Vize max : 46.3× plus rapide, face à @vue/compiler-sfc (1T)"
+      link: /fr/benchmarks.md#sfc-compile
+    # benchmark:hero:end
 features:
   - title: Vite Plugin
     details: "Partez de l’intégration recommandée pour les applications Vue : compilation SFC native dans Vite avec une configuration partagée de Vize."
