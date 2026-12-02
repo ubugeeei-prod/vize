@@ -4,6 +4,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 
 root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
@@ -12,6 +13,22 @@ out.mkdir()
 source = root / 'measurement-source'
 subprocess.run(['git', 'clone', '--no-hardlinks', str(root / 'head'), str(source)], check=True, capture_output=True)
 receipt = {'driver': os.environ['GITHUB_SHA'], 'rustc': subprocess.check_output(['rustc', '-Vv'], text=True), 'roles': {}}
+oracle = pathlib.Path(os.environ['RUNNER_TEMP']) / 'patina-entity-vue-oracle'
+argv = ['npm', 'install', '--prefix', str(oracle), '--ignore-scripts', '--no-audit', '--no-fund', '--save-exact', '@vue/compiler-dom@3.5.35', '@vue/compiler-ssr@3.5.35']
+child = subprocess.run(argv, capture_output=True, text=True)
+(out / 'oracle-install.stdout.txt').write_text(child.stdout)
+(out / 'oracle-install.stderr.txt').write_text(child.stderr)
+assert child.returncode == 0, child.stderr[-8000:]
+generator = root / 'tools/benchmarks/scripts/patina-entity-vue-oracle.cjs'
+generated = out / 'independent-vue-reference.json'
+child = subprocess.run(['node', str(generator), str(generated)], env=dict(os.environ, VIZE_ENTITY_ORACLE_DIR=str(oracle)), capture_output=True, text=True)
+(out / 'oracle-generation.stdout.txt').write_text(child.stdout)
+(out / 'oracle-generation.stderr.txt').write_text(child.stderr)
+assert child.returncode == 0, child.stderr[-8000:]
+shutil.copy2(oracle / 'package-lock.json', out / 'oracle-package-lock.json')
+shutil.copy2(generator, out / generator.name)
+assert generated.read_bytes() == (root / 'head/davinci/vize_l4/tests/fixtures/complete-entities-vue-3.5.35.json').read_bytes(), 'independent pinned compiler fixture changed'
+receipt['oracle'] = {'node': subprocess.check_output(['node', '--version'], text=True).strip(), 'installArgv': argv, 'compiler': json.loads(generated.read_text())['compiler']}
 target = pathlib.Path(os.environ['RUNNER_TEMP']) / 'entity-correctness-target'
 test_name = 'linter::engine::standalone::tests::standalone_complete_named_expansions_preserve_packets'
 for role in ['before', 'head']:

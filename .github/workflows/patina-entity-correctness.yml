@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/patina-entity-correctness.yml
       - tools/benchmarks/scripts/patina-entity-correctness.py
+      - tools/benchmarks/scripts/patina-entity-vue-oracle.cjs
   workflow_dispatch:
     inputs:
       before_sha:
@@ -28,11 +29,13 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { ref: "${{ inputs.before_sha || 'b5810224a80936007be1e16217e2585d0fab0d58' }}", path: before }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: "${{ inputs.head_sha || 'e10f7a2dd7ebec9d68ce7c1830b45de32f3d2e9c' }}", path: head, fetch-depth: 0 }
+        with: { ref: "${{ inputs.head_sha || '04d8380fb9dad6744146bc7fa3812eb505de7234' }}", path: head, fetch-depth: 0 }
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
       - uses: ./head/.github/actions/setup-wild-http-recovery
         with: { wild-version: '0.9.0' }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with: { node-version: '24.14.0', package-manager-cache: false }
       - name: Prove prior packet failure and complete canonical expansions
         run: python3 tools/benchmarks/scripts/patina-entity-correctness.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
