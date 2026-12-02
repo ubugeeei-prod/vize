@@ -142,7 +142,7 @@ fn public_join_checks_physical_buffer_and_block_not_descriptor_allocation_identi
     // A genuine style observation over the same allocation but a different
     // physical root extent cannot borrow this original completed File.
     let end = source.find("<!--whole-->").unwrap();
-    let subroot = &source[..end];
+    let subroot = source.get(..end).unwrap();
     let wrong = Vue.observe_descriptor(&arena, subroot, options());
     let wrong_syntax = syntax(&wrong);
     assert_eq!(
@@ -191,7 +191,7 @@ fn unsupported_css_retains_real_tokens_or_parser_error_without_partial_template(
         ".a:empty{color:red",
     ] {
         let arena = Allocator::default();
-        let source = std::format!("<template><p/></template><style scoped>{css}</style>");
+        let source = vize_l0::cstr!("<template><p/></template><style scoped>{css}</style>");
         let owner = lower_selected_scoped_sfc_native(&arena, &source, options());
         assert!(owner.admitted().is_none(), "{css}");
         assert!(owner.original().template().is_none(), "{css}");
@@ -228,7 +228,7 @@ fn unsupported_envelope_profiles_keep_descriptor_without_fabricating_css() {
         "<style scoped>.a:empty{}</style><script>export default {};</script>",
     ] {
         let arena = Allocator::default();
-        let source = std::format!("<template><p/></template>{suffix}");
+        let source = vize_l0::cstr!("<template><p/></template>{suffix}");
         let owner = lower_selected_scoped_sfc_native(&arena, &source, options());
         assert!(owner.admitted().is_none(), "{suffix}");
         assert!(owner.style_syntax().is_none(), "{suffix}");
@@ -305,7 +305,7 @@ fn old_scriptless_setup_and_authored_style_gates_remain_intact() {
     assert!(setup.admitted().is_none());
     assert_eq!(setup.original().issues()[0].kind, LowerKind::Style);
     for attr in ["style='color:red'"] {
-        let source = std::format!(
+        let source = vize_l0::cstr!(
             "<template><p {attr}/></template><style scoped>.a:empty{{color:red}}</style>"
         );
         let owner: NativeSelectedScopedSfcObservation<'_> =

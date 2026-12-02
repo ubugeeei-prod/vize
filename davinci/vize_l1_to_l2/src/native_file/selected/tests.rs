@@ -152,7 +152,7 @@ fn every_script_role_and_style_sibling_is_refused_before_template_admission() {
     ] {
         let arena = Allocator::default();
         let source =
-            std::format!("<template><button @click='var unused=$event;'/></template>{suffix}");
+            vize_l0::cstr!("<template><button @click='var unused=$event;'/></template>{suffix}");
         let observation = lower_selected_sfc_native(&arena, &source, options());
         assert!(observation.admitted().is_none());
         assert!(observation.template().is_none());
@@ -225,7 +225,7 @@ fn original_refused_handler_syntax_and_late_header_inputs_remain_owned() {
         ("var unused=$event;", ":id='bad'", false),
     ] {
         let arena = Allocator::default();
-        let source = std::format!("<template><button @click='{body}' {tail}/></template>");
+        let source = vize_l0::cstr!("<template><button @click='{body}' {tail}/></template>");
         let observation = lower_selected_sfc_native(&arena, &source, options());
         assert!(observation.admitted().is_none());
         assert!(matches!(observation.issues()[0].kind, Kind::Template(_)));

@@ -206,7 +206,10 @@ mod tests {
         );
         assert_eq!(cstr!("{tree:?}"), before);
         let root = "prefix<slot v-pre></slot>";
-        let block = SourceRoot::new(root).unwrap().block(&root[6..], 6).unwrap();
+        let block = SourceRoot::new(root)
+            .unwrap()
+            .block(root.get(6..).unwrap(), 6)
+            .unwrap();
         let (tree, errors) = vize_l1::markup::parse(&arena, block.source());
         let before = cstr!("{tree:?}");
         assert_eq!(

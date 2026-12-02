@@ -106,7 +106,7 @@ fn native_retained_expressions_keep_full_facts_and_exact_authored_ranges() {
                         _ => None,
                     };
                     if let Some(vize_l2::expr::ExprRef::Js(js)) = expression {
-                        let syntax = &lowered.embeds.get(retained).unwrap().syntax;
+                        let syntax = &lowered.embeds[retained].syntax;
                         assert!(core::ptr::eq(js.ast, syntax.expression().unwrap()));
                         assert!(js.matches_authored_source(&source));
                         retained += 1;

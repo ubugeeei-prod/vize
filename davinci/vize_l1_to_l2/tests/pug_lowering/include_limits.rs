@@ -6,10 +6,16 @@ struct Branching {
     reads: usize,
 }
 
+impl Branching {
+    fn assert_read_budget(&self) {
+        assert!(self.reads <= 4096, "acyclic graph exceeded the load budget");
+    }
+}
+
 impl PugIncludes for Branching {
     fn read(&mut self, _from: &str, path: &str) -> Result<(String, String), String> {
         self.reads += 1;
-        assert!(self.reads <= 4096, "acyclic graph exceeded the load budget");
+        self.assert_read_budget();
         let depth = path
             .trim_end_matches(".pug")
             .parse::<usize>()
