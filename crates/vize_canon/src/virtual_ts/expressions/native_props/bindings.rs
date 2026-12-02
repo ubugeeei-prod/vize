@@ -11,7 +11,7 @@ use vize_relief::{
 
 pub(crate) fn collect_native_prop_bindings(
     root: Option<&RootNode<'_>>,
-    usages: &[vize_croquis::analysis::ComponentUsage],
+    summary: &vize_croquis::Croquis,
     enabled: bool,
 ) -> NativePropBindings {
     let mut bindings = NativePropBindings::default();
@@ -19,8 +19,10 @@ pub(crate) fn collect_native_prop_bindings(
         return bindings;
     };
     let targets = ComponentTargets {
-        usages,
+        summary,
+        usages: vize_croquis::facts::component_usage_slice(summary),
         by_start: OnceCell::new(),
+        vnode_type: OnceCell::new(),
     };
     for child in &root.children {
         collect_child_bindings(child, &mut bindings, &targets);
@@ -139,7 +141,7 @@ fn collect_element_bindings(
                                 }))
                                 .then(|| targets.name(element.loc.span.start))
                                 .flatten()
-                                .map(Into::into),
+                                .map(|target| (target.into(), targets.vnode_type.get_or_init(|| super::component_keys::vnode_type_name(targets.summary)).clone())),
                         },
                         name_start: argument.loc.span.start,
                         name_end: argument.loc.span.end,
@@ -156,6 +158,8 @@ fn collect_element_bindings(
 /// Index only a file that actually binds a dynamic component key. Repeated
 /// keys must not rescan every component usage and introduce quadratic work.
 struct ComponentTargets<'a> {
+    summary: &'a vize_croquis::Croquis,
+    vnode_type: OnceCell<vize_carton::String>,
     usages: &'a [vize_croquis::analysis::ComponentUsage],
     by_start: OnceCell<FxHashMap<u32, &'a str>>,
 }

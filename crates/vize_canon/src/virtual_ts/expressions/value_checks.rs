@@ -106,7 +106,7 @@ impl TemplateValueCheckTables {
             ),
             native_props: collect_native_prop_bindings(
                 options.template_ast,
-                vize_croquis::facts::component_usage_slice(summary),
+                summary,
                 options.check_options.check_props && !legacy_vue2,
             ),
             directive_values: crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
@@ -128,6 +128,12 @@ impl TemplateValueCheckTables {
                 && options.check_options.check_template_bindings
                 && !legacy_vue2,
         }
+    }
+
+    pub(crate) fn needs_key_vnode_import(&self) -> bool {
+        self.native_props
+            .values()
+            .any(|binding| binding.dynamic_key_target().is_some())
     }
 
     pub(crate) fn emit_valueless_directives(

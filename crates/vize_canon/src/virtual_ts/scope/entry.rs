@@ -16,9 +16,9 @@ pub(crate) fn generate_scope_closures(
     template_binding_access: &TemplateBindingAccess,
     template_offset: u32,
     (options, parses): (ScopeGenerationOptions<'_, '_>, Option<&ScriptParses<'_>>),
-) {
+) -> bool {
     let template = options.template_ast.map(|root| root.source);
-    emit_scope_closures(
+    let needs_key_vnode_import = emit_scope_closures(
         ts,
         mappings,
         semantic_links,
@@ -33,4 +33,5 @@ pub(crate) fn generate_scope_closures(
         template,
         template_offset,
     );
+    needs_key_vnode_import
 }

@@ -67638,6 +67638,16 @@
           "path": "component-key-vnode-targets-20261202/tsconfig.json.txt",
           "sha256": "97fe2cd88a02b6ee5680212cba048feac1cb807d26fd4a5ef3c2dede7874117e",
           "role": "regression-configuration"
+        },
+        {
+          "path": "component-key-vnode-targets-20261202/Shim.vue.txt",
+          "sha256": "ac0d76c27910c8f7b5e3866a5930c22a4e6bfc356dc0cdcf7243c9aa68fc8b05",
+          "role": "missing-vnode-constructor-control"
+        },
+        {
+          "path": "component-key-vnode-targets-20261202/VueWithoutVNode.d.ts.txt",
+          "sha256": "c8600e76b2d453e2fb032cf1a656e8547a836cb4f390cdaa5365d27be7df4ea8",
+          "role": "supported-vue-shim-without-optional-vnode-type"
         }
       ],
       "dialectCoverage": {
@@ -67651,7 +67661,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "vnode_dynamic_targets_do_not_add_component_key_errors: pinned constructor and dynamic VNode keys, scoped v-for target aliases, and invalid key member reads; component_key_property_name_maps_to_the_authored_key checks the generated property source anchor."
+            "selector": "vnode_dynamic_targets_do_not_add_component_key_errors: pinned constructor and dynamic VNode keys, scoped v-for target aliases, and invalid key member reads; component_key_property_name_maps_to_the_authored_key checks the diagnostic-only source anchor; missing_vnode_type_keeps_dynamic_constructor_key_checks preserves the complete constructor-key vectors under both exactOptionalPropertyTypes settings when only the optional public VNode type is absent."
           }
         ]
       }
