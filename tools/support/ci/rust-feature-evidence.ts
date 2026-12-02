@@ -10,7 +10,7 @@ export function assertRustFeatureTestEvidence(
     throw new Error("Rust feature command must report one nonzero successful harness");
   const passed = Number(summaries[0]![1]);
   const successes = new Set(
-    [...output.matchAll(/^test (.+) \.\.\. ok$/gmu)].map((match) => match[1]!),
+    [...output.matchAll(/^test (.+?)(?: - should panic)? \.\.\. ok$/gmu)].map((match) => match[1]!),
   );
   if (passed < requiredTests.length || passed !== successes.size)
     throw new Error("Rust feature harness count disagrees with named successes");

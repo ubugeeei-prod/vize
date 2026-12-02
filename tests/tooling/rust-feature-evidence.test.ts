@@ -19,6 +19,14 @@ test("moved feature tests require their actual named harness successes", () => {
   );
 });
 
+test("a genuine should-panic success retains the declared test identity", () => {
+  const output = complete.replace(
+    "test moved::namespace_case ... ok",
+    "test moved::namespace_case - should panic ... ok",
+  );
+  assert.doesNotThrow(() => assertRustFeatureTestEvidence(output, required));
+});
+
 for (const [label, output] of [
   ["zero tests", "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;"],
   ["a missing moved name", complete.replace("moved::namespace_case ... ok", "unrelated ... ok")],
