@@ -53,10 +53,16 @@ pub enum OpKind {
     NextRef,
     SetChildValue,
     RenderExpr,
+    EvaluateCallee,
+    SlotProbeLate,
+    SlotProbeOnce,
+    RenderSlotProbeOnce,
+    DefaultSlotValue,
+    SlotObjectProperties,
 }
 
 impl OpKind {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 24] = [
         Self::SetProp,
         Self::SetDynamicProps,
         Self::SetText,
@@ -75,6 +81,12 @@ impl OpKind {
         Self::NextRef,
         Self::SetChildValue,
         Self::RenderExpr,
+        Self::EvaluateCallee,
+        Self::SlotProbeLate,
+        Self::SlotProbeOnce,
+        Self::RenderSlotProbeOnce,
+        Self::DefaultSlotValue,
+        Self::SlotObjectProperties,
     ];
 
     #[cfg(not(creusot))]
@@ -99,6 +111,12 @@ impl OpKind {
             "l3.next-ref" => Self::NextRef,
             "l3.set-child-value" => Self::SetChildValue,
             "l3.render-expr" => Self::RenderExpr,
+            "l3.evaluate-callee" => Self::EvaluateCallee,
+            "l3.slot-probe-late" => Self::SlotProbeLate,
+            "l3.slot-probe-once" => Self::SlotProbeOnce,
+            "l3.render-slot-probe-once" => Self::RenderSlotProbeOnce,
+            "l3.default-slot-value" => Self::DefaultSlotValue,
+            "l3.slot-object-properties" => Self::SlotObjectProperties,
             _ => return None,
         })
     }

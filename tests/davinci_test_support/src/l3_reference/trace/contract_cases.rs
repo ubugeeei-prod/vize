@@ -64,10 +64,8 @@ fn appended_kinds_parse_in_stable_order_after_the_original_eighteen() {
     use crate::l3_reference::program::OpKind;
     let packet = include_str!("fixtures/original-kinds.folio");
     let original = folio::parse_program(packet).unwrap();
-    assert_eq!(
-        &OpKind::ALL[..18],
-        original.ops.iter().map(|op| op.kind).collect::<Vec<_>>()
-    );
+    let original_kinds = original.ops.iter().map(|op| op.kind).collect::<Vec<_>>();
+    assert_eq!(&OpKind::ALL[..18], original_kinds.as_slice());
     assert_eq!(
         &OpKind::ALL[18..],
         [

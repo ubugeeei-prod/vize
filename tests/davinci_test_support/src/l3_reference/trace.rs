@@ -8,6 +8,9 @@ use creusot_std::prelude::*;
 
 use super::program::{Op, OpKind, Program};
 
+#[cfg(not(creusot))]
+pub mod uses;
+
 #[cfg(all(test, not(creusot)))]
 mod contract_cases;
 #[cfg(all(test, not(creusot)))]
@@ -73,6 +76,12 @@ fn vdom(kind: OpKind) -> &'static str {
         OpKind::NextRef => "next-ref",
         OpKind::SetChildValue => "normalize-child-value",
         OpKind::RenderExpr => "evaluate-render-expression",
+        OpKind::EvaluateCallee => "evaluate-component-callee",
+        OpKind::SlotProbeLate => "slot-probe-late",
+        OpKind::SlotProbeOnce => "slot-probe-once",
+        OpKind::RenderSlotProbeOnce => "render-slot-probe-once",
+        OpKind::DefaultSlotValue => "default-slot-value",
+        OpKind::SlotObjectProperties => "slot-object-properties",
     }
 }
 
@@ -96,6 +105,12 @@ fn vapor(kind: OpKind) -> &'static str {
         OpKind::NextRef => "next-ref",
         OpKind::SetChildValue => "child-value-effect",
         OpKind::RenderExpr => "render-expression-effect",
+        OpKind::EvaluateCallee => "component-callee-effect",
+        OpKind::SlotProbeLate => "slot-probe-late-effect",
+        OpKind::SlotProbeOnce => "slot-probe-once-effect",
+        OpKind::RenderSlotProbeOnce => "render-slot-probe-once-effect",
+        OpKind::DefaultSlotValue => "default-slot-value-effect",
+        OpKind::SlotObjectProperties => "slot-object-properties-effect",
     }
 }
 

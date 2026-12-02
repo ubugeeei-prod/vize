@@ -5,7 +5,7 @@ Impeto owns the flat operation stream, explicit regions, state edges, effect
 scopes, and the decisions that DOM, VDOM, Vapor, and SSR must not rediscover in
 separate emitters.
 
-This page is the human reference for the 17 stable operation mnemonics. The
+This page is the human reference for the 24 stable operation mnemonics. The
 normative executable companion is the independent Rust reference in
 `tests/davinci_test_support/src/l3_reference/`, which
 parses the same L3 Folio text and records the first VDOM/Vapor trace labels.
@@ -39,26 +39,32 @@ for fact/schedule edges that are not DOM order.
 
 ## Operation Semantics
 
-| mnemonic               | source meaning                                                       | VDOM trace              | Vapor trace            | notes                                                                                          |
-| ---------------------- | -------------------------------------------------------------------- | ----------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
-| `l3.set-prop`          | Assign one named property, attribute, model channel, or sync target. | `patch-prop`            | `assign-prop`          | Usually dynamic; `v-model` and `vue.sync` lower here until a later pass specializes them.      |
-| `l3.set-dynamic-props` | Assign an object-shaped property bag or other dynamic prop group.    | `patch-dynamic-props`   | `assign-dynamic-props` | Covers argument-less `v-bind` and CSS-bind carrier facts in the first lowering slice.          |
-| `l3.set-text`          | Set literal text, interpolation text, or `v-text` output.            | `set-text`              | `text-effect`          | Literal L2 text can stay effectless; interpolation and `v-text` are dynamic.                   |
-| `l3.set-event`         | Attach an event listener and its modifiers/options.                  | `patch-event`           | `listen`               | The op records listener placement; later passes may split handler shape decisions into facts.  |
-| `l3.set-html`          | Assign trusted raw HTML from `v-html`.                               | `set-html`              | `html-effect`          | Always a dynamic sink unless a future verifier proves a static authored value.                 |
-| `l3.set-template-ref`  | Publish a template ref binding for backend materialization.          | `set-template-ref`      | `template-ref`         | Reserved in the op family before the lowering path starts emitting it directly.                |
-| `l3.insert-node`       | Materialize a host node in the current region.                       | `create-element`        | `create-node`          | Used for elements and comments in the first L2 to L3 lowering slice.                           |
-| `l3.prepend-node`      | Materialize a host node before the current insertion point.          | `prepend-node`          | `prepend-node`         | Reserved for anchor-sensitive insertion decisions.                                             |
-| `l3.directive`         | Apply a Vue runtime directive or directive-like marker.              | `apply-directive`       | `directive-effect`     | Covers generic directives plus `v-once`, `v-memo`, `v-show`, and `v-cloak` in the first slice. |
-| `l3.if`                | Select one conditional child region.                                 | `branch`                | `conditional-effect`   | Owns one region per branch; dynamic partition propagates into branch children.                 |
-| `l3.for`               | Iterate a child region for a source collection.                      | `iterate`               | `list-effect`          | Owns the repeated region; keyed and unkeyed update laws are P3-11 work.                        |
-| `l3.create-component`  | Create a component boundary and pass its props, events, and slots.   | `create-component`      | `component-effect`     | Component children inherit dynamic partition in the first lowering slice.                      |
-| `l3.slot-outlet`       | Render or describe a slot outlet/scope bridge.                       | `render-slot`           | `slot-effect`          | Used for L2 slots and slot-scope binding records.                                              |
-| `l3.get-text-child`    | Resolve an existing text child reference.                            | `get-text-child`        | `get-text-child`       | Structural reference op; it should not invent dynamic work by itself.                          |
-| `l3.child-ref`         | Resolve the first child anchor/reference for a region owner.         | `child-ref`             | `child-ref`            | Structural reference op used by backend scheduling and insertion.                              |
-| `l3.next-ref`          | Resolve the next sibling anchor/reference.                           | `next-ref`              | `next-ref`             | Structural reference op used when stable insertion points matter.                              |
-| `l3.set-child-value`   | Normalize an opaque JSX child value through the owning backend.      | `normalize-child-value` | `child-value-effect`   | Appended stable tag 16; existing tags 0 through 15 keep their original meaning.                |
-| `l3.render-expr`       | Evaluate retained host syntax with exclusively owned lazy render regions. | `evaluate-render-expression` | `render-expression-effect` | Appended stable tag 17. Each replacement region has its own effect order; outer continuation depends on the host. Runtime target support remains explicitly qualified per backend. |
+| mnemonic                    | source meaning                                                            | VDOM trace                   | Vapor trace                     | notes                                                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------- | ---------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `l3.set-prop`               | Assign one named property, attribute, model channel, or sync target.      | `patch-prop`                 | `assign-prop`                   | Usually dynamic; `v-model` and `vue.sync` lower here until a later pass specializes them.                                                                                          |
+| `l3.set-dynamic-props`      | Assign an object-shaped property bag or other dynamic prop group.         | `patch-dynamic-props`        | `assign-dynamic-props`          | Covers argument-less `v-bind` and CSS-bind carrier facts in the first lowering slice.                                                                                              |
+| `l3.set-text`               | Set literal text, interpolation text, or `v-text` output.                 | `set-text`                   | `text-effect`                   | Literal L2 text can stay effectless; interpolation and `v-text` are dynamic.                                                                                                       |
+| `l3.set-event`              | Attach an event listener and its modifiers/options.                       | `patch-event`                | `listen`                        | The op records listener placement; later passes may split handler shape decisions into facts.                                                                                      |
+| `l3.set-html`               | Assign trusted raw HTML from `v-html`.                                    | `set-html`                   | `html-effect`                   | Always a dynamic sink unless a future verifier proves a static authored value.                                                                                                     |
+| `l3.set-template-ref`       | Publish a template ref binding for backend materialization.               | `set-template-ref`           | `template-ref`                  | Reserved in the op family before the lowering path starts emitting it directly.                                                                                                    |
+| `l3.insert-node`            | Materialize a host node in the current region.                            | `create-element`             | `create-node`                   | Used for elements and comments in the first L2 to L3 lowering slice.                                                                                                               |
+| `l3.prepend-node`           | Materialize a host node before the current insertion point.               | `prepend-node`               | `prepend-node`                  | Reserved for anchor-sensitive insertion decisions.                                                                                                                                 |
+| `l3.directive`              | Apply a Vue runtime directive or directive-like marker.                   | `apply-directive`            | `directive-effect`              | Covers generic directives plus `v-once`, `v-memo`, `v-show`, and `v-cloak` in the first slice.                                                                                     |
+| `l3.if`                     | Select one conditional child region.                                      | `branch`                     | `conditional-effect`            | Owns one region per branch; dynamic partition propagates into branch children.                                                                                                     |
+| `l3.for`                    | Iterate a child region for a source collection.                           | `iterate`                    | `list-effect`                   | Owns the repeated region; keyed and unkeyed update laws are P3-11 work.                                                                                                            |
+| `l3.create-component`       | Create a component boundary and pass its props, events, and slots.        | `create-component`           | `component-effect`              | Component children inherit dynamic partition in the first lowering slice.                                                                                                          |
+| `l3.slot-outlet`            | Render or describe a slot outlet/scope bridge.                            | `render-slot`                | `slot-effect`                   | Used for L2 slots and slot-scope binding records.                                                                                                                                  |
+| `l3.get-text-child`         | Resolve an existing text child reference.                                 | `get-text-child`             | `get-text-child`                | Structural reference op; it should not invent dynamic work by itself.                                                                                                              |
+| `l3.child-ref`              | Resolve the first child anchor/reference for a region owner.              | `child-ref`                  | `child-ref`                     | Structural reference op used by backend scheduling and insertion.                                                                                                                  |
+| `l3.next-ref`               | Resolve the next sibling anchor/reference.                                | `next-ref`                   | `next-ref`                      | Structural reference op used when stable insertion points matter.                                                                                                                  |
+| `l3.set-child-value`        | Normalize an opaque JSX child value through the owning backend.           | `normalize-child-value`      | `child-value-effect`            | Appended stable tag 16; existing tags 0 through 15 keep their original meaning.                                                                                                    |
+| `l3.render-expr`            | Evaluate retained host syntax with exclusively owned lazy render regions. | `evaluate-render-expression` | `render-expression-effect`      | Appended stable tag 17. Each replacement region has its own effect order; outer continuation depends on the host. Runtime target support remains explicitly qualified per backend. |
+| `l3.evaluate-callee`        | Evaluate the original direct component value before authored props.       | `evaluate-component-callee`  | `component-callee-effect`       | Appended stable tag 18. Always dynamic; retains its own operand and target owner, without asset lookup or a synthetic `is` property.                                               |
+| `l3.slot-probe-late`        | Probe the current value and retain later reads for a non-slot default.    | `slot-probe-late`            | `slot-probe-late-effect`        | Appended stable tag 19. A forwarded slot value is read again in the true arm; a fallback reads the original binding on every invocation.                                           |
+| `l3.slot-probe-once`        | Evaluate one operand once, probe it and capture its resulting identity.   | `slot-probe-once`            | `slot-probe-once-effect`        | Appended stable tag 20. A fallback returns the captured value on every invocation without evaluating the original call again.                                                      |
+| `l3.render-slot-probe-once` | Evaluate retained host syntax once, then apply the captured slot probe.   | `render-slot-probe-once`     | `render-slot-probe-once-effect` | Appended stable tag 21. Owned regions execute only where the original host invokes them; the original receiver, arguments and return control remain authoritative.                 |
+| `l3.default-slot-value`     | Preserve the whole original function value as the default slot.           | `default-slot-value`         | `default-slot-value-effect`     | Appended stable tag 22. No extraction, eager function-body call or replacement function; zero render regions is valid.                                                             |
+| `l3.slot-object-properties` | Define the original object property sequence in the final slots object.   | `slot-object-properties`     | `slot-object-properties-effect` | Appended stable tag 23. Retains computed keys, spreads, methods and accessors in order, without spreading a separately constructed object; zero render regions is valid.           |
 
 The VDOM and Vapor labels above are intentionally small observations, not code
 generation byte strings. They are the trace vocabulary used by the independent
@@ -70,39 +76,98 @@ the Native client VDOM producer. It does not replace template interpolation or
 `v-text`. The labels describe the symbolic reference trace; they do not grant
 runtime admission to a backend or qualify the separate Vapor reference conflict.
 
+### Original Values and Slot Uses
+
+Tags 18 through 23 add distinct use contracts; tags 0 through 17 and their
+trace bytes retain their meaning. A direct callee attachment occupies the page
+position immediately after its component owner and before authored bindings.
+The `create-component` record is the assembly header in this graph order:
+its observation does not mean runtime creation precedes callee evaluation.
+The runtime call evaluates the direct value, then props, then children, and
+only then consumes those arguments. A thrown callee prevents later arguments
+from being evaluated. All authored props, including `is`, remain separate.
+
+The component's `component-resolution` and `component-children` literal operands
+carry the explicit resolution and slots/array policy. Resolved asset names and
+runtime Fragment values are distinct from legacy asset spelling; a consumer
+must not reconstruct either policy from a name or reinterpret authored props
+as a direct callee. These operands describe current neutral data, not original
+source custody or native-admission authority.
+
+A late probe preserves the original read expression. When the probe identifies
+a slot value, the conditional's true arm reads that expression again; otherwise
+each default invocation reads it later. A once probe captures the original
+expression's value before probing and reuses that same value. The retained-call
+variant places that capture around the original host result, without moving
+its argument into a new lexical scope. The owning producer selects these
+distinct roles; L3 and L4 do not classify source syntax to choose between them.
+
+Retained function and object forms preserve their whole authored expression.
+An original function body runs only when its caller invokes it, retaining its
+identity, receiver, arguments and array return. Object properties are defined
+directly in the final slots object after any generated implicit default;
+deferred default children remain unread until invoked. Installing an accessor
+does not invoke its getter. Later properties can
+override the generated default without reading that default. Region existence
+does not imply region execution: an original host can skip or repeat a region.
+Each region starts its own effect chain; the outer continuation follows the
+host operation rather than the last operation inside a replacement region.
+
+The independent `trace/uses.rs` model checks original-value timing, forwarded
+identities and accessor installation with mutation and repeated-invocation
+controls. Its values are bounded symbolic identities, not a JavaScript engine.
+The flat trace still records one vocabulary observation per graph op, not the
+number or timing of runtime region invocations. Neither the symbolic trace nor
+these controls establish backend runtime support, source completeness or new
+formal proof results; the separate pinned Babel/Vue reference packets and
+mounted candidate comparisons remain required.
+
 ## L2 Lowering Commitments
 
 The first L2 to L3 bridge emits `built` programs. L3 op ids follow L2 page
-order: owner op, attached bindings, then owned child regions. Every lowered op
+order: owner op, a direct callee attachment when present, attached bindings,
+then owned child regions. Every lowered op
 also receives a partition fact beside the program, so SSR and later thin paths
 can read canonical partition decisions without traversing L3 ops.
 
-| L2 form                                                        | Impeto op              |
-| -------------------------------------------------------------- | ---------------------- |
-| Element                                                        | `l3.insert-node`       |
-| Component                                                      | `l3.create-component`  |
-| Text                                                           | `l3.set-text`          |
-| Interpolation                                                  | `l3.set-text`          |
-| ChildValue                                                     | `l3.set-child-value`   |
-| Comment                                                        | `l3.insert-node`       |
-| If                                                             | `l3.if`                |
-| For                                                            | `l3.for`               |
-| Slot                                                           | `l3.slot-outlet`       |
-| Named `v-bind`                                                 | `l3.set-prop`          |
-| Argument-less `v-bind`                                         | `l3.set-dynamic-props` |
-| `v-on`                                                         | `l3.set-event`         |
-| `v-model` / `vue.sync`                                         | `l3.set-prop`          |
-| Slot content/scope binding                                     | `l3.slot-outlet`       |
-| Generic directive / `v-once` / `v-memo` / `v-show` / `v-cloak` | `l3.directive`         |
-| CSS bind carrier                                               | `l3.set-dynamic-props` |
-| `v-html`                                                       | `l3.set-html`          |
-| `v-text`                                                       | `l3.set-text`          |
+| L2 form                                                        | Impeto op                   |
+| -------------------------------------------------------------- | --------------------------- |
+| Element                                                        | `l3.insert-node`            |
+| Component                                                      | `l3.create-component`       |
+| Text                                                           | `l3.set-text`               |
+| Interpolation                                                  | `l3.set-text`               |
+| ChildValue                                                     | `l3.set-child-value`        |
+| RenderExpr                                                     | `l3.render-expr`            |
+| Direct component callee attachment                             | `l3.evaluate-callee`        |
+| SlotProbeLate                                                  | `l3.slot-probe-late`        |
+| SlotProbeOnce                                                  | `l3.slot-probe-once`        |
+| RenderSlotProbeOnce                                            | `l3.render-slot-probe-once` |
+| DefaultSlotValue                                               | `l3.default-slot-value`     |
+| SlotObjectProperties                                           | `l3.slot-object-properties` |
+| Comment                                                        | `l3.insert-node`            |
+| If                                                             | `l3.if`                     |
+| For                                                            | `l3.for`                    |
+| Slot                                                           | `l3.slot-outlet`            |
+| Named `v-bind`                                                 | `l3.set-prop`               |
+| Argument-less `v-bind`                                         | `l3.set-dynamic-props`      |
+| `v-on`                                                         | `l3.set-event`              |
+| `v-model` / `vue.sync`                                         | `l3.set-prop`               |
+| Slot content/scope binding                                     | `l3.slot-outlet`            |
+| Generic directive / `v-once` / `v-memo` / `v-show` / `v-cloak` | `l3.directive`              |
+| CSS bind carrier                                               | `l3.set-dynamic-props`      |
+| `v-html`                                                       | `l3.set-html`               |
+| `v-text`                                                       | `l3.set-text`               |
 
 Dynamic partition creates an effect scope and an `effect-order` edge from the
 previous dynamic op. Static partition leaves the op effectless. This is only the
 initial lowering discipline; P3-10 extraction and later scheduling must either
 prove the exported partition is preserved or rerun validation before consumers
 read it.
+
+The callee attachment and all six retained/probe use kinds (including
+`render-expr`) remain dynamic even for a pure or literal operand. Lazily owned
+regions preserve their dynamic barrier; purity alone cannot turn a callback's
+VNode production into speculative hoist or cache work.
 
 ## Placement Alternatives
 
