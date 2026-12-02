@@ -8,12 +8,19 @@ import { fileURLToPath } from "node:url";
 import { cargoArtifacts, copyExecutable, executableArtifact, sha256 } from "./patina-profile-support.ts";
 
 const BASE = "609a688ae09c01a52a3c2ffa22c2acef742691d1";
-const HEAD = "e8715badeda9000c2f8fa423927e0b1e960e72a6";
-const HEAD_TREE = "6d76811c74a852e12b4688dc0b66b9a32d6ec4d0";
+const HEAD = "7301c447d38f26f23e6f5d7c78c8d3c59114fa26";
+const HEAD_TREE = "3557e545e461f02ffb0ff83ff2cfe3e4f30d8b53";
+const MECHANICAL_PARENT = "e8715badeda9000c2f8fa423927e0b1e960e72a6";
+const MECHANICAL_IMPORT_FILES = [
+  "davinci/vize_l0/tests/fact_demand/main.rs",
+  "davinci/vize_l1_to_l2/tests/cfg_fact_group.rs",
+  "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+] as const;
 const ALLOWED = [
   "davinci/vize_l0/src/js_string.rs",
   "davinci/vize_l0/src/js_string/tests.rs",
   "davinci/vize_l0/tests/expression_guard_right_associative.rs",
+  "davinci/vize_l0/tests/fact_demand/main.rs",
   "davinci/vize_l0/tests/hash_domains.rs",
   "davinci/vize_l0/tests/profile_allocation_thread_law.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx.rs",
@@ -24,6 +31,7 @@ const ALLOWED = [
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/string_literal/tests.rs",
   "davinci/vize_l1_to_l2/tests/attribute_name_roundtrip.rs",
   "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs",
+  "davinci/vize_l1_to_l2/tests/cfg_fact_group.rs",
   "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
   "davinci/vize_l1_to_l2/tests/emit_comments.rs",
   "davinci/vize_l1_to_l2/tests/emit_prop_line_comments.rs",
@@ -557,7 +565,19 @@ async function main(): Promise<void> {
     writeJson(join(out, "unchanged-locks.json"), locksAfter);
     writeJson(join(out, "unchanged-cargo-manifests.json"), manifestsAfter);
     const changed = git("changed-paths", ["diff", "--no-renames", "--name-only", "-z", BASE, HEAD]).split("\0").filter(Boolean).sort();
-    assert.deepEqual(changed, [...ALLOWED].sort(), "product diff escaped the 21 reviewed paths");
+    assert.deepEqual(changed, [...ALLOWED].sort(), "product diff escaped the 23 reviewed paths");
+    git("mechanical-parent-ancestor", ["merge-base", "--is-ancestor", MECHANICAL_PARENT, HEAD]);
+    const mechanicalChanges = git("mechanical-import-paths", ["diff", "--name-only", "-z", MECHANICAL_PARENT, HEAD]).split("\0").filter(Boolean).sort();
+    assert.deepEqual(mechanicalChanges, [...MECHANICAL_IMPORT_FILES].sort());
+    receipt.mechanicalImportRepair = MECHANICAL_IMPORT_FILES.map((path, index) => {
+      const original = git(`mechanical-import-source-${index}`, ["show", `${MECHANICAL_PARENT}:${path}`]);
+      const actual = readText(join(source, path));
+      const originalTests = rustTests(original), actualTests = rustTests(actual);
+      assert.deepEqual(actualTests, originalTests, `mechanical import repair changed a test body/attribute: ${path}`);
+      const literals = rustLex(original).literals;
+      assert.deepEqual(rustLex(actual).literals, literals, `mechanical import repair changed literal tokens: ${path}`);
+      return { path, parent: MECHANICAL_PARENT, tests: testDeclarations(actualTests), testBodySha256: sha256(JSON.stringify(actualTests)), literalTokensSha256: sha256(JSON.stringify(literals)) };
+    });
     writeFileSync(join(out, "product.patch"), git("product-diff", ["diff", "--binary", "--no-renames", BASE, HEAD, "--", ...ALLOWED]));
     const indexDirectory = mkdtempSync(join(out, `${phase}-inverse-index-`));
     const indexFile = join(indexDirectory, "index");
