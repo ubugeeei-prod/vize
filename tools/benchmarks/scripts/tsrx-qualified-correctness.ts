@@ -39,6 +39,7 @@ const expected = [
   "crates/vize/src/commands/build/runner/compile/tsrx.rs",
   "davinci/vize_l4/src/lang/tsrx/component.rs",
   "davinci/vize_l4/src/lang/tsrx/dom.rs",
+  "davinci/vize_l4/src/lang/tsrx/names.rs",
   "davinci/vize_l4/src/lang/tsrx/props.rs",
   "davinci/vize_l4/src/lang/tsrx/tests.rs",
   "davinci/vize_l4/src/targets/dom/artifact/vfor/host.rs",
@@ -73,17 +74,22 @@ for (const role of ["base", "head", "driver"]) {
 }
 assert.equal(sources.base.sha, "609a688ae09c01a52a3c2ffa22c2acef742691d1");
 assert.equal(sources.base.tree, "f3acb5eab85933160eafb049f044261ac3e4e519");
-assert.equal(sources.head.sha, "b6bd0f8c220acd8588100eaced70e4cc577d70c5");
-assert.equal(sources.head.tree, "fc7511239bcd2fceffa35cc140fdeffbf0851d1f");
+assert.equal(sources.head.sha, "5194bd36ce3e19b2d42041028095b97b40ab7ee3");
+assert.equal(sources.head.tree, "c51d73c7ad58ad9306724da6bd0ab92b1a981682");
 assert.equal(sources.base.locks.length, 50);
 assert.deepEqual(sources.head.locks, sources.base.locks);
 assert.deepEqual(sources.driver.locks, sources.base.locks);
 write("source-preflight.json", { sources, complete: true });
 const head = join(root, "head");
 execFileSync("git", ["merge-base", "--is-ancestor", sources.base.sha, "HEAD"], { cwd: head });
-assert.equal(git(head, ["rev-parse", "HEAD^"]), "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9");
-assert.match(
+assert.equal(git(head, ["rev-parse", "HEAD^"]), "b6bd0f8c220acd8588100eaced70e4cc577d70c5");
+assert.equal(git(head, ["rev-parse", "HEAD^^"]), "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9");
+assert.equal(
   git(head, ["diff", "--numstat", "HEAD^", "HEAD"]),
+  "6\t7\tdavinci/vize_l4/src/lang/tsrx/dom.rs\n8\t0\tdavinci/vize_l4/src/lang/tsrx/names.rs",
+);
+assert.match(
+  git(head, ["diff", "--numstat", "HEAD^^", "HEAD^"]),
   /^1\s+1\s+davinci\/vize_l4\/src\/lang\/tsrx\/dom\.rs$/u,
 );
 const changed = git(head, ["diff", "--name-only", sources.base.sha, "HEAD"])

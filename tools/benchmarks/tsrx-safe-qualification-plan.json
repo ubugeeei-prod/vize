@@ -1,17 +1,18 @@
 {
   "schema": 1,
-  "id": "tsrx-drain-native-receipts-review-20261203",
-  "authorization": "root authorized preparation of exact b6+metadata7805+independently reviewed genuine positive publication witness; no dispatch before frozen executable peer/root review; no PR or auto-merge changes",
+  "id": "tsrx-borrowed-names-native-receipts-review-20261203",
+  "authorization": "root authorized source-only5194 successor overb6 and exact re-pinning after independent source review; prepare one FULL protocol with7805 metadata+reviewed genuine positive witness; no dispatch before frozen executable peer/root review; no PR or auto-merge changes",
   "source": {
     "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
     "baseTree": "f3acb5eab85933160eafb049f044261ac3e4e519",
-    "head": "b6bd0f8c220acd8588100eaced70e4cc577d70c5",
-    "headTree": "fc7511239bcd2fceffa35cc140fdeffbf0851d1f",
+    "head": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+    "headTree": "c51d73c7ad58ad9306724da6bd0ab92b1a981682",
     "reviewedProduct": "c8181ca219271e14c091061c7e6c513f425ede4e",
     "productPaths": [
       "crates/vize/src/commands/build/runner/compile/tsrx.rs",
       "davinci/vize_l4/src/lang/tsrx/component.rs",
       "davinci/vize_l4/src/lang/tsrx/dom.rs",
+      "davinci/vize_l4/src/lang/tsrx/names.rs",
       "davinci/vize_l4/src/lang/tsrx/props.rs",
       "davinci/vize_l4/src/lang/tsrx/tests.rs",
       "davinci/vize_l4/src/targets/dom/artifact/vfor/host.rs",
@@ -21,7 +22,7 @@
       "tests/_fixtures/tsrx/mount/mount.json",
       "tests/_fixtures/tsrx/reference.json"
     ],
-    "productDiffSha256": "0321bda381dae247a5ffd72597da5f6e3d917db72f0800eb0406a91641ff6fec",
+    "productDiffSha256": "a3888429ab238c9cb64d5dc17b6322829c39ea22c6cec615ede044555fecd00d",
     "locks": [
       {
         "path": "Cargo.lock",
@@ -232,6 +233,19 @@
       "changedPath": "davinci/vize_l4/src/lang/tsrx/dom.rs",
       "delta": "only prepared.into_iter() to prepared.drain(..)",
       "oldHeld": true
+    },
+    "borrowedNamesRepair": {
+      "parent": "b6bd0f8c220acd8588100eaced70e4cc577d70c5",
+      "source": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+      "tree": "c51d73c7ad58ad9306724da6bd0ab92b1a981682",
+      "changedPaths": [
+        "davinci/vize_l4/src/lang/tsrx/dom.rs",
+        "davinci/vize_l4/src/lang/tsrx/names.rs"
+      ],
+      "delta": "restore renders(Names,String); borrow retained reads→tags solely for final generated-name membership; free()/bindings()/program name traversal unchanged",
+      "independentSourceReviewSha256": "c2dff29c55338cebad2821bcb00247025ba8a2e5bc79aff42287875ae1a7489f",
+      "allocationExpectation": "removes source-level24byte retained free Vec from each render item and used Vec extension; actual5194 allocation/layout/performance UNQUALIFIED",
+      "oldHeld": true
     }
   },
   "priorRejectedProtocol": {
@@ -385,7 +399,7 @@
   },
   "nonAcceptance": {
     "criteria": "successful harness execution is not zero-regression acceptance; every repeatable functional, wall, Ir or memory increase remains held",
-    "priorResults": "Originaldb637 no-param Ir1.003765–1.008769 and advisory wholeCLI compile1.041–1.082 remain held; noisy check-max was not passing. Original9d run46944621401 ci-opt no-param/unused-param Ir+2.8803539%/+2.0714134% repeat with AAexact1 despite fatrelease gains; both normalCLI controller failures retained. No performance clearance for newb6.",
+    "priorResults": "Originaldb637 no-param Ir1.003765–1.008769 and advisory wholeCLI compile1.041–1.082 remain held; noisy check-max was not passing. Original9d run46944621401 ci-opt no-param/unused-param Ir+2.8803539%/+2.0714134% repeat with AAexact1 despite fatrelease gains; both normalCLI controller failures retained. No performance clearance for newb6. Sourceb6 and driver1247/f485 preserved without dispatch; new5194 needs both profiles/allocation/normalCLI proof and retains all old holds.",
     "merge": "original PR14295 db637 remains draft, auto-merge off; central UI and ordinary merge hold remain"
   },
   "recipeFiles": {
@@ -402,7 +416,7 @@
     "tools/benchmarks/scripts/pr-performance-invocation-cache.ts": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9",
     "tools/benchmarks/scripts/pr-performance-observation-evidence.ts": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb",
     ".github/workflows/pr-performance-observation.yml": "a0025e84b34bb1978b570299cb5a45d076f75fc93f6f82b3f280eb555a0b47e6",
-    "tools/benchmarks/scripts/tsrx-qualified-correctness.ts": "f3334bc75079a2bede197ce97fa814fbc5e9343832435c7e86010f0dea265587",
+    "tools/benchmarks/scripts/tsrx-qualified-correctness.ts": "14d33fea8044c0d7d4073a18a65a4f276ff21ab7c91373785a0f370a187d9d06",
     "tools/benchmarks/scripts/tsrx-qualified-cli-parity.ts": "04ece5fa1746b5c0522bb86fc6fa0d8e260c14f9901639067b5e0065f5448f9f",
     "tests/tooling/tsrx-qualified-cli.test.ts": "deb742a0553d3c499bdb0a9fd827b3ffec61e94fb62c5dce52080484ce2dd01b",
     "tests/tooling/tsrx-cli-protocol.test.ts": "d85c44b785762b37c31fa96b1c52745517d35a86c95e27a4f759994a11c1449e",
