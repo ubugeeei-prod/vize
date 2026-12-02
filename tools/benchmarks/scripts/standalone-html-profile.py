@@ -60,7 +60,7 @@ for role in ['base','head']:
     built = [a for line in child.stdout.splitlines() if (a:=json.loads(line)).get('reason')=='compiler-artifact' and a.get('target',{}).get('name')=='vize_patina' and a.get('executable')]
     assert len(built)==1
     a=built[0];binary=pathlib.Path(a['executable'])
-    retained = out/(role+'-profile-binary')
+    retained = pathlib.Path(os.environ['RUNNER_TEMP'])/(role+'-profile-binary')
     shutil.copy2(binary,retained)
     binary = retained
     receipt['roles'][role]={'revision':revision,'binary':str(binary),'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'argv':argv,'features':a['features'],'profile':a['profile']}
@@ -72,24 +72,24 @@ for role in ['base','head']:
     shutil.rmtree(pathlib.Path(os.environ['RUNNER_TEMP'])/'standalone-html-target')
 
 summary=[]
-for preset in ['default','all']:
+for group, preset in [(group,preset) for group in ['all','small'] for preset in ['default','all']]:
     samples={'base':[],'head':[]}
     for pair in range(5):
         for role in (['base','head'] if pair%2==0 else ['head','base']):
-            packet=out/f'{preset}-{role}-{pair}.json'
+            packet=out/f'{group}-{preset}-{role}-{pair}.json'
             memory=packet.with_suffix('.rss.txt')
             argv=['/usr/bin/time','-f','%M','-o',str(memory),receipt['roles'][role]['binary'],'linter::engine::standalone::profile::standalone_html_profile','--exact','--ignored','--nocapture']
-            env=dict(os.environ,VIZE_HTML_MANIFEST=str(manifest),VIZE_HTML_OUTPUT=str(packet),VIZE_HTML_PRESET=preset)
+            env=dict(os.environ,VIZE_HTML_MANIFEST=str(manifest),VIZE_HTML_OUTPUT=str(packet),VIZE_HTML_PRESET=preset,VIZE_HTML_GROUP=group)
             child=subprocess.run(argv,cwd=source,env=env,capture_output=True,text=True)
-            (out/f'{preset}-{role}-{pair}.stderr.txt').write_text(child.stderr)
+            (out/f'{group}-{preset}-{role}-{pair}.stderr.txt').write_text(child.stderr)
             assert child.returncode==0,child.stdout[-8000:]+child.stderr[-8000:]
             data=json.loads(packet.read_text());samples[role].append(data)
-            receipt['processes'].append({'role':role,'preset':preset,'pair':pair,'maxRssKiB':int(memory.read_text())})
+            receipt['processes'].append({'role':role,'group':group,'preset':preset,'pair':pair,'maxRssKiB':int(memory.read_text())})
     for a,b in zip(samples['base'],samples['head']):
         assert a['packets']==b['packets'], 'complete public-entry diagnostic packet drift'
     a=[statistics.median(r['samplesNs'])/r['iterations'] for r in samples['base']]
     b=[statistics.median(r['samplesNs'])/r['iterations'] for r in samples['head']]
-    summary.append({'preset':preset,'files':len(paths),'baseProcessMediansNs':a,'headProcessMediansNs':b,'pairedRatio':statistics.median(y/x for x,y in zip(a,b))})
+    summary.append({'group':group,'preset':preset,'files':samples['base'][0]['files'],'baseProcessMediansNs':a,'headProcessMediansNs':b,'pairedRatio':statistics.median(y/x for x,y in zip(a,b))})
 (out/'summary.json').write_text(json.dumps(summary,indent=2))
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
 print(json.dumps(summary,indent=2))

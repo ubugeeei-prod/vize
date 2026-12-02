@@ -17,6 +17,8 @@ fn standalone_html_profile() {
             )
         })
         .collect();
+    let group = std::env::var("VIZE_HTML_GROUP").unwrap_or_else(|_| "all".into());
+    let inputs: Vec<_> = inputs.into_iter().filter(|(_, source)| group != "small" || source.len() < 50_000).collect();
     let preset = std::env::var("VIZE_HTML_PRESET").unwrap();
     let linter = if preset == "all" {
         Linter::with_all()
@@ -30,7 +32,7 @@ fn standalone_html_profile() {
             "packet":format!("{:?}",linter.lint_standalone_html(source,path))})
         })
         .collect();
-    let repeats = 1;
+    let repeats = if group == "small" { 3 } else { 1 };
     for _ in 0..3 {
         for (path, source) in &inputs {
             black_box(linter.lint_standalone_html(black_box(source), black_box(path)));
