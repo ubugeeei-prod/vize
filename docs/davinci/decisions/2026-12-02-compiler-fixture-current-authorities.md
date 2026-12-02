@@ -15,6 +15,8 @@ failure calls for reverting the current compiler behavior.
   beside the existing `vapor-else-if-shapes` regression. The live official
   `@vue/compiler-vapor` 3.6.0-rc.17 compiler emits outer flags 301; its low four
   shape bits are 13. The live oracle compares those shape bits explicitly.
+  It also requires the whole successor to equal the historical packet with
+  only that outer flag and its name changed; all other bytes stay exact.
   Existing additional scope/key bits and template spelling are not claimed
   as byte parity by that check. The original hydration/update oracle for
   both Vize lowering lanes remains in `else_if_hydration.rs`.

@@ -13,6 +13,10 @@ function packet(relative: string) {
     new URL(`../_fixtures/differential/compiler/${relative}`, import.meta.url),
     "utf8",
   );
+  return parsePacket(text);
+}
+
+function parsePacket(text: string) {
   const [header, body] = text.split("--- INPUT ---\n");
   const [input, output] = body!.split("\n--- OUTPUT ---\n");
   assert.ok(header && input && output, "complete successor packet");
@@ -36,6 +40,17 @@ test("the current Vapor coverage authority keeps the supported compiler's else-i
   };
   assert.equal(outer(current.output), outer(official.code));
   assert.equal(outer(current.output), 13);
+  const history = readFileSync(new URL("../expected/vapor/v-if.snap", import.meta.url), "utf8");
+  const historical = parsePacket(
+    history.split("\n===\n").find((block) => block.startsWith("name: v-if/v-else-if/v-else\n"))!,
+  );
+  assert.equal(current.input, historical.input);
+  const expected = historical.output.replace(
+    /\), 5 \/\* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT \*\/\)\n  return n0/u,
+    `), ${outer(official.code)} /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF */)\n  return n0`,
+  );
+  assert.notEqual(expected, historical.output, "only the original outer shape changes");
+  assert.equal(current.output, expected, "every other historical output byte stays exact");
 });
 
 test("the current SFC coverage authority preserves unimported generic-call uncertainty", () => {
