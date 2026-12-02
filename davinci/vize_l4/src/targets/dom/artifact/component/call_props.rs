@@ -132,7 +132,7 @@ pub(super) fn can_hoist_static_props<L: DomLinks>(
         || dynamic_direct_static_slot_hoist
         || dynamic_mixed_static_slot_hoist;
     let transition_direct_slot_outlet = matches!(
-        component.callee.asset_name(),
+        crate::targets::dom::artifact::builtin::legacy_asset_name(component),
         Some("Transition" | "transition")
     ) && has_slots
         && has_direct_slot_outlet(&component.children);
@@ -251,7 +251,7 @@ fn has_component_key(component: &ComponentOp<'_>) -> bool {
 
 pub(super) fn transition_props_slot_hoist(component: &ComponentOp<'_>, has_slots: bool) -> bool {
     matches!(
-        component.callee.asset_name(),
+        crate::targets::dom::artifact::builtin::legacy_asset_name(component),
         Some("Transition" | "transition")
     ) && has_slots
         && (children_are_bare_forwarded_slot_outlets_only(&component.children)

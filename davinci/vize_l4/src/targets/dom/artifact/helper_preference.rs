@@ -205,11 +205,7 @@ fn prefer_op_helpers<'a>(
             }
             directive::prefer_helpers(buf, bindings);
             directive::note_names(bindings, &mut names.directives);
-            if component
-                .callee
-                .asset_name()
-                .is_some_and(|name| !cx.tag_is_binding(name))
-            {
+            if builtin::legacy_asset_name(component).is_some_and(|name| !cx.tag_is_binding(name)) {
                 buf.prefer(Helper::ResolveComponent);
             }
             walk.skip_callee(&component.callee);

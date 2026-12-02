@@ -248,9 +248,11 @@ fn emit_fragment<L: DomLinks>(
 ) -> Result<(), EmitError> {
     cx.buf.use_create_vnode();
     cx.buf.use_fragment();
-    cx.buf.push(super::buf::Buf::create_vnode_alias());
+    cx.buf
+        .push_helper(crate::targets::dom::artifact::helper::Helper::CreateVNode);
     cx.buf.push("(");
-    cx.buf.push(super::buf::Buf::fragment_alias());
+    cx.buf
+        .push_helper(crate::targets::dom::artifact::helper::Helper::Fragment);
     cx.buf.push(", null, ");
     if region.ops.is_empty() {
         cx.buf.push("null");

@@ -48,7 +48,11 @@ fn lexical_owner<'b, 'a>(
     let refusal = ModuleProjectionError::Unsupported("ui.component");
     let owner = match &component.callee {
         ComponentCallee::DirectValue(owner, _) => owner,
-        ComponentCallee::Asset(_) | ComponentCallee::FrameworkSelection(_) => return Err(refusal),
+        ComponentCallee::Asset(_)
+        | ComponentCallee::FrameworkSelection(_)
+        | ComponentCallee::ResolvedAssetSlots(_)
+        | ComponentCallee::ResolvedAssetArray(_)
+        | ComponentCallee::RuntimeValue(_, _) => return Err(refusal),
     };
     let value = &owner.expression;
     let tag = value.span();

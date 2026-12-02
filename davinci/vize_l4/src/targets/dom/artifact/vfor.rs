@@ -169,7 +169,8 @@ fn emit_for_scoped<L: DomLinks>(
     let alias = cx.element_block_alias();
     cx.buf.push(alias);
     cx.buf.push("(");
-    cx.buf.push(Buf::fragment_alias());
+    cx.buf
+        .push_helper(crate::targets::dom::artifact::helper::Helper::Fragment);
     if let Some(key) = fragment_key {
         cx.buf.push(", { key: ");
         cx.push_noted(key);

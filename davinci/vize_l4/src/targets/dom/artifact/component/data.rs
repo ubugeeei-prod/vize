@@ -1,9 +1,9 @@
-//! Explicit direct-value child policy is independent of template asset policy.
+//! Explicit value/asset child policy is independent of template builtin policy.
 use super::super::{EmitCx, EmitError, buf::DomLinks};
 use vize_l0::id::NodeId;
 use vize_l2::{
     analysis::slot_facts::SlotCarrier,
-    op::{BindingOp, ComponentOp},
+    op::{BindingOp, ComponentChildren, ComponentOp},
 };
 
 pub(super) fn applies<L: DomLinks>(
@@ -11,7 +11,12 @@ pub(super) fn applies<L: DomLinks>(
     component: &ComponentOp<'_>,
     id: Option<NodeId>,
 ) -> bool {
-    component.callee.direct_children_policy().is_some()
+    component.callee.children_policy().is_some()
+        && !(component.callee.children_policy() == Some(ComponentChildren::Array)
+            && component
+                .bindings
+                .iter()
+                .any(|binding| matches!(binding, BindingOp::SlotsObject(_))))
         && !component.bindings.iter().any(|binding| {
             matches!(
                 binding,

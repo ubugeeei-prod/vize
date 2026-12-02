@@ -67,7 +67,8 @@ pub(super) fn emit_inner_fragment<L: DomLinks>(
     let alias = cx.element_block_alias();
     cx.buf.push(alias);
     cx.buf.push("(");
-    cx.buf.push(Buf::fragment_alias());
+    cx.buf
+        .push_helper(crate::targets::dom::artifact::helper::Helper::Fragment);
     emit_fragment_props(cx, key, attributes, class)?;
     cx.with_static_vnode_hoist(true, |cx| emit_fragment_children(cx, ops, mode))?;
     cx.buf.push(", 64 /* STABLE_FRAGMENT */))");

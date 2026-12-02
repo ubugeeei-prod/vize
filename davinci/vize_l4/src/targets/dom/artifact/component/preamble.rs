@@ -5,7 +5,7 @@ use alloc::vec::Vec as StdVec;
 
 use vize_l2::op::{ComponentOp, Region};
 
-use super::{Buf, EmitCx, builtin};
+use super::{EmitCx, builtin};
 use vize_l2::op::vue::asset_identifier;
 
 /// Record `component` as a `resolveComponent` asset, in `generate_assets`
@@ -19,7 +19,7 @@ pub(in crate::targets::dom::artifact) fn note<'a>(
     source: &str,
     names: &mut StdVec<&'a str>,
 ) {
-    let Some(name) = component.callee.asset_name() else {
+    let Some(name) = builtin::legacy_asset_name(component) else {
         return;
     };
     if !builtin::is_reserved_name(component, source) && !names.contains(&name) {
@@ -46,7 +46,8 @@ pub(in crate::targets::dom::artifact) fn emit_resolves<L: DomLinks>(
         cx.buf.push("const ");
         cx.buf.push(asset_identifier("component", name).as_str());
         cx.buf.push(" = ");
-        cx.buf.push(Buf::resolve_component_alias());
+        cx.buf
+            .push_helper(crate::targets::dom::artifact::helper::Helper::ResolveComponent);
         cx.buf.push("(");
         cx.buf.push_string_literal(name);
         if cx
@@ -80,7 +81,8 @@ pub(in crate::targets::dom::artifact) fn emit_resolves_linked<L: DomLinks>(
         cx.buf.push("const ");
         cx.buf.push(asset_identifier("component", name).as_str());
         cx.buf.push(" = ");
-        cx.buf.push(Buf::resolve_component_alias());
+        cx.buf
+            .push_helper(crate::targets::dom::artifact::helper::Helper::ResolveComponent);
         cx.buf.push("(");
         push_linked_name(cx, name, root);
         if cx

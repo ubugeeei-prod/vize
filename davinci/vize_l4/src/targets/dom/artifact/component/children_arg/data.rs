@@ -13,7 +13,7 @@ pub(super) fn emit<L: DomLinks>(
     if !cx.lazy_render_children {
         return Ok(None);
     }
-    let Some(policy) = component.callee.direct_children_policy() else {
+    let Some(policy) = component.callee.children_policy() else {
         return Ok(None);
     };
     let children = &component.children;

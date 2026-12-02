@@ -146,6 +146,7 @@ fn late_and_once_slot_uses_preserve_full_development_and_production_traces() {
                 ..DomEmitOptions::DEFAULT
             };
             let aliases = DomEmitAliases {
+                helpers: &[],
                 slot_probe: Some(SlotProbeAliases {
                     is_slot: "_safeIsSlot",
                     is_vnode: "_safeIsVNode",

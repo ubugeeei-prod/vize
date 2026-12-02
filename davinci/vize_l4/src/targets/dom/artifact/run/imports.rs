@@ -19,6 +19,35 @@ pub struct SlotProbeAliases<'a> {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct DomEmitAliases<'a> {
     pub slot_probe: Option<SlotProbeAliases<'a>>,
+    pub helpers: &'a [DomHelperAlias<'a>],
+}
+
+/// An explicit per-export alias request; this carries no source authority.
+#[derive(Debug, Clone, Copy)]
+pub struct DomHelperAlias<'a> {
+    pub export: &'a str,
+    pub alias: &'a str,
+}
+
+pub(in crate::targets::dom::artifact) const SUPPORTED_HELPERS: [Helper; 4] = [
+    Helper::ResolveComponent,
+    Helper::Fragment,
+    Helper::CreateVNode,
+    Helper::IsVNode,
+];
+
+/// Canonical names to reserve before emission, not the used-import set.
+pub fn canonical_dom_helpers() -> impl Iterator<Item = (&'static str, &'static str)> {
+    Helper::ALL
+        .into_iter()
+        .map(|helper| (helper.name(), helper.alias()))
+}
+
+/// Exports whose typed writes support an override in this additive entry.
+pub fn supported_dom_helper_aliases() -> impl Iterator<Item = (&'static str, &'static str)> {
+    SUPPORTED_HELPERS
+        .into_iter()
+        .map(|helper| (helper.name(), helper.alias()))
 }
 
 /// An actual ordered import from the selected Vue runtime module/global.
@@ -117,26 +146,64 @@ fn complete(
 }
 
 fn validate_aliases(aliases: DomEmitAliases<'_>) -> Result<(), EmitError> {
-    let Some(aliases) = aliases.slot_probe else {
+    if aliases.helpers.is_empty()
+        && aliases
+            .slot_probe
+            .is_none_or(|probe| probe.is_slot == "_isSlot" && probe.is_vnode == "_isVNode")
+    {
         return Ok(());
-    };
-    // This checks only generated-name syntax and the emitter's own namespace.
-    // Authored lexical occupancy belongs to the original owning frontend.
+    }
+    let invalid = || EmitError::unsupported(UnsupportedReason::RenderExpressionContract);
     let valid = |name: &str| {
         (name.starts_with('_') || name.starts_with('$'))
             && oxc_syntax::identifier::is_identifier_name(name)
-            && !Helper::ALL
-                .iter()
-                .any(|helper| !matches!(helper, Helper::IsVNode) && helper.alias() == name)
     };
-    if aliases.is_slot == aliases.is_vnode
-        || aliases.is_slot == "_slotValue"
-        || !valid(aliases.is_slot)
-        || !valid(aliases.is_vnode)
-    {
-        return Err(EmitError::unsupported(
-            UnsupportedReason::RenderExpressionContract,
-        ));
+    for (index, requested) in aliases.helpers.iter().enumerate() {
+        if !SUPPORTED_HELPERS
+            .iter()
+            .any(|helper| helper.name() == requested.export)
+            || !valid(requested.alias)
+            || aliases.helpers[..index]
+                .iter()
+                .any(|earlier| earlier.export == requested.export)
+        {
+            return Err(invalid());
+        }
+    }
+    if let Some(probe) = aliases.slot_probe {
+        if !valid(probe.is_slot)
+            || !valid(probe.is_vnode)
+            || probe.is_slot == "_slotValue"
+            || aliases
+                .helpers
+                .iter()
+                .any(|requested| requested.export == "isVNode" && requested.alias != probe.is_vnode)
+        {
+            return Err(invalid());
+        }
+    }
+    let actual = |helper: Helper| {
+        aliases
+            .helpers
+            .iter()
+            .find(|request| request.export == helper.name())
+            .map(|request| request.alias)
+            .or_else(|| {
+                matches!(helper, Helper::IsVNode)
+                    .then(|| aliases.slot_probe.map(|probe| probe.is_vnode))
+                    .flatten()
+            })
+            .unwrap_or_else(|| helper.alias())
+    };
+    for (index, helper) in Helper::ALL.into_iter().enumerate() {
+        let name = actual(helper);
+        if Helper::ALL[..index]
+            .iter()
+            .any(|earlier| actual(*earlier) == name)
+            || aliases.slot_probe.map_or("_isSlot", |probe| probe.is_slot) == name
+        {
+            return Err(invalid());
+        }
     }
     Ok(())
 }

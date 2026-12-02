@@ -153,7 +153,14 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
                 Ok(name)
             })
             .transpose()?;
-        admit_slots(component, name)?;
+        admit_slots(
+            component,
+            if matches!(component.callee, l2::ComponentCallee::Asset(_)) {
+                name
+            } else {
+                None
+            },
+        )?;
         self.pos += 1;
         let attached = self.take_attached(
             component.callee.attached_count()
@@ -191,7 +198,11 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
                     _ => self.render_component(name, component, attached, inherit, css_vars)?,
                 }
             }
-            l2::ComponentCallee::DirectValue(_, _) | l2::ComponentCallee::FrameworkSelection(_) => {
+            l2::ComponentCallee::DirectValue(_, _)
+            | l2::ComponentCallee::FrameworkSelection(_)
+            | l2::ComponentCallee::ResolvedAssetSlots(_)
+            | l2::ComponentCallee::ResolvedAssetArray(_)
+            | l2::ComponentCallee::RuntimeValue(_, _) => {
                 self.dynamic_component(component, attached, inherit, css_vars)?
             }
         }

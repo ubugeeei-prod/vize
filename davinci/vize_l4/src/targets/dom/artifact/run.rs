@@ -8,9 +8,9 @@ mod recorded;
 pub use recorded::emit_dom_recorded_with_options;
 pub(super) mod imports;
 pub use imports::{
-    DomEmitAliases, DomEmitWithImports, DomRuntimeImport, DomRuntimeSource,
-    RecordedDomEmitWithImports, SlotProbeAliases, emit_dom_recorded_with_imports,
-    emit_dom_with_imports,
+    DomEmitAliases, DomEmitWithImports, DomHelperAlias, DomRuntimeImport, DomRuntimeSource,
+    RecordedDomEmitWithImports, SlotProbeAliases, canonical_dom_helpers,
+    emit_dom_recorded_with_imports, emit_dom_with_imports, supported_dom_helper_aliases,
 };
 
 use alloc::vec::Vec as StdVec;
@@ -287,6 +287,9 @@ fn emit_dom_observed_into_with_aliases<'f, P, L: EmitBody, const ACTUAL_IMPORTS:
     };
     if let Some(aliases) = aliases.slot_probe {
         cx.buf.set_slot_probe_aliases(aliases);
+    }
+    if !aliases.helpers.is_empty() {
+        cx.buf.set_helper_aliases(aliases.helpers)?;
     }
     cx.scope.enable_vdom_setup_writes();
     let filters = &facts.filters.names;

@@ -24,7 +24,8 @@ use vize_l2::{
 };
 use vize_l4::targets::dom::artifact::{
     DomEmitAliases, DomEmitMode, DomEmitOptions, DomHelperAlias, DomRuntimeSource,
-    SlotProbeAliases, emit_dom_recorded_with_imports, emit_dom_with_imports,
+    SlotProbeAliases, canonical_dom_helpers, emit_dom_recorded_with_imports, emit_dom_with_imports,
+    supported_dom_helper_aliases,
 };
 fn at(source: &str, text: &str) -> Span {
     let owner = source.find('<').unwrap();
@@ -242,5 +243,50 @@ fn assets_and_runtime_fragment_use_actual_frontend_aliases_without_eager_resolut
         "{}\n{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn override_capabilities_are_explicit_and_unsupported_exports_are_not_ignored() {
+    let canonical = canonical_dom_helpers().collect::<std::vec::Vec<_>>();
+    assert_eq!(canonical.len(), 45);
+    let unique = canonical
+        .iter()
+        .map(|(_, alias)| *alias)
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(unique.len(), 45);
+    let exports = canonical
+        .iter()
+        .map(|(export, _)| *export)
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(exports.len(), 45);
+    assert_eq!(
+        supported_dom_helper_aliases().collect::<std::vec::Vec<_>>(),
+        [
+            ("resolveComponent", "_resolveComponent"),
+            ("Fragment", "_Fragment"),
+            ("createVNode", "_createVNode"),
+            ("isVNode", "_isVNode")
+        ]
+    );
+    let arena = Allocator::default();
+    let source =
+        "const render = () => report(<Widget id={read(\"id\")}>{read(\"slot\")}</Widget>);";
+    let lowered = lower(&arena, source, "registered-asset-slots");
+    let unsupported = [DomHelperAlias {
+        export: "normalizeClass",
+        alias: "_renamedClass",
+    }];
+    assert!(
+        emit_dom_with_imports(
+            &lowered,
+            &Default::default(),
+            &DomEmitOptions::DEFAULT,
+            DomEmitAliases {
+                helpers: &unsupported,
+                ..DomEmitAliases::default()
+            }
+        )
+        .is_err()
     );
 }

@@ -19,12 +19,12 @@ use vize_l2::op::{ComponentCallee, ComponentOp};
 use super::EmitCx;
 use super::EmitError;
 use super::UnsupportedReason as Reason;
-use super::buf::Buf;
 use super::builtin;
 use super::children::children_need_text_flag;
 use super::create_slots;
 use super::directive;
 use super::flag::emit_patch_flag;
+use super::helper::Helper;
 use super::patch::{
     apply_static_ref_patch_filtered, prune_legacy_patchless_dynamic_props_filtered,
 };
@@ -64,15 +64,17 @@ pub(super) fn emit_call<L: DomLinks>(
     let facts = id
         .and_then(|id| cx.facts.slot_facts.get(id))
         .filter(|_| !component.children.ops.is_empty() || spread.is_some());
-    let array = builtin::array_children(component);
-    if array && component.callee.direct_children_policy().is_none() && (create || spread.is_some())
-    {
+    // Existing SlotContent/template carriers retain their established slot ABI.
+    // They are an explicit compatibility realization, not retained slot values.
+    let array = builtin::array_children(component)
+        && (component.callee.children_policy().is_none() || data::applies(cx, component, id));
+    if array && component.callee.children_policy().is_none() && (create || spread.is_some()) {
         return Err(EmitError::unsupported_at(
             Reason::ArrayBuiltinCannotUseSlotObject,
             component.span,
         ));
     }
-    let direct_children = component.callee.direct_children_policy().is_some()
+    let direct_children = component.callee.children_policy().is_some()
         && (!component.children.ops.is_empty() || spread.is_some());
     let has_array = array && (direct_children || slots::has_implicit_default(&component.children));
     let has_slots = !array && (direct_children || facts.is_some() || create || spread.is_some());
@@ -83,12 +85,21 @@ pub(super) fn emit_call<L: DomLinks>(
     let dynamic_names = create || facts.is_some_and(slots::has_dynamic_names) || spread.is_some();
     let transition_slot_root = builtin::transition_slot_root(component);
     let transition_props_slot_hoist = call_props::transition_props_slot_hoist(component, has_slots);
-    let alias = if block {
-        cx.component_block_alias()
+    let helper = if block {
+        cx.component_block_helper()
     } else {
-        Buf::create_vnode_alias()
+        Helper::CreateVNode
     };
-    cx.buf.push(alias);
+    if matches!(
+        &component.callee,
+        ComponentCallee::ResolvedAssetSlots(_)
+            | ComponentCallee::ResolvedAssetArray(_)
+            | ComponentCallee::RuntimeValue(_, _)
+    ) {
+        // These current-data roles own a node range, not a lexical tag ExprRef.
+        cx.buf.anchor(component.span.start);
+    }
+    cx.buf.push_helper(helper);
     cx.buf.push("(");
     match &component.callee {
         ComponentCallee::Asset(name) => {
@@ -105,6 +116,10 @@ pub(super) fn emit_call<L: DomLinks>(
         ComponentCallee::FrameworkSelection(_) => {
             builtin::emit_dynamic_tag(cx, component, selector)?;
         }
+        ComponentCallee::ResolvedAssetSlots(name) | ComponentCallee::ResolvedAssetArray(name) => {
+            builtin::emit_resolved_tag(cx, name)
+        }
+        ComponentCallee::RuntimeValue(value, _) => builtin::emit_runtime_tag(cx, *value),
     }
     let has_binds = has_rendered_binds(component, selector);
     let has_attrs = has_rendered_attrs(component, selector);
@@ -113,9 +128,7 @@ pub(super) fn emit_call<L: DomLinks>(
     let has_component_root_slot = call_props::has_component_root_slot(&component.bindings);
     let hoist_attrs = rendered_hoist_attrs(component, selector);
     let static_nested = builtin::has_static_nested(&component.children);
-    let builtin_helper = component
-        .callee
-        .asset_name()
+    let builtin_helper = builtin::legacy_asset_name(component)
         .and_then(builtin::helper)
         .is_some();
     let hoistable_static_props = if !cx.hoist_static || cx.hoisted_scope_id.is_some() {

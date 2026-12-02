@@ -44,6 +44,7 @@ pub(super) struct Buf {
     hoists: StdVec<String>,
     /// Source-hygienic auxiliary helpers are emitted only in the preamble.
     slot_probe: Option<slot_probe::ProbeHelpers>,
+    helper_aliases: StdVec<(Helper, String)>,
 }
 
 impl Buf {
@@ -61,6 +62,7 @@ impl Buf {
             used_order: StdVec::new(),
             hoists: StdVec::new(),
             slot_probe: None,
+            helper_aliases: StdVec::new(),
         }
     }
 

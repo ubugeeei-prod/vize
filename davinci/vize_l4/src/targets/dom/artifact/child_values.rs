@@ -1,5 +1,5 @@
 //! Non-block Vue creation for producer-owned opaque child values.
-use super::{EmitCx, buf::Buf};
+use super::{EmitCx, buf::Buf, helper::Helper};
 use crate::targets::dom::artifact::buf::DomLinks;
 
 impl<L: DomLinks> EmitCx<'_, L> {
@@ -33,11 +33,11 @@ impl<L: DomLinks> EmitCx<'_, L> {
         }
     }
 
-    pub(super) fn component_block_alias(&self) -> &'static str {
+    pub(super) fn component_block_helper(&self) -> Helper {
         if self.untracked_children {
-            Buf::create_vnode_alias()
+            Helper::CreateVNode
         } else {
-            Buf::create_block_alias()
+            Helper::CreateBlock
         }
     }
 }

@@ -102,6 +102,18 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
                 // not evaluate an operand or create a temporary closure.
                 Ok(cstr!("({value})"))
             }
+            l2::ComponentCallee::ResolvedAssetSlots(name)
+            | l2::ComponentCallee::ResolvedAssetArray(name) => {
+                self.ctx.use_core_helper(RuntimeHelper::ResolveComponent);
+                let name = quoted_js_string(name);
+                Ok(cstr!("_resolveComponent({name})"))
+            }
+            l2::ComponentCallee::RuntimeValue(value, _) => match value {
+                l2::ComponentRuntimeValue::Fragment => {
+                    self.ctx.use_core_helper(RuntimeHelper::Fragment);
+                    Ok("_Fragment".to_compact_string())
+                }
+            },
             l2::ComponentCallee::FrameworkSelection(_) => self.dynamic_callee(component, attached),
             l2::ComponentCallee::Asset(_) => Err(AdmissionFailure::Invalid(
                 "asset callee reached a value-only emitter",

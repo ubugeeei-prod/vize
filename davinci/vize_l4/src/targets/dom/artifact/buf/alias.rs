@@ -79,16 +79,8 @@ impl Buf {
         Helper::CreateComment.alias()
     }
 
-    pub(in crate::targets::dom::artifact) fn fragment_alias() -> &'static str {
-        Helper::Fragment.alias()
-    }
-
     pub(in crate::targets::dom::artifact) fn render_list_alias() -> &'static str {
         Helper::RenderList.alias()
-    }
-
-    pub(in crate::targets::dom::artifact) fn resolve_component_alias() -> &'static str {
-        Helper::ResolveComponent.alias()
     }
 
     pub(in crate::targets::dom::artifact) fn resolve_directive_alias() -> &'static str {
@@ -99,16 +91,8 @@ impl Buf {
         Helper::ResolveFilter.alias()
     }
 
-    pub(in crate::targets::dom::artifact) fn create_vnode_alias() -> &'static str {
-        Helper::CreateVNode.alias()
-    }
-
     pub(in crate::targets::dom::artifact) fn render_slot_alias() -> &'static str {
         Helper::RenderSlot.alias()
-    }
-
-    pub(in crate::targets::dom::artifact) fn create_block_alias() -> &'static str {
-        Helper::CreateBlock.alias()
     }
 
     pub(in crate::targets::dom::artifact) fn with_ctx_alias() -> &'static str {

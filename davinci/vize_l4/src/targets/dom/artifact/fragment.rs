@@ -176,7 +176,8 @@ fn emit_fragment<L: DomLinks>(cx: &mut EmitCx<'_, L>, root: &Region<'_>) -> Resu
     let alias = cx.element_block_alias();
     cx.buf.push(alias);
     cx.buf.push("(");
-    cx.buf.push(Buf::fragment_alias());
+    cx.buf
+        .push_helper(crate::targets::dom::artifact::helper::Helper::Fragment);
     cx.buf.push(", null, [");
     cx.buf.indent();
     let mut first = true;

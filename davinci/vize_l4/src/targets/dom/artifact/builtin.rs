@@ -6,7 +6,10 @@
 //! / Suspense stay `createBlock` even when nested.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{BindingOp, CalleeValue, ComponentCallee, ComponentOp, Namespace, Op, Region};
+use vize_l2::op::{
+    BindingOp, CalleeValue, ComponentCallee, ComponentOp, ComponentRuntimeValue, Namespace, Op,
+    Region,
+};
 
 use super::EmitCx;
 use super::EmitError;
@@ -31,7 +34,10 @@ pub(super) fn helper(name: &str) -> Option<Helper> {
 pub(super) fn is_reserved_name(component: &ComponentOp<'_>, _source: &str) -> bool {
     match &component.callee {
         ComponentCallee::Asset(name) => helper(name).is_some(),
-        ComponentCallee::DirectValue(_, _) => false,
+        ComponentCallee::DirectValue(_, _)
+        | ComponentCallee::ResolvedAssetSlots(_)
+        | ComponentCallee::ResolvedAssetArray(_)
+        | ComponentCallee::RuntimeValue(_, _) => false,
         ComponentCallee::FrameworkSelection(_) => true,
     }
 }
@@ -42,7 +48,10 @@ pub(super) fn forces_block(component: &ComponentOp<'_>, _source: &str) -> bool {
             *name,
             "Teleport" | "teleport" | "Suspense" | "suspense" | "KeepAlive" | "keep-alive"
         ),
-        ComponentCallee::DirectValue(_, _) => false,
+        ComponentCallee::DirectValue(_, _)
+        | ComponentCallee::ResolvedAssetSlots(_)
+        | ComponentCallee::ResolvedAssetArray(_)
+        | ComponentCallee::RuntimeValue(_, _) => false,
         ComponentCallee::FrameworkSelection(_) => true,
     }
 }
@@ -100,23 +109,56 @@ pub(super) fn emit_dynamic_tag<L: DomLinks>(
 }
 
 pub(super) fn array_children(component: &ComponentOp<'_>) -> bool {
-    component.callee.direct_children_policy() == Some(vize_l2::op::ComponentChildren::Array)
-        || matches!(
-            component.callee.asset_name(),
-            Some("Teleport" | "teleport" | "KeepAlive" | "keep-alive")
-        )
+    component.callee.children_policy().map_or_else(
+        || {
+            matches!(
+                legacy_asset_name(component),
+                Some("Teleport" | "teleport" | "KeepAlive" | "keep-alive")
+            )
+        },
+        |policy| policy == vize_l2::op::ComponentChildren::Array,
+    )
+}
+
+/// Existing template builtin policy belongs only to its explicit legacy role.
+pub(super) fn legacy_asset_name<'a>(component: &ComponentOp<'a>) -> Option<&'a str> {
+    match &component.callee {
+        ComponentCallee::Asset(name) => Some(name),
+        ComponentCallee::DirectValue(_, _)
+        | ComponentCallee::ResolvedAssetSlots(_)
+        | ComponentCallee::ResolvedAssetArray(_)
+        | ComponentCallee::RuntimeValue(_, _)
+        | ComponentCallee::FrameworkSelection(_) => None,
+    }
+}
+
+pub(super) fn emit_resolved_tag<L: DomLinks>(cx: &mut EmitCx<'_, L>, name: &str) {
+    cx.buf.use_helper(Helper::ResolveComponent);
+    cx.buf.push_helper(Helper::ResolveComponent);
+    cx.buf.push("(");
+    cx.buf.push_string_literal(name);
+    cx.buf.push(")");
+}
+
+pub(super) fn emit_runtime_tag<L: DomLinks>(cx: &mut EmitCx<'_, L>, value: ComponentRuntimeValue) {
+    match value {
+        ComponentRuntimeValue::Fragment => {
+            cx.buf.use_fragment();
+            cx.buf.push_helper(Helper::Fragment);
+        }
+    }
 }
 
 pub(super) fn always_dynamic_slots(component: &ComponentOp<'_>) -> bool {
     matches!(
-        component.callee.asset_name(),
+        legacy_asset_name(component),
         Some("KeepAlive" | "keep-alive")
     )
 }
 
 pub(super) fn transition_slot_root(component: &ComponentOp<'_>) -> bool {
     matches!(
-        component.callee.asset_name(),
+        legacy_asset_name(component),
         Some("BaseTransition" | "base-transition" | "Transition" | "transition")
     )
 }

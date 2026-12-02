@@ -94,7 +94,7 @@ fn op_has_transition(op: &Op<'_>) -> bool {
     match op {
         Op::Component(component) => {
             matches!(
-                component.callee.asset_name(),
+                crate::targets::dom::artifact::builtin::legacy_asset_name(component),
                 Some("Transition" | "transition")
             ) || region_has_transition(&component.children)
         }
@@ -124,7 +124,7 @@ fn op_has_transition_group(op: &Op<'_>) -> bool {
     match op {
         Op::Component(component) => {
             matches!(
-                component.callee.asset_name(),
+                crate::targets::dom::artifact::builtin::legacy_asset_name(component),
                 Some("TransitionGroup" | "transition-group")
             ) || region_has_transition_group(&component.children)
         }
