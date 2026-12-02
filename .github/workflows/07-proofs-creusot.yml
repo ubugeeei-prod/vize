@@ -27,6 +27,27 @@ jobs:
     outputs:
       sha256: ${{ steps.toolchain.outputs.sha256 }}
     steps:
+      - name: Checkout the exact custody controller driver
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: .why3-custody-driver
+          sparse-checkout: tools/ci/why3-toolchain-custody.ts
+          sparse-checkout-cone-mode: false
+      - name: Set up the pinned native TypeScript runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+      - name: Stage the exact controller outside the actual source checkout
+        env:
+          CONTROLLER_SHA256: 7a7a8ac9704d1280938c2ccde6769cd58a79f032d7c7806bfae10a70b34bce67
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/why3-custody-controller"
+          install -m 0444 .why3-custody-driver/tools/ci/why3-toolchain-custody.ts "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts"
+          printf '%s  %s\n' "$CONTROLLER_SHA256" "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts" | sha256sum --check --status
+          printf '%s\n' '{"type":"module"}' > "$RUNNER_TEMP/why3-custody-controller/package.json"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -241,102 +262,7 @@ jobs:
         env:
           TOOLCHAIN_OPERATION: create
         shell: bash
-        run: |
-          python3 - <<'PYCUSTODY'
-          from pathlib import Path
-          import hashlib,json,os,re,subprocess
-
-          SOURCE='3c8cd1db365cade9bc2691eb2e1ac748de3a8abc'
-          ROOT_DRV='/nix/store/xihrr3vf0np1fnfvnk4h5r7w5a4m8w6k-creusot-wrapped.drv'
-          ROOT_OUT='/nix/store/jpjvdwmixgx4zcqfc4sdjql5f6v7fqzv-creusot-wrapped'
-          HASH='6927674eaa81ee6a477f51ae921c5a4db6f28436e05dcb8011ebe3d418d940e5'
-          INVENTORY='19cbee0fc66de7afc86bb8055c2e981af1844e26e2c76782467e9fee4c621d6c'
-
-          def digest(value):return hashlib.sha256(value).hexdigest()
-          def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':')).encode()
-          def command(*args):return subprocess.check_output(args,text=True).strip()
-          def records(value):
-              assert isinstance(value,list) and len(value)>10
-              paths=[]
-              for item in value:
-                  assert isinstance(item,dict) and set(item)=={'path','narHash'}
-                  assert isinstance(item['path'],str) and re.fullmatch(r'/nix/store/[0123456789abcdfghijklmnpqrsvwxyz]{32}-[A-Za-z0-9+._?=-]+',item['path'])
-                  assert isinstance(item['narHash'],str) and re.fullmatch(r'sha256:[0123456789abcdfghijklmnpqrsvwxyz]{52}',item['narHash'])
-                  paths.append(item['path'])
-              assert paths==sorted(set(paths)) and ROOT_OUT in paths
-              return value
-
-          def source_receipt(value,context):
-              assert isinstance(value,dict)
-              assert value['source']==SOURCE and value['driver']==context['driver']
-              assert value['candidateRootDrv']==ROOT_DRV
-              assert value['flatArchiveSha256']==HASH and value['relativeInventorySha256']==INVENTORY
-              assert type(value['relativeMemberCount']) is int and value['relativeMemberCount']==5382
-              assert value['freeWrapperPathsPreserved'] is True and value['allOtherPinsPreserved'] is True
-              assert type(value['unchangedDerivationCount']) is int and value['unchangedDerivationCount']==2711
-
-          def validate_manifest(value,context,receipt_sha,actual=None):
-              assert isinstance(value,dict) and set(value)=={'schema','version','role','proofReplayed','context','rootDerivation','toolchainRoot','sourceReceiptSha256','closureSha256','closure'}
-              assert value['schema']=='vize.creusot.toolchain-prerequisite'
-              assert type(value['version']) is int and value['version']==1
-              assert value['role']=='build-only' and value['proofReplayed'] is False
-              assert value['context']==context
-              assert value['rootDerivation']==ROOT_DRV and value['toolchainRoot']==ROOT_OUT
-              assert value['sourceReceiptSha256']==receipt_sha
-              closure=records(value['closure'])
-              assert value['closureSha256']==digest(canonical(closure))
-              if actual is not None:assert closure==records(actual),'restored closure differs from built prerequisite'
-
-          def store_closure():
-              paths=sorted(set(command('nix-store','--query','--requisites',ROOT_OUT).splitlines()))
-              result=[]
-              for path in paths:
-                  registered=command('nix-store','--query','--hash',path)
-                  physical='sha256:'+command('nix-hash','--type','sha256','--base32',path)
-                  assert physical==registered,'physical runtime NAR differs from registered content: '+path
-                  result.append({'path':path,'narHash':physical})
-              return records(result)
-
-          def main():
-              operation=os.environ['TOOLCHAIN_OPERATION']
-              assert operation in ['create','verify']
-              assert command('git','rev-parse','HEAD')==SOURCE
-              assert command('git','status','--porcelain','--untracked-files=no')==''
-              context={'source':SOURCE,'sourceTree':command('git','rev-parse','HEAD^{tree}'),'driver':os.environ['GITHUB_SHA'],'runId':os.environ['GITHUB_RUN_ID'],'runAttempt':os.environ['GITHUB_RUN_ATTEMPT']}
-              for key in ['sourceTree','driver']:assert re.fullmatch(r'[a-f0-9]{40}',context[key])
-              for key in ['runId','runAttempt']:assert re.fullmatch(r'[1-9][0-9]*',context[key])
-              directory=Path(os.environ['RUNNER_TEMP'])/('why3-source-proof' if operation=='create' else 'creusot-toolchain-prerequisite')
-              receipt_path=directory/'receipt.json'
-              assert directory.is_absolute() and directory.resolve()==directory and not receipt_path.is_symlink()
-              receipt_bytes=receipt_path.read_bytes();receipt=json.loads(receipt_bytes)
-              source_receipt(receipt,context)
-              receipt_sha=digest(receipt_bytes)
-              manifest_path=directory/'toolchain.json'
-              if operation=='verify':
-                  assert not manifest_path.is_symlink()
-                  body=manifest_path.read_bytes()
-                  expected=os.environ['EXPECTED_TOOLCHAIN_MANIFEST_SHA256']
-                  assert re.fullmatch(r'[a-f0-9]{64}',expected)
-                  assert digest(body)==expected,'protected prerequisite manifest digest changed'
-                  manifest=json.loads(body)
-                  validate_manifest(manifest,context,receipt_sha)
-              attr='path:./tools/nix/creusot#packages.x86_64-linux.default'
-              assert command('nix','eval','--raw',attr+'.drvPath')==ROOT_DRV
-              assert command('nix','eval','--raw',attr+'.outPath')==ROOT_OUT
-              if operation=='create':assert os.path.realpath(Path(os.environ['RUNNER_TEMP'])/'creusot')==ROOT_OUT
-              # Hash every physical runtime NAR; never repair a mismatching cache in place.
-              actual=store_closure()
-              if operation=='create':
-                  manifest={'schema':'vize.creusot.toolchain-prerequisite','version':1,'role':'build-only','proofReplayed':False,'context':context,'rootDerivation':ROOT_DRV,'toolchainRoot':ROOT_OUT,'sourceReceiptSha256':receipt_sha,'closureSha256':digest(canonical(actual)),'closure':actual}
-                  validate_manifest(manifest,context,receipt_sha,actual)
-                  body=json.dumps(manifest,indent=2).encode()+b'\n'
-                  manifest_path.write_bytes(body)
-                  with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('sha256='+digest(body)+'\n')
-              else:validate_manifest(manifest,context,receipt_sha,actual)
-              print(json.dumps({'operation':operation,'source':SOURCE,'rootDerivation':ROOT_DRV,'toolchainRoot':ROOT_OUT,'closureSha256':manifest['closureSha256'],'paths':len(actual),'proofReplayed':False}))
-
-          if __name__=='__main__':main()
-          PYCUSTODY
+        run: node "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts"
       - name: Retain actual derivation and source receipts
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -351,6 +277,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      - name: Checkout the exact custody controller driver
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: .why3-custody-driver
+          sparse-checkout: tools/ci/why3-toolchain-custody.ts
+          sparse-checkout-cone-mode: false
+      - name: Set up the pinned native TypeScript runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+      - name: Stage the exact controller outside the actual source checkout
+        env:
+          CONTROLLER_SHA256: 7a7a8ac9704d1280938c2ccde6769cd58a79f032d7c7806bfae10a70b34bce67
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/why3-custody-controller"
+          install -m 0444 .why3-custody-driver/tools/ci/why3-toolchain-custody.ts "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts"
+          printf '%s  %s\n' "$CONTROLLER_SHA256" "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts" | sha256sum --check --status
+          printf '%s\n' '{"type":"module"}' > "$RUNNER_TEMP/why3-custody-controller/package.json"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -379,102 +326,7 @@ jobs:
           TOOLCHAIN_OPERATION: verify
           EXPECTED_TOOLCHAIN_MANIFEST_SHA256: ${{ needs.prepare-toolchain.outputs.sha256 }}
         shell: bash
-        run: |
-          python3 - <<'PYCUSTODY'
-          from pathlib import Path
-          import hashlib,json,os,re,subprocess
-
-          SOURCE='3c8cd1db365cade9bc2691eb2e1ac748de3a8abc'
-          ROOT_DRV='/nix/store/xihrr3vf0np1fnfvnk4h5r7w5a4m8w6k-creusot-wrapped.drv'
-          ROOT_OUT='/nix/store/jpjvdwmixgx4zcqfc4sdjql5f6v7fqzv-creusot-wrapped'
-          HASH='6927674eaa81ee6a477f51ae921c5a4db6f28436e05dcb8011ebe3d418d940e5'
-          INVENTORY='19cbee0fc66de7afc86bb8055c2e981af1844e26e2c76782467e9fee4c621d6c'
-
-          def digest(value):return hashlib.sha256(value).hexdigest()
-          def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':')).encode()
-          def command(*args):return subprocess.check_output(args,text=True).strip()
-          def records(value):
-              assert isinstance(value,list) and len(value)>10
-              paths=[]
-              for item in value:
-                  assert isinstance(item,dict) and set(item)=={'path','narHash'}
-                  assert isinstance(item['path'],str) and re.fullmatch(r'/nix/store/[0123456789abcdfghijklmnpqrsvwxyz]{32}-[A-Za-z0-9+._?=-]+',item['path'])
-                  assert isinstance(item['narHash'],str) and re.fullmatch(r'sha256:[0123456789abcdfghijklmnpqrsvwxyz]{52}',item['narHash'])
-                  paths.append(item['path'])
-              assert paths==sorted(set(paths)) and ROOT_OUT in paths
-              return value
-
-          def source_receipt(value,context):
-              assert isinstance(value,dict)
-              assert value['source']==SOURCE and value['driver']==context['driver']
-              assert value['candidateRootDrv']==ROOT_DRV
-              assert value['flatArchiveSha256']==HASH and value['relativeInventorySha256']==INVENTORY
-              assert type(value['relativeMemberCount']) is int and value['relativeMemberCount']==5382
-              assert value['freeWrapperPathsPreserved'] is True and value['allOtherPinsPreserved'] is True
-              assert type(value['unchangedDerivationCount']) is int and value['unchangedDerivationCount']==2711
-
-          def validate_manifest(value,context,receipt_sha,actual=None):
-              assert isinstance(value,dict) and set(value)=={'schema','version','role','proofReplayed','context','rootDerivation','toolchainRoot','sourceReceiptSha256','closureSha256','closure'}
-              assert value['schema']=='vize.creusot.toolchain-prerequisite'
-              assert type(value['version']) is int and value['version']==1
-              assert value['role']=='build-only' and value['proofReplayed'] is False
-              assert value['context']==context
-              assert value['rootDerivation']==ROOT_DRV and value['toolchainRoot']==ROOT_OUT
-              assert value['sourceReceiptSha256']==receipt_sha
-              closure=records(value['closure'])
-              assert value['closureSha256']==digest(canonical(closure))
-              if actual is not None:assert closure==records(actual),'restored closure differs from built prerequisite'
-
-          def store_closure():
-              paths=sorted(set(command('nix-store','--query','--requisites',ROOT_OUT).splitlines()))
-              result=[]
-              for path in paths:
-                  registered=command('nix-store','--query','--hash',path)
-                  physical='sha256:'+command('nix-hash','--type','sha256','--base32',path)
-                  assert physical==registered,'physical runtime NAR differs from registered content: '+path
-                  result.append({'path':path,'narHash':physical})
-              return records(result)
-
-          def main():
-              operation=os.environ['TOOLCHAIN_OPERATION']
-              assert operation in ['create','verify']
-              assert command('git','rev-parse','HEAD')==SOURCE
-              assert command('git','status','--porcelain','--untracked-files=no')==''
-              context={'source':SOURCE,'sourceTree':command('git','rev-parse','HEAD^{tree}'),'driver':os.environ['GITHUB_SHA'],'runId':os.environ['GITHUB_RUN_ID'],'runAttempt':os.environ['GITHUB_RUN_ATTEMPT']}
-              for key in ['sourceTree','driver']:assert re.fullmatch(r'[a-f0-9]{40}',context[key])
-              for key in ['runId','runAttempt']:assert re.fullmatch(r'[1-9][0-9]*',context[key])
-              directory=Path(os.environ['RUNNER_TEMP'])/('why3-source-proof' if operation=='create' else 'creusot-toolchain-prerequisite')
-              receipt_path=directory/'receipt.json'
-              assert directory.is_absolute() and directory.resolve()==directory and not receipt_path.is_symlink()
-              receipt_bytes=receipt_path.read_bytes();receipt=json.loads(receipt_bytes)
-              source_receipt(receipt,context)
-              receipt_sha=digest(receipt_bytes)
-              manifest_path=directory/'toolchain.json'
-              if operation=='verify':
-                  assert not manifest_path.is_symlink()
-                  body=manifest_path.read_bytes()
-                  expected=os.environ['EXPECTED_TOOLCHAIN_MANIFEST_SHA256']
-                  assert re.fullmatch(r'[a-f0-9]{64}',expected)
-                  assert digest(body)==expected,'protected prerequisite manifest digest changed'
-                  manifest=json.loads(body)
-                  validate_manifest(manifest,context,receipt_sha)
-              attr='path:./tools/nix/creusot#packages.x86_64-linux.default'
-              assert command('nix','eval','--raw',attr+'.drvPath')==ROOT_DRV
-              assert command('nix','eval','--raw',attr+'.outPath')==ROOT_OUT
-              if operation=='create':assert os.path.realpath(Path(os.environ['RUNNER_TEMP'])/'creusot')==ROOT_OUT
-              # Hash every physical runtime NAR; never repair a mismatching cache in place.
-              actual=store_closure()
-              if operation=='create':
-                  manifest={'schema':'vize.creusot.toolchain-prerequisite','version':1,'role':'build-only','proofReplayed':False,'context':context,'rootDerivation':ROOT_DRV,'toolchainRoot':ROOT_OUT,'sourceReceiptSha256':receipt_sha,'closureSha256':digest(canonical(actual)),'closure':actual}
-                  validate_manifest(manifest,context,receipt_sha,actual)
-                  body=json.dumps(manifest,indent=2).encode()+b'\n'
-                  manifest_path.write_bytes(body)
-                  with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('sha256='+digest(body)+'\n')
-              else:validate_manifest(manifest,context,receipt_sha,actual)
-              print(json.dumps({'operation':operation,'source':SOURCE,'rootDerivation':ROOT_DRV,'toolchainRoot':ROOT_OUT,'closureSha256':manifest['closureSha256'],'paths':len(actual),'proofReplayed':False}))
-
-          if __name__=='__main__':main()
-          PYCUSTODY
+        run: node "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts"
       - name: Authenticate resolved free-toolchain closure and original source tree
         shell: bash
         run: |
