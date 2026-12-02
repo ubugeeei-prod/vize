@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 
 use super::TypeCheckerConfig;
 
+mod discovery;
+
 /// Inputs that select a Vize configuration and a TypeScript project.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProjectModel {

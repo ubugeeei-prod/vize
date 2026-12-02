@@ -3,50 +3,18 @@
 use std::path::{Path, PathBuf};
 
 pub(in super::super) fn project_config_path(dir: &Path) -> Option<PathBuf> {
-    ["tsconfig.json", "jsconfig.json"]
-        .into_iter()
-        .map(|name| dir.join(name))
-        .find(|candidate| candidate.exists())
+    crate::config::ProjectModel::config_path_in(dir)
 }
 
 pub(in super::super) fn find_nearest_tsconfig_path(path: &Path) -> Option<PathBuf> {
-    let mut current = if path.is_dir() {
-        Some(path)
-    } else {
-        path.parent()
-    };
-
-    while let Some(dir) = current {
-        if let Some(config) = project_config_path(dir) {
-            return Some(config);
-        }
-        current = dir.parent();
-    }
-
-    None
+    crate::config::ProjectModel::nearest_config_path(path, None)
 }
 
 pub(in super::super) fn find_nearest_tsconfig_path_within(
     path: &Path,
     boundary: &Path,
 ) -> Option<PathBuf> {
-    let mut current = if path.is_dir() {
-        Some(path)
-    } else {
-        path.parent()
-    };
-
-    while let Some(dir) = current.filter(|dir| dir.starts_with(boundary)) {
-        if let Some(config) = project_config_path(dir) {
-            return Some(config);
-        }
-        if dir == boundary {
-            break;
-        }
-        current = dir.parent();
-    }
-
-    None
+    crate::config::ProjectModel::nearest_config_path(path, Some(boundary))
 }
 
 pub(in super::super) fn find_nearest_tsconfig_dir(path: &Path) -> Option<PathBuf> {
