@@ -2,6 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
+mod observation;
+use observation::{Observation, Work};
+
 use vize_carton::{FxHashMap, FxHashSet, String as CompactString};
 
 use crate::batch::virtual_project::VirtualProject;
@@ -22,6 +25,7 @@ type ReachabilityCacheKey = (
 
 // Compiler-option aliases originate in serde_json maps.
 pub(super) struct RouteDiscovery<'a> {
+    observation: Observation,
     settings: &'a PackageResolutionSettings,
     resolver: &'a mut crate::PackageRouteResolver,
     routes: &'a mut FxHashMap<(PathBuf, CompactString), crate::PackageRoute>,
@@ -51,6 +55,7 @@ impl<'a> RouteDiscovery<'a> {
             hasher.finish()
         };
         Self {
+            observation: Observation::new(resolver),
             settings,
             resolver,
             routes,
@@ -79,25 +84,36 @@ impl<'a> RouteDiscovery<'a> {
         specifier: &str,
         mode: crate::PackageResolutionMode,
     ) -> bool {
-        if crate::batch::virtual_project::is_vue_runtime_support_specifier(specifier) {
+        let runtime = crate::batch::virtual_project::is_vue_runtime_support_specifier(specifier);
+        self.observation.call(runtime);
+        if runtime {
             return false;
         }
         let importer_dir = importer.parent().unwrap_or(importer);
+        let started = self.observation.start();
         let (context, context_inputs) = self.settings.context(self.resolver, importer, mode);
+        self.observation.record(Work::Context, started);
+        let started = self.observation.start();
         let lookup = self.resolver.lookup_with_context(
             importer_dir,
             specifier,
             crate::PackageSourceOptions::new(true, true),
             context.clone(),
         );
+        self.observation.record(Work::Lookup, started);
         let watchable_negative = lookup.is_watchable_negative();
         let (route, consulted) = lookup.into_parts();
+        self.observation
+            .key(importer, specifier, mode, &context, route.as_ref());
+        let started = self.observation.start();
         if route.is_some() || watchable_negative {
             let settings = self.settings;
             self.record_inputs(consulted.iter());
             self.record_inputs(settings.input_paths().iter());
             self.record_inputs(context_inputs.iter());
         }
+        self.observation.record(Work::Inputs, started);
+        let started = self.observation.start();
         let reachability = route
             .as_ref()
             .map_or_else(PackageRouteReachability::default, |route| {
@@ -108,6 +124,7 @@ impl<'a> RouteDiscovery<'a> {
                     context.clone(),
                     crate::batch::PACKAGE_REACHABILITY_BUDGET_REVISION,
                 );
+                self.observation.local(self.reachability.contains_key(&key));
                 let scope = self.scope;
                 self.reachability
                     .entry(key)
@@ -122,23 +139,37 @@ impl<'a> RouteDiscovery<'a> {
                             context.clone(),
                             *budget,
                         );
-                        if let Some(cached) = self.resolver.cached_reachability(&shared) {
+                        let started = self.observation.start();
+                        let cached = self.resolver.cached_reachability(&shared);
+                        self.observation.record(Work::Session, started);
+                        self.observation.session(cached.is_some());
+                        if let Some(cached) = cached {
                             return cached;
                         }
+                        let started = self.observation.start();
+                        let mut sources =
+                            crate::batch::virtual_project::ReachabilitySources::default();
                         let scanned = crate::batch::virtual_project::package_route_reaches_vue(
                             route,
                             self.aliases,
                             self.settings,
                             self.resolver,
                             crate::PackageSourceOptions::new(true, true),
-                            &mut Default::default(),
+                            &mut sources,
                         );
+                        self.observation.record(Work::Scan, started);
+                        self.observation.scanned(&scanned, sources.finished_scans());
+                        drop(sources);
                         scanned.record_work(self.resolver);
+                        let started = self.observation.start();
                         self.resolver.store_reachability(shared, &scanned);
+                        self.observation.record(Work::Store, started);
                         scanned
                     })
                     .clone()
             });
+        self.observation.record(Work::Reachability, started);
+        let started = self.observation.start();
         // Private imports need their authored manifest even for plain TS
         // targets: the mirror's synthetic package boundary has no imports map.
         let needs_shadow = (specifier.starts_with('#') && route.is_some())
@@ -170,6 +201,7 @@ impl<'a> RouteDiscovery<'a> {
                 shared_invalidation_paths: Vec::new(),
             });
         }
+        self.observation.record(Work::Finish, started);
         needs_shadow
     }
 }
