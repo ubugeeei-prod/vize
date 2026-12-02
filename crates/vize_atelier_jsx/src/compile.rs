@@ -241,6 +241,10 @@ fn compile_jsx_collecting<const COLLECT_IMPORTS: bool>(
     let aliases = annotated.aliases.emit_aliases(&helper_overrides);
     let mut dom_runtime_imports = Vec::new();
     let mut diagnostics = lowered.diagnostics;
+    let child_admission_error = lowered.roots.iter().any(|root| {
+        resolve_mode(root.mode, config.default_mode) == JsxOutputMode::Vdom
+            && crate::vdom::has_child_admission_error(root, &diagnostics)
+    });
     let is_ts = lang.is_typescript();
     let has_vdom_root = !config.ssr
         && lowered
@@ -387,10 +391,11 @@ fn compile_jsx_collecting<const COLLECT_IMPORTS: bool>(
     // Native module admission must not cascade a second ownership diagnostic
     // after lowering already rejected the root. Keep original diagnostics and
     // per-component producer packets, but publish no executable native module.
-    let (module, module_map) = if diagnostics.iter().any(JsxDiagnostic::is_error)
-        && components
-            .iter()
-            .any(|component| !matches!(component, JsxComponent::Vdom(_)))
+    let (module, module_map) = if child_admission_error
+        || (diagnostics.iter().any(JsxDiagnostic::is_error)
+            && components
+                .iter()
+                .any(|component| !matches!(component, JsxComponent::Vdom(_))))
     {
         (String::default(), None)
     } else {
