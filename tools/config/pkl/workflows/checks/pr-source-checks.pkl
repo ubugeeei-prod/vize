@@ -2,7 +2,67 @@ import "../../../../ci/lib/Actions.pkl" as ci
 
 name = "PR source checks"
 on {
-  workflow_call = null
+  workflow_call {
+    outputs {
+      `pr-source-plan-result` {
+        value = "${{ jobs.pr-source-plan.result }}"
+      }
+      `pr-rust-source-result` {
+        value = "${{ jobs.pr-rust-source.result }}"
+      }
+      `pr-rust-products-result` {
+        value = "${{ jobs.pr-rust-products.result }}"
+      }
+      `pr-js-packages-result` {
+        value = "${{ jobs.pr-js-packages.result }}"
+      }
+      `pr-native-runtime-result` {
+        value = "${{ jobs.pr-native-runtime.result }}"
+      }
+      `pr-playground-test-result` {
+        value = "${{ jobs.pr-playground-test.result }}"
+      }
+      `nuxt-module-qualification-result` {
+        value = "${{ jobs.nuxt-module-qualification.result }}"
+      }
+      `canonical-corpus-result` {
+        value = "${{ jobs.canonical-corpus.result }}"
+      }
+      `ci-selection-tests-result` {
+        value = "${{ jobs.ci-selection-tests.result }}"
+      }
+      `wasm-release-check-result` {
+        value = "${{ jobs.wasm-release-check.result }}"
+      }
+      `affected-tooling-report-result` {
+        value = "${{ jobs.affected-tooling-report.result }}"
+      }
+      `canonical-corpus-required` {
+        value = "${{ jobs.pr-source-plan.outputs.canonical-corpus }}"
+      }
+      `rust-source-run` {
+        value = "${{ jobs.pr-rust-source.outputs.run-rust }}"
+      }
+      `rust-source-build` {
+        value = "${{ jobs.pr-rust-source.outputs.pr-rust-build }}"
+      }
+      `rust-source-differential` {
+        value = "${{ jobs.pr-rust-source.outputs.merge-rust-differential }}"
+      }
+      `rust-products-run` {
+        value = "${{ jobs.pr-rust-products.outputs.run-rust }}"
+      }
+      `rust-products-cohort` {
+        value = "${{ jobs.pr-rust-products.outputs.pr-rust-shard }}"
+      }
+      `rust-products-features` {
+        value = "${{ jobs.pr-rust-products.outputs.rust-feature-tests }}"
+      }
+      `rust-products-features-required` {
+        value = "${{ jobs.pr-rust-products.outputs.features-required }}"
+      }
+    }
+  }
 }
 permissions {
   contents = "read"
@@ -32,5 +92,4 @@ jobs {
   `pr-js-packages` = import("../../parts/pr-source-checks/pr-js-packages.pkl")
   `pr-native-runtime` = import("../../parts/pr-source-checks/pr-native-runtime.pkl")
   `pr-playground-test` = import("../../parts/pr-source-checks/pr-playground-test.pkl")
-  `source-report` = import("../../parts/pr-source-checks/source-report.pkl")
 }
