@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import { Script } from "node:vm";
 const require = createRequire(new URL("../jsx-vapor-oracle/package.json", import.meta.url));
 const { transformSync } = require("@babel/core");
 const jsx = require("@vue/babel-plugin-jsx");
@@ -55,12 +56,12 @@ function receiver() {
     },
   };
 }
-const expected = new Function("Vue", "receiver", `${linked}\nreturn result;`)(Vue, receiver());
-const actual = new Function(
-  "Vue",
-  "receiver",
-  `${input.preamble}\n${input.code}\nreturn render({}, []);`,
-)(Vue, receiver());
+function execute(code) {
+  const evaluate = new Script(`(function (Vue, receiver) {\n${code}\n})`).runInThisContext();
+  return evaluate(Vue, receiver());
+}
+const expected = execute(`${linked}\nreturn result;`);
+const actual = execute(`${input.preamble}\n${input.code}\nreturn render({}, []);`);
 process.stdout.write(
   JSON.stringify({ source: input.source, reference, candidate: input.code, expected, actual }) +
     "\n",
