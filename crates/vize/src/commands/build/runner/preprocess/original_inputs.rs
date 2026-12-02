@@ -54,6 +54,10 @@ fn jobs(pending: &[super::Pending]) -> Value {
     .unwrap()
 }
 
+fn pending_records(pending: &[super::Pending]) -> Value {
+    json!(pending.iter().map(|block|json!({"file":block.file,"absolute":block.absolute,"index":block.index,"lang":block.lang,"source":block.source,"firstLine":block.first_line})).collect::<Vec<_>>())
+}
+
 fn compare_complete_jobs(id: &str, source: &str) {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("雪😀.vue");
@@ -118,7 +122,7 @@ fn compare_complete_jobs(id: &str, source: &str) {
             "schema":"vize-upstream-cli-v1","kind":"comparison","id":id,"source":source,
             "temporaryDirectory":directory.path(),"file":path,"absolute":absolute,
             "referenceJobs":reference_jobs,"nativeJobs":native_jobs,
-            "referencePending":pending.iter().map(|block|json!({"file":block.file,"absolute":block.absolute,"index":block.index,"lang":block.lang,"source":block.source,"firstLine":block.first_line})).collect::<Vec<_>>(),
+            "referencePending":pending_records(&pending),
             "nativePending":inputs.iter().map(|input|json!({"file":path,"absolute":absolute,"index":input.style_index(),"lang":input.upstream_language(),"source":input.source(),"firstLine":input.first_line()})).collect::<Vec<_>>(),
             "facts":inputs.iter().map(|input|fact(input,&source)).collect::<Vec<_>>(),
         }),
@@ -232,7 +236,7 @@ fn observer_records_opaque_and_external_policy_without_activating_a_replacement(
             json!({
                 "schema":"vize-upstream-cli-v1","kind":"policy","id":format!("cli-policy-{name}"),"source":source,
                 "temporaryDirectory":directory.path(),"file":path,"absolute":std::path::absolute(&path).unwrap(),
-                "referenceJobs":jobs(&pending),
+                "referenceJobs":jobs(&pending),"referencePending":pending_records(&pending),
             "native":{"kind":"descriptor-refusal","issues":refusal.issues().iter().map(|issue|json!({"code":format!("{:?}",issue.code),"containerIndex":issue.container_index,"span":[issue.span.start,issue.span.end]})).collect::<Vec<_>>(),"errors":refusal.errors().iter().map(|error|json!({"code":format!("{:?}",error.code),"offset":error.offset})).collect::<Vec<_>>()},
             }),
         );
@@ -258,7 +262,7 @@ fn observer_records_opaque_and_external_policy_without_activating_a_replacement(
         json!({
             "schema":"vize-upstream-cli-v1","kind":"policy","id":"cli-policy-opaque","source":opaque,
             "temporaryDirectory":directory.path(),"file":path,"absolute":std::path::absolute(&path).unwrap(),
-            "referenceJobs":jobs(&pending),
+            "referenceJobs":jobs(&pending),"referencePending":pending_records(&pending),
             "native":{"kind":"per-style","outcomes":[
             {"kind":"language-refusal","rawLanguage":opaque_style.attrs().iter().find(|attr|attr.name=="lang").and_then(|attr|attr.value),"result":OriginalPreprocessorInput::from_style(opaque_style).map(|input|input.is_some()).map_err(|issue|format!("{issue:?}")),"block":[opaque_style.block().span().start,opaque_style.block().span().end]},
                 {"kind":"input","fact":fact(&input,opaque)}
