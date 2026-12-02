@@ -1,0 +1,73 @@
+name: Qualify pin-project-lite live lock contexts
+on:
+  push:
+    branches: [ci/qualify-pin-project-lite-contexts-20261203]
+  workflow_dispatch: {}
+permissions: { contents: read }
+jobs:
+  rust-contexts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_SHA: 23763f5d416a6355e3e27705f62647d785151bca
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: 1.100.0 }
+      - uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1
+        with: { tool: cargo-audit }
+      - name: Resolve and audit every changed live lock without exemptions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pin-project-lite-contexts-proof"
+          rustc -vV > "$RUNNER_TEMP/pin-project-lite-contexts-proof/rustc.txt"
+          cargo audit --version > "$RUNNER_TEMP/pin-project-lite-contexts-proof/cargo-audit.txt"
+          python3 - <<'PYPROOF'
+          from pathlib import Path
+          import hashlib,json,os,subprocess
+          source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          assert source==os.environ['SOURCE_SHA']
+          expected={"Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941", "crates/vize_incremental/providers/graph/Cargo.lock": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282", "editors/zed/Cargo.lock": "e587d28bc45bc425e1bf2a98fe336f6715cf6f36388957a036df8477829dd107", "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"}
+          out=Path(os.environ['RUNNER_TEMP'])/'pin-project-lite-contexts-proof'
+          results=[]
+          for i,(lock,checksum) in enumerate(expected.items()):
+              path=Path(lock)
+              assert hashlib.sha256(path.read_bytes()).hexdigest()==checksum
+              case=out/str(i);case.mkdir()
+              home=Path(os.environ['RUNNER_TEMP'])/f'pin-project-lite-cargo-{i}'
+              db=Path(os.environ['RUNNER_TEMP'])/f'pin-project-lite-advisory-db-{i}'
+              assert not home.exists() and not db.exists()
+              home.mkdir()
+              env={**os.environ,'CARGO_HOME':str(home)}
+              with (case/'metadata.json').open('w') as stdout,(case/'metadata.stderr').open('w') as stderr:
+                  meta=subprocess.run(['cargo','metadata','--locked','--manifest-path',str(path.with_name('Cargo.toml')),'--format-version','1'],env=env,stdout=stdout,stderr=stderr)
+              with (case/'audit.json').open('w') as stdout,(case/'audit.stderr').open('w') as stderr:
+                  audit=subprocess.run(['cargo','audit','--deny','warnings','--file',lock,'--db',str(db),'--json'],env=env,stdout=stdout,stderr=stderr)
+              versions=[]
+              if meta.returncode==0:
+                  versions=[p['version'] for p in json.loads((case/'metadata.json').read_text())['packages'] if p['name']=='pin-project-lite']
+              unchanged=hashlib.sha256(path.read_bytes()).hexdigest()==checksum
+              qualified=meta.returncode==0 and audit.returncode==0 and versions==['0.2.19'] and unchanged
+              item={'lock':lock,'lockSha256':checksum,'metadataExit':meta.returncode,'auditExit':audit.returncode,'selectedVersions':versions,'lockUnchanged':unchanged,'freshCargoHome':True,'freshAdvisoryDb':True,'qualified':qualified}
+              if audit.returncode==0:item['advisoryDb']=subprocess.check_output(['git','-C',str(db),'rev-parse','HEAD'],text=True).strip()
+              if not qualified:
+                  print((case/'metadata.stderr').read_text()[-5000:])
+                  print((case/'audit.stderr').read_text()[-5000:])
+              print(json.dumps(item))
+              results.append(item)
+          clean=subprocess.run(['git','diff','--exit-code']).returncode==0
+          receipt={'source':source,'auditConfigSha256':hashlib.sha256(Path('.cargo/audit.toml').read_bytes()).hexdigest(),'contexts':results,'trackedTreeUnchanged':clean}
+          (out/'qualification.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          assert clean and all(case['qualified'] for case in results),'All live contexts must resolve locked and pass fatal fresh audit'
+          PYPROOF
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ !cancelled() }}
+        with:
+          name: pin-project-lite-live-contexts
+          path: ${{ runner.temp }}/pin-project-lite-contexts-proof
+          if-no-files-found: error
+          retention-days: 30
