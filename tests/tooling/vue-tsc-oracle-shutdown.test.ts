@@ -8,7 +8,7 @@ import { workspace } from "./support/upstream/vue-language-tools.ts";
 import { vueTscDiagnostics, vueTscRuntimeFlags } from "./support/vue-tsc-oracle.ts";
 
 test("the pinned oracle runtime control leaves other Node versions unchanged", () => {
-  assert.deepEqual(vueTscRuntimeFlags("24.14.0"), ["--no-maglev-build-code-on-background"]);
+  assert.deepEqual(vueTscRuntimeFlags("24.14.0"), ["--single-threaded"]);
   for (const version of ["22.22.0", "24.13.1", "24.14.1", "24.15.0", "26.13.1"]) {
     assert.deepEqual(vueTscRuntimeFlags(version), []);
   }

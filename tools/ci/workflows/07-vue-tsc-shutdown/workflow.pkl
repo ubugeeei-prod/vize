@@ -2,8 +2,26 @@ import "../../lib/Actions.pkl" as ci
 
 name = "Independent Vue oracle shutdown"
 on {
-  push { branches = List("fix/vue-tsc-oracle-exit") }
-  workflow_dispatch = null
+  pull_request {
+    paths = new Listing {
+      "tests/tooling/support/vue-tsc-oracle.ts"
+      "tests/tooling/vue-tsc-oracle-shutdown.test.ts"
+      "tests/_fixtures/tooling/vue-tsc-shutdown/**"
+      "tools/support/compat/github/vue-tsc-exit-probe.ts"
+      "tools/ci/workflows/07-vue-tsc-shutdown/**"
+      ".github/workflows/07-vue-tsc-shutdown.yml"
+    }
+  }
+  workflow_dispatch {
+    inputs {
+      mode {
+        description = "Runtime control (oracle uses the actual helper arguments)"
+        type = "choice"
+        options = List("oracle", "main-thread-code", "single-threaded")
+        default = "oracle"
+      }
+    }
+  }
 }
 permissions { contents = "read" }
 env {
@@ -17,27 +35,26 @@ jobs {
     strategy {
       `fail-fast` = false
       matrix {
-        runner = List("blacksmith-4vcpu-ubuntu-2404")
-        mode = List("main-thread-code")
-        replicate = List(1, 2, 3)
+        runner = List("ubuntu-24.04", "blacksmith-4vcpu-ubuntu-2404")
       }
     }
     env {
-      PROBE_MODE = "${{ matrix.mode }}"
-      PROBE_ITERATIONS = "600"
+      PROBE_MODE = "${{ inputs.mode || 'oracle' }}"
+      PROBE_ITERATIONS = "270"
     }
     steps = new Listing {
-      ci.checkoutAt("${{ github.sha }}")
+      ci.checkoutAt("${{ github.event.pull_request.head.sha || github.sha }}")
       ci.workspaceVp()
       ci.command("Install pinned reference dependencies", "vp install --frozen-lockfile --prefer-offline")
       ci.command("Update debugger package index", "sudo apt-get update -qq")
       ci.command("Install process debugger", "sudo apt-get install -y -qq gdb")
+      ci.command("Check real helper proofs and runtime-version guards", "node --test tests/tooling/vue-tsc-oracle-shutdown.test.ts")
       ci.command("Compare every captured packet and process exit", "node tools/support/compat/github/vue-tsc-exit-probe.ts")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "always()"
         with {
-          name = "vue-tsc-exit-${{ matrix.runner }}-${{ matrix.mode }}-${{ matrix.replicate }}-${{ github.run_id }}"
+          name = "vue-tsc-exit-${{ matrix.runner }}-${{ env.PROBE_MODE }}-${{ github.run_id }}"
           path = "target/vue-tsc-exit-probe/"
           `if-no-files-found` = "error"
           `retention-days` = 14

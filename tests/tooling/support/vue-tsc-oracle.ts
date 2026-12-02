@@ -10,7 +10,7 @@ import type { Diagnostic } from "./upstream/vue-language-tools.ts";
 const require = createRequire(import.meta.url);
 
 export function vueTscRuntimeFlags(nodeVersion: string): string[] {
-  return nodeVersion === "24.14.0" ? ["--no-maglev-build-code-on-background"] : [];
+  return nodeVersion === "24.14.0" ? ["--single-threaded"] : [];
 }
 
 export function assertVueTsc(directory: string): void {
@@ -23,8 +23,8 @@ export function vueTscDiagnostics(
 ): Pick<Diagnostic, "file" | "line" | "column" | "code">[] {
   const cli = path.join(path.dirname(require.resolve("vue-tsc/package.json")), "bin/vue-tsc.js");
   if (captureName) assert.match(captureName, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-  // This pinned runtime can exit while a Maglev code allocator waits for
-  // main-thread GC. Build its code on the main thread before process exit.
+  // Keep the pinned independent oracle off V8 background-task shutdown paths.
+  // The earlier code-allocation-only flag still timed out in CI.
   // See docs/davinci/decisions/2026-11-29-vue-tsc-maglev-exit.md.
   const runtimeFlags = vueTscRuntimeFlags(process.versions.node);
   const argv = [...runtimeFlags, cli, "--noEmit", "--pretty", "false"];

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -13,6 +13,7 @@ const root = fileURLToPath(new URL("../../../..", import.meta.url));
 const source = path.join(root, "tests/_fixtures/tooling/vue-tsc-shutdown");
 const output = path.join(root, "target/vue-tsc-exit-probe");
 fs.mkdirSync(output, { recursive: true });
+const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
 const require = createRequire(path.join(root, "tests/package.json"));
 const cli = path.join(path.dirname(require.resolve("vue-tsc/package.json")), "bin/vue-tsc.js");
 const mode = process.env.PROBE_MODE ?? "oracle";
@@ -141,7 +142,7 @@ for (let attempt = 0; attempt < iterations; attempt++) {
           node: process.version,
           platform: process.platform,
           arch: process.arch,
-          revision: process.env.GITHUB_SHA,
+          revision,
           flags,
           provider: cli,
           inputs,
