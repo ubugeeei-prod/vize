@@ -14,6 +14,7 @@ import { resetFixtureDir } from "./test-support/fixture-dir.ts";
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const workspaceRoot = path.resolve(packageDir, "../../..");
 const pluginEntry = path.join(packageDir, "dist/index.mjs");
+const cliEntry = path.join(packageDir, "dist/cli.mjs");
 const projectSource = path.join(packageDir, "src/test-support/tailwind-v4");
 const fixtureDir = path.join(workspaceRoot, "target/vize-tests/oxlint-plugin-vize-tailwind-rules");
 const store = path.join(workspaceRoot, "node_modules", ".pnpm");
@@ -64,6 +65,9 @@ function prepareProject(
     fs.mkdirSync(path.dirname(link), { recursive: true });
     fs.symlinkSync(fs.realpathSync(installed!), link, "dir");
   }
+  const oxlint = path.join(fixtureDir, "node_modules/oxlint/bin/oxlint");
+  fs.mkdirSync(path.dirname(oxlint), { recursive: true });
+  fs.symlinkSync(findOxlintBin(), oxlint);
   fs.writeFileSync(
     path.join(fixtureDir, ".oxlintrc.json"),
     JSON.stringify({
@@ -81,14 +85,18 @@ function prepareProject(
   );
 }
 
-function lint(file = "src/components/Card.vue"): Array<{ code: string; message: string }> {
+function lint(
+  file = "src/components/Card.vue",
+  host: "oxlint" | "oxlint-vize" = "oxlint",
+): Array<{ code: string; message: string }> {
   let output: string;
   try {
-    output = execFileSync(findOxlintBin(), ["-c", ".oxlintrc.json", "-f", "json", file], {
-      cwd: fixtureDir,
-      encoding: "utf8",
-      stdio: "pipe",
-    });
+    const args = ["-c", ".oxlintrc.json", "-f", "json", file];
+    output = execFileSync(
+      host === "oxlint" ? findOxlintBin() : process.execPath,
+      host === "oxlint" ? args : [cliEntry, ...args],
+      { cwd: fixtureDir, encoding: "utf8", stdio: "pipe" },
+    );
   } catch (error) {
     const failure = error as { stdout?: string; stderr?: string };
     output = `${failure.stdout ?? ""}${failure.stderr ?? ""}`;
@@ -125,7 +133,9 @@ void test("a missing entry is reported once instead of guessing", { skip }, () =
 
 void test("legacy names and arbitrary values get Tailwind's own spelling", { skip }, () => {
   prepareProject({ tailwind: { entry: "src/app.css" } });
-  const messages = lint("src/components/Legacy.vue")
+  // A template-only SFC needs the public CLI's original-source carrier: raw
+  // Oxlint has no script Program on which to invoke a JavaScript plugin.
+  const messages = lint("src/components/Legacy.vue", "oxlint-vize")
     .filter((diagnostic) => diagnostic.code.startsWith("vize(ecosystem/tailwind-"))
     .map((diagnostic) => `${diagnostic.code} ${diagnostic.message.replace(/ \(at [^)]*\)$/u, "")}`)
     .sort();
@@ -144,19 +154,25 @@ const layoutRules = {
   ],
 };
 
-void test("Oxlint diagnoses real Tailwind order and configured wrapping", { skip }, () => {
-  prepareProject({ tailwind: { entry: "src/app.css", callees: ["tw"] } }, layoutRules);
-  const codes = lint("src/components/Fixes.vue").map((diagnostic) => diagnostic.code);
-  for (const rule of [
-    "no-deprecated-classes",
-    "enforce-canonical-classes",
-    "enforce-consistent-class-order",
-    "enforce-consistent-line-wrapping",
-  ]) {
-    assert.ok(codes.includes(`vize(ecosystem/tailwind-${rule})`), `${rule}: ${codes.join(", ")}`);
-  }
-  assert.ok(!codes.includes("vize(ecosystem/tailwind-no-unknown-classes)"));
-});
+void test(
+  "oxlint-vize diagnoses template-only Tailwind order and configured wrapping",
+  { skip },
+  () => {
+    prepareProject({ tailwind: { entry: "src/app.css", callees: ["tw"] } }, layoutRules);
+    const codes = lint("src/components/Fixes.vue", "oxlint-vize").map(
+      (diagnostic) => diagnostic.code,
+    );
+    for (const rule of [
+      "no-deprecated-classes",
+      "enforce-canonical-classes",
+      "enforce-consistent-class-order",
+      "enforce-consistent-line-wrapping",
+    ]) {
+      assert.ok(codes.includes(`vize(ecosystem/tailwind-${rule})`), `${rule}: ${codes.join(", ")}`);
+    }
+    assert.ok(!codes.includes("vize(ecosystem/tailwind-no-unknown-classes)"));
+  },
+);
 
 void test(
   "ESLint fixes all four rules on unsaved template text and reaches a stable result",
