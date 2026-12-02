@@ -1,8 +1,9 @@
 import "../../../../ci/lib/Actions.pkl" as ci
+needs = "iteration-plan"
 
 `runs-on` = ci.linuxValidation
 `timeout-minutes` = 60
-`if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
+`if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}"
 steps = new Listing {
   ci.use(ci.checkout)
   ci.use("./.github/actions/check-nix")

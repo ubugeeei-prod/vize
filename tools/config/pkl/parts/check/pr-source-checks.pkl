@@ -1,4 +1,5 @@
 name = "PR source checks"
+needs = "iteration-plan"
 permissions {
   contents = "read"
   actions = "read"

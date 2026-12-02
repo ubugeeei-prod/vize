@@ -24,7 +24,10 @@ type Job = {
   env?: Record<string, string>;
   outputs?: Record<string, string>;
 };
-type Action = { inputs: Record<string, { required?: boolean }>; runs: { steps: Step[] } };
+type Action = {
+  inputs: Record<string, { required?: boolean; default?: string }>;
+  runs: { steps: Step[] };
+};
 const full = parse(checkWorkflowJobSources()) as {
   jobs: Record<string, Job>;
 };
@@ -33,7 +36,12 @@ const source = parse(readAutomationPrograms(".github", "workflows", "pr-source-c
 };
 const producer = parse(readAutomationPrograms(".github", "workflows", "full-source-cli.yml")) as {
   jobs: Record<string, Job>;
-  on: { workflow_call: { outputs: Record<string, { value: string }> } };
+  on: {
+    workflow_call: {
+      inputs: Record<string, { type?: string; default?: string }>;
+      outputs: Record<string, { value: string }>;
+    };
+  };
 };
 const restoreAction = parse(
   readAutomationPrograms(".github", "actions", "restore-source-cli", "action.yml"),
@@ -56,9 +64,9 @@ const sourceNeeds = [
 ];
 const fullNeeds = ["full-source-cli", "tooling-plan", "test-scripts"];
 const fullCondition =
-  "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}";
+  "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}";
 const alwaysFullCondition =
-  "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}";
+  "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}";
 
 void test("scheduled tooling owns the CLI producer without delaying independent PR source lanes", () => {
   assert.equal(full.jobs["full-source-cli"].uses, "./.github/workflows/full-source-cli.yml");
@@ -66,7 +74,7 @@ void test("scheduled tooling owns the CLI producer without delaying independent 
   assert.equal(full.jobs["tooling-plan"].if, fullCondition);
   assert.equal(
     full.jobs["test-scripts"].if,
-    "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}",
+    "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}",
   );
   assert.deepEqual(full.jobs["test-scripts"].needs, ["full-source-cli", "tooling-plan"]);
   assert.equal(source.jobs["pr-source-cli"], undefined);
@@ -107,21 +115,38 @@ void test("one original CLI/oracle build supplies each digest-strict consumer wi
     assert.equal(step.if, undefined);
     assert.notEqual(step["continue-on-error"], true);
   }
-  const name = "source-cli-${{ github.run_id }}-${{ steps.pack.outputs.producer-attempt }}";
+  const name =
+    "source-cli-${{ github.run_id }}-${{ steps.pack.outputs.producer-attempt }}${{ steps.pack.outputs.qualification-namespace }}";
   assert.equal(steps[upload].with?.name, name);
   assert.equal(steps[upload].with?.["if-no-files-found"], "error");
-  for (const output of ["sha256", "receipt-sha256", "producer-attempt"]) {
+  for (const output of [
+    "sha256",
+    "receipt-sha256",
+    "producer-attempt",
+    "qualification-namespace",
+  ]) {
     assert.equal(
       producer.on.workflow_call.outputs[output].value,
       `\${{ jobs.cli.outputs.${output} }}`,
     );
     assert.equal(producer.jobs.cli.outputs?.[output], `\${{ steps.pack.outputs.${output} }}`);
   }
+  assert.equal(producer.on.workflow_call.inputs["qualification-namespace"].type, "string");
+  assert.equal(producer.on.workflow_call.inputs["qualification-namespace"].default ?? "", "");
+  assert.equal(
+    steps[pack].env?.SOURCE_CLI_QUALIFICATION_NAMESPACE,
+    "${{ inputs.qualification-namespace }}",
+  );
+  const selectedNamespace = "${{ inputs.retirement-full && '-retirement-full' || '' }}";
+  assert.equal(full.jobs["full-source-cli"].with?.["qualification-namespace"], selectedNamespace);
+  assert.equal(source.jobs["affected-tooling-cli"].with, undefined);
   const consumer = full.jobs["test-scripts"];
   const worker = consumer.steps?.find(
     (step) => step.uses === "./.github/actions/test-full-tooling",
   );
   assert.equal(worker?.with?.producer, "${{ toJSON(needs.full-source-cli.outputs) }}");
+  assert.equal(worker?.with?.["qualification-namespace"], selectedNamespace);
+  assert.equal(toolingAction.inputs["qualification-namespace"].default ?? "", "");
   assert.equal(toolingAction.inputs.producer.required, true);
   const consumers = toolingAction.runs.steps;
   const restore = consumers.findIndex(
@@ -138,14 +163,23 @@ void test("one original CLI/oracle build supplies each digest-strict consumer wi
   assert.equal(consumers[tests].env?.VIZE_LSP_BIN, "${{ github.workspace }}/target/ci/vize");
   assert.equal(consumers[tests].env?.VIZE_LSP_REQUIRE_SOURCE_BUILD, "1");
   assert.equal(consumers[restore].with?.producer, "${{ inputs.producer }}");
+  assert.equal(
+    consumers[restore].with?.["qualification-namespace"],
+    "${{ inputs.qualification-namespace }}",
+  );
   const [validate, download, install] = restoreAction.runs.steps;
   assert.equal(validate.env?.SOURCE_CLI_PRODUCER_OUTPUTS, "${{ inputs.producer }}");
+  assert.equal(
+    validate.env?.SOURCE_CLI_QUALIFICATION_NAMESPACE,
+    "${{ inputs.qualification-namespace }}",
+  );
   assert.match(validate.run ?? "", /source-cli-artifact\.ts producer$/);
   assert.equal(
     download.with?.name,
-    "source-cli-${{ github.run_id }}-${{ steps.producer.outputs.producer-attempt }}",
+    "source-cli-${{ github.run_id }}-${{ steps.producer.outputs.producer-attempt }}${{ steps.producer.outputs.qualification-namespace }}",
   );
   assert.equal(restoreAction.inputs.producer.required, true);
+  assert.equal(restoreAction.inputs["qualification-namespace"].default ?? "", "");
   assert.equal(download.with?.["digest-mismatch"], "error");
   assert.equal(download.with?.["run-id"], undefined);
   assert.deepEqual(install.env, {

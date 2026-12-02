@@ -63,23 +63,30 @@ test("scheduled full tooling requires the original current-source CLI receipt be
   assert.equal(workflow.jobs["full-source-cli"].uses, "./.github/workflows/full-source-cli.yml");
   assert.equal(
     workflow.jobs["full-source-cli"].if,
-    "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}",
+    "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}",
   );
   const consumer = workflow.jobs["test-scripts"];
   assert.deepEqual(consumer.needs, ["full-source-cli", "tooling-plan"]);
   assert.equal(
     consumer.if,
-    "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}",
+    "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}",
   );
   const worker = consumer.steps?.find(
     (step) => step.uses === "./.github/actions/test-full-tooling",
   );
   assert.equal(worker?.with?.producer, "${{ toJSON(needs.full-source-cli.outputs) }}");
   assert.equal(
+    worker?.with?.["qualification-namespace"],
+    "${{ inputs.retirement-full && '-retirement-full' || '' }}",
+  );
+  assert.equal(
     consumer.env?.VIZE_SOURCE_CLI_RECEIPT_SHA256,
     "${{ needs.full-source-cli.outputs.receipt-sha256 }}",
   );
-  assert.deepEqual(steps[build].with, { producer: "${{ inputs.producer }}" });
+  assert.deepEqual(steps[build].with, {
+    producer: "${{ inputs.producer }}",
+    "qualification-namespace": "${{ inputs.qualification-namespace }}",
+  });
   for (const step of steps.slice(0, tests)) {
     assert.equal(step.env?.VIZE_LSP_BIN, undefined);
     assert.equal(step.env?.VIZE_LSP_REQUIRE_SOURCE_BUILD, undefined);

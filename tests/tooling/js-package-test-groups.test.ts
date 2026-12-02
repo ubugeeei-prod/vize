@@ -167,7 +167,8 @@ void test("full qualification runs the complete existing partition independently
     "fail-fast": false,
     matrix: { group: testedPackageGroups.map(({ name }) => name) },
   });
-  const full = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}";
+  const full =
+    "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}";
   for (const worker of [packages, original]) {
     assert.equal(worker.if, full);
     assert.equal(worker.needs, undefined, "neither worker waits for the other");
@@ -195,7 +196,7 @@ void test("full qualification runs the complete existing partition independently
   const gate = check.jobs["test-js-packages"];
   assert.equal(
     gate.if,
-    "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}",
+    "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}",
   );
   assert.deepEqual(gate.needs, ["full-js-package-tests", "full-js-original-project"]);
   const report = gate.steps?.at(-1);

@@ -93,7 +93,7 @@ test("full checks retain required inventory preflights and exhaustive tooling be
   assert.ok(inventory >= 0 && inventory < fullCheck);
   assert.equal(
     steps[inventory].if,
-    "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}",
+    "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}",
   );
   assert.equal(steps[inventory]["continue-on-error"], undefined);
   const action = parse(readRepoFile(".github", "actions", "check-level-inventories", "action.yml"));

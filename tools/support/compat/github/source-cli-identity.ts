@@ -138,9 +138,35 @@ export function sourceCliCheckout(root: string) {
   };
 }
 
-export function sourceCliProducerOutputs(serialized: string, consumerAttempt: string) {
-  const outputs = JSON.parse(serialized) as Record<string, string>;
-  assert.deepEqual(Object.keys(outputs).sort(), ["producer-attempt", "receipt-sha256", "sha256"]);
+export function sourceCliQualificationNamespace(value: unknown): "" | "-retirement-full" {
+  assert.ok(
+    value === "" || value === "-retirement-full",
+    "unknown source CLI qualification namespace",
+  );
+  return value;
+}
+
+export function sourceCliProducerOutputs(
+  serialized: string,
+  consumerAttempt: string,
+  expectedNamespace = "",
+) {
+  const namespace = sourceCliQualificationNamespace(expectedNamespace);
+  const raw: unknown = JSON.parse(serialized);
+  assert.ok(raw !== null && typeof raw === "object" && !Array.isArray(raw));
+  const outputs: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    assert.ok(typeof value === "string", "source CLI producer output must be a string");
+    Object.defineProperty(outputs, key, { value, enumerable: true });
+  }
+  const keys = ["producer-attempt", "receipt-sha256", "sha256"];
+  if (Object.hasOwn(outputs, "qualification-namespace")) keys.push("qualification-namespace");
+  assert.deepEqual(Object.keys(outputs).sort(), keys.sort());
+  assert.equal(
+    sourceCliQualificationNamespace(outputs["qualification-namespace"] ?? ""),
+    namespace,
+    "source CLI producer qualification namespace changed",
+  );
   assert.match(outputs.sha256, /^[a-f0-9]{64}$/);
   assert.match(outputs["receipt-sha256"], /^[a-f0-9]{64}$/);
   for (const attempt of [outputs["producer-attempt"], consumerAttempt])

@@ -24,7 +24,7 @@ const yaml = (file) =>
       : read(file),
   );
 const fullCondition =
-  "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}";
+  "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}";
 const alwaysFullCondition = fullCondition
   .replace("${{ ", "${{ always() && (")
   .replace(" }}", ") }}");
@@ -72,15 +72,27 @@ void test("the planned matrix partitions the complete inventory and refuses any 
 // rule. A condition without a status function must not hide a prior failure.
 function enabled(
   condition,
-  { event = "schedule", cancelled = false, prior = "success", shard = "1" } = {},
+  {
+    event = "schedule",
+    cancelled = false,
+    prior = "success",
+    shard = "1",
+    retirementFull = false,
+    composite = false,
+  } = {},
 ) {
   const expression = /^\$\{\{ (.*) \}\}$/.exec(condition)?.[1];
   assert.ok(expression, `expected an Actions expression: ${condition}`);
   const explicitStatus = /\b(?:always|cancelled|failure|success)\(/.test(expression);
   if (!explicitStatus && prior !== "success") return false;
-  return runInNewContext(expression, {
+  const javascript = expression.replace(
+    /\.([\w]+-[\w-]+)/g,
+    (_, key) => `[${JSON.stringify(key)}]`,
+  );
+  return runInNewContext(javascript, {
     github: { event_name: event },
-    inputs: { shard },
+    inputs: { shard, "retirement-full": composite ? String(retirementFull) : retirementFull },
+    needs: { "iteration-plan": { outputs: { "retirement-full": String(retirementFull) } } },
     always: () => true,
     cancelled: () => cancelled,
     success: () => prior === "success",
@@ -93,10 +105,28 @@ void test("full workers accept failed producers but never start after cancellati
   for (const event of ["schedule", "workflow_dispatch", "pull_request", "merge_group", "push"])
     for (const prior of ["success", "failure", "skipped"])
       for (const cancelled of [false, true])
+        for (const retirementFull of [false, true])
+          assert.equal(
+            enabled(condition, { event, prior, cancelled, retirementFull }),
+            !cancelled && (retirementFull || ["schedule", "workflow_dispatch"].includes(event)),
+            JSON.stringify({ event, prior, cancelled, retirementFull }),
+          );
+});
+
+void test("the full native tail adds fresh SSR only for an explicitly qualified retirement queue", () => {
+  const action = yaml(".github/actions/test-rust-workspace-differential/action.yml");
+  assert.equal(action.inputs["retirement-full"].default, "false");
+  const ssr = action.runs.steps.find((step) => step.uses === "./.github/actions/test-native-ssr");
+  assert.equal(
+    ssr.if,
+    "${{ github.event_name != 'merge_group' || inputs.retirement-full == 'true' }}",
+  );
+  for (const event of ["schedule", "workflow_dispatch", "pull_request", "merge_group", "push"])
+    for (const retirementFull of [false, true])
+      for (const prior of ["success", "failure", "skipped"])
         assert.equal(
-          enabled(condition, { event, prior, cancelled }),
-          !cancelled && ["schedule", "workflow_dispatch"].includes(event),
-          JSON.stringify({ event, prior, cancelled }),
+          enabled(ssr.if, { event, retirementFull, prior, composite: true }),
+          prior === "success" && (event !== "merge_group" || retirementFull),
         );
 });
 
@@ -212,7 +242,15 @@ void test("failure uploads and strict full aggregators retain cancellation evide
   const jobs = yaml(".github/workflows/check.yml").jobs;
   for (const name of ["test-scripts-gate", "full-js-report"]) {
     const job = jobs[name];
-    assert.equal(job.if, alwaysFullCondition);
+    assert.equal(
+      job.if,
+      name === "full-js-report"
+        ? alwaysFullCondition.replace(
+            "inputs.retirement-full",
+            "needs.iteration-plan.outputs.retirement-full == 'true'",
+          )
+        : alwaysFullCondition,
+    );
     assert.equal(enabled(job.if, { cancelled: true, prior: "failure" }), true);
     const green = Object.fromEntries(
       job.needs.map((dependency) => [dependency, { result: "success" }]),

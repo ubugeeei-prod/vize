@@ -9,6 +9,8 @@ import { runInNewContext } from "node:vm";
 import { parse } from "yaml";
 import { restoreReviewedCheckout } from "./support/frontend-checkout-contract.ts";
 import { plannedRunnerCondition } from "./support/planned-runner.ts";
+import { restoreQualifiedRootJob } from "./support/qualified-root-history.ts";
+import { restoreRetirementFullJob } from "./support/full-qualification-history.ts";
 import {
   restoreCheckJsCasePacket,
   restoreHistoryToolchainSelection,
@@ -200,6 +202,10 @@ test("the reviewed frontend runner transition preserves every original job contr
     restoredHostedJobs = 0;
   for (const { specification, before, after } of workflows) {
     const restored = structuredClone(after);
+    if (specification.name === "check") {
+      for (const [id, job] of Object.entries(restored.jobs)) restoreQualifiedRootJob(id, job);
+      restoreRetirementFullJob("branch-coverage", restored.jobs["branch-coverage"]);
+    }
     for (const [id, original] of Object.entries(before.jobs)) {
       const current = restored.jobs[id];
       assert(current, id);
@@ -377,6 +383,7 @@ test("all existing frontend job and step truth tables stay identical", () => {
       const original = before.jobs[id],
         updated = structuredClone(after.jobs[id]);
       assert(original && updated, id);
+      if (specification.name === "check") restoreQualifiedRootJob(id, updated);
       if (specification.name === "check" && id === "check-js")
         restoreCheckJsCasePacket(updated, original);
       if (specification.name === "check" && id === "node-engine-compat") {

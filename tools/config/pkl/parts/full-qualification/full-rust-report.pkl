@@ -3,7 +3,7 @@ import "../../../../ci/lib/Actions.pkl" as ci
 name = "full-rust-report"
 `runs-on` = ci.linux
 `timeout-minutes` = 5
-`if` = "${{ always() && !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}"
+`if` = "${{ always() && !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}"
 needs = List("full-rust-workspace", "clippy-and-test")
 steps = new Listing {
   ci.use(ci.checkout)

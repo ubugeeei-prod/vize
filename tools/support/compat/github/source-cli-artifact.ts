@@ -20,6 +20,7 @@ import {
   CONSUMER_USE_MEMBER,
   expectedProducerIdentity,
   sourceCliProducerOutputs,
+  sourceCliQualificationNamespace,
   sourceCliCheckout,
   verifySourceCliConsumerUse,
 } from "./source-cli-identity.ts";
@@ -231,6 +232,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const outputs = sourceCliProducerOutputs(
       process.env.SOURCE_CLI_PRODUCER_OUTPUTS!,
       process.env.GITHUB_RUN_ATTEMPT!,
+      process.env.SOURCE_CLI_QUALIFICATION_NAMESPACE ?? "",
     );
     fs.appendFileSync(
       process.env.GITHUB_OUTPUT,
@@ -271,6 +273,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     assert.ok(archive, "archive path is required");
     const identity = runtimeIdentity(root);
     if (mode === "pack") {
+      const namespace = sourceCliQualificationNamespace(
+        process.env.SOURCE_CLI_QUALIFICATION_NAMESPACE ?? "",
+      );
       assert.equal(expectedSha, undefined);
       assert.equal(producerAttempt, undefined);
       assert.equal(producerReceiptSha256, undefined);
@@ -278,7 +283,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       assert.ok(process.env.GITHUB_OUTPUT);
       fs.appendFileSync(
         process.env.GITHUB_OUTPUT,
-        `sha256=${hashes.sha256}\nreceipt-sha256=${hashes.receiptSha256}\nproducer-attempt=${identity.runAttempt}\n`,
+        `sha256=${hashes.sha256}\nreceipt-sha256=${hashes.receiptSha256}\nproducer-attempt=${identity.runAttempt}\nqualification-namespace=${namespace}\n`,
       );
     } else {
       assert.equal(mode, "restore");

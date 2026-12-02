@@ -17,6 +17,12 @@ on {
   }
   workflow_dispatch {
     inputs {
+      `deletion-audit` {
+        description = "Audit this exact independent full source for future base authority"
+        type = "boolean"
+        required = false
+        ["default"] = false
+      }
       `release-qualification` {
         description = "Qualify an immutable release source without repeating daily source coverage"
         type = "boolean"
@@ -59,5 +65,8 @@ jobs {
   `full-js-report` = import("../../parts/check/full-js-report.pkl")
   coverage = import("../../parts/check/coverage.pkl")
   `source-coverage` = import("../../parts/check/source-coverage.pkl")
+  `qualified-source` = import("../../parts/check/qualified-source.pkl")
+  `level-deletion-audit` = import("../../parts/check/level-deletion-audit.pkl")
+  `legacy-deletion-guard` = import("../../parts/check/legacy-deletion-guard.pkl")
   `test-report` = import("../../parts/check/test-report.pkl")
 }

@@ -1,7 +1,7 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
 `runs-on` = ci.linux
-`if` = "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}"
+`if` = "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}"
 `timeout-minutes` = 5
 needs = List("full-js-package-tests", "full-js-original-project")
 steps = new Listing {

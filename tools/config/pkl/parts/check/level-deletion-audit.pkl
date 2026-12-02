@@ -1,0 +1,14 @@
+name = "level-deletion-audit"
+`if` = "${{ !cancelled() && needs.iteration-plan.outputs.audit-required == 'true' && needs.qualified-source.result == 'success' }}"
+needs = List("iteration-plan", "qualified-source")
+uses = "./.github/workflows/level-deletion-readiness.yml"
+permissions {
+  contents = "read"
+  actions = "read"
+}
+with {
+  `qualified-source` = true
+  `audit-mode` = "${{ github.event_name == 'merge_group' && 'queue-candidate' || 'independent-source' }}"
+  `qualified-plan-sha256` = "${{ needs.iteration-plan.outputs.qualified-plan-sha256 }}"
+  `qualified-closure-sha256` = "${{ needs.iteration-plan.outputs.qualified-closure-sha256 }}"
+}

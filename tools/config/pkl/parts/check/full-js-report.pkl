@@ -3,9 +3,9 @@ import "../../../../ci/lib/Actions.pkl" as ci
 name = "full-js-report"
 `runs-on` = ci.linuxValidation
 `timeout-minutes` = 5
-`if` = "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}"
+`if` = "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true') }}"
 // Whole callee success retains all four original full-product dependencies.
-needs = List("full-qualification", "check-js", "instruction-counts")
+needs = List("iteration-plan", "full-qualification", "check-js", "instruction-counts")
 steps = new Listing {
   ci.use(ci.checkout)
   new Dynamic {

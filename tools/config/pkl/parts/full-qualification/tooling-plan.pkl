@@ -1,2 +1,2 @@
-`if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
+`if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}"
 uses = "./.github/workflows/full-tooling-plan.yml"

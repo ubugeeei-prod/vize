@@ -1,4 +1,5 @@
 import { restoreCiLibraryPaths, restoreCiLibraryValue } from "./support/ci-library-paths.ts";
+import { restoreRetirementFullJob } from "./support/full-qualification-history.ts";
 import { automationShellPath } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -36,17 +37,24 @@ const producers = [
   "rust-native-differential",
 ];
 
-function condition(expression: string | undefined, event: string, ref: string, profile: boolean) {
+function condition(
+  expression: string | undefined,
+  event: string,
+  ref: string,
+  profile: boolean,
+  retirementFull = false,
+) {
   if (!expression) return true;
   assert.ok(expression.startsWith("${{") && expression.endsWith("}}"));
   // These expressions use the common Boolean/property/function subset of Actions.
   // Hyphenated Actions property names need bracket syntax in JavaScript.
   const source = expression
     .slice(3, -2)
-    .replaceAll("inputs.release-qualification", 'inputs["release-qualification"]');
+    .replace(/\.([\w]+-[\w-]+)/g, (_, key: string) => `[${JSON.stringify(key)}]`);
   const result: unknown = runInNewContext(source, {
     github: { event_name: event, ref },
     inputs: { "release-qualification": profile },
+    needs: { "iteration-plan": { outputs: { "retirement-full": String(retirementFull) } } },
     startsWith: (value: string, prefix: string) => value.startsWith(prefix),
     always: () => true,
     cancelled: () => false,
@@ -56,6 +64,16 @@ function condition(expression: string | undefined, event: string, ref: string, p
 }
 
 test("only explicit release qualification omits instrumented source measurement", () => {
+  assert.equal(
+    condition(
+      jobs["source-coverage"].if,
+      "merge_group",
+      "refs/heads/gh-readonly-queue/main/example",
+      false,
+      true,
+    ),
+    true,
+  );
   for (const [event, ref, profile, expected] of [
     ["schedule", "refs/heads/main", false, true],
     ["schedule", "refs/heads/main", true, true],
@@ -135,10 +153,12 @@ test("parallel Rust jobs preserve setup and apply the reviewed Clippy and TS-24 
   );
   const tasks: Step[] = [];
   for (const id of producers) {
-    assert.deepEqual(jobs[id].env, original.env, `${id} changed runtime settings`);
-    const currentTask = jobs[id].steps.findIndex((step) => step.name && taskNames.has(step.name));
+    const current = structuredClone(jobs[id]);
+    restoreRetirementFullJob(id, current);
+    assert.deepEqual(current.env, original.env, `${id} changed runtime settings`);
+    const currentTask = current.steps.findIndex((step) => step.name && taskNames.has(step.name));
     assert.ok(currentTask > 0, `${id} is missing its retained task`);
-    const currentSetup = structuredClone(jobs[id].steps.slice(0, currentTask));
+    const currentSetup = current.steps.slice(0, currentTask);
     assert.equal(restorePinnedWildAction(currentSetup), 1, `${id} recovery adapter`);
     assert.equal(restoreVpVersionPin(currentSetup), 1, `${id} Vite+ pin`);
     const expectedSetup =
@@ -146,7 +166,7 @@ test("parallel Rust jobs preserve setup and apply the reviewed Clippy and TS-24 
         ? setup.filter((step) => step.uses !== "./.github/actions/setup-rust-script")
         : setup;
     assert.deepEqual(currentSetup, expectedSetup, `${id} changed setup`);
-    tasks.push(...jobs[id].steps.slice(currentTask));
+    tasks.push(...current.steps.slice(currentTask));
   }
   const expectedTasks = structuredClone(original.steps.slice(firstCommand));
   const clippy = expectedTasks.find((step) => step.name === "Clippy");
@@ -177,7 +197,7 @@ test("parallel Rust jobs preserve setup and apply the reviewed Clippy and TS-24 
   assert.deepEqual(aggregate.needs, producers);
   assert.equal(
     aggregate.if,
-    "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}",
+    "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}",
   );
   assert.deepEqual(jobs["full-rust-report"].needs, ["full-rust-workspace", "clippy-and-test"]);
 });

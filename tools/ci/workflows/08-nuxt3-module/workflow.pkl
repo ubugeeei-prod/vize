@@ -63,13 +63,20 @@ on {
     }
   }
   // Merge candidates call this workflow through the required source report.
-  workflow_call = null
+  workflow_call {
+    inputs {
+      `qualification-namespace` {
+        type = "string"
+        ["default"] = ""
+      }
+    }
+  }
   workflow_dispatch = null
 }
 permissions { contents = "read" }
 
 concurrency {
-  group = "nuxt3-module-${{ github.event.pull_request.number || github.ref }}"
+  group = "nuxt3-module-${{ github.event.pull_request.number || github.ref }}${{ inputs.qualification-namespace }}"
   `cancel-in-progress` = true
 }
 
@@ -284,7 +291,7 @@ jobs {
         `if` = "always()"
         uses = ci.uploadArtifact
         with {
-          name = "nuxt3-module-proof-${{ github.sha }}"
+          name = "nuxt3-module-proof-${{ github.sha }}${{ inputs.qualification-namespace }}"
           path = """
           ${{ runner.temp }}/nuxt3-module-proof
           ${{ runner.temp }}/nuxt-component-modes-proof

@@ -4,6 +4,10 @@ name = "Full qualification"
 on {
   workflow_call {
     inputs {
+      `retirement-full` {
+        type = "boolean"
+        ["default"] = false
+      }
       `compare-rust-test-profile` {
         type = "boolean"
         ["default"] = false
@@ -37,7 +41,7 @@ jobs {
   `rust-native-differential` = import("../../parts/full-qualification/rust-native-differential.pkl")
   `clippy-and-test` = import("../../parts/full-qualification/clippy-and-test.pkl")
   `rust-feature-tests` {
-    `if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
+    `if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}"
     uses = "./.github/workflows/01-rust-feature-tests.yml"
   }
   `playground-test` = import("../../parts/full-qualification/playground-test.pkl")

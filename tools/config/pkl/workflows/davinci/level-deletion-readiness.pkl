@@ -3,6 +3,28 @@ import "../../../../ci/lib/Actions.pkl" as ci
 name = "Level deletion readiness"
 
 on {
+  workflow_call {
+    inputs {
+      `audit-mode` { type = "string"
+        required = true }
+      `qualified-source` { type = "boolean"
+        required = true }
+      `qualified-plan-sha256` { type = "string"
+        required = true }
+      `qualified-closure-sha256` { type = "string"
+        required = true }
+      evidence_run_id { type = "string"
+        required = false
+        ["default"] = "" }
+      differential_run_id { type = "string"
+        required = false
+        ["default"] = "" }
+    }
+    outputs {
+      `audit-job-id` { value = "${{ jobs.deletion-readiness.outputs.audit-job-id }}" }
+      `audit-plan-sha256` { value = "${{ jobs.deletion-readiness.outputs.audit-plan-sha256 }}" }
+    }
+  }
   workflow_dispatch {
     inputs {
       evidence_run_id {
@@ -26,6 +48,10 @@ permissions {
 
 jobs {
   `deletion-readiness` {
+    outputs {
+      `audit-job-id` = "${{ steps.qualified.outputs.audit-job-id }}"
+      `audit-plan-sha256` = "${{ steps.qualified.outputs.audit-plan-sha256 }}"
+    }
     `runs-on` = ci.linux
     `timeout-minutes` = 10
     env {
@@ -53,7 +79,47 @@ jobs {
         run = ci.workflowScript("download-exact-sha-differential-evidence.sh")
       }
       new Dynamic {
+        name = "Download the independently planned source scope"
+        `if` = "${{ inputs.qualified-source == true }}"
+        uses = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+        with {
+          name = "qualified-source-plan-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/qualified-source"
+        }
+      }
+      new Dynamic {
+        name = "Download the original unqualified producer receipt"
+        `if` = "${{ inputs.qualified-source == true }}"
+        uses = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+        with {
+          name = "qualified-source-receipt-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/qualified-source"
+        }
+      }
+      new Dynamic {
+        name = "Download every original T1 product pack"
+        `if` = "${{ inputs.qualified-source == true }}"
+        uses = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+        with {
+          name = "differential-acceptance-t1-${{ github.sha }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/qualified-source-t1"
+        }
+      }
+      new Dynamic {
+        id = "qualified"
+        name = "Authenticate completed source producer and assess every deletion gate"
+        `if` = "${{ inputs.qualified-source == true }}"
+        env {
+          GH_TOKEN = "${{ github.token }}"
+          QUALIFIED_AUDIT_MODE = "${{ inputs.audit-mode }}"
+          EXPECTED_PLAN_SHA256 = "${{ inputs.qualified-plan-sha256 }}"
+          EXPECTED_CLOSURE_SHA256 = "${{ inputs.qualified-closure-sha256 }}"
+        }
+        run = "vp node tools/support/compat/github/qualified-source-audit.ts"
+      }
+      new Dynamic {
         name = "Check deletion readiness"
+        `if` = "${{ inputs.qualified-source != true }}"
         env { GH_TOKEN = "${{ github.token }}" }
         run = #"vp node tests/differential/check-deletion-readiness.mjs "$RUNNER_TEMP/davinci-deletion-evidence""#
       }

@@ -1,10 +1,11 @@
 import "../../../../ci/lib/Actions.pkl" as ci
+needs = "iteration-plan"
 
 `runs-on` = ci.linuxValidation
 `timeout-minutes` = 50
 // Keep daily and ordinary manual measurement; immutable release qualification
 // retains all correctness jobs without repeating the instrumented trend run.
-`if` = "${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !(inputs.release-qualification && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')))) }}"
+`if` = "${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !(inputs.release-qualification && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')))) || needs.iteration-plan.outputs.retirement-full == 'true' }}"
 env {
   VIZE_CI_FILES = "${{ github.workspace }}/.github/scripts/workflows/check"
   NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"

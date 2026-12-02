@@ -1,2 +1,6 @@
 name = "Nuxt and Vite release products"
 uses = "./.github/workflows/08-nuxt-vite-products.yml"
+with {
+  `retirement-full` = "${{ inputs.retirement-full }}"
+  `qualification-namespace` = "${{ inputs.retirement-full && '-retirement-full' || '' }}"
+}

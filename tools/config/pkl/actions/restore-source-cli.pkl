@@ -7,6 +7,10 @@ inputs {
     required = true
     description = "Complete outputs of the successful source CLI producer"
   }
+  `qualification-namespace` {
+    ["default"] = ""
+    description = "Expected closed producer namespace for this consumer."
+  }
 }
 runs {
   using = "composite"
@@ -15,13 +19,16 @@ runs {
       name = "Validate the exact retained producer outputs"
       id = "producer"
       shell = "bash"
-      env { SOURCE_CLI_PRODUCER_OUTPUTS = "${{ inputs.producer }}" }
+      env {
+        SOURCE_CLI_PRODUCER_OUTPUTS = "${{ inputs.producer }}"
+        SOURCE_CLI_QUALIFICATION_NAMESPACE = "${{ inputs.qualification-namespace }}"
+      }
       run = "node tools/support/compat/github/source-cli-artifact.ts producer"
     }
     new Dynamic {
       uses = ci.downloadArtifact
       with {
-        name = "source-cli-${{ github.run_id }}-${{ steps.producer.outputs.producer-attempt }}"
+        name = "source-cli-${{ github.run_id }}-${{ steps.producer.outputs.producer-attempt }}${{ steps.producer.outputs.qualification-namespace }}"
         path = "${{ runner.temp }}/source-cli"
         `digest-mismatch` = "error"
       }

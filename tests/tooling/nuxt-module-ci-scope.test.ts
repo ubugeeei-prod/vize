@@ -128,26 +128,40 @@ test("the required integration product edge closes every supported Nuxt and Vite
     jobs: Record<string, { name?: string; uses?: string }>;
   };
   assert.ok(Object.hasOwn(products.on, "workflow_call"));
+  assert.deepEqual(products.on.workflow_call, {
+    inputs: {
+      "qualification-namespace": { type: "string", default: "" },
+      "retirement-full": { type: "boolean", default: false },
+    },
+  });
   assert.deepEqual(products.jobs, {
     "nuxt2-webpack": {
       name: "Nuxt 2 webpack product",
       uses: "./.github/workflows/08-nuxt2-module.yml",
+      with: { "qualification-namespace": "${{ inputs.qualification-namespace }}" },
     },
     "nuxt2-bridge": {
       name: "Nuxt 2 Bridge webpack and Vite products",
       uses: "./.github/workflows/08-nuxt2-bridge.yml",
+      with: { "qualification-namespace": "${{ inputs.qualification-namespace }}" },
     },
     "nuxt-modern-vite": {
       name: "Nuxt 3, 4 and 5 Vite products",
       uses: "./.github/workflows/08-nuxt3-module.yml",
+      with: { "qualification-namespace": "${{ inputs.qualification-namespace }}" },
     },
     "nuxt4-styles": {
       name: "Nuxt 4 style products",
       uses: "./.github/workflows/08-nuxt-styles.yml",
+      with: {
+        "retirement-full": "${{ inputs.retirement-full }}",
+        "qualification-namespace": "${{ inputs.qualification-namespace }}",
+      },
     },
     "vite-plus-types": {
       name: "Vite and Vite+ public types",
       uses: "./.github/workflows/08-vite-plus-types.yml",
+      with: { "qualification-namespace": "${{ inputs.qualification-namespace }}" },
     },
   });
   for (const job of Object.values(products.jobs)) {
@@ -167,6 +181,10 @@ test("the required integration product edge closes every supported Nuxt and Vite
   assert.deepEqual(full.jobs["nuxt-module-qualification"], {
     name: "Nuxt and Vite release products",
     uses: "./.github/workflows/08-nuxt-vite-products.yml",
+    with: {
+      "retirement-full": "${{ inputs.retirement-full }}",
+      "qualification-namespace": "${{ inputs.retirement-full && '-retirement-full' || '' }}",
+    },
   });
 });
 

@@ -1,7 +1,7 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
 `runs-on` = ci.linux
-`if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
+`if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}"
 `timeout-minutes` = 30
 needs = List("build-js-packages")
 steps = new Listing {

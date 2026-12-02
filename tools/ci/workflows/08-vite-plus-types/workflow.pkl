@@ -3,7 +3,14 @@ import "../../lib/Actions.pkl" as ci
 name = "Vite+ Type Compatibility"
 
 on {
-  workflow_call = null
+  workflow_call {
+    inputs {
+      `qualification-namespace` {
+        type = "string"
+        ["default"] = ""
+      }
+    }
+  }
   push {
     branches = List("main", "davinci")
     paths = new Listing {
@@ -33,7 +40,7 @@ on {
 }
 
 concurrency {
-  group = "vite-plus-type-compat-${{ github.event.pull_request.number || github.ref }}"
+  group = "vite-plus-type-compat-${{ github.event.pull_request.number || github.ref }}${{ inputs.qualification-namespace }}"
   `cancel-in-progress` = true
 }
 

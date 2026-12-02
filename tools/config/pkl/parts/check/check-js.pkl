@@ -1,4 +1,5 @@
 import "../../../../ci/lib/Actions.pkl" as ci
+needs = "iteration-plan"
 
 `runs-on` = ci.linuxValidation
 `timeout-minutes` = 15
@@ -26,24 +27,14 @@ steps = new Listing {
     }
   }
   new Dynamic {
-    name = "Guard legacy crate deletion"
-    `if` = "${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}"
-    env {
-      GH_TOKEN = "${{ github.token }}"
-      BASE_SHA = "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}"
-      CANDIDATE_SHA = "${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}"
-    }
-    run = "vp node tools/support/compat/davinci/legacy-deletion-guard.ts"
-  }
-  new Dynamic {
     name = "Check Davinci source inventories"
-    `if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
+    `if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}"
     uses = "./.github/actions/check-level-inventories"
   }
   new Dynamic {
     uses = "./.github/actions/setup-js-check-runtime"
     with {
-      full = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
+      full = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}"
     }
   }
   ci.command("Install JS dependencies", "vp install --frozen-lockfile --prefer-offline")
@@ -56,7 +47,7 @@ steps = new Listing {
   ci.command("Check byte custody", "node tools/ci/commands/byte-custody.ts --check")
   new Dynamic {
     name = "Check JS/TS"
-    `if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
+    `if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}"
     run = #". "${{ env.VIZE_CI_FILES }}/check-js-ts.sh""#
   }
   new Dynamic {

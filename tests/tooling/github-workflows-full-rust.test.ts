@@ -1,3 +1,4 @@
+import { restoreRetirementFullJobs } from "./support/full-qualification-history.ts";
 import { restoreCiLibraryPaths } from "./support/ci-library-paths.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
@@ -140,11 +141,11 @@ void test("independent native tail cannot hide a missing or failed workspace exe
   assert.equal(tail.needs, undefined);
   assert.equal(
     workspace.if,
-    "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}",
+    "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}",
   );
   assert.equal(
     report.if,
-    "${{ always() && !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}",
+    "${{ always() && !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}",
   );
   assert.deepEqual(report.needs, ["full-rust-workspace", "clippy-and-test"]);
   for (const job of [workspace, tail, aggregate, report])
@@ -190,14 +191,14 @@ void test("the same-name Rust aggregate requires every independent producer to s
   assert.deepEqual(aggregate.needs, producerNames);
   assert.equal(
     aggregate.if,
-    "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}",
+    "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}",
   );
   for (const name of producerNames) {
     const producer = check.jobs[name];
     assert.equal(producer.needs, undefined, `${name} must start independently`);
     assert.equal(
       producer.if,
-      "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}",
+      "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}",
     );
     assert.equal(producer.env?.VIZE_NUXT_CONFIG_ITERATIONS, "100", name);
     assert.notEqual(producer["continue-on-error"], true, name);
@@ -271,6 +272,7 @@ void test("expensive original-profile comparison is opt-in and requested parity 
 void test("full-only extraction preserves all seventeen complete original job objects", () => {
   const full = parse(readAutomationPrograms(".github/workflows/full-qualification.yml"));
   const original = structuredClone(full.jobs);
+  assert.equal(restoreRetirementFullJobs(original), 27);
   // This later transfer from Check has a separate complete job contract.
   assert.equal(restoreVpVersionPin(original["branch-coverage"].steps), 1);
   assert.equal(

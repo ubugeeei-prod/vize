@@ -4,7 +4,7 @@ name: Nuxt 2 module build
 run-name: Nuxt 2 host runtime @ ${{ github.event.pull_request.head.sha || github.sha }}
 on:
   pull_request:
-    branches: [main]
+    branches: [ main ]
     paths:
       - .github/workflows/08-nuxt2-module.yml
       - npm/framework/nuxt/**
@@ -22,7 +22,7 @@ on:
       - tools/support/compat/nuxt/fixtures/nuxt2-typecheck/**
       - tools/support/compat/nuxt/nuxt-auto-init-config.ts
   push:
-    branches: [main]
+    branches: [ main ]
     paths:
       - .github/workflows/08-nuxt2-module.yml
       - npm/framework/nuxt/**
@@ -41,13 +41,17 @@ on:
       - tools/support/compat/nuxt/nuxt-auto-init-config.ts
   # The required merge-queue source report calls this exact host campaign.
   workflow_call:
+    inputs:
+      qualification-namespace:
+        type: string
+        default: ""
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: nuxt2-module-${{ github.event.pull_request.number || github.ref }}
+  group: nuxt2-module-${{ github.event.pull_request.number || github.ref }}${{ inputs.qualification-namespace }}
   cancel-in-progress: true
 
 env:
@@ -110,6 +114,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: nuxt2-module-proof-${{ github.sha }}
+          name: nuxt2-module-proof-${{ github.sha }}${{ inputs.qualification-namespace }}
           path: ${{ runner.temp }}/nuxt2-module-proof
           if-no-files-found: ignore

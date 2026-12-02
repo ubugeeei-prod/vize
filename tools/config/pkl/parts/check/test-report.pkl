@@ -6,6 +6,7 @@ name = "test-report"
 `if` = "${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}"
 needs = new Listing {
   "iteration-plan"
+  "legacy-deletion-guard"
   "fmt-rust"
   "check-js"
   "security-audit"

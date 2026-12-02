@@ -2,7 +2,7 @@ import "../../../../ci/lib/Actions.pkl" as ci
 
 name = "Full Rust workspace and doctests"
 `runs-on` = ci.linux
-`if` = "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}"
+`if` = "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}"
 `timeout-minutes` = 45
 outputs { `producer-attempt` = "${{ steps.workspace.outputs.producer-attempt }}" }
 env {

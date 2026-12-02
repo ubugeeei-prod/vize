@@ -4,7 +4,7 @@ name: Nuxt 3 module build
 on:
   # Off the PR tier: merge candidates call it and main runs it per commit.
   push:
-    branches: [main]
+    branches: [ main ]
     paths:
       - .github/workflows/08-nuxt3-module.yml
       - tools/ci/workflows/08-nuxt3-module/scripts/**
@@ -62,13 +62,17 @@ on:
       - .cargo/**
   # Merge candidates call this workflow through the required source report.
   workflow_call:
+    inputs:
+      qualification-namespace:
+        type: string
+        default: ""
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: nuxt3-module-${{ github.event.pull_request.number || github.ref }}
+  group: nuxt3-module-${{ github.event.pull_request.number || github.ref }}${{ inputs.qualification-namespace }}
   cancel-in-progress: true
 
 env:
@@ -213,7 +217,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: nuxt3-module-proof-${{ github.sha }}
+          name: nuxt3-module-proof-${{ github.sha }}${{ inputs.qualification-namespace }}
           path: |
             ${{ runner.temp }}/nuxt3-module-proof
             ${{ runner.temp }}/nuxt-component-modes-proof

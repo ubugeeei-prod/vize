@@ -3,6 +3,10 @@
 name: Test Rust workspace and differential corpora
 description: Run the full workspace and shared feature recipes in scheduled or manual checks
 inputs:
+  retirement-full:
+    description: Run the complete native tail for a qualified retirement merge group
+    required: false
+    default: "false"
   workspace-already-tested:
     description: The caller supplies completed workspace tests or a required archive-shard tier
     required: false
@@ -17,9 +21,11 @@ runs:
       uses: ./.github/actions/test-native-navigation
       env: { VIZE_TEST_REQUIRE_TSGO: "1" }
     - name: Test fresh native SSR modules
-      if: ${{ github.event_name != 'merge_group' }}
+      if: ${{ github.event_name != 'merge_group' || inputs.retirement-full == 'true' }}
       env: { VIZE_TEST_REQUIRE_TSGO: "1" }
       uses: ./.github/actions/test-native-ssr
+      with:
+        qualification-namespace: ${{ inputs.retirement-full == 'true' && '-retirement-full' || '' }}
     - name: Install full-workspace nextest
       if: ${{ inputs.workspace-already-tested != 'true' }}
       env: { VIZE_TEST_REQUIRE_TSGO: "1" }

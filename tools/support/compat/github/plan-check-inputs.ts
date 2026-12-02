@@ -42,7 +42,14 @@ export function planCheckInputs(paths: readonly string[], full = false) {
 
 function main() {
   const event = process.env.GITHUB_EVENT_NAME;
-  const full = event === "schedule" || event === "workflow_dispatch";
+  const retirementFull = process.env.RETIREMENT_FULL;
+  if (retirementFull !== undefined && !["true", "false"].includes(retirementFull)) {
+    throw new Error("Retirement full selection must be an explicit boolean");
+  }
+  if (retirementFull === "true" && event !== "merge_group") {
+    throw new Error("Only an authenticated retirement merge group may force full mode");
+  }
+  const full = event === "schedule" || event === "workflow_dispatch" || retirementFull === "true";
   if (!full && !["pull_request", "merge_group", "push"].includes(event ?? "")) {
     throw new Error(`Unsupported Check event: ${event}`);
   }

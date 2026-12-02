@@ -4,8 +4,15 @@ name: Nuxt scoped style build
 on:
   # Off the PR tier: main runs it per commit and nightly.
   push:
-    branches: [main, davinci]
+    branches: [ main, davinci ]
   workflow_call:
+    inputs:
+      qualification-namespace:
+        type: string
+        default: ""
+      retirement-full:
+        type: boolean
+        default: false
   schedule:
     - cron: "29 3 * * *"
   workflow_dispatch:
@@ -14,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nuxt-style-${{ github.event.pull_request.number || github.ref }}
+  group: nuxt-style-${{ github.event.pull_request.number || github.ref }}${{ inputs.qualification-namespace }}
   cancel-in-progress: true
 
 env:
@@ -38,6 +45,7 @@ jobs:
         id: plan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          RETIREMENT_FULL: ${{ inputs.retirement-full == true }}
         run: . "${{ env.VIZE_CI_FILES }}/select-changed-product-inputs.sh"
 
   nuxt-style-build:
@@ -119,7 +127,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ${{ matrix.proof }}-${{ github.sha }}
+          name: ${{ matrix.proof }}-${{ github.sha }}${{ inputs.qualification-namespace }}
           # The proof workspaces link their complete npm installation. Retain
           # observations, fixtures and compared adapters without re-uploading it.
           path: |

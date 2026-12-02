@@ -175,12 +175,12 @@ test("Maestro scorecard gates editor breadth through CI-backed artifacts", () =>
   ).jobs;
   assert.equal(
     jobs["editor-host-smoke"]?.if,
-    "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}",
+    "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}",
   );
   const reportNeeds = jobs["test-report"]?.needs ?? [];
   assert.ok(
     !(Array.isArray(reportNeeds) ? reportNeeds : [reportNeeds]).includes("editor-host-smoke"),
-    "the two-minute PR report must leave editor-host-smoke to scheduled and manual Check",
+    "the ordinary PR report leaves editor-host-smoke to full qualification",
   );
 
   for (const row of scorecard.editorBreadth) {

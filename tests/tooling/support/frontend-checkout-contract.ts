@@ -14,6 +14,8 @@ const contracts = {
       "package.json",
       "tools/support/compat/github/plan-check-inputs.ts",
       "tools/support/compat/github/comparison-base.ts",
+      "tools/support/compat/davinci/retirement-plan.ts",
+      "tools/support/compat/davinci/legacy-deletion-guard.ts",
       "tools/support/github/opinionated-source-inputs.ts",
     ],
   },

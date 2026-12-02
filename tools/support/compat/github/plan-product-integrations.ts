@@ -62,11 +62,13 @@ export function productIntegrationPlanForEvent(
   base: string,
   head: string,
   cwd = process.cwd(),
+  retirementFull = false,
 ): ProductIntegrationPlan {
-  if (event === "workflow_dispatch" || event === "schedule") return { ...ALL };
-  if (!["pull_request", "merge_group", "push"].includes(event)) {
+  if (typeof retirementFull !== "boolean") throw new Error("expected boolean retirement-full");
+  if (!["workflow_dispatch", "schedule", "pull_request", "merge_group", "push"].includes(event)) {
     throw new Error(`unsupported integration planning event: ${event}`);
   }
+  if (retirementFull || event === "workflow_dispatch" || event === "schedule") return { ...ALL };
   if (!/^[a-f0-9]{40}$/.test(base) || !/^[a-f0-9]{40}$/.test(head) || /^0+$/.test(head)) {
     throw new Error("expected full base and head commit SHAs");
   }
@@ -82,8 +84,22 @@ export function productIntegrationPlanForEvent(
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const [event = "", base = "", head = ""] = process.argv.slice(2);
-  const plan = productIntegrationPlanForEvent(event, base, head);
+  const [event = "", base = "", head = "", ...options] = process.argv.slice(2);
+  if (
+    options.length !== 0 &&
+    (options.length !== 2 ||
+      options[0] !== "--retirement-full" ||
+      !["true", "false"].includes(options[1]))
+  ) {
+    throw new Error("expected optional --retirement-full true|false");
+  }
+  const plan = productIntegrationPlanForEvent(
+    event,
+    base,
+    head,
+    process.cwd(),
+    options[1] === "true",
+  );
   const outputs = Object.entries(plan).map(([name, selected]) => `${name}=${selected}`);
   if (process.env.GITHUB_OUTPUT)
     appendFileSync(process.env.GITHUB_OUTPUT, `${outputs.join("\n")}\n`);

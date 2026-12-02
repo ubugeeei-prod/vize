@@ -4,7 +4,7 @@ name: Nuxt 2 Bridge host runtimes
 run-name: Nuxt 2 Bridge host runtime @ ${{ github.event.pull_request.head.sha || github.sha }}
 on:
   pull_request:
-    branches: [main]
+    branches: [ main ]
     paths:
       - .github/workflows/08-nuxt2-bridge.yml
       - .github/actions/setup-rust-sticky-cache/**
@@ -30,7 +30,7 @@ on:
       - tools/support/compat/nuxt/fixtures/nuxt2-typecheck/**
       - tools/support/compat/nuxt/nuxt-auto-init-config.ts
   push:
-    branches: [main]
+    branches: [ main ]
     paths:
       - .github/workflows/08-nuxt2-bridge.yml
       - .github/actions/setup-rust-sticky-cache/**
@@ -57,13 +57,17 @@ on:
       - tools/support/compat/nuxt/nuxt-auto-init-config.ts
   # The required merge-queue source report calls both Bridge builders here.
   workflow_call:
+    inputs:
+      qualification-namespace:
+        type: string
+        default: ""
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: nuxt2-bridge-${{ github.event.pull_request.number || github.ref }}
+  group: nuxt2-bridge-${{ github.event.pull_request.number || github.ref }}${{ inputs.qualification-namespace }}
   cancel-in-progress: true
 
 env:
@@ -75,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        builder: [webpack, vite]
+        builder: [ webpack, vite ]
     env:
       VIZE_NUXT2_BRIDGE_BUILDER: ${{ matrix.builder }}
     runs-on: blacksmith-32vcpu-ubuntu-2404
@@ -146,7 +150,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: nuxt2-bridge-proof-${{ matrix.builder }}-${{ github.event.pull_request.head.sha || github.sha }}
+          name: nuxt2-bridge-proof-${{ matrix.builder }}-${{ github.event.pull_request.head.sha || github.sha }}${{ inputs.qualification-namespace }}
           path: |
             ${{ runner.temp }}/nuxt2-bridge-proof
             ${{ runner.temp }}/nuxt2-bridge-plain-host-proof

@@ -84,16 +84,21 @@ export function checkWorkflowJobSources(
   caller = normalizeRepoText(caller);
   callee = normalizeRepoText(callee);
   const expectedCaller = `  full-qualification:
+    needs: iteration-plan
     name: Full qualification
-    if: \${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    if: \${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}
     uses: ./.github/workflows/full-qualification.yml
     with:
-      compare-rust-test-profile: \${{ inputs.compare-rust-test-profile == true }}`;
+      compare-rust-test-profile: \${{ inputs.compare-rust-test-profile == true }}
+      retirement-full: \${{ needs.iteration-plan.outputs.retirement-full == 'true' }}`;
   assert.equal(workflowJobBody(caller, "full-qualification"), expectedCaller);
   const header = `name: Full qualification
 on:
   workflow_call:
     inputs:
+      retirement-full:
+        type: boolean
+        default: false
       compare-rust-test-profile: { type: boolean, default: false }
 permissions: { contents: read }
 env: { CARGO_TERM_COLOR: always, FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true }

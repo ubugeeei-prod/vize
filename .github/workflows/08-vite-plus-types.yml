@@ -4,8 +4,12 @@ name: Vite+ Type Compatibility
 
 on:
   workflow_call:
+    inputs:
+      qualification-namespace:
+        type: string
+        default: ""
   push:
-    branches: [main, davinci]
+    branches: [ main, davinci ]
     paths:
       - "npm/builder/vite/src/vite-plus.ts"
       - "npm/builder/vite/src/vite-plus/**"
@@ -16,7 +20,7 @@ on:
       - "pnpm-lock.yaml"
       - ".github/workflows/08-vite-plus-types.yml"
   pull_request:
-    branches: [main, davinci]
+    branches: [ main, davinci ]
     paths:
       - "npm/builder/vite/src/vite-plus.ts"
       - "npm/builder/vite/src/vite-plus/**"
@@ -28,7 +32,7 @@ on:
       - ".github/workflows/08-vite-plus-types.yml"
 
 concurrency:
-  group: vite-plus-type-compat-${{ github.event.pull_request.number || github.ref }}
+  group: vite-plus-type-compat-${{ github.event.pull_request.number || github.ref }}${{ inputs.qualification-namespace }}
   cancel-in-progress: true
 
 permissions:

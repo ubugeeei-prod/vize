@@ -1,4 +1,8 @@
+needs = "iteration-plan"
 name = "Full qualification"
-`if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
+`if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}"
 uses = "./.github/workflows/full-qualification.yml"
-with { `compare-rust-test-profile` = "${{ inputs.compare-rust-test-profile == true }}" }
+with {
+  `compare-rust-test-profile` = "${{ inputs.compare-rust-test-profile == true }}"
+  `retirement-full` = "${{ needs.iteration-plan.outputs.retirement-full == 'true' }}"
+}

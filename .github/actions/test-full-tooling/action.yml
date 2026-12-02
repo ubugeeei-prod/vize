@@ -6,6 +6,9 @@ inputs:
   producer:
     description: Complete original full-suite CLI producer outputs.
     required: true
+  qualification-namespace:
+    description: Expected original full-suite CLI producer namespace.
+    default: ""
   shard:
     description: One-based worker index in the planned full-suite matrix.
     required: true
@@ -30,7 +33,7 @@ runs:
       shell: bash
       run: . "$GITHUB_ACTION_PATH/scripts/hydrate-cli-and-fact-corpus-fixtures-and-install-js-dependencies.sh"
     - uses: ./.github/actions/restore-source-cli
-      with: { producer: "${{ inputs.producer }}" }
+      with: { producer: "${{ inputs.producer }}", qualification-namespace: "${{ inputs.qualification-namespace }}" }
     - name: Check configured Router page CLI and editor types
       if: ${{ inputs.shard == '1' }}
       uses: ./.github/actions/check-router-page-types

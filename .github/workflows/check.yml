@@ -4,16 +4,21 @@ name: Check
 run-name: ${{ github.event_name == 'workflow_dispatch' && format('Check full @ {0}', github.sha) || format('Check {0} @ {1}', github.event_name, github.sha) }}
 on:
   push:
-    branches: [main, davinci]
+    branches: [ main, davinci ]
   pull_request: {}
   merge_group:
-    types: [checks_requested]
-    branches: [main]
+    types: [ checks_requested ]
+    branches: [ main ]
   schedule:
     # Daily 03:11 UTC, staggered from native smoke and e2e.
     - cron: "11 3 * * *"
   workflow_dispatch:
     inputs:
+      deletion-audit:
+        description: Audit this exact independent full source for future base authority
+        type: boolean
+        required: false
+        default: false
       release-qualification:
         description: Qualify an immutable release source without repeating daily source coverage
         type: boolean
@@ -35,6 +40,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
+      full: ${{ steps.plan.outputs.full }}
+      audit-required: ${{ steps.scope.outputs.audit-required }}
+      qualified-plan-sha256: ${{ steps.scope.outputs.qualified-plan-sha256 }}
+      qualified-closure-sha256: ${{ steps.scope.outputs.qualified-closure-sha256 }}
+      retirement-full: ${{ steps.retirement.outputs.retirement-full }}
+      retirement: ${{ steps.retirement.outputs.retirement }}
+      retirement-plan: ${{ steps.retirement.outputs.retirement-plan }}
       apps: ${{ steps.plan.outputs.apps }}
       dependencies: ${{ steps.plan.outputs.dependencies }}
       engines: ${{ steps.plan.outputs.engines }}
@@ -52,18 +64,26 @@ jobs:
             /.github/scripts/workflows/check/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           fetch-depth: 2
-          # Plan diffs read Git trees; only the selector runtime needs blobs.
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /package.json
             /tools/support/compat/github/plan-check-inputs.ts
             /tools/support/compat/github/comparison-base.ts
+            /tools/support/compat/davinci/retirement-plan.ts
+            /tools/support/compat/davinci/legacy-deletion-guard.ts
             /tools/support/github/opinionated-source-inputs.ts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version-file: package.json, package-manager-cache: false }
+      - id: retirement
+        name: Plan exact legacy retirement source
+        env:
+          EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MERGE_GROUP_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+        run: node tools/support/compat/davinci/retirement-plan.ts
       - name: Validate explicit release qualification
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.release-qualification }}
         env: { RELEASE_QUALIFICATION_REF: "${{ github.ref }}" }
@@ -71,28 +91,65 @@ jobs:
       - id: plan
         name: Select product and dependency checks
         env:
+          RETIREMENT_FULL: ${{ steps.retirement.outputs.retirement-full }}
           EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node tools/support/compat/github/plan-check-inputs.ts
+      - name: Materialize complete source for the pre-run catalog
+        if: ${{ steps.plan.outputs.full == 'true' }}
+        run: git sparse-checkout disable
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        if: ${{ steps.plan.outputs.full == 'true' }}
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: false
+          run-install: false
+      - name: Install frozen catalog parser dependencies
+        if: ${{ steps.plan.outputs.full == 'true' }}
+        run: vp install --filter ./tools --filter ./npm/cli --ignore-scripts --frozen-lockfile --prefer-offline
+      - id: scope
+        name: Plan complete source jobs and product coordinates before execution
+        if: ${{ steps.plan.outputs.full == 'true' }}
+        env:
+          EVENT_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          MERGE_GROUP_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+          DELETION_AUDIT: ${{ inputs.deletion-audit == true }}
+          RELEASE_QUALIFICATION: ${{ inputs.release-qualification == true }}
+          COMPARE_RUST_TEST_PROFILE: ${{ inputs.compare-rust-test-profile == true }}
+        run: node tools/support/compat/github/qualified-source-run.ts plan "$RUNNER_TEMP/qualified-source-plan.json"
+      - name: Retain the immutable pre-run source plan
+        if: ${{ steps.plan.outputs.full == 'true' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: qualified-source-plan-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualified-source-plan.json*
+          if-no-files-found: error
+          retention-days: 30
   pr-source-checks:
     name: PR source checks
+    needs: iteration-plan
     permissions: { contents: read, actions: read, checks: read, pull-requests: read }
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
     uses: ./.github/workflows/pr-source-checks.yml
   instruction-counts:
     name: Instruction ceilings
+    needs: iteration-plan
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     uses: ./.github/workflows/level-instruction-counts.yml
   level-dependency-direction:
+    needs: iteration-plan
     uses: ./.github/workflows/07-level-dependencies.yml
   nix-flake:
+    needs: iteration-plan
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 60
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: ./.github/actions/check-nix
   fmt-rust:
+    needs: iteration-plan
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
@@ -102,6 +159,7 @@ jobs:
       - name: Format Rust
         run: cargo fmt --all -- --check
   check-js:
+    needs: iteration-plan
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 15
     permissions: { contents: read, actions: read }
@@ -118,21 +176,12 @@ jobs:
           cache: true
           cache-save: false
           run-install: false
-      - name: Guard legacy crate deletion
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
-        run: vp node tools/support/compat/davinci/legacy-deletion-guard.ts
       - name: Check Davinci source inventories
-        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}
         uses: ./.github/actions/check-level-inventories
       - uses: ./.github/actions/setup-js-check-runtime
         with:
-          {
-            full: "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}",
-          }
+          full: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}
       - name: Install JS dependencies
         run: vp install --frozen-lockfile --prefer-offline
       - name: Install ush
@@ -142,7 +191,7 @@ jobs:
       - name: Check byte custody
         run: node tools/ci/commands/byte-custody.ts --check
       - name: Check JS/TS
-        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}
         run: . "${{ env.VIZE_CI_FILES }}/check-js-ts.sh"
       - name: Check fast JS/TS
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' }}
@@ -151,6 +200,7 @@ jobs:
   semver-checks:
     name: cargo-semver-checks (${{ matrix.crate }})
     # Check published APIs before tag promotion and when resuming an exact release tag.
+    needs: iteration-plan
     if: ${{ github.event_name == 'workflow_dispatch' && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')) }}
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 25
@@ -256,7 +306,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ["22", "24"]
+        node-version: [ "22", "24" ]
     env:
       NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
     steps:
@@ -315,8 +365,9 @@ jobs:
         if: ${{ needs.iteration-plan.outputs.apps != 'true' }}
         run: . "${{ env.VIZE_CI_FILES }}/report-unaffected-applications.sh"
   vue-parity:
+    needs: iteration-plan
     runs-on: blacksmith-16vcpu-ubuntu-2404
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}
     timeout-minutes: 30
     env:
       NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
@@ -336,25 +387,28 @@ jobs:
         with: { key: vue-parity, cache-key-suffix: "${{ runner.os }}-${{ runner.arch }}" }
       - uses: ./.github/actions/check-vue-parity
   full-qualification:
+    needs: iteration-plan
     name: Full qualification
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}
     uses: ./.github/workflows/full-qualification.yml
     with:
       compare-rust-test-profile: ${{ inputs.compare-rust-test-profile == true }}
+      retirement-full: ${{ needs.iteration-plan.outputs.retirement-full == 'true' }}
   full-js-report:
     name: full-js-report
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 5
-    if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true') }}
     # Whole callee success retains all four original full-product dependencies.
-    needs: [full-qualification, check-js, instruction-counts]
+    needs: [ iteration-plan, full-qualification, check-js, instruction-counts ]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: ./.github/actions/report-full-js-qualification
         with: { needs-json: "${{ toJSON(needs) }}" }
   coverage:
+    needs: iteration-plan
     runs-on: blacksmith-16vcpu-ubuntu-2404
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -375,11 +429,12 @@ jobs:
       - name: Coverage report
         run: node tools/ci/commands/github/write-coverage-summary.ts
   source-coverage:
+    needs: iteration-plan
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 50
     # Keep daily and ordinary manual measurement; immutable release qualification
     # retains all correctness jobs without repeating the instrumented trend run.
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !(inputs.release-qualification && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')))) }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !(inputs.release-qualification && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')))) || needs.iteration-plan.outputs.retirement-full == 'true' }}
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/check"
       NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
@@ -442,6 +497,101 @@ jobs:
           path: target/llvm-cov/source-summary.json
           if-no-files-found: error
           retention-days: 14
+  qualified-source:
+    name: qualified-source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: ${{ !cancelled() && needs.iteration-plan.outputs.full == 'true' }}
+    needs:
+      - iteration-plan
+      - pr-source-checks
+      - instruction-counts
+      - level-dependency-direction
+      - nix-flake
+      - fmt-rust
+      - check-js
+      - semver-checks
+      - security-audit
+      - node-engine-compat
+      - check-vize-apps
+      - vue-parity
+      - full-qualification
+      - full-js-report
+      - coverage
+      - source-coverage
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      producer-job-id: ${{ steps.receipt.outputs.producer-job-id }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Download the original pre-run plan
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: qualified-source-plan-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualified-source
+      - id: receipt
+        name: Verify the complete source closure and upload an unqualified receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_PLAN_SHA256: ${{ needs.iteration-plan.outputs.qualified-plan-sha256 }}
+          EXPECTED_CLOSURE_SHA256: ${{ needs.iteration-plan.outputs.qualified-closure-sha256 }}
+        run: node tools/support/compat/github/qualified-source-run.ts produce
+      - name: Retain receipt without granting authority before job completion
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: qualified-source-receipt-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualified-source/qualified-source-receipt.json
+          if-no-files-found: error
+          retention-days: 30
+  level-deletion-audit:
+    name: level-deletion-audit
+    if: ${{ !cancelled() && needs.iteration-plan.outputs.audit-required == 'true' && needs.qualified-source.result == 'success' }}
+    needs:
+      - iteration-plan
+      - qualified-source
+    uses: ./.github/workflows/level-deletion-readiness.yml
+    permissions:
+      contents: read
+      actions: read
+    with:
+      qualified-source: true
+      audit-mode: ${{ github.event_name == 'merge_group' && 'queue-candidate' || 'independent-source' }}
+      qualified-plan-sha256: ${{ needs.iteration-plan.outputs.qualified-plan-sha256 }}
+      qualified-closure-sha256: ${{ needs.iteration-plan.outputs.qualified-closure-sha256 }}
+  legacy-deletion-guard:
+    name: legacy-deletion-guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
+    needs:
+      - iteration-plan
+      - level-deletion-audit
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Require independent exact base and candidate deletion audits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RETIREMENT_FULL: ${{ needs.iteration-plan.outputs.retirement-full }}
+          CALLABLE_AUDIT_RESULT: ${{ needs.level-deletion-audit.result }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          CALLABLE_AUDIT_JOB_ID: ${{ needs.level-deletion-audit.outputs.audit-job-id }}
+          AUDIT_PLAN_SHA256: ${{ needs.level-deletion-audit.outputs.audit-plan-sha256 }}
+          EXPECTED_PLAN_SHA256: ${{ needs.iteration-plan.outputs.qualified-plan-sha256 }}
+        run: node tools/support/compat/davinci/legacy-deletion-guard.ts
   test-report:
     name: test-report
     runs-on: ubuntu-24.04
@@ -449,6 +599,7 @@ jobs:
     if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
     needs:
       - iteration-plan
+      - legacy-deletion-guard
       - fmt-rust
       - check-js
       - security-audit

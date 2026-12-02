@@ -1,0 +1,55 @@
+import "../../../../ci/lib/Actions.pkl" as ci
+
+name = "qualified-source"
+`runs-on` = "ubuntu-24.04"
+`timeout-minutes` = 5
+`if` = "${{ !cancelled() && needs.iteration-plan.outputs.full == 'true' }}"
+needs = List(
+  "iteration-plan", "pr-source-checks", "instruction-counts", "level-dependency-direction",
+  "nix-flake", "fmt-rust", "check-js", "semver-checks", "security-audit",
+  "node-engine-compat", "check-vize-apps", "vue-parity", "full-qualification",
+  "full-js-report", "coverage", "source-coverage"
+)
+permissions {
+  contents = "read"
+  actions = "read"
+}
+outputs { `producer-job-id` = "${{ steps.receipt.outputs.producer-job-id }}" }
+steps = new Listing {
+  ci.use(ci.checkout)
+  new Dynamic {
+    uses = ci.setupNode
+    with {
+      `node-version-file` = "package.json"
+      `package-manager-cache` = false
+    }
+  }
+  new Dynamic {
+    name = "Download the original pre-run plan"
+    uses = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+    with {
+      name = "qualified-source-plan-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "${{ runner.temp }}/qualified-source"
+    }
+  }
+  new Dynamic {
+    id = "receipt"
+    name = "Verify the complete source closure and upload an unqualified receipt"
+    env {
+      GH_TOKEN = "${{ github.token }}"
+      EXPECTED_PLAN_SHA256 = "${{ needs.iteration-plan.outputs.qualified-plan-sha256 }}"
+      EXPECTED_CLOSURE_SHA256 = "${{ needs.iteration-plan.outputs.qualified-closure-sha256 }}"
+    }
+    run = "node tools/support/compat/github/qualified-source-run.ts produce"
+  }
+  new Dynamic {
+    name = "Retain receipt without granting authority before job completion"
+    uses = ci.uploadArtifact
+    with {
+      name = "qualified-source-receipt-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "${{ runner.temp }}/qualified-source/qualified-source-receipt.json"
+      `if-no-files-found` = "error"
+      `retention-days` = 30
+    }
+  }
+}

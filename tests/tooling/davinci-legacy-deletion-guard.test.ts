@@ -16,6 +16,7 @@ const run = {
   head_sha: sha,
   path: ".github/workflows/level-deletion-readiness.yml",
   event: "workflow_dispatch",
+  status: "completed",
   conclusion: "success",
 };
 
@@ -48,6 +49,7 @@ void test("audit lookup rejects absent, stale, or unrelated runs", () => {
     false,
   );
   for (const changed of [
+    { status: "in_progress" },
     { conclusion: "failure" },
     { event: "push" },
     { path: ".github/workflows/check.yml" },
@@ -112,10 +114,12 @@ void test("the checked-in compiler routes retain every guarded witness", () => {
   assert.deepEqual(missingLegacyRouteWitnesses(files), []);
 });
 
-void test("the existing PR and merge-group check runs the conditional deletion guard", () => {
+void test("the existing final report gates the extracted conditional deletion guard", () => {
   const workflow = fs.readFileSync(path.join(root, ".github/workflows/check.yml"), "utf8");
-  assert.match(workflow, /- name: Guard legacy crate deletion\n\s+if: .*pull_request.*merge_group/);
+  assert.match(workflow, /legacy-deletion-guard:\n\s+name: legacy-deletion-guard/);
+  assert.match(workflow, /name: legacy-deletion-guard[\s\S]*?if: .*pull_request.*merge_group/);
   assert.match(workflow, /BASE_SHA: .*pull_request\.base\.sha.*merge_group\.base_sha/);
   assert.match(workflow, /CANDIDATE_SHA: .*pull_request\.head\.sha.*merge_group\.head_sha/);
-  assert.match(workflow, /vp node tools\/support\/compat\/davinci\/legacy-deletion-guard\.ts/);
+  assert.match(workflow, /run: node tools\/support\/compat\/davinci\/legacy-deletion-guard\.ts/);
+  assert.match(workflow, /needs:\n\s+- iteration-plan\n\s+- legacy-deletion-guard/);
 });

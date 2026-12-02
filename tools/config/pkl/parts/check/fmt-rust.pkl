@@ -1,5 +1,6 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
+needs = "iteration-plan"
 `runs-on` = ci.linuxValidation
 `timeout-minutes` = 10
 steps = new Listing {

@@ -44,13 +44,20 @@ on {
     }
   }
   // The required merge-queue source report calls this exact host campaign.
-  workflow_call = null
+  workflow_call {
+    inputs {
+      `qualification-namespace` {
+        type = "string"
+        ["default"] = ""
+      }
+    }
+  }
   workflow_dispatch = null
 }
 permissions { contents = "read" }
 
 concurrency {
-  group = "nuxt2-module-${{ github.event.pull_request.number || github.ref }}"
+  group = "nuxt2-module-${{ github.event.pull_request.number || github.ref }}${{ inputs.qualification-namespace }}"
   `cancel-in-progress` = true
 }
 
@@ -127,7 +134,7 @@ jobs {
         `if` = "always()"
         uses = ci.uploadArtifact
         with {
-          name = "nuxt2-module-proof-${{ github.sha }}"
+          name = "nuxt2-module-proof-${{ github.sha }}${{ inputs.qualification-namespace }}"
           path = "${{ runner.temp }}/nuxt2-module-proof"
           `if-no-files-found` = "ignore"
         }

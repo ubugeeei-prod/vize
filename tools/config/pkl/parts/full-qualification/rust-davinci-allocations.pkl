@@ -1,7 +1,7 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
 `runs-on` = ci.linux
-`if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"
+`if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}"
 `timeout-minutes` = 45
 env {
   VIZE_CI_FILES = "${{ github.workspace }}/.github/scripts/workflows/full-qualification"

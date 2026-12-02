@@ -3,10 +3,17 @@ import "../../../../ci/lib/Actions.pkl" as ci
 name = "Full source CLI producer"
 on {
   workflow_call {
+    inputs {
+      `qualification-namespace` {
+        type = "string"
+        ["default"] = ""
+      }
+    }
     outputs {
       sha256 { value = "${{ jobs.cli.outputs.sha256 }}" }
       `receipt-sha256` { value = "${{ jobs.cli.outputs.receipt-sha256 }}" }
       `producer-attempt` { value = "${{ jobs.cli.outputs.producer-attempt }}" }
+      `qualification-namespace` { value = "${{ jobs.cli.outputs.qualification-namespace }}" }
     }
   }
 }
@@ -25,6 +32,7 @@ jobs {
       sha256 = "${{ steps.pack.outputs.sha256 }}"
       `receipt-sha256` = "${{ steps.pack.outputs.receipt-sha256 }}"
       `producer-attempt` = "${{ steps.pack.outputs.producer-attempt }}"
+      `qualification-namespace` = "${{ steps.pack.outputs.qualification-namespace }}"
     }
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/.github/scripts/workflows/full-source-cli"
@@ -51,12 +59,13 @@ jobs {
       new Dynamic {
         name = "Pack original source binaries and receipt"
         id = "pack"
+        env { SOURCE_CLI_QUALIFICATION_NAMESPACE = "${{ inputs.qualification-namespace }}" }
         run = #"node tools/support/compat/github/source-cli-artifact.ts pack "$RUNNER_TEMP/source-cli.tar.gz""#
       }
       new Dynamic {
         uses = ci.uploadArtifact
         with {
-          name = "source-cli-${{ github.run_id }}-${{ steps.pack.outputs.producer-attempt }}"
+          name = "source-cli-${{ github.run_id }}-${{ steps.pack.outputs.producer-attempt }}${{ steps.pack.outputs.qualification-namespace }}"
           path = "${{ runner.temp }}/source-cli.tar.gz"
           `if-no-files-found` = "error"
           `compression-level` = 0

@@ -15,7 +15,7 @@ test("full native workspace tests hydrate the actual pinned Element Plus gitlink
   const job = parse(checkWorkflowJobSources()).jobs["rust-native-differential"];
   assert.equal(
     job.if,
-    "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}",
+    "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}",
   );
   const fixture = "tests/_fixtures/_git/element-plus";
   const hydration = job.steps.findIndex((step: { run?: string }) =>
@@ -52,7 +52,7 @@ function assertSourceCoverageHydration(job: {
 }) {
   assert.equal(
     job.if,
-    "${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !(inputs.release-qualification && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')))) }}",
+    "${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !(inputs.release-qualification && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')))) || needs.iteration-plan.outputs.retirement-full == 'true' }}",
   );
   const consumer = job.steps.findIndex(
     (step) => step.run === "vp run --workspace-root coverage:source",

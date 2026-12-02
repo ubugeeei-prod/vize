@@ -7,12 +7,17 @@ import { aggregateNeedsResults } from "../../tools/support/compat/github/require
 import { sourceInventoryLanes } from "../../tools/support/compat/davinci/source-inventories.ts";
 import { checkWorkflowJobSources, readRepoFile, root } from "./support/github-workflows.ts";
 const FULL_ONLY =
-  "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}";
+  "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full }}";
 const ALWAYS_FULL_ONLY =
-  "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}";
+  "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}";
+const ROOT_FULL_ONLY =
+  "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true' }}";
+const ROOT_ALWAYS_FULL_ONLY =
+  "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.iteration-plan.outputs.retirement-full == 'true') }}";
 const CORE = ["fmt-rust", "check-js", "security-audit", "node-engine-compat", "check-vize-apps"];
 const PR_JOBS = [
   "iteration-plan",
+  "legacy-deletion-guard",
   ...CORE,
   "pr-source-checks",
   "instruction-counts",
@@ -88,15 +93,17 @@ test("source gates cover iteration events while full qualification runs on sched
     assert.equal(
       workflow.jobs?.[job]?.if,
       job === "source-coverage"
-        ? "${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !(inputs.release-qualification && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')))) }}"
+        ? "${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !(inputs.release-qualification && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')))) || needs.iteration-plan.outputs.retirement-full == 'true' }}"
         : job === "clippy-and-test" || job === "test-js-packages"
           ? ALWAYS_FULL_ONLY
           : job === "test-scripts"
-            ? "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}"
-            : FULL_ONLY,
+            ? "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}"
+            : ["nix-flake", "vue-parity", "coverage"].includes(job)
+              ? ROOT_FULL_ONLY
+              : FULL_ONLY,
     );
   }
-  assert.equal(workflow.jobs?.["nix-flake"]?.if, FULL_ONLY);
+  assert.equal(workflow.jobs?.["nix-flake"]?.if, ROOT_FULL_ONLY);
   assert.equal(
     workflow.jobs?.["semver-checks"]?.if,
     "${{ github.event_name == 'workflow_dispatch' && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')) }}",
@@ -120,10 +127,10 @@ test("source gates cover iteration events while full qualification runs on sched
     checkSteps.find((step) => step.name === "Check fast JS/TS")?.if,
     "${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push' }}",
   );
-  assert.equal(checkSteps.find((step) => step.name === "Check JS/TS")?.if, FULL_ONLY);
+  assert.equal(checkSteps.find((step) => step.name === "Check JS/TS")?.if, ROOT_FULL_ONLY);
   const inventory = checkSteps.find((step) => step.name === "Check Davinci source inventories");
   assert.ok(inventory);
-  assert.equal(inventory.if, FULL_ONLY);
+  assert.equal(inventory.if, ROOT_FULL_ONLY);
   assert.equal(inventory.uses, "./.github/actions/check-level-inventories");
   const inventoryAction = parse(
     readRepoFile(".github", "actions", "check-level-inventories", "action.yml"),
@@ -225,7 +232,10 @@ test("source gates cover iteration events while full qualification runs on sched
 test("input selection gates work inside required jobs and keeps the planner dependency", () => {
   const planner = workflow.jobs?.["iteration-plan"];
   assert.ok(planner);
-  assert.equal(planner.steps?.at(-1)?.run, "node tools/support/compat/github/plan-check-inputs.ts");
+  assert.equal(
+    planner.steps?.find((step) => step.name === "Select product and dependency checks")?.run,
+    "node tools/support/compat/github/plan-check-inputs.ts",
+  );
   assert.ok(planner.steps?.some((step) => step.uses?.startsWith("actions/setup-node@")));
   for (const [jobName, output, command] of [
     ["security-audit", "dependencies", "node tools/ci/commands/npm-audit-retry.ts"],
@@ -284,8 +294,8 @@ test("report CLI propagates required check and planner failures", () => {
 test("full JS qualification retains independent native builds and strictly gates all full events", () => {
   const full = workflow.jobs?.["full-js-report"];
   assert.ok(full);
-  assert.equal(full.if, ALWAYS_FULL_ONLY);
-  const fullJobs = ["full-qualification", "check-js", "instruction-counts"];
+  assert.equal(full.if, ROOT_ALWAYS_FULL_ONLY);
+  const fullJobs = ["iteration-plan", "full-qualification", "check-js", "instruction-counts"];
   assert.deepEqual(full.needs, fullJobs);
   const callee = parse(readRepoFile(".github", "workflows", "full-qualification.yml")) as {
     jobs: Record<string, Job & { "continue-on-error"?: boolean }>;

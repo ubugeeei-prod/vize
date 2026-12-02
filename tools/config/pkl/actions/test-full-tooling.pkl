@@ -7,6 +7,10 @@ inputs {
     description = "Complete original full-suite CLI producer outputs."
     required = true
   }
+  `qualification-namespace` {
+    ["default"] = ""
+    description = "Expected original full-suite CLI producer namespace."
+  }
   shard {
     description = "One-based worker index in the planned full-suite matrix."
     required = true
@@ -37,7 +41,10 @@ runs {
     }
     new Dynamic {
       uses = "./.github/actions/restore-source-cli"
-      with { producer = "${{ inputs.producer }}" }
+      with {
+        producer = "${{ inputs.producer }}"
+        `qualification-namespace` = "${{ inputs.qualification-namespace }}"
+      }
     }
     new Dynamic {
       name = "Check configured Router page CLI and editor types"

@@ -3,6 +3,13 @@ import "../../../../ci/lib/Actions.pkl" as ci
 `runs-on` = "ubuntu-24.04"
 `timeout-minutes` = 2
 outputs {
+  full = "${{ steps.plan.outputs.full }}"
+  `audit-required` = "${{ steps.scope.outputs.audit-required }}"
+  `qualified-plan-sha256` = "${{ steps.scope.outputs.qualified-plan-sha256 }}"
+  `qualified-closure-sha256` = "${{ steps.scope.outputs.qualified-closure-sha256 }}"
+  `retirement-full` = "${{ steps.retirement.outputs.retirement-full }}"
+  retirement = "${{ steps.retirement.outputs.retirement }}"
+  `retirement-plan` = "${{ steps.retirement.outputs.retirement-plan }}"
   apps = "${{ steps.plan.outputs.apps }}"
   dependencies = "${{ steps.plan.outputs.dependencies }}"
   engines = "${{ steps.plan.outputs.engines }}"
@@ -19,6 +26,8 @@ steps = new Listing {
       /package.json
       /tools/support/compat/github/plan-check-inputs.ts
       /tools/support/compat/github/comparison-base.ts
+      /tools/support/compat/davinci/retirement-plan.ts
+      /tools/support/compat/davinci/legacy-deletion-guard.ts
       /tools/support/github/opinionated-source-inputs.ts
 
       """
@@ -32,6 +41,16 @@ steps = new Listing {
     }
   }
   new Dynamic {
+    id = "retirement"
+    name = "Plan exact legacy retirement source"
+    env {
+      EVENT_BASE_SHA = "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}"
+      PR_HEAD_SHA = "${{ github.event.pull_request.head.sha }}"
+      MERGE_GROUP_HEAD_SHA = "${{ github.event.merge_group.head_sha }}"
+    }
+    run = "node tools/support/compat/davinci/retirement-plan.ts"
+  }
+  new Dynamic {
     name = "Validate explicit release qualification"
     `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.release-qualification }}"
     env { RELEASE_QUALIFICATION_REF = "${{ github.ref }}" }
@@ -41,9 +60,54 @@ steps = new Listing {
     id = "plan"
     name = "Select product and dependency checks"
     env {
+      RETIREMENT_FULL = "${{ steps.retirement.outputs.retirement-full }}"
       EVENT_BASE_SHA = "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}"
       PR_HEAD_SHA = "${{ github.event.pull_request.head.sha }}"
     }
     run = "node tools/support/compat/github/plan-check-inputs.ts"
+  }
+  new Dynamic {
+    name = "Materialize complete source for the pre-run catalog"
+    `if` = "${{ steps.plan.outputs.full == 'true' }}"
+    run = "git sparse-checkout disable"
+  }
+  new Dynamic {
+    uses = ci.setupVp121
+    `if` = "${{ steps.plan.outputs.full == 'true' }}"
+    with {
+      version = ci.vpVersion
+      `node-version-file` = "package.json"
+      cache = false
+      `run-install` = false
+    }
+  }
+  new Dynamic {
+    name = "Install frozen catalog parser dependencies"
+    `if` = "${{ steps.plan.outputs.full == 'true' }}"
+    run = "vp install --filter ./tools --filter ./npm/cli --ignore-scripts --frozen-lockfile --prefer-offline"
+  }
+  new Dynamic {
+    id = "scope"
+    name = "Plan complete source jobs and product coordinates before execution"
+    `if` = "${{ steps.plan.outputs.full == 'true' }}"
+    env {
+      EVENT_BASE_SHA = "${{ github.event.merge_group.base_sha }}"
+      MERGE_GROUP_HEAD_SHA = "${{ github.event.merge_group.head_sha }}"
+      DELETION_AUDIT = "${{ inputs.deletion-audit == true }}"
+      RELEASE_QUALIFICATION = "${{ inputs.release-qualification == true }}"
+      COMPARE_RUST_TEST_PROFILE = "${{ inputs.compare-rust-test-profile == true }}"
+    }
+    run = #"node tools/support/compat/github/qualified-source-run.ts plan "$RUNNER_TEMP/qualified-source-plan.json""#
+  }
+  new Dynamic {
+    name = "Retain the immutable pre-run source plan"
+    `if` = "${{ steps.plan.outputs.full == 'true' }}"
+    uses = ci.uploadArtifact
+    with {
+      name = "qualified-source-plan-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "${{ runner.temp }}/qualified-source-plan.json*"
+      `if-no-files-found` = "error"
+      `retention-days` = 30
+    }
   }
 }

@@ -2,7 +2,7 @@ import "../../../../ci/lib/Actions.pkl" as ci
 
 name = "Tooling (${{ matrix.name }})"
 `runs-on` = ci.linux
-`if` = "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}"  // Preserve independent checks after producer failure; stop superseded runs.
+`if` = "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}"  // Preserve independent checks after producer failure; stop superseded runs.
 `timeout-minutes` = 30
 needs = List("full-source-cli", "tooling-plan")
 strategy {
@@ -22,6 +22,7 @@ steps = new Listing {
     uses = "./.github/actions/test-full-tooling"
     with {
       producer = "${{ toJSON(needs.full-source-cli.outputs) }}"
+      `qualification-namespace` = "${{ inputs.retirement-full && '-retirement-full' || '' }}"
       shard = "${{ matrix.index }}"
       total = "${{ matrix.total }}"
     }

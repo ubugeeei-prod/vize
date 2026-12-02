@@ -1,0 +1,35 @@
+import "../../../../ci/lib/Actions.pkl" as ci
+
+name = "legacy-deletion-guard"
+`runs-on` = "ubuntu-24.04"
+`timeout-minutes` = 5
+`if` = "${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}"
+needs = List("iteration-plan", "level-deletion-audit")
+permissions {
+  contents = "read"
+  actions = "read"
+}
+steps = new Listing {
+  ci.use(ci.checkout)
+  new Dynamic {
+    uses = ci.setupNode
+    with {
+      `node-version-file` = "package.json"
+      `package-manager-cache` = false
+    }
+  }
+  new Dynamic {
+    name = "Require independent exact base and candidate deletion audits"
+    env {
+      GH_TOKEN = "${{ github.token }}"
+      RETIREMENT_FULL = "${{ needs.iteration-plan.outputs.retirement-full }}"
+      CALLABLE_AUDIT_RESULT = "${{ needs.level-deletion-audit.result }}"
+      BASE_SHA = "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}"
+      CANDIDATE_SHA = "${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}"
+      CALLABLE_AUDIT_JOB_ID = "${{ needs.level-deletion-audit.outputs.audit-job-id }}"
+      AUDIT_PLAN_SHA256 = "${{ needs.level-deletion-audit.outputs.audit-plan-sha256 }}"
+      EXPECTED_PLAN_SHA256 = "${{ needs.iteration-plan.outputs.qualified-plan-sha256 }}"
+    }
+    run = "node tools/support/compat/davinci/legacy-deletion-guard.ts"
+  }
+}

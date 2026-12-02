@@ -2,6 +2,11 @@
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Test fresh native SSR modules
 description: Require source-built module maps and actual pinned Vue SSR executions
+inputs:
+  qualification-namespace:
+    description: Internal suffix for an independent full qualification call path
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -49,7 +54,7 @@ runs:
       if: ${{ always() && steps.native-ssr.outcome != 'skipped' }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: native-ssr-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+        name: native-ssr-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}${{ inputs.qualification-namespace }}
         path: |
           ${{ runner.temp }}/native-ssr-modules.json
           ${{ runner.temp }}/jsx-value-sensitive-modules.json

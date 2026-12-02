@@ -2,7 +2,7 @@ import "../../../../ci/lib/Actions.pkl" as ci
 
 `runs-on` = ci.linux
 `timeout-minutes` = 5
-`if` = "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}"
+`if` = "${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.retirement-full) }}"
 needs = List("rust-clippy-portability", "rust-davinci-allocations", "rust-native-differential")
 steps = new Listing {
   ci.use(ci.checkout)
