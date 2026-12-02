@@ -1,0 +1,5160 @@
+{
+  "sourceAuditRef": "8353b9248b7d7e1093f213a8be3db9985c2233d9",
+  "observer": "Babel optimize:false; separately pinned production/development with-vapor Vue entries; no Vize invocation",
+  "versions": {
+    "babel": "7.29.0",
+    "jsx": "2.0.1",
+    "vue": "3.6.0-rc.10"
+  },
+  "runtimes": {
+    "production": {
+      "entry": "vue/dist/vue.runtime-with-vapor.esm-browser.prod.js",
+      "sha256": "4fcba319add798e54d3f74d214b3b6f278d7fd783bb856d9ccd89576e2702530"
+    },
+    "development": {
+      "entry": "vue/dist/vue.runtime-with-vapor.esm-browser.js",
+      "sha256": "e6755d6ba8a8e7d765751f8efe05124bfd9b9a4af95fb362b9d09537e47a9c53"
+    }
+  },
+  "developmentImportMessages": [
+    "You are running a development build of Vue.\nMake sure to use the production build (*.prod.js) when deploying for production."
+  ],
+  "cases": [
+    {
+      "id": "bound-registered-string",
+      "source": "const Local = \"Widget\";\nconst render = () => receive(<Local id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</Local>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst Local = \"Widget\";\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(Local, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<widget id=\"id:0\" is=\"is:0\">slot:0</widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<widget id=\"id:1\" is=\"is:1\">slot:1</widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<widget id=\"id:2\" is=\"is:2\">slot:2</widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<widget id=\"id:0\" is=\"is:0\">slot:0</widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<widget id=\"id:1\" is=\"is:1\">slot:1</widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<widget id=\"id:2\" is=\"is:2\">slot:2</widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "member-registered-string",
+      "source": "const types = { get Current() { events.push(\"tag:get\"); return \"Widget\"; } };\nconst render = () => receive(<types.Current id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</types.Current>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst types = {\n  get Current() {\n    events.push(\"tag:get\");\n    return \"Widget\";\n  }\n};\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(types.Current, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<widget id=\"id:0\" is=\"is:0\">slot:0</widget>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<widget id=\"id:1\" is=\"is:1\">slot:1</widget>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<widget id=\"id:2\" is=\"is:2\">slot:2</widget>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<widget id=\"id:0\" is=\"is:0\">slot:0</widget>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<widget id=\"id:1\" is=\"is:1\">slot:1</widget>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<widget id=\"id:2\" is=\"is:2\">slot:2</widget>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "Widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "bound-unregistered-string",
+      "source": "const Local = \"unknown-widget\";\nconst render = () => receive(<Local id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</Local>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst Local = \"unknown-widget\";\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(Local, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<unknown-widget id=\"id:0\" is=\"is:0\">slot:0</unknown-widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<unknown-widget id=\"id:1\" is=\"is:1\">slot:1</unknown-widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<unknown-widget id=\"id:2\" is=\"is:2\">slot:2</unknown-widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<unknown-widget id=\"id:0\" is=\"is:0\">slot:0</unknown-widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<unknown-widget id=\"id:1\" is=\"is:1\">slot:1</unknown-widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<unknown-widget id=\"id:2\" is=\"is:2\">slot:2</unknown-widget>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "string",
+                  "value": "unknown-widget"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "bound-null",
+      "source": "const Local = null;\nconst render = () => receive(<Local id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</Local>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst Local = null;\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(Local, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: null."
+            ]
+          },
+          {
+            "phase": "tick-1",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: null.",
+              "Invalid vnode type when creating vnode: null."
+            ]
+          },
+          {
+            "phase": "tick-2",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: null.",
+              "Invalid vnode type when creating vnode: null.",
+              "Invalid vnode type when creating vnode: null."
+            ]
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: null.",
+              "Invalid vnode type when creating vnode: null.",
+              "Invalid vnode type when creating vnode: null."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bound-false",
+      "source": "const Local = false;\nconst render = () => receive(<Local id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</Local>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst Local = false;\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(Local, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: false."
+            ]
+          },
+          {
+            "phase": "tick-1",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: false.",
+              "Invalid vnode type when creating vnode: false."
+            ]
+          },
+          {
+            "phase": "tick-2",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: false.",
+              "Invalid vnode type when creating vnode: false.",
+              "Invalid vnode type when creating vnode: false."
+            ]
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: false.",
+              "Invalid vnode type when creating vnode: false.",
+              "Invalid vnode type when creating vnode: false."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bound-empty-string",
+      "source": "const Local = \"\";\nconst render = () => receive(<Local id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</Local>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst Local = \"\";\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(Local, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: ."
+            ]
+          },
+          {
+            "phase": "tick-1",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: .",
+              "Invalid vnode type when creating vnode: ."
+            ]
+          },
+          {
+            "phase": "tick-2",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: .",
+              "Invalid vnode type when creating vnode: .",
+              "Invalid vnode type when creating vnode: ."
+            ]
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: .",
+              "Invalid vnode type when creating vnode: .",
+              "Invalid vnode type when creating vnode: ."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bound-undefined",
+      "source": "const Local = undefined;\nconst render = () => receive(<Local id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</Local>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst Local = undefined;\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(Local, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: undefined."
+            ]
+          },
+          {
+            "phase": "tick-1",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: undefined.",
+              "Invalid vnode type when creating vnode: undefined."
+            ]
+          },
+          {
+            "phase": "tick-2",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: undefined.",
+              "Invalid vnode type when creating vnode: undefined.",
+              "Invalid vnode type when creating vnode: undefined."
+            ]
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: undefined.",
+              "Invalid vnode type when creating vnode: undefined.",
+              "Invalid vnode type when creating vnode: undefined."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bound-zero",
+      "source": "const Local = 0;\nconst render = () => receive(<Local id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</Local>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst Local = 0;\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(Local, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: 0."
+            ]
+          },
+          {
+            "phase": "tick-1",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: 0.",
+              "Invalid vnode type when creating vnode: 0."
+            ]
+          },
+          {
+            "phase": "tick-2",
+            "html": "<!--[object Object]-->",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: 0.",
+              "Invalid vnode type when creating vnode: 0.",
+              "Invalid vnode type when creating vnode: 0."
+            ]
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "comment"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": [
+              "Invalid vnode type when creating vnode: 0.",
+              "Invalid vnode type when creating vnode: 0.",
+              "Invalid vnode type when creating vnode: 0."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bound-function-authored-is",
+      "source": "const Local = FunctionComponent;\nconst render = () => receive(<Local id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</Local>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst Local = FunctionComponent;\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(Local, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<b id=\"id:0\">is:0slot:0</b>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<b id=\"id:1\">is:1slot:1</b>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<b id=\"id:2\">is:2slot:2</b>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<b id=\"id:0\">is:0slot:0</b>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<b id=\"id:1\">is:1slot:1</b>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<b id=\"id:2\">is:2slot:2</b>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "bound-object-authored-is",
+      "source": "const Local = ObjectComponent;\nconst render = () => receive(<Local id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</Local>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst Local = ObjectComponent;\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(Local, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<strong id=\"id:0\">is:0slot:0</strong>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<strong id=\"id:1\">is:1slot:1</strong>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<strong id=\"id:2\">is:2slot:2</strong>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<strong id=\"id:0\">is:0slot:0</strong>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<strong id=\"id:1\">is:1slot:1</strong>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<strong id=\"id:2\">is:2slot:2</strong>",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "object-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "member-function-authored-is",
+      "source": "const types = { get Current() { events.push(\"tag:get\"); return FunctionComponent; } };\nconst render = () => receive(<types.Current id={read(\"id\")} is={read(\"is\")}>{read(\"slot\")}</types.Current>);",
+      "reference": "import { isVNode as _isVNode, createVNode as _createVNode } from \"vue\";\nfunction _isSlot(s) {\n  return typeof s === 'function' || Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s);\n}\nconst types = {\n  get Current() {\n    events.push(\"tag:get\");\n    return FunctionComponent;\n  }\n};\nconst render = () => {\n  let _slot;\n  return receive(_createVNode(types.Current, {\n    \"id\": read(\"id\"),\n    \"is\": read(\"is\")\n  }, _isSlot(_slot = read(\"slot\")) ? _slot : {\n    default: () => [_slot]\n  }));\n};",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<b id=\"id:0\">is:0slot:0</b>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<b id=\"id:1\">is:1slot:1</b>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<b id=\"id:2\">is:2slot:2</b>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<b id=\"id:0\">is:0slot:0</b>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<b id=\"id:1\">is:1slot:1</b>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<b id=\"id:2\">is:2slot:2</b>",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render",
+              "tag:get",
+              "prop:id",
+              "prop:is",
+              "prop:slot",
+              "receive",
+              "function-render"
+            ],
+            "observations": [
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:0",
+                  "hasIs": true,
+                  "is": "is:0"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:1",
+                  "hasIs": true,
+                  "is": "is:1"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "type": {
+                  "kind": "function",
+                  "identity": "FunctionComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id",
+                    "is"
+                  ],
+                  "id": "id:2",
+                  "hasIs": true,
+                  "is": "is:2"
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ]
+      }
+    }
+  ]
+}
