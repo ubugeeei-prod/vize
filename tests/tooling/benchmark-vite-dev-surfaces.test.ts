@@ -112,7 +112,7 @@ test("both compilers get the same project apart from the plugin", () => {
           const file = path.join(entry.parentPath, entry.name);
           return [path.relative(dir, file), fs.readFileSync(file, "utf8")];
         })
-        .sort();
+        .sort((a, b) => a[0].localeCompare(b[0]));
     const vue = writeViteDevProject(path.join(root, "vue"), { compiler: "vue", components: 3 });
     const vize = writeViteDevProject(path.join(root, "vize"), {
       compiler: "vize",
