@@ -329,9 +329,24 @@ function requireSplitRustRecipes(
   }
   for (const report of [source["rust-source-report"], products["rust-product-report"]]) {
     assert.equal(report.if, "${{ always() && !contains(needs.*.result, 'cancelled') }}");
-    const prefix = structuredClone(report.steps.slice(0, 3)); // + sparse checkout
+    const prefix = structuredClone(report.steps.slice(0, 2)); // + sparse checkout
     assert.equal(prefix[0].with?.["sparse-checkout-cone-mode"], false, "closure test pins paths");
+    assert.deepEqual(prefix[1], {
+      uses: "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+      with: { "node-version-file": "package.json", "package-manager-cache": false },
+    });
     delete prefix[0].with;
+    // Restore only the authenticated bootstrap replacement to retain the whole
+    // historical recipe witness, including the unchanged gate body below.
+    prefix.splice(
+      1,
+      1,
+      { uses: "./.github/actions/cache-vp-bootstrap" },
+      {
+        uses: "voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa",
+        with: { version: "1.8.0", "node-version-file": "package.json", "run-install": false },
+      },
+    );
     assert.equal(restoreVpVersionPin(prefix), 1);
     assert.equal(
       digest(prefix),
@@ -340,9 +355,9 @@ function requireSplitRustRecipes(
   }
   assert.deepEqual(source["rust-source-report"].needs, sourceJobs);
   assert.deepEqual(products["rust-product-report"].needs, productJobs);
-  assert.equal(source["rust-source-report"].steps.length, 4);
+  assert.equal(source["rust-source-report"].steps.length, 3);
   assert.equal(
-    source["rust-source-report"].steps[3].run,
+    source["rust-source-report"].steps[2].run,
     "node tools/support/compat/github/require-rust-tier.ts --source",
   );
   const productReport = products["rust-product-report"];
@@ -352,16 +367,16 @@ function requireSplitRustRecipes(
     "pull-requests": "read",
   });
   assert.equal(
-    productReport.steps[3].run,
+    productReport.steps[2].run,
     "node tools/support/compat/github/require-rust-tier.ts --products",
   );
-  assert.deepEqual(productReport.steps[3].env, {
+  assert.deepEqual(productReport.steps[2].env, {
     RUN_RUST: "${{ inputs.run-rust }}",
     FEATURE_TESTS: "${{ fromJSON(inputs.rust-plan).featureTests }}",
     NEEDS_JSON: "${{ toJSON(needs) }}",
     GH_TOKEN: "${{ github.token }}",
   });
-  assert.equal(productReport.steps.length, 4, "no archive custody follows the tier gate");
+  assert.equal(productReport.steps.length, 3, "no archive custody follows the tier gate");
 }
 
 test("split Rust workflows preserve whole original producer and corpus recipes", () => {
