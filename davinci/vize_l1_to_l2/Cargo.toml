@@ -26,6 +26,11 @@ metadata.vize.stability = "experimental"
 script-effect-queries = ["vize_l2/script-effect-queries"]
 # Observe immutable declaration type contracts on their original Program.
 original-type-contracts = ["vize_l1/authored-script-queries"]
+# Borrow an original JavaScript module for explicit context-preserving projections.
+original-javascript-context = [
+  "vize_l1/authored-script-queries",
+  "vize_l2/script-declaration-queries",
+]
 component-text-condense = []
 lexical-arrow-initializers = [
   "vize_l1/retained-expressions",

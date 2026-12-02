@@ -71,6 +71,8 @@ pub mod lower;
 pub mod native;
 pub mod native_file;
 pub mod native_vue2;
+#[cfg(feature = "original-javascript-context")]
+pub mod original_script_context;
 pub mod partial;
 pub mod pass;
 pub mod registry;
