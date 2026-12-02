@@ -1,0 +1,846 @@
+[
+  {
+    "id": "original-v-once-three-parameter-call",
+    "source": "const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+    "sourceSha256": "c9b310532784b5643958b5698bb3a5de938d3a918fa6aa5342b3f60c49e703ff",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "native",
+      "sourceMap": false
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": []
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-v-once-three-parameter-call-native-false.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-v-once-three-parameter-call-native-false.stderr.bin",
+        "bytes": 520,
+        "sha256": "17ccc3dc64791f16ba51d66d9e9a3dad1270cb6ec72a16aa62705e3ac7dff83d"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:6\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "original-v-once-three-parameter-call",
+    "source": "const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+    "sourceSha256": "c9b310532784b5643958b5698bb3a5de938d3a918fa6aa5342b3f60c49e703ff",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "native",
+      "sourceMap": true
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": [],
+      "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAAmE\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;\"],\"version\":3}"
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles",
+      "map"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-v-once-three-parameter-call-native-true.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-v-once-three-parameter-call-native-true.stderr.bin",
+        "bytes": 520,
+        "sha256": "17ccc3dc64791f16ba51d66d9e9a3dad1270cb6ec72a16aa62705e3ac7dff83d"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:6\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "original-v-once-three-parameter-call",
+    "source": "const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+    "sourceSha256": "c9b310532784b5643958b5698bb3a5de938d3a918fa6aa5342b3f60c49e703ff",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "babel",
+      "sourceMap": false
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": []
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-v-once-three-parameter-call-babel-false.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-v-once-three-parameter-call-babel-false.stderr.bin",
+        "bytes": 520,
+        "sha256": "17ccc3dc64791f16ba51d66d9e9a3dad1270cb6ec72a16aa62705e3ac7dff83d"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:6\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "original-v-once-three-parameter-call",
+    "source": "const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+    "sourceSha256": "c9b310532784b5643958b5698bb3a5de938d3a918fa6aa5342b3f60c49e703ff",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "babel",
+      "sourceMap": true
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": [],
+      "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAAmE\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;\"],\"version\":3}"
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles",
+      "map"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-v-once-three-parameter-call-babel-true.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-v-once-three-parameter-call-babel-true.stderr.bin",
+        "bytes": 520,
+        "sha256": "17ccc3dc64791f16ba51d66d9e9a3dad1270cb6ec72a16aa62705e3ac7dff83d"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:6\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "already-supported-scalar",
+    "source": "const App = () => <p>{value}</p>;",
+    "sourceSha256": "a548e3c5f9e1d7f13d70f0931a3301856c740666915ca202f5cb653d13598ca9",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "native",
+      "sourceMap": false
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"p\", null, [\n    value\n  ]))\n})(undefined, [])\n})();",
+      "errors": [],
+      "warnings": [],
+      "scopedStyles": []
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles"
+    ],
+    "syntax": {
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/already-supported-scalar-native-false.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/already-supported-scalar-native-false.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdoutText": "",
+      "stderrText": ""
+    }
+  },
+  {
+    "id": "already-supported-scalar",
+    "source": "const App = () => <p>{value}</p>;",
+    "sourceSha256": "a548e3c5f9e1d7f13d70f0931a3301856c740666915ca202f5cb653d13598ca9",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "native",
+      "sourceMap": true
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"p\", null, [\n    value\n  ]))\n})(undefined, [])\n})();",
+      "errors": [],
+      "warnings": [],
+      "scopedStyles": [],
+      "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAG;;;IAAU\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <p>{value}</p>;\"],\"version\":3}"
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles",
+      "map"
+    ],
+    "syntax": {
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/already-supported-scalar-native-true.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/already-supported-scalar-native-true.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdoutText": "",
+      "stderrText": ""
+    }
+  },
+  {
+    "id": "already-supported-scalar",
+    "source": "const App = () => <p>{value}</p>;",
+    "sourceSha256": "a548e3c5f9e1d7f13d70f0931a3301856c740666915ca202f5cb653d13598ca9",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "babel",
+      "sourceMap": false
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"p\", null, [\n    value\n  ]))\n})(undefined, [])\n})();",
+      "errors": [],
+      "warnings": [],
+      "scopedStyles": []
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles"
+    ],
+    "syntax": {
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/already-supported-scalar-babel-false.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/already-supported-scalar-babel-false.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdoutText": "",
+      "stderrText": ""
+    }
+  },
+  {
+    "id": "already-supported-scalar",
+    "source": "const App = () => <p>{value}</p>;",
+    "sourceSha256": "a548e3c5f9e1d7f13d70f0931a3301856c740666915ca202f5cb653d13598ca9",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "babel",
+      "sourceMap": true
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"p\", null, [\n    value\n  ]))\n})(undefined, [])\n})();",
+      "errors": [],
+      "warnings": [],
+      "scopedStyles": [],
+      "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAG;;;IAAU\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <p>{value}</p>;\"],\"version\":3}"
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles",
+      "map"
+    ],
+    "syntax": {
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/already-supported-scalar-babel-true.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/already-supported-scalar-babel-true.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdoutText": "",
+      "stderrText": ""
+    }
+  },
+  {
+    "id": "single-parameter-v-once",
+    "source": "const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;",
+    "sourceSha256": "3efa64f958dd9cbfac27bf62dd7e2807507a19ea83bbebdfd8ef7526ae30cff6",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "native",
+      "sourceMap": false
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    (_createElementVNode(_Fragment, null, _renderList(items, (item) => {\n      return (_createElementVNode(\"li\", { }, [\n        item.name\n      ]))\n    }), 256 /* UNKEYED_FRAGMENT */))\n  ]))\n})(undefined, [])\n})();",
+      "errors": [],
+      "warnings": [],
+      "scopedStyles": []
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles"
+    ],
+    "syntax": {
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/single-parameter-v-once-native-false.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/single-parameter-v-once-native-false.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdoutText": "",
+      "stderrText": ""
+    }
+  },
+  {
+    "id": "single-parameter-v-once",
+    "source": "const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;",
+    "sourceSha256": "3efa64f958dd9cbfac27bf62dd7e2807507a19ea83bbebdfd8ef7526ae30cff6",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "native",
+      "sourceMap": true
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    (_createElementVNode(_Fragment, null, _renderList(items, (item) => {\n      return (_createElementVNode(\"li\", { }, [\n        item.name\n      ]))\n    }), 256 /* UNKEYED_FRAGMENT */))\n  ]))\n})(undefined, [])\n})();",
+      "errors": [],
+      "warnings": [],
+      "scopedStyles": [],
+      "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAG,kDAAC,QAAU;mCAAS;QAAW;;;;;IAAsB\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;\"],\"version\":3}"
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles",
+      "map"
+    ],
+    "syntax": {
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/single-parameter-v-once-native-true.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/single-parameter-v-once-native-true.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdoutText": "",
+      "stderrText": ""
+    }
+  },
+  {
+    "id": "single-parameter-v-once",
+    "source": "const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;",
+    "sourceSha256": "3efa64f958dd9cbfac27bf62dd7e2807507a19ea83bbebdfd8ef7526ae30cff6",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "babel",
+      "sourceMap": false
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    (_createElementVNode(_Fragment, null, _renderList(items, (item) => {\n      return (_createElementVNode(\"li\", { }, [\n        item.name\n      ]))\n    }), 256 /* UNKEYED_FRAGMENT */))\n  ]))\n})(undefined, [])\n})();",
+      "errors": [],
+      "warnings": [],
+      "scopedStyles": []
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles"
+    ],
+    "syntax": {
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/single-parameter-v-once-babel-false.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/single-parameter-v-once-babel-false.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdoutText": "",
+      "stderrText": ""
+    }
+  },
+  {
+    "id": "single-parameter-v-once",
+    "source": "const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;",
+    "sourceSha256": "3efa64f958dd9cbfac27bf62dd7e2807507a19ea83bbebdfd8ef7526ae30cff6",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "babel",
+      "sourceMap": true
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    (_createElementVNode(_Fragment, null, _renderList(items, (item) => {\n      return (_createElementVNode(\"li\", { }, [\n        item.name\n      ]))\n    }), 256 /* UNKEYED_FRAGMENT */))\n  ]))\n})(undefined, [])\n})();",
+      "errors": [],
+      "warnings": [],
+      "scopedStyles": [],
+      "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAG,kDAAC,QAAU;mCAAS;QAAW;;;;;IAAsB\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;\"],\"version\":3}"
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles",
+      "map"
+    ],
+    "syntax": {
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/single-parameter-v-once-babel-true.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/single-parameter-v-once-babel-true.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdoutText": "",
+      "stderrText": ""
+    }
+  },
+  {
+    "id": "original-call-without-v-once",
+    "source": "const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;",
+    "sourceSha256": "7139052125a7b09c690d7e6ac9358cfd5b45a5f873e68e934bf20c10378e310a",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "native",
+      "sourceMap": false
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": []
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-call-without-v-once-native-false.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-call-without-v-once-native-false.stderr.bin",
+        "bytes": 513,
+        "sha256": "f3918eef03ec51cc672cfe494b2d331d037ec83da8ff9f0f76cb7f69848d4e99"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:6\n    items.map((item, index, all) => <li>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "original-call-without-v-once",
+    "source": "const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;",
+    "sourceSha256": "7139052125a7b09c690d7e6ac9358cfd5b45a5f873e68e934bf20c10378e310a",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "native",
+      "sourceMap": true
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": [],
+      "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAA4D\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;\"],\"version\":3}"
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles",
+      "map"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-call-without-v-once-native-true.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-call-without-v-once-native-true.stderr.bin",
+        "bytes": 513,
+        "sha256": "f3918eef03ec51cc672cfe494b2d331d037ec83da8ff9f0f76cb7f69848d4e99"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:6\n    items.map((item, index, all) => <li>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "original-call-without-v-once",
+    "source": "const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;",
+    "sourceSha256": "7139052125a7b09c690d7e6ac9358cfd5b45a5f873e68e934bf20c10378e310a",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "babel",
+      "sourceMap": false
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": []
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-call-without-v-once-babel-false.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-call-without-v-once-babel-false.stderr.bin",
+        "bytes": 513,
+        "sha256": "f3918eef03ec51cc672cfe494b2d331d037ec83da8ff9f0f76cb7f69848d4e99"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:6\n    items.map((item, index, all) => <li>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "original-call-without-v-once",
+    "source": "const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;",
+    "sourceSha256": "7139052125a7b09c690d7e6ac9358cfd5b45a5f873e68e934bf20c10378e310a",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "babel",
+      "sourceMap": true
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": [],
+      "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAA4D\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;\"],\"version\":3}"
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles",
+      "map"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-call-without-v-once-babel-true.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/original-call-without-v-once-babel-true.stderr.bin",
+        "bytes": 513,
+        "sha256": "f3918eef03ec51cc672cfe494b2d331d037ec83da8ff9f0f76cb7f69848d4e99"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:6\n    items.map((item, index, all) => <li>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "disjoint-supported-and-error-roots",
+    "source": "const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+    "sourceSha256": "a06fb8dc4144fb4c1a8c1a27d56b8aed5b0483fad249683a23b86cdff1a86215",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "native",
+      "sourceMap": false
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst Good = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"p\", null, [\n    value\n  ]))\n})(undefined, [])\n})(); const Bad = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": []
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/disjoint-supported-and-error-roots-native-false.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/disjoint-supported-and-error-roots-native-false.stderr.bin",
+        "bytes": 521,
+        "sha256": "a277328fea1605ac9f2a870fd37ee8a8d23a1e9f98a786c802bfe17de054a373"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:12\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "disjoint-supported-and-error-roots",
+    "source": "const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+    "sourceSha256": "a06fb8dc4144fb4c1a8c1a27d56b8aed5b0483fad249683a23b86cdff1a86215",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "native",
+      "sourceMap": true
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst Good = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"p\", null, [\n    value\n  ]))\n})(undefined, [])\n})(); const Bad = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": [],
+      "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAG;;;IAAU,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAAmE\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;\"],\"version\":3}"
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles",
+      "map"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/disjoint-supported-and-error-roots-native-true.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/disjoint-supported-and-error-roots-native-true.stderr.bin",
+        "bytes": 521,
+        "sha256": "a277328fea1605ac9f2a870fd37ee8a8d23a1e9f98a786c802bfe17de054a373"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:12\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "disjoint-supported-and-error-roots",
+    "source": "const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+    "sourceSha256": "a06fb8dc4144fb4c1a8c1a27d56b8aed5b0483fad249683a23b86cdff1a86215",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "babel",
+      "sourceMap": false
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst Good = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"p\", null, [\n    value\n  ]))\n})(undefined, [])\n})(); const Bad = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": []
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/disjoint-supported-and-error-roots-babel-false.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/disjoint-supported-and-error-roots-babel-false.stderr.bin",
+        "bytes": 521,
+        "sha256": "a277328fea1605ac9f2a870fd37ee8a8d23a1e9f98a786c802bfe17de054a373"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:12\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  },
+  {
+    "id": "disjoint-supported-and-error-roots",
+    "source": "const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+    "sourceSha256": "a06fb8dc4144fb4c1a8c1a27d56b8aed5b0483fad249683a23b86cdff1a86215",
+    "options": {
+      "lang": "jsx",
+      "jsxMode": "vdom",
+      "jsxCompat": "babel",
+      "sourceMap": true
+    },
+    "actual": {
+      "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst Good = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"p\", null, [\n    value\n  ]))\n})(undefined, [])\n})(); const Bad = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n  ]))\n})(undefined, [])\n})();",
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "warnings": [],
+      "scopedStyles": [],
+      "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAG;;;IAAU,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAAmE\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;\"],\"version\":3}"
+    },
+    "ownKeys": [
+      "code",
+      "errors",
+      "warnings",
+      "scopedStyles",
+      "map"
+    ],
+    "syntax": {
+      "status": 1,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/disjoint-supported-and-error-roots-babel-true.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "/home/runner/work/_temp/jsx-child-baseline-replay/disjoint-supported-and-error-roots-babel-true.stderr.bin",
+        "bytes": 521,
+        "sha256": "a277328fea1605ac9f2a870fd37ee8a8d23a1e9f98a786c802bfe17de054a373"
+      },
+      "stdoutText": "",
+      "stderrText": "[stdin]:12\n    items.map((item, index, all) => <li v-once>{all.length}</li>)\n                                    ^\n\nSyntaxError: Unexpected token '<'\n    at checkSyntax (node:internal/main/check_syntax:72:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:520:35)\n    at endReadableNT (node:internal/streams/readable:1729:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n\nNode.js v24.14.0\n"
+    }
+  }
+]

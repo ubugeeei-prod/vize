@@ -1,0 +1,276 @@
+{
+  "run": 46984215718,
+  "artifact": 15661930034,
+  "archiveSha256": "71feea27b0050c267e067fbe1534534d6ebdd83eab8999f31da9ab98fa46fb27",
+  "packetsSha256": "057e880d3fdca6d8026cd0032f0d1699c088611a5afea13424ccae8056ac120a",
+  "runtime": {
+    "physicalRef": "640a99f5625fd56886aaf2234baeb5db380372ce",
+    "sourceTree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+    "originalRef": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "loaded": "/home/runner/work/vize/vize/baseline-source/npm/native/vize-vitrine.linux-x64-gnu.node",
+    "sha256": "de3103fd521ca5b39176eb4045b2d66bf0e7f5d45f8d29277eef7eb0aff1641d",
+    "token": "91bbf8d1ca6794b45950625ddede7fdf",
+    "wrapperSha256": "9757695ff72302261996a1066eddac651b0a37fa05a297780aba512626af1767",
+    "node": "v24.14.0",
+    "producerProfile": {
+      "cargo": {
+        "reason": "compiler-artifact",
+        "package_id": "path+file:///home/runner/_work/vize/vize/crates/vize_vitrine#0.474.0",
+        "manifest_path": "/home/runner/_work/vize/vize/crates/vize_vitrine/Cargo.toml",
+        "target": {
+          "kind": [
+            "cdylib",
+            "rlib"
+          ],
+          "crate_types": [
+            "cdylib",
+            "rlib"
+          ],
+          "name": "vize_vitrine",
+          "src_path": "/home/runner/_work/vize/vize/crates/vize_vitrine/src/lib.rs",
+          "edition": "2024",
+          "doc": true,
+          "doctest": true,
+          "test": true
+        },
+        "profile": {
+          "opt_level": "0",
+          "debuginfo": "line-tables-only",
+          "debug_assertions": true,
+          "overflow_checks": true,
+          "test": false
+        },
+        "features": [
+          "default",
+          "glyph",
+          "legacy",
+          "napi"
+        ],
+        "filenames": [
+          "/home/runner/_work/vize/vize/target/x86_64-unknown-linux-gnu/debug/libvize_vitrine.so",
+          "/home/runner/_work/vize/vize/target/x86_64-unknown-linux-gnu/debug/libvize_vitrine.rlib"
+        ],
+        "executable": null,
+        "fresh": false
+      },
+      "filename": "/home/runner/_work/vize/vize/target/x86_64-unknown-linux-gnu/debug/libvize_vitrine.so"
+    },
+    "noRustBuild": true
+  },
+  "result": {
+    "packets": 20,
+    "sources": 5,
+    "compatibilityModes": 2,
+    "mapModes": 2,
+    "failures": [],
+    "noRustBuild": true,
+    "runtimeSemanticsExecuted": false,
+    "kind": "original source admission packets and JavaScript syntax only; no performance, shipping or merge credit"
+  },
+  "summary": [
+    {
+      "id": "original-v-once-three-parameter-call",
+      "compat": "native",
+      "mapped": false,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 259,
+      "syntax": 1,
+      "mapKind": "undefined"
+    },
+    {
+      "id": "original-v-once-three-parameter-call",
+      "compat": "native",
+      "mapped": true,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 259,
+      "syntax": 1,
+      "mapKind": "string"
+    },
+    {
+      "id": "original-v-once-three-parameter-call",
+      "compat": "babel",
+      "mapped": false,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 259,
+      "syntax": 1,
+      "mapKind": "undefined"
+    },
+    {
+      "id": "original-v-once-three-parameter-call",
+      "compat": "babel",
+      "mapped": true,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 259,
+      "syntax": 1,
+      "mapKind": "string"
+    },
+    {
+      "id": "already-supported-scalar",
+      "compat": "native",
+      "mapped": false,
+      "errors": [],
+      "codeBytes": 202,
+      "syntax": 0,
+      "mapKind": "undefined"
+    },
+    {
+      "id": "already-supported-scalar",
+      "compat": "native",
+      "mapped": true,
+      "errors": [],
+      "codeBytes": 202,
+      "syntax": 0,
+      "mapKind": "string"
+    },
+    {
+      "id": "already-supported-scalar",
+      "compat": "babel",
+      "mapped": false,
+      "errors": [],
+      "codeBytes": 202,
+      "syntax": 0,
+      "mapKind": "undefined"
+    },
+    {
+      "id": "already-supported-scalar",
+      "compat": "babel",
+      "mapped": true,
+      "errors": [],
+      "codeBytes": 202,
+      "syntax": 0,
+      "mapKind": "string"
+    },
+    {
+      "id": "single-parameter-v-once",
+      "compat": "native",
+      "mapped": false,
+      "errors": [],
+      "codeBytes": 428,
+      "syntax": 0,
+      "mapKind": "undefined"
+    },
+    {
+      "id": "single-parameter-v-once",
+      "compat": "native",
+      "mapped": true,
+      "errors": [],
+      "codeBytes": 428,
+      "syntax": 0,
+      "mapKind": "string"
+    },
+    {
+      "id": "single-parameter-v-once",
+      "compat": "babel",
+      "mapped": false,
+      "errors": [],
+      "codeBytes": 428,
+      "syntax": 0,
+      "mapKind": "undefined"
+    },
+    {
+      "id": "single-parameter-v-once",
+      "compat": "babel",
+      "mapped": true,
+      "errors": [],
+      "codeBytes": 428,
+      "syntax": 0,
+      "mapKind": "string"
+    },
+    {
+      "id": "original-call-without-v-once",
+      "compat": "native",
+      "mapped": false,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 252,
+      "syntax": 1,
+      "mapKind": "undefined"
+    },
+    {
+      "id": "original-call-without-v-once",
+      "compat": "native",
+      "mapped": true,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 252,
+      "syntax": 1,
+      "mapKind": "string"
+    },
+    {
+      "id": "original-call-without-v-once",
+      "compat": "babel",
+      "mapped": false,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 252,
+      "syntax": 1,
+      "mapKind": "undefined"
+    },
+    {
+      "id": "original-call-without-v-once",
+      "compat": "babel",
+      "mapped": true,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 252,
+      "syntax": 1,
+      "mapKind": "string"
+    },
+    {
+      "id": "disjoint-supported-and-error-roots",
+      "compat": "native",
+      "mapped": false,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 398,
+      "syntax": 1,
+      "mapKind": "undefined"
+    },
+    {
+      "id": "disjoint-supported-and-error-roots",
+      "compat": "native",
+      "mapped": true,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 398,
+      "syntax": 1,
+      "mapKind": "string"
+    },
+    {
+      "id": "disjoint-supported-and-error-roots",
+      "compat": "babel",
+      "mapped": false,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 398,
+      "syntax": 1,
+      "mapKind": "undefined"
+    },
+    {
+      "id": "disjoint-supported-and-error-roots",
+      "compat": "babel",
+      "mapped": true,
+      "errors": [
+        "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback"
+      ],
+      "codeBytes": 398,
+      "syntax": 1,
+      "mapKind": "string"
+    }
+  ]
+}
