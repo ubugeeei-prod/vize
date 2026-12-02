@@ -1,0 +1,23 @@
+{
+  "driver": "37610a73439f408b04c73e6cf2845435275e974b",
+  "run": 46939774739,
+  "job": 143670896406,
+  "conclusion": "failure",
+  "failure": "observer cargo zigbuild --version unsupported; source extraction succeeded; binding failed before product tests/builds/timing",
+  "artifact": 15638041367,
+  "artifactSha256": "e2f9bd983e8e0e5ee90ca63a09ef014a05738352d6cf2847eca62d002278eded",
+  "artifactFiles": [
+    "base-probe.rs",
+    "head-probe.rs",
+    "sources.json"
+  ],
+  "nativeInvocations": 0,
+  "timingSamples": 0,
+  "cancelRequested": true,
+  "cancelResponse": "already completed",
+  "sourceFailure": false,
+  "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+  "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "credentialExposureEstablished": false,
+  "redispatchRequiresExplicitRootApproval": true
+}

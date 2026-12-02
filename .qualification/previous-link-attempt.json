@@ -1,0 +1,22 @@
+{
+  "driver": "f119c6693ffc30a45f2b46a8d42c0300d08a44fd",
+  "tree": "3914155a2cd400175c54a50814f3df99a1f3acf6",
+  "run": 46942514153,
+  "job": 143680856979,
+  "conclusion": "failure",
+  "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+  "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "failure": "raw rustc E0463 vize_carton, before any timing",
+  "productTestsPassed": 13,
+  "linuxRawFailureControlsPassed": 3,
+  "normalShippingBuildsPassed": 2,
+  "officialGlibcChecksPassed": 2,
+  "timingSamples": 0,
+  "nativeCorpusCalls": 0,
+  "artifact": 15640699345,
+  "digest": "sha256:c1ff275db0a26715e6a8e3fba309d4fc6b8eb88e985beacb78490962ea97ef8c",
+  "actualShippingBinariesRetained": false,
+  "oldActualSysrootAndRlibHashesAvailable": false,
+  "diagnosis": "all33proc-macro artifact directories/side were omitted; tiny metadata control supports an omission defect but does not prove full actual cause",
+  "sourceFailure": false
+}

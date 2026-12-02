@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "actualSourceAttempt": 46942514153,
+  "schemaSha256": "2e6c97d70080ec8952f390216d7937112df86228c95f2fa57bebc3be216716a9",
+  "results": [
+    {
+      "side": "base",
+      "actualCargoPackets": 463,
+      "rejectedProductMutants": 5,
+      "macroArtifacts": 33
+    },
+    {
+      "side": "head",
+      "actualCargoPackets": 463,
+      "rejectedProductMutants": 5,
+      "macroArtifacts": 33
+    }
+  ]
+}
