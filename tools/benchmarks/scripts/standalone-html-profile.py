@@ -89,6 +89,12 @@ for role in ['base','head']:
         assert child.returncode == 0, child.stdout[-8000:]+child.stderr[-8000:]
         if label != 'text-reads' or role == 'head':
             assert re.search(r'test result: ok\. [1-9][0-9]* passed', child.stdout), (role,label,'empty focused control',child.stdout)
+    entity_argv = ['cargo','test','--locked','--profile','ci-opt','-p','vize_l4','--lib','targets::dom::artifact::entity::tests::','--','--nocapture']
+    child = subprocess.run(entity_argv,cwd=source,env=dict(os.environ,CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/standalone-html-target'),capture_output=True,text=True)
+    (out/(role+'-l4-entities.stdout.txt')).write_text(child.stdout)
+    (out/(role+'-l4-entities.stderr.txt')).write_text(child.stderr)
+    assert child.returncode == 0, child.stdout[-8000:]+child.stderr[-8000:]
+    assert re.search(r'test result: ok\. [1-9][0-9]* passed', child.stdout), (role,'empty L4 entity control',child.stdout)
     receipt['roles'][role]['unitControls'] = dict(receipt['roles'][role])
     manifest = source/'crates/vize_patina/Cargo.toml'
     manifest.write_text(manifest.read_text()+'\n[[bench]]\nname = "html_public_entry_profile"\nharness = false\n')
