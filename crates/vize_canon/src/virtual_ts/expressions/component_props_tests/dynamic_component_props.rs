@@ -24,7 +24,9 @@ const count = "nope"
         output.code
     );
     assert!(
-        output.code.contains(r#""count": count"#),
+        output
+            .code
+            .contains(r#""count": (<const __V,>(__v: __V) => __v)(count)"#),
         "dynamic component props should include authored child props:\n{}",
         output.code
     );

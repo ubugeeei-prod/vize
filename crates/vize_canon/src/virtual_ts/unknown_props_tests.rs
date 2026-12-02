@@ -312,7 +312,12 @@ fn checked_component_props_camelize_aria_with_a_present_value_witness() {
         1,
         "the whole-object ARIA witness must defer diagnostics once: {code}"
     );
-    assert_eq!(code.matches("\"dataTest\": label").count(), 1, "{code}");
+    assert_eq!(
+        code.matches("\"dataTest\": (<const __V,>(__v: __V) => __v)(label)")
+            .count(),
+        1,
+        "{code}"
+    );
     assert_eq!(
         code.matches(
             "type __Child_0_prop_aria_label = $PropValue<__Child_Props_0, 'aria-label', $PropValueOr<__Child_ValueProps_0, 'ariaLabel', __Child_Component_0, 'aria-label'>>;"

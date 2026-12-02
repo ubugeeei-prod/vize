@@ -263,7 +263,7 @@ const handler = () => {}
   (undefined as unknown as __Child_Check_0)({
     ...{} as { "onSave": never },
     ...{ [(undefined as unknown as <S extends PropertyKey>(name: S) => S extends string ? $CamelizedPropKey_0<S> extends keyof __Child_Props_0 ? $CamelizedPropKey_0<S> : S : S)(propName)]: dynamicValue },
-    "staticProp": staticValue,
+    "staticProp": (<const __V,>(__v: __V) => __v)(staticValue),
   });
   type $CamelizedPropKey_0<S extends string> = S extends `${infer H}-${infer C}${infer T}` ? `${H}${Capitalize<C>}${$CamelizedPropKey_0<T>}` : S;
   type $SlotContract_0 = $StructuralSlots<typeof Child>;
