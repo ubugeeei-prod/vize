@@ -15,15 +15,21 @@ pub(super) fn open(ts: &mut TextBuf, dynamic_target: Option<&str>) -> KeyAnchors
     ts.push_str(" = (undefined as unknown as (props: ");
     if let Some(target) = dynamic_target {
         // Vue's VNode marker distinguishes an already constructed render node
-        // from a component constructor. vue-tsc gives the former no prop input.
+        // from a component constructor. vue-tsc also leaves a union containing
+        // a VNode unchecked, including nullable and constructor/VNode targets.
         // The retained component usage supplies the target's actual scope alias.
         append!(
             ts,
-            "typeof {target} extends {{ readonly __v_isVNode: true }} ? unknown : "
+            "[{}<typeof {target}, {{ readonly __v_isVNode: true }}>] extends [never] ? ",
+            crate::virtual_ts::generated_names::lib("Extract")
         );
     }
     ts.push_str(crate::virtual_ts::generated_names::lib("Pick").as_str());
-    ts.push_str("<$PublicComponentInputProps, \"key\">) => void)(");
+    ts.push_str("<$PublicComponentInputProps, \"key\">");
+    if dynamic_target.is_some() {
+        ts.push_str(" : unknown");
+    }
+    ts.push_str(") => void)(");
     let argument = ts.len()..ts.len() + 1;
     ts.push_str("{ ");
     let name = ts.len()..ts.len() + 3;

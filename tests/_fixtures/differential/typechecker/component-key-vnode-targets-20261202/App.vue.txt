@@ -5,6 +5,10 @@ const node = {} as VNode
 const bigintKey: bigint = 1n
 const objectKey = { id: 1 }
 const rows: { node: VNode; key: bigint }[] = []
+const optionalNode = undefined as VNode | undefined
+const nullableNode = null as VNode | null
+const unionNode = {} as VNode | typeof Child
+const nativeNode = {} as VNode | 'div'
 </script>
 <template>
   <component :is="node" :key="bigintKey" />
@@ -12,4 +16,8 @@ const rows: { node: VNode; key: bigint }[] = []
   <Child :key="bigintKey" label="x" />
   <component :is="Child" :key="objectKey" label="x" />
   <component :is="node" :key="objectKey.missing" />
+  <component :is="optionalNode" :key="bigintKey" />
+  <component :is="nullableNode" :key="bigintKey" />
+  <component :is="unionNode" :key="bigintKey" label="x" />
+  <component :is="nativeNode" :key="bigintKey" />
 </template>

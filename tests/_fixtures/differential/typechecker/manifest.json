@@ -67626,7 +67626,7 @@
       "inputs": [
         {
           "path": "component-key-vnode-targets-20261202/App.vue.txt",
-          "sha256": "f938513b3a699085257ab822fa46848892c5fbc6413f03c1c1f34ae4c1e5047d",
+          "sha256": "2d9b82e73e51de5a09789d5d9dfd59a5d70e10d85300323087e4daa71fd7cc2f",
           "role": "regression-reproduction"
         },
         {
