@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { cargoArtifacts, copyExecutable, executableArtifact, sha256 } from "./patina-profile-support.ts";
 
 const BASE = "609a688ae09c01a52a3c2ffa22c2acef742691d1";
-const HEAD = "f7e120b628cb91d95d94cc81fa2f5cf2883f1671";
+const HEAD = "2a585ab6a240958f77da06dddbc9fd79bb82b5cd";
 const ALLOWED = [
   "davinci/vize_l0/src/js_string.rs",
   "davinci/vize_l0/src/js_string/tests.rs",
