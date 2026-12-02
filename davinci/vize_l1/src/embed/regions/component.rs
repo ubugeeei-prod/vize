@@ -51,7 +51,7 @@ impl ComponentSites {
             .callees
             .binary_search_by_key(&opening, |row| row.0)
             .ok()?;
-        Some(self.callees[i].1)
+        self.callees.get(i).map(|row| row.1)
     }
 
     /// The complete literal token, including its quotes, for this attribute.
@@ -61,7 +61,7 @@ impl ComponentSites {
             .literals
             .binary_search_by_key(&attribute.start, |row| row.0.start)
             .ok()?;
-        let (owner, token) = self.literals[i];
+        let &(owner, token) = self.literals.get(i)?;
         (owner == attribute).then_some(token)
     }
 }
