@@ -36,7 +36,11 @@ function canonicalLines(bytes: Buffer, root: string): Buffer {
     at = found + 1;
   }
   lines.push(normalized.subarray(at));
-  return Buffer.concat(lines.sort(Buffer.compare).flatMap((line) => [line, Buffer.from([10])]));
+  return Buffer.concat(
+    lines
+      .sort((left, right) => Buffer.compare(left, right))
+      .flatMap((line) => [line, Buffer.from([10])]),
+  );
 }
 
 export function compareGlyphSource(options: {

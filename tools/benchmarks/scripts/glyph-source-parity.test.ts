@@ -75,7 +75,7 @@ for (const file of fs.readdirSync(root)) {
   return { workspace, options, binary };
 }
 
-test("complete write parity retains invalid bytes, matching typed errors and immutable inputs", () =>
+void test("complete write parity retains invalid bytes, matching typed errors and immutable inputs", () =>
   fixture(({ options }) => {
     const report = compareGlyphSource(options);
     assert.equal(report.files, 2);
@@ -90,7 +90,7 @@ test("complete write parity retains invalid bytes, matching typed errors and imm
     assert(Buffer.from(report.base.stderr.base64, "base64").includes(128));
   }));
 
-test("rewritten-file differences fail after the complete evidence is retained", () =>
+void test("rewritten-file differences fail after the complete evidence is retained", () =>
   fixture(({ options, binary }) => {
     options.headBinary = binary("different", "different-bytes");
     assert.throws(() => compareGlyphSource(options), /every rewritten file/);
@@ -102,7 +102,7 @@ test("rewritten-file differences fail after the complete evidence is retained", 
     assert.equal(report.rows.length, 2);
   }));
 
-test("different invalid diagnostic bytes cannot collapse to matching Unicode replacement characters", () =>
+void test("different invalid diagnostic bytes cannot collapse to matching Unicode replacement characters", () =>
   fixture(({ options, binary }) => {
     options.headBinary = binary("different", "different-diagnostic");
     assert.throws(() => compareGlyphSource(options), /complete stderr/);
@@ -111,7 +111,7 @@ test("different invalid diagnostic bytes cannot collapse to matching Unicode rep
     assert(Buffer.from(report.base.stderr.base64, "base64").includes(128));
   }));
 
-test("two signalled processes are never accepted as equal formatter refusals", () =>
+void test("two signalled processes are never accepted as equal formatter refusals", () =>
   fixture(({ options, binary }) => {
     options.baseBinary = binary("crashed-base", "crash");
     options.headBinary = binary("crashed-head", "crash");
