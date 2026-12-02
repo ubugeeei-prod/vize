@@ -47,6 +47,16 @@ are retained. Conditional workspace/full-suite writers cannot disappear because
 they happened to publish nothing. Original comparison verifiers must still
 authenticate the actual valid/error observations; no negative case is deleted.
 
+The qualified T1 bridge is separate from the unchanged whole-run writer. It
+fetches current original-attempt APIs, authenticates the completed producer and
+full original pack catalog, then checks physical source HEAD/tree and clean
+tracked files. It retains every bundle byte, source policy/registry and original
+parent run status/conclusion/attempt/creation day. T1 never becomes scheduled T2
+history. Saved plan/receipt/API files have their own closed digest inventory;
+reading those files returns untrusted recorded input, requiring an independently
+trusted expectation and current API authentication. Collection grants no native
+or deletion credit, and the ordinary legacy provenance predicate remains strict.
+
 This source-only change does not register a production authority or alter workflow
 ordering. CI orchestration must first bind the actual transitive source closure,
 all dynamic planners, exact leaf API paths, production workflow definitions and

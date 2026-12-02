@@ -26,6 +26,7 @@ const nonProducerReferences = new Set([
   "tests/tooling/deletion-evidence.test.ts",
   "tests/tooling/differential-native-acceptance.test.ts",
   "tests/tooling/qualified-source-catalog.test.ts",
+  "tests/tooling/qualified-t1-checkpoint.test.ts",
   "tests/tooling/typechecker-differential.test.ts",
 ]);
 
