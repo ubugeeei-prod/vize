@@ -335,3 +335,148 @@ fn an_empty_complete_root_cannot_mint_a_phantom_header_or_projected_value() {
     assert_eq!(owner.view().region().ops().count(), 0);
     assert_eq!(owner.template().node_count(), 0);
 }
+
+#[test]
+fn scoped_observations_receive_the_actual_nested_closed_allocations_in_order() {
+    use core::cell::Cell;
+
+    let arena = Allocator::new();
+    let mut builder = SemanticBuilder::new(&arena, SOURCE).unwrap();
+    let attrs = builder.attributes();
+    let child_address = Cell::new(0);
+    let parent_address = Cell::new(0);
+    let observations = Cell::new(0);
+    let lone = arena.as_oxc().alloc_slice_copy(&[0xd800, 38, 0xdfff]);
+    builder
+        .region()
+        .element_observed(
+            "section",
+            Namespace::Html,
+            attrs,
+            SPAN,
+            |region, _| {
+                let mut attrs = region.attributes();
+                attrs.text("title", "raw", JsStringValue::Utf16(lone), SPAN);
+                region
+                    .component_observed(
+                        "Child",
+                        attrs,
+                        SPAN,
+                        |_, _| {},
+                        |closed| {
+                            assert!(closed.element().is_none());
+                            let component = closed.component().unwrap();
+                            assert_eq!(component.attributes.first().unwrap().value, Some("raw"));
+                            assert_eq!(observations.get(), 0);
+                            observations.set(1);
+                            child_address.set(core::ptr::from_ref(component).addr());
+                        },
+                    )
+                    .unwrap();
+            },
+            |closed| {
+                assert!(closed.component().is_none());
+                let element = closed.element().unwrap();
+                assert_eq!(observations.get(), 1);
+                observations.set(2);
+                parent_address.set(core::ptr::from_ref(element).addr());
+                let Some(Op::Component(child)) = element.children.ops.first() else {
+                    panic!("actual nested child")
+                };
+                assert_eq!(
+                    child_address.get(),
+                    core::ptr::from_ref(child.as_ref()).addr()
+                );
+            },
+        )
+        .unwrap();
+    let complete = builder.finish().unwrap();
+    assert_eq!(observations.get(), 2);
+    let root = complete.view().region().ops().next().unwrap();
+    let Op::Element(element) = root.raw() else {
+        panic!("actual root")
+    };
+    assert_eq!(
+        parent_address.get(),
+        core::ptr::from_ref(element.as_ref()).addr()
+    );
+    let child = root.children().unwrap().ops().next().unwrap();
+    let Op::Component(component) = child.raw() else {
+        panic!("actual child")
+    };
+    assert_eq!(
+        child_address.get(),
+        core::ptr::from_ref(component.as_ref()).addr()
+    );
+    assert_eq!(
+        child.header().unwrap().attributes().next().unwrap().value(),
+        AttributeTextValue::Text(JsStringValue::Utf16(lone))
+    );
+}
+
+#[test]
+fn a_caught_post_close_observer_unwind_cannot_publish_the_completed_raw_header() {
+    let arena = Allocator::new();
+    let mut builder = SemanticBuilder::new(&arena, SOURCE).unwrap();
+    let mut attrs = builder.attributes();
+    attrs.text("data-value", "&amp;", JsStringValue::Utf8("&"), SPAN);
+    let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _ = builder.region().element_observed(
+            "section",
+            Namespace::Html,
+            attrs,
+            SPAN,
+            |_, _| {},
+            |closed| {
+                assert!(closed.element().is_some());
+                panic!("source observation interrupted after actual close");
+            },
+        );
+    }));
+    assert!(failed.is_err());
+    builder.region().text("later", SPAN).unwrap();
+    let rejected = builder.finish().unwrap_err();
+    assert!(matches!(
+        rejected.error,
+        TextBuildError::InterruptedObservation { .. }
+    ));
+    let Some(Op::Element(element)) = rejected.parts.root.ops.first() else {
+        panic!("retained closed header")
+    };
+    assert_eq!(element.attributes.first().unwrap().value, Some("&amp;"));
+    assert!(matches!(rejected.parts.root.ops.last(), Some(Op::Text(_))));
+}
+
+#[test]
+fn an_observation_unwind_preserves_the_first_ignored_child_error() {
+    let arena = Allocator::new();
+    let mut builder = SemanticBuilder::new(&arena, SOURCE).unwrap();
+    let attrs = builder.attributes();
+    let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _ = builder.region().element_observed(
+            "section",
+            Namespace::Html,
+            attrs,
+            SPAN,
+            |region, _| {
+                let mut attrs = region.attributes();
+                attrs.boolean("hidden", Span::new(0, u32::MAX));
+                let _ = region.component("Child", attrs, SPAN, |_, _| {});
+            },
+            |closed| {
+                assert!(closed.element().is_some());
+                panic!("observer interrupted after earlier child failure");
+            },
+        );
+    }));
+    assert!(failed.is_err());
+    let rejected = builder.finish().unwrap_err();
+    assert!(matches!(
+        rejected.error,
+        TextBuildError::Tree(L2TemplateError::InvalidSpan { .. })
+    ));
+    assert!(matches!(
+        rejected.parts.root.ops.first(),
+        Some(Op::Element(_))
+    ));
+}

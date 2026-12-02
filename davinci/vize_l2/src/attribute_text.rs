@@ -7,8 +7,8 @@ use crate::op::{Attribute, Op, Region};
 use vize_l0::js_string::JsStringValue;
 
 pub use crate::artifact::{
-    CompleteTextTemplate, PreparedTextAttributes, RejectedTextTemplate, SemanticBuilder,
-    SemanticRegion, TextBuildError,
+    ClosedTextHeader, CompleteTextTemplate, PreparedTextAttributes, RejectedTextTemplate,
+    SemanticBuilder, SemanticRegion, TextBuildError,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

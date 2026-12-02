@@ -7,7 +7,7 @@ use vize_l0::{Allocator, Span, id::NodeId, js_string::JsStringValue};
 use super::{Builder, L2TemplateError, Owner};
 use crate::artifact::{L2Template, L2TemplateParts};
 use crate::expr::ExprRef;
-use crate::op::{Attribute, Namespace, Op};
+use crate::op::{Attribute, ComponentOp, ElementOp, Namespace, Op};
 
 /// A failed semantic producer never publishes an identity-text certificate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -15,6 +15,7 @@ pub enum TextBuildError {
     Tree(L2TemplateError),
     MissingClosedHeader { node: NodeId },
     MissingAttribute { node: NodeId, slot: usize },
+    InterruptedObservation { node: NodeId },
 }
 
 /// The actual partial tree is retained, without any complete text capability.
@@ -259,6 +260,43 @@ enum HeaderKind<'a> {
     Component(&'a str),
 }
 
+#[derive(Clone, Copy)]
+enum ClosedTextOwner<'s, 'a> {
+    Element(&'s ElementOp<'a>),
+    Component(&'s ComponentOp<'a>),
+}
+
+/// A scoped observation of the actual header immediately after normal close.
+///
+/// This supplies current immutable storage only. It grants no complete text,
+/// original-source, native, or projection capability. A source factory must
+/// independently retain its own source cursor to record source-facing facts.
+/// A foreign header cannot be wrapped in an observation:
+///
+/// ```compile_fail
+/// use vize_l2::attribute_text::ClosedTextHeader;
+/// let observation = ClosedTextHeader { actual: todo!() };
+/// ```
+pub struct ClosedTextHeader<'s, 'a> {
+    actual: ClosedTextOwner<'s, 'a>,
+}
+
+impl<'s, 'a> ClosedTextHeader<'s, 'a> {
+    pub fn element(&self) -> Option<&'s ElementOp<'a>> {
+        match self.actual {
+            ClosedTextOwner::Element(actual) => Some(actual),
+            ClosedTextOwner::Component(_) => None,
+        }
+    }
+
+    pub fn component(&self) -> Option<&'s ComponentOp<'a>> {
+        match self.actual {
+            ClosedTextOwner::Element(_) => None,
+            ClosedTextOwner::Component(actual) => Some(actual),
+        }
+    }
+}
+
 impl<'a> SemanticRegion<'_, 'a> {
     /// A nested header can be prepared without exposing mutable stored slots.
     pub fn attributes(&self) -> PreparedTextAttributes<'a> {
@@ -281,6 +319,7 @@ impl<'a> SemanticRegion<'_, 'a> {
             attributes,
             span,
             children,
+            |_| {},
         )
     }
 
@@ -291,7 +330,82 @@ impl<'a> SemanticRegion<'_, 'a> {
         span: Span,
         children: impl FnOnce(&mut SemanticRegion<'_, 'a>, NodeId),
     ) -> Result<NodeId, TextBuildError> {
-        self.header(HeaderKind::Component(name), attributes, span, children)
+        self.header(
+            HeaderKind::Component(name),
+            attributes,
+            span,
+            children,
+            |_| {},
+        )
+    }
+
+    /// Observe the exact closed owner after all changed rows have been bound.
+    /// An observation cannot mutate that owner:
+    ///
+    /// ```compile_fail
+    /// use vize_l0::{Allocator, Span};
+    /// use vize_l2::attribute_text::SemanticBuilder;
+    /// use vize_l2::op::Namespace;
+    /// let arena = Allocator::new();
+    /// let mut builder = SemanticBuilder::new(&arena, "").unwrap();
+    /// let attrs = builder.attributes();
+    /// builder.region().element_observed("x", Namespace::Html, attrs,
+    ///     Span::new(0, 0), |_, _| {}, |closed| {
+    ///         closed.element().unwrap().attributes.clear();
+    ///     }).unwrap();
+    /// ```
+    ///
+    /// The closed owner borrow also cannot escape this callback into finish:
+    ///
+    /// ```compile_fail
+    /// use vize_l0::{Allocator, Span};
+    /// use vize_l2::attribute_text::SemanticBuilder;
+    /// use vize_l2::op::Namespace;
+    /// let arena = Allocator::new();
+    /// let mut builder = SemanticBuilder::new(&arena, "").unwrap();
+    /// let attrs = builder.attributes();
+    /// let mut retained = None;
+    /// builder.region().element_observed("x", Namespace::Html, attrs,
+    ///     Span::new(0, 0), |_, _| {}, |closed| {
+    ///         retained = closed.element();
+    ///     }).unwrap();
+    /// let complete = builder.finish().unwrap();
+    /// retained.unwrap().attributes.len();
+    /// ```
+    pub fn element_observed(
+        &mut self,
+        tag: &'a str,
+        namespace: Namespace,
+        attributes: PreparedTextAttributes<'a>,
+        span: Span,
+        children: impl FnOnce(&mut SemanticRegion<'_, 'a>, NodeId),
+        observed: impl FnOnce(ClosedTextHeader<'_, 'a>),
+    ) -> Result<NodeId, TextBuildError> {
+        self.header(
+            HeaderKind::Element(tag, namespace),
+            attributes,
+            span,
+            children,
+            observed,
+        )
+    }
+
+    /// The source observer keeps its own source custody; none is inferred here.
+    pub fn component_observed(
+        &mut self,
+        name: &'a str,
+        attributes: PreparedTextAttributes<'a>,
+        span: Span,
+        children: impl FnOnce(&mut SemanticRegion<'_, 'a>, NodeId),
+        observed: impl FnOnce(ClosedTextHeader<'_, 'a>),
+    ) -> Result<NodeId, TextBuildError> {
+        self.header(
+            HeaderKind::Component(name),
+            attributes,
+            span,
+            children,
+            observed,
+        )
     }
 
     fn header(
@@ -300,6 +414,7 @@ impl<'a> SemanticRegion<'_, 'a> {
         attributes: PreparedTextAttributes<'a>,
         span: Span,
         children: impl FnOnce(&mut SemanticRegion<'_, 'a>, NodeId),
+        observed: impl FnOnce(ClosedTextHeader<'_, 'a>),
     ) -> Result<NodeId, TextBuildError> {
         let PreparedTextAttributes { raw, changed } = attributes;
         let id = self.text.record(
@@ -337,15 +452,21 @@ impl<'a> SemanticRegion<'_, 'a> {
             .last()
             .map_or(&self.inner.parts.root.ops, |frame| &frame.ops);
         let actual = match (kind, current.last()) {
-            (HeaderKind::Element(..), Some(Op::Element(op))) => Some(op.attributes.as_slice()),
-            (HeaderKind::Component(..), Some(Op::Component(op))) => Some(op.attributes.as_slice()),
+            (HeaderKind::Element(..), Some(Op::Element(op))) => Some(ClosedTextOwner::Element(op)),
+            (HeaderKind::Component(..), Some(Op::Component(op))) => {
+                Some(ClosedTextOwner::Component(op))
+            }
             _ => None,
         };
         let actual = self
             .text
             .record(actual.ok_or(TextBuildError::MissingClosedHeader { node: id }))?;
+        let attributes = match actual {
+            ClosedTextOwner::Element(op) => op.attributes.as_slice(),
+            ClosedTextOwner::Component(op) => op.attributes.as_slice(),
+        };
         for staged in changed {
-            let attribute = self.text.record(actual.get(staged.slot).ok_or(
+            let attribute = self.text.record(attributes.get(staged.slot).ok_or(
                 TextBuildError::MissingAttribute {
                     node: id,
                     slot: staged.slot,
@@ -356,6 +477,15 @@ impl<'a> SemanticRegion<'_, 'a> {
                 value: staged.value,
             });
         }
+        // The ordinary frame is already closed. Keep a caught observer unwind
+        // from publishing the root, without adding state to ordinary Builder.
+        // No mutable construction state is lent to this scoped observation.
+        let previous_poison = self.text.poison;
+        self.text
+            .poison
+            .get_or_insert(TextBuildError::InterruptedObservation { node: id });
+        observed(ClosedTextHeader { actual });
+        self.text.poison = previous_poison;
         Ok(id)
     }
 
