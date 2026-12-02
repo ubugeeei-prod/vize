@@ -95,6 +95,38 @@ fn aliases_and_namespace_members_keep_declaration_identity() {
 }
 
 #[test]
+fn public_world_literals_share_native_rows_and_observe_later_facade_mutation() {
+    let mut row: vize_l2::analysis::type_world::TypeModule = module();
+    declaration(&mut row, "Public", "{ value: string }");
+    let shared = Arc::new(row);
+    let retained = Arc::clone(&shared);
+    let mut world = ResolvedTypeWorld {
+        root_module: CompactString::new("root"),
+        modules: FxHashMap::from_iter([(CompactString::new("root"), shared)]),
+    };
+    let public_row: &TypeModule = world.modules["root"].as_ref();
+    assert!(core::ptr::eq(public_row, retained.as_ref()));
+    let native_lookup: vize_l2::analysis::type_world::TypeLookup = world.resolve("root", "Public");
+    assert_eq!(
+        native_lookup,
+        TypeLookup::Found(super::TypeDeclarationId {
+            module: CompactString::new("root"),
+            name: CompactString::new("Public"),
+        })
+    );
+    Arc::make_mut(world.modules.get_mut("root").unwrap())
+        .declarations
+        .remove("Public");
+    let TypeLookup::Unknown(unknown) = world.resolve("root", "Public") else {
+        panic!("mutable facade cannot silently reuse an earlier lookup");
+    };
+    assert_eq!(unknown.module, "root");
+    assert_eq!(unknown.name, "Public");
+    assert_eq!(unknown.reason, UnknownTypeReason::Unbound);
+    assert_eq!(retained.declarations["Public"].body, "{ value: string }");
+}
+
+#[test]
 fn missing_star_does_not_prove_a_unique_export() {
     for reverse in [false, true] {
         let mut world = world();

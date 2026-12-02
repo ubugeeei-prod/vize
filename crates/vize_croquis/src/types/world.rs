@@ -5,7 +5,6 @@
 
 mod emits;
 mod props;
-mod resolve;
 pub use emits::ScopedTypeEvents;
 pub use props::{ScopedTypeProperties, ScopedTypeProperty};
 #[cfg(test)]
@@ -16,7 +15,11 @@ mod tests;
     reason = "worlds share immutable resolved dependency modules by Arc instead of cloning them per component"
 )]
 use std::sync::Arc;
-use vize_carton::{CompactString, FxHashMap, FxHashSet};
+use vize_carton::{CompactString, FxHashMap};
+pub use vize_l2::analysis::type_world::{
+    TypeDeclaration, TypeDeclarationId, TypeDeclarationKind, TypeExportBinding, TypeImport,
+    TypeLookup, TypeModule, TypeModuleReference, UnknownTypeReason, UnknownTypeReference,
+};
 
 #[derive(Debug, Clone, Default)]
 pub struct ResolvedTypeWorld {
@@ -30,93 +33,17 @@ pub struct ResolvedTypeWorld {
     pub modules: FxHashMap<CompactString, Arc<TypeModule>>,
 }
 
-#[derive(Debug, Clone, Default)]
-pub struct TypeModule {
-    pub declarations: FxHashMap<CompactString, TypeDeclaration>,
-    /// Declaration merging needs semantic elaboration; never select one part.
-    pub unsupported_declarations: FxHashSet<CompactString>,
-    pub unsupported_contracts: FxHashMap<CompactString, Vec<CompactString>>,
-    pub imports: FxHashMap<CompactString, TypeImport>,
-    pub exports: FxHashMap<CompactString, TypeExportBinding>,
-    pub star_exports: Vec<TypeModuleReference>,
-    pub direct_imports: FxHashMap<CompactString, TypeModuleReference>,
-    /// False when parsing failed or a bounded traversal could not load a file.
-    pub complete: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct TypeDeclarationId {
-    pub module: CompactString,
-    pub name: CompactString,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TypeDeclaration {
-    pub kind: TypeDeclarationKind,
-    pub body: CompactString,
-    pub extends: Vec<CompactString>,
-    /// Includes constraints, defaults and variance modifiers.
-    pub type_parameters: Option<CompactString>,
-    /// Exact declaration text, without the enclosing export statement.
-    pub declaration_source: CompactString,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TypeDeclarationKind {
-    Interface,
-    Alias,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TypeModuleReference {
-    pub specifier: CompactString,
-    /// Canonical resolved module identity; absent means resolution failed.
-    pub module: Option<CompactString>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TypeImport {
-    pub target: TypeModuleReference,
-    /// None represents a namespace import.
-    pub exported: Option<CompactString>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum TypeExportBinding {
-    Local(CompactString),
-    Forward {
-        target: TypeModuleReference,
-        exported: CompactString,
-    },
-    Namespace(TypeModuleReference),
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum TypeLookup {
-    Found(TypeDeclarationId),
-    Unknown(UnknownTypeReference),
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UnknownTypeReference {
-    pub module: CompactString,
-    pub name: CompactString,
-    pub reason: UnknownTypeReason,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum UnknownTypeReason {
-    Unbound,
-    MissingModule,
-    IncompleteModule,
-    UnsupportedQualification,
-    UnsupportedDeclaration,
-    AmbiguousExport,
-    ResolutionCycle,
-    ResolutionLimit,
-}
-
 impl ResolvedTypeWorld {
+    /// Resolve through the neutral row view without publishing native
+    /// original-program or completeness authority for these mutable rows.
+    pub fn resolve(&self, module: &str, name: &str) -> TypeLookup {
+        vize_l2::analysis::type_world::resolve(self, module, name)
+    }
+
+    pub fn resolve_import(&self, module: &str, specifier: &str, name: &str) -> TypeLookup {
+        vize_l2::analysis::type_world::resolve_import(self, module, specifier, name)
+    }
+
     pub fn declaration(&self, id: &TypeDeclarationId) -> Option<&TypeDeclaration> {
         self.modules.get(&id.module)?.declarations.get(&id.name)
     }
@@ -129,6 +56,12 @@ impl ResolvedTypeWorld {
             .unsupported_contracts
             .get(&reference.name)
             .map(Vec::as_slice)
+    }
+}
+
+impl vize_l2::analysis::type_world::TypeModules for ResolvedTypeWorld {
+    fn module(&self, identity: &str) -> Option<&TypeModule> {
+        self.modules.get(identity).map(|module| module.as_ref())
     }
 }
 

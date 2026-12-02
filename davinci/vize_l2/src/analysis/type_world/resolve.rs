@@ -1,12 +1,29 @@
 use super::{
-    ResolvedTypeWorld, TypeDeclarationId, TypeExportBinding, TypeLookup, TypeModuleReference,
+    TypeDeclarationId, TypeExportBinding, TypeLookup, TypeModuleReference, TypeModules,
     UnknownTypeReason, UnknownTypeReference,
 };
-use vize_carton::{CompactString, FxHashSet, cstr};
+use vize_l0::{CompactString, FxHashSet, cstr};
 
 const MAX_RESOLUTION_DEPTH: usize = 256;
 
-impl ResolvedTypeWorld {
+pub fn resolve(world: &impl TypeModules, module: &str, name: &str) -> TypeLookup {
+    Resolver { world }.resolve(module, name)
+}
+
+pub fn resolve_import(
+    world: &impl TypeModules,
+    module: &str,
+    specifier: &str,
+    name: &str,
+) -> TypeLookup {
+    Resolver { world }.resolve_import(module, specifier, name)
+}
+
+struct Resolver<'a, W: TypeModules + ?Sized> {
+    world: &'a W,
+}
+
+impl<W: TypeModules + ?Sized> Resolver<'_, W> {
     /// Resolve a lexical type reference, including namespace imports, without
     /// consulting declarations in unrelated modules with matching names.
     pub fn resolve(&self, module: &str, name: &str) -> TypeLookup {
@@ -16,8 +33,8 @@ impl ResolvedTypeWorld {
     /// Resolve an authored `import('module').Export` type expression.
     pub fn resolve_import(&self, module: &str, specifier: &str, name: &str) -> TypeLookup {
         let Some(target) = self
-            .modules
-            .get(module)
+            .world
+            .module(module)
             .and_then(|scope| scope.direct_imports.get(specifier))
         else {
             return self.unknown(specifier, name, UnknownTypeReason::MissingModule);
@@ -43,7 +60,7 @@ impl ResolvedTypeWorld {
         if depth >= MAX_RESOLUTION_DEPTH {
             return self.unknown(module, name, UnknownTypeReason::ResolutionLimit);
         }
-        let Some(scope) = self.modules.get(module) else {
+        let Some(scope) = self.world.module(module) else {
             return self.unknown(module, name, UnknownTypeReason::MissingModule);
         };
         if !scope.complete {
@@ -121,7 +138,7 @@ impl ResolvedTypeWorld {
         visited: &mut FxHashSet<(CompactString, CompactString)>,
         depth: usize,
     ) -> TypeLookup {
-        let Some(scope) = self.modules.get(module) else {
+        let Some(scope) = self.world.module(module) else {
             return self.unknown(module, name, UnknownTypeReason::MissingModule);
         };
         if !scope.complete {
