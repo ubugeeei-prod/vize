@@ -143,6 +143,8 @@ fn build_with_context<'owner, 'arena>(
         frames: Vec::new(),
         nodes: SideTable::new(),
         controls: SideTable::new(),
+        #[cfg(feature = "static-hoist-decisions")]
+        static_owners: SideTable::new(),
         ssr: (policy == TargetPolicy::Ssr).then(|| match context.ssr_setup {
             Some(setup) => SsrBuilder::new_setup(setup),
             None => SsrBuilder::new(),
@@ -194,6 +196,8 @@ struct Builder<'facts, 'owner, 'arena, F, R> {
     frames: Vec<Frame>,
     nodes: SideTable<NodeDecision>,
     controls: SideTable<ControlRegion>,
+    #[cfg(feature = "static-hoist-decisions")]
+    static_owners: SideTable<super::StaticOwner>,
     dom: Option<DomBuilder<'facts, 'owner, 'arena, F, R>>,
     ssr: Option<SsrBuilder<'facts, 'owner, 'arena>>,
     vapor: Option<VaporBuilder<'facts, 'owner, 'arena>>,
@@ -207,6 +211,8 @@ struct Frame {
     control: Option<NodeId>,
     child_control: Option<NodeId>,
     dynamic_bindings: Vec<NodeId>,
+    #[cfg(feature = "static-hoist-decisions")]
+    static_owner: super::static_owner::State,
 }
 
 #[cfg(test)]

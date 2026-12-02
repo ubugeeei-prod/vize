@@ -18,6 +18,10 @@ pub use attribute_value::OriginalAttributeAnalysis;
 mod build;
 pub mod dom;
 mod model;
+#[cfg(feature = "static-hoist-decisions")]
+mod static_owner;
+#[cfg(feature = "static-hoist-decisions")]
+pub use static_owner::{HoistEligibility, StaticOwner};
 pub mod policy;
 pub mod ssr;
 pub mod template;
@@ -194,6 +198,12 @@ pub struct DecisionTables {
     pub nodes: SideTable<NodeDecision>,
     /// Control owners and their containment.
     pub controls: SideTable<ControlRegion>,
+    /// Exact static-owner lattice and hoist candidates, keyed by L2 owner ids.
+    ///
+    /// This opt-in L3-2 column is compared with the current L2 producer before
+    /// any production reader moves. It never authorizes target admission.
+    #[cfg(feature = "static-hoist-decisions")]
+    pub static_owners: SideTable<StaticOwner>,
 }
 
 #[cfg(feature = "client-server-decisions")]

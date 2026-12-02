@@ -166,6 +166,8 @@ fn client_pass<'owner, 'arena>(
         frames: Vec::new(),
         nodes: SideTable::with_capacity(artifact.node_count() as usize),
         controls: SideTable::new(),
+        #[cfg(feature = "static-hoist-decisions")]
+        static_owners: SideTable::new(),
         dom: Some(DomBuilder::new(
             &LiteralExpressions,
             artifact.root().ops.len(),
