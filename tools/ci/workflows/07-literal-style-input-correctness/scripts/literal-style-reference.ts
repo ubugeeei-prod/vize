@@ -189,13 +189,19 @@ async function provider(id: string, directory: string): Promise<Json> {
 export function referenceRows(directory: string, custody: string): Json[] {
   return fixtures
     .filter((input) => input.refusal === null)
-    .map((input) => {
+    .map((input, index) => {
+      const label = `${String(index).padStart(2, "0")}-${input.id}`;
       const bytes = run(
         process.execPath,
         [fileURLToPath(import.meta.url), "provider", directory, input.id],
         directory,
         custody,
-        input.id,
+        label,
+      );
+      assert.equal(
+        readFileSync(join(custody, `${label}.stderr.bin`)).length,
+        0,
+        `${input.id} complete provider stderr`,
       );
       const result = keys(
         parse(bytes),

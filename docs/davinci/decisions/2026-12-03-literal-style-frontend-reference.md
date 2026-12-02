@@ -94,6 +94,9 @@ with a cast, baseline rewrite, retry, skip or tolerance. Every external command
 stores stdout/stderr as raw Buffers and records status/signal before any decode
 or assertion. The guard tests include a real nonzero process emitting invalid
 UTF-8 on both streams, so decoding a failed process cannot obscure its status.
+Provider custody filenames include the row ordinal, so case-only aliases keep
+distinct raw results on case-insensitive filesystems. Any nonempty provider
+stderr fails before JSON decoding; the fixed reference contract permits none.
 
 The driver validates reviewed checkout and workflow SHAs, the exact tree,
 an allowlisted observer-only diff from the owning production source and all
