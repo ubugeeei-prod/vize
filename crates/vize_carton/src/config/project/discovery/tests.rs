@@ -2,9 +2,11 @@ use std::path::{Path, PathBuf};
 
 use super::ProjectModel;
 
-// Frozen independent preimages from 712dea29a3fae961a309eb45db7a58c673815d32:
+// Independent reference policies from 712dea29a3fae961a309eb45db7a58c673815d32:
 // vize/commands/check/runner/resolve/config.rs and
-// vize_canon/corsa_session_cache/lifecycle.rs. Keep their separate policies.
+// vize_canon/corsa_session_cache/lifecycle.rs. The command helper transcribes
+// its two loops into one reference; this is not a byte-frozen source record.
+// The session helper retains the previous loop. Keep their separate policies.
 fn command_before(path: &Path, boundary: Option<&Path>) -> Option<PathBuf> {
     let mut current = if path.is_dir() {
         Some(path)
