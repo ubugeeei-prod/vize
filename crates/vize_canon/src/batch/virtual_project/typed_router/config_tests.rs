@@ -187,7 +187,7 @@ fn file_identity_is_relative_and_literal_safe_without_route_name_guessing() {
 #[test]
 fn file_identity_is_symlink_insensitive() {
     let directory = TempDir::new().unwrap();
-    let base = vize_carton::path::canonicalize_non_verbatim(directory.path());
+    let base = vize_l0::path::canonicalize_non_verbatim(directory.path());
     let real = base.join("real");
     let link = base.join("link");
     fs::create_dir_all(real.join("src/pages/users")).unwrap();

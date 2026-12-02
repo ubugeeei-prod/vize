@@ -100,7 +100,7 @@ fn two_open_projects_keep_complete_transform_packets_isolated() {
 #[test]
 fn linked_project_directory_keeps_typed_page_identity() {
     let directory = tempfile::tempdir().unwrap();
-    let base = vize_carton::path::canonicalize_non_verbatim(directory.path());
+    let base = vize_l0::path::canonicalize_non_verbatim(directory.path());
     let real = base.join("real");
     let link = base.join("link");
     std::fs::create_dir_all(real.join("src/pages/users")).unwrap();

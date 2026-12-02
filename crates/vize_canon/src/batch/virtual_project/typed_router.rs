@@ -281,7 +281,7 @@ pub(super) fn file_literal(root: &Path, path: &Path) -> Option<String> {
         Some(RelativeName { name, inside: true }) => name,
         lexical => {
             physical_file_name(path)
-                .and_then(|file| relative_file_name(&vize_carton::path::physical_path(root), &file))
+                .and_then(|file| relative_file_name(&vize_l0::path::physical_path(root), &file))
                 .filter(|physical| physical.inside)
                 .or(lexical)?
                 .name
@@ -299,7 +299,7 @@ struct RelativeName {
 /// The physical directory followed by the authored file name. A page that is
 /// itself a link keeps its name, as the router's page scan reports it.
 fn physical_file_name(path: &Path) -> Option<PathBuf> {
-    Some(vize_carton::path::physical_path(path.parent()?).join(path.file_name()?))
+    Some(vize_l0::path::physical_path(path.parent()?).join(path.file_name()?))
 }
 
 fn relative_file_name(root: &Path, path: &Path) -> Option<RelativeName> {
