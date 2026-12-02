@@ -19,6 +19,10 @@ use vize_l2::{
 };
 use vize_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_with_options};
 
+#[expect(
+    clippy::expect_used,
+    reason = "fixture strings own every asserted authored span"
+)]
 fn at(source: &str, text: &str) -> Span {
     let start = source.find(text).expect("authored fixture text") as u32;
     Span::new(start, start + text.len() as u32)
@@ -218,9 +222,8 @@ fn lazy_empty_props_keep_the_authored_scope_attribute() {
         ..DomEmitOptions::DEFAULT
     };
     let emitted = emit_dom_with_options(&lowered, &Default::default(), &options).unwrap();
-    assert!(
-        emitted.code.contains("\"data-v-host\": \"\""),
-        "{}",
-        emitted.code
-    );
+    super::execute(&format!(
+        "const assert=require('node:assert/strict'); const calls=[]; const Vue={{createElementVNode(tag,props){{calls.push({{tag,props}});return {{tag,props}}}}}}; const receive=node=>node;\n{}\n{}\nrender({{}},[]); assert.deepEqual(calls,[{{tag:'li',props:{{'data-v-host':''}}}}]);",
+        emitted.preamble, emitted.code,
+    ));
 }

@@ -56,7 +56,8 @@ pub(super) fn emit<L: DomLinks>(
     cx.hoist_static_vnodes = false;
     cx.static_cache = false;
     cx.cache_handlers = false;
-    cx.in_v_for = true;
+    // A host callback is ordinary JS; it does not create template loop refs.
+    cx.in_v_for = false;
     let emitted = (|| {
         cx.buf.push("(");
         let mut cursor = js.span.start;

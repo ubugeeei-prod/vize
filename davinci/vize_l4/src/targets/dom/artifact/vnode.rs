@@ -251,7 +251,7 @@ pub(super) fn emit_call<L: DomLinks>(
     } else {
         None
     };
-    let patch = cx.materialize_patch_facts(id, &element.bindings, false, if_key, for_item);
+    let mut patch = cx.materialize_patch_facts(id, &element.bindings, false, if_key, for_item);
     let text_flag = !once && !memo_block && children_need_text_flag(cx, &element.children);
     let mut flag = patch.flag;
     if text_flag {
@@ -263,6 +263,11 @@ pub(super) fn emit_call<L: DomLinks>(
     }
     if memo_block {
         flag = 0;
+    }
+    if cx.lazy_render_children {
+        // Host JS may change any returned VNode prop before Vue receives it.
+        flag = 0;
+        patch.dynamic_props.clear();
     }
     // A hoisted props object only makes the props static. Dynamic text still
     // needs TEXT so Vue's block patcher revisits the element (#10168).
@@ -299,7 +304,10 @@ pub(super) fn emit_call<L: DomLinks>(
         let quiet = cx.buf.set_quiet_static(for_item);
         super::props_static::emit_inline(cx, element.attributes.iter(), false);
         cx.buf.set_quiet_static(quiet);
-    } else if let Some(scope_id) = cx.scope_id_here().filter(|_| cx.in_v_for) {
+    } else if let Some(scope_id) = cx
+        .scope_id_here()
+        .filter(|_| cx.in_v_for || cx.lazy_render_children)
+    {
         cx.buf.push(", ");
         let props = super::hoist::compact_props_object(element.attributes.iter(), Some(scope_id));
         cx.buf.push(props.as_str());

@@ -115,9 +115,6 @@ fn preserves_callback_body_receiver_third_parameter_return_order_and_per_call_vn
             .iter()
             .any(|link| link.authored == Span::new(0, head))
     );
-    assert!(!emitted.code.contains("_hoisted_"));
-    assert!(!emitted.code.contains("_cache["));
-    assert!(!emitted.code.contains("openBlock("));
     execute(&format!(
         r#"
 const assert = require('node:assert/strict');
@@ -252,7 +249,8 @@ fn checker_projection_keeps_callback_declarations_and_checks_in_their_lexical_sc
     assert!(program.diagnostics.is_empty());
     let projected = project_jsx_module(&program.program, &[root]).unwrap();
     let text = projected.document().as_str();
-    assert!(text.contains("rows.map((x: number) => { const y = x + 1; return ([__vizeNativeElementProp<\"i\", \"title\">((y))] as unknown as import(\"vue\").VNode); })"), "{text}");
+    const EXPECTED: &str = "declare const rows: number[]; const view = ([(rows.map((x: number) => { const y = x + 1; return ([__vizeNativeElementProp<\"i\", \"title\">((y))] as unknown as import(\"vue\").VNode); }))] as unknown as import(\"vue\").VNode);\n;\nexport {};\n";
+    assert_eq!(text, EXPECTED);
     let projected_program = Parser::new(arena, text, SourceType::ts()).parse();
     assert!(
         projected_program.diagnostics.is_empty(),

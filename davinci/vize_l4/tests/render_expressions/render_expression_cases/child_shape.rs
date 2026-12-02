@@ -147,7 +147,13 @@ fn retained_line_comment_contract_preserves_its_required_terminator() {
     let lowered = super::lower(&arena, source, &[("<i/>", "i")]);
     let emitted =
         emit_dom_with_options(&lowered, &Default::default(), &DomEmitOptions::DEFAULT).unwrap();
-    assert!(emitted.code.contains("// retained\n)"));
+    assert_eq!(
+        emitted.code.as_str(),
+        concat!(
+            "function render(_ctx, _cache, $props, $setup, $data, $options) {\n",
+            "  return (receiver.map(x => ((_createElementVNode(\"i\")))) // retained\n)\n}",
+        )
+    );
     super::execute(&format!(
         "const Vue={{createElementVNode(){{return {{type:'i'}}}}}};const receiver={{map(fn){{return [fn()]}}}};\n{}\n{}\nif(render({{}},[])[0].type !== 'i')throw Error('trivia changed host');",
         emitted.preamble, emitted.code
