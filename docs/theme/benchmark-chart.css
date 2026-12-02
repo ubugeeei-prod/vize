@@ -2,9 +2,21 @@
   display: block;
   width: 100%;
   max-width: 960px;
+  margin: 2rem 0;
+  color-scheme: light;
 }
 
-@media (max-width: 1279px) {
+[data-theme="dark"] .benchmark-chart {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .benchmark-chart {
+    color-scheme: dark;
+  }
+}
+
+@media (max-width: 1439px) {
   .benchmark-chart {
     max-width: 480px;
   }

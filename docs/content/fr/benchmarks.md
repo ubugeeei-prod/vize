@@ -25,7 +25,7 @@ Les lignes Linux comparent le réglage maximal enregistré de Vize au réglage p
 
 Temps par tâche : une barre plus courte est plus rapide. Les largeurs sont normalisées séparément sur chaque ligne.
 
-<picture class="benchmark-chart"><source media="(max-width: 1279px)" srcset="/benchmarks/tool-comparison-fr-mobile.svg"><img src="/benchmarks/tool-comparison-fr.svg" alt="Temps par tâche : une barre plus courte est plus rapide. Les largeurs sont normalisées séparément sur chaque ligne." style="width:100%;height:auto"></picture>
+<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-fr-mobile.svg"><img src="/benchmarks/tool-comparison-fr.svg" alt="Temps par tâche : une barre plus courte est plus rapide. Les largeurs sont normalisées séparément sur chaque ligne." style="width:100%;height:auto"></picture>
 
 | Tâche                                                            | Fichiers | Outil existant         | Existant | Vize    | Comparaison                                                            |
 | ---------------------------------------------------------------- | -------- | ---------------------- | -------- | ------- | ---------------------------------------------------------------------- |

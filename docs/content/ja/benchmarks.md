@@ -25,7 +25,7 @@ Linux の行は、記録された Vize の最大並列設定と、既存ツー�
 
 各処理の時間です。短いほど高速です。バーの幅は行ごとに正規化しています。
 
-<picture class="benchmark-chart"><source media="(max-width: 1279px)" srcset="/benchmarks/tool-comparison-ja-mobile.svg"><img src="/benchmarks/tool-comparison-ja.svg" alt="各処理の時間です。短いほど高速です。バーの幅は行ごとに正規化しています。" style="width:100%;height:auto"></picture>
+<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-ja-mobile.svg"><img src="/benchmarks/tool-comparison-ja.svg" alt="各処理の時間です。短いほど高速です。バーの幅は行ごとに正規化しています。" style="width:100%;height:auto"></picture>
 
 | 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較                                               |
 | ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | -------------------------------------------------- |

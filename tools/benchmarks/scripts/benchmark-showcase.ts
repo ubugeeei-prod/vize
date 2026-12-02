@@ -90,7 +90,7 @@ export function showcasePage(
     "",
     t.chart,
     "",
-    `<picture class="benchmark-chart"><source media="(max-width: 1279px)" srcset="/benchmarks/tool-comparison-${locale}-mobile.svg"><img src="/benchmarks/tool-comparison-${locale}.svg" alt="${escape(t.chart)}" style="width:100%;height:auto"></picture>`,
+    `<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-${locale}-mobile.svg"><img src="/benchmarks/tool-comparison-${locale}.svg" alt="${escape(t.chart)}" style="width:100%;height:auto"></picture>`,
     "",
     measuredTable(data, locale),
     "",
@@ -148,7 +148,7 @@ const escape = (value: string | number) =>
       )[char] ?? char,
   );
 
-/** Paired duration bars; each workload has its own scale and includes slowdowns. */
+/** Paired durations in the site's monochrome editorial typography and palette. */
 export function showcaseChart(
   data: BenchmarkSnapshot,
   locale: ShowcaseLocale,
@@ -157,54 +157,45 @@ export function showcaseChart(
   const t = SHOWCASE_LOCALES[locale];
   const surfaces = chartIds.map((id) => data.surfaces.find((surface) => surface.id === id)!);
   const width = mobile ? 320 : 960;
-  const height = (mobile ? 80 : 52) + surfaces.length * (mobile ? 152 : 104);
+  const step = mobile ? 208 : 144;
+  const top = mobile ? 84 : 68;
+  const height = top + surfaces.length * step - 12;
+  // Match docs/vite.config.ts and the square, rule-led docs/theme/style.css.
+  // Embedded SVG color-scheme follows the page's explicit theme via its picture.
   const lines = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">`,
     `<title id="title">${escape(t.title)}</title><desc id="desc">${escape(t.chart)}</desc>`,
-    `<style>text{font:16px system-ui,sans-serif;fill:#e2e8f0}.label{font-weight:600}.muted{fill:#cbd5e1;${mobile ? "" : "font-size:14px;"}}.meta{font-size:${mobile ? 16 : 14}px}</style>`,
-    `<rect width="${width}" height="${height}" rx="16" fill="#0f172a"/>`,
+    `<style>:root{--ink:#121212;--muted:#5a5750;--rule:#c6c2b6}text{font:16px 'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif;fill:var(--ink)}.label{font-size:${mobile ? 18 : 20}px;font-weight:600;letter-spacing:-.02em}.muted{fill:var(--muted)}.meta{font:14px 'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;fill:var(--muted)}.ratio{font-size:18px;font-weight:500;letter-spacing:-.02em}.rule{stroke:var(--rule)}.baseline{fill:none;stroke:var(--muted)}.vize{fill:var(--ink)}@media(prefers-color-scheme:dark){:root{--ink:#e8e4dc;--muted:#8a8780;--rule:#1e1e1e}}</style>`,
+    `<path class="rule" d="M0 .5H${width}"/>`,
+    `<text class="meta" x="2" y="28">${escape(data.runner.label)}${mobile ? "" : ` · ${escape(data.generatedAt.slice(0, 10))}`}</text>`,
   ];
   if (mobile)
-    lines.push(
-      `<text class="meta" x="24" y="28">${escape(data.runner.label)}</text>`,
-      `<text class="meta" x="24" y="50">${escape(data.generatedAt.slice(0, 10))}</text>`,
-    );
-  else
-    lines.push(
-      `<text x="24" y="30">${escape(data.runner.label)} · ${escape(data.generatedAt.slice(0, 10))}</text>`,
-    );
+    lines.push(`<text class="meta" x="2" y="50">${escape(data.generatedAt.slice(0, 10))}</text>`);
   for (const [index, surface] of surfaces.entries()) {
     const baseline = surface.variants.find((variant) => variant.id === surface.baselineId)!;
     const vize = surface.variants.find((variant) => variant.id === surface.vizeMaxId)!;
     const max = Math.max(baseline.medianMs, vize.medianMs);
-    const y = (mobile ? 80 : 68) + index * (mobile ? 152 : 104);
+    const y = top + index * step;
     lines.push(
-      `<text class="label" x="24" y="${y}">${escape(surfaceLabel(surface, locale))} · ${surface.files.toLocaleString("en-US")}</text>`,
+      `<text class="label" x="2" y="${y}">${escape(surfaceLabel(surface, locale))}${mobile ? "" : ` · ${surface.files.toLocaleString("en-US")}`}</text>`,
+      `<text class="ratio" x="${width - 2}" y="${y + (mobile ? 26 : 0)}" text-anchor="end">${escape(comparison(surface.primarySpeedup, locale))}</text>`,
     );
-    if (mobile) {
-      for (const [offset, variant, fill] of [
-        [24, baseline, "#64748b"],
-        [86, vize, "#38bdf8"],
-      ] as const) {
-        const barWidth = max > 0 ? (272 * variant.medianMs) / max : 0;
-        lines.push(
-          `<text class="muted" x="24" y="${y + offset}">${escape(variant.label)}</text>`,
-          `<rect x="24" y="${y + offset + 8}" width="${barWidth.toFixed(2)}" height="12" rx="3" fill="${fill}"/>`,
-          `<text class="muted" x="24" y="${y + offset + 37}">${escape(formatMs(variant.medianMs))}${offset === 86 ? ` · ${escape(comparison(surface.primarySpeedup, locale))}` : ""}</text>`,
-        );
-      }
-    } else {
-      for (const [offset, variant, fill] of [
-        [10, baseline, "#64748b"],
-        [40, vize, "#38bdf8"],
-      ] as const) {
-        const barWidth = max > 0 ? (430 * variant.medianMs) / max : 0;
-        lines.push(
-          `<rect x="24" y="${y + offset}" width="${barWidth.toFixed(2)}" height="20" rx="3" fill="${fill}"/>`,
-          `<text class="muted" x="476" y="${y + offset + 16}">${escape(variant.label)} ${escape(formatMs(variant.medianMs))}${offset === 40 ? ` · ${escape(comparison(surface.primarySpeedup, locale))}` : ""}</text>`,
-        );
-      }
+    if (mobile)
+      lines.push(
+        `<text class="meta" x="2" y="${y + 26}">${surface.files.toLocaleString("en-US")}</text>`,
+      );
+    for (const [index, variant] of [baseline, vize].entries()) {
+      const labelY = y + (mobile ? 56 : 30) + index * (mobile ? 62 : 42);
+      const barY = labelY + (mobile ? 32 : 12);
+      const barWidth = max > 0 ? ((width - 1) * variant.medianMs) / max : 0;
+      lines.push(
+        `<text class="${index === 0 ? "muted" : ""}" x="2" y="${labelY}">${escape(variant.label)}</text>`,
+        `<text x="${width - 2}" y="${labelY + (mobile ? 22 : 0)}" text-anchor="end">${escape(formatMs(variant.medianMs))}</text>`,
+        `<rect class="${index === 0 ? "baseline" : "vize"}" x=".5" y="${barY}" width="${barWidth.toFixed(2)}" height="6"/>`,
+      );
     }
+    if (index < surfaces.length - 1)
+      lines.push(`<path class="rule" d="M0 ${y + step - 28}.5H${width}"/>`);
   }
   return `${lines.join("\n")}\n</svg>\n`;
 }

@@ -25,7 +25,7 @@ Linux 各行将记录的 Vize 最大并行配置与现有工具的默认或单�
 
 每项任务的耗时，越短越快。条形宽度在每行内单独归一化。
 
-<picture class="benchmark-chart"><source media="(max-width: 1279px)" srcset="/benchmarks/tool-comparison-zh-CN-mobile.svg"><img src="/benchmarks/tool-comparison-zh-CN.svg" alt="每项任务的耗时，越短越快。条形宽度在每行内单独归一化。" style="width:100%;height:auto"></picture>
+<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-zh-CN-mobile.svg"><img src="/benchmarks/tool-comparison-zh-CN.svg" alt="每项任务的耗时，越短越快。条形宽度在每行内单独归一化。" style="width:100%;height:auto"></picture>
 
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较                                       |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | ------------------------------------------ |

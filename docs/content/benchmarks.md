@@ -23,7 +23,7 @@ Linux rows compare the recorded Vize max setting with the existing tool’s defa
 
 Time within each workload; shorter is faster. Bar widths are normalized separately for each row.
 
-<picture class="benchmark-chart"><source media="(max-width: 1279px)" srcset="/benchmarks/tool-comparison-en-mobile.svg"><img src="/benchmarks/tool-comparison-en.svg" alt="Time within each workload; shorter is faster. Bar widths are normalized separately for each row." style="width:100%;height:auto"></picture>
+<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-en-mobile.svg"><img src="/benchmarks/tool-comparison-en.svg" alt="Time within each workload; shorter is faster. Bar widths are normalized separately for each row." style="width:100%;height:auto"></picture>
 
 | Workload                                        | Files  | Existing tool          | Existing | Vize    | Comparison                                                 |
 | ----------------------------------------------- | ------ | ---------------------- | -------- | ------- | ---------------------------------------------------------- |
