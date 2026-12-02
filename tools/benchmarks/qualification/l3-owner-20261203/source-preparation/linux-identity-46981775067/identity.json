@@ -1,0 +1,28 @@
+{
+  "schema": "vize.l3-owner-linux-tool-identity.v1",
+  "scope": "source-only-no-product-build-or-measurement",
+  "source_capsule": {
+    "head": "2efffe37daf8222b2dcf5defbebb8466a6661091",
+    "tree": "cf5b9014a1a5d8371b920ba68a386a63aa39ce0d",
+    "helper_sha256": "227914a5238ad301c3acde1ab721b439dbae91c92557e7024bcbca42f8f9828a",
+    "workflow_sha256": "6b6308c633df21713722ad3764355566c33d125f2edcdde6a0e33c3cd2572bbe"
+  },
+  "workflow_head": "b285b7b2ca905f2614946355d4ca9e9747479bf8",
+  "total_helper_budget_ms": 720000,
+  "elapsed_ms": 11423,
+  "rustc": {
+    "path": "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+    "bytes": 647568,
+    "sha256": "5073422953727c9427a76b7fce03aa9404da46315e5a1e4965389512a41e8db0"
+  },
+  "cargo": {
+    "path": "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+    "bytes": 36100400,
+    "sha256": "84d55d77232a921da96bcf2e1f78532ef5c5221803aae4448d9e220d48ebd808"
+  },
+  "rustc_vv": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "cargo_version": "cargo 1.100.0 (3acc79c0c 2026-11-05)\n",
+  "node_version": "v24.14.0",
+  "node_sha256": "e237a2839d0cbdc9a9a2adda1a184afc0f5b20306ffbe923af5686550472d8a8",
+  "runtime_authorized": false
+}

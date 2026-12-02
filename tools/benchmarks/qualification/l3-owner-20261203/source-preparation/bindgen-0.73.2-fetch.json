@@ -1,0 +1,14 @@
+{
+  "schema": "vize.sourceprep.exact-registry-fetch.v1",
+  "source": "existing B/C Cargo.lock bindgen0.73.2 checksum",
+  "url": "https://static.crates.io/crates/bindgen/bindgen-0.73.2.crate",
+  "status": 200,
+  "cap_bytes": 1048576,
+  "bytes": 250999,
+  "expected_sha256": "787ef8ef523575546b106a58213d6e6b06198a05c2f757258c68a74273670cfa",
+  "actual_sha256": "787ef8ef523575546b106a58213d6e6b06198a05c2f757258c68a74273670cfa",
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/bindgen-0.73.2.crate",
+  "no_recursive_fetch": true,
+  "no_build": true
+}

@@ -1,0 +1,14 @@
+841d8f591c9964e8a2883bfb7321782ba4bedb82 609a688ae09c01a52a3c2ffa22c2acef742691d1 feat(l3): synthesize shared static and hoist eligibility
+02fa97a46d10002ca71de73c5f9f171ee9b236dc 841d8f591c9964e8a2883bfb7321782ba4bedb82 docs(l3): record static owner equivalence and optimized analysis results
+c789bb77fccadbbbbf8fd4d61a57d4db08aadc32 02fa97a46d10002ca71de73c5f9f171ee9b236dc test(l3): qualify paired static columns and corpus environments
+72836e49e7b34e59586e3c2ffac438ca27181f81 c789bb77fccadbbbbf8fd4d61a57d4db08aadc32 test(l3): use ordinary discovery for paired decision tests
+629c8e3d20d6f05a47d3c4cb882a39546f8ba95f 72836e49e7b34e59586e3c2ffac438ca27181f81 test(l3): gate paired helper imports with their feature
+82af69652920edb89149fc3b3c06fbc3526aa1f4 629c8e3d20d6f05a47d3c4cb882a39546f8ba95f refactor(l3): own production static analysis and DOM preparation
+203f8e8becf73013e1e0e528f47bda6228b529d6 82af69652920edb89149fc3b3c06fbc3526aa1f4 docs(l2): mark shared query selection as compatibility only
+36d3463531f0fa8be6cae20b7555c5cb657ca5fc 203f8e8becf73013e1e0e528f47bda6228b529d6 test(l3): prepare whole DOM owner migration measurements
+46bede9a8095bb3026a850109382ed9b7ad77d85 36d3463531f0fa8be6cae20b7555c5cb657ca5fc refactor(l4): retain one frozen DOM owner identity
+106b96e3fd8f34cd89f20c676aa8078664d00ad4 46bede9a8095bb3026a850109382ed9b7ad77d85 test(l4): reject reused and foreign prepared DOM owners
+95ca79611d90b096fab7eca29a518bdefb36bec9 106b96e3fd8f34cd89f20c676aa8078664d00ad4 fix(ci): retain expected panic test identities in evidence
+e40dac4fe361aa8007224d8ace2b8788d3c2dd5a 95ca79611d90b096fab7eca29a518bdefb36bec9 fix(jsx): preserve provenance type in prepared DOM bridge
+4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0 e40dac4fe361aa8007224d8ace2b8788d3c2dd5a fix(l4): borrow allocator correctly in prepared owner fixtures
+5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e 4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0 fix(l4): count attached bindings in refusal fixture ownership

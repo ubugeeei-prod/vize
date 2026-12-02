@@ -1,0 +1,9 @@
+warning: patch `oxc_parser v0.142.0 (/tmp/l3-owner-build/source/upstream/forks/oxc_parser_compat)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+error: failed to download `nom v7.1.3`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified

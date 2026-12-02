@@ -1,0 +1,25 @@
+{
+  "schema": "vize.sourceprep.locked-missing-archive.v1",
+  "name": "strum_macros",
+  "version": "0.28.0",
+  "url": "https://static.crates.io/crates/strum_macros/strum_macros-0.28.0.crate",
+  "status": 200,
+  "bytes": 30964,
+  "expected_sha256": "ab85eea0270ee17587ed4156089e10b9e6880ee688791d45a905f5b1ca36f664",
+  "actual_sha256": "ab85eea0270ee17587ed4156089e10b9e6880ee688791d45a905f5b1ca36f664",
+  "uncompressed_tar_bytes": 174592,
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/strum_macros-0.28.0.crate",
+  "batch": {
+    "archives": 11,
+    "compressed_bytes": 688958,
+    "uncompressed_tar_bytes": 3497984,
+    "caps": {
+      "archives": 20,
+      "compressed": 10485760,
+      "extracted": 52428800
+    }
+  },
+  "no_build": true,
+  "no_network_resolution": true
+}

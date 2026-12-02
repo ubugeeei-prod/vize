@@ -1,0 +1,172 @@
+[
+  {
+    "path": "cargo-version.completion.json",
+    "bytes": 241,
+    "sha256": "78a442ff7a1c9cfbb33a9e929f30b79680fb7ebf25783941cd9687c0b670ea18"
+  },
+  {
+    "path": "cargo-version.intent.json",
+    "bytes": 246,
+    "sha256": "89ce36ec11f90ae8fb8aa077fc67c3ff5cbdd01c24feb98a0ad6e2b6042e4a4d"
+  },
+  {
+    "path": "cargo-version.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "cargo-version.stdout",
+    "bytes": 37,
+    "sha256": "d62bac2223cd9bd1a54c0ccd82d4084b7d1d60044855e2f6a1b49f4f77e6f41c"
+  },
+  {
+    "path": "checkout.completion.json",
+    "bytes": 241,
+    "sha256": "85f20681309e32a9db3e46f5f026195dc82f370089588bb5b24ec1c37ee40d98"
+  },
+  {
+    "path": "checkout.intent.json",
+    "bytes": 191,
+    "sha256": "7376eb4b99f4c8e25d89189034fc64e04717f3381d5995a58c5f230aa5ad8f56"
+  },
+  {
+    "path": "checkout.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "checkout.stdout",
+    "bytes": 41,
+    "sha256": "42745a8776b14e7ddfdf0d559c2cf492532c518f53808899b21026ed357bbb76"
+  },
+  {
+    "path": "helper-authored-source.completion.json",
+    "bytes": 243,
+    "sha256": "59aa749a68ca552e09791c80764b042ebec16fd9acc143d9701f248ad90b93fa"
+  },
+  {
+    "path": "helper-authored-source.intent.json",
+    "bytes": 259,
+    "sha256": "24a1521bfba53f8627f08f6e2515e48d4695bcbf604e0a96965c3e8e39af36e5"
+  },
+  {
+    "path": "helper-authored-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "helper-authored-source.stdout",
+    "bytes": 7512,
+    "sha256": "126b2c42bcd78f7cf6523004fa3e6fd85568200f241bca796b5f27c0fec9991b"
+  },
+  {
+    "path": "identity.json",
+    "bytes": 1405,
+    "sha256": "ca3256b327f74191c6a851c19d8ada3adcfa4485c285f79eff14b43e9c489663"
+  },
+  {
+    "path": "install.completion.json",
+    "bytes": 243,
+    "sha256": "c52a2ca4298e776103c016a028687fd1f838c267c9eb260161886930cf190bf6"
+  },
+  {
+    "path": "install.intent.json",
+    "bytes": 265,
+    "sha256": "692baafabad4770f81de3044311763f896416b6674f5f90d3dfaf3840c1b74bc"
+  },
+  {
+    "path": "install.stderr",
+    "bytes": 175,
+    "sha256": "343677f4e56ebcd4f83eaaa0b2e917d469cca39d40538a4bfc3f800a2ba32573"
+  },
+  {
+    "path": "install.stdout",
+    "bytes": 86,
+    "sha256": "e1a23ce62ef4f6c2861d0ad49b4736186686d6c84b6a81c1c51f6fa59b16ca8c"
+  },
+  {
+    "path": "rustc-vv.completion.json",
+    "bytes": 242,
+    "sha256": "3da1a38b297a27b70758496a4b1e5623b8a034a13e1dda8190202c2316cb1cc1"
+  },
+  {
+    "path": "rustc-vv.intent.json",
+    "bytes": 258,
+    "sha256": "447907a1f0454017423ca342ec08c6c6a9382682879ff78279c7d5d10912af76"
+  },
+  {
+    "path": "rustc-vv.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "rustc-vv.stdout",
+    "bytes": 198,
+    "sha256": "be69adad9137eaa0bdac1dd07e2fe286b1831fc8bad193ea27806ca0c7c8e7c6"
+  },
+  {
+    "path": "rustup-version.completion.json",
+    "bytes": 243,
+    "sha256": "f4f57c3923a425ed38aca12f7943d42df8fdebf2080101751116a5b4759bfae8"
+  },
+  {
+    "path": "rustup-version.intent.json",
+    "bytes": 202,
+    "sha256": "9b6622a6f10a59de402fd33e181ae0bc42873e308e62d4075cbcc4466bac1099"
+  },
+  {
+    "path": "rustup-version.stderr",
+    "bytes": 169,
+    "sha256": "bdbfcbc646e889c7729ac687c4b45c29e0f85c6762b13df8f239dada9f11d2e9"
+  },
+  {
+    "path": "rustup-version.stdout",
+    "bytes": 37,
+    "sha256": "c6bd0678779ddf0308a554f03abc3c9f28b9ed478e87a0aeee566c69e059f091"
+  },
+  {
+    "path": "scope.json",
+    "bytes": 1016,
+    "sha256": "2e882ff342c77b432037fa290ef4fe1eaf8f47e5c3f2c64b6ed1205db7cc0dca"
+  },
+  {
+    "path": "which-cargo.completion.json",
+    "bytes": 241,
+    "sha256": "28a8a948268dcc40f92ca1a37dae115566165d3989cb27d4513d59480cb4fa41"
+  },
+  {
+    "path": "which-cargo.intent.json",
+    "bytes": 230,
+    "sha256": "d89a92293fb3ed3f9a8dbd984b2df7dd3bb18bd6aa07c2b0c9e3f9ed7a95b401"
+  },
+  {
+    "path": "which-cargo.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "which-cargo.stdout",
+    "bytes": 75,
+    "sha256": "dacc36e6052a9f65f681fb05f37b97f2ce1137e1ed05cd7f88a9877a2998b905"
+  },
+  {
+    "path": "which-rustc.completion.json",
+    "bytes": 241,
+    "sha256": "83f2cba50e4a42c59fd2c94c3e035cc63a23b1312fafe386bc8aa950d71d6746"
+  },
+  {
+    "path": "which-rustc.intent.json",
+    "bytes": 230,
+    "sha256": "afcc435b4b8e5e33ccb481e9b92a143b413b26fc05a2f43807c746eaf14096ac"
+  },
+  {
+    "path": "which-rustc.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "which-rustc.stdout",
+    "bytes": 75,
+    "sha256": "1d5b573ba7f9f21ef10568bc8e132b01203159c255adf6f2df919984d520f538"
+  }
+]

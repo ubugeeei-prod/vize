@@ -1,0 +1,17 @@
+{
+  "schema": "vize.l3-owner-perf-metadata-inputs.v1",
+  "preparations": [
+    "source-preparation/metadata-final-v2/D-B-native.preparation.json",
+    "source-preparation/metadata-final-v2/D-B-instruction.preparation.json",
+    "source-preparation/metadata-final-v2/D-C-native.preparation.json",
+    "source-preparation/metadata-final-v2/D-C-instruction.preparation.json",
+    "source-preparation/metadata-final-v2/S-B-native.preparation.json",
+    "source-preparation/metadata-final-v2/S-B-instruction.preparation.json",
+    "source-preparation/metadata-final-v2/S-C-native.preparation.json",
+    "source-preparation/metadata-final-v2/S-C-instruction.preparation.json",
+    "source-preparation/metadata-final-v2/Q-B-native.preparation.json",
+    "source-preparation/metadata-final-v2/Q-B-instruction.preparation.json",
+    "source-preparation/metadata-final-v2/Q-C-native.preparation.json",
+    "source-preparation/metadata-final-v2/Q-C-instruction.preparation.json"
+  ]
+}

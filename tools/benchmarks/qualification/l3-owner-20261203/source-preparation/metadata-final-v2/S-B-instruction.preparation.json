@@ -1,0 +1,21 @@
+{
+  "kind": "source-preparation-only-no-rust-build",
+  "side": "B",
+  "revision": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+  "packet": "S",
+  "instrumented": true,
+  "features": [
+    "shipping",
+    "baseline-api",
+    "davinci_harness/instruction-counts"
+  ],
+  "artifact_features": [
+    "baseline-api",
+    "shipping"
+  ],
+  "source_realpath": "/private/tmp/vize-l3-production-perf-baseline-20261203",
+  "package_realpath": "/private/tmp/l3-owner-build/package",
+  "cargo_home": "/Users/ubugeeei/.cargo",
+  "metadata_sha256": "f04e63a568aafea6aad5cc171503345918c26b20016fc16d1ba660a0a17f8f2b",
+  "lock_sha256": "51781c0708f8779bba33c47949fead66ca8ff467dd6e69b54502bd6e7f8a28c8"
+}

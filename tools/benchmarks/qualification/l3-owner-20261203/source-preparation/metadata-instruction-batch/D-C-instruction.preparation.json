@@ -1,0 +1,24 @@
+{
+  "kind": "source-preparation-only-no-rust-build",
+  "side": "C",
+  "revision": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+  "packet": "D",
+  "instrumented": true,
+  "features": [
+    "direct",
+    "candidate-api",
+    "davinci_harness/instruction-counts"
+  ],
+  "artifact_features": [
+    "candidate-api",
+    "direct"
+  ],
+  "source_realpath": "/private/tmp/vize-l3-static-production-20261203",
+  "package_realpath": "/private/tmp/l3-owner-build/package",
+  "cargo_home": "/Users/ubugeeei/.cargo",
+  "metadata_sha256": "15831d8d0730b0ec570b0cfc7a5562de448c03e6002eb5eb409b0020a4cc42cc",
+  "metadata_path": "/tmp/vize-l3-production-perf-driver-20261203/source-preparation/metadata-instruction-batch/D-C-instruction-attempt1.stdout.json",
+  "stderr_path": "/tmp/vize-l3-production-perf-driver-20261203/source-preparation/metadata-instruction-batch/D-C-instruction-attempt1.stderr.log",
+  "status_path": "/tmp/vize-l3-production-perf-driver-20261203/source-preparation/metadata-instruction-batch/D-C-instruction-attempt1.status.json",
+  "lock_sha256": "f67afcc4e55ed3e0517197cc560f38b7ada6673cc2bb1667b977a8d8b9592add"
+}

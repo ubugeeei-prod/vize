@@ -1,0 +1,25 @@
+{
+  "schema": "vize.sourceprep.locked-missing-archive.v1",
+  "name": "cty",
+  "version": "0.2.2",
+  "url": "https://static.crates.io/crates/cty/cty-0.2.2.crate",
+  "status": 200,
+  "bytes": 7230,
+  "expected_sha256": "b365fabc795046672053e29c954733ec3b05e4be654ab130fe8f1f94d7051f35",
+  "actual_sha256": "b365fabc795046672053e29c954733ec3b05e4be654ab130fe8f1f94d7051f35",
+  "uncompressed_tar_bytes": 30720,
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cty-0.2.2.crate",
+  "batch": {
+    "archives": 4,
+    "compressed_bytes": 323422,
+    "uncompressed_tar_bytes": 1583616,
+    "caps": {
+      "archives": 20,
+      "compressed": 10485760,
+      "extracted": 52428800
+    }
+  },
+  "no_build": true,
+  "no_network_resolution": true
+}

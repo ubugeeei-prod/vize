@@ -1,0 +1,25 @@
+{
+  "schema": "vize.sourceprep.locked-missing-archive.v1",
+  "name": "prettyplease",
+  "version": "0.3.0",
+  "url": "https://static.crates.io/crates/prettyplease/prettyplease-0.3.0.crate",
+  "status": 200,
+  "bytes": 72002,
+  "expected_sha256": "2bfe0f4c752e450fc2faf62654f1c134747922825d5b04ca717b8874f41a40c0",
+  "actual_sha256": "2bfe0f4c752e450fc2faf62654f1c134747922825d5b04ca717b8874f41a40c0",
+  "uncompressed_tar_bytes": 448512,
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prettyplease-0.3.0.crate",
+  "batch": {
+    "archives": 9,
+    "compressed_bytes": 649444,
+    "uncompressed_tar_bytes": 3292160,
+    "caps": {
+      "archives": 20,
+      "compressed": 10485760,
+      "extracted": 52428800
+    }
+  },
+  "no_build": true,
+  "no_network_resolution": true
+}

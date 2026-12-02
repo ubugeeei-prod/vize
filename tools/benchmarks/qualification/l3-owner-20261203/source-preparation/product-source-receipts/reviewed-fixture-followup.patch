@@ -1,0 +1,26 @@
+diff --git a/davinci/vize_l4/src/targets/dom/analysis/legacy.rs b/davinci/vize_l4/src/targets/dom/analysis/legacy.rs
+index 01dafd8d10b..c8f4ba71061 100644
+--- a/davinci/vize_l4/src/targets/dom/analysis/legacy.rs
++++ b/davinci/vize_l4/src/targets/dom/analysis/legacy.rs
+@@ -47,7 +47,7 @@ mod tests {
+             artifact: L2TemplateParts::new(
+                 "",
+                 Region {
+-                    ops: Vec::new_in(&allocator),
++                    ops: Vec::new_in(&&allocator),
+                 },
+             ),
+             op_count: 0,
+diff --git a/davinci/vize_l4/src/targets/dom/analysis/plan.rs b/davinci/vize_l4/src/targets/dom/analysis/plan.rs
+index adf6286a749..780e3f99ab6 100644
+--- a/davinci/vize_l4/src/targets/dom/analysis/plan.rs
++++ b/davinci/vize_l4/src/targets/dom/analysis/plan.rs
+@@ -241,7 +241,7 @@ mod tests {
+             artifact: L2TemplateParts::new(
+                 "",
+                 Region {
+-                    ops: Vec::new_in(&allocator),
++                    ops: Vec::new_in(&&allocator),
+                 },
+             ),
+             op_count: 0,

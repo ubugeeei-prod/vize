@@ -1,0 +1,108 @@
+name: L3 owner build and adapter correctness preflight
+on:
+  push:
+    branches: [test/l3-owner-build-preflight-20261203]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lane:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        packet: [D, S, Q]
+        side: [B, C]
+    steps:
+      - name: Create first-failure evidence root
+        timeout-minutes: 1
+        run: |
+          L3_LANE_ROOT="$RUNNER_TEMP/l3-owner-preflight-${{ matrix.packet }}-${{ matrix.side }}"
+          mkdir "$L3_LANE_ROOT"
+          printf 'L3_LANE_ROOT=%s\n' "$L3_LANE_ROOT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        timeout-minutes: 2
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/l3-owner-build-activate.mts
+            /source-preparation/host-identity.mts
+            /tools/benchmarks/qualification/l3-owner-20261203/
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        timeout-minutes: 4
+        with:
+          ref: 629c8e3d20d6f05a47d3c4cb882a39546f8ba95f
+          path: _owner_sources/B
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        timeout-minutes: 4
+        with:
+          ref: 5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e
+          path: _owner_sources/C
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        timeout-minutes: 1
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - name: Install only native build prerequisites
+        timeout-minutes: 5
+        run: |
+          sudo apt-get update >"$L3_LANE_ROOT/apt-update.stdout" 2>"$L3_LANE_ROOT/apt-update.stderr"
+          sudo apt-get install -y --no-install-recommends valgrind libclang-dev pkg-config >"$L3_LANE_ROOT/apt-install.stdout" 2>"$L3_LANE_ROOT/apt-install.stderr"
+      - name: Install and authenticate exact Linux tools without product execution
+        timeout-minutes: 12
+        run: node source-preparation/host-identity.mts --output "$L3_LANE_ROOT/tools"
+      - name: Build two frozen recipes and validate complete public products
+        timeout-minutes: 40
+        run: node .github/scripts/l3-owner-build-activate.mts --lane '${{ matrix.packet }}' '${{ matrix.side }}' --output "$L3_LANE_ROOT"
+      - name: Retain all copied ELFs and every first-failure receipt
+        if: always()
+        timeout-minutes: 3
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: l3-owner-preflight-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.packet }}-${{ matrix.side }}
+          path: ${{ env.L3_LANE_ROOT }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+  compare:
+    if: always()
+    needs: lane
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        timeout-minutes: 2
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/l3-owner-build-activate.mts
+            /tools/benchmarks/qualification/l3-owner-20261203/
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        timeout-minutes: 1
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        timeout-minutes: 3
+        with:
+          pattern: l3-owner-preflight-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/l3-owner-preflight-artifacts
+          merge-multiple: false
+      - name: Authenticate six lanes and compare all 328 actual responses
+        timeout-minutes: 6
+        run: node .github/scripts/l3-owner-build-activate.mts --combine --artifacts "$RUNNER_TEMP/l3-owner-preflight-artifacts" --output "$RUNNER_TEMP/l3-owner-preflight-join"
+      - name: Retain comparison and refusal
+        if: always()
+        timeout-minutes: 1
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: l3-owner-preflight-join-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/l3-owner-preflight-join
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7

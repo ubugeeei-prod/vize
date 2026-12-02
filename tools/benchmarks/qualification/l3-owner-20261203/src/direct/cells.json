@@ -1,0 +1,338 @@
+[
+  {
+    "id": "d.small.hoist-true",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<div id='small'>value</div>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": true,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.small.hoist-false",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<div id='small'>value</div>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": false,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.static-wide64.hoist-true",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<section class='wide'><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article></section>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": true,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.static-wide64.hoist-false",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<section class='wide'><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article></section>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": false,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.control.hoist-true",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<section><p v-if='ready && open' class='a'>one</p><p v-else>two</p><i v-for='(row, index) in rows' :key='row.id'>{{ row.label }} {{ index }}</i></section>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": true,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.control.hoist-false",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<section><p v-if='ready && open' class='a'>one</p><p v-else>two</p><i v-for='(row, index) in rows' :key='row.id'>{{ row.label }} {{ index }}</i></section>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": false,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.slots.hoist-true",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<Card :active='active'><template #default='{ row }'><span v-if='row.ok'>{{ row.name }}</span><i v-else>empty</i></template><template #footer><b>fixed</b></template></Card>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": true,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.slots.hoist-false",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<Card :active='active'><template #default='{ row }'><span v-if='row.ok'>{{ row.name }}</span><i v-else>empty</i></template><template #footer><b>fixed</b></template></Card>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": false,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.foreign.hoist-true",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<svg><g id='axis'><rect :width='100'/></g><foreignObject><div class='html'><span>inside</span></div></foreignObject></svg><math><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></math>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": true,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.foreign.hoist-false",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<svg><g id='axis'><rect :width='100'/></g><foreignObject><div class='html'><span>inside</span></div></foreignObject></svg><math><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></math>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": false,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.dynamic-text.hoist-true",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<div class='message'>before {{ message }} after<span :title='title'>{{ detail }} tail</span><p>{{ count + 1 }}</p></div>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": true,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "d.dynamic-text.hoist-false",
+    "packet": "D",
+    "repetitions": 2000,
+    "input": {
+      "source": "<div class='message'>before {{ message }} after<span :title='title'>{{ detail }} tail</span><p>{{ count + 1 }}</p></div>"
+    },
+    "options": {
+      "mode": "Module",
+      "runtime_module_name": "vue",
+      "runtime_global_name": "Vue",
+      "prefix_identifiers": true,
+      "hoist_static": false,
+      "inline": false,
+      "component_name": null,
+      "cache_handlers": false,
+      "hoisted_scope_id": null,
+      "scope_id": null,
+      "is_ts": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "custom_element_patterns": [],
+      "custom_element_predicate": null,
+      "bindings": null,
+      "caps": "Vue3"
+    },
+    "window": "whole-request"
+  }
+]

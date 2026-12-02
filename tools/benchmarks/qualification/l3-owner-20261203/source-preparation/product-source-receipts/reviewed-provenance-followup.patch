@@ -1,0 +1,13 @@
+diff --git a/crates/vize_atelier_jsx/src/vdom/l2_emit.rs b/crates/vize_atelier_jsx/src/vdom/l2_emit.rs
+index a7124b29c1c..60dc4bd3cad 100644
+--- a/crates/vize_atelier_jsx/src/vdom/l2_emit.rs
++++ b/crates/vize_atelier_jsx/src/vdom/l2_emit.rs
+@@ -44,7 +44,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
+         return None;
+     }
+ 
+-    let mut lowered = L2Lowered {
++    let mut lowered: L2Lowered<'a> = L2Lowered {
+         allocator,
+         artifact: L2TemplateParts {
+             scopes: l2.scopes,

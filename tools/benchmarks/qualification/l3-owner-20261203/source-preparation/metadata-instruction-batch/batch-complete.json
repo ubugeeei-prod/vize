@@ -1,0 +1,18 @@
+{
+  "schema": "vize.sourceprep.locked-metadata-batch.v1",
+  "archives": 12,
+  "compressed_bytes": 739043,
+  "uncompressed_tar_bytes": 3745280,
+  "caps": {
+    "archives": 20,
+    "compressed": 10485760,
+    "extracted": 52428800
+  },
+  "source_only": true,
+  "no_build": true,
+  "no_measurement": true,
+  "lock_sha256": [
+    "51781c0708f8779bba33c47949fead66ca8ff467dd6e69b54502bd6e7f8a28c8",
+    "f67afcc4e55ed3e0517197cc560f38b7ada6673cc2bb1667b977a8d8b9592add"
+  ]
+}

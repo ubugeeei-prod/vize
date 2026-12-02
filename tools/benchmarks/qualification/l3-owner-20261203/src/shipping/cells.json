@@ -1,0 +1,926 @@
+[
+  {
+    "id": "s.dom.small.hoist-true",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<div id='small'>value</div>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": true,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.small.hoist-false",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<div id='small'>value</div>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": false,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.static-wide64.hoist-true",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<section class='wide'><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article></section>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": true,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.static-wide64.hoist-false",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<section class='wide'><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article></section>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": false,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.control.hoist-true",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<section><p v-if='ready && open' class='a'>one</p><p v-else>two</p><i v-for='(row, index) in rows' :key='row.id'>{{ row.label }} {{ index }}</i></section>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": true,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.control.hoist-false",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<section><p v-if='ready && open' class='a'>one</p><p v-else>two</p><i v-for='(row, index) in rows' :key='row.id'>{{ row.label }} {{ index }}</i></section>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": false,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.slots.hoist-true",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<Card :active='active'><template #default='{ row }'><span v-if='row.ok'>{{ row.name }}</span><i v-else>empty</i></template><template #footer><b>fixed</b></template></Card>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": true,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.slots.hoist-false",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<Card :active='active'><template #default='{ row }'><span v-if='row.ok'>{{ row.name }}</span><i v-else>empty</i></template><template #footer><b>fixed</b></template></Card>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": false,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.foreign.hoist-true",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<svg><g id='axis'><rect :width='100'/></g><foreignObject><div class='html'><span>inside</span></div></foreignObject></svg><math><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></math>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": true,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.foreign.hoist-false",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<svg><g id='axis'><rect :width='100'/></g><foreignObject><div class='html'><span>inside</span></div></foreignObject></svg><math><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></math>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": false,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.dynamic-text.hoist-true",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<div class='message'>before {{ message }} after<span :title='title'>{{ detail }} tail</span><p>{{ count + 1 }}</p></div>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": true,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.dom.dynamic-text.hoist-false",
+    "packet": "S",
+    "repetitions": 2000,
+    "input": {
+      "source": "<div class='message'>before {{ message }} after<span :title='title'>{{ detail }} tail</span><p>{{ count + 1 }}</p></div>"
+    },
+    "options": {
+      "mode": "Function",
+      "prefix_identifiers": false,
+      "hoist_static": false,
+      "cache_handlers": false,
+      "scope_id": null,
+      "ssr": false,
+      "source_map": false,
+      "comments": false,
+      "experimental_in_tag_comments": false,
+      "experimental_patterned_template": false,
+      "component_name": null,
+      "inline": false,
+      "custom_renderer": false,
+      "binding_metadata": null,
+      "is_ts": false,
+      "dialect": "V3",
+      "script_tables": null,
+      "directive_contracts": [],
+      "template_syntax": "Standard",
+      "entry": "compile_template_with_options"
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.sfc.small.hoist-true",
+    "packet": "S",
+    "repetitions": 200,
+    "input": {
+      "source": "<template><div id='small'>value</div></template>"
+    },
+    "options": {
+      "entry": "parse_sfc -> compile_sfc",
+      "filename": "Owner.vue",
+      "scope_id": "0123abcd",
+      "parse": {
+        "source_map": false,
+        "pad": "None",
+        "ignore_empty": false,
+        "template_parse_options": null
+      },
+      "script": {
+        "id": null,
+        "inline_template": false,
+        "is_ts": false,
+        "reactive_props_destructure": false,
+        "props_destructure": "False",
+        "define_model": false
+      },
+      "template": {
+        "vapor": false,
+        "id": null,
+        "ssr": false,
+        "ssr_css_vars": null,
+        "scoped": false,
+        "is_prod": false,
+        "is_ts": false,
+        "custom_renderer": false,
+        "dialect": "V3",
+        "compiler_options": {
+          "mode": "Function",
+          "prefix_identifiers": false,
+          "hoist_static": true,
+          "cache_handlers": false,
+          "scope_id": null,
+          "ssr": false,
+          "source_map": false,
+          "comments": false,
+          "experimental_in_tag_comments": false,
+          "experimental_patterned_template": false,
+          "component_name": null,
+          "inline": false,
+          "custom_renderer": false,
+          "binding_metadata": null,
+          "is_ts": false,
+          "dialect": "V3",
+          "script_tables": null,
+          "directive_contracts": []
+        }
+      },
+      "style": {
+        "id": "",
+        "scoped": false,
+        "trim": false,
+        "source_map": false,
+        "preprocessor_lang": null,
+        "data_attrs": []
+      },
+      "vapor": false,
+      "hoist_static": true
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.sfc.small.hoist-false",
+    "packet": "S",
+    "repetitions": 200,
+    "input": {
+      "source": "<template><div id='small'>value</div></template>"
+    },
+    "options": {
+      "entry": "parse_sfc -> compile_sfc",
+      "filename": "Owner.vue",
+      "scope_id": "0123abcd",
+      "parse": {
+        "source_map": false,
+        "pad": "None",
+        "ignore_empty": false,
+        "template_parse_options": null
+      },
+      "script": {
+        "id": null,
+        "inline_template": false,
+        "is_ts": false,
+        "reactive_props_destructure": false,
+        "props_destructure": "False",
+        "define_model": false
+      },
+      "template": {
+        "vapor": false,
+        "id": null,
+        "ssr": false,
+        "ssr_css_vars": null,
+        "scoped": false,
+        "is_prod": false,
+        "is_ts": false,
+        "custom_renderer": false,
+        "dialect": "V3",
+        "compiler_options": {
+          "mode": "Function",
+          "prefix_identifiers": false,
+          "hoist_static": false,
+          "cache_handlers": false,
+          "scope_id": null,
+          "ssr": false,
+          "source_map": false,
+          "comments": false,
+          "experimental_in_tag_comments": false,
+          "experimental_patterned_template": false,
+          "component_name": null,
+          "inline": false,
+          "custom_renderer": false,
+          "binding_metadata": null,
+          "is_ts": false,
+          "dialect": "V3",
+          "script_tables": null,
+          "directive_contracts": []
+        }
+      },
+      "style": {
+        "id": "",
+        "scoped": false,
+        "trim": false,
+        "source_map": false,
+        "preprocessor_lang": null,
+        "data_attrs": []
+      },
+      "vapor": false,
+      "hoist_static": false
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.sfc.static-wide64.hoist-true",
+    "packet": "S",
+    "repetitions": 200,
+    "input": {
+      "source": "<template><section class='wide'><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article></section></template>"
+    },
+    "options": {
+      "entry": "parse_sfc -> compile_sfc",
+      "filename": "Owner.vue",
+      "scope_id": "0123abcd",
+      "parse": {
+        "source_map": false,
+        "pad": "None",
+        "ignore_empty": false,
+        "template_parse_options": null
+      },
+      "script": {
+        "id": null,
+        "inline_template": false,
+        "is_ts": false,
+        "reactive_props_destructure": false,
+        "props_destructure": "False",
+        "define_model": false
+      },
+      "template": {
+        "vapor": false,
+        "id": null,
+        "ssr": false,
+        "ssr_css_vars": null,
+        "scoped": false,
+        "is_prod": false,
+        "is_ts": false,
+        "custom_renderer": false,
+        "dialect": "V3",
+        "compiler_options": {
+          "mode": "Function",
+          "prefix_identifiers": false,
+          "hoist_static": true,
+          "cache_handlers": false,
+          "scope_id": null,
+          "ssr": false,
+          "source_map": false,
+          "comments": false,
+          "experimental_in_tag_comments": false,
+          "experimental_patterned_template": false,
+          "component_name": null,
+          "inline": false,
+          "custom_renderer": false,
+          "binding_metadata": null,
+          "is_ts": false,
+          "dialect": "V3",
+          "script_tables": null,
+          "directive_contracts": []
+        }
+      },
+      "style": {
+        "id": "",
+        "scoped": false,
+        "trim": false,
+        "source_map": false,
+        "preprocessor_lang": null,
+        "data_attrs": []
+      },
+      "vapor": false,
+      "hoist_static": true
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.sfc.static-wide64.hoist-false",
+    "packet": "S",
+    "repetitions": 200,
+    "input": {
+      "source": "<template><section class='wide'><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article><article class='row'><span>fixed</span><b :title='1'>text</b></article></section></template>"
+    },
+    "options": {
+      "entry": "parse_sfc -> compile_sfc",
+      "filename": "Owner.vue",
+      "scope_id": "0123abcd",
+      "parse": {
+        "source_map": false,
+        "pad": "None",
+        "ignore_empty": false,
+        "template_parse_options": null
+      },
+      "script": {
+        "id": null,
+        "inline_template": false,
+        "is_ts": false,
+        "reactive_props_destructure": false,
+        "props_destructure": "False",
+        "define_model": false
+      },
+      "template": {
+        "vapor": false,
+        "id": null,
+        "ssr": false,
+        "ssr_css_vars": null,
+        "scoped": false,
+        "is_prod": false,
+        "is_ts": false,
+        "custom_renderer": false,
+        "dialect": "V3",
+        "compiler_options": {
+          "mode": "Function",
+          "prefix_identifiers": false,
+          "hoist_static": false,
+          "cache_handlers": false,
+          "scope_id": null,
+          "ssr": false,
+          "source_map": false,
+          "comments": false,
+          "experimental_in_tag_comments": false,
+          "experimental_patterned_template": false,
+          "component_name": null,
+          "inline": false,
+          "custom_renderer": false,
+          "binding_metadata": null,
+          "is_ts": false,
+          "dialect": "V3",
+          "script_tables": null,
+          "directive_contracts": []
+        }
+      },
+      "style": {
+        "id": "",
+        "scoped": false,
+        "trim": false,
+        "source_map": false,
+        "preprocessor_lang": null,
+        "data_attrs": []
+      },
+      "vapor": false,
+      "hoist_static": false
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.sfc.control.hoist-true",
+    "packet": "S",
+    "repetitions": 200,
+    "input": {
+      "source": "<template><section><p v-if='ready && open' class='a'>one</p><p v-else>two</p><i v-for='(row, index) in rows' :key='row.id'>{{ row.label }} {{ index }}</i></section></template>"
+    },
+    "options": {
+      "entry": "parse_sfc -> compile_sfc",
+      "filename": "Owner.vue",
+      "scope_id": "0123abcd",
+      "parse": {
+        "source_map": false,
+        "pad": "None",
+        "ignore_empty": false,
+        "template_parse_options": null
+      },
+      "script": {
+        "id": null,
+        "inline_template": false,
+        "is_ts": false,
+        "reactive_props_destructure": false,
+        "props_destructure": "False",
+        "define_model": false
+      },
+      "template": {
+        "vapor": false,
+        "id": null,
+        "ssr": false,
+        "ssr_css_vars": null,
+        "scoped": false,
+        "is_prod": false,
+        "is_ts": false,
+        "custom_renderer": false,
+        "dialect": "V3",
+        "compiler_options": {
+          "mode": "Function",
+          "prefix_identifiers": false,
+          "hoist_static": true,
+          "cache_handlers": false,
+          "scope_id": null,
+          "ssr": false,
+          "source_map": false,
+          "comments": false,
+          "experimental_in_tag_comments": false,
+          "experimental_patterned_template": false,
+          "component_name": null,
+          "inline": false,
+          "custom_renderer": false,
+          "binding_metadata": null,
+          "is_ts": false,
+          "dialect": "V3",
+          "script_tables": null,
+          "directive_contracts": []
+        }
+      },
+      "style": {
+        "id": "",
+        "scoped": false,
+        "trim": false,
+        "source_map": false,
+        "preprocessor_lang": null,
+        "data_attrs": []
+      },
+      "vapor": false,
+      "hoist_static": true
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.sfc.control.hoist-false",
+    "packet": "S",
+    "repetitions": 200,
+    "input": {
+      "source": "<template><section><p v-if='ready && open' class='a'>one</p><p v-else>two</p><i v-for='(row, index) in rows' :key='row.id'>{{ row.label }} {{ index }}</i></section></template>"
+    },
+    "options": {
+      "entry": "parse_sfc -> compile_sfc",
+      "filename": "Owner.vue",
+      "scope_id": "0123abcd",
+      "parse": {
+        "source_map": false,
+        "pad": "None",
+        "ignore_empty": false,
+        "template_parse_options": null
+      },
+      "script": {
+        "id": null,
+        "inline_template": false,
+        "is_ts": false,
+        "reactive_props_destructure": false,
+        "props_destructure": "False",
+        "define_model": false
+      },
+      "template": {
+        "vapor": false,
+        "id": null,
+        "ssr": false,
+        "ssr_css_vars": null,
+        "scoped": false,
+        "is_prod": false,
+        "is_ts": false,
+        "custom_renderer": false,
+        "dialect": "V3",
+        "compiler_options": {
+          "mode": "Function",
+          "prefix_identifiers": false,
+          "hoist_static": false,
+          "cache_handlers": false,
+          "scope_id": null,
+          "ssr": false,
+          "source_map": false,
+          "comments": false,
+          "experimental_in_tag_comments": false,
+          "experimental_patterned_template": false,
+          "component_name": null,
+          "inline": false,
+          "custom_renderer": false,
+          "binding_metadata": null,
+          "is_ts": false,
+          "dialect": "V3",
+          "script_tables": null,
+          "directive_contracts": []
+        }
+      },
+      "style": {
+        "id": "",
+        "scoped": false,
+        "trim": false,
+        "source_map": false,
+        "preprocessor_lang": null,
+        "data_attrs": []
+      },
+      "vapor": false,
+      "hoist_static": false
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.sfc.scripted-styled.hoist-true",
+    "packet": "S",
+    "repetitions": 200,
+    "input": {
+      "source": "<script setup>import { ref } from 'vue';const count=ref(0)</script><template><button class='button' @click='count++'>{{count}}</button></template><style scoped>.button{color:red}</style>"
+    },
+    "options": {
+      "entry": "parse_sfc -> compile_sfc",
+      "filename": "Owner.vue",
+      "scope_id": "0123abcd",
+      "parse": {
+        "source_map": false,
+        "pad": "None",
+        "ignore_empty": false,
+        "template_parse_options": null
+      },
+      "script": {
+        "id": null,
+        "inline_template": false,
+        "is_ts": false,
+        "reactive_props_destructure": false,
+        "props_destructure": "False",
+        "define_model": false
+      },
+      "template": {
+        "vapor": false,
+        "id": null,
+        "ssr": false,
+        "ssr_css_vars": null,
+        "scoped": false,
+        "is_prod": false,
+        "is_ts": false,
+        "custom_renderer": false,
+        "dialect": "V3",
+        "compiler_options": {
+          "mode": "Function",
+          "prefix_identifiers": false,
+          "hoist_static": true,
+          "cache_handlers": false,
+          "scope_id": null,
+          "ssr": false,
+          "source_map": false,
+          "comments": false,
+          "experimental_in_tag_comments": false,
+          "experimental_patterned_template": false,
+          "component_name": null,
+          "inline": false,
+          "custom_renderer": false,
+          "binding_metadata": null,
+          "is_ts": false,
+          "dialect": "V3",
+          "script_tables": null,
+          "directive_contracts": []
+        }
+      },
+      "style": {
+        "id": "",
+        "scoped": false,
+        "trim": false,
+        "source_map": false,
+        "preprocessor_lang": null,
+        "data_attrs": []
+      },
+      "vapor": false,
+      "hoist_static": true
+    },
+    "window": "whole-request"
+  },
+  {
+    "id": "s.sfc.scripted-styled.hoist-false",
+    "packet": "S",
+    "repetitions": 200,
+    "input": {
+      "source": "<script setup>import { ref } from 'vue';const count=ref(0)</script><template><button class='button' @click='count++'>{{count}}</button></template><style scoped>.button{color:red}</style>"
+    },
+    "options": {
+      "entry": "parse_sfc -> compile_sfc",
+      "filename": "Owner.vue",
+      "scope_id": "0123abcd",
+      "parse": {
+        "source_map": false,
+        "pad": "None",
+        "ignore_empty": false,
+        "template_parse_options": null
+      },
+      "script": {
+        "id": null,
+        "inline_template": false,
+        "is_ts": false,
+        "reactive_props_destructure": false,
+        "props_destructure": "False",
+        "define_model": false
+      },
+      "template": {
+        "vapor": false,
+        "id": null,
+        "ssr": false,
+        "ssr_css_vars": null,
+        "scoped": false,
+        "is_prod": false,
+        "is_ts": false,
+        "custom_renderer": false,
+        "dialect": "V3",
+        "compiler_options": {
+          "mode": "Function",
+          "prefix_identifiers": false,
+          "hoist_static": false,
+          "cache_handlers": false,
+          "scope_id": null,
+          "ssr": false,
+          "source_map": false,
+          "comments": false,
+          "experimental_in_tag_comments": false,
+          "experimental_patterned_template": false,
+          "component_name": null,
+          "inline": false,
+          "custom_renderer": false,
+          "binding_metadata": null,
+          "is_ts": false,
+          "dialect": "V3",
+          "script_tables": null,
+          "directive_contracts": []
+        }
+      },
+      "style": {
+        "id": "",
+        "scoped": false,
+        "trim": false,
+        "source_map": false,
+        "preprocessor_lang": null,
+        "data_attrs": []
+      },
+      "vapor": false,
+      "hoist_static": false
+    },
+    "window": "whole-request"
+  }
+]

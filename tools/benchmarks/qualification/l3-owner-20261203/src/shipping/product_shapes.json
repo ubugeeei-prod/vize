@@ -1,0 +1,2766 @@
+{
+  "schema": "vize.l3-owner-perf-cell-policies.v1",
+  "definitions": {
+    "Bindings": {
+      "kind": "object",
+      "fields": {
+        "bindings": {
+          "kind": "map",
+          "item": {
+            "kind": "enum",
+            "values": [
+              "setup-let",
+              "setup-maybe-ref",
+              "setup-ref",
+              "setup-reactive-const",
+              "setup-const",
+              "props",
+              "props-aliased",
+              "data",
+              "options",
+              "literal-const",
+              "js-global-universal",
+              "js-global-browser",
+              "js-global-node",
+              "js-global-deno",
+              "js-global-bun",
+              "vue-global",
+              "external-module"
+            ]
+          }
+        },
+        "propsAliases": {
+          "kind": "map",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "isScriptSetup": {
+          "kind": "boolean"
+        }
+      }
+    },
+    "BlockLocation": {
+      "kind": "object",
+      "fields": {
+        "start": {
+          "kind": "unsigned"
+        },
+        "end": {
+          "kind": "unsigned"
+        },
+        "tag_start": {
+          "kind": "unsigned"
+        },
+        "tag_end": {
+          "kind": "unsigned"
+        },
+        "start_line": {
+          "kind": "unsigned"
+        },
+        "start_column": {
+          "kind": "unsigned"
+        },
+        "end_line": {
+          "kind": "unsigned"
+        },
+        "end_column": {
+          "kind": "unsigned"
+        }
+      }
+    },
+    "TemplateBlock": {
+      "kind": "object",
+      "fields": {
+        "content": {
+          "kind": "string"
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "BlockLocation"
+        },
+        "lang": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "src": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "attrs": {
+          "kind": "map",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    },
+    "ScriptBlock": {
+      "kind": "object",
+      "fields": {
+        "content": {
+          "kind": "string"
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "BlockLocation"
+        },
+        "lang": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "src": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "attrs": {
+          "kind": "map",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "setup": {
+          "kind": "boolean"
+        },
+        "bindings": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "Bindings"
+          }
+        }
+      }
+    },
+    "StyleBlock": {
+      "kind": "object",
+      "fields": {
+        "content": {
+          "kind": "string"
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "BlockLocation"
+        },
+        "lang": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "src": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "attrs": {
+          "kind": "map",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "scoped": {
+          "kind": "boolean"
+        },
+        "module": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    },
+    "CustomBlock": {
+      "kind": "object",
+      "fields": {
+        "type": {
+          "kind": "string"
+        },
+        "content": {
+          "kind": "string"
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "BlockLocation"
+        },
+        "attrs": {
+          "kind": "map",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    },
+    "Descriptor": {
+      "kind": "object",
+      "fields": {
+        "filename": {
+          "kind": "string"
+        },
+        "source": {
+          "kind": "string"
+        },
+        "template": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "TemplateBlock"
+          }
+        },
+        "script": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "ScriptBlock"
+          }
+        },
+        "scriptSetup": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "ScriptBlock"
+          }
+        },
+        "styles": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "StyleBlock"
+          }
+        },
+        "customBlocks": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "CustomBlock"
+          }
+        },
+        "cssVars": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "slotted": {
+          "kind": "boolean"
+        },
+        "shouldForceReload": {
+          "kind": "boolean"
+        }
+      }
+    },
+    "SfcError": {
+      "kind": "object",
+      "fields": {
+        "message": {
+          "kind": "string"
+        },
+        "code": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "loc": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "BlockLocation"
+          }
+        }
+      }
+    },
+    "SourceMap": {
+      "kind": "object",
+      "fields": {
+        "version": {
+          "kind": "literal",
+          "value": 3
+        },
+        "file": {
+          "kind": "string"
+        },
+        "sources": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "sourcesContent": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "names": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "mappings": {
+          "kind": "string"
+        }
+      }
+    },
+    "Macro": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "string"
+        },
+        "name": {
+          "kind": "string"
+        },
+        "source": {
+          "kind": "string"
+        },
+        "content": {
+          "kind": "string"
+        },
+        "module_code": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "start": {
+          "kind": "unsigned"
+        },
+        "end": {
+          "kind": "unsigned"
+        }
+      }
+    },
+    "SfcResult": {
+      "kind": "object",
+      "fields": {
+        "code": {
+          "kind": "string"
+        },
+        "css": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "map": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "SourceMap"
+          }
+        },
+        "errors": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "SfcError"
+          }
+        },
+        "warnings": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "SfcError"
+          }
+        },
+        "bindings": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "Bindings"
+          }
+        },
+        "macro_artifacts": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "Macro"
+          }
+        },
+        "dependencies": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    },
+    "SfcOutput": {
+      "kind": "object",
+      "fields": {
+        "descriptor": {
+          "kind": "ref",
+          "name": "Descriptor"
+        },
+        "result": {
+          "kind": "ref",
+          "name": "SfcResult"
+        }
+      }
+    },
+    "CompilerError": {
+      "kind": "object",
+      "fields": {
+        "code_number": {
+          "kind": "unsigned"
+        },
+        "code": {
+          "kind": "string"
+        },
+        "message": {
+          "kind": "string"
+        },
+        "loc": {
+          "kind": "nullable",
+          "item": {
+            "kind": "object",
+            "fields": {
+              "start": {
+                "kind": "unsigned"
+              },
+              "end": {
+                "kind": "unsigned"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Codegen": {
+      "kind": "object",
+      "fields": {
+        "code": {
+          "kind": "string"
+        },
+        "preamble": {
+          "kind": "string"
+        },
+        "map": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    },
+    "Sections": {
+      "kind": "object",
+      "fields": {
+        "result": {
+          "kind": "ref",
+          "name": "Codegen"
+        },
+        "sections": {
+          "kind": "nullable",
+          "item": {
+            "kind": "object",
+            "fields": {
+              "imports_len": {
+                "kind": "unsigned"
+              },
+              "assets_start": {
+                "kind": "unsigned"
+              },
+              "assets_end": {
+                "kind": "unsigned"
+              },
+              "return_expr_start": {
+                "kind": "unsigned"
+              },
+              "return_expr_end": {
+                "kind": "unsigned"
+              }
+            }
+          }
+        }
+      }
+    },
+    "DomWire": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "dom"
+        },
+        "root": {
+          "kind": "ref",
+          "name": "ROOT"
+        },
+        "errors": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "CompilerError"
+          }
+        },
+        "result": {
+          "kind": "ref",
+          "name": "Codegen"
+        }
+      }
+    },
+    "SfcWire": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "sfc"
+        },
+        "output": {
+          "kind": "ref",
+          "name": "SfcOutput"
+        }
+      }
+    },
+    "Counters": {
+      "kind": "array",
+      "item": {
+        "kind": "object",
+        "fields": {
+          "name": {
+            "kind": "string"
+          },
+          "samples": {
+            "kind": "unsigned"
+          },
+          "total": {
+            "kind": "unsigned"
+          },
+          "min": {
+            "kind": "unsigned"
+          },
+          "max": {
+            "kind": "unsigned"
+          },
+          "average_ieee754_hex": {
+            "kind": "string"
+          }
+        }
+      }
+    },
+    "Outcome": {
+      "kind": "object",
+      "fields": {
+        "accepted": {
+          "kind": "object",
+          "fields": {
+            "samples": {
+              "kind": "unsigned"
+            },
+            "total": {
+              "kind": "unsigned"
+            }
+          }
+        },
+        "files": {
+          "kind": "object",
+          "fields": {
+            "samples": {
+              "kind": "unsigned"
+            },
+            "total": {
+              "kind": "unsigned"
+            }
+          }
+        },
+        "legacy_nonzero": {
+          "kind": "array",
+          "item": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "string"
+              },
+              "samples": {
+                "kind": "unsigned"
+              },
+              "total": {
+                "kind": "unsigned"
+              }
+            }
+          }
+        }
+      }
+    },
+    "DomWork": {
+      "kind": "object",
+      "fields": {
+        "stable": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "ordinary-public-DOM-with-separate-profiler-replay"
+            },
+            "profiled_output": {
+              "kind": "ref",
+              "name": "DomWire"
+            },
+            "production_selection": {
+              "kind": "ref",
+              "name": "Counters"
+            },
+            "production_outcome": {
+              "kind": "ref",
+              "name": "Outcome"
+            },
+            "map_controls": {
+              "kind": "object",
+              "fields": {
+                "entry": {
+                  "kind": "literal",
+                  "value": "compile_sfc_template_with_custom_elements_and_template_syntax_and_hoisted_scope_id_with_sections_and_codegen_options"
+                },
+                "unmapped": {
+                  "kind": "object",
+                  "fields": {
+                    "errors": {
+                      "kind": "array",
+                      "item": {
+                        "kind": "ref",
+                        "name": "CompilerError"
+                      }
+                    },
+                    "output": {
+                      "kind": "ref",
+                      "name": "Sections"
+                    }
+                  }
+                },
+                "mapped": {
+                  "kind": "object",
+                  "fields": {
+                    "errors": {
+                      "kind": "array",
+                      "item": {
+                        "kind": "ref",
+                        "name": "CompilerError"
+                      }
+                    },
+                    "output": {
+                      "kind": "ref",
+                      "name": "Sections"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "identity_receipt": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "none"
+            }
+          }
+        }
+      }
+    },
+    "SfcWork": {
+      "kind": "object",
+      "fields": {
+        "stable": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "ordinary-whole-SFC-with-separate-profiler-replay"
+            },
+            "profiled_output": {
+              "kind": "ref",
+              "name": "SfcWire"
+            },
+            "production_selection": {
+              "kind": "ref",
+              "name": "Counters"
+            },
+            "production_outcome": {
+              "kind": "ref",
+              "name": "Outcome"
+            },
+            "map_control": {
+              "kind": "object",
+              "fields": {
+                "entry": {
+                  "kind": "literal",
+                  "value": "compile_sfc_with_template_syntax_and_codegen_options"
+                },
+                "source_map": {
+                  "kind": "literal",
+                  "value": true
+                },
+                "output": {
+                  "kind": "ref",
+                  "name": "SfcOutput"
+                }
+              }
+            }
+          }
+        },
+        "identity_receipt": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "none"
+            }
+          }
+        }
+      }
+    }
+  },
+  "cells": [
+    {
+      "id": "s.dom.small.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.small.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.static-wide64.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.static-wide64.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.control.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.control.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.slots.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.slots.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.foreign.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.foreign.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.dynamic-text.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.dom.dynamic-text.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DomWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DomWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DomWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-public-DOM-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.sfc.small.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "SfcWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "SfcWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "SfcWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.sfc.small.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "SfcWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "SfcWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "SfcWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.sfc.static-wide64.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "SfcWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "SfcWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "SfcWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.sfc.static-wide64.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "SfcWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "SfcWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "SfcWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.sfc.control.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "SfcWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "SfcWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "SfcWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.sfc.control.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "SfcWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "SfcWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "SfcWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.sfc.scripted-styled.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "SfcWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "SfcWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "SfcWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "s.sfc.scripted-styled.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "SfcWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "SfcWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "SfcWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "ordinary-whole-SFC-with-separate-profiler-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "accepted"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "files"
+            ],
+            "equals": {
+              "samples": 1,
+              "total": 1
+            }
+          },
+          {
+            "path": [
+              "stable",
+              "production_outcome",
+              "legacy_nonzero"
+            ],
+            "equals": []
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    }
+  ]
+}

@@ -1,0 +1,1101 @@
+{
+  "schema": "vize.l3-owner-perf-shape.v1",
+  "definitions": {
+    "Span": {
+      "kind": "object",
+      "fields": {
+        "start": {
+          "kind": "unsigned"
+        },
+        "end": {
+          "kind": "unsigned"
+        }
+      }
+    },
+    "Location": {
+      "kind": "object",
+      "fields": {
+        "span": {
+          "kind": "ref",
+          "name": "Span"
+        }
+      }
+    },
+    "Root": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "RootNode"
+        },
+        "children": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "Child"
+          }
+        },
+        "comments": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "Comment"
+          }
+        },
+        "helpers": {
+          "kind": "literal",
+          "value": []
+        },
+        "components": {
+          "kind": "literal",
+          "value": []
+        },
+        "directives": {
+          "kind": "literal",
+          "value": []
+        },
+        "hoists": {
+          "kind": "literal",
+          "value": []
+        },
+        "imports": {
+          "kind": "literal",
+          "value": []
+        },
+        "cached": {
+          "kind": "literal",
+          "value": []
+        },
+        "temps": {
+          "kind": "literal",
+          "value": 0
+        },
+        "source": {
+          "kind": "string"
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "Location"
+        },
+        "transformed": {
+          "kind": "literal",
+          "value": false
+        }
+      }
+    },
+    "Text": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "TextNode"
+        },
+        "content": {
+          "kind": "string"
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "Location"
+        }
+      }
+    },
+    "Comment": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "CommentNode"
+        },
+        "content": {
+          "kind": "string"
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "Location"
+        },
+        "comment_kind": {
+          "kind": "enum",
+          "values": [
+            "Html",
+            "InTag"
+          ]
+        },
+        "directive": {
+          "kind": "nullable",
+          "item": {
+            "kind": "enum",
+            "values": [
+              "Todo",
+              "Fixme",
+              "Expected",
+              "Docs",
+              "IgnoreStart",
+              "IgnoreEnd",
+              "Level",
+              "Deprecated",
+              "DevOnly",
+              "Forget",
+              "Unknown"
+            ]
+          }
+        }
+      }
+    },
+    "Element": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "ElementNode"
+        },
+        "ns": {
+          "kind": "enum",
+          "values": [
+            "Html",
+            "Svg",
+            "MathMl"
+          ]
+        },
+        "tag": {
+          "kind": "string"
+        },
+        "tag_type": {
+          "kind": "enum",
+          "values": [
+            "Element",
+            "Component",
+            "Slot",
+            "Template"
+          ]
+        },
+        "props": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "Prop"
+          }
+        },
+        "children": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "Child"
+          }
+        },
+        "is_self_closing": {
+          "kind": "boolean"
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "Location"
+        },
+        "inner_loc": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "Location"
+          }
+        },
+        "hoisted_props_index": {
+          "kind": "null"
+        }
+      }
+    },
+    "Attribute": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "AttributeNode"
+        },
+        "name": {
+          "kind": "string"
+        },
+        "name_loc": {
+          "kind": "ref",
+          "name": "Location"
+        },
+        "value": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "Text"
+          }
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "Location"
+        }
+      }
+    },
+    "Directive": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "DirectiveNode"
+        },
+        "name": {
+          "kind": "string"
+        },
+        "raw_name": {
+          "kind": "nullable",
+          "item": {
+            "kind": "string"
+          }
+        },
+        "exp": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "Simple"
+          }
+        },
+        "arg": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "Simple"
+          }
+        },
+        "modifiers": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "Simple"
+          }
+        },
+        "for_parse_result": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "ForParse"
+          }
+        },
+        "shorthand": {
+          "kind": "boolean"
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "Location"
+        }
+      }
+    },
+    "Prop": {
+      "kind": "variant",
+      "tag": "kind",
+      "variants": {
+        "AttributeNode": {
+          "kind": "ref",
+          "name": "Attribute"
+        },
+        "DirectiveNode": {
+          "kind": "ref",
+          "name": "Directive"
+        }
+      }
+    },
+    "Interpolation": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "InterpolationNode"
+        },
+        "content": {
+          "kind": "ref",
+          "name": "Simple"
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "Location"
+        }
+      }
+    },
+    "Child": {
+      "kind": "variant",
+      "tag": "kind",
+      "variants": {
+        "ElementNode": {
+          "kind": "ref",
+          "name": "Element"
+        },
+        "TextNode": {
+          "kind": "ref",
+          "name": "Text"
+        },
+        "CommentNode": {
+          "kind": "ref",
+          "name": "Comment"
+        },
+        "InterpolationNode": {
+          "kind": "ref",
+          "name": "Interpolation"
+        }
+      }
+    },
+    "ForParse": {
+      "kind": "object",
+      "fields": {
+        "source": {
+          "kind": "ref",
+          "name": "Simple"
+        },
+        "value": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "Simple"
+          }
+        },
+        "key": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "Simple"
+          }
+        },
+        "index": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "Simple"
+          }
+        },
+        "finalized": {
+          "kind": "boolean"
+        },
+        "match_scope": {
+          "kind": "boolean"
+        }
+      }
+    },
+    "Simple": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "SimpleExpressionNode"
+        },
+        "content": {
+          "kind": "string"
+        },
+        "is_static": {
+          "kind": "boolean"
+        },
+        "const_type": {
+          "kind": "enum",
+          "values": [
+            "NotConstant",
+            "CanSkipPatch",
+            "CanCache",
+            "CanStringify"
+          ]
+        },
+        "loc": {
+          "kind": "ref",
+          "name": "Location"
+        },
+        "js_ast": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "RetainedJS"
+          }
+        },
+        "hoisted": {
+          "kind": "null"
+        },
+        "identifiers": {
+          "kind": "nullable",
+          "item": {
+            "kind": "array",
+            "item": {
+              "kind": "string"
+            }
+          }
+        },
+        "is_handler_key": {
+          "kind": "boolean"
+        },
+        "is_ref_transformed": {
+          "kind": "boolean"
+        }
+      }
+    },
+    "RetainedJS": {
+      "kind": "object",
+      "fields": {
+        "raw": {
+          "kind": "string"
+        },
+        "payload": {
+          "kind": "variant",
+          "tag": "kind",
+          "variants": {
+            "Expression": {
+              "kind": "object",
+              "fields": {
+                "kind": {
+                  "kind": "literal",
+                  "value": "Expression"
+                },
+                "ast": {
+                  "kind": "ref",
+                  "name": "JsExpression"
+                }
+              }
+            },
+            "SlotBindings": {
+              "kind": "object",
+              "fields": {
+                "kind": {
+                  "kind": "literal",
+                  "value": "SlotBindings"
+                },
+                "result": {
+                  "kind": "object",
+                  "fields": {
+                    "kind": {
+                      "kind": "literal",
+                      "value": "Ok"
+                    },
+                    "parameters": {
+                      "kind": "ref",
+                      "name": "Parameters"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "IdentifierName": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "IdentifierName"
+        },
+        "node_id": {
+          "kind": "unsigned"
+        },
+        "span": {
+          "kind": "ref",
+          "name": "Span"
+        },
+        "name": {
+          "kind": "string"
+        }
+      }
+    },
+    "BindingIdentifier": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "BindingIdentifier"
+        },
+        "node_id": {
+          "kind": "unsigned"
+        },
+        "span": {
+          "kind": "ref",
+          "name": "Span"
+        },
+        "name": {
+          "kind": "string"
+        },
+        "symbol_id": {
+          "kind": "nullable",
+          "item": {
+            "kind": "unsigned"
+          }
+        }
+      }
+    },
+    "JsExpression": {
+      "kind": "variant",
+      "tag": "kind",
+      "variants": {
+        "IdentifierReference": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "IdentifierReference"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "name": {
+              "kind": "string"
+            },
+            "reference_id": {
+              "kind": "nullable",
+              "item": {
+                "kind": "unsigned"
+              }
+            }
+          }
+        },
+        "NumericLiteral": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "NumericLiteral"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "value_bits_u64": {
+              "kind": "string"
+            },
+            "raw": {
+              "kind": "nullable",
+              "item": {
+                "kind": "string"
+              }
+            },
+            "base": {
+              "kind": "enum",
+              "values": [
+                "Float",
+                "Decimal",
+                "Binary",
+                "Octal",
+                "Hex"
+              ]
+            }
+          }
+        },
+        "BooleanLiteral": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "BooleanLiteral"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "value": {
+              "kind": "boolean"
+            }
+          }
+        },
+        "NullLiteral": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "NullLiteral"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            }
+          }
+        },
+        "StringLiteral": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "StringLiteral"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "value": {
+              "kind": "string"
+            },
+            "raw": {
+              "kind": "nullable",
+              "item": {
+                "kind": "string"
+              }
+            },
+            "lone_surrogates": {
+              "kind": "boolean"
+            }
+          }
+        },
+        "StaticMemberExpression": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "StaticMemberExpression"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "object": {
+              "kind": "ref",
+              "name": "JsExpression"
+            },
+            "property": {
+              "kind": "ref",
+              "name": "IdentifierName"
+            },
+            "optional": {
+              "kind": "boolean"
+            }
+          }
+        },
+        "BinaryExpression": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "BinaryExpression"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "left": {
+              "kind": "ref",
+              "name": "JsExpression"
+            },
+            "operator": {
+              "kind": "enum",
+              "values": [
+                "==",
+                "!=",
+                "===",
+                "!==",
+                "<",
+                "<=",
+                ">",
+                ">=",
+                "+",
+                "-",
+                "*",
+                "/",
+                "%",
+                "**",
+                "<<",
+                ">>",
+                ">>>",
+                "|",
+                "^",
+                "&",
+                "in",
+                "instanceof"
+              ]
+            },
+            "right": {
+              "kind": "ref",
+              "name": "JsExpression"
+            }
+          }
+        },
+        "LogicalExpression": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "LogicalExpression"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "left": {
+              "kind": "ref",
+              "name": "JsExpression"
+            },
+            "operator": {
+              "kind": "enum",
+              "values": [
+                "||",
+                "&&",
+                "??"
+              ]
+            },
+            "right": {
+              "kind": "ref",
+              "name": "JsExpression"
+            }
+          }
+        },
+        "ConditionalExpression": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "ConditionalExpression"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "test": {
+              "kind": "ref",
+              "name": "JsExpression"
+            },
+            "consequent": {
+              "kind": "ref",
+              "name": "JsExpression"
+            },
+            "alternate": {
+              "kind": "ref",
+              "name": "JsExpression"
+            }
+          }
+        },
+        "ParenthesizedExpression": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "ParenthesizedExpression"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "expression": {
+              "kind": "ref",
+              "name": "JsExpression"
+            }
+          }
+        },
+        "SequenceExpression": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "SequenceExpression"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "expressions": {
+              "kind": "array",
+              "item": {
+                "kind": "ref",
+                "name": "JsExpression"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Parameters": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "FormalParameters"
+        },
+        "node_id": {
+          "kind": "unsigned"
+        },
+        "span": {
+          "kind": "ref",
+          "name": "Span"
+        },
+        "parameter_kind": {
+          "kind": "enum",
+          "values": [
+            "FormalParameter",
+            "UniqueFormalParameters",
+            "ArrowFormalParameters",
+            "Signature"
+          ]
+        },
+        "items": {
+          "kind": "array",
+          "item": {
+            "kind": "ref",
+            "name": "Parameter"
+          }
+        },
+        "rest": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "ParameterRest"
+          }
+        }
+      }
+    },
+    "Parameter": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "FormalParameter"
+        },
+        "node_id": {
+          "kind": "unsigned"
+        },
+        "span": {
+          "kind": "ref",
+          "name": "Span"
+        },
+        "decorators": {
+          "kind": "literal",
+          "value": []
+        },
+        "pattern": {
+          "kind": "ref",
+          "name": "BindingPattern"
+        },
+        "type_annotation": {
+          "kind": "null"
+        },
+        "initializer": {
+          "kind": "nullable",
+          "item": {
+            "kind": "ref",
+            "name": "JsExpression"
+          }
+        },
+        "optional": {
+          "kind": "boolean"
+        },
+        "accessibility": {
+          "kind": "nullable",
+          "item": {
+            "kind": "enum",
+            "values": [
+              "Private",
+              "Protected",
+              "Public"
+            ]
+          }
+        },
+        "readonly": {
+          "kind": "boolean"
+        },
+        "override": {
+          "kind": "boolean"
+        }
+      }
+    },
+    "ParameterRest": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "FormalParameterRest"
+        },
+        "node_id": {
+          "kind": "unsigned"
+        },
+        "span": {
+          "kind": "ref",
+          "name": "Span"
+        },
+        "decorators": {
+          "kind": "literal",
+          "value": []
+        },
+        "rest": {
+          "kind": "ref",
+          "name": "BindingRest"
+        },
+        "type_annotation": {
+          "kind": "null"
+        }
+      }
+    },
+    "BindingRest": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "BindingRestElement"
+        },
+        "node_id": {
+          "kind": "unsigned"
+        },
+        "span": {
+          "kind": "ref",
+          "name": "Span"
+        },
+        "argument": {
+          "kind": "ref",
+          "name": "BindingPattern"
+        }
+      }
+    },
+    "BindingProperty": {
+      "kind": "object",
+      "fields": {
+        "kind": {
+          "kind": "literal",
+          "value": "BindingProperty"
+        },
+        "node_id": {
+          "kind": "unsigned"
+        },
+        "span": {
+          "kind": "ref",
+          "name": "Span"
+        },
+        "key": {
+          "kind": "ref",
+          "name": "IdentifierName"
+        },
+        "value": {
+          "kind": "ref",
+          "name": "BindingPattern"
+        },
+        "shorthand": {
+          "kind": "boolean"
+        },
+        "computed": {
+          "kind": "boolean"
+        }
+      }
+    },
+    "BindingPattern": {
+      "kind": "variant",
+      "tag": "kind",
+      "variants": {
+        "BindingIdentifier": {
+          "kind": "ref",
+          "name": "BindingIdentifier"
+        },
+        "ObjectPattern": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "ObjectPattern"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "properties": {
+              "kind": "array",
+              "item": {
+                "kind": "ref",
+                "name": "BindingProperty"
+              }
+            },
+            "rest": {
+              "kind": "nullable",
+              "item": {
+                "kind": "ref",
+                "name": "BindingRest"
+              }
+            }
+          }
+        },
+        "ArrayPattern": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "ArrayPattern"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "elements": {
+              "kind": "array",
+              "item": {
+                "kind": "nullable",
+                "item": {
+                  "kind": "ref",
+                  "name": "BindingPattern"
+                }
+              }
+            },
+            "rest": {
+              "kind": "nullable",
+              "item": {
+                "kind": "ref",
+                "name": "BindingRest"
+              }
+            }
+          }
+        },
+        "AssignmentPattern": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "AssignmentPattern"
+            },
+            "node_id": {
+              "kind": "unsigned"
+            },
+            "span": {
+              "kind": "ref",
+              "name": "Span"
+            },
+            "left": {
+              "kind": "ref",
+              "name": "BindingPattern"
+            },
+            "right": {
+              "kind": "ref",
+              "name": "JsExpression"
+            }
+          }
+        }
+      }
+    }
+  },
+  "root": {
+    "kind": "ref",
+    "name": "Root"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "artifacts": [
+    {
+      "id": 15660553867,
+      "name": "l3-owner-tool-identity-46981775067-1",
+      "size_in_bytes": 12477,
+      "url": "https://api.github.com/repos/ubugeeei-prod/vize/actions/artifacts/15660553867",
+      "archive_download_url": "https://api.github.com/repos/ubugeeei-prod/vize/actions/artifacts/15660553867/zip",
+      "expired": false,
+      "created_at": "2026-12-02T22:08:34Z",
+      "expires_at": "2026-12-09T22:08:32Z",
+      "updated_at": "2026-12-02T22:08:34Z",
+      "digest": "sha256:bcf4d031ca4afa4beb97b6ac72a4d550fa0f4d44a7c12fe37b3f17ed59e17364",
+      "workflow_run": {
+        "id": 46981775067,
+        "repository_id": 1123610216,
+        "head_repository_id": 1123610216,
+        "head_branch": "test/l3-owner-tool-identity-20261203",
+        "head_sha": "b285b7b2ca905f2614946355d4ca9e9747479bf8"
+      }
+    }
+  ]
+}

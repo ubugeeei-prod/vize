@@ -1,0 +1,72 @@
+[package]
+name = "vize_l3_production_profile"
+version = "0.0.0"
+edition = "2024"
+publish = false
+autobins = false
+
+[workspace]
+
+[[bin]]
+name = "probe"
+path = "src/main.rs"
+
+[features]
+default = []
+direct = [
+  "dep:vize_l1_to_l2", "dep:vize_l2", "dep:vize_l4",
+  "vize_l1_to_l2/original-template-queries", "vize_l2/composed-template-analysis",
+  "vize_l4/legacy-differential",
+]
+shipping = [
+  "dep:vize_atelier_core", "dep:vize_atelier_dom", "dep:vize_atelier_sfc",
+  "vize_atelier_sfc/native", "dep:vize_relief", "dep:oxc_ast", "dep:oxc_span", "dep:oxc_syntax",
+]
+queries = [
+  "dep:vize_l1", "dep:vize_l1_to_l2", "dep:vize_l2", "dep:vize_l4",
+  "dep:vize_incremental", "dep:vize_maestro", "dep:vize_patina", "dep:tower-lsp", "dep:vize_atelier_sfc",
+  "vize_l1_to_l2/original-template-queries", "vize_l2/composed-template-analysis",
+  "vize_incremental/resident-template-passes",
+  "vize_maestro/experimental-resident-template-passes", "vize_patina/original-template-lint",
+]
+baseline-api = []
+candidate-api = []
+query-reference = []
+instruction-counts = ["davinci_harness/instruction-counts"]
+
+[dependencies]
+vize_l0 = { path = "../source/davinci/vize_l0", default-features = false }
+vize_l1 = { path = "../source/davinci/vize_l1", default-features = false, optional = true }
+vize_l1_to_l2 = { path = "../source/davinci/vize_l1_to_l2", default-features = false, optional = true }
+vize_l2 = { path = "../source/davinci/vize_l2", default-features = false, optional = true }
+vize_l3 = { path = "../source/davinci/vize_l3", default-features = false, optional = true }
+vize_l4 = { path = "../source/davinci/vize_l4", default-features = false, optional = true }
+vize_atelier_core = { path = "../source/crates/vize_atelier_core", default-features = false, optional = true }
+vize_atelier_dom = { path = "../source/crates/vize_atelier_dom", default-features = false, optional = true }
+vize_atelier_sfc = { path = "../source/crates/vize_atelier_sfc", default-features = false, optional = true }
+vize_incremental = { path = "../source/crates/vize_incremental", default-features = false, optional = true }
+vize_maestro = { path = "../source/crates/vize_maestro", default-features = false, optional = true }
+vize_patina = { path = "../source/crates/vize_patina", default-features = false, optional = true }
+vize_relief = { path = "../source/crates/vize_relief", default-features = false, optional = true }
+oxc_ast = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f", default-features = false, optional = true }
+oxc_span = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f", default-features = false, optional = true }
+oxc_syntax = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f", default-features = false, optional = true }
+davinci_harness = { path = "../source/tools/benchmarks/crates/davinci_harness", default-features = false }
+davinci_test_support = { path = "../source/tests/davinci_test_support", default-features = false, optional = true }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+sha2 = "=0.11.1"
+tower-lsp = { version = "=0.20.0", default-features = false, features = ["runtime-agnostic"], optional = true }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+debug = false
+debug-assertions = false
+overflow-checks = false
+incremental = false
+
+[patch."https://github.com/oxc-project/oxc"]
+oxc_parser = { path = "../source/upstream/forks/oxc_parser_compat" }

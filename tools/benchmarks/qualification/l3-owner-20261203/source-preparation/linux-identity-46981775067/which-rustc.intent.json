@@ -1,0 +1,1 @@
+{"argv":["/home/runner/.cargo/bin/rustup","which","--toolchain","1.100.0","rustc"],"cwd":"/home/runner/work/vize/vize","timeout_ms":60000,"requested_child_timeout_ms":60000,"remaining_budget_ms":708631,"max_buffer_bytes":8388608}

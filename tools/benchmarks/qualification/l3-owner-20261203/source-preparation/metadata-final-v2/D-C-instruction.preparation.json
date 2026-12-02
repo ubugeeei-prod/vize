@@ -1,0 +1,21 @@
+{
+  "kind": "source-preparation-only-no-rust-build",
+  "side": "C",
+  "revision": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+  "packet": "D",
+  "instrumented": true,
+  "features": [
+    "direct",
+    "candidate-api",
+    "davinci_harness/instruction-counts"
+  ],
+  "artifact_features": [
+    "candidate-api",
+    "direct"
+  ],
+  "source_realpath": "/private/tmp/vize-l3-static-production-20261203",
+  "package_realpath": "/private/tmp/l3-owner-build/package",
+  "cargo_home": "/Users/ubugeeei/.cargo",
+  "metadata_sha256": "c325125900207a3b6580348eb2abc2667a5e192e157b76595a618366e8b77fe3",
+  "lock_sha256": "f67afcc4e55ed3e0517197cc560f38b7ada6673cc2bb1667b977a8d8b9592add"
+}

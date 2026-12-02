@@ -1,0 +1,1022 @@
+{
+  "schema": "vize.l3-owner-perf-cell-policies.v1",
+  "definitions": {
+    "DWire": {
+      "kind": "object",
+      "fields": {
+        "preamble": {
+          "kind": "string"
+        },
+        "code": {
+          "kind": "string"
+        },
+        "sections": {
+          "kind": "object",
+          "fields": {
+            "imports_len": {
+              "kind": "unsigned"
+            },
+            "assets_start": {
+              "kind": "unsigned"
+            },
+            "assets_end": {
+              "kind": "unsigned"
+            },
+            "return_expr_start": {
+              "kind": "unsigned"
+            },
+            "return_expr_end": {
+              "kind": "unsigned"
+            }
+          }
+        },
+        "helpers": {
+          "kind": "array",
+          "item": {
+            "kind": "tuple",
+            "items": [
+              {
+                "kind": "string"
+              },
+              {
+                "kind": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "DWork": {
+      "kind": "object",
+      "fields": {
+        "stable": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "separate-observed-public-D-replay"
+            },
+            "returned_output": {
+              "kind": "ref",
+              "name": "DWire"
+            },
+            "budget": {
+              "kind": "object",
+              "fields": {
+                "transform": {
+                  "kind": "object",
+                  "fields": {
+                    "walks": {
+                      "kind": "unsigned"
+                    },
+                    "passes": {
+                      "kind": "unsigned"
+                    },
+                    "analyses": {
+                      "kind": "unsigned"
+                    },
+                    "pipelines": {
+                      "kind": "unsigned"
+                    },
+                    "failures": {
+                      "kind": "unsigned"
+                    }
+                  }
+                },
+                "emit_walks": {
+                  "kind": "unsigned"
+                },
+                "emit_visits": {
+                  "kind": "unsigned"
+                }
+              }
+            }
+          }
+        },
+        "identity_receipt": {
+          "kind": "object",
+          "fields": {
+            "kind": {
+              "kind": "literal",
+              "value": "none"
+            }
+          }
+        }
+      }
+    }
+  },
+  "cells": [
+    {
+      "id": "d.small.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.small.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.static-wide64.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.static-wide64.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.control.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.control.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.slots.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.slots.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.foreign.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.foreign.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.dynamic-text.hoist-true",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    },
+    {
+      "id": "d.dynamic-text.hoist-false",
+      "wire_shape": {
+        "kind": "ref",
+        "name": "DWire"
+      },
+      "work_shape": {
+        "B": {
+          "kind": "ref",
+          "name": "DWork"
+        },
+        "C": {
+          "kind": "ref",
+          "name": "DWork"
+        }
+      },
+      "work_assertions": {
+        "B": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ],
+        "C": [
+          {
+            "path": [
+              "stable",
+              "kind"
+            ],
+            "equals": "separate-observed-public-D-replay"
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "emit_walks"
+            ],
+            "equals": 1
+          },
+          {
+            "path": [
+              "stable",
+              "budget",
+              "transform",
+              "failures"
+            ],
+            "equals": 0
+          }
+        ]
+      },
+      "identity_contract": {
+        "kind": "none"
+      },
+      "acceptance": "required",
+      "acceptance_hold_reason": null
+    }
+  ]
+}

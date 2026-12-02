@@ -1,0 +1,20 @@
+{
+  "kind": "source-preparation-only-no-rust-build",
+  "side": "C",
+  "revision": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+  "packet": "S",
+  "instrumented": false,
+  "features": [
+    "shipping",
+    "candidate-api"
+  ],
+  "artifact_features": [
+    "candidate-api",
+    "shipping"
+  ],
+  "source_realpath": "/private/tmp/vize-l3-static-production-20261203",
+  "package_realpath": "/private/tmp/l3-owner-build/package",
+  "cargo_home": "/Users/ubugeeei/.cargo",
+  "metadata_sha256": "e501cf1c79906819b2958e6981637c44e00e2aa3a6888576db6e0ddf0d8ceaf4",
+  "lock_sha256": "f67afcc4e55ed3e0517197cc560f38b7ada6673cc2bb1667b977a8d8b9592add"
+}

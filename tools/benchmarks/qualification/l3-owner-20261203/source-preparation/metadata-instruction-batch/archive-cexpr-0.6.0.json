@@ -1,0 +1,25 @@
+{
+  "schema": "vize.sourceprep.locked-missing-archive.v1",
+  "name": "cexpr",
+  "version": "0.6.0",
+  "url": "https://static.crates.io/crates/cexpr/cexpr-0.6.0.crate",
+  "status": 200,
+  "bytes": 17966,
+  "expected_sha256": "6fac387a98bb7c37292057cffc56d62ecb629900026402633ae9160df93a8766",
+  "actual_sha256": "6fac387a98bb7c37292057cffc56d62ecb629900026402633ae9160df93a8766",
+  "uncompressed_tar_bytes": 83456,
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cexpr-0.6.0.crate",
+  "batch": {
+    "archives": 2,
+    "compressed_bytes": 268965,
+    "uncompressed_tar_bytes": 1305088,
+    "caps": {
+      "archives": 20,
+      "compressed": 10485760,
+      "extracted": 52428800
+    }
+  },
+  "no_build": true,
+  "no_network_resolution": true
+}

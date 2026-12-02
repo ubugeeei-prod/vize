@@ -1,0 +1,87 @@
+{
+  "schema": "vize.l3-5452-independent-artifact-audit.v1",
+  "run": 46960850465,
+  "artifact": 15648114376,
+  "zipSha256": "9b9cc177d6c8054de8c435285ca2c3368e03bfc3840ac68ad55da29a985a4d0e",
+  "lanes": [
+    {
+      "name": "baseline",
+      "source": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+      "commands": 5,
+      "runtime": 66,
+      "docs": 0,
+      "verified": true
+    },
+    {
+      "name": "candidate",
+      "source": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "commands": 20,
+      "runtime": 113,
+      "docs": 14,
+      "verified": true
+    }
+  ],
+  "actualBorrowProof": [
+    {
+      "id": "positive",
+      "exit": 0,
+      "codes": [],
+      "metadataBytes": 7209,
+      "metadataSha256": "1c06a90d25ae9c7a577c30da114067d6e7a4786e51211e79b45facaa8f2a7b2f"
+    },
+    {
+      "id": "drop_owner",
+      "exit": 1,
+      "codes": [
+        "E0505"
+      ],
+      "primary": [
+        {
+          "code": "E0505",
+          "line": 6,
+          "slice": "owner",
+          "message": "cannot move out of `owner` because it is borrowed"
+        }
+      ]
+    },
+    {
+      "id": "replace_owner",
+      "exit": 1,
+      "codes": [
+        "E0506"
+      ],
+      "primary": [
+        {
+          "code": "E0506",
+          "line": 6,
+          "slice": "owner",
+          "message": "cannot assign to `owner` because it is borrowed"
+        }
+      ]
+    },
+    {
+      "id": "reuse_slot",
+      "exit": 1,
+      "codes": [
+        "E0502",
+        "E0506"
+      ],
+      "primary": [
+        {
+          "code": "E0502",
+          "line": 7,
+          "slice": "slot.take()",
+          "message": "cannot borrow `*slot` as mutable because it is also borrowed as immutable"
+        },
+        {
+          "code": "E0506",
+          "line": 8,
+          "slice": "*slot",
+          "message": "cannot assign to `*slot` because it is borrowed"
+        }
+      ]
+    }
+  ],
+  "performanceExecuted": false,
+  "scope": "Focused correctness only; closureEvidence=false"
+}

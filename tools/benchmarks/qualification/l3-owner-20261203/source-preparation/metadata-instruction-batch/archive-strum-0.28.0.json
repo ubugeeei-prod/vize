@@ -1,0 +1,25 @@
+{
+  "schema": "vize.sourceprep.locked-missing-archive.v1",
+  "name": "strum",
+  "version": "0.28.0",
+  "url": "https://static.crates.io/crates/strum/strum-0.28.0.crate",
+  "status": 200,
+  "bytes": 8550,
+  "expected_sha256": "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd",
+  "actual_sha256": "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd",
+  "uncompressed_tar_bytes": 31232,
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/strum-0.28.0.crate",
+  "batch": {
+    "archives": 10,
+    "compressed_bytes": 657994,
+    "uncompressed_tar_bytes": 3323392,
+    "caps": {
+      "archives": 20,
+      "compressed": 10485760,
+      "extracted": 52428800
+    }
+  },
+  "no_build": true,
+  "no_network_resolution": true
+}
