@@ -1,0 +1,57 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Literal style correctness (NONMERGE first run)"
+on {
+  push {
+    branches = new Listing { "ci/literal-style-correctness-1103-20261203-01" }
+  }
+}
+permissions { contents = "read" }
+concurrency {
+  group = "literal-style-first-correctness-${{ github.ref }}"
+  `cancel-in-progress` = false
+}
+jobs {
+  correctness {
+    name = "Frozen four-provider source correctness"
+    `runs-on` = "ubuntu-24.04"
+    `timeout-minutes` = 60
+    env {
+      CARGO_BUILD_JOBS = "2"
+      CARGO_INCREMENTAL = "0"
+      RUST_MIN_STACK = "16777216"
+      RUSTUP_TOOLCHAIN = "1.100.0"
+      VIZE_LITERAL_SOURCE_SHA = "07ce870e2dccc9927150444801ac6dc89c7602de"
+      VIZE_LITERAL_SOURCE_TREE = "2c857b096062574ad0c0bf91608d697f0885bedf"
+      VIZE_LITERAL_DRIVER_SHA = "${{ github.sha }}"
+    }
+    steps = new Listing {
+      ...ci.stageWorkflow("07-literal-style-input-correctness")
+      ci.checkoutAt("07ce870e2dccc9927150444801ac6dc89c7602de")
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = "./.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        with {
+          `node-version` = "24.14.0"
+          `package-manager-cache` = false
+        }
+      }
+      ci.command("Verify frozen source, inverse, locks and complete contracts", #"node "$VIZE_CI_FILES/literal-style-driver.ts" correctness "$GITHUB_WORKSPACE" "$RUNNER_TEMP/literal-style-correctness""#)
+      new Dynamic {
+        name = "Retain complete raw correctness evidence"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "literal-style-first-correctness-${{ github.run_id }}"
+          path = "${{ runner.temp }}/literal-style-correctness/*.json\n${{ runner.temp }}/literal-style-correctness/*.bin\n${{ runner.temp }}/literal-style-correctness/archives/*\n${{ runner.temp }}/literal-style-correctness/references/package.json\n${{ runner.temp }}/literal-style-correctness/references/package-lock.json"
+          `if-no-files-found` = "error"
+          `retention-days` = 14
+        }
+      }
+    }
+  }
+}

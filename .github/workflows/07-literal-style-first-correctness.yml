@@ -1,0 +1,68 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/07-literal-style-first-correctness/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Literal style correctness (NONMERGE first run)
+on:
+  push:
+    branches:
+      - ci/literal-style-correctness-1103-20261203-01
+permissions:
+  contents: read
+concurrency:
+  group: literal-style-first-correctness-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  correctness:
+    name: Frozen four-provider source correctness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+      RUST_MIN_STACK: "16777216"
+      RUSTUP_TOOLCHAIN: 1.100.0
+      VIZE_LITERAL_SOURCE_SHA: 07ce870e2dccc9927150444801ac6dc89c7602de
+      VIZE_LITERAL_SOURCE_TREE: 2c857b096062574ad0c0bf91608d697f0885bedf
+      VIZE_LITERAL_DRIVER_SHA: ${{ github.sha }}
+    steps:
+      - name: Check out the workflow's scripts
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .vize-workflow-tools
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            /.github/actions/stage-workflow-scripts/
+            /tools/ci/lib/scripts/
+            /tools/ci/workflows/07-literal-style-input-correctness/scripts/
+      - name: Stage scripts outside the source checkout
+        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 07ce870e2dccc9927150444801ac6dc89c7602de
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - name: Verify frozen source, inverse, locks and complete contracts
+        run: node "$VIZE_CI_FILES/literal-style-driver.ts" correctness "$GITHUB_WORKSPACE" "$RUNNER_TEMP/literal-style-correctness"
+      - name: Retain complete raw correctness evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: literal-style-first-correctness-${{ github.run_id }}
+          path: |-
+            ${{ runner.temp }}/literal-style-correctness/*.json
+            ${{ runner.temp }}/literal-style-correctness/*.bin
+            ${{ runner.temp }}/literal-style-correctness/archives/*
+            ${{ runner.temp }}/literal-style-correctness/references/package.json
+            ${{ runner.temp }}/literal-style-correctness/references/package-lock.json
+          if-no-files-found: error
+          retention-days: 14
