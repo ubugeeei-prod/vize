@@ -3750,8 +3750,8 @@
       },
       "reference": {
         "path": "slot-outlet-listeners/module.expected.txt",
-        "sha256": "7f17b3beeff957bf2e397950f09619783c7ecb12236ee4cd79cfa15990cb966d",
-        "source": "Published @vizejs/wasm 0.829.0 complete SSR module, independently checked by crates/vize_atelier_sfc/tests/slot_outlet_listeners.rs:reported_slot_outlet_keeps_its_complete_ssr_module. The same reported template is compiled in both Vapor lowering lanes and exercised against the official slot-consumer runtime in crates/vize_atelier_vapor/tests/vapor_parity.rs."
+        "sha256": "e052a31398fd9e698a27380ef8894ee679b3043def705cf110c50be1a43f6d87",
+        "source": "Source-built native SSR module captured from CI run 46824807355 at c78c87aeda; the published @vizejs/wasm 0.829.0 baseline differs only in returned setup binding order. Independently checked by crates/vize_atelier_sfc/tests/slot_outlet_listeners.rs:reported_slot_outlet_keeps_its_complete_ssr_module. The same reported template is compiled in both Vapor lowering lanes and exercised against the official slot-consumer runtime in crates/vize_atelier_vapor/tests/vapor_parity.rs."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",

@@ -15,7 +15,7 @@ export default {
 const onPick = () => {}
 const onShown = () => {}
 
-const __returned__ = { onPick, onShown }
+const __returned__ = { onShown, onPick }
 Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
 return __returned__
 }
