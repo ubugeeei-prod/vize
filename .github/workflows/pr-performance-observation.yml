@@ -172,9 +172,6 @@ jobs:
       SOURCE_PAIR_ROOT: ${{ github.workspace }}/pair
       SOURCE_BINDINGS: ${{ github.workspace }}/.qualification/functional-props/source-bindings.candidate.json
       SOURCE_BINDINGS_SHA256: ${{ inputs.source_bindings_sha256 }}
-      EVIDENCE_ROOT: ${{ runner.temp }}/safe-functional-build-evidence
-      EVIDENCE: ${{ runner.temp }}/safe-functional-build-evidence
-      BUILD_CONFIG_POLICY: ${{ runner.temp }}/safe-functional-build-config-policy.json
       SDK_INSPECTION_REPO: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -192,6 +189,9 @@ jobs:
         if: matrix.profile == 'release'
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with: { version: 1.8.0, node-version-file: package.json, run-install: false }
+      - name: Set isolated evidence paths from the actual runner environment
+        run: |
+          printf '%s\n' "EVIDENCE_ROOT=${RUNNER_TEMP}/safe-functional-build-evidence" "EVIDENCE=${RUNNER_TEMP}/safe-functional-build-evidence" "BUILD_CONFIG_POLICY=${RUNNER_TEMP}/safe-functional-build-config-policy.json" >> "${GITHUB_ENV}"
       - name: Install exact Node tools and provider
         run: |
           vp install --frozen-lockfile --prefer-offline
