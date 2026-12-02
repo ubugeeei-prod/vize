@@ -14,7 +14,7 @@ use vize_l0::pass::NoObserver;
 use vize_l0::{Allocator, Span, String};
 use vize_l1::markup::tsrx::TsrxModule;
 
-use crate::targets::dom::analysis::{run_transform_with_profile, TransformProfile};
+use crate::targets::dom::analysis::{TransformProfile, run_transform_with_profile};
 use vize_l1_to_l2::{LegacyCaps, Lowered};
 use vize_l2::lang::tsrx::TsrxL2Templates;
 
@@ -142,7 +142,7 @@ pub(super) fn module<'a>(
 
 /// Where the line of the hashbang or the last directive ends (after its
 /// line break, unless a statement starts on that line), or 0.
-fn prologue_end(program: &oxc_ast::ast::Program<'_>) -> u32 {
+pub(super) fn prologue_end(program: &oxc_ast::ast::Program<'_>) -> u32 {
     let end = program
         .directives
         .last()
@@ -220,7 +220,7 @@ fn definition(
 
 /// `, { inheritAttrs: false, props: … }`: a list of keys, or an object when a
 /// prop has runtime options.
-fn options(out: &mut String, props: &Props<'_>) {
+pub(super) fn options(out: &mut String, props: &Props<'_>) {
     let declared = props.declared();
     let inherit = props.rest().is_none();
     if declared.is_empty() && inherit {
@@ -282,7 +282,7 @@ fn prop_options(out: &mut String, options: &Options<'_>) {
 /// `{ setup return <render>; }` → `{ setup return (_ctx, _cache) => …; }`,
 /// with destructured props in setup read through `__props` and a rest
 /// element bound first, to the attributes.
-fn body(
+pub(super) fn body(
     out: &mut String,
     source: &str,
     component: &Component<'_>,

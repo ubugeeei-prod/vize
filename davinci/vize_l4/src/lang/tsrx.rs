@@ -7,7 +7,8 @@
 //! not supported yet is refused with typed diagnostics at authored byte ranges;
 //! there is never partial output.
 //!
-//! The DOM target emits Vue components ([`dom`]). SSR and Vapor are refused.
+//! DOM emits Vue components; SSR and Vapor consume closed original-region
+//! preparations. Their supported static families remain explicitly bounded.
 //! With the `typescript` feature, [`CompileOptions::erase_types`] erases the
 //! compiled module's TypeScript; without it, the option is refused.
 
@@ -23,6 +24,7 @@ mod erase;
 mod names;
 mod props;
 mod scopes;
+mod targets;
 
 /// The emission target.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -126,6 +128,14 @@ pub enum EmitIssue {
     GeneratedName,
     /// DOM: the shared DOM emitter refused the region.
     Dom,
+    /// A closed original-region target preparation or source range was refused.
+    TargetPreparation,
+    /// The shared SSR encoder refused the prepared effects.
+    Ssr,
+    /// The shared Vapor encoder refused the prepared effects.
+    Vapor,
+    /// The pinned Vapor whole-component lifecycle cannot release multiple roots.
+    VaporFragmentLifecycle,
 }
 
 impl Failure {
@@ -179,15 +189,6 @@ pub fn compile(source: &str, options: &CompileOptions<'_>) -> Result<Compiled, F
         end: u32::try_from(source.len()).unwrap_or(u32::MAX),
     };
     let mut diagnostics = Vec::new();
-    if options.target != Target::Dom {
-        diagnostics.push(whole(
-            Code::Target(options.target),
-            cstr!(
-                "{:?} emission of TSRX modules is not supported yet",
-                options.target
-            ),
-        ));
-    }
     if options.source_map {
         diagnostics.push(whole(
             Code::Emit(EmitIssue::SourceMap),
@@ -203,7 +204,11 @@ pub fn compile(source: &str, options: &CompileOptions<'_>) -> Result<Compiled, F
     if !diagnostics.is_empty() {
         return Err(Failure { diagnostics });
     }
-    let code = dom::module(&allocator, &module, artifacts)?;
+    let code = match options.target {
+        Target::Dom => dom::module(&allocator, &module, artifacts)?,
+        Target::Ssr => targets::module(&module, artifacts, targets::Backend::Ssr)?,
+        Target::Vapor => targets::module(&module, artifacts, targets::Backend::Vapor)?,
+    };
     #[cfg(feature = "typescript")]
     let code = if options.erase_types {
         erase::erase(&code).map_err(|message| Failure {
@@ -275,15 +280,6 @@ pub fn compile_prepared(
         end: u32::try_from(module.program().source_text.len()).unwrap_or(u32::MAX),
     };
     let mut diagnostics = Vec::new();
-    if options.target != Target::Dom {
-        diagnostics.push(whole(
-            Code::Target(options.target),
-            cstr!(
-                "{:?} emission of TSRX modules is not supported yet",
-                options.target
-            ),
-        ));
-    }
     if options.source_map {
         diagnostics.push(whole(
             Code::Emit(EmitIssue::SourceMap),
@@ -299,7 +295,11 @@ pub fn compile_prepared(
     if !diagnostics.is_empty() {
         return Err(Failure { diagnostics });
     }
-    let code = dom::module(arena, module, artifacts)?;
+    let code = match options.target {
+        Target::Dom => dom::module(arena, module, artifacts)?,
+        Target::Ssr => targets::module(module, artifacts, targets::Backend::Ssr)?,
+        Target::Vapor => targets::module(module, artifacts, targets::Backend::Vapor)?,
+    };
     #[cfg(feature = "typescript")]
     let code = if options.erase_types {
         erase::erase(&code).map_err(|message| Failure {

@@ -6,7 +6,7 @@
 
 use vize_l0::{Span, id::NodeId};
 use vize_l3::decision::ssr::{
-    SelectedSetupSsrAnalysis, SsrAnalysis, SsrL2IrAnalysis, SsrPart, SsrUnsupported,
+    PreparedSsr, SelectedSetupSsrAnalysis, SsrAnalysis, SsrL2IrAnalysis, SsrPart, SsrUnsupported,
     TemplateScopedSsrAnalysis, TemplateSsrAnalysis,
 };
 use vize_l3::decision::{DecisionAnalysis, policy::TargetPolicy};
@@ -72,6 +72,12 @@ pub fn emit_file<L: LinkSink>(analysis: &SsrL2IrAnalysis<'_, '_>) -> Result<Writ
 pub fn emit_template<L: LinkSink>(
     receipt: &TemplateSsrAnalysis<'_, '_>,
 ) -> Result<Writer<L>, SsrError> {
+    encode(receipt.artifact().source(), receipt.ssr(), None, None)
+}
+
+/// Encode the same SSR effects from an immutable original-region completion.
+/// The closed preparation retains its genuine lower owner throughout emission.
+pub fn emit_prepared<L: LinkSink>(receipt: &PreparedSsr<'_, '_>) -> Result<Writer<L>, SsrError> {
     encode(receipt.artifact().source(), receipt.ssr(), None, None)
 }
 

@@ -1,0 +1,64 @@
+{
+  "schema": "vize.tsrx.original-target-cases",
+  "version": 1,
+  "rows": [
+    {
+      "id": "single",
+      "source": "export function App() @{ <div /> }\n",
+      "template": "<div />",
+      "targets": ["ssr", "vapor"]
+    },
+    {
+      "id": "nested-unicode",
+      "source": "export function App() @{ <section id=\"root\"><span>hé世界 😀</span><br /></section> }\n",
+      "template": "<section id=\"root\"><span>hé世界 😀</span><br /></section>",
+      "targets": ["ssr", "vapor"]
+    },
+    {
+      "id": "static-class",
+      "source": "export function App() @{ <span class=\" ready  active \">ready</span> }\n",
+      "template": "<span class=\" ready  active \">ready</span>",
+      "targets": ["ssr", "vapor"]
+    },
+    {
+      "id": "setup",
+      "source": "export let calls = 0;\nexport function App(props) @{ calls += 1; <span>setup</span> }\n",
+      "template": "<span>setup</span>",
+      "targets": ["ssr", "vapor"],
+      "setupCounter": true
+    },
+    {
+      "id": "arrow",
+      "source": "export const App = () => <span>arrow</span>;\n",
+      "template": "<span>arrow</span>",
+      "targets": ["ssr", "vapor"]
+    },
+    {
+      "id": "prologue-crlf",
+      "source": "#!/usr/bin/env node\r\n'use client';\r\nexport function App() @{ <span>prologue</span> }\r\n",
+      "template": "<span>prologue</span>",
+      "targets": ["ssr", "vapor"]
+    },
+    {
+      "id": "props-rest",
+      "source": "export function App({ unused = \"default\", ...rest }) @{ <span>props</span> }\n",
+      "template": "<span>props</span>",
+      "script": "defineProps({ unused: { default: \"default\" } }); defineOptions({ inheritAttrs: false });",
+      "targets": ["ssr", "vapor"],
+      "inheritAttrs": false
+    },
+    {
+      "id": "named-default",
+      "source": "export default function App() @{ <div>default</div> }\n",
+      "template": "<div>default</div>",
+      "exportName": "default",
+      "targets": ["ssr", "vapor"]
+    },
+    {
+      "id": "fragment",
+      "source": "export function App() @{ <><span>one</span><small>two</small></> }\n",
+      "template": "<span>one</span><small>two</small>",
+      "targets": ["ssr"]
+    }
+  ]
+}

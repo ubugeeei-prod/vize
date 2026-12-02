@@ -4,7 +4,7 @@ use super::AssemblyError;
 use crate::runtime::{HelperSet, Vocabulary};
 use crate::write::{LinkSink, Writer};
 
-pub(super) fn preamble<L: LinkSink>(
+pub(crate) fn preamble<L: LinkSink>(
     vocabulary: &Vocabulary,
     helpers: &HelperSet,
 ) -> Result<Writer<L>, AssemblyError> {

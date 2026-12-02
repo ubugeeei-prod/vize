@@ -59,7 +59,7 @@ fn dom_host_loops_outside_the_emitted_shapes_are_refused() {
 }
 
 #[test]
-fn unsupported_targets_and_options_are_each_refused_over_the_module() {
+fn unsupported_options_are_each_refused_over_the_module() {
     let source = "export function App() @{\n\t<p class=\"x\">hi</p>\n}\n";
     let whole = (0, source.len() as u32);
     let refused = |options: &CompileOptions<'_>| -> Vec<_> {
@@ -68,10 +68,6 @@ fn unsupported_targets_and_options_are_each_refused_over_the_module() {
             .map(|diagnostic| (diagnostic.code, (diagnostic.start, diagnostic.end)))
             .collect()
     };
-    for target in [Target::Ssr, Target::Vapor] {
-        let options = CompileOptions { target, ..OPTIONS };
-        assert_eq!(refused(&options), [(Code::Target(target), whole)]);
-    }
     let options = CompileOptions {
         source_map: true,
         erase_types: true,
@@ -89,10 +85,7 @@ fn unsupported_targets_and_options_are_each_refused_over_the_module() {
     };
     assert_eq!(
         refused(&options),
-        [
-            (Code::Target(Target::Ssr), whole),
-            (Code::Emit(EmitIssue::SourceMap), whole),
-        ]
+        [(Code::Emit(EmitIssue::SourceMap), whole)]
     );
 }
 

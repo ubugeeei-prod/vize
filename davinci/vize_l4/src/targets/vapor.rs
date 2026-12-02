@@ -5,7 +5,9 @@
 //! ordered roots; L4 writes complete JavaScript and linked literals once.
 
 use vize_l0::{Span, ToCompactString, id::NodeId};
-use vize_l3::decision::vapor::{TemplateVaporAnalysis, VaporUnsupported};
+use vize_l3::decision::vapor::{
+    PreparedVapor, TemplateVaporAnalysis, VaporAnalysis, VaporUnsupported,
+};
 
 use crate::module::{AssemblyError, assemble_template_with_prelude};
 use crate::runtime::{Runtime, vocabulary};
@@ -72,9 +74,21 @@ fn error(kind: VaporErrorKind) -> VaporError {
 fn fragments<L: LinkSink>(
     analysis: &TemplateVaporAnalysis<'_, '_>,
 ) -> Result<(Writer<L>, Writer<L>), VaporError> {
-    let facts = analysis
-        .vapor()
-        .ok_or_else(|| error(VaporErrorKind::MissingFacts))?;
+    encode_fragments(analysis.vapor())
+}
+
+/// Encode only the effects retained by a genuine original-region preparation.
+/// Both fragments use the same runtime vocabulary and the same encoding walk.
+pub fn emit_prepared<L: LinkSink>(
+    receipt: &PreparedVapor<'_, '_>,
+) -> Result<(Writer<L>, Writer<L>), VaporError> {
+    encode_fragments(receipt.vapor())
+}
+
+fn encode_fragments<L: LinkSink>(
+    facts: Option<&VaporAnalysis<'_, '_>>,
+) -> Result<(Writer<L>, Writer<L>), VaporError> {
+    let facts = facts.ok_or_else(|| error(VaporErrorKind::MissingFacts))?;
     if let Some(rejection) = facts.unsupported().first() {
         return Err(VaporError {
             node: Some(rejection.node),

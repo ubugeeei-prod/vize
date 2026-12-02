@@ -144,6 +144,7 @@ impl<'a, L: LinkSink> ModuleParts<'a, L> {
 }
 
 mod imports;
+pub(crate) use imports::preamble as helper_imports;
 pub mod ordinary;
 mod output;
 pub use output::OutputModule;
