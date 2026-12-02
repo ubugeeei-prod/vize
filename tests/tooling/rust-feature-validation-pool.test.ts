@@ -44,7 +44,20 @@ function requireFeaturePoolSuccessor(source: string): FeatureJob {
   assert.ok(start < end, "feature job precedes its report");
   const job = source.slice(start, end);
   assert.equal(job.split(after).length, 2, "one exact source-only execution mapping");
-  const original = source.slice(0, start) + job.replace(after, before) + source.slice(end);
+  const report = source.slice(end);
+  const priorReport = read("tests/tooling/fixtures/rust-report-vp-bootstrap.before.yml.txt");
+  assert.equal(
+    createHash("sha256").update(priorReport).digest("hex"),
+    "a7a8b625c3b2c88a4c4fb5ccd19a83fc6f20001c5bece1795a6b68a6d99d42a8",
+    "the complete original report remains frozen",
+  );
+  assert.equal(
+    createHash("sha256").update(report).digest("hex"),
+    "12e7932c05f97b21a41009bafacde2511398d62337127bc1510eca7490bc3829",
+    "only the reviewed dependency-free Node bootstrap succeeds the original report",
+  );
+  const original =
+    source.slice(0, start) + job.replace(after, before) + priorReport.toString("utf8");
   assert.equal(
     digest(Buffer.from(original)),
     "00ad9881c85c59b013c2424c854ce8e72dcb521def563cf538ff031d9fd78647",
@@ -168,6 +181,18 @@ const replacements: Array<[string, string, string, boolean?]> = [
   ["weakened full profile", "'full' || 'pr'", "'pr' || 'pr'", true],
   ["changed artifact retention", "retention-days: 7", "retention-days: 1", true],
   ["unrelated permission", "contents: read", "contents: write", true],
+  [
+    "unreviewed report runtime pin",
+    "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+    "actions/setup-node@0000000000000000000000000000000000000000",
+    true,
+  ],
+  [
+    "report package cache discovery",
+    "package-manager-cache: false",
+    "package-manager-cache: true",
+    true,
+  ],
 ];
 
 for (const [name, from, to, wholeWorkflow = false] of replacements)
