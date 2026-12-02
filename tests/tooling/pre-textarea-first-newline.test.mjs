@@ -212,7 +212,7 @@ void test(
           assert.equal(ssr, referenceSsr, `${fixture.id}: complete SSR HTML`);
           assert.equal(
             vaporSsr,
-            referenceVapor.serverHtml,
+            asVaporRootRange(referenceVapor.serverHtml),
             `${fixture.id}: complete Vapor-requested SSR HTML`,
           );
           const hydrated = await observe(modules.dom, false, ssr);
@@ -229,7 +229,7 @@ void test(
           ) {
             assert.deepEqual(hydrated.diagnostics, []);
             assert(hydrated.retained);
-            vaporHydrated = await observe(modules.vapor, true, vaporSsr);
+            vaporHydrated = await observe(modules.vapor, true, asPinnedRootFragment(vaporSsr));
             referenceVapor.hydrated = await observe(
               referenceVapor.code,
               true,
@@ -271,6 +271,18 @@ void test(
     }
   },
 );
+
+// Vize follows Vue 3.6.0-rc.17: a multi-root Vapor template renders as one
+// `<!--[$-->`…`<!--]-->` range. The pinned rc.9 oracle predates that range and
+// writes a `<!--[-->` fragment, so its HTML is compared with the root marker
+// respelled, and its runtime hydrates Vize's HTML in the rc.9 spelling.
+function asVaporRootRange(html) {
+  return html.replace(/^<!--\[-->/u, "<!--[$-->");
+}
+
+function asPinnedRootFragment(html) {
+  return html.replace(/^<!--\[\$-->/u, "<!--[-->");
+}
 
 function dataUrl(code) {
   return `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
