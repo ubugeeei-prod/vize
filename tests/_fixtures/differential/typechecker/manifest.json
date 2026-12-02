@@ -27758,6 +27758,75 @@
       }
     },
     {
+      "id": "typechecker/library-generic-functional-props-13021/strict-and-constructor-priority",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "library-generic-props-fallback-13021/reported/tsconfig.strict.json.txt",
+          "role": "unchanged-strict-config",
+          "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f"
+        },
+        {
+          "path": "library-generic-props-fallback-13021/reported/src/libs.ts.txt",
+          "role": "unchanged-generic-library-declarations",
+          "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7"
+        },
+        {
+          "path": "library-generic-props-fallback-13021/reported/src/App.vue.txt",
+          "role": "unchanged-functional-props-reproduction",
+          "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024"
+        },
+        {
+          "path": "library-generic-props-fallback-13021/strict-functional-props-current.json",
+          "role": "independent-six-row-successor",
+          "sha256": "ed0fdc1075d00ddebcd3f460767b0aaf816b1d8c6bca6e35e8d539d0eda18702"
+        },
+        {
+          "path": "library-generic-props-fallback-13021/strict-vue-tsc-3.3.14.txt",
+          "role": "independent-vue-tsc-strict-packet",
+          "sha256": "b9f4e6487d257dae41c345e663f935c6406e290475bb247506bf07ee7d228a15"
+        },
+        {
+          "path": "library-generic-props-fallback-13021/constructor-priority/src/libs.ts.txt",
+          "role": "constructor-and-generic-call-control",
+          "sha256": "1e2c9948189eab8d9d4f2d4966cfb4dae41ce6889702c6210c30c2eb8a0efdf9"
+        },
+        {
+          "path": "library-generic-props-fallback-13021/constructor-priority/src/App.vue.txt",
+          "role": "constructor-priority-negative-and-valid-control",
+          "sha256": "63151eb45c538d3d635c00f083d84fc534ca97f395de0df40cec8a93db84de7c"
+        },
+        {
+          "path": "library-generic-props-fallback-13021/constructor-priority/helper-probe.ts.txt",
+          "role": "actual-shared-helper-inference-and-error-controls",
+          "sha256": "c9b86502b3dbb96f4c492f0ca4855b5bffdab8ece9bd432323ecabc023576724"
+        },
+        {
+          "path": "library-generic-props-fallback-13021/constructor-priority/vue-tsc-3.3.14.txt",
+          "role": "independent-vue-tsc-constructor-packet",
+          "sha256": "d81b4922f4466a49a0e55c49c3069d540de448c3c3b0dd1fde074b44b087d816"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "library_generic_props_fallback::old_library_generic_props_follow_the_unknown_props_policy executes all four canonical projects; recent_issues::library_generic_props_fallback::reported::callable_constructor_keeps_constructor_props_priority and typechecker-functional-prop-contract.test.ts preserve constructor props, generic inference, loose fallthrough and real errors. Independent vue-tsc 3.3.14 packets are pinned separately. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/library-generic-props-fallback-13021/loose-fallthrough-valid",
       "state": "active",
       "targets": [
