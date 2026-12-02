@@ -69,9 +69,17 @@ for label, binary in binaries.items():
     packets[label] = json.loads(run([str(binary), "packet", str(corpus), "all"]))
     write_json(f"packet-{label}.json", packets[label])
 assert packets["base"] == packets["head"], "existing complete output packets changed"
+control = corpus.parent / "syntax-empty-container.tsrx"
+write_json("control-inputs.json", [{"name": str(control.relative_to(root)), "sha256": sha256(control)}])
+control_packets = {}
+for label, binary in binaries.items():
+    control_packets[label] = json.loads(run([str(binary), "packet", str(corpus), "no-props"]))
+    write_json(f"packet-no-props-{label}.json", control_packets[label])
+assert control_packets["base"] == control_packets["head"], "no-parameter control output changed"
+
 
 lanes = {}
-for lane, iterations in [("all", 10000), ("empty", 200000), ("all-aa", 10000)]:
+for lane, iterations in [("all", 10000), ("empty", 200000), ("no-props", 500000), ("all-aa", 10000)]:
     samples = []
     for pair in range(9):
         observed = {}
@@ -95,7 +103,7 @@ for lane, iterations in [("all", 10000), ("empty", 200000), ("all-aa", 10000)]:
                    "head_median_ns": statistics.median(sample["head"]["elapsed_ns"] for sample in samples)}
 
 instructions = {}
-for lane, iterations in [("all", 500), ("empty", 5000), ("all-aa", 500), ("empty-aa", 5000)]:
+for lane, iterations in [("all", 500), ("empty", 5000), ("no-props", 5000), ("all-aa", 500), ("empty-aa", 5000), ("no-props-aa", 5000)]:
     pairs = []
     probe_lane = lane.removesuffix("-aa")
     for pair in range(3):
@@ -134,6 +142,7 @@ for lane, observed in lanes.items():
                    f"{observed['head_median_ns'] / 1e6:.3f} | {observed['median_paired_ratio']:.4f} |")
 summary.extend(["", "Nine alternating process pairs per workload; 100 warmup iterations per process.",
                 "The all lane repeats 18 existing TSRX modules 10,000 times; empty repeats the existing @empty module 200,000 times.",
+                "The no-props lane repeats the existing syntax-empty-container.tsrx 500,000 times, guarding cache-miss components.",
                 "The all-aa lane compares the baseline executable against itself as a noise control.",
                 "Native resident and dirty memory are read from smaps_rollup after the timed region; maxrss is also retained.",
                 "Newly admitted inputs have no successful baseline output and are qualified by exact mounted parity separately."])

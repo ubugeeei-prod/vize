@@ -4,12 +4,14 @@ use vize_l4::lang::tsrx::{CompileOptions, Target, compile};
 fn main() {
     let args: Vec<_> = env::args().collect();
     let root = Path::new(&args[2]);
-    let mut inputs: Vec<_> = fs::read_dir(root)
-        .unwrap()
-        .map(Result::unwrap)
-        .map(|entry| entry.path())
+    let files: Vec<_> = if args[3] == "no-props" {
+        vec![root.parent().unwrap().join("syntax-empty-container.tsrx")]
+    } else {
+        fs::read_dir(root).unwrap().map(Result::unwrap).map(|entry| entry.path()).collect()
+    };
+    let mut inputs: Vec<_> = files.into_iter()
         .filter(|file| file.extension().is_some_and(|extension| extension == "tsrx"))
-        .filter(|file| args[3] == "all" || file.file_stem().unwrap() == "empty")
+        .filter(|file| matches!(args[3].as_str(), "all" | "no-props") || file.file_stem().unwrap() == "empty")
         .map(|file| {
             let name = file.file_stem().unwrap().to_str().unwrap().to_owned();
             (name, fs::read_to_string(file).unwrap())
