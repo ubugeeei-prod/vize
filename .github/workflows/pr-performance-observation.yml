@@ -1,114 +1,141 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: PR performance observation
-
-# Measurements only. This workflow is deliberately independent of Check,
-# merge_group, release gates, and the existing historical benchmark budgets.
+name: TSRX composed correctness and performance qualification
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       base_sha:
-        description: Exact base commit to compare
         required: true
         type: string
       head_sha:
-        description: Exact authored head commit; independent of the measurement driver
         required: true
         type: string
-
-permissions: { contents: read }
-concurrency:
-  group: pr-performance-observation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
-  HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
+  BASE_SHA: ${{ inputs.base_sha }}
+  HEAD_SHA: ${{ inputs.head_sha }}
   DRIVER_SHA: ${{ github.workflow_sha }}
+  CARGO_BUILD_JOBS: "16"
   CARGO_INCREMENTAL: "0"
-  CARGO_BUILD_JOBS: "8"
-  GOMAXPROCS: "8"
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   RUSTUP_TOOLCHAIN: "1.100.0"
-
+  GOMAXPROCS: "8"
 jobs:
-  observe:
-    name: Performance observations (optional)
-    runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 50
+  library:
+    name: Exact source correctness and public API evidence
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 35
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/pr-performance-observation/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          path: driver
-          ref: ${{ env.DRIVER_SHA }}
-          persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: head
-          ref: ${{ env.HEAD_SHA }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
+          ref: ${{ inputs.base_sha }}
           path: base
-          ref: ${{ env.BASE_SHA }}
           persist-credentials: false
-      - name: Record exact comparison sources
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          OBSERVATION_PR: ${{ github.event.pull_request.number }}
-        run: . "${{ env.VIZE_CI_FILES }}/record-exact-comparison-sources.sh"
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
-        with: { toolchain: "1.100.0" }
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          version: 1.8.0
-          node-version-file: driver/package.json
+          ref: ${{ inputs.head_sha }}
+          path: head
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: "1.100.0"
+          components: rustfmt
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: "1.8.0"
+          node-version-file: package.json
           run-install: false
-      - name: Install one pinned physical dependency provider
-        working-directory: driver
+      - name: Install one source-pinned physical runtime provider
         run: vp install --frozen-lockfile --prefer-offline
-      - name: Validate measurement and source custody controls
-        working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
-      - name: Build normal source binaries in independent fresh targets
-        run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
-      - name: Validate identical normal build recipes
-        run: . "${{ env.VIZE_CI_FILES }}/validate-identical-normal-build-recipes.sh"
-      - name: Generate identical public inputs and pin the native runtime
-        working-directory: driver
-        run: . "${{ env.VIZE_CI_FILES }}/generate-identical-public-inputs-and-pin-the-native-runtime.sh"
-      - name: Observe alternating latency, separate memory, and binary sizes
-        run: . "${{ env.VIZE_CI_FILES }}/observe-alternating-latency-separate-memory-and-binary-sizes.sh"
-      - name: Publish the observation summary
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/publish-the-observation-summary.sh"
-      - name: Package evidence without traversing dependency symlinks
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/package-evidence-without-traversing-dependency-symlinks.sh"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - name: Verify retired-language ratchet against the frozen base
+        run: |
+          git fetch --no-tags ./base/.git "$BASE_SHA"
+          node --test tests/tooling/retired-tooling-languages.test.ts
+      - name: Require actual source and lock custody and positive correctness counts
+        run: node tools/benchmarks/scripts/tsrx-qualified-correctness.ts
+      - name: Install whole-process instruction counter
+        run: sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y valgrind
+      - name: Compare both optimized public API profiles with exact packets and matched A/A controls
+        run: |
+          BENCH_PROFILE=ci-opt node tools/benchmarks/scripts/tsrx-empty-profile.ts
+          mv tsrx-empty-evidence tsrx-empty-evidence-ci-opt
+          BENCH_PROFILE=release node tools/benchmarks/scripts/tsrx-empty-profile.ts
+          mv tsrx-empty-evidence tsrx-empty-evidence-release
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: pr-performance-${{ github.event.pull_request.number || 'manual' }}-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
+          name: tsrx-composed-library-evidence
           path: |
-            performance-observation.tgz
-            performance-observation/measurements/summary.md
-            performance-observation/measurements/report.json
-          if-no-files-found: warn
-          retention-days: 90
+            tsrx-functional-evidence
+            tsrx-empty-evidence*
+          if-no-files-found: error
+          retention-days: 14
+  cli:
+    name: Normal shipping CLI (${{ matrix.profile }})
+    needs: library
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [ci-opt, release]
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 60
+    env:
+      BENCH_PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.base_sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.head_sha }}
+          path: head
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: "1.100.0"
+          targets: x86_64-unknown-linux-gnu
+      - uses: ./.github/actions/setup-wild-http-recovery
+        if: matrix.profile == 'ci-opt'
+        with:
+          wild-version: "0.9.0"
+      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406
+        if: matrix.profile == 'release'
+        with:
+          version: "0.15.1"
+      - uses: ./.github/actions/setup-cargo-zigbuild
+        if: matrix.profile == 'release'
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: "1.8.0"
+          node-version-file: package.json
+          run-install: false
+      - name: Install one source-pinned physical runtime provider
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Verify retired-language ratchet against the frozen base
+        run: |
+          git fetch --no-tags ./base/.git "$BASE_SHA"
+          node --test tests/tooling/retired-tooling-languages.test.ts
+      - name: Bind exact source and locks to the one physical provider
+        run: node tools/benchmarks/scripts/tsrx-qualified-correctness.ts --custody-only
+      - name: Build fresh normal CLI binaries from immutable sources
+        run: node tools/benchmarks/scripts/tsrx-cli-build.ts
+      - name: Require mounted parity of the normal CLI's newly admitted empty fragments
+        run: node tools/benchmarks/scripts/tsrx-qualified-cli-parity.ts
+      - name: Verify complete output packets and measure alternating CLI processes with identical-binary controls
+        run: node tools/benchmarks/scripts/tsrx-cli-profile.ts
+      - name: Package evidence without dependency trees or Cargo targets
+        if: always()
+        run: tar -czf tsrx-cli-evidence-${{ matrix.profile }}.tgz tsrx-cli-evidence tsrx-functional-evidence
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: tsrx-cli-evidence-${{ matrix.profile }}
+          path: tsrx-cli-evidence-${{ matrix.profile }}.tgz
+          if-no-files-found: error
+          retention-days: 14
