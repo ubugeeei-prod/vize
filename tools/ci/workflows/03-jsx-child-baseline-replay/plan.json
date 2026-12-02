@@ -80,11 +80,18 @@
     "maps": [false, true],
     "noRustBuild": true,
     "apiUnavailableOptions": ["hoist_static", "cache_handlers"],
-    "runtimeSemanticsExecuted": false
+    "runtimeSemanticsExecuted": false,
+    "transport": {
+      "metadataFetchMs": 30000,
+      "archiveFetchMs": 120000,
+      "syntaxChildMs": 10000,
+      "rawStreamsBeforeFatalUtf8": true,
+      "partialArchiveUnderEvidence": true
+    }
   },
   "scripts": {
-    "contract.test.ts": "24b4a70e8e849c00eff3204dadf2d7f79aefa0e04531548f77cb5e025718bb17",
-    "contract.ts": "cb53cafa268626c78089920280c1a779b7681d1f9ddc030dd20d78ef227bd53c",
-    "replay.ts": "1692e9b01fc122a3d6eefa8de3caef35098252f184d5a5aa630cae063b05d644"
+    "contract.test.ts": "756da9daccff48829a9b3a131e372f0e1dacd06ab9ac8ed554463493558a4111",
+    "contract.ts": "89e0a38f4db6116808f63210bc3c0300c7844ab735e07b2df2e6fc10c761f3bd",
+    "replay.ts": "55bf6398aa99d1dbb1963a19c6f7c96c506b0399686cf076a40d2681efa668c6"
   }
 }

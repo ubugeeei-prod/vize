@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hash, inputs, verifyReceipt } from "./contract.ts";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { hash, inputs, verifyReceipt, retainSyntax } from "./contract.ts";
 
 function fixture() {
   const source = { head: "physical", tree: "exact-tree", workingDiff: hash("") };
@@ -106,4 +110,47 @@ test("original admission census includes exact error source and both dialect/map
   );
   assert.equal(rows.length, 20);
   assert.equal(new Set(rows.map((row) => JSON.stringify(row))).size, 20);
+});
+
+test("invalid UTF-8 keeps both actual child streams, hashes and nonzero status before decode refusal", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "jsx-baseline-raw-control-"));
+  try {
+    const result = spawnSync(
+      process.execPath,
+      [
+        "-e",
+        "process.stdout.write(Buffer.from([255]));process.stderr.write('actual stderr');process.exitCode=3",
+      ],
+      { timeout: 5_000, killSignal: "SIGTERM" },
+    );
+    assert.equal(result.status, 3);
+    assert.throws(() => retainSyntax(directory, "invalid-utf8", result));
+    assert.deepEqual(
+      fs.readFileSync(path.join(directory, "invalid-utf8.stdout.bin")),
+      Buffer.from([255]),
+    );
+    assert.equal(
+      fs.readFileSync(path.join(directory, "invalid-utf8.stderr.bin")).toString(),
+      "actual stderr",
+    );
+    const raw: unknown = JSON.parse(
+      fs.readFileSync(path.join(directory, "invalid-utf8.raw.json"), "utf8"),
+    );
+    assert.ok(
+      raw && typeof raw === "object" && "status" in raw && "stdout" in raw && "stderr" in raw,
+    );
+    assert.equal(raw.status, 3);
+    assert.deepEqual(raw.stdout, {
+      file: path.join(directory, "invalid-utf8.stdout.bin"),
+      bytes: 1,
+      sha256: hash(Buffer.from([255])),
+    });
+    assert.deepEqual(raw.stderr, {
+      file: path.join(directory, "invalid-utf8.stderr.bin"),
+      bytes: 13,
+      sha256: hash("actual stderr"),
+    });
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
 });

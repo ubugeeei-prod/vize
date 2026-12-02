@@ -1,12 +1,11 @@
 /** Existing image replay only. No Rust, dependency installation or source repair. */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { hash, inputs, record, verifyReceipt } from "./contract.ts";
+import { hash, inputs, record, verifyReceipt, retainSyntax } from "./contract.ts";
 
 const temporary = process.env.RUNNER_TEMP;
 assert.ok(temporary);
@@ -54,16 +53,27 @@ try {
   const token = process.env.BASELINE_REPLAY_GITHUB_TOKEN;
   assert.ok(token);
   const request = async (suffix: string) => {
-    const response = await fetch(
-      `https://api.github.com/repos/ubugeeei-prod/vize/actions/artifacts/${String(plan.artifactId)}${suffix}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
+    const timeoutMs = suffix ? 120_000 : 30_000;
+    const statusFile = suffix ? "transport-zip.json" : "transport-api.json";
+    write(statusFile, { phase: "request", timeoutMs });
+    let response: Response;
+    try {
+      response = await fetch(
+        `https://api.github.com/repos/ubugeeei-prod/vize/actions/artifacts/${String(plan.artifactId)}${suffix}`,
+        {
+          signal: AbortSignal.timeout(timeoutMs),
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+          },
         },
-      },
-    );
+      );
+    } catch (error) {
+      write(statusFile, { phase: "failed", timeoutMs, error: String(error) });
+      throw error;
+    }
+    write(statusFile, { phase: "headers", timeoutMs, status: response.status });
     assert.ok(response.ok, `artifact response status ${response.status}`);
     return response;
   };
@@ -76,23 +86,34 @@ try {
   assert.equal(metadata.expired, false);
   assert.equal(metadata.workflow_run.id, plan.producerRun);
   write("producer-artifact.json", metadata);
-  const archive = path.join(temporary, "jsx-child-baseline-image.zip");
-  const response = await request("/zip");
-  assert.ok(response.body);
-  const fd = fs.openSync(archive, "wx"),
-    digest = createHash("sha256");
-  let size = 0;
+  const archive = path.join(evidence, "baseline-artifact.zip");
+  const fd = fs.openSync(archive, "wx");
+  let complete = false;
   try {
+    const response = await request("/zip");
+    assert.ok(response.body);
     for await (const chunk of response.body) {
-      digest.update(chunk);
-      fs.writeSync(fd, chunk);
-      size += chunk.length;
+      let offset = 0;
+      while (offset < chunk.length) {
+        const written = fs.writeSync(fd, chunk, offset, chunk.length - offset);
+        assert.ok(written > 0);
+        offset += written;
+      }
     }
+    complete = true;
   } finally {
     fs.closeSync(fd);
+    const persisted = fs.readFileSync(archive);
+    write("download-status.json", {
+      complete,
+      archive,
+      bytes: persisted.length,
+      sha256: hash(persisted),
+    });
   }
-  assert.equal(digest.digest("hex"), plan.archiveSha256);
-  assert.equal(size, plan.archiveBytes);
+  const persisted = fs.readFileSync(archive);
+  assert.equal(hash(persisted), plan.archiveSha256);
+  assert.equal(persisted.length, plan.archiveBytes);
   delete process.env.BASELINE_REPLAY_GITHUB_TOKEN;
   const artifact = path.join(temporary, "jsx-child-baseline-image");
   fs.mkdirSync(artifact);
@@ -167,16 +188,18 @@ try {
         if (typeof actual.code === "string") {
           const checked = spawnSync(process.execPath, ["--check", "--input-type=module"], {
             input: actual.code,
-            encoding: "utf8",
+            timeout: 10_000,
+            killSignal: "SIGTERM",
           });
-          syntax = {
-            argv: [process.execPath, "--check", "--input-type=module"],
-            status: checked.status,
-            signal: checked.signal,
-            error: checked.error ? String(checked.error) : null,
-            stdout: checked.stdout,
-            stderr: checked.stderr,
-          };
+          syntax = retainSyntax(
+            evidence,
+            input.id + "-" + jsxCompat + "-" + String(sourceMap),
+            checked,
+          );
+          if (checked.error || checked.signal !== null || ![0, 1].includes(checked.status ?? -1))
+            failures.push(
+              input.id + "/" + jsxCompat + "/" + String(sourceMap) + ": syntax transport failure",
+            );
           if (
             input.id === "already-supported-scalar" &&
             (!Array.isArray(actual.errors) || actual.errors.length !== 0 || checked.status !== 0)

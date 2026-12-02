@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 
 export const hash = (bytes: Uint8Array | string) =>
   createHash("sha256").update(bytes).digest("hex");
@@ -96,4 +98,29 @@ export function verifyReceipt(value: unknown, expected: Record<string, unknown>)
     });
   assert.deepEqual(tokens, [expected.token]);
   return value;
+}
+
+/** Persist exact child streams and status before any fatal UTF-8 interpretation. */
+export function retainSyntax(
+  directory: string,
+  key: string,
+  result: import("node:child_process").SpawnSyncReturns<Buffer>,
+) {
+  assert.match(key, /^[a-z0-9-]+$/);
+  const stdout = result.stdout ?? Buffer.alloc(0),
+    stderr = result.stderr ?? Buffer.alloc(0);
+  const outFile = path.join(directory, key + ".stdout.bin"),
+    errFile = path.join(directory, key + ".stderr.bin");
+  fs.writeFileSync(outFile, stdout);
+  fs.writeFileSync(errFile, stderr);
+  const raw = {
+    status: result.status,
+    signal: result.signal,
+    error: result.error ? String(result.error) : null,
+    stdout: { file: outFile, bytes: stdout.length, sha256: hash(stdout) },
+    stderr: { file: errFile, bytes: stderr.length, sha256: hash(stderr) },
+  };
+  fs.writeFileSync(path.join(directory, key + ".raw.json"), JSON.stringify(raw, null, 2) + "\n");
+  const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+  return { ...raw, stdoutText: decoder.decode(stdout), stderrText: decoder.decode(stderr) };
 }

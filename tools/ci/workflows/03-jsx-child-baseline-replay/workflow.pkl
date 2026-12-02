@@ -19,7 +19,7 @@ jobs {
       new Dynamic {
         name = "Replay only the authenticated existing image; no build or retry"
         run = "node tools/ci/workflows/03-jsx-child-baseline-replay/scripts/replay.ts"
-        env { BASELINE_REPLAY_GITHUB_TOKEN = "${{ github.token }}"; BASELINE_REPLAY_PLAN_SHA256 = "3a0ef8c8d5ea869c0a7837ab61eecf1169d7db5994ca1734632ae3bfb70de89a" }
+        env { BASELINE_REPLAY_GITHUB_TOKEN = "${{ github.token }}"; BASELINE_REPLAY_PLAN_SHA256 = "ae572d25b42054202ef5ca9031073c08c311c037464939c6d84a5293409978ac" }
       }
       new Dynamic { `if` = "always()"; uses = ci.uploadArtifact; with { name = "jsx-original-child-baseline-${{ github.run_id }}"; path = "${{ runner.temp }}/jsx-child-baseline-replay/"; `include-hidden-files` = true; `if-no-files-found` = "error"; `retention-days` = 30; `compression-level` = 0 } }
     }
