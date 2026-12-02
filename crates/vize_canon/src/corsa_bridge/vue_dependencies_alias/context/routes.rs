@@ -461,3 +461,6 @@ export const DecoratorBase = Vue;
         std::fs::write(path, content).unwrap();
     }
 }
+
+#[cfg(test)]
+mod profile;
