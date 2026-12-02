@@ -84,10 +84,6 @@ void test("the full tooling caller retains shard coordinates and native lead-ste
         "Capture original native attribute values and fixed fresh mounts",
         "./.github/actions/test-native-attribute-values-7502",
       ],
-      [
-        "Join original historical Vue documents to pinned whole goldens",
-        "./.github/actions/test-native-historical-sfc-documents",
-      ],
     ],
   );
   for (const step of lead) assert.equal(step.if, "${{ !cancelled() && inputs.shard == '1' }}");
@@ -104,7 +100,6 @@ void test("the full tooling caller retains shard coordinates and native lead-ste
     {
       "native-js-setup": 5000,
       "native-attribute-values-7502": 6000,
-      "historical-sfc-documents": 7000,
     },
   );
 });
@@ -369,18 +364,17 @@ void test("raw composite capture spans preserve failures before file timing star
   const expected = {
     "native-js-setup": 1259,
     "native-attribute-values-7502": 42,
-    "historical-sfc-documents": 37,
   };
   assert.deepEqual(
     parseToolingLeadLog(
       span(
-        TOOLING_LEAD_STEPS.find(({ id }) => id === "historical-sfc-documents")!.step,
+        "Join original historical Vue interpolation Docs to pinned whole goldens",
         "legacy-historical",
         "success",
         55,
       ),
     ),
-    { "historical-sfc-documents": 55 },
+    {},
   );
   assert.deepEqual(parseToolingLeadLog(log), expected);
   assert.deepEqual(

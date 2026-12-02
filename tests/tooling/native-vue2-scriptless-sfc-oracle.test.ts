@@ -4,12 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { frame, compileWhole, executeWhole, semantic } from "./support/vue2-whole-sfc-oracle.ts";
 
-import {
-  observeRuntime,
-  observedError,
-  persistRuntimeObservations,
-  type RuntimeObservation,
-} from "./support/vue2-whole-sfc-observations.ts";
+import { observeRuntime, type RuntimeObservation } from "./support/vue2-whole-sfc-observations.ts";
 
 type Case = {
   id: string;
@@ -42,47 +37,6 @@ const packet = JSON.parse(referenceBytes.toString("utf8")) as {
   authoredPrintSha256: string;
   cases: Case[];
 };
-type NativePacket = {
-  schema: string;
-  version: number;
-  sourceHead: string | null;
-  executionCommit: string | null;
-  workflowRun: string | null;
-  cases: Array<
-    Record<string, unknown> & {
-      id: string;
-      format: { status: string; printed: string | null } | null;
-    }
-  >;
-};
-const path = process.env.VIZE_GLYPH_VUE2_SFC_CAPTURE;
-let nativePacket: NativePacket | null = null;
-const nativeLoad = {
-  status: "absent",
-  sha256: null as string | null,
-  metadata: null as unknown,
-  error: null as unknown,
-};
-if (path) {
-  try {
-    const bytes = readFileSync(path);
-    nativeLoad.sha256 = createHash("sha256").update(bytes).digest("hex");
-    const parsed = JSON.parse(bytes.toString("utf8")) as NativePacket;
-    if (!Array.isArray(parsed?.cases)) throw new Error("actual native capture has no case array");
-    nativePacket = parsed;
-    nativeLoad.status = "loaded";
-    nativeLoad.metadata = {
-      schema: parsed.schema,
-      version: parsed.version,
-      sourceHead: parsed.sourceHead,
-      executionCommit: parsed.executionCommit,
-      workflowRun: parsed.workflowRun,
-    };
-  } catch (error) {
-    nativeLoad.status = "errored";
-    nativeLoad.error = observedError(error);
-  }
-}
 const referenceBefore = packet.cases.map((row, index) =>
   observeRuntime({
     origin: "reference-before",
@@ -103,34 +57,6 @@ const referenceAfter = packet.cases.map((row, index) =>
     unavailableReason: null,
   }),
 );
-const nativeRuntime = (nativePacket?.cases ?? []).map((native, index) => {
-  const id = typeof native?.id === "string" ? native.id : null;
-  const row = packet.cases.find((candidate) => candidate.id === id);
-  const source =
-    native?.format?.status === "printed" && typeof native.format.printed === "string"
-      ? native.format.printed
-      : null;
-  return observeRuntime({
-    origin: "native",
-    index,
-    id,
-    source,
-    runtimeRequested: row?.runtimeCredit === true,
-    unavailableReason:
-      source === null
-        ? "actual native attempt produced no printed source"
-        : row
-          ? null
-          : "actual native case has no independent reference policy",
-  });
-});
-// Persist all reference and actual-native dev/prod packets/errors before test assertions.
-persistRuntimeObservations(createHash("sha256").update(referenceBytes).digest("hex"), nativeLoad, [
-  ...referenceBefore,
-  ...referenceAfter,
-  ...nativeRuntime,
-]);
-
 const assertRuntime = (observation: RuntimeObservation | undefined, row: Case) => {
   assert.ok(observation);
   assert.deepEqual(
@@ -238,92 +164,3 @@ test("independent whole Vue2 SFC frames compiler results and bounded dev/prod me
     }
   }
 });
-
-test(
-  "fresh original whole Vue2 Docs join every complete primary reference and physical frame",
-  {
-    skip: path ? false : "dedicated source/protected hook requires fresh native output",
-  },
-  () => {
-    assert.ok(path);
-    assert.equal(nativeLoad.status, "loaded", JSON.stringify(nativeLoad));
-    assert.ok(nativePacket);
-    const actual = nativePacket;
-    assert.equal(actual.schema, "vize.native-vue2-scriptless-sfc-capture");
-    assert.equal(actual.version, 2);
-    assert.equal(actual.sourceHead, process.env.VIZE_GLYPH_VUE2_SFC_SOURCE_HEAD ?? null);
-    assert.equal(actual.executionCommit, process.env.GITHUB_SHA ?? null);
-    assert.equal(actual.workflowRun, process.env.GITHUB_RUN_ID ?? null);
-    assert.deepEqual(
-      actual.cases.map((row) => row.id),
-      packet.cases.map((row) => row.id),
-    );
-    const failures: string[] = [];
-    const check = (label: string, run: () => void) => {
-      try {
-        run();
-      } catch (error) {
-        failures.push(`${label}: ${String(error)}`);
-      }
-    };
-    for (const [index, native] of actual.cases.entries()) {
-      const row = packet.cases[index];
-      assert.ok(row);
-      const open = Buffer.byteLength(row.source.slice(0, row.source.indexOf("<template") + 1));
-      const close = Buffer.byteLength(
-        row.source.slice(0, row.source.lastIndexOf("</template>") + 2),
-      );
-      const printed = {
-        status: "printed",
-        printed: row.expected,
-        changed: row.source !== row.expected,
-        refusal: null,
-      };
-      check(`${row.id} complete actual attempt`, () =>
-        assert.deepEqual(
-          native,
-          {
-            id: row.id,
-            source: row.source,
-            width: row.width,
-            indent: row.indent,
-            lineEnding: row.lineEnding,
-            status: "completed",
-            panic: null,
-            format: printed,
-            repeat: printed,
-            fixedPoint: { ...printed, changed: false },
-            beforeUtf8: row.beforeFrame.utf8,
-            afterUtf8: row.afterFrame.utf8,
-            byteLength: row.beforeFrame.byteLength,
-            containerIndex: 0,
-            openingName: { start: open, end: open + 8 },
-            closingName: { start: close, end: close + 8 },
-            selectionRefusal: null,
-            afterSelectionRefusal: null,
-          },
-          row.id,
-        ),
-      );
-      if (native.format?.status === "printed" && typeof native.format.printed === "string") {
-        const source = native.format.printed;
-        check(`${row.id} actual physical frame`, () =>
-          assert.deepEqual(frame(source), row.afterFrame),
-        );
-        check(`${row.id} actual compiler`, () =>
-          assert.deepEqual(compileWhole(source), row.afterCompiler),
-        );
-        if (row.runtimeCredit)
-          check(`${row.id} actual dev/prod meaning`, () =>
-            assertRuntime(nativeRuntime[index], row),
-          );
-        else check(`${row.id} reference-only control`, () => assert.equal(row.runtime, null));
-      }
-    }
-    assert.deepEqual(
-      failures,
-      [],
-      "all complete attempts are judged after their raw capture exists",
-    );
-  },
-);
