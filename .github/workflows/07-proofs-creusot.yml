@@ -289,7 +289,13 @@ jobs:
 
           def store_closure():
               paths=sorted(set(command('nix-store','--query','--requisites',ROOT_OUT).splitlines()))
-              return records([{'path':p,'narHash':command('nix-store','--query','--hash',p)} for p in paths])
+              result=[]
+              for path in paths:
+                  registered=command('nix-store','--query','--hash',path)
+                  physical='sha256:'+command('nix-hash','--type','sha256','--base32',path)
+                  assert physical==registered,'physical runtime NAR differs from registered content: '+path
+                  result.append({'path':path,'narHash':physical})
+              return records(result)
 
           def main():
               operation=os.environ['TOOLCHAIN_OPERATION']
@@ -318,8 +324,7 @@ jobs:
               assert command('nix','eval','--raw',attr+'.drvPath')==ROOT_DRV
               assert command('nix','eval','--raw',attr+'.outPath')==ROOT_OUT
               if operation=='create':assert os.path.realpath(Path(os.environ['RUNNER_TEMP'])/'creusot')==ROOT_OUT
-              # Check physical cached bytes; never repair a mismatching cache in place.
-              subprocess.run(['nix-store','--verify','--check-contents'],check=True)
+              # Hash every physical runtime NAR; never repair a mismatching cache in place.
               actual=store_closure()
               if operation=='create':
                   manifest={'schema':'vize.creusot.toolchain-prerequisite','version':1,'role':'build-only','proofReplayed':False,'context':context,'rootDerivation':ROOT_DRV,'toolchainRoot':ROOT_OUT,'sourceReceiptSha256':receipt_sha,'closureSha256':digest(canonical(actual)),'closure':actual}
@@ -422,7 +427,13 @@ jobs:
 
           def store_closure():
               paths=sorted(set(command('nix-store','--query','--requisites',ROOT_OUT).splitlines()))
-              return records([{'path':p,'narHash':command('nix-store','--query','--hash',p)} for p in paths])
+              result=[]
+              for path in paths:
+                  registered=command('nix-store','--query','--hash',path)
+                  physical='sha256:'+command('nix-hash','--type','sha256','--base32',path)
+                  assert physical==registered,'physical runtime NAR differs from registered content: '+path
+                  result.append({'path':path,'narHash':physical})
+              return records(result)
 
           def main():
               operation=os.environ['TOOLCHAIN_OPERATION']
@@ -451,8 +462,7 @@ jobs:
               assert command('nix','eval','--raw',attr+'.drvPath')==ROOT_DRV
               assert command('nix','eval','--raw',attr+'.outPath')==ROOT_OUT
               if operation=='create':assert os.path.realpath(Path(os.environ['RUNNER_TEMP'])/'creusot')==ROOT_OUT
-              # Check physical cached bytes; never repair a mismatching cache in place.
-              subprocess.run(['nix-store','--verify','--check-contents'],check=True)
+              # Hash every physical runtime NAR; never repair a mismatching cache in place.
               actual=store_closure()
               if operation=='create':
                   manifest={'schema':'vize.creusot.toolchain-prerequisite','version':1,'role':'build-only','proofReplayed':False,'context':context,'rootDerivation':ROOT_DRV,'toolchainRoot':ROOT_OUT,'sourceReceiptSha256':receipt_sha,'closureSha256':digest(canonical(actual)),'closure':actual}
