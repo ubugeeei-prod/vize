@@ -1412,6 +1412,26 @@ severity: error
 category: ecosystem
 autofix: no
 docs: docs/content/rules/reference/ecosystem-router-link-require-to.md
+=== ecosystem/tailwind-no-conflicting-classes
+ecosystem/tailwind-no-conflicting-classes · lint rule
+Disallow Tailwind CSS classes that override each other in one class list
+
+tier: exact
+domain: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+severity: warning
+category: ecosystem
+autofix: no
+docs: docs/content/rules/reference/ecosystem-tailwind-no-conflicting-classes.md
+
+invalid:
+  <template>
+    <div class="p-2 text-sm p-4">Tailwind</div>
+  </template>
+
+valid:
+  <template>
+    <div class="p-4 text-sm">Tailwind</div>
+  </template>
 === ecosystem/tailwind-no-duplicate-classes
 ecosystem/tailwind-no-duplicate-classes · lint rule
 Disallow duplicate classes in Tailwind CSS class lists
@@ -1431,6 +1451,26 @@ invalid:
 valid:
   <template>
     <div :class="cn('flex p-2', active && 'font-bold')">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-no-unknown-classes
+ecosystem/tailwind-no-unknown-classes · lint rule
+Disallow classes that Tailwind CSS does not generate
+
+tier: exact
+domain: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+severity: warning
+category: ecosystem
+autofix: no
+docs: docs/content/rules/reference/ecosystem-tailwind-no-unknown-classes.md
+
+invalid:
+  <template>
+    <div class="flex rounded-wer">Tailwind</div>
+  </template>
+
+valid:
+  <template>
+    <div class="flex rounded-lg">Tailwind</div>
   </template>
 === ecosystem/tailwind-no-unnecessary-whitespace
 ecosystem/tailwind-no-unnecessary-whitespace · lint rule

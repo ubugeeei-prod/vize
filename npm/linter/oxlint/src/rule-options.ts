@@ -189,6 +189,7 @@ export function getRuleOptions(
     case "vue/valid-v-on":
     case "vue/valid-v-slot":
     case "musea/prefer-design-tokens":
+    case "ecosystem/tailwind-no-unknown-classes":
       if (isRecord(firstOption)) return cliRuleOptions(ruleName, firstOption);
       break;
   }

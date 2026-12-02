@@ -1,6 +1,6 @@
 import type { Context } from "@oxlint/plugins";
 
-import type { HelpLevel, PatinaPreset, PatinaSettings } from "./model.js";
+import type { HelpLevel, PatinaPreset, PatinaSettings, TailwindSettings } from "./model.js";
 import { parseRuleSelection } from "./rule-selection.js";
 export { isPatinaFile } from "./file-kinds.js";
 
@@ -31,6 +31,7 @@ interface SettingsCacheEntry {
   readonly typeAware: unknown;
   readonly corsaPath: unknown;
   readonly rules: unknown;
+  readonly tailwind: unknown;
   readonly resolved: PatinaSettings;
 }
 
@@ -58,6 +59,7 @@ export function parseVizeSettings(vize: unknown): PatinaSettings {
   const typeAware = vizeRecord.typeAware;
   const corsaPath = vizeRecord.corsaPath;
   const rules = vizeRecord.rules;
+  const tailwind = vizeRecord.tailwind;
   const cached = settingsCache.get(vize);
   if (
     cached !== undefined &&
@@ -67,7 +69,8 @@ export function parseVizeSettings(vize: unknown): PatinaSettings {
     cached.showHelp === showHelp &&
     cached.typeAware === typeAware &&
     cached.corsaPath === corsaPath &&
-    cached.rules === rules
+    cached.rules === rules &&
+    cached.tailwind === tailwind
   ) {
     return cached.resolved;
   }
@@ -75,6 +78,11 @@ export function parseVizeSettings(vize: unknown): PatinaSettings {
 
   if (Array.isArray(rules) || (typeof rules === "object" && rules !== null)) {
     resolved.rules = rules as NonNullable<PatinaSettings["rules"]>;
+  }
+
+  const tailwindSettings = parseTailwindSettings(tailwind);
+  if (tailwindSettings) {
+    resolved.tailwind = tailwindSettings;
   }
 
   if (typeof locale === "string") {
@@ -110,6 +118,7 @@ export function parseVizeSettings(vize: unknown): PatinaSettings {
     typeAware,
     corsaPath,
     rules,
+    tailwind,
     resolved,
   });
   return resolved;
@@ -138,11 +147,35 @@ export function getCacheKey(
     settings.typeAware ? "type-aware" : "",
     settings.corsaPath ?? "",
     selection?.cacheKey,
+    settings.tailwind ?? null,
   ]);
 }
 
 export function isTypeAwareRuleName(ruleName: string): boolean {
   return ruleName.startsWith(TYPE_AWARE_RULE_PREFIX);
+}
+
+/** Keep only the `entry` and `callees` shapes the native settings accept. */
+function parseTailwindSettings(value: unknown): TailwindSettings | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  const record = value as Record<string, unknown>;
+  const settings: TailwindSettings = {};
+  if (typeof record.entry === "string") {
+    settings.entry = record.entry;
+  } else if (
+    typeof record.entry === "object" &&
+    record.entry !== null &&
+    !Array.isArray(record.entry)
+  ) {
+    const globs = Object.entries(record.entry).filter(
+      (pair): pair is [string, string] => typeof pair[1] === "string",
+    );
+    settings.entry = Object.fromEntries(globs);
+  }
+  if (Array.isArray(record.callees)) {
+    settings.callees = record.callees.filter((name): name is string => typeof name === "string");
+  }
+  return settings;
 }
 
 function normalizePreset(value: string): PatinaPreset | undefined {

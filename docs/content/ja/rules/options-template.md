@@ -229,3 +229,38 @@ export default defineConfig({}).withVue({
   <div v-html="sanitizedBody" />
 </template>
 ```
+
+## Tailwind CSS（`linter.tailwind`）
+
+`ecosystem/tailwind-*` のルールは、テンプレートにあるすべてのクラスリストを読みます。対象は `class`、`:class` の文字列・テンプレートリテラル・オブジェクトのキー・配列の要素、そして任意の `v-bind` 式の中にあるクラス用ヘルパー呼び出しの文字列引数です。`linter.tailwind` には、これらのルールが共有する設定を書きます。
+
+| 設定 | 既定 | 意味 |
+| --- | --- | --- |
+| `entry` | なし | Tailwind v4 の CSS エントリー（`@import "tailwindcss"` を書いたファイル）です。相対パスは、lint するファイルのディレクトリから上にたどって探します。ファイルの glob からエントリーへのマップを書くと、モノレポのアプリごとに別のエントリーを使えます。最初に一致した glob が使われます。 |
+| `callees` | `cc`、`clb`、`clsx`、`cn`、`cnb`、`ctl`、`cva`、`cx`、`dcnb`、`objstr`、`tv`、`twJoin`、`twMerge` | 引数がクラスリストになるヘルパー関数です。指定したリストが組み込みの名前を置き換えます。 |
+
+`ecosystem/tailwind-no-unknown-classes` と `ecosystem/tailwind-no-conflicting-classes` は、プロジェクトの `tailwindcss` と `@tailwindcss/node`（`@tailwindcss/vite`、`@tailwindcss/postcss`、`@tailwindcss/cli` と一緒に入ります）を通して、エントリーに対応する Tailwind 自身のデザインシステムに問い合わせます。テーマの値、`@utility`、`@custom-variant`、プラグインもすべて反映されます。Vize は実行ごとに Node.js を 1 回だけ起動し（`PATH` 上の `node` の代わりに `VIZE_NODE` を指定できます）、エントリーは 1 回だけ読み込み、各クラスは 1 回だけ問い合わせます。`entry` を設定しないと、この 2 つのルールは何もチェックしません。Tailwind を読み込めないとき（エントリーのファイルがない、Tailwind が入っていない、Tailwind v3 のとき）は、最初に該当したファイルに通知を 1 回だけ出し、この 2 つのルールはチェックを行いません。ほかの Tailwind ルールはそのまま動きます。
+
+`ecosystem/tailwind-no-unknown-classes` は `{ ignore: string[] }` も受け付けます。ほかの CSS が定義するクラスを正規表現で指定します。コンポーネント自身の `<style>` が選択しているクラスと、`group`・`peer` のマーカーは報告しません。
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    rules: {
+      "ecosystem/tailwind-no-unknown-classes": "warn",
+      "ecosystem/tailwind-no-conflicting-classes": "warn",
+    },
+    tailwind: {
+      entry: { "apps/web/**": "apps/web/src/app.css", "apps/admin/**": "apps/admin/src/main.css" },
+      callees: ["cn", "cva"],
+    },
+    ruleOptions: {
+      "ecosystem/tailwind-no-unknown-classes": { ignore: ["^js-"] },
+    },
+  },
+});
+```
+
+Oxlint では、同じオブジェクトを `settings.vize.tailwind` に書きます。

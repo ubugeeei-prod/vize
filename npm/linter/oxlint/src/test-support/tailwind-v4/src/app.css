@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #0ea5e9;
+  --spacing-gutter: 1.5rem;
+}
+
+@utility tab-4 {
+  tab-size: 4;
+}
+
+@custom-variant theme-midnight (&:where([data-theme="midnight"] *));

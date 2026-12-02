@@ -60,4 +60,7 @@ pub use model::{
     NoDuplicateAttributesOptions, NoLoneTemplateOptions, NoMultipleTemplateRootOptions,
     NoStaticInlineStylesOptions, NoUnusedComponentsOptions, NoVHtmlOptions, TemplateRuleOptions,
 };
+pub use model::{
+    TailwindEntry, TailwindRuleOptions, TailwindSettings, TailwindUnknownClassesOptions,
+};
 pub use normalize::normalize_public_config_value;

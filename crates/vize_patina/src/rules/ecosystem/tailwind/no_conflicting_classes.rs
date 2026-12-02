@@ -1,0 +1,161 @@
+//! ecosystem/tailwind-no-conflicting-classes
+//!
+//! Report a class that overrides an earlier class of the same class list,
+//! such as `p-4` after `p-2`. Two classes conflict when Tailwind generates
+//! the same properties for them under the same variants, so `p-2 hover:p-4`
+//! and `p-2 px-4` do not conflict. The answer comes from the design system of
+//! the project's Tailwind v4 CSS entry (`linter.tailwind.entry`).
+//!
+//! Only classes written together in one value are compared: a `:class`
+//! branch that replaces a static class on purpose is not a conflict.
+//!
+//! ## Examples
+//!
+//! ### Invalid
+//! ```vue
+//! <template>
+//!   <div class="p-2 text-sm p-4">Tailwind</div>
+//! </template>
+//! ```
+//!
+//! ### Valid
+//! ```vue
+//! <template>
+//!   <div class="p-4 text-sm">Tailwind</div>
+//! </template>
+//! ```
+
+use super::document;
+use super::settings::TailwindConfig;
+use crate::context::LintContext;
+use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::ir::TemplateSyntax;
+use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
+use crate::rule::{Rule, RuleCategory, RuleHooks, RuleMeta};
+use vize_l0::{FxHashMap, String, cstr};
+use vize_relief::RootNode;
+
+pub(super) static META: RuleMeta = RuleMeta {
+    name: "ecosystem/tailwind-no-conflicting-classes",
+    description: "Disallow Tailwind CSS classes that override each other in one class list",
+    category: RuleCategory::Ecosystem,
+    fixable: false,
+    default_severity: Severity::Warning,
+};
+
+const HELP: &str = "Both classes set the same properties under the same variants, so only one of them takes effect. Keep the one you mean.";
+
+/// Implements the `ecosystem/tailwind-no-conflicting-classes` lint rule.
+#[derive(Default)]
+pub struct TailwindNoConflictingClasses {
+    config: TailwindConfig,
+}
+
+impl TailwindNoConflictingClasses {
+    pub(super) fn configured(config: TailwindConfig) -> Self {
+        Self { config }
+    }
+
+    fn check(&self, ctx: &mut LintContext<'_>, document: &MarkupDocument<'_>) {
+        if !document.is_template() {
+            return;
+        }
+        let source = ctx.source;
+        let lists = document::class_lists(source, document, &self.config);
+        let Some(facts) = document::facts(ctx, &self.config, &lists, false) else {
+            return;
+        };
+        for list in &lists {
+            let mut earlier = FxHashMap::<&str, &str>::default();
+            for (start, class) in list.complete_classes() {
+                let Some(signature) = facts
+                    .get(class)
+                    .and_then(|facts| facts.signature.as_deref())
+                else {
+                    continue;
+                };
+                match earlier.get(signature) {
+                    Some(&first) if first != class => {
+                        let range = list.range(start, start + class.len());
+                        let properties = properties(signature);
+                        let mut diagnostic = LintDiagnostic::warn(
+                            ctx.current_rule,
+                            cstr!("`{class}` overrides `{first}`: both set {properties}"),
+                            range.start,
+                            range.end,
+                        );
+                        if let Some(help) = ctx.help_level().process(HELP) {
+                            diagnostic = diagnostic.with_help(help);
+                        }
+                        ctx.report(diagnostic);
+                    }
+                    Some(_) => {}
+                    None => {
+                        earlier.insert(signature, class);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The properties a signature names, without Tailwind's internal custom
+/// properties when it names others too.
+fn properties(signature: &str) -> String {
+    let mut names = Vec::new();
+    for part in signature.split('\u{3}') {
+        if let Some((_, property)) = part.rsplit_once('\u{1}')
+            && !names.contains(&property)
+        {
+            names.push(property);
+        }
+    }
+    if names.iter().any(|name| !name.starts_with("--")) {
+        names.retain(|name| !name.starts_with("--"));
+    }
+    let mut joined = String::default();
+    for (index, name) in names.iter().enumerate() {
+        if index > 0 {
+            joined.push_str(", ");
+        }
+        joined.push('`');
+        joined.push_str(name);
+        joined.push('`');
+    }
+    joined
+}
+
+impl MarkupRule for TailwindNoConflictingClasses {
+    fn name(&self) -> &'static str {
+        META.name
+    }
+
+    fn traversal(&self) -> MarkupTraversal {
+        MarkupTraversal::Document
+    }
+
+    fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {
+        self.check(ctx.lint(), document);
+    }
+}
+
+impl Rule for TailwindNoConflictingClasses {
+    fn meta(&self) -> &'static RuleMeta {
+        &META
+    }
+
+    fn template_hooks(&self) -> RuleHooks {
+        RuleHooks::TEMPLATE
+    }
+
+    fn as_markup_rule(&self) -> Option<&dyn MarkupRule> {
+        Some(self)
+    }
+
+    fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
+        self.check(ctx, &MarkupDocument::new(root, TemplateSyntax::Vue));
+    }
+}
+
+#[cfg(test)]
+mod tests;

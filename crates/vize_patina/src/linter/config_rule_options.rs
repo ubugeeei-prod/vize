@@ -22,6 +22,7 @@ impl Linter {
             .with_restricted_globals(options.restricted_globals())
             .with_restricted_members(options.restricted_members())
             .with_musea_design_tokens(options.musea_design_tokens());
+        crate::rules::ecosystem::tailwind::configure(&mut self.registry, options.tailwind());
         if let Some(globals) = options.component_registration_globals() {
             self = self.with_component_registration_options(
                 globals.to_vec(),

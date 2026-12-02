@@ -4,6 +4,7 @@ module vize.jsonschema.ConfigArtifactDefinitions
 import "@json_schema/JsonSchema.pkl"
 
 import "LintRuleOptionsSchemaDefinitions.pkl"
+import "TailwindSchemaDefinitions.pkl"
 import "TemplateRuleOptions.pkl"
 
 experimentalsConfigDef: JsonSchema = new JsonSchema {
@@ -343,5 +344,6 @@ definePropsDestructuringOptionsDef: JsonSchema =
 lintRuleOptionsDef: JsonSchema = (LintRuleOptionsSchemaDefinitions.lintRuleOptionsDef) {
   properties {
     ...TemplateRuleOptions.properties
+    ...TailwindSchemaDefinitions.ruleOptionProperties
   }
 }

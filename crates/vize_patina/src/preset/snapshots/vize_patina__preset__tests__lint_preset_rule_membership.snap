@@ -1004,6 +1004,8 @@ expression: "serde_json::to_string_pretty(&snapshot).unwrap()"
     "ecosystem/nuxt-prefer-nuxt-link",
     "ecosystem/tailwind-no-unnecessary-whitespace",
     "ecosystem/tailwind-no-duplicate-classes",
+    "ecosystem/tailwind-no-unknown-classes",
+    "ecosystem/tailwind-no-conflicting-classes",
     "petite-vue/no-unsupported-directive",
     "petite-vue/valid-v-effect",
     "petite-vue/valid-v-scope",

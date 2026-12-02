@@ -1,6 +1,7 @@
 /// JSON Schema for native linter configuration.
 module vize.jsonschema.LinterSchemaDefinitions
 import "@json_schema/JsonSchema.pkl"
+import "TailwindSchemaDefinitions.pkl"
 local ruleSeverityEnum: JsonSchema = new JsonSchema {
   type = "string"
   enum = new Listing { "off"; "warn"; "error" }
@@ -64,6 +65,7 @@ linterConfigDef: JsonSchema = new JsonSchema {
     ["ruleOptions"] = new JsonSchema {
       `$ref` = "#/definitions/LintRuleOptions"
     }
+    ["tailwind"] = TailwindSchemaDefinitions.settingsDef
     ["categories"] = new JsonSchema {
       type = "object"
       description = "Category-level severity overrides"

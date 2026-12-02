@@ -129,6 +129,13 @@ export interface PatinaSettings {
   corsaPath?: string;
   /** Rules to evaluate together. Oxlint's own rules still control reporting. */
   rules?: readonly string[] | Record<string, unknown>;
+  /** `linter.tailwind`: the Tailwind CSS entry and class helper names. */
+  tailwind?: TailwindSettings;
+}
+
+export interface TailwindSettings {
+  entry?: string | Record<string, string>;
+  callees?: string[];
 }
 
 export interface PatinaRuleOptions {
@@ -218,6 +225,9 @@ export interface VizeRuleOptions {
   "vue/block-lang"?: import("./block-limit-options.js").BlockLangRuleOptions;
   "max-lines"?: import("./block-limit-options.js").MaxLinesRuleOptions;
   "vue/max-lines-per-block"?: import("./block-limit-options.js").MaxLinesPerBlockRuleOptions;
+  "ecosystem/tailwind-no-unknown-classes"?: { ignore?: string[] };
+  /** `settings.vize.tailwind`, carried with the rule options. */
+  tailwind?: TailwindSettings;
 }
 
 export interface LineColumn {

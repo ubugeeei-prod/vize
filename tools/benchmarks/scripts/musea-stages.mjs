@@ -152,11 +152,16 @@ async function startPlugin(museaEntry, workDir) {
   return configured;
 }
 
-function virtualIdsFor(plugin, files) {
+/**
+ * The published entry defers its runtime, so its hooks return promises, as
+ * Vite allows. Await every hook the way Vite does; a sync hook awaits to its
+ * own value.
+ */
+async function virtualIdsFor(plugin, files) {
   const resolveId = hookOf(plugin, "resolveId");
   const ids = ["\0musea-gallery", "\0musea-manifest"];
   for (const file of files) {
-    const resolved = resolveId(file);
+    const resolved = await resolveId(file);
     if (resolved == null) {
       throw new Error(`musea-stages: plugin did not resolve ${file}`);
     }
@@ -190,15 +195,17 @@ function digestWholePlugin(output) {
   ]);
 }
 
-function loadAll(plugin, ids) {
+async function loadAll(plugin, ids) {
   const load = hookOf(plugin, "load");
-  return ids.map((id) => {
-    const code = load(id);
+  const modules = [];
+  for (const id of ids) {
+    const code = await load(id);
     if (code == null) {
       throw new Error(`musea-stages: plugin did not load ${id}`);
     }
-    return code;
-  });
+    modules.push(code);
+  }
+  return modules;
 }
 
 async function transformAll({ plugin, postTransforms }, ids, modules) {
@@ -268,8 +275,8 @@ export function createMuseaStages({ artifacts, workDir, files }) {
       },
       run: async () => runBuildStart(buildStartStage),
       observe: async () => {
-        const ids = virtualIdsFor(buildStartStage, files);
-        return digestOf(loadAll(buildStartStage, ids));
+        const ids = await virtualIdsFor(buildStartStage, files);
+        return digestOf(await loadAll(buildStartStage, ids));
       },
     },
     {
@@ -279,7 +286,7 @@ export function createMuseaStages({ artifacts, workDir, files }) {
       unitLabel: "art files",
       prepare: async () => {
         const { plugin } = await startPlugin(museaEntry, workDir);
-        loadStage = { plugin, ids: virtualIdsFor(plugin, files) };
+        loadStage = { plugin, ids: await virtualIdsFor(plugin, files) };
       },
       run: async () => loadAll(loadStage.plugin, loadStage.ids),
       observe: async (modules) => digestOf(modules),
@@ -291,8 +298,8 @@ export function createMuseaStages({ artifacts, workDir, files }) {
       unitLabel: "art files",
       prepare: async () => {
         const configured = await startPlugin(museaEntry, workDir);
-        const ids = virtualIdsFor(configured.plugin, files);
-        transformStage = { configured, ids, modules: loadAll(configured.plugin, ids) };
+        const ids = await virtualIdsFor(configured.plugin, files);
+        transformStage = { configured, ids, modules: await loadAll(configured.plugin, ids) };
       },
       run: async () =>
         transformAll(transformStage.configured, transformStage.ids, transformStage.modules),
@@ -320,7 +327,7 @@ export function createMuseaStages({ artifacts, workDir, files }) {
         const resolved = new Set();
         for (let file = 0; file < files.length; file += 1) {
           for (const id of NUXT_VIRTUAL_IDS) {
-            const virtualId = resolveId(id);
+            const virtualId = await resolveId(id);
             if (virtualId != null) {
               if (typeof virtualId !== "string") {
                 throw new Error(`musea-stages: musea-nuxt resolved ${id} to a non-string id`);
@@ -329,13 +336,15 @@ export function createMuseaStages({ artifacts, workDir, files }) {
             }
           }
         }
-        return [...resolved].sort(byCodeUnit).map((id) => {
-          const code = load(id);
+        const modules = [];
+        for (const id of [...resolved].sort(byCodeUnit)) {
+          const code = await load(id);
           if (code == null) {
             throw new Error(`musea-stages: musea-nuxt did not load ${id}`);
           }
-          return code;
-        });
+          modules.push(code);
+        }
+        return modules;
       },
       observe: async (modules) => digestOf(modules),
     },
@@ -350,8 +359,8 @@ export function createMuseaStages({ artifacts, workDir, files }) {
         const optionsReturned = await runOptions(configured);
         await runBuildStart(configured.plugin);
         const plugin = configured.plugin;
-        const ids = virtualIdsFor(plugin, files);
-        const modules = loadAll(plugin, ids);
+        const ids = await virtualIdsFor(plugin, files);
+        const modules = await loadAll(plugin, ids);
         const transformed = await transformAll(configured, ids, modules);
         return {
           rollupOptions: configured.rollupOptions,

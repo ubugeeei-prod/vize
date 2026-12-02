@@ -34,10 +34,20 @@ export const chineseRules1: Record<string, readonly [string, string, string]> = 
     "嵌套 RouterLink 没有 `to` 目标，不能依赖根节点的属性透传。",
     '`to="/settings"` 显式提供嵌套链接目标。',
   ],
+  "ecosystem/tailwind-no-conflicting-classes": [
+    "禁止在同一类列表中出现相互覆盖的 Tailwind CSS 类",
+    "后面的 p-4 覆盖了 p-2，因为两者都设置 padding。",
+    "只保留一个 padding 类，并与字号类搭配。",
+  ],
   "ecosystem/tailwind-no-duplicate-classes": [
     "禁止 Tailwind CSS 类列表中出现重复的类",
     "传给 cn() 的列表重复了 flex 类。",
     "列表中的每个类只出现一次。",
+  ],
+  "ecosystem/tailwind-no-unknown-classes": [
+    "禁止使用 Tailwind CSS 不会生成的类",
+    "rounded-wer 是拼写错误，Tailwind 不会为它生成 CSS。",
+    "rounded-lg 是 Tailwind 设计系统会生成的类。",
   ],
   "ecosystem/tailwind-no-unnecessary-whitespace": [
     "禁止 Tailwind CSS 类列表中出现多余的空白",

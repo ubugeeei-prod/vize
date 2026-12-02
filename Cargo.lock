@@ -5256,6 +5256,7 @@ dependencies = [
  "cssparser",
  "davinci_harness",
  "davinci_test_support",
+ "globset",
  "insta",
  "memchr",
  "oxc-miette 3.0.1",
@@ -5291,6 +5292,7 @@ dependencies = [
  "vize_lightningcss",
  "vize_oxc_parser",
  "vize_relief",
+ "which",
 ]
 
 [[package]]

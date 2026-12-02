@@ -154,7 +154,9 @@ This is triage of a class-registration gap, not a zero-FN claim.
 - `css/require-font-display`
 - `ecosystem/nuxt-prefer-nuxt-link`
 - `ecosystem/router-link-require-to`
+- `ecosystem/tailwind-no-conflicting-classes`
 - `ecosystem/tailwind-no-duplicate-classes`
+- `ecosystem/tailwind-no-unknown-classes`
 - `ecosystem/tailwind-no-unnecessary-whitespace`
 - `ecosystem/void-link-require-href`
 - `ecosystem/void-link-valid-method`

@@ -8,7 +8,7 @@
 mod i18n_no_missing_key;
 mod nuxt_prefer_nuxt_link;
 mod router_link_require_to;
-mod tailwind;
+pub(crate) mod tailwind;
 mod void_link_require_href;
 mod void_link_valid_method;
 mod vue_router_prefer_named_link;
@@ -18,7 +18,10 @@ use crate::rule::RuleRegistry;
 pub use i18n_no_missing_key::VueI18nNoMissingKey;
 pub use nuxt_prefer_nuxt_link::NuxtPreferNuxtLink;
 pub use router_link_require_to::RouterLinkRequireTo;
-pub use tailwind::{TailwindNoDuplicateClasses, TailwindNoUnnecessaryWhitespace};
+pub use tailwind::{
+    TailwindNoConflictingClasses, TailwindNoDuplicateClasses, TailwindNoUnknownClasses,
+    TailwindNoUnnecessaryWhitespace,
+};
 pub use void_link_require_href::VoidLinkRequireHref;
 pub use void_link_valid_method::VoidLinkValidMethod;
 pub use vue_router_prefer_named_link::VueRouterPreferNamedLink;
