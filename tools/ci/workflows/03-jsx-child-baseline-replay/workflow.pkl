@@ -1,0 +1,27 @@
+import "../../lib/Actions.pkl" as ci
+name = "JSX original child admission replay (one-off)"
+`run-name` = "JSX physical640 / original609 tree baseline ${{ github.run_id }}"
+on { push { branches = List("ci/jsx-child-baseline-replay-20261203") } }
+permissions { contents = "read"; actions = "read" }
+concurrency { group = "jsx-child-baseline-replay-${{ github.ref }}"; `cancel-in-progress` = false }
+jobs {
+  replay {
+    `runs-on` = "ubuntu-24.04"
+    `timeout-minutes` = 15
+    steps = new Listing {
+      ci.command("Initialize preserved evidence", #"""
+        mkdir -p "$RUNNER_TEMP/jsx-child-baseline-replay"
+        """#)
+      new Dynamic { uses = ci.checkout; with { ref = "${{ github.sha }}"; `persist-credentials` = false } }
+      new Dynamic { uses = ci.checkout; with { ref = "640a99f5625fd56886aaf2234baeb5db380372ce"; path = "baseline-source"; `fetch-depth` = 2; `persist-credentials` = false } }
+      new Dynamic { uses = ci.setupNode; with { `node-version` = "24.14.0"; `package-manager-cache` = false } }
+      ci.command("Require exact receipt and census controls", "node --test tools/ci/workflows/03-jsx-child-baseline-replay/scripts/contract.test.ts")
+      new Dynamic {
+        name = "Replay only the authenticated existing image; no build or retry"
+        run = "node tools/ci/workflows/03-jsx-child-baseline-replay/scripts/replay.ts"
+        env { BASELINE_REPLAY_GITHUB_TOKEN = "${{ github.token }}"; BASELINE_REPLAY_PLAN_SHA256 = "3a0ef8c8d5ea869c0a7837ab61eecf1169d7db5994ca1734632ae3bfb70de89a" }
+      }
+      new Dynamic { `if` = "always()"; uses = ci.uploadArtifact; with { name = "jsx-original-child-baseline-${{ github.run_id }}"; path = "${{ runner.temp }}/jsx-child-baseline-replay/"; `include-hidden-files` = true; `if-no-files-found` = "error"; `retention-days` = 30; `compression-level` = 0 } }
+    }
+  }
+}

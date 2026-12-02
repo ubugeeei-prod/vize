@@ -1,0 +1,49 @@
+name: JSX original child admission replay (one-off)
+run-name: JSX physical640 / original609 tree baseline ${{ github.run_id }}
+'on':
+  push:
+    branches:
+    - ci/jsx-child-baseline-replay-20261203
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: jsx-child-baseline-replay-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+    - name: Initialize preserved evidence
+      run: mkdir -p "$RUNNER_TEMP/jsx-child-baseline-replay"
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      with:
+        ref: 640a99f5625fd56886aaf2234baeb5db380372ce
+        path: baseline-source
+        fetch-depth: 2
+        persist-credentials: false
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      with:
+        node-version: 24.14.0
+        package-manager-cache: false
+    - name: Require exact receipt and census controls
+      run: node --test tools/ci/workflows/03-jsx-child-baseline-replay/scripts/contract.test.ts
+    - name: Replay only the authenticated existing image; no build or retry
+      run: node tools/ci/workflows/03-jsx-child-baseline-replay/scripts/replay.ts
+      env:
+        BASELINE_REPLAY_GITHUB_TOKEN: ${{ github.token }}
+        BASELINE_REPLAY_PLAN_SHA256: 3a0ef8c8d5ea869c0a7837ab61eecf1169d7db5994ca1734632ae3bfb70de89a
+    - if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: jsx-original-child-baseline-${{ github.run_id }}
+        path: ${{ runner.temp }}/jsx-child-baseline-replay/
+        include-hidden-files: true
+        if-no-files-found: error
+        retention-days: 30
+        compression-level: 0

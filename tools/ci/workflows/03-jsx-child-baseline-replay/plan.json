@@ -1,0 +1,90 @@
+{
+  "physicalRef": "640a99f5625fd56886aaf2234baeb5db380372ce",
+  "originalRef": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "sourceTree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+  "artifactId": 15640147428,
+  "producerRun": 46939850568,
+  "producerJob": 143671709860,
+  "archiveBytes": 103040220,
+  "archiveSha256": "d0a47ab69331392bef88062f80cf81799ec7cfdf44b768f0b436fe23968d6286",
+  "receiptSha256": "cdae663b72036bb0feaec901714768e5ad66ab7ad798779072e24cd8579ece1e",
+  "receipt": {
+    "source": {
+      "head": "640a99f5625fd56886aaf2234baeb5db380372ce",
+      "tree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+      "workingDiff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cargoLock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "pnpmLock": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d",
+      "vitrineSourceTree": "c5b294102b4686ef7e6f9852cff6f97ad14c6612",
+      "glyphSourceTree": "981bb423c81def32c57f533b4c706423af7b82d3"
+    },
+    "command": [
+      "pnpm",
+      "exec",
+      "napi",
+      "build",
+      "--platform",
+      "--manifest-path",
+      "../../crates/vize_vitrine/Cargo.toml",
+      "-p",
+      "vize_vitrine",
+      "--features",
+      "napi,legacy",
+      "--output-dir",
+      "/home/runner/_work/vize/vize/npm/native/.artifacts/native",
+      "--no-js",
+      "--",
+      "--message-format=json-render-diagnostics",
+      "--locked",
+      "--config",
+      "profile.dev.debug=\"line-tables-only\""
+    ],
+    "imageSha256": "de3103fd521ca5b39176eb4045b2d66bf0e7f5d45f8d29277eef7eb0aff1641d",
+    "token": "91bbf8d1ca6794b45950625ddede7fdf",
+    "environment": {
+      "before": {
+        "CARGO": "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+        "CARGO_TARGET_DIR": null,
+        "CARGO_BUILD_TARGET": null,
+        "CARGO_BUILD_JOBS": "12",
+        "RUSTFLAGS": null,
+        "CARGO_ENCODED_RUSTFLAGS": null,
+        "CC": null,
+        "CXX": null,
+        "SDKROOT": null
+      },
+      "after": {
+        "CARGO": "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+        "CARGO_TARGET_DIR": null,
+        "CARGO_BUILD_TARGET": null,
+        "CARGO_BUILD_JOBS": "12",
+        "RUSTFLAGS": null,
+        "CARGO_ENCODED_RUSTFLAGS": null,
+        "CC": null,
+        "CXX": null,
+        "SDKROOT": null
+      }
+    }
+  },
+  "locks": {
+    "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+    "crates/vize_incremental/providers/graph/Cargo.lock": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+    "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+    "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+    "pnpm-lock.yaml": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d"
+  },
+  "limits": {
+    "packets": 20,
+    "sources": 5,
+    "modes": ["native", "babel"],
+    "maps": [false, true],
+    "noRustBuild": true,
+    "apiUnavailableOptions": ["hoist_static", "cache_handlers"],
+    "runtimeSemanticsExecuted": false
+  },
+  "scripts": {
+    "contract.test.ts": "24b4a70e8e849c00eff3204dadf2d7f79aefa0e04531548f77cb5e025718bb17",
+    "contract.ts": "cb53cafa268626c78089920280c1a779b7681d1f9ddc030dd20d78ef227bd53c",
+    "replay.ts": "1692e9b01fc122a3d6eefa8de3caef35098252f184d5a5aa630cae063b05d644"
+  }
+}
