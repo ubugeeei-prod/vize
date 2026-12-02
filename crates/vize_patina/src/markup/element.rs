@@ -202,6 +202,13 @@ impl<'a> MarkupElement<'a> {
             MarkupElementInner::Authored { element, doc, .. } => {
                 super::authored::range(element, doc)
             }
+            // The wrapper already matched this surface element once; reuse
+            // its retained opening tag instead of searching the index again.
+            MarkupElementInner::L2 {
+                surface: Some(element),
+                doc,
+                ..
+            } => super::authored::range(element, doc),
             // An implicit table owner (`tbody` / `tr`) is zero-width at the
             // tag name of the row or cell that opened it, as the parser's
             // tree construction records it.
@@ -209,8 +216,10 @@ impl<'a> MarkupElement<'a> {
                 let at = op.span().start + 1;
                 ByteRange::new(at, at)
             }
-            MarkupElementInner::L2 { op, doc, .. } => doc.open_tag_range(op.span()),
-            MarkupElementInner::L2Carrier { span, doc, .. } => doc.open_tag_range(span),
+            MarkupElementInner::L2 { op, .. } => super::l2_range(op.span()),
+            MarkupElementInner::L2Carrier { element, doc, .. } => {
+                super::authored::range(element, doc)
+            }
         }
     }
 
