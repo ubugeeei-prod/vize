@@ -148,10 +148,9 @@ fn memo_compound_keys_keep_their_precedence() {
         );
         let code = assembled(&template);
         let decoded = key.replace("&amp;", "&");
-        assert!(
-            code.contains(&format!("_cached.key === ({decoded}) && _isMemoSame")),
-            "{code}"
-        );
+        assert_eq!(code, include_str!(
+            "../../../tests/_fixtures/differential/compiler/memo-compound-key-14313/l4.expected.txt"
+        ).replace("order.id ?? index", &decoded));
     }
 }
 

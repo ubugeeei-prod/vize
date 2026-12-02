@@ -8,22 +8,15 @@ use super::super::js::{escape_js_string, js_expr_source};
 use super::super::prefix::Site;
 use super::super::{EmitCx, EmitError};
 
-pub(super) fn memo_item_key_js<L: DomLinks>(
-    cx: &EmitCx<'_, L>,
+pub(super) fn emit_memo_key_compare<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     ops: &[Op<'_>],
-) -> Result<Option<String>, EmitError> {
-    match ops {
-        [Op::Element(element)] => dynamic_item_key_js(cx, &element.bindings, true),
-        [Op::Component(component)] => dynamic_item_key_js(cx, &component.bindings, true),
-        _ => Ok(None),
-    }
-}
-
-fn dynamic_item_key_js<L: DomLinks>(
-    cx: &EmitCx<'_, L>,
-    bindings: &[BindingOp<'_>],
-    memo_comparison: bool,
-) -> Result<Option<String>, EmitError> {
+) -> Result<(), EmitError> {
+    let bindings = match ops {
+        [Op::Element(element)] => &element.bindings,
+        [Op::Component(component)] => &component.bindings,
+        _ => return Ok(()),
+    };
     for binding in bindings {
         if let BindingOp::Bind(bind) = binding
             && crate::targets::dom::artifact::props_bind::is_key_bind_name(bind)
@@ -47,11 +40,34 @@ fn dynamic_item_key_js<L: DomLinks>(
                 ),
                 _ => false,
             };
-            return Ok(Some(if memo_comparison && !reference {
-                vize_l0::cstr!("({source})")
-            } else {
-                source
-            }));
+            cx.buf.push("_cached.key === ");
+            if !reference {
+                cx.buf.push("(");
+            }
+            cx.push_node_expr(source.as_str(), js.source, js.span);
+            if !reference {
+                cx.buf.push(")");
+            }
+            cx.buf.push(" && ");
+            return Ok(());
+        }
+    }
+    Ok(())
+}
+
+fn dynamic_item_key_js<L: DomLinks>(
+    cx: &EmitCx<'_, L>,
+    bindings: &[BindingOp<'_>],
+) -> Result<Option<String>, EmitError> {
+    for binding in bindings {
+        if let BindingOp::Bind(bind) = binding
+            && crate::targets::dom::artifact::props_bind::is_key_bind_name(bind)
+        {
+            let js = crate::targets::dom::artifact::props::js_value(bind)?;
+            if cx.prefixing() {
+                return Ok(Some(cx.prefixed_js(js, Site::Expression)?));
+            }
+            return Ok(Some(String::from(js_expr_source(js).as_str())));
         }
     }
     Ok(None)
@@ -86,7 +102,7 @@ pub(super) fn item_key_js<L: DomLinks>(
     attributes: &[Attribute<'_>],
     bindings: &[BindingOp<'_>],
 ) -> Result<Option<String>, EmitError> {
-    if let Some(key) = dynamic_item_key_js(cx, bindings, false)? {
+    if let Some(key) = dynamic_item_key_js(cx, bindings)? {
         return Ok(Some(key));
     }
     for attr in attributes {

@@ -1,0 +1,25 @@
+import { openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, createTextVNode as _createTextVNode, renderList as _renderList, isMemoSame as _isMemoSame } from "vue"
+
+
+export default {
+  __name: 'Layout',
+  props: {
+    orders: { type: Array, required: true }
+  },
+  setup(__props) {
+
+
+return (_ctx, _cache) => {
+  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(__props.orders, (order, index, ___, _cached) => {
+    const _memo = ([order.state])
+    if (_cached && _cached.el && _cached.key === (order.id ?? index) && _isMemoSame(_cached, _memo)) return _cached
+    const _item = (_openBlock(), _createElementBlock("p", { key: order.id ?? index }, [
+      _createTextVNode("x")
+    ]))
+    _item.memo = _memo
+    return _item
+  }, _cache, 0), 128 /* KEYED_FRAGMENT */))
+}
+}
+
+}
