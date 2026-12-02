@@ -1,10 +1,11 @@
 //! A retained-AST guard: authored host TypeScript is never copied as JavaScript.
 use oxc_ast::{AstKind, ast};
 use oxc_ast_visit::{Visit, walk};
+use vize_l0::ensure_sufficient_stack;
 
 pub(super) fn contains_typescript(expression: &ast::Expression<'_>) -> bool {
     let mut visitor = TypeScript(false);
-    vize_l0::ensure_sufficient_stack(|| visitor.visit_expression(expression));
+    ensure_sufficient_stack(|| visitor.visit_expression(expression));
     visitor.0
 }
 
@@ -50,7 +51,7 @@ impl<'a> Visit<'a> for TypeScript {
         if expression.is_typescript_syntax() {
             self.0 = true;
         } else if !self.0 {
-            walk::walk_expression(self, expression);
+            ensure_sufficient_stack(|| walk::walk_expression(self, expression));
         }
     }
 
@@ -58,7 +59,7 @@ impl<'a> Visit<'a> for TypeScript {
         if statement.is_typescript_syntax() {
             self.0 = true;
         } else if !self.0 {
-            walk::walk_statement(self, statement);
+            ensure_sufficient_stack(|| walk::walk_statement(self, statement));
         }
     }
 
@@ -83,4 +84,26 @@ impl<'a> Visit<'a> for TypeScript {
     // A replacement's syntax is handled by its own lowerer/emitter.
     fn visit_jsx_element(&mut self, _: &ast::JSXElement<'a>) {}
     fn visit_jsx_fragment(&mut self, _: &ast::JSXFragment<'a>) {}
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn ordinary_nested_statements_preserve_host_typescript_admission() {
+        let allocator = vize_l0::Allocator::default();
+        let opening = "if (item) {".repeat(16);
+        let closing = "}".repeat(16);
+        for (body, expected) in [
+            ("return <i title={item as number}/>;", false),
+            ("const read = () => item as number; return <i/>;", true),
+            ("interface Item { id: number } return <i/>;", true),
+        ] {
+            let source = vize_l0::cstr!("item => {{ {opening} {body} {closing} return <b/>; }}");
+            let expression =
+                oxc_parser::Parser::new(allocator.as_oxc(), &source, oxc_span::SourceType::tsx())
+                    .parse_expression()
+                    .unwrap();
+            assert_eq!(super::contains_typescript(&expression), expected, "{body}");
+        }
+    }
 }
