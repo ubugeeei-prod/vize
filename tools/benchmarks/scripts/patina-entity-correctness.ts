@@ -122,6 +122,14 @@ for (const role of ["before", "head"] as const) {
   if (role === "head") {
     cases.push(
       { label: "js-string", package: "vize_l0", filter: "js_string::tests::", exact: false },
+      {
+        label: "jsx-quoted-cooking", package: "vize_l1_to_l2",
+        filter: "framework::vue::jsx::quoted::tests::", exact: false,
+      },
+      {
+        label: "jsx-root-factory", package: "vize_atelier_jsx",
+        filter: "syntax::tests::", exact: false,
+      },
       { label: "text-content", package: "vize_patina", filter: "markup::node::tests::", exact: false },
       {
         label: "all-named-references", package: "vize_l4",
