@@ -80,16 +80,14 @@ impl<'a> MarkupElement<'a> {
         doc: &'a L2Markup<'a>,
         match_items: bool,
     ) -> Self {
-        let surface = if doc.surface.is_none() || op.is_synthesized(doc) {
-            None
+        // HTML repairs can close a `v-pre` owner before the next L2 op.
+        // The combined query retains that distinct authored scope and shares
+        // the lookup only when both facts belong to the same surface tree.
+        let (surface, frozen) = if doc.surface.is_none() || op.is_synthesized(doc) {
+            (None, doc.frozen_at(op.span().start))
         } else {
-            doc.surface_element_at(op.span().start)
+            doc.surface_and_frozen_at(op.span().start)
         };
-        // HTML tree construction may close a `v-pre` owner before the L2 op
-        // that follows it, while Vue's compiler keeps that authored subtree
-        // frozen. Read the literal scope from L1's retained Vue-shaped tree;
-        // keep the ordinary surface element because it is the tree L2 lowered.
-        let frozen = doc.frozen_at(op.span().start);
         let items = if match_items && !frozen {
             arena_items(doc, op.attributes(), op.bindings(), surface)
         } else {

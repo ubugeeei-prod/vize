@@ -16,7 +16,7 @@ use super::binding::is_v_pre;
 use super::surface::{
     child_start, element_at, element_with_v_pre_at, offset_in, siblings_with_pre,
 };
-use vize_l0::Allocator;
+use vize_l0::{Allocator, SmallVec};
 use vize_l1::markup::{Element, SurfaceChild, SurfaceTree};
 
 impl<'a> L2Markup<'a> {
@@ -37,6 +37,30 @@ impl<'a> L2Markup<'a> {
         match self.surface_index {
             Some(index) => find(index, start).map(|entry| entry.element),
             None => element_at(self.surface?, start),
+        }
+    }
+
+    /// Reuse one lookup when the element and its literal scope have the same
+    /// owner. Repaired HTML keeps its distinct authored-scope lookup.
+    #[inline]
+    pub(in crate::markup) fn surface_and_frozen_at(
+        &self,
+        start: u32,
+    ) -> (Option<&'a Element<'a>>, bool) {
+        if let Some(authored) = self.authored
+            && self
+                .surface
+                .is_none_or(|surface| !std::ptr::eq(surface, authored))
+        {
+            return (self.surface_element_at(start), self.frozen_at(start));
+        }
+        match self.surface_index {
+            Some(index) => find(index, start)
+                .map_or((None, false), |entry| (Some(entry.element), entry.frozen)),
+            None => self
+                .surface
+                .and_then(|tree| element_with_v_pre_at(tree, start))
+                .map_or((None, false), |(element, frozen)| (Some(element), frozen)),
         }
     }
 
@@ -97,15 +121,16 @@ pub(in crate::markup) fn build<'a>(
     tree: &'a SurfaceTree<'a>,
 ) -> Option<&'a [IndexedElement<'a>]> {
     let source = tree.source;
-    let mut entries = std::vec::Vec::new();
-    let mut levels = vec![Level {
+    let mut entries = SmallVec::<[IndexedElement<'a>; 8]>::new();
+    let mut levels = SmallVec::<[Level<'a>; 8]>::new();
+    levels.push(Level {
         children: &tree.children,
         next: 0,
         after: None,
         before: None,
         in_pre: false,
         frozen: false,
-    }];
+    });
     while let Some(level) = levels.last_mut() {
         let Some(child) = level.children.get(level.next) else {
             levels.pop();
@@ -165,7 +190,7 @@ pub(in crate::markup) fn find<'i, 'a>(
 mod tests {
     use super::super::surface::{element_at, element_with_v_pre_at, siblings_with_pre};
     use crate::markup::LintL2Template;
-    use vize_l0::Allocator;
+    use vize_l0::{Allocator, SmallVec};
     use vize_l1::markup::{Element, SurfaceChild};
 
     fn element_ptr(element: Option<&Element<'_>>) -> Option<*const ()> {
@@ -195,6 +220,16 @@ mod tests {
                 siblings_ptr(markup.surface_siblings_at(start)),
                 siblings_ptr(siblings_with_pre(surface, start)),
                 "{source:?} siblings at {start}"
+            );
+            let (element, frozen) = markup.surface_and_frozen_at(start);
+            assert_eq!(
+                element_ptr(element),
+                element_ptr(element_at(surface, start))
+            );
+            assert_eq!(
+                frozen,
+                element_with_v_pre_at(authored, start).is_some_and(|(_, frozen)| frozen),
+                "{source:?} combined element and scope at {start}"
             );
             assert_eq!(
                 markup.frozen_at(start),
