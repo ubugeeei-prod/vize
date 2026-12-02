@@ -23,13 +23,14 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
         self,
         candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
     ) -> Result<Option<SelectedEdits<'source, 'replacement, K>>, EditError> {
-        let mut valid = candidates.into_iter().filter_map(|(span, replacement)| {
-            self.root.contains_span(span).then(|| SpanEdit {
+        let mut valid = candidates
+            .into_iter()
+            .filter(|(span, _)| self.root.contains_span(*span))
+            .map(|(span, replacement)| SpanEdit {
                 snapshot: self,
                 span,
                 replacement,
-            })
-        });
+            });
         let Some(first) = valid.next() else {
             return Ok(None);
         };
