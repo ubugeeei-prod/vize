@@ -40,7 +40,7 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
             "finalQualificationPackage": predecessor["finalQualificationPackage"],
             "previousWorkspaceManifest": predecessor["workspaceManifest"],
             "workspaceManifest": { "path": WORKSPACE, "bytes": workspace.len(), "sha256": support::hash(&workspace) },
-            "scope": "glob 14.0.6, cross-spawn 7.1.0, transitive vite-plus 1.5.1, minimatch 11.0.10, ws 8.23.1, terser 5.51.4, tar 8.0.4; historical byte reconstruction only",
+            "scope": "glob 14.0.6, cross-spawn 7.1.0, transitive vite-plus 1.5.1, minimatch 11.0.10, ws 8.23.1, terser 5.51.4, tar 8.0.4, the supported Vue 3.6 runtime at 3.6.0-rc.17; historical byte reconstruction only",
         })));
     }
     Ok(None)

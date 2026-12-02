@@ -9,7 +9,8 @@ it("preserves scoped HTML, SVG and MathML namespaces in Chromium", async () => {
   const state = reactive({ label: "initial" });
   const diagnostics: string[] = [];
   expect(ScopedNamespaces).toHaveProperty("__vapor", true);
-  const app = createVaporApp(ScopedNamespaces, state);
+  // Vapor rc.17 tracks getter inputs; plain root values are static inputs.
+  const app = createVaporApp(ScopedNamespaces, { label: () => state.label });
   app.config.warnHandler = (message) => diagnostics.push(message);
   app.config.errorHandler = (error) => diagnostics.push(String(error));
   const expected = [

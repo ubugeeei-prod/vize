@@ -25,7 +25,7 @@
     "monaco-editor": "catalog:content",
     "prettier": "catalog:repo-tooling",
     "typescript": "catalog:typescript",
-    "vue": "3.6.0-rc.6"
+    "vue": "3.6.0-rc.17"
   },
   "devDependencies": {
     "@playwright/test": "catalog:testing",
