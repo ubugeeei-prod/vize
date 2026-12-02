@@ -9,6 +9,7 @@ use super::super::context::GenerateContext;
 
 const SINGLE_ROOT: u32 = 1;
 const MULTI_ROOT: u32 = 2;
+const ELSE_IF: u32 = 3;
 
 /// The operation that creates the block's sole returned node, if any.
 fn sole_operation<'b, 'a>(block: &'b BlockIRNode<'a>) -> Option<&'b OperationNode<'a>> {
@@ -62,16 +63,18 @@ pub(super) fn if_flags(
     force_multi_root: bool,
     slot_root: bool,
 ) -> Option<IfFlags> {
-    let mut flags = if force_multi_root {
-        MULTI_ROOT | MULTI_ROOT << 2
+    let positive = if force_multi_root {
+        MULTI_ROOT
     } else {
-        let negative = match &if_node.negative {
-            None => 0,
-            Some(NegativeBranch::If(_)) => SINGLE_ROOT,
-            Some(NegativeBranch::Block(block)) => shape(ctx, block, templates),
-        };
-        shape(ctx, &if_node.positive, templates) | negative << 2
+        shape(ctx, &if_node.positive, templates)
     };
+    let negative = match &if_node.negative {
+        Some(NegativeBranch::If(_)) => ELSE_IF,
+        _ if force_multi_root => MULTI_ROOT,
+        Some(NegativeBranch::Block(block)) => shape(ctx, block, templates),
+        None => 0,
+    };
+    let mut flags = positive | negative << 2;
     if slot_root {
         flags |= 128;
     }
@@ -108,7 +111,8 @@ fn shape_name(flags: u32) -> &'static str {
     match flags & 3 {
         0 => "EMPTY",
         SINGLE_ROOT => "SINGLE_ROOT",
-        _ => "MULTI_ROOT",
+        MULTI_ROOT => "MULTI_ROOT",
+        _ => "ELSE_IF",
     }
 }
 

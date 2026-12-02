@@ -179,9 +179,7 @@
       ]
     },
     "upstream-runtime-vapor-hydration": {
-      "hydrate": [
-        "hy.if.1"
-      ],
+      "hydrate": [],
       "mount": []
     }
   },

@@ -5676,6 +5676,52 @@
       }
     },
     {
+      "id": "compiler/sfc/vapor-else-if-shapes",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "vapor-else-if-shapes",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "806e21897c16334e3c56c45af90ac457b886fbbf92a054896624cde13a32aad5",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "vapor-else-if-shapes/module.expected.txt",
+        "sha256": "6f7d10c9b5ed8b4e007b427fc4f3e553784b6bb74fbd0ae0e9e8c26699e001dc",
+        "source": "Complete SSR module captured with published @vizejs/wasm 0.829.0. The same template drives both lowering lanes and real rc.17 hydration/update tests in crates/vize_atelier_vapor/tests/else_if_hydration.rs; required compiler-cli SSR differential retains the server baseline independently."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this pins the unchanged SSR module without native parity credit. The client else-if branch shape is independently exercised under the supported Vapor runtime."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14252",
+        "reporter": "ubugeeei"
+      }
+    },
+    {
       "id": "compiler/sfc/vapor-existing-once",
       "state": "active",
       "targets": ["ssr"],
