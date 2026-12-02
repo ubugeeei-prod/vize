@@ -6,6 +6,8 @@ use vize_l0::Allocator;
 use vize_l1::markup::parse;
 use vize_l2_to_l3::{PartitionKind, lower};
 
+mod callee;
+
 fn with_plan(source: &str, check: impl FnOnce(super::SsrStringPlanLowering<'_, '_>)) {
     let allocator = Allocator::new();
     let (tree, errors) = parse(&allocator, source);

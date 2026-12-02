@@ -26,6 +26,31 @@ const cases = [
     additions: [
       "mod render_expr;\n\n",
       "            l2::Op::RenderExpr(host) => self.refuse_render_expr(host),\n",
+      `                if let Some(callee) = component.callee.direct_value() {
+                    let (partition, fact) = self.consume_fact(callee.span);
+                    self.push(
+                        Kind::ComponentCallee,
+                        partition,
+                        callee.span,
+                        fact,
+                        Some(payload(
+                            SsrStringPayloadKind::Expression,
+                            callee.expression.source(),
+                        )),
+                        Source::Callee(callee),
+                    );
+                }
+`,
+    ],
+    replacements: [
+      [
+        `                let name = component
+                    .callee
+                    .asset_name()
+                    .map(|name| payload(SsrStringPayloadKind::ComponentName, name));
+`,
+        "                let name = Some(payload(SsrStringPayloadKind::ComponentName, component.name));\n",
+      ],
     ],
   },
   {
@@ -34,6 +59,8 @@ const cases = [
     digest: "f223a188b5b19bebb0486b306d320fcad52bbcd93408affba6d5480fb6b17ba8",
     additions: [
       "    /// A lazy render expression needs an SSR host-expression realization.\n    UnsupportedRenderExpression,\n",
+      "    /// The dedicated current direct-value attachment, before ordinary props.\n    Callee(&'r l2::CalleeValue<'a>),\n",
+      "    /// One direct callee fact in the same position as its original attachment.\n    ComponentCallee,\n",
     ],
   },
   {
@@ -70,6 +97,13 @@ for (const entry of cases) {
       assert.equal(recovered.indexOf(addition, at + addition.length), -1, "duplicate addition");
       recovered = recovered.slice(0, at) + recovered.slice(at + addition.length);
     }
+    if ("replacements" in entry)
+      for (const [current, original] of entry.replacements) {
+        const at = recovered.indexOf(current);
+        assert.notEqual(at, -1, `missing exact replacement: ${current}`);
+        assert.equal(recovered.indexOf(current, at + current.length), -1, "duplicate replacement");
+        recovered = recovered.slice(0, at) + original + recovered.slice(at + current.length);
+      }
     assert.deepEqual(Buffer.from(recovered), before);
   });
 }

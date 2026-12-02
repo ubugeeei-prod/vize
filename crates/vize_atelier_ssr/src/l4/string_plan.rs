@@ -67,6 +67,8 @@ pub enum SsrSegmentSource<'r, 'a> {
     Branch(&'r l2::IfBranch<'a>),
     For(&'r l2::ForOp<'a>),
     Slot(&'r l2::SlotOp<'a>),
+    /// The dedicated current direct-value attachment, before ordinary props.
+    Callee(&'r l2::CalleeValue<'a>),
 }
 
 /// The stable SSR L4 vocabulary for the first string-plan slice.
@@ -95,6 +97,8 @@ pub enum SsrStringSegmentKind {
     /// A `v-slot` spelling attached to its carrier (never a region opener).
     SlotContent,
     Directive,
+    /// One direct callee fact in the same position as its original attachment.
+    ComponentCallee,
 }
 
 /// Result of lowering L2 into a string plan.

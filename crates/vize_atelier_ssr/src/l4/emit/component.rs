@@ -17,32 +17,8 @@ use crate::l4::string_plan::{
 };
 use crate::l4::{AdmissionFailure, LegacyReason};
 
-/// Authored and JSX-synthesized selectors retain their existing source roles.
-pub(super) fn has_dynamic_tag_source(component: &l2::ComponentOp<'_>, source: &str) -> bool {
-    vize_l0::general::is_authored_tag(source, component.span, component.name)
-        || component.bindings.iter().any(|binding| {
-            matches!(binding, l2::BindingOp::Bind(bind)
-                if matches!(bind.name, Some(DynamicName::Static("is")))
-                    && bind.span.start == component.span.start.saturating_add(1))
-        })
-}
-
-/// A dynamic component's props leave out the static-name `is` spellings.
-pub(super) fn without_is<'r, 'a>(
-    attached: &Attached<'r, 'a>,
-) -> std::vec::Vec<SsrStringSegment<'r, 'a>> {
-    attached
-        .iter()
-        .copied()
-        .filter(|segment| match segment.source {
-            Source::Attribute(attr) => attr.name != "is",
-            Source::Binding(l2::BindingOp::Bind(bind)) => {
-                !matches!(bind.name, Some(DynamicName::Static("is")))
-            }
-            _ => true,
-        })
-        .collect()
-}
+mod callee;
+pub(super) use callee::{admit_callee, without_callee};
 
 /// Built-ins the server renders as their children.
 fn is_transparent_builtin(name: &str) -> bool {
@@ -59,23 +35,25 @@ fn is_transparent_builtin(name: &str) -> bool {
 
 /// A historical generic slots record is not typed forwarding authority.
 /// Built-ins use their own slot ABIs and remain unsupported in this slice.
-pub(super) fn admit_slots(component: &l2::ComponentOp<'_>, name: &str) -> Result<()> {
+pub(super) fn admit_slots(component: &l2::ComponentOp<'_>, name: Option<&str>) -> Result<()> {
     for binding in &component.bindings {
         match binding {
             l2::BindingOp::VueDirective(directive) if directive.name == "slots" => {
                 return Err(LegacyReason::Operation.into());
             }
             l2::BindingOp::SlotsObject(_)
-                if is_transparent_builtin(name)
-                    || matches!(
-                        name,
-                        "Suspense"
-                            | "suspense"
-                            | "TransitionGroup"
-                            | "transition-group"
-                            | "Teleport"
-                            | "teleport"
-                    ) =>
+                if name.is_some_and(|name| {
+                    is_transparent_builtin(name)
+                        || matches!(
+                            name,
+                            "Suspense"
+                                | "suspense"
+                                | "TransitionGroup"
+                                | "transition-group"
+                                | "Teleport"
+                                | "teleport"
+                        )
+                }) =>
             {
                 return Err(LegacyReason::Operation.into());
             }
@@ -88,9 +66,20 @@ pub(super) fn admit_slots(component: &l2::ComponentOp<'_>, name: &str) -> Result
 /// Component attachments the plan emitter owns. `v-slot` carriers and Vue 2
 /// sugar keep the legacy lane; directives the legacy prop walk ignores stay
 /// ignored.
-fn admit(attached: &Attached<'_, '_>, owner_fact: u32) -> Result<()> {
+fn admit(
+    component: &l2::ComponentOp<'_>,
+    attached: &Attached<'_, '_>,
+    owner_fact: u32,
+) -> Result<()> {
+    admit_callee(component, attached, owner_fact)?;
     for segment in attached {
         match (segment.kind, segment.source) {
+            (Kind::ComponentCallee, Source::Callee(value))
+                if component
+                    .callee
+                    .direct_value()
+                    .is_some_and(|expected| core::ptr::eq(expected, value))
+                    && Some(segment.fact) == owner_fact.checked_add(1) => {}
             (Kind::StaticAttribute, Source::Attribute(_)) if segment.fact == owner_fact => {}
             (_, Source::Binding(binding)) => {
                 // Only the bindings that render an expression must read a
@@ -151,12 +140,28 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         inherit: bool,
         css_vars: bool,
     ) -> Result<()> {
-        let name = plan_source(&open, SsrStringPayloadKind::ComponentName)?;
+        let name = component
+            .callee
+            .asset_name()
+            .map(|name| {
+                let planned = plan_source(&open, SsrStringPayloadKind::ComponentName)?;
+                if planned != name {
+                    return Err(AdmissionFailure::Invalid(
+                        "component asset payload changed its current name",
+                    ));
+                }
+                Ok(name)
+            })
+            .transpose()?;
         admit_slots(component, name)?;
         self.pos += 1;
-        let attached = self.take_attached(component.attributes.len() + component.bindings.len())?;
+        let attached = self.take_attached(
+            component.callee.attached_count()
+                + component.attributes.len()
+                + component.bindings.len(),
+        )?;
         let attached = attached.as_slice();
-        admit(attached, open.fact)?;
+        admit(component, attached, open.fact)?;
         let no_inherit = Flags {
             as_fragment: false,
             disable_nested_fragments: false,
@@ -164,25 +169,31 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
             inherit_attrs: false,
             css_vars: false,
         };
-        match name {
-            "Suspense" | "suspense" => self.suspense(Flags {
-                css_vars,
-                ..no_inherit
-            })?,
-            "TransitionGroup" | "transition-group" => {
-                super::transition_group::admit_directives(attached, open.fact, name)?;
-                self.transition_group(attached, name, inherit, css_vars)?;
+        match &component.callee {
+            l2::ComponentCallee::Asset(_) => {
+                let name =
+                    name.ok_or(AdmissionFailure::Invalid("component asset lost its name"))?;
+                match name {
+                    "Suspense" | "suspense" => self.suspense(Flags {
+                        css_vars,
+                        ..no_inherit
+                    })?,
+                    "TransitionGroup" | "transition-group" => {
+                        super::transition_group::admit_directives(attached, open.fact, name)?;
+                        self.transition_group(attached, name, inherit, css_vars)?;
+                    }
+                    "Teleport" | "teleport" => self.teleport(attached, no_inherit)?,
+                    "Transition" | "transition" => self.transition(attached, inherit)?,
+                    _ if is_transparent_builtin(name) => self.children(Flags {
+                        inherit_attrs: inherit,
+                        ..no_inherit
+                    })?,
+                    _ => self.render_component(name, component, attached, inherit, css_vars)?,
+                }
             }
-            "Teleport" | "teleport" => self.teleport(attached, no_inherit)?,
-            "Transition" | "transition" => self.transition(attached, inherit)?,
-            _ if is_transparent_builtin(name) => self.children(Flags {
-                inherit_attrs: inherit,
-                ..no_inherit
-            })?,
-            "component" | "Component" if has_dynamic_tag_source(component, self.ctx.source) => {
+            l2::ComponentCallee::DirectValue(_) | l2::ComponentCallee::FrameworkSelection(_) => {
                 self.dynamic_component(component, attached, inherit, css_vars)?
             }
-            _ => self.render_component(name, component, attached, inherit, css_vars)?,
         }
         self.close(Kind::CloseComponent, |source| {
             matches!(source, Source::Component(closed) if core::ptr::eq(*closed, component))
@@ -256,9 +267,11 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         inherit: bool,
         css_vars: bool,
     ) -> Result<()> {
-        let callee = self.dynamic_callee(attached)?;
-        let props =
-            self.component_props_with_css_vars(&without_is(attached), css_vars && !inherit)?;
+        let callee = self.value_callee(component, attached)?;
+        let props = self.component_props_with_css_vars(
+            &without_callee(component, attached)?,
+            css_vars && !inherit,
+        )?;
         // createVNode captures the rendering component's scope ID itself.
         let props = self.with_fallthrough_attrs(props, inherit);
         let slots = if component.children.ops.is_empty()
@@ -288,15 +301,6 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         }
         self.ctx.push(")\n");
         Ok(())
-    }
-
-    /// `_resolveDynamicComponent(is)`, with `null` when no `is` is spelled.
-    pub(super) fn dynamic_callee(&mut self, attached: &Attached<'_, '_>) -> Result<String> {
-        self.ctx
-            .use_core_helper(RuntimeHelper::ResolveDynamicComponent);
-        let target = self.static_or_bound(attached, "is")?;
-        let target = target.as_deref().unwrap_or("null");
-        Ok(cstr!("_resolveDynamicComponent({target})"))
     }
 
     fn with_fallthrough_attrs(&mut self, props: String, inherit: bool) -> String {

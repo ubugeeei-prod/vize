@@ -240,26 +240,45 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         key: Option<&str>,
     ) -> Result<String> {
         let open = self.segment(self.pos)?;
-        let name = plan_source(&open, SsrStringPayloadKind::ComponentName)?;
+        let name = component
+            .callee
+            .asset_name()
+            .map(|name| {
+                let planned = plan_source(&open, SsrStringPayloadKind::ComponentName)?;
+                if planned != name {
+                    return Err(AdmissionFailure::Invalid(
+                        "component asset payload changed its current name",
+                    ));
+                }
+                Ok(name)
+            })
+            .transpose()?;
         super::component::admit_slots(component, name)?;
         self.pos += 1;
-        let attached = self.take_attached(component.attributes.len() + component.bindings.len())?;
+        let attached = self.take_attached(
+            component.callee.attached_count()
+                + component.attributes.len()
+                + component.bindings.len(),
+        )?;
         let attached = attached.as_slice();
+        super::component::admit_callee(component, attached, open.fact)?;
         self.ctx.use_core_helper(RuntimeHelper::CreateVNode);
-        let dynamic = matches!(name, "component" | "Component")
-            && super::component::has_dynamic_tag_source(component, self.ctx.source);
-        let callee = if dynamic {
-            self.dynamic_callee(attached)?
-        } else {
-            match self.ctx.resolve_component_binding_expr(name) {
-                Some(binding) => binding,
-                None => self.ctx.resolved_component_callee(name),
+        let (callee, props) = match &component.callee {
+            l2::ComponentCallee::Asset(_) => {
+                let name =
+                    name.ok_or(AdmissionFailure::Invalid("component asset lost its name"))?;
+                let callee = match self.ctx.resolve_component_binding_expr(name) {
+                    Some(binding) => binding,
+                    None => self.ctx.resolved_component_callee(name),
+                };
+                (callee, self.component_props(attached)?)
             }
-        };
-        let props = if dynamic {
-            self.component_props(&super::component::without_is(attached))?
-        } else {
-            self.component_props(attached)?
+            l2::ComponentCallee::DirectValue(_) | l2::ComponentCallee::FrameworkSelection(_) => {
+                let callee = self.value_callee(component, attached)?;
+                let props =
+                    self.component_props(&super::component::without_callee(component, attached)?)?;
+                (callee, props)
+            }
         };
         let props = self.ctx.vnode_loop_key_props(&props, key);
         let slots = self.vnode_slots(component)?;

@@ -101,7 +101,10 @@ impl<'facts, 'r, 'a> Cx<'facts, 'r, 'a> {
             l2::Op::Component(component) => {
                 let component: &'r l2::ComponentOp<'a> = component;
                 let (partition, fact) = self.consume_fact(component.span);
-                let name = Some(payload(SsrStringPayloadKind::ComponentName, component.name));
+                let name = component
+                    .callee
+                    .asset_name()
+                    .map(|name| payload(SsrStringPayloadKind::ComponentName, name));
                 let source = Source::Component(component);
                 self.push(
                     Kind::Component,
@@ -111,6 +114,20 @@ impl<'facts, 'r, 'a> Cx<'facts, 'r, 'a> {
                     name,
                     source,
                 );
+                if let Some(callee) = component.callee.direct_value() {
+                    let (partition, fact) = self.consume_fact(callee.span);
+                    self.push(
+                        Kind::ComponentCallee,
+                        partition,
+                        callee.span,
+                        fact,
+                        Some(payload(
+                            SsrStringPayloadKind::Expression,
+                            callee.expression.source(),
+                        )),
+                        Source::Callee(callee),
+                    );
+                }
                 self.lower_attached(&component.attributes, &component.bindings, partition, fact);
                 self.lower_region(&component.children);
                 self.push(
