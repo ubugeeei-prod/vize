@@ -4,20 +4,24 @@
 //! It copies the selected original block once and allocates neutral syntax
 //! rows and cooked keys. Declaration subtrees are observed separately from
 //! lexical head facts; this is not a zero-allocation or shared-walk claim.
+//! Its compatibility module projection duplicates raw declaration bodies and
+//! names in maps. Arc publication shares those rows until a caller uses COW.
 mod expression;
+#[cfg(test)]
+mod module_tests;
 mod query;
 #[cfg(test)]
 mod query_tests;
 #[cfg(test)]
 mod tests;
 
-use alloc::vec::Vec;
+use alloc::{sync::Arc, vec::Vec};
 use oxc_ast::ast::{
     Declaration, ExportDefaultDeclarationKind, Statement, TSInterfaceDeclaration,
     TSModuleDeclarationName, TSTypeAliasDeclaration, TSTypeParameterDeclaration,
 };
 use oxc_span::SourceType;
-use vize_l0::{CompactString, Span};
+use vize_l0::{CompactString, FxHashSet, Span};
 use vize_l1::embed::authored_program::{
     AuthoredProgram,
     declarations::{DeclarationSyntaxError, ScriptDeclarationKind, ScriptDeclarations},
@@ -26,6 +30,7 @@ use vize_l2::analysis::type_contracts::{
     TypeBinders, TypeDeclarationExport, TypeDeclarationSyntax, TypeDeclarationSyntaxKind,
     TypeExpression, TypeExpressionKind, TypeScopeBinding, TypeScopeBindingKind,
 };
+use vize_l2::analysis::type_world::TypeModule;
 
 /// Only an original Program can create this immutable declaration carrier.
 /// In particular, a mutable compatibility world cannot supply native facts.
@@ -35,6 +40,12 @@ pub struct OriginalTypeDeclarations {
     requested_profile: SourceType,
     declarations: Vec<TypeDeclarationSyntax>,
     scope_bindings: Vec<TypeScopeBinding>,
+    scope_issues: Vec<Span>,
+    rows: Arc<TypeModule>,
+    needed_imports: FxHashSet<CompactString>,
+}
+struct DeclarationObservation {
+    declarations: Vec<TypeDeclarationSyntax>,
     scope_issues: Vec<Span>,
 }
 
@@ -54,15 +65,13 @@ impl OriginalTypeDeclarations {
         // Refuse recovery before publishing even an earlier valid declaration.
         // The caller retains the whole original AST and its full diagnostics.
         let heads = ScriptDeclarations::new(original)?;
-        let mut observed = Self {
-            source: CompactString::new(original.block().source()),
-            block_span: original.block().span(),
-            requested_profile: original.source_type(),
+        let mut observed = DeclarationObservation {
             declarations: Vec::new(),
-            scope_bindings: Vec::new(),
             scope_issues: Vec::new(),
         };
-        let start = observed.block_span.start;
+        let start = original.block().span().start;
+        let mut module =
+            crate::script_type_module::ModuleObservation::new(original.block().source(), true);
         let mut scope_bindings = Vec::new();
         heads.visit_with_statements(
             |declaration| {
@@ -86,54 +95,66 @@ impl OriginalTypeDeclarations {
                     kind,
                 });
             },
-            |statement| match statement {
-                Statement::TSInterfaceDeclaration(decl) => {
-                    observed.interface(decl, TypeDeclarationExport::Local, start);
-                }
-                Statement::TSTypeAliasDeclaration(decl) => {
-                    observed.alias(decl, TypeDeclarationExport::Local, start);
-                }
-                Statement::ExportNamedDeclaration(export) => match &export.declaration {
-                    Some(Declaration::TSInterfaceDeclaration(decl)) => {
-                        observed.interface(decl, TypeDeclarationExport::Named, start);
+            |statement| {
+                module.statement(statement);
+                match statement {
+                    Statement::TSInterfaceDeclaration(decl) => {
+                        observed.interface(decl, TypeDeclarationExport::Local, start);
                     }
-                    Some(Declaration::TSTypeAliasDeclaration(decl)) => {
-                        observed.alias(decl, TypeDeclarationExport::Named, start);
+                    Statement::TSTypeAliasDeclaration(decl) => {
+                        observed.alias(decl, TypeDeclarationExport::Local, start);
                     }
-                    Some(Declaration::TSModuleDeclaration(module))
+                    Statement::ExportNamedDeclaration(export) => match &export.declaration {
+                        Some(Declaration::TSInterfaceDeclaration(decl)) => {
+                            observed.interface(decl, TypeDeclarationExport::Named, start);
+                        }
+                        Some(Declaration::TSTypeAliasDeclaration(decl)) => {
+                            observed.alias(decl, TypeDeclarationExport::Named, start);
+                        }
+                        Some(Declaration::TSModuleDeclaration(module))
+                            if matches!(module.id, TSModuleDeclarationName::StringLiteral(_)) =>
+                        {
+                            observed
+                                .scope_issues
+                                .push(expression::span(module.span, start));
+                        }
+                        Some(Declaration::TSGlobalDeclaration(global)) => observed
+                            .scope_issues
+                            .push(expression::span(global.span, start)),
+                        _ => {}
+                    },
+                    Statement::ExportDefaultDeclaration(export) => {
+                        if let ExportDefaultDeclarationKind::TSInterfaceDeclaration(decl) =
+                            &export.declaration
+                        {
+                            observed.interface(decl, TypeDeclarationExport::Default, start);
+                        }
+                    }
+                    Statement::TSGlobalDeclaration(global) => observed
+                        .scope_issues
+                        .push(expression::span(global.span, start)),
+                    Statement::TSModuleDeclaration(module)
                         if matches!(module.id, TSModuleDeclarationName::StringLiteral(_)) =>
                     {
                         observed
                             .scope_issues
-                            .push(expression::span(module.span, start));
+                            .push(expression::span(module.span, start))
                     }
-                    Some(Declaration::TSGlobalDeclaration(global)) => observed
-                        .scope_issues
-                        .push(expression::span(global.span, start)),
                     _ => {}
-                },
-                Statement::ExportDefaultDeclaration(export) => {
-                    if let ExportDefaultDeclarationKind::TSInterfaceDeclaration(decl) =
-                        &export.declaration
-                    {
-                        observed.interface(decl, TypeDeclarationExport::Default, start);
-                    }
                 }
-                Statement::TSGlobalDeclaration(global) => observed
-                    .scope_issues
-                    .push(expression::span(global.span, start)),
-                Statement::TSModuleDeclaration(module)
-                    if matches!(module.id, TSModuleDeclarationName::StringLiteral(_)) =>
-                {
-                    observed
-                        .scope_issues
-                        .push(expression::span(module.span, start))
-                }
-                _ => {}
             },
         );
-        observed.scope_bindings = scope_bindings;
-        Ok(observed)
+        let (rows, needed_imports) = module.finish();
+        Ok(Self {
+            source: CompactString::new(original.block().source()),
+            block_span: original.block().span(),
+            requested_profile: original.source_type(),
+            declarations: observed.declarations,
+            scope_bindings,
+            scope_issues: observed.scope_issues,
+            rows: Arc::new(rows),
+            needed_imports,
+        })
     }
 
     pub fn declarations(&self) -> &[TypeDeclarationSyntax] {
@@ -146,6 +167,14 @@ impl OriginalTypeDeclarations {
     /// an unbound name from proving that a built-in utility is unshadowed.
     pub fn scope_issues(&self) -> &[Span] {
         &self.scope_issues
+    }
+    /// Share the compatibility projection. External mutation requires Arc COW;
+    /// these public rows cannot create another original-owner query receipt.
+    pub fn compatibility_rows(&self) -> Arc<TypeModule> {
+        Arc::clone(&self.rows)
+    }
+    pub fn needed_imports(&self) -> &FxHashSet<CompactString> {
+        &self.needed_imports
     }
 
     pub const fn block_span(&self) -> Span {
@@ -178,7 +207,8 @@ impl OriginalTypeDeclarations {
         // A query can only be created by this immutable carrier.
         Ok(&self.declarations[query.index].body)
     }
-
+}
+impl DeclarationObservation {
     fn interface(
         &mut self,
         declaration: &TSInterfaceDeclaration<'_>,
