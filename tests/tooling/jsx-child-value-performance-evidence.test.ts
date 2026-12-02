@@ -20,7 +20,7 @@ test("the child-value summary retains exact complete A/B and A/A measurements", 
   delete projection.rawEvidence;
   assert.deepEqual(projection, {
     ...raw,
-    rows: raw.rows.map((row) => {
+    rows: raw.rows.map((row: Record<string, unknown>) => {
       const aggregate = { ...row };
       for (const key of ["pairedRatios", "aaRatios", "abSamplesNs", "aaSamplesNs"]) {
         delete aggregate[key];
