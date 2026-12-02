@@ -9,6 +9,10 @@ on:
       head_sha:
         type: string
         required: true
+      observe_all:
+        type: boolean
+        default: false
+        required: false
 permissions: { contents: read }
 concurrency:
   group: generic-prop-capture-${{ github.ref }}
@@ -55,6 +59,7 @@ jobs:
       - name: Provision the locked native checker
         run: node tools/support/compat/github/full-rust-runtime.ts
       - name: Verify all differential contract controls
+        if: ${{ !inputs.observe_all }}
         run: |
           set -euo pipefail
           node --test tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts tests/tooling/generic-functional-props-custody.test.ts 2>&1 | tee qualification-evidence/contracts.log
@@ -64,24 +69,27 @@ jobs:
           node npm/cli/scripts/generate-content-mapper-types.ts --check
           node npm/cli/scripts/content-mapper-helper-abi.ts --check
       - name: Require the registered body in the real executable inventory
+        if: ${{ !inputs.observe_all }}
         run: |
           set -euo pipefail
           cargo test --locked --profile ci -p vize_canon --test fix_history_diagnostics -- --list 2>&1 | tee qualification-evidence/inventory.log
           test "$(grep -Fc 'library_generic_props_fallback::old_library_generic_props_follow_the_unknown_props_policy: test' qualification-evidence/inventory.log)" = 1
       - name: Execute every original case through the production checker
+        if: ${{ !inputs.observe_all }}
         run: |
           set -euo pipefail
           cargo test --locked --profile ci -p vize_canon --test fix_history_diagnostics library_generic_props_fallback::old_library_generic_props_follow_the_unknown_props_policy -- --exact --nocapture 2>&1 | tee qualification-evidence/execution.log
           grep -F 'test result: ok. 1 passed; 0 failed; 0 ignored;' qualification-evidence/execution.log
       - name: Execute the original generic-function library controls
+        if: ${{ !inputs.observe_all }}
         run: |
           set -euo pipefail
           cargo test --locked --profile ci -p vize_canon --lib library_generic_props_fallback -- --nocapture 2>&1 | tee qualification-evidence/library.log
           grep -F 'test result: ok. 6 passed; 0 failed; 0 ignored;' qualification-evidence/library.log
       - name: Verify generated helper snapshots without accepting updates
         env:
-          INSTA_UPDATE: "no"
-          INSTA_FORCE_PASS: "0"
+          INSTA_UPDATE: ${{ inputs.observe_all && 'new' || 'no' }}
+          INSTA_FORCE_PASS: ${{ inputs.observe_all && '1' || '0' }}
           VIZE_GOLDEN_CAPTURE: ${{ github.workspace }}/qualification-evidence/raw-golden
         run: |
           set -euo pipefail
@@ -92,18 +100,24 @@ jobs:
           cargo test --locked --profile ci -p vize_canon --test authored_pick_inline_helpers 2>&1 | tee qualification-evidence/authored-pick-snapshots.log || snapshot_failure=1
           cargo test --locked --profile ci -p vize_canon --test patterned_typechecking root_pattern_generates_typed_scopes_and_authored_mappings -- --exact 2>&1 | tee qualification-evidence/patterned-snapshot.log || snapshot_failure=1
           git diff --exit-code || snapshot_failure=1
+          SNAPSHOT_OBSERVE_ALL="${{ inputs.observe_all }}" node --input-type=module <<'JS' || snapshot_failure=1
+          import fs from 'node:fs';
+          const files = fs.readdirSync('crates/vize_canon', {recursive:true}).filter(file=>file.endsWith('.snap.new'));
+          fs.writeFileSync('qualification-evidence/snapshot-mode.json', JSON.stringify({source:process.env.GITHUB_SHA,observeAll:process.env.SNAPSHOT_OBSERVE_ALL,update:process.env.INSTA_UPDATE,forcePass:process.env.INSTA_FORCE_PASS,newSnapshotCount:files.length,files},null,2)+'\n');
+          if(files.length) { console.error('Unaccepted actual snapshot packets remain: '+files.length); process.exitCode=1; }
+          JS
           exit "$snapshot_failure"
       - name: Observe complete Maestro projection packets
         if: always()
         env:
-          INSTA_UPDATE: "no"
-          INSTA_FORCE_PASS: "0"
+          INSTA_UPDATE: ${{ inputs.observe_all && 'new' || 'no' }}
+          INSTA_FORCE_PASS: ${{ inputs.observe_all && '1' || '0' }}
           VIZE_TEMPLATE_EMIT_TS40_CAPTURE: ${{ github.workspace }}/qualification-evidence/maestro-ts40
         run: |
           set -euo pipefail
           cargo test --locked --profile ci -p vize_maestro --test davinci_ts40_projection current_projection_matrix_is_exact_and_non_empty -- --exact --nocapture 2>&1 | tee qualification-evidence/maestro-ts40.log
       - name: Verify finite source images and immutable listener predecessors
-        if: always()
+        if: ${{ always() && !inputs.observe_all }}
         run: |
           set -euo pipefail
           cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports generic_function_props::tests:: -- --nocapture 2>&1 | tee qualification-evidence/functional-source-custody.log
