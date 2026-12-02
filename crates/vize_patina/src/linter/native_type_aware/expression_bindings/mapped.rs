@@ -128,8 +128,20 @@ pub(super) fn bind_checked_expressions(
                     .unwrap_or_default()
                     .trim();
                 let suffix = text.get(generated.end..line_end).unwrap_or_default().trim();
-                if !prefix.chars().all(|character| character == '(')
-                    || !suffix.trim_start_matches(')').trim_start().starts_with(';')
+                let suffix = suffix.trim_start_matches(')').trim_start();
+                // A native `v-bind="object"` check spreads its operand into a
+                // literal: `{ ...(value) };`.
+                let spread = prefix.strip_prefix("{ ...");
+                let suffix = if spread.is_some() {
+                    suffix.strip_prefix('}').unwrap_or_default()
+                } else {
+                    suffix
+                };
+                if !spread
+                    .unwrap_or(prefix)
+                    .chars()
+                    .all(|character| character == '(')
+                    || !suffix.starts_with(';')
                 {
                     continue;
                 }

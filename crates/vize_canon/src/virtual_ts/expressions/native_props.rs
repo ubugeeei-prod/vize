@@ -88,6 +88,9 @@ enum NativePropTarget {
     Spread {
         tag: CompactString,
         overridden: Vec<CompactString>,
+        /// A later `:[name]` may override any key, so only the operand's
+        /// object shape is checked.
+        any_key_overridden: bool,
     },
 }
 
@@ -201,26 +204,32 @@ pub(super) fn generate_native_prop_statement(
                 argument_anchor = Some(start..ts.len());
                 ts.push_str(" key: ");
             }
-            NativePropTarget::Spread { tag, overridden } => {
+            NativePropTarget::Spread {
+                tag,
+                overridden,
+                any_key_overridden,
+            } => {
                 ts.push_str(": (");
-                if !overridden.is_empty() {
-                    ts.push_str(crate::virtual_ts::generated_names::lib("Omit").as_str());
-                    ts.push('<');
-                }
-                ts.push_str("$NativeElement<");
-                push_ts_string_literal(ts, tag.as_str());
-                ts.push('>');
-                if !overridden.is_empty() {
-                    ts.push_str(", ");
-                    for (index, name) in overridden.iter().enumerate() {
-                        if index != 0 {
-                            ts.push_str(" | ");
-                        }
-                        push_ts_string_literal(ts, name.as_str());
+                if !*any_key_overridden {
+                    if !overridden.is_empty() {
+                        ts.push_str(crate::virtual_ts::generated_names::lib("Omit").as_str());
+                        ts.push('<');
                     }
+                    ts.push_str("$NativeElement<");
+                    push_ts_string_literal(ts, tag.as_str());
                     ts.push('>');
+                    if !overridden.is_empty() {
+                        ts.push_str(", ");
+                        for (index, name) in overridden.iter().enumerate() {
+                            if index != 0 {
+                                ts.push_str(" | ");
+                            }
+                            push_ts_string_literal(ts, name.as_str());
+                        }
+                        ts.push('>');
+                    }
+                    ts.push_str(" & ");
                 }
-                ts.push_str(" & ");
                 ts.push_str(crate::virtual_ts::generated_names::lib("Record").as_str());
                 ts.push_str("<string, unknown>) | null | undefined = ");
             }

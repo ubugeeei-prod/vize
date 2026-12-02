@@ -120,7 +120,21 @@ pub(super) fn append_prop_entry<'p>(
     append!(*ts, "\"{camel_prop_name}\"");
     let key_gen_end = ts.len();
     ts.push_str(if aria_present_value { ", " } else { ": " });
+    let binding_read = !aria_present_value
+        && !merge_named_bindings
+        && prop.is_dynamic
+        && super::binding_read::reads_script_binding(
+            generated_value.text.as_str(),
+            source_context.scopes,
+            template_binding_access.scope_id(),
+        );
+    if binding_read {
+        super::binding_read::open(ts);
+    }
     let value_gen_range = append_prop_value(ts, generated_value.text.as_str());
+    if binding_read {
+        super::binding_read::close(ts);
+    }
     if aria_present_value {
         // Only the mapped diagnostic call may reuse the contract already
         // checked above. Raw inference copies must retain their exact value.

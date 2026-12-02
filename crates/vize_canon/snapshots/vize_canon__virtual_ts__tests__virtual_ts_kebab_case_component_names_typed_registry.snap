@@ -254,7 +254,7 @@ function handleUpdate(value: string) {
   void __vize_prop_check_0_label;
   (undefined as unknown as __my_widget_Check_0)({
     ...{} as { "onUpdate:modelValue": never },
-    "label": value,
+    "label": (<__V,>(__v: __V) => __v)(value),
   });
   type $SlotContract_0 = $StructuralSlots<typeof my_widget>;
   const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};

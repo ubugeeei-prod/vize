@@ -97,7 +97,7 @@ fn a_prop_named_template_keeps_its_case_everywhere_it_is_emitted() {
         "navigation reference lost the declared casing:\n{code}"
     );
     assert!(
-        code.contains("\"Template\": Template,"),
+        code.contains("\"Template\": (<__V,>(__v: __V) => __v)(Template),"),
         "props object lost the declared casing:\n{code}"
     );
     assert!(
