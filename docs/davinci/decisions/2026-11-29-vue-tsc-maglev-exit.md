@@ -70,6 +70,14 @@ On Blacksmith its median/max were **0.489/0.574 seconds**, compared with
 independent correctness reference, not a product performance measurement or a
 universal stability guarantee.
 
+A further current-flag sample in
+[run 46842669364](https://github.com/ubugeeei-prod/vize/actions/runs/46842669364)
+passed **1,800/1,800** calls across three separate Blacksmith hosts (600 each),
+without a timeout or a slow-process backtrace. Together, these replays did not
+reproduce the later failure mechanism in 2,340 current-flag calls. The retained
+CI timeout captures remain evidence that successful finite samples do not
+establish universal stability.
+
 The pinned V8 source still permits background
 [`GenerateDeoptimizationData` after disabling background code construction](https://github.com/nodejs/node/blob/v24.14.0/deps/v8/src/maglev/maglev-code-generator.cc#L1604).
 That is a possible remaining allocation path, not an observed stack for the
