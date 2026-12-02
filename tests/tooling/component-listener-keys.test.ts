@@ -96,6 +96,14 @@ const helpers = () => {
 // props, and an empty surface; names cover kebab, camel, uppercase runs,
 // digits, a trailing dash, `update:` forms and a bare `on` prop.
 const components = [
+  "declare const UnionRaw: { __vizeRawEmits?: { shared: []; left: [] }; __vizeEventMap?: {} } | { __vizeRawEmits?: { shared: []; right: [] }; __vizeEventMap?: {} };",
+  "declare const UnionEventMap: { __vizeRawEmits?: {}; __vizeEventMap?: { shared: []; left: [] } } | { __vizeRawEmits?: {}; __vizeEventMap?: { shared: []; right: [] } };",
+  "declare const UnionInstance: { new (): { $props: { onShared?: () => void; onLeft?: () => void } } } | { new (): { $props: { onShared?: () => void; onRight?: () => void } } };",
+  "declare const UnionFunctional: ((props: { onShared?: () => void; onLeft?: () => void }) => any) | ((props: { onShared?: () => void; onRight?: () => void }) => any);",
+  "declare const UnionMixed: { __vizeRawEmits?: { shared: []; left: [] }; __vizeEventMap?: {} } | { new (): { $props: { onShared?: () => void; onRight?: () => void } } };",
+  "declare const UnionCamelCollision: { __vizeRawEmits?: { shared: []; fooBar: [] }; __vizeEventMap?: {} } | { __vizeRawEmits?: { shared: []; FooBar: [] }; __vizeEventMap?: {} };",
+  'declare const UnionKebabAlias: { __vizeRawEmits?: { shared: []; fooBar: [] }; __vizeEventMap?: {} } | { __vizeRawEmits?: { shared: []; "foo-bar": [] }; __vizeEventMap?: {} };',
+  "declare const Any: any; declare const Unknown: unknown; declare const Never: never;",
   'declare const Raw: { __vizeRawEmits?: { "row-click": [n: number]; "update:query": [v: string]; fooBar: []; FooBaz: []; "x-y-z": []; "trail-": []; "update:model-value": []; fooBAR: []; ab1C: [] }; __vizeEventMap?: {} };',
   'declare const EventMap: { __vizeRawEmits?: {}; __vizeEventMap?: { close: []; "open-change": []; "update:modelValue": []; Big: [] } };',
   'declare const Instance: { new (...args: any[]): { $props: { title?: string; onRowClick?: () => void; "onUpdate:query"?: () => void; "onOpen-change"?: () => void; onclick?: () => void; onVnodeMounted?: () => void; on?: () => void; onFooBAR?: () => void; "on-dash"?: () => void } } };',
@@ -103,7 +111,24 @@ const components = [
   'declare const Generic: <T>(props: { items: T[]; onSelect?: (t: T) => void; "onUpdate:items"?: (t: T[]) => void }) => any;',
   "declare const Empty: { new (...args: any[]): { $props: { title?: string } } };",
 ];
-const names = ["Raw", "EventMap", "Instance", "Functional", "Generic", "Empty"];
+const names = [
+  "UnionRaw",
+  "UnionEventMap",
+  "UnionInstance",
+  "UnionFunctional",
+  "UnionMixed",
+  "UnionCamelCollision",
+  "UnionKebabAlias",
+  "Any",
+  "Unknown",
+  "Never",
+  "Raw",
+  "EventMap",
+  "Instance",
+  "Functional",
+  "Generic",
+  "Empty",
+];
 
 test("the batch and SDK maps produce exactly the previous listener keys", () => {
   assert.equal(
@@ -141,6 +166,12 @@ const checkInNameOrder = (probe: string) => check(probe).map(membersInNameOrder)
 
 test("an unknown listener reports the same message through either map", () => {
   const literals: Record<string, string> = {
+    UnionRaw: "{ onShared: undefined as never, onLeft: undefined as never }",
+    UnionEventMap: "{ onShared: undefined as never, onRight: undefined as never }",
+    UnionInstance: "{ onShared: undefined as never, onLeft: undefined as never }",
+    UnionFunctional: "{ onShared: undefined as never, onRight: undefined as never }",
+    UnionMixed: "{ onShared: undefined as never, onLeft: undefined as never }",
+    UnionCamelCollision: "{ onShared: undefined as never, onFooBar: undefined as never }",
     Raw: '{ onRowClick: undefined as never, onNope: undefined as never, "onUpdate:query": undefined as never }',
     EventMap: "{ onClose: undefined as never, onMissing: undefined as never }",
     Instance: "{ onRowClick: undefined as never, onUnknownThing: undefined as never }",

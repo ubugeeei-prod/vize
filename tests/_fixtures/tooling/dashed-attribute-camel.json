@@ -1,0 +1,131 @@
+{
+  "schema": "vize.dashedAttributeCamelSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-global-attributes.d.ts.txt",
+      "before": {
+        "bytes": 993,
+        "sha256": "c43243394ca53229601c3fa18cbf93485aa3a1fabe0537b884a59457363128e6"
+      },
+      "after": {
+        "bytes": 1017,
+        "sha256": "30203319f7c1344bcac0700e2b1fa1bc7eaa6d54130729931616de5ff27578e9"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];\ntype $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };\ndeclare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;\n",
+          "after": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];\ntype $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K & `${string}-${string}`>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };\ndeclare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-globals.d.ts",
+      "before": {
+        "bytes": 22127,
+        "sha256": "67693eb686bcbdfa850eb46e80d66d404c3f97271d157b780ab1769fefe7365c"
+      },
+      "after": {
+        "bytes": 22194,
+        "sha256": "246d1de1ffdddd664caa9352f443061b3d87a20bf7343842fefdfa0fd25effc0"
+      },
+      "hunks": [
+        {
+          "before": "      ? {}\n      : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K>]?: unknown } & {\n          [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown;\n",
+          "after": "      ? {}\n      : {\n          [\n            K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K & `${string}-${string}`>\n          ]?: unknown;\n        } & {\n          [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown;\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/content-mapper-helpers.d.ts",
+      "before": {
+        "bytes": 1363,
+        "sha256": "9b03dc3eb7914eef206c6d452c48df25732e2e433711668b7ea06dabe5eaf11d"
+      },
+      "after": {
+        "bytes": 1407,
+        "sha256": "27f952479b2b0cba6e74909d78303e9597749ac381c872d78b28304984361a62"
+      },
+      "hunks": [
+        {
+          "before": "    : {\n        [K in VizeComponentNativeAttrNames as K | VizeComponentAttrCamel<K>]?: unknown;\n      } & {\n",
+          "after": "    : {\n        [\n          K in VizeComponentNativeAttrNames as K | VizeComponentAttrCamel<K & `${string}-${string}`>\n        ]?: unknown;\n      } & {\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/content-mapper-helpers.d.mts",
+      "before": {
+        "bytes": 1363,
+        "sha256": "9b03dc3eb7914eef206c6d452c48df25732e2e433711668b7ea06dabe5eaf11d"
+      },
+      "after": {
+        "bytes": 1407,
+        "sha256": "27f952479b2b0cba6e74909d78303e9597749ac381c872d78b28304984361a62"
+      },
+      "hunks": [
+        {
+          "before": "    : {\n        [K in VizeComponentNativeAttrNames as K | VizeComponentAttrCamel<K>]?: unknown;\n      } & {\n",
+          "after": "    : {\n        [\n          K in VizeComponentNativeAttrNames as K | VizeComponentAttrCamel<K & `${string}-${string}`>\n        ]?: unknown;\n      } & {\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/content-mapper-helpers.d.cts",
+      "before": {
+        "bytes": 1363,
+        "sha256": "9b03dc3eb7914eef206c6d452c48df25732e2e433711668b7ea06dabe5eaf11d"
+      },
+      "after": {
+        "bytes": 1407,
+        "sha256": "27f952479b2b0cba6e74909d78303e9597749ac381c872d78b28304984361a62"
+      },
+      "hunks": [
+        {
+          "before": "    : {\n        [K in VizeComponentNativeAttrNames as K | VizeComponentAttrCamel<K>]?: unknown;\n      } & {\n",
+          "after": "    : {\n        [\n          K in VizeComponentNativeAttrNames as K | VizeComponentAttrCamel<K & `${string}-${string}`>\n        ]?: unknown;\n      } & {\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 62096,
+        "sha256": "74078efa63d90cd5d00649184891811e313b258d9e465ff6f51581967c1bb96b"
+      },
+      "after": {
+        "bytes": 62120,
+        "sha256": "14b61453adc9bca9d38ebacfa505667660bed7ac25a243b17e5f908f2ea3f22e"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];\ntype $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };\ndeclare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;\n",
+          "after": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];\ntype $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K & `${string}-${string}`>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };\ndeclare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 61887,
+        "sha256": "b722199ce9400ba060ce05fe3c052d9e5fdbb359be5c77fb43161e5a03631075"
+      },
+      "after": {
+        "bytes": 61911,
+        "sha256": "189ffa989175f6623e415a45a51b3fa0b6d45a937724db94988187f1bf6a42bb"
+      },
+      "hunks": [
+        {
+          "before": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];\ntype $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };\ndeclare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;\n",
+          "after": "type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];\ntype $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K & `${string}-${string}`>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };\ndeclare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;\n"
+        }
+      ]
+    }
+  ]
+}

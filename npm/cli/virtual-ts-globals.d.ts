@@ -336,43 +336,22 @@ declare global {
   type $ComponentGlobalHtmlAttrs =
     $IsAny<$NativeElements> extends true
       ? {}
-      : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K>]?: unknown } & {
+      : {
+          [
+            K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K & `${string}-${string}`>
+          ]?: unknown;
+        } & {
           [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown;
         };
   function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;
   // The key witness of a generic export's fallthrough surface, computed once
   // per surface; the tuple element carries no alias name for diagnostics.
   type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];
-  // The `on…` listener keys of a component, read from the same surface
-  // `$ComponentEvents` does without building its value side. Camel-casing a
-  // kebab alias gives back the name it came from, so aliases add no key.
-  type $ComponentListenerKeyMap<C> = C extends {
-    __vizeRawEmits?: infer __R;
-    __vizeEventMap?: infer __E;
-  }
-    ? [keyof NonNullable<__R>] extends [never]
-      ? {
-          [
-            K in keyof NonNullable<__E> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`
-          ]?: unknown;
-        }
-      : {
-          [
-            K in keyof NonNullable<__R> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`
-          ]?: unknown;
-        }
-    : {
-        [
-          K in keyof (C extends { new (...args: any[]): { $props: infer __P } }
-            ? __P
-            : C extends (props: infer __P, ...args: any[]) => any
-              ? __P
-              : {}) &
-            string as K extends `on${infer __N}`
-            ? `on${Capitalize<$ComponentAttrCamel<Uncapitalize<__N>>>}`
-            : never
-        ]?: unknown;
-      };
+  // Share the listener-name witness while preserving the event map's common
+  // keys for union components, before camel-casing their names.
+  type $ComponentListenerKeyMap<E> = keyof E extends infer __K
+    ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown }
+    : never;
   // Declared fallthrough keys of a component no native HTML attribute covers;
   // one instantiation per fallthrough surface serves every usage. A surface
   // whose keys are all native attributes (every native root) has none to walk.
