@@ -201,6 +201,9 @@ pub(super) fn push_children<'a>(
 ) -> Result<(), JsxRefusal> {
     for child in children {
         match child {
+            JSXChild::Fragment(fragment) if cx.in_render_expr => {
+                ops.push(super::render_expr::fragment(cx, fragment)?);
+            }
             JSXChild::Fragment(fragment) => push_children(cx, &fragment.children, ops)?,
             JSXChild::Text(text) => {
                 let cleaned = clean_text(text.value.as_str());
@@ -212,6 +215,10 @@ pub(super) fn push_children<'a>(
             JSXChild::Element(nested) => ops.push(element(cx, nested)?),
             JSXChild::ExpressionContainer(container) => match &container.expression {
                 JSXExpression::EmptyExpression(_) => {}
+                expression @ JSXExpression::StringLiteral(_) if cx.in_render_expr => {
+                    let expression = expression.as_expression().ok_or(JsxRefusal::Child)?;
+                    ops.push(value_child(cx, expression, container.span)?);
+                }
                 JSXExpression::StringLiteral(string) => {
                     cx.mint();
                     let content = cx.allocator.alloc_str(string.value.as_str());

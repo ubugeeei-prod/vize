@@ -189,22 +189,50 @@ pub(crate) fn compile_root_to_vdom<'a>(
     let scoped_style =
         scoped_css.map(|css| build_scoped_style(component_name.as_deref(), css.as_str()));
 
-    if let Some(emit) = l2_emit::try_emit_l2_vdom(
-        allocator,
-        l2,
-        is_ts,
-        component_name.as_deref(),
-        scoped_style.as_ref().map(|style| style.scope_id.as_str()),
-        options,
-        &compat,
-    ) {
+    let emit = match l2 {
+        Ok(root) if root.native && root.features.has_render_exprs() => {
+            match l2_emit::render_expr::emit(
+                allocator,
+                root,
+                is_ts,
+                component_name.as_deref(),
+                scoped_style.as_ref().map(|style| style.scope_id.as_str()),
+                options,
+                &compat,
+            ) {
+                Ok(emit) => Some(emit),
+                Err(refusal) => {
+                    diagnostics.push(refusal);
+                    return VdomComponent {
+                        component_name,
+                        component_setup,
+                        mode: mode.unwrap_or(JsxOutputMode::Vdom),
+                        code: String::default(),
+                        preamble: String::default(),
+                        map: None,
+                        scoped_style,
+                    };
+                }
+            }
+        }
+        l2 => l2_emit::try_emit_l2_vdom(
+            allocator,
+            l2,
+            is_ts,
+            component_name.as_deref(),
+            scoped_style.as_ref().map(|style| style.scope_id.as_str()),
+            options,
+            &compat,
+        ),
+    };
+    if let Some(emit) = emit {
         return VdomComponent {
             component_name,
             component_setup,
             mode: mode.unwrap_or(JsxOutputMode::Vdom),
             code: emit.code,
             preamble: emit.preamble,
-            map: None,
+            map: emit.map,
             scoped_style,
         };
     }

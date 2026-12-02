@@ -118,3 +118,64 @@ fn the_existing_single_return_map_remains_structural() {
     assert!(matches!(element.children.ops.as_slice(), [Op::For(_)]));
     assert!(!component.body.features.has_render_exprs());
 }
+
+#[test]
+fn lazy_vnode_children_keep_fragment_and_literal_expression_values() {
+    let output = Allocator::new();
+    let component = lower(
+        &output,
+        "<ul>{visit(() => <li>{'x'}{'y'}<><i/></></li>)}</ul>",
+    );
+    let Op::Element(item) = &host(&component).regions[0].region.ops[0] else {
+        panic!("item");
+    };
+    assert!(matches!(
+        item.children.ops.as_slice(),
+        [Op::ChildValue(_), Op::ChildValue(_), Op::RenderExpr(_)]
+    ));
+    let Op::RenderExpr(fragment) = &item.children.ops[2] else {
+        panic!("fragment");
+    };
+    let ExprRef::Js(js) = fragment.expression else {
+        panic!("retained fragment");
+    };
+    assert!(matches!(js.ast, Expression::JSXFragment(_)));
+    assert_eq!(js.source, "<><i/></>");
+}
+
+#[test]
+fn lazy_context_does_not_change_the_next_structural_sibling() {
+    let output = Allocator::new();
+    let component = lower(
+        &output,
+        "<ul>{visit(() => <li>{xs.map(x => <i/>)}</li>)}{xs.map(x => <b/>)}</ul>",
+    );
+    let Op::Element(outer) = &component.body.root.ops[0] else {
+        panic!("outer");
+    };
+    assert!(matches!(
+        outer.children.ops.as_slice(),
+        [Op::RenderExpr(_), Op::For(_)]
+    ));
+    let Op::RenderExpr(host) = &outer.children.ops[0] else {
+        panic!("host");
+    };
+    let Op::Element(item) = &host.regions[0].region.ops[0] else {
+        panic!("item");
+    };
+    assert!(matches!(item.children.ops.as_slice(), [Op::RenderExpr(_)]));
+}
+
+#[test]
+fn formerly_refused_map_shapes_are_positive_original_host_contracts() {
+    for expression in [
+        "xs.map(x => { const y = x; return <li>{y}</li>; })",
+        "xs.map((x, i, all) => <li>{all}</li>)",
+        "xs.map?.(x => <li />)",
+    ] {
+        let output = Allocator::new();
+        let component = lower(&output, &alloc::format!("<ul>{{{expression}}}</ul>"));
+        assert_eq!(host(&component).expression.source(), expression);
+        assert_eq!(host(&component).regions.len(), 1);
+    }
+}

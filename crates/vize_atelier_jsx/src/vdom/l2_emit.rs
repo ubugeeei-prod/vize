@@ -19,6 +19,7 @@ use slots::{has_slot_content, slot_template_is_supported};
 pub(super) struct L2VdomEmit {
     pub code: String,
     pub preamble: String,
+    pub map: Option<String>,
 }
 
 pub(super) fn try_emit_l2_vdom<'a>(
@@ -90,6 +91,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
     Some(L2VdomEmit {
         code: emit.code,
         preamble: emit.preamble,
+        map: None,
     })
 }
 
@@ -127,7 +129,7 @@ fn op_is_supported(op: &Op<'_>) -> bool {
         // The neutral emitter has no File-qualified original-head provider.
         Op::OriginalFor(_) => false,
         // The JSX lowering does not build `ui.and` yet.
-        Op::Comment(_) | Op::Slot(_) | Op::And(_) => false,
+        Op::Comment(_) | Op::Slot(_) | Op::And(_) | Op::RenderExpr(_) => false,
     }
 }
 
@@ -332,6 +334,7 @@ mod model_tests;
 mod native_model_tests;
 #[cfg(test)]
 mod options_tests;
+pub(super) mod render_expr;
 #[cfg(test)]
 mod scoped_tests;
 mod slots;

@@ -1,6 +1,7 @@
 /** Complete host callback ordering, receiver and lexical-scope parity. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { SourceMap } from "node:module";
 import { transformSync } from "@babel/core";
 import babelJsx from "@vue/babel-plugin-jsx";
 import type { VNode } from "vue";
@@ -109,10 +110,9 @@ async function trace(code: string) {
 }
 
 const capture: { installed: typeof installed; cases: unknown[] } = { installed, cases: [] };
+const failures: string[] = [];
 process.on("exit", () => fs.writeFileSync(outputPath, JSON.stringify(capture, null, 2) + "\n"));
 for (const item of cases) {
-  assert.deepEqual(item.diagnostics, [], `${item.id}: executable native contract`);
-  assert.equal(item.map !== null, item.mapped, `${item.id}: requested map`);
   const reference = transformSync(item.source, {
     configFile: false,
     babelrc: false,
@@ -121,15 +121,54 @@ for (const item of cases) {
   });
   assert.equal(typeof reference?.code, "string");
   const expected = await trace(reference!.code!);
-  const actual = await trace(item.code);
-  capture.cases.push({ item, reference: reference!.code, expected, actual });
-  assert.equal(expected.phases.length, 5);
-  assert.equal(actual.completeUnmount, true);
-  assert.deepEqual(
-    actual,
+  const row = {
+    item,
+    reference: reference!.code,
     expected,
-    `${item.id}: complete DOM/identity/warnings/callback/disposal trace`,
-  );
+    actual: null as unknown,
+    error: null as string | null,
+  };
+  capture.cases.push(row);
+  try {
+    assert.deepEqual(item.diagnostics, [], `${item.id}: executable native contract`);
+    assert.equal(item.map !== null, item.mapped, `${item.id}: requested map`);
+    if (item.map) {
+      const payload = JSON.parse(item.map) as ConstructorParameters<typeof SourceMap>[0];
+      assert.equal(
+        payload.sourcesContent?.[0],
+        item.source,
+        "map retains complete authored module",
+      );
+      const needle = item.code.includes("state.items.map")
+        ? "state.items.map"
+        : "state.items.flatMap";
+      const generated = item.code.slice(0, item.code.indexOf(needle)).split("\n");
+      const authored = item.source.slice(0, item.source.indexOf(needle)).split("\n");
+      const entry = new SourceMap(payload).findEntry(
+        generated.length - 1,
+        generated.at(-1)!.length,
+      );
+      assert.equal(entry.originalLine, authored.length - 1, "host expression source line");
+      assert.equal(entry.originalColumn, authored.at(-1)!.length, "host expression source column");
+    }
+    const actual = await trace(item.code);
+    row.actual = actual;
+    assert.equal(expected.phases.length, 5);
+    assert.equal(actual.completeUnmount, true);
+    assert.deepEqual(
+      actual,
+      expected,
+      `${item.id}: complete DOM/identity/warnings/callback/disposal trace`,
+    );
+  } catch (error) {
+    row.error = String(error);
+    failures.push(`${item.id} (${item.mapped ? "mapped" : "unmapped"}): ${String(error)}`);
+  }
 }
 await window.happyDOM.close();
+assert.deepEqual(
+  failures,
+  [],
+  "all original host-expression cases must match the pinned reference",
+);
 console.log(JSON.stringify({ cases: capture.cases.length, phasesPerRoute: 5 }));

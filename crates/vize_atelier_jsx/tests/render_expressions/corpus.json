@@ -48,6 +48,34 @@
     {
       "id": "multiple-roots-in-expression",
       "source": "const App = () => <ul>{state.items.map((item) => { const label = item.name; state.record('pair:' + item.id); return item.hidden ? <li key={item.id}>hidden</li> : <li key={item.id}>{label}</li>; })}</ul>;"
+    },
+    {
+      "id": "fragment-empty",
+      "source": "const inspect = node => { state.record('fragment:' + typeof node.type + ':' + Array.isArray(node.children) + ':' + node.children.length); return node; }; const App = () => <ul>{state.items.map(item => { state.record('item:' + item.id); return inspect(<></>); })}</ul>;"
+    },
+    {
+      "id": "fragment-one",
+      "source": "const inspect = node => { state.record('fragment:' + typeof node.type + ':' + Array.isArray(node.children) + ':' + node.children.length); return node; }; const App = () => <ul>{state.items.map(item => { state.record('item:' + item.id); return inspect(<><li key={item.id}>{item.name}</li></>); })}</ul>;"
+    },
+    {
+      "id": "fragment-many",
+      "source": "const inspect = node => { state.record('fragment:' + typeof node.type + ':' + Array.isArray(node.children) + ':' + node.children.length); return node; }; const App = () => <ul>{state.items.map(item => { state.record('item:' + item.id); return inspect(<><li key={item.id}>{item.name}</li><li>tail</li></>); })}</ul>;"
+    },
+    {
+      "id": "nested-child-fragment",
+      "source": "const inspect = node => { const child = node.children[0]; state.record('child:' + typeof child.type + ':' + Array.isArray(child.children) + ':' + child.children.length); return node; }; const App = () => <ul>{state.items.map(item => { state.record('item:' + item.id); return inspect(<li key={item.id}><><i>{item.name}</i></></li>); })}</ul>;"
+    },
+    {
+      "id": "element-child-array-shape",
+      "source": "const inspect = node => { state.record('children:' + Array.isArray(node.children) + ':' + node.children.length + ':' + node.children.map(child => typeof child).join(',')); return node; }; const App = () => <ul>{state.items.map(item => { state.record('item:' + item.id); return inspect(<li key={item.id}>prefix:{item.name}:tail</li>); })}</ul>;"
+    },
+    {
+      "id": "literal-expression-child-array-shape",
+      "source": "const inspect = node => { state.record('literals:' + Array.isArray(node.children) + ':' + node.children.length + ':' + node.children.map(child => typeof child).join(',')); return node; }; const App = () => <ul>{state.items.map(item => { state.record('item:' + item.id); return inspect(<li key={item.id}>{'x'}{'y'}{' '}</li>); })}</ul>;"
+    },
+    {
+      "id": "bound-component-and-slot",
+      "source": "const Item = (props, { slots }) => <li>{props.name}:{slots.default?.()}</li>; const inspect = node => { const values = node.children.default(); state.record('slot:' + Array.isArray(values) + ':' + values.length + ':' + values.map(child => typeof child).join(',')); return node; }; const App = () => <ul>{state.items.map(item => { state.record('item:' + item.id); return inspect(<Item key={item.id} name={item.name}>{item.name}</Item>); })}</ul>;"
     }
   ]
 }

@@ -91,6 +91,16 @@ fn describe(op: &Op<'_>, out: &mut vize_l0::String) {
             write!(out, "{{{}}} ", child.expression.source()).unwrap();
             return;
         }
+        Op::RenderExpr(host) => {
+            write!(out, "render[{}: ", host.expression.source()).unwrap();
+            for region in &host.regions {
+                for child in &region.region.ops {
+                    describe(child, out);
+                }
+            }
+            out.push_str("] ");
+            return;
+        }
         Op::Interpolation(text) => {
             write!(out, "{{{{{}}}}} ", text.expression.source()).unwrap();
             return;
@@ -261,9 +271,6 @@ fn unlanded_constructs_refuse_the_whole_root() {
         "const A = <p>{a ? n && <i /> : <b />}</p>;",
         "const A = <div>{ok ? <><i /></> : <b />}</div>;",
         "const A = <div>{(a > b) && <></>}</div>;",
-        "const A = <ul>{xs.map(x => { const y = x; return <li>{y}</li>; })}</ul>;",
-        "const A = <ul>{xs.map((x, i, all) => <li>{all}</li>)}</ul>;",
-        "const A = <ul>{xs.map?.(x => <li />)}</ul>;",
         "const A = <div>{...items}</div>;",
         "const A = <div a={<i />} />;",
         "const A = <svg:rect />;",

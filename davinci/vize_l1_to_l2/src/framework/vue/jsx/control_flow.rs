@@ -29,6 +29,12 @@ pub(super) fn control_flow<'a>(
     expression: &Expression<'_>,
     at: oxc_span::Span,
 ) -> Result<Option<Op<'a>>, JsxRefusal> {
+    // A lazy host may hand its VNodes to arbitrary authored JavaScript. Keep
+    // nested JSX control expressions intact, including their value/fragment
+    // shape and callback receivers, rather than introducing template keys.
+    if cx.in_render_expr && contains_jsx(expression) {
+        return super::render_expr::lower(cx, expression, at).map(Some);
+    }
     if cx.dialect.depth != Depth::Structural || !is_structural(expression) {
         return Ok(None);
     }

@@ -15,6 +15,7 @@ mod expr;
 mod logical_and;
 mod name;
 mod opaque_slots;
+mod render_expr;
 mod slot;
 mod spread;
 mod stable_component;

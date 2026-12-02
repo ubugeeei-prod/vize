@@ -1,8 +1,6 @@
 //! Original host expressions preserve every callback binding and side effect.
 #![expect(
-    clippy::expect_used,
     clippy::disallowed_macros,
-    clippy::disallowed_methods,
     clippy::disallowed_types,
     reason = "complete compiler packets execute the pinned independent Babel oracle"
 )]
@@ -61,6 +59,62 @@ fn host_render_expressions_preserve_callbacks_and_complete_mounted_traces() {
         String::from_utf8_lossy(&result.stderr)
     );
     let receipt: Value = serde_json::from_slice(&result.stdout).expect("complete receipt");
-    assert_eq!(receipt["cases"], 24);
+    assert_eq!(receipt["cases"], cases.len());
     assert_eq!(receipt["phasesPerRoute"], 5);
+}
+
+#[test]
+fn unrepresented_render_expression_options_and_scopes_refuse_explicitly() {
+    for (source, lang, hoist, cache) in [
+        (
+            "const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;",
+            JsxLang::Jsx,
+            true,
+            false,
+        ),
+        (
+            "const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;",
+            JsxLang::Jsx,
+            false,
+            true,
+        ),
+        (
+            "const App = () => <ul>{items.map((item: Item, index, all) => <li>{all.length}</li>)}</ul>;",
+            JsxLang::Tsx,
+            false,
+            false,
+        ),
+        (
+            "const App = () => <ul>{items.map((item, index, all) => <Unbound>{all.length}</Unbound>)}</ul>;",
+            JsxLang::Jsx,
+            false,
+            false,
+        ),
+        (
+            "const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+            JsxLang::Jsx,
+            false,
+            false,
+        ),
+    ] {
+        let allocator = Allocator::new();
+        let mut config = JsxCompileConfig::default();
+        config.vdom.hoist_static = hoist;
+        config.vdom.cache_handlers = cache;
+        let output = compile_jsx(&allocator, source, lang, &config);
+        assert!(
+            output.has_errors(),
+            "unrepresented surface must not succeed: {source}"
+        );
+        assert!(
+            output
+                .diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.is_error() && diagnostic.start < diagnostic.end),
+            "{source}: {:?}",
+            output.diagnostics
+        );
+        assert!(!output.module_code().contains("<li>"));
+        assert!(!output.module_code().contains("<Unbound>"));
+    }
 }

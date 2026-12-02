@@ -18,21 +18,57 @@ pub(super) fn lower<'a>(
     expression: &Expression<'_>,
     at: oxc_span::Span,
 ) -> Result<Op<'a>, JsxRefusal> {
-    let original = expression;
-    let source = cx.slice(expression.span())?;
-    let authored = span(expression.span());
+    let retained = retain(cx, expression.clone_in(cx.allocator.as_oxc()))?;
+    build(cx, retained, at, |roots| roots.visit_expression(expression))
+}
+
+pub(super) fn fragment<'a>(
+    cx: &mut Cx<'a, '_, impl SyntaxSink>,
+    fragment: &JSXFragment<'_>,
+) -> Result<Op<'a>, JsxRefusal> {
+    let retained = retain(
+        cx,
+        Expression::JSXFragment(oxc_allocator::Box::new_in(
+            fragment.clone_in(cx.allocator.as_oxc()),
+            &cx.allocator.as_oxc(),
+        )),
+    )?;
+    build(cx, retained, fragment.span, |roots| {
+        roots.visit_jsx_fragment(fragment)
+    })
+}
+
+fn retain<'a>(
+    cx: &Cx<'a, '_, impl SyntaxSink>,
+    ast: Expression<'a>,
+) -> Result<ExprRef<'a>, JsxRefusal> {
+    let source = cx.slice(ast.span())?;
+    let authored = span(ast.span());
     let coordinates = JsCoordinates::checked(cx.file.source, source, authored, authored.start, &[])
         .map_err(|_| JsxRefusal::Span)?;
     // The source parse arena is independent of this public lowering's output
     // arena. Clone all AST-owned strings and children before retaining syntax.
-    let ast = cx
-        .allocator
-        .alloc(expression.clone_in(cx.allocator.as_oxc()));
-    let expression = ExprRef::Js(
-        JsExpr::from_retained_in(cx.allocator, ast, source, authored, coordinates)
-            .map_err(|_| JsxRefusal::Span)?,
-    );
+    Ok(ExprRef::Js(
+        JsExpr::from_retained_in(
+            cx.allocator,
+            cx.allocator.alloc(ast),
+            source,
+            authored,
+            coordinates,
+        )
+        .map_err(|_| JsxRefusal::Span)?,
+    ))
+}
+
+fn build<'a, 's, S: SyntaxSink>(
+    cx: &mut Cx<'a, 's, S>,
+    expression: ExprRef<'a>,
+    at: oxc_span::Span,
+    visit: impl FnOnce(&mut Roots<'_, 'a, 's, S>),
+) -> Result<Op<'a>, JsxRefusal> {
     cx.mint();
+    let previous = cx.in_render_expr;
+    cx.in_render_expr = true;
     let mut roots = Roots {
         regions: Vec::new_in(&cx.allocator),
         error: None,
@@ -40,7 +76,8 @@ pub(super) fn lower<'a>(
     };
     // Resolve JSX lexical bindings against the original semantic IDs. The
     // retained clone deliberately has no authority over that separate table.
-    roots.visit_expression(original);
+    visit(&mut roots);
+    roots.cx.in_render_expr = previous;
     if let Some(error) = roots.error {
         return Err(error);
     }
