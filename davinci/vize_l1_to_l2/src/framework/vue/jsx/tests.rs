@@ -304,18 +304,21 @@ fn text_cleaning_follows_the_babel_rule() {
     assert_eq!(clean_text("\n   \n   \n"), "");
     assert_eq!(clean_text("   "), "   ");
     assert_eq!(clean_text("a\r\n  b"), "a b");
+    // @vue/babel-plugin-jsx2.0.1 transformText splits CRLF, LF and CR.
+    assert_eq!(clean_text("a\r  b"), "a b");
+    assert_eq!(clean_text("\r   \r"), "");
+    assert_eq!(clean_text("\u{a0}"), "\u{a0}");
+    assert_eq!(clean_text(" \r\n \u{a0}\r\n "), "\u{a0}");
+    assert_eq!(clean_text("\t"), " ");
     assert_eq!(clean_text("\ta\t\tb\t"), " a  b ");
 }
 
-/// The rule as first written: each line copied with its tabs as spaces, then
-/// trimmed. `clean_text` must agree with it on every input.
+/// Independent copying rule with Babel's /\r\n|\n|\r/ split normalized
+/// first. Each resulting line then copies tabs as spaces before trimming.
 fn clean_text_by_copy(raw: &str) -> vize_l0::String {
-    let lines = || {
-        raw.split('\n')
-            .map(|line| line.strip_suffix('\r').unwrap_or(line))
-            .enumerate()
-    };
-    let line_count = raw.split('\n').count();
+    let normalized = raw.replace("\r\n", "\n").replace('\r', "\n");
+    let lines = || normalized.split('\n').enumerate();
+    let line_count = normalized.split('\n').count();
     let last_non_blank = lines()
         .filter(|(_, line)| line.bytes().any(|b| b != b' ' && b != b'\t'))
         .last()

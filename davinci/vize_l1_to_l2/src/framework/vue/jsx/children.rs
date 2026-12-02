@@ -268,12 +268,9 @@ pub(super) fn contains_jsx(expression: &oxc_ast::ast::Expression<'_>) -> bool {
 /// first line's leading and the last line's trailing whitespace stay.
 #[must_use]
 pub fn clean_text(raw: &str) -> vize_l0::String {
-    let lines = || {
-        raw.split('\n')
-            .map(|line| line.strip_suffix('\r').unwrap_or(line))
-            .enumerate()
-    };
-    let line_count = raw.split('\n').count();
+    // CRLF contributes an empty intervening line, which the fold omits.
+    let lines = || raw.split(['\r', '\n']).enumerate();
+    let line_count = raw.split(['\r', '\n']).count();
     // Babel keeps `0` when every line is blank.
     let last_non_blank = lines()
         .filter(|(_, line)| line.bytes().any(|b| b != b' ' && b != b'\t'))
