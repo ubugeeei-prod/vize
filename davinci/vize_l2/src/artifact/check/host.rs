@@ -1,24 +1,24 @@
 //! Validate declared host uses against their current retained ASTs.
 
-use super::{ExprRef, L2TemplateError, L2TemplateParts, NodeId, NodeRef, Op, Span};
+use super::{ExprRef, L2TemplateError, NodeId, NodeRef, Op, Span};
 use crate::op::render_expr::RetainedSlotRole;
 
 pub(super) fn validate(
-    parts: &L2TemplateParts<'_>,
+    source: &str,
     id: NodeId,
     node: NodeRef<'_, '_>,
 ) -> Result<(), L2TemplateError> {
     match node {
         NodeRef::Op(op) => match op {
             Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => super::render_expression(
-                parts.source,
+                source,
                 id,
                 host.expression,
                 host.span,
                 host.regions.iter().map(|region| region.span),
             ),
             Op::DefaultSlotValue(host) => retained_slot_expression(
-                parts.source,
+                source,
                 id,
                 host.expression,
                 host.span,
@@ -26,7 +26,7 @@ pub(super) fn validate(
                 RetainedSlotRole::DefaultValue,
             ),
             Op::SlotObjectProperties(host) => retained_slot_expression(
-                parts.source,
+                source,
                 id,
                 host.expression,
                 host.span,

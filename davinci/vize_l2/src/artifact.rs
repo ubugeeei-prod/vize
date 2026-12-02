@@ -37,6 +37,15 @@ pub fn validate_current(parts: &L2TemplateParts<'_>) -> Result<u32, L2TemplateEr
     check::check(parts)
 }
 
+/// Debug observers cannot inspect an arbitrary provenance sink. This checks
+/// only current nodes/hosts/scopes/facts, without sealing or source authority.
+#[cfg(debug_assertions)]
+pub(crate) fn validate_current_structure<P>(
+    parts: &L2TemplateParts<'_, P>,
+) -> Result<u32, L2TemplateError> {
+    check::structural(parts)
+}
+
 mod features;
 pub(crate) use builder::ElementAllocation;
 pub use builder::{

@@ -65,8 +65,8 @@ fn run_dom_legacy_transform<'a, O: PassObserver>(
         #[cfg(debug_assertions)]
         {
             verify.note(event);
+            verify.check_current(event, &lowered.artifact);
             let folio = vize_l2::dump::Page::of(&lowered.artifact.root.ops);
-            verify.check(event, &folio);
             verify.check_table(event, &folio, &lowered.artifact.scopes);
             verify.check_table(event, &folio, &lowered.artifact.texts);
             verify.check_table(event, &folio, &lowered.artifact.if_facts);

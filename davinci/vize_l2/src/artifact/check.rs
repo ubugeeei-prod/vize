@@ -10,10 +10,17 @@ use crate::op::{BindingOp, ForOp, HostFor, Op};
 use crate::scope::ScopeOrigin;
 use crate::walk::{NodeEvent, NodeRef, PageWalk};
 
+mod current;
 mod host;
+pub(super) use current::check;
+#[cfg(debug_assertions)]
+pub(super) use current::structural;
 pub(super) use host::retained_slot_expression;
 
-pub(super) fn check(parts: &L2TemplateParts<'_>) -> Result<u32, L2TemplateError> {
+fn check_with<P>(
+    parts: &L2TemplateParts<'_, P>,
+    provenance: impl FnOnce(u32) -> Result<(), L2TemplateError>,
+) -> Result<u32, L2TemplateError> {
     u32::try_from(parts.source.len()).map_err(|_| L2TemplateError::SourceLimit)?;
     let mut walk = PageWalk::new();
     let mut first_error = None;
@@ -34,14 +41,7 @@ pub(super) fn check(parts: &L2TemplateParts<'_>) -> Result<u32, L2TemplateError>
         return Err(error);
     }
     let count = walk.minted();
-    for (record, provenance) in parts.provenance.iter().enumerate() {
-        span(parts.source, provenance.node, provenance.span)?;
-        if let Some(node) = provenance.node
-            && node.index() >= count
-        {
-            return Err(L2TemplateError::DanglingProvenance { record, node });
-        }
-    }
+    provenance(count)?;
     let mut tags = BTreeSet::new();
     let scope_count = parts.scopes.len();
     for (node, facts) in parts.scopes.sorted_entries() {
@@ -68,8 +68,8 @@ pub(super) fn check(parts: &L2TemplateParts<'_>) -> Result<u32, L2TemplateError>
     Ok(count)
 }
 
-fn check_node(
-    parts: &L2TemplateParts<'_>,
+fn check_node<P>(
+    parts: &L2TemplateParts<'_, P>,
     id: NodeId,
     node: NodeRef<'_, '_>,
     owner: Option<Span>,
@@ -111,7 +111,7 @@ fn check_node(
     if let Some(error) = error {
         return Err(error);
     }
-    host::validate(parts, id, node)?;
+    host::validate(parts.source, id, node)?;
     if let NodeRef::Op(Op::If(if_op)) = node {
         if if_op.branches.is_empty() {
             return Err(L2TemplateError::InvalidIf {

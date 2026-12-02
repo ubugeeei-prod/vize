@@ -33,16 +33,17 @@
 //! ([`observer::VerifyObserver::check_live`]) rather than inventing a
 //! second mechanism.
 //!
-//! # One walk, over the owned model
+//! # Historical transport and current structure
 //!
-//! The checks run over [`L2Page`], the owned document model, in one
-//! traversal — never a second walk per invariant. That is also why there
-//! is no parallel arena-tree walk: the owned model is the single surface
-//! the TS-18 fixture set and a live tree (via `L2Page::of`, which
-//! the folio observer's dump already needs) share, and a duplicated walk
-//! is exactly the drift the P1-8 scanner split taught. Violations are
-//! reported in **page order** — the order `print` emits lines — so
-//! aggregation is deterministic and fixture-comparable.
+//! [`verify`] keeps the strict historical [`L2Page`] checks and deterministic
+//! aggregate reports. This raw transport deliberately omits current use roles;
+//! parsing it cannot recover a zero-region retained-slot role.
+//!
+//! [`VerifyObserver::check_current`] instead borrows actual live Parts and
+//! reuses the factory's structural checks without reparsing or sealing. It
+//! reports the first typed node/host/scope/fact failure. Generic provenance is
+//! opaque to that route, and no source/native/cooked-text authority is granted.
+//! Table checks still use the unchanged projected page's dense op count.
 //!
 //! # Verification never ships (guardrail 5)
 //!
@@ -60,6 +61,7 @@ use vize_l0::{Span, String, cstr};
 
 use crate::dump::Page as L2Page;
 
+mod current;
 pub mod observer;
 mod walk;
 
