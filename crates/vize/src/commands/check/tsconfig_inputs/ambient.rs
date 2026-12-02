@@ -5,6 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use crate::commands::check::imports::extract_module_specifier_occurrences;
 use vize_l0::FxHashSet;
 
 use super::NODE_MODULES_DIR;
@@ -336,6 +337,9 @@ fn contributes_ambient_declarations(content: &str) -> bool {
     !has_top_level_import_or_export(content)
         || contains_declare_scope(content, "declare global")
         || contains_declare_scope(content, "declare module")
+        // An owned declaration can register globals through its imports or
+        // re-exports without declaring those globals in its own text.
+        || !extract_module_specifier_occurrences(content).is_empty()
 }
 
 fn contains_declare_scope(content: &str, needle: &str) -> bool {
@@ -483,6 +487,9 @@ mod augmentation_import_tests;
 
 #[cfg(test)]
 mod path_manifest_tests;
+
+#[cfg(test)]
+mod import_reference_tests;
 
 #[cfg(test)]
 mod content_mapper_tests;

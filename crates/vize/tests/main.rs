@@ -85,6 +85,7 @@ mod check_nuxt2_plugin_injections_cli;
 mod check_nuxt2_template_globals_cli;
 mod check_nuxt_ambient_cli;
 mod check_nuxt_bridge_shims_cli;
+mod check_nuxt_builder_env_cli;
 mod check_nuxt_composition_api_cli;
 mod check_nuxt_composition_api_plugin_augmentation_cli;
 mod check_nuxt_generated_declarations_cli;
