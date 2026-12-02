@@ -31,7 +31,7 @@ jobs:
           test "$(git rev-parse HEAD^)" = "$EXPECTED_BASE"
           mkdir -p qualification-evidence/reference
           git rev-parse HEAD > qualification-evidence/source.txt
-          sha256sum npm/linter/oxlint/scripts/n8n-reference-source.mjs npm/linter/oxlint/scripts/n8n-reference-tree.mjs > qualification-evidence/transport-sha256.txt
+          sha256sum npm/linter/oxlint/scripts/n8n-reference-source.mjs npm/linter/oxlint/scripts/n8n-reference-tree.ts > qualification-evidence/transport-sha256.txt
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with:
           version: 1.8.0
@@ -42,8 +42,10 @@ jobs:
       - name: Execute the real Git and process-boundary controls
         run: |
           set -euo pipefail
-          node --test npm/linter/oxlint/scripts/n8n-reference-tree.test.mjs npm/linter/oxlint/scripts/n8n-preparation-overlap.test.mjs npm/linter/oxlint/scripts/project-command-capture.test.mjs 2>&1 | tee qualification-evidence/controls.log
+          node --test tests/tooling/oxlint-n8n-reference-tree.test.ts npm/linter/oxlint/scripts/n8n-preparation-overlap.test.mjs npm/linter/oxlint/scripts/project-command-capture.test.mjs 2>&1 | tee qualification-evidence/controls.log
           grep -F 'pass 22' qualification-evidence/controls.log
+      - name: Strictly typecheck the new source extraction tooling
+        run: node tests/node_modules/typescript/lib/tsc.js --ignoreConfig --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --allowJs --types node npm/linter/oxlint/scripts/n8n-reference-tree.ts tests/tooling/oxlint-n8n-reference-tree.test.ts
       - name: Build the exact frozen package with the unchanged pack command
         run: |
           node --input-type=module <<'JS'
