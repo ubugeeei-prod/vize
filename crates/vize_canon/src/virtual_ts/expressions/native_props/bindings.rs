@@ -3,7 +3,8 @@
 use super::{
     NativePropBinding, NativePropBindings, NativePropTarget, binds_dom_property, dom_property_key,
 };
-use vize_carton::is_native_tag;
+use std::cell::OnceCell;
+use vize_carton::{FxHashMap, is_native_tag};
 use vize_relief::{
     DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode,
 };
@@ -17,8 +18,12 @@ pub(crate) fn collect_native_prop_bindings(
     let Some(root) = root.filter(|_| enabled) else {
         return bindings;
     };
+    let targets = ComponentTargets {
+        usages,
+        by_start: OnceCell::new(),
+    };
     for child in &root.children {
-        collect_child_bindings(child, &mut bindings, usages);
+        collect_child_bindings(child, &mut bindings, &targets);
     }
     bindings
 }
@@ -26,25 +31,25 @@ pub(crate) fn collect_native_prop_bindings(
 fn collect_child_bindings(
     child: &TemplateChildNode<'_>,
     bindings: &mut NativePropBindings,
-    usages: &[vize_croquis::analysis::ComponentUsage],
+    targets: &ComponentTargets<'_>,
 ) {
     match child {
-        TemplateChildNode::Element(element) => collect_element_bindings(element, bindings, usages),
+        TemplateChildNode::Element(element) => collect_element_bindings(element, bindings, targets),
         TemplateChildNode::If(node) => {
             for branch in &node.branches {
                 for child in &branch.children {
-                    collect_child_bindings(child, bindings, usages);
+                    collect_child_bindings(child, bindings, targets);
                 }
             }
         }
         TemplateChildNode::IfBranch(branch) => {
             for child in &branch.children {
-                collect_child_bindings(child, bindings, usages);
+                collect_child_bindings(child, bindings, targets);
             }
         }
         TemplateChildNode::For(node) => {
             for child in &node.children {
-                collect_child_bindings(child, bindings, usages);
+                collect_child_bindings(child, bindings, targets);
             }
         }
         _ => {}
@@ -54,7 +59,7 @@ fn collect_child_bindings(
 fn collect_element_bindings(
     element: &ElementNode<'_>,
     bindings: &mut NativePropBindings,
-    usages: &[vize_croquis::analysis::ComponentUsage],
+    targets: &ComponentTargets<'_>,
 ) {
     if is_native_tag(element.tag) {
         let renders_as_fragment = renders_as_fragment(element);
@@ -125,13 +130,9 @@ fn collect_element_bindings(
                     NativePropBinding {
                         target: NativePropTarget::ComponentKey {
                             dynamic_target: (element.tag == "component")
-                                .then(|| {
-                                    usages
-                                        .iter()
-                                        .find(|usage| usage.start == element.loc.span.start)
-                                })
+                                .then(|| targets.name(element.loc.span.start))
                                 .flatten()
-                                .map(|usage| usage.name.as_str().into()),
+                                .map(Into::into),
                         },
                         name_start: argument.loc.span.start,
                         name_end: argument.loc.span.end,
@@ -141,7 +142,28 @@ fn collect_element_bindings(
         }
     }
     for child in &element.children {
-        collect_child_bindings(child, bindings, usages);
+        collect_child_bindings(child, bindings, targets);
+    }
+}
+
+/// Index only a file that actually binds a dynamic component key. Repeated
+/// keys must not rescan every component usage and introduce quadratic work.
+struct ComponentTargets<'a> {
+    usages: &'a [vize_croquis::analysis::ComponentUsage],
+    by_start: OnceCell<FxHashMap<u32, &'a str>>,
+}
+
+impl ComponentTargets<'_> {
+    fn name(&self, start: u32) -> Option<&str> {
+        self.by_start
+            .get_or_init(|| {
+                self.usages
+                    .iter()
+                    .map(|usage| (usage.start, usage.name.as_str()))
+                    .collect()
+            })
+            .get(&start)
+            .copied()
     }
 }
 
