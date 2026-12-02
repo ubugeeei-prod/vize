@@ -68,7 +68,7 @@ pub(in crate::ide) fn workspace_edit_for_snapshot(
     stamp: LintEditStamp,
     body: &str,
     body_start: usize,
-    edits: &[vize_patina::TextEdit],
+    edits: &[vize_l0::diag::TextEdit],
 ) -> Option<WorkspaceEdit> {
     let body_end = body_start.checked_add(body.len())?;
     if content.get(body_start..body_end)? != body {
