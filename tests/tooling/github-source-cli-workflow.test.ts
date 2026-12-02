@@ -10,6 +10,7 @@ type Step = {
   name?: string;
   uses?: string;
   run?: string;
+  shell?: string;
   if?: string;
   env?: Record<string, string>;
   with?: Record<string, string | boolean | number>;
