@@ -59,10 +59,36 @@ must still qualify the composed source before readiness or merge.
 
 ## Required qualification
 
-Nine adapter controls currently pass under Node, including an independent known
-UTF-16 composition. Shared, Rspack and unplugin strict typechecks pass. Vite's
-full transitive check still reports existing HMR/style DTO errors with the
-installed native provider; these are not waived or counted as a pass.
+Focused strict/noUnused checks pass for the owned shared helpers, shared map
+controls/oracle, Rspack TSRX loader and unplugin TSRX closure with TypeScript
+6.0.3. This is not a full package typecheck pass. Independent full three-builder
+transitive checks at both `5452bc76` and `b715bba5` each failed with 45 diagnostics
+with the installed native provider. Those failures remain qualification blockers;
+no waiver or broad package pass is claimed.
+
+The source repair adds decoded-map boundary controls to the original nine adapter
+controls. All 38 finite Node controls pass with zero skips. Encoded VLQ characters, termination, representable integers, segment
+arity and column order are checked before the pinned codec, which would otherwise
+silently normalize malformed input. Decoded segments then require finite safe
+integer coordinates, in-range source/name indices, and generated/original
+UTF-16 line/column bounds against the actual code and complete source content.
+One-field unmapped segments remain supported. Strip-map composition authenticates
+the sole source identifier and exact intermediate bytes before composition.
+The final map is also validated against the actual stripped code.
+
+`@jridgewell/sourcemap-codec` 1.6.0 is already locked. The repair declares it in
+builder-shared and each publishing builder (Vite, Rspack and unplugin) because
+those packages bundle the shared helper and must resolve its conditional runtime
+require from their published locations. Only those importer entries change; no
+new version or resolution is introduced. The codec loads inside requested-map
+validation, and compile remains synchronous. This source property and the finite
+no-map control do not qualify startup or runtime performance.
+
+Real installed OXC strip controls independently query a token after combining,
+CJK and astral text for LF, CRLF, bare CR, U+2028 and U+2029 input. These validate the real OXC maps directly, then compose a synthetic identity
+native map over LF intermediate code and do not qualify the native compiler or actual builder chains.
+The four pending real builder oracles now query the authored prop read after
+the same Unicode classes on its line, retaining raw final artifacts as before.
 
 The installed formatter and explicit owned-file formatting check pass. The
 original `erase()` function body is byte-identical to `5452bc76`. No local Rust
@@ -99,7 +125,7 @@ or snapshot update flag is allowed. Retain raw failures and exact test lists.
 
 Only after Rust correctness passes, build the real NAPI library from this source
 and physically verify the loaded library/build identity. Run the existing TSRX
-reference and mounted suites, the NAPI case, all nine adapter controls and all
+reference and mounted suites, the NAPI case, all finite adapter controls and all
 four real bundle map cases against that library. Build Rspack's actual dist
 loader first. Retain final code/map/raw compiler output for the map oracles.
 Set a new empty `VIZE_TSRX_MAP_EVIDENCE_DIR`; each real builder oracle retains

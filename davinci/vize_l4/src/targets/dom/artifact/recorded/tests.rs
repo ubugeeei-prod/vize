@@ -9,8 +9,8 @@ use crate::targets::dom::analysis::{TransformProfile, run_transform_with_profile
 use crate::targets::dom::artifact::buf::DomRecorded;
 use crate::targets::dom::artifact::run::emit_dom_observed_into;
 use crate::targets::dom::artifact::{DomEmitOptions, emit_dom_with_options};
-use vize_l0::Allocator;
 use vize_l0::pass::NoObserver;
+use vize_l0::{Allocator, Span};
 use vize_l1_to_l2::{LegacyCaps, Lowered};
 
 #[test]
@@ -58,11 +58,16 @@ fn prepared_recording_keeps_plain_emit_and_actual_sink_link_order() {
             .get(link.authored.start as usize..link.authored.end as usize)
             .is_some_and(|text| text == "div")
     }));
-    assert!(recorded.links.iter().any(|link| {
-        source
-            .get(link.authored.start as usize..link.authored.end as usize)
-            .is_some_and(|text| text.contains("1 + 2"))
-    }));
+    let expression_start = u32::try_from(source.find("1 + 2").unwrap()).unwrap();
+    let expression_link = recorded
+        .links
+        .iter()
+        .find(|link| link.authored.start == expression_start)
+        .unwrap();
+    assert_eq!(
+        expression_link.authored,
+        Span::new(expression_start, expression_start + 5)
+    );
     let mut expected = alloc::vec::Vec::new();
     let mut additions = recorded.composed.iter().peekable();
     for (index, link) in recorded.links.iter().enumerate() {

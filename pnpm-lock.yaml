@@ -695,6 +695,9 @@ importers:
 
   npm/builder/rspack:
     dependencies:
+      '@jridgewell/sourcemap-codec':
+        specifier: 1.6.0
+        version: 1.6.0
       '@vizejs/native':
         specifier: workspace:*
         version: link:../../native
@@ -769,6 +772,9 @@ importers:
 
   npm/builder/shared:
     dependencies:
+      '@jridgewell/sourcemap-codec':
+        specifier: 1.6.0
+        version: 1.6.0
       diff:
         specifier: 9.0.0
         version: 9.0.0
@@ -833,6 +839,9 @@ importers:
 
   npm/builder/unplugin:
     dependencies:
+      '@jridgewell/sourcemap-codec':
+        specifier: 1.6.0
+        version: 1.6.0
       '@vizejs/native':
         specifier: workspace:*
         version: link:../../native
@@ -898,6 +907,9 @@ importers:
 
   npm/builder/vite:
     dependencies:
+      '@jridgewell/sourcemap-codec':
+        specifier: 1.6.0
+        version: 1.6.0
       '@rolldown/pluginutils':
         specifier: 1.0.1
         version: 1.0.1

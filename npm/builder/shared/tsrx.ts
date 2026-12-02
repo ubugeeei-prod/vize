@@ -103,7 +103,7 @@ export function compileTsrxModule(
     throw new TsrxCompileError(filePath, result.errors);
   }
   if (options.sourceMap) {
-    requireOriginalTsrxMap(result.map, filePath, source);
+    requireOriginalTsrxMap(result.map, filePath, source, result.code);
     if (typeof result.map !== "string")
       throw new Error("[vize] TSRX native source map is not JSON text");
     return { code: result.code, map: result.map };

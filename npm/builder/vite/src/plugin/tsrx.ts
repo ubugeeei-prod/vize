@@ -55,6 +55,9 @@ export function transformTsrxRequest(
   });
   return {
     code: compiled.code,
-    map: compiled.map === null ? null : requireOriginalTsrxMap(compiled.map, realPath, code),
+    map:
+      compiled.map === null
+        ? null
+        : requireOriginalTsrxMap(compiled.map, realPath, code, compiled.code),
   };
 }

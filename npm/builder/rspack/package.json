@@ -75,6 +75,7 @@
     "test:update": "node ./scripts/package-tasks.cjs test:update"
   },
   "dependencies": {
+    "@jridgewell/sourcemap-codec": "1.6.0",
     "@vizejs/native": "workspace:*",
     "diff": "9.0.0",
     "oxc-transform": "catalog:oxc",

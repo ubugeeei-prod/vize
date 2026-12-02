@@ -7,11 +7,11 @@ export function composeTsrxMap(
   compiled: { code: string; map: string },
   stripped: { code: string; map: unknown },
 ) {
-  const input = requireTsrxMap(compiled.map),
+  const input = requireTsrxMap(compiled.map, compiled.code),
     original = input.sourcesContent?.[0];
   if (typeof original !== "string") throw new Error("[vize] TSRX native source content is absent");
-  requireOriginalTsrxMap(input, filename, original);
-  const output = requireTsrxMap(stripped.map);
+  requireOriginalTsrxMap(input, filename, original, compiled.code);
+  const output = requireOriginalTsrxMap(stripped.map, filename, compiled.code, stripped.code);
   const composed = new sources.SourceMapSource(
     stripped.code,
     filename,
@@ -20,5 +20,5 @@ export function composeTsrxMap(
     compiled.map,
     true,
   ).map({ columns: true });
-  return requireOriginalTsrxMap(composed, filename, original);
+  return requireOriginalTsrxMap(composed, filename, original, stripped.code);
 }

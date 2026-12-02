@@ -7,7 +7,7 @@ import { requireTsrxMap } from "../tsrx-map.ts";
 
 export const mappedTsrxSource =
   "export function MapBadge({ text }: { text: string }) @{\r\n" +
-  '  const label = text + "é😀";\r\n' +
+  '  const label = "é日本😀" + text;\r\n' +
   '  <p data-label="é日本😀">{label}</p>\r\n' +
   "}\r\n";
 
@@ -33,7 +33,7 @@ export function assertOriginalTsrxPoint(
     );
     fs.writeFileSync(path.join(evidence, `${builder}.tsrx`), mappedTsrxSource, { flag: "wx" });
   }
-  const map = requireTsrxMap(value);
+  const map = requireTsrxMap(value, code);
   assert.ok(map.sourcesContent, "full original source content is retained");
   const contents = map.sourcesContent.map((content) => {
     assert.equal(typeof content, "string");
@@ -56,6 +56,6 @@ export function assertOriginalTsrxPoint(
   assert.equal(entry.originalSource, source);
   assert.deepEqual(
     [entry.originalLine, entry.originalColumn],
-    position(mappedTsrxSource, mappedTsrxSource.indexOf("text +")),
+    position(mappedTsrxSource, mappedTsrxSource.indexOf("text;")),
   );
 }

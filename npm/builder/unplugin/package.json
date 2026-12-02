@@ -84,6 +84,7 @@
     "test:update": "node --test --test-update-snapshots src/*.test.ts src/**/*.test.ts"
   },
   "dependencies": {
+    "@jridgewell/sourcemap-codec": "1.6.0",
     "@vizejs/native": "workspace:*",
     "oxc-transform": "catalog:oxc",
     "unplugin": "catalog:vite-stack"

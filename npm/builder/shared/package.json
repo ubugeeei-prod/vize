@@ -11,6 +11,7 @@
     "./hot-reload": "./hot-reload.ts"
   },
   "dependencies": {
+    "@jridgewell/sourcemap-codec": "1.6.0",
     "diff": "9.0.0",
     "oxc-parser": "catalog:oxc",
     "oxc-transform": "catalog:oxc",
