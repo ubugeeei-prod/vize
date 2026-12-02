@@ -94,3 +94,6 @@ impl<'a> MarkupNode<'a> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
