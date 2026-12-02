@@ -24,7 +24,7 @@ use vize_l0::String;
 use crate::accounting::{Accounting, Recorder, tally};
 use crate::artifact::{
     BlockArtifacts, BlockKind, BlockSource, PageArtifact, StageConfig, SurfaceArtifact,
-    page_artifact, split_blocks, surface_artifact,
+    semantic_page_artifact, split_blocks, surface_artifact,
 };
 use crate::summary::{SourceWorld, SummaryCachePolicy, TsConfig};
 
@@ -90,7 +90,7 @@ pub fn l1_block<'db>(db: &'db dyn salsa::Database, block: Block<'db>) -> Option<
 /// block-relative spans.
 #[salsa::tracked(returns(ref))]
 pub fn l2_page<'db>(db: &'db dyn salsa::Database, block: Block<'db>) -> Option<PageArtifact> {
-    page_artifact(block.source(db), ProjectConfig::get(db).stage(db))
+    semantic_page_artifact(block.source(db), ProjectConfig::get(db).stage(db))
 }
 
 /// The resident tier's database.
@@ -175,7 +175,7 @@ impl ResidentDatabase {
 
     /// Every artifact of every block of `file`, read through the queries —
     /// the incremental side of TS-42 (the clean side is
-    /// [`compute_file_artifacts`](crate::compute_file_artifacts)).
+    /// [`compute_semantic_file_artifacts`](crate::artifact::compute_semantic_file_artifacts)).
     #[must_use]
     pub fn file_artifacts(&self, file: SourceFile) -> Vec<BlockArtifacts> {
         sfc_blocks(self, file)

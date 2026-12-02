@@ -3,9 +3,10 @@
 //! The Linux runner samples this process with the shared TS-44 sampler.
 
 use std::{io::Write as _, process::ExitCode, time::Duration};
+use vize_incremental::artifact::compute_semantic_file_artifacts as compute_file_artifacts;
 use vize_incremental::{
     DeclarationName, ResidentDatabase, SourceFile, StageConfig, SummaryInput,
-    compute_file_artifacts, declaration_fingerprint, sfc_summary,
+    declaration_fingerprint, sfc_summary,
 };
 use vize_l0::{String, cstr};
 use vize_l2::summary::{AlphaEntry, AlphaPages, Facet, Fingerprint, SfcSummary, Signature};

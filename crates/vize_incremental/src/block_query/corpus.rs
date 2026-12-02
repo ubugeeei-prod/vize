@@ -1,7 +1,8 @@
 //! Compare every borrowed artifact with a clean lowering and with the existing
 //! owned resident read. Style input expectations use the original descriptor.
 use super::*;
-use crate::{StageConfig, compute_file_artifacts, descriptor::parse_outcome};
+use crate::artifact::compute_semantic_file_artifacts as compute_file_artifacts;
+use crate::{StageConfig, descriptor::parse_outcome};
 use std::{fs, path::Path};
 
 #[derive(Debug, Default)]

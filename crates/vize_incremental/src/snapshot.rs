@@ -45,9 +45,13 @@ use crate::artifact::{
 };
 use cancel::{CancelToken, Cancelled};
 use region::{RegionLowering, RegionSyntax, lower_region};
+mod provider;
+use provider::{Protocol, RegionCaptures, SemanticStages, StageProvider};
 
 /// The stage functions a snapshot update calls — the real ones by default;
 /// a test substitutes a failing stage to exercise isolation.
+/// This callback facade uses transport identity; [`SnapshotTree::update_semantic`]
+/// selects the separate built-in semantic capture route.
 #[derive(Debug, Clone, Copy)]
 pub struct Stages {
     /// The L1 artifact of a block.
@@ -59,7 +63,7 @@ pub struct Stages {
 }
 
 impl Stages {
-    /// The production stage functions.
+    /// The built-in compatibility transport stage functions.
     pub const DEFAULT: Self = Self {
         surface: surface_artifact,
         page: page_artifact,
@@ -114,9 +118,9 @@ struct HeaderEntry {
 
 /// A region's finished result: shared by every tree that adopts it.
 #[derive(Debug)]
-struct RegionSnapshot {
+struct RegionSnapshot<R> {
     syntax: RegionSyntax,
-    lowering: RegionLowering,
+    lowering: R,
 }
 
 /// A block's finished result: shared by every tree that adopts it.
@@ -125,7 +129,7 @@ struct BlockSnapshot {
     source: BlockSource,
     surface: Option<SurfaceArtifact>,
     page: Option<PageArtifact>,
-    regions: Vec<Shared<RegionSnapshot>>,
+    regions: RegionCaptures,
 }
 
 /// A block's place in one tree. Tokens live here, not in the shared
@@ -144,6 +148,7 @@ struct BlockEntry {
 /// One file's snapshot tree.
 #[derive(Debug, Clone)]
 pub struct SnapshotTree {
+    protocol: Protocol,
     header: Vec<HeaderEntry>,
     config: StageConfig,
     token: CancelToken,
@@ -162,6 +167,27 @@ impl SnapshotTree {
         stages: &Stages,
         token: CancelToken,
     ) -> Result<(Self, SnapshotStats), Cancelled> {
+        Self::update_with(previous, text, config, stages, token)
+    }
+
+    /// Update using actual native callee-role captures and semantic key recipe5.
+    /// The raw stage callback facade remains a distinct transport-key protocol.
+    pub fn update_semantic(
+        previous: Option<&Self>,
+        text: &str,
+        config: StageConfig,
+        token: CancelToken,
+    ) -> Result<(Self, SnapshotStats), Cancelled> {
+        Self::update_with(previous, text, config, &SemanticStages, token)
+    }
+
+    fn update_with<S: StageProvider>(
+        previous: Option<&Self>,
+        text: &str,
+        config: StageConfig,
+        stages: &S,
+        token: CancelToken,
+    ) -> Result<(Self, SnapshotStats), Cancelled> {
         token.check()?;
         let mut stats = SnapshotStats::default();
         let slots = split_blocks(text);
@@ -173,7 +199,9 @@ impl SnapshotTree {
                 attrs: slot.source.attrs.clone(),
             })
             .collect();
-        let adoptable = previous.filter(|old| old.header == header && old.config == config);
+        let adoptable = previous.filter(|old| {
+            old.header == header && old.config == config && old.protocol == S::PROTOCOL
+        });
         match (previous, adoptable) {
             (_, Some(_)) => stats.header.adopted = 1,
             (Some(old), None) => {
@@ -225,6 +253,7 @@ impl SnapshotTree {
             });
         }
         let tree = Self {
+            protocol: S::PROTOCOL,
             header,
             config,
             token,

@@ -1,5 +1,6 @@
 use super::*;
-use crate::{StageConfig, compute_file_artifacts, parse_descriptor};
+use crate::artifact::compute_semantic_file_artifacts as compute_file_artifacts;
+use crate::{StageConfig, parse_descriptor};
 use core::ptr;
 
 const SOURCE: &str = "<style module lang='scss'>.card { &-label {color:red} }</style>\n<script setup>const n=1;</script>\n<template><div>{{n}}</div></template><style module='theme'>.雪{}</style><docs>notes</docs>";

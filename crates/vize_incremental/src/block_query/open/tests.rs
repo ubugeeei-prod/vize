@@ -4,7 +4,8 @@
 )]
 
 use super::*;
-use crate::{DescriptorStats, ResidentDocuments, StageConfig, compute_file_artifacts};
+use crate::artifact::compute_semantic_file_artifacts as compute_file_artifacts;
+use crate::{DescriptorStats, ResidentDocuments, StageConfig};
 
 const FIRST: &str =
     "<template><p>{{ total }}</p></template><style>.a { color: v-bind(tone) }</style>";

@@ -6,7 +6,7 @@
 //! open and after **every** step it reads every artifact the tier serves —
 //! L0 keys, block positions, L1 keys and tokenizer findings, L2 pages and
 //! their diagnostics — and compares them, exactly, with
-//! [`compute_file_artifacts`] run from scratch on the same text and config.
+//! [`compute_semantic_file_artifacts`] run from scratch on the same text and config.
 //!
 //! Scope is counted, never assumed: files, script runs, applied and skipped
 //! steps, state comparisons and block comparisons. [`EquivalenceReport::verdict`]
@@ -16,10 +16,10 @@ use core::fmt::Write as _;
 
 use vize_l0::String;
 
-use crate::artifact::{BlockArtifacts, StageConfig, compute_file_artifacts};
+use crate::artifact::{BlockArtifacts, StageConfig, compute_semantic_file_artifacts};
 use crate::db::{ResidentDatabase, SourceFile};
 use crate::snapshot::cancel::CancelToken;
-use crate::snapshot::{SnapshotStats, SnapshotTree, Stages};
+use crate::snapshot::{SnapshotStats, SnapshotTree};
 
 mod script;
 
@@ -124,7 +124,7 @@ impl EquivalenceReport {
         step: u32,
     ) {
         let served = db.file_artifacts(file);
-        let clean = compute_file_artifacts(state.text.as_str(), state.config);
+        let clean = compute_semantic_file_artifacts(state.text.as_str(), state.config);
         self.comparisons += 1;
         self.blocks_compared += clean.len() as u32;
         let snapshot = state
@@ -150,11 +150,10 @@ impl EquivalenceReport {
     fn advance_snapshot(&mut self, state: &mut State<'_>) {
         // A fresh root token is never cancelled, so the update always
         // completes; if it did not, the previous tree stays current.
-        let Ok((tree, stats)) = SnapshotTree::update(
+        let Ok((tree, stats)) = SnapshotTree::update_semantic(
             state.snapshot.as_ref(),
             state.text.as_str(),
             state.config,
-            &Stages::DEFAULT,
             CancelToken::root(),
         ) else {
             return;

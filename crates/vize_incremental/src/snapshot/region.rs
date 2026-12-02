@@ -18,6 +18,9 @@ use vize_l1::markup::{SurfaceChild, Token};
 use vize_l1_to_l2::{LegacyCaps, lower_source_block_with_caps};
 use vize_l2::dump::{Op as DumpOp, Page as L2Page};
 
+mod semantic;
+pub(super) use semantic::{SemanticRegionLowering, assemble_semantic, lower_semantic_region};
+
 /// One region's syntax: its bytes and block-relative start.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegionSyntax {
@@ -28,6 +31,7 @@ pub struct RegionSyntax {
 }
 
 /// One region's lowering, with block-relative spans.
+/// This public compatibility transport retains no explicit callee roles.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegionLowering {
     /// The region's root ops.

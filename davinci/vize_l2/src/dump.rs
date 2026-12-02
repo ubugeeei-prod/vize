@@ -39,6 +39,7 @@ mod parse;
 pub(crate) mod print;
 pub mod provenance;
 mod semantic;
+pub mod shift;
 
 pub use crate::dump::owned::{
     And, Attribute, Bind, Binding, Branch, Comment, Component, Contract, Element, Expr, For,

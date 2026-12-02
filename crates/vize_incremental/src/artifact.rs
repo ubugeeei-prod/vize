@@ -21,6 +21,9 @@ use vize_l1_to_l2::key::SurfacePage;
 use vize_l1_to_l2::{LegacyCaps, lower_style_block, lower_with_caps};
 use vize_l2::dump::Page as L2Page;
 
+mod semantic;
+pub use semantic::{compute_semantic_file_artifacts, semantic_page_artifact};
+
 /// The kind of an SFC block, as its identity in the database sees it.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum BlockKind {
@@ -137,14 +140,29 @@ pub struct SurfaceArtifact {
 /// The L2 artifact of a block: the owned page, its P5-1a key, and the
 /// lowering's diagnostics. Spans are block-relative (the block is lowered as
 /// its own root); add the block's `start` for file-absolute positions.
+/// The legacy entry uses recipe4; the semantic entry uses recipe5. The raw
+/// folio intentionally loses callee roles, so it cannot recompute a recipe5 key.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PageArtifact {
-    /// The L2 page key.
+    /// The selected transport or semantic identity key.
     pub key: ArtifactKey,
     /// The owned page.
     pub folio: L2Page,
     /// Surface and lowering diagnostics, in decision order.
     pub diagnostics: Vec<Diagnostic>,
+}
+
+impl PageArtifact {
+    pub(crate) fn from_semantic(
+        page: vize_l2::dump::SemanticPage,
+        diagnostics: Vec<Diagnostic>,
+    ) -> Self {
+        Self {
+            key: ArtifactKey::of(&page, 0),
+            folio: page.into_transport(),
+            diagnostics,
+        }
+    }
 }
 
 /// Every artifact of one block, as TS-42 compares them.

@@ -43,6 +43,25 @@ impl SemanticPage {
         &self.transport
     }
 
+    /// Discard role metadata only after semantic identity has been consumed.
+    /// The returned public transport cannot restore those roles.
+    pub fn into_transport(self) -> Page {
+        self.transport
+    }
+
+    /// Rebase one retained capture, preserving both roles and operand spans.
+    /// No original-source or admission authority is created by this operation.
+    pub fn shifted(&self, from: u32, to: u32) -> Option<Self> {
+        let mut moved = self.clone();
+        super::shift::try_shift_ops(&mut moved.transport.ops, from, to).ok()?;
+        for role in &mut moved.callees {
+            if let CalleeRole::DirectValue(span) = role {
+                super::shift::offset_span(span, from, to).ok()?;
+            }
+        }
+        Some(moved)
+    }
+
     /// Concatenate independently captured regions without losing their roles.
     pub fn assemble<'s>(pages: impl IntoIterator<Item = &'s Self>) -> Self {
         let mut page = Self {

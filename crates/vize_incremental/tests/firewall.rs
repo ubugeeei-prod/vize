@@ -22,9 +22,8 @@
 )]
 #![cfg(not(feature = "seeded-stale-cache"))]
 
-use vize_incremental::{
-    Accounting, QueryCounts, ResidentDatabase, SourceFile, StageConfig, compute_file_artifacts,
-};
+use vize_incremental::artifact::compute_semantic_file_artifacts as compute_file_artifacts;
+use vize_incremental::{Accounting, QueryCounts, ResidentDatabase, SourceFile, StageConfig};
 use vize_l0::String;
 use vize_l0::config::VueVersion;
 
