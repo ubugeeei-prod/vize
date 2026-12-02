@@ -257,7 +257,7 @@ fn authored_setup_bindings_win_over_template_context_members() {
     assert_eq!(
         exact_line_count(
             &unbound,
-            "    const $attrs = (void 0) as unknown as (string extends keyof $NativeElement<'div'> ? import('vue').ComponentPublicInstance['$attrs'] : unknown extends $NativeElementProp<$NativeElement<'div'>, 'class'> | $NativeElementProp<$NativeElement<'div'>, 'style'> ? import('vue').ComponentPublicInstance['$attrs'] : { [K in keyof import('vue').ComponentPublicInstance['$attrs'] as K extends 'class' | 'style' ? never : K]: import('vue').ComponentPublicInstance['$attrs'][K] } & { class?: $NativeElementProp<$NativeElement<'div'>, 'class'>; style?: $NativeElementProp<$NativeElement<'div'>, 'style'> });"
+            "    const $attrs = (void 0) as unknown as $NativeAttrs<import('vue').ComponentPublicInstance['$attrs']>;"
         ),
         1,
         "{unbound}"

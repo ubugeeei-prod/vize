@@ -3,6 +3,8 @@
 //! therefore stay in each generated module so nested packages use their own
 //! `ComponentCustomProps` augmentation and nominal `Ref` identity.
 
+mod authored_attrs;
+
 use super::super::{
     create_project_case_without_node_modules, resolve_test_tsgo_binary,
     snapshot_project_diagnostics, write_test_vue_stub,
