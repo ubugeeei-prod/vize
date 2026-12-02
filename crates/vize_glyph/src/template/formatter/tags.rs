@@ -101,7 +101,7 @@ impl TemplateFormatter<'_> {
         }
 
         let (closing_tag_name, end_pos) = parse_closing_tag(text, pos)?;
-        if closing_tag_name.as_str() == tag_name {
+        if closing_tag_name == tag_name {
             Some(end_pos)
         } else {
             None
@@ -127,7 +127,7 @@ impl TemplateFormatter<'_> {
             return None;
         }
         let (closing_tag_name, end_pos) = parse_closing_tag(text, start)?;
-        (closing_tag_name.as_str() == tag_name).then_some(end_pos)
+        (closing_tag_name == tag_name).then_some(end_pos)
     }
 
     /// Parse a single attribute: name, optional `="value"`.

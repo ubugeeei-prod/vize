@@ -21,12 +21,10 @@
 - `format_style`
 - `FormatOptions`
 
-The opt-in native document pipeline keeps syntax traversal and layout separate:
-
-- `native_doc::template_document` builds a source-borrowing `Doc` from a retained L1 parse
-- `native_doc::print` lays out that `Doc` according to `PrintOptions`
-
-These APIs do not change the default formatter entry points above.
+`native_doc::{Doc, Line, print, PrintOptions}` provides syntax-independent
+document layout primitives. The alternate native template/SFC formatter has
+been retired; the default formatter's L1 migration preserves its existing
+output contract.
 
 ## Related Crates
 
