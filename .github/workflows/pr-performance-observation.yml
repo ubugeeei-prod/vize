@@ -8,6 +8,12 @@ on:
       head_sha:
         required: true
         type: string
+      scope:
+        description: Explicitly reviewed lane authorization
+        required: true
+        default: library-only
+        type: choice
+        options: [library-only, full]
 permissions:
   contents: read
 env:
@@ -30,11 +36,13 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ inputs.base_sha }}
+          fetch-depth: 2
           path: base
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ inputs.head_sha }}
+          fetch-depth: 8
           path: head
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
@@ -74,6 +82,7 @@ jobs:
   cli:
     name: Normal shipping CLI (${{ matrix.profile }})
     needs: library
+    if: inputs.scope == 'full'
     strategy:
       fail-fast: false
       matrix:
@@ -89,11 +98,13 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ inputs.base_sha }}
+          fetch-depth: 2
           path: base
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ inputs.head_sha }}
+          fetch-depth: 8
           path: head
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0

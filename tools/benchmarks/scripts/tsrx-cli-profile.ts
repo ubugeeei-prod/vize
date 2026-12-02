@@ -1,6 +1,9 @@
 /** Unmerged whole-CLI diagnostic campaign. Completion is evidence, not a regression waiver. */
-import { cacheState, measureCliLanes } from "./tsrx-cli-timing.ts";
+import { measureCliLanes } from "./tsrx-cli-timing.ts";
 import assert from "node:assert/strict";
+import { runCliInvocation } from "./tsrx-cli-invocation.ts";
+import { fullCheckProbe, verifyRuntimeAuthority } from "./tsrx-cli-check-probe.ts";
+import type { ObservationCache } from "./pr-performance-invocation-cache.ts";
 import { execFileSync } from "node:child_process";
 import {
   cpSync,
@@ -21,7 +24,6 @@ import { qualifyCheck } from "./pr-performance-observation-check.ts";
 import {
   corpusInventory,
   observationEnvironment,
-  runObservation,
   sha256,
   writeJson,
 } from "./pr-performance-observation-evidence.ts";
@@ -80,6 +82,7 @@ const inputs = {
   noProps: corpusInventory(noProps),
 };
 writeJson(join(out, "inputs.json"), inputs);
+verifyRuntimeAuthority(root, backend, vue, sfc, inputs.sfc);
 writeJson(join(out, "runtime.json"), {
   backend: { path: backend, sha256: sha256(backend) },
   vue: { path: vue, packageJsonSha256: sha256(join(vue, "package.json")) },
@@ -102,23 +105,6 @@ const affinityValue = /^Cpus_allowed_list:\s*(.+)$/mu
 assert.ok(affinityValue);
 const affinity: string = affinityValue;
 const cpu = affinity.split(/[,-]/u)[0]!;
-const ephemeral = join(work, "invocation");
-const environment = (cwd: string, threads: number | "max", warmRoot?: string) => {
-  const cacheRoot = warmRoot ?? ephemeral;
-  if (!warmRoot) {
-    rmSync(cacheRoot, { recursive: true, force: true });
-    for (const path of [".vize", "node_modules/.vize", ".vize-cache"])
-      rmSync(join(cwd, path), { recursive: true, force: true });
-  }
-  for (const name of ["tmp", "cache", "canon"])
-    mkdirSync(join(cacheRoot, name), { recursive: true });
-  return {
-    ...observationEnvironment(threads),
-    VIZE_CANON_CACHE_ROOT: join(cacheRoot, "canon"),
-    TMPDIR: join(cacheRoot, "tmp"),
-    XDG_CACHE_HOME: join(cacheRoot, "cache"),
-  };
-};
 function invoke(
   side: string,
   args: string[],
@@ -126,27 +112,20 @@ function invoke(
   threads: number | "max",
   id: string,
   memory = false,
-  warmRoot?: string,
+  cache?: ObservationCache,
 ) {
-  const env = environment(cwd, threads, warmRoot),
-    before = cacheState(env.VIZE_CANON_CACHE_ROOT);
-  if (!warmRoot) assert.equal(before.length, 0, "fresh cache must start empty");
-  const result = runObservation({
-    executable: "/usr/bin/taskset",
-    args: ["-c", threads === "max" ? affinity : cpu, binaries[side], ...args],
-    cwd,
-    env,
-    rawDir: join(out, "raw", id),
-    timeoutMs: 120_000,
-    memory,
-  });
-  const after = cacheState(env.VIZE_CANON_CACHE_ROOT);
-  writeJson(join(out, "raw", id, "cache-state.json"), {
-    root: env.VIZE_CANON_CACHE_ROOT,
-    before,
-    after,
-  });
-  return { ...result, cache: { before, after } };
+  return runCliInvocation(
+    {
+      executable: "/usr/bin/taskset",
+      args: ["-c", threads === "max" ? affinity : cpu, binaries[side], ...args],
+      cwd,
+      env: observationEnvironment(threads),
+      rawDir: join(out, "raw", id),
+      timeoutMs: 120_000,
+      memory,
+    },
+    cache,
+  );
 }
 function outputPacket(side: string, cwd: string, id: string, expected: number) {
   const written = join(work, "build-output");
@@ -300,7 +279,7 @@ for (const task of tasks.filter((task) => task.id.startsWith("check"))) {
             expectedFiles: inputs.sfc.sfcFiles,
             threads: task.threads ?? 1,
             args,
-            env: environment(sfc, task.threads ?? 1),
+            env: observationEnvironment(task.threads ?? 1),
             timeoutMs: 120_000,
           }),
         ] as const,
@@ -311,7 +290,9 @@ for (const task of tasks.filter((task) => task.id.startsWith("check"))) {
   checkControls[task.id] = controls;
 }
 writeJson(join(out, "check-controls.json"), checkControls);
-const lanes = measureCliLanes(tasks, work, out, invoke);
+const lanes = measureCliLanes(tasks, out, invoke, (side, task, id) =>
+  fullCheckProbe(invoke, side, task, id, out, vue),
+);
 for (const [name, cwd, count] of [
   ["sfc", sfc, 1000],
   ["tsrx", tsrx, 18],
@@ -324,6 +305,12 @@ for (const [name, cwd, count] of [
   const after = corpusInventory(cwd);
   assert.deepEqual(after.files, inputs[name === "no-props" ? "noProps" : name].files);
 }
+for (const side of ["base", "head"])
+  assert.equal(
+    sha256(binaries[side]),
+    stringField(object(object(build.roles)[side]), "binarySha256"),
+  );
+assert.equal(sha256(backend), "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4");
 const report = {
   baseSha: process.env.BASE_SHA,
   headSha: process.env.HEAD_SHA,

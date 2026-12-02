@@ -17,11 +17,24 @@ const root = process.cwd(),
   out = join(root, "tsrx-functional-evidence");
 assert.ok(!existsSync(out));
 mkdirSync(out);
+copyFileSync(
+  join(root, "tools/benchmarks/tsrx-safe-qualification-plan.json"),
+  join(out, "frozen-plan.json"),
+);
 const git = (cwd: string, args: string[]): string =>
   execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
 const hash = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
 const write = (name: string, value: unknown): void =>
   writeFileSync(join(out, name), JSON.stringify(value, null, 2) + "\n");
+process.on("uncaughtExceptionMonitor", (error) =>
+  write("preflight-failure.json", {
+    error: String(error),
+    stack: error.stack,
+    sources: process.env.BASE_SHA,
+    head: process.env.HEAD_SHA,
+    driver: process.env.DRIVER_SHA,
+  }),
+);
 const expected = [
   "crates/vize/src/commands/build/runner/compile/tsrx.rs",
   "davinci/vize_l4/src/lang/tsrx/component.rs",
@@ -56,11 +69,17 @@ for (const role of ["base", "head", "driver"]) {
       ),
     }));
   sources[role] = { sha, tree: git(cwd, ["rev-parse", "HEAD^{tree}"]), locks };
+  write("source-preflight.json", { sources, complete: false });
 }
+assert.equal(sources.base.sha, "609a688ae09c01a52a3c2ffa22c2acef742691d1");
+assert.equal(sources.base.tree, "f3acb5eab85933160eafb049f044261ac3e4e519");
+assert.equal(sources.head.sha, "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9");
+assert.equal(sources.head.tree, "1ad191f83d8581bc1ecfd9291180ffdcd46f1e23");
+assert.equal(sources.base.locks.length, 50);
 assert.deepEqual(sources.head.locks, sources.base.locks);
 assert.deepEqual(sources.driver.locks, sources.base.locks);
+write("source-preflight.json", { sources, complete: true });
 const head = join(root, "head");
-execFileSync("git", ["fetch", "--no-tags", "../base/.git", sources.base.sha], { cwd: head });
 execFileSync("git", ["merge-base", "--is-ancestor", sources.base.sha, "HEAD"], { cwd: head });
 const changed = git(head, ["diff", "--name-only", sources.base.sha, "HEAD"])
   .split("\n")
