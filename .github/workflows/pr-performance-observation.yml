@@ -62,8 +62,12 @@ jobs:
         if: ${{ !inputs.observe_all }}
         run: |
           set -euo pipefail
-          node --test tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts tests/tooling/generic-functional-props-custody.test.ts 2>&1 | tee qualification-evidence/contracts.log
-          grep -F 'pass 73' qualification-evidence/contracts.log
+          sha256sum tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts tests/tooling/generic-functional-props-custody.test.ts tests/tooling/component-listener-keys.test.ts > qualification-evidence/contract-files-sha256.txt
+          node --test tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts tests/tooling/generic-functional-props-custody.test.ts tests/tooling/component-listener-keys.test.ts 2>&1 | tee qualification-evidence/contracts.log
+          grep -F 'tests 77' qualification-evidence/contracts.log
+          grep -F 'fail 0' qualification-evidence/contracts.log
+          grep -F 'skipped 0' qualification-evidence/contracts.log
+          grep -F 'pass 77' qualification-evidence/contracts.log
       - name: Verify owning SDK generation and native ABI digest
         run: |
           node npm/cli/scripts/generate-content-mapper-types.ts --check
