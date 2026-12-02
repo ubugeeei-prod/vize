@@ -21,6 +21,7 @@ const jobs: Record<string, string[]> = {
     "qualified-source",
     "level-deletion-audit",
     "legacy-deletion-guard",
+    "qualified-source-final",
   ],
   ".github/workflows/pr-source-checks.yml": [
     "source-report",
@@ -123,6 +124,8 @@ const conditions: Record<string, Record<string, string>> = {
     "test-report":
       "${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}",
     "qualified-source": "${{ !cancelled() && needs.iteration-plan.outputs.full == 'true' }}",
+    "qualified-source-final":
+      "${{ always() && !cancelled() && needs.iteration-plan.outputs.full == 'true' }}",
     "level-deletion-audit":
       "${{ !cancelled() && needs.iteration-plan.outputs.audit-required == 'true' && needs.qualified-source.result == 'success' }}",
     "legacy-deletion-guard":

@@ -298,11 +298,16 @@ function successfulIndependentAuditAt(repository: string, sha: string): boolean 
       throw new Error("Independent audit job inventory is incomplete or duplicated");
     const matching = rows.filter((job) => job.name === "level-deletion-audit / deletion-readiness");
     if (matching.length > 1) throw new Error("Independent audit job is ambiguous");
+    const finalizers = rows.filter((job) => job.name === "qualified-source-final");
+    if (finalizers.length > 1) throw new Error("Independent source finalizer is ambiguous");
     const current: unknown = JSON.parse(
       command("gh", ["api", `repos/${repository}/actions/runs/${value.id}`]),
     );
     if (
       matching.length === 1 &&
+      finalizers.length === 1 &&
+      finalizers[0].status === "completed" &&
+      finalizers[0].conclusion === "success" &&
       hasExactSuccessfulIndependentAudit(current, matching[0], {
         repository,
         sourceRevision: sha,

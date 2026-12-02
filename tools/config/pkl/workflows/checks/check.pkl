@@ -69,4 +69,5 @@ jobs {
   `level-deletion-audit` = import("../../parts/check/level-deletion-audit.pkl")
   `legacy-deletion-guard` = import("../../parts/check/legacy-deletion-guard.pkl")
   `test-report` = import("../../parts/check/test-report.pkl")
+  `qualified-source-final` = import("../../parts/check/qualified-source-final.pkl")
 }

@@ -88,7 +88,7 @@ void test("failed, missing, stale and cross-source audit authorities reject", ()
   assert.equal(hasExactSuccessfulCallableAudit(run, job, { ...identity, planSha256: "" }), false);
 });
 
-void test("independent source authority requires its own completed full dispatch and audit", () => {
+void test("an independent audit leaf requires its own completed full dispatch", () => {
   const base = { ...run, event: "workflow_dispatch", status: "completed", conclusion: "success" };
   assert.equal(hasExactSuccessfulIndependentAudit(base, job, identity), true);
   for (const patch of [
@@ -195,10 +195,35 @@ void test("candidate callable success never substitutes for an independent base 
       conclusion: "success",
     };
     const baseJob = { ...job, id: 15, run_id: 8, run_attempt: 1, head_sha: base };
+    const finalizer = { ...baseJob, id: 16, name: "qualified-source-final" };
     process.env.TEST_BASE_CHECK_RUNS = JSON.stringify({ total_count: 1, workflow_runs: [baseRun] });
-    process.env.TEST_BASE_CHECK_JOBS = JSON.stringify([{ total_count: 1, jobs: [baseJob] }]);
+    process.env.TEST_BASE_CHECK_JOBS = JSON.stringify([
+      { total_count: 2, jobs: [baseJob, finalizer] },
+    ]);
     process.env.TEST_BASE_CHECK_CURRENT = JSON.stringify(baseRun);
     assert.doesNotThrow(() => guardLegacyDeletion(input));
+    for (const patch of [
+      { status: "in_progress", conclusion: null },
+      { conclusion: "failure" },
+      { conclusion: "cancelled" },
+      { conclusion: "skipped" },
+      { run_attempt: 2 },
+    ]) {
+      process.env.TEST_BASE_CHECK_JOBS = JSON.stringify([
+        { total_count: 2, jobs: [baseJob, { ...finalizer, ...patch }] },
+      ]);
+      assert.throws(
+        () => guardLegacyDeletion(input),
+        /missing or stale audit|another source\/run\/attempt/,
+      );
+    }
+    process.env.TEST_BASE_CHECK_JOBS = JSON.stringify([{ total_count: 1, jobs: [baseJob] }]);
+    assert.throws(() => guardLegacyDeletion(input), /missing or stale audit blocks deletion/);
+    process.env.TEST_BASE_CHECK_JOBS = JSON.stringify([
+      { total_count: 2, jobs: [baseJob, finalizer] },
+    ]);
+    process.env.TEST_BASE_CHECK_CURRENT = JSON.stringify({ ...baseRun, conclusion: "failure" });
+    assert.throws(() => guardLegacyDeletion(input), /missing or stale audit blocks deletion/);
     process.env.TEST_BASE_CHECK_CURRENT = JSON.stringify({
       ...baseRun,
       run_attempt: 2,
@@ -213,9 +238,13 @@ void test("candidate callable success never substitutes for an independent base 
     });
     assert.throws(() => guardLegacyDeletion(input), /missing or stale audit blocks deletion/);
     process.env.TEST_BASE_CHECK_CURRENT = JSON.stringify(baseRun);
-    process.env.TEST_BASE_CHECK_JOBS = JSON.stringify([{ total_count: 2, jobs: [baseJob] }]);
+    process.env.TEST_BASE_CHECK_JOBS = JSON.stringify([
+      { total_count: 3, jobs: [baseJob, finalizer] },
+    ]);
     assert.throws(() => guardLegacyDeletion(input), /incomplete or duplicated/);
-    process.env.TEST_BASE_CHECK_JOBS = JSON.stringify([{ total_count: 1, jobs: [baseJob] }]);
+    process.env.TEST_BASE_CHECK_JOBS = JSON.stringify([
+      { total_count: 2, jobs: [baseJob, finalizer] },
+    ]);
     process.env.TEST_AUDIT_JOB = JSON.stringify({
       ...job,
       head_sha: candidate,

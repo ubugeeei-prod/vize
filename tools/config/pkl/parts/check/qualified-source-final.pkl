@@ -1,0 +1,46 @@
+import "../../../../ci/lib/Actions.pkl" as ci
+
+name = "qualified-source-final"
+`runs-on` = "ubuntu-24.04"
+`timeout-minutes` = 5
+`if` = "${{ always() && !cancelled() && needs.iteration-plan.outputs.full == 'true' }}"
+needs = List("iteration-plan", "qualified-source", "level-deletion-audit", "legacy-deletion-guard", "test-report")
+permissions {
+  contents = "read"
+  actions = "read"
+}
+steps = new Listing {
+  ci.use(ci.checkout)
+  new Dynamic {
+    uses = ci.setupNode
+    with {
+      `node-version-file` = "package.json"
+      `package-manager-cache` = false
+    }
+  }
+  new Dynamic {
+    name = "Download the original pre-run plan"
+    uses = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+    with {
+      name = "qualified-source-plan-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "${{ runner.temp }}/qualified-source"
+    }
+  }
+  new Dynamic {
+    name = "Download the original unqualified source receipt"
+    uses = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+    with {
+      name = "qualified-source-receipt-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "${{ runner.temp }}/qualified-source"
+    }
+  }
+  new Dynamic {
+    name = "Verify terminal future consumers against the original-attempt API"
+    env {
+      GH_TOKEN = "${{ github.token }}"
+      EXPECTED_PLAN_SHA256 = "${{ needs.iteration-plan.outputs.qualified-plan-sha256 }}"
+      EXPECTED_CLOSURE_SHA256 = "${{ needs.iteration-plan.outputs.qualified-closure-sha256 }}"
+    }
+    run = "node tools/support/compat/github/qualified-source-run.ts finalize"
+  }
+}

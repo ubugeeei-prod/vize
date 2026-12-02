@@ -652,3 +652,39 @@ jobs:
           # Empty without a write token: fork PRs and merge groups get only the step summary.
           TEST_REPORT_PR_NUMBER: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number || '' }}
         run: node tools/support/compat/github/comment-test-report.ts
+  qualified-source-final:
+    name: qualified-source-final
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: ${{ always() && !cancelled() && needs.iteration-plan.outputs.full == 'true' }}
+    needs:
+      - iteration-plan
+      - qualified-source
+      - level-deletion-audit
+      - legacy-deletion-guard
+      - test-report
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Download the original pre-run plan
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: qualified-source-plan-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualified-source
+      - name: Download the original unqualified source receipt
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: qualified-source-receipt-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualified-source
+      - name: Verify terminal future consumers against the original-attempt API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_PLAN_SHA256: ${{ needs.iteration-plan.outputs.qualified-plan-sha256 }}
+          EXPECTED_CLOSURE_SHA256: ${{ needs.iteration-plan.outputs.qualified-closure-sha256 }}
+        run: node tools/support/compat/github/qualified-source-run.ts finalize

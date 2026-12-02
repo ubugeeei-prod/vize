@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { relative, resolve, sep } from "node:path";
 import type {
   QualifiedJobPlan,
+  QualifiedInapplicableConsumerPlan,
   QualifiedWorkflowReference,
 } from "../../../../tests/differential/qualified-source-schema.ts";
 import {
@@ -21,32 +22,17 @@ import {
   workflowInputs,
   type JobPolicyContext,
 } from "./qualified-job-policy.ts";
-
-type Job = {
-  name?: string;
-  if?: string;
-  uses?: string;
-  needs?: string | string[];
-  outputs?: Record<string, string>;
-  with?: Record<string, unknown>;
-  strategy?: { matrix?: unknown };
-};
-type Workflow = {
-  on?: {
-    workflow_call?: {
-      inputs?: Record<string, { default?: unknown; type?: string; required?: boolean }>;
-    };
-    workflow_dispatch?: {
-      inputs?: Record<string, { type?: string; default?: unknown; required?: boolean }>;
-    };
-  };
-  jobs: Record<string, Job>;
-};
+import {
+  qualifiedWorkflowFromUnknown,
+  type QualifiedWorkflow as Workflow,
+  type QualifiedWorkflowJob as Job,
+} from "./qualified-workflow-source.ts";
 
 export type QualifiedJobCatalog = {
   requiredJobs: QualifiedJobPlan[];
   skippedJobs: QualifiedJobPlan[];
   afterBoundaryJobs: QualifiedJobPlan[];
+  afterBoundarySkippedJobs: QualifiedInapplicableConsumerPlan[];
   referencedWorkflows: QualifiedWorkflowReference[];
   afterBoundaryWorkflows: QualifiedWorkflowReference[];
   closureSha256: string;
@@ -56,7 +42,12 @@ const require = createRequire(import.meta.url);
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const rootWorkflow = ".github/workflows/check.yml";
 const producer = "qualified-source";
-const postBoundary = new Set(["level-deletion-audit", "legacy-deletion-guard", "test-report"]);
+const postBoundary = new Set([
+  "level-deletion-audit",
+  "legacy-deletion-guard",
+  "test-report",
+  "qualified-source-final",
+]);
 const jobNeeds = (job: Job): string[] =>
   typeof job.needs === "string" ? [job.needs] : (job.needs ?? []);
 
@@ -152,13 +143,7 @@ export function buildQualifiedJobCatalog(options: CatalogOptions): QualifiedJobC
       `dirty owning source workflow: ${file}`,
     );
     const yaml = require("yaml") as { parse(value: string): unknown };
-    const workflow = yaml.parse(text) as Workflow;
-    assert.ok(
-      workflow &&
-        typeof workflow === "object" &&
-        workflow.jobs &&
-        typeof workflow.jobs === "object",
-    );
+    const workflow = qualifiedWorkflowFromUnknown(yaml.parse(text));
     assertJobContracts(file, workflow.jobs);
     files.set(file, { text, workflow });
     return workflow;
@@ -196,6 +181,7 @@ export function buildQualifiedJobCatalog(options: CatalogOptions): QualifiedJobC
   const requiredJobs: QualifiedJobPlan[] = [];
   const skippedJobs: QualifiedJobPlan[] = [];
   const afterBoundaryJobs: QualifiedJobPlan[] = [];
+  const afterBoundarySkippedJobs: QualifiedInapplicableConsumerPlan[] = [];
   const baseContext: JobPolicyContext = {
     event: identity.event,
     retirementFull: options.retirementFull,
@@ -245,11 +231,40 @@ export function buildQualifiedJobCatalog(options: CatalogOptions): QualifiedJobC
           ),
           "incomplete full Nuxt propagation",
         );
-        skippedJobs.push({
+        const skipped = {
           callPath,
           matrix: {},
           name: [...prefix, displayName(id, job, {}, true)].join(" / "),
-        });
+        };
+        if (consumer) {
+          assert.equal(file, rootWorkflow, "only fixed root consumers can be inapplicable");
+          assert.ok(postBoundary.has(id) && id !== "qualified-source-final");
+          assert.ok(job.if, "inapplicable consumer requires its source condition");
+          afterBoundarySkippedJobs.push({
+            ...skipped,
+            condition: {
+              workflowPath: file,
+              expression: job.if,
+              value: false,
+              context: {
+                event: identity.event,
+                workflowRef: identity.workflowRef,
+                retirementFull: context.retirementFull,
+                deletionAudit: context.deletionAudit,
+                releaseQualification: context.releaseQualification,
+                releaseRef: context.releaseRef,
+                tooling: context.tooling,
+                canonical: context.canonical,
+                nuxt: context.nuxt,
+                inputs: {
+                  "release-qualification": options.releaseQualification,
+                  "compare-rust-test-profile": options.compareRustTestProfile,
+                  "deletion-audit": deletionAudit,
+                },
+              },
+            },
+          });
+        } else skippedJobs.push(skipped);
         continue;
       }
       const cells =
@@ -341,6 +356,7 @@ export function buildQualifiedJobCatalog(options: CatalogOptions): QualifiedJobC
     );
   }
   if (options.retirementFull) {
+    assert.equal(afterBoundarySkippedJobs.length, 0, "retirement consumers cannot be disabled");
     for (const id of postBoundary)
       assert.ok(selectedRoot.has(id), `missing post-boundary consumer: ${id}`);
     assert.ok(
@@ -352,7 +368,13 @@ export function buildQualifiedJobCatalog(options: CatalogOptions): QualifiedJobC
       "final report must follow legacy guard",
     );
   }
-  const all = [...requiredJobs, ...skippedJobs, ...afterBoundaryJobs];
+  for (const id of [producer, "level-deletion-audit", "legacy-deletion-guard", "test-report"])
+    assert.ok(
+      rootAncestors("qualified-source-final").has(id),
+      `source finalizer must follow ${id}`,
+    );
+  assert.ok(selectedRoot.has("qualified-source-final"), "full source finalizer must apply");
+  const all = [...requiredJobs, ...skippedJobs, ...afterBoundaryJobs, ...afterBoundarySkippedJobs];
   assert.equal(
     new Set(all.map((job) => job.name)).size,
     all.length,
@@ -369,12 +391,13 @@ export function buildQualifiedJobCatalog(options: CatalogOptions): QualifiedJobC
     sha: identity.sourceRevision,
     ref,
   });
-  const sort = (jobs: QualifiedJobPlan[]) =>
+  const sort = <T extends QualifiedJobPlan>(jobs: T[]) =>
     jobs.sort((left, right) => left.name.localeCompare(right.name));
   return {
     requiredJobs: sort(requiredJobs),
     skippedJobs: sort(skippedJobs),
     afterBoundaryJobs: sort(afterBoundaryJobs),
+    afterBoundarySkippedJobs: sort(afterBoundarySkippedJobs),
     referencedWorkflows: [...mandatoryRefs].sort().map(reference),
     afterBoundaryWorkflows: [...optionalRefs]
       .filter((file) => !mandatoryRefs.has(file))

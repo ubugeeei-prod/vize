@@ -147,6 +147,7 @@ export function jobSelected(expression: string | undefined, context: JobPolicyCo
     "inputs.run-js && contains(fromJSON(inputs.js-plan).matrix.group, 'oxlint')":
       runJs && js?.matrix?.group.includes("oxlint") === true,
     "!cancelled() && needs.iteration-plan.outputs.full == 'true'": true,
+    "always() && !cancelled() && needs.iteration-plan.outputs.full == 'true'": true,
     "!cancelled() && needs.iteration-plan.outputs.audit-required == 'true' && needs.qualified-source.result == 'success'":
       context.retirementFull || (event === "workflow_dispatch" && context.deletionAudit),
   };

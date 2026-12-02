@@ -323,20 +323,29 @@ test("committed production graph retains exhaustive schedule cells and skipped s
     assert.ok(
       catalog.requiredJobs.some((job) => job.callPath.join("/") === `full-qualification/${leaf}`),
     );
-  for (const wrapper of [
-    "pr-source-checks",
-    "semver-checks",
-    "level-deletion-audit",
-    "legacy-deletion-guard",
-    "test-report",
-  ])
+  for (const wrapper of ["pr-source-checks", "semver-checks"])
     assert.ok(catalog.skippedJobs.some((job) => job.callPath.join("/") === wrapper));
+  assert.deepEqual(
+    catalog.afterBoundarySkippedJobs.map((job) => job.name),
+    ["legacy-deletion-guard", "level-deletion-audit", "test-report"],
+  );
+  assert.ok(
+    catalog.afterBoundarySkippedJobs.every(
+      (job) =>
+        job.condition.value === false &&
+        job.condition.context.event === exact.event &&
+        job.condition.context.workflowRef === exact.workflowRef,
+    ),
+  );
   assert.ok(
     catalog.referencedWorkflows.some((ref) => ref.path.includes("/pr-rust-differential.yml@")),
   );
   assert.equal(catalog.afterBoundaryWorkflows.length, 1);
   assert.ok(catalog.afterBoundaryWorkflows[0].path.includes("/level-deletion-readiness.yml@"));
-  assert.equal(catalog.afterBoundaryJobs.length, 0);
+  assert.deepEqual(
+    catalog.afterBoundaryJobs.map((job) => job.name),
+    ["qualified-source-final"],
+  );
   assert.match(catalog.closureSha256, /^[0-9a-f]{64}$/);
   assert.ok(
     catalog.referencedWorkflows.every(
@@ -360,7 +369,10 @@ test("committed release dispatch preserves SemVer cells and explicit source cove
     12,
   );
   assert.ok(catalog.skippedJobs.some((job) => job.callPath[0] === "source-coverage"));
-  assert.equal(catalog.afterBoundaryJobs.length, 0);
+  assert.deepEqual(
+    catalog.afterBoundaryJobs.map((job) => job.name),
+    ["qualified-source-final"],
+  );
 });
 
 test("committed explicit full dispatch adds the actual audit leaf while PR consumers remain skipped", () => {
@@ -374,10 +386,10 @@ test("committed explicit full dispatch adds the actual audit leaf while PR consu
   });
   assert.deepEqual(
     catalog.afterBoundaryJobs.map((job) => job.name),
-    ["level-deletion-audit / deletion-readiness"],
+    ["level-deletion-audit / deletion-readiness", "qualified-source-final"],
   );
   for (const id of ["legacy-deletion-guard", "test-report"])
-    assert.ok(catalog.skippedJobs.some((job) => job.callPath.join("/") === id));
+    assert.ok(catalog.afterBoundarySkippedJobs.some((job) => job.callPath.join("/") === id));
   assert.ok(!catalog.skippedJobs.some((job) => job.callPath.join("/") === "level-deletion-audit"));
 });
 
@@ -447,8 +459,14 @@ test("committed retirement graph keeps both reusable call paths and authenticate
   );
   assert.deepEqual(
     catalog.afterBoundaryJobs.map((job) => job.name),
-    ["legacy-deletion-guard", "level-deletion-audit / deletion-readiness", "test-report"],
+    [
+      "legacy-deletion-guard",
+      "level-deletion-audit / deletion-readiness",
+      "qualified-source-final",
+      "test-report",
+    ],
   );
+  assert.deepEqual(catalog.afterBoundarySkippedJobs, []);
   assert.ok(
     !catalog.referencedWorkflows.some((ref) => ref.path.includes("/level-deletion-readiness.yml@")),
   );

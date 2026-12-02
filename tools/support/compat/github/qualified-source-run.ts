@@ -12,7 +12,10 @@ import {
   type QualifiedSourceIdentity,
 } from "../../../../tests/differential/qualified-source-schema.ts";
 import { buildT1SourceCatalog } from "../../../../tests/differential/deletion-source-catalog.ts";
-import { createQualifiedSourceReceipt } from "../../../../tests/differential/qualified-source.ts";
+import {
+  createQualifiedSourceReceipt,
+  verifyQualifiedSourceFinalizer,
+} from "../../../../tests/differential/qualified-source.ts";
 import { fetchQualifiedSourceApi } from "../../../../tests/differential/qualified-source-api.ts";
 import { planLegacyRetirement } from "../davinci/retirement-plan.ts";
 
@@ -144,6 +147,25 @@ export function createUnqualifiedReceipt(planFile: string, out: string): void {
   output({ "producer-job-id": receipt.producerJobId });
 }
 
+export function finalizeQualifiedSource(root: string): void {
+  const expectation = qualifiedExpectationFromEnvironment();
+  const plan: unknown = JSON.parse(
+    readFileSync(resolve(root, "qualified-source-plan.json"), "utf8"),
+  );
+  const receipt: unknown = JSON.parse(
+    readFileSync(resolve(root, "qualified-source-receipt.json"), "utf8"),
+  );
+  const api = fetchQualifiedSourceApi(expectation);
+  const assessment = verifyQualifiedSourceFinalizer(
+    { plan, receipt, expectation, ...api },
+    "qualified-source-final",
+  );
+  assert(assessment.ready, assessment.blockers.join("\n"));
+  process.stdout.write(
+    `Verified terminal source consumers for ${expectation.sourceRevision} run ${expectation.runId}/${expectation.runAttempt}.\n`,
+  );
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [mode, file, out, ...extra] = process.argv.slice(2);
   assert(extra.length === 0, "unexpected qualification arguments");
@@ -154,7 +176,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       resolve(root, "qualified-source-plan.json"),
       resolve(root, "qualified-source-receipt.json"),
     );
-  } else if (mode === "produce" && file && out)
-    createUnqualifiedReceipt(resolve(file), resolve(out));
-  else throw new Error("Expected plan OUT or produce PLAN OUT");
+  } else if (mode === "finalize" && file === undefined && out === undefined)
+    finalizeQualifiedSource(resolve(required("RUNNER_TEMP"), "qualified-source"));
+  else if (mode === "produce" && file && out) createUnqualifiedReceipt(resolve(file), resolve(out));
+  else throw new Error("Expected plan OUT, produce PLAN OUT, or finalize");
 }

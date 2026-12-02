@@ -42,6 +42,17 @@ test("qualified source finishes before the audit, guard and original required re
     "level-deletion-audit",
   ]);
   assert.ok(needs(jobs["test-report"]).includes("legacy-deletion-guard"));
+  assert.deepEqual(needs(jobs["qualified-source-final"]), [
+    "iteration-plan",
+    "qualified-source",
+    "level-deletion-audit",
+    "legacy-deletion-guard",
+    "test-report",
+  ]);
+  assert.equal(
+    jobs["qualified-source-final"].steps?.at(-1)?.run,
+    "node tools/support/compat/github/qualified-source-run.ts finalize",
+  );
   const post = new Set(["level-deletion-audit", "legacy-deletion-guard", "test-report"]);
   const visited = new Set<string>();
   const walk = (id: string) => {
