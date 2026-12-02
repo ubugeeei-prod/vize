@@ -1,0 +1,57 @@
+name: Report result output qualification
+on:
+  push:
+    branches: [ci/qualify-report-result-output-20261202]
+permissions:
+  contents: read
+jobs:
+  happy:
+    uses: ./.github/workflows/report-result-output-envelope.yml
+    with:
+      mode: success
+  one-failure:
+    uses: ./.github/workflows/report-result-output-envelope.yml
+    with:
+      mode: one-failure
+  all-skipped:
+    uses: ./.github/workflows/report-result-output-envelope.yml
+    with:
+      mode: all-skipped
+  cancel-peer:
+    uses: ./.github/workflows/report-result-output-envelope.yml
+    with:
+      mode: cancel-peer
+  skipped-call:
+    if: ${{ false }}
+    uses: ./.github/workflows/report-result-output-envelope.yml
+    with:
+      mode: success
+  observe:
+    if: ${{ always() }}
+    needs: [happy, one-failure, all-skipped, cancel-peer, skipped-call]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /tools/benchmarks/scripts/report-result-output-probe.ts
+            /.github/workflows/report-result-output-inner.yml
+            /.github/workflows/report-result-output-envelope.yml
+            /.github/workflows/report-result-output-probe.yml
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Observe actual nested workflow results and reject every negative control
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: node tools/benchmarks/scripts/report-result-output-probe.ts
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: report-result-output-observation
+          path: report-result-output-observation.*
+          if-no-files-found: error

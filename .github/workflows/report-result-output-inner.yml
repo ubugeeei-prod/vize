@@ -1,0 +1,47 @@
+name: Report result output inner probe
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+    outputs:
+      build-result:
+        value: ${{ jobs.build.result }}
+      optional-result:
+        value: ${{ jobs.optional.result }}
+      misleading-outcome:
+        value: ${{ jobs.build.outputs.outcome }}
+      raw-results:
+        value: ${{ toJSON(jobs) }}
+permissions:
+  contents: read
+jobs:
+  build:
+    if: ${{ inputs.mode != 'all-skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    strategy:
+      fail-fast: ${{ inputs.mode == 'cancel-peer' }}
+      matrix:
+        cell: [a, b]
+    outputs:
+      outcome: ${{ steps.leaf.outputs.outcome }}
+    steps:
+      - id: leaf
+        env:
+          MODE: ${{ inputs.mode }}
+          CELL: ${{ matrix.cell }}
+        run: |
+          if [ "$MODE" = one-failure ]; then
+            if [ "$CELL" = a ]; then exit 1; else sleep 3; fi
+          fi
+          if [ "$MODE" = cancel-peer ]; then
+            if [ "$CELL" = a ]; then sleep 5; exit 1; else sleep 55; fi
+          fi
+          printf 'outcome=success\n' >> "$GITHUB_OUTPUT"
+  optional:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: exit 1

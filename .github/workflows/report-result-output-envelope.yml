@@ -1,0 +1,25 @@
+name: Report result output envelope probe
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+    outputs:
+      inner-result:
+        value: ${{ jobs.inner.result }}
+      build-result:
+        value: ${{ jobs.inner.outputs.build-result }}
+      optional-result:
+        value: ${{ jobs.inner.outputs.optional-result }}
+      misleading-outcome:
+        value: ${{ jobs.inner.outputs.misleading-outcome }}
+      raw-results:
+        value: ${{ toJSON(jobs) }}
+permissions:
+  contents: read
+jobs:
+  inner:
+    uses: ./.github/workflows/report-result-output-inner.yml
+    with:
+      mode: ${{ inputs.mode }}
