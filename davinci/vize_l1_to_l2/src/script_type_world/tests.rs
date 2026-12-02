@@ -209,6 +209,28 @@ fn recovered_program_cannot_publish_even_an_earlier_valid_contract() {
         SourceType::ts(),
     );
     assert!(!original.parsed().diagnostics.is_empty());
+    assert!(original.parsed().panicked);
+    assert!(original.parsed().program.body.is_empty());
+    assert!(matches!(
+        OriginalTypeDeclarations::observe(&original),
+        Err(DeclarationSyntaxError::Panicked)
+    ));
+    assert_eq!(original.parsed().program.source_text, source);
+
+    let source = "interface Valid { name: string }; function broken(...args,) {}";
+    let arena = Allocator::new();
+    let original = AuthoredProgram::parse(
+        &arena,
+        SourceRoot::new(source).unwrap().whole_block(),
+        SourceType::ts(),
+    );
+    assert!(!original.parsed().panicked);
+    assert!(!original.parsed().diagnostics.is_empty());
+    assert!(matches!(
+        original.parsed().program.body.first(),
+        Some(oxc_ast::ast::Statement::TSInterfaceDeclaration(declaration))
+            if declaration.id.name.as_str() == "Valid"
+    ));
     assert!(matches!(
         OriginalTypeDeclarations::observe(&original),
         Err(DeclarationSyntaxError::Recovered)
